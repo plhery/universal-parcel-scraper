@@ -29,12 +29,12 @@ Express Germany and J&T Express UK make the same lookup on their own hosts, so
 - A scan is a `scanTime` and a sentence (`customerTracking`), with no status code or place. The
   map in `status.ts` stages the sentences seen live, in English and in the Chinese the tracker
   answers other languages with; other sentences fall to the shared wording rules.
-- The page marks text in `【】` and turns phone numbers into links. A sentence keeps who signed
-  for, received or collected the parcel, and the delivery's is the signatory. Sentences lose
-  anything else in brackets, the customer service number and the courtesy that offers it ("If
-  you have any questions, please call …"), a person named after their role and every phone
-  number. A scan stored with the courtesy keeps its row. Scans are staged by the sentence
-  without who took the parcel.
+- The page marks text in `【】` and turns phone numbers into links. A scan shows its sentence with
+  the depot, the courier and their phone, and who signed for, received or collected the parcel,
+  who is the delivery's signatory. A recipient named in a sentence is `receiver_name`. The
+  customer service number, the courtesy that offers it ("If you have any questions, please call
+  …") and the sender are left out ([wording.ts](wording.ts)). Scans are staged, and matched with
+  the rows already stored, by the sentence without the people and phones it names.
 - `scanTime` has no offset, but the reply writes it in the zone the request names in
   `timezone`, which the page sets to its visitor's, as `GMT+1100`. The adapter names
   `GMT+0000`, so each scan time is an instant in UTC wherever in Australia or New Zealand the

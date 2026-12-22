@@ -25,8 +25,9 @@ through its public tracking page.
 ## Notes
 
 - Each scan has a status label and a sentence, and stages come from the labels. A failed
-  delivery's sentence is its reason, kept after the label ("Teslim Edilemedi: Devir") only when
-  it holds nothing but text and branch names. "Devir" carries the parcel over to the next
+  delivery's sentence is its reason, kept whole after the label ("Teslim Edilemedi: Devir").
+  When a parcel goes out for delivery, the number the courier may call from follows the label in
+  brackets and the sentence is the scan's `original_description`. "Devir" carries the parcel over to the next
   delivery day; a planned attempt with any other reason has no stage.
 - A scan's place is the delivering branch it names, or the branch its sentence places the
   parcel in. A branch the parcel will leave from or is sent to is not its place.
@@ -34,8 +35,11 @@ through its public tracking page.
   kept while the parcel is on its way and not earlier than its newest scan.
 - "Gönderi İade Edildi" ends the shipment: the tracker follows the return under a return number
   of its own.
-- Masked names, who received the parcel, branch addresses and phones, the order number,
-  payment details, parcel count and size, and the origin province are not read.
+- The recipient's name (`receiver_name`) and who took the parcel (`signed_by`) are read as the
+  page shows them, masked. When a failed delivery's sentence sends the recipient to a branch,
+  that branch and the address its arrival scan gives are the `pickup_point`.
+- The sender's details, branch phones, the order number, payment details, parcel count and size,
+  and the origin province are not read.
 
 ## Numbers
 

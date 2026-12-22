@@ -1,9 +1,9 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
-import { withoutCourtesy } from './identity.js';
+import { jAndTWording } from './wording.js';
 
-/** A wording as the map keys it: normalized, without its closing courtesy or full stop. */
-const key = (wording: string) => normalizeStatusWording(withoutCourtesy(wording)).replace(/[\s.。]+$/u, '');
+/** A wording as the map keys it: normalized, without the people and phones it names, its closing courtesy or full stop. */
+const key = (wording: string) => normalizeStatusWording(jAndTWording(wording)).replace(/[\s.。]+$/u, '');
 
 /**
  * The tracker's scans carry no code, only a sentence. Those seen in replies are

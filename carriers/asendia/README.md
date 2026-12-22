@@ -104,8 +104,9 @@ a summary through universal providers (see [routing](https://github.com/plhery/d
   digit are a low suggestion with DHL eCommerce: A1 answers some and DHL eCommerce's tracker
   others. eBay's `ESUS` numbers are [Easyship](../easyship/README.md) shipment ids, whose
   tracker holds Asendia's scans too. Recognition asks Asendia first: A1, as the lookup does, but never the global portal's browser. Asendia's other layouts are selected outright and need no recognition.
-- A1 events keep time, wording, code and city/province/country only. Address lines, postal
-  codes, service name and order reference are never read.
+- A1 events keep time, wording, code, city/province/country and postal code. A partner's scan can give
+  its town in the address line in place of the city. A delivery's address line, postal code and city
+  are `receiver_address`. A facility's street, the service name and the order reference are never read.
 - The global portal's parcel names the recipient and their address, read as `receiver_name` and
   `receiver_address`. Its order reference and the recipient's e-mail are not read.
 

@@ -7,7 +7,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { parseHualeiPage, parseHualeiTrack } from '../gzyl/hualei.js';
 import { adapter, AnhuaTracker } from './adapter.js';
-import { ANHUA, ANHUA_ORIGIN, isAnhuaAustraliaPostRow, splitAnhuaRow } from './parser.js';
+import { ANHUA, ANHUA_ORIGIN, isAnhuaAustraliaPostRow } from './parser.js';
 import { anhuaEnglish, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -57,7 +57,7 @@ describe('Anhua International tracking adapter', () => {
     const result = parseHualeiTrack(fixture('delivered'), NUMBER, ANHUA, READ_AT)!;
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered Left with concierge/reception', last_update: '2026-10-19T09:51:55+08:00',
+      last_status_text: 'Delivered Left with concierge/reception with signature from J CITIZEN', signed_by: 'J CITIZEN', last_update: '2026-10-19T09:51:55+08:00',
       service_name: '澳大利亚专线-F(鞋盒)', destination_country: 'AU', delivery_carrier: 'australia-post',
     });
     // Australia Post delivers the parcel under the number asked.
@@ -84,7 +84,7 @@ describe('Anhua International tracking adapter', () => {
     expect(events.at(-1)).toMatchObject({ time: '2026-09-18T11:39:13+08:00', description: 'Shipment information received', stage: 'registered' });
     // The platform's custom track row is held back as written ahead.
     expect(result.planned_events).toEqual([expect.objectContaining({ description: 'Sent to the transit warehouse at the port', stage: 'in_transit' })]);
-    expect(JSON.stringify(result)).not.toMatch(/signature|CITIZEN|signperson|AHYSGJ/i);
+    expect(JSON.stringify(result)).not.toMatch(/signperson|AHYSGJ/i);
   });
 
   it('finds the parcel by Anhua’s own waybill and the shipper’s reference, with Australia Post’s number to deliver under', () => {
@@ -95,7 +95,7 @@ describe('Anhua International tracking adapter', () => {
     }
   });
 
-  it('hands nothing on without a row that names Australia Post, and drops the signatory', () => {
+  it('hands nothing on without a row that names Australia Post', () => {
     expect([row('Shipping information approved by Australia Post'), row('Onboard for delivery'), row('Australia Post', 'ARRIVAL')]
       .map(isAnhuaAustraliaPostRow)).toEqual([true, false, false]);
     const reply = fixture('delivered');
@@ -104,9 +104,6 @@ describe('Anhua International tracking adapter', () => {
     const found = parseHualeiTrack(reply, 'AHYSGJ20261005165553123', ANHUA, READ_AT)!;
     expect(found).not.toHaveProperty('delivery_carrier');
     expect(found).toMatchObject({ canonical_tracking_number: NUMBER });
-    expect(splitAnhuaRow('Delivered Left with concierge/reception with signature from J CITIZEN', ''))
-      .toEqual({ content: 'Delivered Left with concierge/reception', location: '' });
-    expect(splitAnhuaRow('Item processed at sorting facility', 'SYDNEY')).toEqual({ content: 'Item processed at sorting facility', location: 'SYDNEY' });
   });
 
   it('settles the interface’s no-row answer with the page, which reads an unknown number as not found', async () => {

@@ -5,20 +5,22 @@ import { parseJdLogistics } from './parser.js';
 
 const NUMBER = 'JD0000000000001';
 const history = () => ({ code: 1, data: [{ waybillNo: NUMBER, waybillNum: 1,
-  receiverName: 'PRIVATE_RECIPIENT', wayBillTrackItemDtoList: [{ waybillNo: NUMBER,
+  receiverName: 'Jane Example', wayBillTrackItemDtoList: [{ waybillNo: NUMBER,
     podUrl: 'PRIVATE_SIGNATURE', trackNodeList: [
       { operatorTime: '2026-09-03 10:00:00', operatorDesc: 'Delivered', routeCityName: 'Example City', routeCountry: 'Example Country', timeZone: 'CST', hasPodUrl: 1 },
       { operatorTime: '2026-09-02 12:00:00', operatorDesc: 'Arrived at sorting facility', routeCityName: 'Example Hub', timeZone: 'CST' },
     ] }] }] });
 
 describe('JD Logistics international projection', () => {
-  it('binds one waybill and preserves carrier order and unresolved clocks', () => {
+  it('binds one waybill with its recipient and preserves carrier order and unresolved clocks', () => {
     const result = parseJdLogistics(history(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null,
       last_update_local: '2026-09-03T10:00:00' });
     expect(result.events).toHaveLength(2);
     expect(result.events?.[0]).toMatchObject({ local_time: '2026-09-03T10:00:00', location: 'Example City, Example Country', stage_source: 'wording:language' });
     expect(result.events?.every(event => !event.time)).toBe(true);
+    expect(result.receiver_name).toBe('Jane Example');
+    // The signature's picture stays out.
     expect(JSON.stringify(result)).not.toContain('PRIVATE');
   });
 
@@ -293,15 +295,15 @@ describe('JD Logistics international projection', () => {
     expect(policy?.matches?.(incoming, { ...stored, providerCode: 'CXWHSP' })).toBe(false);
   });
 
-  it('drops the courier\'s name and phone from the out-for-delivery wording', () => {
+  it('keeps the courier\'s name and phone in the out-for-delivery wording', () => {
     const reply = history();
     const nodes = reply.data[0]!.wayBillTrackItemDtoList[0]!.trackNodeList as Record<string, unknown>[];
     nodes[0] = { ...nodes[0], operationCode: 'DMLMLS',
       operatorDesc: 'Your package is on the way; the courier is 【EXP-Jane Example Courier，500000000】, please be   patient.' };
     const result = parseJdLogistics(reply, NUMBER);
-    expect(result.events?.[0]).toMatchObject({ description: 'Your package is on the way; please be patient.', stage: 'out_for_delivery' });
-    expect(result.last_status_text).toBe('Your package is on the way; please be patient.');
-    expect(JSON.stringify(result)).not.toMatch(/Jane|500000000/);
+    const shown = 'Your package is on the way; the courier is 【EXP-Jane Example Courier，500000000】, please be patient.';
+    expect(result.events?.[0]).toMatchObject({ description: shown, stage: 'out_for_delivery' });
+    expect(result.last_status_text).toBe(shown);
     // Bracketed places stay.
     nodes[0] = { ...nodes[0], operationCode: 'VUVU', operatorDesc: 'Your package has been unloaded at【Example Hub】' };
     expect(parseJdLogistics(reply, NUMBER).events?.[0]?.description).toBe('Your package has been unloaded at【Example Hub】');
@@ -335,13 +337,14 @@ describe('JD Logistics international projection', () => {
     expect(at({})).toBeUndefined();
   });
 
-  it('lets a stored row that still holds the courier\'s contact take the redacted scan', () => {
+  it('lets a stored row take the scan whether or not either names the courier', () => {
     const policy = sameInstantIdentityPolicy('jd-logistics', { supportsScanMatching: true });
     const stored = { stage: 'in_transit', location: 'Example Province',
       description: 'Your package is on the way; the courier is 【EXP-Jane Example Courier，500000000】, please be   patient.', providerCode: '' };
     const incoming = { stage: 'out_for_delivery', location: 'Example Province',
       description: 'Your package is on the way; please be patient.', providerCode: 'DMLMLS' };
     expect(policy?.matches?.(incoming, stored)).toBe(true);
+    expect(policy?.matches?.({ ...incoming, description: stored.description }, { ...stored, description: incoming.description })).toBe(true);
     expect(policy?.matches?.(incoming, { ...stored, location: 'Another Province' })).toBe(false);
     expect(policy?.matches?.(incoming, { ...stored, description: 'Your package has been unloaded at【Example Hub】' })).toBe(false);
   });
@@ -373,13 +376,16 @@ describe('JD Logistics international projection', () => {
     expect(policy?.matches?.({ ...incoming, providerCode: '' }, stored)).toBe(false);
   });
 
-  it('lets a domestic scan stored with the wording an earlier contact cut left short take its whole status phrase', () => {
+  it('lets a domestic scan stored with its step, or cut short at a contact, take its whole sentence', () => {
     const policy = sameInstantIdentityPolicy('jd-logistics', { supportsScanMatching: true });
     const pairs: Array<[string, string, string]> = [
       ['200003', '已与', '已与收件人约定新的派送时间（2026-04-02 18:00），待再次派送'],
       ['200034', '您的快件将由', '您的快件将由快递员上门取件'],
       ['11000', '您的快件正在派送中，请您准备签收（', '您的快件正在派送中，请您准备签收'],
       ['10034', '您的快件已送达至【示例】', '您的快件已送达'],
+      ['10034', '您的快件已送达', '您的快件已送达至【示例】，快递员：示例，联系电话：10000000000'],
+      ['200034', '您的快件将由快递员上门取件', '您的快件将由快递员示例上门取件，联系电话：10000000000'],
+      ['11000', '您的快件正在派送中，请您准备签收', '您的快件正在派送中，请您准备签收（快递员：示例，联系电话：10000000000）'],
     ];
     for (const [providerCode, before, now] of pairs) {
       const stored = { stage: 'in_transit', location: '', description: before, providerCode };

@@ -5,7 +5,8 @@
  * whole consignment: sender and recipient blocks, addresses, per-scan
  * "complementary information" and links to delivery documents. `parse()` builds
  * its result from an allowlist of status, timeline, operational-location, sender
- * name, service and weight fields, so nothing else reaches the result or the logs.
+ * name, recipient name and address, service and weight fields, with each scan's
+ * complementary information, so nothing else reaches the result or the logs.
  */
 
 import { createHash } from 'node:crypto';
@@ -45,6 +46,8 @@ const SCAN_FIRST_STAGES: ReadonlySet<Stage> = new Set(['failed_attempt', 'except
 
 interface ParsedEvent {
   event: CarrierEvent;
+  /** The scan's sentence alone, which gives its stage. */
+  wording: string;
   status: CarrierStatus;
   stage: Stage | undefined;
   timestamp: number;
@@ -107,6 +110,15 @@ function expectedDelivery(value: unknown): string | null {
   return date && dateTimestamp(date) !== null ? date : null;
 }
 
+/** A scan's sentence, with the information GEODIS adds to it in brackets. */
+function withInformation(wording: string, information: unknown): string {
+  const known = comparableText(wording);
+  const notes = (Array.isArray(information) ? information : [])
+    .map((note: unknown) => (typeof note === 'string' ? clean(note, 300) : ''))
+    .filter((note, index, all) => /\p{L}/u.test(note) && !known.includes(comparableText(note)) && all.indexOf(note) === index);
+  return notes.length ? `${wording} (${notes.join(', ')})` : wording;
+}
+
 function parseEvents(content: JsonObject): ParsedEvent[] {
   if (!Array.isArray(content.listJoursSuivis)) return [];
   const parsed: ParsedEvent[] = [];
@@ -118,14 +130,16 @@ function parseEvents(content: JsonObject): ParsedEvent[] {
       const currentIndex = index++;
       if (!isRecord(rawEvent)) continue;
       const time = eventTime(rawDay.dateSuivi, rawEvent.heureSuivi);
-      const description = clean(rawEvent.libelleSuivi);
-      if (!time || !description) continue;
+      const wording = clean(rawEvent.libelleSuivi);
+      if (!time || !wording) continue;
+      const description = withInformation(wording, rawEvent.listInformationsComplementaires);
       const location = clean(rawEvent.libelleCentre, 160);
       const identity = JSON.stringify([time.local, location, description]);
       if (seen.has(identity)) continue;
       seen.add(identity);
-      const classified = classifyStatus(description);
+      const classified = classifyStatus(wording);
       parsed.push({
+        wording,
         event: {
           local_time: time.local,
           location,
@@ -159,6 +173,12 @@ function activeTimelineLabel(content: JsonObject): string {
  */
 function senderName(content: JsonObject): string {
   return isRecord(content.expediteur) ? clean(content.expediteur.nom, 120) : '';
+}
+
+/** The recipient's name and the street of the delivery address. */
+function recipient(content: JsonObject): { name: string; address: string } {
+  const block = isRecord(content.destinataire) ? content.destinataire : {};
+  return { name: clean(block.nom, 120), address: clean(block.adresse1, 200) };
 }
 
 /** The service the page prints after "Prestation". */
@@ -254,12 +274,11 @@ export function parseGeodisTrackingResponse(
   const parsedEvents = parseEvents(content);
   const events = parsedEvents.map(({ event }) => event);
   const timelineLabel = activeTimelineLabel(content);
-  const latestDescription = events[0]?.description ?? '';
+  const latestDescription = parsedEvents[0]?.wording ?? '';
   const newestStage = parsedEvents[0]?.stage;
   const scanFirst = newestStage !== undefined && SCAN_FIRST_STAGES.has(newestStage);
-  const currentDescription = (scanFirst ? latestDescription : timelineLabel || latestDescription)
-    || 'Tracking information received';
-  const current = classifyStatus(currentDescription);
+  const fromScan = scanFirst || !timelineLabel;
+  const current = classifyStatus((fromScan ? latestDescription : timelineLabel) || 'Tracking information received');
   const latestKnown = parsedEvents.find((event) => event.status !== 'unknown');
   let status = current.status !== 'unknown' ? current.status : latestKnown?.status ?? 'unknown';
   let stage = current.stage ?? latestKnown?.stage;
@@ -274,13 +293,14 @@ export function parseGeodisTrackingResponse(
     || content.etatRetire === true
     || content.finDeVie === true;
   const sender = senderName(content);
+  const receiver = recipient(content);
   const weight = weightKg(content.poids);
   const service = serviceName(content);
 
   return {
     status,
     ...(stage ? { current_stage: stage } : {}),
-    last_status_text: currentDescription,
+    last_status_text: (fromScan ? events[0]?.description : timelineLabel) || 'Tracking information received',
     last_update: null,
     ...(events[0]?.local_time ? { last_update_local: events[0].local_time } : {}),
     expected_delivery: isFinal
@@ -288,6 +308,8 @@ export function parseGeodisTrackingResponse(
       : expectedDelivery(content.dateLivraisonPrevue)
         ?? expectedDelivery(content.dateLivraisonSouhaitee),
     ...(sender ? { sender_name: sender } : {}),
+    ...(receiver.name ? { receiver_name: receiver.name } : {}),
+    ...(receiver.address ? { receiver_address: receiver.address } : {}),
     ...(service ? { service_name: service } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),
     timezone: TIMEZONE,

@@ -19,8 +19,9 @@ delivers their online orders. The adapter reads the API behind its
   Any other order is an indeterminate answer.
 - A state is shown as `date | details - reason`; the adapter keeps that wording, with the internal
   state (`ifowState`) as `provider_code`. The status map stages the internal states seen; another
-  state is read by its wording through the shared rules. The recipient's and seller's names, and
-  phone and identity numbers, are taken out of the wording.
+  state is read by its wording through the shared rules. Identity and tax numbers are taken out of
+  the wording; names and phone numbers stay in it.
+- The order's `receiver` is the recipient's name.
 - `dateSort` is the instant and `date` the Argentine wall clock of it, so a scan's time is the
   instant with Argentina's offset, UTC-03:00 all year. A `date` that is not the instant's wall clock
   is what the tracker shows, and stays a wall clock.
@@ -47,8 +48,8 @@ number from that address. The tracker's `/tracking/<id>` pages use the internal 
 
 ## Limitations
 
-- No place, weight, service, proof of delivery or delivery partner. The label link and the
-  satisfaction survey are not read.
+- No place, weight, service, proof of delivery or delivery partner. The seller's name and order
+  number, the label link and the satisfaction survey are not read.
 - No public number answers on the tracker now, so the found path rests on a synthetic fixture.
 
 ## Testing

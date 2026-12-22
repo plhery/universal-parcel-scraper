@@ -34,6 +34,17 @@ const HANDOVER = { wording: 'Parcel has been handed over at a transfer hub for o
 const transferHub = (destination: Record<string, unknown> | null) => destination?.type === 'warehouse'
   && (/^transfer$/i.test(clean(destination.addressLine1, 64)) || /^BOX NOW\b.*\bHUB\b/i.test(clean(destination.name, 160)));
 
+/** The postcode a scan or a locker gives. */
+const postcodeOf = (value: Record<string, unknown>) => clean(value.postalCode, 16);
+
+/** A locker's name, then its address and the note that says where it stands, each on a line. */
+function lockerOf(destination: Record<string, unknown>): string {
+  const name = clean(destination.name, 160);
+  const address = [clean(destination.addressLine1, 160), `${postcodeOf(destination)} ${clean(destination.addressLine2, 160)}`.trim()]
+    .filter(Boolean).join(', ');
+  return name ? [name, address, clean(destination.note, 200)].filter(Boolean).join('\n') : '';
+}
+
 export function parseBoxNow(payload: unknown, rawNumber: string): CarrierResult {
   const number = normalizeBoxNowNumber(rawNumber);
   if (!isRecord(payload) || !Array.isArray(payload.data) || payload.data.length > 10) throw new SchemaError(PROVIDER);
@@ -60,8 +71,9 @@ export function parseBoxNow(payload: unknown, rawNumber: string): CarrierResult 
     const at = explicitOffsetTime(row.createTime);
     if (!type || !at) throw new SchemaError(PROVIDER, 'BOX NOW returned a scan without a type or clock');
     const { wording, stage } = status(type);
-    // A new parcel's place is its sender. Postcodes are left out.
-    const location = type === 'new' ? '' : clean(row.locationDisplayName, 160);
+    // A new parcel's place is its sender.
+    const place = type === 'new' ? '' : clean(row.locationDisplayName, 160);
+    const location = [place, place && postcodeOf(row)].filter(Boolean).join(', ');
     const event: CarrierEvent = { time: at.iso, description: wording, provider_code: type,
       ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
     const key = JSON.stringify(event);
@@ -82,9 +94,9 @@ export function parseBoxNow(payload: unknown, rawNumber: string): CarrierResult 
   const delivered = stage === 'delivered' ? events.find(event => event.stage === 'delivered') : undefined;
   const deliveredIndex = delivered ? events.indexOf(delivered) : -1;
 
-  // The recipient's locker, by name only, once the parcel waits there or was collected from it.
+  // The recipient's locker, with its address and how to find it, once the parcel waits there or was collected from it.
   const collected = deliveredIndex >= 0 && lastMovement(events.slice(deliveredIndex + 1)) === 'ready_for_pickup';
-  const locker = destination?.type === 'apm' && (stage === 'ready_for_pickup' || collected) ? clean(destination.name, 160) : '';
+  const locker = destination?.type === 'apm' && (stage === 'ready_for_pickup' || collected) ? lockerOf(destination) : '';
   // A transfer hub's country is not where the parcel is going.
   const country = destination && !handover ? countryCode(destination.country) : null;
 

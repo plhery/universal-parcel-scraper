@@ -8,7 +8,9 @@ const STAGES = new Map<string, Stage>(statuses.entries.map(entry =>
   [normalizeStatusWording(entry.wording), (entry.stage ?? 'pending') as Stage]));
 
 export function emileStage(label: string): Stage | undefined {
-  const wording = normalizeStatusWording(label);
+  const whole = normalizeStatusWording(label);
+  // A scan is shown with its remark in brackets after the milestone.
+  const wording = STAGES.has(whole) ? whole : whole.replace(/ \(.*\)$/, '');
   if (/^waybill generated for (?:…|[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(wording)) return 'registered';
   return STAGES.get(wording);
 }

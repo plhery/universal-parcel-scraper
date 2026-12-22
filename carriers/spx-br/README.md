@@ -38,8 +38,8 @@ label's first fifteen characters.
 - The feed holds domestic parcels the order index finds none of.
 - The feed's `-1217` is a parcel without scans. It answers an unknown number with a server error
   and a rejected checksum with empty data, so these leave the order lookup's answer;
-  the reply must also name the number asked. The recipient's name is read, and the phone is not.
-  A delivery keeps the recipient's name it puts in brackets.
+  the reply must also name the number asked. The recipient's name is read, and the phone, which
+  the feed masks, is not. A delivery keeps the recipient's name it puts in brackets.
 - In Portuguese the feed sends `Start_Confiscation` with an empty message. The scan takes SPX's
   English wording for it, "Parcel has entered confiscation process", as ParcelsApp relays it.
 - Recognition makes the same requests.
@@ -54,7 +54,9 @@ label's first fifteen characters.
 - `pt` is the page's own language code. Its lines name no one; the `pt-BR` lines put the
   recipient's name in brackets after a delivery, and the buyer's line adds who received the
   parcel. The adapter reads the `pt` line, which keeps a clause naming who received it and is
-  staged without it. Who received the parcel is `signed_by`, from that line or the buyer's.
+  staged without it. Who received the parcel is `signed_by`, from that line or the buyer's, which
+  the scan then keeps as its `original_description`. A failed round adds the reply's reason
+  (`reason_desc`) in brackets when its line does not give it.
   Scans without a Portuguese line keep their English tracking name.
 - The page leaves out the rows SPX flags hidden. Most are bookkeeping and stay out. A pickup
   that collected nothing, import clearance, the arrival at the last-mile hub and a return's way
@@ -71,11 +73,11 @@ label's first fifteen characters.
   handed to SPX's delivery chain, not a round, so it reads in transit. A hub's round, whose line
   opens with that hub in brackets, or the delivery follows hours or days later. The round is out
   for delivery and keeps its hub in the wording, so a stored row tells the two apart.
-- Scans at SPX's warehouses, forwarders, ports, hubs and sorting centres keep the place and
-  coordinates the reply gives. Pickups, postings, deliveries and the return to the seller would
-  name the seller's or the recipient's town, so they keep none: the town a posting's wording
-  names after it ("Pedido postado Cidade Exemplo - SP") leaves the wording, and a row stored with
-  it keeps its row. Facility addresses are not kept.
+- Every scan keeps the place the reply gives, a pickup and a delivery too. Only scans at SPX's
+  warehouses, forwarders, ports, hubs and sorting centres keep its coordinates: elsewhere they are
+  a person's. The town a posting's wording names after it ("Pedido postado Cidade Exemplo - SP")
+  is its place. A row stored without the place, or with the town in its wording, keeps its row.
+  Facility addresses are not kept.
 - Some facility wordings name their centre, origin or port after a colon ("Seu pedido saiu do
   centro logístico: Cidade Exemplo - SP"). The name leaves the wording, so it reads the same from
   town to town, and is the scan's place when the reply gives none: a departure from a logistics
@@ -87,14 +89,13 @@ label's first fifteen characters.
   the clocks.
 - A fleet line opens with its hub in brackets. The hub leaves the wording and is the place of
   the hub taking the parcel in; a pickup or a delivery keeps none. A delivery round keeps its
-  hub in the wording. A drop-off point's line opens
-  with the point's name, often its keeper's, and a partner carrier's delivery with the partner's
-  code; both are dropped, and neither keeps a place. Line-haul
+  hub in the wording. A drop-off point's line opens with the point's name in brackets and keeps
+  it. A partner carrier's delivery opens with the partner's code, which is dropped. Neither gives a
+  place. Line-haul
   lines name internal transfer and trip ids, which are dropped. An unloading, in English in
   every language, reads "Unloading" or "Unloaded" at the hub it names. When that hub's own scan
   takes the parcel in within a day after it, the unloading is left out, since that scan stands
-  for the arrival. A line haul leaving names its next hub, which is not its place. A delivery
-  line drops who took the parcel.
+  for the arrival. A line haul leaving names its next hub, which is not its place.
 - A hub's code gives its kind, sometimes a third party's mark, its state and its name, and
   sometimes a site number: "SoC_SP_Cidade Exemplo_02". In places and wordings alike, a hub reads
   as its name, then its state, "Cidade Exemplo, SP", with the parts of a longer name joined by

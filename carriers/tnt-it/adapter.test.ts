@@ -63,10 +63,11 @@ describe('TNT Italy HTTP adapter', () => {
     expect(winter.events!.map((event) => event.time)).toEqual(['2027-01-10T05:02:00+01:00', '2027-01-10T01:30:00+01:00', '2027-01-09T19:15:00+01:00']);
   });
 
-  it('keeps the delivery and its clock without the sender, recipient, reference, signatory or the repeated scan', () => {
+  it('keeps the delivery, its clock, the recipient and who signed, without the sender, the reference or the repeated scan', () => {
     const result = parseTntItaly(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Spedizione consegnata', last_update: '2026-09-04T09:44:00+02:00', delivered_at: '2026-09-04T09:43:00+02:00' });
+      last_status_text: 'Spedizione consegnata', last_update: '2026-09-04T09:44:00+02:00', delivered_at: '2026-09-04T09:43:00+02:00',
+      signed_by: 'SAMPLE SIGNATORY', receiver_name: 'SAMPLE RECIPIENT', receiver_address: 'VIA CAMPIONE 2\n00000 SAMPLE CITY SN' });
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage ?? null, event.location ?? null])).toEqual([
       ['2026-09-04T09:44:00+02:00', '90', 'delivered', 'SAMPLE DEPOT NORD'],
       ['2026-09-03T17:20:00+02:00', '20', 'ready_for_pickup', 'SAMPLE DEPOT NORD'],
@@ -76,11 +77,16 @@ describe('TNT Italy HTTP adapter', () => {
       // A drop-off at a FedEx Location names no depot.
       ['2026-09-01T09:05:00+02:00', 'P', 'accepted', null],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE (?:SENDER|RECIPIENT|SIGNATORY|CITY)|VIA |SAMPLE-REF|00000\b|XX0000|Economy/);
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE SENDER|VIA ESEMPIO|SAMPLE-REF|XX0000|Economy/);
     // Without a delivery scan, the delivery clock is not taken.
     const held = parseTntItaly(fixture('delivered').replace(/<StatusDetails><StatusCode><!\[CDATA\[90[\s\S]*?<\/StatusDetails>/, ''), DELIVERED);
     expect(held).toMatchObject({ current_stage: 'ready_for_pickup', last_update: '2026-09-03T17:20:00+02:00' });
     expect(held).not.toHaveProperty('delivered_at');
+    // Nobody signed for a parcel not delivered, and a reply without recipient fields names none.
+    expect(held).not.toHaveProperty('signed_by');
+    const unnamed = parseTntItaly(fixture('delivered').replace(/<ReceiverDetails>[\s\S]*?<\/ReceiverDetails>/, '<ReceiverDetails></ReceiverDetails>'), DELIVERED);
+    expect(unnamed).not.toHaveProperty('receiver_name');
+    expect(unnamed).not.toHaveProperty('receiver_address');
   });
 
   it('follows the newest shipment when a waybill was used again', () => {

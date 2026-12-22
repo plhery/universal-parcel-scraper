@@ -65,10 +65,10 @@ describe('Tongyhang tracking adapter', () => {
   it('counts each USPS scan once, places the line’s country-led rows and keeps USPS’s day-only row as a day', () => {
     const { events } = read('delivered-usps-porch.json', PORCH);
     expect(events!.map(({ local_time, description, location }) => [local_time, description, location ?? ''])).toEqual([
-      ['2026-03-20T15:31:00', 'Delivered, Front Door/Porch', 'LIVINGSTON, NJ'],
-      ['2026-03-20T07:19:00', 'Out for Delivery', 'LIVINGSTON, NJ'],
-      ['2026-03-20T07:08:00', 'Arrived at Post Office', 'LIVINGSTON, NJ'],
-      ['2026-03-20T07:07:00', 'Arrived at USPS Facility', 'LIVINGSTON, NJ'],
+      ['2026-03-20T15:31:00', 'Delivered, Front Door/Porch', 'LIVINGSTON, NJ, 07039'],
+      ['2026-03-20T07:19:00', 'Out for Delivery', 'LIVINGSTON, NJ, 07039'],
+      ['2026-03-20T07:08:00', 'Arrived at Post Office', 'LIVINGSTON, NJ, 07039'],
+      ['2026-03-20T07:07:00', 'Arrived at USPS Facility', 'LIVINGSTON, NJ, 07039'],
       ['2026-03-20T06:20:00', 'Departed USPS Regional Facility', 'KEARNY NJ DISTRIBUTION CENTER'],
       ['2026-03-20T03:57:00', 'Arrived at USPS Regional Facility', 'KEARNY NJ DISTRIBUTION CENTER'],
       ['2026-03-19', 'In Transit to Next Facility', 'US'],
@@ -109,10 +109,11 @@ describe('Tongyhang tracking adapter', () => {
     ]);
   });
 
-  it('shows no signatory or reference', () => {
+  it('names who signed, and shows no reference', () => {
     for (const [fixture, number] of [['delivered-usps.json', MAILBOX], ['delivered-usps-porch.json', PORCH], ['delivered-colissimo.json', COLISSIMO]] as const) {
-      const text = JSON.stringify(read(fixture, number));
-      for (const value of ['SIGNER', 'XM1']) expect(text, `${fixture} ${value}`).not.toContain(value);
+      const result = read(fixture, number);
+      expect(result.signed_by, fixture).toBe('SIGNER');
+      expect(JSON.stringify(result), fixture).not.toContain('XM1');
     }
   });
 

@@ -60,6 +60,14 @@ export function posMalaysiaTrackingUrl(rawTrackingNumber: string): string {
   return `https://tracking.pos.com.my/tracking/${encodeURIComponent(normalizePosMalaysiaTrackingNumber(rawTrackingNumber))}`;
 }
 
+/** The recipient's postcode, city and state as the item gives them: "80000 JB, JHR". */
+function recipientPlace(recipient: unknown): string {
+  if (!isRecord(recipient)) return '';
+  const town = [clean(recipient.receipient_postcode, 16), clean(recipient.receipient_city, 80)].filter(Boolean).join(' ');
+  const place = [town, clean(recipient.receipient_state, 80)].filter(Boolean).join(', ');
+  return /[\p{L}\d]/u.test(place) ? place : '';
+}
+
 export function parsePosMalaysiaTrackingResponse(payload: unknown, trackingNumber: string): CarrierResult {
   const requested = normalizePosMalaysiaTrackingNumber(trackingNumber);
   if (!isRecord(payload)) throw new SchemaError('Pos Malaysia', 'Pos Malaysia returned an invalid tracking response');
@@ -77,6 +85,7 @@ export function parsePosMalaysiaTrackingResponse(payload: unknown, trackingNumbe
   const domestic = isRecord(item.sender_data) && isRecord(item.recipient_data)
     && clean(item.sender_data.sender_country, 8).toUpperCase() === 'MY'
     && clean(item.recipient_data.receipient_country, 8).toUpperCase() === 'MY';
+  const address = recipientPlace(item.recipient_data);
   if (!Object.hasOwn(item, 'tracking_data')) throw new SchemaError('Pos Malaysia', 'Pos Malaysia omitted tracking history');
   const rawDetails = item.tracking_data;
   if (rawDetails !== null && !Array.isArray(rawDetails)) throw new SchemaError('Pos Malaysia', 'Pos Malaysia returned invalid tracking history');
@@ -89,8 +98,11 @@ export function parsePosMalaysiaTrackingResponse(payload: unknown, trackingNumbe
     if (rawEvent.type === 'Error') throw new IndeterminateError('Pos Malaysia', 'Pos Malaysia returned a tracking error');
     if (rawEvent.type !== 'Valid') throw new SchemaError('Pos Malaysia', 'Pos Malaysia returned an unknown scan type');
     const summary = clean(rawEvent.process_summary, 200);
-    const description = clean(rawEvent.process, 500) || summary;
-    if (!description) throw new SchemaError('Pos Malaysia', 'Pos Malaysia returned a scan with no status');
+    const wording = clean(rawEvent.process, 500) || summary;
+    if (!wording) throw new SchemaError('Pos Malaysia', 'Pos Malaysia returned a scan with no status');
+    // Why a delivery failed, beside the scan's own words.
+    const reason = clean(rawEvent.reason, 200).replace(/[()]/g, '');
+    const description = /[\p{L}\d]/u.test(reason) && reason !== wording ? `${wording} (${reason})` : wording;
     if (rawEvent.date != null && typeof rawEvent.date !== 'string') throw new SchemaError('Pos Malaysia', 'Pos Malaysia returned an invalid scan clock');
     const clock = clean(rawEvent.date, 100);
     const time = domestic ? parsedTime(clock) : null;
@@ -105,9 +117,8 @@ export function parsePosMalaysiaTrackingResponse(payload: unknown, trackingNumbe
     parsed.push({
       event: {
         ...(time ? { time: time.iso } : local ? { local_time: local } : clock ? { provider_time_text: clock } : {}),
-        // Offices are Pos Malaysia facility names (hubs, kiosks), kept coarse.
-        // Sender/recipient blocks travel alongside the item but are deliberately
-        // never retained; proof-of-delivery links and image fields are dropped.
+        // Offices are Pos Malaysia facility names (hubs, kiosks). The sender's
+        // block, phone numbers and proof-of-delivery links are not read.
         location,
         description,
         ...(classified ? { stage: classified.stage } : {}),
@@ -140,6 +151,7 @@ export function parsePosMalaysiaTrackingResponse(payload: unknown, trackingNumbe
       ...(latestIsDelivered && events[0]?.local_time ? { last_update_local: events[0].local_time } : {}),
       expected_delivery: null,
       ...(domestic ? { timezone: 'Asia/Kuala_Lumpur' } : {}),
+      ...(address ? { receiver_address: address } : {}),
       events,
     };
   }
@@ -153,6 +165,7 @@ export function parsePosMalaysiaTrackingResponse(payload: unknown, trackingNumbe
     ...(latest.event.local_time ? { last_update_local: latest.event.local_time } : {}),
     expected_delivery: null,
     ...(domestic ? { timezone: 'Asia/Kuala_Lumpur' } : {}),
+    ...(address ? { receiver_address: address } : {}),
     events,
   };
 }

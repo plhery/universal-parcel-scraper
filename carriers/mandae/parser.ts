@@ -17,6 +17,15 @@ const STATE = /^[A-Za-z]{1,40}$/;
 const ARRIVAL = /^(\d{4}-\d{2}-\d{2})T00:00:00(?:\.0+)?(?:Z|[+-]\d{2}:\d{2})$/;
 // The scan that hands the parcel over names the partner carrier and its code for it.
 const POSTED = /\bpostada via .{1,60}? com o código ([A-Z0-9-]{4,40})\.?\s*$/i;
+// Mandaê's stock sentences, which say again what the scan's title says or name the partner's code.
+const STOCK = [
+  /Muito bem! Sua entrega foi realizada e esperamos que goste do seu produto\./i,
+  /Sua encomenda já está a caminho do seu endereço e em breve será entregue\. Fique atento e aproveite sua compra! =\)/i,
+  /Sua encomenda está sendo transferida de unidade de distribuição\.?/i,
+  /Sua encomenda foi encaminhada para uma unidade da transportadora\.?/i,
+  /Sua encomenda foi processada na unidade da transportadora\. Acompanhe as próximas atualizações\./i,
+  /^.*\bpostada via .{1,60}? com o código [A-Z0-9-]{4,40}\.?/i,
+];
 // States whose stage no scan carries: the parcel's end or a problem with it.
 const STATE_DECIDES = new Set<Stage>(['delivered', 'returned', 'exception', 'ready_for_pickup']);
 
@@ -36,17 +45,31 @@ function text(row: Record<string, unknown>, key: string, maxLength: number): str
 
 interface Scan { event: CarrierEvent; timestamp: number; partnerCode?: string }
 
+/** What the sentence beside a title adds to it: the partner carrier's own words, without Mandaê's stock ones. */
+function partnerNote(sentence: string): string {
+  return clean(STOCK.reduce((note, stock) => note.replace(stock, ' '), sentence), 300);
+}
+
 function scanOf(row: unknown): Scan {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Mandaê returned an invalid scan');
-  const description = text(row, 'descricao', 200);
-  if (!description) throw new SchemaError(PROVIDER, 'Mandaê returned a scan without a title');
+  const title = text(row, 'descricao', 200);
+  if (!title) throw new SchemaError(PROVIDER, 'Mandaê returned a scan without a title');
   const time = explicitOffsetTime(text(row, 'dataHora', 40));
   if (!time) throw new SchemaError(PROVIDER, 'Mandaê returned an invalid scan time');
-  const partnerCode = POSTED.exec(text(row, 'complemento', 500))?.[1]?.toUpperCase().replaceAll('-', '');
-  const staged = mandaeStage(description);
+  const sentence = text(row, 'complemento', 500);
+  const partnerCode = POSTED.exec(sentence)?.[1]?.toUpperCase().replaceAll('-', '');
+  const staged = mandaeStage(title);
+  const note = partnerNote(sentence);
+  const noted = note ? `${title} (${note})` : title;
   // Some scans carry milliseconds; the second is what other sources give for the same scan.
   return {
-    event: { time: time.iso.replace(/\.\d+(?=[+-]|Z$)/, ''), description, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) },
+    event: {
+      time: time.iso.replace(/\.\d+(?=[+-]|Z$)/, ''),
+      // A title no rule reads stays alone, so that it is still read as the title it is.
+      description: staged ? noted : title,
+      ...(note && !staged ? { original_description: noted } : {}),
+      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    },
     timestamp: Math.floor(time.timestamp / 1000) * 1000,
     ...(partnerCode ? { partnerCode } : {}),
   };
@@ -56,8 +79,8 @@ function scanOf(row: unknown): Scan {
  * The reply of `GET rastreae.api.mandae.com.br/v2/rastreamentos/{code}`, which Rastreaê's result
  * page makes once AWS WAF's check passes: the order's state, its milestones and `historico`, the
  * scans with their offsets. Asked by the partner carrier's code, it answers with Mandaê's record,
- * whose own code becomes the canonical number. The sentences beside each scan title, the
- * milestones and the partner's name are not read.
+ * whose own code becomes the canonical number. What the sentence beside a scan title adds to it
+ * follows the title in brackets; the milestones and the partner's name are not read.
  */
 export function parseMandae(payload: unknown, rawNumber: string): CarrierResult {
   const number = normalizeMandaeNumber(rawNumber);

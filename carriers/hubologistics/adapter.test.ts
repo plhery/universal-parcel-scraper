@@ -4,7 +4,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording, statusGapNote } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, HUBO_API, HuboTracker, huboLookupUrl } from './adapter.js';
-import { huboDestination, normalizeHuboNumber, parseHubo } from './parser.js';
+import { huboCountry, normalizeHuboNumber, parseHubo } from './parser.js';
 import { statusMap } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
 import statuses from './statuses.json' with { type: 'json' };
@@ -39,11 +39,11 @@ describe('HUBO Logistics tracking lookup', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'hubologistics', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads the delivered sample newest first on China\'s clock, without staff, pictures or the warehouse street', () => {
+  it('reads the delivered sample newest first on China\'s clock, with the warehouse address and without staff or pictures', () => {
     const result = parseHubo(json('delivered'), NUMBER, READ_AT);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '货物已签收', last_update: '2024-04-24T14:02:39+08:00', last_update_local: '2024-04-24T14:02:39',
-      expected_delivery: null, destination_country: 'US', receiver_address: 'Fontana, CA', service_name: '亚马逊直送-普船统配-LA', weight_kg: 3 });
+      expected_delivery: null, destination_country: 'US', receiver_address: '100 Example Ave, Fontana, CA 92337', service_name: '亚马逊直送-普船统配-LA', weight_kg: 3 });
     const events = result.events!;
     expect(events.map((event) => [event.provider_code ?? null, event.stage ?? null])).toEqual([
       ['1009', 'delivered'], [null, 'in_transit'], [null, null], [null, 'in_transit'], [null, 'in_transit'], [null, 'in_transit'],
@@ -54,13 +54,13 @@ describe('HUBO Logistics tracking lookup', () => {
     expect(events[2]!.description).toBe('预约当地4.23号提柜');
     expect(events[8]!.description).toBe('国内报关已放行，ETD：4.04 ETA：4.19。船名航次：EVER FUTURE 1110-020E');
     expect(events.every((event) => event.time_zone_basis === 'carrier' && !event.location)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Example|92337|aliyuncs|annex|createBy|LAX9/);
+    expect(JSON.stringify(result)).not.toMatch(/aliyuncs|annex|createBy|LAX9/);
   });
 
   it('reads the newer rows\' places, passes over notices and keeps a partner\'s copied row on its own clock', () => {
     const result = parseHubo(json('in-transit'), LIVE, READ_AT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: '此柜更新ETA：12.05，实际到港以船司官网显示为准',
-      last_update: '2026-11-27T11:16:27+08:00', destination_country: 'US', receiver_address: 'Chino, CA', service_name: '海派-19日提', weight_kg: 1259 });
+      last_update: '2026-11-27T11:16:27+08:00', destination_country: 'US', receiver_address: 'Chino CA 91708 100 Example Ave', service_name: '海派-19日提', weight_kg: 1259 });
     const events = result.events!;
     expect(events.map((event) => [event.provider_code ?? null, event.location ?? null, event.stage ?? null])).toEqual([
       ['1990', 'Long Beach, US', null], ['1310', '深圳, CN', 'in_transit'], ['1990', '深圳, CN', null], ['1250', '深圳, CN', 'in_transit'],
@@ -75,12 +75,12 @@ describe('HUBO Logistics tracking lookup', () => {
       time_zone_basis: 'place', location: 'London, GB' });
   });
 
-  it('leaves a row the zone would date after the lookup its wall clock alone, and mobile numbers out of the text', () => {
+  it('leaves a row the zone would date after the lookup its wall clock alone, and keeps a contact number in the text', () => {
     const early = parseHubo(json('in-transit'), LIVE, Date.parse('2026-11-27T03:00:00Z'));
     expect(early.events![0]).not.toHaveProperty('time');
     expect(early).toMatchObject({ last_update: null, last_update_local: '2026-11-27T11:16:27' });
     const phoned = withRows(json('delivered'), (row, index) => (index === 1 ? { ...row, routingCnContent: '已提柜，联系13800000000' } : row));
-    expect(parseHubo(phoned, NUMBER, READ_AT).events![1]!.description).toBe('已提柜，联系');
+    expect(parseHubo(phoned, NUMBER, READ_AT).events![1]!.description).toBe('已提柜，联系13800000000');
   });
 
   it('refuses another order\'s reply or row', () => {
@@ -113,11 +113,14 @@ describe('HUBO Logistics tracking lookup', () => {
     await expect(lookup('', { status: 429, headers: { 'retry-after': '7' } })).rejects.toMatchObject({ kind: 'rate_limited' });
   });
 
-  it('keeps a US destination\'s town and state, not its street or ZIP code', () => {
-    expect(huboDestination('11263 Oleander Ave, Fontana, CA 92337')).toEqual({ country: 'US', town: 'Fontana, CA' });
-    expect(huboDestination('Chino CA 91708 6720 Kimball Ave')).toEqual({ country: 'US', town: 'Chino, CA' });
-    expect(huboDestination('Long Kimball Avenue Road Chino CA 91708')).toEqual({ country: 'US', town: '' });
-    expect(huboDestination('2 Example Way, Peterborough PE2 9EN')).toBeNull();
+  it('keeps another country\'s warehouse address, with a destination country only for a US one', () => {
+    for (const address of ['100 Example Ave, Fontana, CA 92337', 'Chino CA 91708 100 Example Ave', 'Long Example Avenue Road Chino CA 91708']) {
+      expect(huboCountry(address), address).toBe('US');
+    }
+    const delivered = json('delivered');
+    const british = parseHubo({ ...delivered, data: { ...delivered.data!, destAddress: '2 Example Way, Example Town ZZ9 9ZZ' } }, NUMBER, READ_AT);
+    expect(british.receiver_address).toBe('2 Example Way, Example Town ZZ9 9ZZ');
+    expect(british).not.toHaveProperty('destination_country');
   });
 
   it('accepts letters and digits only, without a request', async () => {

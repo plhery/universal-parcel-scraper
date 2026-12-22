@@ -24,8 +24,8 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
   they read, and the rest keep no stage.
 - Rows a partner abroad writes can come on its clock, which the record does not name, so every row keeps its wall
   clock.
-- The site's tracking page also shows the recipient's name, the piece count, the weight and the shipper's
-  reference; none is read.
+- The site's tracking page also shows the piece count, the weight and the shipper's reference; none is
+  read.
 - The site serves no HTTPS, so its links use plain HTTP and the weekly canary lists the carrier instead of
   probing it.
 

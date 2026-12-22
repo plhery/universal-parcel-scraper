@@ -70,7 +70,7 @@ function sortKey(event: CarrierEvent): number {
     : DateTime.fromISO(event.local_time as string, { zone: 'UTC' }).toMillis();
 }
 
-function projectRow(row: Record<string, unknown>): { key: string; event: CarrierEvent } {
+function projectRow(row: Record<string, unknown>): { key: string; event: CarrierEvent; pickup: boolean } {
   const code = text(row, 'eventCode', 32).toUpperCase();
   if (code && !CODE.test(code)) throw new SchemaError(PROVIDER, 'PDN Express returned an invalid scan code');
   const label = isRecord(row.statusCodeConfig) ? text(row.statusCodeConfig, 'lanName', 120) : '';
@@ -78,8 +78,7 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
   const description = text(row, 'eventDesc') || label;
   if (!description) throw new SchemaError(PROVIDER, 'PDN Express returned a scan without wording');
   const when = scanClock(row);
-  // A pickup point's scan names the point; the page shows its details only for the delivery postcode.
-  const location = row.pickupSite ? '' : text(row, 'eventLocation', 120);
+  const location = text(row, 'eventLocation', 120);
   const staged = pdnExpressStage(code, description);
   const event: CarrierEvent = {
     ...when,
@@ -88,7 +87,14 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([when, code, description, location]), event };
+  return { key: JSON.stringify([when, code, description, location]), event, pickup: Boolean(row.pickupSite) };
+}
+
+/** The point where the parcel waits, or where the recipient collected it: a pickup point's scan names it as its place. */
+function pickupPoint(events: readonly CarrierEvent[], points: ReadonlySet<CarrierEvent>): string {
+  const staged = events.filter((event) => event.stage);
+  const waiting = staged[0]?.stage === 'delivered' ? staged[1] : staged[0];
+  return waiting?.stage === 'ready_for_pickup' && points.has(waiting) ? waiting.location ?? '' : '';
 }
 
 /**
@@ -124,12 +130,14 @@ export function parsePdnExpress(payload: unknown, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const points = new Set<CarrierEvent>();
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'PDN Express returned an invalid scan');
     const scan = projectRow(row);
     if (seen.has(scan.key)) continue;
     seen.add(scan.key);
     events.push(scan.event);
+    if (scan.pickup) points.add(scan.event);
   }
   // Newest first, as the reply and the page list them; an oldest-first reply is turned round.
   const newestFirst = sortKey(events[0]!) < sortKey(events.at(-1)!) ? events.reverse() : events;
@@ -139,6 +147,7 @@ export function parsePdnExpress(payload: unknown, raw: string): CarrierResult {
   const stage = current?.stage as Stage | undefined;
   const delivered = stage === 'delivered' && typeof current!.time === 'string' ? current!.time : null;
   const country = countryCode(destination);
+  const point = pickupPoint(newestFirst, points);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -147,6 +156,7 @@ export function parsePdnExpress(payload: unknown, raw: string): CarrierResult {
     ...(typeof newest.local_time === 'string' ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...(point ? { pickup_point: point } : {}),
     ...(country ? { destination_country: country } : destination ? { destination_country_name: destination } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),

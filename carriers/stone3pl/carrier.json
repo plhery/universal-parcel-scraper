@@ -56,11 +56,10 @@
       "origin_country",
       "service_name",
       "delivery_tracking_number",
-      "delivery_partner"
-    ],
-    "discarded": [
+      "delivery_partner",
       "contact_details"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "location",

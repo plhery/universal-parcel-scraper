@@ -60,7 +60,8 @@
       "location",
       "eta",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "delivery_comments"
     ],
     "discarded": [
       "sender_name",
@@ -71,7 +72,6 @@
       "volume",
       "parcel_count",
       "progress_rail",
-      "delivery_comments",
       "customer_messages"
     ],
     "unavailable": [

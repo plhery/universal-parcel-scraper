@@ -24,11 +24,15 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['Delivered', 'delivered'],
 ].map(([wording, stage]) => [normalizeStatusWording(wording!), stage as Stage]));
 
+const UNREAD_NOTE = 'An unfamiliar or ambiguous update establishes no new stage.';
+
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => STAGES.get(normalizeStatusWording(wording)),
   gaps: [
     { wording: 'final-mile information received', note: 'Pre-advice for the delivery leg does not end existing custody.' },
     { wording: 'delivery expected today', note: 'An expectation alone does not establish a delivery round.' },
-    { wording: 'tracking update', note: 'An unfamiliar or ambiguous update establishes no new stage.' },
+    { wording: 'tracking update', note: UNREAD_NOTE },
   ],
+  // The label followed by the portal's own words in brackets.
+  gapNote: (_code, wording) => (wording.startsWith('tracking update (') ? UNREAD_NOTE : undefined),
 };

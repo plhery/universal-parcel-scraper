@@ -63,14 +63,14 @@
       "provider_code",
       "failed_delivery_reason",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "origin",
       "destination",
       "sender_name",
-      "recipient_name",
-      "recipient_address",
       "recipient_contact",
       "order_contents",
       "weight",

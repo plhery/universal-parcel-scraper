@@ -6,7 +6,7 @@ import { collectByDay, lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { firstOccurrence } from '../../core/time/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { hasSeveralClocks, mainZone } from '../../places/zones.js';
 import { classifyCorreiosScan } from './status.js';
@@ -95,7 +95,7 @@ function pickupPoint(rows: readonly unknown[]): string {
   const street = road ? [road, clean(address.numero, 20)].filter(Boolean).join(', ') : '';
   const complement = road ? clean(address.complemento, 80) : '';
   const place = [[street, complement].filter(Boolean).join(' - '), clean(address.bairro, 100),
-    [clean(address.cidade, 100), clean(address.uf, 8)].filter(Boolean).join(' - ')].filter(Boolean).join(', ');
+    [clean(address.cidade, 100), clean(address.uf, 8)].filter(Boolean).join(' - '), cleanScalar(address.codigoPostal, 12)].filter(Boolean).join(', ');
   return [name, place].filter(Boolean).join('\n');
 }
 
@@ -214,6 +214,7 @@ export function parseCorreios(payload: unknown, number: string, requestBound = f
   // The single-object response is newest first. Keep unresolved clocks there.
   const latest = events[0]!;
   const mapped = classifyCorreiosScan(latest.provider_code ?? '', latest.description ?? '');
+  const recipient = payload.eventos.map(row => (isRecord(row) ? clean(row.destinatario, 160) : '')).find(name => /\p{L}/u.test(name));
   const service = isRecord(payload.tipoPostal) ? clean(payload.tipoPostal.categoria, 80) : '';
   const status = latest.stage === 'registered' ? 'pending'
     : mapped?.status ?? (latest.stage ? languageStageStatus(latest.stage as Stage) : 'unknown');
@@ -224,6 +225,6 @@ export function parseCorreios(payload: unknown, number: string, requestBound = f
   return { status, ...(latest.stage ? { current_stage: latest.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
     expected_delivery: expectedDay(payload, latest.stage), ...(mapped?.status === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
-    ...(signer ? { signed_by: signer } : {}), ...(pickup ? { pickup_point: pickup } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}), ...(signer ? { signed_by: signer } : {}), ...(pickup ? { pickup_point: pickup } : {}),
     ...collectByDay(latest.stage, limit), ...(service ? { service_name: service } : {}), events: events.slice(0, 100) };
 }

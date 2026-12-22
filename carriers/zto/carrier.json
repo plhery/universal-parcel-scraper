@@ -47,12 +47,14 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "recipient_name",
+      "phone_numbers",
+      "signatory",
+      "pickup_point"
     ],
     "discarded": [
-      "recipient_name",
-      "recipient_address",
-      "phone_numbers"
+      "recipient_address"
     ],
     "unavailable": []
   },

@@ -134,6 +134,27 @@ function utapiClock(event: JsonObject): { time?: string; local_time?: string } |
   return instant ? { time: instant } : { local_time: wall.toISO({ includeOffset: false, suppressMilliseconds: true }) };
 }
 
+/** A delivery's words, which can say where the parcel was left or who signed; the bare word reads "Delivered". */
+function deliveryWords(description: string): string {
+  return /^delivered\.?$/i.test(description) ? 'Delivered' : description;
+}
+
+/** Who signed for the parcel, when the delivery's words name them. */
+function signerIn(events: readonly CarrierEvent[], summary: string): Pick<CarrierResult, 'signed_by'> {
+  const words = [events.find((event) => event.stage === 'delivered')?.description ?? '', summary];
+  const signer = words.map((text) => /\bsigned(?: for)? by:?\s+(.+)$/i.exec(text)?.[1]?.trim()).find(Boolean);
+  return signer ? { signed_by: signer.slice(0, 120) } : {};
+}
+
+/** The delivery address of a UTAPI shipment, once it gives more than the town or country. */
+function utapiRecipient(destination: unknown): Pick<CarrierResult, 'receiver_address'> {
+  const place = isRecord(destination) && isRecord(destination.address) ? destination.address : {};
+  const street = clean(place.streetAddress, 200);
+  const postcode = clean(place.postalCode, 32);
+  if (!street && !postcode) return {};
+  return { receiver_address: [street, [postcode, clean(place.addressLocality, 160)].filter(Boolean).join(' ')].filter(Boolean).join('\n') };
+}
+
 /** The locality, then the country unless the locality already ends with it ("Hebron, KY, US"). */
 function utapiLocation(place: JsonObject): string {
   const locality = clean(place.addressLocality, 160);
@@ -160,7 +181,7 @@ export function parseDHLEcommerceResponse(payload: unknown): CarrierResult {
     if (!clock || !description) return [];
     const place = address(event);
     const stage = stageFor(event);
-    return [{ ...clock, description: stage === 'delivered' ? 'Delivered' : description, location: utapiLocation(place), stage }];
+    return [{ ...clock, description: stage === 'delivered' ? deliveryWords(description) : description, location: utapiLocation(place), stage }];
   });
   // UTAPI lists scans newest first. Its order stands unless every scan has an instant.
   if (events.every((event) => event.time)) events.sort((left, right) => right.time!.localeCompare(left.time!));
@@ -176,13 +197,15 @@ export function parseDHLEcommerceResponse(payload: unknown): CarrierResult {
   const deliveredAt = stage === 'delivered' ? current?.time : null;
   return {
     status: statusFor(stage), current_stage: stage,
-    last_status_text: stage === 'delivered' ? 'Delivered' : clean(shipment.status.description),
+    last_status_text: stage === 'delivered' ? deliveryWords(clean(shipment.status.description)) : clean(shipment.status.description),
     last_update: current?.time ?? null,
     ...(current?.local_time ? { last_update_local: current.local_time } : {}),
     expected_delivery: !['delivered', 'returned'].includes(stage) && /^\d{4}-\d{2}-\d{2}$/.test(expected)
       && DateTime.fromISO(expected).isValid ? expected : null,
     timezone: 'UTC', events,
     ...(sender ? { sender_name: sender } : {}),
+    ...utapiRecipient(shipment.destination),
+    ...(stage === 'delivered' ? signerIn(events, clean(shipment.status.description)) : {}),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
   };
 }
@@ -395,7 +418,7 @@ export function parseDHLEcommerceWebtrackResponse(payload: unknown, trackingNumb
     // with the time of each request: an echo of the status, not a scan.
     if (description.toUpperCase() === 'EN ROUTE' && !location) continue;
     const stage = stageFor({ description });
-    const scan: CarrierEvent = { ...clock, description: stage === 'delivered' ? 'Delivered' : description, location, stage };
+    const scan: CarrierEvent = { ...clock, description: stage === 'delivered' ? deliveryWords(description) : description, location, stage };
     // Webtrack can list one scan twice, under one id with two spellings of its place
     // ("Town, AU" and "Town, City, AU"), or with the country alone or no place on its local
     // clock ("UNITED STATES" at LT) beside the town on a zone's ("Town, ST, US" at ET), where
@@ -423,6 +446,9 @@ export function parseDHLEcommerceWebtrackResponse(payload: unknown, trackingNumb
   }
   const expected = clean(shipment.estimatedDeliveryDate, 32);
   const sender = clean(isRecord(shipment.sender) ? shipment.sender.name : null, 200);
+  const recipient = isRecord(shipment.recipient) ? shipment.recipient : {};
+  const receiver = clean(recipient.name, 160);
+  const receiverAddress = clean(recipient.address, 300);
   const service = clean(shipment.productName, 80);
   const weight = webtrackWeight(shipment.weight);
   // The partner is named from the label onwards; it is reported once it has the parcel,
@@ -432,12 +458,16 @@ export function parseDHLEcommerceWebtrackResponse(payload: unknown, trackingNumb
   const partnerNumber = clean(shipment.deliveryConfirmationNumber, 40).toUpperCase().replace(/[\s.-]/g, '');
   return {
     status: statusFor(stage), current_stage: stage,
-    last_status_text: stage === 'delivered' ? 'Delivered' : summary,
+    // The summary of a delivery is the bare word; its scan says where it was left or who signed.
+    last_status_text: stage === 'delivered' ? deliveryWords(events[0]?.stage === 'delivered' ? events[0].description! : summary) : summary,
     last_update: events.find((event) => event.time)?.time ?? null,
     expected_delivery: !['delivered', 'returned'].includes(stage) && /^\d{4}-\d{2}-\d{2}$/.test(expected)
       && DateTime.fromISO(expected).isValid ? expected : null,
     timezone: 'UTC', events,
     ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(receiverAddress ? { receiver_address: receiverAddress } : {}),
+    ...(stage === 'delivered' ? signerIn(events, summary) : {}),
     ...(service ? { service_name: service } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),
     ...(partner ? { delivery_carrier: partner } : {}),

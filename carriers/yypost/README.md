@@ -12,8 +12,8 @@ CN.
    adapter sends the same request: `method=track`, `param` set to `{"sp":"","nums":[…]}` and
    `key` set to the Base64 of that text's MD5 in hexadecimal, as JSONP (`callbackparam`). It
    reads the reply in that callback, or bare. The platform's host answers plain HTTP only: its
-   certificate is not for that name. DayOne's and Intel-Valley's trackers run on the same
-   platform, and [rtb56.ts](rtb56.ts) holds what the three adapters share.
+   certificate is not for that name. Many forwarders' trackers run on the same platform, and
+   [rtb56.ts](rtb56.ts) holds what their adapters share.
 2. `retry`: one more read when the first fails to connect or hangs. The first gets half of the
    budget.
 
@@ -44,8 +44,12 @@ CN.
 - The tracker's unknown-number answer is a not-found. Its "Parameter error" is a schema
   failure and any other refusal is inconclusive. Redirects, 404s and browser checks are never
   read as a missing parcel.
-- `signatory_name` becomes `signed_by` once the parcel is delivered. The merchant's order
-  reference and the proof-of-delivery link are not read.
+- `signatory_name` becomes `signed_by` once the parcel is delivered, or else whoever the
+  delivery's own words name, as "signed by" and a name or the neighbour J&T Express Germany's
+  delivery gives. The words stay as the tracker writes them, and the stage is read without the
+  name. The merchant's order reference and the proof-of-delivery link are not read.
+- A place keeps its postcode, as a part of its own after the town: "LOS ANGELES, CA 90001" is
+  "LOS ANGELES, CA, 90001".
 
 ## Numbers
 

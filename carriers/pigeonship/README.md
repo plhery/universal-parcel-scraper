@@ -9,9 +9,9 @@ recipient's link opens `admin.pigeonship.com/shipping/tracking/package/<number>/
 
 `direct` reads that page with no session, token or browser. The server renders the order into the
 page's script: its status code and label, a delivered flag, a due time with its offset, the
-recipient's name, the map's points and the other stops on the driver's route. Only the code, the
-label, the flag and the due time are read, after the page's "Tracking number" line matches the
-requested number.
+recipient's name, the map's points and the other stops on the driver's route. The code, the label,
+the flag, the due time and the recipient's name are read, after the page's "Tracking number" line
+matches the requested number; the map's points and the other stops are not.
 
 The page shows "Delivered" for code 64 and "In transit" for every other code, so only the codes
 seen are staged and an unseen one leaves the stage unknown. The flag or code 64 makes a delivery.

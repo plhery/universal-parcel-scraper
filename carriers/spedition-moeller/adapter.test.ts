@@ -51,3 +51,14 @@ it('posts the whole barcode and honors a verification response without retrying'
   await expect(instance.track({ number: '1234' })).rejects.toThrow(InvalidInputError);
   expect(fetcher).toHaveBeenCalledTimes(2);
 });
+
+it('keeps a scan that names who signed and hides the words of one that holds a code', () => {
+  const worded = (text: string) => {
+    const reply = structuredClone(delivered);
+    for (const row of reply.tracking.shipments[0]!.timeline) if (row.code === 'CS_90_4') row.text = text;
+    return parseTracking(reply, reference).events?.[0];
+  };
+  expect(worded('Zustellung erfolgt, unterschrieben von Erika Beispiel'))
+    .toMatchObject({ description: 'Zustellung erfolgt, unterschrieben von Erika Beispiel', stage: 'delivered' });
+  expect(worded('Zustellung erfolgt, Abholcode 1234')).not.toHaveProperty('description');
+});

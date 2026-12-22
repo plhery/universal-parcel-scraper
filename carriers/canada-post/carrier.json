@@ -56,13 +56,13 @@
       "location",
       "delivered_at",
       "sender_name",
-      "service_name"
+      "service_name",
+      "recipient details",
+      "signatures"
     ],
     "discarded": [
       "delivery options",
-      "recipient details",
       "postal addresses",
-      "signatures",
       "delivery images"
     ],
     "unavailable": []

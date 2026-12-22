@@ -33,7 +33,8 @@ digits and YQ.
   network's in that network's wording. A scan is staged by its code, as recorded in
   [statuses.json](statuses.json), then by the shared rules.
 - The delivering network's scans open with their place and postcode and close with a sentence
-  after an arrow that repeats both. Only the wording between them is kept.
+  after an arrow that repeats both. The status between them is the scan's wording, and the text
+  with the sentence its `original_description`.
 - Abroad, the tracker adds rows of its own without a code or place: "到达" (arrived) or "离开"
   (left) followed by its facility template, "【地区 城市】" (region, town), left unfilled. The
   template is dropped and the rows are staged by their wording. Its flight's departure and
@@ -43,8 +44,8 @@ digits and YQ.
   completed") tried no door, so it is in transit, as on JS Express.
 - `channel_hawbcode`, the delivering network's number, becomes `delivery_tracking_number`.
   Nothing in the reply names that network.
-- The signatory is read once the parcel is delivered. The merchant's order reference and the
-  proof-of-delivery link are not read.
+- Who signed is `signed_by` once the parcel is delivered, and places keep their postcodes. The
+  merchant's order reference and the proof-of-delivery link are not read.
 
 ## Limitations
 

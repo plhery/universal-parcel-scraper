@@ -42,8 +42,10 @@ Anonymous: no key, cookie, `Origin` or browser.
 - Whether a reply comes in its full or its limited view does not change what is read. The
   recipient's name is `receiver_name`. The service writes the recipient as one record joined by
   tildes, with the name and country, postcode, town, street, a blank and an email address; its
-  street, postcode and town are `receiver_address`. The sender, the email address, references,
-  remarks and the handheld's coordinates in the reply are not read.
+  street, postcode and town are `receiver_address`. A scan that moves the parcel keeps its remark
+  after its wording, in brackets, and a delivery's "Received by" names who took the parcel
+  (`signed_by`). The sender, the email address, references, the remarks of payment and notice
+  steps and the handheld's coordinates in the reply are not read.
 - Recognition asks the same service. Detection offers SPS only for fourteen digits starting
   `703`, at low confidence.
 

@@ -43,7 +43,7 @@ describe('Skroutz Last Mile HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered history at Greece’s offset, newest first, without the delivery notes', () => {
+  it('reads a delivered history at Greece’s offset, newest first, with who took the parcel', () => {
     const result = parseSkroutz(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-05-12T16:42:05.520+03:00', delivered_at: '2026-05-12T16:42:05.520+03:00',
@@ -63,7 +63,10 @@ describe('Skroutz Last Mile HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && event.local_time === undefined && event.location === undefined))
       .toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Sample Recipient|10\.1234|20\.6543|Crew pickup|synthetic\.realtime|000000-0000001|SAMPLE_HIDDEN/);
+    expect(result.signed_by).toBe('Sample Recipient');
+    expect(parseSkroutz(changed('delivered', (body) => { for (const row of body.trackingDetails) row.notes = null; }), DELIVERED))
+      .not.toHaveProperty('signed_by');
+    expect(JSON.stringify(result)).not.toMatch(/delivered_at_customer|10\.1234|20\.6543|Crew pickup|synthetic\.realtime|000000-0000001|SAMPLE_HIDDEN/);
   });
 
   it('reads a parcel on its way with the day planned for it, at a partner courier’s hub and then its own', () => {

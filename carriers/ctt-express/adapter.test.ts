@@ -30,6 +30,11 @@ describe('CTT Express direct tracking', () => {
     expect(result.international_tracking_number).toBeUndefined();
     expect(result.events?.every((event) => !event.location)).toBe(true);
     expect(JSON.stringify(result)).not.toContain('PRIVATE_SYNTHETIC');
+    // The delivery's note and the reason of the failed round follow the labels.
+    expect(result.events?.[4]).toMatchObject({ description: 'En reparto (Dejar en portería)', provider_code: '1500' });
+    expect(result.events?.[3]).toMatchObject({ description: 'Incidencia en el reparto (Destinatario ausente)', provider_code: '1600' });
+    expect(result.receiver_address).toBe('CALLE EJEMPLO 1, Destination Example');
+    expect(result.receiver_name).toBeUndefined();
     for (const row of statuses.entries) expect(classifyCttExpressStatus(row.code, '', row.wording)?.stage, row.wording).toBe(row.stage);
     expect(classifyCttExpressStatus('constructor')).toBeUndefined();
   });
@@ -356,7 +361,7 @@ describe('CTT Express direct tracking', () => {
     const [first] = payload.data.shipping_history.events;
     const scan = (code: string, description: string, event_date: string) => ({ ...first!, code, description, event_date, detail: {} });
     const caseRow = { type: 'MANAGEMENTS', source: 'CASE_V1', code: '71_INAT', description: 'Cambio nueva fecha de entrega', event_date: '2026-01-03T09:00:00Z',
-      detail: { incident_type_code: '50_INCT', delivery_date: '2026-01-06', recipient_name: 'PRIVATE_SYNTHETIC_NAME', recipient_phones: ['PRIVATE_SYNTHETIC_PHONE'] } };
+      detail: { incident_type_code: '50_INCT', delivery_date: '2026-01-06', recipient_name: 'Jane Example', recipient_phones: ['PRIVATE_SYNTHETIC_PHONE'] } };
     payload.data.shipping_history.events = [scan('0000', 'Pendiente de recepción en CTT Express', '2026-01-01T10:00:00Z'),
       scan('0500', 'Recogido', '2026-01-01T12:00:00Z'), scan('3900', 'En tránsito internacional. Pendiente de recepción en CTT Express', '2026-01-02T08:00:00Z'),
       scan('1500', 'En reparto', '2026-01-03T08:00:00Z'), scan('1600', 'Incidencia en el reparto', '2026-01-03T12:00:00Z'), caseRow,
@@ -368,8 +373,9 @@ describe('CTT Express direct tracking', () => {
     expect(deliveryHandoff('ctt-express', NUMBER, held)).toEqual({ carrier: 'ctt', number: 'RR123456785PT', basis: 'partner' });
     expect(held.events?.map((event) => [event.provider_code, event.stage])).toEqual([['1700', 'exception'], ['1600', 'exception'],
       ['1500', 'out_for_delivery'], ['3900', 'registered'], ['0500', 'accepted'], ['0000', 'registered']]);
+    expect(held.receiver_name).toBe('Jane Example');
     expect(JSON.stringify(held)).not.toContain('PRIVATE_SYNTHETIC');
-    payload.data.shipping_history.events.push(scan('2400', 'Nuevo reparto', '2026-01-05T08:00:00Z') as never);
+    payload.data.shipping_history.events.push(scan('2400', 'Nuevo reparto', '2026-01-05T08:00:00Z'));
     // A new round planned: the parcel waits at the depot for it.
     expect(parseCttExpress(payload, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', expected_delivery: '2026-01-06' });
     // Another post's number names no CTT Portugal leg.
@@ -381,7 +387,7 @@ describe('CTT Express direct tracking', () => {
       const result = parseCttExpress(payload, NUMBER);
       expect([result.international_tracking_number, result.delivery_carrier, result.delivery_tracking_number]).toEqual([undefined, undefined, undefined]);
     }
-    payload.data.shipping_history.events.push(scan('2700', 'Devuelto a remitente', '2026-01-08T08:00:00Z') as never);
+    payload.data.shipping_history.events.push(scan('2700', 'Devuelto a remitente', '2026-01-08T08:00:00Z'));
     expect(parseCttExpress(payload, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null });
     payload.data.shipping_history.events = [caseRow] as never;
     expect(() => parseCttExpress(payload, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
@@ -413,8 +419,10 @@ describe('CTT Express direct tracking', () => {
     // The type decides without its text, and its short name stands in for the text.
     expect(read({ incident_type_code: '2_INCT' }).events?.[0]).toMatchObject({ description: 'Incidencia en el reparto', stage: 'failed_attempt' });
     expect(read({ incident_type_code: '1_INCT', incident_type_name: 'Dirección incorrecta' }).last_status_text).toBe('Incidencia en el reparto: Dirección incorrecta');
-    // No reason, a text without its type, or one the carrier leaves unfinished.
-    for (const detail of [{}, { incident_type_desc: 'Texto sin tipo' }, incident('31_INCT', 'Envío demorado por…')]) {
+    // A text without its type follows the label in brackets.
+    expect(read({ incident_type_desc: 'Texto sin tipo' }).events?.[0]).toMatchObject({ description: 'Incidencia en el reparto (Texto sin tipo)', stage: 'exception' });
+    // No reason, or one the carrier leaves unfinished.
+    for (const detail of [{}, incident('31_INCT', 'Envío demorado por…')]) {
       expect(read(detail).events?.[0]).toMatchObject({ description: 'Incidencia en el reparto', stage: 'exception' });
     }
   });

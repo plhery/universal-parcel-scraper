@@ -26,7 +26,7 @@ const SCANS: Readonly<Record<string, Stage>> = {
   PDC: 'delivered',
 };
 
-/** The wording of each mapped code, without the person it names; used when a row comes without one. */
+/** The wording of each mapped code, without any person; used when a row comes without one. */
 const LABELS: Readonly<Record<string, string>> = {
   SWB: 'Documentación De Servicios Web',
   WBK: 'Documentación En Línea',
@@ -77,12 +77,12 @@ export function paquetexpressHidden(code: string): boolean {
   return Object.hasOwn(HIDDEN, code);
 }
 
-/** Whether the map knows a code, so its wording keeps everything before the person it names. */
+/** Whether the map knows a code, so that its wording does not decide the stage. */
 export function paquetexpressKnown(code: string): boolean {
   return Object.hasOwn(LABELS, code);
 }
 
-/** The wording of a known code without the person it names, if the map has one. */
+/** The wording of a known code without any person, if the map has one. */
 export function paquetexpressLabel(code: string): string | undefined {
   return Object.hasOwn(LABELS, code) ? LABELS[code] : undefined;
 }

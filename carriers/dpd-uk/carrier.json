@@ -47,13 +47,13 @@
     "scraped": [
       "status",
       "history",
-      "sender_name"
+      "sender_name",
+      "recipient_details"
     ],
     "discarded": [
       "parcel_handle",
       "merchant_reference",
       "delivery_partner_reference",
-      "recipient_details",
       "proof_of_delivery_images"
     ],
     "unavailable": [

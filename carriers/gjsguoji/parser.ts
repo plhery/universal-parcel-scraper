@@ -8,7 +8,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { relayedZtoText } from '../zto/relayed.js';
+import { relayedZtoText, shownZtoText } from '../zto/relayed.js';
 import { gjsStage, statusMap } from './status.js';
 
 export const CARRIER = 'gjsguoji';
@@ -40,6 +40,9 @@ const PHONE = /(?<![\d-])(?:1[3-9]\d{9}|0\d{2,3}-?\d{7,8}|95\d{3,4}|400-?\d{3}-?
 const PERSON = /(业务员|快递员|派件员|派送员|揽收员|揽件员|收派员|配送员)\s*\[[^[\]]{0,40}\](?:\s*\[[^[\]]{0,40}\])?/gu;
 // Whoever signed, in brackets, with the comma before them: "，签收人[<name>]".
 const SIGNER = /[，,]?\s*(?:签收人|代收人|收件人)\s*\[[^[\]]{0,40}\]/gu;
+// Who signed, as ZTO's rows bracket them, and the station or locker that took the parcel in: "快件已被【…】代收".
+const SIGNED_BY = /签收人\s*\[([^[\]]{1,40})\]/u;
+const HELD_BY = /已被【([^【】]{1,100})】代收/u;
 const BRACKETED = /[[(（][^[\]()（）]{0,60}[\])）]/gu;
 // Where the courier's phone or the courtesy starts: nothing after it is the parcel's.
 const TAIL = /[，,。;；\s]*(?:联系电话|请保持电话|如有|如需|感谢使用|期待再次).*$/u;
@@ -71,29 +74,42 @@ export function gjsJson(body: string): unknown {
   }
 }
 
+/** A row as it is shown, the step it is staged by where that differs, its place, who signed and the pickup point. */
+export interface GjsWording {
+  readonly description: string;
+  readonly step?: string;
+  readonly location?: string;
+  readonly signedBy?: string;
+  readonly pickupPoint?: string;
+}
+
 /**
- * A row's wording and the place it gives, without the people and phones it names. The firm's own
- * rows start with their city; ZTO's, which the firm copies once its partner has the parcel, name the
- * courier and their mobile in brackets, the signer, the pickup point and the branch's phones, and
- * end on a courtesy. ZTO's sentences that open with a city in 【】 go through ZTO's relay reader.
+ * A row's wording and the place it gives. The firm's own rows start with their city; ZTO's, which the
+ * firm copies once its partner has the parcel, name the courier and their mobile in brackets, the
+ * signer, the pickup point and the branch's phones, and end on a courtesy, which is left out. The step
+ * that stages a row names no one. ZTO's sentences that open with a city in 【】 go through ZTO's relay reader.
  */
-export function gjsWording(content: string): { description: string; location?: string } {
+export function gjsWording(content: string): GjsWording {
   let text = clean(content, 2000);
   const latin = LATIN_PLACE.exec(text);
   const coded = latin ? null : CODED_PLACE.exec(text);
   let location = latin?.[1] ?? coded?.[1];
   if (latin || coded) text = text.slice((latin ?? coded)![0].length);
-  else if (text.startsWith('【')) {
+  const shown = shownZtoText(text);
+  if (!latin && !coded && text.startsWith('【')) {
     const relayed = relayedZtoText(text);
     text = relayed.description;
     location = relayed.city;
   }
   text = text.replace(PERSON, '$1').replace(SIGNER, '').replace(BRACKETED, (part) => (PHONE.test(part) ? '' : part)).replace(TAIL, '');
   const phone = PHONE.exec(text);
-  const description = clean(phone ? text.slice(0, phone.index) : text, 300).replace(/[\s，,；;。:：、/]+$/u, '');
-  location ??= [...description.matchAll(BRACKETED_PLACE)].map((match) => match[1]!).find((place) => !NETWORK.test(place));
+  const step = clean(phone ? text.slice(0, phone.index) : text, 300).replace(/[\s，,；;。:：、/]+$/u, '');
+  location ??= [...step.matchAll(BRACKETED_PLACE)].map((match) => match[1]!).find((place) => !NETWORK.test(place));
   const place = location ? clean(location, 80) : '';
-  return { description, ...(place ? { location: place } : {}) };
+  const signedBy = shown.signedBy ?? SIGNED_BY.exec(content)?.[1]!.trim();
+  const pickupPoint = shown.pickupPoint ?? HELD_BY.exec(content)?.[1]!.trim();
+  return { description: shown.description, ...(step && step !== shown.description ? { step } : {}), ...(place ? { location: place } : {}),
+    ...(signedBy ? { signedBy } : {}), ...(pickupPoint ? { pickupPoint } : {}) };
 }
 
 const invalid = (message: string): never => { throw new SchemaError(PROVIDER, message); };
@@ -117,32 +133,35 @@ function wallClock(value: unknown): string {
 /**
  * The parcel's rows, newest first. Each keeps its wall clock in `local_time` and is dated on China's
  * clock with `carrier` as the basis; a clock that would date a row after the read keeps its wall clock
- * alone. Rows at one clock are newest last in the reply, and a repeated row is read once.
+ * alone. Rows at one clock are newest last in the reply, and a repeated row is read once. Who signed
+ * and the pickup point come from the newest row that names them.
  */
-function gjsScans(rows: readonly unknown[], packageNo: string, readAt: number): CarrierEvent[] {
+function gjsScans(rows: readonly unknown[], packageNo: string, readAt: number): { events: CarrierEvent[]; signedBy?: string; pickupPoint?: string } {
   if (rows.length > MAX_ROWS) return invalid('GJS Express returned an oversized history');
   const seen = new Set<string>();
-  const scans: { local: string; index: number; event: CarrierEvent }[] = [];
+  const scans: { local: string; index: number; event: CarrierEvent; wording: GjsWording }[] = [];
   for (const [index, row] of rows.entries()) {
     if (!isRecord(row) || typeof row.trackingContent !== 'string') return invalid('GJS Express returned an invalid row');
     const owner = textField(row, 'packageNo');
     if (owner && owner !== packageNo) return invalid('GJS Express returned another parcel\'s row');
     const local = wallClock(row.trackingTime);
-    const { description, location } = gjsWording(row.trackingContent);
+    const wording = gjsWording(row.trackingContent);
+    const { description, location } = wording;
     if (!description) continue;
     const key = JSON.stringify([local, location, description]);
     if (seen.has(key)) continue;
     seen.add(key);
     const time = isoTime(local, GJS_ZONE);
-    const staged = gjsStage(description);
-    scans.push({ local, index, event: {
+    const staged = gjsStage(wording.step ?? description);
+    scans.push({ local, index, wording, event: {
       ...(time && time.timestamp <= readAt + CLOCK_SKEW_MS ? { time: time.iso, time_zone: GJS_ZONE, time_zone_basis: 'carrier' } : {}),
       local_time: local, ...(location ? { location } : {}), description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     } });
   }
-  return scans.sort((left, right) => (left.local < right.local ? 1 : left.local > right.local ? -1 : right.index - left.index))
-    .map((scan) => scan.event);
+  scans.sort((left, right) => (left.local < right.local ? 1 : left.local > right.local ? -1 : right.index - left.index));
+  return { events: scans.map((scan) => scan.event), signedBy: scans.find((scan) => scan.wording.signedBy)?.wording.signedBy,
+    pickupPoint: scans.find((scan) => scan.wording.pickupPoint)?.wording.pickupPoint };
 }
 
 /**
@@ -168,7 +187,7 @@ export function parseGjs(payload: unknown, raw: string, readAt = Date.now()): Ca
   if (!packageNo || ![packageNo, expressNo].some((held) => held && asked.includes(held))) {
     return invalid('GJS Express did not answer for the parcel asked');
   }
-  const events = gjsScans(data.trackInfoList, packageNo, readAt);
+  const { events, signedBy, pickupPoint } = gjsScans(data.trackInfoList, packageNo, readAt);
   if (!events.length) throw new NoHistoryError(PROVIDER, 'GJS Express lists the parcel without a row', { reason: 'listed' });
   const latest = events[0]!;
   const staged = leadingScan(events, statusMap);
@@ -184,6 +203,8 @@ export function parseGjs(payload: unknown, raw: string, readAt = Date.now()): Ca
     last_update_local: latest.local_time!,
     expected_delivery: null,
     ...onward,
+    ...(stage === 'delivered' && signedBy ? { signed_by: signedBy } : {}),
+    ...((stage === 'delivered' || stage === 'ready_for_pickup') && pickupPoint ? { pickup_point: pickupPoint } : {}),
     events,
   };
 }

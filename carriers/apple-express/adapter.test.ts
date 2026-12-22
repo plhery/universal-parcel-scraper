@@ -78,10 +78,11 @@ describe('Apple Express HTTP adapter', () => {
     expect(shipper).toHaveBeenCalledTimes(2);
   });
 
-  it('keeps the reply’s order and wall clocks, reads a named zone as an instant, and drops what the page keeps private', () => {
+  it('keeps the reply’s order and wall clocks, reads a named zone as an instant, and keeps the driver’s note, the postcode and the delivery town', () => {
     const result = parseAppleExpress(fixture('delivered'), ORDER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: null, last_update_local: '2026-03-12T14:06:30', expected_delivery: null });
+      last_status_text: 'Delivered', last_update: null, last_update_local: '2026-03-12T14:06:30', expected_delivery: null,
+      receiver_address: 'SAMPLEVILLE, BC' });
     expect(result).not.toHaveProperty('canonical_tracking_number');
     expect(result).not.toHaveProperty('history_truncated');
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.location ?? null, event.description,
@@ -91,20 +92,21 @@ describe('Apple Express HTTP adapter', () => {
       ['2026-03-12T14:05:41', 'Sampleville, BC', 'Delivered', 'delivered', 'carrier_map'],
       ['2026-03-12T08:32:02', 'Sampleville, BC', 'Pending Delivery Notification Sent', 'out_for_delivery', 'none'],
       ['2026-03-12T08:31:10-07:00', 'Sampleville, BC', 'Out for Delivery', 'out_for_delivery', 'carrier_map'],
-      ['2026-03-11T19:45:12', 'Sampleville, BC', 'Exception - No Buzz Code', 'failed_attempt', 'carrier_map'],
+      ['2026-03-11T19:45:12', 'Sampleville, BC', 'Exception - No Buzz Code (Sorry, the Shipper did not give us a buzzer code to make this delivery.)',
+        'failed_attempt', 'carrier_map'],
       ['2026-03-11T09:15:00', 'Sampleville, BC', 'Out for Delivery', 'out_for_delivery', 'carrier_map'],
       // The depot's arrival reads later than its next scan, which the reply lists above it.
       ['2026-03-10T15:52:46', 'Demoburg, BC', 'Parcel Received, Out for Delivery Soon', 'in_transit', 'carrier_map'],
       ['2026-03-10T17:49:18', 'Demoburg, BC', 'Package Arrived', 'in_transit', 'carrier_map'],
       ['2026-03-08T15:47:06', null, 'Delivery Instructions Added', 'in_transit', 'none'],
-      // The repeated row appears once, and the place with a postcode is not kept.
+      // The repeated row appears once, and a postcode is a part of its place.
       ['2026-03-06T21:38:07', null, 'In Transit', 'in_transit', 'carrier_map'],
-      ['2026-03-06T21:07:09', null, 'Package Processed', 'accepted', 'carrier_map'],
+      ['2026-03-06T21:07:09', 'Exampleton, ON, A0A 0A0', 'Package Processed', 'accepted', 'carrier_map'],
       ['2026-03-06T19:31:24', null, 'Waiting for Parcel', 'registered', 'carrier_map'],
     ]);
     expect(result.events!.filter((event) => event.time).map((event) => event.description)).toEqual(['Out for Delivery']);
     expect(result.events!.every((event) => !(event.time && event.local_time))).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/A0A|buzzer|example\.com|EXAMPLETON|SAMPLEVILLE|9 AM|Proof|statusIconId|\.12/);
+    expect(JSON.stringify(result)).not.toMatch(/example\.com|EXAMPLETON|9 AM|Proof|statusIconId|\.12/);
   });
 
   it('reads a parcel on its way with its estimate, and an instant in Eastern time', () => {

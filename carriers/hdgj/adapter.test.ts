@@ -52,12 +52,12 @@ describe('Bright East International tracking adapter', () => {
     });
     const events = result.events!;
     expect(events).toHaveLength(15);
-    // USPS's scans keep the minute USPS gave them, without a zone, its explanation after the arrow and the ZIP code cut.
-    expect(events[0]).toMatchObject({ local_time: '2025-11-13T10:40:00', location: 'FRANKLIN, WI', stage: 'delivered' });
+    // USPS's scans keep the minute USPS gave them, without a zone, its explanation after the arrow cut.
+    expect(events[0]).toMatchObject({ local_time: '2025-11-13T10:40:00', location: 'FRANKLIN, WI, 00000', stage: 'delivered' });
     expect(events[0]).not.toHaveProperty('time');
     // The hold at the post office comes once, though the tracker lists it with and without USPS's explanation.
     expect(events.filter(({ stage }) => stage === 'ready_for_pickup')).toEqual([
-      expect.objectContaining({ local_time: '2025-10-01T08:14:00', description: 'Held at Post Office, At Customer Request', location: 'FRANKLIN, WI' }),
+      expect.objectContaining({ local_time: '2025-10-01T08:14:00', description: 'Held at Post Office, At Customer Request', location: 'FRANKLIN, WI, 00000' }),
     ]);
     // The forwarder's row that leads with the country's code is placed there, on Beijing's clock.
     expect(events.find(({ description }) => description === 'Customs clearance completed'))
@@ -68,7 +68,7 @@ describe('Bright East International tracking adapter', () => {
       ['Item outbound in sorting center', 'CN'], ['Departed from origin facility to airport', 'SZ'], ['Arrived at HK CENTER', 'HK'],
       ['Arrived at US Airport', 'US'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/00000|->/);
+    expect(JSON.stringify(result)).not.toMatch(/->/);
   });
 
   it('places a row that leads with its country’s code there, and cuts USPS’s explanation', () => {

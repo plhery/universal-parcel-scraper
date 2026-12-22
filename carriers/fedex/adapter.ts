@@ -234,12 +234,12 @@ function apiClock(value: unknown): Pick<CarrierEvent, 'time'> & { local_time?: s
   return local ? { local_time: local } : {};
 }
 
-/** A scan's place as the tracking page writes it: the town, then its state or province, else its country. */
+/** A scan's place as the tracking page writes it, the town, then its state or province, else its country, and its postcode. */
 function apiPlace(value: unknown): string {
   if (!isRecord(value)) return '';
   const city = clean(value.city, 80);
   const region = clean(value.stateOrProvinceCode, 40) || clean(value.countryCode, 8);
-  return city && region ? `${city}, ${region}` : city;
+  return city && [city, region, cleanScalar(value.postalCode, 16)].filter(Boolean).join(', ');
 }
 
 function scanDescription(status: string, details: string): string {
@@ -679,7 +679,8 @@ function apiEstimate(result: JsonObject): Estimate {
 /**
  * The official Track API's answer (`POST /track/v1/trackingnumbers`). It reads
  * the scans, the latest status, the delivery dates, the hold location, the
- * recipient and who signed; the shipper, package and service blocks are never read.
+ * recipient or else the address delivered to, and who signed; the shipper, package and
+ * service blocks are never read.
  */
 export function parseFedExApiResponse(payload: unknown, trackingNumber: string, readAt = Date.now()): CarrierResult {
   const number = normalizeFedExTrackingNumber(trackingNumber);
@@ -734,7 +735,7 @@ export function parseFedExApiResponse(payload: unknown, trackingNumber: string, 
     deliveredAt: apiDate(result, 'ACTUAL_DELIVERY'),
     holdLocation: holdLocation(isRecord(held.contact) ? held.contact.companyName : undefined, held.address, false),
     receiver: clean(contact.personName, 160) || clean(contact.companyName, 160),
-    receiverAddress: recipientAddress(recipient.address),
+    receiverAddress: recipientAddress(recipient.address) || recipientAddress(delivery.actualDeliveryAddress),
     signedBy: clean(delivery.signedByName, 160) || clean(delivery.receivedByName, 160),
   }, number);
 }

@@ -37,8 +37,11 @@ known, so clocks remain local time; only a numeric offset makes an instant.
 Unreadable clocks remain provider text. A delivery instant needs the current
 delivered scan's own offset.
 
-Scan comments, names, contact details, QR codes, delivery PINs and driver
-coordinates are excluded. Shipment weight uses the portal's kilogram label.
+A delivery's label says who took the parcel or where it was collected, so it is kept; only the plain
+"EL ENVÍO ESTÁ ENTREGADO." reads "Delivered". A scan's comment follows its label in brackets.
+`receptor` is `signed_by`, or the person the label names ("ENTREGADO A UN VECINO"), and the
+recipient's name is `receiver_name`. The sender, phone numbers, QR codes, delivery PINs and driver
+coordinates are left out. Shipment weight uses the portal's kilogram label.
 
 The lookup also finds a shipment by its sender's reference and names the
 reference as the identifier searched. Some senders print a twenty-two-digit

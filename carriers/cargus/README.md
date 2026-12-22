@@ -40,8 +40,9 @@ maintainer's approval. A missing or wrong key gets a bare HTTP 400, which is a c
   "New" after the first scan, so it stages only a parcel without scans, which is then
   summary-only. Wording the map does not know takes its stage from the shared wording
   rules.
-- The reply also names who signed for the parcel with a delivery PIN, the sender's
-  cash-on-delivery or return reference and the piece counts. None of them is read.
+- Who signed for a delivered parcel is read from `confirmedBy`, without the delivery PIN written
+  after the name. The sender's cash-on-delivery or return reference and the piece counts are
+  not read.
 - A 404 or 410 is a moved route, not an unknown AWB; a web page in place of JSON is a
   challenge.
 

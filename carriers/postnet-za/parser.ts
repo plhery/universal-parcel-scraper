@@ -32,6 +32,8 @@ export type PostNetNetwork = (typeof POSTNET_NETWORKS)[number];
 const ZONE = 'Africa/Johannesburg';
 const MAX_EVENTS = 300;
 const TOKEN = /^[0-9a-f]{32}$/;
+// Courier IT's events whose detail says who took the parcel or why a delivery failed.
+const DETAILED = /^(?:delivery details|text pod|delivery exception \(manual\))$/i;
 // The counter-to-counter waybills: PN or PP and seven digits, then PNA and ten digits or PPA and eleven.
 const WAYBILL = /^(?:P[NP]\d{7}|PNA\d{10}|PPA\d{11})$/;
 const DAY = /^\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}$/;
@@ -81,8 +83,9 @@ function text(event: Record<string, unknown>, field: string, length: number): st
 /**
  * One network's answer: its events for the waybill, newest first, or none
  * when the body is empty, which is how a network without the waybill answers.
- * Courier IT's events name a detail after their event, such as who signed or
- * which driver loaded the parcel, so only the event is kept.
+ * Courier IT's events name a detail after their event. Who took the parcel and
+ * why a delivery failed are kept with it; the route a van drives, the counted
+ * pieces and the sender are not.
  */
 export function parsePostNetEvents(body: string, network: PostNetNetwork): CarrierEvent[] {
   if (!body.trim()) return [];
@@ -100,7 +103,8 @@ export function parsePostNetEvents(body: string, network: PostNetNetwork): Carri
     const event = value as Record<string, unknown>;
     const said = text(event, 'description', 200);
     // Some events repeat their name as their detail, "Out For Delivery (Out For Delivery)": the name is read once.
-    const description = network === 'cit' ? courierItEventName(said) : repeatedName(said) ?? said;
+    const name = network === 'cit' ? courierItEventName(said) : repeatedName(said) ?? said;
+    const description = network === 'cit' && DETAILED.test(name) ? said.replace(/[\s-]+$/, '') : name;
     if (!description) throw new SchemaError(PROVIDER, 'PostNet returned an event without a description');
     const location = text(event, 'location', 80);
     const stage = postNetStage(description);
@@ -112,6 +116,12 @@ export function parsePostNetEvents(body: string, network: PostNetNetwork): Carri
     };
   // A Courier IT comment is only its staff's note, which the event leaves out.
   }).filter((event) => !(network === 'cit' && /^comment$/i.test(event.description!)));
+}
+
+/** Who a delivery's event says took the parcel: "Delivery Details - Example Person", "Shipment delivered to Example Person". */
+function takerOf(description: string): string {
+  const taker = clean(/^(?:(?:delivery details|text pod)\s+-|shipment delivered to)\s+(.+)$/i.exec(description)?.[1], 160);
+  return /\p{L}/u.test(taker) ? taker : '';
 }
 
 /**
@@ -127,12 +137,14 @@ export function postNetResult(events: CarrierEvent[]): CarrierResult {
   // Courier IT captures a waybill's details after it takes the parcel, which does not set it back.
   const stage = (staged[0]?.stage === 'registered' ? staged.find((event) => furtherAlong('registered', event.stage)) ?? staged[0]
     : staged[0])?.stage as Stage | undefined;
+  const taker = stage === 'delivered' ? ordered.map((event) => takerOf(event.description!)).find(Boolean) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: ordered[0]!.description!,
     last_update: ordered[0]!.time!,
     expected_delivery: null,
+    ...(taker ? { signed_by: taker } : {}),
     events: ordered,
   };
 }

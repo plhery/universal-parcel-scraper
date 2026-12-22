@@ -36,9 +36,9 @@ of the T6 platform (T6国际物流专线管理系统, by 深圳市跨境伙伴�
   morning. On Beijing's clock all of it would have happened at night.
 - The milestone strip above the timeline (入库 to 签收) repeats some rows' times and gives the moment
   the line marked a milestone for others, so only the timeline is read.
-- The search also gives the delivery postcode, the FBA shipment id and the piece count. Only the
-  destination country is kept. Rows drop that postcode, any FBA shipment id, a postcode in a place
-  and whoever signed.
+- The search also gives the destination country, the delivery postcode (`receiver_address`), the FBA
+  shipment id and the piece count. Rows keep the line's words and the postcodes in their places;
+  whoever a delivery's words name is `signed_by`. FBA shipment ids are taken out.
 - The line's own wordings are in [`statuses.json`](statuses.json); a voyage delay names its new
   arrival date, which the map reads as an ellipsis. Other wordings go through the shared rules.
 

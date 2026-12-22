@@ -64,8 +64,8 @@ describe('Muser HTTP adapter', () => {
       destination_country: 'US' });
     expect(result.events!.every((event) => event.local_time && !('time' in event) && !('provider_code' in event))).toBe(true);
     expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.stage])).toEqual([
-      ['2026-07-24T09:46:00', 'COLUMBUS, OH', 'Out for Delivery', 'out_for_delivery'],
-      ['2026-07-22T03:17:00', 'COLUMBUS, OH', 'Arrival Mail Processing Center', 'in_transit'],
+      ['2026-07-24T09:46:00', 'COLUMBUS, OH, 43215', 'Out for Delivery', 'out_for_delivery'],
+      ['2026-07-22T03:17:00', 'COLUMBUS, OH, 43215', 'Arrival Mail Processing Center', 'in_transit'],
       ['2026-07-20T15:31:42', undefined, 'Customs clearance completed', 'in_transit'],
       ['2026-07-19T15:30:58', undefined, 'The import customs keep it for inspection', 'customs'],
       ['2026-07-18T15:32:16', undefined, 'Customs clearanceisin progress', 'customs'],
@@ -79,7 +79,7 @@ describe('Muser HTTP adapter', () => {
       ['2026-07-09T10:43:09', 'HONG KONG', 'Package received and scanned at warehouse', 'accepted'],
     ]);
     const json = JSON.stringify(result);
-    for (const excluded of ['43215', 'SAMPLE-ORDER', '美国', '快件', 'Normal transfer']) expect(json).not.toContain(excluded);
+    for (const excluded of ['SAMPLE-ORDER', '美国', '快件', 'Normal transfer']) expect(json).not.toContain(excluded);
   });
 
   it('dates the scans by their places when the tracker is asked through a tracker', async () => {
@@ -97,16 +97,25 @@ describe('Muser HTTP adapter', () => {
       item.destination_country = country;
       item.details = [scan('2026-07-08 08:00:00', wording, location)];
     }), PARCEL).events![0];
-    expect(placed('Out for Delivery     SAMPLE TOWN 30301-1234')).toMatchObject({ location: 'SAMPLE TOWN, GA', description: 'Out for Delivery' });
+    expect(placed('Out for Delivery     SAMPLE TOWN 30301-1234')).toMatchObject({ location: 'SAMPLE TOWN, GA, 30301-1234', description: 'Out for Delivery' });
     expect(placed('Out for Delivery   SAMPLE TOWN')).toMatchObject({ location: 'SAMPLE TOWN', description: 'Out for Delivery' });
-    expect(placed('Out for Delivery     SAMPLE TOWN 30301', 'CA')).toMatchObject({ location: 'SAMPLE TOWN', description: 'Out for Delivery' });
+    expect(placed('Out for Delivery     SAMPLE TOWN 30301', 'CA')).toMatchObject({ location: 'SAMPLE TOWN, 30301', description: 'Out for Delivery' });
     expect(placed('Out for Delivery  SAMPLE TOWN')).toMatchObject({ description: 'Out for Delivery SAMPLE TOWN' });
     expect(placed('Out for Delivery  SAMPLE TOWN')).not.toHaveProperty('location');
     // Two spaces part the wording from a town that ends in a ZIP Code.
-    expect(placed('Delivered  SAMPLE TOWN 30301')).toMatchObject({ location: 'SAMPLE TOWN, GA', description: 'Delivered',
+    expect(placed('Delivered  SAMPLE TOWN 30301')).toMatchObject({ location: 'SAMPLE TOWN, GA, 30301', description: 'Delivered',
       stage: 'delivered', stage_source: 'carrier_map' });
     // A scan with a place of its own keeps its wording whole.
     expect(placed('Arrive at Airport     SAMPLE NOTE', 'US', 'HONG KONG')).toMatchObject({ location: 'HONG KONG', description: 'Arrive at Airport SAMPLE NOTE' });
+  });
+
+  it('names who took a delivered parcel, and nobody for one on its way', () => {
+    const signed = (words: string) => parseMuser(changed((item) => {
+      item.signatory_name = 'SAMPLE RECIPIENT';
+      item.details = [scan('2026-07-08 08:00:00', words)];
+    }), PARCEL);
+    expect(signed('Delivered')).toMatchObject({ current_stage: 'delivered', signed_by: 'SAMPLE RECIPIENT' });
+    expect(signed('Out for Delivery')).not.toHaveProperty('signed_by');
   });
 
   it('stages an unmapped wording by the shared rules, and leaves a parcel with no staged scan unknown', () => {
@@ -114,7 +123,7 @@ describe('Muser HTTP adapter', () => {
       item.details = [scan('2026-07-08 08:00:00', 'Delivered to front porch, signed by SAMPLE RECIPIENT'), scan('2026-07-07 07:00:00', 'Sample Status Note')];
     }), PARCEL);
     expect(worded.events!.map((event) => [event.local_time, event.description, event.stage, event.stage_source])).toEqual([
-      ['2026-07-08T08:00:00', 'Delivered to front porch', 'delivered', 'wording:language'], ['2026-07-07T07:00:00', 'Sample Status Note', undefined, undefined]]);
+      ['2026-07-08T08:00:00', 'Delivered to front porch, signed by SAMPLE RECIPIENT', 'delivered', 'wording:language'], ['2026-07-07T07:00:00', 'Sample Status Note', undefined, undefined]]);
     const unstaged = parseMuser(changed((item) => { item.details = [scan('2026-07-07 07:00:00', 'Sample Status Note')]; }), PARCEL);
     expect(unstaged).toMatchObject({ status: 'unknown', last_update: null, last_update_local: '2026-07-07T07:00:00' });
     expect(unstaged).not.toHaveProperty('current_stage');

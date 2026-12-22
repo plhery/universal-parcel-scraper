@@ -80,21 +80,24 @@ describe('SPX Philippines status codes', () => {
       expect(spxPhStage(entry.code, legacy), entry.code).toBe(entry.stage);
     }
   });
-  it('files modern scans by tracking code and keeps facility places but never seller pickups', () => {
+  it('files modern scans by tracking code and keeps their places, the receiver and a failed round’s reason, but no person’s coordinates', () => {
     const value = fixture();
+    value.data.sls_tracking_info.receiver_name = 'Jane Example';
     value.data.sls_tracking_info.records = [
-      { tracking_code: 'F980', description: 'Parcel has been delivered', actual_time: 1767456000, display_flag: 1 },
-      { tracking_code: 'F650', description: 'Delivery attempt was unsuccessful', actual_time: 1767452400, display_flag: 1 },
+      { tracking_code: 'F980', description: '[Example Hub] Your parcel has been delivered [Jane Example]', actual_time: 1767456000, display_flag: 1 },
+      { tracking_code: 'F650', description: 'Delivery attempt was unsuccessful', reason_desc: 'Nobody at home', actual_time: 1767452400, display_flag: 1 },
       { tracking_code: 'F599', description: 'Parcel has arrived at the delivery hub : Example Hub', actual_time: 1767448800, display_flag: 1,
         current_location: { location_name: 'Example Hub', lat: '14.55551', lng: '121.04449', full_address: 'SYNTHETIC-ADDRESS' } },
       { tracking_code: 'F339', description: '[China] Parcel has cleared export customs', actual_time: 1767445200, display_flag: 1,
         current_location: { location_name: 'Example Airport', lat: '', lng: '' } },
       { tracking_code: 'F100', description: 'Parcel has been picked up by our logistics partner', actual_time: 1767441600, display_flag: 1,
-        current_location: { location_name: 'PRIVATE-SELLER', lat: '14.6', lng: '121.1' } },
+        current_location: { location_name: 'Example Town', lat: '14.6', lng: '121.1' } },
       { tracking_code: 'F001', description: 'Pickup attempt was unsuccessful', actual_time: 1767438000, display_flag: 1 },
     ];
     const result = parseSpxPh(value, NUMBER);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map' });
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
+      receiver_name: 'Jane Example', signed_by: 'Jane Example' });
+    expect(result.events?.[1]?.description).toBe('Delivery attempt was unsuccessful (Nobody at home)');
     expect(result.events?.map(event => [event.provider_code, event.stage, event.stage_source])).toEqual([
       ['F980', 'delivered', 'carrier_map'], ['F650', 'failed_attempt', 'carrier_map'], ['F599', 'in_transit', 'carrier_map'],
       ['F339', 'in_transit', 'carrier_map'], ['F100', 'accepted', 'carrier_map'], ['F001', 'registered', 'carrier_map'],
@@ -102,8 +105,9 @@ describe('SPX Philippines status codes', () => {
     expect(result.events?.[2]).toMatchObject({ location: 'Example Hub', point: { latitude: 14.5555, longitude: 121.0445 } });
     expect(result.events?.[3]).toMatchObject({ location: 'Example Airport' });
     expect(result.events?.[3]).not.toHaveProperty('point');
-    expect(result.events?.[4]).not.toHaveProperty('location');
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE-SELLER|SYNTHETIC-ADDRESS|"14\.6"/);
+    expect(result.events?.[4]).toMatchObject({ location: 'Example Town' });
+    expect(result.events?.[4]).not.toHaveProperty('point');
+    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC-ADDRESS|"14\.6"/);
   });
   it('files legacy rows by their status name and leaves unknown codes to the wording', () => {
     const value = { retcode: 0, data: { sls_tracking_number: NUMBER, tracking_list: [

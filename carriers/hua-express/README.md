@@ -24,7 +24,7 @@ reads as [GZYL's README](../gzyl/README.md) describes.
   (`SHIPMENT`), and the US sorting partner's receipt, which names its facility by a code such as
   `NJC01`. The other English rows go through the shared rules.
 - Rows keep their wall clocks: they come from Shenzhen, Hong Kong, New York and the delivering
-  carrier's facilities. Places drop ZIP codes.
+  carrier's facilities. A place keeps the ZIP code written in it.
 - A row written well before its own clock, such as the flight's departure, is named as written
   ahead rather than kept as a scan.
 - The record's product name is the service name. Records name no channel or transfer number, so

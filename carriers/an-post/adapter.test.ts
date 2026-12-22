@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
@@ -18,7 +19,7 @@ const OTHER = 'CP000000014IE';
 const REFERENCE = 'PSS00000001';
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const json = (name: string): unknown => JSON.parse(fixture(name));
-const PRIVATE = /SYNTHETIC (?:SIGNATORY|OFFICE|SUMMARY REASON|SCAN REASON)|PSS000000SYNTHETIC|IRELAND/;
+const LEFT_OUT = /SYNTHETIC (?:SIGNATORY|OFFICE|SUMMARY REASON)|PSS000000SYNTHETIC|IRELAND/;
 const instance = (fetcher: typeof fetch) => adapter({
   fetcher, env: {}, trawl: null, browserExecutablePath: null, recorder: NOOP_RECORDER, userAgent: 'Host/1.0',
 });
@@ -57,7 +58,7 @@ describe('An Post numbers', () => {
 });
 
 describe('An Post guest history', () => {
-  it('binds the summary to the number and keeps newest-first clocks without people or references', async () => {
+  it('binds the summary to the number and keeps newest-first clocks without references', async () => {
     const fetcher = service();
     const result = normalizeCarrierResult(await instance(fetcher).track({ number: NUMBER }, { budgetMs: 5_000 }));
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',
@@ -81,10 +82,11 @@ describe('An Post guest history', () => {
     // An Post's own scans are on Irish time, GMT in March; the partner's relayed ones keep their wall clocks.
     expect(result.events?.map(event => event.time)).toEqual([undefined, undefined, undefined, undefined, undefined,
       '2026-03-05T16:03:38+00:00', '2026-03-04T14:37:34+00:00', '2026-03-02T20:12:39+00:00']);
-    expect(result.events?.filter(event => event.location)).toEqual([expect.objectContaining({ provider_code: '48', location: 'SYNTHETIC MAIL CENTRE' })]);
+    expect(result.events?.filter(event => event.location)).toEqual([expect.objectContaining({ provider_code: '48', location: 'SYNTHETIC MAIL CENTRE',
+      description: 'We have your item and will process it for delivery (SYNTHETIC SCAN REASON)' })]);
     // The sorting office's wording leaves an "in" where its place goes; with no place it goes too.
     expect(result.events?.find(event => event.provider_code === '49')?.description).toBe('Your item is going to a sorting office for delivery');
-    expect(JSON.stringify(result)).not.toMatch(PRIVATE);
+    expect(JSON.stringify(result)).not.toMatch(LEFT_OUT);
 
     expect(fetcher).toHaveBeenCalledTimes(2);
     const [[summaryUrl, summaryInit], [eventsUrl, eventsInit]] = fetcher.mock.calls as [[string, RequestInit], [string, RequestInit]];
@@ -134,7 +136,7 @@ describe('An Post guest history', () => {
     ]);
     expect(result).toMatchObject({ canonical_tracking_number: NUMBER, current_stage: 'ready_for_pickup',
       last_status_text: 'Your item is now available for collection' });
-    expect(JSON.stringify(result)).not.toMatch(PRIVATE);
+    expect(JSON.stringify(result)).not.toMatch(LEFT_OUT);
     expect(JSON.stringify(result)).not.toContain(REFERENCE);
     // Asked by its own number, the item names no other.
     expect(normalizeCarrierResult(await instance(service()).track({ number: NUMBER }))).not.toHaveProperty('canonical_tracking_number');
@@ -211,35 +213,52 @@ describe('An Post guest history', () => {
     }
   });
 
-  it("words a delivery attempt as the website does and never shows the attempt's reason", () => {
+  it('words a delivery attempt as the website does, followed by its reason', () => {
     const attempt = (reason: string) => {
       const row = { ...eventRows()[0], traceCode: 16, activity: 'SYNTHETIC ACTIVITY', reason };
       // A summary without a status shows the attempt's outcome, and is bound by its clock.
       return parseAnPostEvents(eventsOf([row, ...eventRows().slice(1)]), summaryFor(row, ''));
     };
     const delivered = attempt('DELIVERED TO SYNTHETIC NEIGHBOUR');
-    expect(delivered.events?.[0]).toEqual({ description: ATTEMPT_DELIVERED, local_time: '2026-03-12T11:56:00', provider_code: '16',
+    const neighbour = 'Your item was delivered (DELIVERED TO SYNTHETIC NEIGHBOUR)';
+    expect(delivered.events?.[0]).toEqual({ description: neighbour, local_time: '2026-03-12T11:56:00', provider_code: '16',
       stage: 'delivered', stage_source: 'carrier_map' });
     expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: ATTEMPT_DELIVERED });
+      last_status_text: neighbour });
+    expect(statusMap.stage('16', normalizeStatusWording(neighbour))).toBe('delivered');
     expect(attempt('DELIVERED - NO SIGNATURE SYNTHETIC').current_stage).toBe('delivered');
-    for (const reason of ['NO ACCESS SYNTHETIC', 'UNDELIVERED SYNTHETIC', 'NOT DELIVERED - NO ACCESS', 'COULD NOT BE DELIVERED', 'NON-DELIVERED']) {
+    for (const reason of ['NO ACCESS SYNTHETIC', 'UNDELIVERED SYNTHETIC', 'NOT DELIVERED - NO ACCESS', 'COULD NOT BE DELIVERED']) {
       const missed = attempt(reason);
-      expect(missed.events?.[0], reason).toMatchObject({ description: ATTEMPT_MADE, stage: 'failed_attempt', stage_source: 'carrier_map' });
-      expect(missed, reason).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: ATTEMPT_MADE });
+      const description = `${ATTEMPT_MADE} (${reason})`;
+      expect(missed.events?.[0], reason).toMatchObject({ description, stage: 'failed_attempt', stage_source: 'carrier_map' });
+      expect(missed, reason).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: description });
+      expect(statusMap.stage('16', normalizeStatusWording(description)), reason).toBe('failed_attempt');
     }
+    // A reason that says no more than the wording is left out.
+    expect(attempt('DELIVERED').events?.[0]?.description).toBe(ATTEMPT_DELIVERED);
+    expect(attempt('NON-DELIVERED').events?.[0]).toMatchObject({ description: ATTEMPT_MADE, stage: 'failed_attempt' });
     expect(attempt('').events?.[0]).toMatchObject({ description: 'SYNTHETIC ACTIVITY', stage: 'failed_attempt' });
-    expect(JSON.stringify([delivered, attempt('NO ACCESS SYNTHETIC')])).not.toMatch(/NEIGHBOUR|NO ACCESS|SIGNATURE/);
 
     const summary = (reason: string) => parseAnPostSummary(summaryOf([{ ...summaryItem(), status: '', reason }]), NUMBER);
     expect(summary('DELIVERED SYNTHETIC').status).toBe(ATTEMPT_DELIVERED);
     for (const reason of ['UNDELIVERED SYNTHETIC', 'NOT DELIVERED - NO ACCESS']) expect(summary(reason).status, reason).toBe(ATTEMPT_MADE);
   });
 
+  it("takes over the row stored without the scan's reason", () => {
+    const { matches } = sameInstantIdentityPolicy('an-post', { supportsScanMatching: true })!;
+    const stored = { stage: 'failed_attempt', description: ATTEMPT_MADE, location: '', providerCode: '16' };
+    const incoming = { ...stored, description: `${ATTEMPT_MADE} (NO ACCESS)` };
+    expect(matches!(incoming, stored)).toBe(true);
+    expect(matches!(incoming, { ...stored, providerCode: '13' })).toBe(false);
+    expect(matches!(incoming, { ...stored, location: 'SYNTHETIC OFFICE' })).toBe(false);
+    expect(matches!(incoming, { ...stored, description: 'Your item is out for delivery' })).toBe(false);
+  });
+
   it.each([
     ['DELIVERED TO SYNTHETIC SAFE PLACE', ATTEMPT_DELIVERED, 'delivered', 'delivered'],
     ['NO ACCESS SYNTHETIC', ATTEMPT_MADE, 'failed_attempt', 'exception'],
-  ])('words a delivery attempt with no activity from its reason "%s", as the website does', async (reason, description, stage, status) => {
+  ])('words a delivery attempt with no activity from its reason "%s", as the website does', async (reason, wording, stage, status) => {
+    const description = `${wording} (${reason})`;
     // The website takes the reason's outcome first, whether the activity is empty, null or missing.
     for (const activity of ['', null, undefined]) {
       const row: Record<string, unknown> = { ...eventRows()[0], traceCode: 16, activity, reason };
@@ -251,7 +270,6 @@ describe('An Post guest history', () => {
         last_status_text: description, last_update_local: '2026-03-12T11:56:00' });
       expect(result.events).toHaveLength(8);
       expect(result.signed_by, String(activity)).toBe(stage === 'delivered' ? 'SYNTHETIC SIGNATORY' : undefined);
-      expect(JSON.stringify(result)).not.toMatch(/SAFE PLACE|NO ACCESS/);
     }
   });
 
@@ -311,20 +329,19 @@ describe('An Post guest history', () => {
   it('takes the summary as current when it is ahead of the history, keeping every scan', () => {
     const ahead = (change: Record<string, unknown>) => parseAnPostEvents(json('events.json'),
       parseAnPostSummary(summaryOf([{ ...summaryItem(), date: '2026-03-13T09:00:00', ...change }]), NUMBER));
-    const delivered = ahead({ status: 'Your item has been delivered' });
+    const delivered = ahead({ status: 'Your item has been delivered', reason: 'DELIVERED' });
     expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Your item has been delivered', last_update: null, last_update_local: '2026-03-13T09:00:00' });
     expect(delivered.summary_only).toBeUndefined();
     expect(delivered.events?.map(event => event.provider_code)).toEqual(['70', '4', '4', '67', '49', '48', '15', '35']);
-    // A summary without a status of its own shows its attempt's outcome, never the reason.
+    // A summary without a status of its own shows its attempt's outcome and the reason.
     const missed = ahead({ status: '', reason: 'UNDELIVERED SYNTHETIC' });
-    expect(missed).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: ATTEMPT_MADE,
-      last_update_local: '2026-03-13T09:00:00' });
-    expect(JSON.stringify(missed)).not.toMatch(/UNDELIVERED/);
-    expect(ahead({ status: 'Synthetic status' })).toMatchObject({ status: 'unknown', last_status_text: 'Synthetic status' });
-    expect(ahead({ status: 'Synthetic status' }).current_stage).toBeUndefined();
+    expect(missed).toMatchObject({ status: 'exception', current_stage: 'failed_attempt',
+      last_status_text: 'We attempted to deliver your item (UNDELIVERED SYNTHETIC)', last_update_local: '2026-03-13T09:00:00' });
+    expect(ahead({ status: 'Synthetic status', reason: '' })).toMatchObject({ status: 'unknown', last_status_text: 'Synthetic status' });
+    expect(ahead({ status: 'Synthetic status', reason: '' }).current_stage).toBeUndefined();
     // A wording that ends where the place goes reads without it when there is none.
-    expect(ahead({ status: 'Your item is leaving a sorting office for delivery in' })).toMatchObject({ status: 'in_transit',
+    expect(ahead({ status: 'Your item is leaving a sorting office for delivery in', reason: '' })).toMatchObject({ status: 'in_transit',
       last_status_text: 'Your item is leaving a sorting office for delivery' });
   });
 

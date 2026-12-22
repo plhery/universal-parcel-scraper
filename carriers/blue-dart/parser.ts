@@ -66,8 +66,11 @@ export function parseBlueDart(html: string, number: string): CarrierResult {
   const summaryRow = events.findIndex(event => event.description?.toLowerCase() === summary.toLowerCase());
   const current = summaryRow > 0 && latest.stage && latest.description ? latest.description : summary;
   const mapped = classifyBlueDartStatus(current);
+  // The summary's recipient of a delivered shipment is who took it.
+  const recipient = fields.get('Recipient') ?? '';
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: current || latest.description, last_update: latest.time ?? null, timezone: 'Asia/Kolkata',
     ...(mapped?.status === 'delivered' && latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
+    ...(/\p{L}/u.test(recipient) ? { [mapped?.status === 'delivered' ? 'signed_by' : 'receiver_name']: recipient } : {}),
     expected_delivery: null, events: events.slice(0, 100) };
 }

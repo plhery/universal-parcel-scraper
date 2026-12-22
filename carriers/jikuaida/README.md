@@ -25,7 +25,7 @@ answer is read as not found. No account, key, cookie, CAPTCHA or browser is need
   they read, and the rest keep no stage.
 - Rows a partner abroad writes can come on its clock, which the record does not name, so every row
   keeps its wall clock.
-- The page shows the signatory and the shipper's reference; neither is kept.
+- The page shows the shipper's reference, which is not kept.
 
 ## Limitations
 

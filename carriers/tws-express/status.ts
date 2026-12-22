@@ -43,12 +43,14 @@ const HELD = /^(?:IN )?GIACENZA\b/;
 const SILENT = new Set(['029']);
 
 const comparable = (text: string) => text.toUpperCase().replace(/\s+/g, ' ').trim();
+// The scan's note, which the parser adds in brackets after its wording.
+const NOTE = /\s*\([^()]*\)$/;
 
 /** The stage TWS's code, else its wording, gives a scan. */
 export function twsMappedStage(code: string | null, wording: string): Stage | undefined {
   const text = comparable(wording);
   if (HELD.test(text)) return 'exception';
-  return (code ? CODES.get(code.toUpperCase()) : undefined) ?? WORDINGS.get(text);
+  return (code ? CODES.get(code.toUpperCase()) : undefined) ?? WORDINGS.get(text) ?? WORDINGS.get(text.replace(NOTE, ''));
 }
 
 /** A scan's stage: its code or wording, else the shared wording rules, else nothing. */

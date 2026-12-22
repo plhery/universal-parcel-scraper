@@ -88,12 +88,12 @@
       "location",
       "destination_country",
       "eta",
-      "signatory"
+      "signatory",
+      "contact_details"
     ],
     "discarded": [
       "delivery_tracking_number",
       "proof_of_delivery",
-      "contact_details",
       "payment_details"
     ],
     "unavailable": [

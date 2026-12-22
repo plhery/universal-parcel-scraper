@@ -56,7 +56,8 @@
       "history",
       "location",
       "destination_country",
-      "weight"
+      "weight",
+      "signatory"
     ],
     "discarded": [
       "origin",
@@ -64,8 +65,7 @@
       "service_name",
       "delivered_at",
       "staff_details",
-      "contact_details",
-      "signatory"
+      "contact_details"
     ],
     "unavailable": [
       "eta",

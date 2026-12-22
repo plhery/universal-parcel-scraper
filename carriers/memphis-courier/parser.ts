@@ -85,9 +85,10 @@ export function parseMemphis(payload: unknown, rawNumber: string): CarrierResult
     if (!description) throw new SchemaError(PROVIDER, 'Memphis Courier returned a scan without a wording');
     const code = typeof item.code === 'string' && /^[A-Z0-9_]{2,12}$/.test(item.code.trim()) ? item.code.trim() : '';
     const stage = code ? memphisStage(code) : undefined;
+    const comments = clean(item.comments, 300);
     // The page's country or state column.
     const location = clean(item.location, 80);
-    const event: CarrierEvent = { ...clock, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
+    const event: CarrierEvent = { ...clock, description: comments ? `${description} (${comments})` : description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
     // Two scans apart by less than a millisecond stay apart by the service's own fraction.
     const identity = JSON.stringify([String(item.date).trim(), event]);
@@ -103,9 +104,12 @@ export function parseMemphis(payload: unknown, rawNumber: string): CarrierResult
   const stage = leadingScan(events, statusMap)?.stage as Stage | undefined;
   const weight = typeof house.totalWeight === 'number' && Number.isFinite(house.totalWeight) && house.totalWeight > 0 && house.totalWeight < 10_000
     ? house.totalWeight : undefined;
+  const town = [clean(house.destMunicipio, 100), clean(house.destEstado, 40)].filter(Boolean).join(', ');
+  const address = [clean(house.destCep, 20), town].filter(Boolean).join(' ');
   const summary: CarrierResult = { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: newest?.description ?? '', expected_delivery: null, ...(weight ? { weight_kg: weight } : {}) };
+    last_status_text: newest?.description ?? '', expected_delivery: null, ...(weight ? { weight_kg: weight } : {}),
+    ...(address ? { receiver_address: address } : {}) };
   if (!newest) return { ...summary, last_update: null, summary_only: true, events: [] };
   return { ...summary, last_update: newest.time ?? null, ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };

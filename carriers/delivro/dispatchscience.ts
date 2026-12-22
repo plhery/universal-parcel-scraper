@@ -117,8 +117,8 @@ class Reply {
   }
 
   /**
-   * One checkpoint: its instant, its wording and whether the tracker flags it as an interruption.
-   * The note under it and the support line beside an interruption are not read.
+   * One checkpoint: its instant, its wording, the notes under it in brackets and whether the tracker
+   * flags it as an interruption. The support line beside an interruption is not read.
    */
   scan(row: unknown, index: number): Scan {
     if (!isRecord(row)) return this.invalid('an invalid checkpoint');
@@ -128,12 +128,19 @@ class Reply {
       return this.invalid('an invalid interruption flag');
     }
     const staged = dispatchScienceStage(description, row.interruption === true, this.tenant.wordings);
+    const notes = [...new Set([note(row.additionalInfo), note(row.additionalCheckpointInfo)].filter(Boolean))];
+    const words = notes.length ? `${description} (${notes.join('; ')})` : description;
     return {
-      event: { time: time.iso, description, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) },
+      event: { time: time.iso, description: words, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) },
       timestamp: time.timestamp,
       index,
     };
   }
+}
+
+/** Free text the reply may give, or '' when it holds no word. */
+function note(value: unknown): string {
+  return typeof value === 'string' && /[\p{L}\d]/u.test(value) ? clean(value, 300) : '';
 }
 
 interface Scan {
@@ -187,8 +194,8 @@ function estimate(payload: Record<string, unknown>): Estimate {
  * checkpoints newest first, each with an instant and its offset, a wording and the order's status
  * code when it was written. Instants keep the offset the reply states.
  *
- * The pickup and drop-off towns, the drop-off and driver positions on the map, the signature
- * flags, the checkpoints' notes, the support line and the branding are never read.
+ * The drop-off town is the recipient's. The pickup town, the drop-off and driver positions on the
+ * map, the signature flags, the support line and the branding are never read.
  */
 export function parseDispatchScience(payload: unknown, raw: string, tenant: DispatchScienceTenant): CarrierResult {
   const { provider } = tenant;
@@ -213,6 +220,8 @@ export function parseDispatchScience(payload: unknown, raw: string, tenant: Disp
   // The page shows an estimate only for an order not yet delivered; a cancelled order has none.
   const estimated: Estimate = deliveredAt || code === CANCELLED ? { expected_delivery: null } : estimate(payload);
   const delivered = deliveredAt ? { delivered_at: deliveredAt.iso } : {};
+  const town = note(payload.dropoffCity);
+  const recipient = town ? { receiver_address: town } : {};
 
   const newest = events[0];
   if (!newest) {
@@ -221,7 +230,7 @@ export function parseDispatchScience(payload: unknown, raw: string, tenant: Disp
     return {
       status: languageStageStatus(order.stage), current_stage: order.stage, current_stage_source: 'carrier_map',
       provider_code: code, last_status_text: order.label, last_update: null, ...estimated, ...delivered,
-      summary_only: true, events: [],
+      ...recipient, summary_only: true, events: [],
     };
   }
   // The newest staged checkpoint leads; the order's status code stands in when none does.
@@ -234,6 +243,7 @@ export function parseDispatchScience(payload: unknown, raw: string, tenant: Disp
     last_update: newest.time!,
     ...estimated,
     ...delivered,
+    ...recipient,
     events,
   };
 }

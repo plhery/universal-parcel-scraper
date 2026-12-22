@@ -59,7 +59,8 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "recipient_name"
     ],
     "discarded": [
       "origin",
@@ -68,7 +69,6 @@
       "weight",
       "flight_schedule",
       "estimated_delivery",
-      "recipient_name",
       "documents"
     ],
     "unavailable": []

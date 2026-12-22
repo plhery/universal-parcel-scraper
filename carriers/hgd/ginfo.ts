@@ -20,13 +20,20 @@ import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js'
 import { firstOccurrence } from '../../core/time/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean, decodeText, fetchBounded, textFromHtml, userAgentOf } from '../../core/transport/index.js';
+import { hualeiSigner } from '../gzyl/text.js';
 import { itdidaCountry } from '../whwdt/itdida.js';
 
-/** A row's wording, and the place and code a tenant writes into the same text. */
+/** A row's wording, and the place, code, signatory and pickup point a tenant writes into the same text. */
 export interface GinfoRowText {
   readonly description: string;
+  /** The wording the stage is read from, where `description` names people or a pickup point it leaves out. */
+  readonly step?: string;
   readonly location?: string;
   readonly code?: string;
+  /** Who signed for the parcel. */
+  readonly signedBy?: string;
+  /** The station or locker that holds the parcel. */
+  readonly pickupPoint?: string;
 }
 
 /** The zone a row's wall clock is on, and how it was chosen, as `time_zone_basis` says it. */
@@ -107,6 +114,8 @@ const WEIGHT = /^\d{1,4}(?:\.\d{1,3})?$/;
 // A number standing whole in `REFER_NBR`, as opposed to a note.
 const REFERENCE = /^[A-Z0-9]{8,40}$/;
 const MAX_ROWS = 500;
+// A signature field that gives the spot the parcel was left at, "在…1号柜", or names a picture, not a person.
+const NOT_A_SIGNER = /^在|图片/u;
 
 /** The record the server gives for one number. */
 export function ginfoLookupUrl(api: string, number: string): string {
@@ -148,13 +157,14 @@ function wallClock(provider: string, value: string): string {
  * left out. A row without wording says nothing, and a repeated one is read
  * once. A row without clock, place or wording is a blank line some tenants
  * open their rows with. A tenant that names a row's zone has the row dated
- * on it, unless that dates it after the lookup.
+ * on it, unless that dates it after the lookup. Who signed and the pickup point
+ * come from the newest row that names them.
  */
-function scans(tenant: GinfoTenant, rows: string, readAt: number): CarrierEvent[] {
+function scans(tenant: GinfoTenant, rows: string, readAt: number): { events: CarrierEvent[]; signedBy?: string; pickupPoint?: string } {
   const { provider } = tenant;
   const seen = new Set<string>();
   // Rows sort by their wall clocks, or by their instants for a tenant that names their zones.
-  const read: { order: string | number; event: CarrierEvent }[] = [];
+  const read: { order: string | number; event: CarrierEvent; text: GinfoRowText }[] = [];
   const matches = [...rows.matchAll(ROW)];
   // Rows the pattern did not read are a changed reply.
   if (rows.replace(ROW, '').trim()) throw new SchemaError(provider, `${provider} returned an invalid scan`);
@@ -164,8 +174,8 @@ function scans(tenant: GinfoTenant, rows: string, readAt: number): CarrierEvent[
     const local = wallClock(provider, paddedDate(textFromHtml(clock, 40)));
     if (firstOccurrence(DateTime.fromISO(local, { zone: ZONE })).toMillis() > readAt) continue;
     const written = textFromHtml(place, 120);
-    const text = tenant.row ? tenant.row(textFromHtml(info, 1000), written) : { description: textFromHtml(info, 300) };
-    const description = clean(text.description, 300);
+    const text: GinfoRowText = tenant.row ? tenant.row(textFromHtml(info, 1000), written) : { description: textFromHtml(info, 300) };
+    const description = clean(text.description, 1000);
     if (!description) continue;
     const location = (written && tenant.place ? clean(tenant.place(written, textFromHtml(info, 1000)), 120) : written)
       || clean(text.location, 120);
@@ -173,12 +183,12 @@ function scans(tenant: GinfoTenant, rows: string, readAt: number): CarrierEvent[
     const key = JSON.stringify([local, location, description, code]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const staged = tenant.stage(description, code);
+    const staged = tenant.stage(clean(text.step, 300) || description, code);
     const zone = tenant.zone?.(written, textFromHtml(info, 1000)) ?? null;
     const instant = firstOccurrence(DateTime.fromISO(local, { zone: zone?.zone ?? ZONE }));
     const time = zone && local.includes('T') && instant.toMillis() <= readAt + CLOCK_SKEW_MS
       ? instant.toISO({ suppressMilliseconds: true }) : null;
-    read.push({ order: tenant.zone ? instant.toMillis() : local, event: {
+    read.push({ order: tenant.zone ? instant.toMillis() : local, text, event: {
       ...(zone && time ? { time, time_zone: zone.zone, time_zone_basis: zone.basis } : {}),
       local_time: local,
       ...(location ? { location } : {}),
@@ -190,7 +200,9 @@ function scans(tenant: GinfoTenant, rows: string, readAt: number): CarrierEvent[
   if (!read.length) throw new NoHistoryError(provider);
   // Newest first: the tracker's order reversed, then by clock, which keeps equal clocks in that order. A row
   // dated by its day alone comes after that day's timed rows.
-  return read.reverse().sort((left, right) => (left.order < right.order ? 1 : left.order > right.order ? -1 : 0)).map((scan) => scan.event);
+  const sorted = read.reverse().sort((left, right) => (left.order < right.order ? 1 : left.order > right.order ? -1 : 0));
+  return { events: sorted.map((scan) => scan.event), signedBy: sorted.find((scan) => scan.text.signedBy)?.text.signedBy,
+    pickupPoint: sorted.find((scan) => scan.text.pickupPoint)?.text.pickupPoint };
 }
 
 /**
@@ -229,8 +241,8 @@ function transfer(tenant: GinfoTenant, info: string, number: string): GinfoOnwar
  * The record a tenant's server returns for one number: a return code on the
  * first line, then the waybill's summary in `EMS_INFO` and its rows in
  * `TRACK_DATA`. `-102` is the answer for a number the tracker holds nothing
- * under. The waybill must be the whole number asked. The sender's address and
- * the forwarder's inner number are never kept.
+ * under. The waybill must be the whole number asked. `SIGN` holds who signed. The
+ * sender's address and the forwarder's inner number are never kept.
  */
 export function parseGinfo(tenant: GinfoTenant, body: string, raw: string, readAt = Date.now()): CarrierResult {
   const { provider } = tenant;
@@ -246,7 +258,7 @@ export function parseGinfo(tenant: GinfoTenant, body: string, raw: string, readA
   if (normalizeTrackingNumber(field(provider, info, 'TRCKING_NBR', 64)) !== number) {
     throw new SchemaError(provider, `${provider} did not answer for the parcel asked`);
   }
-  const events = scans(tenant, block(provider, body, 'TRACK_DATA'), readAt);
+  const { events, signedBy, pickupPoint } = scans(tenant, block(provider, body, 'TRACK_DATA'), readAt);
   const latest = events[0]!;
   const staged = leadingScan(events, tenant.statusMap);
   const scanned = staged?.stage as Stage | undefined;
@@ -257,6 +269,8 @@ export function parseGinfo(tenant: GinfoTenant, body: string, raw: string, readA
   const weight = field(provider, info, 'WEIGHT', 16);
   const kilograms = WEIGHT.test(weight) && Number(weight) > 0 ? Number(weight) : null;
   const reference = field(provider, info, 'REFER_NBR', 64);
+  const signature = hualeiSigner(field(provider, info, 'SIGN'));
+  const signer = signedBy || (NOT_A_SIGNER.test(signature) ? '' : signature);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
@@ -266,6 +280,8 @@ export function parseGinfo(tenant: GinfoTenant, body: string, raw: string, readA
     expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
     ...(kilograms !== null ? { weight_kg: kilograms } : {}),
+    ...(stage === 'delivered' && signer ? { signed_by: signer } : {}),
+    ...((stage === 'delivered' || stage === 'ready_for_pickup') && pickupPoint ? { pickup_point: pickupPoint } : {}),
     ...(transfer(tenant, info, number)
       ?? (tenant.onward ? tenant.onward(reference, events, number) : handoff(tenant, reference, number))),
     events,

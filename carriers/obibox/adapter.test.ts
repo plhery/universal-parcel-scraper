@@ -57,11 +57,12 @@ describe('Obibox tracking adapter', () => {
     const result = parseObibox(fixture('delivered'), ITEM);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Package delivered to recipient', last_update: '2026-05-13T22:42:08Z', expected_delivery: null,
-      sender_name: 'Darwynn', events: expect.any(Array),
+      last_status_text: 'Package delivered to recipient (Hand delivery)', last_update: '2026-05-13T22:42:08Z', expected_delivery: null,
+      sender_name: 'Darwynn', receiver_name: 'Recipient Name', receiver_address: '2 Example Street, Example Town, QC X0X 0X0, Canada',
+      events: expect.any(Array),
     });
     expect(result.events).toEqual([
-      { time: '2026-05-13T22:42:08Z', description: 'Package delivered to recipient', provider_code: 'delivered_recipient_here',
+      { time: '2026-05-13T22:42:08Z', description: 'Package delivered to recipient (Hand delivery)', provider_code: 'delivered_recipient_here',
         stage: 'delivered', stage_source: 'carrier_map' },
       { time: '2026-05-13T22:38:34Z', description: 'Package is out for delivery', provider_code: 'on_delivery',
         stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -74,19 +75,23 @@ describe('Obibox tracking adapter', () => {
     ]);
   });
 
-  it('never reads the recipient, the addresses, the instructions, the order number or a position', () => {
+  it('reads the recipient, a scan\'s place and the driver\'s note, and never the shop\'s address, the instructions, the order number or a position', () => {
     const result = parseObibox(edited((reply) => {
       for (const key of ['shipment_ready', 'pickup_confirmed', 'on_delivery', 'delivered_recipient_here']) {
         Object.assign(milestone(reply, key).shipment, { recipients_name: 'RECIPIENT NAME', to_address: 'RECIPIENT STREET', from_address: 'SHOP STREET',
           to_gps: '45.1111111,-73.1111111', from_gps: '45.2222222,-73.2222222', delivery_instructions: 'DOOR CODE 1234',
-          customer_order_number: '#98765', delivery_note: 'DRIVER NOTE' });
+          customer_order_number: '#98765', delivery_note: 'Left at the side door' });
       }
       milestone(reply, 'on_delivery').tracking = { current_courier_location: '45.3333333,-73.3333333', eta: ['5 mins', '1.4 km'] };
       reply.tracking_statuses[0]!.location = 'RECIPIENT STREET';
     }), ITEM);
-    expect(JSON.stringify(result)).not.toMatch(/RECIPIENT|SHOP STREET|45\.|DOOR CODE|98765|DRIVER NOTE|5 mins|Example|00000/);
-    for (const field of ['receiver_name', 'receiver_address', 'signed_by', 'pickup_point']) expect(result).not.toHaveProperty(field);
-    expect(result.events!.every((event) => event.location === undefined && event.point === undefined)).toBe(true);
+    expect(JSON.stringify(result)).not.toMatch(/SHOP STREET|45\.|DOOR CODE|98765|5 mins|Example|00000/);
+    expect(result).toMatchObject({ receiver_name: 'RECIPIENT NAME', receiver_address: 'RECIPIENT STREET' });
+    expect(result.events!.map((event) => [event.description, event.location])).toEqual([
+      ['Package delivered to recipient (Left at the side door)', undefined], ['Package is out for delivery', undefined],
+      ['Package has been picked up', undefined], ['Shipment ready for delivery with status: engaged', undefined],
+      ['Package Ready for Shipping', 'RECIPIENT STREET'],
+    ]);
   });
 
   it('gives a collected parcel the delivery window of its collection, and a parcel still ready its delivery day', () => {
@@ -152,6 +157,7 @@ describe('Obibox tracking adapter', () => {
     expect(parseObibox(edited((reply) => { reply.tracking_statuses = []; }), ITEM)).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: 'delivered_recipient_here',
       last_status_text: 'Delivered Recipient Here', last_update: null, expected_delivery: null, sender_name: 'Darwynn',
+      receiver_name: 'Recipient Name', receiver_address: '2 Example Street, Example Town, QC X0X 0X0, Canada',
       summary_only: true, events: [] });
     expect(() => parseObibox(edited((reply) => { delete (reply as Record<string, unknown>).tracking_statuses; currently(reply, 'synthetic_state'); }), ITEM))
       .toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'listed' }));

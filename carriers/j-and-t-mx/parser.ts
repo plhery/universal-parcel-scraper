@@ -78,7 +78,8 @@ function leadingPlace(sentence: unknown): string {
  * One scan: its instant, the label the page lists it under and the place at
  * the head of its sentence (`customerTracking`). A move between hubs is told
  * by its sentence, with the label as its code; any other sentence, which names
- * the courier or who took the parcel, is kept whole under the label.
+ * the courier and their phone or who took the parcel, follows the label in
+ * brackets. The label alone gives the stage.
  */
 function projectRow(row: Record<string, unknown>, number: string): { key: string; timestamp: number; event: CarrierEvent; signer: string } {
   checkIdentity(row, number);
@@ -90,15 +91,14 @@ function projectRow(row: Record<string, unknown>, number: string): { key: string
   const { iso, timestamp } = scanInstant(row);
   const location = leadingPlace(row.customerTracking);
   const sentence = jAndTMxHubSentence(row.customerTracking);
-  const description = sentence ?? label;
-  const original = sentence ? '' : jAndTMxSentence(row.customerTracking);
+  const words = sentence ? '' : jAndTMxSentence(row.customerTracking);
+  const description = sentence ?? (words && words !== label ? `${label} (${words})` : label);
   const staged = jAndTMxStage(label);
   const event: CarrierEvent = {
     time: iso,
     description,
     ...(location ? { location } : {}),
     ...(sentence ? { provider_code: label } : {}),
-    ...(original && original !== label ? { original_description: original } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
   return { key: JSON.stringify([timestamp, label, description, location]), timestamp, event, signer: jAndTMxSigner(row.customerTracking) };
@@ -150,13 +150,15 @@ export function parseJAndTMx(payload: unknown, raw: string): CarrierResult {
   }
   if (!scans.length) throw new NoHistoryError(PROVIDER);
   // Newest first, as the page lists them; scans at one instant keep the reply's order.
-  const newestFirst = scans.sort((a, b) => b.timestamp - a.timestamp || a.index - b.index).map(({ event }) => event);
+  scans.sort((a, b) => b.timestamp - a.timestamp || a.index - b.index);
+  const newestFirst = scans.map(({ event }) => event);
   const newest = newestFirst[0]!;
   // A delivery stands only while no newer scan may have undone it, unless that scan moves nothing (`leadingScan`).
   const staged = leadingScan(newestFirst, statusMap);
   const stage = staged?.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? staged!.time as string : null;
   const signer = delivered ? signers.get(staged!) : undefined;
+  const town = clean(answer.receiverCityName, 100);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source! } : {}),
@@ -165,6 +167,7 @@ export function parseJAndTMx(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...(town ? { receiver_address: town } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

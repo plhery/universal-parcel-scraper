@@ -46,10 +46,12 @@
       "status",
       "history",
       "location",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "recipient_details",
+      "contact_details",
+      "signatory"
     ],
     "discarded": [
-      "recipient_details",
       "proof_of_delivery_images"
     ],
     "unavailable": []

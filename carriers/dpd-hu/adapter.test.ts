@@ -29,7 +29,7 @@ const placed = (countryCode: string | undefined, reply = fixture('delivered.json
 const CHALLENGE = '<!DOCTYPE html><html><head><title>Just a moment...</title></head><body>Enable JavaScript and cookies to continue</body></html>';
 
 describe('DPD Hungary guest tracking', () => {
-  it('reads a delivered parcel from the Hungarian unit, without a postcode, and omits recipient data', async () => {
+  it('reads a delivered parcel from the Hungarian unit, without a postcode, and the recipient it names', async () => {
     const reply = fixture('delivered.json');
     reply.receiver = { name: 'Private Recipient', address: { streetName: 'Private Street', zipCode: '0000' } };
     const fetcher = guest(Response.json(reply));
@@ -46,7 +46,8 @@ describe('DPD Hungary guest tracking', () => {
     expect(result.events?.at(-1)).toMatchObject({ time: '2026-01-05T16:02:11+01:00', description: 'Parcel handed to DPD', location: '' });
     // A collected parcel names no point to collect it from.
     expect(result.pickup_point).toBeUndefined();
-    expect(JSON.stringify(result)).not.toMatch(/Private|B2C1640/);
+    expect(result).toMatchObject({ receiver_name: 'Private Recipient', receiver_address: 'Private Street\n0000' });
+    expect(JSON.stringify(result)).not.toContain('B2C1640');
 
     const remoteConfig = JSON.parse(String(fetcher.mock.calls[1]![1]!.body)) as Record<string, unknown>;
     expect(remoteConfig.countryCode).toBe('HU');

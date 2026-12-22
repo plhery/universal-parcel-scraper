@@ -23,7 +23,7 @@ key, cookie, CAPTCHA or browser is needed.
   wordings have not been seen, so the shared wording rules stage the rows they read, and the rest keep no stage.
 - Rows a partner abroad writes can come on its clock, which the record does not name, so every row keeps its wall
   clock.
-- The query page also shows the shipper's reference, the recipient's name and who signed; none is read.
+- The query page also shows the shipper's reference, which is not read.
 - The page's script holds a second lookup, `api/getCompanyTrack` with a token, which its button does not call.
 
 ## Limitations

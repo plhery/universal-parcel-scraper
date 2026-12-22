@@ -51,8 +51,7 @@ interface Place {
  * the office's postcode before its name. The English reply leaves the country
  * of Bulgarian delivery offices blank (", PS 9999"), which the Bulgarian reply
  * names as Bulgaria; a blank country is Bulgaria only for such an office. The
- * office's postcode is dropped, and so is a foreign office's name with a digit,
- * which can be its postcode.
+ * postcode ends the place, after the country.
  */
 function placeOf(office: string): Place {
   const comma = office.indexOf(',');
@@ -62,12 +61,14 @@ function placeOf(office: string): Place {
     : /^PS \d{4}$/.test(facility) || /^[Ѐ-ӿ]/.test(facility);
   if (bulgarian) {
     const name = facility.replace(/(?:^|\s)(?:PS\s*)?\d{4}(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
-    return { location: /\p{L}/u.test(name) ? `${name}, Bulgaria` : 'Bulgaria', bulgarian };
+    const postcode = /(?:^|\s)(?:PS\s*)?(\d{4})(?=\s|$)/.exec(facility)?.[1] ?? '';
+    return { location: [/\p{L}/u.test(name) ? name : '', 'Bulgaria', postcode].filter(Boolean).join(', '), bulgarian };
   }
   const code = countryCode(country);
   const name = code ? ENGLISH_REGIONS.of(code) ?? country : country;
-  const kept = /\p{L}/u.test(facility) && !/\d/.test(facility) ? facility : '';
-  return { location: [kept, name].filter(Boolean).join(', '), bulgarian };
+  if (/\p{L}/u.test(facility)) return { location: [facility, name].filter(Boolean).join(', '), bulgarian };
+  // An office abroad named by its postcode alone is placed by its country.
+  return { location: [name, name && /\d/.test(facility) ? facility : ''].filter(Boolean).join(', '), bulgarian };
 }
 
 /**

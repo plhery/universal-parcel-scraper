@@ -7,7 +7,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean, textFromHtml } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { cjPacketCurrentStage, cjPacketStage, cjPacketSummary } from './status.js';
+import { cjPacketCurrentStage, cjPacketStage, cjPacketStageWording, cjPacketSummary } from './status.js';
 
 export const PROVIDER = 'CJ Packet';
 // A long history is under ten kilobytes.
@@ -18,12 +18,8 @@ const WALL_CLOCK = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 const STAMP = /^\d{1,15}$/;
 // The place a relayed line can open with, such as "[US,SAMPLE CITY,ST]".
 const PLACE = /^\[([^\]]{1,120})\]\s*/;
-// A clause that sends the reader to someone's support, with whatever follows it.
-const CONTACT = /\s*[,，;；]\s*(?=[^,，;；]*\b(?:contact|support|customer service|hotline)\b)[\s\S]*$/i;
-const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
-// A run of nine or more digits, with spaces, brackets, dots or hyphens
-// between them, as phone numbers are written; a date stays.
-const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
+// An e-mail address, with the "or" that joins it to the phone before it.
+const EMAIL = /(?:\s+or\s+)?[\w.+-]+@[\w-]+(?:\.[\w-]+)+/gi;
 // Who took a delivered parcel, after the delivery's own words: "Package delivered, signed by Sample Person".
 const RECEIVER = /[,;:.\-–]\s*(?:signed(?: for)? by|signatory|received by|recibido por|entregado a)\b\s*:?\s*([^,;]+)/i;
 const MAX_SHIPMENTS = 50;
@@ -45,12 +41,9 @@ function text(row: Record<string, unknown>, key: string, maxLength = 300): strin
   return clean(value, maxLength);
 }
 
-/**
- * A scan's wording without the support contact a courier appends to it, and
- * without phone numbers or e-mail addresses.
- */
+/** A scan's wording as the tracker writes it, with the courier's contact and phone, and without e-mail addresses. */
 export function cjPacketWording(activity: string): string {
-  return clean(activity.replace(CONTACT, '').replace(EMAIL, '').replace(PHONE, '').replace(/\s+([,，;；.。])/g, '$1'))
+  return clean(activity.replace(EMAIL, ' ').replace(/\s+([,，;；.。])/g, '$1'))
     .replace(/^[\s,，;；:]+|[\s,，;；:\-–]+$/g, '');
 }
 
@@ -86,7 +79,7 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
   const place = PLACE.exec(activity);
   const description = cjPacketWording(place ? activity.slice(place[0].length) : activity);
   const staged = cjPacketStage(description);
-  const signatory = staged?.stage === 'delivered' ? clean(RECEIVER.exec(description)?.[1], 120) : '';
+  const signatory = staged?.stage === 'delivered' ? clean(RECEIVER.exec(cjPacketStageWording(description))?.[1], 120) : '';
   const clock = scanClock(row);
   // A line left empty says nothing to keep.
   if (!description) return null;
@@ -127,7 +120,7 @@ function summaryCode(shipment: Record<string, unknown>): number | undefined {
  * for one number. An unknown number is an empty list. The tracker also finds a
  * shipment by its forwarder's or its courier's number, so a shipment counts
  * only when its own CJ Packet number is the one asked. The merchant, the
- * order's references and the courier's phone are never read.
+ * order's references and the courier company's phone are never read.
  */
 export function parseCjPacket(payload: unknown, raw: string): CarrierResult {
   const number = normalizeCjPacketNumber(raw);

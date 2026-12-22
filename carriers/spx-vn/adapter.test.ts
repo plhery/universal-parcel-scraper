@@ -57,7 +57,7 @@ describe('SPX Express Vietnam HTTP adapter', () => {
     const result = parseSpxVn(fixture('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Đơn hàng đã đến kho' });
     expect(result.events!.map((event) => [event.provider_code, event.stage, event.location ?? null])).toEqual([
-      ['F440', 'in_transit', null], ['F098', 'accepted', null], ['F001', 'registered', null], ['F000', 'registered', null],
+      ['F440', 'in_transit', null], ['F098', 'accepted', 'Cửa Hàng Mẫu'], ['F001', 'registered', null], ['F000', 'registered', null],
     ]);
   });
 

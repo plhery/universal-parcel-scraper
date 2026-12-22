@@ -84,7 +84,7 @@ export function statusFor(stage: string): CarrierStatus {
 
 /**
  * What the map says about one scan. Its wording stages it as the adapter reads it, and a delivery
- * is stored as "Delivered". Wording that only UTAPI's status code would stage stays open: the
+ * without more words is stored as "Delivered". Wording that only UTAPI's status code would stage stays open: the
  * stored scan does not keep that code.
  */
 export const statusMap: CarrierStatusMap = {

@@ -49,7 +49,9 @@ The returned flow can still be in transit. Its shipment status determines curren
 return scans retain their leg, and sender delivery does not become recipient delivery.
 The parcel app's review (`statusMap`) reads the wording alone, so "Delivered" stays open there,
 since the stored scan does not keep its leg.
-Scan remarks, recipient information, coordinates, references and phone fields are excluded.
+A scan keeps Delhivery's remark in brackets after its label, "Pending (Consignee unavailable)", and the
+status its `instructions`. The recipient's name and address are read where a reply gives them.
+Coordinates, references and phone fields are excluded.
 
 ## Limitations
 

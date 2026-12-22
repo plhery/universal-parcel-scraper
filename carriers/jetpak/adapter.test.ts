@@ -27,8 +27,10 @@ describe('Jetpak', () => {
     ]);
     expect(result).toMatchObject({ status: 'in_transit', last_status_text: 'Arrived at terminal', last_update: null,
       last_update_local: '2025-11-20T13:02:00', expected_delivery: '2025-11-20 16:00' });
-    // The booking's addresses, door codes, references and photos are never read.
-    expect(JSON.stringify(result)).not.toMatch(/Example Recipient|Example Sender|Exempel|0000|1111|photo|Example order/);
+    expect(result).toMatchObject({ receiver_name: 'Example Recipient', receiver_address: 'Exempelvägen 2\n00000 Example Town', destination_country: 'SE' });
+    // The sender, the door codes, the reference and the photos are never read.
+    expect(JSON.stringify(result)).not.toMatch(/Example Sender|Exempelgatan|"0000"|1111|photo|Example order/);
+    expect(parseJetpakReply(withBooking({ deliveryAddress: null }), 'JET000000017')).not.toHaveProperty('receiver_address');
   });
 
   it('reads the proof of delivery and the delivered status, an English name before the original, and an offset as an instant', () => {

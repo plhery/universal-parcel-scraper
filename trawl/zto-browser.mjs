@@ -32,7 +32,7 @@ export function ztoBrowserNumber(rawUrl, capture = {}) {
     && capture.captureResponses?.length === 1 && capture.captureResponses[0] === API ? number : null;
 }
 
-/** Keep identity, milestone clocks and failure kinds, never recipient fields or tokens. */
+/** Keep identity, milestone clocks and sentences, the recipient's name and failure kinds, never tokens. */
 export function projectZtoReply(payload, number) {
   if (!payload || typeof payload !== 'object' || typeof payload.status !== 'boolean') return {};
   const statusCode = typeof payload.statusCode === 'string' && /^[A-Z0-9]{1,20}$/.test(payload.statusCode) ? payload.statusCode : null;
@@ -46,10 +46,12 @@ export function projectZtoReply(payload, number) {
   const items = payload.result?.items;
   if (!Array.isArray(items) || items.length !== 1 || items[0]?.billCode !== number || !Array.isArray(items[0]?.traces)
     || items[0].traces.length > 500) return result;
-  const string = value => typeof value === 'string' && value.length <= 200 ? value : null;
-  result.result = { items: [{ billCode: number, traces: items[0].traces.map(row => ({
+  const string = (value, limit = 200) => typeof value === 'string' && value.length <= limit ? value : null;
+  const recipientName = string(items[0].recipientName);
+  result.result = { items: [{ billCode: number, ...(recipientName ? { recipientName } : {}), traces: items[0].traces.map(row => ({
     traceTypeCode: string(row?.traceTypeCode), traceTypeDesc: string(row?.traceTypeDesc),
     traceSiteName: string(row?.traceSiteName), traceTime: typeof row?.traceTime === 'number' ? row.traceTime : null,
+    ...(string(row?.traceDescText, 1000) ? { traceDescText: row.traceDescText } : {}),
   })) }] };
   return result;
 }

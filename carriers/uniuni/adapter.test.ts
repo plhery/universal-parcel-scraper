@@ -97,13 +97,14 @@ describe('UniUni confirmed parcel formats', () => {
 });
 
 describe('UniUni parcel history', () => {
-  it('binds the parcel and uses corrected seconds, excluding private detail and day estimates', () => {
+  it('binds the parcel and uses corrected seconds, with the detailed sentence and address of the scans at the door, excluding operators and day estimates', () => {
     const result = normalizeCarrierResult(parseUniuni(fixture(), NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered',
-      last_update: '2026-01-05T22:00:00Z', delivered_at: '2026-01-05T22:00:00Z', expected_delivery: null });
+      last_update: '2026-01-05T22:00:00Z', delivered_at: '2026-01-05T22:00:00Z', expected_delivery: null,
+      last_status_text: 'Delivered, left at the front door', receiver_address: '1 Example Street, Example City' });
     expect(result.events).toHaveLength(9);
-    expect(result.events?.[0]).toMatchObject({ description: 'Delivered', provider_code: '203', location: 'Example City, EX', time: result.last_update });
-    expect(result.events?.[2]).toMatchObject({ stage: 'failed_attempt', description: 'Failed delivery attempt, returning to the warehouse' });
+    expect(result.events?.[0]).toMatchObject({ description: 'Delivered, left at the front door', provider_code: '203', stage: 'delivered', location: 'Example City, EX', time: result.last_update });
+    expect(result.events?.[2]).toMatchObject({ stage: 'failed_attempt', description: 'Failed delivery attempt, returning to the warehouse (No access to the building)' });
     expect(result.events?.at(-1)).toMatchObject({ stage: 'registered', time: '2026-01-01T14:30:00Z' });
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|pathTime|latitude|longitude|operator|estimate_time|second_delivery/);
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
@@ -118,11 +119,11 @@ describe('UniUni parcel history', () => {
     item.country = 'CA';
     scans.splice(1, 0, { pathInfo: 'Parcel dropped off at Uni Store', pathAddress: 'PRIVATE_SYNTHETIC_STORE',
       dateTime: { localTime: '2026-01-01 09:00:00', timestamp: '', timezone: 'America/Toronto' } });
-    scans.push({ pathInfo: 'Delivered to your community mailbox, parcel locker or apt./condo mailbox', pathAddress: 'PRIVATE_SYNTHETIC_ADDRESS',
+    scans.push({ pathInfo: 'Delivered to your community mailbox, parcel locker or apt./condo mailbox', pathAddress: '1 Example Street, Example City',
       state: 203, city: 'Example City', province: 'EX', dateTime: { timezone: 'America/Vancouver', localTime: '2026-01-06 11:48:30' } });
     const result = normalizeCarrierResult(parseUniuni(value, NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null,
-      last_update_local: '2026-01-06T11:48:30', destination_country: 'CA' });
+      last_update_local: '2026-01-06T11:48:30', destination_country: 'CA', receiver_address: '1 Example Street, Example City' });
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events?.[0]).toMatchObject({ description: 'Delivered to your community mailbox, parcel locker or apt./condo mailbox',
       provider_code: '203', stage: 'delivered', location: 'Example City, EX', local_time: '2026-01-06T11:48:30' });
@@ -144,7 +145,7 @@ describe('UniUni parcel history', () => {
 
   it('reads code 202 on cross-border shipper scans by their wording', () => {
     const reference = 'ZZ00CAA0U000000001';
-    const scan = (pathInfo: string, state: number, localTime: string) => ({ pathInfo, pathAddress: 'PRIVATE_SYNTHETIC_ADDRESS', state,
+    const scan = (pathInfo: string, state: number, localTime: string) => ({ pathInfo, pathAddress: '1 Example Street, Example City', state,
       city: 'Example City', province: 'EX', dateTime: { timezone: 'America/Toronto', localTime } });
     const scans = [
       scan('Shipping information received. Your parcel is on its way to UniUni for delivery to you', 202, '2026-01-01 09:00:00'),
@@ -168,7 +169,7 @@ describe('UniUni parcel history', () => {
     const delivered = parseUniuni(reply(6), reference);
     expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     expect(delivered.events?.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'in_transit', 'in_transit', 'registered']);
-    expect(JSON.stringify(delivered)).not.toContain('PRIVATE');
+    expect(delivered.receiver_address).toBe('1 Example Street, Example City');
   });
 
   it('never falls back to a mismatching first parcel or merges ambiguous identities', () => {
@@ -296,7 +297,7 @@ describe('UniUni parcel history', () => {
     const unknown = parseUniuni(value, NUMBER);
     expect(unknown).toMatchObject({ status: 'unknown', last_status_text: 'Awaiting review' });
     expect(unknown.events?.[0]).not.toHaveProperty('stage');
-    expect(unknown.events?.[1]!.description).toBe('Delivered');
+    expect(unknown.events?.[1]!.description).toBe('Delivered, left at the front door');
     value.data.valid_tno[0].spath_list.push(latest);
     expect(parseUniuni(value, NUMBER).events).toHaveLength(10);
     for (let i = 0; i < 110; i++) value.data.valid_tno[0].spath_list.push({ ...latest, city: `Example City ${i}` });

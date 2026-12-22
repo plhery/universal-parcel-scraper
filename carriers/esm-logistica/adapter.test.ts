@@ -44,3 +44,12 @@ it('distinguishes a carrier-confirmed absence from a mismatched guide', () => {
   expect(() => parseTracking(missing, delivered!)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   expect(() => parseTracking(fixture('preparing'), delivered!)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
 });
+
+it('keeps a state that names who signed and leaves out one that holds a PIN', () => {
+  const worded = (words: string) => parseTracking(fixture('delivered').replaceAll('ENTREGADO', words), delivered!);
+  expect(worded('ENTREGADO, FIRMADO POR PERSONA EJEMPLO')).toMatchObject({
+    current_stage: 'delivered', last_status_text: 'ENTREGADO, FIRMADO POR PERSONA EJEMPLO',
+    events: [{ description: 'ENTREGADO, FIRMADO POR PERSONA EJEMPLO', stage: 'delivered' }, { stage: 'registered' }],
+  });
+  expect(JSON.stringify(worded('ENTREGADO, PIN 1234'))).not.toContain('1234');
+});

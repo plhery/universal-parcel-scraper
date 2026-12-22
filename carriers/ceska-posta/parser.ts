@@ -4,7 +4,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay, lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
-import { clean, textFromHtml } from '../../core/transport/index.js';
+import { clean, cleanScalar, textFromHtml } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { ceskaPostaStage, isCeskaPostaNotice, RETURN_STARTS } from './status.js';
 
@@ -34,7 +34,7 @@ export function normalizeCeskaPostaNumber(raw: string): string {
   throw new InvalidInputError(PROVIDER, 'Česká pošta tracks its own item numbers and S10 item codes');
 }
 
-interface Row { readonly code: string; readonly day: string; readonly text: string; readonly place: string; readonly index: number }
+interface Row { readonly code: string; readonly day: string; readonly text: string; readonly note: string; readonly place: string; readonly index: number }
 
 function rowOf(value: unknown, index: number): Row {
   if (!isRecord(value)) throw new SchemaError(PROVIDER, 'Česká pošta returned an invalid row');
@@ -42,9 +42,14 @@ function rowOf(value: unknown, index: number): Row {
   const match = typeof value.date === 'string' ? DAY.exec(value.date.trim()) : null;
   const day = match ? calendarDay(Number(match[1]), Number(match[2]), Number(match[3])) : null;
   if (!CODE.test(code) || !day) throw new SchemaError(PROVIDER, 'Česká pošta returned a row without a code or date');
-  // The row's postcode, coordinates and attempt time are never read: they can
-  // place the recipient.
-  return { code, day, text: textFromHtml(value.text, 300), place: textFromHtml(value.postoffice, 160), index };
+  // A delivery attempt's row gives its clock, kept after its words. Its
+  // coordinates are not read: they place the recipient.
+  const attempt = /^\d{4}-\d{2}-\d{2}[ T](\d{2}:\d{2})(?::\d{2})?/.exec(clean(value.timeDeliveryAttempt, 40))?.[1];
+  const text = textFromHtml(value.text, 300);
+  const office = textFromHtml(value.postoffice, 160);
+  const postcode = cleanScalar(value.postcode, 10);
+  const place = [office, /^\d{5}$/.test(postcode) ? postcode : ''].filter(Boolean).join(', ');
+  return { code, day, text, note: attempt ?? '', place, index };
 }
 
 /**
@@ -77,7 +82,8 @@ export function parseCeskaPosta(payload: unknown, rawNumber: string): CarrierRes
   const scans: { event: CarrierEvent; row: Row }[] = [];
   const seen = new Set<string>();
   for (const row of rows) {
-    const event: CarrierEvent = { local_time: row.day, description: row.text || row.code, provider_code: row.code,
+    const event: CarrierEvent = { local_time: row.day,
+      description: `${row.text || row.code}${row.note ? ` (${row.note})` : ''}`, provider_code: row.code,
       ...(row.place ? { location: row.place } : {}) };
     const identity = JSON.stringify(event);
     if (seen.has(identity)) continue;

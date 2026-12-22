@@ -5,6 +5,7 @@ import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, JapanPostTracker, normalizeJapanPostNumber, parse } from './adapter.js';
+import { statusMap } from './status.js';
 
 const NUMBER = 'CN000000005JP';
 const fixture = (name = 'positive') => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
@@ -23,7 +24,7 @@ describe('Japan Post result projection', () => {
     expect(result.events).toHaveLength(5);
     expect(result.events?.map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery', 'customs', 'in_transit', 'accepted']);
     expect(result.events?.[0]!.location).toBe('MALTA');
-    expect(result.events?.at(-1)?.location).toBe('EXAMPLE ORIGIN, OSAKA');
+    expect(result.events?.at(-1)).toMatchObject({ location: 'EXAMPLE ORIGIN, OSAKA, 000-0000', description: 'Posting/Collection (Example details)' });
     expect(result.events?.map((event) => event.local_time)).toEqual([
       '2026-09-04T11:43:00', '2026-09-04T07:45:00', '2026-09-03T12:55:00', '2026-09-02T11:33:00', '2026-09-01T12:23:00',
     ]);
@@ -31,7 +32,7 @@ describe('Japan Post result projection', () => {
       '2026-09-04T09:43:00Z', '2026-09-04T05:45:00Z', '2026-09-03T10:55:00Z', '2026-09-02T02:33:00Z', '2026-09-01T03:23:00Z',
     ]);
     expect(result.timezone).toBeUndefined();
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|000-0000|CN000000005JP/);
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|CN000000005JP/);
     expect(result.delivered_at).toBe('2026-09-04T09:43:00Z');
     expect(Object.keys(result).sort()).toEqual(['current_stage', 'delivered_at', 'events', 'expected_delivery', 'last_status_text', 'last_update', 'last_update_local',
       'service_name', 'status']);
@@ -40,15 +41,27 @@ describe('Japan Post result projection', () => {
   it('reads the domestic two-row details table, Japanese prefecture clocks and the designated delivery slot', () => {
     const result = normalizeCarrierResult(parse(fixture('domestic'), '000000000005'));
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit',
-      last_status_text: 'Processing at delivery Post Office', last_update: '2026-09-02T21:11:00Z',
+      last_status_text: 'Processing at delivery Post Office (Example details)', last_update: '2026-09-02T21:11:00Z',
       last_update_local: '2026-09-03T06:11:00', expected_delivery: '2026-09-03 14:00–16:00', service_name: 'Yu-Pack' });
     expect(result.events?.map((event) => [event.time, event.location])).toEqual([
-      ['2026-09-02T21:11:00Z', 'EXAMPLE DELIVERY, HOKKAIDO'],
-      ['2026-09-02T03:27:00Z', 'EXAMPLE HUB, HOKKAIDO'],
-      ['2026-09-01T10:15:00Z', 'EXAMPLE ORIGIN, CHIBA'],
+      ['2026-09-02T21:11:00Z', 'EXAMPLE DELIVERY, HOKKAIDO, 000-0000'],
+      ['2026-09-02T03:27:00Z', 'EXAMPLE HUB, HOKKAIDO, 000-0000'],
+      ['2026-09-01T10:15:00Z', 'EXAMPLE ORIGIN, CHIBA, 000-0000'],
     ]);
     expect(result.delivered_at).toBeUndefined();
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|000-0000|60 size/);
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|60 size/);
+  });
+
+  it('shows what the details column adds after the label, which alone gives the stage', () => {
+    const $ = load(fixture('domestic'));
+    const row = $('table[summary="履歴情報"] tr').eq(-2).children('td');
+    row.eq(1).text('Absence. Attempted delivery.');
+    row.eq(2).text('Example reason');
+    const result = parse($.html(), '000000000005');
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'Absence. Attempted delivery. (Example reason)' });
+    expect(statusMap.stage(null, 'absence. attempted delivery. (example reason)')).toBe('failed_attempt');
+    row.eq(2).text('Absence. Attempted delivery.');
+    expect(parse($.html(), '000000000005').last_status_text).toBe('Absence. Attempted delivery.');
   });
 
   it.each([

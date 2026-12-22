@@ -82,16 +82,24 @@ describe('PostNet tracking adapter', () => {
     const delivered = postNetResult(parsePostNetEvents(JSON.stringify([
       scan('03:00 PM', 'Shipment delivered to Example Person(Shipment delivered to Example Person.)')]), 'aramex'));
     expect(delivered).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Shipment delivered to Example Person',
-      events: [{ description: 'Shipment delivered to Example Person', stage: 'delivered', stage_source: 'carrier_map' }] });
+      signed_by: 'Example Person', events: [{ description: 'Shipment delivered to Example Person', stage: 'delivered', stage_source: 'carrier_map' }] });
   });
 
-  it('keeps only the event of Courier IT\'s answer for an older waybill, after the networks before it answer without it', async () => {
+  it('reads Courier IT\'s events for an older waybill, with who took the parcel and why a delivery failed, after the networks before it answer without it', async () => {
     const fetcher = lookup(reply(''), reply(fixture('courier-it.json')));
     await expect(carrier(fetcher).track({ number: LEGACY })).resolves.toMatchObject({ status: 'delivered',
       events: [{ time: '2019-09-18T11:02:00+02:00', location: 'CPT', description: 'Proof Of Delivery', stage: 'delivered' }] });
     expect(fetcher.mock.calls.slice(1).map(([url]) => new URL(String(url)).searchParams.get('provider'))).toEqual(['aramex', 'cit']);
     const detailed = JSON.stringify([{ date: '28 April 2026', time: '02:43 PM', location: 'DUR', description: 'Delivery Details - SAMPLE SIGNER' }]);
-    expect(JSON.stringify(parsePostNetEvents(detailed, 'cit'))).not.toMatch(/SAMPLE SIGNER/);
+    expect(postNetResult(parsePostNetEvents(detailed, 'cit'))).toMatchObject({ signed_by: 'SAMPLE SIGNER',
+      events: [{ description: 'Delivery Details - SAMPLE SIGNER', stage: 'delivered', stage_source: 'carrier_map' }] });
+    const event = (description: string) => postNetResult(parsePostNetEvents(JSON.stringify([{ date: '28 April 2026', time: '02:43 PM', location: 'DUR', description }]), 'cit'));
+    expect(event('Delivery Exception (Manual) - Contact unknown').events![0]).toMatchObject({ description: 'Delivery Exception (Manual) - Contact unknown',
+      stage: 'failed_attempt' });
+    expect(event('Loaded Into Vehicle - SCHEDULE:28APR2026-AM Route:R9 SAMPLE DRIVER').events![0]).toMatchObject({ description: 'Loaded Into Vehicle' });
+    const unnamed = event('Text POD - ');
+    expect(unnamed.events![0]).toMatchObject({ description: 'Text POD', stage: 'delivered' });
+    expect(unnamed).not.toHaveProperty('signed_by');
   });
 
   it('reads a waybill every network answers without as not found', async () => {

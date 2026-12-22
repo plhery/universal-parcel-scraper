@@ -42,11 +42,11 @@ describe('Speedy HTTP adapter', () => {
     expect(() => parseSpeedyReply(200, '[1, 2]', COLLECTED)).toThrow('(an array of 2)');
   });
 
-  it('reads a parcel collected from an office newest first, by the office name only, and who took it', () => {
+  it('reads a parcel collected from an office newest first, with the office, its address and who took it', () => {
     const result = parseSpeedy(fixture('collected'), COLLECTED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-03-04T17:01:30+02:00', delivered_at: '2026-03-04T17:01:30+02:00',
-      expected_delivery: null, pickup_point: '999 - SAMPLE TOWN - EXAMPLE SQUARE', signed_by: 'ABC**********' });
+      expected_delivery: null, pickup_point: '999 - SAMPLE TOWN - EXAMPLE SQUARE\nul. Example Nr 1', signed_by: 'ABC**********' });
     expect(result.events!.map(event => [event.time, event.provider_code, event.stage ?? null, event.location ?? null])).toEqual([
       ['2026-03-04T17:01:30+02:00', '-14', 'delivered', 'Example City'],
       ['2026-03-04T17:01:00+02:00', '195', null, null],
@@ -60,7 +60,7 @@ describe('Speedy HTTP adapter', () => {
     ]);
     expect(result.events![1]).toEqual({ time: '2026-03-04T17:01:00+02:00', description: 'Refuse contents check/test', provider_code: '195' });
     const kept = JSON.stringify({ ...result, signed_by: undefined });
-    for (const dropped of ['ul. Example', 'ABC**', 'received from', 'SYNTHETIC-POD-TOKEN', 'officesmap', 'Expected Delivery']) {
+    for (const dropped of ['ABC**', 'received from', 'SYNTHETIC-POD-TOKEN', 'officesmap', 'Expected Delivery']) {
       expect(kept).not.toContain(dropped);
     }
   });
@@ -93,7 +93,7 @@ describe('Speedy HTTP adapter', () => {
     const payload = fixture('returned') as { events: Record<string, unknown>[] };
     payload.events = payload.events.slice(0, 5);
     expect(parseSpeedy(payload, RETURNED)).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup',
-      pickup_point: '999 - SAMPLE TOWN - EXAMPLE SQUARE', expected_delivery: null });
+      pickup_point: '999 - SAMPLE TOWN - EXAMPLE SQUARE\nul. Example Nr 1', expected_delivery: null });
     payload.events.push({ operationCode: 9001, description: 'Example new operation', dateTime: '2026-03-18T09:00:00+0200', place: '', comments: [] });
     const unknown = parseSpeedy(payload, RETURNED);
     expect(unknown).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'Example new operation' });

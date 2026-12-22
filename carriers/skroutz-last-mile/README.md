@@ -36,10 +36,10 @@ and Cyprus. Tracked through the lookup its tracking page makes.
 - The estimate is the courier's window when the reply has one, else the day planned for the
   delivery. The page shows none once the parcel is delivered, in a locker, lost, cancelled or
   handed to another courier, and neither does the adapter.
-- Each scan's `notes` hold the hub again, the courier's remarks and, on a delivery, the
-  coordinates where the courier stood. The page never shows them and the adapter does not read
-  them. The Skroutz order code, the failed-delivery text and the map token in the reply are not
-  kept either.
+- Each scan's `notes`, which the page never shows, hold the hub again or the crew's remarks and,
+  on a delivery, who took the parcel, read into `signed_by`, and the coordinates where the
+  courier stood. Nothing else of them is read, and the Skroutz order code, the failed-delivery
+  text and the map token in the reply are not kept either.
 
 ## Limitations
 

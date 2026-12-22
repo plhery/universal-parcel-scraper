@@ -56,12 +56,12 @@
       "location",
       "provider_code",
       "delivered_at",
-      "weight"
+      "weight",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",
       "service_name",
-      "signatory",
       "customer_reference",
       "parcel_count"
     ],

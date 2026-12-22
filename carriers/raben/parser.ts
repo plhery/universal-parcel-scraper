@@ -2,7 +2,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { classifyWording, languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { countryCode, countryTimeZone } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -157,13 +157,17 @@ function statusOf(key: string, vocabulary: Vocabulary): { code: string; descript
  * country, or in UTC for a country with several zones or one it does not
  * know. A row at midnight exactly, in its country's zone or, without a
  * country, in Raben's, gives its day without a time: Italian partners write
- * their delivery rows so. Remarks are left out.
+ * their delivery rows so. The row's remark follows the caption in brackets.
  */
 function scanOf(row: Entity, index: number, vocabulary: Vocabulary): Scan {
   const key = enumKey(row, 'DisplayShipmentStatus');
   const at = epoch(row, 'TimeStamp');
   if (!key || at === null) throw new SchemaError(PROVIDER, 'Raben returned a status row without its status or time');
-  const { code, description, staged } = statusOf(key, vocabulary);
+  const { code, description: caption, staged } = statusOf(key, vocabulary);
+  const remark = text(row, 'CustomerInfoDescription', 300);
+  const noted = remark && remark.toLowerCase() !== caption.toLowerCase() ? `${caption} (${remark})` : caption;
+  // The caption alone says what a row without a mapped code means: a remark's words set no stage.
+  const plain = !staged && classifyWording(noted, 'in_transit').stage !== classifyWording(caption, 'in_transit').stage;
   const country = enumKey(row, 'Country');
   const countryName = country ? vocabulary.countries.get(country) || country.replaceAll('_', ' ').trim() : '';
   const iso = countryCode(countryName);
@@ -174,7 +178,8 @@ function scanOf(row: Entity, index: number, vocabulary: Vocabulary): Scan {
   const event: CarrierEvent = {
     ...(midnight ? { local_time: day.toISODate()! } : { time: instant(at, zone) }),
     ...(location ? { location } : {}),
-    description,
+    description: plain ? caption : noted,
+    ...(plain ? { original_description: noted } : {}),
     provider_code: code,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
@@ -217,7 +222,7 @@ function estimate(shipment: Entity, stage: Stage | undefined, newest: Scan | und
  * the shipment page, whose shipment and status rows are in the reply, or the
  * page saying the shipment could not be found. The search also matches
  * references and colli labels, so the shipment must carry the whole number.
- * Customer-service contacts, colli, volume and remarks are not kept.
+ * Customer-service contacts, colli and volume are not kept.
  */
 export function parseRaben(payload: unknown, raw: string): CarrierResult {
   const number = normalizeRabenNumber(raw);

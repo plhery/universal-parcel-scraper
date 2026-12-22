@@ -44,9 +44,9 @@ export const SUNDARBAN_CODES: Readonly<Record<string, { label: string; stage: St
   delivery_missed_rcpt_unavailable: { label: 'Delivery Missed Due To Recipient Unavailable', stage: 'failed_attempt' },
 };
 
-/** The stage the map gives a domestic status, if it knows the wording. */
+/** The stage the map gives a domestic status, if it knows the wording, the note the adapter appends in brackets aside. */
 export function sundarbanWordingStage(wording: string): Stage | undefined {
-  return WORDINGS.get(normalizeStatusWording(wording));
+  return WORDINGS.get(normalizeStatusWording(wording.replace(/\s*\([^()]*\)$/, '')));
 }
 
 /** The stage the map gives an international status code, if it knows it. */

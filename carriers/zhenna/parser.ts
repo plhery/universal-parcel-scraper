@@ -6,7 +6,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
 import { withoutGofoSupportLine } from '../gofo/support.js';
-import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56Text } from '../yypost/rtb56.js';
+import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56SignedBy, rtb56Text } from '../yypost/rtb56.js';
 import { statusMap, zhennaStage } from './status.js';
 
 export const PROVIDER = 'Zhenna Supply Chain';
@@ -33,9 +33,8 @@ function withoutSupportLine(row: unknown): unknown {
 /**
  * The reply of the `Service.ashx` lookup on the rtb56 tenant Zhenna's site searches: an entry per number, with the
  * scans newest first by wall clock. Only the entry whose `server_hawbcode` is the whole number asked is read; the
- * merchant's order reference (`shipper_hawbcode`), whoever signed (`signatory_name`) and the proof of delivery
- * (`pod_url`) never are. A bare `null`, which the platform answers a request that names a referring page, proves
- * nothing.
+ * merchant's order reference (`shipper_hawbcode`) and the proof of delivery (`pod_url`) never are. A bare `null`,
+ * which the platform answers a request that names a referring page, proves nothing.
  */
 export function parseZhenna(payload: unknown, raw: string): CarrierResult {
   const number = normalizeZhennaNumber(raw);
@@ -58,6 +57,7 @@ export function parseZhenna(payload: unknown, raw: string): CarrierResult {
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
+    ...rtb56SignedBy(item, events, stage),
     ...(onward ? { delivery_tracking_number: onward } : {}),
     events,
   };

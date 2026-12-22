@@ -7,12 +7,13 @@ const WORDINGS = new Map<string, Stage>((statuses.entries as readonly Entry[])
   .filter(entry => !entry.code && entry.stage)
   .map(entry => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
 
+const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
 // A delivery's signer, from the label to the end: "Delivered, signed by NAME".
 const SIGNER = /\s*[,;:.\-–]?\s*\b(?:signed(?: for)? by|signatory|received by)\b[\s\S]*$/i;
 
-/** A wording without the signer it names, as the map and the stage read it. */
+/** A wording without the signer it names or a phone number, as the map and the stage read it. */
 export function stone3plUnsigned(wording: string): string {
-  return wording.replace(SIGNER, '').replace(/^[\s,;:\-–]+|[\s,;:\-–]+$/g, '');
+  return wording.replace(PHONE, '').replace(/\s+([,;:.])/g, '$1').replace(/\s{2,}/g, ' ').replace(SIGNER, '').replace(/^[\s,;:\-–]+|[\s,;:\-–]+$/g, '');
 }
 
 // A town a scan names, or the map's "…" for it.

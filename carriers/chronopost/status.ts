@@ -1,6 +1,6 @@
 import { classifyWording, type ClassifiedWording } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap, type IntentionalStatusGap } from '../../core/status/statusMap.js';
-import { chronopostFrench } from './language.js';
+import { chronopostFrench, chronopostLabels } from './language.js';
 
 type ChronopostStage = ClassifiedWording['stage'];
 
@@ -214,21 +214,23 @@ const GAPS: readonly IntentionalStatusGap[] = [{
   note: 'A collection that found no parcel to take, or none ready, which moves nothing: it keeps the stage the parcel already had.',
 }];
 
-// A scan worded for a reader of another language reads as its French (`chronopostWorded`).
-const french = (code: string | null, wording: string) => {
+// A scan worded for a reader of another language reads as its French (`chronopostWorded`), and one with
+// Chronopost's comment in brackets as its label.
+const labels = (code: string | null, wording: string): string[] => {
   const read = chronopostFrench(code, wording);
-  return read === undefined ? wording : normalizeStatusWording(read);
+  return read === undefined ? chronopostLabels(wording) : [normalizeStatusWording(read)];
 };
 
 /** What the map says about one scan: a code whose observed wording it carries. */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
-    for (const [label, stage] of (code ? observed.get(code) : undefined) ?? []) {
-      if (normalizeStatusWording(label) === french(code, wording)) return stage;
+    for (const read of labels(code, wording)) {
+      for (const [label, stage] of (code ? observed.get(code) : undefined) ?? []) {
+        if (normalizeStatusWording(label) === read) return stage;
+      }
     }
     return undefined;
   },
   gaps: GAPS,
-  gapNote: (code, wording) => (chronopostFrench(code, wording) === undefined ? undefined
-    : GAPS.find((gap) => gap.code === code && gap.wording === french(code, wording))?.note),
+  gapNote: (code, wording) => GAPS.find((gap) => gap.code === code && labels(code, wording).includes(gap.wording!))?.note,
 };

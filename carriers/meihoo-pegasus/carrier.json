@@ -50,13 +50,13 @@
       "location",
       "service_name",
       "destination_country",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "recipient_name",
+      "postcodes"
     ],
     "discarded": [
       "parcel_count",
-      "customer_reference",
-      "recipient_name",
-      "postcodes"
+      "customer_reference"
     ],
     "unavailable": [
       "eta",

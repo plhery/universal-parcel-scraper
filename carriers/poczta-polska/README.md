@@ -51,8 +51,8 @@ and a final delivery means the sender has it again. Weight is provided in
 kilograms. Office names provide locations, except those that name a system or a unit with
 no address: the transshipment terminal of a scan in transport, the sender platform and the
 international postal system. A scan stored with one keeps its row. The office holding an item for
-collection is its pickup point; a delivered item has none. The destination country is the two-letter code
-the service gives, and the mail type, such as Pocztex or EMS, is the service name; office addresses, opening hours and payment documents are
+collection is its pickup point, with its street and city; a delivered item has none. The destination country is the two-letter code
+the service gives, and the mail type, such as Pocztex or EMS, is the service name; opening hours and payment documents are
 excluded.
 
 An item from abroad arrives at an inward office of exchange and passes customs

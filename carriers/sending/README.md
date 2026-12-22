@@ -31,9 +31,11 @@ Tracks Sending shipments through the lookup the search page on sending.es makes.
   parcel written off as missing, set the current status even when the scans stop earlier. Its
   other phases are coarser than the scans and are not read.
 - Each scan keeps its wording and the town of the branch. The receipt row beside a delivery,
-  which names whoever took the parcel, is left out, as are the sender's reference, the
-  delivery shift, the sender's and recipient's postcodes and towns, the delivering branch,
-  branch numbers and the delivery options.
+  `Recibido` and the name of whoever took the parcel, is a scan of the delivery and gives
+  `signed_by`; one away from a delivery keeps the stage of the scan before it. The recipient's
+  postcode and town are `receiver_address`.
+- The sender's reference, postcode and town, the delivery shift, the delivering branch, branch
+  numbers and the delivery options are left out.
 
 ## Limitations
 

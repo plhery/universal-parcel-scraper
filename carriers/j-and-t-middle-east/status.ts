@@ -10,9 +10,12 @@ import statuses from './statuses.json' with { type: 'json' };
  */
 const LABELS: ReadonlyMap<string, Stage> = new Map(statuses.entries.map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
 
+/** A scan's label without the courier or the reason the adapter adds to it in brackets. */
+export const jAndTMiddleEastLabel = (wording: string): string => wording.replace(/\s+\(.*\)\s*$/su, '');
+
 /** The stage J&T Express Middle East's labels give a scan. */
 export function jAndTMiddleEastMappedStage(label: string): Stage | undefined {
-  return LABELS.get(normalizeStatusWording(label));
+  return LABELS.get(normalizeStatusWording(label)) ?? LABELS.get(normalizeStatusWording(jAndTMiddleEastLabel(label)));
 }
 
 /** A scan's stage: its label, else the shared wording rules, else nothing. */

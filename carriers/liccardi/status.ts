@@ -110,7 +110,7 @@ function codeNumber(code: string | null): number | null {
   return code !== null && /^\d{1,4}$/.test(code.trim()) ? Number(code.trim()) : null;
 }
 
-/** The stage Liccardi's code gives a scan code. */
+/** The stage Liccardi's map gives a scan code. */
 export function liccardiMappedStage(code: string | null): Stage | undefined {
   const value = codeNumber(code);
   return value === null ? undefined : CODES.get(value);

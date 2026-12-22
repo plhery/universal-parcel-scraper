@@ -18,6 +18,8 @@ delivers carry `AMZNL` numbers.
 - The short labels are marketing phrases, so the status codes give the stage. A failed delivery
   (590) and a parcel brought back to the depot for another day (610) are failed attempts.
 - Scan times are epoch milliseconds, so events keep their instants.
+- Where a delivered parcel was left, or that somebody took it (`dropoff`), follows the scan's label
+  in brackets, and the service's whole sentence is the scan's `original_description`.
 - The hour window the page shows once a driver has the parcel is the delivery estimate.
 - `dragonfly-nl-amznl` offers Dragonfly for `AMZNL` and twelve digits with low confidence, as
   Amazon also hands parcels to other networks, so recognition asks the service, the same request
@@ -25,8 +27,8 @@ delivers carry `AMZNL` numbers.
 
 ## Limitations
 
-- The page names no sender and the service no recipient. Scan places in current replies are
-  empty, so events have no location. The delivery place a delivered scan describes is dropped.
+- The page names no sender and the service no recipient. Current replies carry no scan place; older
+  ones give a town, which is the scan's place, and on a round or a delivery the recipient's address.
 - The service keeps a parcel for a few months; an older number answers not found.
 
 ## Testing

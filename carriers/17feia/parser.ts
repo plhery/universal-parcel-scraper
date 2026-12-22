@@ -131,8 +131,10 @@ function projectRow(row: unknown, readAt: number): { key: string; event: Carrier
   const place = [text(row, 'location', 200), text(row, 'city', 200)].find((part) => part && !SYSTEM_PLACE.test(part))
     ?? (Object.hasOwn(ROAD_COUNTRIES, label) ? ROAD_COUNTRIES[label]! : '');
   // A relayed place often ends with its country already, as `Town, MA, US` or `FR`.
-  const named = /^[A-Z]{2}$/.test(country) && place.split(/,\s*/).at(-1)?.toUpperCase() !== country;
-  const location = [place, named ? country : ''].filter(Boolean).join(', ');
+  const parts = place.split(/,\s*/);
+  const written = parts.at(-1)?.toUpperCase() === country ? parts.pop()! : /^[A-Z]{2}$/.test(country) ? country : '';
+  const postcode = text(row, 'postalCode', 16);
+  const location = [...parts, /\d/.test(postcode) && parts.some(Boolean) && !place.includes(postcode) ? postcode : '', written].filter(Boolean).join(', ');
   const staged = seventeenFeiaStage(label, description);
   const event: CarrierEvent = {
     ...clock,
@@ -171,8 +173,8 @@ function sameBranchNumber(own: string, asked: string): boolean {
  * so the order counts only when its own number is the one asked, or another
  * 17FEIA number of the same branch, reported as the canonical number. Rows come
  * newest first and keep that order: their clocks are not all instants. A US
- * row's state settles only its clock; the rows' postcodes and ids, the order
- * id and its weight are not read.
+ * row's state settles only its clock; the rows' ids, the order id and its
+ * weight are not read.
  */
 export function parseSeventeenFeia(payload: unknown, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeSeventeenFeiaNumber(raw);

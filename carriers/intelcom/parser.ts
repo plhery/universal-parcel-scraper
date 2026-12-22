@@ -53,23 +53,43 @@ function scanTime(value: unknown) {
   return explicitOffsetTime(clock);
 }
 
-function scan(raw: unknown, service: DragonflyService): CarrierEvent {
+/** An English label without its `{…}` tokens, which the tracking page fills from the scan's address. */
+const labelText = (value: unknown) => textFromHtml(clean(value).replace(/\{[^}]+\}/g, '')).trim();
+
+/** The service's sentence about a delivery: where the parcel was left, or that somebody took it. */
+function dropoffOf(raw: JsonObject): string {
+  return isRecord(raw.dropoff) && isRecord(raw.dropoff.label) ? labelText(raw.dropoff.label.en) : '';
+}
+
+/** The town, state and postcode a scan's address gives. */
+function townOf(raw: JsonObject): { town: string; state: string; postcode: string } {
+  const address = isRecord(raw.package_location) && isRecord(raw.package_location.address) ? raw.package_location.address : {};
+  return { town: clean(address.city, 80), state: clean(address.state, 40) || clean(address.state_province, 40), postcode: cleanScalar(address.zip, 16) };
+}
+
+/** One scan. `latest` is the current status, which can carry the delivery's sentence when its copy in the history does not. */
+function scan(raw: unknown, service: DragonflyService, latest: unknown = raw): CarrierEvent {
   if (!isRecord(raw) || cleanScalar(raw.status) === '' || !/^-?\d+(?:\.\d+)?$/.test(cleanScalar(raw.step))) {
     throw new SchemaError(service.provider, `${service.name} returned an invalid status`);
   }
   const labels = isRecord(raw.labels) ? raw.labels : {};
   const nested = isRecord(labels.shortLabel) ? labels.shortLabel : {};
   const direct = isRecord(raw.shortLabel) ? raw.shortLabel : {};
-  // Public labels can contain recipient-address template tokens. Keep the
-  // short milestone wording; never expand them using the address object.
-  const description = textFromHtml((clean(nested.en) || clean(direct.en)).replace(/\{[^}]+\}/g, '')).trim();
+  const description = labelText(clean(nested.en) || clean(direct.en));
   if (!description) throw new SchemaError(service.provider, `${service.name} returned no English milestone label`);
   const code = cleanScalar(raw.statusCode) || cleanScalar(raw.status);
   // The delivered flag also marks a return collected from the customer.
   const stage = service.codeStage(code) ?? (raw.isDelivered === true && raw.task_type !== 'last_mile_pickup' ? 'delivered' : undefined);
   const mapped = stage ? { stage, source: 'carrier_map' } : classifyWording(description, 'pending');
   const time = scanTime(raw.timestamp);
-  return { description, provider_code: code, ...(time ? { time: time.iso } : { provider_time_text: cleanScalar(raw.timestamp) || undefined }),
+  const same = isRecord(latest) && latest.timestamp === raw.timestamp && latest.status === raw.status ? latest : raw;
+  const dropoff = mapped.stage === 'delivered' ? dropoffOf(raw) || dropoffOf(same) : '';
+  // "Great news! Your package has been delivered today. It was left at your porch or outdoor entrance. Happy unboxing!"
+  const note = dropoff.replace(/^Great news! Your (?:package|parcel) has been delivered today\.\s*/i, '').replace(/\s*Happy unboxing!$/i, '').replace(/\.$/, '');
+  const { town, state, postcode } = townOf(raw);
+  const location = town ? [town, state, postcode].filter(Boolean).join(', ') : '';
+  return { description: note ? `${description} (${note})` : description, ...(note ? { original_description: dropoff } : {}),
+    ...(location ? { location } : {}), provider_code: code, ...(time ? { time: time.iso } : { provider_time_text: cleanScalar(raw.timestamp) || undefined }),
     ...(mapped.source !== 'none' ? { stage: mapped.stage, stage_source: mapped.source } : {}) };
 }
 
@@ -115,7 +135,7 @@ export function parseDragonflyTracking(payload: unknown, number: string, service
   const latestRaw = result.last_status as JsonObject;
   const history = result.status_list ?? [];
   if (!Array.isArray(history) || history.length > 1000) throw new SchemaError(provider, `${name} returned an invalid history`);
-  const events = history.map(row => scan(row, service));
+  const events = history.map(row => scan(row, service, result.last_status));
   if (!events.length && !latest.time) throw new IndeterminateError(provider, `${name} returned no dated shipment activity`);
   // A return collected from the customer goes to the client, which is then its recipient, not its sender:
   // null drops the client an earlier check named.
@@ -123,6 +143,13 @@ export function parseDragonflyTracking(payload: unknown, number: string, service
   const client = typeof result.client_code === 'string' && Object.hasOwn(service.clients, result.client_code) ? service.clients[result.client_code] : undefined;
   // The recipient the service names, unless the parcel is a return collected from them.
   const receiver = collected ? '' : clean(result.recipient_name, 160);
+  // The town of a round or a delivery is the recipient's.
+  const door = !collected ? [latestRaw, ...(history as JsonObject[])].find((row, index) => {
+    const stage = (index ? events[index - 1]! : latest).stage;
+    return (stage === 'out_for_delivery' || stage === 'delivered') && townOf(row).town;
+  }) : undefined;
+  const { town, state, postcode } = townOf(door ?? {});
+  const address = town && [town, [state, postcode].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const output: CarrierResult = { status: latest.stage ? languageStageStatus(latest.stage as Stage) : 'unknown',
     last_status_text: latest.description!, last_update: latest.time ?? null,
     ...(latest.stage ? { current_stage: latest.stage, current_stage_source: latest.stage_source } : {}),
@@ -130,6 +157,7 @@ export function parseDragonflyTracking(payload: unknown, number: string, service
     ...estimate(result, latestRaw, latest.time ? Date.parse(latest.time) : null),
     ...(collected ? { sender_name: null } : client ? { sender_name: client } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}),
     ...(events.length ? { events: events.slice(0, 100) } : { summary_only: true, events: [] }) };
   return output;
 }

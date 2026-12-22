@@ -257,7 +257,7 @@ describe('SMSA Express tracking page', () => {
     expect(shared.events![0]!.stage_source).toMatch(/^wording:/);
   });
 
-  it('keeps the signer in the wording and stages it without, and takes phone numbers out', () => {
+  it('keeps the signer in the wording and stages it without, and keeps a branch\'s phone number', () => {
     expect(smsaWording('Delivered, Signed by: Sample Person ')).toBe('Delivered, Signed by: Sample Person');
     expect(smsaWording('Delivered,Signed by:')).toBe('Delivered,Signed by');
     for (const wording of ['Delivered, Signed by: Sample Person', 'Delivered,Signed by', 'Delivered signed by SAMPLE']) {
@@ -266,7 +266,7 @@ describe('SMSA Express tracking page', () => {
     expect(smsaSigner('Delivered, Signed by: Sample Person')).toBe('Sample Person');
     expect(smsaSigner('Delivered signed by SAMPLE')).toBe('SAMPLE');
     expect(smsaSigner('Delivered,Signed by')).toBe('');
-    expect(smsaWording('Call the branch on +966 00 000 0000')).toBe('Call the branch on');
+    expect(smsaWording('Call the branch on +966 00 000 0000')).toBe('Call the branch on +966 00 000 0000');
     expect(smsaWording('  Shipment Departed SMSA Sorting Facility ')).toBe('Shipment Departed SMSA Sorting Facility');
     expect(smsaWording('Shipment Picked up from the shipper.')).toBe('Shipment Picked up from the shipper.');
   });

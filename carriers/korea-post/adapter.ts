@@ -21,8 +21,8 @@ const DOMESTIC_HISTORY = '날짜|시간|발생국|처리현황';
 const DOMESTIC_MISSING = '현재 고객님이 신청하신 접수번호에 대하여 배달정보를 찾지 못했습니다.';
 // Who took an international parcel, as its delivery's details name them.
 const RECIPIENT = /^Recipient\s*:\s*(.*)$/i;
-// Who took a domestic parcel, as its delivery's status cell names them after the label.
-const RECEIVED = /\(\s*수령인\s*:/;
+// The result a delivery's details repeat beside its status.
+const RESULT = /^Result\s*:/i;
 
 export function normalizeKoreaPostNumber(raw: string): string {
   const number = raw.toUpperCase().replace(/[\s.-]/g, '');
@@ -98,26 +98,31 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
   if (rows.length > 500) throw new SchemaError('Korea Post');
   const events: CarrierEvent[] = [];
   const recipients = new Map<CarrierEvent, string>();
+  const classes = new Map<CarrierEvent, ReturnType<typeof koreaPostStatus>>();
   const seen = new Set<string>();
   for (const row of rows.toArray().reverse()) {
     const cells = $(row).children('td');
     if (cells.length !== 4 || cells.filter('[colspan]').length) throw new SchemaError('Korea Post');
     const time = eventTime(clean(cells.eq(0).text(), 64));
-    const description = clean(cells.eq(1).text(), 500);
-    if (!description) throw new SchemaError('Korea Post', 'Korea Post returned an empty scan');
+    const status = clean(cells.eq(1).text(), 500);
+    if (!status) throw new SchemaError('Korea Post', 'Korea Post returned an empty scan');
     const location = clean(cells.eq(2).text(), 200);
+    const classified = koreaPostStatus(status);
+    // The details cell mixes routing notes with a delivery's result. Who took
+    // the parcel is read from a delivery's, and a failed delivery keeps what
+    // its details say after its words.
+    const lines = cells.eq(3).children('p').toArray().map((line) => clean($(line).text(), 200));
+    const failure = classified?.stage !== 'failed_attempt' ? ''
+      : (lines.length ? lines : [clean(cells.eq(3).text(), 300)]).filter((line) => line && !RESULT.test(line)).join('; ');
+    const description = failure ? `${status} (${failure})` : status;
     const key = JSON.stringify([time, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const classified = koreaPostStatus(description);
     const event: CarrierEvent = { local_time: time, description, location, ...(classified ? { stage: classified.stage } : {}) };
-    // The details cell mixes routing notes with a delivery's result; only who
-    // took the parcel is read from it.
-    const recipient = classified?.stage === 'delivered'
-      ? cells.eq(3).children('p').toArray().map((line) => RECIPIENT.exec(clean($(line).text(), 200))?.[1]).find((name) => name !== undefined)
-      : undefined;
+    const recipient = classified?.stage === 'delivered' ? lines.map((line) => RECIPIENT.exec(line)?.[1]).find((name) => name !== undefined) : undefined;
     const name = clean(recipient?.replace(/\(\s*\)/g, '') ?? '', 120);
     if (name) recipients.set(event, name);
+    classes.set(event, classified);
     events.push(event);
   }
   dateKoreanLeg(events, number);
@@ -130,7 +135,7 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
   const latest = events[0]!;
   const destination = inwardCountry(events);
   const current = events.find((event) => !isKoreaPostNotice(event.description!)) ?? latest;
-  const classified = koreaPostStatus(current.description!);
+  const classified = classes.get(current);
   const signedBy = classified?.stage === 'delivered' ? recipients.get(current) : undefined;
   return { status: classified?.status ?? 'unknown', ...(classified ? { current_stage: classified.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, ...(destination ? { destination_country: destination } : {}),
@@ -172,9 +177,9 @@ function parseDomestic(html: string, number: string): CarrierResult {
     // offset all year.
     const local = firstOccurrence(DateTime.fromFormat(clock, 'yyyy.MM.dd HH:mm', { zone: 'Asia/Seoul' }));
     if (!local.isValid || local.toFormat('yyyy.MM.dd HH:mm') !== clock) throw new SchemaError('Korea Post', 'Korea Post returned an invalid scan time');
-    // The office cell goes on with its phone, and the status cell with the
-    // courier's name and phone before a delivery; those stay out. A delivery's
-    // status cell goes on with who took the parcel, which is kept.
+    // The office cell goes on with its phone, which stays out. The status cell
+    // goes on with the courier's name and phone before a delivery, and with who
+    // took the parcel on it: its wording is kept whole.
     const status = cells.eq(3).children('span.evtnm');
     const label = status.length === 1 ? clean(status.text(), 100) : '';
     if (!label) throw new SchemaError('Korea Post', 'Korea Post returned an empty scan');
@@ -182,7 +187,7 @@ function parseDomestic(html: string, number: string): CarrierResult {
     const cell = cells.eq(3).clone();
     cell.find('div, button').remove();
     cell.find('br').replaceWith(' ');
-    const description = classified?.stage === 'delivered' && RECEIVED.test(cell.text()) ? clean(cell.text(), 300) : label;
+    const description = clean(cell.text(), 300);
     const office = cells.eq(2).children('a');
     const location = office.length === 1 ? clean(office.text(), 200) : '';
     const time = local.toUTC().toISO({ suppressMilliseconds: true });

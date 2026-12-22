@@ -19,10 +19,12 @@ not ask.
 - A 22-digit reference is the charge agency, the origin agency (six digits each) and the
   waybill (ten). The page must repeat the reference in its read-only field and in the
   three hidden agency and waybill fields.
-- The history table, the sender (`Remitente`) and the weight (`Kilos`) are read. A
-  value masked with asterisks, as the page masks private names, is skipped. The recipient,
-  shop reference, postcode, piece count, volume, destination agency and proof of delivery
-  on the same page are never read.
+- The history table, the sender (`Remitente`), the weight (`Kilos`) and the recipient's name,
+  street, postcode and town are read. The page masks names and streets with asterisks, and the
+  recipient's stay as it shows them; a masked sender is skipped.
+- Once the parcel is delivered, the page's delivery data names who took it (`Receptor`,
+  `signed_by`), and its note (`Observaciones`) follows `ENTREGADO` in brackets.
+- The shop reference, contact person, piece count, volume and destination agency are not read.
 - Each history cell repeats its text in a tooltip span; only the visible span is read.
   ParcelsApp reads both, which is why it relays `ENTREGADOENTREGADO`.
 - Times: the history keeps Madrid time for every agency, Portuguese ones included, and

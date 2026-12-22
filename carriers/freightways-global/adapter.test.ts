@@ -53,7 +53,9 @@ describe('Freightways Global inbound history', () => {
     const result = parseFreightwaysGlobal(changed, NUMBER); expect(result.status).toBe('unknown');
     expect(result.last_status_text).toBe('Processing update. Recipient: PRIVATE');
     const signed = parseFreightwaysGlobal(fixture().replace('Delivered', 'Delivered Signed by: SAMPLE PERSON'), NUMBER);
-    expect(signed).toMatchObject({ status: 'delivered', last_status_text: 'Delivered Signed by: SAMPLE PERSON' });
+    expect(signed).toMatchObject({ status: 'delivered', last_status_text: 'Delivered Signed by: SAMPLE PERSON', signed_by: 'SAMPLE PERSON' });
+    const called = parseFreightwaysGlobal(fixture().replace('On courier vehicle for delivery', 'On courier vehicle for delivery Phone: 0000000000'), NUMBER);
+    expect(called.events![1]).toMatchObject({ description: 'On courier vehicle for delivery Phone: 0000000000', stage: 'out_for_delivery' });
     expect(parseFreightwaysGlobal(fixture().replace('Blenheim', '1 Sample Road, Blenheim'), NUMBER).events![0]!.location).toBe('1 Sample Road, Blenheim');
   });
   it('reads a Post Haste label from the day it is allocated, before customs, and through its delivery', () => {

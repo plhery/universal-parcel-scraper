@@ -21,7 +21,7 @@ const DAY_FIRST = /^(\d{2})-(\d{2})-(\d{4}) (\d{2}:\d{2}:\d{2})$/;
 // A scan's place in Anjun Express's replies: the town and the state's two letters.
 const TOWN_STATE = /^[^\d,;]{1,80} \/ [A-Z]{2}$/;
 // The same after a street, as a collection names the sender's place: "Street 100, Town / UF".
-const STREET_TOWN_STATE = /,\s*[^\d,;]{1,80} \/ ([A-Z]{2})$/;
+const STREET_TOWN_STATE = /,\s*([^\d,;]{1,80} \/ ([A-Z]{2}))$/;
 // A service's tag in upper case joined by underscores, as Anjun Express's `CROSS_BORDER`.
 const LINE_TAG = /^[A-Z]+(?:_[A-Z]+)+$/;
 // The tracker's message for a number it does not know: "tracking number not found".
@@ -29,9 +29,10 @@ const NOT_FOUND = '未找到单号';
 // Its message for a number it knows with no scans yet: "no tracking information for this number".
 const NO_SCANS = /^无此单号轨迹信息[!！]?$/;
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
-// A run of nine or more digits, with spaces, brackets, dots or hyphens
-// between them, as phone numbers are written; a date stays.
-const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\(?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
+// A sentence for the company's customer service, not about the parcel: "Dúvidas: 0800 000 0000".
+const CUSTOMER_SERVICE = /^d[úu]vidas\b|\bSAC\b|central de atendimento/iu;
+// Who took the parcel, as a delivery's note names them: "Recebido por Name".
+const TAKEN_BY = /(?:^|[.;,]\s*)recebid[oa] por:?\s+([^.;,]{2,120})/iu;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -50,26 +51,25 @@ function text(row: Record<string, unknown>, key: string, maxLength = 300): strin
   return clean(value, maxLength);
 }
 
-/** Free text without phone numbers or e-mail addresses. */
+/** Free text without e-mail addresses. */
 function scrubbed(value: string): string {
-  return clean(value.replace(EMAIL, '').replace(PHONE, '').replace(/\s+([,;:.])/g, '$1')).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
+  return clean(value.replace(EMAIL, '').replace(/\s+([,;:.])/g, '$1')).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
 }
 
-/** A note without the sentences that give a phone number or an e-mail address, which are contacts, not news of the parcel. */
-function withoutContacts(value: string): string {
-  return scrubbed(value.split(/(?<=[.!?。])\s+/).filter((sentence) => sentence.search(EMAIL) < 0 && sentence.search(PHONE) < 0).join(' '));
+/** A note without the sentences that give customer service's phone number or e-mail address, which are not news of the parcel. */
+function withoutCustomerService(value: string): string {
+  return scrubbed(value.split(/(?<=[.!?。])\s+/).filter((sentence) => sentence.search(EMAIL) < 0 && !CUSTOMER_SERVICE.test(sentence)).join(' '));
 }
 
 /**
  * A scan's wording: its line, the reason a delivery failed and the detail the
  * page shows beside the line when the reply gives them, then the note the page
- * shows under it, without its contact sentences. A delivery's note is left
- * out, since it could name who took the parcel.
+ * shows under it, without its customer-service sentences.
  */
-export function anjunWording(status: string, details: readonly string[], remark: string, delivered: boolean): string {
+export function anjunWording(status: string, details: readonly string[], remark: string): string {
   const line = scrubbed(status);
   const why = [...new Set(details.map(scrubbed).filter(Boolean))].join(', ');
-  const note = delivered ? '' : withoutContacts(textFromHtml(remark, 1000));
+  const note = withoutCustomerService(textFromHtml(remark, 1000));
   const head = line && why ? `${line}: ${why}` : line || why;
   if (!note) return head;
   if (!head) return note;
@@ -115,6 +115,9 @@ function wallClock(wall: string): string {
   return local;
 }
 
+/** What a reply tells of the recipient. */
+type Recipient = Pick<CarrierResult, 'signed_by' | 'receiver_address'>;
+
 /** A scan as either lookup gives it, before it is worded and staged. */
 interface Scan { code: string; status: string; details: string[]; remark: string; local: string; location: string }
 
@@ -145,11 +148,25 @@ function brazilOnBrasiliaClock(scans: { key: string; event: CarrierEvent }[]): {
   });
 }
 
+/** The recipient's street, number and district, which the page shows beside some lines. */
+function recipientAddress(row: Record<string, unknown>): string {
+  const extra = row.extraData;
+  if (!isRecord(extra)) return '';
+  return ['logradouro', 'numero', 'bairro'].map((key) => cleanScalar(extra[key], 120)).filter(Boolean).join(', ');
+}
+
+/** What the tracker's rows tell of the recipient: who took the parcel, from the delivery's note, and their address. */
+function recipient(rows: readonly Record<string, unknown>[]): Recipient {
+  const delivery = rows.find((row) => anjunStage(cleanScalar(row.stateCode, 80), text(row, 'status', 500))?.stage === 'delivered');
+  const signer = delivery ? clean(TAKEN_BY.exec(textFromHtml(text(delivery, 'remark', 1000), 1000))?.[1], 120) : '';
+  const address = rows.map(recipientAddress).find(Boolean);
+  return { ...(signer ? { signed_by: signer } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
 function projectRow(row: Record<string, unknown>): { key: string; event: CarrierEvent } {
   const extra = row.extraData;
   if (extra !== null && extra !== undefined && !isRecord(extra)) throw new SchemaError(PROVIDER, 'Anjun returned invalid scan details');
   // The reason a delivery failed, and a detail the page shows beside the line.
-  // The recipient's street, number and district beside them are never read.
   const details = extra ? [text(extra, 'problemType', 120), text(extra, 'statusDetail', 200)] : [];
   const local = scanClock(row);
   const scan = projectScan({ code: cleanScalar(row.stateCode, 80), status: text(row, 'status', 500), details,
@@ -164,25 +181,28 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
 /**
  * A scan of Anjun Express's lookup in Brazil. Its place is kept only as a town and a state; the
  * sender's note (`content`), coordinates, the site, the courier, signatures and photos are never read.
- * A place after a street, the sender's at a collection, is not kept, but dates the scan as another place in Brazil does.
+ * Of a place after a street, the sender's at a collection, the town and state are kept, and it dates the scan as
+ * another place in Brazil does.
  */
 function projectNode(row: Record<string, unknown>): { key: string; event: CarrierEvent } {
   const place = text(row, 'address', 120);
   const local = nodeClock(row);
   // A parcel from abroad has every row tagged with its line, `CROSS_BORDER`, which the page does not show.
   const details = [text(row, 'problemType', 120), text(row, 'statusDetail', 200)].filter((detail) => !LINE_TAG.test(detail));
+  const afterStreet = TOWN_STATE.test(place) ? null : STREET_TOWN_STATE.exec(place);
+  const inBrazilTown = afterStreet !== null && regionZone('BR', afterStreet[2]!) !== null;
   const scan = projectScan({ code: cleanScalar(row.statusCode, 80), status: text(row, 'status', 500), details,
-    remark: '', local, location: TOWN_STATE.test(place) ? place : '' });
-  const collected = !TOWN_STATE.test(place) && regionZone('BR', STREET_TOWN_STATE.exec(place)?.[1] ?? '') !== null;
-  const time = collected ? isoTime(local, BRAZIL_CLOCK)?.iso : undefined;
+    remark: '', local, location: TOWN_STATE.test(place) ? place : inBrazilTown ? afterStreet[1]! : '' });
+  const time = inBrazilTown ? isoTime(local, BRAZIL_CLOCK)?.iso : undefined;
   return time ? { ...scan, event: { ...scan.event, time, time_zone: BRAZIL_CLOCK, time_zone_basis: 'carrier' } } : scan;
 }
 
 function projectScan({ code, status, details, remark, local, location }: Scan): { key: string; event: CarrierEvent } {
-  const delivered = anjunStage(code, status)?.stage === 'delivered';
-  const description = anjunWording(status, details, remark, delivered);
+  const description = anjunWording(status, details, remark);
   if (!description) throw new SchemaError(PROVIDER, 'Anjun returned a scan without wording');
-  const staged = anjunStage(code, description);
+  // A delivery is staged without its note, which can name who took the parcel.
+  const delivered = anjunStage(code, status)?.stage === 'delivered';
+  const staged = anjunStage(code, delivered ? anjunWording(status, details, '') : description);
   const event: CarrierEvent = {
     local_time: local,
     ...(location ? { location } : {}),
@@ -197,8 +217,8 @@ function projectScan({ code, status, details, remark, local, location }: Scan): 
  * The reply of `GET /open/website/track` for one number. A number the tracker
  * does not know is `code` 500 with its not-found message; another failure
  * says nothing about the parcel. A history must echo the number asked in
- * `extra.trackNo`. Coordinates, the recipient's and facilities' addresses,
- * couriers and delivery files in the rows are never read.
+ * `extra.trackNo`. Coordinates, facilities' addresses, couriers and delivery
+ * files in the rows are never read.
  */
 export function parseAnjun(payload: unknown, raw: string): CarrierResult {
   const number = normalizeAnjunNumber(raw);
@@ -219,11 +239,12 @@ export function parseAnjun(payload: unknown, raw: string): CarrierResult {
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'Anjun returned a history with invalid scans');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Anjun returned an oversized history');
 
-  const scans = rows.map((row) => {
+  const records = rows.map((row) => {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Anjun returned an invalid scan');
-    return projectRow(row);
+    return row;
   });
-  return history(!country || country === 'BR' ? brazilOnBrasiliaClock(scans) : scans, country);
+  const scans = records.map(projectRow);
+  return history(!country || country === 'BR' ? brazilOnBrasiliaClock(scans) : scans, country, recipient(records));
 }
 
 /**
@@ -273,11 +294,12 @@ export function withAnjunExpressScans(tracker: CarrierResult, express: CarrierRe
     merged.splice(older < 0 ? merged.length : older, 0, event);
   }
   return history(merged.map((event) => ({ key: JSON.stringify([event.local_time, event.provider_code, event.description, event.location]), event })),
-    tracker.destination_country ?? '');
+    tracker.destination_country ?? '', { ...(tracker.signed_by ? { signed_by: tracker.signed_by } : {}),
+      ...(tracker.receiver_address ? { receiver_address: tracker.receiver_address } : {}) });
 }
 
 /** The result of either lookup's scans, without repeats, newest first. */
-function history(scans: readonly { key: string; event: CarrierEvent }[], country: string): CarrierResult {
+function history(scans: readonly { key: string; event: CarrierEvent }[], country: string, details: Recipient = {}): CarrierResult {
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   for (const scan of scans) {
@@ -300,6 +322,7 @@ function history(scans: readonly { key: string; event: CarrierEvent }[], country
     ...(newest.time ? {} : { last_update_local: newest.local_time }),
     expected_delivery: null,
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
+    ...details,
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

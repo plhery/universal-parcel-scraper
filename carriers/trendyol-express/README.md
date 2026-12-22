@@ -18,7 +18,9 @@ not its separate marketplace order reference.
 The page renders its entire history inside a collapsed section. Expanding it only changes
 its height, so no click or custom TRAWL helper is needed. The progress rail contains future
 steps and is not used to stage the shipment. Scans use the existing wording map, retain their
-wall clocks and read only the town field.
+wall clocks and read the town field as their place. A scan's detail line and a delivery's
+acknowledgement follow its label in brackets, and the acknowledgement of the delivery is read as
+who took the parcel. The page's recipient and delivery address are read too.
 
 ## Recognition
 
@@ -30,9 +32,8 @@ makes the same page lookup.
 ## Limitations
 
 The adapter reads shipment numbers rather than marketplace order references or opaque
-tracking keys. It keeps no recipient, address, seller, delivery acknowledgement or action
-controls. The page's estimate is not read. Enabled universal providers remain available
-when browser verification prevents retrieval.
+tracking keys. It keeps no seller or action controls. The page's estimate is not read. Enabled
+universal providers remain available when browser verification prevents retrieval.
 
 ## Testing
 

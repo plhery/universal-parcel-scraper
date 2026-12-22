@@ -71,11 +71,15 @@
       "expected_delivery": null,
       "delivered_at": "2026-01-03T14:00:00-08:00",
       "weight_kg": 0.90718474,
+      "dimensions_text": "12 × 8 × 5 in",
+      "receiver_name": "Private Recipient",
+      "receiver_address": "Example Address",
+      "signed_by": "Private signature",
       "events": [
         {
           "description": "Package Delivered",
           "time": "2026-01-03T14:00:00-08:00",
-          "location": "Example City, CA",
+          "location": "Example City, CA, 00000",
           "provider_code": "DLVD",
           "stage": "delivered"
         },
@@ -92,8 +96,7 @@
           "provider_code": "EXRL",
           "stage": "registered"
         }
-      ],
-      "dimensions_text": "12 × 8 × 5 in"
+      ]
     }
   },
   "blue-dart/delivered.html/": {
@@ -104,6 +107,7 @@
       "last_update": "2026-01-03T14:00:00+05:30",
       "timezone": "Asia/Kolkata",
       "delivered_at": "2026-01-03T14:00:00+05:30",
+      "signed_by": "Private Recipient",
       "expected_delivery": null,
       "events": [
         {
@@ -131,20 +135,22 @@
     "result": {
       "status": "delivered",
       "current_stage": "delivered",
-      "last_status_text": "DELIVERED",
+      "last_status_text": "DELIVERED (Private instruction)",
       "last_update": "2026-01-03T14:00:00+05:30",
       "expected_delivery": null,
       "delivered_at": "2026-01-03T14:00:00+05:30",
+      "receiver_name": "Private Recipient",
+      "receiver_address": "Example Address",
       "timezone": "Asia/Kolkata",
       "events": [
         {
-          "description": "DELIVERED",
+          "description": "DELIVERED (Private instruction)",
           "time": "2026-01-03T14:00:00+05:30",
           "stage": "delivered",
           "summary_snapshot": true
         },
         {
-          "description": "Delivered",
+          "description": "Delivered (Private remark)",
           "location": "Example City",
           "stage": "delivered"
         },
@@ -164,6 +170,10 @@
       "last_update": "2026-01-03T14:00:00+04:00",
       "last_update_local": "2026-01-03T14:00:00",
       "expected_delivery": null,
+      "service_name": "E-commerce Parcel Express",
+      "weight_kg": 0.227,
+      "destination_country": "KW",
+      "receiver_address": "Example Destination Town",
       "events": [
         {
           "description": "The shipment has been delivered",
@@ -183,10 +193,7 @@
           "time_zone": "Asia/Dubai",
           "time_zone_basis": "carrier"
         }
-      ],
-      "destination_country": "KW",
-      "service_name": "E-commerce Parcel Express",
-      "weight_kg": 0.227
+      ]
     }
   },
   "four-px/delivered.json/": {
@@ -588,7 +595,7 @@
         },
         {
           "local_time": "2026-03-04T12:20:00",
-          "description": "Unsuccessful delivery",
+          "description": "Unsuccessful delivery (Reason : Example addressee absent)",
           "location": "Example facility",
           "stage": "failed_attempt",
           "time": "2026-03-04T12:20:00+09:00",
@@ -710,6 +717,8 @@
       "last_update": "2026-01-03T13:00:00Z",
       "timezone": "Asia/Kolkata",
       "delivered_at": "2026-01-03T13:00:00Z",
+      "receiver_name": "Example recipient",
+      "receiver_address": "Synthetic address",
       "events": [
         {
           "description": "Delivered",
@@ -901,6 +910,8 @@
       "pickup_point": "Example Service Point",
       "service_name": "Parcel",
       "destination_country": "SE",
+      "receiver_name": "Jane Example",
+      "receiver_address": "Example Street 1\n99999",
       "weight_kg": 1.5,
       "dimensions_text": "40 × 30 × 20 cm",
       "events": [
@@ -951,6 +962,8 @@
       "weight_kg": 0.32,
       "dimensions_text": "26.1 × 7.5 × 38.4 cm",
       "pickup_point": "Example Post Point\nExample Street 1\n1000 Example Town",
+      "receiver_name": "Jane Example",
+      "receiver_address": "Example Street 1, 1000 Example Town",
       "delivered_at": "2026-01-04T12:00:00+01:00",
       "destination_country": "BE",
       "events": [
@@ -995,6 +1008,9 @@
       "last_update": "2026-01-04T14:00:00-05:00",
       "last_update_local": "2026-01-04T14:00:00",
       "expected_delivery": null,
+      "receiver_name": "Private Recipient",
+      "receiver_address": "Private Address, Z0Z0Z0",
+      "signed_by": "Private Signature",
       "weight_kg": 0.90718474,
       "events": [
         {
@@ -1078,10 +1094,13 @@
       "last_update": "2026-01-03T18:00:00+08:00",
       "timezone": "Asia/Shanghai",
       "delivered_at": "2026-01-03T18:00:00+08:00",
+      "signed_by": "Example recipient",
+      "pickup_point": "Synthetic address",
       "events": [
         {
           "description": "Delivered",
           "provider_code": "745",
+          "original_description": "您的快件已投递，收件人: Example recipient。请联系快递员: 13000000000",
           "time": "2026-01-03T18:00:00+08:00",
           "location": "Example destination depot",
           "stage": "delivered"
@@ -1089,13 +1108,15 @@
         {
           "description": "In a parcel locker or pickup station",
           "provider_code": "751",
+          "original_description": "快件已到代收点 Synthetic address",
           "time": "2026-01-03T12:00:00+08:00",
           "location": "Example destination depot",
           "stage": "ready_for_pickup"
         },
         {
-          "description": "Out for delivery",
+          "description": "Out for delivery (Private synthetic courier, 13000000000)",
           "provider_code": "710",
+          "original_description": "快递员 Private synthetic courier 正在派件 13000000000",
           "time": "2026-01-03T11:00:00+08:00",
           "location": "Example destination depot",
           "stage": "out_for_delivery"
@@ -1103,6 +1124,7 @@
         {
           "description": "Unloaded at a sorting centre",
           "provider_code": "171",
+          "original_description": "已到达 Example sorting depot",
           "time": "2026-01-02T20:00:00+08:00",
           "location": "Example sorting depot",
           "stage": "in_transit"
@@ -1110,6 +1132,7 @@
         {
           "description": "Loaded for transport",
           "provider_code": "131",
+          "original_description": "已发往 Example sorting depot",
           "time": "2026-01-02T18:00:00+08:00",
           "location": "Example origin depot",
           "stage": "in_transit"
@@ -1117,6 +1140,7 @@
         {
           "description": "Picked up",
           "provider_code": "310",
+          "original_description": "已揽收，请联系 13000000000",
           "time": "2026-01-01T14:00:00+08:00",
           "location": "Example origin depot",
           "stage": "accepted"
@@ -1133,6 +1157,7 @@
       "last_update_local": null,
       "expected_delivery": null,
       "delivered_at": "2026-01-05T16:10:47-03:00",
+      "receiver_name": "JANE EXAMPLE",
       "events": [
         {
           "description": "Objeto entregue ao destinatário",
@@ -1188,11 +1213,12 @@
       "timezone": "Asia/Shanghai",
       "last_status_text": "Delivered",
       "last_update": "2026-01-03T18:00:00+08:00",
-      "receiver_address": "Synthetic address\n示例市",
       "delivered_at": "2026-01-03T18:00:00+08:00",
+      "receiver_address": "Synthetic address\n示例市",
       "events": [
         {
           "description": "Delivered",
+          "original_description": "【示例市】Synthetic courier 13000000001, recipient Synthetic recipient, address Synthetic address",
           "provider_code": "已签收",
           "time": "2026-01-03T18:00:00+08:00",
           "location": "示例市",
@@ -1200,6 +1226,7 @@
         },
         {
           "description": "Ready for pickup",
+          "original_description": "【示例市】Synthetic courier 13000000001, recipient Synthetic recipient, address Synthetic address",
           "provider_code": "待取件",
           "time": "2026-01-03T12:00:00+08:00",
           "location": "示例市",
@@ -1207,6 +1234,7 @@
         },
         {
           "description": "Out for delivery",
+          "original_description": "【示例市】Synthetic courier 13000000001, recipient Synthetic recipient, address Synthetic address",
           "provider_code": "派送中",
           "time": "2026-01-03T11:00:00+08:00",
           "location": "示例市",
@@ -1214,6 +1242,7 @@
         },
         {
           "description": "In transit",
+          "original_description": "【示例市】Synthetic courier 13000000001, recipient Synthetic recipient, address Synthetic address",
           "provider_code": "运输中",
           "time": "2026-01-02T18:00:00+08:00",
           "location": "示例市",
@@ -1221,6 +1250,7 @@
         },
         {
           "description": "Picked up",
+          "original_description": "【示例市】Synthetic courier 13000000001, recipient Synthetic recipient, address Synthetic address",
           "provider_code": "已揽件",
           "time": "2026-01-01T14:00:00+08:00",
           "location": "示例市",
@@ -1328,13 +1358,15 @@
     "result": {
       "status": "delivered",
       "current_stage": "delivered",
-      "last_status_text": "Delivered",
+      "last_status_text": "Delivered, left at the front door",
       "last_update": "2026-01-05T16:00:00-05:00",
       "last_update_local": "2026-01-05T16:00:00",
       "expected_delivery": null,
+      "destination_country": "US",
+      "receiver_address": "1 Example Street, Example City",
       "events": [
         {
-          "description": "Delivered",
+          "description": "Delivered, left at the front door",
           "provider_code": "203",
           "local_time": "2026-01-05T16:00:00",
           "location": "Example City, EX",
@@ -1351,7 +1383,7 @@
           "stage": "out_for_delivery"
         },
         {
-          "description": "Failed delivery attempt, returning to the warehouse",
+          "description": "Failed delivery attempt, returning to the warehouse (No access to the building)",
           "provider_code": "211",
           "time": "2026-01-04T21:00:00Z",
           "location": "Example City, EX",
@@ -1398,8 +1430,7 @@
           "time": "2026-01-01T14:30:00Z",
           "stage": "registered"
         }
-      ],
-      "destination_country": "US"
+      ]
     }
   },
   "ctt-express/pickup.json/": {
@@ -1410,6 +1441,8 @@
       "last_update": "2026-01-04T10:00:00+01:00",
       "last_update_local": "2026-01-04T10:00:00",
       "expected_delivery": null,
+      "receiver_address": "CALLE EJEMPLO 1, Destination Example",
+      "weight_kg": 0.5,
       "events": [
         {
           "provider_code": "2310",
@@ -1428,13 +1461,13 @@
         },
         {
           "provider_code": "1600",
-          "description": "Incidencia en el reparto",
+          "description": "Incidencia en el reparto (Destinatario ausente)",
           "time": "2026-01-03T11:00:00Z",
           "stage": "exception"
         },
         {
           "provider_code": "1500",
-          "description": "En reparto",
+          "description": "En reparto (Dejar en portería)",
           "time": "2026-01-03T10:00:00Z",
           "stage": "out_for_delivery"
         },
@@ -1450,8 +1483,7 @@
           "time": "2026-01-01T10:00:00Z",
           "stage": "registered"
         }
-      ],
-      "weight_kg": 0.5
+      ]
     }
   },
   "pos-malaysia/international.json/": {
@@ -1515,17 +1547,20 @@
     "result": {
       "status": "delivered",
       "current_stage": "delivered",
-      "last_status_text": "Our Package was Delivered",
+      "last_status_text": "Our Package was Delivered (Left at front door)",
       "last_update": "2026-01-05T10:00:00-05:00",
       "last_update_local": "2026-01-05T10:00:00",
       "expected_delivery": null,
       "service_name": "GROUND",
+      "signed_by": "J Example",
+      "receiver_name": "Jane Example",
+      "receiver_address": "1 Example Street, Example City, EX, X0X 0X0",
       "events": [
         {
-          "description": "Our Package was Delivered",
+          "description": "Our Package was Delivered (Left at front door)",
           "provider_code": "DEL",
           "local_time": "2026-01-05T10:00:00",
-          "location": "Example City, EX",
+          "location": "Example City, EX, X0X 0X0",
           "stage": "delivered",
           "time": "2026-01-05T10:00:00-05:00",
           "time_zone": "America/Toronto",
@@ -1535,7 +1570,7 @@
           "description": "Out for Delivery-Almost There!",
           "provider_code": "WC",
           "local_time": "2026-01-05T08:00:00",
-          "location": "Example City, EX",
+          "location": "Example City, EX, X0X 0X0",
           "stage": "out_for_delivery",
           "time": "2026-01-05T08:00:00-05:00",
           "time_zone": "America/Toronto",
@@ -1545,7 +1580,7 @@
           "description": "Package Has Arrived at Our Facility",
           "provider_code": "ARR",
           "local_time": "2026-01-04T10:00:00",
-          "location": "Example City, EX",
+          "location": "Example City, EX, X0X 0X0",
           "stage": "in_transit",
           "time": "2026-01-04T10:00:00-05:00",
           "time_zone": "America/Toronto",
@@ -1555,17 +1590,17 @@
           "description": "Returned to Sender",
           "provider_code": "RTN",
           "local_time": "2026-01-03T10:00:00",
-          "location": "Example City, EX",
+          "location": "Example City, EX, X0X 0X0",
           "stage": "returned",
           "time": "2026-01-03T10:00:00-05:00",
           "time_zone": "America/Toronto",
           "time_zone_basis": "carrier"
         },
         {
-          "description": "Can't Find the Address-Checking Again!",
+          "description": "Can't Find the Address-Checking Again! (No unit number)",
           "provider_code": "NL",
           "local_time": "2026-01-03T08:00:00",
-          "location": "Example City, EX",
+          "location": "Example City, EX, X0X 0X0",
           "stage": "failed_attempt",
           "time": "2026-01-03T08:00:00-05:00",
           "time_zone": "America/Toronto",
@@ -1575,7 +1610,7 @@
           "description": "Picked Up and On the Move!",
           "provider_code": "PIC",
           "local_time": "2026-01-01T10:00:00",
-          "location": "Example City, EX",
+          "location": "Example City, EX, X0X 0X0",
           "stage": "accepted",
           "time": "2026-01-01T10:00:00-05:00",
           "time_zone": "America/Toronto",
@@ -1795,62 +1830,58 @@
     "result": {
       "status": "in_transit",
       "current_stage": "in_transit",
-      "last_status_text": "NUEVO REPARTO",
+      "last_status_text": "NUEVO REPARTO. Entregar por la tarde",
       "last_update": "2026-01-05T18:27:00+01:00",
       "expected_delivery": "2026-01-06",
       "pickup_code": "PRIVATE_SYNTHETIC_PIN",
       "events": [
         {
-          "description": "NUEVO REPARTO",
-          "original_description": "NUEVO REPARTO. PRIVATE_SYNTHETIC_DELIVERY_COMMENT",
+          "description": "NUEVO REPARTO. Entregar por la tarde",
+          "time": "2026-01-05T18:27:00+01:00",
           "provider_status": "NUEVO REPARTO",
           "stage": "in_transit",
-          "time": "2026-01-05T18:27:00+01:00",
           "location": "BARCELONA2"
         },
         {
-          "description": "EN ALMACÉN",
-          "original_description": "EN ALMACÉN. Su envío no ha podido ser entregado.",
+          "description": "EN ALMACÉN. Su envío no ha podido ser entregado.",
+          "time": "2026-01-02T10:01:00+01:00",
           "provider_status": "EN ALMACÉN",
           "stage": "exception",
-          "time": "2026-01-02T10:01:00+01:00",
           "location": "BARCELONA2"
         },
         {
           "description": "EN REPARTO",
+          "time": "2026-01-02T09:00:00+01:00",
           "provider_status": "EN REPARTO",
           "stage": "out_for_delivery",
-          "time": "2026-01-02T09:00:00+01:00",
           "location": "BARCELONA2"
         },
         {
           "description": "EN DESTINO",
+          "time": "2026-01-01T12:00:00+01:00",
           "provider_status": "EN DESTINO",
           "stage": "in_transit",
-          "time": "2026-01-01T12:00:00+01:00",
           "location": "MADRID"
         },
         {
-          "description": "EN RUTA A LOCALIDAD DE DESTINO",
-          "original_description": "EN RUTA A LOCALIDAD DE DESTINO. PRIVATE_SYNTHETIC_OTHER_COMMENT",
+          "description": "EN RUTA A LOCALIDAD DE DESTINO. Viaja con retraso",
+          "time": "2026-01-01T06:03:00+01:00",
           "provider_status": "EN RUTA A LOCALIDAD DE DESTINO",
           "stage": "in_transit",
-          "time": "2026-01-01T06:03:00+01:00",
           "location": "MADRID"
         },
         {
           "description": "ADMITIDO",
+          "time": "2025-12-31T13:15:00+01:00",
           "provider_status": "ADMITIDO",
           "stage": "accepted",
-          "time": "2025-12-31T13:15:00+01:00",
           "location": "OVIEDO"
         },
         {
-          "description": "INFORMADO",
-          "original_description": "INFORMADO. Ya hemos recibido la información de su envío.",
+          "description": "INFORMADO. Ya hemos recibido la información de su envío.",
+          "time": "2025-12-30T13:15:00+01:00",
           "provider_status": "INFORMADO",
           "stage": "registered",
-          "time": "2025-12-30T13:15:00+01:00",
           "location": "CENTRAL"
         }
       ]
@@ -1860,14 +1891,15 @@
     "result": {
       "status": "delivered",
       "current_stage": "delivered",
-      "last_status_text": "Delivered",
+      "last_status_text": "Delivered (Signed for by JANE EXAMPLE)",
       "last_update": "2026-01-05T10:00:00+13:00",
       "last_update_local": "2026-01-05T10:00:00",
       "expected_delivery": null,
+      "signed_by": "JANE EXAMPLE",
       "events": [
         {
           "local_time": "2026-01-05T10:00:00",
-          "description": "Delivered",
+          "description": "Delivered (Signed for by JANE EXAMPLE)",
           "provider_code": "22",
           "location": "Example Depot",
           "stage": "delivered",
@@ -2012,11 +2044,13 @@
     "result": {
       "status": "delivered",
       "current_stage": "delivered",
-      "last_status_text": "Delivered",
+      "last_status_text": "The parcel was handed to Sam Sample.",
       "last_update": "2026-01-06T12:00:00+01:00",
       "last_update_local": "2026-01-06T12:00:00.000",
       "expected_delivery": null,
       "sender_name": "Example Shop AS",
+      "receiver_name": "Jane Example",
+      "receiver_address": "1 Example Street\n9999 EXAMPLE CITY",
       "service_name": "Home Delivery Parcel",
       "destination_country": "NO",
       "weight_kg": 0.5,
@@ -2025,7 +2059,7 @@
         {
           "local_time": "2026-01-06T12:00:00.000",
           "provider_code": "DELIVERED",
-          "description": "Delivered",
+          "description": "The parcel was handed to Sam Sample.",
           "location": "Example City",
           "stage": "delivered",
           "time": "2026-01-06T12:00:00+01:00",
@@ -2035,7 +2069,7 @@
         {
           "time": "2026-01-06T10:00:00+01:00",
           "provider_code": "TRANSPORT_TO_RECIPIENT",
-          "description": "Out for delivery",
+          "description": "The parcel is on its way with our driver.",
           "location": "Example City",
           "stage": "out_for_delivery"
         },
@@ -2071,12 +2105,13 @@
       "last_update_local": "2026-01-04T12:00:00",
       "expected_delivery": null,
       "service_name": "Terrestre",
+      "signed_by": "JANE EXAMPLE",
       "canonical_tracking_number": "100000000000000A00TEST",
       "events": [
         {
           "local_time": "2026-01-04T12:00:00",
           "description": "Entregado",
-          "location": "Example City",
+          "location": "Example City, 00000",
           "stage": "delivered",
           "time": "2026-01-04T12:00:00-06:00",
           "time_zone": "America/Mexico_City",
@@ -2120,6 +2155,9 @@
       "last_update": null,
       "expected_delivery": null,
       "service_name": "Expedited Parcels",
+      "receiver_name": "JANE EXAMPLE",
+      "receiver_address": "Z9Z 9Z9",
+      "signed_by": "J EXAMPLE",
       "events": [
         {
           "description": "Delivered",
@@ -2130,38 +2168,38 @@
           "local_time": "2026-03-14T08:00:34",
           "description": "Signature available",
           "provider_code": "20",
-          "location": "EXAMPLE CITY, ON",
+          "location": "EXAMPLE CITY, ON, Z9Z 9Z9",
           "time": "2026-03-14T08:00:34-04:00",
           "time_zone": "America/Toronto",
           "time_zone_basis": "place"
         },
         {
           "time": "2026-03-14T08:00:34-05:00",
-          "description": "Delivered",
+          "description": "Delivered to mailroom",
           "provider_code": "1466",
           "stage": "delivered",
-          "location": "EXAMPLE CITY, ON"
+          "location": "EXAMPLE CITY, ON, Z9Z 9Z9"
         },
         {
           "time": "2026-03-14T07:00:12-05:00",
           "description": "Out for delivery",
           "provider_code": "0500",
           "stage": "out_for_delivery",
-          "location": "EXAMPLE CITY, ON"
+          "location": "EXAMPLE CITY, ON, Z9Z 9Z9"
         },
         {
           "time": "2026-03-14T06:00:00-05:00",
           "description": "Item processed",
           "provider_code": "0170",
           "stage": "in_transit",
-          "location": "EXAMPLE CITY, ON"
+          "location": "EXAMPLE CITY, ON, Z9Z 9Z9"
         },
         {
           "time": "2026-03-12T09:30:22-05:00",
           "description": "Item accepted at the Post Office",
           "provider_code": "1302",
           "stage": "accepted",
-          "location": "EXAMPLE CITY, ON"
+          "location": "EXAMPLE CITY, ON, Z9Z 9Z9"
         }
       ],
       "tracking_url": "https://www.canadapost-postescanada.ca/track-reperage/en/search?searchFor=0073938000999999",
@@ -2175,6 +2213,7 @@
       "last_status_text": "Delivered",
       "last_update": null,
       "last_update_local": "2026-01-16",
+      "signed_by": "JANE EXAMPLE",
       "events": [
         {
           "description": "Delivered",
@@ -2215,7 +2254,7 @@
           "tie_order": 4
         },
         {
-          "description": "Solución de entrega concertada",
+          "description": "Solución de entrega concertada (LLAMAR ANTES DE ENTREGAR)",
           "provider_status": "Solución de entrega concertada",
           "local_time": "2026-01-15",
           "stage": "in_transit",
@@ -2290,11 +2329,11 @@
     "result": {
       "status": "delivered",
       "current_stage": "delivered",
-      "last_status_text": "Final delivery",
+      "last_status_text": "Final delivery (Example reason)",
       "last_update": null,
       "events": [
         {
-          "description": "Final delivery",
+          "description": "Final delivery (Example reason)",
           "provider_code": "48000",
           "location": "Example facility, EXAMPLE COUNTRY",
           "local_time": "2026-03-29T16:03:00",
@@ -2304,7 +2343,7 @@
           "time_zone_basis": "carrier"
         },
         {
-          "description": "Item out for physical delivery",
+          "description": "Item out for physical delivery (Example reason)",
           "provider_code": "29500",
           "location": "Example facility, EXAMPLE COUNTRY",
           "local_time": "2026-03-29T13:32:00",
@@ -2314,7 +2353,7 @@
           "time_zone_basis": "carrier"
         },
         {
-          "description": "Arrival at the delivery office",
+          "description": "Arrival at the delivery office (Example reason)",
           "provider_code": "27900",
           "location": "Example facility, EXAMPLE COUNTRY",
           "local_time": "2026-03-28T11:27:00",
@@ -2324,7 +2363,7 @@
           "time_zone_basis": "carrier"
         },
         {
-          "description": "Registered",
+          "description": "Registered (Example reason)",
           "provider_code": "10100",
           "location": "Example facility, EXAMPLE COUNTRY",
           "local_time": "2026-03-25T18:11:00",
@@ -2333,20 +2372,23 @@
           "time_zone": "Europe/Kyiv",
           "time_zone_basis": "carrier"
         }
-      ]
+      ],
+      "receiver_address": "Example Town"
     }
   },
   "seur/history.json/": {
     "result": {
       "status": "delivered",
       "current_stage": "delivered",
-      "last_status_text": "Delivered",
+      "last_status_text": "EL ENVÍO HA SIDO ENTREGADO A UN VECINO. (JOHN EXAMPLE, 2B)",
       "last_update": "2026-01-23T13:13:05+01:00",
       "last_update_local": "2026-01-23T13:13:05",
       "weight_kg": 1.2,
+      "receiver_name": "JANE EXAMPLE",
+      "signed_by": "JOHN EXAMPLE",
       "events": [
         {
-          "description": "Delivered",
+          "description": "EL ENVÍO HA SIDO ENTREGADO A UN VECINO. (JOHN EXAMPLE, 2B)",
           "provider_status": "EL ENVÍO HA SIDO ENTREGADO A UN VECINO.",
           "provider_group": "ENTREGADO",
           "provider_code": "LL020",
@@ -2372,9 +2414,9 @@
           "provider_status": "EL ENVÍO HA SUFRIDO UN RETRASO Y ES POSIBLE QUE SE DEMORE LA ENTREGA. DISCULPA LAS MOLESTIAS.",
           "provider_group": "EN DEMORA",
           "provider_code": "LI300",
+          "local_time": "2026-01-23T07:45:29",
           "stage": "in_transit",
           "stage_source": "none",
-          "local_time": "2026-01-23T07:45:29",
           "time": "2026-01-23T07:45:29+01:00",
           "time_zone": "Europe/Madrid",
           "time_zone_basis": "carrier"
@@ -2748,13 +2790,15 @@
     "result": {
       "status": "delivered",
       "current_stage": "delivered",
-      "last_status_text": "Delivered",
+      "last_status_text": "Delivered, left at the front door",
       "last_update": "2026-01-05T16:00:00-05:00",
       "last_update_local": "2026-01-05T16:00:00",
       "expected_delivery": null,
+      "destination_country": "US",
+      "receiver_address": "1 Example Street, Example City",
       "events": [
         {
-          "description": "Delivered",
+          "description": "Delivered, left at the front door",
           "provider_code": "203",
           "local_time": "2026-01-05T16:00:00",
           "location": "Example City, EX",
@@ -2797,8 +2841,7 @@
           "time": "2026-01-01T14:30:00Z",
           "stage": "registered"
         }
-      ],
-      "destination_country": "US"
+      ]
     }
   },
   "estafeta/full-guide-lookup.html/": {
@@ -2810,11 +2853,12 @@
       "last_update_local": "2026-01-04T12:00:00",
       "expected_delivery": null,
       "service_name": "Terrestre",
+      "signed_by": "JANE EXAMPLE",
       "events": [
         {
           "local_time": "2026-01-04T12:00:00",
           "description": "Entregado",
-          "location": "Example City",
+          "location": "Example City, 00000",
           "stage": "delivered",
           "time": "2026-01-04T12:00:00-06:00",
           "time_zone": "America/Mexico_City",
@@ -2979,6 +3023,7 @@
       "last_status_text": "Delivered",
       "last_update": null,
       "expected_delivery": null,
+      "receiver_address": "10 RUE DE L'EXEMPLE",
       "timezone": "Europe/Paris",
       "events": [
         {
@@ -3020,13 +3065,23 @@
           "time": "2026-01-09T15:37:00+01:00",
           "description": "Parcel processed at Ciblex facility",
           "provider_status": "Colis Contrôle",
+          "location": "SITE EXEMPLE A",
+          "stage": "in_transit",
+          "tie_order": 1
+        },
+        {
+          "time": "2026-01-09T15:37:00+01:00",
+          "description": "Parcel processed at Ciblex facility",
+          "provider_status": "Colis Contrôle",
+          "location": "SITE EXEMPLE B",
           "stage": "in_transit",
           "tie_order": 0
         },
         {
           "time": "2026-01-09T08:17:00+01:00",
           "description": "COLIS NON REMIS",
-          "provider_status": "COLIS NON REMIS"
+          "provider_status": "COLIS NON REMIS",
+          "location": "10 RUE DE L'EXEMPLE"
         }
       ]
     }

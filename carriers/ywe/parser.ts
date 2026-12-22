@@ -55,11 +55,19 @@ function scanTime(row: Record<string, unknown>): { iso: string; timestamp: numbe
   return { iso, timestamp: second };
 }
 
-/** The town, state and country of a scan; the street lines are never read. */
+/** The town, state and country of a scan. Its street lines, on a scan at the recipient's door, are `doorAddress`. */
 function place(value: unknown): string {
   if (value === null || value === undefined) return '';
   if (!isRecord(value)) throw new SchemaError(PROVIDER, 'YWE returned an invalid scan place');
   return [text(value, 'city', 80), text(value, 'state', 40), text(value, 'country', 40)].filter(Boolean).join(', ');
+}
+
+/** The street lines a delivery or a failed attempt gives, the recipient's, then their town and state. */
+function doorAddress(value: unknown): string {
+  if (!isRecord(value)) return '';
+  const street = [text(value, 'address1', 200), text(value, 'address2', 200)].filter(Boolean);
+  if (!street.length) return '';
+  return [...street, [text(value, 'city', 80), text(value, 'state', 40)].filter(Boolean).join(', ')].filter(Boolean).join('\n');
 }
 
 /**
@@ -82,7 +90,7 @@ export function parseYwe(payload: unknown, raw: string): CarrierResult {
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'YWE returned an oversized history');
 
   const seen = new Set<string>();
-  const scans: { event: CarrierEvent; timestamp: number; taker: string }[] = [];
+  const scans: { event: CarrierEvent; timestamp: number; taker: string; address: string }[] = [];
   rows.forEach((row: unknown) => {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'YWE returned an invalid scan');
     const time = scanTime(row);
@@ -98,7 +106,8 @@ export function parseYwe(payload: unknown, raw: string): CarrierResult {
     if (seen.has(key)) return;
     seen.add(key);
     const taker = delivered ? clean(TAKER.exec(wording)?.[1]?.replace(/[\s.,;]+$/, ''), 120) : '';
-    scans.push({ timestamp: time.timestamp, taker, event: {
+    const address = delivered || staged?.stage === 'failed_attempt' ? doorAddress(row.location) : '';
+    scans.push({ timestamp: time.timestamp, taker, address, event: {
       time: time.iso,
       ...(location ? { location } : {}),
       description: wording,
@@ -116,6 +125,7 @@ export function parseYwe(payload: unknown, raw: string): CarrierResult {
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
   const signatory = stage === 'delivered' ? scans.find((scan) => scan.event.stage === 'delivered')?.taker : '';
+  const address = scans.find((scan) => scan.address)?.address;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),
@@ -124,6 +134,7 @@ export function parseYwe(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: staged!.time! } : {}),
     ...(signatory ? { signed_by: signatory } : {}),
+    ...(address ? { receiver_address: address } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

@@ -73,9 +73,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ...IDS_STEPS.flatMap((step) => (step ? [[normalizeStatusWording(step.label), step.stage] as const] : [])),
 ]);
 
-/** The stage IDS gives a status code, else one of the page's sentences or step labels. */
+/** The stage IDS gives a status code, else one of the page's sentences or step labels, without the free text in brackets after it. */
 export function idsMappedStage(code: string | null, wording: string): Stage | undefined {
-  return (code ? IDS_CODES.get(code)?.stage : undefined) ?? WORDINGS.get(normalizeStatusWording(wording));
+  return (code ? IDS_CODES.get(code)?.stage : undefined) ?? WORDINGS.get(normalizeStatusWording(wording.replace(/ \(.*\)$/, '')));
 }
 
 export const statusMap: CarrierStatusMap = {

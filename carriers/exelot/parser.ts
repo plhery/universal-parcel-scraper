@@ -39,6 +39,10 @@ function scanTime(row: Record<string, unknown>): ParsedTime {
   return legacy;
 }
 
+/** Whether a scan happens at the recipient's address: a delivery, a refusal or an attempt. */
+const atRecipient = (code: string | null | undefined, stage: string | undefined): boolean =>
+  stage === 'delivered' || stage === 'failed_attempt' || exelotCodeKey(code ?? '') === '67';
+
 /**
  * The place of a scan. A delivery, a refusal or an attempt happens at the
  * recipient's address, and its place is kept as Exelot names it, part of that
@@ -46,15 +50,18 @@ function scanTime(row: Record<string, unknown>): ParsedTime {
  * code, is.
  */
 function place(value: unknown, code: string, stage: Stage | undefined): string {
-  if (stage === 'delivered' || stage === 'failed_attempt' || exelotCodeKey(code) === '67') return clean(value, 160);
+  if (atRecipient(code, stage)) return clean(value, 160);
   const text = clean(value, 64);
   return PLACE.test(text) ? text : '';
 }
 
 function scan(row: unknown): { timestamp: number; event: CarrierEvent } {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Exelot returned an invalid scan');
-  const description = clean(row.statusText, 200);
-  if (!description) throw new SchemaError(PROVIDER, 'Exelot returned a scan without its status');
+  const status = clean(row.statusText, 200);
+  if (!status) throw new SchemaError(PROVIDER, 'Exelot returned a scan without its status');
+  // The courier's note on a scan: whom the parcel was left with, or why it was not delivered.
+  const note = clean(row.message, 200);
+  const description = note && note.toLowerCase() !== status.toLowerCase() ? `${status} (${note})` : status;
   const main = cleanScalar(row.statusCode, 16);
   const sub = cleanScalar(row.statusSubCode, 16);
   if ((main && !CODE.test(main)) || (sub && (!main || !CODE.test(sub)))) {
@@ -120,6 +127,7 @@ export function parseExelot(payload: unknown, raw: string): CarrierResult {
   const delivery = stage === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
   const destination = clean(parcel.destinationCountry, 3).toUpperCase();
   const pickup = pickupPoint(parcel.pudoPoint);
+  const address = events.find((event) => event.location && atRecipient(event.provider_code, event.stage ?? undefined))?.location;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -127,6 +135,7 @@ export function parseExelot(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time ?? null,
     ...(delivery?.time ? { delivered_at: delivery.time } : {}),
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),
+    ...(address ? { receiver_address: address } : {}),
     ...(pickup ? { pickup_point: pickup } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

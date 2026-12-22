@@ -25,7 +25,7 @@ Recognition asks the same lookup: a row says SZST holds the number.
 - The line-haul's rows give its role, "Linehaul Agent", as their place; the adapter drops it.
 - Every row is on the platform's Beijing clock, DHL's copies too: the platform wrote DHL's scans
   hours before their clocks would come round in Germany.
-- The recipient's, sender's, signatory's, account and reference fields are never read.
+- The sender's, account and reference fields are never read.
 
 ## Limitations
 

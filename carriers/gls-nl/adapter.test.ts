@@ -235,6 +235,36 @@ describe('GLS Netherlands replies', () => {
   });
 });
 
+describe('GLS Netherlands recipient', () => {
+  const home = { name: '', street: 'Example Street', houseNo: '1', houseNoAdd: 'B', zipcode: '0000AB', city: 'Example Town' };
+  const reply = (name: string, change: { list?: object; to?: object; scan?: object; recipient?: object }) => {
+    const payload = fixture(name) as unknown as Record<string, Record<string, unknown>>;
+    Object.assign(payload.addressInfo!, { recipient: change.recipient ?? home, to: { ...home, ...change.to } });
+    payload.deliveryListInfo = { isAPL: false, isParcelShop: false, address: { name: 'Jane Example', parcelShopCustNo: null }, ...change.list };
+    Object.assign(payload.deliveryScanInfo!, change.scan);
+    return parseGlsNl(payload, fixture(name).parcelNo);
+  };
+
+  it("gives the recipient's own address, the name on the delivery list and who signed", () => {
+    expect(reply('delivered', { scan: { signedBy: 'Sam Example' } })).toMatchObject({ receiver_name: 'Jane Example',
+      receiver_address: 'Example Street 1 B\n0000AB Example Town', signed_by: 'Sam Example' });
+    expect(reply('delivered', {})).not.toHaveProperty('signed_by');
+    // Nobody has signed for a parcel still on its way.
+    expect(reply('out-for-delivery', { scan: { signedBy: 'Sam Example' } })).not.toHaveProperty('signed_by');
+    const bare = reply('delivered', { recipient: {}, list: { address: null } });
+    expect(bare).not.toHaveProperty('receiver_name');
+    expect(bare).not.toHaveProperty('receiver_address');
+  });
+
+  it('does not take a ParcelShop or a locker for the recipient, whom the address of a locker names', () => {
+    const shop = reply('parcelshop', { list: { isParcelShop: true, address: { name: 'Example Shop', parcelShopCustNo: '99999999' } }, to: { name: 'Example Shop' } });
+    expect(shop).not.toHaveProperty('receiver_name');
+    expect(shop).toMatchObject({ receiver_address: 'Example Street 1 B\n0000AB Example Town' });
+    expect(reply('parcel-locker', { list: { isAPL: true, address: { name: 'Pakketautomaat' } },
+      to: { name: 'Pakketautomaat', name2: 'Pakket wordt opgehaald door:', name3: 'Jane Example' } })).toMatchObject({ receiver_name: 'Jane Example' });
+  });
+});
+
 describe('GLS Netherlands numbers, postcode and vocabulary', () => {
   it('offers GLS Netherlands for its numbers and opens its tracking links, and takes an optional postcode', () => {
     for (const name of ['delivered', 'delivered-abroad', 'parcel-locker']) {

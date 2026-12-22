@@ -45,11 +45,10 @@
     "scraped": [
       "status",
       "history",
-      "delivered_at"
-    ],
-    "discarded": [
+      "delivered_at",
       "recipient"
     ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [],

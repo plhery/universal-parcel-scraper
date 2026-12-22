@@ -46,9 +46,9 @@ not found.
 - The label scan's service point is "SHIPPER", a role rather than a place, and is dropped.
 - Clocks carry no offset and stay local wall times, read in the catalog zone. Fractions of a
   second are dropped.
-- The reply's coordinates are the scanning device's position, at the recipient's door for a
-  delivery, so they are never read. Nor are the name of whoever received the parcel, the
-  return voucher, the delivery summary or the overall status line.
+- The name of whoever received a delivered parcel is `signed_by`. The reply's coordinates are the
+  scanning device's position, at the recipient's door for a delivery, so they are never read. Nor
+  are the return voucher, the rest of the delivery summary or the overall status line.
 - Recognition asks the tracker and knows a voucher when it returns checkpoints.
 
 ## Links

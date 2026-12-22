@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasPrivateDeliveryDetails } from './private.js';
+import { hasPrivateDeliveryDetails, holdsCollectionCode } from './private.js';
 
 describe('private delivery details', () => {
   it.each([
@@ -34,5 +34,14 @@ describe('private delivery details', () => {
     'Arrived at Porte de Example hub',
   ])('finds none in "%s"', (text) => {
     expect(hasPrivateDeliveryDetails(text)).toBe(false);
+  });
+
+  it('tells a code from a name or a door number', () => {
+    for (const text of ['Out for delivery, PIN 4821', '快件已到达驿站，取件码：12-3-4567', 'Code de retrait 4821', 'Abholcode 123456']) {
+      expect(holdsCollectionCode(text), text).toBe(true);
+    }
+    for (const text of ['Signed for by A. EXAMPLE', 'Door number 12', 'Livré escalier 3, porte 12', 'Delivered']) {
+      expect(holdsCollectionCode(text), text).toBe(false);
+    }
   });
 });

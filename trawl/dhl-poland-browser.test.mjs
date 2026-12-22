@@ -9,7 +9,7 @@ const url = `${endpoint}?sn=${number}&lang=en-gb`;
 const capture = { captureResponses: [endpoint] };
 const html = `<html><textarea name="g-recaptcha-response">PRIVATE</textarea><div class="trackHead"><b class="dhl_black_color">${number}</b></div>
 <div id="addit_infoHead"><div class="topBotPads15"><div>04.03.2026</div><div>10:15</div><div>Example depot</div>
-<div>Delivered to customer. The shipment received by PRIVATE</div></div></div><input value="PRIVATE"></html>`;
+<div>Delivered to customer. The shipment received by Jane Example</div></div></div><input value="PRIVATE"></html>`;
 const response = (status = 200, body = html, submitted = number) => ({ url: () => endpoint, status: () => status,
   request: () => ({ method: () => 'POST', postData: () => `SearchMode=Shipment&ShipmentNumbers=${submitted}&g-recaptcha-response=PRIVATE` }),
   headers: () => ({ 'content-type': 'text/html', 'set-cookie': 'PRIVATE' }), body: async () => Buffer.from(body) });
@@ -151,11 +151,10 @@ test('a restored shared pause is awaited before DHL Poland asks for audio', asyn
   assert.equal(active.state.submitted, 0);
   assert.deepEqual(active.diagnostics[0].native, ['audio_cooldown', 'checkbox_started']);
 });
-test('extracts only safe history fields and identifies an unresolved verification form', () => {
+test('extracts only the scans, who took the parcel in their words, and identifies an unresolved verification form', () => {
   assert.deepEqual(dhlPolandHistory(html), { number, events: [{ date: '04.03.2026', time: '10:15',
-    location: 'Example depot', description: 'Delivered to customer.' }] });
+    location: 'Example depot', description: 'Delivered to customer. The shipment received by Jane Example' }] });
   assert.deepEqual(dhlPolandHistory('<div class="g-recaptcha">PRIVATE</div>'), { challenge: true });
-  assert.equal(JSON.stringify(dhlPolandHistory(html.replace('The shipment received by PRIVATE', 'Przesyłka odebrana przez PRIVATE'))).includes('PRIVATE'), false);
   assert.deepEqual(dhlPolandHistory(html.replace('</html>', '<div class="trackHead"><b class="dhl_black_color">99999999991</b></div></html>')), { challenge: true });
 });
 test('observes before navigation, submits through the verified form and closes its context', async () => {

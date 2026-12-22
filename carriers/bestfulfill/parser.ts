@@ -18,7 +18,7 @@ const MAX_EVENTS = 300;
 // An instant with its offset, as every scan states it.
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/;
 // The ZIP code a United States facility's place ends with.
-const ZIP = /\s+\d{5}(?:-\d{4})?$/;
+const ZIP = /\s+(\d{5}(?:-\d{4})?)$/;
 // The scan that names the delivery carrier's number: "Last Mile Tracking Number: 9200…".
 const LAST_MILE = /^last mile tracking number:\s*([A-Z0-9]{8,40})$/i;
 
@@ -31,7 +31,7 @@ export function normalizeBestfulfillNumber(raw: string): string {
 
 const text = (value: unknown, max: number): string => (typeof value === 'string' && value.length <= max * 4 ? clean(value, max) : '');
 
-/** One scan: its instant as stated, its wording, its place without a ZIP code, and its 17TRACK-style sub-status. */
+/** One scan: its instant as stated, its wording, its place with a ZIP code as a part of its own, and its 17TRACK-style sub-status. */
 function scanOf(value: unknown): CarrierEvent {
   if (!isRecord(value)) throw new SchemaError(PROVIDER, 'BestFulfill Packet returned an invalid scan');
   const time = typeof value.time === 'string' ? value.time.trim() : '';
@@ -40,7 +40,7 @@ function scanOf(value: unknown): CarrierEvent {
   if (!INSTANT.test(time) || !explicitOffsetTime(time) || !description || (code && !/^[A-Za-z]+(?:_[A-Za-z]+)?$/.test(code))) {
     throw new SchemaError(PROVIDER, 'BestFulfill Packet returned an invalid scan');
   }
-  const location = text(value.location, 120).replace(ZIP, '');
+  const location = text(value.location, 120).replace(ZIP, ', $1');
   const stage = bestfulfillStage(code || null, description);
   return { time, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
     ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) };

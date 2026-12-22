@@ -45,14 +45,15 @@ Tracked through the lookup its tracking page makes.
   instead of its history. Otherwise its current status does, else the newest scan.
 - `statusChangeText` gives the estimated delivery day, until the parcel is delivered. Its
   delivery time names no zone and is not kept.
-- A row's place is a depot's town and province. A place with a digit, which could be a street
-  address or a postcode, is not kept. The pickup and delivery towns, the shipper's reference, a
-  driver's override text, the delivery instructions and time options, the cancellation's name
-  and reason and the support contacts are not kept.
+- A row's place is a depot's town and province, sometimes with its postcode. The text a driver or
+  a depot adds to a row (`statusDescriptionOverride`) follows its status in brackets.
+- The delivery town and province are `receiver_address`. The pickup town, the shipper's
+  reference, the delivery instructions' mark and time options, the cancellation's name and reason
+  and the support contacts are not kept.
 
 ## Limitations
 
-- No weight, service, recipient or shipper.
+- No weight, service, recipient's name or shipper.
 - The proof of delivery opens only after the shipper's account number and the delivery postcode
   are entered. The adapter does not ask for it.
 - A parcel redirected to a pickup point has its point in the reply, which the adapter does not

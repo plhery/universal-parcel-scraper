@@ -33,10 +33,10 @@ redirect requests.
 
 ## Notes
 
-The parser reads the history rows and the shipment type, but no recipient details. It
+The parser reads the history rows and the shipment type. It
 reads the weight in kilograms, to the gram, only when the shipment has a single item.
-From the progress rail it takes only a single destination country, kept by name when it
-has no known code. Contact notes, payments, checks, network notices and the customs
+From the progress rail it takes a single destination: its country, kept by name when it
+has no known code, and its town as the recipient's address. Contact notes, payments, checks, network notices and the customs
 declaration's reference ("Shipment update: Code 1 | MRN: …") stage nothing, so the status
 comes from the newest other row.
 A shipment record Aramex has created before it has the parcel comes without a history table,

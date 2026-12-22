@@ -6,7 +6,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
-import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56Text } from '../yypost/rtb56.js';
+import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56SignedBy, rtb56Text } from '../yypost/rtb56.js';
 import { jthqStage, statusMap } from './status.js';
 
 export const PROVIDER = 'JTHQ';
@@ -37,10 +37,10 @@ function partnerOf(onward: string, country: string): string | undefined {
  * The reply of JTHQ's `Service.ashx` lookup on the rtb56 platform: an entry per
  * number, with the scans newest first, each stating its offset. Only the entry
  * whose `server_hawbcode` is the whole number asked is read; the merchant's
- * order reference, the proof of delivery and whoever signed never are.
- * `channel_hawbcode` is the delivering network's number. A bare `null` is what
- * the lookup answers any request that names a referring page, a parcel's as an
- * unknown number's: it proves nothing.
+ * order reference and the proof of delivery never are. `channel_hawbcode` is
+ * the delivering network's number. A bare `null` is what the lookup answers any
+ * request that names a referring page, a parcel's as an unknown number's: it
+ * proves nothing.
  */
 export function parseJthq(payload: unknown, raw: string): CarrierResult {
   const number = normalizeJthqNumber(raw);
@@ -65,6 +65,7 @@ export function parseJthq(payload: unknown, raw: string): CarrierResult {
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
+    ...rtb56SignedBy(item, events, stage),
     ...(partner ? { delivery_carrier: partner } : {}),
     ...(onward ? { delivery_tracking_number: onward } : {}),
     events,

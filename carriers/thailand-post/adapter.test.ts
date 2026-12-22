@@ -64,8 +64,8 @@ describe('Thailand Post history', () => {
     expect(result.timezone).toBeUndefined();
     expect(rows(result)).toEqual([
       ['2026-03-12T11:58:38+07:00', 'Successful delivery [ BAN EXAMPLE Post Office ]', 'BAN EXAMPLE', '35', 'delivered', 'carrier_map'],
-      ['2026-03-12T11:58:29+07:00', 'Contact recipient', 'BAN EXAMPLE', '57', 'out_for_delivery', 'none'],
-      ['2026-03-12T10:15:10+07:00', 'Out for delivery [ BAN EXAMPLE Post Office ]', 'BAN EXAMPLE', '31', 'out_for_delivery', 'carrier_map'],
+      ['2026-03-12T11:58:29+07:00', 'Contact addressee [ *******000 : call 30 s ]', 'BAN EXAMPLE', '57', 'out_for_delivery', 'none'],
+      ['2026-03-12T10:15:10+07:00', 'Out for delivery [ BAN EXAMPLE Post Office ] (PRIVATE-SYNTHETIC OFFICER)', 'BAN EXAMPLE', '31', 'out_for_delivery', 'carrier_map'],
       ['2026-03-12T05:47:51+07:00', 'Departure from [ NAKHON EXAMPLE Mail Center ] to [ BAN EXAMPLE Post Office ]', 'NAKHON EXAMPLE', '25', 'in_transit', 'carrier_map'],
       ['2026-03-11T14:40:38+07:00', 'Arrival at Mail center [ NAKHON EXAMPLE Mail Center ]', 'NAKHON EXAMPLE', '24', 'in_transit', 'carrier_map'],
       ['2026-03-11T02:38:56+07:00', 'Departure from [ SAMPLE EMS Mail Center ] to [ NAKHON EXAMPLE Mail Center ]', 'SAMPLE EMS', '25', 'in_transit', 'carrier_map'],
@@ -74,25 +74,27 @@ describe('Thailand Post history', () => {
     ]);
   });
 
-  it('reads the addressee and who took the delivery, and no relation, officer, signature, proof of delivery or phone field', () => {
+  it('reads the addressee, who took the delivery and the delivery officer, and no signature, proof of delivery or recipient phone field', () => {
     for (const [text, number] of [[DELIVERED, DOMESTIC], [ABROAD, INTERNATIONAL]] as const) {
       const { receiver_name: receiver, signed_by: signer, ...rest } = parseThailandPostReply(text, number);
-      expect({ receiver, signer }).toEqual({ receiver: 'PRIVATE-SYNTHETIC ADDRESSEE', signer: 'PRIVATE-SYNTHETIC RECIPIENT' });
-      expect(JSON.stringify(rest)).not.toMatch(/PRIVATE-SYNTHETIC|SYNTHETIC-USER|example\.invalid|\*{3}|1545|Successful"|call 30/);
+      expect({ receiver, signer }).toEqual({ receiver: 'PRIVATE-SYNTHETIC ADDRESSEE', signer: 'PRIVATE-SYNTHETIC RECIPIENT (PRIVATE-SYNTHETIC RELATION)' });
+      expect(JSON.stringify(rest)).not.toMatch(/PRIVATE-SYNTHETIC(?! OFFICER)|SYNTHETIC-USER|example\.invalid|1545|Successful"/);
     }
+    // The officer's phone follows the name, on the scan that takes the item out only.
+    const called = scans(DELIVERED, DOMESTIC).map((scan) => ({ ...scan, delivery_officer_name: 'Example Officer', delivery_officer_tel: '000-000-0000' }));
+    expect(parseThailandPostReply(reply(DOMESTIC, called), DOMESTIC).events!.map((event) => event.description).filter((words) => /Officer/.test(words!)))
+      .toEqual(['Out for delivery [ BAN EXAMPLE Post Office ] (Example Officer, 000-000-0000)']);
     // Before the delivery the addressee comes from the posting scan, and nobody has taken the item.
     const posted = parseThailandPostReply(reply(DOMESTIC, scans(DELIVERED, DOMESTIC).slice(1)), DOMESTIC);
     expect(posted.receiver_name).toBe('PRIVATE-SYNTHETIC ADDRESSEE');
     expect(posted.signed_by).toBeUndefined();
-    // A contact scan stays its label even when it is the newest scan.
+    // A contact scan keeps the stage before it even when it is the newest scan.
     const contactLast = scans(DELIVERED, DOMESTIC).slice(1);
     const result = parseThailandPostReply(reply(DOMESTIC, contactLast), DOMESTIC);
-    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Contact recipient' });
-    // A masked or unknown detail never replaces the label.
-    const masked = scans(DELIVERED, DOMESTIC).map((scan, index) => index === 2
-      ? { ...scan, statusDetail: { 1: 'Out for delivery [ *******000 ]' } } : index === 3 ? { ...scan, statusID: 77, statusGroup: 2 } : scan);
-    expect(parseThailandPostReply(reply(DOMESTIC, masked), DOMESTIC).events?.slice(2, 4).map((event) => event.description))
-      .toEqual(['Item out for physical delivery', 'In transit']);
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Contact addressee [ *******000 : call 30 s ]' });
+    // An unknown code's detail does not replace the label.
+    const unknown = scans(DELIVERED, DOMESTIC).map((scan, index) => index === 3 ? { ...scan, statusID: 77, statusGroup: 2 } : scan);
+    expect(parseThailandPostReply(reply(DOMESTIC, unknown), DOMESTIC).events?.[3]?.description).toBe('In transit');
   });
 
   it('orders comparable instants newest first and drops repeated scans', () => {
@@ -164,7 +166,7 @@ describe('Thailand Post history', () => {
       statusName: { 1: 'Successfully transfer money to seller' }, statusDetail: { 1: 'Successfully transfer money to seller' } };
     const unknown = { ...remittance, statusID: 91, createDate: later(24 * 60) };
     for (const [label, rows, newest] of [
-      ['call', callAfter, ['57', 'Contact recipient']],
+      ['call', callAfter, ['57', 'Contact addressee [ *******000 : call 30 s ]']],
       ['remittance', [remittance, ...history], ['36', 'Successfully transfer money to seller']],
     ] as const) {
       const result = parseThailandPostReply(reply(DOMESTIC, rows), DOMESTIC);

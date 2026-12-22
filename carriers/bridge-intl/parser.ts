@@ -96,8 +96,6 @@ function partnerOf($: CheerioAPI, number: string): Partner {
  * the number, its day and its status, a table with the number, the recipient's address, the weight and the day
  * it reached the warehouse, the rows dated to the day, oldest first, and the number a Chinese courier takes it
  * on under. Rows keep their day; the page gives no clock.
- *
- * The recipient's address is never read.
  */
 export function parseBridge(body: string, raw: string): CarrierResult {
   const number = normalizeBridgeNumber(raw);
@@ -131,8 +129,10 @@ export function parseBridge(body: string, raw: string): CarrierResult {
   scans.sort((a, b) => (b.event.local_time as string).localeCompare(a.event.local_time as string) || b.index - a.index);
   const events = scans.map(({ event }) => event);
 
+  const address = visible($, cells[1]!);
   const weight = visible($, cells[2]!);
   const facts = {
+    ...(/\p{L}/u.test(address) ? { receiver_address: address } : {}),
     ...(WEIGHT.test(weight) && Number(weight) > 0 ? { weight_kg: Number(weight) } : {}),
     ...(/从澳大利亚/u.test(reply) ? { origin_country: 'AU' } : {}),
   };

@@ -87,13 +87,14 @@
       "weight",
       "delivered_at",
       "destination_country",
-      "provider_code"
+      "provider_code",
+      "recipient_name",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "dimensions",
       "sender_name",
-      "recipient_name",
-      "recipient_address",
       "coordinates"
     ],
     "unavailable": [

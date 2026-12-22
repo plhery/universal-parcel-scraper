@@ -53,5 +53,7 @@ export function japanPostStatus(description: string): ClassifiedStatus | undefin
 
 const STAGE_BY_WORDING = new Map<string, Stage>([...STATUS].map(([label, status]) => [normalizeStatusWording(label), status.stage]));
 
-/** What the map says about one scan: its exact label, as the parser reads it. */
-export const statusMap: CarrierStatusMap = { stage: (_code, wording) => STAGE_BY_WORDING.get(wording), gaps: [] };
+/** What the map says about one scan: its exact label, as the parser reads it, without the row's details in brackets after it. */
+export const statusMap: CarrierStatusMap = {
+  stage: (_code, wording) => STAGE_BY_WORDING.get(wording) ?? STAGE_BY_WORDING.get(wording.replace(/ \(.*\)$/, '')), gaps: [],
+};

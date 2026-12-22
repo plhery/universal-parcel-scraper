@@ -73,11 +73,11 @@ describe('ePost Global HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('dates the processing center’s scans on its clock, keeps relayed wall clocks and reads no postcode or reference', () => {
+  it('dates the processing center’s scans on its clock, keeps relayed wall clocks and the postcodes, and reads no reference', () => {
     const result = parseEpostGlobal(text('spring-delivered'), SPRING);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language',
       last_status_text: 'The item is delivered in the mailbox', last_update: null, last_update_local: '2026-03-12T10:45:00',
-      expected_delivery: null, delivery_carrier: 'spring-gds', delivery_tracking_number: 'LX000000005NL', destination_country: 'FR' });
+      expected_delivery: null, delivery_carrier: 'spring-gds', delivery_tracking_number: 'LX000000005NL', destination_country: 'FR', receiver_address: '99999' });
     expect(result.delivered_at).toBeUndefined();
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.provider_code, event.stage, event.stage_source, event.location ?? null])).toEqual([
       ['2026-03-12T10:45:00', '3043', 'delivered', 'wording:language', 'FR'],
@@ -91,29 +91,29 @@ describe('ePost Global HTTP adapter', () => {
       // PostNL's pre-advice, which ePost Global places in the shipper's country, on PostNL's clock.
       ['2026-03-05T17:47:00+01:00', '1233', 'registered', 'wording:language', 'US'],
       ['2026-03-04T23:41:44', '41', 'in_transit', 'carrier_map', null],
-      ['2026-03-04T23:40:44-06:00', '32', 'in_transit', 'carrier_map', 'Sampleton IL'],
-      ['2026-03-04T15:04:46-06:00', '30', 'accepted', 'carrier_map', 'Sampleton IL'],
+      ['2026-03-04T23:40:44-06:00', '32', 'in_transit', 'carrier_map', 'Sampleton IL, 60999'],
+      ['2026-03-04T15:04:46-06:00', '30', 'accepted', 'carrier_map', 'Sampleton IL, 60999'],
       ['2026-03-02T09:43:01', 'EPGS01', 'registered', 'carrier_map', null],
       ['2026-03-02T09:42:01', '11', 'registered', 'carrier_map', null],
     ]);
     expect(result.events!.filter((event) => event.time)).toHaveLength(3);
     expect(result.events![7]).toMatchObject({ local_time: '2026-03-05T17:47:00', time_zone: 'Europe/Amsterdam', time_zone_basis: 'carrier' });
-    expect(JSON.stringify(result)).not.toMatch(/99999|60999|SYNTHETIC-ORDER|7999980|12345678/);
+    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC-ORDER|7999980|12345678/);
   });
 
-  it('reads a Pacific center in summer time, cuts partner places at their digits and names Royal Mail', () => {
+  it('reads a Pacific center in summer time, gives a partner place its postcode as a part and names Royal Mail', () => {
     const result = parseEpostGlobal(text('royal-mail-in-transit'), ROYAL);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_update_local: '2026-07-15T08:56:00',
       delivery_carrier: 'royal-mail', delivery_tracking_number: 'GB000000005GB', destination_country: 'GB' });
     // Royal Mail's British partner dates its rows on British time; ePost Global's handover and label keep their wall clocks.
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.location ?? null])).toEqual([
       ['2026-07-15T08:56:00+01:00', null],
-      ['2026-07-14T08:11:00+01:00', 'Hubton'],
+      ['2026-07-14T08:11:00+01:00', 'Hubton, GB1 9ZZ'],
       ['2026-07-12T16:56:00+01:00', 'GB'],
       ['2026-07-12T14:45:00+01:00', null],
       ['2026-07-11T23:14:13', null],
-      ['2026-07-11T23:13:13-07:00', 'Sampleville CA'],
-      ['2026-07-11T21:43:47-07:00', 'Sampleville CA'],
+      ['2026-07-11T23:13:13-07:00', 'Sampleville CA, 90999'],
+      ['2026-07-11T21:43:47-07:00', 'Sampleville CA, 90999'],
       ['2026-07-10T15:27:28', null],
     ]);
   });
@@ -124,7 +124,7 @@ describe('ePost Global HTTP adapter', () => {
       details.Events[11]!.Loc = '';
     }), SPRING);
     expect(split.events!.slice(-4, -2)).toMatchObject([
-      { local_time: '2026-03-04T23:40:44', location: 'Sampleton TX' },
+      { local_time: '2026-03-04T23:40:44', location: 'Sampleton TX, 60999' },
       { local_time: '2026-03-04T15:04:46' },
     ]);
     expect(split.events!.filter((event) => event.time).map((event) => event.provider_code)).toEqual(['1233']);

@@ -9,8 +9,28 @@ const OPERATOR = /\s*\bThe Operator is\b[\s\S]*$/i;
 // The flight booked for the parcel with its planned clocks, alone or after the scan it follows.
 const FLIGHT_SCHEDULE = /(?:^|\s*[,，;；]\s*)Flight Schedule ETD\b[\s\S]*$/i;
 
+// The driver's phone after the round out for delivery: "You can contact him by clicking +966 …".
+const CONTACT = /\s*You can contact\b[\s\S]*$/i;
+// A run of nine or more digits, with spaces, brackets, dots or hyphens
+// between them, as phone numbers are written; a date stays.
+const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().\-/]{0,2}\d){8,}(?![A-Z\d])/gi;
+
+/** A scan's wording without the driver's contact and the phones it names, as the map reads it and two readings are compared. */
+export function withoutContacts(wording: string): string {
+  return wording.replace(CONTACT, '').replace(PHONE, '');
+}
+
+/** A sentence and the phone of the driver's contact after it, or undefined when it gives none. */
+export function driverContact(wording: string): { sentence: string; phone: string } | undefined {
+  const contact = CONTACT.exec(wording);
+  const phone = contact?.[0].match(PHONE)?.[0].trim();
+  return phone ? { sentence: wording.slice(0, contact!.index), phone } : undefined;
+}
+
 /** A receiver type naming where the courier left the parcel rather than who took it. */
 export const PLACE_RECEIVER = /^(?:mail ?box|letter ?box|post ?box|parcel (?:box|locker)|locker|reception|front desk)$/i;
+/** Of those, a desk whose staff took the parcel: they signed for it. */
+export const DESK_RECEIVER = /^(?:reception|front desk)$/i;
 
 /**
  * A scan's wording without iMile's brackets. A name opening the scan is its

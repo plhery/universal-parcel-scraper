@@ -54,13 +54,13 @@
       "status",
       "history",
       "location",
-      "destination_country"
+      "destination_country",
+      "signatory"
     ],
     "discarded": [
       "origin_country",
       "acceptance_office",
       "delivery_office",
-      "signatory",
       "remarks",
       "payment_details"
     ],

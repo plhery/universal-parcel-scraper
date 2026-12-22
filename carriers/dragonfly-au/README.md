@@ -19,6 +19,8 @@ start with `DRNFLY`.
   (590), an address the driver could not deliver to (595) and a parcel brought back to the
   station for another day (610) are failed attempts.
 - Scan times are epoch milliseconds, so events keep their instants.
+- Where a delivered parcel was left, or that somebody took it (`dropoff`), follows the scan's label
+  in brackets.
 - `dragonfly-au-drnfly` offers Dragonfly Australia for `DRNFLY` and twelve digits, the shape of
   every public sample, with low confidence: Dragonfly documents no format and the brand also
   delivers in Canada and the Netherlands. Recognition asks the service, the same request as
@@ -31,7 +33,7 @@ start with `DRNFLY`.
 - Cloudflare refuses the whole site to networks outside the ones it allows, with an "Attention
   Required" page and HTTP 403, which the adapter reports as a challenge.
 - The page names no sender and the service no recipient. Current replies carry no scan place; the
-  suburb older replies put on a round or a delivery is the recipient's and is dropped.
+  suburb older replies put on a round or a delivery is the scan's place and the recipient's address.
 - The service keeps a parcel for a few months; an older number answers not found.
 
 ## Testing

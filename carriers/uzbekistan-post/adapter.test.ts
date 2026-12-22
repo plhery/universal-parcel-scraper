@@ -49,32 +49,32 @@ describe('Uzbekistan Post tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a domestic delivery newest first, with Tashkent instants, offices without postcodes and codes', () => {
+  it('reads a domestic delivery newest first, with Tashkent instants, offices with their postcodes, and codes', () => {
     const result = parseUzbekistanPost(shipox('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Выдан получателю', last_update: '2026-09-28T15:25:35+05:00', delivered_at: '2026-09-28T15:25:35+05:00',
-      expected_delivery: null, destination_country: 'UZ' });
+      expected_delivery: null, destination_country: 'UZ', receiver_address: 'Sinov, 999911' });
     expect(result.events!.map(event => [event.time, event.location, event.description, event.provider_code, event.stage])).toEqual([
-      ['2026-09-28T15:25:35+05:00', 'Тестово ОПС - Тестово', 'Выдан получателю', 'issued_to_recipient', 'delivered'],
-      ['2026-09-28T15:22:35+05:00', 'Тестово ОПС - Тестово', 'В пути для доставки', 'out_for_delivery', 'out_for_delivery'],
-      ['2026-09-23T17:54:53+05:00', 'Тестово ОПС - Тестово', 'Готов к выдаче', 'ready_for_issue', 'ready_for_pickup'],
-      ['2026-09-23T17:54:53+05:00', 'Тестово ОПС - Тестово', 'На сортировке', 'in_sorting_facility', 'in_transit'],
+      ['2026-09-28T15:25:35+05:00', 'Тестово ОПС - Тестово, 999911', 'Выдан получателю', 'issued_to_recipient', 'delivered'],
+      ['2026-09-28T15:22:35+05:00', 'Тестово ОПС - Тестово, 999911', 'В пути для доставки', 'out_for_delivery', 'out_for_delivery'],
+      ['2026-09-23T17:54:53+05:00', 'Тестово ОПС - Тестово, 999911', 'Готов к выдаче', 'ready_for_issue', 'ready_for_pickup'],
+      ['2026-09-23T17:54:53+05:00', 'Тестово ОПС - Тестово, 999911', 'На сортировке', 'in_sorting_facility', 'in_transit'],
       ['2026-09-22T14:52:23+05:00', 'Образцово ОПП / Namunaobod OPP', 'В пути', 'in_transit', 'in_transit'],
       ['2026-09-22T02:39:55+05:00', 'Образцово ОПП / Namunaobod OPP', 'В пути', 'in_transit', 'in_transit'],
       ['2026-09-21T23:36:48+05:00', 'Образцово ОПП / Namunaobod OPP', 'На сортировке', 'in_sorting_facility', 'in_transit'],
       ['2026-09-20T12:42:03+05:00', 'Xalqaro Pi - 9', 'В пути', 'in_transit', 'in_transit'],
       ['2026-09-19T23:15:01+05:00', 'Xalqaro Pi - 9', 'На сортировке', 'in_sorting_facility', 'in_transit'],
-      ['2026-09-19T11:24:41+05:00', 'Примерск - УПС - Намуна', 'В пути', 'in_transit', 'in_transit'],
-      ['2026-09-19T11:21:02+05:00', 'Примерск - УПС - Намуна', 'На сортировке', 'in_sorting_facility', 'in_transit'],
-      ['2026-09-18T16:07:41+05:00', 'Примерск ОПС - г. Примерск', 'На сортировке', 'in_sorting_facility', 'in_transit'],
-      ['2026-09-18T16:07:37+05:00', 'Примерск ОПС - г. Примерск', 'Новое отправление', 'unassigned', 'registered'],
+      ['2026-09-19T11:24:41+05:00', 'Примерск - УПС - Намуна, 999900', 'В пути', 'in_transit', 'in_transit'],
+      ['2026-09-19T11:21:02+05:00', 'Примерск - УПС - Намуна, 999900', 'На сортировке', 'in_sorting_facility', 'in_transit'],
+      ['2026-09-18T16:07:41+05:00', 'Примерск ОПС - г. Примерск, 999901', 'На сортировке', 'in_sorting_facility', 'in_transit'],
+      ['2026-09-18T16:07:37+05:00', 'Примерск ОПС - г. Примерск, 999901', 'Новое отправление', 'unassigned', 'registered'],
     ]);
     expect(result.events!.every(event => event.local_time === undefined && event.stage_source === 'carrier_map')).toBe(true);
-    // Addresses, postcodes and the package are the recipient's and the sender's, not the item's history.
-    expect(JSON.stringify(result)).not.toMatch(/99990|NAMUNA|SINOV|ONE_STEP|Qopsiz|UzPost/);
+    // The sender's address and the package are not the item's history.
+    expect(JSON.stringify(result)).not.toMatch(/NAMUNA|ONE_STEP|Qopsiz|UzPost/);
   });
 
-  it('reads an item after a failed delivery as in transit, without the postman’s name, phone or position', async () => {
+  it('reads an item after a failed delivery as in transit, with the postman’s name and phone and without a position', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(text('in-transit')));
     const result = await carrier(fetcher).track({ number: IN_TRANSIT });
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'В пути',
@@ -86,7 +86,12 @@ describe('Uzbekistan Post tracking adapter', () => {
     expect(result.events!.at(-1)).toEqual({ time: '2026-10-11T14:39:26+05:00', description: 'Новое отправление', provider_code: 'unassigned',
       stage: 'registered', stage_source: 'carrier_map' });
     expect(result).not.toHaveProperty('delivered_at');
-    expect(JSON.stringify(result)).not.toMatch(/Sample Courier|900000000|40\.2|ROLE_DRIVER|SIMPLE/);
+    // The comment that repeats the wording is left out.
+    expect(result.events!.slice(2, 5).map(event => event.description)).toEqual(['Адрес не полный',
+      'Первая попытка доставки (Sample Courier, 900000000)', 'Отправлено']);
+    const noted = parseUzbekistanPost(edited(() => shipox('in-transit'), payload => { list(payload)[2]!.comment_ru = 'Нет номера дома'; }), IN_TRANSIT);
+    expect(noted.events![2]).toMatchObject({ description: 'Адрес не полный (Нет номера дома)', stage: 'exception' });
+    expect(JSON.stringify(result)).not.toMatch(/40\.2|ROLE_DRIVER|SIMPLE/);
   });
 
   it('reads mail from abroad, keeping the copied scans of the sending post by their wall clocks without an office', () => {
@@ -94,10 +99,10 @@ describe('Uzbekistan Post tracking adapter', () => {
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_update: '2026-08-26T12:12:44+05:00',
       destination_country: 'UZ' });
     expect(result.events!.map(event => [event.time ?? event.local_time, event.location, event.description, event.stage])).toEqual([
-      ['2026-08-26T12:12:44+05:00', 'Тестово ОПС - Тестово', 'Готов к выдаче', 'ready_for_pickup'],
-      ['2026-08-26T12:12:44+05:00', 'Тестово ОПС - Тестово', 'На сортировке', 'in_transit'],
+      ['2026-08-26T12:12:44+05:00', 'Тестово ОПС - Тестово, 999911', 'Готов к выдаче', 'ready_for_pickup'],
+      ['2026-08-26T12:12:44+05:00', 'Тестово ОПС - Тестово, 999911', 'На сортировке', 'in_transit'],
       // A code the system gives no wording keeps its code.
-      ['2026-08-25T15:53:57+05:00', 'Тестово ОПС - Тестово', 'recipient_refused', 'exception'],
+      ['2026-08-25T15:53:57+05:00', 'Тестово ОПС - Тестово, 999911', 'recipient_refused', 'exception'],
       ['2026-08-23T07:12:48+05:00', 'Xalqaro Pi - 9', 'В пути', 'in_transit'],
       ['2026-08-23T00:40:22+05:00', 'Xalqaro Pi - 9', 'На сортировке', 'in_transit'],
       ['2026-08-22T16:26:15+05:00', 'Pi - 9 Ishlov berish', 'На сортировке', 'in_transit'],
@@ -130,7 +135,14 @@ describe('Uzbekistan Post tracking adapter', () => {
       ['2026-08-27T12:09:00', undefined, 'Получение отправления от клиента', '1', 'accepted'],
     ]);
     expect(result.events!.slice(-3).every(event => event.time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/SIGNATORY|UZZZZA|ITZZZA|XXZZZ/);
+    expect(JSON.stringify(result)).not.toMatch(/UZZZZA|ITZZZA|XXZZZ/);
+    // The delivery's signatory; one on another scan is no one who took the item.
+    expect(result.signed_by).toBe('SAMPLE SIGNATORY');
+    const unsigned = parseUzbekistanPost(edited(ips, payload => {
+      (scans(payload)[6]!.Delivery as Row).SignatoryName = null;
+      (scans(payload)[5]!.Delivery as Row).SignatoryName = 'SAMPLE CLERK';
+    }), EMS);
+    expect(unsigned).not.toHaveProperty('signed_by');
   });
 
   it('reads an EMS item no office scanned from its announcement, and keeps a wall clock two clocks cannot settle', () => {
@@ -168,7 +180,7 @@ describe('Uzbekistan Post tracking adapter', () => {
       list(payload).unshift({ ...list(payload)[0]!, status: 'sample_status', status_ru: 'Образец события', date: '2026-10-13T04:00:00.000Z' });
     }), IN_TRANSIT);
     expect(unknown).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Образец события' });
-    expect(unknown.events![0]).toEqual({ time: '2026-10-13T09:00:00+05:00', location: 'Примерск - УПС - Намуна', description: 'Образец события',
+    expect(unknown.events![0]).toEqual({ time: '2026-10-13T09:00:00+05:00', location: 'Примерск - УПС - Намуна, 999900', description: 'Образец события',
       provider_code: 'sample_status' });
     const reversed = parseUzbekistanPost(edited(() => shipox('delivered'), payload => { list(payload).reverse(); }), DELIVERED);
     expect(reversed.events!.map(event => event.time)).toEqual(parseUzbekistanPost(shipox('delivered'), DELIVERED).events!.map(event => event.time));

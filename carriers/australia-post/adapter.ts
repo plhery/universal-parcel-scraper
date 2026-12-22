@@ -131,6 +131,9 @@ const COLLECTION_SCANS = new Set(['DD-ER4', 'NT-ER4']);
 /** Deliveries left in a safe place, at the door. */
 const SAFE_PLACE = new Set(['DD-ER15', 'DD-ER38']);
 /** A scan's event code, without the milestone label its provider code adds. */
+// Who signed, as a delivery's words name them.
+const SIGNER = /\bsigned (?:for )?by\s*:?\s*(\S.*?)[.\s]*$/i;
+
 const eventCode = (event: CarrierEvent) => australiaPostCodeParts(event.provider_code ?? '').code;
 
 /**
@@ -299,7 +302,7 @@ function articleResult(selected: Record<string, unknown>, consignmentId: string)
     const milestone = clean(raw.milestone, 64);
     const classified = australiaPostStatus(milestone, code);
     const event: CarrierEvent = { ...(wall ? { local_time: wall } : { time: at.iso }),
-      description: classified?.stage === 'delivered' ? 'Delivered' : description,
+      description,
       ...(location ? { location } : {}), ...(classified ? { stage: classified.stage } : {}),
       ...(/^[A-Z0-9_-]{1,64}$/.test(code) ? { provider_code: australiaPostCode(code, milestone) } : {}),
     };
@@ -370,7 +373,12 @@ function articleResult(selected: Record<string, unknown>, consignmentId: string)
   const labelOnly = scans.every(({ classified }) => classified?.stage === 'registered');
   const grouped = labelled?.stage === 'in_transit' && coded && (coded.stage === 'accepted' || (coded.stage === 'registered' && labelOnly));
   const status = labelled && coded && (echoed || grouped || furtherAlong(labelled.stage, coded.stage)) ? coded : labelled ?? latest.classified;
-  const deliveredAt = status?.status === 'delivered' ? events.find(({ event }) => event.stage === 'delivered')?.event.time : null;
+  const delivery = status?.status === 'delivered' ? events.find(({ event }) => event.stage === 'delivered')?.event : undefined;
+  const deliveredAt = delivery?.time;
+  const signer = clean(SIGNER.exec(delivery?.description ?? '')?.[1], 120);
+  const to = isRecord(details.address) ? details.address : {};
+  const receiver = clean(to.addressee, 160);
+  const receiverAddress = [clean(to.addressLine1, 160), clean(to.postCode, 32)].filter(Boolean).join('\n');
   // The reply names the point but gives no address for it.
   const pickup = collectionPoint(status?.stage, scans.map(({ event }) => event));
   const { estimate, unread } = deliveryEstimate(details);
@@ -378,13 +386,15 @@ function articleResult(selected: Record<string, unknown>, consignmentId: string)
   // observed reply they differed from the delivery event by about ten hours.
   return {
     status: status?.status ?? 'unknown', ...(status ? { current_stage: status.stage } : {}),
-    last_status_text: status?.status === 'delivered' ? 'Delivered' : summary,
+    last_status_text: delivery?.description ?? summary,
     last_update: events[0]!.event.time ?? null,
     ...(typeof events[0]!.event.local_time === 'string' ? { last_update_local: events[0]!.event.local_time } : {}),
     // The estimate stands until the parcel is delivered, returned or waits for collection.
     ...(status && ENDED.has(status.stage) ? { expected_delivery: null } : estimate), ...unread,
     ...(service ? { service_name: service } : {}), ...(pickup ? { pickup_point: pickup } : {}),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}), ...(destination ? { destination_country: destination } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}), ...(receiverAddress ? { receiver_address: receiverAddress } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events: events.slice(0, 100).map(({ event }) => event),
   };
 }

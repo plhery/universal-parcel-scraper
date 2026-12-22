@@ -25,8 +25,8 @@ Neoman GInfo system on xhongda56.com, which HGD, Ronghui and the other GInfo ten
 - Two kinds of sentence appear. The older ones name the next hub as written, and `PLACE` is where the row
   was written. The newer ones name stations in 【】, and `PLACE` holds the next stop or the destination
   station, so their place is the first station the sentence names.
-- The rows name the collector and who signed. Those are left out, with anything after a phone, and the
-  record's `SIGN` is never read.
+- The rows name the collector and who signed. Those are left out, with anything after a phone; the
+  record's `SIGN` holds who signed, which is kept.
 - `statuses.json` writes the station or hub in a sentence as `…`.
 - The origin, the destination town and the piece count are not kept: the destination names a town, not a
   country.

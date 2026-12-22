@@ -32,7 +32,7 @@ describe('Quick Fort parser', () => {
     const round = fixture('timeline').replace('L\'envoi est dans le réseau de livraison local.', 'Out for delivery in Springfield,00000 Sampleton,ES');
     // The round is the plan's: a step written ahead, not a scan.
     expect(parseQuickFort(round, NUMBER).planned_events).toEqual([{ time: '2026-03-13T20:48:59+08:00', description: 'Out for delivery',
-      location: 'Springfield, Sampleton, ES', stage: 'out_for_delivery' }]);
+      location: 'Springfield, Sampleton, 00000, ES', stage: 'out_for_delivery' }]);
     const empty = fixture('timeline').replace(/<div class="timeline">[\s\S]*?\n {8}<\/div>\n/, '<div class="timeline"></div>\n');
     expect(() => parseQuickFort(empty, NUMBER)).toThrow(expect.objectContaining({ name: 'NoHistoryError', kind: 'indeterminate' }));
     const unlabelled = fixture('timeline').replace('<div class="time">2026-03-13 20:48:59</div>', '<span>2026-03-13 20:48:59</span>');
@@ -82,22 +82,21 @@ describe('Quick Fort parser', () => {
 
   it('takes the town, county and postcode out of the delivery station\'s arrival', () => {
     const row = quickFortRow('Arrived at the delivery station Sampleburg,West Exampleshire,XX1 0XX');
-    expect(row).toEqual({ description: 'Arrived at the delivery station', location: 'Sampleburg, West Exampleshire' });
+    expect(row).toEqual({ description: 'Arrived at the delivery station', location: 'Sampleburg, West Exampleshire, XX1 0XX' });
     expect(quickFortStage(row.description)).toEqual({ stage: 'in_transit', source: 'carrier_map' });
   });
 
-  it('takes the place out of a sentence, before or after it, without its postcode', () => {
+  it('takes the place out of a sentence, before or after it, with its postcode', () => {
     const events = parseQuickFort(fixture('found'), NUMBER).events!;
     expect(events[0]).toMatchObject({ description: 'Le colis est arrivé à l\'agence locale de livraison desservant la zone du destinataire.',
-      location: 'Springfield' });
-    expect(events[6]).toMatchObject({ description: 'L\'envoi a été pris en charge par l\'entrepôt local au départ.', location: 'Sampleton, ON, CA' });
-    expect(events[7]).toMatchObject({ description: 'Le transporteur a reçu les informations électroniques de l\'envoi.', location: 'Sampleton, ON, CA' });
+      location: 'Springfield, 00000' });
+    expect(events[6]).toMatchObject({ description: 'L\'envoi a été pris en charge par l\'entrepôt local au départ.', location: 'Sampleton, ON, X0X 0X0, CA' });
+    expect(events[7]).toMatchObject({ description: 'Le transporteur a reçu les informations électroniques de l\'envoi.', location: 'Sampleton, ON, X0X 0X0, CA' });
     expect(events[3]).toEqual(expect.objectContaining({ description: 'L\'envoi est arrivé à l\'aéroport in DE.' }));
     expect(events[3]).not.toHaveProperty('location');
-    expect(JSON.stringify(events)).not.toMatch(/00000|X0X/);
   });
 
-  it('reads the English rows, takes their places out and leaves the recipient\'s street out of the delivery', () => {
+  it('reads the English rows, takes their places out and keeps the recipient\'s street with the delivery', () => {
     // Synthetic rows in the English tracker's shapes, newest first, with invented places.
     const rows = [
       ['2026-03-20 09:00:00', 'Sampleburg,DE,00000,Delivered Examplestraße8/1'],
@@ -114,24 +113,24 @@ describe('Quick Fort parser', () => {
     const result = parseQuickFort(fixture('found').replace(/<tbody>[\s\S]*<\/tbody>/, `<tbody>${rows.join('')}</tbody>`), NUMBER);
     // The round and the delivery are the plan's, held back as written ahead: the parcel stays at its last scan.
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
+      receiver_address: 'Examplestraße8/1\nSampleburg, 00000, DE',
       written_ahead: ['2026-03-20T09:00:00+08:00', '2026-03-19T08:00:00+08:00'] });
     expect(result.planned_events?.map(({ description, location, stage }) => [description, location, stage])).toEqual([
-      ['Out for delivery', 'Sampleburg, DE', 'out_for_delivery'], ['Delivered', 'Sampleburg, DE', 'delivered'],
+      ['Out for delivery', 'Sampleburg, 00000, DE', 'out_for_delivery'], ['Delivered Examplestraße8/1', 'Sampleburg, 00000, DE', 'delivered'],
     ]);
     expect(result.events?.map(({ description, location }) => [description, location])).toEqual([
       ['Delivery has been scheduled with the carrier.', undefined],
-      ['Parcel arrived at the local delivery station.', 'Sampleburg'],
+      ['Parcel arrived at the local delivery station.', 'Sampleburg, 00000'],
       ['Shipment information has been received for destination processing. .', undefined],
       ['Shipment arrived at DE Airport', undefined],
       ['Origin processing completed [Sampleton].', undefined],
       ['Parcel received at the processing facility Sampleton.', undefined],
-      ['Consignment received at the local warehouse.', 'Sampleton, ON, CA'],
-      ['Order information received by the carrier.', 'Sampleton, ON, CA'],
+      ['Consignment received at the local warehouse.', 'Sampleton, ON, X0X 0X0, CA'],
+      ['Order information received by the carrier.', 'Sampleton, ON, X0X 0X0, CA'],
     ]);
     expect(result.events?.map(event => event.stage)).toEqual(['in_transit', 'in_transit', 'in_transit',
       'in_transit', 'in_transit', 'in_transit', 'accepted', 'registered']);
     expect(result.events?.every(event => event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/00000|X0X|straße/);
     // Wordings observed before the places came out still read by the map.
     for (const [wording, stage] of [['consignment received at the local warehouse in on,ca,x0x 0x0,sampleton.', 'accepted'],
       ['out for delivery in sampleburg,00000,de', 'out_for_delivery'], ['parcel arrived at the local delivery station, serving sampleburg,00000.', 'in_transit'],

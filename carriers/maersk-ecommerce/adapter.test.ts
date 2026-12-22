@@ -54,11 +54,12 @@ describe('Maersk eCommerce HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads Maersk’s scans as instants with their offsets, the partner’s number, and none of the client’s or recipient’s details', () => {
+  it('reads Maersk’s scans as instants with their offsets, the partner’s number, the destination’s town and none of the client’s details', () => {
     const result = parseMaersk(fixture('in-transit'), PARCEL);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'In-Transit Scan', last_update: '2026-04-06T16:10:00Z', expected_delivery: '2026-04-08', service_name: 'Standard',
-      destination_country: 'US', delivery_carrier: 'amazon-logistics', delivery_tracking_number: 'TBA999989999880' });
+      receiver_address: 'Example Town, MN', destination_country: 'US', delivery_carrier: 'amazon-logistics',
+      delivery_tracking_number: 'TBA999989999880' });
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.map((event) => [event.time, event.location, event.provider_code, event.stage])).toEqual([
       ['2026-04-06T16:10:00Z', undefined, '77100', 'in_transit'],
@@ -74,14 +75,14 @@ describe('Maersk eCommerce HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => !('local_time' in event))).toBe(true);
     const json = JSON.stringify(result);
-    for (const excluded of ['ORDER0000000001', 'EXAMPLE1', 'Example Town', '99999', 'MN']) expect(json).not.toContain(excluded);
+    for (const excluded of ['ORDER0000000001', 'EXAMPLE1']) expect(json).not.toContain(excluded);
   });
 
   it('keeps the wall clock of a partner’s scan that states no offset, and dates no delivery without an instant', () => {
     const result = parseMaersk(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Parcel Successfully Delivered',
       last_update: null, last_update_local: '2026-08-13T09:28:00', expected_delivery: null, service_name: 'Home Delivery',
-      destination_country: 'AT', delivery_carrier: 'dpd-at', delivery_tracking_number: '06200000000001' });
+      receiver_address: 'Example Village', destination_country: 'AT', delivery_carrier: 'dpd-at', delivery_tracking_number: '06200000000001' });
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.map((event) => [event.time, event.local_time, event.stage])).toEqual([
       [undefined, '2026-08-13T09:28:00', 'delivered'],

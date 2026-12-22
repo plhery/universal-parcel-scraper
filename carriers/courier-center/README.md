@@ -48,8 +48,8 @@ over in Greece. Tracked through its tracking page's own result page.
   and the piece count are not kept.
 - When Courier Center hands a parcel over, its waybill field reads `{waybill} / {number}` with
   an ELTA item code or a BOX NOW parcel id, and the partner's scans follow on the same page.
-  The adapter reports that partner and its number. ELTA's offices lose the postcode before
-  their name.
+  The adapter reports that partner and its number. ELTA's offices keep the postcode the page
+  writes before their name, after it.
 - Places are Courier Center's branches and hubs, or ELTA's offices. The web order and the head
   office's message rows name no place the parcel is.
 

@@ -9,7 +9,15 @@ const MAP: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter(x => x.wording &&
   .map(x => [key(x.code ?? null, x.wording!), x.stage as Stage]));
 const GAP = normalizeStatusWording('Партионный');
 
-export function zesExpressStage(wording: string, code: string): ClassifiedWording | null {
+// The recipient or the signature a Russian delivery names after its milestone: "Вручение адресату; Получатель: …".
+const RECIPIENT = /(?:^|\s*[,;:—–-]\s*|\s+)(?:получатель|получил[а]?|фио\s+получателя|подпись)\s*[:：]\s*(.*)$/iu;
+const milestone = (wording: string) => wording.replace(RECIPIENT, '').trim();
+
+/** Whoever a delivery's wording names, without the phone number after the name. */
+export const zesExpressRecipient = (wording: string): string => (RECIPIENT.exec(wording)?.[1] ?? '').split(/[,;+\d]/)[0]!.trim();
+
+export function zesExpressStage(words: string, code: string): ClassifiedWording | null {
+  const wording = milestone(words);
   const stage = MAP.get(key(code, wording));
   if (stage) return { stage, source: 'carrier_map' };
   if (!code && normalizeStatusWording(wording) === GAP) return null;
@@ -18,6 +26,6 @@ export function zesExpressStage(wording: string, code: string): ClassifiedWordin
 }
 
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => MAP.get(key(code, wording)),
+  stage: (code, wording) => MAP.get(key(code, milestone(wording))),
   gaps: [{ wording: GAP, note: 'A bulk-processing label, without a delivery milestone of its own.' }],
 };

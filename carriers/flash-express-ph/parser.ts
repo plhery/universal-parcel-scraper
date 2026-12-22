@@ -4,7 +4,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, RateLimitedError,
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { flashExpressResult, flashExpressWording, type FlashExpressScan } from '../flash-express/parser.js';
+import { flashExpressResult, flashExpressWording, withCourier, type FlashExpressScan } from '../flash-express/parser.js';
 import { flashExpressPhStage } from './status.js';
 
 export const PROVIDER = 'Flash Express Philippines';
@@ -23,9 +23,10 @@ const THROTTLED = /too many|too frequent|frequently|rate limit|频繁/i;
 const RETURN_STARTS = new Set(['PENDING_RETURN', 'SYSTEM_AUTO_RETURN']);
 // The return's wording names where it went back to, which is the sender.
 const RETURNED_AT = /\breturned\s+at\s+[^.]*\./i;
-// The tracker's older courier wording went on to name the courier, with an id
+// The tracker's older courier wording goes on to name the courier, with a staff id
 // and a masked phone number, up to the place.
 const COURIER = /\s*Courier information[\s\S]*?(?=\s*[,，]\s*【|$)/i;
+const COURIER_DETAILS = /^\s*Courier information\s*:?\s*(.*?)\s*\(\d+\)\s*([\d*+-]{6,20})?/i;
 const MAX_ROWS = 500;
 
 /** A number for Flash Express Philippines' tracker, in upper case; anything else is not one it issues. */
@@ -55,14 +56,19 @@ function scanTime(row: Record<string, unknown>): { time: string; at: number } {
 
 function projectRow(row: Record<string, unknown>): (FlashExpressScan & { code: string }) | null {
   const code = text(row, 'route_action', 64);
-  const message = text(row, 'message', 1000).replace(COURIER, '');
-  const { description, wording, location } = flashExpressWording(code === 'PENDING_RETURN' ? message.replace(RETURNED_AT, 'returned.') : message,
+  const full = text(row, 'message', 1000);
+  const message = full.replace(COURIER, '');
+  const { description: words, wording, location } = flashExpressWording(code === 'PENDING_RETURN' ? message.replace(RETURNED_AT, 'returned.') : message,
     code, { provinceFirst: true });
-  if (!description) throw new SchemaError(PROVIDER, 'Flash Express Philippines returned a scan without wording');
+  if (!words) throw new SchemaError(PROVIDER, 'Flash Express Philippines returned a scan without wording');
   // A linehaul van scan can come with a dash for its wording, which says nothing.
-  if (!/[\p{L}\p{N}]/u.test(description)) return null;
+  if (!/[\p{L}\p{N}]/u.test(words)) return null;
   const { time, at } = scanTime(row);
   const staged = flashExpressPhStage(code, wording);
+  // The scan that takes the parcel out names the courier; the pickup's courier went to the sender.
+  const courier = COURIER_DETAILS.exec(COURIER.exec(full)?.[0] ?? '');
+  const description = staged?.stage === 'out_for_delivery'
+    ? withCourier(words, clean(courier?.[1], 120) || text(row, 'staff_info_name', 120), clean(courier?.[2], 40)) : words;
   const event: CarrierEvent & { time: string; description: string } = {
     time,
     ...(location ? { location } : {}),

@@ -48,9 +48,9 @@ after nine digits is CDL's order number.
 - Times are naive and read as `Europe/Prague`, the zone the backend stamps. The result
   carries `timezone: Europe/Prague` so clients render them correctly. Stamping UTC would
   shift every event by one or two hours.
-- `sender` (merchant) and `branchAddress` (Z-BOX or partner shop) are kept as sender name
-  and pickup point; neither holds recipient data. Recipient name, address, phone and
-  signature are never read; a test asserts it.
+- `sender` (merchant) and `branchAddress` (Z-BOX or partner shop) are the sender name and the
+  pickup point, `recipientName` and `recipientAddress` the receiver's name and address, when the
+  reply has them. The recipient's phone number and the signature are not read.
 - For a parcel a courier brings to the door, `courierId` is `"1"` and `branchAddress` names a
   home-delivery branch, such as "PL Home Delivery HD", which Packeta's page does not link to.
   Such a parcel has no pickup point at any stage. Neither has a returned one: its branch is

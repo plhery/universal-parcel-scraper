@@ -44,11 +44,11 @@
       "location",
       "provider_code",
       "pickup_point",
-      "offset_timestamps"
+      "offset_timestamps",
+      "recipient_name"
     ],
     "discarded": [
       "progress_rail",
-      "recipient_name",
       "recipient_contact",
       "payment_details"
     ],

@@ -86,20 +86,27 @@ describe('Post Haste HTTP adapter', () => {
     expect(nine.mock.calls.map(([url]) => String(url).slice(POST_HASTE_API.length))).toEqual(['?query=ZZZ123456789']);
   });
 
-  it('keeps a delivered ticket without the signatory, the photo, the tag or the postcode', () => {
+  it('keeps a delivered ticket with the signatory, the authority to leave and the postcodes, without the links or the tag’s code', () => {
     const result = parsePostHaste(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: '2026-03-10T23:45:12.500Z', delivered_at: '2026-03-10T23:45:12.500Z',
-      expected_delivery: null });
+      last_status_text: 'Delivered (Authority to leave)', last_update: '2026-03-10T23:45:12.500Z', delivered_at: '2026-03-10T23:45:12.500Z',
+      expected_delivery: null, signed_by: 'Sample Signer' });
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage ?? null, event.location ?? null])).toEqual([
-      ['2026-03-10T23:45:12.500Z', 'D', 'delivered', 'Sample Hills, Sample District'],
+      ['2026-03-10T23:45:12.500Z', 'D', 'delivered', 'Sample Hills, Sample District, 0000'],
       ['2026-03-10T19:30:21.004Z', 'ONBD', 'out_for_delivery', null],
-      ['2026-03-09T03:10:00Z', 'P', 'accepted', 'Sample Park, Sample City'],
+      ['2026-03-09T03:10:00Z', 'P', 'accepted', 'Sample Park, Sample City, 0000'],
       ['2026-03-08T20:00:00Z', 'LC', 'registered', null],
     ]);
     expect(result.events!.every((event) => event.local_time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Signer|example\.invalid|A0000000000|Authority|0000"|SAMPLETON|SMH|00-000|barcode|New Zealand"/);
+    expect(JSON.stringify(result)).not.toMatch(/example\.invalid|A0000000000|SAMPLETON|SMH|00-000|barcode|New Zealand"/);
+    // The tag alone, without the tracker's mark that it is one, or a signature without a name, says nothing.
+    const plain = parsePostHaste(changed('delivered', (_body, scans) => {
+      scans.at(-1)!.locationIdType = false;
+      scans.at(-1)!.attachments = [{ attachmentType: 'SIGV', description: 'SIGNED' }];
+    }), DELIVERED);
+    expect(plain.last_status_text).toBe('Delivered');
+    expect(plain).not.toHaveProperty('signed_by');
   });
 
   it('names New Zealand Couriers as the delivery carrier when it made the newest scan, with the estimate', () => {

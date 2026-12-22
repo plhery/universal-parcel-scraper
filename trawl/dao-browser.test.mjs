@@ -5,7 +5,9 @@ import { DAO_API, DAO_CAPTURE_BYTES, daoApiUrl, daoBrowserNumber, boundDaoReques
   installDaoNativeBridge, runDaoBrowser } from './dao-browser.mjs';
 const number = '00057151279999999993', url = `https://dao.as/en/track-your-parcel/#q=${number}`;
 const capture = { captureResponses: [daoApiUrl(number)] }, frame = {};
-const payload = { found: true, token: 'PRIVATE', parcel: { barcode: number, recipient: 'PRIVATE', pickup: { name: 'Shop', address: 'PRIVATE' },
+const payload = { found: true, token: 'PRIVATE', parcel: { barcode: number, sender: { name: 'PRIVATE' },
+  recipient: { name: 'J*** E******', address: '****', postal: '0000 Eksempelby', phone: 'PRIVATE' },
+  pickup: { name: 'Shop', address: 'Prøvevej 1', postnr: '0000', city: 'Eksempelby', latitude: 'PRIVATE' },
   events: [{ raw: { tidspunkt: '2026-03-12 06:41:20', pakketype: 'Home', haendelse: '11', beskrivelse: 'Parcel delivered', sted: '', name: 'PRIVATE' } }] } };
 const request = (extra = {}) => ({ method: () => 'GET', url: () => daoApiUrl(number), frame: () => frame, isNavigationRequest: () => false, ...extra });
 function fixture({ body = JSON.stringify(payload), status = 200, response = true, interactive = false, covered = false,
@@ -49,8 +51,10 @@ test('scopes recovery to the canonical English page and exact whole-query captur
   for (const r of [request({ method: () => 'POST' }), request({ url: () => daoApiUrl(number) + '&x=1' }), request({ frame: () => ({}) })])
     assert.equal(boundDaoRequest(r, number, { mainFrame: () => frame }), false);
 });
-test('projects only identity, scans, pickup name and partner, preserving malformed fields', () => {
+test('projects only identity, scans, the pickup point, the masked recipient and partner, preserving malformed fields', () => {
   const x = JSON.parse(projectDaoReply(payload)); assert.equal(x.parcel.barcode, number); assert.equal(x.parcel.events[0].raw.tidspunkt, '2026-03-12 06:41:20');
+  assert.deepEqual(x.parcel.recipient, { name: 'J*** E******', address: '****', postal: '0000 Eksempelby' });
+  assert.deepEqual(x.parcel.pickup, { name: 'Shop', address: 'Prøvevej 1', postnr: '0000', city: 'Eksempelby' });
   assert.equal(JSON.stringify(x).includes('PRIVATE'), false);
   assert.deepEqual(JSON.parse(projectDaoReply({ found: false })), { found: false });
   for (const x of [null, [], {}, { found: 'false' }]) assert.equal(projectDaoReply(x), 'null');

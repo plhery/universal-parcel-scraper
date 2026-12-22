@@ -25,8 +25,8 @@ a service point. Tracked through the tracker its Spåra paket page sends the ref
   are read as Stockholm time.
 - The scans carry no code; their wordings are mapped. Any other wording goes to the shared
   wording rules. The icon beside the current status is not read.
-- A delivery scan's place is the recipient's postcode and town. The postcode is dropped and
-  the town kept. The page's delivery photo is not kept either.
+- A delivery scan's place is the recipient's postcode and town. It is the scan's place, the town
+  first, and `receiver_address`. The page's delivery photo is not kept.
 - The place of the scan that leaves a parcel at a service point (`ombud`) is the point's
   name. It is the result's `pickup_point` while the parcel waits there, and after it is
   collected.

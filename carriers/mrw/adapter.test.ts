@@ -40,8 +40,20 @@ describe('MRW anonymous tracking', () => {
     expect(parsed.events?.[1]).toMatchObject({ local_time: '2026-09-10T13:40:00', location: 'Muestra' });
     // The host and aggregators relaying the wall clocks left read them in Spanish time.
     expect(resultTimezone('mrw', parsed)).toBe('Europe/Madrid');
-    expect(JSON.stringify(parsed)).not.toContain('PRIVATE_SYNTHETIC_ADDRESS');
+    // The office's courier delivered it, so the point it waited at is not where it was taken.
+    expect(parsed.pickup_point).toBeUndefined();
     for (const entry of statuses.entries) expect(classifyMrwStatus(entry.wording)?.stage).toBe(entry.stage);
+  });
+
+  it('gives the address the pickup point\'s map link holds while the parcel waits there, and once it was collected there', () => {
+    const waiting = fixture('history').replace(/<tr class="past"><td>10\/09\/2026<\/td><td>19:29[\s\S]*?<\/tr>/, '');
+    const current = { ...summary(), hour: '13:40', status: 'Depositado en PointCorner destino' };
+    expect(parseMrwHistory(waiting, NUMBER, current)).toMatchObject({ current_stage: 'ready_for_pickup',
+      pickup_point: 'LIBRERIA EJEMPLO, CALLE EJEMPLO 1, 40000 MUESTRA' });
+    const collected = parseMrwHistory(fixture('history').replace('<td>02600 Ejemplo</td>', '<td>40000 Muestra</td>'), NUMBER, summary());
+    expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: 'LIBRERIA EJEMPLO, CALLE EJEMPLO 1, 40000 MUESTRA' });
+    // Without an address in the link, there is none to give.
+    expect(parseMrwHistory(waiting.replace(/openMap\([^)]*\)/, 'openMap(0, 0)'), NUMBER, current).pickup_point).toBeUndefined();
   });
 
   it('accepts a bound current status when the official history page is blank, without a synthetic scan', () => {
@@ -73,17 +85,17 @@ describe('MRW anonymous tracking', () => {
       .toThrowError(expect.objectContaining({ kind: 'schema' }));
   });
 
-  it('does not infer delivery from an older row or recipient-like wording', () => {
+  it('does not infer delivery from an older row or a status its map does not know, whose words it keeps', () => {
     const altered = fixture('history').replace('10/09/2026</td><td>19:29</td><td>Envío entregado',
-      '31/02/2026</td><td>19:29</td><td>ENTREGADO A PRIVATE_SYNTHETIC_RECIPIENT');
-    const result = parseMrwHistory(altered, NUMBER, { ...summary(), date: '31/02/2026', status: 'ENTREGADO A PRIVATE_SYNTHETIC_RECIPIENT' });
+      '31/02/2026</td><td>19:29</td><td>ENTREGADO A JANE EXAMPLE');
+    const result = parseMrwHistory(altered, NUMBER, { ...summary(), date: '31/02/2026', status: 'ENTREGADO A JANE EXAMPLE' });
     expect(result).toMatchObject({ status: 'unknown', last_update: null });
     expect(result.current_stage).toBeUndefined();
     expect(result.last_update_local).toBeNull();
     expect(result.delivered_at).toBeUndefined();
-    expect(result.events?.[0]!.description).toBe('Actualización de seguimiento');
+    expect(result.events?.[0]).toMatchObject({ description: 'Actualización de seguimiento', original_description: 'ENTREGADO A JANE EXAMPLE' });
     expect(result.events?.[0]!.provider_time_text).toBe('31/02/2026 19:29');
-    expect(JSON.stringify(result)).not.toContain('PRIVATE_SYNTHETIC_RECIPIENT');
+
     // Its status map leaves the label out on purpose and gives the other scans the parser's stage.
     expect(statusMap.gaps.map((gap) => gap.wording)).toEqual([normalizeStatusWording(result.events![0]!.description ?? '')]);
     for (const event of result.events!) {

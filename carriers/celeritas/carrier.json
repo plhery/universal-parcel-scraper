@@ -57,7 +57,9 @@
     "scraped": [
       "status",
       "history",
-      "weight"
+      "weight",
+      "pickup_point",
+      "destination"
     ],
     "discarded": [
       "sender_name",
@@ -65,8 +67,6 @@
       "delivery_partner",
       "departure_date",
       "origin",
-      "pickup_point",
-      "destination",
       "parcel_count",
       "progress_rail"
     ],

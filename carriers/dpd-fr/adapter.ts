@@ -152,7 +152,7 @@ function pickupPoint($: ReturnType<typeof load>): string | undefined {
 /**
  * The delivering depot's number and map marker, from the page's depot tab
  * ("DPD France SAS Etablissement 067"). Scan rows name depots by the same
- * number: "Agence DPD de Strasbourg (67)". Its street address is never read.
+ * number: "Agence DPD de Strasbourg (67)".
  */
 function deliveringDepot($: ReturnType<typeof load>): { number: number; point: EventPoint } | null {
   const depot = $('#agence');
@@ -166,6 +166,16 @@ function deliveringDepot($: ReturnType<typeof load>): { number: number; point: E
     return null;
   }
   return { number: Number(number), point };
+}
+
+/**
+ * The delivering depot's name, street and town from the page's depot tab, a line each, where a
+ * parcel "disponible au retrait dans votre agence DPD" waits.
+ */
+function depotCounter($: ReturnType<typeof load>): string | undefined {
+  const lines = ($('#agence .agInfos').find('p').first().html() ?? '').split(/<br\s*\/?>/i)
+    .map((part) => clean(load(part).text(), 200)).filter(Boolean);
+  return lines.length > 1 && lines.some((line) => /^\d{5} \p{L}/u.test(line)) ? lines.join('\n') : undefined;
 }
 
 /** A number the page shows, in the form the trace page takes: a `250` label's fifteen digits without its check digit. */
@@ -308,7 +318,8 @@ export function parseDPDFranceTrackingHtml(html: string, rawTrackingNumber: stri
   const deliveredAt = status === 'delivered'
     ? events.find((event) => event.stage === 'delivered')?.time
     : undefined;
-  const relay = isReturn ? undefined : pickupPoint($);
+  const atDepot = currentStage === 'ready_for_pickup' && /agence/i.test(latest?.event.description ?? '');
+  const relay = isReturn ? undefined : pickupPoint($) ?? (atDepot ? depotCounter($) : undefined);
 
   return {
     status,

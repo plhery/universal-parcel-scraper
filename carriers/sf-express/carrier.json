@@ -42,7 +42,8 @@
     "scraped": [
       "status",
       "history",
-      "provider_code"
+      "provider_code",
+      "pickup_point"
     ],
     "discarded": [
       "proof_links",

@@ -26,7 +26,7 @@ order without scans too.
   a wall clock; the line's own rows come to the second on the platform's Beijing clock. This is
   Kun Express's reading ([kun-express/parser.ts](../kun-express/parser.ts)).
 - USPS's copies end with their place in full, while the place field can hold the town alone: the
-  wording ends where the place starts, and the place keeps its state without its ZIP code.
+  wording ends where the place starts, and the place keeps its state and its ZIP code.
 - The line's own rows lead with the country's name (`China,Departed from sorting center`), which
   goes.
 - Its line to Europe adds a partner's rows without kind codes, on the same clocks: to the second

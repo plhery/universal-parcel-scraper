@@ -49,11 +49,11 @@
       "provider_code",
       "eta",
       "delivered_at",
-      "sender_name"
+      "sender_name",
+      "recipient_address"
     ],
     "discarded": [
       "eta_window",
-      "recipient_address",
       "driver_name",
       "coordinates",
       "proof_of_delivery"

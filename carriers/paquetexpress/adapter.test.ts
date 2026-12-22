@@ -30,7 +30,7 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORD
 const carrier = (fetcher: typeof fetch) => adapter(environment(fetcher));
 const rows = (result: ReturnType<typeof parsePaquetexpress>) => result.events!.map((event) => [event.time, event.provider_code, event.stage]);
 // Everything in the fixtures the adapter must never return.
-const PRIVATE = /Tienda Sintetica|REMITENTE|00000 -|Persona Receptora|Colonia Destinataria|Pedido Sintetico|Registro Interno/;
+const PRIVATE = /Tienda Sintetica|REMITENTE|00000 -|Pedido Sintetico|Registro Interno/;
 /** A row added to a fixture, a copy of its newest row with these fields. */
 const withRow = (list: Rows, fields: Rows): Rows => [...list, { ...list.at(-1), ...fields }];
 
@@ -52,16 +52,17 @@ describe('Paquetexpress tracking adapter', () => {
     expect(paquetexpressTrackingUrl(GUIA.toLowerCase())).toBe(`${PAQUETEXPRESS_ENDPOINT}${GUIA}/@1@2@3@4@5?source=WEBPAGE`);
   });
 
-  it('reads a delivered parcel newest first, on each branch’s clock, without the people its wording names', () => {
+  it('reads a delivered parcel newest first, on each branch’s clock, with who took it and the recipient’s city', () => {
     const result = parsePaquetexpress(fixture('delivered'), DELIVERED);
     const place = { sonora: 'Puerto Ejemplo, Sonora, Mexico', sinaloa: 'Valle Ficticio, Sinaloa, Mexico', capital: 'Ciudad Prueba, Ciudad De Mexico, Mexico' };
     const mapped = { stage_source: 'carrier_map' };
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Mercancía Entregada A Domicilio', last_update: '2026-02-12T13:45:20-06:00',
+      last_status_text: 'Mercancía Entregada A Domicilio, recibió Persona Receptora', last_update: '2026-02-12T13:45:20-06:00',
       expected_delivery: null, delivered_at: '2026-02-12T13:45:20-06:00',
+      signed_by: 'Persona Receptora', receiver_address: 'Colonia Destinataria, Estado De Mexico, Mexico',
       events: [
-        { time: '2026-02-12T13:45:20-06:00', description: 'Mercancía Entregada A Domicilio', location: place.capital, provider_code: 'HDC', stage: 'delivered', ...mapped },
+        { time: '2026-02-12T13:45:20-06:00', description: 'Mercancía Entregada A Domicilio, recibió Persona Receptora', location: place.capital, provider_code: 'HDC', stage: 'delivered', ...mapped },
         { time: '2026-02-12T09:15:00-06:00', description: 'En Ruta De Entrega A Domicilio', location: place.capital, provider_code: 'HTC', stage: 'out_for_delivery', ...mapped },
         // The printed date says the 10th; the stamp is the next day's.
         { time: '2026-02-11T08:30:00-06:00', description: 'Recibida En Sucursal destino', location: place.capital, provider_code: 'WHU', stage: 'in_transit', ...mapped },
@@ -134,16 +135,17 @@ describe('Paquetexpress tracking adapter', () => {
     expect(() => parsePaquetexpress(hidden, DELIVERED)).toThrow(NoHistoryError);
   });
 
-  it('cuts a new code’s wording before anyone it may name, and stages it through the shared rules', () => {
+  it('stages a new code’s wording before anyone it may name, and keeps the whole wording beside it', () => {
     const cases: [Rows, string, string | undefined][] = [
       [{ eventoId: 'XDV', status: 'Devuelta A Remitente Persona Receptora' }, 'Devuelta', 'returned'],
       [{ eventoId: 'XRZ', status: 'Mercancía Rechazada POR Persona Receptora' }, 'Mercancía Rechazada', 'exception'],
       [{ eventoId: 'XNE', status: 'Entrega No Realizada: Persona Receptora ausente' }, 'Entrega No Realizada', 'failed_attempt'],
       [{ eventoId: 'XQQ', status: 'Registro De Ruta, recibió Persona Receptora' }, 'Registro De Ruta', undefined],
       [{ eventoId: 'XQQ', status: 'A Persona Receptora' }, 'XQQ', undefined],
-      // A known code keeps its wording and loses only the name.
-      [{ eventoId: 'bdl', status: 'Entregada En Sucursal, recibió Persona Receptora' }, 'Entregada En Sucursal', 'delivered'],
-      [{ eventoId: 'BOK', status: 'Documentada POR Persona Receptora' }, 'Documentada', 'accepted'],
+      // A known code keeps who took the parcel, and loses the label's user.
+      [{ eventoId: 'bdl', status: 'Entregada En Sucursal, recibió Persona Receptora' }, 'Entregada En Sucursal, recibió Persona Receptora', 'delivered'],
+      [{ eventoId: 'bdl', status: 'Entregada En Sucursal, recibió -' }, 'Entregada En Sucursal', 'delivered'],
+      [{ eventoId: 'BOK', status: 'Documentada POR Tienda Sintetica' }, 'Documentada', 'accepted'],
       [{ eventoId: 'HCM', status: '' }, 'Recolección Realizada', 'accepted'],
       [{ eventoId: 'TRN', status: 'MercancÃ³a En Tránsito' }, 'Mercancóa En Tránsito', 'in_transit'],
     ];
@@ -152,7 +154,10 @@ describe('Paquetexpress tracking adapter', () => {
       expect(result.events![0], fields.status).toMatchObject({ description, provider_code: fields.eventoId.toUpperCase() });
       expect(result.events![0]!.stage, fields.status).toBe(stage);
       if (!stage) expect(result.status, fields.status).toBe('unknown');
-      expect(JSON.stringify(result), fields.status).not.toMatch(/Persona Receptora/);
+      const cut = fields.eventoId.startsWith('X');
+      expect(result.events![0]!.original_description, fields.status).toBe(cut ? fields.status : undefined);
+      expect(result.signed_by, fields.status).toBe(description.endsWith('Persona Receptora') ? 'Persona Receptora' : undefined);
+      expect(JSON.stringify(result), fields.status).not.toMatch(PRIVATE);
     }
   });
 

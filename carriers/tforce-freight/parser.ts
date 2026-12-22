@@ -19,7 +19,6 @@ const UNABLE = /Unable to process your request/i;
 const DAY = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
 // The page's twelve-hour clock: hour 00 and hour 13 are no reading of it.
 const CLOCK = /^(0?[1-9]|1[0-2]):([0-5]\d) ?([AP])M$/i;
-const PHONE = /\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g;
 const POUNDS = /^(\d{1,3}(?:,?\d{3})*(?:\.\d+)?) ?lbs?$/i;
 const POUNDS_TO_KG = 0.453_592_37;
 const HEADINGS = ['Location', 'Date', 'Time', 'Activity'];
@@ -97,7 +96,7 @@ function eventOf($: CheerioAPI, row: Selection): CarrierEvent | null {
   const cells = row.children('td');
   if (cells.length < HEADINGS.length) throw new SchemaError(PROVIDER, 'TForce Freight returned an invalid history row');
   const cell = (index: number, max: number) => clean($(cells[index]).text(), max);
-  const activity = clean(cell(3, 300).replace(PHONE, ''), 200);
+  const activity = cell(3, 300);
   if (!activity) return null;
   const event: CarrierEvent = { ...clockOf(cell(1, 32), cell(2, 32)), description: activity };
   const location = cell(0, 80);

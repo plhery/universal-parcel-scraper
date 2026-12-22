@@ -17,8 +17,10 @@ const changed = (from: string | RegExp, to: string) => html('delivered').replace
 const ZTO = /单号：(\d+)/.exec(html('delivered'))![1]!;
 const response = (body: BodyInit, init: ResponseInit = {}) => new Response(body,
   { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' }, ...init });
-// Anything of the people, phones and pickup points ZTO's sentences name.
-const PERSONAL = /某|1[3-9]\d{9}|\d{3,4}-\d{7,8}|95\d{3}|驿站|取件地址|快递员【|联系|电话|热线|无需找/u;
+// ZTO's newest row, without the invitation to follow its account.
+const COLLECTED = '您的快件已妥投，已在代收点取出。如遇问题请联系【菜鸟-某某学院菜鸟驿站，电话：13800000000】,无需找商家/平台。网点电话：020-12345678，投诉电话：13900000000';
+// The network's help line, invitation and thanks.
+const COURTESY = /热线|关注|感谢/u;
 
 describe('Global Express tracking lookup', () => {
   it('asks the order page for the whole number through the supplied transport', async () => {
@@ -26,7 +28,7 @@ describe('Global Express tracking lookup', () => {
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
     const spaced = `${NUMBER.slice(0, 2).toLowerCase()} ${NUMBER.slice(2, 8)}-${NUMBER.slice(8)}`;
     const result = await new GlobalexpTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' }).fetch(spaced, { budgetMs: 5000 });
-    expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: '您的快件已妥投，已在代收点取出' });
+    expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: COLLECTED });
     expect(fetcher).toHaveBeenCalledOnce();
     const [url, init] = fetcher.mock.calls[0]!;
     expect(String(url)).toBe(`${GLOBALEXP_SITE}/search_kuai_di/search/orderid/${NUMBER}`);
@@ -40,18 +42,19 @@ describe('Global Express tracking lookup', () => {
   it('reads the order newest first on Hong Kong\'s clock, with ZTO as the delivery carrier', () => {
     const result = parseGlobalexp(html('delivered'), NUMBER, READ_AT);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: '您的快件已妥投，已在代收点取出', last_update: '2026-11-20T13:19:38+08:00', last_update_local: '2026-11-20T13:19:38',
-      expected_delivery: null, destination_country: 'CN', delivery_carrier: 'zto', delivery_tracking_number: ZTO });
+      last_status_text: COLLECTED, last_update: '2026-11-20T13:19:38+08:00', last_update_local: '2026-11-20T13:19:38',
+      expected_delivery: null, destination_country: 'CN', delivery_carrier: 'zto', delivery_tracking_number: ZTO,
+      pickup_point: '菜鸟-某某学院菜鸟驿站\n某某路一号' });
     const events = result.events!;
     expect(events.map((event) => [event.local_time, event.location, event.description, event.stage])).toEqual([
-      ['2026-11-20T13:19:38', undefined, '您的快件已妥投，已在代收点取出', 'delivered'],
-      ['2026-11-12T08:40:44', undefined, '快件已送达，请及时取件', 'ready_for_pickup'],
-      ['2026-11-12T08:40:39', undefined, '广州荔城 快递员正在为您派件', 'out_for_delivery'],
+      ['2026-11-20T13:19:38', undefined, COLLECTED, 'delivered'],
+      ['2026-11-12T08:40:44', undefined, '快件已送达【菜鸟-某某学院菜鸟驿站，电话：13800000000】，取件地址：某某路一号，请及时取件。如遇取件码问题或找不到包裹等问题请联系快递员【某某某：13800000001】，无需找商家/平台。网点电话：020-12345678，投诉电话：13900000000', 'ready_for_pickup'],
+      ['2026-11-12T08:40:39', undefined, '广州荔城 快递员【某某某,13800000001】正在为您派件（95720为中通快递员外呼专属号码，请放心接听。如遇问题无需找商家/平台，请联系快递员为您解决，网点电话：020-12345678，投诉电话：13900000000）', 'out_for_delivery'],
       ['2026-11-12T07:06:07', '广州市', '快件已到达 广州荔城', 'in_transit'],
       ['2026-11-12T04:13:25', '广州市', '快件已发往 广州荔城', 'in_transit'],
       ['2026-11-12T03:56:31', '广州市', '快件已到达 广州转运中心', 'in_transit'],
       ['2026-11-11T21:45:49', '广州市', '快件已发往 广州转运中心', 'in_transit'],
-      ['2026-11-11T21:39:32', '广州市', '快件已揽收', 'accepted'],
+      ['2026-11-11T21:39:32', '广州市', '快件已由广州钟落潭某某某（13800000002）揽收', 'accepted'],
       ['2026-11-11T16:19:26', '广州国际函运中心', `【广州国际函运中心】分拣完成，转国内中通快递，单号：${ZTO}`, 'in_transit'],
       ['2026-11-11T12:40:00', '广州口岸', '【广州口岸】包裹清关完成，进入国内运输环节', 'in_transit'],
       ['2026-11-11T09:37:14', '广州', '到达：【中国 - 广州】国际干线运输已到达【广州】，等待清关', 'customs'],
@@ -61,10 +64,10 @@ describe('Global Express tracking lookup', () => {
       ['2026-11-10T20:06:03', '中国香港新界九龙湾分部', '中国香港新界九龙湾分部 已揽收', 'accepted'],
     ]);
     expect(events[0]).toEqual({ time: '2026-11-20T13:19:38+08:00', time_zone: 'Asia/Hong_Kong', time_zone_basis: 'carrier',
-      local_time: '2026-11-20T13:19:38', description: '您的快件已妥投，已在代收点取出', stage: 'delivered', stage_source: 'carrier_map' });
+      local_time: '2026-11-20T13:19:38', description: COLLECTED, stage: 'delivered', stage_source: 'carrier_map' });
     expect(events.every((event) => event.time_zone === 'Asia/Hong_Kong' && event.time_zone_basis === 'carrier'
       && event.time === `${event.local_time}+08:00` && event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(PERSONAL);
+    expect(JSON.stringify(result)).not.toMatch(COURTESY);
   });
 
   it('names ZTO only for a number its rules take, ZTO Freight for its own, and nobody without the hand-off row', () => {
@@ -78,7 +81,7 @@ describe('Global Express tracking lookup', () => {
 
   it('keeps a row dated after the lookup on its wall clock alone', () => {
     const early = parseGlobalexp(html('delivered'), NUMBER, Date.parse('2026-11-15T12:00:00+08:00'));
-    expect(early.events![0]).toEqual({ local_time: '2026-11-20T13:19:38', description: '您的快件已妥投，已在代收点取出',
+    expect(early.events![0]).toEqual({ local_time: '2026-11-20T13:19:38', description: COLLECTED,
       stage: 'delivered', stage_source: 'carrier_map' });
   });
 

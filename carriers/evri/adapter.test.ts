@@ -28,6 +28,10 @@ describe('Evri International parser', () => {
     expect(result.events?.map((event) => event.stage)).toEqual([
       'failed_attempt', 'in_transit', 'in_transit', 'customs', 'in_transit', 'accepted', 'registered',
     ]);
+    // The courier's comment follows the event it is about; the other rows' comments repeat theirs.
+    expect(result.events?.[0]?.description).toBe('Delivery Attempted (No answer at the door)');
+    expect(result.events?.[1]?.description).toBe('At the local depot');
+    expect(result.receiver_address).toBe('Example Town, ET');
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|example\.invalid|CI000000005NL|H000000000000001/);
   });
 
@@ -114,9 +118,12 @@ describe('Evri International parser', () => {
     expect(estimated('Estimated delivery date is: 10-30-2026', html.replaceAll('Delivery Attempted', 'Delivered')).expected_delivery).toBeNull();
   });
 
-  it('reads the country the Destination field ends with, and nothing else of it', () => {
-    const to = (destination: string) => parse(html.replace('Example Town, ET', destination), NUMBER).destination_country;
+  it('reads the recipient\'s town and the country the Destination field ends with', () => {
+    const at = (destination: string) => parse(html.replace('Example Town, ET', destination), NUMBER);
+    const to = (destination: string) => at(destination).destination_country;
     expect(to('Example Town, GB')).toBe('GB');
+    expect(at('Example Town, GB').receiver_address).toBe('Example Town, GB');
+    expect(at('GB').receiver_address).toBeUndefined();
     for (const destination of ['Example Town', 'Example Town, Example County']) {
       expect(to(destination)).toBeUndefined();
     }
@@ -188,7 +195,7 @@ describe('Evri International delivery partners', () => {
       '<tr><td>2026-06-07 20:47:32</td><td>Arrived In Country</td><td></td><td>SCANNED AT ORIGIN</td></tr>\n<tr><td>2026-06-07 18:50:00');
     const result = parse(arrived(partner('Paack 48H', 'PK000000000000000001')), NUMBER);
     expect(result.events?.slice(0, 3).map(({ time, local_time, description }) => [time ?? local_time, description])).toEqual([
-      ['2026-06-08T12:08:00.000Z', 'Delivery Attempted'], ['2026-06-08T11:51:00.000Z', 'At the local depot'],
+      ['2026-06-08T12:08:00.000Z', 'Delivery Attempted (No answer at the door)'], ['2026-06-08T11:51:00.000Z', 'At the local depot'],
       ['2026-06-07T20:47:32.000Z', 'Arrived In Country'],
     ]);
     expect(result.events?.slice(3).every((event) => event.local_time && !event.time)).toBe(true);

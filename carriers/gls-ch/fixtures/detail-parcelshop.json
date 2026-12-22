@@ -21,7 +21,7 @@
   "addresses": [
     {
       "type": "DELIVERY",
-      "value": { "name1": "Private Recipient", "street1": "Private Street" }
+      "value": { "name1": "Jane Example", "street1": "Example Street 1" }
     }
   ],
   "parcelShop": {
@@ -45,7 +45,7 @@
         "countryName": "Switzerland",
         "city": "Zurich",
         "parcelShopName": "GLS ParcelShop Zurich Altstetten",
-        "street1": "Private Street"
+        "street1": "Example Street 1"
       }
     },
     {

@@ -29,7 +29,8 @@ The webservice needs no slider, session, cookie or account, and answers plain HT
   the delivering network; the English wording decides the stage.
 - `channel_hawbcode` is the delivering network's number. DHL is named only when its rule claims the
   number whole.
-- The merchant's reference and whoever signed are never read.
+- Who signed is `signed_by` once the parcel is delivered. The
+  merchant's reference is never read.
 
 ## Limitations
 

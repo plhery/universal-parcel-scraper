@@ -62,7 +62,7 @@ describe('JNE HTTP adapter', () => {
     const result = parseJne(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'DELIVERED TO BUDI PRIVATE', last_update: null, last_update_local: '2026-02-12T14:03:00', expected_delivery: null,
-      weight_kg: 2.5, receiver_name: 'BUDI PRIVATE', receiver_address: 'JL SAMPLE NO 2\nDENPASAR', signed_by: 'BUDI PRIVATE' });
+      weight_kg: 2.5, receiver_name: 'BUDI PRIVATE', receiver_address: 'JL SAMPLE NO 2\nDENPASAR', signed_by: 'BUDI PRIVATE (YANG BERSANGKUTAN)' });
     expect(result.events!.map((event) => [event.local_time, event.stage ?? null, event.location ?? null, event.description])).toEqual([
       ['2026-02-12T14:03:00', 'delivered', 'DENPASAR', 'DELIVERED TO BUDI PRIVATE'],
       ['2026-02-12T08:10:00', 'out_for_delivery', 'DENPASAR, DROP POINT SAMPLE', 'WITH DELIVERY COURIER'],
@@ -74,10 +74,11 @@ describe('JNE HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source)).toBe(true);
     // No shipper, proof of delivery image, goods or price survives.
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE SHIPPER|NO 1|32000|sig\.jpg|pod\.jpg|BERSANGKUTAN|SAMPLE GOODS|:\}/i);
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE SHIPPER|NO 1|32000|sig\.jpg|pod\.jpg|SAMPLE GOODS|:\}/i);
     // Without the summary's signatory, the delivery scan names who took the parcel.
     const scanned = parseJne(changed('delivered', (body) => { body.cnote.cnote_pod_receiver = ''; }), DELIVERED);
-    expect(scanned.signed_by).toBe('BUDI PRIVATE');
+    expect(scanned.signed_by).toBe('BUDI PRIVATE (YANG BERSANGKUTAN)');
+    expect(parseJne(changed('delivered', (body) => { body.cnote.keterangan = ''; }), DELIVERED).signed_by).toBe('BUDI PRIVATE');
   });
 
   it('reads an in-transit history under a fifteen-digit resi', () => {

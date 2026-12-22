@@ -58,21 +58,37 @@ function lisbonClock(clock: ScanClock): ScanClock {
   return local && time ? { local_time: local, time: time.iso, time_zone: 'Europe/Lisbon', time_zone_basis: 'carrier' } : clock;
 }
 
+const INCIDENT = 'Incidencia en el reparto';
+const INCIDENT_TYPE = /^[A-Z]?\d{1,4}_INCT$/;
+
 /**
  * The reason of a delivery incident, as the official app shows it: the text CTT Express has for the
  * incident's type. One it leaves unfinished ("…") is left out.
  */
 function incidentReason(detail: unknown): string {
-  if (!isRecord(detail) || !/^[A-Z]?\d{1,4}_INCT$/.test(clean(detail.incident_type_code, 16))) return '';
+  if (!isRecord(detail) || !INCIDENT_TYPE.test(clean(detail.incident_type_code, 16))) return '';
   const reason = clean(detail.incident_type_desc, 200) || clean(detail.incident_type_name, 200);
   return reason.length > 120 || /…|\.{2,}$/.test(reason) ? '' : reason.replace(/\.$/, '');
 }
 
-const INCIDENT = 'Incidencia en el reparto';
+/** What a scan's detail says beside its label: the reason, unless `incidentReason` reads it, and the note of the delivery. */
+function scanNotes(detail: unknown, label: string): string {
+  if (!isRecord(detail)) return '';
+  const read = label === INCIDENT && INCIDENT_TYPE.test(clean(detail.incident_type_code, 16));
+  const notes = new Set([read ? '' : detail.incident_type_desc, detail.delivery_comments].map((note) => clean(note, 300))
+    .filter((note) => /\p{L}/u.test(note) && note.toLowerCase() !== label.toLowerCase()));
+  return [...notes].join('. ');
+}
 
-/** A scan's wording without the reason a delivery incident gives, as earlier releases stored it. */
+/** A scan's wording without the notes and the reason its detail gives, as earlier releases stored it. */
 export function cttExpressUnreasoned(description: string): string {
-  return description.startsWith(`${INCIDENT}: `) ? INCIDENT : description;
+  return description.startsWith(`${INCIDENT}: `) ? INCIDENT : description.replace(/ \([^()]*\)$/, '');
+}
+
+/** The street and town the parcel goes to. The contact's phone is not read. */
+function deliveryAddress(contact: unknown): string {
+  if (!isRecord(contact)) return '';
+  return [contact.street, contact.town_name].map((part) => clean(part, 200)).filter(Boolean).join(', ');
 }
 
 export function parseCttExpress(payload: unknown, number: string): CarrierResult {
@@ -116,12 +132,15 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
   const events: CarrierEvent[] = [];
   const statuses = new Map<CarrierEvent, ClassifiedStatus>();
   const rows: unknown[] = history.events;
+  let recipient = '';
   // Preserve duplicates until their chronological leg is known so an earlier
   // return start is not lost.
   for (const row of rows) {
-    // Customer service cases (a new date or address) are not scans and carry
-    // the recipient's contact details.
-    if (isRecord(row) && row.type === 'MANAGEMENTS' && clean(row.source, 64) === 'CASE_V1') continue;
+    // Customer service cases (a new date or address) are not scans, but name the recipient.
+    if (isRecord(row) && row.type === 'MANAGEMENTS' && clean(row.source, 64) === 'CASE_V1') {
+      recipient = (isRecord(row.detail) && clean(row.detail.recipient_name, 120)) || recipient;
+      continue;
+    }
     if (!isRecord(row) || row.type !== 'STATUS' || !['ITEM_STATUS_V2', 'ITEM_STATUS_CHANGE_V1'].includes(clean(row.source, 64))) {
       throw new SchemaError('CTT Express', 'CTT Express returned an unsupported scan source');
     }
@@ -131,8 +150,10 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
     const given = scanClock(row.event_date);
     const clock = portugal && PORTUGAL_LEG.has(code) && relayedFromCttPortugal(given) ? lisbonClock(given) : given;
     const reason = code === '1600' && description === INCIDENT ? incidentReason(row.detail) : '';
+    const notes = scanNotes(row.detail, description);
     const mapped = classifyCttExpressStatus(code, isRecord(row.detail) ? clean(row.detail.incident_type_code, 16) : '');
-    const event: CarrierEvent = { provider_code: code, description: reason ? `${description}: ${reason}` : description, ...clock, ...(mapped ? { stage: mapped.stage } : {}) };
+    const event: CarrierEvent = { provider_code: code, description: `${description}${reason && `: ${reason}`}${notes && ` (${notes})`}`,
+      ...clock, ...(mapped ? { stage: mapped.stage } : {}) };
     if (mapped) statuses.set(event, mapped);
     events.push(event);
   }
@@ -176,9 +197,12 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
   // The weight measured in the network, else the one the sender declared.
   const weight = [data.final_weight, data.declared_weight]
     .find((value): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= 100_000);
+  const address = deliveryAddress(data.destin_contact_info);
   return { status: returned ? 'exception' : mapped?.status ?? 'unknown', ...(latest.stage ? { current_stage: latest.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
     expected_delivery: expected, ...(mapped?.status === 'delivered' && !returned && latest.time ? { delivered_at: latest.time } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: address } : {}),
     ...(weight !== undefined ? { weight_kg: weight } : {}),
     ...(postal ? { international_tracking_number: prime } : {}),
     ...(portugal ? { delivery_carrier: 'ctt', delivery_tracking_number: prime } : {}),

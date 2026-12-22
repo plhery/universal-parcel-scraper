@@ -40,11 +40,10 @@
     ],
     "scraped": [
       "status",
-      "history"
-    ],
-    "discarded": [
+      "history",
       "recipient"
     ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [

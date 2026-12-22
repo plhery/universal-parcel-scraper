@@ -47,8 +47,10 @@ office's address. A summary in transit that dates a later scan of the newest
 scan's own step, in transit too, leaves the history as listed: the history has
 not caught up with that scan yet.
 
-Recipient names, postcodes, signatures, proof images and report actions are
-excluded. Scheduled-date controls retain dates after delivery and are omitted.
+The summary names who took a delivered parcel (`Recibió`, `signed_by`) and the
+postcode of the scan it dates, which that scan's town gains. Signatures, proof
+images and report actions are excluded. Scheduled-date controls retain dates
+after delivery and are omitted.
 
 Recognition makes the same lookup. It is asked first for a parcel in Mexico, and for any other
 only when a provider names Estafeta, since ten bare digits are printed elsewhere too

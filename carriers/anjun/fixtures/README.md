@@ -11,7 +11,7 @@ after its flight. `not-found.json` is the answer for a number the tracker does n
 
 `express-in-transit.json` follows the reply of Anjun Express's `/track/open/website/query` for a
 parcel sent within Brazil, newest scan first and day first: it was collected from the sender, at
-an address the parser drops, with a note, a site and a courier, and one scan is repeated.
+an address the parser keeps the town and state of, with a note, a site and a courier, and one scan is repeated.
 `express-unknown.json` is that service's answer for a number it has no scans for.
 
 Numbers, names, places, coordinates, addresses and clocks are invented.

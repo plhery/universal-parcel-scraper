@@ -31,7 +31,8 @@ Foreign and unidentified offices keep local time; the shared dater gives such a 
 neighbours' zone, else the UAE's. An offset the source states is preserved.
 The destination country comes from the wording that ends with where the item is sent ("Shipped
 to", "Arrived at"), when it names a country rather than a city.
-Sender, receiver, contact details, reference fields and event links are omitted.
+The receiver's name is read when the page gives one. Sender, contact numbers, reference fields and
+event links are omitted.
 
 The Android app (`ae.emiratespost.retailapp`) has a guest `TrackAwbDetails` route on
 `box.emiratespost.ae`. Its configuration requires Firebase App Check before it issues a key;

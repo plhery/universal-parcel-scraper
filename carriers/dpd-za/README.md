@@ -32,8 +32,8 @@ share, and it does not know their fourteen-digit parcel numbers.
   the reply says nothing of a zone, so the clocks stay `local_time`.
 - A scan's wording is the `longDescription` the app shows. The reply appends the scan's branch,
   which becomes its location. The delivery wording names who took the parcel and when, and a
-  failed round gives DPD South Africa's phone number and email address; the adapter leaves those
-  out. The reply's other notes, such as linehaul manifests, trips and parcel sizes, are not kept.
+  failed round gives DPD South Africa's phone number; both stay, and the email address beside
+  the number does not. The reply's other notes, such as linehaul manifests, trips and parcel sizes, are not kept.
 - The `trackingEventTypeId` stages each scan and is its provider code. A delivery day booked
   with the recipient moves nothing. The map is in [status.ts](status.ts).
 - A row without an event id (`trackingEventId` 0) is the waybill's state, which the tracker
@@ -48,8 +48,9 @@ share, and it does not know their fourteen-digit parcel numbers.
 - The depot's copy of a scan names its branch, and the reply can repeat it without one at the
   same second; the copy without a branch is dropped. Scans the app hides, marked not to be shown
   or without wording, are left out.
-- The recipient's name, the sender's and recipient's towns, the delivery time the wording
-  gives, the target delivery date the app does not show and the related waybills are not kept.
+- The summary's `deliveredTo` is `signed_by` once the parcel is delivered, and `receiverCity` is
+  `receiver_address`. The sender's town, the target delivery date the app does not show and the
+  related waybills are not kept.
 
 ## Limitations
 

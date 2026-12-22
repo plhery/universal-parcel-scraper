@@ -1,4 +1,5 @@
-import { load } from 'cheerio';
+import { load, type CheerioAPI } from 'cheerio';
+import type { AnyNode } from 'domhandler';
 import { DateTime } from 'luxon';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -36,15 +37,28 @@ function scanTime(rawDate: string, rawClock: string): { time?: string; local_tim
   return text ? { provider_time_text: text } : {};
 }
 
-function safeLocation(raw: string): string {
-  const value = clean(raw, 100);
-  // Free-form places can contain the recipient address. Retain only the
-  // established operational-depot labels with their department code:
-  // "TOWN 68 (68)" as written, and the town alone of "TOWN 44 (44 49X)" and of
-  // "TOWN 69", whose department, written once, must be a French one.
-  if (/^([\p{Letter}\p{Mark} .'/-]{1,70}) (\d{2,3}) \(\2\)$/u.test(value)) return value;
+/**
+ * A scan's place, and whether it is one of Ciblex's depots. A depot label is
+ * kept as "TOWN 68 (68)" writes it, and as the town alone of "TOWN 44 (44 49X)"
+ * and of "TOWN 69", whose department, written once, must be a French one. Any
+ * other place, which can be the recipient's address, is kept as written,
+ * without a depot code.
+ */
+function scanPlace(raw: string): { place: string; depot: boolean } {
+  const value = clean(raw, 200);
+  if (/^([\p{Letter}\p{Mark} .'/-]{1,70}) (\d{2,3}) \(\2\)$/u.test(value)) return { place: value, depot: true };
   const depot = /^([\p{Letter}\p{Mark} .'/-]{1,70}) (?:(\d{2,3}) \(\2 [A-Z0-9]{1,4}\)|(?:0[1-9]|[1-8]\d|9[0-5]|97[1-6]))$/u.exec(value);
-  return depot ? depot[1]!.trim() : '';
+  if (depot) return { place: depot[1]!.trim(), depot: true };
+  const place = value.replace(/ \(\d{2,3} [A-Z0-9]{1,4}\)$/, '');
+  return { place: /\p{L}/u.test(place) ? place : '', depot: false };
+}
+
+/** The recipient's name, then the lines of their address, from the table that can frame them beside the sender. */
+function recipientBlock($: CheerioAPI, tables: readonly AnyNode[]): string[] {
+  const framed = tables.map(table => $(table).find('tr')).filter(rows => rows.first().children('td, th')
+    .map((_, node) => comparableText($(node).text())).get().join('|') === 'expediteur|destinataire');
+  if (framed.length !== 1) return [];
+  return framed[0]!.slice(1).toArray().map(row => clean($(row).children('td').eq(1).text(), 200)).filter(line => /[\p{L}\d]/u.test(line));
 }
 
 export function parseCiblexTrackingHtml(html: string, raw: string): CarrierResult {
@@ -61,7 +75,7 @@ export function parseCiblexTrackingHtml(html: string, raw: string): CarrierResul
   const identity = /^SUIVI\s+COLIS\s*:\s*(\d{14}|\d{24})(?:\s*\([^()\r\n]{1,160}\))*$/i.exec(banners[0]!);
   if (!identity || identity[1] !== number) throw new SchemaError('Ciblex', 'Ciblex returned a different shipment');
   // The history is the bordered table under its four columns. A shipment's page can also frame its sender and
-  // recipient in a bordered table ("Expéditeur", "Destinataire"), which is not read.
+  // recipient in a bordered table ("Expéditeur", "Destinataire").
   const bordered = $('table[border="2"]').toArray();
   const histories = bordered.filter(table => $(table).find('tr').first().children('td, th')
     .map((_, node) => comparableText($(node).text())).get().join('|') === 'date|heure livraison|action|lieu');
@@ -72,6 +86,9 @@ export function parseCiblexTrackingHtml(html: string, raw: string): CarrierResul
   // The page Ciblex shows for any number it has no scans for, a label not yet
   // scanned or one it never issued: an answer about the number, not an outage.
   if (rows.length === 1) throw new NoHistoryError('Ciblex', 'Ciblex returned no parcel history', { reason: 'portal_not_found' });
+  const [receiver, ...address] = recipientBlock($, bordered);
+  // Places that are no depot, on the scans of a delivery or of a problem with it: the recipient's address.
+  const recipientPlaces: string[] = [];
   const scanned: CarrierEvent[] = [];
   const seen = new Set<string>();
   for (const row of rows.slice(1).toArray()) {
@@ -82,13 +99,13 @@ export function parseCiblexTrackingHtml(html: string, raw: string): CarrierResul
     const rawLabel = cells.eq(2).text();
     if (!rawLabel.trim() || rawLabel.length > 200) throw new SchemaError('Ciblex', 'Ciblex returned an invalid scan');
     const label = clean(rawLabel, 200);
-    // Deduplicate native scans before suppressing private places; distinct
-    // native sites must not collapse just because neither can be projected.
+    // Deduplicate native scans before their places are shortened.
     const key = JSON.stringify([date, clock, label, clean(cells.eq(3).text(), 200)]);
     if (seen.has(key)) continue;
     seen.add(key);
     const mapped = classifyCiblexStatus(label);
-    const location = mapped.status === 'exception' ? '' : safeLocation(cells.eq(3).text());
+    const { place: location, depot } = scanPlace(cells.eq(3).text());
+    if (location && !depot && (['delivered', 'exception'].includes(mapped.status) || /\d/.test(location))) recipientPlaces.push(location);
     scanned.push({ ...scanTime(date, clock), description: mapped.description, provider_status: label, location,
       ...(mapped.status !== 'unknown' ? { stage: mapped.stage } : {}) });
   }
@@ -103,5 +120,7 @@ export function parseCiblexTrackingHtml(html: string, raw: string): CarrierResul
   return { status: mapped.status, ...(mapped.status !== 'unknown' ? { current_stage: mapped.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, expected_delivery: null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address.length || recipientPlaces.length ? { receiver_address: address.length ? address.join('\n') : recipientPlaces[0]! } : {}),
     timezone: 'Europe/Paris', ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }

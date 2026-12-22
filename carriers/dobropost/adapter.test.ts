@@ -141,12 +141,14 @@ describe('DobroPost HTTP adapter', () => {
     expect(deleted.events![0]).not.toHaveProperty('stage');
   });
 
-  it('keeps the wording as the page shows it, without phone numbers, and the town CDEK names', () => {
+  it('keeps the wording as the page shows it, phone numbers included, and the town CDEK names', () => {
     expect(dobropostWording('Вручен (Нижний Образец)', 'DELIVERED')).toEqual({ description: 'Вручен', location: 'Нижний Образец' });
     expect(dobropostWording('Добавлена в реестр № ', 'ADDED_TO_THE_REGISTRY')).toEqual({ description: 'Добавлена в реестр' });
     // Brackets holding a legal reference are not a town.
     expect(dobropostWording('Отказ в выпуске (пп.8 п.1 ст.125)', '')).toEqual({ description: 'Отказ в выпуске (пп.8 п.1 ст.125)' });
-    expect(dobropostWording('Позвоните +7 (000) 000-00-00 курьеру', '')).toEqual({ description: 'Позвоните курьеру' });
+    expect(dobropostWording('Позвоните курьеру +7 (000) 000-00-00', '')).toEqual({ description: 'Позвоните курьеру +7 (000) 000-00-00' });
+    // The stage is the wording's without the number.
+    expect(statusMapAnswer({ carrier: 'dobropost', providerCode: null, description: 'Вручение +7 (000) 000-00-00' })).toEqual({ kind: 'mapped', stage: 'delivered' });
     expect(dobropostWording('', 'DELIVERED')).toEqual({ description: 'DELIVERED' });
   });
 

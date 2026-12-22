@@ -146,11 +146,11 @@ export class DsvTracker {
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
       const deadline = performance.now() + timeoutMs;
       const left = () => Math.max(1, deadline - performance.now());
-      const shipment = pickDsvShipment(await this.json(search, signal, left(), false), number);
+      let shipment = pickDsvShipment(await this.json(search, signal, left(), false), number);
       const key = encodeURIComponent(shipment.key);
       if (!shipment.own) {
         const details = `${DSV_SHIPMENT_ENDPOINT}${key}?${new URLSearchParams({ detailedMilestones: 'true' })}`;
-        confirmDsvShipment(await this.json(details, signal, left(), true), number);
+        shipment = { ...shipment, ...confirmDsvShipment(await this.json(details, signal, left(), true), number) };
       }
       return parseDsvStatuses(await this.json(`${DSV_STATUSES_ENDPOINT}${key}`, signal, left(), true), shipment);
     };

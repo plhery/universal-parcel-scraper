@@ -25,7 +25,6 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
   keeps its wall clock.
 - The tracker serves no HTTPS, so the catalog links no tracking page and the weekly canary probes
   the carrier's site.
-- The tracker shows recipients' names, which the adapter discards.
 
 ## Limitations
 

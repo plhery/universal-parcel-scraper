@@ -29,8 +29,9 @@ on its home page, through a JSON relay of its Hualei (华磊) tracking page.
   Beijing's clock, the platform's, is held back as written ahead.
 - Rows are staged by the shared wording rules. The page's badge comes from the status column by
   keyword rules of its own; the adapter does not read that column.
-- Rows are cleaned as the shared [Hualei](../gzyl/hualei.ts) reader cleans them: no signatory,
-  postcode or markup, and no place repeated at the head of the wording.
+- Rows are cleaned as the shared [Hualei](../gzyl/hualei.ts) reader cleans them: no markup, and no
+  place repeated at the head of the wording. A row keeps the postcode and the signatory it names, is
+  staged without them, and gives the signatory as `signed_by`.
 - The destination, the shipper's reference, the delivery carrier's number and the recipient the reply
   carries are not read.
 
@@ -39,7 +40,7 @@ on its home page, through a JSON relay of its Hualei (华磊) tracking page.
 - No live sample is known: the found reply is synthetic, in the layout the tracking bar's script
   draws. The live check covers the route and its not-found answer.
 - The relay reads the page's columns by position, so the delivery carrier's number and destination are
-  not trusted and no delivery carrier is named. No delivery estimate or weight.
+  not trusted, the recipient is not read and no delivery carrier is named. No delivery estimate or weight.
 
 ## Numbers
 

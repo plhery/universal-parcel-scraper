@@ -4,12 +4,12 @@
 page for one shipment: the heading with the shipment and the estimate, the hidden fields, the
 scan table, newest first, and in the first two the delivery PIN block. `history.html` is an
 active shipment whose notes are none of the carrier's fixed sentences, `explained.html` the same
-shipment with fixed explanations and private notes after them, and `failed-round.html` a
+shipment with fixed explanations and notes after them, and `failed-round.html` a
 delivered one with a failed round and pickup-point scans. `feed.json` follows the shape of the
 Correos localizador's reply for that active shipment: its scans oldest first, each with a date,
 a clock to the second, a situation code or none and an explanation, and the shipment's
 associated parcel label.
 
 Numbers, places, dates, clocks and notes are invented. The fixed explanation sentences are the
-carrier's own. Every private field holds a `PRIVATE_SYNTHETIC` marker. The tests let a marker
-reach a result only as a scan's original wording, the signatory or the delivery PIN.
+carrier's own. Every field the parser must leave out holds a `PRIVATE_SYNTHETIC` marker, as does
+the delivery PIN.

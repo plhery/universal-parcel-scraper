@@ -45,11 +45,11 @@
       "status",
       "history",
       "location",
-      "service_name"
+      "service_name",
+      "recipient_names",
+      "postcodes"
     ],
     "discarded": [
-      "recipient_names",
-      "postcodes",
       "signatures",
       "proof_images",
       "shipment_reports",

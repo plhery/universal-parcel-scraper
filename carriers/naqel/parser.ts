@@ -42,14 +42,20 @@ export function normalizeNaqelNumber(raw: string): string {
   return number;
 }
 
-/** A scan's wording without a phone number. */
+/** A scan's wording, as the page writes it. */
 export function naqelWording(text: string): string {
-  return clean(text.replace(PHONE, ' '), 300).replace(/[\s,;:–—-]+$/, '');
+  return clean(text, 300).replace(/[\s,;:–—-]+$/, '');
 }
 
-/** The words a scan is staged by: its wording without whoever signed for it. */
+/** The words a scan is staged by: its wording without a phone number or whoever signed for it. */
 function activityOf(description: string): string {
-  return clean(description.replace(SIGNATORY, ''), 300).replace(/[\s,;:–—-]+$/, '');
+  return clean(description.replace(PHONE, ' ').replace(SIGNATORY, ''), 300).replace(/[\s,;:–—-]+$/, '');
+}
+
+/** Whoever a delivery's wording says signed for the parcel. */
+function signerOf(event: CarrierEvent | undefined): string {
+  const name = event?.stage === 'delivered' ? clean(/\bsigned by\b\s*:?\s*(.+)$/i.exec(event.description ?? '')?.[1], 120) : '';
+  return /\p{L}/u.test(name) ? name : '';
 }
 
 /** The summary's labelled values; the page gives each once. */
@@ -156,6 +162,7 @@ export function parseNaqel(html: string, raw: string): CarrierResult {
   const summarized = naqelSummaryStage(values.get('CURRENT STATUS:') ?? '');
   const stage = (summarized ?? scanned?.stage) as Stage | undefined;
   const source = summarized && summarized !== scanned?.stage ? 'carrier_map' : scanned?.stage_source;
+  const signer = stage === 'delivered' ? signerOf(newestFirst.find((event) => event.stage === 'delivered')) : '';
   const expected = stage === 'delivered' || stage === 'returned' ? null : estimate(values.get('EXPECTED DELIVERY:') ?? '');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -164,6 +171,7 @@ export function parseNaqel(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: expected,
+    ...(signer ? { signed_by: signer } : {}),
     ...(shipment !== number ? { canonical_tracking_number: shipment } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),

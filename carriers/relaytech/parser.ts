@@ -88,7 +88,7 @@ function scanClock(raw: string): { clock: Pick<CarrierEvent, 'time'> & { local_t
   return { clock: { local_time: local }, order: parsed.toMillis() };
 }
 
-/** One scan of `events`: its status, the words the page shows for it, and its clock. Notes and photos are not read. */
+/** One scan of `events`: its status, the words the page shows for it with the courier's note, and its clock. Photos are not read. */
 function projectRow(row: unknown, index: number): Scan {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Relay returned an invalid scan');
   const status = code(row, 'status');
@@ -99,9 +99,11 @@ function projectRow(row: unknown, index: number): Scan {
   if (!raw) throw new SchemaError(PROVIDER, 'Relay returned a scan without a time');
   const { clock, order } = scanClock(raw);
   const staged = relaytechStage(status, description);
+  // Where the courier left the parcel, or why they could not.
+  const note = text(row, 'courier_note');
   const event: CarrierEvent = {
     ...clock,
-    description,
+    description: /\p{L}/u.test(note) && note.toLowerCase() !== description.toLowerCase() ? `${description} (${note})` : description,
     ...(status ? { provider_code: status } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
@@ -158,8 +160,9 @@ function estimate(data: Record<string, unknown>, stage: Stage | undefined, newes
  * The tracker's reply for one tracking ID and postcode: the shipment, with its
  * scans in `events`. Relay answers an unknown ID and a wrong postcode alike
  * with a 404 the adapter reads, so a reply here is a shipment. It must answer
- * to the number asked. Its recipient's address is read; its coordinates,
- * safe place and door codes, courier notes and proof-of-delivery photos are not.
+ * to the number asked. Its recipient's address and the courier's notes are read;
+ * its coordinates, the safe place asked for with its door codes and
+ * proof-of-delivery photos are not.
  */
 export function parseRelaytech(payload: unknown, raw: string): CarrierResult {
   const number = normalizeRelaytechNumber(raw);

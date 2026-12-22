@@ -25,7 +25,8 @@ Recognition asks the same lookup. No account, cookie, CAPTCHA or browser is need
   tenant. The line's own wordings have not been seen, so the status map holds none: the shared
   wording rules stage the rows they read, and the rest keep no stage.
 - Rows keep their wall clocks and are dated on their place's clock, as on the platform's other
-  tenant. Postcodes, FBA shipment ids and whoever signed are kept out of the rows.
+  tenant, with their postcodes and whoever signed (`signed_by`). The search's postcode is
+  `receiver_address`. FBA shipment ids are kept out of the rows.
 
 ## Limitations
 

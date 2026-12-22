@@ -70,31 +70,35 @@ describe('J&T Express Mexico HTTP adapter', () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it('reads each scan’s time as an instant at Mexico City’s offset, its label or its move between hubs, and the place its sentence starts with, once, with the sentence kept under the label and who took the parcel', () => {
+  it('reads each scan’s time as an instant at Mexico City’s offset, its label with its sentence or its move between hubs, the place that sentence starts with, once, and who took the parcel', () => {
     const result = parseJAndTMx(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Entregado', last_update: '2026-05-14T16:42:10-06:00', delivered_at: '2026-05-14T16:42:10-06:00', signed_by: 'Sample Recipient',
+      last_status_text: 'Entregado (¡Envío entregado! La persona que recibió el envío【Sample Recipient】. Si requieres mayor información, comunícate al: 5500000000)',
+      last_update: '2026-05-14T16:42:10-06:00', delivered_at: '2026-05-14T16:42:10-06:00', signed_by: 'Sample Recipient', receiver_address: 'Sample City',
       expected_delivery: null });
     expect(result.events!.map((event) => [event.time, event.description, event.location, event.stage])).toEqual([
-      ['2026-05-14T16:42:10-06:00', 'Entregado', 'Sample City Branch', 'delivered'],
-      ['2026-05-14T09:05:33-06:00', 'En ruta de entrega', 'Sample City Branch', 'out_for_delivery'],
+      ['2026-05-14T16:42:10-06:00',
+        'Entregado (¡Envío entregado! La persona que recibió el envío【Sample Recipient】. Si requieres mayor información, comunícate al: 5500000000)',
+        'Sample City Branch', 'delivered'],
+      ['2026-05-14T09:05:33-06:00', 'En ruta de entrega (El mensajero de J&T Express Sample Courier (5500000000) está en camino para entregar tu envío)',
+        'Sample City Branch', 'out_for_delivery'],
       // The repeated arrival is kept once.
       ['2026-05-13T22:18:02-06:00', 'Tu envío ha llegado a Sample City Hub', 'Sample City Hub', 'in_transit'],
       ['2026-05-12T19:47:51-06:00', 'Tu envío ha salido de Origin Town Hub con destino a Sample City Hub', 'Origin Town Hub', 'in_transit'],
-      // The collection from the sender, by the map.
-      ['2026-05-12T11:30:00-06:00', 'Recolectado', 'Origin Town Branch', 'accepted'],
+      // The collection from the sender, by the map; its place is named twice.
+      ['2026-05-12T11:30:00-06:00', 'Recolectado (¡Recolección exitosa!. El mensajero de J&T asignado Sample Courier)', 'Origin Town Branch', 'accepted'],
     ]);
     expect(result.events!.map((event) => event.stage_source)).toEqual(['carrier_map', 'carrier_map', 'carrier_map', 'carrier_map', 'carrier_map']);
     expect(result.events!.every((event) => event.local_time === undefined)).toBe(true);
     // A move told by its sentence keeps its label as its code.
     expect(result.events!.map((event) => event.provider_code)).toEqual([undefined, undefined, 'En tránsito', 'En tránsito', undefined]);
-    expect(result.events!.map((event) => event.original_description)).toEqual([
-      '【Sample City Branch】¡Envío entregado! La persona que recibió el envío【Sample Recipient】. Si requieres mayor información, comunícate al: 5500000000',
-      '【Sample City Branch】El mensajero de J&T Express Sample Courier (5500000000) está en camino para entregar tu envío',
-      undefined, undefined,
-      '【Origin Town Branch】【Origin Town Branch】¡Recolección exitosa!. El mensajero de J&T asignado Sample Courier',
-    ]);
-    expect(JSON.stringify(result)).not.toMatch(/Origin Town"|Sample City"/);
+    // The sender's town is not kept.
+    expect(JSON.stringify(result)).not.toContain('Origin Town"');
+    // The label gives the stage back for a stored scan too.
+    for (const event of result.events!) {
+      expect(statusMapAnswer({ carrier: 'j-and-t-mx', providerCode: event.provider_code ?? null, description: event.description! }))
+        .toEqual({ kind: 'mapped', stage: event.stage });
+    }
   });
 
   it('names no one where the brackets for who took the parcel are empty', () => {
@@ -102,8 +106,8 @@ describe('J&T Express Mexico HTTP adapter', () => {
       body.data.details[0]!.customerTracking = '【Sample City Branch】¡Envío entregado! La persona que recibió el envío【】. Si requieres mayor información, comunícate al: 5500000000';
     }), DELIVERED);
     expect(result).not.toHaveProperty('signed_by');
-    expect(result.events![0]!.original_description)
-      .toBe('【Sample City Branch】¡Envío entregado! La persona que recibió el envío. Si requieres mayor información, comunícate al: 5500000000');
+    expect(result.events![0]!.description)
+      .toBe('Entregado (¡Envío entregado! La persona que recibió el envío. Si requieres mayor información, comunícate al: 5500000000)');
   });
 
   it('reads a place in square brackets, and no place where the sentence starts with a phone', () => {
@@ -111,7 +115,9 @@ describe('J&T Express Mexico HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Tu envío ha llegado a Sample City Hub',
       last_update: '2026-07-02T06:12:40-06:00' });
     expect(result.events!.map((event) => event.location)).toEqual(['Sample City Hub', 'Origin Town Hub', undefined]);
-    expect(result.events![2]!.original_description).toBe('¡Recolección exitosa!. El mensajero de J&T asignado Sample Courier');
+    // Whose phone stands there is not said, so it is left out.
+    expect(result.events![2]!.description).toBe('Recolectado (¡Recolección exitosa!. El mensajero de J&T asignado Sample Courier)');
+    expect(JSON.stringify(result)).not.toContain('5500000000');
   });
 
   it('tells an arrival from the departure minutes later, which share a label, in Spanish and in English', () => {
@@ -131,16 +137,19 @@ describe('J&T Express Mexico HTTP adapter', () => {
       ['2026-05-13 22:24:10', 'Shipped', '【Sample City Hub】Departed【Sample City Hub】Shipped for【Sample City Branch】'],
       ['2026-05-13 22:18:02', 'Shipped', '【Sample City Hub】Arrival【Sample City Hub】'],
     ])).toEqual([
-      ['Unusual package', 'Sample City Branch', 'exception', undefined],
-      ['Delivery', 'Sample City Branch', 'out_for_delivery', undefined],
+      ['Unusual package (F#Sample)', 'Sample City Branch', 'exception', undefined],
+      ['Delivery (J&T courier Sample Courier Delivering，If there is any excption, contact 5500000000)', 'Sample City Branch', 'out_for_delivery', undefined],
       ['Departed Sample City Hub, shipped for Sample City Branch', 'Sample City Hub', 'in_transit', 'Shipped'],
       ['Arrival: Sample City Hub', 'Sample City Hub', 'in_transit', 'Shipped'],
     ]);
-    // A hub's place holding a phone, or a sentence in another form, leaves the label.
+    // A sentence in another form, or one with a phone where the next hub should be, follows the label.
     expect(moves([
       ['2026-05-13 22:24:10', 'En tránsito', '【Sample City Hub】Tu envío ha salido de【Sample City Hub】con destino a【5500000000】'],
       ['2026-05-12 08:00:00', 'En tránsito', '【Sample City Hub】Tu envío está con Sample Courier'],
-    ])).toEqual([['En tránsito', 'Sample City Hub', 'in_transit', undefined], ['En tránsito', 'Sample City Hub', 'in_transit', undefined]]);
+    ])).toEqual([
+      ['En tránsito (Tu envío ha salido de【Sample City Hub】con destino a【5500000000】)', 'Sample City Hub', 'in_transit', undefined],
+      ['En tránsito (Tu envío está con Sample Courier)', 'Sample City Hub', 'in_transit', undefined],
+    ]);
   });
 
   it('orders the scans by their instants, newest first', () => {
@@ -321,5 +330,10 @@ describe('J&T Express Mexico HTTP adapter', () => {
     expect(policy?.matches?.(departed, departure)).toBe(true);
     expect(policy?.matches?.(departed, arrival)).toBe(false);
     expect(policy?.matches?.(arrival, spanish)).toBe(false);
+    // With or without the sentence after the label.
+    const worded = { ...spanish, description: 'En ruta de entrega (Tu envío está en camino)' };
+    expect(policy?.matches?.(worded, spanish)).toBe(true);
+    expect(policy?.matches?.({ ...english, description: 'Delivery (Your parcel is on its way)' }, worded)).toBe(true);
+    expect(policy?.matches?.(worded, { ...spanish, description: 'En tránsito' })).toBe(false);
   });
 });

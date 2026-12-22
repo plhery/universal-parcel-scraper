@@ -9,14 +9,17 @@ const missing = () => JSON.parse(readFileSync(new URL('./fixtures/unknown.json',
 const token = (claims: unknown) => 'eyJhbGciOiJIUzI1NiJ9.' + Buffer.from(JSON.stringify(claims)).toString('base64url') + '.SYNTHETIC_SIGNATURE';
 
 describe('X-Cargo group tracking parser', () => {
-  it('binds both canonical numbers and every order row, retaining stated offsets and safe fields only', () => {
+  it('binds both canonical numbers and every order row, retaining stated offsets, notes and the recipient town', () => {
     const result = parseXcargo(fixture(), NUMBER);
     expect(result).toMatchObject({ current_stage: 'delivered', status: 'delivered', provider_code: '360',
-      last_status_text: 'Delivered', last_update: '2026-05-04T10:00:00-06:00', expected_delivery: null });
+      last_status_text: 'Delivered (Left with Jane Example)', last_update: '2026-05-04T10:00:00-06:00', expected_delivery: null,
+      receiver_address: 'Example Town, Example State' });
     expect(result.events).toHaveLength(10);
     expect(result.events![0]).toMatchObject({ time: '2026-05-04T10:00:00-06:00', stage: 'delivered', stage_source: 'carrier_map' });
+    expect(result.events!.find(row => row.provider_code === '311')).toMatchObject({ stage: 'failed_attempt',
+      description: 'Recipient unavailable (Nobody at home, courier 000 000 0000)' });
     expect(result.events!.filter(row => row.time === '2026-05-03T12:00:00-06:00').map(row => row.provider_code)).toEqual(['310', '311']);
-    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC|example|2040|9000000000000017|Fontylink|contact|latitude|longitude|proof|MYM/);
+    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC|example\.invalid|2040|9000000000000017|Fontylink|contact|latitude|longitude|proof|MYM/);
     expect(result).not.toHaveProperty('delivery_carrier'); expect(result).not.toHaveProperty('delivery_tracking_number');
   });
 
@@ -70,11 +73,11 @@ describe('X-Cargo group tracking parser', () => {
   it('keeps unmapped scans without claiming a truncated history and validates all source rows before dedupe and the cap', () => {
     const unknown = fixture(); unknown.data.at(-1).status_code.code = 999;
     const result = parseXcargo(unknown, NUMBER);
-    expect(result).toMatchObject({ status: 'unknown', last_status_text: 'Tracking update' });
+    expect(result).toMatchObject({ status: 'unknown', last_status_text: 'Tracking update (Left with Jane Example)' });
     expect(result).not.toHaveProperty('history_truncated');
     expect(result.events![0]?.provider_code).toBe('999');
     expect(result.events![0]?.stage).toBeUndefined();
-    const repeated = fixture(); repeated.data.push({ ...repeated.data[9], id: 5000, notes: 'DIFFERENT_PRIVATE_NOTE' });
+    const repeated = fixture(); repeated.data.push({ ...repeated.data[9], id: 5000, evidences: [] });
     expect(parseXcargo(repeated, NUMBER).events).toHaveLength(10);
     const capped = fixture(); capped.data = Array.from({ length: 101 }, (_, i) => ({ ...capped.data[0],
       created_at: '2026-05-01 08:' + String(Math.floor(i / 60)).padStart(2, '0') + ':' + String(i % 60).padStart(2, '0') }));

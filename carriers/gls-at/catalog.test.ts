@@ -42,7 +42,8 @@ describe('GLS Austria', () => {
       ['accepted', 'Germany Neuenstein', '2026-09-15T15:22:01+02:00'],
       ['registered', 'Germany Neuenstein', '2026-09-14T18:03:47+02:00'],
     ]);
-    expect(JSON.stringify(answer.result)).not.toMatch(/Private|private|9999/);
+    expect(answer.result).toMatchObject({ receiver_name: 'Jane Example', receiver_address: 'Example Street 1\n9999 Example Town', signed_by: 'Jane Example' });
+    expect(JSON.stringify(answer.result)).not.toMatch(/private/);
     const [overview, detail] = requested(fetcher);
     expect(`${overview!.pathname}?${overview!.searchParams.get('match')}`).toBe(`${SERVICE}/rstt029?${PRINTED}`);
     expect(overview!.searchParams.has('postalCode')).toBe(false);

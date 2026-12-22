@@ -34,9 +34,9 @@ challenges.
 
 ## Scope
 
-The adapter reads shipment status and dated tracing rows. Scans retain local wall clocks;
-the terminals span several time zones. Estimated delivery, signatures, freight documents
-and account features are outside its scope.
+The adapter reads shipment status, dated tracing rows and who signed for a delivery. Scans
+retain local wall clocks; the terminals span several time zones. Estimated delivery, freight
+documents and account features are outside its scope.
 
 ## Live test
 

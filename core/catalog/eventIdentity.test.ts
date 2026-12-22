@@ -184,9 +184,6 @@ describe('same-instant identity policies', () => {
   });
 
   it.each([
-    ['austrian-post', 'in_transit', 'Sendung von Postbetreiber Zielland übernommen', 'PLZ DE', 'Synthetic exchange office'],
-    ['austrian-post', 'out_for_delivery', 'Sendung in Zustellung', 'PLZ FR 1', 'Zustellbasis Beispielort'],
-    ['austrian-post', 'delivered', 'Sendung wurde zugestellt', 'PLZ 12345, Deutschland', 'PLZ BEISPIELSTADT, Deutschland'],
     ['chronopost', 'registered', "Colis en cours de préparation chez l'expéditeur", 'Web Services', 'CORBAS CHRONOPOST'],
     ['chronopost', 'in_transit', 'Destinataire informé par SMS ou mail', 'Service d’avisage', 'Example Town - DE (depot 0001)'],
     ['chronopost', 'in_transit', "Colis en cours d'acheminement", 'CHRONOPOST NETWORKS', 'Example Town - DE (depot 0001)'],
@@ -378,19 +375,19 @@ describe('same-instant identity policies', () => {
     expect(policy?.matches?.({ ...stored, location: 'C.O. EXAMPLE' }, stored)).toBe(false);
   });
 
-  it("lets a universal copy of a YTO scan without the courier's contact and the hotline take over its stored row", () => {
+  it("lets a universal copy of a YTO scan with its courier take over the row stored without them or with the hotline", () => {
     const policy = sameInstantIdentityPolicy('unknown', { supportsScanMatching: true });
-    const stored = { stage: 'accepted', description: '您的快件在【示例市】已揽收，揽收人: 示例（13000000000）【物流问题请致电（专属热线:10000）更快解决】',
-      location: '', providerCode: 'InTransit_PickedUp' };
-    const incoming = { ...stored, description: '您的快件在【示例市】已揽收' };
-    expect(policy?.matches?.(incoming, stored)).toBe(true);
-    for (const different of [
-      { ...stored, description: '您的快件在【其他市】已揽收，揽收人: 示例（13000000000）' },
-      { ...stored, providerCode: 'InTransit_Other' },
-      { ...stored, location: '示例市' },
-    ]) expect(policy?.matches?.(incoming, different)).toBe(false);
-    // A row stored without a contact is the scan itself.
-    expect(policy?.matches?.(incoming, { ...stored, description: '您的快件在【示例市】已揽收' })).toBe(false);
+    const incoming = { stage: 'accepted', description: '您的快件在【示例市】已揽收，揽收人: 示例（13000000000）', location: '', providerCode: 'InTransit_PickedUp' };
+    const bare = { ...incoming, description: '您的快件在【示例市】已揽收' };
+    const hotline = { ...incoming, description: `${incoming.description}【物流问题请致电（专属热线:10000）更快解决】` };
+    for (const stored of [bare, hotline]) {
+      expect(policy?.matches?.(incoming, stored)).toBe(true);
+      expect(policy?.matches?.(incoming, { ...stored, description: stored.description.replace('示例市', '其他市') })).toBe(false);
+      expect(policy?.matches?.(incoming, { ...stored, providerCode: 'InTransit_Other' })).toBe(false);
+      expect(policy?.matches?.(incoming, { ...stored, location: '示例市' })).toBe(false);
+    }
+    // A row in the same words is the scan itself.
+    expect(policy?.matches?.(incoming, incoming)).toBe(false);
   });
 
   it("lets a universal copy with a courier's mobile number take over the row stored without it", () => {

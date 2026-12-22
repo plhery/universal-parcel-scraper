@@ -25,8 +25,8 @@ Tracked through the lookup its tracking page makes.
 - The scans are worded as on CTTYEX's tracker: Jifan's steps in China, from the order data to the
   flight out, then the destination agent's and the last-mile network's. They are staged by
   CTTYEX's map; others go through the shared wording rules. Every row is a wall clock on Beijing
-  time, abroad too. A row abroad can open with a town, state and ZIP code: the town and state
-  become the location and the ZIP code is dropped.
+  time, abroad too. A row abroad can open with a town, state and ZIP code: they
+  become the location, the ZIP code as its last part.
 - The destination's Chinese name becomes a country code where it names a country.
 
 ## Limitations

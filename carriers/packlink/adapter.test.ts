@@ -119,8 +119,11 @@ describe('Packlink HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup' });
   });
 
-  it('takes phone numbers and e-mail addresses out of a carrier’s wording', () => {
-    expect(carrierWording('LLAME AL +00 000 000 000 O ESCRIBA A sample@example.com')).toBe('LLAME AL O ESCRIBA A');
+  it('keeps a phone number in a carrier’s wording, which stages as the wording without it, and takes e-mail addresses out', () => {
+    expect(carrierWording('LLAME AL +00 000 000 000 O ESCRIBA A sample@example.com')).toBe('LLAME AL +00 000 000 000 O ESCRIBA A');
+    const label = 'RECIBIDO EN ORIGEN, +00 000 000 000';
+    expect(packlinkStage('READY_FOR_COLLECTION', label)).toEqual(packlinkStage('READY_FOR_COLLECTION', 'RECIBIDO EN ORIGEN'));
+    expect(statusMap.stage('READY_FOR_COLLECTION', label.toLowerCase())).toBe('accepted');
     expect(carrierWording('ENTREGA PREVISTA 2026-05-20')).toBe('ENTREGA PREVISTA 2026-05-20');
   });
 

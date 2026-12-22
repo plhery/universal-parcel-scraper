@@ -4,6 +4,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { firstOccurrence, usStateTimeZone } from '../../core/time/index.js';
 import { gofoScanZone } from '../gofo/clock.js';
 import type { HualeiRow, HualeiZoneClock } from './hualei.js';
+import { hualeiPlace } from './text.js';
 
 // A US partner's scan a tracker copies under the town and its state's code, as GOFO's hub scans ("EXAMPLE TOWN,IL").
 const US_TOWN_STATE = /^([^,]+),\s*([A-Z]{2})$/;
@@ -84,7 +85,7 @@ export function dateWallClocks(result: CarrierResult, zoneOf: (event: CarrierEve
  */
 export const dateHualeiGofoRows = (result: CarrierResult): CarrierResult => dateWallClocks(result, (event) => {
   const description = event.description ?? '';
-  const location = event.location ?? '';
+  const location = hualeiPlace(event.location ?? '');
   if (!isHualeiUsPartnerRow(description, location)) return null;
   const town = hualeiUsTown(location);
   const zone = gofoScanZone(town ?? '', description);

@@ -37,10 +37,14 @@ const ORDER: ReadonlyMap<string, { stage: Stage; label: string }> = new Map([
 /** Wordings one courier's tracker shows beyond the platform's, keyed in `normalizeStatusWording` form. */
 export type DispatchScienceWordings = ReadonlyMap<string, Stage>;
 
-/** The stage the platform's map, then the courier's own wordings, give a checkpoint's wording. */
+// The dispatcher's notes, which follow a checkpoint's wording in brackets.
+const NOTES = / \(.*\)$/u;
+
+/** The stage the platform's map, then the courier's own wordings, give a checkpoint's wording, whatever notes follow it. */
 export function dispatchScienceMappedStage(wording: string, own?: DispatchScienceWordings): Stage | undefined {
   const normalized = normalizeStatusWording(wording);
-  return WORDINGS.get(normalized) ?? own?.get(normalized);
+  const mapped = (words: string) => WORDINGS.get(words) ?? own?.get(words);
+  return mapped(normalized) ?? mapped(normalized.replace(NOTES, ''));
 }
 
 /** The stage and the page's label for an order status code. */

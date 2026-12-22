@@ -41,14 +41,14 @@ Tracked through the lookup its tracking page makes.
   on, such as customs at the destination. A delivery's time is its delivered scan's when that
   scan has an offset.
 - The courier's lines can open with their place in brackets, which stands in for a missing
-  location. A courier's support contact appended to a line, phone numbers and e-mail addresses
-  are taken out of the wording. A delivery keeps the person who signed for it, and the newest
+  location. A line keeps the courier's support contact and any phone number it gives, which its
+  stage is read without; e-mail addresses are taken out. A delivery keeps the person who signed for it, and the newest
   that names them gives `signed_by`.
 - The courier's number comes from the reply's last-mile field, which the page labels "Last Mile
   Delivery Tracking Number". The courier is handed over when the reply names one the catalog
   knows and its rules fit that number. A USPS routing barcode gives its package identifier.
 - The merchant, the order's numbers, the forwarder's number, the origin country and the
-  courier's phone are not kept.
+  courier company's own phone field are not kept.
 
 ## Limitations
 

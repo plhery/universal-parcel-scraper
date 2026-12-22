@@ -103,6 +103,7 @@ export function parseRincos(html: string, raw: string): CarrierResult {
   if (normalizeTrackingNumber(identity) !== number) throw new SchemaError(PROVIDER, 'Rincos returned another shipment');
 
   const origin: CarrierEvent[] = [], abroad: CarrierEvent[] = [];
+  // The origin's remark, the last of four cells, follows the scan's words; the destination's table has none.
   for (const [rows, width, target] of [[originRows, 4, origin], [destinationRows, 3, abroad]] as const) {
     for (const row of rows.toArray()) {
       const cells = $(row).children('td');
@@ -111,8 +112,9 @@ export function parseRincos(html: string, raw: string): CarrierResult {
       if (!description) throw new SchemaError(PROVIDER, 'Rincos returned an unnamed scan');
       const at = clock(clean(cells.eq(0).text(), 80));
       const location = locationText(cells.eq(2).text(), description);
+      const remark = clean(cells.eq(3).text(), 500);
       const staged = rincosStage(description);
-      target.push({ ...at, description, ...(location ? { location } : {}),
+      target.push({ ...at, description: remark && remark !== description ? `${description} (${remark})` : description, ...(location ? { location } : {}),
         ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
     }
   }
@@ -125,6 +127,7 @@ export function parseRincos(html: string, raw: string): CarrierResult {
   });
   const newest = events[0], summaryText = clean(summary, 500), mappedSummary = summaryText ? rincosStage(summaryText) : null;
   const courier = fields.get('Local Courier') ?? '';
+  const recipient = clean(fields.get('Consignee'), 160);
   const country = /\(Nation Code\s*:\s*([A-Z]{2})\)\s*$/.exec(courier)?.[1];
   const partner = country === 'JP' && /^Sagawa Express AIR\s*\(/i.test(courier) ? 'sagawa'
     : /^FedEx(?: MallTail)?\s*\(/i.test(courier) ? 'fedex' : null;
@@ -140,6 +143,7 @@ export function parseRincos(html: string, raw: string): CarrierResult {
     last_status_text: incomplete && mappedSummary ? summaryText : newest?.description ?? summaryText,
     last_update: newest?.time ?? null, last_update_local: newest?.local_time ?? null, expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
+    ...(/\p{L}/u.test(recipient) ? { receiver_name: recipient } : {}),
     ...(eligible ? { delivery_carrier: partner, delivery_tracking_number: partnerNumber } : {}),
     ...(!newest ? { summary_only: true } : {}),
     ...(events.length > MAX_EVENTS || (newest && incomplete) ? { history_truncated: true } : {}),

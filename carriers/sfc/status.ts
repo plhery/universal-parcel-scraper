@@ -48,9 +48,17 @@ export const NOTICE = 'delivery notice';
 /** The departure or arrival SFC expects for the flight, written before it: no scan, so the adapter drops it. */
 export const ESTIMATE = /^estimated time of international flight (?:departure|arrival)\b/i;
 
+// SFC's wording, then the partner's own text in brackets: "Delivered(…)".
+const RELAYED = /^([^(（]*?)\s*[(（][\s\S]*[)）]$/;
+
+/** SFC's own wording of a scan, without the partner's text it puts in brackets after it: the stage is read from it. */
+export function sfcOwnWording(wording: string): string {
+  return RELAYED.exec(wording.trim())?.[1] || wording;
+}
+
 /** The stage SFC's map gives a scan's wording. */
 export function sfcMappedStage(wording: string): Stage | undefined {
-  const key = normalizeStatusWording(wording);
+  const key = normalizeStatusWording(sfcOwnWording(wording));
   return WORDINGS.get(key) ?? (HANDOVER.test(key) ? 'in_transit' : undefined);
 }
 
@@ -58,7 +66,7 @@ export function sfcMappedStage(wording: string): Stage | undefined {
 export function sfcStage(wording: string): ClassifiedWording | null {
   const mapped = sfcMappedStage(wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
-  const worded = classifyWording(wording, 'in_transit');
+  const worded = classifyWording(sfcOwnWording(wording), 'in_transit');
   return worded.source === 'none' ? null : worded;
 }
 

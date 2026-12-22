@@ -43,8 +43,9 @@ without the recipient's ZIP code at its start.
   has the parcel, so it is registered. "Package accepted at courier partner" is the last mile
   partner taking the parcel from OSM's facility, so it is in transit, not an acceptance.
 - The expected day is kept until the parcel is delivered or an attempt fails, as on the tracker.
-- The reply also carries the scans' postcodes and place lines, the scan ids the page sends back
-  with delivery instructions, and the shipper's package reference. None of them is read.
+- A scan's place is its town, state, country and postcode. The reply also carries the scan ids the
+  page sends back with delivery instructions and the shipper's package reference, which are not
+  read.
 
 ## Limitations
 

@@ -76,7 +76,7 @@ describe('BYT tracking adapter', () => {
     expect(adapter(environment(fetcher))).toMatchObject({ id: 'byt', recordsSteps: true, steps: ['direct', 'retry'] });
   });
 
-  it('reads its rows on Beijing time without their Chinese copies, the placeholder place or the parties', () => {
+  it('reads its rows on Beijing time without their Chinese copies, the placeholder place or the shipper, and names the recipient', () => {
     const result = parseBytTrack(track(), NUMBER, READ_AT)!;
     expect(result).toMatchObject({
       status: 'in_transit', current_stage: 'customs', current_stage_source: 'carrier_map',
@@ -95,8 +95,9 @@ describe('BYT tracking adapter', () => {
       ['2026-03-04T09:06:34+08:00', 'Package received & scanned at warehouse', undefined, 'ARRIVAL', 'accepted'],
     ]);
     expect(result.canonical_tracking_number).toBeUndefined();
+    expect(result).toMatchObject({ receiver_name: 'Synthetic Recipient' });
     const text = JSON.stringify(result);
-    for (const value of ['中文', 'The carrier', 'Synthetic Recipient', 'Synthetic Shop', REFERENCE]) expect(text, value).not.toContain(value);
+    for (const value of ['中文', 'The carrier', 'Synthetic Shop', REFERENCE]) expect(text, value).not.toContain(value);
     expect(parseBytTrack(track(), REFERENCE, READ_AT)).toMatchObject({ canonical_tracking_number: NUMBER });
   });
 

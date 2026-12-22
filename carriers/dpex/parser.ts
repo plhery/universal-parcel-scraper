@@ -27,7 +27,7 @@ export function normalizeDpexNumber(raw: string): string {
 
 export const DPEX: GetOnlineMember = {
   carrier: 'dpex', provider: PROVIDER, name: 'DPEX', stid: 'dpexwwe', tracker: DPEX_TRACKER,
-  normalize: normalizeDpexNumber, stage: dpexStage,
+  normalize: normalizeDpexNumber, stage: dpexStage, recipient: true,
 };
 
 /** The GETOnline page for one air waybill, `go/plm-tracking?stid=dpexwwe&cn=`. */
@@ -56,6 +56,9 @@ function json(text: string): unknown {
   }
 }
 
+// The scans of the delivery whose note tells the reader what happened: a round, a failed attempt, a wait or a problem.
+const NOTED: ReadonlySet<Stage> = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'exception', 'returned']);
+
 /** One scan: the entering station's wall clock, the event's tracker number and wording, and its place, with its note. */
 function scanOf([track, event]: Row, place: unknown): { scan: CarrierEvent; notes: string } {
   const clock = typeof track.TrackDateTime === 'string' ? CLOCK.exec(track.TrackDateTime) : null;
@@ -64,15 +67,16 @@ function scanOf([track, event]: Row, place: unknown): { scan: CarrierEvent; note
   if (!clock || !CODE.test(code) || !description) throw new SchemaError(PROVIDER, 'DPEX China returned a scan it does not render');
   const location = clean(place, 120);
   const staged = dpexStage(code, description);
+  const notes = clean(track.TrackNotes, 120);
   return {
     scan: {
       local_time: `${clock[1]}T${clock[2]}`,
       ...(location && location !== 'N/A' ? { location } : {}),
-      description,
+      description: staged && NOTED.has(staged.stage) && notes && notes !== 'N/A' ? `${description} (${notes})` : description,
       provider_code: code,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     },
-    notes: clean(track.TrackNotes, 120),
+    notes,
   };
 }
 
@@ -82,7 +86,8 @@ function scanOf([track, event]: Row, place: unknown): { scan: CarrierEvent; note
  * scan the number, the station's clock, the event and, in a list beside it,
  * the place. Every scan must name the number asked. A number the system holds
  * nothing for comes back as its "No track found" entry. A delivery's note
- * names who signed; the other scans' notes are not read.
+ * names who signed, and the note of a round, a failed attempt or a problem
+ * follows its wording in brackets; the notes of the first legs are not read.
  */
 export function parseDpexChina(html: string, rawNumber: string): CarrierResult {
   const number = normalizeDpexNumber(rawNumber);

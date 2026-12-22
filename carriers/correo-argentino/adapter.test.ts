@@ -143,6 +143,15 @@ describe('Correo Argentino tracking adapter', () => {
     ]);
   });
 
+  it('gives the reason and the action of an IPS event after its name, which alone sets the stage', () => {
+    const cell = '<td data-title="Evento:">Receive item at collection point for pick-up (Inb)</td><td data-title="Motivo:">';
+    const html = page('returned').replace(`${cell}</td><td data-title="Acción:"></td>`, `${cell}Addressee not available</td><td data-title="Acción:">Addressee advised to pick up the item</td>`);
+    const held = parseCorreoArgentino(html, RETURNED).events!.find(event => event.description!.startsWith('Receive item at collection'));
+    expect(held).toMatchObject({ stage: 'ready_for_pickup',
+      description: 'Receive item at collection point for pick-up (Inb) (Addressee not available; Addressee advised to pick up the item)' });
+    expect(statusMapAnswer({ carrier: 'correo-argentino', providerCode: null, description: held!.description! })).toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
+  });
+
   it('reads an international reply before the item reached Argentina’s network, and one with a visit lacking its status', () => {
     const abroad = page('inbound').replace(/<div class="accordion"[\s\S]*$/, '');
     expect(parseCorreoArgentino(abroad, INBOUND)).toMatchObject({ current_stage: 'delivered', events: { length: 9 } });

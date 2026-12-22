@@ -34,8 +34,8 @@ tracking page makes.
   The `trackingCode` (`BTY_LASTMILE_DELIVERED`) stages it. The clearance code's English says
   export customs while its Chinese says import clearance at destination, where it is placed;
   either way the parcel is back in transit.
-- Delivery scans name the town, a full-width comma and a postcode. The adapter keeps the
-  town and drops the postcode. Scans in a country's network name only its code.
+- Delivery scans name the town, a full-width comma and a postcode: both are the scan's place,
+  "Puebla, 72000". Scans in a country's network name only its code.
 - The delivery number becomes `delivery_tracking_number`, without the ZIP code a USPS routing
   barcode opens with. The reply has fields for AnserX's channel and supplier codes but no
   carrier name, so there is no `delivery_carrier`, and the hand-off goes by the number's own

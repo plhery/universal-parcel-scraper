@@ -57,9 +57,11 @@ Outcomes:
 - Most rows have no stable status code. `event_type`, `event` and `remarks` are joined into one normalized
   key and matched by substring, most specific first; "lost" must be a whole word. Unrecognized rows keep
   an `in_transit` stage with an `unknown` status, so no scan is dropped and no terminal stage is invented.
-  The parcel app's review (`statusMap`) reads a stored scan's code and wording the same way, without
-  the remarks it does not keep, which can give a row another stage. It leaves an unrecognized row
-  open, so the review shows wording no rule knows.
+  The parcel app's review (`statusMap`) reads a stored scan's code and wording the same way. It
+  leaves an unrecognized row open, so the review shows wording no rule knows.
+- A remark that says more than the event, such as who took the item or why it was not delivered,
+  follows the wording in brackets: "Item Delivered (Received by Example)", whose name is also
+  `signed_by`. A remark that repeats the event, or gives a flight, does not.
 - `ItemReturned` "Item Returned to Sender" is the destination office sending the item back. Its
   later rows, the round to the sender included, are the return under way (an exception) until
   "Item Delivered (Returned to Sender)", which is returned.
@@ -131,7 +133,7 @@ Outcomes:
   on the clock of the airport the route lands at, from the same lookup, and keeps its label when
   the lookup does not know that airport or the route does not start at the office.
 - Take-offs use one wording even when the source switches labels. A strictly formatted flight remark
-  supplies its flight number and route; other remarks are discarded. Known departure airports are
+  supplies its flight number and route. Known departure airports are
   named with their country so maps can locate the scan. A departure's route does not prove arrival.
 - `MailArrived` with a matching flight remark places the arrival at that flight's destination;
   its office field still names the origin. The description keeps the arrival's own flight number
@@ -169,8 +171,7 @@ Outcomes:
 - No ETA.
 - Only booking, dispatch, customs, flight and delivery rows have been seen live. Failure, return and pickup rules
   come from prior art ([njs-tracker-scraper](https://github.com/bivu-m/njs-tracker-scraper)).
-- Recipient details, addresses and contact numbers are never retained. Only strictly formatted
-  flight remarks supply display text; the offline test asserts it.
+- A row's `pincode_info` holds a post office's contact number, which is not read.
 
 ## Testing
 

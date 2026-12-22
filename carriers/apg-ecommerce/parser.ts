@@ -3,10 +3,10 @@ import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { unreadEstimates } from '../../core/result/unread.js';
-import { hasPrivateDeliveryDetails, languageStageStatus } from '../../core/status/index.js';
+import { hasPrivateDeliveryDetails, holdsCollectionCode, languageStageStatus } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
-import { apgEcommerceStage } from './status.js';
+import { SIGNER, apgEcommerceStage } from './status.js';
 
 export const PROVIDER = 'APG eCommerce Solutions';
 export const APG_MAX_BYTES = 1024 * 1024;
@@ -84,9 +84,9 @@ export function parseApgHistory(html: string, number: string): CarrierResult {
     const stamp = STAMP.exec(clean(clock.text()));
     if (!stamp) throw new SchemaError(PROVIDER, 'APG returned an unsupported scan clock');
     const scanTime = timestamp(stamp[1]!, stamp[2]!);
-    // A wording outside APG's short wording (a digit, an address, markup, a link or a signer)
-    // costs only its own row, and a place that is not a country code only that place.
-    if (!description || description.length > 140 || /[\d@<>]|https?:/i.test(description) || hasPrivateDeliveryDetails(description)) {
+    // A wording with markup, a link, an email address or a code costs only its own row, and a
+    // place that is not a country code only that place.
+    if (!description || description.length > 140 || /[@<>]|https?:/i.test(description) || holdsCollectionCode(description)) {
       omitted = true;
       continue;
     }
@@ -107,9 +107,14 @@ export function parseApgHistory(html: string, number: string): CarrierResult {
   const boxed = clean(box.map((part) => $(part).text()).join(' '), 200);
   events.sort((a, b) => b.time!.localeCompare(a.time!));
   const latest = events[0]!;
-  const stage = apgEcommerceStage(latest.description!);
+  // Words that give no stage but name a door, a number or a person, such as "Left at door 12B", leave
+  // the stage to the scan before them.
+  const deciding = events.find(({ stage, description }) => stage || !/\d/.test(description!) && !hasPrivateDeliveryDetails(description!));
+  const stage = apgEcommerceStage((deciding ?? latest).description!);
+  const signer = stage === 'delivered' ? events.map((event) => SIGNER.exec(event.description!)?.[1]).find(Boolean) : undefined;
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     last_update: latest.time!, last_status_text: latest.description!, expected_delivery: null,
     ...unreadEstimates({ 'apg-track-eta': /^Delivered on\b/i.test(boxed) ? null : boxed }),
     events: events.slice(0, 100), ...(events.length > 100 || omitted || shortened ? { history_truncated: true } : {}) };

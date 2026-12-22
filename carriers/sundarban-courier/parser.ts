@@ -51,10 +51,21 @@ function statusOf(status: string): { description: string; code: string | null } 
   return Object.hasOwn(SUNDARBAN_CODES, status) ? { description: SUNDARBAN_CODES[status]!.label, code: status } : { description: status, code: null };
 }
 
+// A phone number written into a remark; the page masks the recipient's.
+const PHONE = /\+?\p{Nd}(?:[ -]?\p{Nd}){8,}/gu;
+
+/** A row's free-text field without phone numbers; a changed field never fails the lookup. */
+function note(row: Record<string, unknown>, key: string): string {
+  const value = typeof row[key] === 'string' ? clean(clean(row[key], 300).replace(PHONE, '').replace(/[()]/g, ' ')) : '';
+  return /\p{L}/u.test(value) && !/^n\/?a$/i.test(value) ? value : '';
+}
+
 /**
  * A row of `cnStatusList`: its status, day and the branch it happened at. The
- * branch it was sent towards, the vehicle, the bag or manifest number and the
- * remarks are not kept. A row without a status is left out.
+ * delivery man of a round and the remark follow the status in brackets, except
+ * the booking's remark, which is the sender's. The branch it was sent towards,
+ * the vehicle and the bag or manifest number are not kept. A row without a
+ * status is left out.
  */
 function scanOf(row: unknown): CarrierEvent | null {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Sundarban returned an invalid status row');
@@ -64,10 +75,12 @@ function scanOf(row: unknown): CarrierEvent | null {
   const { description, code } = statusOf(status);
   const location = text(row, 'fromSubBranch', 120);
   const staged = sundarbanStage(code, status);
+  const notes = [staged?.stage === 'out_for_delivery' ? note(row, 'deliveryMan') : '', staged?.stage === 'accepted' ? '' : note(row, 'remarks')]
+    .filter(Boolean).join(', ');
   return {
     local_time: local,
     ...(location ? { location } : {}),
-    description,
+    description: notes ? `${description} (${notes})` : description,
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
@@ -93,6 +106,12 @@ function counter(events: CarrierEvent[]): string | undefined {
   const [newest, before] = events;
   const ready = newest?.stage === 'ready_for_pickup' ? newest : newest?.stage === 'delivered' && before?.stage === 'ready_for_pickup' ? before : undefined;
   return ready?.location;
+}
+
+/** Who a delivery's remark says received the parcel: "Received by NAME". */
+function takerOf(events: CarrierEvent[]): string | undefined {
+  const delivery = events.find((event) => event.stage === 'delivered');
+  return /\(received by:?\s+([^()]*\p{L}[^()]*)\)$/iu.exec(delivery?.description ?? '')?.[1]?.trim();
 }
 
 /** The recipient's name and address as the shipment gives them; a changed field never fails the lookup. */
@@ -130,6 +149,7 @@ function project(shipment: Record<string, unknown>): CarrierResult {
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
   const point = counter(events);
+  const taker = stage === 'delivered' ? takerOf(events) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source ?? 'carrier_map' } : {}),
@@ -139,6 +159,7 @@ function project(shipment: Record<string, unknown>): CarrierResult {
     expected_delivery: null,
     ...(point ? { pickup_point: point } : {}),
     ...recipient(shipment),
+    ...(taker ? { signed_by: taker } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

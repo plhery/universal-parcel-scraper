@@ -9,8 +9,9 @@ the page's React component data. The adapter reads those props without running t
 and checks both the route and the shipment's whole tracking code. A loaded page or a cleared
 challenge alone does not confirm a parcel. Unknown codes render the tracker's missing-page view.
 
-The parser retains scan wording and facility towns. Recipient names, delivery instructions,
-documents and verification state stay out of results. The history supplies calendar days,
+The parser retains scan wording and facility towns. A scan's own description and, on the
+delivery, its notes follow the wording in brackets, and whoever took a delivered parcel is
+`signed_by`. Their document and the verification state stay out of results. The history supplies calendar days,
 so scans keep dates without invented times or offsets and retain the page's order within a day.
 
 ## Limitations

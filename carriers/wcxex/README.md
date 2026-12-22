@@ -36,7 +36,8 @@ The webservice needs no slider, session, cookie or account, and answers plain HT
   warehouse, is a record rather than a scan and moves nothing.
 - `channel_hawbcode` is the delivering network's number. SpeedX is named only when its rule claims
   the number whole; a reply without a number names no carrier.
-- The merchant's reference, whoever signed and the proof of delivery are never read.
+- Who signed is `signed_by` once the parcel is delivered. The merchant's reference
+  and the proof of delivery are never read.
 
 ## Limitations
 

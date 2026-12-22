@@ -58,9 +58,23 @@ function scanClock(day: string, rawTime: string): string | undefined {
   return local;
 }
 
+/**
+ * The point a scan names, with its street address on the next line when the
+ * reply gives one: the parts are spaced out, end with the country code and
+ * can name the town twice. A town alone is no point.
+ */
+function pointOf(row: Record<string, unknown>): string {
+  const name = text(row, 'displayLocationName', 120);
+  const parts = text(row, 'displayLocationAddress', 300).split(',').map((part) => part.trim()).filter(Boolean);
+  if (parts.at(-1)?.toLowerCase() === 'cl') parts.pop();
+  const address = parts.filter((part, index) => part !== parts[index - 1]).join(', ');
+  return name && address && address !== name ? `${name}\n${address}` : '';
+}
+
 interface Scan {
   key: string;
   event: CarrierEvent;
+  point: string;
   returning: boolean;
 }
 
@@ -85,7 +99,11 @@ function readScan(day: string, row: unknown): Scan | null {
     provider_code: code,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([local, code, title, location]), event, returning: blueExpressReturnStarts(code, title) };
+  return {
+    key: JSON.stringify([local, code, title, location]), event,
+    point: staged?.stage === 'ready_for_pickup' ? pointOf(row) : '',
+    returning: blueExpressReturnStarts(code, title),
+  };
 }
 
 /**
@@ -138,6 +156,9 @@ export function parseBlueExpress(payload: unknown, raw: string): CarrierResult {
   const stage = (homeward ? 'exception' : staged?.stage) as Stage | undefined;
   const source = homeward && staged?.stage !== 'exception' ? 'carrier_map' : staged?.stage_source;
   const clocked = events.find((event) => event.local_time);
+  // The point where the parcel waits, or where the recipient collected it.
+  const waiting = homeward ? undefined
+    : scans.filter((scan) => scan.event.stage).slice(0, stage === 'delivered' ? 2 : 1).find((scan) => scan.event.stage === 'ready_for_pickup');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -145,6 +166,7 @@ export function parseBlueExpress(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     ...(clocked ? { last_update_local: clocked.local_time } : {}),
     expected_delivery: null,
+    ...(waiting?.point ? { pickup_point: waiting.point } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

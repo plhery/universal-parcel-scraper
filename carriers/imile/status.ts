@@ -3,6 +3,7 @@ import type { CarrierEvent } from '../../core/result/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { statusMap as cainiaoStatusMap } from '../aliexpress/status.js';
 import { imileEnglish } from './language.js';
+import { withoutContacts } from './wording.js';
 
 /**
  * iMile's `trackStage` codes, by the label the reply gives them. Delivered
@@ -169,11 +170,11 @@ export const IMILE_SUPPORT = /\s*(?:If you have any questions?|Customer service 
 export const RECEIVER_TYPE = /\s*[,，;；]?\s*\breceiver type\b[^.。]*/i;
 
 /**
- * A wording as the phrases list it: lower case, without the 【】 names or the receiver type a
- * delivery names, single spaces, no closing full stop.
+ * A wording as the phrases list it: lower case, without the 【】 names, the receiver type a
+ * delivery names or the driver's phone, single spaces, no closing full stop.
  */
 export function imilePhrase(wording: string): string {
-  return wording.replace(/【[^】]*】/g, ' ').replace(RECEIVER_TYPE, '').replace(IMILE_SUPPORT, '').toLocaleLowerCase('en-US')
+  return withoutContacts(wording).replace(/【[^】]*】/g, ' ').replace(RECEIVER_TYPE, '').replace(IMILE_SUPPORT, '').toLocaleLowerCase('en-US')
     .replace(/\s+/g, ' ').trim().replace(/\s*\.$/, '');
 }
 

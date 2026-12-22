@@ -51,11 +51,11 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "recipient_details"
     ],
     "discarded": [
       "sender_details",
-      "recipient_details",
       "contact_details",
       "tracking_reference",
       "event_links"

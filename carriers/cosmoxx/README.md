@@ -23,7 +23,7 @@ key, cookie, CAPTCHA or browser is needed.
   no stage.
 - Rows a partner abroad writes can come on its clock, which the record does not name, so every row keeps its wall
   clock.
-- The tracking page also shows the shipper's reference, the weight and who signed; none is read.
+- The tracking page also shows the shipper's reference and the weight; neither is read.
 
 ## Limitations
 

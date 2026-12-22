@@ -65,12 +65,6 @@ export function tipsaLookupNotFound(html: string): boolean {
   return /<meta\s+http-equiv=["']refresh["']\s+content=["']\s*\d+\s*;\s*URL=error_env\.html["']/i.test(html);
 }
 
-/**
- * The history table of TIPSA's shipment page, with the sender and weight of
- * its general data. Its clock is Madrid's for every agency, Portuguese ones
- * included. Recipient, reference, agency and proof of delivery blocks are
- * never read.
- */
 // How soon after the counter's reads the delivery comes when the recipient collects the parcel at the agency.
 const COUNTER_MS = 10 * 60_000;
 
@@ -81,6 +75,12 @@ function handedOut(events: readonly (CarrierEvent & { time: string })[], row: Ca
   return outcome?.stage === 'delivered' && Date.parse(outcome.time) - Date.parse(row.time) <= COUNTER_MS;
 }
 
+/**
+ * The history table of TIPSA's shipment page, with the sender, recipient and
+ * weight of its general data, and who took the parcel and the note of its
+ * delivery data. Its clock is Madrid's for every agency, Portuguese ones
+ * included. The reference and agency blocks are not read.
+ */
 export function parseTipsaDetail(html: string, raw: string): CarrierResult {
   const number = normalizeTipsaNumber(raw);
   if (/<title>\s*Just a moment|cf-chl-|challenge-platform|Attention Required! \| Cloudflare/i.test(html)) {
@@ -120,15 +120,18 @@ export function parseTipsaDetail(html: string, raw: string): CarrierResult {
     events.push({ time: time.iso, description, ...(location ? { location } : {}), ...(stage ? { stage } : {}) });
   });
   if (!events.length) throw new IndeterminateError(PROVIDER, 'TIPSA shipment history is empty');
-  // General data cells come in label and value pairs. A masked value (with
-  // asterisks, as the page shows private names) is not kept.
+  // The page's data comes in label and value pairs. Names and streets are often
+  // masked with asterisks, and stay as the page shows them.
   const general = (label: string) => {
     const cells = $('div.color-accent').filter((_, cell) => clean($(cell).text(), 40) === label);
-    const text = cells.length === 1 ? clean(cells.first().next('div:not(.color-accent)').text(), 120) : '';
-    return text.includes('*') ? '' : text;
+    const text = cells.length === 1 ? clean(cells.first().next('div:not(.color-accent)').text(), 160) : '';
+    return /[\p{L}\d]/u.test(text) ? text : '';
   };
   const sender = general('Remitente');
   const kilos = general('Kilos');
+  const receiver = general('Destinatario');
+  const address = [general('Dirección Destino'), [general('Código postal'), general('Población Destino')].filter(Boolean).join(' ')]
+    .filter(Boolean).join('\n');
   const weight = /^\d{1,6}(?:[.,]\d{1,3})?$/.test(kilos) ? Number(kilos.replace(',', '.')) : 0;
   // Newest first, as the page lists them; rows of one minute keep the page's order.
   events.sort((left, right) => Date.parse(right.time) - Date.parse(left.time));
@@ -159,6 +162,11 @@ export function parseTipsaDetail(html: string, raw: string): CarrierResult {
   }
   const newest = events[0]!;
   const current = tipsaStatus(loading.has(newest) ? 'REPARTO' : newest.description!);
+  // The delivery data is the newest delivery's: who took the parcel, and the note it was recorded with.
+  const delivery = current?.stage === 'delivered' ? events.find((event) => comparable(event.description!) === 'ENTREGADO') : undefined;
+  const signedBy = delivery ? general('Receptor') : '';
+  const note = delivery ? general('Observaciones') : '';
+  if (delivery && /\p{L}/u.test(note) && comparable(note) !== 'ENTREGADO') delivery.description = `${delivery.description} (${note})`;
   return {
     status: current?.status ?? 'unknown',
     ...(current ? { current_stage: current.stage } : {}),
@@ -166,7 +174,10 @@ export function parseTipsaDetail(html: string, raw: string): CarrierResult {
     last_update: newest.time,
     expected_delivery: null,
     timezone: TIPSA_ZONE,
-    ...(sender ? { sender_name: sender } : {}),
+    ...(sender && !sender.includes('*') ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(signedBy ? { signed_by: signedBy } : {}),
     ...(weight > 0 && weight <= 100_000 ? { weight_kg: weight } : {}),
     events,
   };

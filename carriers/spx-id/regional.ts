@@ -42,15 +42,16 @@ const CODE = /^[A-Z0-9_]{1,16}$/;
 const MAX_ROWS = 1000;
 const MAX_EVENTS = 100;
 // Scans at SPX's warehouses, forwarders, ports, hubs and sorting centres, on
-// the way out and back. Pickups, drop-offs and deliveries name the seller's
-// or the recipient's area, which is not kept. The end of a line haul names the
-// place it left, so it keeps none.
-const FACILITY = /^F(?!580$)(?:[2-5]\d\d|67\d|680)$/;
+// the way out and back, whose coordinates are the facility's. Those of a pickup,
+// a drop-off or a delivery are a person's, and are not read.
+const FACILITY = /^F(?:[2-5]\d\d|67\d|680)$/;
+// The end of a line haul names the place it left, so it keeps none.
+const LINE_HAUL_END = 'F580';
 // Who took the parcel: the clause the Indonesian delivery line ends with, its
 // English form, or the bracketed name the trackers' other wordings put after it.
-const RECEIVER = /[\s,;]*\b(?:diterima oleh|received by|signed by)\b[\s\S]*$/i;
-const NAMED = /\b(delivered)\s*\[[^\]]*\][\s\S]*$/i;
-const DELIVERED = 'F980';
+const RECEIVER = /\b(?:diterima oleh|received by|signed by)\b\s*:?\s*([^\r\n]+?)[\s.]*$/i;
+const NAMED = /\bdelivered\s*\[([^\]]*)\]/i;
+const FAILED = 'F650';
 
 /** The lookup address of a network's tracker. */
 export function spxOrderApi(network: SpxNetwork): string {
@@ -66,9 +67,15 @@ export function normalizeSpxNumber(network: SpxNetwork, raw: string): string {
   return number;
 }
 
-/** A delivery's wording without the name of whoever took the parcel. */
-export function spxDeliveryWording(text: string): string {
-  return clean(clean(text, 1000).replace(RECEIVER, '').replace(NAMED, '$1'), 500).replace(/[\s,;:]+$/, '');
+/** A field that holds a name, which an empty or masked-out one does not. */
+const nameOf = (value: unknown): string => {
+  const name = clean(value, 120);
+  return /\p{L}/u.test(name) ? name : '';
+};
+
+/** Who took the parcel, as a delivery's wording names them. */
+export function spxSigner(wording: string): string {
+  return nameOf(RECEIVER.exec(wording)?.[1] ?? NAMED.exec(wording)?.[1]);
 }
 
 /** An optional text field; anything but a string is a changed reply. */
@@ -86,17 +93,19 @@ function projectRow(network: SpxNetwork, row: Record<string, unknown>): CarrierE
   const code = text(provider, row, 'tracking_code').trim().toUpperCase();
   if (code && !CODE.test(code)) throw new SchemaError(provider, `${provider} returned an invalid tracking code`);
   // A scan without a line of its own keeps its English tracking name.
-  const line = text(provider, row, 'description');
-  const description = (code === DELIVERED ? spxDeliveryWording(line) : clean(line, 500)) || clean(text(provider, row, 'tracking_name'), 200);
-  if (!description) throw new SchemaError(provider, `${provider} returned a scan without wording`);
+  const wording = clean(text(provider, row, 'description'), 500) || clean(text(provider, row, 'tracking_name'), 200);
+  if (!wording) throw new SchemaError(provider, `${provider} returned a scan without wording`);
+  // Why a delivery round failed, when the line does not say it.
+  const reason = code === FAILED ? clean(text(provider, row, 'reason_desc'), 200) : '';
+  const description = reason && !wording.toLowerCase().includes(reason.toLowerCase()) ? `${wording} (${reason})` : wording;
   const clock = row.actual_time;
   const time = typeof clock === 'number' && Number.isSafeInteger(clock) && clock >= 1_000_000_000 && clock < 10_000_000_000
     ? epochSecondsTime(clock)?.iso : undefined;
   if (!time) throw new SchemaError(provider, `${provider} returned an invalid scan time`);
-  const place = FACILITY.test(code) && isRecord(row.current_location) ? row.current_location : null;
+  const place = code !== LINE_HAUL_END && isRecord(row.current_location) ? row.current_location : null;
   const location = place ? clean(text(provider, place, 'location_name'), 120) : '';
-  const point = place && location ? eventPoint(place.lat, place.lng) : null;
-  const staged = network.statuses.classify(code, description);
+  const point = FACILITY.test(code) && place && location ? eventPoint(place.lat, place.lng) : null;
+  const staged = network.statuses.classify(code, wording);
   return {
     time, ...(location ? { location } : {}), ...(point ? { point } : {}), description,
     ...(code ? { provider_code: code } : {}),
@@ -165,12 +174,16 @@ export function parseSpxOrder(network: SpxNetwork, payload: unknown, raw: string
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? staged!.time : undefined;
+  const signer = stage === 'delivered' ? spxSigner(staged!.description!) : '';
+  const receiver = nameOf(tracking.receiver_name);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),
     last_status_text: newest.description!,
     last_update: newest.time!,
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

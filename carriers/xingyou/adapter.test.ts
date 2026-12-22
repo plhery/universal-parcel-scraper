@@ -52,7 +52,8 @@ describe('Xingyou tracking lookup', () => {
     expect(result.events!.at(-1)).toEqual({ local_time: '2026-11-07T10:12:17', description: 'Shipment information received',
       provider_code: 'IR', stage: 'registered', stage_source: 'carrier_map' });
     expect(result.events!.at(-2)).toMatchObject({ provider_code: 'AF', stage: 'accepted', stage_source: 'carrier_map' });
-    expect(JSON.stringify(result)).not.toMatch(/XM1D40M038309|60131/);
+    expect(result.events!.map((event) => event.location)).toContain('FRANKLIN PARK,IL,60131,US');
+    expect(JSON.stringify(result)).not.toMatch(/XM1D40M038309/);
   });
 
   it('keeps the onward number only when it differs from the waybill', () => {
@@ -61,6 +62,16 @@ describe('Xingyou tracking lookup', () => {
     for (const onward of ['', NUMBER, null, 'https://example.invalid/x']) {
       expect(parseXingyou(changed((r) => { r.data[0]!.channel_hawbcode = onward; }), NUMBER).delivery_tracking_number).toBeUndefined();
     }
+  });
+
+  it('names who took a delivered parcel, and nobody for one on its way', () => {
+    const signed = (words: string) => parseXingyou(changed((r) => {
+      Object.assign(r.data[0]!, { signatory_name: 'SAMPLE RECIPIENT' });
+      Object.assign(r.data[0]!.details[0]!, { track_description: words, track_description_en: words, track_code: '' });
+      r.data[0]!.details.length = 1;
+    }), NUMBER);
+    expect(signed('Delivered')).toMatchObject({ current_stage: 'delivered', signed_by: 'SAMPLE RECIPIENT' });
+    expect(signed('Out for Delivery')).not.toHaveProperty('signed_by');
   });
 
   it('reads the unknown answer as not found and anything else as a failure, never as not found', async () => {

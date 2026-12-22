@@ -128,7 +128,8 @@ row as its French, so a row read in two languages keeps one row.
 - The depot tab names the delivering depot ("Etablissement 067") and carries its map marker.
   Rows naming the same depot number ("Agence DPD de Strasbourg (67)") get that marker as
   their `point`: the depot is in Bischheim, 6 km from Strasbourg's centre. Other depots
-  have no point, and the depot's street address is never read.
+  have no point. While the parcel waits at the depot ("disponible au retrait dans votre
+  agence DPD"), the tab's name, street and town are its `pickup_point`.
 - Rows print naive `dd/MM/yyyy` + `HH:mm` in two cells, read in Europe/Paris.
   The planned delivery date is a calendar day, dropped once delivered or in
   exception. When the newest recognized row is the recipient's booking of a new
@@ -155,9 +156,9 @@ row as its French, so a row read in two languages keeps one row.
 
 - DPD France's site terms restrict unapproved automated access. Treat this as
   experimental; a contracted API is the long-term fix.
-- Customer reference, delivery address and proof-of-delivery blocks are never
-  read: the parser visits only timeline rows, labelled detail rows and the depot
-  tab's first line and marker.
+- Customer reference, delivery address and proof-of-delivery blocks are not
+  read: the parser visits only timeline rows, labelled detail rows, the relay tab and
+  the depot tab.
 
 ## Testing
 

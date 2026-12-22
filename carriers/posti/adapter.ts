@@ -69,14 +69,9 @@ function assertGraphql(payload: unknown): asserts payload is Record<string, unkn
   if (payload.errors != null && !Array.isArray(payload.errors)) throw new SchemaError('Posti');
 }
 
-// Pickup point types whose address is a public business's: Posti's lockers and
-// service points. A private locker stands in the recipient's building.
-const PUBLIC_POINTS = new Set(['LOCKER', 'LOCKER_OUTDOOR', 'POSTI_SERVICE_POINT']);
-
 /**
  * The pickup point's name, then its street and "postcode city", as Posti's
- * tracker lays them out. A private locker, or a point of unknown type, keeps
- * only its town after the name: its street could be the recipient's.
+ * tracker lays them out. Without a street or a town, what is given follows the name.
  */
 function pickupPoint(raw: unknown): string | null {
   const point = isRecord(raw) ? raw : {};
@@ -85,7 +80,7 @@ function pickupPoint(raw: unknown): string | null {
   if (!name) return null;
   const street = clean(address.streetAddress, 120);
   const city = clean(address.city, 80);
-  if (street && city && typeof point.type === 'string' && PUBLIC_POINTS.has(point.type)) {
+  if (street && city) {
     return [name, street, [clean(address.postcode, 16), city].filter(Boolean).join(' ')].join('\n');
   }
   return [name, city].filter(Boolean).join('\n');

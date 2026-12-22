@@ -56,10 +56,10 @@
       "history",
       "location",
       "weight",
-      "pickup_point"
+      "pickup_point",
+      "postcodes"
     ],
     "discarded": [
-      "postcodes",
       "delivery_unit_logo"
     ],
     "unavailable": [

@@ -10,6 +10,8 @@ import statuses from './statuses.json' with { type: 'json' };
 // Every waybill, name, town, phone number, secret and time here is invented.
 const NUMBER = 'JX0000000001';
 const PRIVATE = /PRIVATE|SYNTHETIC|\+62|example\.invalid|\.000001/;
+// The sender, the facility's name and phone, the pictures and the coordinates.
+const INTERNAL = /PRIVATE (?:SENDER|SORTER|-)|SYNTHETIC|\+62000000000[234]|example\.invalid|\.00000[12]/;
 
 interface Row { billCode: string; code: number | string; status?: string; customerTracking?: string;
   scanTime: { date: Record<string, number>; time: Record<string, number> }; [field: string]: unknown }
@@ -29,7 +31,7 @@ const instance = (fetcher: typeof fetch) => adapter({
 const replying = (body: string, init?: ResponseInit) => vi.fn<typeof fetch>(async () => new Response(body, init));
 
 describe('J&T Indonesia router reply', () => {
-  it('binds the waybill, keeps newest-first local clocks and who took the parcel, and projects no other personal or internal data', () => {
+  it('binds the waybill, keeps newest-first local clocks, who took the parcel, the courier and the note of a hold, and projects no internal data', () => {
     const result = parseJnt(JSON.parse(wire()), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Package has been delivered to PRIVATE RECIPIENT', last_update: null, last_update_local: '2026-01-04T10:15:00',
@@ -41,12 +43,12 @@ describe('J&T Indonesia router reply', () => {
     ]);
     expect(result.events?.map((event) => event.description)).toEqual([
       'Package has been delivered to PRIVATE RECIPIENT',
-      'Package will be delivered',
-      'Shipment process is being delayed for the reason: Telepon tidak diangkat atau non-aktif',
+      'Package will be delivered to PRIVATE COURIER (+620000000001)',
+      'Shipment process is being delayed for the reason: Telepon tidak diangkat atau non-aktif (PRIVATE NOTE)',
       'Package has been arrived at KOTA TUJUAN Drop Point',
       'Package will be departed to KOTA TUJUAN Drop Point',
       'Package has been arrived at KOTA ASAL Transit Center',
-      'Package has been processed at KOTA ASAL Drop Point',
+      'Package has been processed at KOTA ASAL Drop Point by PRIVATE COURIER',
       'Pick-Up',
     ]);
     expect(result.events?.[0]).toEqual({ local_time: '2026-01-04T10:15:00', description: 'Package has been delivered to PRIVATE RECIPIENT',
@@ -55,7 +57,7 @@ describe('J&T Indonesia router reply', () => {
     expect(result.events?.[4]).not.toHaveProperty('location');
     expect(result.events?.[5]?.location).toBe('KOTA ASAL, PROVINSI ASAL');
     expect(result.events?.every((event) => event.time === undefined && event.point === undefined)).toBe(true);
-    expect(JSON.stringify(result).replaceAll('PRIVATE RECIPIENT', '')).not.toMatch(PRIVATE);
+    expect(JSON.stringify(result)).not.toMatch(INTERNAL);
   });
 
   it('reads data sent as an object as well as inside a string', () => {
@@ -76,46 +78,33 @@ describe('J&T Indonesia router reply', () => {
     expect(result.last_update_local).toBe('2026-01-03T00:29:00');
   });
 
-  it('falls back to the English label for unknown wording and leaves unknown codes to the shared classifier', () => {
+  it('keeps a sentence in other words, and the label of a parcel handed back, whose sentence names the sender', () => {
     const result = parseJnt(edited((payload) => {
       rows(payload)[0]!.code = 999;
       rows(payload)[0]!.status = 'Returned';
       rows(payload)[0]!.customerTracking = 'Package handed back to PRIVATE SENDER at +620000000004';
-      rows(payload)[3]!.customerTracking = 'New wording naming PRIVATE RECIPIENT';
+      rows(payload)[3]!.customerTracking = 'Package left with JANE EXAMPLE at the gate';
+      rows(payload)[4]!.customerTracking = 'See https://example.invalid/PRIVATE.jpg';
     }), NUMBER);
     expect(result).toMatchObject({ status: 'unknown', last_status_text: 'Returned' });
     expect(result.current_stage).toBeUndefined();
     expect(result.events?.[0]).not.toHaveProperty('stage');
     expect(result.events?.[0]).not.toHaveProperty('stage_source');
-    expect(result.events?.[3]?.description).toBe('On Shipping');
-    expect(JSON.stringify(result)).not.toMatch(PRIVATE);
+    expect(result.events?.[3]).toMatchObject({ description: 'Package left with JANE EXAMPLE at the gate', stage: 'in_transit' });
+    expect(result.events?.[4]?.description).toBe('See');
+    expect(JSON.stringify(result)).not.toMatch(INTERNAL);
   });
 
-  it('repeats only the hold reasons read live', () => {
-    for (const reason of ['Hubungi 0812-000-000', 'Kirim ke private@example.invalid', 'Lihat https://example.invalid/x',
-      'Lihat www.example.invalid', 'Penerima PRIVATE RECIPIENT menolak', 'Hubungi kurir di nol delapan satu dua PRIVATE']) {
-      const result = parseJnt(edited((payload) => {
-        rows(payload)[2]!.customerTracking = `Shipment process is being delayed for the reason: ${reason}`;
-      }), NUMBER);
-      expect(result.events?.[2]?.description).toBe('Shipment process is being delayed');
-      expect(JSON.stringify(result.events?.slice(1))).not.toMatch(PRIVATE);
+  it('keeps the reason of a hold in any words', () => {
+    for (const reason of ['Hubungi 0812-000-000', 'Penerima JANE EXAMPLE menolak', 'Telepon tidak diangkat atau non-aktif']) {
+      const held = (remark2?: string) => parseJnt(edited((payload) => {
+        Object.assign(rows(payload)[2]!, { customerTracking: `Shipment process is being delayed for the reason: ${reason}`, remark2 });
+      }), NUMBER).events?.[2];
+      expect(held()).toMatchObject({ description: `Shipment process is being delayed for the reason: ${reason}`, stage: 'exception' });
+      // The note the hold carries follows, once.
+      expect(held('Rumah kosong')?.description).toBe(`Shipment process is being delayed for the reason: ${reason} (Rumah kosong)`);
+      expect(held(reason)?.description).toBe(`Shipment process is being delayed for the reason: ${reason}`);
     }
-  });
-
-  it('gives way to the label when a kept sentence names anything but the scan town and a facility type', () => {
-    const result = parseJnt(edited((payload) => {
-      rows(payload)[3]!.customerTracking = 'Package has been arrived at KOTA TUJUAN Drop Point by PRIVATE COURIER';
-      rows(payload)[4]!.customerTracking = 'Package will be departed to KOTA TUJUAN Drop Point, received by PRIVATE RECIPIENT';
-      rows(payload)[5]!.customerTracking = 'Package has been arrived at PRIVATE 0812000000 Drop Point.';
-      rows(payload)[6]!.customerTracking = 'Package has been processed at www.example.invalid by PRIVATE COURIER';
-    }), NUMBER);
-    expect(result.events?.slice(3, 7).map((event) => event.description)).toEqual(['On Shipping', 'On Shipping', 'On Shipping', 'Pick-Up']);
-    const elsewhere = parseJnt(edited((payload) => {
-      rows(payload)[3]!.customerTracking = 'Package has been arrived at PRIVATE TOWN Drop Point.';
-      rows(payload)[6]!.customerTracking = 'Package has been processed at KOTA ASAL Sorting Desk by PRIVATE COURIER';
-    }), NUMBER);
-    expect([elsewhere.events?.[3]?.description, elsewhere.events?.[6]?.description]).toEqual(['On Shipping', 'Pick-Up']);
-    expect(JSON.stringify([result.events?.slice(1), elsewhere.events?.slice(1)])).not.toMatch(PRIVATE);
   });
 
   it("gives a scan from the router's own system network no place", () => {
@@ -126,7 +115,7 @@ describe('J&T Indonesia router reply', () => {
       Object.assign(rows(payload)[5]!, { scanNetworkCode: 'SYN01', scanNetworkName: 'TC_AUTO' });
     }), NUMBER);
     expect(result.events?.[2]).toEqual({ local_time: '2026-01-03T17:40:05', provider_code: '110', stage: 'exception', stage_source: 'carrier_map',
-      description: 'Shipment process is being delayed for the reason: Pengiriman dihentikan/diterminasi' });
+      description: 'Shipment process is being delayed for the reason: Pengiriman dihentikan/diterminasi (PRIVATE NOTE)' });
     expect(result.events?.[3]).toMatchObject({ description: 'On Shipping', stage: 'in_transit' });
     expect(result.events?.[3]).not.toHaveProperty('location');
     expect(result.events?.[5]).toMatchObject({ description: 'On Shipping', stage: 'in_transit' });

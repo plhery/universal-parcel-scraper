@@ -173,7 +173,7 @@ describe('Ukrposhta status API projection', () => {
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_update: null });
     expect(result.events?.map(event => [event.stage, event.provider_code, event.provider_leg])).toEqual(
       portal.events?.map(event => [event.stage, event.provider_code, event.provider_leg]));
-    expect(result.events?.[0]).toMatchObject({ local_time: '2026-03-29T16:03:37', description: 'Return: Delivered to Sender' });
+    expect(result.events?.[0]).toMatchObject({ local_time: '2026-03-29T16:03:37', description: 'Return: Delivered to Sender (Example reason)' });
     expect(result.events?.every(event => event.local_time && !event.time)).toBe(true);
     expect(JSON.stringify(result)).not.toContain('PRIVATE');
   });
@@ -196,6 +196,24 @@ describe('Ukrposhta status API projection', () => {
     // The delivery back to the sender dates no delivery.
     expect(api).toMatchObject({ current_stage: 'returned' });
     expect(api.delivered_at).toBeUndefined();
+  });
+
+  it('gives a scan its reason and a post office in Ukraine its postcode, and names the town the parcel goes to', () => {
+    const rows = statuses().slice(0, 3);
+    Object.assign(rows[0], { country: 'UKRAINE', index: '01001', eventReason: null });
+    Object.assign(rows[1], { country: 'UKRAINE', index: '00000', eventReason: 'recipient\'s refusal' });
+    Object.assign(rows[2], { country: 'EXAMPLE COUNTRY', index: '01001', eventReason: 'Wrong address' });
+    const result = parseUkrposhtaStatuses(rows, NUMBER);
+    expect(result.events!.map(event => [event.description, event.location, event.stage])).toEqual([
+      ['Return: Departed from the Logistics Center (Wrong address)', 'Example facility, EXAMPLE COUNTRY', 'in_transit'],
+      ['Returned to Sender (Due to Recipient\'s Refusal)', 'Example facility, UKRAINE', 'exception'],
+      ['Created online. Waiting acceptance', 'Example facility, UKRAINE, 01001', 'registered'],
+    ]);
+    expect(result.last_status_text).toBe('Return: Departed from the Logistics Center (Wrong address)');
+    // A return goes elsewhere than the portal's destination.
+    expect(parsed()).not.toHaveProperty('receiver_address');
+    expect(parsed(fixture('delivered'), 'RR000000005UA')).toMatchObject({ receiver_address: 'Example Town',
+      last_status_text: 'Final delivery (Example reason)', current_stage: 'delivered' });
   });
 
   it('keeps the country of an office of exchange and of scans abroad, which the API names "TERMINAL"', () => {

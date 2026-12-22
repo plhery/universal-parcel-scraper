@@ -53,8 +53,8 @@ describe('Shilianxin tracking adapter', () => {
     expect(result).not.toHaveProperty('delivery_tracking_number');
     const events = result.events!;
     expect(events).toHaveLength(24);
-    // USPS's scans keep their wall clock, a midnight one its day alone, and their place without its ZIP code.
-    expect(events[0]).toMatchObject({ local_time: '2025-06-30T16:46:00', location: 'NORTH CANTON, OH', stage: 'delivered' });
+    // USPS's scans keep their wall clock, a midnight one its day alone, and their place with its ZIP code.
+    expect(events[0]).toMatchObject({ local_time: '2025-06-30T16:46:00', location: 'NORTH CANTON, OH, 00000', stage: 'delivered' });
     expect(events[0]).not.toHaveProperty('time');
     expect(events.find(({ description }) => description === 'In Transit to Next Facility')).toMatchObject({ local_time: '2025-06-28' });
     // A row worded in both languages shows its English half, on Beijing's clock to the minute.
@@ -63,7 +63,7 @@ describe('Shilianxin tracking adapter', () => {
     expect(events.find(({ provider_code: code }) => code === 'ARRIVAL'))
       .toMatchObject({ time: '2025-06-12T14:37:43+08:00', location: '深圳', description: 'Arrived at the receiving point', stage: 'accepted' });
     expect(events.at(-1)).toMatchObject({ time: '2025-06-10T19:35:02+08:00', description: 'Shipment information received', stage: 'registered' });
-    expect(JSON.stringify(result)).not.toMatch(/；|00000/);
+    expect(JSON.stringify(result)).not.toMatch(/；/);
     expect(result.planned_events ?? []).toEqual([]);
   });
 

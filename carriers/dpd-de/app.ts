@@ -24,6 +24,9 @@ export const DPD_DE_APP_RAIL: Readonly<Record<string, ClassifiedStatus>> = {
   RETURN_TO_SENDER: { status: 'exception', stage: 'exception' },
 };
 
+// Wording that names who took the parcel.
+const NAMES_TAKER = /\b(?:delivered to|signed (?:for )?by|received by)\b/i;
+
 const affirmative = (value: string) => value === 'true' || value === '1';
 const placeholderDay = (day: string) => day === '2000-01-01' || day === '0001-01-01';
 
@@ -114,6 +117,13 @@ function shopOf(row: XmlNode): { id: string; name: string } | undefined {
   return undefined;
 }
 
+/** Why an attempt failed, as DPD writes it under the scan's additional codes: "Consignee not located, notification has been left". */
+function reasonOf(row: XmlNode): string {
+  const reasons = children(row, 'TrackingScanAdditionalList').flatMap(list => children(list, 'TrackingScanAdditionalType'))
+    .filter(entry => scalar(entry, 'AdditionalCode', 8) !== '999').map(entry => scalar(entry, 'Description', 200).replace(/\.$/, ''));
+  return [...new Set(reasons)].filter(Boolean).join('; ');
+}
+
 /** A field the result can do without: empty, rather than a refused reply, when it is missing, repeated or not text. */
 function spare(node: XmlNode | undefined, name: string, max: number): string {
   const matches = node ? children(node, name) : [];
@@ -149,7 +159,7 @@ export function parseDpdDeApp(data: XmlNode, scans: XmlNode, number: string): { 
   const rows = children(one(scans, 'TrackingScanList'), 'TrackingScan');
   if (rows.length > 500) invalid();
   const events: CarrierEvent[] = [];
-  const seen = new Set<string>();
+  const seen = new Map<string, CarrierEvent>();
   let placed = '';
   // The newest scan's wall clock, as `yyyy.MM.dd HH:mm`.
   let newest = '';
@@ -179,20 +189,19 @@ export function parseDpdDeApp(data: XmlNode, scans: XmlNode, number: string): { 
     const stage = dpdDeAppScanStage(dpdDeScanKey(wording), waited, previous);
     if (stage === 'ready_for_pickup') [shop, waited] = [shopOf(row), true];
     previous = stage ?? previous;
-    // A wording the map does not know that names who took the parcel is described neutrally, so the
-    // shared rules give it no stage the map did not; it keeps its own wording as the original.
-    const named = /\b(?:delivered to|signed (?:for )?by|received by)\b/i.test(wording);
     const event: CarrierEvent = {
       ...(place?.[2] === 'DE' ? { time: clock.iso } : { local_time: clock.iso.slice(0, 19), provider_time_text: `${day} ${time}` }),
       ...(place ? { location: `${place[1]}, ${place[2]}` } : {}),
-      description: named ? 'Delivery update' : wording,
-      ...(named ? { original_description: wording } : {}),
+      description: wording,
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
     };
-    // Reason codes and service descriptions are not projected.
+    // DPD can list one scan twice, its reason on one of them. The scan keeps the reason.
     const identity = JSON.stringify(event);
-    if (seen.has(identity)) continue;
-    seen.add(identity);
+    const listed = seen.get(identity);
+    const reason = stage === 'failed_attempt' ? reasonOf(row) : '';
+    if (reason && (listed ?? event).description === wording) (listed ?? event).description = `${wording} (${reason})`;
+    if (listed) continue;
+    seen.set(identity, event);
     events.push(event);
   }
   if (!events.length) throw new IndeterminateError('DPD Germany', 'DPD Germany returned no parcel scans');
@@ -239,6 +248,11 @@ function reply(
   const deliveredAt = status === 'delivered' ? events.find(event => event.stage === 'delivered')?.time : undefined;
   // The shop holding the parcel, while it waits there.
   const pickup = stage === 'ready_for_pickup' ? shop : undefined;
+  // A wording the map does not know that names who took the parcel is no milestone: the shared rules would read a
+  // delivery in it that the map did not.
+  for (const event of events) {
+    if (!event.stage && NAMES_TAKER.test(event.description ?? '')) Object.assign(event, { stage: 'in_transit', stage_source: 'none' });
+  }
   // The first depot's scan read as DPD taking the parcel over is told in the guest API's words for it,
   // which say what its stage says, where the app's say what its rail says.
   const handedOver = current.stage === 'accepted' && current.description === DPD_DE_APP_DEPOT_SCAN;

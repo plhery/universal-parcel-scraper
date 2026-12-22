@@ -22,7 +22,7 @@ key, cookie, CAPTCHA or browser is needed.
   and the rest keep no stage.
 - Rows a partner abroad writes can come on its clock, which the record does not name, so every row
   keeps its wall clock.
-- The site's page also shows the shipper's reference and who signed; neither is read.
+- The site's page also shows the shipper's reference, which is not read.
 
 ## Limitations
 

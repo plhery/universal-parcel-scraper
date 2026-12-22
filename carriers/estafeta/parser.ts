@@ -14,6 +14,10 @@ export interface EstafetaLookup {
   latestClock: string;
   state: string;
   service?: string;
+  // Who took a delivered parcel.
+  receiver?: string;
+  // The town of the scan the summary dates, with its postcode.
+  place?: { town: string; postcode: string };
   // Set when the guide exists but Estafeta has not yet received the parcel.
   registered?: string;
   // Set when the summary shows the current step in red: the parcel is held back after that step's scan.
@@ -78,7 +82,11 @@ export function parseEstafetaLookup(html: string, rawNumber: string): EstafetaLo
   if (state.length !== 1 || messages.length !== 1 || parts.length < 2) throw new SchemaError('Estafeta', 'Estafeta returned incomplete latest activity');
   // A step at an office links its address, as "Ver Dirección" under "Disponible en Oficina": the link is not the step.
   const step = state.clone(); step.find('a').remove();
+  const received = cards.find('.shipmentInfoDiv p').filter((_, node) => /^Recibió:/.test(clean($(node).text())));
+  const receiver = received.length === 1 ? clean(received.children('.fontBold').text(), 120) : '';
+  const place = /^(\d{5}), (\S.*)$/.exec(parts[2] ?? '');
   return { number, guide, state: clean(step.text(), 200), latestClock: parts[0]!, latestDate: parts[1]!, ...(service ? { service } : {}),
+    ...(/\p{L}/u.test(receiver) ? { receiver } : {}), ...(place ? { place: { postcode: place[1]!, town: place[2]! } } : {}),
     ...(state.is('.fontColorError') ? { held: true as const } : {}) };
 }
 
@@ -174,12 +182,16 @@ export function parseEstafetaHistory(html: string, lookup: EstafetaLookup): Carr
   const later = !matched && !holding && scans[0] !== undefined && ofStep(scans[0]) && summaryStep?.stage === 'in_transit'
     && summaryTime !== undefined && newestTime !== undefined && summaryTime > newestTime;
   if (!matched && !ahead && !later) throw new IndeterminateError('Estafeta', 'Estafeta latest summary does not match its first scan');
-  if (ahead) events.unshift({ local_time: summaryTime, description: lookup.state, stage: summaryStep.stage });
+  const { place } = lookup;
+  if (ahead) events.unshift({ local_time: summaryTime, description: lookup.state, stage: summaryStep.stage, ...(place ? { location: `${place.town}, ${place.postcode}` } : {}) });
+  // The history names the town alone of the scan whose postcode the summary gives.
+  else if (place) for (const event of events) if (event.local_time && event.local_time === summaryTime && event.location === place.town) event.location = `${place.town}, ${place.postcode}`;
   const latest = events[0]!;
   const current = estafetaStatus(String(latest.description));
   const summary = estafetaStatus(lookup.state);
   if ((current?.stage === 'delivered' || summary?.stage === 'delivered') && current?.stage !== summary?.stage) throw new IndeterminateError('Estafeta', 'Estafeta returned inconsistent delivery evidence');
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
     last_status_text: latest.description, last_update: null, last_update_local: latest.local_time ?? null, expected_delivery: null,
-    ...(lookup.service ? { service_name: lookup.service } : {}), ...(lookup.number !== lookup.guide ? { canonical_tracking_number: lookup.guide } : {}), events: events.slice(0, 100) };
+    ...(lookup.service ? { service_name: lookup.service } : {}), ...(lookup.receiver && current?.stage === 'delivered' ? { signed_by: lookup.receiver } : {}),
+    ...(lookup.number !== lookup.guide ? { canonical_tracking_number: lookup.guide } : {}), events: events.slice(0, 100) };
 }

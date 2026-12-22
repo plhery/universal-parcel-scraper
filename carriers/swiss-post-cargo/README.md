@@ -69,8 +69,14 @@ its published source map).
   or `Z` is kept as sent.
 - Not used: scraping the page HTML — it renders client-side, so it would need a
   browser for data the endpoint returns directly.
-- The consignee block and `FullDescription` (internal operational detail) are
-  never read. No proof-of-delivery or document endpoint is called.
+- The consignee block gives the recipient's name and address. Without one, the
+  rows' `GeoLocation` gives the postcode and town the shipment goes to; a row's
+  own `City` is where it was scanned. On a delivered shipment the signature
+  block's name is who signed ([recipient.ts](recipient.ts), shared with
+  PostLogistics). A lookup by reference gives neither, because the consignment
+  it finds can be somebody else's.
+- `FullDescription` (internal operational detail) is never read. No
+  proof-of-delivery or document endpoint is called.
 
 ## Limitations
 

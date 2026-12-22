@@ -44,7 +44,8 @@ describe('GLS Germany', () => {
     const result = await new GLSGermanyTracker().fetch('AB12CD34', '01067');
     expect(result).toMatchObject({ status: 'delivered', timezone: 'Europe/Berlin', expected_delivery: null, canonical_tracking_number: NUMBER });
     expect(result.events?.map((event) => event.stage)).toEqual(['delivered', 'in_transit']);
-    expect(JSON.stringify(result)).not.toContain('PRIVATE');
+    expect(result).toMatchObject({ receiver_name: 'Jane Example', receiver_address: 'Example Street 1\n01067 Example Town', signed_by: 'NEIGHBOUR EXAMPLE' });
+    expect(result.events?.[0]?.location).toBe('Germany Berlin, 01067');
     const detail = new URL(String(fetcher.mock.calls[1]![0]));
     expect(detail.pathname).toContain(`/rstt028/${NUMBER}`);
     expect(detail.searchParams.get('postalCode')).toBe('01067');
@@ -432,6 +433,8 @@ describe('GLS Germany in the reader\'s language', () => {
     // German words the two deliveries apart.
     expect(policy.matches!(scan('Das Paket wurde erfolgreich zugestellt.'), stored)).toBe(false);
     expect(policy.matches!(scan('Le colis est livré.', 'Germany Otherville'), stored)).toBe(false);
+    // The place's postcode, which only one of the two gives, leaves it the same place.
+    expect(policy.matches!(scan('Le colis est livré.', 'Germany Sampletown, 99999'), stored)).toBe(true);
     expect(policy.matches!(scan('Le colis est livré.', 'Germany Sampletown', '3.0'), { ...stored, providerCode: '4.0' })).toBe(false);
     expect(policy.matches!(scan('Le colis est livré.', 'Germany Sampletown', '3.0'), stored)).toBe(true);
     expect(policy.matches!(scan('Paczka doręczona'), scan('Le colis est livré.'))).toBe(true);

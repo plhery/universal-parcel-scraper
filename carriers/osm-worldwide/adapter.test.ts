@@ -54,29 +54,29 @@ describe('OSM Worldwide tracking adapter', () => {
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Package delivered', last_update: null, last_update_local: '2026-03-12T14:07:21', expected_delivery: null,
       events: [
-        { local_time: '2026-03-12T14:07:21', description: 'Package delivered', location: 'RIVERTON, WA, US', provider_code: 'OSM01',
+        { local_time: '2026-03-12T14:07:21', description: 'Package delivered', location: 'RIVERTON, WA, US, 00009', provider_code: 'OSM01',
           stage: 'delivered', stage_source: 'carrier_map' },
-        { local_time: '2026-03-12T07:48:05', description: 'Package left courier partner and is on its way', location: 'RIVERTON, WA, US',
+        { local_time: '2026-03-12T07:48:05', description: 'Package left courier partner and is on its way', location: 'RIVERTON, WA, US, 00009',
           provider_code: 'OSM13', stage: 'in_transit', stage_source: 'carrier_map' },
-        { local_time: '2026-03-10T08:16:44', description: 'Package left courier partner and is on its way', location: 'RIVERTON, WA, US',
+        { local_time: '2026-03-10T08:16:44', description: 'Package left courier partner and is on its way', location: 'RIVERTON, WA, US, 00009',
           provider_code: 'OSM13', stage: 'in_transit', stage_source: 'carrier_map' },
-        { local_time: '2026-03-09T17:20:00', description: 'Departed OSM facility', location: 'MESA VERDE, NV, US', provider_code: 'OSM05',
+        { local_time: '2026-03-09T17:20:00', description: 'Departed OSM facility', location: 'MESA VERDE, NV, US, 00008', provider_code: 'OSM05',
           stage: 'in_transit', stage_source: 'carrier_map' },
-        { local_time: '2026-03-09T15:02:37', description: 'Package arrived at courier partner', location: 'LAKEVIEW, IL, US', provider_code: 'OSM06',
+        { local_time: '2026-03-09T15:02:37', description: 'Package arrived at courier partner', location: 'LAKEVIEW, IL, US, 00007', provider_code: 'OSM06',
           stage: 'in_transit', stage_source: 'carrier_map' },
-        { local_time: '2026-03-09T06:41:00', description: 'Arrived at OSM facility', location: 'MESA VERDE, NV, US', provider_code: 'OSM04',
+        { local_time: '2026-03-09T06:41:00', description: 'Arrived at OSM facility', location: 'MESA VERDE, NV, US, 00008', provider_code: 'OSM04',
           stage: 'in_transit', stage_source: 'carrier_map' },
-        { local_time: '2026-03-07T23:55:00', description: 'Departed OSM facility', location: 'OAK HOLLOW, IL, US', provider_code: 'OSM05',
+        { local_time: '2026-03-07T23:55:00', description: 'Departed OSM facility', location: 'OAK HOLLOW, IL, US, 00006', provider_code: 'OSM05',
           stage: 'in_transit', stage_source: 'carrier_map' },
-        { local_time: '2026-03-07T19:12:00', description: 'Arrived at OSM facility', location: 'OAK HOLLOW, IL, US', provider_code: 'OSM04',
+        { local_time: '2026-03-07T19:12:00', description: 'Arrived at OSM facility', location: 'OAK HOLLOW, IL, US, 00006', provider_code: 'OSM04',
           stage: 'in_transit', stage_source: 'carrier_map' },
         { local_time: '2026-03-06T03:30:00', description: 'Shipping label created - OSM awaiting item', provider_code: 'OSM02',
           stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    // Postcodes, scan ids and the shipper's package reference stay behind; an OSM id names no partner.
+    // Scan ids and the shipper's package reference stay behind; an OSM id names no partner.
     const text = JSON.stringify(result);
-    for (const value of ['00009', '00006', '00000000-0000', 'SHOP-ORDER-0001']) expect(text, value).not.toContain(value);
+    for (const value of ['00000000-0000', 'SHOP-ORDER-0001']) expect(text, value).not.toContain(value);
   });
 
   it('names USPS as the delivery carrier of a USPS barcode and keeps the expected day until the delivery', () => {
@@ -104,9 +104,9 @@ describe('OSM Worldwide tracking adapter', () => {
       last_status_text: 'Delivery attempted - no access to delivery location', expected_delivery: null });
     expect(result.delivery_carrier).toBeUndefined();
     expect(result.events).toEqual([
-      { local_time: '2026-05-20T18:31:09', description: 'Delivery attempted - no access to delivery location', location: 'RIVERTON, WA, US',
+      { local_time: '2026-05-20T18:31:09', description: 'Delivery attempted - no access to delivery location', location: 'RIVERTON, WA, US, 00009',
         provider_code: 'OSM99', stage: 'failed_attempt', stage_source: 'carrier_map' },
-      { local_time: '2026-05-20T08:02:51', description: 'Out for delivery with courier partner', location: 'RIVERTON, WA, US',
+      { local_time: '2026-05-20T08:02:51', description: 'Out for delivery with courier partner', location: 'RIVERTON, WA, US, 00009',
         provider_code: 'OSM98', stage: 'out_for_delivery', stage_source: 'carrier_map' },
       // OSM's FAQ: the label upload, not a pickup.
       { local_time: '2026-05-17T11:00:00', description: 'Picked Up by Shipping Partner', stage: 'registered', stage_source: 'carrier_map' },
@@ -121,19 +121,19 @@ describe('OSM Worldwide tracking adapter', () => {
     // Wording nobody knows keeps no stage, and the next staged scan decides.
     const unknown = parseOsmWorldwide(newestWith('attempted', { eventCode: 'OSM97', instructionsNeeded: false, description: 'Synthetic note' }), PACKAGE);
     expect(unknown).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Synthetic note' });
-    expect(unknown.events![0]).toEqual({ local_time: '2026-05-20T18:31:09', description: 'Synthetic note', location: 'RIVERTON, WA, US', provider_code: 'OSM97' });
+    expect(unknown.events![0]).toEqual({ local_time: '2026-05-20T18:31:09', description: 'Synthetic note', location: 'RIVERTON, WA, US, 00009', provider_code: 'OSM97' });
     const none = fixture('attempted');
     none[0].history = [{ ...none[0].history[0], eventCode: 'OSM97', instructionsNeeded: false, description: 'Synthetic note' }];
     expect(parseOsmWorldwide(none, PACKAGE)).toMatchObject({ status: 'unknown', last_status_text: 'Synthetic note' });
     expect(parseOsmWorldwide(none, PACKAGE).current_stage).toBeUndefined();
   });
 
-  it('keeps an instant only when the scan carries an offset, and leaves a place part with digits out', () => {
+  it('keeps an instant only when the scan carries an offset, and a place part with digits', () => {
     const payload = newestWith('attempted', { datetime: '2026-05-20T18:31:09.250Z', city: '12 SAMPLE ST', state: 'WA', country: '' });
     const result = parseOsmWorldwide(payload, PACKAGE);
     expect(result).toMatchObject({ last_update: '2026-05-20T18:31:09.250Z' });
     expect(result.last_update_local).toBeUndefined();
-    expect(result.events![0]).toMatchObject({ time: '2026-05-20T18:31:09.250Z', location: 'WA' });
+    expect(result.events![0]).toMatchObject({ time: '2026-05-20T18:31:09.250Z', location: '12 SAMPLE ST, WA, 00009' });
     expect(result.events![0]!.local_time).toBeUndefined();
   });
 

@@ -318,11 +318,11 @@ describe('DHL public tracking normalization', () => {
     expect(read(false)).toEqual(['out_for_delivery', 'in_transit', 'in_transit', 'exception', 'ready_for_pickup', 'in_transit', 'accepted']);
   });
 
-  it('keeps the correct event order, stages and dates without private recipient data', () => {
+  it('keeps the correct event order, stages and dates, and names the recipient', () => {
     const result = parseDHLTrackingResponse(shipment(), NUMBER);
     expect(result).toMatchObject({
       status: 'in_transit', current_stage: 'in_transit', timezone: 'Europe/Berlin',
-      last_update: '2026-08-10T18:30:00+02:00', expected_delivery: '2026-08-12',
+      last_update: '2026-08-10T18:30:00+02:00', expected_delivery: '2026-08-12', receiver_name: 'Jane Example',
       events: [
         { stage: 'in_transit', location: 'Germany', time: '2026-08-10T18:30:00+02:00' },
         { stage: 'registered', time: '2026-08-09T20:00:00+02:00' },
@@ -696,10 +696,9 @@ describe('DHL public tracking normalization', () => {
     ['United Kingdom', { destination_country: 'GB' }],
     ['Greece', { destination_country: 'GR' }],
     ['Example Federation', { destination_country_name: 'Example Federation' }],
-  ])('reads the destination country %s and no more of the address', (zielland, expected) => {
+  ])('reads the destination country %s', (zielland, expected) => {
     const result = parseDHLTrackingResponse(shipment({ zielland }), NUMBER);
     expect(result).toMatchObject(expected);
-    expect(JSON.stringify(result)).not.toContain('Private');
   });
 
   // ARCHITECTURE: an S10 item that names no partner is proposed to its

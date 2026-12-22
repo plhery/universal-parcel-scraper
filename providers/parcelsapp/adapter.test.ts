@@ -1849,7 +1849,7 @@ describe('ParcelsApp result parsing', () => {
       { date: '2026-11-10T11:52:48Z', status: 'Customs clearance completed', carrier: 0 },
     ] }, number, identity(), 'Asia/Shanghai');
     expect(result.events?.map((scan) => [scan.time, scan.description, scan.location, scan.time_zone, scan.time_zone_basis])).toEqual([
-      ['2026-11-17T16:09:00.000Z', 'Out for Delivery', 'EXAMPLE CITY, NY', 'America/New_York', 'place'],
+      ['2026-11-17T16:09:00.000Z', 'Out for Delivery', 'EXAMPLE CITY, NY, 10001', 'America/New_York', 'place'],
       ['2026-11-10T03:52:48.000Z', 'Customs clearance completed', undefined, 'Asia/Shanghai', 'carrier']]);
   });
 

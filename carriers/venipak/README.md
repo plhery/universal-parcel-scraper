@@ -33,11 +33,12 @@ tracking page calls.
 - The page marks each scan with a number that picks its icon. The numbers group statuses (2 is
   both a parcel still at the sender and one out for delivery), so stages come from the wording.
 - Times are Baltic wall clocks without an offset and are kept as local times.
-- A scan's text names its place after the wording. Only a terminal written in capitals and a
-  Venipak locker or pickup point are kept; anything else could be an address. The locker or
-  point a parcel was delivered to is its pickup point while it waits there and once it is
-  collected. Scan coordinates are not read: they can locate the recipient. The page's
-  postcode check is not used.
+- A scan's text names its place after the wording: a terminal in capitals, a Venipak locker or
+  pickup point, or an address. An address on a parcel out for delivery or delivered is the
+  recipient's, so it is `receiver_address` too; one on a scan at the sender's is not read. The
+  locker or point a parcel was delivered to is its pickup point while it waits there and once it
+  is collected. Scan coordinates are not read: they can locate the recipient. The page's postcode
+  check is not used.
 - The tracker refuses lower case, so the number is sent in capitals.
 - Cloudflare answers a burst of lookups with HTTP 429, which is `rate_limited`.
 - Other anonymous services were not used. `tracking.venipak.com/api/v1/events?pack_no={number}`

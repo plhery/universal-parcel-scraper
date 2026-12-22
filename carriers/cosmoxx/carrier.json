@@ -49,12 +49,12 @@
       "history",
       "location",
       "destination_country",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "signatory"
     ],
     "discarded": [
       "weight",
-      "customer_reference",
-      "signatory"
+      "customer_reference"
     ],
     "unavailable": [
       "eta",

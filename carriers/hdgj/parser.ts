@@ -12,7 +12,7 @@ const COUNTRY_LEAD = /^([A-Z]{2})\s*,\s*(\S[\s\S]*)$/;
 /**
  * A row that leads with its country's code and has no place of its own is placed in that country.
  * A row copied from USPS is cut as Kun Express cuts its copies: USPS's explanation after an arrow
- * and the place's ZIP code go.
+ * goes.
  */
 export function splitHdgjRow(content: string, location: string): { content: string; location: string } {
   const lead = location.trim() ? null : COUNTRY_LEAD.exec(content.trim());

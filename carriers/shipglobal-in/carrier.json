@@ -54,11 +54,11 @@
       "location",
       "destination_country",
       "delivery_tracking_number",
-      "provider_code"
+      "provider_code",
+      "recipient_name"
     ],
     "discarded": [
       "sender_name",
-      "recipient_name",
       "postcode",
       "delivery_partner",
       "tracking_url"

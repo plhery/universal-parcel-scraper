@@ -44,10 +44,10 @@ for the other three.
   (`exception`).
 - Scan stamps always carry an offset and are normalized to UTC. The local time helper stays
   because `explicitOffsetTime` in `core/time` preserves the source offset instead.
-- `events[].location` is always empty: the only location-shaped fields (including
-  `agency_location`) repeat an address, not a depot. The recipient's name (`customer_name`)
-  and the pickup code are read; the sender, references, merchandise and appointment tokens are
-  not.
+- `events[].location` is always empty: the only location-shaped field, `agency_location`,
+  repeats the delivery address, not a depot, so the newest scan's is the recipient's address. The
+  recipient's name (`customer_name`) and the pickup code are read; the sender, references,
+  merchandise and appointment tokens are not.
 
 ## Limitations
 

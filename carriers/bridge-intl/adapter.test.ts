@@ -54,12 +54,12 @@ describe('Bridge Intl tracking adapter', () => {
 });
 
 describe('Bridge Intl replies', () => {
-  it('reads the sample: its rows by day, its weight and the Chinese courier that takes it on', () => {
+  it('reads the sample: its rows by day, the recipient\'s address, its weight and the Chinese courier that takes it on', () => {
     const row = (local_time: string, description: string, stage: string) => ({ local_time, description, stage, stage_source: 'carrier_map' });
     expect(parseBridge(fixture('customs'), SAMPLE)).toEqual({
       status: 'in_transit', current_stage: 'customs', current_stage_source: 'carrier_map',
       last_status_text: '您的包裹已经到达中国，进入核对，正在清关', last_update: null, last_update_local: '2021-03-19', expected_delivery: null,
-      weight_kg: 1.8, origin_country: 'AU', destination_country: 'CN', delivery_tracking_number: '9975674610015',
+      receiver_address: '江苏省苏州市', weight_kg: 1.8, origin_country: 'AU', destination_country: 'CN', delivery_tracking_number: '9975674610015',
       events: [
         // The batch code the page hides in white is not part of the text.
         row('2021-03-19', '您的包裹已经到达中国，进入核对，正在清关', 'customs'),
@@ -80,6 +80,8 @@ describe('Bridge Intl replies', () => {
     });
     expect(parseBridge(bare, SAMPLE)).not.toHaveProperty('delivery_tracking_number');
     expect(() => parseBridge(bare.replace('订单已生成', '新状态'), SAMPLE)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
+    expect(parseBridge(bare.replace('江苏省苏州市', '江苏省苏州市示例路1号 215000'), SAMPLE)).toMatchObject({ receiver_address: '江苏省苏州市示例路1号 215000' });
+    expect(parseBridge(bare.replace('江苏省苏州市', '-'), SAMPLE)).not.toHaveProperty('receiver_address');
   });
 
   it('rejects a reply for another order and malformed rows', () => {

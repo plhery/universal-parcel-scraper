@@ -7,7 +7,7 @@ import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js'
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { normalizeYfhexNumber, parseYfhexReply, PROVIDER, YFHEX_MAX_BYTES } from './parser.js';
 
-export { normalizeYfhexNumber, parseYfhexReply, yfhexWording } from './parser.js';
+export { normalizeYfhexNumber, parseYfhexReply, yfhexSentence, yfhexWording } from './parser.js';
 export { yfhexCode, yfhexStage } from './status.js';
 
 const SITE = 'https://www.yfhex.com';

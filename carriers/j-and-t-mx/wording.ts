@@ -20,14 +20,14 @@ export function jAndTMxPlace(...named: (string | undefined)[]): string {
   return place && !PHONE.test(place) ? place : '';
 }
 
-/** A phone set apart where the hub usually is: whose it is, the sentence does not say. */
-const LEADING_PHONE = /^\s*(?:【[+\d\s().-]{7,30}】|\[[+\d\s().-]{7,30}\])\s*/u;
+/** What the tracker sets apart at the head of a sentence, once or twice: the hub, or a phone it does not say the owner of. */
+const HEADS = /^\s*(?:(?:【[^【】]{1,100}】|\[[^[\]]{1,100}\])\s*)+/u;
 /** Who took the parcel, in brackets the tracker leaves empty when it has no name. */
 const SIGNER = /(?:recibió el envío|Received by)\s*【([^【】]{1,100})】/iu;
 
-/** A scan's sentence as the tracker writes it, without a phone at its head or brackets left empty. */
+/** A scan's sentence as the tracker writes it, without what is set apart at its head or brackets left empty. */
 export function jAndTMxSentence(sentence: unknown): string {
-  return textFromHtml(typeof sentence === 'string' ? sentence.replace(LEADING_PHONE, '').replace(/【\s*】/gu, '') : '', 500);
+  return textFromHtml(typeof sentence === 'string' ? sentence.replace(HEADS, '').replace(/【\s*】/gu, '') : '', 500);
 }
 
 /** The name a delivery's sentence gives of who took the parcel, or nothing. */

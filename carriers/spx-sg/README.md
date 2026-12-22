@@ -30,9 +30,9 @@ cover Shopee's networks in other countries.
   too. A pickup that collected nothing, import clearance, the arrival at the last-mile hub and
   a return's way back are kept: no row the page shows stands for them, and a return's first
   shown row comes days after the parcel turned back. Repeated rows are left out.
-- Scans at SPX's warehouses, forwarders, ports and sorting centres keep the place and
-  coordinates the reply gives; facility addresses are not kept. Pickups, deliveries and the
-  hand-over to the local partner keep none.
+- Scans keep the place the reply gives. Only scans at SPX's warehouses, forwarders, ports and
+  sorting centres keep its coordinates: a pickup's or a delivery's are a person's. Facility
+  addresses are not kept.
 - Tracking codes give the stages, the same ones as at the sister networks.
 
 ## Limitations

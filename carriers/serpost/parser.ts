@@ -27,8 +27,9 @@ const BLOCK = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Web P
 const ADMITTED = /^ENV[ÍI]O ADMITIDO EN (.+)$/u;
 // "ENVÍO LLEGÓ A LA ADMINISTRACION POSTAL JESUS MARIA Av. ...": the office that received it, then its address.
 const ARRIVED = /^(ENV[ÍI]O LLEG[ÓO] A(?: LA| EL)?) (?!SERPOST\b)(.+)$/u;
-// The office's invitation to collect the item there instead, with its WhatsApp number.
+// The office's invitation to collect the item there instead, with its WhatsApp number or without one.
 const COLLECT = /\s+Y SI PREFIERES RECOGERLO\b.*$/u;
+const COLLECT_UNNUMBERED = /\s+Y SI PREFIERES RECOGERLO\b\D*$/u;
 // The office on a map, as the page's "Ver oficina" link opens it: "...!2d<longitude>!3d<latitude>...".
 const MAP = /^https:\/\/www\.google\.com\/maps\/embed\?pb=\S*?!2d(-?\d{1,3}\.\d+)!3d(-?\d{1,2}\.\d+)/;
 // Serpost delivers in Peru: a point outside it is not the office's.
@@ -94,14 +95,19 @@ function office(words: string): string {
   return name.join(' ').replace(/[\s,.;:-]+$/, '');
 }
 
-/** The scan's wording without the office's contact details, and the office it names. */
-function wordingOf(event: string): { description: string; location: string } {
+/**
+ * The scan's wording, without an invitation to write to no number, and the
+ * office it names, with the address that follows the name of one that
+ * received the item.
+ */
+function wordingOf(event: string): { description: string; location: string; address: string } {
+  const description = event.replace(COLLECT_UNNUMBERED, '');
   const wording = event.replace(COLLECT, '');
   const admitted = ADMITTED.exec(wording);
-  if (admitted) return { description: wording, location: office(admitted[1]!) };
-  const arrived = ARRIVED.exec(wording);
-  const place = arrived ? office(arrived[2]!) : '';
-  return place ? { description: `${arrived![1]} ${place}`, location: place } : { description: wording, location: '' };
+  if (admitted) return { description, location: office(admitted[1]!), address: '' };
+  const arrived = ARRIVED.exec(wording)?.[2] ?? '';
+  const location = office(arrived);
+  return { description, location, address: location ? arrived.slice(location.length).replace(/^[\s,.;:-]+/, '') : '' };
 }
 
 /** The office on the map the row links, if it is one in Peru. */
@@ -112,7 +118,7 @@ function pointOf(note: string): EventPoint | null {
     && point.longitude >= PERU.west && point.longitude <= PERU.east ? point : null;
 }
 
-interface Scan { event: CarrierEvent; index: number }
+interface Scan { event: CarrierEvent; address: string; index: number }
 
 /**
  * One row: `fecha`, the scan's `evento`, a `codigo` from one of Serpost's two
@@ -121,7 +127,7 @@ interface Scan { event: CarrierEvent; index: number }
  */
 function scanOf(row: unknown, index: number): Scan {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Serpost returned an invalid scan');
-  const { description, location } = wordingOf(text(row, 'evento', 300));
+  const { description, location, address } = wordingOf(text(row, 'evento', 500));
   if (!description) throw new SchemaError(PROVIDER, 'Serpost returned a scan without wording');
   const time = instant(text(row, 'fecha', 32));
   const code = text(row, 'codigo', 16);
@@ -136,7 +142,7 @@ function scanOf(row: unknown, index: number): Scan {
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     ...(point ? { point } : {}),
   };
-  return { event, index };
+  return { event, address, index };
 }
 
 /**
@@ -169,6 +175,8 @@ export function parseSerpost(payload: unknown, rawNumber: string): CarrierResult
   const latest = events[0]!;
   const current = events.find(event => event.stage);
   const stage = current?.stage as Stage | undefined;
+  // An item held for collection waits at the office that received it last.
+  const held = stage === 'ready_for_pickup' ? scans.find(({ address }) => address) : undefined;
   // Serpost hands items over in Peru only.
   const delivering = events.some(event => ['out_for_delivery', 'ready_for_pickup', 'failed_attempt', 'delivered'].includes(event.stage ?? ''));
   return {
@@ -178,6 +186,7 @@ export function parseSerpost(payload: unknown, rawNumber: string): CarrierResult
     last_update: latest.time!,
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: current!.time! } : {}),
+    ...(held ? { pickup_point: `${held.event.location}\n${held.address}` } : {}),
     ...(delivering ? { destination_country: 'PE' } : {}),
     events,
   };

@@ -2,7 +2,7 @@
 
 The `.html` files follow the order's page, `GetWixOrderTrackingDetails`, trimmed to its header,
 its order panel and the script that holds the number and `historyTrans`, newest first. The
-panel keeps the fields the adapter must leave out: the destination with its postcode, the POMS
+panel keeps the destination with its ZIP code and the fields the adapter must leave out: the POMS
 number, the client references, the item count and the volume.
 
 `in-transit.html` is an order at the receiving hub, with a paperwork row and pickup rows that

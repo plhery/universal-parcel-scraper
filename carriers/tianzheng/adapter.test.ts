@@ -66,12 +66,12 @@ describe('Tianzheng International Freight tracking lookup', () => {
     }
   });
 
-  it("never lets the customer's reference, the corporate waybill, the weight or a courier's contact reach the result", () => {
+  it("keeps a courier's contact in the row, but not the customer's reference, the corporate waybill or the weight", () => {
     const result = parseTianzheng(record((body) => body.replace('refernum="0000000000000000"', 'refernum="ORDERREF0000000001"')
       .replace('corpbillid="EYT0000000000SZ"', 'corpbillid="CORPBILL000000001"').replace('rweight="4.000"', 'rweight="9.876"')
       .replace('place="PL" intro="Item was released from customs."', 'place="PL" intro="Out for delivery, 派送员：Synthetic Courier，电话 13800000000"')), NUMBER);
-    expect(result.events![0]).toMatchObject({ description: 'Out for delivery', stage: 'out_for_delivery' });
-    expect(JSON.stringify(result)).not.toMatch(/ORDERREF|CORPBILL|9\.876|Synthetic Courier|13800000000|tablechanneltransid/);
+    expect(result.events![0]).toMatchObject({ description: 'Out for delivery, 派送员：Synthetic Courier，电话 13800000000', stage: 'out_for_delivery' });
+    expect(JSON.stringify(result)).not.toMatch(/ORDERREF|CORPBILL|9\.876|tablechanneltransid/);
   });
 
   it('names DPD UK only for a DPD UK parcel number under its tracking page', () => {

@@ -39,18 +39,20 @@ with the delivery postcode.
   locker bookings, a locker's message, the label's payment and GLS's message to the recipient.
 - The delivery window has offsets on the delivery day and is a wall clock before it. A single
   time at midnight is the expected day.
-- The ParcelShop or locker the parcel was left at is the pickup point. The reply also gives the
-  sender, the recipient's name and address, the parcel's dimensions and the delivery's
-  coordinates, which are not kept.
+- The ParcelShop or locker the parcel was left at is the pickup point.
 - While a parcel waits at a ParcelShop the reply gives the time left to collect it, not a date. That
   time is added to the clock of the lookup, and only the day is kept as the pickup deadline.
+- The recipient's address is their own, also when the parcel goes to a ParcelShop or a locker. The
+  reply leaves the name empty there: it comes from the driver's delivery list, or from a locker's
+  address. `signedBy` gives who signed. The sender, the parcel's dimensions and the delivery's
+  coordinates are not kept.
 
 ## Limitations
 
 - An expired parcel cannot be told from a wrong postcode. GLS drops a parcel some months after
   its delivery.
 - Scans in Finland or the Baltic states are read on Amsterdam's clock too.
-- No signature or proof of delivery.
+- No signature image or proof of delivery.
 
 ## Numbers
 

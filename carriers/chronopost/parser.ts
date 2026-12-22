@@ -132,6 +132,14 @@ function relayPoint(point: string): string {
     ? `${name}\n${street}\n${postcode} ${city}` : name;
 }
 
+/** The recipient's delivery point, in the same layout: its name, street, then postcode and town, or the parts it has. */
+function deliveryAddress(point: string): string {
+  const parts = point.split(' - ').map(part => clean(part, 200)).filter(Boolean);
+  if (parts.length < 2) return '';
+  const lines = relayPoint(point);
+  return lines.includes('\n') ? lines : parts.join(', ');
+}
+
 /**
  * Geopost's form of the skybill itself: its letters and nine digits, a service code and a
  * check character. It names no other network's parcel, unlike the reference of a partner abroad.
@@ -168,8 +176,8 @@ const SAME_ATTEMPT_MS = 30 * 60_000;
 const AHEAD_MS = 15 * 60_000;
 
 /**
- * Keep operational places, never the delivery-point address or shop contact block,
- * nor an office label that names a service ("Web Services", "Service d'avisage").
+ * A scan's operational place: its town and country, or its office. The contact block after a shop's town and
+ * an office label that names a service ("Web Services", "Service d'avisage") are no place.
  */
 function location(office: string, place: string): string {
   if (/^[\p{L}\p{M} .,'’()-]{1,100} - [A-Z]{2}(?: \(depot \d{1,6}\))?$/u.test(place)) return place;
@@ -218,6 +226,7 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
     let collection = '';
     let point = '';
     let relay = '';
+    const notes = new Set<string>();
     for (const extra of extras) {
       const name = scalar(extra, 'name');
       const value = scalar(extra, 'value');
@@ -228,6 +237,7 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
       // How the parcel is collected, or the reference of the relay the scan was made at.
       if (name === 'Type de retrait' || name === 'Point de proximité') collection ||= value;
       if (name === 'Point de retrait') relay = value;
+      if (name === 'Commentaire' || name === 'Motif') notes.add(clean(value, 300));
       if (name === 'Numéro partenaire') {
         const match = /^(?:GEO\/)?([A-Z0-9]{4,40})$/.exec(value.toUpperCase());
         if (match && !ownReference(match[1]!, requested)) {
@@ -236,7 +246,6 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
         }
       }
       if (name === 'Point de livraison') {
-        // Only the terminal country and a pickup point are projected.
         point = value;
         const country = countryCode(/ - ([A-Z]{2})$/.exec(value)?.[1]);
         if (country) destinations.add(country);
@@ -255,7 +264,10 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
       appointment: start === undefined && end === undefined ? undefined : appointmentWindow(start ?? '', end ?? ''),
       dropOff: isPickupDropOff(code, description), returnStart: isReturnToSender(code, description),
       otherPoint: isOtherPickupPoint(code, description),
-      // A delivery point is a relay only when the scan names how it is collected or the relay's reference.
+      comment: [...notes].filter(note => note && !description.toLowerCase().includes(note.toLowerCase())).join(', '),
+      // A delivery point is a relay only when the scan names how it is collected or the relay's reference. Another
+      // is where the parcel is delivered.
+      address: collection ? '' : deliveryAddress(point),
       pickup: relay ? relayPoint(relay) : collection && point ? relayPoint(point) : '' };
   });
   // A row dated after the read, such as the sender's announcement dated at the drop-off it plans, is no scan: it is
@@ -342,8 +354,16 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
   });
   // A failed attempt can come twice at one second, bare and with its reason after " : ": the
   // reason's line stays.
-  const events = withoutShortenedScans(shown.reverse().map(scan => scan.event), ' : ').slice(0, 100);
+  const comments = new Map(shown.map(scan => [scan.event, scan.comment]));
+  const events = withoutShortenedScans(shown.reverse().map(scan => scan.event), ' : ').slice(0, 100).map((event) => {
+    // Chronopost's comment or reason follows its label.
+    const comment = comments.get(event);
+    return comment ? { ...event, description: `${event.description} (${comment})` } : event;
+  });
   const latest = events[0]!;
+  // The newest address that is no relay's.
+  const relays = new Set(read.map(scan => scan.pickup));
+  const address = [...read].reverse().map(scan => scan.address).find(value => value && !relays.has(value));
   const reference = references.size === 1 ? [...references][0] : undefined;
   const destination = destinations.size === 1 ? [...destinations][0] : undefined;
   // The typed Geopost reference and a destination whose DPD network delivers
@@ -360,6 +380,7 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
     ...(returning || ['delivered', 'returned', 'ready_for_pickup'].includes(stage) || !promised ? { expected_delivery: null } : promised),
     ...(stage === 'delivered' && deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
+    ...(address ? { receiver_address: address } : {}),
     ...(reference ? { delivery_tracking_number: reference } : {}),
     ...(partner ? { delivery_carrier: partner } : !reference && isAnotherPostItemAtChronopost(requested) ? { delivery_carrier: 'la-poste' } : {}),
     ...(destination ? { destination_country: destination } : {}),

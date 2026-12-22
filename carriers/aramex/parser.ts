@@ -87,16 +87,19 @@ export function parseAramex(html: string, number: string): CarrierResult {
   const service = detail($, 'Shipment Type');
   // The weight covers the whole shipment, so it is read only for a single item.
   const weight = detail($, 'Number of Items') === '1' ? weightKg(detail($, 'Weight')) : null;
-  // The progress rail names the destination's country and city; only the country is kept.
+  // The progress rail names the destination's country and city.
   const destinations = $('.dest-info .country');
   const destination = destinations.length === 1 ? clean(destinations.text(), 80) : '';
   const code = destination ? countryCode(destination) : null;
+  const towns = $('.dest-info .city');
+  const town = towns.length === 1 ? clean(towns.text(), 120) : '';
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: latest.description, last_update: null, last_update_local: latest.local_time ?? null,
     expected_delivery: null,
     ...(service ? { service_name: service } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),
     ...(code ? { destination_country: code } : destination ? { destination_country_name: destination } : {}),
+    ...(town ? { receiver_address: town } : {}),
     events: events.slice(0, 100) };
 }
 

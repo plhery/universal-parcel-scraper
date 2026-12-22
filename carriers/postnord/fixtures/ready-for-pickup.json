@@ -4,7 +4,7 @@
   "showSplitShipmentOverview": false,
   "serviceName": "Parcel",
   "serviceCode": "19",
-  "receiver": { "address": { "name": "Private Recipient", "street": "Example Private Address", "postCode": "99999", "city": "Private Town", "countryCode": "SE" } },
+  "receiver": { "address": { "name": "Jane Example", "street": "Example Street 1", "postCode": "99999", "city": "Example City", "countryCode": "SE" } },
   "sender": { "name": "Example Shop AB" },
   "servicePoint": {
     "name": "Example Service Point",

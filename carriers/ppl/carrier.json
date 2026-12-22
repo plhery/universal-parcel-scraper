@@ -61,13 +61,13 @@
       "eta",
       "weight",
       "delivered_at",
-      "pickup_point"
+      "pickup_point",
+      "pickup_point_address"
     ],
     "discarded": [
       "eta_window",
       "sender_name",
       "customer_reference",
-      "pickup_point_address",
       "delivery_partner",
       "delivery_partner_reference",
       "payment_details",

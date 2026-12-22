@@ -38,9 +38,10 @@ function portal(payload: unknown = fixture, recorder?: StepRecorder) {
 }
 
 describe('Correios parser', () => {
-  it('projects explicit zoned history and composite scan meanings without private fields', () => {
+  it('projects explicit zoned history and composite scan meanings, with the recipient, without tokens or proof images', () => {
     const result = normalizeCarrierResult(parseCorreios(fixture, NUMBER));
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-01-05T16:10:47-03:00', delivered_at: '2026-01-05T16:10:47-03:00', expected_delivery: null });
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-01-05T16:10:47-03:00', delivered_at: '2026-01-05T16:10:47-03:00', expected_delivery: null, receiver_name: 'JANE EXAMPLE' });
+    expect(result).not.toHaveProperty('pickup_point');
     expect(result.events).toHaveLength(7);
     expect(result.events?.[0]).toEqual({ description: 'Objeto entregue ao destinatário', provider_code: 'BDE/01', time: '2026-01-05T16:10:47-03:00', location: 'Cidade Exemplo, SP, BR', stage: 'delivered' });
     expect(result.events?.[2]!.stage).toBe('exception');
@@ -150,12 +151,17 @@ describe('Correios parser', () => {
     }
   });
 
-  it('keeps the town of the unit where an item waits for collection', () => {
+  it('names the unit where an item waits for collection, with its address', () => {
     const clock = { date: '2026-01-07 10:00:00.000000', timezone_type: 3, timezone: 'America/Sao_Paulo' };
     const waiting = { ...scan('LDI', '01', 'Objeto aguardando retirada no endereço indicado', clock), unidade: { endereco: { cidade: 'Cidade Exemplo', uf: 'SP' } } };
     const result = parseCorreios({ ...fixture, eventos: [waiting, ...fixture.eventos] }, NUMBER);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup' });
     expect(result.events?.[0]).toMatchObject({ provider_code: 'LDI/01', location: 'Cidade Exemplo, SP, BR', stage: 'ready_for_pickup' });
+    // A town alone names no point.
+    expect(result).not.toHaveProperty('pickup_point');
+    const named = { ...waiting, unidade: { nome: 'AGENCIA EXEMPLO', endereco: { cidade: 'Cidade Exemplo', uf: 'SP', logradouro: 'Rua Exemplo', codigoPostal: '00000-000' } } };
+    expect(parseCorreios({ ...fixture, eventos: [named, ...fixture.eventos] }, NUMBER))
+      .toMatchObject({ pickup_point: 'AGENCIA EXEMPLO\nRua Exemplo, Cidade Exemplo - SP, 00000-000' });
   });
 
   it('reads an item posted for abroad through export customs and a receipt without a unit address', () => {

@@ -4,7 +4,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
-import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56Text } from '../yypost/rtb56.js';
+import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56SignedBy, rtb56Text } from '../yypost/rtb56.js';
 import { statusMap, xysStage } from './status.js';
 
 export const PROVIDER = 'XYS Logistics';
@@ -27,9 +27,9 @@ export function normalizeXysNumber(raw: string): string {
  * The reply of XYS Logistics's `Service.ashx` lookup on the rtb56 platform: an
  * entry per number, with the scans newest first. Only the entry whose
  * `server_hawbcode` is the whole number asked is read; the merchant's order
- * reference and whoever signed never are. `channel_hawbcode` is the delivering
- * network's number. A bare `null`, which another tenant of the platform answers
- * a request that names a referring page, proves nothing.
+ * reference never is. `channel_hawbcode` is the delivering network's number. A
+ * bare `null`, which another tenant of the platform answers a request that
+ * names a referring page, proves nothing.
  */
 export function parseXys(payload: unknown, raw: string): CarrierResult {
   const number = normalizeXysNumber(raw);
@@ -54,6 +54,7 @@ export function parseXys(payload: unknown, raw: string): CarrierResult {
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
+    ...rtb56SignedBy(item, events, stage),
     ...(partner ? { delivery_carrier: partner } : {}),
     ...(onward ? { delivery_tracking_number: onward } : {}),
     events,

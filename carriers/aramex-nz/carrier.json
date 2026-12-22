@@ -68,17 +68,17 @@
       "eta",
       "provider_code",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory",
+      "pickup_point",
+      "pickup_point_address"
     ],
     "discarded": [
       "progress_rail",
       "delivery_instructions",
       "customer_reference",
-      "signatory",
       "signature",
       "proof_of_delivery",
-      "pickup_point",
-      "pickup_point_address",
       "office_opening_hours",
       "coordinates",
       "pickup_code"

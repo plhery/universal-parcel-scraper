@@ -36,9 +36,9 @@ recipient's postal code through the API its tracking page asks.
   accepted, as the first scan at a Postmedia hub does a day or more later. Read as in transit,
   it would make that hub scan look like a step back.
 - The expected delivery day is an estimate, dropped once the parcel is delivered.
-- A scan saying the parcel is available for pickup carries the pickup point's address and a
-  description; neither is read, since no reply with one has been seen. The order date and the
-  reply's record ids are not read either.
+- A scan saying the parcel is available for pickup carries the pickup point's description and
+  address, which the page shows and the adapter reads into `pickup_point`. The order date and
+  the reply's record ids are not read.
 
 ## Numbers
 

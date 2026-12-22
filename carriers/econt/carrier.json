@@ -59,11 +59,11 @@
       "delivered_at",
       "pickup_point",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "driver_name"
     ],
     "discarded": [
       "parcel_count",
-      "driver_name",
       "order_references",
       "sender_name"
     ],

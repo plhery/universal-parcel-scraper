@@ -57,13 +57,13 @@
       "location",
       "eta",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "destination"
     ],
     "discarded": [
       "progress_rail",
       "eta_window",
       "origin",
-      "destination",
       "office_addresses",
       "coordinates",
       "future_milestones",

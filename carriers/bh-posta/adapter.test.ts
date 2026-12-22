@@ -9,7 +9,7 @@ const NUMBER = 'ZZ000000014BA', OTHER = 'ZZ000000028BA';
 const fields = '<input type="hidden" name="__VIEWSTATE" value="synthetic+state/"><input type="hidden" name="__VIEWSTATEGENERATOR" value="ABCDEF12"><input type="hidden" name="__EVENTVALIDATION" value="synthetic-validation">';
 const form = (number = '') => `<form id="form1" method="post" action="./">${fields}<input name="tbBrojPosiljke" value="${number}"><input type="submit" name="btnIzlistaj" value="Traži"></form>`;
 const heading = `<tr><td colspan="5">Pregled događaja za pošiljku broj: ${NUMBER}</td></tr>`;
-const row = (clock: string, text: string) => `<tr><td>${clock}</td><td>BOSNIA AND HERZEGOVINA</td><td>88420 - Jablanica</td><td>${text}</td><td>PRIVATE note / signer</td></tr>`;
+const row = (clock: string, text: string, note = '') => `<tr><td>${clock}</td><td>BOSNIA AND HERZEGOVINA</td><td>88420 - Jablanica</td><td>${text}</td><td>${note}</td></tr>`;
 const fixture = () => `${form(NUMBER)}<span id="Label1"><table>${heading}
 <tr><th>Datum i vrijeme</th><th>Zemlja</th><th>Lokacija</th><th>Događaj</th><th>Napomena</th></tr>
 ${row('09.09.2026 15:21:20', 'Prijem pošiljke u pošti')}${row('11.09.2026 07:35:26', 'Na dostavi')}${row('11.09.2026 13:55:32', 'Pošiljka uručena')}</table></span>`;
@@ -32,12 +32,19 @@ describe('BH Pošta guest tracking', () => {
     }
   });
 
-  it('reads observed stages and local scan clocks without notes or a blanket offset', () => {
+  it('adds a scan’s note in brackets, staged without it', () => {
+    const html = fixture().replace('Pošiljka uručena</td><td>', 'Pošiljka uručena</td><td>Primio Primjer Osoba');
+    const result = parseBhPosta(html, NUMBER);
+    expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: 'Pošiljka uručena (Primio Primjer Osoba)' });
+    expect(statusMap.stage(null, normalizeStatusWording(result.last_status_text!))).toBe('delivered');
+  });
+
+  it('reads observed stages and local scan clocks without a blanket offset', () => {
     const result = parseBhPosta(fixture(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null, last_update_local: '2026-09-11T13:55:32' });
     expect(result.events!.map(e => e.stage)).toEqual(['delivered', 'out_for_delivery', 'accepted']);
     expect(result.events!.every(e => e.local_time && !e.time)).toBe(true);
-    expect(JSON.stringify(result)).not.toContain('PRIVATE');
+    expect(result.events!.map(e => e.description)).toEqual(['Pošiljka uručena', 'Na dostavi', 'Prijem pošiljke u pošti']);
   });
 
   it("reads the destination post's delivery of an item sent abroad as delivered", () => {

@@ -12,14 +12,18 @@ describe('Velocity Express tracking', () => {
     expect(result.events).toHaveLength(13);
   });
 
-  it('words a remark that names the signer by its status instead', () => {
-    const reply = JSON.parse(fixture('found'));
-    const number: string = reply[0].Parent[0].AirwayBill;
-    const delivered = reply[0].Child.find((row: { Statuscode: string }) => row.Statuscode === 'SPD');
-    delivered.Remarks = 'Delivered, signed by A Neighbour';
-    const result = parseTracking(JSON.stringify(reply), number, 200);
-    expect(result.events![0]).toMatchObject({ description: 'Delivered', provider_code: 'SPD', stage: 'delivered' });
-    expect(JSON.stringify(result)).not.toContain('Neighbour');
+  it('keeps who signed from a remark, and words one that holds a delivery code by its status instead', () => {
+    const remarked = (remarks: string) => {
+      const reply = JSON.parse(fixture('found'));
+      reply[0].Child.find((row: { Statuscode: string }) => row.Statuscode === 'SPD').Remarks = remarks;
+      return parseTracking(JSON.stringify(reply), reply[0].Parent[0].AirwayBill, 200);
+    };
+    const signed = remarked('Delivered, signed by A Neighbour');
+    expect(signed).toMatchObject({ signed_by: 'A Neighbour', last_status_text: 'Delivered, signed by A Neighbour' });
+    expect(signed.events![0]).toMatchObject({ provider_code: 'SPD', stage: 'delivered' });
+    const coded = remarked('Delivered with OTP 1234');
+    expect(coded.events![0]).toMatchObject({ description: 'Delivered', provider_code: 'SPD', stage: 'delivered' });
+    expect(JSON.stringify(coded)).not.toContain('1234');
   });
 
   it('rejects a result for another shipment', () => {

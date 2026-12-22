@@ -82,17 +82,28 @@ describe('FedEx official API reply', () => {
   it('reads the API reply as it reads the tracking page reply', () => {
     const { receiver_name: name, receiver_address: address, ...result } = parseFedExApiResponse(apiFixture(), DELIVERED_NUMBER);
     const { receiver_address: town, ...page } = parseFedExTrackingResponse(PAGE_DELIVERED, DELIVERED_NUMBER);
-    expect(result).toEqual(page);
+    // The API's scans carry the postcode the page leaves out.
+    expect(result.events?.[0]?.location).toBe('ZUERICH, CH, PRIVATE POSTCODE');
+    expect({ ...result, events: result.events?.map((event) => ({ ...event, location: event.location?.replace(', PRIVATE POSTCODE', '') })) }).toEqual(page);
     // The page names only the recipient's town; the API gives the name and the whole address.
     expect(town).toBe('ZUERICH');
     expect([name, address]).toEqual(['PRIVATE RECIPIENT', 'PRIVATE STREET\nPRIVATE POSTCODE ZUERICH']);
     expect(result.signed_by).toBe('PRIVATE RECIPIENT');
     expect(result.events).toEqual([
-      { time: '2026-09-02T11:58:00+02:00', location: 'ZUERICH, CH', description: 'Delivered — Signed for by: PRIVATE RECIPIENT', provider_code: 'DL', stage: 'delivered' },
+      { time: '2026-09-02T11:58:00+02:00', location: 'ZUERICH, CH, PRIVATE POSTCODE', description: 'Delivered — Signed for by: PRIVATE RECIPIENT', provider_code: 'DL', stage: 'delivered' },
       { time: '2026-09-01T08:12:00+02:00', location: 'KOELN, DE', description: 'Departed FedEx location', provider_code: 'DP', stage: 'in_transit' },
       { local_time: '2026-08-31', location: 'SEOUL, KR', description: 'Picked up', provider_code: 'PU', stage: 'accepted' },
       { time: '2026-08-30T09:05:00+09:00', location: 'SEOUL, KR', description: 'Shipment information sent to FedEx', provider_code: 'OC', stage: 'registered' },
     ]);
+  });
+
+  it('reads the address delivered to when the recipient block has none', () => {
+    const result = parseFedExApiResponse(apiFixture((shipment) => {
+      shipment.recipientInformation = {};
+      shipment.deliveryDetails = { signedByName: 'JANE EXAMPLE',
+        actualDeliveryAddress: { streetLines: ['1 EXAMPLE STREET'], city: 'EXAMPLE TOWN', stateOrProvinceCode: 'TX', postalCode: '99999' } };
+    }), DELIVERED_NUMBER);
+    expect(result).toMatchObject({ signed_by: 'JANE EXAMPLE', receiver_address: '1 EXAMPLE STREET\nEXAMPLE TOWN, TX 99999' });
   });
 
   it('keeps the shipper, package and service details out of the result', () => {

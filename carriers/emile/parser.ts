@@ -106,10 +106,14 @@ export function parseEmileTrackingXml(xml: string, rawNumber: string): CarrierRe
     if (!description) throw new SchemaError(PROVIDER, 'Emile returned a scan without public wording');
     const stage = emileStage(description);
     const code = clean(scalar(scan, 'track_point_code'), 40);
-    const location = [clean(scalar(scan, 'city'), 100), clean(scalar(scan, 'province'), 100)].filter(Boolean).join(', ');
+    const location = [clean(scalar(scan, 'city'), 100), clean(scalar(scan, 'province'), 100), clean(scalar(scan, 'postcode'), 40)].filter(Boolean).join(', ');
+    // The courier's name, or on a delivery where the parcel was left, follows the milestone.
+    const notes = [...new Set([scalar(scan, 'remark'), scalar(scan, 'event_info')].map((note) => clean(note, 300)))]
+      .filter((note) => /[\p{L}\p{N}]/u.test(note) && note.toLowerCase() !== description.toLowerCase());
     // The waybill label embeds the upstream reference. Keep the milestone alone.
-    // Remarks, event_info, postcodes, phone numbers and proof images are omitted.
-    const event: CarrierEvent = { description: /^waybill generated for [a-z0-9]+$/i.test(description) ? 'Waybill Generated' : description,
+    // Phone numbers and proof images are omitted.
+    const label = /^waybill generated for [a-z0-9]+$/i.test(description) ? 'Waybill Generated' : description;
+    const event: CarrierEvent = { description: notes.length ? `${label} (${notes.join('; ')})` : label,
       ...clock(scalar(scan, 'date'), scalar(scan, 'time_zone')), ...(location ? { location } : {}),
       ...(code ? { provider_code: code } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
     const key = JSON.stringify(event);

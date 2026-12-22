@@ -20,20 +20,27 @@ const empty = () => JSON.parse(readFileSync(new URL('./fixtures/not-found.json',
 const capabilities = (JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')) as { capabilities: string[] }).capabilities;
 
 describe('Australia Post parser', () => {
-  it('projects all capabilities without retaining private details or modification times', () => {
+  it('projects all capabilities, the delivery\'s words and the recipient, without modification times or credentials', () => {
     const result = parse(fixture(), NUMBER);
     expect(capabilities).toEqual(['history', 'location', 'provider_code', 'eta', 'delivered_at', 'pickup_point', 'service_name']);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered',
-      service_name: 'Parcel Post Small Satchel',
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered - Left in a safe place',
+      receiver_name: 'Jane Example', receiver_address: '1 Example Street\n9999', service_name: 'Parcel Post Small Satchel',
       last_update: '2026-06-08T14:10:00+10:00', delivered_at: '2026-06-08T14:10:00+10:00', expected_delivery: null });
     expect(result.events).toHaveLength(12);
-    expect(result.events?.[0]).toEqual({ time: '2026-06-08T14:10:00+10:00', description: 'Delivered',
+    expect(result.events?.[0]).toEqual({ time: '2026-06-08T14:10:00+10:00', description: 'Delivered - Left in a safe place',
       location: 'Example sorting facility', stage: 'delivered', provider_code: 'DD-ER15/Delivered' });
     // Each scan keeps its milestone label with its code, which the parcel app's review reads.
     expect(result.events?.slice(1, 3).map((event) => event.provider_code)).toEqual(["AFP-ER13/It's coming today", "TTP-ER81/It's on its way"]);
     expect(result.events?.[1]?.stage).toBe('out_for_delivery');
     expect(result.events?.[8]?.stage).toBe('accepted');
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|example\.invalid|7T0000000001000000001|14:10:5[78]/);
+  });
+
+  it('names who signed when the delivery\'s words do', () => {
+    const payload = fixture();
+    payload[0].shipment.articles[0].details[0].events[0].description = 'Delivered - Signed for by J EXAMPLE';
+    expect(parse(payload, NUMBER)).toMatchObject({ last_status_text: 'Delivered - Signed for by J EXAMPLE', signed_by: 'J EXAMPLE' });
+    expect(parse(fixture(), NUMBER)).not.toHaveProperty('signed_by');
   });
 
   it('names no service when the reply gives no product', () => {

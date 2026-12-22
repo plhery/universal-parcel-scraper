@@ -20,9 +20,10 @@ The reply includes ESHUN warehouse scans and relayed Russian delivery scans. Off
 explicitly stated by the carrier are preserved, even where the facility label suggests
 another zone; rows without one retain their wall clocks. Summary closure does not
 establish delivery. Only dated scan wording supplies stages. An explicit onward
-reference is retained without assuming every parcel goes to CDEK. Signatories,
-explicit recipient/signature suffixes in Russian wording and proof-of-delivery
-fields are omitted. No document request is made.
+reference is retained without assuming every parcel goes to CDEK. Who signed is
+`signed_by` once the parcel is delivered: `signatory_name`, else the recipient or
+signature a Russian delivery's wording names. Proof-of-delivery fields are not
+read, and no document request is made.
 
 ## Links
 

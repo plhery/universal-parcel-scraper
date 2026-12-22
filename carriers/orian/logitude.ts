@@ -166,14 +166,21 @@ export function logitudeReader(tenant: LogitudeTenant): { parseSearch(body: stri
     } };
   }
 
-  /** An event of the list beside the milestones: its name and type; its notes are not read. */
+  /** An event of the list beside the milestones: its name, its notes in brackets and its type, which stages it with the name. */
   function eventOf(row: unknown): Scan | null {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid event`);
     const description = text(row, 'LocalName', 300);
     const clock = clockOf(row, 'EventDatetime');
     if (!description || !clock) return null;
     const code = text(row, 'EventTypeId', 40);
-    return scanOf(clock, description, code, tenant.stage(code || null, description));
+    const notes = text(row, 'Notes', 300);
+    return scanOf(clock, notes && notes !== description ? `${description} (${notes})` : description, code, tenant.stage(code || null, description));
+  }
+
+  /** The locker the parcel is brought to: its name, then its address and town. */
+  function lockerOf(shipment: Record<string, unknown>): string {
+    const address = [text(shipment, 'LockerAddress'), text(shipment, 'LockerCity', 120)].filter(Boolean).join(', ');
+    return [text(shipment, 'LockerName'), address].filter(Boolean).join('\n');
   }
 
   const day = (clock: Clock | null): string | null => (clock ? (clock.time ?? clock.local_time!).slice(0, 10) : null);
@@ -190,8 +197,9 @@ export function logitudeReader(tenant: LogitudeTenant): { parseSearch(body: stri
    * milestones, the events listed beside them and the shipment itself. Done
    * milestones with a date and the events become the scans, on the tenant's wall
    * clocks; the highest milestone done is the current status. The shipment
-   * gives the weight, the destination country and the delivery estimate.
-   * Names, addresses, the locker and the notes are not read.
+   * gives the weight, the destination country, the delivery estimate, the
+   * consignee's name and the locker the parcel is brought to. The shipper, the
+   * customer and the milestones' generic notes are not read.
    */
   function parseShipment(body: string, raw: string): CarrierResult {
     const number = tenant.normalize(raw);
@@ -236,6 +244,8 @@ export function logitudeReader(tenant: LogitudeTenant): { parseSearch(body: stri
     const expected = delivered ? null : day(clockOf(shipment, 'DeliveredEstimationDate')) ?? day(deliveryEstimate?.estimate ?? null);
     const country = text(shipment, 'ToPortCountryCode', 4).toUpperCase();
     const weight = weightKg(shipment);
+    const consignee = text(shipment, 'ConsigneeName');
+    const locker = lockerOf(shipment);
 
     return {
       status: stage ? languageStageStatus(stage) : 'unknown',
@@ -248,6 +258,8 @@ export function logitudeReader(tenant: LogitudeTenant): { parseSearch(body: stri
       ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
       ...(weight ? { weight_kg: weight } : {}),
       ...(COUNTRY.test(country) ? { destination_country: country } : {}),
+      ...(/\p{L}/u.test(consignee) ? { receiver_name: consignee } : {}),
+      ...(locker ? { pickup_point: locker } : {}),
       ...(events.length ? {} : { summary_only: true }),
       events: events.slice(0, MAX_EVENTS),
       ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

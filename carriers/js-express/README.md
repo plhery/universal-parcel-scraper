@@ -156,8 +156,8 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   "Array" for a partner's place it holds as a list.
   JS Express's own status in Chinese shows the English its entry in
   [statuses.json](statuses.json) gives, and takes over the row stored in Chinese. China Post's
-  domestic scans show the English China Post's adapter gives them, without the office an arrival
-  or a departure names, and take over their rows stored in Chinese the same way.
+  domestic scans show the English China Post's adapter gives them, with the Chinese, which names the
+  office, as the `original_description`, and take over their rows stored in Chinese the same way.
 - The tracker relays China Post's domestic scans from two feeds: one dates them to the minute
   and places them in the town, the other to the second with the office's code after the town,
   and can word an arrival differently. A scan from one takes over the row stored from the other
@@ -225,8 +225,10 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
 - A delivery keeps a clause naming who took the parcel, as iMile's receiver type or a courier's
   "signed by", and is staged without it. The name in it is the signatory, except iMile's types
   that name a place, such as a mailbox. A row stored without the clause is taken over by the
-  row with it. Every row loses phone numbers and the label left before them, as JS Express's
-  "当地电话：" (local phone) or "Local phone number:/".
+  row with it. J&T Express Germany's delivery names the neighbour who took the parcel ("Der Name des
+  Nachbarn ist【…】"), the signatory too. A row keeps the phone it gives, such as the local courier's in JS
+  Express's notice, whose English takes it in brackets, and is staged without it. A phone's label with nothing after it, "当地电话：" or
+  "Local phone number:/", is left out.
 
 ## Limitations
 

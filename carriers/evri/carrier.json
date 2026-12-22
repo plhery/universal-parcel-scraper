@@ -54,11 +54,11 @@
       "history",
       "location",
       "weight",
-      "destination_country"
+      "destination_country",
+      "destination"
     ],
     "discarded": [
       "sender_name",
-      "destination",
       "comments",
       "tracking_alias"
     ],

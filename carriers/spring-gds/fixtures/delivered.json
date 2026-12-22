@@ -4,8 +4,6 @@
     "items": [
       {
         "item": "LX999999987NL",
-        "recipientName": "Made Up Recipient",
-        "recipientAddress": "Example Street 1, 1011 Example City",
         "signatureUrl": "https://example.invalid/proof-of-delivery/1.png",
         "events": [
           {

@@ -49,11 +49,10 @@
       "history",
       "location",
       "delivered_at",
-      "provider_code"
-    ],
-    "discarded": [
+      "provider_code",
       "event_details"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "pickup_point",

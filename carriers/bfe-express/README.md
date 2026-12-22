@@ -31,7 +31,8 @@ history.
 Each scan states its offset, as "(GMT-03:00)", and keeps it. Scans follow the page's order
 numbers, newest first. BFE's status `Delivered` decides the stage when the last scan's wording
 is unknown. Its planned day is kept while the parcel is on its way and no scan is later. The
-destination country is kept; postcodes and proof of delivery are left out.
+destination country is kept, and its postcode as the delivery address; the picture of the proof of
+delivery is left out.
 
 ## Numbers
 

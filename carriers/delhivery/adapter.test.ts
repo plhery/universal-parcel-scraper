@@ -4,6 +4,7 @@ import { adapter, DelhiveryTracker } from './adapter.js';
 import { parseDelhivery } from './parser.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { classifyDelhiveryStatus, statusMap } from './status.js';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { resolveResult } from '../../core/result/resolve.js';
@@ -33,14 +34,16 @@ describe('Delhivery direct tracking', () => {
     await expect(instance.recognize!(NUMBER, { budgetMs: 1000 })).resolves.toEqual({ known: false });
     await expect(instance.recognize!(NUMBER, { budgetMs: 1000 })).rejects.toMatchObject({ kind: 'schema' });
   });
-  it('uses the current timestamp once and excludes future rails and private fields', () => {
+  it('uses the current timestamp once, keeps the remarks and the recipient, and excludes future rails and references', () => {
     const result = parseDelhivery(payload(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', last_update: '2026-01-03T14:00:00+05:30', delivered_at: '2026-01-03T14:00:00+05:30' });
     expect(result.events).toHaveLength(3);
     expect(result.events?.[1]).not.toHaveProperty('time');
     expect(result.events?.[2]?.stage).toBe('in_transit');
     expect(result.events?.[0]).toMatchObject({ summary_snapshot: true });
-    expect(JSON.stringify(result)).not.toMatch(/Private|private-reference|Example Address|Out For Delivery/);
+    expect(result.events?.map(event => event.description)).toEqual(['DELIVERED (Private instruction)', 'Delivered (Private remark)', 'In Transit']);
+    expect(result).toMatchObject({ last_status_text: 'DELIVERED (Private instruction)', receiver_name: 'Private Recipient', receiver_address: 'Example Address' });
+    expect(JSON.stringify(result)).not.toMatch(/private-reference|Out For Delivery/);
     expect(JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities).toEqual(['history', 'delivered_at']);
   });
   it('requires one matching identity and the specific negative outcome', () => {
@@ -80,20 +83,38 @@ describe('Delhivery direct tracking', () => {
       return parseDelhivery(value, NUMBER);
     };
     const result = latestOnly('IN_TRANSIT', 'In Transit');
-    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'In Transit', last_update: '2026-01-03T11:24:38.512+05:30' });
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'In Transit (Private remark)', last_update: '2026-01-03T11:24:38.512+05:30' });
     expect(result.events).toEqual([
-      { description: 'In Transit', time: '2026-01-03T11:24:38.512+05:30', location: 'Example City', stage: 'in_transit', summary_snapshot: true },
+      { description: 'In Transit (Private remark)', time: '2026-01-03T11:24:38.512+05:30', location: 'Example City', stage: 'in_transit', summary_snapshot: true },
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Private|Example_Hub/);
+    expect(JSON.stringify(result)).not.toMatch(/Private instruction|Example_Hub/);
     // A scan of another stage is not the status: the token stays a placeless snapshot beside the undated scan.
     const other = latestOnly('DISPATCHED', 'In Transit');
-    expect(other).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'DISPATCHED' });
+    expect(other).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'DISPATCHED (Private instruction)' });
     expect(other.events).toEqual([
-      expect.objectContaining({ description: 'DISPATCHED', time: '2026-01-03T11:24:38.512+05:30', summary_snapshot: true }),
-      expect.objectContaining({ description: 'In Transit', location: 'Example City' }),
+      expect.objectContaining({ description: 'DISPATCHED (Private instruction)', time: '2026-01-03T11:24:38.512+05:30', summary_snapshot: true }),
+      expect.objectContaining({ description: 'In Transit (Private remark)', location: 'Example City' }),
     ]);
     expect(other.events?.[0]).not.toHaveProperty('location');
     expect(other.events?.[1]).not.toHaveProperty('time');
+  });
+  it('says why a delivery failed, by the scan\'s remark or the status\'s instructions, and lets the bare rows be taken over', () => {
+    const value = payload();
+    value.data[0].status = { status: 'OUT_DELIVERY', statusType: 'UD', statusDateTime: '2026-01-03T14:00:00', instructions: 'Consignee will collect from branch' };
+    value.data[0].trackingStates = [{ label: 'On the Way', scans: [
+      { scan: 'Dispatched', scanType: 'UD', scanDateTime: '2026-01-03T10:00:00', cityLocation: 'Example City', scanNslRemark: 'Consignee unavailable' },
+      { scan: 'Picked Up', scanType: 'UD', scanDateTime: '2026-01-02T10:00:00', cityLocation: 'Example City', scanNslRemark: 'Picked up' },
+      { scan: 'Manifested', scanType: 'UD', scanDateTime: '2026-01-02T09:00:00', cityLocation: 'Example City', scanNslRemark: 'https://example.invalid/1' },
+    ] }];
+    const events = parseDelhivery(value, NUMBER).events!;
+    expect(events.map(event => event.description))
+      .toEqual(['Out delivery (Consignee will collect from branch)', 'Dispatched (Consignee unavailable)', 'Picked Up', 'Manifested']);
+    expect(statusMap.stage('', 'dispatched (consignee unavailable)')).toBe('out_for_delivery');
+    expect(statusMap.gapNote!('', 'delivered (left with security)')).toMatch(/seller/);
+    const { matches } = sameInstantIdentityPolicy('delhivery', { supportsScanMatching: true })!;
+    const row = { stage: 'out_for_delivery', providerCode: '', location: 'Example City' };
+    expect(matches!({ ...row, description: 'Dispatched (Consignee unavailable)' }, { ...row, description: 'Dispatched' })).toBe(true);
+    expect(matches!({ ...row, description: 'Dispatched (Consignee unavailable)' }, { ...row, description: 'In Transit' })).toBe(false);
   });
   it('keeps unknown status and historical scan semantics separate', () => {
     const value = payload(); value.data[0].status = { status: 'New current status', statusDateTime: 'not a date' };
@@ -108,7 +129,7 @@ describe('Delhivery direct tracking', () => {
       { scan: 'In Transit', cityLocation: 'Earlier hub' }, { scan: 'In Transit', cityLocation: 'Later hub' },
     ] }];
     const result = parseDelhivery(value, NUMBER);
-    expect(result.events?.filter(event => event.time)).toEqual([expect.objectContaining({ summary_snapshot: true, description: 'In Transit' })]);
+    expect(result.events?.filter(event => event.time)).toEqual([expect.objectContaining({ summary_snapshot: true, description: 'In Transit (Private instruction)' })]);
     expect(result.events?.filter(event => event.location).every(event => !event.time)).toBe(true);
   });
   it('keeps calendar days unresolved rather than creating midnight scans or delivery times', () => {
@@ -126,7 +147,7 @@ describe('Delhivery direct tracking', () => {
     value.data[0].trackingStates[0].scans[0].scanDateTime = '2026-01-03T08:30:00Z';
     const result = parseDelhivery(value, NUMBER);
     expect(result.events).toHaveLength(2);
-    expect(result.events?.[0]).toMatchObject({ description: 'Delivered', time: '2026-01-03T08:30:00Z', location: 'Example City' });
+    expect(result.events?.[0]).toMatchObject({ description: 'Delivered (Private remark)', time: '2026-01-03T08:30:00Z', location: 'Example City' });
     expect(result.events?.some(event => event.summary_snapshot)).toBe(false);
   });
   it('keeps an undated current summary separate from repeated historical labels', () => {
@@ -138,7 +159,7 @@ describe('Delhivery direct tracking', () => {
     ];
     const result = parseDelhivery(value, NUMBER);
     expect(result.last_update).toBeNull(); expect(result.delivered_at).toBeUndefined();
-    expect(result.events?.[0]).toMatchObject({ description: 'DELIVERED', summary_snapshot: true });
+    expect(result.events?.[0]).toMatchObject({ description: 'DELIVERED (Private instruction)', summary_snapshot: true });
     expect(result.events?.[0]!.location).toBeUndefined();
     expect(result.events?.filter(event => event.location)).toHaveLength(3);
     expect(result.events?.every(event => !event.time)).toBe(true);
@@ -194,7 +215,7 @@ describe('Delhivery direct tracking', () => {
     expect(result.events?.filter(event => event.summary_snapshot)).toEqual([
       expect.objectContaining({ stage: 'returned', provider_leg: 'return' }),
     ]);
-    expect(result.events?.find(event => event.location === 'Example City' && event.description === 'Delivered')?.stage)
+    expect(result.events?.find(event => event.location === 'Example City' && event.description === 'Delivered (Private remark)')?.stage)
       .toBe('delivered');
   });
   it('keeps identical outbound and return scan labels separate', () => {
@@ -215,6 +236,7 @@ describe('Delhivery direct tracking', () => {
       { scan: 'In Transit', scanType: 'UD', scanDateTime: '2026-01-02T10:00:00', cityLocation: 'Example Hub' },
       { scan: 'Dispatched', scanType: 'UD', scanDateTime: '2026-01-02T10:00:00', cityLocation: 'Example Hub' },
     ] }];
+    delete value.data[0].status.instructions;
     const scans = ['Dispatched', 'In Transit', 'Picked Up', 'Manifested'];
     expect(parseDelhivery(value, NUMBER).events?.map(event => event.description)).toEqual(['DELIVERED', ...scans]);
     value.data[0].status.statusDateTime = '2026-01-02T10:00:00';
@@ -228,7 +250,7 @@ describe('Delhivery direct tracking', () => {
     const value = payload(); value.data[0].trackingStates = [{ label: 'Out For Delivery' }];
     const result = parseDelhivery(value, NUMBER);
     expect(result.events).toHaveLength(1);
-    expect(result.events?.[0]).toMatchObject({ description: 'DELIVERED', summary_snapshot: true });
+    expect(result.events?.[0]).toMatchObject({ description: 'DELIVERED (Private instruction)', summary_snapshot: true });
   });
   it('dates reached freight milestones whose scans carry no time', () => {
     const result = parseDelhivery(freight(), FREIGHT);
@@ -243,14 +265,15 @@ describe('Delhivery direct tracking', () => {
     ]);
     expect(result.events?.filter(event => !event.time).map(event => [event.description, event.location, event.stage])).toEqual([
       ['In Transit', 'Example Gateway', 'in_transit'], ['In Transit', 'Example Hub', 'in_transit'],
-      ['Dispatched', 'Example City', 'out_for_delivery'], ['Delivered', 'Example City', 'delivered'],
+      ['Dispatched', 'Example City', 'out_for_delivery'], ['Delivered (Private remark)', 'Example City', 'delivered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Private|private-|Example Address/);
+    expect(result).toMatchObject({ receiver_name: 'Private Recipient', receiver_address: 'Example Address' });
+    expect(JSON.stringify(result)).not.toMatch(/private-/);
     // Without a dated delivered milestone, the status still dates the delivery.
     const undated = freight();
     undated.data[0].trackingStates[3].date = 'Mon, 2 Mar';
     const snapshot = parseDelhivery(undated, FREIGHT);
-    expect(snapshot.events?.[0]).toMatchObject({ description: 'DELIVERED', time: '2026-03-04T10:00:00+05:30', stage: 'delivered', summary_snapshot: true });
+    expect(snapshot.events?.[0]).toMatchObject({ description: 'DELIVERED (Private instruction)', time: '2026-03-04T10:00:00+05:30', stage: 'delivered', summary_snapshot: true });
     expect(snapshot.delivered_at).toBe('2026-03-04T10:00:00+05:30');
   });
   it('adds no snapshot for a status repeating the milestone dated at its minute', () => {
@@ -262,6 +285,10 @@ describe('Delhivery direct tracking', () => {
     expect(result.events?.filter(event => event.time).map(event => [event.description, event.time])).toEqual([
       ['Out for Delivery', '2026-03-02T10:30:00+05:30'], ['On the Way', '2026-02-27T06:00:00+05:30'], ['Picked Up', '2026-02-24T09:15:00+05:30'],
     ]);
+    // The milestone takes the status's instructions.
+    value.data[0].status.instructions = 'Out for delivery with Example Courier';
+    expect(parseDelhivery(value, FREIGHT).events?.[0]).toMatchObject({ description: 'Out for Delivery (Out for delivery with Example Courier)', time: '2026-03-02T10:30:00+05:30' });
+    delete value.data[0].status.instructions;
     // A status a minute later is a reading of its own.
     value.data[0].status.statusDateTime = '2026-03-02T10:31:05';
     expect(parseDelhivery(value, FREIGHT).events?.[0]).toMatchObject({ description: 'Out delivery', time: '2026-03-02T10:31:05+05:30', summary_snapshot: true });
@@ -282,6 +309,7 @@ describe('Delhivery direct tracking', () => {
       return value;
     };
     const value = missed('2026-03-03T22:30:00.000000');
+    delete value.data[0].status.instructions;
     Object.assign(value.data[0].trackingStates[3], { date: '', scans: null });
     const result = parseDelhivery(value, FREIGHT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-03-03T22:30:00+05:30' });
@@ -294,7 +322,7 @@ describe('Delhivery direct tracking', () => {
     // A delivered milestone past the index stays unread, even dated, and so does one dated after the status.
     expect(parseDelhivery(missed('2026-03-03T22:30:00'), FREIGHT).events?.filter(event => event.time && event.stage === 'delivered')).toEqual([]);
     expect(parseDelhivery(missed('2026-03-01T22:30:00'), FREIGHT).events?.filter(event => event.time).map(event => event.description))
-      .toEqual(['Reached dest city', 'On the Way', 'Picked Up']);
+      .toEqual(['Reached dest city (Private instruction)', 'On the Way', 'Picked Up']);
   });
   it('reads a milestone year from its weekday before the status date, or keeps the text', () => {
     const value = freight();
@@ -310,13 +338,13 @@ describe('Delhivery direct tracking', () => {
     }
     expect(events.find(event => event.description === 'On the Way')).toMatchObject({ provider_time_text: 'Thu, 30 Dec, 6:00 PM' });
     // The delivered milestone lies past the current index: the future rail.
-    expect(events.filter(event => event.description === 'Delivered')).toEqual([expect.objectContaining({ location: 'Example City' })]);
+    expect(events.filter(event => event.description?.startsWith('Delivered'))).toEqual([expect.objectContaining({ location: 'Example City' })]);
     value.data[0].status.statusDateTime = '';
     expect(parseDelhivery(value, FREIGHT).events?.filter(event => event.time)).toEqual([]);
     const dated = freight();
     dated.data[0].trackingStates[3].scans[0].scanDateTime = '2026-03-02T19:40:00';
     const result = parseDelhivery(dated, FREIGHT);
-    expect(result.events?.filter(event => event.description === 'Delivered').map(event => event.time)).toEqual(['2026-03-02T19:40:00+05:30']);
+    expect(result.events?.filter(event => event.description?.startsWith('Delivered')).map(event => event.time)).toEqual(['2026-03-02T19:40:00+05:30']);
     expect(result.delivered_at).toBe('2026-03-04T10:00:00+05:30');
   });
   it('files lost, cancelled and returned-to-seller statuses', () => {
@@ -343,7 +371,7 @@ describe('Delhivery direct tracking', () => {
     value.data[0].trackingStates = [{ label: 'On the Way - Return', scans: [{ scan: 'In Transit', scanType: 'PU', scanDateTime: '', cityLocation: 'Example City' }] }];
     const result = parseDelhivery(value, NUMBER);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'accepted' });
-    expect(result.events?.[0]).toMatchObject({ description: 'Prod replaced', time: '2026-01-03T14:00:00+05:30', stage: 'accepted', provider_leg: 'return' });
+    expect(result.events?.[0]).toMatchObject({ description: 'Prod replaced (Pickup completed)', time: '2026-01-03T14:00:00+05:30', stage: 'accepted', provider_leg: 'return' });
   });
   it('passes the website headers and bounded cancellation into the public read', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(payload())));

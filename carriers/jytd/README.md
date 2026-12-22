@@ -33,7 +33,7 @@ is needed.
 - The interface replies in GBK, which cannot hold Hebrew: a row Israel Post words in Hebrew arrives
   as question marks alone. The adapter then reads the tracking page, which is UTF-8, and takes those
   rows' wording from it ([GZYL's README](../gzyl/README.md)). The page also shows the recipient's
-  name, which is never read.
+  name, which the adapter takes where the interface's `consignee_name` is empty.
 - Israel Post's places end with a unit's or flight's code in brackets, which is dropped, and its
   eCommerce System, which writes the manifest and customs rows, is no place.
 - Israel Post's receipt of the parcel's manifest and of the flight's cargo manifest are notices: they

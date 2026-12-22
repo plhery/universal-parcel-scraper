@@ -50,11 +50,11 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "destination"
     ],
     "discarded": [
       "origin",
-      "destination",
       "parcel_count",
       "weight",
       "eta"

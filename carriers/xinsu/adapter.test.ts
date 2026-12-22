@@ -39,7 +39,7 @@ describe('Xinsu International tracking lookup', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'xinsu', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads the platform\'s record newest first on wall clocks, with the line and the destination, without a phone', () => {
+  it('reads the platform\'s record newest first on wall clocks, with the line, the destination and the courier\'s phone', () => {
     const result = parseXinsu(fixture('record.xml'), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language',
       last_status_text: 'Your parcel has been delivered', last_update: null, last_update_local: '2026-05-09T15:20:00', expected_delivery: null,
@@ -48,14 +48,14 @@ describe('Xinsu International tracking lookup', () => {
     expect(result.events!.every((event) => event.local_time && !event.time)).toBe(true);
     expect(result.events!.map((event) => [event.local_time, event.description, event.location, event.stage ?? null])).toEqual([
       ['2026-05-09T15:20:00', 'Your parcel has been delivered', 'LONDON', 'delivered'],
-      ['2026-05-09T07:45:00', '派送中', 'LONDON', 'out_for_delivery'],
+      ['2026-05-09T07:45:00', '派送中，派送员电话13800000000', 'LONDON', 'out_for_delivery'],
       ['2026-05-08T12:00:00', 'Arrived at the UK hub', 'COVENTRY', 'in_transit'],
       ['2026-05-07T09:30:00', '目的地清关完成', 'LONDON', 'in_transit'],
       ['2026-05-05T23:10:00', '航班已起飞', '广州', null],
       ['2026-05-04T19:00:00', '已出仓', '广州', null],
       ['2026-05-04T10:12:40', '已入库', '广州', 'accepted'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/13800000000|REF-0000|3\.200/);
+    expect(JSON.stringify(result)).not.toMatch(/REF-0000|3\.200/);
   });
 
   it('keeps the stage of the newest row the shared rules read under a row they do not', () => {

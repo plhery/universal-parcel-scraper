@@ -50,11 +50,11 @@
       "status",
       "history",
       "offset_timestamps",
-      "provider_code"
+      "provider_code",
+      "destination"
     ],
     "discarded": [
       "eta",
-      "destination",
       "customer_reference",
       "location"
     ],

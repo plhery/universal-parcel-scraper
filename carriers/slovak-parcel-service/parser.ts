@@ -71,13 +71,18 @@ interface Scan {
   readonly event: CarrierEvent & { local_time: string; description: string };
   readonly parcel: string;
   readonly stage?: Stage;
+  /** Who took the parcel, on its delivery. */
+  readonly taker?: string;
   /** The wall clock with its fraction, which orders scans of the same second. */
   readonly order: string;
 }
 
+const TAKER = /^received by\s*:?\s*(.+)$/i;
+
 /**
- * One row of `statuses`. Its remark, event remark, references and the
- * handheld's coordinates are never read.
+ * One row of `statuses`. Its remark follows the wording in brackets on a scan
+ * that moves the parcel; a payment or notice step's remark, the references and
+ * the handheld's coordinates are not read.
  */
 function scanOf(row: unknown): Scan {
   if (!isRecord(row)) invalid();
@@ -95,11 +100,15 @@ function scanOf(row: unknown): Scan {
   const location = code === DATA_RECORD_CODE ? '' : text(row, 'center', 120);
   const stage = spsStage(code);
   const local = `${day[1]}-${day[2]}-${day[3]}T${clock[1]}:${clock[2]}:${clock[3] ?? '00'}`;
+  const remark = stage ? text(row, 'remark', 200) : '';
+  const note = /\p{L}{2}/u.test(remark) && remark !== description ? remark : '';
+  const taker = stage === 'delivered' ? clean(TAKER.exec(note)?.[1] ?? '', 120) : '';
   return {
-    event: { description, local_time: local, ...(location ? { location } : {}), provider_code: String(code),
+    event: { description: note ? `${description} (${note})` : description, local_time: local, ...(location ? { location } : {}), provider_code: String(code),
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}) },
     parcel: idOf(row, 'parcelNumber'),
     ...(stage ? { stage } : {}),
+    ...(taker ? { taker } : {}),
     order: `${local}.${(clock[4] ?? '').padEnd(7, '0')}`,
   };
 }
@@ -161,8 +170,8 @@ function receiverAddress(shipment: Record<string, unknown>): string {
  * The reply of `GET /api/tracking/shipment`. The shipment, each parcel and
  * each scan name their numbers; one of them must be the requested parcel or
  * the barcode it is short for. The recipient's name and address are read; the
- * shipper, the recipient's email, references, remarks and the handheld's
- * coordinates in the same reply are not. `rows` replaces the reply's scans
+ * shipper, the recipient's email, references and the handheld's coordinates
+ * in the same reply are not. `rows` replaces the reply's scans
  * with those a `parcel-status` request returned.
  */
 export function parseSpsShipment(payload: unknown, raw: string, rows?: readonly unknown[]): CarrierResult {
@@ -211,6 +220,7 @@ export function parseSpsShipment(payload: unknown, raw: string, rows?: readonly 
   // From a return to the sender on, a later delivery hands the parcel back.
   const staged = scans.filter(scan => scan.stage);
   const stage: Stage | undefined = staged.some(scan => scan.stage === 'returned') ? 'returned' : staged[0]?.stage;
+  const taker = stage === 'delivered' ? staged[0]!.taker : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -220,6 +230,7 @@ export function parseSpsShipment(payload: unknown, raw: string, rows?: readonly 
     expected_delivery: null,
     ...weightKg,
     ...recipient,
+    ...(taker ? { signed_by: taker } : {}),
     events: scans.slice(0, MAX_EVENTS).map(scan => scan.event),
     ...(scans.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

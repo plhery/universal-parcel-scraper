@@ -61,12 +61,12 @@ shipment's phase. Scan clocks carry their own offset. A place drops the site typ
 before the town, `gr.` in Bulgaria and `or.` in Romania, and a partner's numeric site code.
 
 The estimate is the expected delivery day on the shipment-data scan, kept while the shipment is
-on its way. The pickup point is the name of the office or locker Speedy prepared the shipment
-at, once it waits there or was collected from it; contents checks at the counter do not move
+on its way. The pickup point is the name and address of the office or locker Speedy prepared the
+shipment at, once it waits there or was collected from it; contents checks at the counter do not move
 it. When Speedy hands the receiving leg to ACS, the adapter names ACS and its number so the
 partner can be asked about a ten-digit voucher. The delivery scan's "received from:" note names
-who took the parcel, masked, and gives `signed_by`. The office address, the proof-of-delivery link
-and the return waybill number are dropped.
+who took the parcel, masked, and gives `signed_by`. The proof-of-delivery link and the return
+waybill number are dropped.
 
 ## Limitations
 

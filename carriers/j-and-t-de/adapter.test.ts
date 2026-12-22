@@ -83,15 +83,30 @@ describe('J&T Express Germany HTTP adapter', () => {
       'out_for_delivery', 'out_for_delivery', 'in_transit', 'accepted']);
   });
 
-  it('drops a delivery type the site does not offer, an empty one and the customer service line', () => {
+  it('keeps the delivery type in any words, and drops an empty one and the customer service line', () => {
     expect(delivered('Left with neighbor')).toBe('Your package has been successfully delivered. The delivery type is Left with neighbor.');
     expect(delivered('Mailbox')).toBe('Your package has been successfully delivered. The delivery type is Mailbox.');
-    for (const type of ['', ' ', 'Signed by recipient', 'Sample Person', 'Sample Street 1']) {
-      expect(delivered(type), type).toBe('Your package has been successfully delivered.');
+    for (const type of ['Sample Person', 'Sample Street 1', 'Left with neighbor, St. Example Road 1']) {
+      expect(delivered(type), type).toBe(`Your package has been successfully delivered. The delivery type is ${type}.`);
+      expect(jAndTDeStage(delivered(type)), type).toEqual({ stage: 'delivered', source: 'carrier_map' });
     }
+    for (const type of ['', ' ']) expect(delivered(type), type).toBe('Your package has been successfully delivered.');
     expect(jAndTDeStage(delivered('Garage'))).toEqual({ stage: 'delivered', source: 'carrier_map' });
     // Other sentences pass unchanged.
     expect(jAndTDeWording('Returns have begun')).toBe('Returns have begun');
+  });
+
+  it('keeps who signed for the parcel, and a neighbour the scan names in brackets', () => {
+    const scan = (sentence: string) => parseJAndTDe(changed('delivered', (answer) => {
+      answer.details.find((row) => /successfully delivered/.test(String(row.customerTracking)))!.customerTracking = sentence;
+    }), DELIVERED);
+    const signed = scan('Your package has been successfully delivered. The delivery type is【Signed by recipient】.');
+    expect(signed).toMatchObject({ status: 'delivered', signed_by: 'recipient',
+      last_status_text: 'Your package has been successfully delivered. The delivery type is Signed by recipient.' });
+    expect(signed.events![0]).toMatchObject({ stage: 'delivered', stage_source: 'carrier_map' });
+    expect(scan('Your package has been successfully delivered. The delivery type is【Left with neighbor】. The neighbor is【Jane Example】.'))
+      .toMatchObject({ current_stage: 'delivered',
+        last_status_text: 'Your package has been successfully delivered. The delivery type is Left with neighbor. The neighbor is Jane Example.' });
   });
 
   it('keeps an unknown waybill, a moved route, a refusal and a page apart', async () => {
@@ -225,8 +240,10 @@ describe('J&T Express Germany in the reader\'s language', () => {
     const mailbox = 'Your package has been successfully delivered. The delivery type is Mailbox.';
     expect(jAndTDeSentence(mailbox, 'de')).toBe('Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist Briefkasten.');
     for (const language of ['fr', 'es', 'it', 'zh'] as const) expect(jAndTDeSentence(mailbox, language)).toBe(mailbox);
-    expect(jAndTDeSentence('Your package has been successfully delivered. The delivery type is Garage.', 'de'))
-      .toBe('Your package has been successfully delivered. The delivery type is Garage.');
+    // A type the German reply has not been seen to name stands in its sentence as the English reply gives it.
+    const garage = 'Your package has been successfully delivered. The delivery type is Garage.';
+    expect(jAndTDeSentence(garage, 'de')).toBe('Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist Garage.');
+    expect(jAndTDeEnglish('Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist Garage.')).toBe(garage);
     expect(jAndTDeSentence('Synthetic note', 'de')).toBe('Synthetic note');
     expect(jAndTDeEnglish('Synthetic note')).toBeUndefined();
   });

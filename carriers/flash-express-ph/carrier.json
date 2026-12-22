@@ -59,13 +59,13 @@
       "delivered_at",
       "signatory",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "driver_name",
+      "office_contact_details"
     ],
     "discarded": [
       "origin",
       "sender_name",
-      "office_contact_details",
-      "driver_name",
       "proof_of_delivery"
     ],
     "unavailable": [

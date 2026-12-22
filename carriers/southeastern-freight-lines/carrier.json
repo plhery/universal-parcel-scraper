@@ -64,14 +64,14 @@
       "delivered_at",
       "weight",
       "provider_code",
-      "offset_timestamps"
+      "offset_timestamps",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "eta_window",
       "parcel_count",
       "sender_address",
-      "recipient_address",
-      "signatory",
       "office_contact_details",
       "documents"
     ],

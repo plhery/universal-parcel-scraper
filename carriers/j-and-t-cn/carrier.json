@@ -70,14 +70,17 @@
       "status",
       "history",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "driver_name",
+      "contact_details",
+      "signatory",
+      "recipient_name",
+      "pickup_point"
     ],
     "discarded": [
       "origin",
       "destination",
       "event_details",
-      "driver_name",
-      "contact_details",
       "proof_of_delivery",
       "remarks"
     ],

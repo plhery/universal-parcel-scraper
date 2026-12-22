@@ -194,7 +194,7 @@ function eventsOf(shipment: Record<string, unknown>): CarrierEvent[] {
     // A planned departure or arrival has not happened.
     if (clock.planned) continue;
     const { wording, place } = placedWording(said);
-    const location = place ?? clock.rest.map(value => value.replace(/,\s*\d{5}(?:-\d{4})?$/, '')).find(value => value && !LEG.test(value));
+    const location = place ?? clock.rest.find(value => value && !LEG.test(value));
     const stage = mainfreightStage(wording);
     const event: CarrierEvent = { ...clock.at, ...(location ? { location } : {}), description: wording,
       ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) };
@@ -247,8 +247,8 @@ function estimateOf(details: Map<string, string>): string | null {
  * The shipment the tracker opens at the address `{code}/{reference}`, bound to
  * that address. Its timeline is newest first: transport scans with a clock in
  * their zone and the place, air and ocean milestones with the port's wall
- * clock. Branch contacts, postcodes, notification and watchlist keys and
- * documents are left out. Null for an empty reply, which is how the tracker
+ * clock. The consignee's postcode is the recipient's address. Branch contacts,
+ * the sender's postcode, notification and watchlist keys and documents are left out. Null for an empty reply, which is how the tracker
  * answers an address it does not know.
  */
 export function parseMainfreight(reply: unknown, at: MainfreightShipment, rawNumber: string): CarrierResult | null {
@@ -273,6 +273,7 @@ export function parseMainfreight(reply: unknown, at: MainfreightShipment, rawNum
   const weight = weightOf(details);
   const service = details.get('Service') ?? details.get('Service Level');
   const destination = countryCode(details.get('Consignee Country') ?? details.get('Consignee Country Code'));
+  const postcode = details.get('Consignee Post Code');
   const delivered = stage === 'delivered';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -284,6 +285,7 @@ export function parseMainfreight(reply: unknown, at: MainfreightShipment, rawNum
     ...(delivered && current?.time ? { delivered_at: current.time } : {}),
     ...(weight !== undefined ? { weight_kg: weight } : {}),
     ...(service ? { service_name: service } : {}),
+    ...(postcode ? { receiver_address: postcode } : {}),
     ...(destination ? { destination_country: destination } : {}),
     ...(at.reference !== number ? { canonical_tracking_number: at.reference } : {}),
     ...(events.length ? {} : { summary_only: true }),

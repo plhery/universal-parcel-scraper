@@ -74,8 +74,11 @@ describe('YSD Post tracking adapter', () => {
     expect(row('International flight has arrived')[0]).toMatchObject({ local_time: '2026-06-03T01:42:08', location: 'Los Angeles USA' });
     expect(row('International flight has arrived')[0]).not.toHaveProperty('time');
     expect(row('In Transit to Next Facility').every((event) => event.local_time && !event.time)).toBe(true);
+    expect(row('Out for Delivery')[0]).toMatchObject({ location: 'MANTENO, IL, 60950' });
+    // USPS's signature mark names nobody.
+    expect(result).not.toHaveProperty('signed_by');
     const text = JSON.stringify(result);
-    for (const value of ['SAMPLE', REFERENCE, '60950']) expect(text, value).not.toContain(value);
+    for (const value of ['SAMPLE', REFERENCE]) expect(text, value).not.toContain(value);
     // Canada Post's pickup keeps the UTC Canada Post's own reply labels it with.
     const payload = fixture('track') as unknown as [{ data: [{ trackDetails: Record<string, unknown>[] }] }];
     const details = payload[0].data[0].trackDetails;

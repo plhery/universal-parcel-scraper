@@ -9,7 +9,7 @@ import { countryCode } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
-import { ESTIMATE, NOTICE, sfcStage, sfcSummaryStage } from './status.js';
+import { ESTIMATE, NOTICE, sfcOwnWording, sfcStage, sfcSummaryStage } from './status.js';
 
 export const PROVIDER = 'SFC';
 // A long history is a few kilobytes.
@@ -43,11 +43,8 @@ function text(row: Record<string, unknown>, key: string, maxLength = 500): strin
   return cleanScalar(value, maxLength);
 }
 
-// A run of nine or more digits, with spaces, brackets, dots, slashes or
-// hyphens between them, as phone numbers are written; a date stays.
-const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s()./-]{0,2}\d){8,}(?![A-Z\d])/gi;
-// SFC's wording, then the partner's own text in brackets: "Delivered(…)".
-const RELAYED = /^([^(（]*?)\s*[(（][\s\S]*[)）]\s*$/;
+// J&T Express Mexico's delivery, the partner's text of a delivery scan, names who took the parcel.
+const SIGNER = /La persona que recibió el envío\s*【([^【】]+)】/iu;
 // The scan that names the courier SFC hands the parcel to, then its number,
 // its phone numbers and its website.
 const HANDOVER = /^Last mile courier\s*=>\s*(.+?)\.?\s+Tracking No\.?\s*:\s*([A-Z\d-]{4,40})(?![A-Z\d-])/i;
@@ -55,30 +52,24 @@ const WEBSITE = /\bTracking website\s*:\s*(https?:\/\/[^\s<>"'()]+)/i;
 
 interface Handover { name: string; number: string; website: string }
 
-function withoutPhones(value: string): string {
-  return clean(value.replace(PHONE, '').replace(/\s+([,;:.])/g, '$1')).replace(/[\s,;:\-–]+$/, '');
-}
-
 /**
- * A scan's wording: SFC's own, without the partner's text it puts in
- * brackets after it, which can name the recipient and the courier and
- * carries phone numbers. The hand-over scan keeps the courier, its number
- * and its website, not its phone numbers.
+ * A scan's wording as SFC writes it: its own, then the partner's text in
+ * brackets, which can name who took the parcel or the courier and gives the
+ * partner's phone number. A bracket that only repeats SFC's wording is left
+ * out. The hand-over scan also gives the courier, its number and its website.
  */
 export function sfcWording(statu: string): { description: string; handover?: Handover } {
-  const line = clean(statu, 1000);
+  const line = clean(statu, 600);
   const handover = HANDOVER.exec(line);
   if (handover) {
-    const name = withoutPhones(handover[1]!).slice(0, 80);
+    const name = clean(handover[1]).slice(0, 80);
     const number = handover[2]!.replace(/-/g, '').toUpperCase();
     const website = WEBSITE.exec(line)?.[1]?.slice(0, 200) ?? '';
-    return {
-      description: `Last mile courier=>${name}. Tracking No.: ${number}${website ? ` Tracking website: ${website}` : ''}`,
-      handover: { name, number, website },
-    };
+    return { description: line, handover: { name, number, website } };
   }
-  const own = RELAYED.exec(line)?.[1] || line;
-  return { description: withoutPhones(own.replace(/\bTel\s*:[\s\S]*?(?=\bTracking website\b|$)/i, '')).slice(0, 300) };
+  const own = sfcOwnWording(line);
+  const relayed = clean(line.slice(own.length).replace(/^\s*[(（]|[)）]$/g, ''));
+  return { description: normalizeStatusWording(relayed) === normalizeStatusWording(own) ? own : line };
 }
 
 /** A scan's wall clock. The reply names no zone, and the partner's scans are on the destination's clock. */
@@ -97,7 +88,7 @@ function scanClock(row: Record<string, unknown>): string {
   return local;
 }
 
-function projectRow(row: unknown): { key: string; event: CarrierEvent; handover?: Handover } | null {
+function projectRow(row: unknown): { key: string; event: CarrierEvent; handover?: Handover; signer?: string } | null {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'SFC returned an invalid scan');
   const { description, handover } = sfcWording(text(row, 'statu', 2000));
   if (!description) throw new SchemaError(PROVIDER, 'SFC returned a scan without wording');
@@ -112,7 +103,8 @@ function projectRow(row: unknown): { key: string; event: CarrierEvent; handover?
     description,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([local, description, location]), event, ...(handover ? { handover } : {}) };
+  const signer = event.stage === 'delivered' ? clean(SIGNER.exec(description)?.[1]) : '';
+  return { key: JSON.stringify([local, description, location]), event, ...(handover ? { handover } : {}), ...(signer ? { signer } : {}) };
 }
 
 // SFC can write its delivery notice again a second from the first, as the
@@ -122,7 +114,7 @@ const NOTICE_REPEAT_MS = 60_000;
 
 function withoutRepeatedNotices(events: CarrierEvent[]): CarrierEvent[] {
   const at = (event: CarrierEvent) => Date.parse(`${event.local_time as string}Z`);
-  const notice = (event: CarrierEvent) => normalizeStatusWording(event.description ?? '') === NOTICE;
+  const notice = (event: CarrierEvent) => normalizeStatusWording(sfcOwnWording(event.description ?? '')) === NOTICE;
   return events.filter((event) => !notice(event) || !events.some((other) => notice(other)
     && (other.location ?? '') === (event.location ?? '') && at(other) < at(event) && at(event) - at(other) <= NOTICE_REPEAT_MS));
 }
@@ -181,12 +173,14 @@ export function parseSfc(payload: unknown, raw: string): CarrierResult {
   const seen = new Set<string>();
   const scans: CarrierEvent[] = [];
   const handovers: Handover[] = [];
+  let signer: string | undefined;
   for (const row of rows) {
     const scan = projectRow(row);
     if (!scan || seen.has(scan.key)) continue;
     seen.add(scan.key);
     scans.push(scan.event);
     if (scan.handover) handovers.push(scan.handover);
+    signer ??= scan.signer;
   }
   const events = withoutRepeatedNotices(scans);
   if (!events.length) throw new NoHistoryError(PROVIDER);
@@ -209,6 +203,7 @@ export function parseSfc(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(signer ? { signed_by: signer } : {}),
     ...handoff(handover, info, number),
     ...(country ? { destination_country: country } : destination ? { destination_country_name: destination } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),

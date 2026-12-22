@@ -154,14 +154,14 @@ describe('Posti projection', () => {
   });
 
   it.each([
-    ['a private locker', { type: 'LOCKER_PRIVATE' }, 'Example parcel locker\nEXAMPLE CITY'],
-    ['an unknown type', { type: 'UNKNOWN' }, 'Example parcel locker\nEXAMPLE CITY'],
-    ['no type', { type: null }, 'Example parcel locker\nEXAMPLE CITY'],
+    ['a private locker', { type: 'LOCKER_PRIVATE' }, 'Example parcel locker\nExample street 1\n00000 EXAMPLE CITY'],
+    ['an unknown type', { type: 'UNKNOWN' }, 'Example parcel locker\nExample street 1\n00000 EXAMPLE CITY'],
+    ['no type', { type: null }, 'Example parcel locker\nExample street 1\n00000 EXAMPLE CITY'],
     ['no street', { address: { publicName: 'Example parcel locker', postcode: '00000', city: 'EXAMPLE CITY' } }, 'Example parcel locker\nEXAMPLE CITY'],
     ['no town', { address: { publicName: 'Example parcel locker', streetAddress: 'Example street 1' } }, 'Example parcel locker'],
     ['no name', { address: { streetAddress: 'Example street 1', postcode: '00000', city: 'EXAMPLE CITY' } }, null],
     ['no point', null, null],
-  ])('keeps the street out of a pickup point with %s', (_case, change, expected) => {
+  ])('writes what the reply gives of a pickup point with %s', (_case, change, expected) => {
     const data = fixture('ready-for-pickup');
     hit(data).pickupPoint = change && { ...hit(data).pickupPoint, ...change };
     expect(parse(data, NUMBER).pickup_point).toBe(expected);

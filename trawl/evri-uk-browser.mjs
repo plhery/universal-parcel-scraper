@@ -45,7 +45,7 @@ export function projectEvriUkSearch(raw) {
   return { parcels };
 }
 
-/** Selected guest history only: no ownership, contacts, photos, GPS or delivery prose naming a person. */
+/** Selected guest history and its recipient only: no ownership, contacts, photos, instructions or GPS. */
 export function projectEvriUkHistory(raw) {
   if (!record(raw) || !Array.isArray(raw.results) || !Array.isArray(raw.failures)
     || raw.results.length > 50 || raw.failures.length > 50) return invalid();
@@ -62,18 +62,20 @@ export function projectEvriUkHistory(raw) {
         || !/^[A-Za-z0-9_-]+$/.test(event.trackingPoint.trackingPointCode)
         || !/^[A-Za-z0-9_-]+$/.test(event.trackingStage.trackingStageCode)) return invalid();
       const stage = event.trackingStage.trackingStageCode;
-      const description = ['5_COURIER', '5_SHOP'].includes(stage) ? 'Delivered'
-        : /\b(?:delivered (?:to|by)|signed (?:for )?by)\b/i.test(event.trackingPoint.description)
-          ? 'Delivery update' : event.trackingPoint.description;
       const eta = record(event.eta) && scalar(event.eta.start, 64) && scalar(event.eta.end, 64)
         ? { start: event.eta.start, end: event.eta.end } : undefined;
       trackingEvents.push({ dateTime: event.dateTime,
-        trackingPoint: { trackingPointCode: event.trackingPoint.trackingPointCode, description },
+        trackingPoint: { trackingPointCode: event.trackingPoint.trackingPointCode, description: event.trackingPoint.description },
         trackingStage: { trackingStageCode: stage }, ...(eta ? { eta } : {}) });
     }
+    const recipient = record(row.recipient) ? {
+      ...(scalar(row.recipient.name, 200) ? { name: row.recipient.name } : {}),
+      ...(scalar(row.recipient.deliveryAddress, 500) ? { deliveryAddress: row.recipient.deliveryAddress } : {}),
+    } : {};
     const business = row.c2cClient === false && row.returnParcel === false;
     results.push({ uniqueId: row.uniqueId, parcelIdentifiers: row.parcelIdentifiers
       .filter(id => id.type === 'BARCODE').map(id => ({ type: id.type, value: id.value })), trackingEvents,
+      ...(Object.keys(recipient).length ? { recipient } : {}),
       ...(business && record(row.sender) && scalar(row.sender.displayName, 200)
         ? { c2cClient: false, returnParcel: false, sender: { displayName: row.sender.displayName } } : {}),
       ...(record(row.service) && scalar(row.service.serviceType, 80) ? { service: { serviceType: row.service.serviceType } } : {}) });

@@ -39,12 +39,14 @@
       "location",
       "destination_country",
       "customer_reference",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory"
     ],
     "discarded": [
       "destination_country",

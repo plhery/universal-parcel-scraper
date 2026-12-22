@@ -44,10 +44,11 @@ describe('HR Parcel HTTP adapter', () => {
     expect(hrParcelLookupUrl('IHB000000001')).toContain('&q=IHB000000001');
   });
 
-  it('reads a door delivery after a failed attempt and a hold, without the record the page does not show', () => {
+  it('reads a door delivery after a failed attempt and a hold, with who signed and without the rest of the record the page does not show', () => {
     const result = parseHrParcel(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Spedizione Consegnata', last_update: null, last_update_local: '2026-03-12T17:24:50' });
+      last_status_text: 'Spedizione Consegnata', last_update: null, last_update_local: '2026-03-12T17:24:50',
+      signed_by: 'Synthetic Signer' });
     expect(result.events!.map((event) => [event.local_time, event.provider_code, event.stage, event.location ?? null])).toEqual([
       ['2026-03-12T17:24:50', '1003', 'delivered', 'MILANO (MI)'],
       ['2026-03-12T09:47:33', '1002', 'out_for_delivery', 'Milano (MI)'],
@@ -60,7 +61,7 @@ describe('HR Parcel HTTP adapter', () => {
       ['2026-03-05T14:51:36', '1000', 'registered', null],
     ]);
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic Signer|SYNTHETIC-ORDER|Synthetic item|X00000001|Hub Sintetico|0\.75/);
+    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC-ORDER|Synthetic item|X00000001|Hub Sintetico|0\.75/);
   });
 
   it('binds one barcode of a shipment of several and gives a town its province once', () => {

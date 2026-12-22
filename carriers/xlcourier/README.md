@@ -34,8 +34,7 @@ depots and a national hub. Tracked through the lookup its tracking page makes.
   instants with `time_zone_basis` `destination`. A British postcode names the United Kingdom and
   its scans keep their wall clocks. Only the postcode's shape is read.
 - A scan's wording is the line the page shows under its title, else the title, then the reason
-  the page adds to a scan that did not go to plan. The reason loses phone numbers and e-mail
-  addresses.
+  the page adds to a scan that did not go to plan. The reason loses e-mail addresses.
 - A receiving scan names the depot or the hub the parcel arrived at, which becomes its location.
 - The recipient's address, which the page pins on a map, is `receiver_address`, one line per
   comma.

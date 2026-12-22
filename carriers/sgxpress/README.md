@@ -25,12 +25,13 @@ Its own rows, at the Tokyo warehouse, on the line haul and through Chinese custo
 warehouse is in Tokyo and the line system writes Chinese, so they keep their wall clocks. The Chinese
 courier's rows it relays after the clearance row are read on China's clock.
 
-## Privacy and wording
+## Wording
 
-The Chinese courier's rows name the courier with a phone and give depot phones, a depot's address,
-estimated arrivals and courtesies. The adapter keeps each row's place and sentence without asides in
-parentheses and the clauses that name or reach a courier, give a phone, an address or an estimate, begin
-with advice or court the recipient. The clearance row's note gives the number the domestic courier carries
+The Chinese courier's rows name the courier with a phone, give depot phones and a depot's address, say who
+signed or where the parcel was left, and add estimated arrivals and courtesies. The adapter keeps each row's
+place and sentence with all of these but the estimates, one-time codes, and the advice and courtesies that
+give no phone. A named signer is `signed_by`. A row is staged by its words without the people, phones and
+addresses. The clearance row's note gives the number the domestic courier carries
 the parcel under; it is read as the delivery partner when detection names its courier with high confidence.
 
 The scans are staged by `statuses.json`, matched by the first code a sentence holds, since the shared

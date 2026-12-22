@@ -55,9 +55,10 @@ After a code that sends the item back, a delivery is the sender's and reads as r
 pickup point is the post office or Balíkovna point named by the row that made the item ready for
 collection, while it waits there or once it was collected there, unless the item was sent back.
 
-Rows carry the office's postcode, and some carry coordinates and an attempt time that can place
-the recipient; none of them is read. Neither is the contact phone or cash on delivery. The last
-day to collect (`ulozeniDo`) stays in the reply after the item left, so it counts only while it waits.
+The office's postcode ends a row's place. The row of a delivery attempt gives the attempt's clock,
+which follows its words in brackets, and coordinates that place the recipient, which are not read.
+Neither is the contact phone or cash on delivery. The last day to collect (`ulozeniDo`) stays in the
+reply after the item left, so it counts only while it waits.
 
 ## Limitations
 

@@ -72,8 +72,13 @@ describe('XDP direct tracking', () => {
       ['CREATE', 'Order received', 'registered'],
       ['PRINT', 'Label printed', undefined],
     ]);
-    expect(result).toMatchObject({ receiver_name: 'Robin Sample', receiver_address: 'ZZ99 9ZY' });
+    expect(result).toMatchObject({ receiver_name: 'Robin Sample, Sample Works Ltd', receiver_address: 'ZZ99 9ZY' });
     expect(JSON.stringify({ ...result, receiver_name: null })).not.toMatch(/Robin Sample|Sample Works|SAMPLE1/);
+  });
+
+  it('names who signed for a delivery', () => {
+    const result = parseXdp(history([at('5 Mar 2026', '10:00AM'), 'All Barcodes', 'DELIVERED', 'DriverX Status: "Delivered signed by Jo Person"']), NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', last_status_text: 'Delivered signed by Jo Person', signed_by: 'Jo Person' });
   });
 
   it('leaves an unknown type unstaged and keeps a name in its wording', () => {

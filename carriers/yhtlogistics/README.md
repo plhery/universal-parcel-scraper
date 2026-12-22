@@ -34,7 +34,7 @@ tenants also run.
 - The tracker lists DHL's rows out of order, and the pieces of one shipment travel apart, so the rows are
   sorted by their clocks. Some rows repeat their place after the wording and some do not: the place is left
   out of the wording, so the two forms of one scan read once.
-- `SIGN` and the delivery row name who signed; neither is kept. The destination country and the weight are
+- `SIGN` holds who signed, which is kept; the delivery row's wording leaves the name out. The destination country and the weight are
   kept; the origin, the piece count and the service name are not.
 
 ## Limitations

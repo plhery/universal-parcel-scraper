@@ -48,16 +48,18 @@ step; browser recognition is a separate opt-in.
 The domestic page displays `createTime`, otherwise `trackDay` with `trackTime`. An epoch or
 explicit offset keeps its instant. A clock without an offset stays local; the page's language
 does not establish its zone. The page lists scans oldest first, and they are read newest first:
-mainland China keeps one clock, so local clocks sort as they are. Contact and recipient clauses
-are removed from scan wording, a station's phone too, and the place or person a delivery was
-handed to. A phrase naming a role (a courier assigned to collect the parcel, a round agreed with
-the recipient) keeps the role and the agreed time and drops the person and everything after it.
+mainland China keeps one clock, so local clocks sort as they are. A scan shows JD's sentence with
+the courier, the station's phone, who took the parcel (`signed_by`) and the place or person it was
+handed to; the sender's address on the courier's collection (`取件地址`), JD's notice about hidden
+numbers and its thanks are left out. The waybill's `receiverName`, or the recipient a sentence names,
+is `receiver_name`, and the address of a round agreed with them (`派送地址`) is `receiver_address`.
 Each scan keeps its `state` as its provider
-code, and the states recorded in `status.ts` give its stage; the newest scan decides the
-status. Providers relay these scans without the state or the site's name, and the shared
-wording rules read JD Express's collection, arrivals and departures as those states do. Wordless or contact-only rows with
+code, and the states recorded in `status.ts` give its stage. Another scan's stage is read from the step
+its sentence words, without the people it names (`wording.ts`). The newest scan decides the
+status, but a scan that only names a contact tells no step and never does. Providers relay these scans without the state or the site's name, and the shared
+wording rules read JD Express's collection, arrivals and departures as those states do. Wordless rows with
 valid clocks are omitted; the remaining history is marked incomplete so enabled providers can
-fill it. A reply with no readable scans stays inconclusive. Invalid clocks and malformed rows
+fill it. A reply with no scan that tells a step stays inconclusive. Invalid clocks and malformed rows
 still fail, and a capped history is also marked incomplete.
 
 For international history, each scan keeps its operation code as its provider code and takes its stage from it
@@ -72,8 +74,8 @@ picked") and the hand-over to the local carrier are in transit. The departure fr
 ends with the last-mile partner's number ("Tracking no …"), which becomes the delivery tracking
 number and leaves the wording; a row stored with it keeps its row. The number names no partner,
 and JD already relays the partner's steps, so it hands nothing off.
-The newest scan decides the status. The courier's name and phone are dropped from the out-for-delivery wording
-(`wording.ts`).
+The newest scan decides the status. The out-for-delivery wording names the courier with their phone, and the
+waybill's `receiverName` is `receiver_name`; the signature's picture (`podUrl`) is not read.
 
 A scan's location is its city and its country in English. JD names the country in Chinese in
 `routeCountry` on some scans, by its full name or a usual short form, and in English in

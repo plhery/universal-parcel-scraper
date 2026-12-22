@@ -20,7 +20,7 @@
       "locationAddr": {
         "city": "EXAMPLE CITY",
         "regionCd": "ON",
-        "postCd": "PRIVATE POSTCODE",
+        "postCd": "Z9Z 9Z9",
         "addressLine1": "PRIVATE ADDRESS"
       },
       "descEn": "Item has been returned and is enroute to the Sender",
@@ -37,7 +37,7 @@
       "locationAddr": {
         "city": "EXAMPLE CITY",
         "regionCd": "ON",
-        "postCd": "PRIVATE POSTCODE",
+        "postCd": "Z9Z 9Z9",
         "addressLine1": "PRIVATE ADDRESS"
       },
       "descEn": "Recipient not located at address provided. Item being returned to sender.",
@@ -54,7 +54,7 @@
       "locationAddr": {
         "city": "EXAMPLE CITY",
         "regionCd": "ON",
-        "postCd": "PRIVATE POSTCODE",
+        "postCd": "Z9Z 9Z9",
         "addressLine1": "PRIVATE ADDRESS"
       },
       "descEn": "Final Notice; Item will be returned to sender if not collected within 10 days",
@@ -71,7 +71,7 @@
       "locationAddr": {
         "city": "EXAMPLE CITY",
         "regionCd": "ON",
-        "postCd": "PRIVATE POSTCODE",
+        "postCd": "Z9Z 9Z9",
         "addressLine1": "PRIVATE ADDRESS"
       },
       "descEn": "Item available for pickup at Post Office",
@@ -88,7 +88,7 @@
       "locationAddr": {
         "city": "EXAMPLE CITY",
         "regionCd": "ON",
-        "postCd": "PRIVATE POSTCODE",
+        "postCd": "Z9Z 9Z9",
         "addressLine1": "PRIVATE ADDRESS"
       },
       "descEn": "Item in transit to Post Office",
@@ -105,7 +105,7 @@
       "locationAddr": {
         "city": "EXAMPLE CITY",
         "regionCd": "ON",
-        "postCd": "PRIVATE POSTCODE",
+        "postCd": "Z9Z 9Z9",
         "addressLine1": "PRIVATE ADDRESS"
       },
       "descEn": "Item out for delivery",
@@ -122,7 +122,7 @@
       "locationAddr": {
         "city": "EXAMPLE CITY",
         "regionCd": "ON",
-        "postCd": "PRIVATE POSTCODE",
+        "postCd": "Z9Z 9Z9",
         "addressLine1": "PRIVATE ADDRESS"
       },
       "descEn": "Item accepted at the Post Office",

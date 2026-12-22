@@ -57,14 +57,14 @@
       "location",
       "delivered_at",
       "eta",
-      "offset_timestamps"
+      "offset_timestamps",
+      "signatory"
     ],
     "discarded": [
       "origin",
       "destination",
       "booking_details",
-      "customer_reference",
-      "signatory"
+      "customer_reference"
     ],
     "unavailable": [
       "service_name"

@@ -99,9 +99,12 @@ export function dpdPlEnglish(wording: string): string | undefined {
   return ENGLISH.get(normalizeStatusWording(wording));
 }
 
+/** A wording's key: its `normalizeStatusWording` form up to a colon, after which a line names someone or something. */
+const keyOf = (wording: string) => normalizeStatusWording(wording.replace(/\s*:.*$/s, ''));
+
 /** A wording's English, in `normalizeStatusWording` form. */
 const english = (wording: string) => {
-  const key = normalizeStatusWording(wording);
+  const key = keyOf(wording);
   return ENGLISH.get(key) ?? key;
 };
 
@@ -156,7 +159,7 @@ export function isDpdPlWording(wording: string): boolean {
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => code
     ? (GUEST_CODES.has(code) ? apiStage(code) ?? undefined : undefined)
-    : SCANS.get(ENGLISH.get(wording) ?? wording),
+    : SCANS.get(english(wording)),
   gaps: [
     ...[...NOTICE_KEYS, ...ENGLISH.keys()].filter(wording => isDpdPlNotice(wording)).map(wording => ({
       wording, note: 'A message to the recipient, or a later delivery day agreed with them, not a movement: the parcel keeps the stage it had.',

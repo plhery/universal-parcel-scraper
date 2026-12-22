@@ -79,15 +79,15 @@
       "weight",
       "service_name",
       "destination_country",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "signatory",
+      "destination"
     ],
     "discarded": [
       "parcel_count",
       "progress_rail",
       "sender_town",
-      "destination",
-      "customer_reference",
-      "signatory"
+      "customer_reference"
     ],
     "unavailable": [
       "delivered_at",

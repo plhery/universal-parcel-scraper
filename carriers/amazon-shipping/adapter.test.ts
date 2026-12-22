@@ -128,7 +128,7 @@ describe('Amazon Shipping France status normalization', () => {
 });
 
 describe('Amazon Shipping France response normalization', () => {
-  it('sorts safe events and discards recipient, street, postcode, merchant, and proof fields', () => {
+  it('sorts the scans, keeps the recipient and discards the facility street, merchant, contact and proof fields', () => {
     const result = parseAmazonShippingTrackingResponse(deliveredFixture());
 
     expect(result).toEqual({
@@ -139,6 +139,8 @@ describe('Amazon Shipping France response normalization', () => {
       expected_delivery: null,
       delivered_at: '2026-08-11T16:31:56Z',
       timezone: 'Europe/Paris',
+      receiver_name: 'Jane Example',
+      receiver_address: "1 rue de l'Exemple\n99999",
       events: [{
         time: '2026-08-11T16:31:56Z',
         description: 'Delivered',
@@ -146,7 +148,7 @@ describe('Amazon Shipping France response normalization', () => {
         provider_code: 'Delivered',
       }, {
         time: '2026-08-10T22:10:16Z',
-        location: 'Paris, Île-de-France, FR',
+        location: 'Paris, Île-de-France, FR, 75999',
         description: 'Departed facility',
         stage: 'in_transit',
         provider_code: 'Departed',
@@ -159,9 +161,7 @@ describe('Amazon Shipping France response normalization', () => {
     });
     const serialized = JSON.stringify(result);
     for (const privateValue of [
-      'PRIVATE RECIPIENT',
       'PRIVATE STREET',
-      'PRIVATE POSTCODE',
       'PRIVATE MERCHANT',
       'private@example.test',
       'PRIVATE DELIVERY IMAGE',

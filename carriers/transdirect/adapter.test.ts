@@ -57,3 +57,11 @@ it('passes the whole reference and caller transport to the public API', async ()
   expect(init?.signal).toBeInstanceOf(AbortSignal);
   await expect(instance.track({ number: reference })).rejects.toThrow(ChallengeError);
 });
+
+it('keeps a scan text that names who signed, and the status alone where it holds a PIN', () => {
+  const described = (description: string) => parseTracking({ ...delivered, items: delivered.items.map(item => ({
+    ...item, events: item.events.map(event => (event.stage === 'delivered' ? { ...event, description } : event)),
+  })) }, reference, 200).events?.[0];
+  expect(described('Delivered, signed by Example Person')).toMatchObject({ description: 'Delivered, signed by Example Person', stage: 'delivered' });
+  expect(described('Delivered, PIN 1234')).toMatchObject({ description: 'Delivered', stage: 'delivered' });
+});

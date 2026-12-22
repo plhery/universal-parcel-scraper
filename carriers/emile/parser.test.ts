@@ -21,6 +21,11 @@ describe('Emile tracking XML', () => {
     expect(result.events?.[5]).toMatchObject({ location: 'Synthetic City, ON', stage: 'in_transit' });
     const serialized = JSON.stringify(result);
     for (const value of ['PRIVATE', 'proof.invalid', 'PX000000000001CN']) expect(serialized).not.toContain(value);
+    // The courier and where the parcel was left follow the milestone, whose stage is read without them.
+    expect(result.events?.map(event => event.description)).toEqual(['DELIVERED (FRONT PORCH)', 'OUT FOR DELIVERY (SAMPLE DRIVER)',
+      'OUTBOUND SCANNED (SAMPLE DRIVER)', 'ORDER SORTED', 'TASK ASSIGNED (SAMPLE DRIVER)', 'ARRIVE TRANSITHUB', 'Waybill Generated']);
+    expect(result.events?.[0]).toMatchObject({ location: 'Z9Z 9Z9', stage: 'delivered' });
+    expect(statusMapAnswer({ carrier: 'emile', providerCode: '40', description: 'DELIVERED (FRONT PORCH)' })).toEqual({ kind: 'mapped', stage: 'delivered' });
     expect(parse(fixture().replace('recipient_country="CA"', 'recipient_country="Canada"')).destination_country).toBe('CA');
   });
 

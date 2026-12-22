@@ -50,11 +50,18 @@ describe('Estafeta bound history', () => {
       expect(() => normalizeEstafetaNumber(number)).toThrow(InvalidInputError);
     }
   });
-  it('binds the short-code alias to the canonical guide and retains local clocks without projecting private details', () => {
+  it('binds the short-code alias to the canonical guide and retains local clocks, who took the parcel and the postcode of its delivery', () => {
     const result = normalizeCarrierResult(parseEstafetaHistory(historyHtml(), lookup()));
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', canonical_tracking_number: GUIDE, last_update: null, last_update_local: '2026-01-04T12:00:00', expected_delivery: null });
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', canonical_tracking_number: GUIDE, last_update: null, last_update_local: '2026-01-04T12:00:00', expected_delivery: null, signed_by: 'JANE EXAMPLE' });
     expect(result.events).toHaveLength(4);
-    expect(result.events?.[0]).toMatchObject({ description: 'Entregado', location: 'Example City', local_time: '2026-01-04T12:00:00' });
+    expect(result.events?.[0]).toMatchObject({ description: 'Entregado', location: 'Example City, 00000', local_time: '2026-01-04T12:00:00' });
+    // Only the scan the summary dates gains the postcode, and only when both name the same town.
+    expect(result.events?.[1]).toMatchObject({ location: 'Example City' });
+    const elsewhere = parseEstafetaHistory(historyHtml(), parseEstafetaLookup(lookupHtml().replace('00000, Example City', '00000, Other City'), NUMBER));
+    expect(elsewhere.events?.[0]).toMatchObject({ location: 'Example City' });
+    for (const html of [lookupHtml().replace('JANE EXAMPLE', ' - '), lookupHtml().replace(/<p>Recibió:.*?<\/p>/, '')]) {
+      expect(parseEstafetaHistory(historyHtml(), parseEstafetaLookup(html, NUMBER))).not.toHaveProperty('signed_by');
+    }
     expect(result.events?.at(-1)).toMatchObject({ stage: 'accepted', local_time: '2026-01-03T12:00:00' });
     expect(result.events?.some(event => event.time)).toBe(false); expect(result).not.toHaveProperty('delivered_at');
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|scheduledDate|signature|proof|generateReport/);
@@ -191,7 +198,7 @@ describe('Estafeta bound history', () => {
     const $ = load(lookupHtml());
     $('.stateDescription.fontColorCurrentProcess').removeClass('fontColorCurrentProcess').addClass('fontColorError')
       .html(' Disponible en Oficina <br><a data-toggle="modal" data-target="#deliveryOfficeInfo0 ">Ver Dirección</a> ');
-    $('.fontColorCurrentProcessMessage').html('12:04<br>04/01/2026<br>Example City');
+    $('.fontColorCurrentProcessMessage').html('12:04<br>04/01/2026<br>00000, Example City');
     const office = parseEstafetaLookup($.html(), NUMBER);
     expect(office).toMatchObject({ state: 'Disponible en Oficina', latestClock: '12:04', latestDate: '04/01/2026', held: true });
     const history = load(historyHtml());
@@ -199,9 +206,10 @@ describe('Estafeta bound history', () => {
     const result = parseEstafetaHistory(history.html(), office);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup', last_status_text: 'Disponible en Oficina', last_update_local: '2026-01-04T12:04:00' });
     expect(result.events?.slice(0, 2)).toMatchObject([
-      { description: 'Disponible en Oficina', stage: 'ready_for_pickup', local_time: '2026-01-04T12:04:00' },
-      { description: 'En proceso de entrega a oficina', stage: 'in_transit', local_time: '2026-01-04T12:00:00' },
+      { description: 'Disponible en Oficina', stage: 'ready_for_pickup', local_time: '2026-01-04T12:04:00', location: 'Example City, 00000' },
+      { description: 'En proceso de entrega a oficina', stage: 'in_transit', local_time: '2026-01-04T12:00:00', location: 'Example City' },
     ]);
+    expect(result).not.toHaveProperty('signed_by');
     // A summary before the newest scan, naming a step the history lists, a delivery no scan shows or an unknown step stays inconclusive.
     for (const summary of [{ ...office, latestClock: '11:59' }, { ...office, latestDate: '03/01/2026' }, { ...office, state: 'En Tránsito' },
       { ...office, state: 'Entregado' }, { ...office, state: 'Desconocido' }]) {

@@ -158,9 +158,8 @@ function scanClock(row: Record<string, unknown>): string {
   return parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss");
 }
 
-/** The suburb a scan names, with its state when the reply gives one. */
-function place(row: Record<string, unknown>): string {
-  const location = record(row, 'location');
+/** The suburb a location names, with its state when the reply gives one. */
+function place(location: Record<string, unknown>): string {
   const suburb = text(location, 'suburb', 80);
   if (!suburb || NO_PLACE.test(suburb)) return '';
   const state = text(location, 'state', 8);
@@ -172,13 +171,15 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
   const description = text(row, 'eventDesc');
   if (!description) throw new SchemaError(PROVIDER, 'Team Global Express returned a scan without wording');
   const local = scanClock(row);
-  const location = place(row);
-  const exception = row.isException === true ? text(record(row, 'exception'), 'type', 80) : '';
-  const staged = teamGlobalExpressStage(code, text(row, 'status', 16), exception, description);
+  const location = place(record(row, 'location'));
+  const exception = row.isException === true ? record(row, 'exception') : {};
+  const staged = teamGlobalExpressStage(code, text(row, 'status', 16), text(exception, 'type', 80), description);
+  // "The driver attempted delivery but a signatory was not available.": why an attempt failed.
+  const reason = staged?.stage === 'failed_attempt' ? text(exception, 'nextAction').replace(/\.$/, '') : '';
   const event: CarrierEvent = {
     local_time: local,
     ...(location ? { location } : {}),
-    description,
+    description: reason ? `${description} (${reason})` : description,
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
@@ -248,7 +249,10 @@ export function parseTeamGlobalExpressDetails(html: string, raw: string, match: 
   const source = stage && stage !== scanned?.stage ? 'carrier_map' : scanned?.stage_source;
   const service = text(summary, 'serviceType', 80);
   const kilograms = weight(summary);
-  const country = text(record(summary, 'receiverLocation'), 'country', 8).toUpperCase();
+  const receiver = record(summary, 'receiverLocation');
+  const country = text(receiver, 'country', 8).toUpperCase();
+  const address = place(receiver);
+  const signer = stage === 'delivered' ? text(summary, 'receivedBy', 120) : '';
   const expected = stage === 'delivered' || stage === 'returned' ? null : estimate(summary);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -260,6 +264,8 @@ export function parseTeamGlobalExpressDetails(html: string, raw: string, match: 
     ...(service ? { service_name: service } : {}),
     ...(kilograms ? { weight_kg: kilograms } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     ...(shipment !== number ? { canonical_tracking_number: shipment } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),

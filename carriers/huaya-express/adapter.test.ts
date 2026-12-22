@@ -53,7 +53,7 @@ describe('Huaya Express tracking adapter', () => {
     expect(adapter(environment(fetcher))).toMatchObject({ id: 'huaya-express', recordsSteps: true, steps: ['direct', 'retry'] });
   });
 
-  it('reads the rows on Beijing time with the stages its map gives, without the parties', () => {
+  it('reads the rows on Beijing time with the stages its map gives, and the recipient, without the shipper', () => {
     const result = parseHuayaTrack(fixture('track'), NUMBER, READ_AT)!;
     expect(result).toMatchObject({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
@@ -71,8 +71,9 @@ describe('Huaya Express tracking adapter', () => {
       { time: '2026-03-01T02:41:26+08:00', description: 'Package received & scanned at warehouse', stage: 'accepted' },
     ]);
     expect(result.delivery_carrier).toBeUndefined();
+    expect(result).toMatchObject({ receiver_name: 'Synthetic Recipient', receiver_address: '1 Example Street, 00000' });
     const text = JSON.stringify(result);
-    for (const value of ['Synthetic Recipient', 'Example Street', 'HY-TEST-001', 'HYTEST0000000000001']) expect(text, value).not.toContain(value);
+    for (const value of ['HY-TEST-001', 'HYTEST0000000000001']) expect(text, value).not.toContain(value);
   });
 
   it('reads Huaya preparing for delivery as transit', () => {

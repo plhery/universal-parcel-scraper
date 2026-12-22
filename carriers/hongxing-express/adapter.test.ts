@@ -40,7 +40,7 @@ describe('Hongxing Yuntong tracking lookup', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'hongxing-express', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads the platform\'s record newest first on wall clocks, with the line and the destination, without the contact', () => {
+  it('reads the platform\'s record newest first on wall clocks, with the line, the destination and the contact', () => {
     const result = parseHongxing(fixture('record.xml'), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2026-09-03T15:02:00', expected_delivery: null,
@@ -51,18 +51,18 @@ describe('Hongxing Yuntong tracking lookup', () => {
       ['2026-09-03T15:02:00', 'Delivered', 'TORONTO ON', 'delivered'],
       ['2026-09-03T08:20:00', 'Item out for delivery', 'TORONTO ON', 'out_for_delivery'],
       ['2026-09-02T19:45:00', 'Item processed', 'MISSISSAUGA ON', 'in_transit'],
-      ['2026-09-01T12:00:00', '已交加拿大邮政派送', 'VANCOUVER', null],
+      ['2026-09-01T12:00:00', '已交加拿大邮政派送，派送员：王五', 'VANCOUVER', null],
       ['2026-08-31T16:30:00', '清关完成', 'VANCOUVER', 'in_transit'],
       ['2026-08-29T01:05:00', '航班已起飞', '深圳', null],
       ['2026-08-28T17:50:00', '已出仓', '深圳', null],
       ['2026-08-28T10:16:05', '已入库', '深圳', 'accepted'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(new RegExp(`王五|REF-0000|1\\.600|${PARTNER}`));
+    expect(JSON.stringify(result)).not.toMatch(new RegExp(`REF-0000|1\\.600|${PARTNER}`));
   });
 
   it('keeps the stage of the newest row the shared rules read under rows they do not', () => {
     const older = fixture('record.xml').split('\n').filter((row) => !/"trackitem_0_[0-2]"/.test(row)).join('\n');
-    expect(parseHongxing(older, NUMBER)).toMatchObject({ current_stage: 'in_transit', last_status_text: '已交加拿大邮政派送' });
+    expect(parseHongxing(older, NUMBER)).toMatchObject({ current_stage: 'in_transit', last_status_text: '已交加拿大邮政派送，派送员：王五' });
   });
 
   it('follows the partner\'s number the record holds to the waybill', () => {

@@ -16,7 +16,7 @@ import type { AdapterFactory } from '../../core/adapter/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
-import { hasPrivateDeliveryDetails, languageStageStatus, type Stage } from '../../core/status/index.js';
+import { holdsCollectionCode, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 
@@ -40,6 +40,8 @@ const PLATFORM_STAGES: ReadonlyMap<string, Stage> = new Map([['ENTREGA SIN IMAGE
 /** The scan of the paper guide, which every firm's tracker lists among the movements. */
 const PLATFORM_ADMINISTRATIVE: ReadonlySet<string> = new Set(['GUIA DIGITALIZADA']);
 
+// Who signed, after a scan's own words: "ENTREGADO, FIRMADO POR EJEMPLO". The stage is read without it.
+const SIGNER = /[\s,;:-]*\bfirmad[oa] por\b.*$/i;
 // The firm's guides: digits only, as the tracker's form takes them.
 const GUIDE = /^\d{1,15}$/;
 const BLOCKED = /<title>\s*(?:Just a moment|Access Denied|Security Check)|cf-chl|_Incapsula_Resource|verify (?:that )?you are human/i;
@@ -101,13 +103,13 @@ export function parseFivePostal(body: string, number: string, httpStatus: number
     }
     const description = clean(row.type_state_name);
     const code = description.toUpperCase();
-    if (tenant.administrative?.has(code) || PLATFORM_ADMINISTRATIVE.has(code) || hasPrivateDeliveryDetails(description)) continue;
+    if (tenant.administrative?.has(code) || PLATFORM_ADMINISTRATIVE.has(code) || holdsCollectionCode(description)) continue;
     const time = DateTime.fromFormat(clean(row.dete_time), 'yyyy-MM-dd HH:mm:ss', { zone: 'utc' });
     if (!description || !time.isValid) throw new SchemaError(carrier, `${provider} returned an invalid movement description or time`);
     const localTime = time.toFormat("yyyy-MM-dd'T'HH:mm:ss");
     const city = clean(row.city_name);
-    const location = hasPrivateDeliveryDetails(city) ? '' : city;
-    const stage = stageOf(code, tenant);
+    const location = holdsCollectionCode(city) ? '' : city;
+    const stage = stageOf(code.replace(SIGNER, ''), tenant);
     events.set(JSON.stringify([localTime, code, location]), {
       local_time: localTime, description,
       ...(location && { location }),

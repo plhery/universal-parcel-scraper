@@ -20,7 +20,7 @@ const status = (code = 'P-53', descriptionEn = 'Delivered') => ({ code, descript
 const scan = (timeStamp: string, code: string, descriptionEn: string, locationEn: string) => ({ timeStamp,
   status: status(code, descriptionEn), locationEn, url: 'https://example.invalid/PRIVATE_PROOF' });
 const item = (number = NUMBER) => ({ trackingNumber: number, trackingReferenceNo: 'PRIVATE_REFERENCE',
-  sender: { name: 'PRIVATE_SENDER', contactNumber: 'PRIVATE_CONTACT' }, receiver: { name: 'PRIVATE_RECIPIENT' },
+  sender: { name: 'PRIVATE_SENDER', contactNumber: 'PRIVATE_CONTACT' }, receiver: { name: 'Jane Example', contactNumber: 'PRIVATE_CONTACT' },
   lastStatus: status(), events: [
     scan('05/04/2026 12:05:00 PM', 'P-53', 'Delivered ', 'BIRMINGHAM'),
     scan('03/04/2026 12:01:00 AM', 'P-9', 'Shipped to destination', 'DUBAI SORTING CENTRE'),
@@ -49,16 +49,18 @@ describe('Emirates Post page projection', () => {
     }
   });
 
-  it('reads one identity-bound item, keeps page order and drops parties and event URLs', () => {
+  it('reads one identity-bound item with its receiver, keeps page order and drops the sender, contacts and event URLs', () => {
     const result = parseEmiratesPost(page(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      provider_code: 'P-53', last_status_text: 'Delivered', last_update: null, last_update_local: '2026-04-05T12:05:00',
+      receiver_name: 'Jane Example', provider_code: 'P-53', last_status_text: 'Delivered', last_update: null, last_update_local: '2026-04-05T12:05:00',
       events: [{ local_time: '2026-04-05T12:05:00', provider_code: 'P-53', stage: 'delivered' },
         { local_time: '2026-04-03T00:01:00', time: '2026-04-03T00:01:00+04:00', time_zone: 'Asia/Dubai', time_zone_basis: 'place' },
         { local_time: '2026-04-02T13:02:03', stage: 'accepted' }] });
     expect(result.events![0]).not.toHaveProperty('time');
     expect(result.events![2]).not.toHaveProperty('time');
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|sender|receiver|contact|reference|proof|https:/i);
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|sender|contact|reference|proof|https:/i);
+    const unnamed = parseEmiratesPost(page(document({ ...item(), receiver: null })), NUMBER);
+    expect(unnamed).not.toHaveProperty('receiver_name');
   });
 
   it('takes the destination country from the wording that names where the item is sent', () => {

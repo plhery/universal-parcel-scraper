@@ -62,10 +62,10 @@
       "delivered_at",
       "provider_code",
       "service_name",
-      "pickup_deadline"
+      "pickup_deadline",
+      "recipient_details"
     ],
     "discarded": [
-      "recipient_details",
       "address",
       "proof_of_delivery",
       "gps",

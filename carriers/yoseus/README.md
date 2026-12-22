@@ -28,8 +28,8 @@ fails to reach the tracker or hangs gets one more try.
   wall clock, as the dialog shows it.
 - After customs the tracker relays the Chinese courier's rows, its city in brackets first; that city is the
   scan's place. Its own rows give its staff's phones, and the courier's rows name the courier and the signer:
-  the clauses that name or reach a person are left out as for [360 Zebra](../360zebra/README.md), and a row
-  with nothing else is skipped.
+  all are kept, and a row is staged without them, as for [360 Zebra](../360zebra/README.md). A row with nothing
+  else has no stage and leaves the parcel where it was. A named signer is `signed_by`.
 - The service answers a PHP error page instead of JSON when asked with `Accept-Language: *`, which fetch sends
   by default, so the adapter sends a browser's language list.
 - The reply does not repeat the number, so the adapter cannot check that it answers for the number asked.

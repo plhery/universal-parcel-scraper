@@ -66,8 +66,20 @@ describe('Orian e-commerce tracker', () => {
     ]);
     expect(result).not.toHaveProperty('delivered_at');
     expect(result).not.toHaveProperty('summary_only');
-    // Nothing personal, nothing of the locker and no notes.
+    // Neither the seller, the ports nor the milestones' generic notes.
     expect(JSON.stringify(result)).not.toMatch(/Synthetic (?:Store|Origin|Destination)|Shipment|released|arrived in/);
+  });
+
+  it('reads the consignee, the locker and an event’s notes', () => {
+    const result = parseOrianShipment(edited('shipment-in-transit.json', (reply) => {
+      Object.assign((reply as unknown as { ShipmentList: Record<string, unknown> }).ShipmentList, { ConsigneeName: 'Jane Example',
+        LockerName: 'Example Locker', LockerCode: 'SYNTHETIC-CODE', LockerCity: 'Example Town', LockerAddress: '1 Example Street' });
+      Object.assign(reply.Events![0]!, { Notes: 'Synthetic note' });
+    }), NUMBER);
+    expect(result).toMatchObject({ receiver_name: 'Jane Example', pickup_point: 'Example Locker\n1 Example Street, Example Town' });
+    expect(result.events![1]).toMatchObject({ description: 'התרה מוקדמת (Synthetic note)', stage: 'in_transit', stage_source: 'carrier_map' });
+    expect(statusMap.stage(null, 'delivered (synthetic note)')).toBe('delivered');
+    expect(JSON.stringify(result)).not.toContain('SYNTHETIC-CODE');
   });
 
   it('reads a delivered shipment, its milestone name trimmed, without an estimate', () => {

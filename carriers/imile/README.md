@@ -125,13 +125,13 @@ makes, with the China leg Cainiao's global tracker holds under the same number.
   Transit, before the parcel reaches its delivery office. The end of an attempt ("Delivery attempt
   finished") after the driver's reason is that attempt, not another, and keeps its stage; alone
   it is the failed attempt.
-- Delivery runs lose the driver's phone and iMile's customer service hotline or bracketed
-  contact ("(iMile Customer Service, Tel: …)"), Brazilian deliveries and returns lose iMile's
+- Delivery runs keep the driver's phone ("You can contact him by clicking +966 …"), in brackets after a
+  sentence worded in another language, and lose iMile's customer service hotline or bracketed contact ("(iMile Customer Service, Tel: …)"), Brazilian deliveries and returns lose iMile's
   support contacts, and a hub's handling scans ("Bag/Pallet[…]is offloaded.Trunk UUID …") lose
   the staff member they end with ("The Operator is …"); a row stored with that name or that
   contact keeps its place once read without it. A delivery keeps who took the parcel in its wording, and the delivery scan's
   receiver ("Self", "Family", a name) is the signatory. A receiver type naming where the parcel
-  was left ("Mail box", "Parcel locker", "Reception") is not one. A delivery has no location:
+  was left ("Mail box", "Parcel locker") is not one; a "Reception" is. A delivery has no location:
   its station is the depot the courier set out from, not the place the parcel reached. The
   proof-of-delivery photos some countries link are not kept.
 - With `lang` set to `es_MX`, `it_IT` or `pt_BR`, the reply words its scans in Mexican Spanish,

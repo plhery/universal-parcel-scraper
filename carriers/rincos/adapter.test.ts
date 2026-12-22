@@ -7,6 +7,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, RincosTracker, RINCOS_TRACKING_PAGE } from './adapter.js';
 import { normalizeRincosNumber, parseRincos, RINCOS_MAX_BYTES } from './parser.js';
 import { rincosStage, statusMap } from './status.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const NUMBER = '82100000000017', OTHER = '82100000000024';
@@ -37,7 +38,13 @@ describe('Rincos rendered history', () => {
     expect(result.events?.[4]).not.toHaveProperty('location');
     expect(result.events?.every(event => !event.time && !event.time_zone)).toBe(true);
     expect(result).not.toHaveProperty('summary_only');
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|example.invalid|Invoice Print|Remark|printParam/);
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|example.invalid|Invoice Print|printParam/);
+    // The consignee, and each remark after the words it stands beside, whose stage is read without it.
+    expect(result.receiver_name).toBe('Jane Example');
+    expect(result.events?.slice(-2).map(event => event.description)).toEqual(['Shipment Picked up (Left with reception)',
+      'On Its Way to Rincos Sorting Center (This does not indicate receipt by the Rincos)']);
+    expect(statusMapAnswer({ carrier: 'rincos', providerCode: null, description: 'Shipment Picked up (Left with reception)' }))
+      .toEqual({ kind: 'mapped', stage: 'accepted' });
   });
 
   it('preserves the two leg sequences instead of comparing unrelated local clocks', () => {

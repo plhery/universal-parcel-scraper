@@ -96,13 +96,13 @@
       "weight",
       "service_name",
       "delivered_at",
-      "provider_code"
-    ],
-    "discarded": [
+      "provider_code",
       "recipient_name",
       "recipient_address",
+      "signatory"
+    ],
+    "discarded": [
       "recipient_contact",
-      "signature",
       "customer_reference"
     ],
     "unavailable": []

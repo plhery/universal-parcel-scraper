@@ -57,7 +57,7 @@ describe('YDH HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered parcel’s scans on their wall clocks, whatever offset they state, by their codes, with the partner’s number and none of the merchant’s or recipient’s details', () => {
+  it('reads a delivered parcel’s scans on their wall clocks, whatever offset they state, by their codes, with the partner’s number and none of the merchant’s details', () => {
     const result = parseYdh(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Votre colis est livré.', last_update: null, last_update_local: '2026-03-20T11:01:30', expected_delivery: null,
@@ -67,8 +67,7 @@ describe('YDH HTTP adapter', () => {
       // The code names no one milestone: the partner's wording does.
       ['2026-03-19T14:10:48', 'SAMPLE TOWN AGENCE', 'DD', 'failed_attempt', 'wording:language'],
       ['2026-03-19T08:20:00', 'SAMPLE TOWN AGENCE', 'OD', 'out_for_delivery', 'carrier_map'],
-      // The postcode in the place is dropped.
-      ['2026-03-18T19:41:35', 'SAMPLE HUB', 'PU', 'in_transit', 'carrier_map'],
+      ['2026-03-18T19:41:35', 'SAMPLE HUB, 99999', 'PU', 'in_transit', 'carrier_map'],
       ['2026-03-17T15:03:00', 'CDG', 'CARR', 'in_transit', 'carrier_map'],
       ['2026-03-17T12:27:00', 'CDG', 'RC', 'in_transit', 'carrier_map'],
       ['2026-03-17T07:24:00', 'CDG', 'AA', 'in_transit', 'carrier_map'],
@@ -87,10 +86,10 @@ describe('YDH HTTP adapter', () => {
     expect(result.events!.at(-1)).toMatchObject({ description: 'Shipment information received' });
     expect(result.signed_by).toBe('SAMPLE RECIPIENT');
     const json = JSON.stringify(result);
-    for (const excluded of ['SAMPLEORDER0001', 'SAMPLE PARTNER', 'SAMPLE STAFF', '99999', '法国']) expect(json).not.toContain(excluded);
+    for (const excluded of ['SAMPLEORDER0001', 'SAMPLE PARTNER', 'SAMPLE STAFF', '法国']) expect(json).not.toContain(excluded);
   });
 
-  it('keeps the parcel where it was when a label comes later, stages new wording through the shared rules, and keeps who took a delivery out of its wording', () => {
+  it('keeps the parcel where it was when a label comes later, stages new wording through the shared rules, and names who took a delivery', () => {
     const labelled = parseYdh(changed((item) => {
       item.details = [scan('2026-03-14 02:21:05', 'Shipping Label Created'), scan('2026-03-13 19:22:12', 'Shipment arrived at facility', 'AF')];
     }), DELIVERED);
@@ -109,7 +108,7 @@ describe('YDH HTTP adapter', () => {
       item.details = [scan('2026-03-20 11:00:00', 'Delivered, signed by SAMPLE RECIPIENT', 'XX'), scan('2026-03-19 08:00:00', 'Sample Status Note')];
     }), DELIVERED);
     expect(worded.events!.map((event) => [event.description, event.provider_code, event.stage, event.stage_source])).toEqual([
-      ['Delivered', 'XX', 'delivered', 'wording:language'], ['Sample Status Note', undefined, undefined, undefined]]);
+      ['Delivered, signed by SAMPLE RECIPIENT', 'XX', 'delivered', 'wording:language'], ['Sample Status Note', undefined, undefined, undefined]]);
     expect(worded).not.toHaveProperty('delivery_tracking_number');
     expect(worded.signed_by).toBe('SAMPLE RECIPIENT');
     // The partner's pickup worded as an acceptance, after YDH's scans moved the parcel, is a hand-over on the way; as the
@@ -205,8 +204,9 @@ describe('YDH numbers', () => {
 });
 
 describe('YDH status vocabulary', () => {
-  it("dates J&T Express Germany's copied rows an hour behind UTC, as its own tracker gives them, and keeps the neighbour who took the parcel out of the wording", () => {
+  it("dates J&T Express Germany's copied rows an hour behind UTC, as its own tracker gives them, and names the neighbour who took the parcel", () => {
     const copied = parseYdh(changed((item) => {
+      item.signatory_name = '';
       item.details = [
         scan('2026-03-20 07:33:34', 'Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist 【Bei Nachbarn abgegeben】Der Name des Nachbarn ist 【Sample Neighbour】'),
         scan('2026-03-20 06:19:04', 'Die Sendung von 【S.SMP001】 in 【Sample Town】 ist unterwegs zur Zustellung.'),
@@ -219,8 +219,8 @@ describe('YDH status vocabulary', () => {
       ['2026-03-20T08:19:04+01:00', undefined, 'out_for_delivery'],
       ['2026-03-20T05:16:07+01:00', undefined, 'in_transit'],
       [undefined, '2026-03-18T09:15:00', undefined]]);
-    expect(copied.events![0]!.description).toBe('Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist 【Bei Nachbarn abgegeben】');
-    expect(JSON.stringify(copied)).not.toContain('Sample Neighbour');
+    expect(copied.events![0]!.description).toContain('Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist 【Bei Nachbarn abgegeben】');
+    expect(copied.signed_by).toBe('Sample Neighbour');
   });
 
   it("reads a German partner's round and the missed delivery after it, its places in brackets", () => {

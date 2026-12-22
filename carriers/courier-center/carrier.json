@@ -72,12 +72,12 @@
       "delivery_partner",
       "delivery_tracking_number",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "postcodes"
     ],
     "discarded": [
       "parcel_count",
       "origin",
-      "postcodes",
       "customer_reference",
       "office_contact_details",
       "contact_details",

@@ -131,10 +131,10 @@ describe('Hermes Austria HTTP adapter', () => {
     expect(unstaged.events![0]).not.toHaveProperty('stage');
   });
 
-  it('keeps only the recipient’s country', () => {
+  it('reads the recipient’s country, and the address the page writes before it', () => {
     const result = parseHermesAt(changed('delivered', /(Empf&auml;ngeradresse:<\/span>) &Ouml;sterreich/, '$1 Musterweg 1, 1000 Musterstadt, &Ouml;sterreich'), DELIVERED);
-    expect(result).not.toHaveProperty('destination_country');
-    expect(JSON.stringify(result)).not.toMatch(/Musterweg|1000 Musterstadt/);
+    expect(result).toMatchObject({ destination_country: 'AT', receiver_address: 'Musterweg 1\n1000 Musterstadt' });
+    expect(parseHermesAt(fixture('delivered'), DELIVERED)).not.toHaveProperty('receiver_address');
     expect(parseHermesAt(changed('delivered', /(Empf&auml;ngeradresse:<\/span>) &Ouml;sterreich/, '$1 Deutschland'), DELIVERED))
       .toMatchObject({ destination_country: 'DE' });
   });

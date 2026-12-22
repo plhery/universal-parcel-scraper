@@ -4,7 +4,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
-import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56Text } from '../yypost/rtb56.js';
+import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56SignedBy, rtb56Text } from '../yypost/rtb56.js';
 import { rongdingStage, statusMap } from './status.js';
 
 export const PROVIDER = 'Rongding Supply Chain';
@@ -38,9 +38,9 @@ function partnerOf(onward: string, name: string): string | undefined {
 /**
  * The reply of the `Service.ashx` lookup on the rtb56 tenant Rongding's site links to: an entry
  * per number, with the scans newest first by wall clock. Only the entry whose `server_hawbcode` is
- * the whole number asked is read. The merchant's order reference (`shipper_hawbcode`), whoever signed
- * (`signatory_name`) and the proof of delivery (`pod_url`) are never read. A bare `null`, which the
- * tenant answers a request that names a referring page, proves nothing.
+ * the whole number asked is read. The merchant's order reference (`shipper_hawbcode`) and the proof
+ * of delivery (`pod_url`) are never read. A bare `null`, which the tenant answers a request that
+ * names a referring page, proves nothing.
  */
 export function parseRongding(payload: unknown, raw: string): CarrierResult {
   const number = normalizeRongdingNumber(raw);
@@ -64,6 +64,7 @@ export function parseRongding(payload: unknown, raw: string): CarrierResult {
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
+    ...rtb56SignedBy(item, events, stage),
     ...(partner ? { delivery_carrier: partner } : {}),
     ...(onward ? { delivery_tracking_number: onward } : {}),
     events,

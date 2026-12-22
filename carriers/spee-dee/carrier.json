@@ -45,11 +45,11 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "recipient_address"
     ],
     "discarded": [
       "delivered_at",
-      "recipient_address",
       "signature",
       "route_number"
     ],

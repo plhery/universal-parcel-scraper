@@ -34,8 +34,8 @@ Budget: 45 s by default (max 60 s), including the TRAWL transport allowance.
   is three hours ahead of UTC. The adapter adds the two hours back and keeps the result as the
   scan's wall clock, with no instant. The sending post's scans keep its clock.
 - `additional_description` is the place: a country and office, or an office's postcode.
-- Some replies carry the sender's and recipient's names and the weight. The adapter reads none
-  of them.
+- Some replies carry the recipient's name, read into `receiver_name`, and the sender's name and
+  the weight, which the adapter does not read.
 
 ## Limitations
 

@@ -133,24 +133,24 @@ describe('Anjun HTTP adapter', () => {
     }
   });
 
-  it('keeps the delivery without the recipient, the courier, the proof of delivery, contacts or the repeated scan', () => {
+  it('keeps the delivery with who took the parcel, without the proof of delivery, customer service\'s contacts or the repeated scan', () => {
     const result = parseAnjun(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'O pacote foi assinado', last_update: '2026-03-14T15:42:10-03:00' });
+      last_status_text: 'O pacote foi assinado. Recebido por Sample Person', signed_by: 'Sample Person', last_update: '2026-03-14T15:42:10-03:00' });
     expect(result).not.toHaveProperty('last_update_local');
     expect(result.events).toHaveLength(20);
     expect(result.events!.slice(0, 5).map((event) => [event.provider_code, event.stage, event.description])).toEqual([
-      ['delivered', 'delivered', 'O pacote foi assinado'],
+      ['delivered', 'delivered', 'O pacote foi assinado. Recebido por Sample Person'],
       ['to_be_delivered', 'out_for_delivery', 'Objeto saiu para entrega ao destinatário. É preciso ter alguém no endereço.'],
       ['delivery_failed', 'failed_attempt', 'A entrega falhou: Cliente ausente'],
       ['to_be_delivered', 'out_for_delivery', 'Objeto saiu para entrega ao destinatário'],
       ['Delivery_point_reception', 'in_transit', 'Objeto chegou ao ponto de entrega'],
     ]);
     expect(result.events!.filter((event) => event.provider_code === 'TRANSIT_WAREHOUSE_SENT')).toHaveLength(1);
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Person|Courier)|example\.com|0000-0000|latitude|-50|Recebido|Exemplo|SPXD000|00000000/);
+    expect(JSON.stringify(result)).not.toMatch(/Sample Courier|example\.com|0000-0000|latitude|-50|Exemplo|SPXD000|00000000/);
   });
 
-  it('adds the detail the page shows beside a line and the destination country, never the recipient’s address', () => {
+  it('adds the detail the page shows beside a line and the destination country, and keeps the recipient’s address', () => {
     const result = parseAnjun(changed('delivered', (rows, body) => {
       rows[2]!.extraData = { problemType: 'Endereço incorreto', statusDetail: 'Nova tentativa amanhã',
         logradouro: 'Rua Sample', numero: '000', bairro: 'Sample District' };
@@ -160,8 +160,8 @@ describe('Anjun HTTP adapter', () => {
     expect(result.events![2]).toMatchObject({ stage: 'failed_attempt' });
     const misrouted = parseAnjun(changed('delivered', (rows) => { rows[2]!.extraData = { problemType: 'Pacote não pertence à Base' }; }), DELIVERED);
     expect(misrouted.events![2]).toMatchObject({ description: 'A entrega falhou: Pacote não pertence à Base', stage: 'in_transit', stage_source: 'carrier_map' });
-    expect(result).toMatchObject({ destination_country: 'BR' });
-    expect(JSON.stringify(result)).not.toMatch(/Rua Sample|Sample District/);
+    expect(result).toMatchObject({ destination_country: 'BR', receiver_address: 'Rua Sample, 000, Sample District' });
+    expect(misrouted).not.toHaveProperty('receiver_address');
     // A country the page could show that is not a code is left out.
     expect(parseAnjun(changed('in-transit', (_rows, body) => { body.extra.countryCode = 'Brasil'; }), IN_TRANSIT))
       .not.toHaveProperty('destination_country');
@@ -188,18 +188,25 @@ describe('Anjun HTTP adapter', () => {
     expect(bare.events![0]).not.toHaveProperty('provider_code');
   });
 
-  it('takes phone numbers, e-mail addresses and contact sentences out of the wording', () => {
-    expect(anjunWording('A entrega falhou', ['Cliente ausente'], '', false)).toBe('A entrega falhou: Cliente ausente');
-    expect(anjunWording('Objeto saiu para entrega', [], 'Aguarde em casa. Ligue para +55 (00) 00000-0000.', false))
-      .toBe('Objeto saiu para entrega. Aguarde em casa.');
-    expect(anjunWording('Objeto saiu para entrega', [], 'Dúvidas: sac@example.com', false)).toBe('Objeto saiu para entrega');
-    expect(anjunWording('A entrega falhou', ['Ligar 0000 000 0000'], '', false)).toBe('A entrega falhou: Ligar');
-    // A delivery's note can name who took the parcel; a date stays.
-    expect(anjunWording('O pacote foi assinado', [], 'Recebido por Sample Person', true)).toBe('O pacote foi assinado');
-    expect(anjunWording('Nova data', [], 'Entrega prevista 2026-05-20.', false)).toBe('Nova data. Entrega prevista 2026-05-20.');
-    expect(anjunWording('', ['Cliente ausente'], '', false)).toBe('Cliente ausente');
-    expect(anjunWording('', [], '<p>Sample note</p>', false)).toBe('Sample note');
-    expect(anjunWording('Linha.', ['', 'Linha'], '', false)).toBe('Linha.: Linha');
+  it('keeps a note with its phone numbers, and takes e-mail addresses and customer service\'s sentences out of the wording', () => {
+    expect(anjunWording('A entrega falhou', ['Cliente ausente'], '')).toBe('A entrega falhou: Cliente ausente');
+    expect(anjunWording('Objeto saiu para entrega', [], 'Aguarde em casa. Ligue para +55 (00) 00000-0000.'))
+      .toBe('Objeto saiu para entrega. Aguarde em casa. Ligue para +55 (00) 00000-0000.');
+    for (const contact of ['Dúvidas: sac@example.com', 'Dúvidas: 0000 000 0000', 'Ligue para o SAC 0000 000 0000']) {
+      expect(anjunWording('Objeto saiu para entrega', [], contact), contact).toBe('Objeto saiu para entrega');
+    }
+    expect(anjunWording('A entrega falhou', ['Ligar 0000 000 0000'], '')).toBe('A entrega falhou: Ligar 0000 000 0000');
+    expect(anjunWording('O pacote foi assinado', [], 'Recebido por Sample Person')).toBe('O pacote foi assinado. Recebido por Sample Person');
+    expect(anjunWording('Nova data', [], 'Entrega prevista 2026-05-20.')).toBe('Nova data. Entrega prevista 2026-05-20.');
+    expect(anjunWording('', ['Cliente ausente'], '')).toBe('Cliente ausente');
+    expect(anjunWording('', [], '<p>Sample note</p>')).toBe('Sample note');
+    expect(anjunWording('Linha.', ['', 'Linha'], '')).toBe('Linha.: Linha');
+  });
+
+  it('keeps a delivery\'s note that names nobody, without a signer', () => {
+    const result = parseAnjun(changed('delivered', (rows) => { rows[0]!.remark = 'Deixado na portaria'; }), DELIVERED);
+    expect(result.events![0]).toMatchObject({ description: 'O pacote foi assinado. Deixado na portaria', stage: 'delivered', stage_source: 'carrier_map' });
+    expect(result).not.toHaveProperty('signed_by');
   });
 
   it('reads an unknown number as not found, another failure as inconclusive and a history without scans as no history', () => {
@@ -365,7 +372,7 @@ describe('Anjun HTTP adapter', () => {
     const fetcher = routed(tracker, express);
     const result = await carrier(fetcher).track({ number: DELIVERED });
     expect(fetcher.mock.calls.map(([url]) => String(url).split('?')[0])).toEqual([ANJUN_API, ANJUN_EXPRESS_API]);
-    expect(result).toMatchObject({ status: 'delivered', last_status_text: 'O pacote foi assinado' });
+    expect(result).toMatchObject({ status: 'delivered', last_status_text: 'O pacote foi assinado. Recebido por Sample Person', signed_by: 'Sample Person' });
     // The arrival and the clearance are on Brasília's clock, as the tracker's own clearance scans are. A scan the
     // tracker has is not repeated, and the line's tag is not shown.
     const released = result.events!.findIndex((event) => event.provider_code === 'Customs_clearance_completed_and_released');
@@ -557,9 +564,9 @@ describe('Anjun HTTP adapter', () => {
       ['2026-05-12T21:09:46', 'transfer_in_storage', 'in_transit', 'Sample Hub / MT'],
       ['2026-05-11T20:19:39', 'transfer_out_storage', 'in_transit', 'Sample Origin / SP'],
       ['2026-05-10T01:10:31', 'transfer_in_storage', 'in_transit', 'Sample Origin / SP'],
-      ['2026-05-09T15:31:26', 'collected', 'accepted', null],
+      ['2026-05-09T15:31:26', 'collected', 'accepted', 'Sample Origin / SP'],
     ]);
-    // Also the scan in Mato Grosso, an hour behind, and the collection, whose place after the sender's street is not kept.
+    // Also the scan in Mato Grosso, an hour behind, and the collection, whose place follows the sender's street, which is not kept.
     expect(result.events!.map((event) => event.time)).toEqual(['2026-05-12T21:09:46-03:00', '2026-05-11T20:19:39-03:00',
       '2026-05-10T01:10:31-03:00', '2026-05-09T15:31:26-03:00']);
     expect(new Set(result.events!.map((event) => `${event.time_zone} ${event.time_zone_basis}`))).toEqual(new Set(['America/Sao_Paulo carrier']));
@@ -580,7 +587,7 @@ describe('Anjun HTTP adapter', () => {
 
   it('dates an Anjun Express scan without a place on Brazil\'s clock, not on Anjun\'s in China', () => {
     // A parcel collected from its sender, with no other scan yet: the collection names the sender's street, which is not kept,
-    // and after it the town and state, which date the scan on Brasília's clock.
+    // and after it the town and state, which are, and which date the scan on Brasília's clock.
     const collectedIn = (address: string) => parseAnjunExpress(changed('express-in-transit', (rows) => {
       rows[0]!.nodeDataList = (rows[0]!.nodeDataList as Row[]).slice(-1).map((row) => ({ ...row, address }));
     }), DOMESTIC);
@@ -599,7 +606,8 @@ describe('Anjun HTTP adapter', () => {
     expect(dateLocalClocks('anjun', unplaced).events).toMatchObject([
       { time: '2026-05-09T15:31:26-03:00', time_zone: 'America/Sao_Paulo', time_zone_basis: 'destination' },
     ]);
-    expect(JSON.stringify(collectedIn('Rua Sample 100, Example Town / RO'))).not.toMatch(/Rua|Example Town/);
+    expect(collectedIn('Rua Sample 100, Example Town / RO').events![0]).toMatchObject({ location: 'Example Town / RO' });
+    expect(JSON.stringify(collectedIn('Rua Sample 100, Example Town / RO'))).not.toContain('Rua');
   });
 
   it('routes a number filed under Anjun, or detected as one of its numbers, to the adapter', async () => {

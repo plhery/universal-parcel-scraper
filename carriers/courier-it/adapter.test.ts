@@ -34,13 +34,13 @@ describe('Courier IT tracking adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'courier-it', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads a waybill from its handover to its proof of delivery, keeping events without their names', () => {
+  it('reads a waybill from its handover to its proof of delivery, with who took the parcel', () => {
     const result = postNetResult(parsePostNetEvents(fixture('delivered.json'), 'cit'));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'POD Rec. In Branch',
-      last_update: '2026-04-28T14:55:00+02:00' });
+      last_update: '2026-04-28T14:55:00+02:00', signed_by: 'JANE' });
     expect(result.events).toHaveLength(16);
     expect(result.events!.map(({ description, stage }) => [description, stage ?? null])).toEqual([
-      ['POD Rec. In Branch', 'delivered'], ['Proof Of Delivery', 'delivered'], ['Delivery Details', 'delivered'], ['Text POD', 'delivered'],
+      ['POD Rec. In Branch', 'delivered'], ['Proof Of Delivery', 'delivered'], ['Delivery Details - JANE', 'delivered'], ['Text POD - JANE', 'delivered'],
       ['Loaded Into Vehicle', 'out_for_delivery'], ['Parcel Handover (Cage)', 'in_transit'], ['Loaded Into Vehicle', 'out_for_delivery'],
       ['Depot checkin', 'in_transit'], ['Depot checkout', 'in_transit'], ['Captured Ops', 'registered'], ['Depot checkin', 'in_transit'],
       ['Depot checkout', 'in_transit'], ['Captured Ops', 'registered'], ['Collection Booked', null], ['Courier Pick-Up Number', null],
@@ -48,7 +48,7 @@ describe('Courier IT tracking adapter', () => {
     ]);
     expect(result.events!.at(-1)).toEqual({ time: '2026-04-22T15:59:00+02:00', location: 'JNB', description: 'Handed Over', stage: 'accepted',
       stage_source: 'carrier_map' });
-    // The details name the sender, the driver and who signed.
+    // The other details name the sender, the driver and the route.
     expect(JSON.stringify(result)).not.toMatch(/Received From|SCHEDULE|Route|Pieces Counted|Waybill Scanned/);
   });
 

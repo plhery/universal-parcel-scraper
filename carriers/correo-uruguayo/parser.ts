@@ -78,9 +78,10 @@ function wording(value: string): string {
   return colon < 0 ? clean(value, 200) : clean(value.slice(0, colon), 200).replace(/\s+A$/i, '');
 }
 
-// Who took a delivered item, and the identity document number the post writes after them:
-// "ENTREGADO A: MARIA EJEMPLO 1.234.567-8".
-const DELIVERED_TO = /^ENTREGADO A:\s*(.*?)(?:\s+[\d.]+-\d)?$/i;
+// Who took a delivered item: "ENTREGADO A: MARIA EJEMPLO".
+const DELIVERED_TO = /^ENTREGADO A:\s*(.*)$/i;
+// The number of their identity document, which the post writes after the name: "1.234.567-8".
+const IDENTITY_DOCUMENT = /\s+[\d.]+-\d$/;
 
 /**
  * A scan's clock, office, wording and code, and who took a delivered item; its office code,
@@ -88,7 +89,7 @@ const DELIVERED_TO = /^ENTREGADO A:\s*(.*?)(?:\s+[\d.]+-\d)?$/i;
  */
 function scanOf(row: unknown): { event: CarrierEvent; signatory: string } {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Correo Uruguayo returned an invalid scan');
-  const description = clean(text(row, 'evento', 2_000), 300);
+  const description = clean(text(row, 'evento', 2_000), 300).replace(IDENTITY_DOCUMENT, '');
   const staging = wording(description);
   if (!staging) throw new SchemaError(PROVIDER, 'Correo Uruguayo returned a scan without wording');
   const local = wallClock(text(row, 'fecha', 32));

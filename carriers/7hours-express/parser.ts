@@ -39,7 +39,7 @@ const CLOCK = /^(\d{2}):(\d{2})(?::(\d{2}))?$/;
 const CLOCK_12 = /^(\d{2}):(\d{2})(?::(\d{2}))? ?([AP])\.?M\.?$/i;
 // A row's note as the page shows it under the wording: where the row happened, a town or a facility,
 // and on a delivery the place the parcel was left after " - ", as "Town - Door". A place is a few words
-// of letters; a note with a digit or more words can be an address or a gate code.
+// of letters; a note with a digit or more words says something else, and follows the wording.
 const PLACE_PART = /^\p{L}[\p{L}\p{M}.'’&-]*(?: \p{L}[\p{L}\p{M}.'’&-]*){0,3}$/u;
 const MAX_PLACE = 60;
 
@@ -133,8 +133,8 @@ function placeOf(note: unknown): string | undefined {
 
 /**
  * One row: its wall clock, its wording and its place, read from the note beside it. A note that is
- * not a place, the delivery photos and the driver's and delivery address's coordinates can show the
- * recipient's home, and are never read.
+ * not a place, such as where the courier left the parcel, follows the wording in brackets. The
+ * delivery photos and the driver's and delivery address's coordinates are never read.
  */
 function eventOf(row: unknown): CarrierEvent {
   if (!isRecord(row)) return invalid('7 Hours Express returned an invalid row');
@@ -143,7 +143,8 @@ function eventOf(row: unknown): CarrierEvent {
   if (!description) return invalid('7 Hours Express returned a row without its wording');
   const stage = sevenHoursStage(description);
   const location = placeOf(row.note);
-  return { local_time: local, ...(location ? { location } : {}), description, ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
+  const note = location ? '' : clean(row.note, 300);
+  return { local_time: local, ...(location ? { location } : {}), description: note ? `${description} (${note})` : description, ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
 }
 
 /**

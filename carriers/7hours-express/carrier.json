@@ -55,10 +55,10 @@
       "status",
       "history",
       "scan_times",
-      "location"
+      "location",
+      "remarks"
     ],
     "discarded": [
-      "remarks",
       "proof_of_delivery",
       "coordinates"
     ],

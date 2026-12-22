@@ -49,11 +49,11 @@
       "status",
       "history",
       "location",
-      "estimated_delivery"
+      "estimated_delivery",
+      "postcodes"
     ],
     "discarded": [
-      "proof_of_delivery",
-      "addresses"
+      "proof_of_delivery"
     ],
     "unavailable": []
   },

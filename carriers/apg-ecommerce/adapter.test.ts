@@ -93,10 +93,29 @@ describe('APG eCommerce guest tracker', () => {
     expect(result).toMatchObject({ current_stage: 'exception', events: [{ stage: 'exception' }, { stage: 'failed_attempt' }] });
   });
 
-  it('leaves out only a scan worded outside APG\'s wording, and marks the history incomplete', async () => {
+  it('keeps where a parcel was left and who signed for it', async () => {
     const result = await trackerFor(history(
       row('02/09/26 · 09:00 GMT', 'Left at door 12B')
       + row('01/09/26 · 08:00 GMT', 'Signed by A Neighbour')
+      + row('31/08/26 · 06:04 GMT', 'Out for Delivery'),
+    )).fetch(NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', signed_by: 'A Neighbour', last_status_text: 'Left at door 12B', events: [
+      { description: 'Left at door 12B' },
+      { description: 'Signed by A Neighbour', stage: 'delivered', stage_source: 'carrier_map' },
+      { description: 'Out for Delivery', stage: 'out_for_delivery' },
+    ] });
+    expect(result).not.toHaveProperty('history_truncated');
+    // Other words without a stage stay unread, even after a delivery.
+    const unread = await trackerFor(history(
+      row('02/09/26 · 09:00 GMT', 'Example new wording') + row('01/09/26 · 08:00 GMT', 'Delivered'),
+    )).fetch(NUMBER);
+    expect(unread).toMatchObject({ status: 'unknown', last_status_text: 'Example new wording' });
+  });
+
+  it('leaves out only a scan with a code, a link or an address, and marks the history incomplete', async () => {
+    const result = await trackerFor(history(
+      row('02/09/26 · 09:00 GMT', 'Collect with PIN 1234')
+      + row('01/09/26 · 08:00 GMT', 'Write to help@example.com')
       + row('01/09/26 · 07:01 GMT', 'Delivered', 'Croatia')
       + row('31/08/26 · 06:04 GMT', 'Out for Delivery'),
     )).fetch(NUMBER);
@@ -106,7 +125,7 @@ describe('APG eCommerce guest tracker', () => {
     ] });
     expect(result.events).toHaveLength(2);
     expect(result.events?.[0]).not.toHaveProperty('location');
-    expect(JSON.stringify(result)).not.toMatch(/12B|Neighbour|Croatia/);
+    expect(JSON.stringify(result)).not.toMatch(/1234|example\.com|Croatia/);
     const whole = await trackerFor(history(row('01/09/26 · 07:01 GMT', 'Delivered'), NUMBER, { count: '1 event' })).fetch(NUMBER);
     expect(whole).not.toHaveProperty('history_truncated');
   });
@@ -122,7 +141,7 @@ describe('APG eCommerce guest tracker', () => {
     row('31/02/26 · 07:01 GMT', 'Delivered'),
     row('01/09/26 · 07:01', 'Delivered'),
     row('01/09/26 07:01 GMT', 'Delivered'),
-    row('01/09/26 · 07:01 GMT', 'Signed by Private Recipient'),
+    row('01/09/26 · 07:01 GMT', 'Collect with PIN 1234'),
     '<div class="apg-track-tl-item"><div class="apg-track-tl-body"><h3>Delivered</h3></div></div>',
   ])('rejects changed scan data', async markup => {
     await expect(trackerFor(history(markup)).fetch(NUMBER)).rejects.toMatchObject({ kind: 'schema' });

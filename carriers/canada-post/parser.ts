@@ -58,6 +58,21 @@ function textField(item: JsonObject, key: string, limit: number): string {
   return clean(item[key], limit);
 }
 
+/** Who signed or the parcel is addressed to: words, not a link to a picture. */
+function person(value: unknown): string {
+  const name = clean(value, 200);
+  return name.length <= 120 && /\p{L}/u.test(name) && !/^(?:https?:|data:|\/)/i.test(name) ? name : '';
+}
+
+/** A postcode or ZIP code as the reply gives it. */
+function postcode(value: unknown): string {
+  const code = clean(value, 40).toUpperCase();
+  return /^(?=.*\d)[A-Z\d][A-Z\d -]{1,11}$/.test(code) ? code : '';
+}
+
+/** A delivery label that says no more than that. */
+const PLAIN_DELIVERY = /^(?:item )?(?:successfully )?delivered\.?$/i;
+
 function calendarDate(value: unknown): string | null {
   if (value != null && typeof value !== 'string') throw new SchemaError('canada-post', 'Canada Post returned an invalid date field');
   const raw = clean(value, 64);
@@ -202,13 +217,13 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
     const region = isRecord(raw.locationAddr) ? textField(raw.locationAddr, 'regionCd', 40) : '';
     const country = isRecord(raw.locationAddr) ? textField(raw.locationAddr, 'countryCd', 8).toUpperCase() : '';
     const location = isRecord(raw.locationAddr)
-      ? [textField(raw.locationAddr, 'city', 160), region].filter(Boolean).join(', ') : '';
+      ? [textField(raw.locationAddr, 'city', 160), region, postcode(raw.locationAddr.postCd)].filter(Boolean).join(', ') : '';
     // The signature row can come without its type.
     const signature = type === 'Signature' || code === SIGNATURE_CODE;
     const stage = signature ? null : canadaPostScanStage(code, description) ?? canadaPostStage(description);
     const relayed = relayedClock(code, country, region);
     const clock = eventClock(raw.datetime, relayed, relayed || (country && country !== 'CA') ? '' : region.toUpperCase());
-    const event: CarrierEvent = { ...clock, description: stage === 'delivered' ? 'Delivered' : description,
+    const event: CarrierEvent = { ...clock, description: stage === 'delivered' && PLAIN_DELIVERY.test(description) ? 'Delivered' : description,
       provider_code: code, ...(stage ? { stage } : {}), ...(location ? { location } : {}) };
     return { event, type, signature, region, country, sourceDate: isRecord(raw.datetime) ? calendarDate(raw.datetime.date) : null,
       returnCue: returnStarted(description) || type === 'RtsLabelProc', guessed: relayed?.zone === null && 'time' in clock };
@@ -230,7 +245,7 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
     if (row.returnCue) returning = true;
     if (returning) {
       row.event.provider_leg = 'return';
-      if (row.event.stage === 'delivered') { row.event.stage = 'returned'; row.event.description = RETURNED_TO_SENDER; }
+      if (row.event.stage === 'delivered') { row.event.stage = 'returned'; row.event.original_description = row.event.description; row.event.description = RETURNED_TO_SENDER; }
     }
   }
   const latest = rows[0]!;
@@ -280,12 +295,19 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
   const sender = typeof payload.custNm === 'string' && !payload.custNm.includes('*') ? clean(payload.custNm, 160) : '';
   // The page's "Service type", in English.
   const service = clean(payload.productNmEn, 80);
+  // The signature row beside the delivery scan names who signed.
+  const signer = current === 'delivered' || current === 'returned'
+    ? payload.events.filter(isRecord).map(raw => person(raw.signatureNm)).find(Boolean) : undefined;
+  const shipTo = isRecord(payload.shipToAddr) ? payload.shipToAddr : {};
+  const receiver = person(shipTo.name), receiverPostcode = postcode(shipTo.postCd);
   return { status: current ? statusForStage(current) : 'unknown', ...(current ? { current_stage: current } : {}),
-    last_status_text: snapshot === 'return' ? 'Return to sender' : current === 'delivered' ? 'Delivered'
+    last_status_text: snapshot === 'return' ? 'Return to sender' : current === 'delivered' ? (snapshot ? 'Delivered' : delivery?.event.description ?? 'Delivered')
       : current === 'returned' ? RETURNED_TO_SENDER : latest.event.description,
     last_update: snapshot ? null : latest.event.time ?? null,
     ...(!snapshot && latest.event.local_time ? { last_update_local: latest.event.local_time } : {}),
     expected_delivery: window?.expected_delivery ?? expected,
     ...(window ? { expected_delivery_from: window.expected_delivery_from } : {}), ...(deliveredAt ? { delivered_at: deliveredAt } : {}), ...(sender ? { sender_name: sender } : {}),
-    ...(service ? { service_name: service } : {}), events: events.slice(0, 100) };
+    ...(service ? { service_name: service } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}), ...(receiverPostcode ? { receiver_address: receiverPostcode } : {}),
+    ...(signer ? { signed_by: signer } : {}), events: events.slice(0, 100) };
 }

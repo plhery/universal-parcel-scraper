@@ -22,8 +22,8 @@ const CLOCK = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,7})?$/;
 const ZONES: Readonly<Record<string, string>> = { ET: 'America/Toronto', PT: 'America/Vancouver' };
 // The estimate the summary gives, as "Estimated Delivery: July 3, 2026 9:00 PM".
 const ESTIMATE = /^Estimated Delivery:\s*([A-Z][a-z]+ \d{1,2}, \d{4})(?:\s+\d{1,2}:\d{2}\s*[AP]M)?$/;
-// A digit in a place could be a street number or a postcode; rows name a depot's town and province.
-const ADDRESS = /\d/;
+// A Canadian postcode, or a ZIP code, after a place's province: "Exampleton, ON A0A 0A0".
+const POSTCODE = /(,\s*[A-Z]{2}),?\s+([A-Z]\d[A-Z] ?\d[A-Z]\d|\d{5}(?:-\d{4})?)$/i;
 const MAX_ORDERS = 50;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
@@ -111,17 +111,19 @@ function projectRow(row: Record<string, unknown>): Row {
   const description = text(row, 'status');
   if (!description) throw new SchemaError(PROVIDER, 'Apple Express returned a status without wording');
   const clock = scanClock(row);
-  const place = text(row, 'location', 120);
-  const location = place && !ADDRESS.test(place) ? place : '';
+  const location = text(row, 'location', 120).replace(POSTCODE, '$1, $2');
+  // The stage is read from the status; what the driver or the depot adds follows it in brackets.
   const staged = appleExpressStage(description);
+  const note = text(row, 'statusDescriptionOverride', 500);
+  const said = note && note !== description ? `${description} (${note})` : description;
   const event: CarrierEvent = {
     ...clock,
     ...(location ? { location } : {}),
-    description,
+    description: said,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
   const when = 'time' in clock ? clock.time : clock.local_time;
-  return { key: JSON.stringify([when, description, location]), event, notice: isAppleExpressNotice(description) };
+  return { key: JSON.stringify([when, said, location]), event, notice: isAppleExpressNotice(description) };
 }
 
 /** The estimate's day; "To Be Determined" and a delivered parcel's delivery time are none. */
@@ -145,8 +147,9 @@ function stateOf(order: Record<string, unknown>): number | null {
  * and its status rows, newest first. A number it does not know is HTTP 200 with every
  * part null, which the page reports as not found. The order must be the one asked:
  * its own number for an order number; for a reference, that reference and the order
- * the order list named for it. The pickup and delivery towns, the delivery options,
- * a cancellation's name and reason and the proof of delivery are not read.
+ * the order list named for it. The delivery town is the recipient's address; the
+ * pickup town, the delivery options, a cancellation's name and reason and the proof
+ * of delivery are not read.
  */
 export function parseAppleExpress(payload: unknown, raw: string, listedOrder?: string): CarrierResult {
   const asked = normalizeAppleExpressNumber(raw);
@@ -196,6 +199,7 @@ export function parseAppleExpress(payload: unknown, raw: string, listedOrder?: s
   const stage = (summary ?? scanned?.stage) as Stage | undefined;
   const source = summary ? 'carrier_map' : scanned?.stage_source;
   const expected = stage === 'delivered' || stage === 'returned' ? null : estimate(change);
+  const destination = [text(order, 'deliveryCity', 80), text(order, 'deliveryProvince', 40)].filter(Boolean).join(', ');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -204,6 +208,7 @@ export function parseAppleExpress(payload: unknown, raw: string, listedOrder?: s
     ...(newest.time ? {} : { last_update_local: newest.local_time }),
     expected_delivery: expected,
     ...(asked.kind === 'reference' ? { canonical_tracking_number: own } : {}),
+    ...(destination ? { receiver_address: destination } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

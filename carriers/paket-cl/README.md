@@ -36,12 +36,13 @@ JSON a changed reply.
 There is no recognition: no detection rule offers Paket for a number, so preflight never asks
 it.
 
-## Privacy
+## Recipient
 
-The reply carries the recipient's masked name, masked phone and masked address, the commune,
-the delivery note, a map point, photo links behind a phone check and the shop's name. The adapter
-reads none of them. The page shows the unmasked details only after the recipient types their
-phone number, which the adapter never does.
+The reply masks the recipient's name, address and phone and gives the commune in full. The adapter
+keeps the name (`receiver_name`) and the address with the commune (`receiver_address`) as given,
+and leaves out an address masked whole. The page shows the unmasked details only after the
+recipient types their phone number, which the adapter never does. The recipient's phone, the
+delivery note, the map point, the photo links behind a phone check and the shop's name are not read.
 
 ## Status
 

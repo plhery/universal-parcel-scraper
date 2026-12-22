@@ -17,10 +17,10 @@ const checkpoints = (value: ReturnType<typeof fixture>) => value[NUMBER].TrackAn
 const reply = (value: ReturnType<typeof fixture>) => value[NUMBER].TrackAndTraceResult as Record<string, unknown>;
 
 describe('Geniki Taxydromiki checkpoints', () => {
-  it('reads coded checkpoints newest first on local clocks, without private detail', () => {
+  it('reads coded checkpoints newest first on local clocks, and who received the parcel', () => {
     const result = normalizeCarrierResult(parseGeniki(fixture(), NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Shipment Delivered',
-      last_update: null, last_update_local: '2026-01-07T11:05:51' });
+      last_update: null, last_update_local: '2026-01-07T11:05:51', signed_by: 'PRIVATE PERSON' });
     expect(result.events).toHaveLength(9);
     expect(result.events?.[0]).toEqual({ description: 'Shipment Delivered', provider_code: 'C_W2', local_time: '2026-01-07T11:05:51',
       location: 'ΔΕΙΓΜΑΤΟΥΠΟΛΗ', stage: 'delivered' });
@@ -30,7 +30,7 @@ describe('Geniki Taxydromiki checkpoints', () => {
     expect(result.events?.at(-1)).toEqual({ description: 'Shipment label created/printed', provider_code: 'C_NW',
       local_time: '2026-01-05T10:15:42', stage: 'registered' });
     expect(result.events?.every(event => !('time' in event) && !('point' in event))).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|8000000099|RECIPIENT|38\.12345|DeliveryDate|delivered_at/);
+    expect(JSON.stringify(result)).not.toMatch(/8000000099|RECIPIENT|38\.12345|DeliveryDate|delivered_at/);
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     expect(metadata.capabilities).toEqual(['history', 'location', 'provider_code']);
     expect(metadata.tracking).toMatchObject({ adapter: 'geniki-taxydromiki', steps: ['direct'], localClocks: true });

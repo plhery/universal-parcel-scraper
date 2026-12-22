@@ -60,11 +60,13 @@
       "location",
       "provider_code",
       "failed_delivery_reason",
-      "destination_country"
+      "destination_country",
+      "recipient_address",
+      "signatory",
+      "contact_details"
     ],
     "discarded": [
-      "progress_rail",
-      "recipient_address"
+      "progress_rail"
     ],
     "unavailable": [
       "eta",

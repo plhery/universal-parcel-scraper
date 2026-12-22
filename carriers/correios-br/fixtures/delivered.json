@@ -9,7 +9,7 @@
       "codigo": "BDE", "tipo": "01", "descricao": "Objeto entregue ao destinatário",
       "dtHrCriado": { "date": "2026-01-05 16:10:47.000000", "timezone_type": 3, "timezone": "America/Sao_Paulo" },
       "unidade": { "nome": "PRIVATE_SYNTHETIC_UNIT", "endereco": { "cidade": "Cidade Exemplo", "uf": "SP", "logradouro": "PRIVATE_SYNTHETIC_STREET", "codigoPostal": "PRIVATE_SYNTHETIC_POSTCODE" } },
-      "tokenBase64": "PRIVATE_SYNTHETIC_TOKEN", "destinatario": "PRIVATE_SYNTHETIC_PERSON"
+      "tokenBase64": "PRIVATE_SYNTHETIC_TOKEN", "destinatario": "JANE EXAMPLE"
     },
     {
       "codigo": "OEC", "tipo": "01", "descricao": "Objeto saiu para entrega ao destinatário",

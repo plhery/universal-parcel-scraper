@@ -55,14 +55,14 @@
       "history",
       "location",
       "delivered_at",
-      "provider_code"
+      "provider_code",
+      "destination",
+      "signatory"
     ],
     "discarded": [
       "origin",
-      "destination",
       "parcel_count",
-      "customer_reference",
-      "signatory"
+      "customer_reference"
     ],
     "unavailable": []
   },

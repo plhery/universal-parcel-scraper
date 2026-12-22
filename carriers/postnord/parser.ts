@@ -45,7 +45,7 @@ function atPickupPoint(stage: string | undefined, events: readonly CarrierEvent[
 /**
  * The service point's name, then its street and "postcode town", from the point
  * record the tracking widget shows under a parcel ready for pickup. Without that
- * record the scan's name stands alone. The receiver's address is a separate record.
+ * record the scan's name stands alone.
  */
 function pickupPoint(raw: unknown, scanned: string): string {
   const point = isRecord(raw) ? raw : {};
@@ -55,6 +55,14 @@ function pickupPoint(raw: unknown, scanned: string): string {
   const street = clean(address.street, 120);
   const town = clean(address.city, 80);
   return street && town ? [name, street, [clean(address.postalCode, 16), town].filter(Boolean).join(' ')].join('\n') : name;
+}
+
+/** The recipient's name, then their street and "postcode town". */
+function receiverOf(receiver: unknown): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  const address = isRecord(receiver) && isRecord(receiver.address) ? receiver.address : {};
+  const name = clean(address.name, 160);
+  const lines = [clean(address.street, 160), [clean(address.postCode, 16), clean(address.city, 80)].filter(Boolean).join(' ')].filter(Boolean);
+  return { ...(name ? { receiver_name: name } : {}), ...(lines.length ? { receiver_address: lines.join('\n') } : {}) };
 }
 
 /** PostNord's own countries. */
@@ -171,7 +179,7 @@ export function parsePostnord(payload: unknown, number: string): CarrierResult {
   const weight = measured('weight', ['kg', 'g']);
   const dimensions = ['length', 'width', 'height'].map((name) => measured(name, ['cm']));
   const delivery = mapped?.status === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
-  // The portal names the sender, usually the shop; of the receiver's address only the country is read.
+  // The portal names the sender, usually the shop.
   const sender = isRecord(payload.sender) ? clean(payload.sender.name, 200) : '';
   const pickupScan = atPickupPoint(mapped?.stage, events);
   const pickup = pickupScan ? pickupPoint(payload.servicePoint, pickupScan.location ?? '') : '';
@@ -182,7 +190,7 @@ export function parsePostnord(payload: unknown, number: string): CarrierResult {
     ...(sender ? { sender_name: sender } : {}), ...(pickup ? { pickup_point: pickup } : {}),
     // A day under a clock that says nothing, kept after the collection.
     ...collectByDay(mapped?.stage, item.returnDate), ...(service ? { service_name: service } : {}),
-    ...(destination ? { destination_country: destination } : {}),
+    ...(destination ? { destination_country: destination } : {}), ...receiverOf(payload.receiver),
     ...(weight ? { weight_kg: (weight.value as number) / (weight.unit === 'g' ? 1000 : 1) } : {}),
     ...(dimensions.every(Boolean) ? { dimensions_text: `${dimensions.map((dimension) => dimension!.value).join(' × ')} cm` } : {}),
     events: events.slice(0, 100) };

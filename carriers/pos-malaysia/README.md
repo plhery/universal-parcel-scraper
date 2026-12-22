@@ -18,7 +18,7 @@ Offsetless clocks receive Malaysian time only when both route countries explicit
 
 ## Limitations
 
-The adapter retains a bounded history and coarse facility names. It excludes personal contact blocks, addresses and proof-of-delivery material. It returns no ETA. An international scan names no zone, so a consumer dates it on a deduced clock (`dateLocalClocks`).
+The adapter retains a bounded history, with facility names and a scan's reason in brackets, and the recipient's postcode, city and state. It excludes the sender, phone numbers and proof-of-delivery material. It returns no ETA. An international scan names no zone, so a consumer dates it on a deduced clock (`dateLocalClocks`).
 
 ## Testing
 

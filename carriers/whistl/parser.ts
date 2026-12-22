@@ -30,7 +30,8 @@ const FINAL_MILE = /^Final Mile Tracking Number changed to:\s*([A-Za-z0-9]{4,40}
 const MAX_ROWS = 500;
 const MAX_EVENTS = 200;
 
-interface Row { event: CarrierEvent; code: string; index: number; signatory: string }
+/** `words` is the scan's own wording; the event's description adds the comment under it. */
+interface Row { event: CarrierEvent; code: string; words: string; index: number; signatory: string }
 
 /** A reference as Whistl's tracker takes it: letters and digits, at least one digit. */
 export function normalizeWhistlNumber(raw: string): string {
@@ -49,22 +50,25 @@ function wallClock(raw: string): string | null {
 }
 
 /**
- * The scan's wording, place and signatory from its cell. The cell's first line
- * prints the wording, the place when the scan has one and the signatory, each
- * followed by one space, so an empty place leaves two spaces after the
- * wording. The lines after it are never read. A line that cannot be split
- * that way keeps only the scan's status label.
+ * The scan's wording, place, signatory and comment from its cell. The cell's
+ * first line prints the wording, the place when the scan has one and the
+ * signatory, each followed by one space, so an empty place leaves two spaces
+ * after the wording. The lines after it are the comment, such as "Left with
+ * a neighbour at number 9". A line that cannot be split that way keeps only
+ * the scan's status label.
  */
-function scanText(raw: string, label: string): { description: string; location?: string; signatory: string } {
+function scanText(raw: string, label: string): { words: string; location?: string; signatory: string; comment: string } {
   const lines = raw.split(/\r?\n/);
-  const line = (lines.length > 1 && !lines[0]!.trim() ? lines[1]! : lines[0]!).replace(/^\s+/, '');
+  const first = lines.length > 1 && !lines[0]!.trim() ? 1 : 0;
+  const line = lines[first]!.replace(/^\s+/, '');
+  const comment = clean(lines.slice(first + 1).join(' ').replace(/https?:\/\/\S+/gi, ' '), 300);
   const placed = PLACED.exec(line);
   if (placed) {
     const location = clean(placed[2], 200);
-    return { description: clean(placed[1], 300) || label, ...(location ? { location } : {}), signatory: clean(line.slice(placed[0].length), 120) };
+    return { words: clean(placed[1], 300) || label, ...(location ? { location } : {}), signatory: clean(line.slice(placed[0].length), 120), comment };
   }
   const end = line.indexOf('  ');
-  return { description: (end >= 0 ? clean(line.slice(0, end), 300) : '') || label, signatory: end >= 0 ? clean(line.slice(end + 2), 120) : '' };
+  return { words: (end >= 0 ? clean(line.slice(0, end), 300) : '') || label, signatory: end >= 0 ? clean(line.slice(end + 2), 120) : '', comment };
 }
 
 /** The text after a summary label ("Carrier:"), up to the next tag. */
@@ -87,13 +91,14 @@ function rowsOf($: CheerioAPI, card: ReturnType<CheerioAPI>): Row[] {
     const code = clean(cells.eq(1).text(), 80);
     const local = wallClock(clean(cells.eq(3).text(), 40));
     if (!code || !clean(cells.eq(0).text(), 40) || !local) throw new SchemaError(PROVIDER, 'Whistl returned a scan without its status or clock');
-    const { description, location, signatory } = scanText(cells.eq(2).text(), code);
+    const { words, location, signatory, comment } = scanText(cells.eq(2).text(), code);
+    const description = comment && comment !== words ? `${words} (${comment})` : words;
     const event: CarrierEvent = { local_time: local, description, provider_code: code, ...(location ? { location } : {}) };
     // A scan can come twice with the same clock, status, wording and place.
-    const identity = JSON.stringify([local, code, description, location ?? null]);
+    const identity = JSON.stringify([local, code, words, location ?? null]);
     if (seen.has(identity)) return;
     seen.add(identity);
-    rows.push({ event, code, index, signatory });
+    rows.push({ event, code, words, index, signatory });
   });
   return rows;
 }
@@ -104,7 +109,7 @@ function rowsOf($: CheerioAPI, card: ReturnType<CheerioAPI>): Row[] {
  * parcel its tracking number and scans, newest first. The tracker finds a
  * shipment by its reference or by a parcel's tracking number, so the page
  * must name the requested number as one of them. The signatory of the newest
- * delivery is read; sender's and recipient's references and comments are not.
+ * delivery is read; the sender's and recipient's references are not.
  */
 export function parseWhistl(html: string, rawNumber: string): CarrierResult {
   const number = normalizeWhistlNumber(rawNumber);
@@ -142,9 +147,9 @@ export function parseWhistl(html: string, rawNumber: string): CarrierResult {
   if (!read.length) throw new NoHistoryError(PROVIDER);
   // Whistl's processing notes at the second of its receipt, a weight captured or a dimension changed, tell nothing the
   // receipt does not, so the receipt stands for them.
-  const received = new Set(read.filter(({ code, event }) => whistlReceipt(code, event.description!))
+  const received = new Set(read.filter(({ code, words }) => whistlReceipt(code, words))
     .map(({ event }) => event.local_time));
-  const rows = read.filter(({ code, event }) => !(whistlProcessingNote(code, event.description!) && received.has(event.local_time)));
+  const rows = read.filter(({ code, words, event }) => !(whistlProcessingNote(code, words) && received.has(event.local_time)));
   // Newest first, as the page lists them; equal clocks keep the page's order.
   rows.sort((left, right) => left.event.local_time! < right.event.local_time! ? 1
     : left.event.local_time! > right.event.local_time! ? -1 : left.index - right.index);
@@ -153,8 +158,8 @@ export function parseWhistl(html: string, rawNumber: string): CarrierResult {
   // and a delivery once it was sent back reaches its sender.
   let moved = false;
   let returning = false;
-  for (const { event, code } of [...rows].reverse()) {
-    const classified = whistlStage(code, event.description!);
+  for (const { event, code, words } of [...rows].reverse()) {
+    const classified = whistlStage(code, words);
     if (!classified) continue;
     let stage: Stage = classified.stage;
     if (stage === 'accepted' && moved) stage = 'in_transit';
@@ -167,7 +172,7 @@ export function parseWhistl(html: string, rawNumber: string): CarrierResult {
   const events = rows.map(({ event }) => event);
   const newest = events[0]!;
   // A note or request keeps the stage of the scan before it.
-  const current = rows.find(({ code, event }) => !whistlQuiet(code, event.description))?.event;
+  const current = rows.find(({ code, words }) => !whistlQuiet(code, words))?.event;
   const stage = current?.stage as Stage | undefined;
   const signer = rows.find(({ event }) => event.stage === 'delivered')?.signatory;
 
@@ -178,7 +183,7 @@ export function parseWhistl(html: string, rawNumber: string): CarrierResult {
   const service = summaryValue($, 'Service:');
   const own = carrierName.toLocaleLowerCase('en-GB') === 'whistl';
   const partner = carrierName && !own ? carrierIdFromPartner(carrierName) : undefined;
-  const finalMile = own ? events.map((event) => FINAL_MILE.exec(event.description!)?.[1]).find(Boolean) : undefined;
+  const finalMile = own ? rows.map(({ words }) => FINAL_MILE.exec(words)?.[1]).find(Boolean) : undefined;
   const downstream = own ? finalMile && normalizeTrackingNumber(finalMile) : parcel.number;
   const delivery = downstream && downstream !== number && !(own && downstream === parcel.number) ? downstream : undefined;
 

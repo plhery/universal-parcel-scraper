@@ -52,14 +52,14 @@
       "status",
       "history",
       "progress_rail",
-      "provider_code"
+      "provider_code",
+      "destination",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "parcel_count",
       "sender_name",
-      "destination",
-      "recipient_name",
-      "recipient_address",
       "recipient_contact",
       "delivery_instructions",
       "delivery_photo",

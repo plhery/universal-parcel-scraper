@@ -41,8 +41,7 @@ CAPTCHA or browser is needed.
 - The tracker can copy one USPS scan three times: alone, after its place, and with USPS's
   explanation after an arrow, which can add the scan's category before the wording. The place
   and the explanation are cut, and at one clock and place a wording that ends with another after
-  a comma counts once, as the shorter. The explanation repeats the recipient's town and ZIP
-  code; ZIP codes are cut from places too. A row copied without USPS's status before the arrow
+  a comma counts once, as the shorter. A place keeps its ZIP code. A row copied without USPS's status before the arrow
   keeps the explanation as its wording, its only words: the map reads USPS's note that the item
   goes to the Mail Recovery Center as an exception.
 - The record's product name is the service name. Records name no channel or transfer number,

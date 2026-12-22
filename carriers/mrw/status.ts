@@ -46,7 +46,7 @@ export function classifyMrwStatus(value: string): ClassifiedStatus | undefined {
   return Object.hasOwn(LABELS, key) ? LABELS[key] : undefined;
 }
 
-/** The label a history row takes when the map does not know its status, which can name the recipient. */
+/** The label a history row takes when the map does not know its status, whose own words are its original description. */
 export const MRW_NEUTRAL_STATUS = 'Actualización de seguimiento';
 
 /** What the map says about one scan: MRW's statuses carry no code. */
@@ -54,6 +54,6 @@ export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => classifyMrwStatus(wording)?.stage,
   gaps: [{
     wording: normalizeStatusWording(MRW_NEUTRAL_STATUS),
-    note: "The adapter's label for a status its map does not know, kept out of the result because it can name the recipient: it names no milestone.",
+    note: "The adapter's label for a status its map does not know: it names no milestone.",
   }],
 };

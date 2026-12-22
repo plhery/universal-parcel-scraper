@@ -154,19 +154,29 @@ function isNotFoundError(value: unknown): boolean {
 }
 
 /**
- * City, region and country only; the same object also carries the street and postcode.
+ * City, region, country and postcode; the same object also carries the street.
  * A region Amazon does not know reads "N/A". Some facility records spell Île-de-France without
  * its accent, or with a lowercase L in place of the I: they are written the one way.
  */
 function location(raw: unknown): string {
   if (!isRecord(raw)) return '';
-  const values = [raw.city, raw.stateProvince, raw.countryCode]
+  const values = [raw.city, raw.stateProvince, raw.countryCode, raw.postalCode]
     .map((value) => cleanScalar(value, 100))
     .map((value) => (/^[IlÎ]le[- ]de[- ]France$/i.test(value) ? 'Île-de-France' : value))
     .filter((value, index, all) => value && !/^n\/a$/i.test(value)
       && all.findIndex((candidate) => candidate.toLocaleLowerCase('en-US')
         === value.toLocaleLowerCase('en-US')) === index);
   return values.join(', ').slice(0, 250);
+}
+
+/** Who the parcel is for and where, from the reply's `addresses`: the street, then the postcode and town. */
+function recipient(value: unknown): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  const destination = optionalSerializedRecord(value, 'addresses')?.destination;
+  if (!isRecord(destination)) return {};
+  const field = (name: string, length = 160) => cleanScalar(destination[name], length);
+  const name = field('recipientName');
+  const address = [field('addressLine1'), [field('postalCode', 32), field('city')].filter(Boolean).join(' ')].filter(Boolean).join('\n');
+  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
 }
 
 function providerCode(value: unknown): string {
@@ -431,6 +441,7 @@ export function parseAmazonShippingTrackingResponse(payload: unknown, zone: stri
     expected_delivery: !due || !expected ? null : promiseDay(expected.timestamp, zone, trackingNumber),
     ...(delivery ? { delivered_at: delivery } : {}),
     ...(zone ? { timezone: zone } : {}),
+    ...recipient(payload.addresses),
     events,
   };
 }

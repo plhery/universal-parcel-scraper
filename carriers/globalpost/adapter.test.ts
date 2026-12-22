@@ -273,9 +273,12 @@ describe('GlobalPost adapter', () => {
     expect(back).toMatchObject({ current_stage: 'returned', last_update: null, last_update_local: '2026-08-06T13:43:00' });
   });
 
-  it('keeps no recipient or shipper town, ZIP code or progress rail', () => {
-    for (const [name, number] of [['delivered', DELIVERED], ['in-transit', IN_TRANSIT], ['returned', RETURNED]] as const) {
-      const text = JSON.stringify(parseGlobalpost(fixture(name), number));
+  it('gives the recipient\'s town and keeps no shipper town, ZIP code or progress rail', () => {
+    for (const [name, number, address] of [['delivered', DELIVERED, 'Recipientford, SMP, GB'], ['in-transit', IN_TRANSIT, 'Recipientbrook, BC, CA'],
+      ['returned', RETURNED, 'Recipientvale, BC, CA']] as const) {
+      const { receiver_address, ...rest } = parseGlobalpost(fixture(name), number);
+      expect(receiver_address, name).toBe(address);
+      const text = JSON.stringify(rest);
       expect(text, name).not.toMatch(/Recipient|Senderville|Senderton|SMP|\b00000\b|\b6000\b|Ordered|Out For Delivery/);
     }
   });

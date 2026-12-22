@@ -27,7 +27,7 @@ const UNAVAILABLE = 'Postal item specified is not available';
 // An office without an English name comes back as the company's own name, which places nothing.
 const NO_PLACE = /^(?:latvijas )?pasts$/i;
 // An office's postcode, which the Latvian names carry.
-const POSTCODE = /,?\s*\bLV-?\d{4}\b/gi;
+const POSTCODE = /,?\s*\b(LV-?\d{4})\b/i;
 
 /** Latvijas Pasts tracks UPU S10 items, its own and those it delivers for other posts. */
 export function normalizeLatvijasPastsNumber(raw: string): string {
@@ -59,10 +59,12 @@ function clockOf(wall: string, zone: string | null): { time: string } | { local_
   return { local_time: wall };
 }
 
-/** The office the scan names, else the country a foreign post's event comes from. */
+/** The office the scan names, its postcode last, else the country a foreign post's event comes from. */
 function placeOf(row: Record<string, unknown>): { name: string; office: boolean } {
-  const office = clean(row.office, 200).replace(POSTCODE, '').trim();
-  if (office) return { name: NO_PLACE.test(office) ? '' : office, office: true };
+  const written = clean(row.office, 200);
+  const office = written.replace(POSTCODE, '').replace(/^,\s*/, '').trim();
+  const postcode = POSTCODE.exec(written)?.[1];
+  if (office) return { name: NO_PLACE.test(office) ? '' : [office, postcode].filter(Boolean).join(', '), office: true };
   return { name: clean(row.country, 100), office: false };
 }
 

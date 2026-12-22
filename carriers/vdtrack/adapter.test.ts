@@ -45,18 +45,18 @@ describe('VDtrack numbers', () => {
 });
 
 describe('VDtrack tracker page', () => {
-  it('reads the scans newest first on their wall clocks, the hand-over by its day, and places without a street or postcode', () => {
+  it('reads the scans newest first on their wall clocks, the hand-over by its day, and the address of the delivery', () => {
     const result = parseVdtrack(page('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Package delivered near the front door or porch.', last_update: null, last_update_local: '2026-10-31T12:19:00' });
+      last_status_text: 'Package delivered near the front door or porch.', last_update: null, last_update_local: '2026-10-31T12:19:00',
+      receiver_address: '1 Example St, Berkeley, CA, 94705-0000' });
     expect(result.events!.map((event) => event.local_time)).toEqual(['2026-10-31T12:19:00', '2026-10-31T10:11:00', '2026-10-31T08:47:00',
       '2026-10-31T07:40:00', '2026-10-31T04:35:00', '2026-10-30T22:44:00', '2026-10-30']);
     expect(result.events!.map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'in_transit', 'in_transit',
       'in_transit', 'accepted']);
-    expect(result.events!.map((event) => event.location)).toEqual(['Berkeley, CA', 'San Pablo, US', 'San Pablo, US', 'San Pablo, US',
+    expect(result.events!.map((event) => event.location)).toEqual(['1 Example St, Berkeley, CA, 94705-0000', 'San Pablo, US', 'San Pablo, US', 'San Pablo, US',
       'Oakley, CA US', 'Oakley, CA US', 'Buford, United States']);
     expect(result.events!.every((event) => !event.time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Alvarado|94705/);
   });
 
   it('takes the newest scan over a state that lags it, and a delivered state over a scan that does not say so', () => {
@@ -64,6 +64,7 @@ describe('VDtrack tracker page', () => {
     expect(moving).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_update_local: '2026-04-03T10:30:00' });
     expect(moving.events!.at(-1)).toMatchObject({ local_time: '2026-04-02', location: 'NORTH BRUNSWICK, NJ, United States of America' });
     expect(moving.events![0]!.location).toBe('Avenel, US');
+    expect(moving).not.toHaveProperty('receiver_address');
 
     const handed = parseVdtrack(withoutDeliveryScan(), DELIVERED);
     expect(handed.events).toHaveLength(6);

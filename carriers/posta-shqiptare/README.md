@@ -46,8 +46,8 @@ about them.
 - The map reads the Albanian wording without accents; wording it does not know goes to the shared
   wording rules. The courier's "Marrë nga korrieri" (taken by the courier) comes before its
   delivery but does not say the item went out for delivery, so it stays in transit.
-- A delivery's wording keeps only its own words, since more could name who took the item, and a
-  place with a postcode is dropped.
+- A courier's delivery can name who took the item after a dash. The scan keeps those words, is
+  staged without them, and gives `signed_by`. A place that starts with a postcode gets it last.
 
 ## Limitations
 

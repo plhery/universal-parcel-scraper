@@ -69,16 +69,15 @@ function clockOf(value: string): { time: string } | { local_time: string } | nul
   return { local_time: `${year}-${month}-${day}T${hour}:${minute}:${second}` };
 }
 
-/** The scan's town, state and country. A part holding a digit could be a street or a postcode, so it is left out. */
+/** The scan's town, state, country and postcode. */
 function placeOf(row: Record<string, unknown>): string {
-  return ['city', 'state', 'country'].map((key) => text(row, key, 100))
-    .filter((part) => part && !/\d/.test(part)).join(', ');
+  return ['city', 'state', 'country', 'postal'].map((key) => text(row, key, 100)).filter(Boolean).join(', ');
 }
 
 /**
  * One scan: its clock, wording, code, place and the tracker's flags. The
- * postcode, the place line built with it and the scan's id, which the page
- * sends back with delivery instructions, are never read.
+ * place line, which repeats the place's fields, and the scan's id, which the
+ * page sends back with delivery instructions, are never read.
  */
 function scanOf(row: unknown): CarrierEvent {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'OSM Worldwide returned an invalid scan');

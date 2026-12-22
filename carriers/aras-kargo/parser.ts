@@ -123,8 +123,8 @@ function shown($: CheerioAPI, selector: string, maxLength: number): string {
  * status, the delivery, the estimate and the days a delivery was not made,
  * and the vehicle movements with any redirection. The recipient's name and
  * who took the parcel are read as the summary shows them, masked. The
- * sender's name, the delivery code, invoice and payment details and every
- * free-text note are never read.
+ * sender's name, the delivery code, and invoice and payment details are never
+ * read.
  */
 export function parseAras(waybillHtml: string, movementsHtml: string, raw: string): CarrierResult {
   const number = normalizeArasNumber(raw);
@@ -166,11 +166,11 @@ export function parseAras(waybillHtml: string, movementsHtml: string, raw: strin
     const reason = cause!.replace(/[()]/g, '').trim();
     add(day, reason ? `${state} (${reason})` : state, from!, 1);
   }
-  // The third cell is the courier's free-text note.
-  for (const [date, reason] of grid(summary, 'notDeliveredDataGrid', NON_DELIVERY_HEADER, 'failed deliveries')) {
+  // The third cell is the courier's free-text note, which follows the reason in brackets.
+  for (const [date, reason, note] of grid(summary, 'notDeliveredDataGrid', NON_DELIVERY_HEADER, 'failed deliveries')) {
     const day = wallClock(date!, 'day');
     if (!day || !reason) throw new SchemaError(PROVIDER, 'Aras Kargo returned an invalid failed delivery');
-    add(day, reason, '', 1);
+    add(day, note ? `${reason} (${note})` : reason, '', 1);
   }
   if (deliveredText) {
     const local = wallClock(deliveredText, 'minute');

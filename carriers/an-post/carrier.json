@@ -52,11 +52,11 @@
       "provider_code",
       "canonical_tracking_number",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "event_details"
     ],
     "discarded": [
       "customer_reference",
-      "event_details",
       "origin_country",
       "proof_of_delivery"
     ],

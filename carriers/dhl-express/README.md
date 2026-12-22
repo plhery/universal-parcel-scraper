@@ -212,8 +212,9 @@ country on its scans before, so a scan can meet a form the rule has yet to learn
 portal's explicit offsets provide dated instants. The mobile API's proof of delivery names
 who signed, which a delivered shipment keeps. A delivery row from the tracking API or the
 global page reads "Delivered", as the mobile API words it, so the feeds match, and keeps
-DHL's wording as `original_description`. Other recipient details, piece identifiers and
-proof-of-delivery links are not read. A blocked HTTP request requires a configured
+DHL's wording as `original_description`. The recipient's name and street address come with the
+tracking API's or the global page's reply when DHL shows them; a destination without a street is
+its service area and gives none. Piece identifiers and proof-of-delivery links are not read. A blocked HTTP request requires a configured
 browser service with the DHL Express capture helper.
 
 ## Testing

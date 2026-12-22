@@ -24,8 +24,8 @@ const CLOCK = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 // The notice for a reference the tracker has nothing for; it names the reference.
 const NOT_FOUND = /^Ingen spårningsinformation hittades för den angivna referensen\b/;
-// The Swedish postcode before the town on a delivery scan, which is the recipient's.
-const POSTCODE = /^\d{3} ?\d{2}\s+(?=\S)/;
+// The recipient's Swedish postcode and town, the place of a delivery scan.
+const POSTAL_PLACE = /^(\d{3} ?\d{2})\s+(\S.*)$/;
 // A firewall or bot check's page, which can come back with HTTP 200.
 const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)|_cf_chl_opt|cf-turnstile|g-recaptcha|h-captcha|captcha/i;
 const MAX_ROWS = 200;
@@ -71,7 +71,8 @@ function scanTime(text: string): string {
 
 function scan(description: string, clock: string, place = ''): CarrierEvent {
   if (!description) throw new SchemaError(PROVIDER, 'CityMail returned a scan without wording');
-  const location = clean(place, 120).replace(POSTCODE, '');
+  // The town first, as a place reads; the postcode follows as its own part.
+  const location = clean(place, 120).replace(POSTAL_PLACE, '$2, $1');
   const staged = citymailStage(description);
   return {
     time: scanTime(clock),
@@ -122,12 +123,14 @@ export function parseCitymail(html: string, rawNumber: string): CarrierResult {
   const scans = rows.map((row) => {
     const cells = $(row).children('td');
     if (cells.length !== 3) throw new SchemaError(PROVIDER, 'CityMail returned an invalid scan');
-    const event = scan(clean(cells.eq(0).text(), 200), clean(cells.eq(1).text(), 32), cells.eq(2).text());
-    return { event, at: DateTime.fromISO(event.time!).toMillis() };
+    const place = clean(cells.eq(2).text(), 120);
+    const event = scan(clean(cells.eq(0).text(), 200), clean(cells.eq(1).text(), 32), place);
+    return { event, place, at: DateTime.fromISO(event.time!).toMillis() };
   });
   // Newest first, as the page lists them; scans of the same minute keep the page's order.
   if (listsNewestFirst(scans.map(({ event }) => event)) === false) scans.reverse();
   const events = scans.sort((left, right) => right.at - left.at).map(({ event }) => event);
+  const address = scans.find(({ event, place }) => event.stage === 'delivered' && POSTAL_PLACE.test(place))?.place;
   // A parcel without scans still has its current status and when it was set.
   const summaryOnly = !events.length;
   if (summaryOnly) events.push(scan(current, fields.get('Tidpunkt') ?? ''));
@@ -151,6 +154,7 @@ export function parseCitymail(html: string, rawNumber: string): CarrierResult {
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(sender ? { sender_name: sender } : {}),
     ...(product ? { service_name: product } : {}),
+    ...(address ? { receiver_address: address } : {}),
     ...(atPoint ? { pickup_point: point } : {}),
     timezone: ZONE,
     ...(summaryOnly ? { summary_only: true } : {}),

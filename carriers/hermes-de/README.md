@@ -145,9 +145,12 @@ tracking page shows them in the visitor's zone like Hermes's own.
   partner's German rows are read like its English ones, the country in brackets
   after "für den Weiterversand vorbereitet" or after "im Zielland"; no live
   German partner row has been seen.
-- The postcode-protected endpoint that returns the delivery address is never
-  called: the app doesn't store addresses and this carrier needs no postcode
-  otherwise.
+- Any other `address` block names the neighbour who took the parcel, with the
+  address to fetch it from (`signed_by`), when its `addressType` says so, and
+  else the recipient and their address. For a parcel left at a safe place it
+  gives the address alone.
+- The postcode-protected endpoint that returns the delivery address is not
+  called: this carrier asks for no postcode.
 - `HermesGermanyTrackingError` keeps its name and 404 status: the host's grouped
   live suite asserts both.
 
@@ -159,9 +162,7 @@ tracking page shows them in the visitor's zone like Hermes's own.
   one, or a link to a home page leaves the partner unnamed.
 - History expires: an old delivered number answers 404, shown as not found.
 - Hermes answers 403 to some networks, including GitHub runners.
-- The `address` block is read only for a ParcelShop or a Hermes Box. A home,
-  neighbour or safe-place address and the delivery preferences in the payload
-  are never read.
+- The recipient's delivery preferences in the payload are not read.
 
 ## Testing
 

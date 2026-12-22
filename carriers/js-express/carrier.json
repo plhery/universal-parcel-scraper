@@ -61,7 +61,8 @@
       "destination_country",
       "delivery_tracking_number",
       "eta",
-      "signatory"
+      "signatory",
+      "contact_details"
     ],
     "discarded": [
       "provider_code",

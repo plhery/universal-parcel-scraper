@@ -54,9 +54,9 @@ const placed = (countryCode: string | undefined, reply = fixture('delivered.json
 const CHALLENGE = '<!DOCTYPE html><html><head><title>Just a moment...</title></head><body>Enable JavaScript and cookies to continue</body></html>';
 
 describe("Jadlog through Geopost's guest service, when its tracker does not list the parcel", () => {
-  it("reads a registered order from Jadlog's business unit, without a postcode, and omits recipient data", async () => {
+  it("reads a registered order from Jadlog's business unit, without a postcode, with the recipient the reply names", async () => {
     const reply = fixture('registered.json');
-    reply.receiver = { name: 'Private Recipient', address: { streetName: 'Private Street', zipCode: '00000-000' } };
+    reply.receiver = { name: 'Jane Example', address: { streetName: 'Example Street', houseNumber: '1', zipCode: '00000-000', city: 'Example Town' } };
     const fetcher = guest(Response.json(reply));
     const result = await jadlog(fetcher).track({ number: NUMBER });
 
@@ -64,12 +64,12 @@ describe("Jadlog through Geopost's guest service, when its tracker does not list
       status: 'pending', current_stage: 'registered', last_status_text: 'Order created', expected_delivery: null,
       last_update: '2026-03-10T19:56:00-03:00', source: 'mydpd_guest_api', history_truncated: true,
       tracking_url: 'https://www.jadlog.com.br/jadlog/home',
+      receiver_name: 'Jane Example', receiver_address: 'Example Street 1\n00000-000 Example Town',
     });
     // Geopost states the offset with each milestone: the scan keeps it.
     expect(result.events).toEqual([expect.objectContaining({
       time: '2026-03-10T19:56:00-03:00', stage: 'registered', provider_code: 'ORDER_CREATED', description: 'Order created',
     })]);
-    expect(JSON.stringify(result)).not.toMatch(/Private|00000-000/);
 
     const remoteConfig = JSON.parse(String(geopostCalls(fetcher)[1]![1]!.body)) as Record<string, unknown>;
     expect(remoteConfig.countryCode).toBe('BR');

@@ -61,10 +61,11 @@ describe('Precision Deliveries HTTP adapter', () => {
   it('reads a delivered parcel newest first, with each scan’s offset and the manifest row on UTC', () => {
     const result = parsePrecision(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered - Mailroom/Mailbox', last_update: '2026-01-20T21:41:20-05:00', expected_delivery: null,
-      delivered_at: '2026-01-20T21:41:20-05:00' });
+      last_status_text: 'Delivered - Mailroom/Mailbox (Left with the sample concierge)', last_update: '2026-01-20T21:41:20-05:00', expected_delivery: null,
+      delivered_at: '2026-01-20T21:41:20-05:00', signed_by: 'Sample Signer', receiver_name: 'Sample Recipient',
+      receiver_address: '2 Sample Street, Unit 0\nX0X 0X0 Sampletown, QC' });
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.provider_code, event.stage ?? null, event.description])).toEqual([
-      ['2026-01-20T21:41:20-05:00', 'AMZ_DELIVERY_D1_LX', 'delivered', 'Delivered - Mailroom/Mailbox'],
+      ['2026-01-20T21:41:20-05:00', 'AMZ_DELIVERY_D1_LX', 'delivered', 'Delivered - Mailroom/Mailbox (Left with the sample concierge)'],
       ['2026-01-20T09:20:30-05:00', 'AMNS1', 'out_for_delivery', 'Out for Delivery'],
       ['2026-01-20T09:05:00-05:00', 'AMNS1', 'out_for_delivery', 'Out for Delivery'],
       ['2026-01-20T07:30:45-05:00', 'AMZ_INBOUND_X4_NS', 'accepted', 'Received at Terminal'],
@@ -78,7 +79,7 @@ describe('Precision Deliveries HTTP adapter', () => {
       parcel.scanevents.splice(2, 0, { ...parcel.scanevents[1]!, scandatetime: '2026-01-20 13:10:00', scandatetimelocal: '2026-01-20 08:10:00' });
     }), DELIVERED);
     expect(again.events!.filter((event) => event.provider_code === 'AMZ_INBOUND_X4_NS').map((event) => event.stage)).toEqual(['in_transit', 'accepted']);
-    expect(JSON.stringify(result)).not.toMatch(/Sample|X0X|000-000|example\.invalid|SMPL|U0FNUExF|45\.5|AMZ_FREIGHT|Livré/);
+    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Shipper|Driver|Dock|goods)|Sampleville|000-000|example\.invalid|SMPL|U0FNUExF|45\.5|AMZ_FREIGHT|Livré/);
   });
 
   it('reads a parcel on its way, keeps a repeated scan once and leaves a code no map names to the wording rules', () => {

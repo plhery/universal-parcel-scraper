@@ -71,19 +71,20 @@ describe('Posta Shqiptare HTTP adapter', () => {
     ]);
   });
 
-  it('keeps a courier’s scans local, without the recipient a delivery names or a postcode', () => {
+  it('keeps a courier’s scans local, with who took the item and a place’s postcode', () => {
     const result = parsePostaShqiptare(fixture('courier'), KNOWN);
-    expect(result).toMatchObject({ status: 'delivered', last_status_text: 'Dorëzuar', last_update: null });
+    expect(result).toMatchObject({ status: 'delivered', last_status_text: 'Dorëzuar - Emër Mbiemër', last_update: null,
+      signed_by: 'Emër Mbiemër' });
     expect(rows(result)).toEqual([
-      ['2026-05-12T11:17:00', 'Dorëzuar', 'SHEMBULL-GRC', 'delivered'],
+      ['2026-05-12T11:17:00', 'Dorëzuar - Emër Mbiemër', 'SHEMBULL-GRC', 'delivered'],
       ['2026-05-12T10:09:00', 'Marrë nga korrieri', 'SHEMBULL,AB-GRC', 'in_transit'],
-      ['2026-05-12T08:28:00', 'Mbërritur në qendrën e shpërndarjes', null, 'in_transit'],
+      ['2026-05-12T08:28:00', 'Mbërritur në qendrën e shpërndarjes', 'SHEMBULL-GRC, 12345', 'in_transit'],
       ['2026-05-09T09:38:00', 'Mbajtur ne dogane', 'QYTET-GRC', 'customs'],
       ['2026-05-08T16:47:00', 'Nisur nga origjina', 'QYTET-ALB', 'in_transit'],
       ['2026-05-07T19:29:00+02:00', 'Objekti u nxor nga thesi per perpunim / Receive item at location (Inb)', 'ZP EMS, QYTET', 'in_transit'],
       ['2026-05-07T14:47:00+02:00', 'Pranim objekti nga klienti / Receive item from customer', 'Zyra Postare Qytet 3, QYTET', 'accepted'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Emër|Mbiemër|12345/);
+    expect(postaShqiptareScanStage('dorëzuar - emër mbiemër')).toBe('delivered');
   });
 
   it('keeps a wall clock Tirana skips or repeats local, and reads a clock with a fraction of a second', () => {

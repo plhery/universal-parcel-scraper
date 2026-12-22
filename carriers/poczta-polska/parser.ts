@@ -62,6 +62,12 @@ function eventClock(value: unknown, polish: boolean, partner: PocztaPolskaPartne
   return raw ? { provider_time_text: raw } : {};
 }
 
+/** The office that holds an item, by its name, then its street and city. */
+function pickupOffice(name: string, office: unknown): string {
+  const address = isRecord(office) && isRecord(office.description) ? office.description : {};
+  return [name, [clean(address.street, 160), clean(address.city, 80)].filter(Boolean).join(', ')].filter(Boolean).join('\n');
+}
+
 export function parsePocztaPolska(payload: unknown, number: string): CarrierResult {
   const requested = normalizePocztaPolskaNumber(number);
   if (!isRecord(payload) || !Number.isInteger(payload.mailStatus) || typeof payload.number !== 'string'
@@ -86,6 +92,7 @@ export function parsePocztaPolska(payload: unknown, number: string): CarrierResu
   // around: movement stays movement, and a final delivery is the sender's.
   let returning = false;
   const partner = pocztaPolskaPartnerClock(requested, item.recipientCountryCode);
+  const offices = new Map<CarrierEvent, unknown>();
   const projected = item.events.map((raw): CarrierEvent => {
     if (!isRecord(raw)) throw new SchemaError('poczta-polska');
     if (raw.canceled === true) throw new IndeterminateError('poczta-polska', 'Poczta Polska returned an invalidated scan');
@@ -97,8 +104,10 @@ export function parsePocztaPolska(payload: unknown, number: string): CarrierResu
     const mapped = classifyPocztaPolskaStatus(code);
     if (startsPocztaPolskaReturn(code, isRecord(raw.state) ? clean(raw.state.code, 16) : '')) returning = true;
     const stage = returning && mapped?.stage === 'delivered' ? 'returned' : mapped?.stage;
-    return { ...eventClock(raw.time, polishOffice(raw.postOffice), partner), description, provider_code: code,
+    const event: CarrierEvent = { ...eventClock(raw.time, polishOffice(raw.postOffice), partner), description, provider_code: code,
       ...(location ? { location } : {}), ...(stage ? { stage } : {}), ...(returning ? { provider_leg: 'return' } : {}) };
+    offices.set(event, raw.postOffice);
+    return event;
   });
   if (!projected.length) throw new IndeterminateError('poczta-polska', 'Poczta Polska returned no parcel history');
   // The widget's last source row is current, so the provider's order stands even
@@ -119,8 +128,8 @@ export function parsePocztaPolska(payload: unknown, number: string): CarrierResu
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}), expected_delivery: null,
-    // The office holding the item names where it waits; its address stays out.
-    ...(current?.stage === 'ready_for_pickup' && latest.location ? { pickup_point: latest.location } : {}),
+    // The office holding the item is where it waits.
+    ...(current?.stage === 'ready_for_pickup' && latest.location ? { pickup_point: pickupOffice(latest.location, offices.get(latest)) } : {}),
     // Only a scan at a Polish office has an instant to date the delivery.
     ...(current?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(service ? { service_name: service } : {}),

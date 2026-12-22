@@ -91,8 +91,9 @@ describe('Quick Rabbit HTTP adapter', () => {
       ['2026-03-01T05:50:39+01:00', 'DOCUMENTED', 'Documented', 'registered'],
     ]);
     const serialized = JSON.stringify(result);
-    // The estimate stays even after delivery or a return, so it is not read; nor are the city, the reference or the position.
-    for (const value of ['2026-03-09', 'Synthetic City', REFERENCE, '40.0000001', '-3.0000001', 'latitude']) expect(serialized, value).not.toContain(value);
+    // The estimate stays even after delivery or a return, so it is not read; nor are the reference or the position.
+    expect(result.receiver_address).toBe('Synthetic City');
+    for (const value of ['2026-03-09', REFERENCE, '40.0000001', '-3.0000001', 'latitude']) expect(serialized, value).not.toContain(value);
     expect(result.canonical_tracking_number).toBeUndefined();
   });
 

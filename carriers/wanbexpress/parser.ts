@@ -153,6 +153,7 @@ export function parseWanb(payload: unknown, raw: string): CarrierResult {
   const mapped = summary === 'in_transit' && current && events.every(event => !event.stage || BEFORE_TRANSIT.has(event.stage))
     ? undefined : summary;
   const stage = mapped ?? (current?.stage as Stage | undefined);
+  const address = typeof metadata.ShippingAddress === 'string' ? clean(repairMisreadUtf8(metadata.ShippingAddress), 300) : '';
   const country = (key: string) => typeof metadata[key] === 'string' && /^[A-Z]{2}$/.test(metadata[key]) ? metadata[key] : undefined;
   return { status: stage ? languageStageStatus(stage) : 'unknown', current_stage: stage,
     current_stage_source: mapped ? 'carrier' : current?.stage_source, events: events.slice(0, 100),
@@ -160,7 +161,7 @@ export function parseWanb(payload: unknown, raw: string): CarrierResult {
     ...(events.length > 100 ? { history_truncated: true } : {}),
     ...(country('OriginCountryCode') ? { origin_country: country('OriginCountryCode') } : {}),
     ...(country('DestinationCountryCode') ? { destination_country: country('DestinationCountryCode') } : {}),
-    ...(courier ? { delivery_tracking_number: courier } : {}) };
+    ...(address ? { receiver_address: address } : {}), ...(courier ? { delivery_tracking_number: courier } : {}) };
 }
 
 /** The courier's number, which the tracker shows as `TrackingNo` once WanbExpress has relabelled the parcel. */

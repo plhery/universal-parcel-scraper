@@ -54,8 +54,8 @@ interface Scan {
 
 /**
  * One scan as the tracker shows it. A delivery keeps the name of who took the
- * parcel; a courier scan leaves out the courier's. An order changing the
- * delivery terms keeps its subject, not its number.
+ * parcel, and a courier scan the courier's. An order changing the delivery
+ * terms keeps its subject, not its number.
  */
 function projectScan(row: Record<string, unknown>, code: string): Omit<Scan, 'wall' | 'index' | 'event'> & { event: Omit<CarrierEvent, 'time'> } {
   const name = clean(row.name, 200);
@@ -64,7 +64,7 @@ function projectScan(row: Record<string, unknown>, code: string): Omit<Scan, 'wa
   let description = scan.wording;
   let location = '';
   if (code === 'office') location = text;
-  else if ((code === 'courier_direction' || code === 'client') && text) description = `${scan.wording}: ${text}`;
+  else if ((code === 'courier_direction' || code === 'courier' || code === 'client') && text) description = `${scan.wording}: ${text}`;
   else if (code === 'instruction') {
     const subject = /\bfor:\s*(.{1,120})$/i.exec(clean(row.nameLatin, 200)) ?? /\bза:\s*(.{1,120})$/i.exec(name);
     if (subject) description = `${scan.wording}: ${subject[1]!.trim()}`;

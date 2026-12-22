@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { load } from 'cheerio';
 import { describe, expect, it, vi } from 'vitest';
 import { normalizeCarrierResult } from '../../core/result/index.js';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { NacexTracker, adapter } from './adapter.js';
 import { nacexPlace } from './identity.js';
@@ -26,7 +28,7 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, env: {}, trawl: null,
 describe('NACEX direct tracking', () => {
   it('projects identity-bound calendar-grouped scans, repeated positions and safe movement localities', () => {
     const result = normalizeCarrierResult(parseNacex(html, NUMBER));
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: null });
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: null, signed_by: 'JANE EXAMPLE' });
     expect(result.events).toHaveLength(14);
     expect(result.events?.[0]).toMatchObject({ description: 'Delivered', stage: 'delivered', local_time: '2026-01-16' });
     expect(result.events?.[0]!.location).toBeUndefined();
@@ -35,7 +37,8 @@ describe('NACEX direct tracking', () => {
     // The same scan again, but for its place among the day's scans.
     expect({ ...result.events?.[1], tie_order: 0 }).toEqual({ ...result.events?.[3], tie_order: 0 });
     expect(result.events?.[4]).toMatchObject({ description: 'Cambio de dirección', local_time: '2026-01-15', stage: 'in_transit' });
-    expect(result.events?.[5]).toMatchObject({ description: 'Solución de entrega concertada', stage: 'in_transit' });
+    expect(result.events?.[5]).toMatchObject({ description: 'Solución de entrega concertada (LLAMAR ANTES DE ENTREGAR)',
+      provider_status: 'Solución de entrega concertada', stage: 'in_transit' });
     expect(result.events?.[5]!.location).toBeUndefined();
     expect(result.events?.[6]!.stage).toBe('failed_attempt');
     expect(result.events?.[11]).toMatchObject({ description: 'Notificado', stage: 'accepted', stage_source: 'none' });
@@ -50,6 +53,41 @@ describe('NACEX direct tracking', () => {
     expect(JSON.stringify(result)).not.toContain('PRIVATE_SYNTHETIC');
     for (const entry of statuses.entries.filter(entry => entry.wording !== 'Sin estado')) expect(classifyNacexStatus(entry.wording)?.stage).toBe(entry.stage);
     for (const word of ['constructor', 'toString', 'Sin estado', 'Será entregado']) expect(classifyNacexStatus(word)).toBeUndefined();
+  });
+
+  it('names who took the parcel, from the delivery scan or the signature field', () => {
+    const signedBy = (scan: string, signature: string) => parseNacex(edit($ => {
+      $('.sg_hist_desc').first().html(`<font class="fuente_titulo_green">Entregado</font>${scan}`);
+      $('.fuente_label').filter((_, node) => $(node).text() === 'Firma/sello').parent().html(`<font class="fuente_label">Firma/sello</font><br>${signature}`);
+    }), NUMBER).signed_by;
+    expect(signedBy('<br>9901 - JANE EXAMPLE', 'J EXAMPLE')).toBe('JANE EXAMPLE');
+    expect(signedBy('', 'J EXAMPLE')).toBe('J EXAMPLE');
+    // An agency's code, a dash or a picture names nobody.
+    for (const [scan, signature] of [['<br>9901 - ', '-'], ['', 'https://example.invalid/firma.png'], ['', '<img src="firma.png">']]) {
+      expect(signedBy(scan!, signature!)).toBeUndefined();
+    }
+    expect(parseNacex(edit($ => {
+      $('#tabla_estado tr').eq(1).children('td').last().text('En reparto');
+      $('.sg_hist_desc').first().parent().remove();
+    }), NUMBER).signed_by).toBeUndefined();
+  });
+
+  it("keeps an incident's note after its label, and the row stored without it", () => {
+    const missed = parseNacex(edit($ => {
+      $('#tabla_estado tr').eq(1).children('td').last().text('Ausente');
+      $('#table_historico').html('<tr><td class="sg_hist_fecha" colspan="2">15 January 2026</td></tr>'
+        + '<tr><td class="sg_hist_desc"><b>Ausente</b><br>9901 - PORTAL CERRADO</td></tr><tr><td class="sg_hist_desc"><b>En reparto</b><br>9901 - TEST LOCALITY</td></tr>');
+    }), NUMBER);
+    expect(missed).toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'Ausente (PORTAL CERRADO)' });
+    expect(missed.events?.[0]).toMatchObject({ description: 'Ausente (PORTAL CERRADO)', provider_status: 'Ausente', stage: 'failed_attempt' });
+    expect(statusMapAnswer({ carrier: 'nacex', providerCode: null, description: 'Ausente (PORTAL CERRADO)' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    expect(statusMapAnswer({ carrier: 'nacex', providerCode: null, description: 'Sin estado (TEST NOTE)' }).kind).toBe('intentional_gap');
+    const { matches } = sameInstantIdentityPolicy('nacex', { supportsScanMatching: true })!;
+    const stored = { stage: 'failed_attempt', description: 'Ausente', location: '', providerCode: '' };
+    expect(matches!({ ...stored, description: 'Ausente (PORTAL CERRADO)' }, stored)).toBe(true);
+    expect(matches!({ ...stored, description: 'Contacta con agencia (PORTAL CERRADO)' }, stored)).toBe(false);
+    expect(matches!({ ...stored, description: 'Ausente (PORTAL CERRADO)' }, { ...stored, location: 'TEST LOCALITY' })).toBe(false);
+    expect(matches!(stored, stored)).toBe(false);
   });
 
   it('reads headings in Spanish as well as English', () => {
@@ -133,7 +171,7 @@ describe('NACEX direct tracking', () => {
       expect(result).toMatchObject({ status: 'unknown', last_status_text: 'Nuevo estado', last_update: null });
       expect(result.current_stage).toBeUndefined();
       expect(result.delivered_at).toBeUndefined();
-      expect(result.events?.[0]!.description).toBe('Nueva gestión');
+      expect(result.events?.[0]!.description).toBe('Nueva gestión (JANE EXAMPLE)');
       expect(result.events?.[0]!.provider_time_text).toBe(clock || undefined);
       expect(result.events?.[0]!.local_time).toBeUndefined();
       expect(result.last_update_local).toBeUndefined();
@@ -148,14 +186,14 @@ describe('NACEX direct tracking', () => {
     });
     const notice = parseNacex(history('Sin estado', ['<b>Sin estado</b>: TEST NOTE', '<b>Ausente</b>', '<b>En reparto</b><br>9901 - TEST LOCALITY',
       '<b>Notificado</b><br>TEST ORIGIN', '<b>Aceptada</b><br>9900 - TEST ORIGIN', '<b>Notificado</b><br>TEST ORIGIN']), NUMBER);
-    expect(notice).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'Sin estado' });
+    expect(notice).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'Sin estado (TEST NOTE)' });
     expect(notice.events?.map(event => [event.stage, event.stage_source])).toEqual([['failed_attempt', 'none'], ['failed_attempt', undefined],
       ['out_for_delivery', undefined], ['accepted', 'none'], ['accepted', undefined], ['registered', undefined]]);
     expect(parseNacex(history('Notificado', ['<b>Notificado</b><br>TEST ORIGIN']), NUMBER)).toMatchObject({ status: 'pending', current_stage: 'registered' });
     const incident = parseNacex(history('Solucionado sin OK', ['<b>Solucionado sin OK</b><br>9901 - TEST NOTE',
       '<b>Solución de entrega en punto (9901-123)</b>', '<b>Solución de entrega concertada</b><br>9901 - TEST NOTE',
       '<b>Contacta con agencia (9901)</b>', '<b>En reparto</b><br>9901 - TEST LOCALITY']), NUMBER);
-    expect(incident).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Solucionado sin OK' });
+    expect(incident).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Solucionado sin OK (TEST NOTE)' });
     expect(incident.events?.map(event => [event.provider_status, event.stage, event.location])).toEqual([
       ['Solucionado sin OK', 'exception', undefined], ['Solución de entrega en punto', 'in_transit', undefined],
       ['Solución de entrega concertada', 'in_transit', undefined], ['Contacta con agencia', 'exception', undefined],

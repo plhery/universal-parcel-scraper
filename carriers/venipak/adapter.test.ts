@@ -128,18 +128,29 @@ describe('Venipak direct tracking', () => {
     expect(() => parseVenipak(wrap(history(...scans(150), ...scans(51))), LOCKER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
   });
 
-  it('keeps an unknown wording unstaged and reads only places that name a terminal or a Venipak point', () => {
+  it('reads the address after a scan’s wording, and the recipient’s from the round and the delivery', () => {
+    const one = (text: string) => parseVenipak(wrap(history(row('2026-07-01 10:15', text))), LOCKER);
+    expect(one('Out for delivery, Synthetic street 1, Tallinn')).toMatchObject({ current_stage: 'out_for_delivery',
+      receiver_address: 'Synthetic street 1, Tallinn', events: [{ description: 'Out for delivery', location: 'Synthetic street 1, Tallinn' }] });
+    expect(one('At terminal, Tallinn')).toMatchObject({ events: [{ location: 'Tallinn' }] });
+    expect(one('At terminal, Tallinn')).not.toHaveProperty('receiver_address');
+    expect(one('Delivered to pickup point, Venipak pickup point, Synthetic shop, Synthetic street 1, Tartu')).toMatchObject({
+      pickup_point: 'Synthetic shop\nSynthetic street 1, Tartu', events: [{ location: 'Synthetic shop, Synthetic street 1, Tartu' }] });
+    // The sender's address.
+    for (const text of ['Picked up, Synthetic street 2, Tallinn', 'Returned to sender, Synthetic street 2, Tallinn']) {
+      expect(one(text).events?.[0], text).not.toHaveProperty('location');
+      expect(one(text), text).not.toHaveProperty('receiver_address');
+    }
+  });
+
+  it('keeps an unknown wording unstaged, and a point only with its name', () => {
     const unknown = parseVenipak(wrap(history(row('2026-07-01 10:15', 'At sender'), row('2026-07-02 10:15', 'Returned to sender, VILNIUS'))), LOCKER);
     expect(unknown).toMatchObject({ status: 'unknown', last_status_text: 'Returned to sender' });
     expect(unknown.current_stage).toBeUndefined();
     expect(unknown.events?.[0]).toEqual({ local_time: '2026-07-02T10:15:00', description: 'Returned to sender', location: 'VILNIUS' });
-    for (const text of ['Out for delivery, Synthetic street 1, Tallinn', 'At terminal, Tallinn', 'Delivered, Courier Synthetic',
-      'Delivered to pickup point, Venipak pickup point, Synthetic shop, Synthetic street 1, Tartu', 'Delivered to pickup point, Venipak locker',
-      'At terminal, A VERY LONG NAME THAT RUNS PAST FORTY CAPITALS']) {
-      const result = parseVenipak(wrap(history(row('2026-07-01 10:15', text))), LOCKER);
-      expect(result.events?.[0]?.location, text).toBeUndefined();
-      expect(result.pickup_point, text).toBeUndefined();
-    }
+    const unnamed = parseVenipak(wrap(history(row('2026-07-01 10:15', 'Delivered to pickup point, Venipak locker'))), LOCKER);
+    expect(unnamed.events?.[0]?.location).toBeUndefined();
+    expect(unnamed.pickup_point).toBeUndefined();
     const point = parseVenipak(wrap(history(row('2026-07-01 10:15', 'Delivered to pickup point, Venipak pickup point, Synthetic shop'))), LOCKER);
     expect(point).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Synthetic shop', events: [{ location: 'Synthetic shop' }] });
     // A parcel taken on from the point, or brought to the door after it, has none.

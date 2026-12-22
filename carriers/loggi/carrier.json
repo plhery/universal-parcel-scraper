@@ -32,8 +32,8 @@
     "helpUrl": "https://ajuda.loggi.com/hc/pt-br",
     "canaryUrl": "https://www.loggi.com/rastreador/",
     "shows": ["status", "history", "location", "recipient_name", "delivery_comments", "sender_name"],
-    "scraped": ["status", "history", "location"],
-    "discarded": ["recipient_name", "delivery_comments", "sender_name"],
+    "scraped": ["status", "history", "location", "recipient_name", "delivery_comments"],
+    "discarded": ["sender_name"],
     "unavailable": ["eta", "weight", "dimensions", "service_name", "pickup_point"]
   },
   "links": [

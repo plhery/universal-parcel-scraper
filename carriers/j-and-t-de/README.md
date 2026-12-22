@@ -24,9 +24,9 @@ tracking page makes, on the same J&T platform as `j-and-t-au`, whose
 - A scan is a `scanTime`, a sentence and a `trackCode`, with no place. The map in
   `statuses.json` stages the English sentences seen live; other sentences fall to the shared
   wording rules. The van's loading, once for each delivery run, is out for delivery.
-- The delivered scan names the delivery type in `【】` and ends with the customer service line.
-  A delivery type the site offers its recipients, such as Left with neighbor, is kept out of
-  brackets; anything else in brackets, the customer service line and phone numbers go.
+- The delivered scan names the delivery type in `【】`, such as Left with neighbor, and ends with
+  the customer service line. The scan keeps what it says in brackets, without them; the customer
+  service line goes. Who a sentence says signed for the parcel is `signed_by`.
 - The tracker words its sentences in German, French, Spanish, Italian or Chinese when `langType`
   names one. The adapter asks in English, which the map reads, and words each scan for a reader of
   those languages with the tracker's own sentence from `language.ts`; at one time, a scan worded in

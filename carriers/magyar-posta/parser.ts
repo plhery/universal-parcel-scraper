@@ -26,6 +26,8 @@ const BLOCKED = /<title>\s*(?:Request Rejected|Access Denied)|requested URL was 
 const STAMP = /^(\d{4})\. (\d{2})\. (\d{2})\. (\d{1,2}):(\d{2})$/;
 // The icon of a row or item: its tab (parcel, letter, other), then the category of the scan.
 const CATEGORY = /^fig_[123]([1-5])$/;
+// The category of a delivered item's scans.
+const DELIVERED = '5';
 // The app's instants: UTC, with microseconds.
 const APP_STAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/;
 const HOME = 'Europe/Budapest';
@@ -76,11 +78,11 @@ function category($: CheerioAPI, node: Selection): string | undefined {
   return CATEGORY.exec(clean($(icons[0]).attr('class'), 20))?.[1];
 }
 
-/** The wording of a scan, without the line under it that names who took the item. */
-function wording(cell: Selection): string {
+/** The wording of a scan and the line under it: who took the item, or why a delivery failed. */
+function wording(cell: Selection): { text: string; line: string } {
   const copy = cell.clone();
-  copy.find('.data_sikertelen_atv').remove();
-  return clean(copy.text(), 300);
+  const under = copy.find('.data_sikertelen_atv').remove();
+  return { text: clean(copy.text(), 300), line: clean(under.text(), 160) };
 }
 
 /**
@@ -125,14 +127,17 @@ export function parseMagyarPosta(html: string, raw: string, readAt = Date.now())
   const rows = opened.find('div.more_details_item');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Magyar Posta returned an invalid item log');
   const scans: { event: CarrierEvent; index: number }[] = [];
+  const takers = new Map<CarrierEvent, string>();
   const seen = new Set<string>();
   rows.each((index, node) => {
     const row = $(node);
     const line = row.children('div.line_container');
     const code = category($, row);
     const time = wallClock(clean(line.children('div.data_more_1').text(), 40));
-    const description = wording(line.children('div.data_more_3'));
-    if (!code || !time || !description) throw new SchemaError(PROVIDER, 'Magyar Posta returned a scan without a category, clock or wording');
+    const { text: words, line: under } = wording(line.children('div.data_more_3'));
+    // Under a delivery the line names who took the item. Elsewhere it belongs to the scan's words.
+    const description = under && code !== DELIVERED ? `${words} (${under})` : words;
+    if (!code || !time || !words) throw new SchemaError(PROVIDER, 'Magyar Posta returned a scan without a category, clock or wording');
     if (isMagyarPostaSettlement(description)) return;
     if (firstOccurrence(DateTime.fromISO(time, { zone: HOME })).toMillis() > readAt + CLOCK_SKEW_MS) return;
     const location = place(line.children('div.data_more_4').text());
@@ -141,6 +146,7 @@ export function parseMagyarPosta(html: string, raw: string, readAt = Date.now())
     const identity = JSON.stringify(event);
     if (seen.has(identity)) return;
     seen.add(identity);
+    if (under && code === DELIVERED) takers.set(event, under);
     scans.push({ event, index });
   });
   // The log is oldest first. Newest first; on equal clocks, the later row first.
@@ -162,7 +168,10 @@ export function parseMagyarPosta(html: string, raw: string, readAt = Date.now())
   // A parcel's details name its service; letters have none.
   const service = opened.find('div.details_item').filter((_, node) =>
     clean($(node).children('div.details_label').text(), 60).replace(/\s*:$/, '') === SERVICE).children('div.details_data');
-  return history(events, current, service.length === 1 ? clean(service.text(), 100) : '', { last_update: null, last_update_local: latest.local_time! });
+  const result = history(events, current, service.length === 1 ? clean(service.text(), 100) : '', { last_update: null, last_update_local: latest.local_time! });
+  // A return's delivery names the sender.
+  const taker = result.current_stage === 'delivered' ? events.map(event => event.stage === 'delivered' ? takers.get(event) : '').find(Boolean) : '';
+  return { ...result, ...(taker ? { signed_by: taker } : {}) };
 }
 
 /**
@@ -272,13 +281,15 @@ export function parseMagyarPostaApp(payload: unknown, raw: string, readAt = Date
   const details = isRecord(item.delivery_info) ? item.delivery_info : {};
   const current = clean(details.text, 300) || clean(details.alias, 300);
   const service = isRecord(item.package_details) ? clean(item.package_details.consignment_title, 100) : '';
+  const addressee = clean(item.addressee_name, 120);
+  const receiver = addressee ? { receiver_name: addressee } : {};
   if (!events.length) {
     // An item the app knows by its current state alone.
     const code = typeof item.current_status === 'number' ? String(item.current_status) : null;
     const stage = current ? magyarPostaStage(code, current) : undefined;
     if (!current) throw new IndeterminateError(PROVIDER, 'Magyar Posta app returned an item without a status');
     return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-      last_status_text: current, last_update: null, expected_delivery: null, ...(service ? { service_name: service } : {}), summary_only: true, events: [] };
+      last_status_text: current, last_update: null, expected_delivery: null, ...(service ? { service_name: service } : {}), ...receiver, summary_only: true, events: [] };
   }
-  return history(events, current, service, { last_update: events[0]!.time! });
+  return { ...history(events, current, service, { last_update: events[0]!.time! }), ...receiver };
 }

@@ -25,9 +25,10 @@ session cookie PostNet's tracker page gives; see PostNet's README. An empty answ
 
 ## Events
 
-Each event is a name, a detail after a dash, a branch code and a day and time to the minute. The details name the
-sender, the driver and the route, who signed, and staff comments, so only the name is kept and comments are left
-out. Times are read on South Africa's clock, UTC+2 all year.
+Each event is a name, a detail after a dash, a branch code and a day and time to the minute. Who took the parcel and
+why a delivery failed are kept with the event, and whoever a delivery names is the signatory. The sender, the driver
+and the route, the counted pieces and staff comments are left out. Times are read on South Africa's clock, UTC+2 all
+year.
 
 Courier IT captures a waybill's details after it takes the parcel; that event does not set the parcel back. A
 parcel a round does not deliver goes back to the branch's cage and out again.

@@ -119,16 +119,16 @@ describe('GZYL tracking adapter', () => {
 
   it('reads the town GZYL writes after a wording as the scan’s place', () => {
     expect(splitGzylRow('Package is on the way Sampletown', '')).toEqual({ content: 'Package is on the way', location: 'Sampletown' });
-    expect(splitGzylRow('leaving the  sorting center Sample-Town 00000', '')).toEqual({ content: 'leaving the sorting center', location: 'Sample-Town' });
-    // A town after its postcode is still the town.
-    expect(splitGzylRow('Delivered 00000 Sampletown', '')).toEqual({ content: 'Delivered', location: 'Sampletown' });
-    expect(splitGzylRow('Leaving the sorting center CH-0000 Sampletown', '')).toEqual({ content: 'Leaving the sorting center', location: 'Sampletown' });
+    expect(splitGzylRow('leaving the  sorting center Sample-Town 00000', '')).toEqual({ content: 'leaving the sorting center', location: 'Sample-Town, 00000' });
+    // The postcode before or after a town is a part of the place of its own.
+    expect(splitGzylRow('Delivered 00000 Sampletown', '')).toEqual({ content: 'Delivered', location: 'Sampletown, 00000' });
+    expect(splitGzylRow('Leaving the sorting center CH-0000 Sampletown', '')).toEqual({ content: 'Leaving the sorting center', location: 'Sampletown, CH-0000' });
     expect(splitGzylRow('Arrival sorting, distribution center Sampletown', 'Sampletown')).toEqual({ content: 'Arrival sorting, distribution center', location: 'Sampletown' });
     expect(splitGzylRow('Arrival sorting, distribution centers', '')).toEqual({ content: 'Arrival sorting, distribution centers', location: '' });
     expect(splitGzylRow('Package is on the way, see the partner', '')).toEqual({ content: 'Package is on the way, see the partner', location: '' });
     expect(splitGzylRow('Goods leave the operation center', '')).toEqual({ content: 'Goods leave the operation center', location: '' });
     expect(splitGzylRow('Delivered Sampletown', '')).toEqual({ content: 'Delivered', location: 'Sampletown' });
-    expect(splitGzylRow('Delivered Sample ?own 00-000', '')).toEqual({ content: 'Delivered', location: 'Sample ?own' });
+    expect(splitGzylRow('Delivered Sample ?own 00-000', '')).toEqual({ content: 'Delivered', location: 'Sample ?own, 00-000' });
     expect(splitGzylRow('Delivered to the neighbour', '')).toEqual({ content: 'Delivered to the neighbour', location: '' });
 
     const reply = structuredClone(fixture('track')) as [{ data: [{ trackDetails: Record<string, string>[] }] }];
@@ -136,7 +136,7 @@ describe('GZYL tracking adapter', () => {
     details.splice(1, 0, { ...details[1]!, track_content: 'Package is on the way Sampletown 00000', track_date: '2026-03-06 10:00:00',
       track_createdate: '2026-03-06 10:00:00' });
     const result = parseGzylTrack(reply, NUMBER, READ_AT)!;
-    expect(result.events![0]).toMatchObject({ description: 'Package is on the way', location: 'Sampletown', stage: 'in_transit' });
+    expect(result.events![0]).toMatchObject({ description: 'Package is on the way', location: 'Sampletown, 00000', stage: 'in_transit' });
     expect(result.last_status_text).toBe('Package is on the way');
   });
 

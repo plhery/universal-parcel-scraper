@@ -64,13 +64,14 @@
       "history",
       "location",
       "estimated_delivery",
-      "service_name"
-    ],
-    "discarded": [
-      "proof_of_delivery",
+      "service_name",
       "recipient",
       "addresses",
       "comments",
+      "signatory"
+    ],
+    "discarded": [
+      "proof_of_delivery",
       "contacts",
       "references"
     ],

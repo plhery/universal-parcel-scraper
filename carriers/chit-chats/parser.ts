@@ -23,8 +23,8 @@ const OWN_CLOCK = /T\d{2}:\d{2}:\d{2}\.(?!000)\d{3}(?:Z|[+-]\d{2}:\d{2})$/;
 // The partners whose own scans are instants to the millisecond, which Chit Chats relays as the
 // same instants on Pacific time: GTA AirSkip's own tracker states each relayed scan's millisecond.
 const INSTANT_PARTNERS: ReadonlySet<string> = new Set(['gta-airskip']);
-// A Canadian postal code or a US ZIP code, which a partner's location can carry.
-const POSTCODE = /\b[A-Z]\d[A-Z][ -]?\d[A-Z]\d\b|\b\d{5}(?:-\d{4})?\b/gi;
+// A Canadian postal code or a US ZIP code, which a partner can write after the town and its province or state.
+const POSTCODE = /\s+([A-Z]\d[A-Z][ -]?\d[A-Z]\d|\d{5}(?:-\d{4})?)(?=\s*(?:,|$))/gi;
 const WEIGHT = /^(\d{1,6}(?:\.\d{1,3})?) ?(kg|g|lb|oz)$/i;
 const KILOGRAMS: Readonly<Record<string, number>> = { kg: 1, g: 0.001, lb: 0.45359237, oz: 0.028349523125 };
 const FINAL: readonly Stage[] = ['delivered', 'returned'];
@@ -46,10 +46,9 @@ function text(row: Record<string, unknown>, key: string, maxLength = 500): strin
   return typeof value === 'number' ? cleanScalar(value, maxLength) : clean(value, maxLength);
 }
 
-/** A scan's town. Postcodes are dropped, and a place still holding a digit may be a street address. */
+/** A scan's place, with its postcode as a part of its own. */
 function location(raw: string): string {
-  const place = raw.replace(POSTCODE, ' ').replace(/\s+/g, ' ').replace(/^[\s,.]+|[\s,.]+$/g, '');
-  return /\d/.test(place) ? '' : place;
+  return raw.replace(POSTCODE, ', $1').replace(/\s*,[\s,]*/g, ', ').replace(/^[\s,.]+|[\s,.]+$/g, '');
 }
 
 function projectScan(row: unknown, partnerInstants: boolean): { key: string; event: CarrierEvent } {

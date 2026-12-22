@@ -49,7 +49,7 @@ describe('luluExpress tracking lookup', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'lulu-express', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads a parcel USPS delivered, on the offsets its scans state, without USPS’s sentence or postcodes', () => {
+  it('reads a parcel USPS delivered, on the offsets its scans state, with USPS’s status as the wording and its sentence whole beside it', () => {
     const result = parseLuluExpress(fixture('delivered'), SAMPLE);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered, In/At Mailbox', last_update: '2026-06-20T15:27:00-04:00', expected_delivery: null,
@@ -57,7 +57,8 @@ describe('luluExpress tracking lookup', () => {
     // USPS's rule claims the number only among others, so no partner is named.
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(result.events).toHaveLength(26);
-    expect(result.events![0]).toMatchObject({ location: 'DALLAS, GA', description: 'Delivered, In/At Mailbox', stage: 'delivered' });
+    expect(result.events![0]).toMatchObject({ location: 'DALLAS, GA, 00000', description: 'Delivered, In/At Mailbox', stage: 'delivered',
+      original_description: expect.stringMatching(/^Delivered, In\/At Mailbox -> Your item was delivered in or at the mailbox at /) });
     expect(result.events!.slice(7, 9).map(({ time, description }) => [time, description])).toEqual([
       ['2026-06-18T16:00:00-04:00', 'Departed USPS Facility'],
       ['2026-06-18T11:38:00-04:00', 'Arrived at USPS Facility'],
@@ -66,8 +67,8 @@ describe('luluExpress tracking lookup', () => {
     expect(result.events!.at(-2)).toMatchObject({ location: 'SHENZHEN', description: 'Shipment arrived at facility', stage: 'accepted' });
     expect(result.events!.at(-1)).toMatchObject({ time: '2026-06-03T09:44:11+08:00', description: 'Shipment information received', stage: 'registered' });
     expect(result.events!.every((event) => event.time && !event.local_time && !event.provider_code && event.stage)).toBe(true);
-    // The merchant's reference, the recipient's ZIP code and USPS's sentence are never read.
-    expect(JSON.stringify(result)).not.toMatch(/XM0000000000|00000|30213|->|mailbox at/);
+    // The merchant's reference is never read.
+    expect(JSON.stringify(result)).not.toMatch(/XM0000000000/);
   });
 
   it('names USPS only for a number its rule claims whole, and keeps a routing barcode’s package identifier', () => {
@@ -92,6 +93,16 @@ describe('luluExpress tracking lookup', () => {
     expect(() => parseLuluExpress(changed((r) => { r.data[0]!.server_hawbcode = 'LULU10006741567'; }), SAMPLE))
       .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(parseLuluExpress(changed((r) => { r.data[0]!.server_hawbcode = 'lulu1000674156'; }), SAMPLE)).toMatchObject({ current_stage: 'delivered' });
+  });
+
+  it('names who took a delivered parcel, and nobody for one on its way', () => {
+    const signed = (words: string) => parseLuluExpress(changed((r) => {
+      Object.assign(r.data[0]!, { signatory_name: 'SAMPLE RECIPIENT' });
+      Object.assign(r.data[0]!.details[0]!, { track_description: words, track_description_en: words, track_code: '' });
+      r.data[0]!.details.length = 1;
+    }), SAMPLE);
+    expect(signed('Delivered')).toMatchObject({ current_stage: 'delivered', signed_by: 'SAMPLE RECIPIENT' });
+    expect(signed('Out for Delivery')).not.toHaveProperty('signed_by');
   });
 
   it('reads the unknown answer as not found and anything else as a failure, never as not found', async () => {

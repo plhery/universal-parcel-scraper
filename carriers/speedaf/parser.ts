@@ -37,17 +37,17 @@ function text(row: Record<string, unknown>, key: string, maxLength = 500): strin
   return clean(value, maxLength);
 }
 
-// The courier's label ends the wording: the courier's name, and in some
-// countries their phone, follow it. Some sites call the collecting courier
-// "the pick-up".
+// The courier's label comes last: the courier's name, and in some countries
+// their phone, follow it. Some sites call the collecting courier "the
+// pick-up". The wording keeps them; its stage is read without them.
 const COURIER = /\s*[,，;；.]?\s*(?:the\s+)?(?:(?:pick-?up|delivery)\s+courier|courier|pick-?up)\s+is\b[\s\S]*$|\s*[,，;；]?\s*(?:收件员|派件员|快递员)[\s\S]*$/i;
 // The English delivery scan opens with the clerk's name: "【name】in 【site】scanned for delivery".
 const LEADING_CLERK = /^\s*【[^】]*】\s*in\s*(?=【)/i;
 // The scanning clerk, in 【】 after their label inside the wording: the label
 // and its brackets go.
 const CLERK = /\s*[,，;；]?\s*(?:and\s+)?扫描员是\s*(?:【[^】]*】\s*)+/gi;
-// Such a label left without its brackets: the rest of the wording goes with it.
-const CLERK_LABEL = /\s*[,，;；]?\s*扫描员[\s\S]*$/i;
+// Such a label left without its brackets goes with the clause it opens.
+const CLERK_LABEL = /\s*[,，;；]?\s*扫描员[^,，;；]*/gi;
 // The recipient who signed, in 【】 after their label or after it without
 // brackets. The wording keeps them; its stage is read without them.
 const RECIPIENT = /\s*[,，;；]?\s*(?:and\s+)?(?:received by|signed by|签收人是|签收人)\s*(?:【[^】]*】\s*)+/gi;
@@ -63,28 +63,23 @@ function tidy(text: string): string {
 }
 
 /**
- * A scan's wording without the courier, the scanning clerk or a phone number.
- * Pickup, delivery and signature scans name the courier, the scanning clerk
- * and the recipient, and in some countries the courier's phone, in 【】 after
- * fixed English and Chinese labels. The recipient who signed stays.
+ * A scan's wording without the scanning clerk. Pickup, delivery and signature
+ * scans name the courier, the scanning clerk and the recipient, and in some
+ * countries the courier's phone, in 【】 after fixed English and Chinese
+ * labels. The courier, the phone and the recipient who signed stay.
  */
 export function speedafWording(raw: string): string {
-  return tidy(raw
-    .replace(LEADING_CLERK, '')
-    .replace(COURIER, '')
-    .replace(CLERK, '')
-    .replace(CLERK_LABEL, '')
-    .replace(PHONE, ''));
+  return tidy(raw.replace(LEADING_CLERK, '').replace(CLERK, '').replace(CLERK_LABEL, ''));
 }
 
-/** A wording without the recipient who signed, for its stage. */
+/** A wording without the courier, the recipient who signed or a phone number, for its stage. */
 export function speedafStageWording(wording: string): string {
-  return tidy(wording.replace(RECIPIENT, '').replace(RECIPIENT_LABEL, '')) || wording;
+  return tidy(wording.replace(COURIER, '').replace(RECIPIENT, '').replace(RECIPIENT_LABEL, '').replace(PHONE, '')) || wording;
 }
 
 /** The recipient a delivery's wording says signed, or an empty string. */
 export function speedafSigner(wording: string): string {
-  const match = SIGNER.exec(wording);
+  const match = SIGNER.exec(wording.replace(COURIER, ''));
   const name = clean(match?.[1] ?? match?.[2] ?? '', 100).replace(/[\s.:-]+$/, '');
   return /\p{L}/u.test(name) ? name : '';
 }

@@ -42,10 +42,10 @@
     "scraped": [
       "status",
       "eta",
-      "provider_code"
+      "provider_code",
+      "recipient_name"
     ],
     "discarded": [
-      "recipient_name",
       "coordinates",
       "progress_rail",
       "delivery_photo"

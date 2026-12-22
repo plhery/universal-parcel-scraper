@@ -56,11 +56,11 @@
       "location",
       "provider_code",
       "origin",
-      "awb_date"
+      "awb_date",
+      "recipient_name"
     ],
     "discarded": [
       "destination",
-      "recipient_name",
       "office_contact_details",
       "office_addresses"
     ],

@@ -138,7 +138,7 @@ describe('Chilexpress HTTP adapter', () => {
     }
   });
 
-  it('reads a delivered order newest first on local clocks, without the receiver, references or route notes', () => {
+  it('reads a delivered order newest first on local clocks, with its receiver and masked address, without references or route notes', () => {
     const result = parseChilexpress(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Envío entregado al destinatario', last_update: null, last_update_local: '2026-03-05T13:47:59',
@@ -153,10 +153,17 @@ describe('Chilexpress HTTP adapter', () => {
       ['2026-03-02T21:05:12', '0', 'registered', 'Orden de Transporte creada', 'SUCURSAL MODELO'],
     ]);
     expect(result.events!.every(event => !('time' in event))).toBe(true);
+    expect(result).toMatchObject({ signed_by: 'SYNTHETIC RECEIVER', receiver_address: 'CA********************, VILLA EJEMPLO' });
+    expect(result).not.toHaveProperty('receiver_name');
     const kept = JSON.stringify(result);
-    for (const dropped of ['SYNTHETIC RECEIVER', '11111111', 'Folio', 'CA****', 'RUTA', 'LOCAL', '990000000100']) {
+    for (const dropped of ['11111111', 'Folio', 'RUTA', 'LOCAL', '990000000100']) {
       expect(kept).not.toContain(dropped);
     }
+    const unnamed = fixture('delivered');
+    for (const row of unnamed.ListTracking!) row.gls_recibe = ' - ';
+    unnamed.ListTracking![0]!.gls_destinatario = 'JANE EXAMPLE';
+    expect(parseChilexpress(unnamed, DELIVERED)).toMatchObject({ receiver_name: 'JANE EXAMPLE' });
+    expect(parseChilexpress(unnamed, DELIVERED)).not.toHaveProperty('signed_by');
   });
 
   it('keeps the promised day before delivery and reads an order still on its way', () => {
@@ -186,7 +193,12 @@ describe('Chilexpress HTTP adapter', () => {
       ['51', 'ready_for_pickup'], ['16', 'failed_attempt'], ['13', 'out_for_delivery'], ['4', 'accepted'], ['0', 'registered'],
     ]);
     expect(result.events![5]).toMatchObject({ description: 'Envío disponible para retiro en sucursal', location: 'CALLE EJEMPLO 100, VILLA EJEMPLO' });
-    expect(JSON.stringify(result)).not.toContain('PLAZO CUMPLIDO');
+    // A scan's remark follows its wording; a dash is none.
+    expect(result.events!.slice(3, 7).map(event => event.description)).toEqual(['Envío retirado por Chilexpress',
+      'Envío con plazo vencido de retiro (PLAZO CUMPLIDO EN SUCURSAL)', 'Envío disponible para retiro en sucursal', 'Dirección errónea (DIRECCION NO EXISTE)']);
+    // Whoever took a parcel back is the sender.
+    expect(result).not.toHaveProperty('signed_by');
+    expect(statusMap.stage(null, normalizeStatusWording('Dirección errónea (DIRECCION NO EXISTE)'))).toBe('failed_attempt');
   });
 
   it('binds the reply to the whole requested number and rejects malformed replies', () => {

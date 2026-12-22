@@ -151,8 +151,7 @@ export function parsePacketaTrackingResponse(payload: unknown, trackingNumber: s
   const current: ClassifiedStatus | undefined = ahead ?? classified;
   const statusText = (!ahead && clean(item.packetStatus, 500)) || events[0]?.description || 'Tracking information received';
   const partner = deliveryPartner(parsed.flatMap(({ links }) => links));
-  // Sender (merchant) and branchAddress (Z-BOX/partner shop) carry no
-  // recipient PII and are the only pickup signal — Packeta exposes no ETA.
+  // branchAddress (Z-BOX/partner shop) is the only pickup signal — Packeta exposes no ETA.
   // For a parcel a courier brings to the door, courierId is "1" and
   // branchAddress names a home-delivery branch, which Packeta's own page does
   // not link to. A returned parcel's branch is a depot or the point it no
@@ -163,6 +162,12 @@ export function parsePacketaTrackingResponse(payload: unknown, trackingNumber: s
     && (current?.stage !== 'delivered' || lastMovement(events) === 'ready_for_pickup');
   const pickupPoint = atPoint ? clean(item.branchAddress, 300) || null : null;
   const deliveredAt = current?.status === 'delivered' ? events[0]?.time ?? null : null;
+  const recipient = clean(item.recipientName, 200);
+  const address = clean(item.recipientAddress, 300);
+  const receiver: Pick<CarrierResult, 'receiver_name' | 'receiver_address'> = {
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: address } : {}),
+  };
   if (!current) {
     return {
       status: 'unknown',
@@ -172,6 +177,7 @@ export function parsePacketaTrackingResponse(payload: unknown, trackingNumber: s
       timezone: 'Europe/Prague',
       ...(sender ? { sender_name: sender } : {}),
       ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
+      ...receiver,
       ...partner,
       events,
     };
@@ -189,6 +195,7 @@ export function parsePacketaTrackingResponse(payload: unknown, trackingNumber: s
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
     ...collectByDay(current.stage, item.storedUntil),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
+    ...receiver,
     ...partner,
     events,
   };

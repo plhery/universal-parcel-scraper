@@ -76,6 +76,14 @@ function partnerHandoff(payload: Record<string, unknown>, number: string): Pick<
   return partner && partner !== 'ppl' ? { delivery_carrier: partner, delivery_tracking_number: reference } : {};
 }
 
+/** A ParcelShop or ParcelBox: its name, address and PPL's note on how to find it, a line each. */
+function accessPointOf(point: Record<string, unknown>): string {
+  const name = clean(point.name, 160);
+  if (!name) return '';
+  const town = [clean(point.zipCode, 12), clean(point.city, 80)].filter(Boolean).join(' ');
+  return [name, [clean(point.street, 160), town].filter(Boolean).join(', '), clean(point.note, 200)].filter(Boolean).join('\n');
+}
+
 export function parsePpl(payload: unknown, rawNumber: string): CarrierResult {
   const number = normalizePplNumber(rawNumber);
   if (!isRecord(payload)) throw new SchemaError(PPL);
@@ -104,9 +112,9 @@ export function parsePpl(payload: unknown, rawNumber: string): CarrierResult {
   const stage: Stage | undefined = newest && staged.some(item => item.stage === 'returned') ? 'returned' : newest;
   const delivery = stage === 'delivered' ? staged.findIndex(item => item.stage === 'delivered') : -1;
   // A ParcelShop or ParcelBox holds the parcel, or held it until the delivery
-  // that followed: the recipient collected it there. Its name only.
+  // that followed: the recipient collected it there.
   const held = stage === 'ready_for_pickup' || (delivery >= 0 && staged[delivery + 1]?.stage === 'ready_for_pickup');
-  const point = held && isRecord(payload.accessPoint) ? clean(payload.accessPoint.name, 160) : '';
+  const point = held && isRecord(payload.accessPoint) ? accessPointOf(payload.accessPoint) : '';
   const deliveredAt = delivery >= 0 ? staged[delivery]!.event.time : undefined;
   const weight = payload.weight;
   return {

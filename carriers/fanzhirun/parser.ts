@@ -4,7 +4,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
-import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56Text } from '../yypost/rtb56.js';
+import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56SignedBy, rtb56Text } from '../yypost/rtb56.js';
 import { fanzhirunStage, statusMap } from './status.js';
 
 export const PROVIDER = 'Fanzhirun International';
@@ -24,7 +24,7 @@ export function normalizeFanzhirunNumber(raw: string): string {
 /**
  * The reply of Fanzhirun International's `Service.ashx` lookup on the rtb56 platform: an entry per number, with
  * the scans newest first. Only the entry whose `server_hawbcode` is the whole number asked is read;
- * the merchant's reference, the proof of delivery and the signatory never are. The found layout is the platform's, every scan keeps its wall clock whatever
+ * the merchant's reference and the proof of delivery never are. The found layout is the platform's, every scan keeps its wall clock whatever
  * offset it states, and `channel_hawbcode` is read as the delivering network's number without
  * naming the network.
  */
@@ -45,6 +45,7 @@ export function parseFanzhirun(payload: unknown, raw: string): CarrierResult {
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
+    ...rtb56SignedBy(item, events, stage),
     ...(ONWARD.test(onward) && onward !== number ? { delivery_tracking_number: onward } : {}),
     events,
   };

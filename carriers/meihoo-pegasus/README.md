@@ -23,8 +23,7 @@ Waybill Tracking page links to it. No account, key, cookie, CAPTCHA or browser i
   delivery. [status.ts](status.ts) maps them by wording; the row that names the destination
   town matches whatever town it names.
 - The delivery row has no place of its own and leads with the recipient's town, province and
-  postcode. Before a wording the map knows, the town and province become the row's place and
-  the postcode is dropped.
+  postcode. Before a wording the map knows, they become the row's place.
 - Scan times are wall clocks without an offset on the platform's Beijing clock, abroad too, and
   are read on it; a row dated after the lookup is held back.
 - The record's product name is the service name. Records name no channel or transfer number, so

@@ -64,14 +64,11 @@ function instant(value: string): DateTime {
 
 const wallClock = (time: DateTime) => time.setZone(ZONE).toFormat("yyyy-MM-dd'T'HH:mm:ss");
 
-// A run of nine or more digits, with spaces, brackets, dots or hyphens
-// between them, as phone numbers are written; a date stays.
-const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
 const EMAIL = /[^\s@]+@[^\s@]+\.[a-z]{2,}/gi;
 
-/** The collecting carrier's own label for a scan, without phone numbers or e-mail addresses. */
+/** The collecting carrier's own label for a scan, without e-mail addresses. */
 export function carrierWording(value: string): string {
-  return clean(value.replace(PHONE, '').replace(EMAIL, '')).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
+  return clean(value.replace(EMAIL, '')).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
 }
 
 interface Scan { at: number; event: CarrierEvent }

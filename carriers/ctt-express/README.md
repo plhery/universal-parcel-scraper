@@ -60,12 +60,14 @@ incident type in the reply. No contact with the recipient is a failed attempt, a
 a new round is in transit like 2400, and any other reason, or none, is an exception.
 A new round planned (2400, "Nuevo reparto"), which the official widget groups with the round,
 reads as in transit: the round itself (1500) follows an hour or more later.
-Customer service cases are skipped: they are not scans and carry the
-recipient's contact details. Universal providers relay CTT Express's wording without its codes.
+The reason of a failed round (`incident_type_desc`) and the delivery's note (`delivery_comments`), in a scan's
+`detail`, follow its label in brackets. `destin_contact_info` gives the delivery address, its street and town.
+Customer service cases are not scans: they only give the recipient's name.
+Universal providers relay CTT Express's wording without its codes.
 A rule scoped to CTT Express reads the depot hold, "Almacenado temporalmente", as the exception its
 code 1700 is, and the providers' map leaves out a relayed case such as "Cambio nueva fecha de
-entrega" as no scan. Other measurements, contact information and
-free-form delivery comments are excluded.
+entrega" as no scan. Other measurements, phone numbers, agency codes and
+the sender's reference are not read.
 
 ## Testing
 

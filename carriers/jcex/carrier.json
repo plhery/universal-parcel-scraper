@@ -55,7 +55,10 @@
       "location",
       "provider_code",
       "offset_timestamps",
-      "destination_country"
+      "destination_country",
+      "recipient_address",
+      "postcodes",
+      "signatory"
     ],
     "discarded": [],
     "unavailable": [
@@ -63,7 +66,6 @@
       "service_name",
       "sender_name",
       "recipient_name",
-      "recipient_address",
       "proof_of_delivery"
     ]
   },

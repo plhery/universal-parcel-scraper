@@ -56,7 +56,7 @@ export function parseOntrac(payload: unknown, number: string): CarrierResult {
     if (!description) throw new SchemaError('OnTrac', 'OnTrac returned a scan with no description');
     const time = explicitOffsetTime(raw.ZonedEventDateTime) ?? explicitOffsetTime(raw.UtcEventDateTime);
     const local = time ? null : unresolvedWallTime(raw.ZonedEventDateTime) ?? unresolvedWallTime(raw.UtcEventDateTime);
-    const location = [clean(raw.City, 100), clean(raw.State, 80)].filter(Boolean).join(', ');
+    const location = [clean(raw.City, 100), clean(raw.State, 80), clean(raw.PostalCode, 16)].filter(Boolean).join(', ');
     const clockText = clean(raw.ZonedEventDateTime, 64) || clean(raw.UtcEventDateTime, 64);
     const clock = time?.iso ?? local ?? clockText;
     const key = `${clock}\u0000${code}\u0000${description}\u0000${location}`;
@@ -81,12 +81,18 @@ export function parseOntrac(payload: unknown, number: string): CarrierResult {
   const dimensions = ['in', 'cm'].includes(sideUnits)
     && sides.every(side => typeof side === 'number' && Number.isFinite(side) && side > 0 && side < 10_000)
     ? `${sides.join(' × ')} ${sideUnits}` : null;
+  const consignee = isRecord(item.Consignee) ? item.Consignee : {};
+  const recipient = clean(consignee.Name, 160);
+  const address = clean(consignee.Address, 300);
+  const signer = clean(item.PodText, 160);
   return {
     status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
     expected_delivery: mapped?.status === 'delivered' ? null : estimate?.iso ?? null,
     ...(mapped?.status === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(weightKg !== null ? { weight_kg: weightKg } : {}), ...(dimensions ? { dimensions_text: dimensions } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}), ...(address ? { receiver_address: address } : {}),
+    ...(mapped?.status === 'delivered' && /\p{L}/u.test(signer) ? { signed_by: signer } : {}),
     ...(canonical !== requested ? { canonical_tracking_number: canonical } : {}),
     events: events.slice(0, 100),
   };

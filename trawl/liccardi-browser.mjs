@@ -42,8 +42,8 @@ export function boundLiccardiLookup(request, number, page) {
 
 /**
  * The fields the adapter reads: the envelope's status, the shipment's numbers, summary, planned
- * day and slot, the partner courier's waybill and each parcel's scans. The drivers, scan notes,
- * coordinates, recipient, sender's references, proof of delivery and pickup stay behind.
+ * day and slot, the recipient, the partner courier's waybill and each parcel's scans with their notes.
+ * The drivers, coordinates, sender's references, proof of delivery and pickup stay behind.
  */
 export function projectLiccardiReply(payload) {
   const record = x => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -59,7 +59,7 @@ export function projectLiccardiReply(payload) {
     else {
       out.tracking = pick(tracking, ['ldv', 'courierLdv', 'codEvento', 'dateTimeEv', 'descEvento', 'estimatedArrivalDate',
         'dataPrevistaConsegnaAggiornata', 'dataPrevistaConsegnaTeorica', 'estimatedArrivalTimeStart', 'estimatedArrivalTimeFinish',
-        'externalCourierCode', 'externalCourierLdv']);
+        'externalCourierCode', 'externalCourierLdv', 'rsd', 'indirizzoDest', 'capDest', 'localitaDest', 'provinciaDest']);
       if (Object.hasOwn(tracking, 'colli')) {
         let rows = 0;
         out.tracking.colli = Array.isArray(tracking.colli) ? tracking.colli.slice(0, MAX_PARCELS + 1).map(parcel => {
@@ -68,7 +68,7 @@ export function projectLiccardiReply(payload) {
           if (!Array.isArray(parcel.esiti)) return { esiti: value(parcel.esiti) };
           const esiti = parcel.esiti.slice(0, Math.max(0, MAX_ROWS + 1 - rows));
           rows += esiti.length;
-          return { esiti: esiti.map(row => record(row) ? pick(row, ['eventDateTime', 'codEsito', 'descEsito', 'descFiliale', 'filiale']) : value(row)) };
+          return { esiti: esiti.map(row => record(row) ? pick(row, ['eventDateTime', 'codEsito', 'descEsito', 'descFiliale', 'filiale', 'note']) : value(row)) };
         }) : value(tracking.colli);
       }
     }

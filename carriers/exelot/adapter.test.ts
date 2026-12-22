@@ -57,14 +57,14 @@ describe('Exelot HTTP adapter', () => {
   it('reads a delivered parcel newest first, on the instants Exelot gives, with the places of its facilities', () => {
     const result = parseExelot(parcels('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: '2026-03-03T10:47:21Z', delivered_at: '2026-03-03T10:47:21Z',
-      destination_country: 'IL' });
+      last_status_text: 'Delivered (Left with Dana Example, 050-0000000)', last_update: '2026-03-03T10:47:21Z', delivered_at: '2026-03-03T10:47:21Z',
+      destination_country: 'IL', receiver_address: '"7" Sampleville IL' });
     expect(result).not.toHaveProperty('timezone');
     expect(result).not.toHaveProperty('pickup_point');
     expect(result.events!.map((event) => [event.time, event.description, event.location ?? null, event.provider_code, event.stage]))
       .toEqual([
         // The delivery happens at the recipient's address: its place is kept as Exelot names it.
-        ['2026-03-03T10:47:21Z', 'Delivered', '"7" Sampleville IL', '52', 'delivered'],
+        ['2026-03-03T10:47:21Z', 'Delivered (Left with Dana Example, 050-0000000)', '"7" Sampleville IL', '52', 'delivered'],
         ['2026-03-03T05:02:33Z', 'Messenger with package out for delivery', 'Exampleton IL', '50', 'out_for_delivery'],
         ['2026-03-02T14:15:00Z', 'Package in sorting center', 'Exampleton IL', '21', 'in_transit'],
         ['2026-03-02T09:30:00Z', 'Package released from customs', 'Testburg IL', '48', 'in_transit'],
@@ -78,9 +78,9 @@ describe('Exelot HTTP adapter', () => {
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !('local_time' in event))).toBe(true);
   });
 
-  it('keeps no contact, sender address, remark, order, origin district, partner link or scan note', () => {
+  it('keeps no masked contact, sender address, remark, order, origin district or partner link', () => {
     const text = JSON.stringify(parseExelot(parcels('delivered'), DELIVERED)) + JSON.stringify(parseExelot(parcels('ready-for-pickup'), PICKUP));
-    for (const kept of ['Dana', '050', 'example.com', 'noon', 'Samplecounty', 'Sample Couriers', 'couriers.example',
+    for (const kept of ['050****', 'example.com', 'noon', 'Samplecounty', 'Sample Couriers', 'couriers.example',
       'opaque', 'Flight XX', 'Example Road', 'Synthetic sub text', 'bakery', '31.0000', '09:00', 'homeDelivery', 'pickupPoint']) {
       expect(text, kept).not.toContain(kept);
     }
@@ -91,6 +91,7 @@ describe('Exelot HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_status_text: 'Package waiting for pickup by buyer',
       last_update: '2026-03-05T08:15:00+02:00', destination_country: 'IL', pickup_point: 'Sample Kiosk\nExample Street 12\nExampleton' });
     expect(result).not.toHaveProperty('delivered_at');
+    expect(result).not.toHaveProperty('receiver_address');
     expect(result.events!.map((event) => [event.time, event.description, event.location ?? null, event.provider_code, event.stage ?? null]))
       .toEqual([
         ['2026-03-05T08:15:00+02:00', 'Package waiting for pickup by buyer', 'Exampleton IL', '53', 'ready_for_pickup'],

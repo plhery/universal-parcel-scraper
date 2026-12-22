@@ -197,8 +197,9 @@ map reads a worded scan as its French, and a scan keeps its identity by its inst
   (`expected_delivery_withdrawn`). An item another carrier delivers does not:
   that carrier's tracking dates it. An estimate that is the last day to collect a waiting parcel
   is not a delivery's, so it counts as none.
-- Recipient blocks and addresses in the feed, on the shipment and its events, are never read;
-  events are built from an allowlist of wording, time, country and codes.
+- The delivery address comes from the shipment's `recipient.address`, or from the
+  `recipientAddress` of the newest scan that states one. The feed's events name no
+  signer.
 
 ## Testing
 

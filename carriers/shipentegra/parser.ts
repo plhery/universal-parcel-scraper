@@ -44,9 +44,9 @@ const RECEIVER = /\s*\b(?:signed|signature|received by|picked up by|collected by
 // The name after the words saying who signed for or received the parcel, up to a comma, semicolon or bracket.
 const SIGNER = /\b(?:signed(?:\s+for)?\s+by|received by|teslim alan)\s*[:\-–]?\s*([^,;()]+)/i;
 
-/** A scan's wording, as the page shows it, without phone numbers. */
+/** A scan's wording, as the page shows it. */
 export function shipentegraWording(event: string): string {
-  return tidy(event.replace(PHONE, ''));
+  return tidy(event);
 }
 
 function tidy(wording: string): string {
@@ -100,8 +100,8 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
   const description = shipentegraWording(text(row, 'event'));
   if (!description) throw new SchemaError(PROVIDER, 'ShipEntegra returned a scan without wording');
   const local = scanClock(text(row, 'date', 32));
-  // The sentence and the partner's words stage the scan; a clause naming who took the parcel does not.
-  const staged = shipentegraStage(tidy(description.replace(RECEIVER, '')) || description);
+  // The sentence and the partner's words stage the scan; a phone number or a clause naming who took the parcel does not.
+  const staged = shipentegraStage(tidy(description.replace(PHONE, '').replace(RECEIVER, '')) || description);
   const event: CarrierEvent = {
     local_time: local,
     description,

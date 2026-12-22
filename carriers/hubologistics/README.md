@@ -32,17 +32,17 @@ the service its enquiry page asks.
   and some newer ones are free text by HUBO's staff, often with dates and the vessel; `statuses.json` lists the
   codes and, in order, the phrases a text is read by. Delays, booked appointments and new arrival dates are
   notices that keep the stage before them.
-- The destination is an Amazon warehouse. The result keeps its country and, in the United States, its town and
-  state as `receiver_address`; the street and ZIP code are left out. `customerChannelName` is the service and
+- The destination is an Amazon warehouse. Its address is kept whole as `receiver_address`, and one with a state and
+  a ZIP code gives the United States as the destination country. `customerChannelName` is the service and
   `totalWeight` the weight in kilograms.
 - `createBy` and `updateBy` (the staff who wrote each row), `annexUrl` (pictures of the receipt), the shipper's
-  Amazon shipment id and the vessel's arrival estimate (`eta`, not a delivery date) are never read. Mobile numbers
-  are taken out of a row's text.
+  Amazon shipment id and the vessel's arrival estimate (`eta`, not a delivery date) are never read.
 - The enquiry page renders nothing for an order the service does not hold, so no case checks the catalog's link.
 
 ## Limitations
 
-- No delivery estimate, sender or recipient. Outside the United States the destination's town is not read.
+- No delivery estimate, sender or recipient's name. A destination outside the United States keeps its address without a
+  country.
 
 ## Numbers
 

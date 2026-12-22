@@ -14,7 +14,7 @@ const reply = (body: string, status = 200) => new Response(body, { status, heade
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('Geis PL', () => {
-  it('reads the history newest first with the Geis Group status numbers, and leaves the summary out', () => {
+  it('reads the history newest first with the Geis Group status numbers, and leaves the category and pieces out', () => {
     const result = parseGeisPl(found, SAMPLE);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2025-02-13T12:27:00', expected_delivery: null, weight_kg: 9 });
@@ -27,6 +27,12 @@ describe('Geis PL', () => {
     ]);
     expect(result.events!.at(-1)).toMatchObject({ time: '2025-02-06T14:48:41+01:00', provider_code: '10', location: 'Modletice, CZ', stage: 'accepted' });
     expect(JSON.stringify(result)).not.toMatch(/Home Delivery|gportal|Standard pallet|Pick up of shipment/);
+  });
+
+  it('names who took delivery when the summary does', () => {
+    const named = found.replace('<th>Delivered to</th><td></td>', '<th>Delivered to</th><td>Jane Example</td>');
+    expect(parseGeisPl(named, SAMPLE)).toMatchObject({ status: 'delivered', signed_by: 'Jane Example' });
+    expect(parseGeisPl(found, SAMPLE)).not.toHaveProperty('signed_by');
   });
 
   it('reads the notice for the number as not found, and a page for another number or without its heading as no answer', () => {

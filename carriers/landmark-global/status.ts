@@ -114,6 +114,6 @@ for (const [label, { stage }] of WORDINGS) {
   STAGE_BY_WORDING.set(wording, STAGE_BY_WORDING.has(wording) && STAGE_BY_WORDING.get(wording) !== stage ? undefined : stage);
 }
 
-/** What the map says about one scan: Landmark's own label, as the parser reads it; a delivery is stored as "Delivered". */
+/** What the map says about one scan: Landmark's own label, as the parser reads it. */
 export const statusMap: CarrierStatusMap = { stage: (_code, wording) => STAGE_BY_WORDING.get(palletKey(wording)), gaps: [],
   gapNote: (_code, wording) => (isLandmarkHold(wording) ? HOLD_NOTE : NOTICE.test(wording.trim()) ? NOTICE_NOTE : undefined) };

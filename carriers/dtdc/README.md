@@ -47,8 +47,8 @@ later: a centre receiving the parcel on its way or the way between two hubs, rea
 ## Limitations
 
 Some legacy consignments are unavailable in this feed. Its generic failure
-message does not prove that a number is unknown. Recipient details, addresses,
-booking information and unlabelled weight values are excluded.
+message does not prove that a number is unknown. The recipient's name and address are read;
+the sender's, booking information and unlabelled weight values are excluded.
 
 Published legacy references can suggest DTDC without establishing that the
 current feed retains their history. Detection keeps that distinction for legacy

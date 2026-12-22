@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { keepAdapterHolds, resetAdapterHolds, serviceTag, type AdapterHold } from '../../core/runner/holds.js';
@@ -138,21 +139,36 @@ describe('USPS status vocabulary', () => {
   });
 });
 
+describe('USPS stored scans', () => {
+  it('takes a delivery that says where the item was left, or its ZIP, for the one stored without them', () => {
+    const matches = sameInstantIdentityPolicy('usps', { supportsScanMatching: true })!.matches!;
+    const scan = (description: string, location = 'EXAMPLE CITY, CA 00000', stage = 'delivered') => ({ stage, description, location, providerCode: '' });
+    expect(matches(scan('Delivered, Left with Individual. Signed for by JANE EXAMPLE'), scan('Delivered'))).toBe(true);
+    expect(matches(scan('Delivered, In/At Mailbox'), scan('Delivered', 'EXAMPLE CITY, CA'))).toBe(true);
+    expect(matches(scan('Arrived at USPS Facility', undefined, 'in_transit'), scan('Arrived at USPS Facility', 'EXAMPLE CITY, CA', 'in_transit'))).toBe(true);
+    // Another sentence, city, ZIP or stage is another scan's.
+    expect(matches(scan('Delivered, In/At Mailbox'), scan('Delivered, Front Door/Porch'))).toBe(false);
+    expect(matches(scan('Delivered, In/At Mailbox'), scan('Delivered', 'OTHER CITY, CA 00000'))).toBe(false);
+    expect(matches(scan('Delivered, In/At Mailbox'), scan('Delivered', 'EXAMPLE CITY, CA 00001'))).toBe(false);
+    expect(matches(scan('Out for Delivery', undefined, 'out_for_delivery'), scan('Delivered'))).toBe(false);
+  });
+});
+
 describe('USPS rendered page', () => {
   it('reads current and collapsed timeline scans without letting old exceptions override delivery', () => {
     const result = parseUSPSTrackingHtml(TIMELINE_PAGE, DELIVERED_NUMBER);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered',
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered',
+      last_status_text: 'Delivered, Left with Individual. Signed for by JANE EXAMPLE', signed_by: 'JANE EXAMPLE',
       last_update: '2025-03-14T12:17:00-04:00', expected_delivery: null });
     expect(result.events).toHaveLength(5);
     expect(result.events?.map(event => event.description)).toEqual([
-      'Delivered', 'Out for Delivery', 'Notice Left (No Authorized Recipient Available)',
+      'Delivered, Left with Individual. Signed for by JANE EXAMPLE', 'Out for Delivery', 'Notice Left (No Authorized Recipient Available)',
       'In Transit, Arriving On Time', 'Accepted at USPS Origin Facility',
     ]);
     expect(result.events?.[2]!.stage).toBe('failed_attempt');
     expect(result.events?.[3]).toEqual({ description: 'In Transit, Arriving On Time',
       local_time: '2025-03-12T16:31:00', stage: 'in_transit' });
     expect(result.events?.[4]!.time).toBe('2025-03-11T21:45:00-07:00');
-    expect(JSON.stringify(result)).not.toContain('PRIVATE RECIPIENT');
   });
 
   it('reads USPS taking over a parcel its shipping partner already moved as transit', () => {
@@ -196,7 +212,9 @@ describe('USPS rendered page', () => {
     expect(missed.events?.[0]).toMatchObject({ description: 'Redelivery Scheduled for Next Business Day', stage: 'returned', provider_leg: 'return' });
     const home = parseUSPSTrackingHtml(page('Delivered', 'Delivered, To Original Sender'), DELIVERED_NUMBER);
     expect(home).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned to the sender' });
-    expect(home.events?.[0]).toMatchObject({ description: 'Returned to the sender', stage: 'returned', provider_leg: 'return' });
+    expect(home.events?.[0]).toMatchObject({ description: 'Returned to the sender', original_description: 'Delivered, To Original Sender',
+      stage: 'returned', provider_leg: 'return' });
+    expect(home).not.toHaveProperty('signed_by');
     const long = page('Delivered', 'Delivered').replace(scan('Refused', 'March 12, 2025 12:40 PM'),
       scan('Arrived at USPS Facility', 'March 13, 2025 10:00 AM').repeat(100));
     const capped = parseUSPSTrackingHtml(long, DELIVERED_NUMBER);
@@ -222,7 +240,7 @@ describe('USPS rendered page', () => {
     expect(expired).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Forward Expired' });
     expect(expired.events?.map(event => [event.description, event.stage, event.provider_leg ?? null])).toEqual([
       ['Forward Expired', 'returned', 'return'],
-      ['Delivered', 'delivered', null],
+      ['Delivered, In/At Mailbox', 'delivered', null],
       ['Out for Delivery', 'out_for_delivery', null],
     ]);
     // The trip back that follows ends at the sender, while the delivery before the expired order stays the recipient's.
@@ -235,7 +253,7 @@ describe('USPS rendered page', () => {
       ['Arrived at USPS Facility', 'returned', 'return'],
       ['Return to Sender Processed', 'returned', 'return'],
       ['Forward Expired', 'returned', 'return'],
-      ['Delivered', 'delivered', null],
+      ['Delivered, In/At Mailbox', 'delivered', null],
       ['Out for Delivery', 'out_for_delivery', null],
     ]);
     // An addressee who moved without a forwarding order starts the return the same way, at the round that found them gone.
@@ -301,7 +319,7 @@ describe('USPS rendered page', () => {
 
   it('keeps the day of a date-only update without inventing a clock time', () => {
     const result = parseUSPSTrackingHtml(TIMELINE_PAGE.replace('March 14, 2025 12:17 PM', 'March 14, 2025'), DELIVERED_NUMBER);
-    expect(result.events?.[0]).toMatchObject({ description: 'Delivered', local_time: '2025-03-14' });
+    expect(result.events?.[0]).toMatchObject({ stage: 'delivered', local_time: '2025-03-14' });
     expect(result.events?.[0]!.time).toBeUndefined();
     expect(result.events?.[0]!.raw_time).toBeUndefined();
     expect(result).toMatchObject({ last_update: null, last_update_local: '2025-03-14' });
@@ -320,7 +338,7 @@ describe('USPS rendered page', () => {
 
   it('reads a clock time with seconds on the state\'s zone', () => {
     const result = parseUSPSTrackingHtml(TIMELINE_PAGE.replace('March 14, 2025 12:17 PM', 'March 14, 2025 12:17:35 pm'), DELIVERED_NUMBER);
-    expect(result.events?.[0]).toMatchObject({ description: 'Delivered', time: '2025-03-14T12:17:35-04:00' });
+    expect(result.events?.[0]).toMatchObject({ stage: 'delivered', time: '2025-03-14T12:17:35-04:00' });
     expect(result.last_update).toBe('2025-03-14T12:17:35-04:00');
   });
 
@@ -329,12 +347,14 @@ describe('USPS rendered page', () => {
     expect(result).toMatchObject({
       status: 'delivered',
       current_stage: 'delivered',
-      last_status_text: 'Delivered',
+      last_status_text: 'Delivered, In/At Mailbox, WASHINGTON, DC 20212. Signed for by JANE EXAMPLE',
+      signed_by: 'JANE EXAMPLE',
       last_update: '2025-03-14T08:00:00-04:00',
       expected_delivery: null,
     });
     expect(result.events).toEqual([
-      { time: '2025-03-14T08:00:00-04:00', location: 'WASHINGTON, DC 20212', description: 'Delivered', stage: 'delivered' },
+      { time: '2025-03-14T08:00:00-04:00', location: 'WASHINGTON, DC 20212',
+        description: 'Delivered, In/At Mailbox, WASHINGTON, DC 20212. Signed for by JANE EXAMPLE', stage: 'delivered' },
       { time: '2025-03-14T07:00:00-04:00', location: 'WASHINGTON, DC 20212', description: 'Out for Delivery', stage: 'out_for_delivery' },
       { time: '2025-03-13T18:15:00-04:00', location: 'WASHINGTON, DC 20212', description: 'Arrived at Post Office', stage: 'in_transit' },
       { time: '2025-03-12T09:30:00-04:00', location: 'LAUREL, MD 20707', description: 'Accepted at USPS Origin Facility', stage: 'accepted' },
@@ -463,9 +483,10 @@ describe('USPS rendered page', () => {
     expect(parseUSPSTrackingHtml(out('Out for Delivery', withoutBanner), IN_TRANSIT_NUMBER).expected_delivery).toBeNull();
   });
 
-  it('keeps the signatory out of the result', () => {
-    const serialized = JSON.stringify(parseUSPSTrackingHtml(DELIVERED_PAGE, DELIVERED_NUMBER));
-    expect(serialized).not.toContain('PRIVATE RECIPIENT');
+  it('says where the item was left, and names a signatory only when the sentence does', () => {
+    const left = parseUSPSTrackingHtml(TIMELINE_PAGE.replace('Delivered, Left with Individual. Signed for by JANE EXAMPLE', 'Delivered, Front Door/Porch'), DELIVERED_NUMBER);
+    expect(left).toMatchObject({ last_status_text: 'Delivered, Front Door/Porch', events: [{ description: 'Delivered, Front Door/Porch', stage: 'delivered' }, {}, {}, {}, {}] });
+    expect(left).not.toHaveProperty('signed_by');
   });
 
   it('produces every capability carrier.json declares', () => {

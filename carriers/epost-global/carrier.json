@@ -64,11 +64,11 @@
       "offset_timestamps",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "postcodes"
     ],
     "discarded": [
       "progress_rail",
-      "postcodes",
       "related_awb_numbers"
     ],
     "unavailable": [

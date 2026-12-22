@@ -56,11 +56,11 @@
       "location",
       "provider_code",
       "weight",
-      "delivered_at"
+      "delivered_at",
+      "signatory",
+      "postcodes"
     ],
     "discarded": [
-      "signatory",
-      "postcodes",
       "payment_details"
     ],
     "unavailable": [

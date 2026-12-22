@@ -35,8 +35,8 @@
     "timestamp": 1778473695123,
     "timeZone": "-07:00",
     "location": {
-     "address1": "PRIVATE STREET 1",
-     "address2": "PRIVATE UNIT",
+     "address1": "1 EXAMPLE STREET",
+     "address2": "UNIT 2",
      "city": "EXAMPLE TOWN",
      "state": "CA",
      "country": "US"

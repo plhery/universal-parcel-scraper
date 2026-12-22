@@ -3,6 +3,6 @@
   "entries": [
     {"wording": "Arrive …, at the sorting and distribution center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "The destination network's sorting centre in the town the row names, which the tracker writes in lower case and the parser leaves in the wording: the map reads it as an ellipsis, as CTTYEX's system words the step."},
     {"wording": "…, package is on the way", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "After the town in lower case, days after the sorting centre sent the parcel on: on its way, not yet a delivery round."},
-    {"wording": "…, , Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "The last mile's delivery after the town in lower case and the postcode, which the parser drops and leaves an empty place for."}
+    {"wording": "…, , Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "The last mile's delivery after the town in lower case and the postcode."}
   ]
 }

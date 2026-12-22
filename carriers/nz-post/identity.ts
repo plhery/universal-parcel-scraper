@@ -10,12 +10,14 @@ export function isNzPostPlaceholderLocation(location: string): boolean {
 // International scans stored with the shared classifier's stage, or none, take
 // the stage of their EDIFACT code in place, and a stored placeholder depot is
 // dropped. The code and wording must agree; conflicting places stay separate.
+// A scan stored under its short status alone keeps its row once the longer
+// description follows it in brackets.
 function matches(incoming: SameInstantScan, stored: SameInstantScan): boolean {
   const wording = normalized(incoming.description);
   const location = normalized(incoming.location);
   const savedLocation = normalized(stored.location);
   return Boolean(wording) && Boolean(incoming.providerCode) && incoming.providerCode === stored.providerCode
-    && wording === normalized(stored.description)
+    && (wording === normalized(stored.description) || wording.replace(/ \(.*\)$/, '') === normalized(stored.description))
     && (location === savedLocation || (!location && isNzPostPlaceholderLocation(savedLocation)));
 }
 

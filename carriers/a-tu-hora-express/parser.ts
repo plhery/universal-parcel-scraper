@@ -148,6 +148,14 @@ function weight(data: Record<string, unknown>): number | null {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 && value < 10_000 ? value : null;
 }
 
+/** The recipient's name and address, with the delivery postcode the tracker was asked with. */
+function recipient(data: Record<string, unknown>, postcode: string): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  const name = clean(data.nomDes, 120);
+  const town = clean(data.pobDes, 120);
+  const address = [clean(data.dirDes, 200), town ? `${postcode} ${town}` : ''].filter(Boolean).join(', ');
+  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
 /**
  * The reply of `/service/envios/detalle-envio/{guid}`. The shipment must be
  * the one the first lookup named, under the service number asked. Its scans
@@ -198,6 +206,7 @@ export function parseATuHora(payload: unknown, credential: ATuHoraCredential, gu
     last_update_local: newest.local_time,
     expected_delivery: expected && (!departed || expected >= departed) ? expected : null,
     ...(kg === null ? {} : { weight_kg: kg }),
+    ...recipient(payload, credential.postcode),
     events: ordered.slice(0, MAX_EVENTS),
     ...(ordered.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

@@ -52,8 +52,8 @@ describe('JGEX tracking adapter', () => {
     expect(result).not.toHaveProperty('delivery_tracking_number');
     const events = result.events!;
     expect(events).toHaveLength(22);
-    // USPS's scans keep the minute USPS gave them, without a zone, and the place without its ZIP code.
-    expect(events[0]).toMatchObject({ local_time: '2025-01-23T17:35:00', location: 'COLUMBIA, SC', stage: 'delivered' });
+    // USPS's scans keep the minute USPS gave them, without a zone, and the place with its ZIP code.
+    expect(events[0]).toMatchObject({ local_time: '2025-01-23T17:35:00', location: 'COLUMBIA, SC, 00000', stage: 'delivered' });
     expect(events[0]).not.toHaveProperty('time');
     expect(events.filter(({ description }) => description === 'In Transit to Next Facility' && !description.includes(','))
       .map(({ local_time: local }) => local)).toEqual(['2025-01-02', '2024-12-30', '2024-12-29T11:05:00', '2024-12-29T07:26:00']);
@@ -68,7 +68,6 @@ describe('JGEX tracking adapter', () => {
       'In Transit to Next Facility',
     ]);
     expect(result.written_ahead).toHaveLength(7);
-    expect(JSON.stringify(result)).not.toContain('00000');
   });
 
   it('reads the no-row answer for an unknown number, which the page settles as not found', async () => {

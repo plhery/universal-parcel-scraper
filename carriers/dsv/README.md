@@ -13,8 +13,8 @@ without an account, key or cookie:
    quote, house bill, master bill, waybill or carrier tracking id matches the number. Each comes
    with its ids, mode of transport and a key that opens its details.
 2. `GET /app/search/shipment/{key}?detailedMilestones=true` holds the shipment's details. The
-   adapter asks for them only to read the house bill number when the search matched none of the
-   shipment's own ids.
+   adapter asks for them only when the search matched none of the shipment's own ids, to read the
+   house bill number, and then keeps the name in `signedBy` as who signed.
 3. `GET /app/search/shipment/new-statuses/{key}` holds the history the page's Track & Trace tab
    shows.
 
@@ -57,7 +57,7 @@ A waybill or a party's reference is left inconclusive, and so are several shipme
 number and air and ocean shipments. A number neither tracker knows stays inconclusive.
 
 Each row keeps its event code, its English wording with the reasons the page shows, and its
-place without postcodes. A hold at the consignee's disposal reads as a pickup waiting, unless its
+place, with a postcode as its own part ("Sendertown, 11111, DE"). A hold at the consignee's disposal reads as a pickup waiting, unless its
 reason is a delivery date the consignee changed: the delivery is then still to come. The reply gives most clocks an offset and labels some local clocks Z;
 the page prints each clock as written, and the adapter keeps them as wall clocks. The agreed
 delivery day, else the estimated one, is the delivery estimate until the shipment is delivered.
@@ -86,7 +86,7 @@ arrivals of the main carriage, and the handover. When the reply has port data, t
 the groups before and after the main carriage and each port's own departures and arrivals, as the
 page lists them. Earlier values of a row are kept out of the history, except for XPRESS
 shipments, whose page lists them as rows. Each row keeps DSV's date type as its code, its
-English wording and its place, without postcodes. Estimated and requested dates are not scans
+English wording and its place, with a postcode as its own part. Estimated and requested dates are not scans
 and are left out; the estimated delivery is the delivery estimate until the shipment is
 delivered. "Handover responsibility of cargo" (`Z70`) ends DSV's service and completes the
 shipment.

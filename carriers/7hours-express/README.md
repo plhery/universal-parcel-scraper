@@ -34,8 +34,8 @@ request in English and reads the order's rows: a date, a time, a wording and a n
 - The page shows each row's note under its wording. A note names where the row happened, a town
   or a facility, and on a delivery where the parcel was left after " - ", as "Town - Door"; it is
   kept as written as the row's place. A note with a digit, a comma or more than four words to a
-  side can be an address or a gate code, and is not read. The delivery photos and the driver's
-  and delivery address's coordinates are never read.
+  side is a remark, and follows the wording in brackets. The delivery photos and the driver's and
+  delivery address's coordinates are never read.
 
 ## Limitations
 

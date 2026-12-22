@@ -51,8 +51,10 @@ Couriers use them under their own names.
   carrier's, that carrier becomes the delivery carrier.
 - The reply's `ETA`, which the page does not show, is a weekday and a date without a year. It is
   dated from the parcel's first scan in New Zealand and kept only when the weekday agrees.
-- Signatures with the signatory's name, delivery photos, the authority-to-leave tag, the
-  barcode, postcodes, branches, drivers and runs are not kept.
+- Whoever signed for a delivery is `signed_by`, and a scan's place ends with its postcode. A delivery
+  scanned on the recipient's authority-to-leave tag (`locationTag` with `locationIdType`) reads
+  `Delivered (Authority to leave)`. The tag's code, the signature, delivery photos, the barcode,
+  branches, drivers and runs are not kept.
 
 ## Limitations
 

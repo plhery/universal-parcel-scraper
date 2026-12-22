@@ -24,8 +24,8 @@ const OFFSETS: Readonly<Record<string, string>> = {
   NST: '-03:30', NDT: '-02:30', AST: '-04:00', ADT: '-03:00', EST: '-05:00', EDT: '-04:00', CST: '-06:00', CDT: '-05:00',
   MST: '-07:00', MDT: '-06:00', PST: '-08:00', PDT: '-07:00', AKST: '-09:00', AKDT: '-08:00', HST: '-10:00',
 };
-// A town and its province or state, then a postal code that is not kept: "Edmonton, AB T6B 3E3".
-const PLACE = /^(\p{L}[\p{L} .'-]{0,59}), ([A-Z]{2})(?: (?:[A-Z]\d[A-Z] ?\d[A-Z]\d|\d{5}(?:-\d{4})?))?$/u;
+// A town and its province or state, then its postal code: "Edmonton, AB T6B 3E3".
+const PLACE = /^(\p{L}[\p{L} .'-]{0,59}), ([A-Z]{2})(?: ([A-Z]\d[A-Z] ?\d[A-Z]\d|\d{5}(?:-\d{4})?))?$/u;
 // Rows whose time column holds a value for the row above them, not a time.
 const COMPANIONS = new Set(['Status', 'Delivered To']);
 // The estimates the tracker can put above the history, such as "December 21"; not events.
@@ -83,18 +83,31 @@ function historyOf($: CheerioAPI, rows: readonly Element[], now: Date): CarrierE
     const value = column($, row, 1);
     if (!description) invalid('TForce Logistics returned a history row without its wording');
     if (ESTIMATES.has(description)) continue;
-    // A companion row's value, the reason of a return or where the parcel was left, stays with the
-    // row above it on the tracker's page; it is no scan of its own.
-    if (COMPANIONS.has(description) && !CLOCK.test(value)) continue;
+    // A companion row's value, the reason of a return or where the parcel was left, goes with the
+    // row above it, as on the tracker's page; it is no scan of its own. The status summary above
+    // the history has no row to go with.
+    if (COMPANIONS.has(description) && !CLOCK.test(value)) {
+      const above = events.at(-1);
+      if (above && value) above.description += ` (${value})`;
+      continue;
+    }
     const place = PLACE.exec(column($, row, 2));
     const stage = tforceStage(description);
     events.push({
       time: instantOf(value, now), description,
-      ...(place ? { location: `${place[1]}, ${place[2]}` } : {}),
+      ...(place ? { location: place.slice(1).filter(Boolean).join(', ') } : {}),
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
     });
   }
   return events;
+}
+
+/** The town, province or state and postal code the package goes to, under the panel's "To" label. */
+function destinationOf($: CheerioAPI): string {
+  const label = $('#trackingContent span').filter((_, node) => clean($(node).text(), 10) === 'To');
+  if (label.length !== 1) return '';
+  const [, place] = /^To (.+)$/.exec(clean(label.parent().text(), 200)) ?? [];
+  return place && PLACE.test(place) ? place : '';
 }
 
 /** The tracking panel's package rows for the number asked, or what the tracker says instead. */
@@ -131,8 +144,8 @@ function rowsOf($: CheerioAPI, html: string, number: string): Element[] {
  * names how many packages it found in the last 120 days under the number, then for each its
  * origin and destination with their postal codes, pieces, weight and package id, and its
  * history, newest first: wording, time with its zone and place with its postal code. Companion
- * rows hold a value for the row above them in the time column. Only the count, the number asked
- * and the history are read; places lose their postal codes.
+ * rows hold a value for the row above them in the time column, which goes in brackets after that
+ * row's wording. The count, the number asked, the destination and the history are read.
  */
 export function parseTForce(html: string, raw: string, now: Date = new Date()): CarrierResult {
   const number = tforceNumber(raw);
@@ -141,11 +154,13 @@ export function parseTForce(html: string, raw: string, now: Date = new Date()): 
   if (!events.length) throw new NoHistoryError(PROVIDER);
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const destination = destinationOf($);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: current?.description ?? events[0]!.description ?? null,
     last_update: events[0]!.time ?? null,
+    ...(destination ? { receiver_address: destination } : {}),
     events,
   };
 }

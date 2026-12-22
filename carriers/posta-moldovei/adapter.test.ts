@@ -48,11 +48,12 @@ describe('Poșta Moldovei parser', () => {
     expect(result.events![0]).toMatchObject({ local_time: '2024-08-16T07:44:38', location: 'MD2006' });
   });
 
-  it('never reads the names or the weight', () => {
+  it('reads the recipient’s name, and neither the sender’s nor the weight', () => {
     const named = { ...customs, sender_name: 'Synthetic Sender', receiver_name: 'Synthetic Receiver', total_weight: 1.5 };
-    const text = JSON.stringify(parsePostaMoldovei(named, NUMBER));
-    expect(text).not.toContain('Synthetic');
-    expect(text).not.toContain('1.5');
+    const result = parsePostaMoldovei(named, NUMBER);
+    expect(result.receiver_name).toBe('Synthetic Receiver');
+    expect(JSON.stringify(result)).not.toMatch(/Synthetic Sender|1\.5/);
+    expect(parsePostaMoldovei({ ...named, receiver_name: null }, NUMBER)).not.toHaveProperty('receiver_name');
   });
 
   it('keeps a repeated scan once and leaves an unknown wording visible', () => {

@@ -79,7 +79,16 @@ function scanClock(row: Record<string, unknown>): { clock: { time: string } | { 
   return { clock: { local_time: local }, order: utc ?? local };
 }
 
-function projectRow(row: Record<string, unknown>): { key: string; order: string; event: CarrierEvent } {
+/** The recipient's address, which every scan repeats: the street, then the postcode, town and province. */
+function recipientAddress(row: Record<string, unknown>): string {
+  const street = [text(row, 'shiptoadd1'), text(row, 'shiptoadd2')].filter(Boolean).join(', ');
+  const town = [text(row, 'shiptocity'), text(row, 'shiptoprov')].filter(Boolean).join(', ');
+  return [street, [text(row, 'shiptopostcode'), town].filter(Boolean).join(' ')].filter(Boolean).join('\n');
+}
+
+interface Scan { key: string; order: string; event: CarrierEvent; signer: string }
+
+function projectRow(row: Record<string, unknown>): Scan {
   if (row.status !== null && row.status !== undefined && typeof row.status !== 'string' && typeof row.status !== 'number') {
     throw new SchemaError(PROVIDER, 'Precision Deliveries returned an invalid scan code');
   }
@@ -89,13 +98,15 @@ function projectRow(row: Record<string, unknown>): { key: string; order: string;
   if (!description) throw new SchemaError(PROVIDER, 'Precision Deliveries returned a scan without wording');
   const { clock, order } = scanClock(row);
   const staged = precisionStage(code, description);
+  // The driver's note, such as where the parcel was left, is a field of its own.
+  const note = text(row, 'dvrcomments', 300);
   const event: CarrierEvent = {
     ...clock,
-    description,
+    description: note ? `${description} (${note})` : description,
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([clock, code, description]), order, event };
+  return { key: JSON.stringify([clock, code, description]), order, event, signer: text(row, 'signedby', 120) };
 }
 
 /** The estimate's calendar day; the page shows it as the day the parcel arrives. */
@@ -122,8 +133,9 @@ export function precisionMissing(payload: unknown, raw: string): never {
 /**
  * The reply of `/api/shipment-itemId/{number}`: the parcel with its scans,
  * oldest first. The page also reads a list of parcels; the one whose `itemid`
- * is the number asked is the answer. Recipient, shipper, driver, route,
- * coordinates and proof of delivery are not kept.
+ * is the number asked is the answer. The recipient, who signed and the
+ * driver's note are read; shipper, driver's name, route, coordinates and
+ * proof of delivery images are not.
  */
 export function parsePrecision(payload: unknown, raw: string): CarrierResult {
   const number = normalizePrecisionNumber(raw);
@@ -140,7 +152,7 @@ export function parsePrecision(payload: unknown, raw: string): CarrierResult {
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Precision Deliveries returned an oversized history');
 
   const seen = new Set<string>();
-  const scans: { order: string; event: CarrierEvent }[] = [];
+  const scans: Scan[] = [];
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Precision Deliveries returned an invalid scan');
     const scan = projectRow(row);
@@ -163,6 +175,10 @@ export function parsePrecision(payload: unknown, raw: string): CarrierResult {
   const newest = events[0]!;
   const decider = events.find((event) => event.stage);
   const stage = decider?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? scans.find((scan) => scan.event.stage === 'delivered' && scan.signer)?.signer : undefined;
+  const recipient = (rows as Record<string, unknown>[]).at(-1)!;
+  const name = text(recipient, 'shiptonm', 120);
+  const address = recipientAddress(recipient);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: decider!.stage_source } : {}),
@@ -171,6 +187,9 @@ export function parsePrecision(payload: unknown, raw: string): CarrierResult {
     ...(typeof newest.local_time === 'string' ? { last_update_local: newest.local_time } : {}),
     expected_delivery: stage === 'delivered' || stage === 'returned' ? null : estimate(item),
     ...(stage === 'delivered' && decider!.time ? { delivered_at: decider!.time } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+    ...(name ? { receiver_name: name } : {}),
+    ...(address ? { receiver_address: address } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

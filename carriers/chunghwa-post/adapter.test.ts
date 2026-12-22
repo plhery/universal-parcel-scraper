@@ -11,7 +11,7 @@ const ocrOnly = (fetcher: typeof fetch): typeof fetch => (url, init) => String(u
 const NUMBER = 'EE000000005TW';
 const fixture = () => [{ header: { OutputType: 'Screen' }, body: { cptCheck: true, incorrectList: [], iType: 1,
   host_rs: { Status: 'S', MAILNO: NUMBER, ITEM: [
-    { EVCODE: 'E', STATUS: '海關查驗', DATIME: '20260103102030', BRHNAT: '德國', 'REASON-E': 'PRIVATE', RCVMAN: 'PRIVATE' },
+    { EVCODE: 'E', STATUS: '海關查驗', DATIME: '20260103102030', BRHNAT: '德國' },
     { EVCODE: 'A', STATUS: '交寄郵件', DATIME: '20260101090000', BRHNAT: '郵件處理中心', SENDER: 'PRIVATE' },
   ] } } }];
 const unknown = (number = NUMBER) => [{ header: { OutputType: 'Message' }, body: {
@@ -19,7 +19,24 @@ const unknown = (number = NUMBER) => [{ header: { OutputType: 'Message' }, body:
 } }, { header: { OutputType: 'EndBracket' }, body: { result: 'success' } }];
 
 describe('Chunghwa Post international tracking', () => {
-  it('binds the item and preserves foreign local clocks, status and location without detail fields', () => {
+  it('keeps the reason of a failed round and who took the item', () => {
+    const payload = fixture();
+    (payload[0]!.body.host_rs as { ITEM: unknown[] }).ITEM = [
+      { EVCODE: 'I', STATUS: '投遞成功', DATIME: '20260108101500', BRHNAT: '德國', RCVMAN: 'Jane Example', 'REASON-E': '' },
+      { EVCODE: 'H', STATUS: '投遞不成功', DATIME: '20260107101500', BRHNAT: '德國', RCVMAN: '', 'REASON-E': 'Addressee not at home' },
+      { EVCODE: 'A', STATUS: '交寄郵件', DATIME: '20260101160803', BRHNAT: '郵局', BRHNO: '000003', RCVMAN: 'Someone Else', 'REASON-E': null },
+    ];
+    const result = parseChunghwaPost(payload, NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', signed_by: 'Jane Example' });
+    expect(result.events!.map((event) => [event.stage, event.description])).toEqual([
+      ['delivered', '投遞成功'], ['failed_attempt', '投遞不成功 (Addressee not at home)'], ['accepted', '交寄郵件']]);
+    expect(statusMap.stage('H', '投遞不成功 (Addressee not at home)')).toBe('failed_attempt');
+    // Before the delivery, no one took it.
+    (payload[0]!.body.host_rs as { ITEM: unknown[] }).ITEM.shift();
+    expect(parseChunghwaPost(payload, NUMBER)).not.toHaveProperty('signed_by');
+  });
+
+  it('binds the item and preserves foreign local clocks, status and location without the sender', () => {
     const result = parseChunghwaPost(fixture(), NUMBER);
     expect(result).toMatchObject({ current_stage: 'customs', provider_code: 'E', last_update: null, last_update_local: '2026-01-03T10:20:30' });
     expect(result.events![0]).toMatchObject({ description: '海關查驗', location: '德國', local_time: '2026-01-03T10:20:30', stage: 'customs' });

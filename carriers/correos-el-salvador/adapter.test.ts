@@ -70,11 +70,26 @@ describe('Correos de El Salvador tracking adapter', () => {
     ]);
     // The reply names no zone, so no scan gets an instant.
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
-    // The class, origin, icon, reason, action and summary message are not kept.
+    // The class, origin, icon, empty reasons and actions and the summary message are not kept.
     expect(JSON.stringify(result)).not.toMatch(/ENCOMIENDAS|encomiendas\.jpg|--|exito|El Salvador/);
     const kept = new Set(['local_time', 'location', 'description', 'provider_code', 'stage', 'stage_source']);
     expect(result.events!.flatMap((event) => Object.keys(event)).filter((key) => !kept.has(key))).toEqual([]);
     expect(result).not.toHaveProperty('delivered_at');
+  });
+
+  it('adds a scan\'s reason and action to its wording, and still stages the scan by the wording alone', () => {
+    const result = parseCorreosElSalvador(edited('delivered', (payload) => {
+      Object.assign(payload.eventos[0]!, { razon: 'Entregado a un vecino' });
+      Object.assign(payload.eventos[1]!, { razon: 'Destinatario ausente', accion: 'Se intentará entregar de nuevo' });
+    }), DELIVERED);
+    expect(result.events!.slice(0, 3).map((event) => [event.description, event.stage])).toEqual([
+      ['Entregar envío (entrada) (Entregado a un vecino)', 'delivered'],
+      ['Transferir envío al agente de entrega (entrada) (Destinatario ausente; Se intentará entregar de nuevo)', 'out_for_delivery'],
+      ['Recibir envío en oficina de entrega (entrada)', 'in_transit'],
+    ]);
+    for (const event of result.events!) {
+      expect(statusMap.stage(event.provider_code ?? null, normalizeStatusWording(event.description!)), event.description).toBe(event.stage);
+    }
   });
 
   it('reads an item between offices as in transit', async () => {

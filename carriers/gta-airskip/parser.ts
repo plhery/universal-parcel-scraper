@@ -22,8 +22,6 @@ const HIDDEN = new Set(['discard', 'discarded', 'manual', 'reject', 'rejected'])
 const PLACE_FIRST = /^([^,\d]{2,60},\s*[A-Z]{2})\.\s*(.*)$/;
 // Scan types that report a problem, whose reason the page shows in their description.
 const PROBLEM = new Set(['warning', 'error']);
-// Seven or more digits, with the separators phone numbers are written with.
-const PHONE = /\d(?:[\s().-]{0,2}\d){6,}/;
 const POUNDS_TO_KG = 0.453_592_37;
 const MAX_SHIPMENTS = 30;
 const MAX_ROWS = 500;
@@ -78,7 +76,7 @@ function scanClock(row: Record<string, unknown>): { wall: string; clock: string;
 /**
  * A scan's place and the reason its description gives. Terminal scans name
  * the town and province in `Location`, or in older scans before the reason in
- * `Description`. A place with a phone number is not kept.
+ * `Description`.
  */
 function placeAndReason(row: Record<string, unknown>): { location: string; reason: string } {
   let location = text(row, 'Location', 120).replace(/[\s.]+$/, '');
@@ -88,20 +86,19 @@ function placeAndReason(row: Record<string, unknown>): { location: string; reaso
     location = placed[1]!;
     reason = placed[2]!;
   }
-  return { location: PHONE.test(location) ? '' : location, reason };
+  return { location, reason };
 }
 
 /**
  * A scan's wording: its name, and for a problem the reason its description
  * gives when the name does not hold it, as "Undelivered: Customer not
- * available". A reason with a phone number is left out; the description of
- * any other scan is not read.
+ * available". The description of any other scan is not read.
  */
 function wording(row: Record<string, unknown>, reason: string): string {
   const name = text(row, 'Name', 160) || text(row, 'Category', 80);
   if (!name) throw new SchemaError(PROVIDER, 'GTA AirSkip returned a scan without its name');
   const problem = PROBLEM.has(text(row, 'Type', 40).toLowerCase());
-  if (!problem || !reason || PHONE.test(reason) || /^normal status$/i.test(reason) || name.toLowerCase().includes(reason.toLowerCase())) return name;
+  if (!problem || !reason || /^normal status$/i.test(reason) || name.toLowerCase().includes(reason.toLowerCase())) return name;
   return `${name}: ${reason}`;
 }
 

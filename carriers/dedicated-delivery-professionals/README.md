@@ -27,8 +27,8 @@ Nevada and Arizona. Its site is ddpddl.com, whose tracking link opens the trace.
   NuMark's and JTS Express's traces give. Its own status wordings have not been seen, so no row
   gets a stage and the status stays unknown.
 - Rows keep wall clocks in `local_time`: the page names no zone.
-- Of the parties only the consignee's town and state are kept; signers, manifest numbers and
-  references are not.
+- Who signed for a delivery is kept, and of the parties the consignee's name, town, state and ZIP
+  code; the shipper, manifest numbers and references are not.
 - The tracking link on ddpddl.com opens the trace's form.
 
 ## Limitations

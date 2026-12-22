@@ -2,11 +2,14 @@ import { load } from 'cheerio';
 import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { hasPrivateDeliveryDetails, languageStageStatus, type Stage } from '../../core/status/index.js';
+import { holdsCollectionCode, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { scanStages } from './status.js';
 
 export const provider = 'cadena-courier';
+
+// Who signed, after a scan's own words: "ENTREGADO, FIRMADO POR EJEMPLO". The stage is read without it.
+const SIGNER = /[\s,;:-]*\bfirmad[oa] por\b.*$/i;
 
 function checkChallenge(body: string) {
   if (/cf-chl|_Incapsula_Resource|<title>\s*(?:Just a moment|Access Denied|Security Check)|verify (?:that )?you are human|class=["'][^"']*\bg-recaptcha\b/i.test(body)) {
@@ -86,10 +89,10 @@ export function parseTracking(body: string, number: string): CarrierResult {
     if (cells.length !== 3) throw new SchemaError(provider, 'Cadena Courier changed the movement columns');
     const [location, clock, description] = cells.map(e => clean($(e).text()));
     if (!description || !clock) throw new SchemaError(provider, 'Cadena Courier returned a movement without a description or time');
-    if (hasPrivateDeliveryDetails(description)) continue;
+    if (holdsCollectionCode(description)) continue;
     const localTime = movementTime(clock);
     const city = location && /^[\p{L}\p{M} .'-]{1,80}$/u.test(location) ? location : undefined;
-    const stage = scanStages.get(description.toUpperCase());
+    const stage = scanStages.get(description.replace(SIGNER, '').toUpperCase());
     events.set(JSON.stringify([localTime, description, city]), {
       local_time: localTime, description,
       ...(city && { location: city }),

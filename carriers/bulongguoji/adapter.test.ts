@@ -54,9 +54,9 @@ describe('BULONGGUOJI tracking adapter', () => {
     expect(result).not.toHaveProperty('canonical_tracking_number');
     const events = result.events!;
     expect(events).toHaveLength(25);
-    // USPS's scans keep the minute USPS gave them, without a zone, their place without its ZIP code
+    // USPS's scans keep the minute USPS gave them, without a zone, their place with its ZIP code
     // and their wording without USPS's explanation after the arrow.
-    expect(events[0]).toMatchObject({ local_time: '2026-06-08T14:41:00', description: 'Delivered, Parcel Locker', location: 'NASHUA, NH', stage: 'delivered' });
+    expect(events[0]).toMatchObject({ local_time: '2026-06-08T14:41:00', description: 'Delivered, Parcel Locker', location: 'NASHUA, NH, 03060', stage: 'delivered' });
     expect(events[0]).not.toHaveProperty('time');
     expect(events.find(({ stage }) => stage === 'out_for_delivery')).toMatchObject({ local_time: '2026-06-08T06:10:00', description: 'Out for Delivery' });
     expect(events.at(-8)).toMatchObject({ local_time: '2026-05-28T23:40:00', description: 'Accepted at USPS Facility', location: 'CHICAGO IL DISTRIBUTION CENTER' });
@@ -78,7 +78,7 @@ describe('BULONGGUOJI tracking adapter', () => {
       { time: '2026-05-17T03:53:46+08:00', description: 'Departed from origin facility to airport', location: 'CN', stage: 'in_transit' },
       { time: '2026-05-17T15:53:46+08:00', description: 'InTransit_Arrival', location: 'HK', stage: 'in_transit' },
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/03060|03103|08865|Your item|STK/);
+    expect(JSON.stringify(result)).not.toMatch(/Your item|STK/);
   });
 
   it('reads a wording with USPS’s category ahead or its detail after as the same scan', () => {

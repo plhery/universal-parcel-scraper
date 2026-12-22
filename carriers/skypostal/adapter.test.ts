@@ -77,14 +77,15 @@ describe('SkyPostal sealed lookup', () => {
     await expect(openSkypostalText('a.b.c')).rejects.toThrow(TypeError);
   });
 
-  it('keeps each scan’s wall clock, place, wording and code, newest first, and who took the parcel, without the comments, proof or labels', () => {
+  it('keeps each scan’s wall clock, place, wording and code, newest first, and who took the parcel, without the hub’s comments, proof or labels', () => {
     const { result, waybill, named } = readSkypostal(fixture('delivered'), DELIVERED);
     expect({ waybill, named }).toEqual({ waybill: DELIVERED_WAYBILL, named: true });
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'DELIVERED', last_update: null, last_update_local: '2026-05-20T16:40:12', expected_delivery: null,
+      last_status_text: 'DELIVERED (Entregue a Persona Ejemplo)', last_update: null, last_update_local: '2026-05-20T16:40:12', expected_delivery: null,
       signed_by: 'Persona Ejemplo' });
     expect(result.events!.slice(0, 5)).toEqual([
-      { local_time: '2026-05-20T16:40:12', location: 'VILLA MUESTRA', description: 'DELIVERED', provider_code: 'DEL', stage: 'delivered', stage_source: 'carrier_map' },
+      { local_time: '2026-05-20T16:40:12', location: 'VILLA MUESTRA', description: 'DELIVERED (Entregue a Persona Ejemplo)', provider_code: 'DEL',
+        stage: 'delivered', stage_source: 'carrier_map' },
       { local_time: '2026-05-20T08:05:40', location: 'VILLA MUESTRA', description: 'OUT FOR DELIVERY', provider_code: 'OFD', stage: 'out_for_delivery',
         stage_source: 'carrier_map' },
       { local_time: '2026-05-19T21:10:00', location: 'CIUDAD PRUEBA', description: 'PACKAGE RECEIVED AT TRANSFER HUB', provider_code: 'PRH',
@@ -100,14 +101,21 @@ describe('SkyPostal sealed lookup', () => {
       description: 'FUEL SURCHARGE', provider_code: 'FSC' });
     expect(result.events!.at(-1)).toMatchObject({ local_time: '2026-05-12T01:46:50', provider_code: 'DRC', stage: 'registered' });
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
-    expect(JSON.stringify(result.events)).not.toMatch(/Persona|example\.invalid|operador|postrac|MANIFEST|BAG|em rota|SP0+1BR|SKAMZUS|10000000|GMT/);
-    expect(JSON.stringify(result)).not.toMatch(/Entregue|example\.invalid|operador|postrac|MANIFEST|BAG|em rota|SP0+1BR|SKAMZUS|10000000|GMT/);
+    expect(JSON.stringify(result)).not.toMatch(/example\.invalid|operador|postrac|MANIFEST|BAG|em rota|SP0+1BR|SKAMZUS|10000000|GMT/);
     // Only a delivery's comment that names who took the parcel gives the signatory.
     const commented = (comment: string) => readSkypostal(changed('delivered', (rows) => {
       rows.find((row) => row.track_cdg === 'DEL')!.track_obs = comment;
     }), DELIVERED).result;
     expect(commented('Recibido por: Persona Ejemplo')).toMatchObject({ signed_by: 'Persona Ejemplo' });
     expect(commented('conferido')).not.toHaveProperty('signed_by');
+    expect(commented('--').events![0]!.description).toBe('DELIVERED');
+  });
+
+  it('follows a failed attempt with the courier’s comment, its stage read from the code', () => {
+    const { result } = readSkypostal(changed('delivered', (rows) => {
+      Object.assign(rows.find((row) => row.track_cdg === 'DEL')!, { track_cdg: 'CNA', track_description: 'CONSIGNEE NOT AVAILABLE', track_obs: 'Nadie en casa, aviso en la puerta' });
+    }), DELIVERED);
+    expect(result.events![0]).toMatchObject({ description: 'CONSIGNEE NOT AVAILABLE (Nadie en casa, aviso en la puerta)', stage: 'failed_attempt' });
   });
 
   it('reads a history whose scans carry only SkyPostal’s label, named by the page’s summary view', async () => {
@@ -154,7 +162,7 @@ describe('SkyPostal sealed lookup', () => {
 
   it('reads a parcel nobody collected from the pickup point as a problem, not a missed delivery', () => {
     const { result } = readSkypostal(changed('in-transit', (rows) => {
-      rows.unshift({ ...structuredClone(rows[0]!), track_cdg: 'UCL', track_description: 'CUSTOMER FAILED TO PICK UP PACKAGE', entry_date_str: '2026-06-16 11:00:00' },
+      rows.unshift({ ...structuredClone(rows[0]!), track_cdg: 'UCL', track_description: 'CUSTOMER FAILED TO PICK UP PACKAGE', track_obs: '', entry_date_str: '2026-06-16 11:00:00' },
         { ...structuredClone(rows[0]!), track_cdg: 'PIK', track_description: 'AVAILABLE FOR PICKUP', entry_date_str: '2026-06-05 10:00:00' });
     }), IN_TRANSIT);
     expect(result.events!.slice(0, 2).map((event) => [event.provider_code, event.stage, event.stage_source]))
@@ -164,12 +172,12 @@ describe('SkyPostal sealed lookup', () => {
 
   it('keeps an unknown code to the wording rules, billing without a stage and a repeated scan once', () => {
     const { result } = readSkypostal(changed('in-transit', (rows) => {
-      rows.unshift({ ...structuredClone(rows[0]!), track_cdg: 'ZZZ', track_description: 'AVAILABLE FOR PICKUP', entry_date_str: '2026-06-05 10:00:00' },
+      rows.unshift({ ...structuredClone(rows[0]!), track_cdg: 'ZZZ', track_description: 'AVAILABLE FOR PICKUP', track_obs: 'Balcão 2', entry_date_str: '2026-06-05 10:00:00' },
         { ...structuredClone(rows[0]!), track_cdg: 'PAY', track_description: 'BILLED', entry_date_str: '2026-06-05 09:00:00' });
       rows.push(structuredClone(rows.at(-1)!));
     }), IN_TRANSIT);
     expect(result.events!.slice(0, 2)).toEqual([
-      { local_time: '2026-06-05T10:00:00', location: 'SAO', description: 'AVAILABLE FOR PICKUP', provider_code: 'ZZZ', stage: 'ready_for_pickup',
+      { local_time: '2026-06-05T10:00:00', location: 'SAO', description: 'AVAILABLE FOR PICKUP (Balcão 2)', provider_code: 'ZZZ', stage: 'ready_for_pickup',
         stage_source: 'wording:language' },
       { local_time: '2026-06-05T09:00:00', location: 'SAO', description: 'BILLED', provider_code: 'PAY' },
     ]);

@@ -65,7 +65,7 @@ describe('Chit Chats tracking adapter', () => {
       destination_country: 'US', receiver_name: 'SYNTHETIC RECIPIENT', receiver_address: 'SPRINGVALE, NM 86420-1357',
       delivery_carrier: 'usps', delivery_tracking_number: PIC,
       events: [
-        { local_time: '2026-03-12T14:21:00', description: 'Delivered, Front Door/Porch', location: 'SPRINGVALE, NM', provider_code: 'delivered',
+        { local_time: '2026-03-12T14:21:00', description: 'Delivered, Front Door/Porch', location: 'SPRINGVALE, NM, 86420', provider_code: 'delivered',
           stage: 'delivered', stage_source: 'carrier_map' },
         { local_time: '2026-03-12T06:05:00', description: 'Out for Delivery, Expected Delivery by 9:00pm', location: 'SPRINGVALE, NM',
           provider_code: 'out_for_delivery', stage: 'out_for_delivery', stage_source: 'carrier_map' },
@@ -77,7 +77,7 @@ describe('Chit Chats tracking adapter', () => {
           stage_source: 'wording:language' },
         { local_time: '2026-03-10T09:12:00', description: 'Accepted at USPS Facility', location: 'LAKESIDE, WA', provider_code: 'in_transit',
           stage: 'accepted', stage_source: 'wording:language' },
-        { local_time: '2026-03-09T17:45:00', description: 'Shipping Label Created', location: 'LAKESIDE, WA', provider_code: 'pre_transit',
+        { local_time: '2026-03-09T17:45:00', description: 'Shipping Label Created', location: 'LAKESIDE, WA, 98765', provider_code: 'pre_transit',
           stage: 'registered', stage_source: 'carrier_map' },
         { time: '2026-03-09T16:29:51.551-07:00', description: 'In transit', provider_code: 'in_transit', stage: 'in_transit', stage_source: 'carrier_map' },
         { time: '2026-03-09T08:51:58.990-07:00', description: 'Departed from Chit Chats facility', provider_code: 'in_transit', stage: 'in_transit',
@@ -91,10 +91,10 @@ describe('Chit Chats tracking adapter', () => {
       ],
     });
     // The sender's town and postcode, the token, the subtitles and the routing ZIP are never read.
-    expect(JSON.stringify(result)).not.toMatch(/98765|NORTHPORT|V0X|synthetictoken|Postage purchased|^420/);
+    expect(JSON.stringify(result)).not.toMatch(/NORTHPORT|V0X|synthetictoken|Postage purchased|^420/);
   });
 
-  it('reads a Canada Post shipment waiting at a post office in winter time, and drops postcodes and street addresses from places', () => {
+  it('reads a Canada Post shipment waiting at a post office in winter time, and keeps postcodes and street addresses in places', () => {
     const result = parseChitChats(payload('pickup'), PICKUP);
     expect(result).toMatchObject({ current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',
       last_status_text: 'Final Notice; Item will be returned to sender if not collected within 10 days', last_update: null,
@@ -105,17 +105,16 @@ describe('Chit Chats tracking adapter', () => {
     expect(rows(result)).toEqual([
       ['2026-01-20T09:15:00', 'Final Notice; Item will be returned to sender if not collected within 10 days', 'NORTHVALE, QC', 'ready_for_pickup'],
       ['2026-01-14T13:02:00', 'Item available for pickup at Post Office', 'NORTHVALE, QC', 'ready_for_pickup'],
-      ['2026-01-14T12:58:00', 'Notice card left indicating where and when to pick up item', undefined, 'failed_attempt'],
+      ['2026-01-14T12:58:00', 'Notice card left indicating where and when to pick up item', '12 SYNTHETIC ST NORTHVALE QC', 'failed_attempt'],
       ['2026-01-14T05:40:00', 'Item out for delivery', 'NORTHVALE, QC', 'out_for_delivery'],
-      ['2026-01-13T21:10:00', 'Item processed', 'EASTHAVEN, QC', 'in_transit'],
+      ['2026-01-13T21:10:00', 'Item processed', 'EASTHAVEN, QC, X0X 1X1', 'in_transit'],
       ['2026-01-12T17:00:00', 'Electronic information submitted by shipper', undefined, 'registered'],
       ['2026-01-12T16:44:00', 'Received from Chit Chats', 'WESTBROOK, BC', 'in_transit'],
       ['2026-01-12T15:10:35.073-08:00', 'In transit', undefined, 'in_transit'],
       ['2026-01-11T11:20:04.312-08:00', 'Received by Chit Chats', undefined, 'accepted'],
       ['2026-01-10T19:02:44.118-08:00', 'Shipment created, Chit Chats awaiting item', undefined, 'registered'],
     ]);
-    expect(JSON.stringify(result.events)).not.toMatch(/X0X|V0V|SYNTHETIC ST/);
-    expect(JSON.stringify(result)).not.toMatch(/V0V|SYNTHETIC ST/);
+    expect(JSON.stringify(result)).not.toMatch(/V0V/);
   });
 
   it('keeps a shipment Chit Chats still holds on its own clocks, without a partner', () => {

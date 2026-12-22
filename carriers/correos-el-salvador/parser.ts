@@ -77,19 +77,25 @@ function wallClock(value: string): { local: string; order: string } {
 
 interface Scan { event: CarrierEvent; order: string }
 
-/** A scan's clock, office, wording and code; its reason and action are left out. */
+/** What a scan adds to its wording: why it happened and what is done next, each "--" when there is none. */
+function noteOf(row: Record<string, unknown>): string {
+  return [text(row, 'razon', 160), text(row, 'accion', 160)].filter((part) => /\p{L}/u.test(part)).join('; ');
+}
+
+/** A scan's clock, office, wording and code, its reason and action in brackets after the wording. */
 function scanOf(row: unknown): Scan {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Correos de El Salvador returned an invalid scan');
   const description = text(row, 'descripcion', 200);
   if (!description) throw new SchemaError(PROVIDER, 'Correos de El Salvador returned a scan without wording');
   const clock = wallClock(text(row, 'fecha', 40));
+  const note = noteOf(row);
   const location = text(row, 'oficina', 160);
   const provider = code(row);
   const staged = correosElSalvadorStage(description);
   const event: CarrierEvent = {
     local_time: clock.local,
     ...(location ? { location } : {}),
-    description,
+    description: note ? `${description} (${note})` : description,
     ...(provider ? { provider_code: provider } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };

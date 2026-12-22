@@ -32,8 +32,11 @@ until delivery.
   ("postada via … com o código …"); asked by the partner code, Mandaê's own code is the canonical
   number.
 - A scan's instant keeps Rastreaê's offset and drops the milliseconds some scans carry.
-- The sentences beside the titles, the partner's name and the milestones are not read: the
-  milestones repeat the state and the scans, and the hand-over names the partner by an internal key.
+- What the sentence beside a title adds follows the title in brackets, such as the partner's own
+  words about the scan. Mandaê's stock sentences, which repeat the title, are left out. A title no
+  rule reads stays alone, with the sentence in `original_description`.
+- The partner's name and the milestones are not read: the milestones repeat the state and the scans,
+  and the hand-over names the partner by an internal key.
 - A 404 is Rastreaê's own "not found", which leaves the parcel's absence unproven; an order
   without scans is listed without history.
 

@@ -26,12 +26,12 @@ describe('Dedicated Delivery Professionals PRO trace', () => {
 
   it('reads the rows newest first, without a stage for wording it has not seen', () => {
     const result = parseWbprotrk(page(PRO), PRO, tenant);
-    expect(result).toMatchObject({ status: 'unknown', last_update_local: '2026-01-07T13:20:00' });
+    expect(result).toMatchObject({ status: 'unknown', last_update_local: '2026-01-07T13:20:00', signed_by: 'A.SAMPLE' });
     expect(result.events).toEqual([
       { description: 'DELIVERED', local_time: '2026-01-07T13:20:00' },
       { description: 'PICK UP MADE', local_time: '2026-01-05', location: 'FRESNO' },
     ]);
-    expect(JSON.stringify(result)).not.toContain('SAMPLE');
+    expect(JSON.stringify(result)).not.toContain('00000001');
   });
 
   it('reads the absence message for the requested number only', () => {

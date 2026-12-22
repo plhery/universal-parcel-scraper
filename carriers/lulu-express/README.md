@@ -29,11 +29,12 @@ The webservice needs no slider, session, cookie or account, and answers plain HT
 - Every scan states an offset: luluExpress's own `+08:00`, at the destination too, and USPS's
   copies their own place's. The adapter keeps them.
 - USPS's scans come copied, its delivery with the sentence USPS writes after its status, which
-  repeats the clock and names the recipient's town and ZIP code. The adapter drops the sentence.
+  repeats the clock, the town and the ZIP code. The status is the scan's wording, and the whole
+  text its `original_description`.
 - `channel_hawbcode` is the delivering network's number. A USPS routing barcode is kept without
   the recipient's ZIP code, and the number is named as USPS's only when USPS's rule claims it whole.
-- The merchant's reference, whoever signed and the proof of delivery are never read; places lose
-  their postcodes.
+- Who signed is `signed_by` once the parcel is delivered, and places keep their postcodes. The
+  merchant's reference and the proof of delivery are never read.
 
 ## Limitations
 

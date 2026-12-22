@@ -58,13 +58,13 @@
       "eta",
       "recipient_name",
       "destination",
-      "signatory"
+      "signatory",
+      "postcodes"
     ],
     "discarded": [
       "customer_reference",
       "sender_name",
       "origin",
-      "postcodes",
       "office_contact_details",
       "office_addresses",
       "proof_of_delivery"

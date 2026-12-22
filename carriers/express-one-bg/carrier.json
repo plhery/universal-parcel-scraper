@@ -47,11 +47,10 @@
       "status",
       "history",
       "location",
-      "canonical_tracking_number"
-    ],
-    "discarded": [
+      "canonical_tracking_number",
       "pickup_point"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "provider_code",

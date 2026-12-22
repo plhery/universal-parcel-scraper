@@ -24,8 +24,9 @@ country. Tracked through the guest lookup of its mobile app.
   or Delivered. The category is coarse: a failed delivery is filed under In Transit. The wording
   stages a scan first, then the category; In Transit alone gives no stage, so an unfamiliar
   wording under it goes to the shared wording rules.
-- The reply names no sender or receiver. A person a delivery scan names, receivers, signers and
-  phone numbers are still taken out of the wording.
+- The reply names no sender or receiver. A person or a phone number a scan names stays in its
+  wording, which is staged without them, and whoever a delivery says received or signed for the
+  parcel is `signed_by`.
 
 ## Limitations
 

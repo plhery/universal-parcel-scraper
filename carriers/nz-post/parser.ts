@@ -83,6 +83,15 @@ function abroadZone(scans: readonly Abroad[], position: number, fallback: string
   return country ? countryTimeZone(country) : null;
 }
 
+/** Who signed, by name: neither a dash nor a link to the signature's picture. */
+function person(value: unknown): string {
+  const name = clean(value, 121);
+  return name.length <= 120 && /\p{L}/u.test(name) && !/^(?:https?:|data:|\/|n\/a$)/i.test(name) ? name : '';
+}
+
+/** The scans whose longer description says who took the parcel, where it was left or waits, or why it was not delivered. */
+const EXPLAINED: ReadonlySet<string> = new Set(['delivered', 'exception', 'failed_attempt', 'ready_for_pickup']);
+
 export function parseNzPost(payload: unknown, number: string): CarrierResult {
   const requested = normalizeNzPostNumber(number);
   if (!isRecord(payload) || typeof payload.success !== 'boolean' || !Number.isInteger(payload.status_code)) throw new SchemaError('nz-post');
@@ -117,11 +126,12 @@ export function parseNzPost(payload: unknown, number: string): CarrierResult {
   let leaving = issuer !== null;
   const afterDeparture: Abroad[] = [];
   const beforeDeparture: Abroad[] = [];
+  let signer = '';
   const projected = item.tracking_events.map((raw, index): CarrierEvent => {
     if (!isRecord(raw)) throw new SchemaError('nz-post');
-    const description = clean(raw.status, 300);
+    const status = clean(raw.status, 300);
     const code = clean(raw.edifact_code, 40);
-    if (!description || !code) throw new SchemaError('nz-post', 'NZ Post returned an incomplete scan');
+    if (!status || !code) throw new SchemaError('nz-post', 'NZ Post returned an incomplete scan');
     const depot = clean(raw.depot_name, 160);
     // Border clearance pending is a note made before the item reaches the office of exchange it names: the item is
     // still on its way there, so the note keeps that stage as a notice and names no place.
@@ -129,8 +139,12 @@ export function parseNzPost(payload: unknown, number: string): CarrierResult {
     const location = pending || isNzPostPlaceholderLocation(depot) ? '' : depot;
     const mapped = classifyNzPostStatus(code);
     const country = location ? trackingPlace(location).country ?? EXCHANGES.get(location.toUpperCase()) ?? null : null;
-    // Long descriptions embed signatures and other recipient details. The
-    // short status and depot name carry the tracking evidence independently.
+    // The longer description follows the short status in brackets: "Delivered (Signed for by …)".
+    const detail = EXPLAINED.has(mapped?.stage ?? '') || code === AUTHORITY_TO_LEAVE ? clean(raw.description, 500) : '';
+    const description = /\p{L}/u.test(detail) && !status.toLowerCase().includes(detail.toLowerCase()) ? `${status} (${detail})` : status;
+    if (mapped?.stage === 'delivered') {
+      signer = (isRecord(raw.signed_by) ? person(raw.signed_by.name) : '') || person(/^signed for by:? ([^.]+)/i.exec(detail)?.[1]) || signer;
+    }
     const clocked = clock(raw.date_time);
     if (departed && country !== 'NZ') {
       afterDeparture.push({ index, country, wall: AIRLINE.test(code) ? null : abroadWall(clocked) });
@@ -181,5 +195,6 @@ export function parseNzPost(payload: unknown, number: string): CarrierResult {
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}), expected_delivery: null,
-    ...(current?.stage === 'delivered' && scanned.time ? { delivered_at: scanned.time } : {}), events: events.slice(0, 100) };
+    ...(current?.stage === 'delivered' && scanned.time ? { delivered_at: scanned.time } : {}),
+    ...(current?.stage === 'delivered' && signer ? { signed_by: signer } : {}), events: events.slice(0, 100) };
 }

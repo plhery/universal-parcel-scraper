@@ -12,6 +12,7 @@ import {
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { classifyPosMalaysiaStatus, isMappedPosMalaysiaSummary } from './status.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 
 // All identifiers, timestamps, offices and names below are synthetic. Event
 // wordings and process summaries reuse the vendor's fixed English texts found
@@ -288,12 +289,25 @@ describe('Pos Malaysia response parsing', () => {
     expect(result.events?.[1]?.stage).toBe('out_for_delivery');
   });
 
-  it('never retains sender, recipient or proof-of-delivery data', () => {
+  it('reads the recipient’s postcode, city and state, and a scan’s reason in brackets', () => {
+    expect(parsePosMalaysiaTrackingResponse(payload([item()]), TRACKING_NUMBER)).toMatchObject({ receiver_address: '80000 JB, JHR' });
+    const moving = parsePosMalaysiaTrackingResponse(payload([item({ process_status: 'IN TRANSIT', tracking_data: [
+      { ...detail('Out for delivery', 'Your parcel is with our courier', '23 Feb 2026, 09:52:32 AM'), reason: 'Sample reason' },
+    ] })]), TRACKING_NUMBER);
+    expect(moving).toMatchObject({ current_stage: 'out_for_delivery', receiver_address: '80000 JB, JHR',
+      last_status_text: 'Your parcel is with our courier (Sample reason)' });
+    expect(statusMapAnswer({ carrier: 'pos-malaysia', providerCode: 'EM001', description: 'Out for delivery (Sample reason)' }))
+      .toMatchObject({ stage: 'out_for_delivery' });
+    expect(parsePosMalaysiaTrackingResponse(payload([item({ recipient_data: { receipient_country: 'MY' } })]), TRACKING_NUMBER))
+      .not.toHaveProperty('receiver_address');
+  });
+
+  it('never retains the sender, phone numbers or proof-of-delivery data', () => {
     const withEpod = item();
     (withEpod.tracking_data as Record<string, unknown>[])[0]!['epod'] = 'https://example.invalid/epod?token=secret';
     const result = parsePosMalaysiaTrackingResponse(payload([withEpod]), TRACKING_NUMBER);
     const serialized = JSON.stringify(result);
-    for (const secret of ['+600000000000', '+600000000001', 'sender_data', 'recipient_data', 'epod', 'example.invalid']) {
+    for (const secret of ['+600000000000', '+600000000001', 'sender_data', 'recipient_data', '50000', 'epod', 'example.invalid']) {
       expect(serialized).not.toContain(secret);
     }
   });

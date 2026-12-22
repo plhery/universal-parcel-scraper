@@ -43,11 +43,11 @@ describe('Yuanpeng tracking adapter', () => {
     });
     expect(result.events!.map(({ time, local_time, description, location, provider_code, stage, stage_source }) =>
       [time ?? local_time, description, location, provider_code, stage, stage_source])).toEqual([
-      ['2026-11-19T15:17:00', 'Delivered, In/At Mailbox', 'MASSENA, NY', undefined, 'delivered', 'wording:language'],
-      ['2026-11-19T07:30:00', 'Out for Delivery', 'MASSENA, NY', undefined, 'out_for_delivery', 'wording:language'],
-      ['2026-11-19T07:30:00', 'Out for Delivery, Expected Delivery by 7:20pm', 'MASSENA, NY', undefined, 'out_for_delivery', 'wording:language'],
-      ['2026-11-19T07:19:00', 'Arrived at Post Office', 'MASSENA, NY', undefined, 'in_transit', 'wording:language'],
-      ['2026-11-19T02:26:00', 'Arrived at USPS Facility', 'WATERTOWN, NY', undefined, 'in_transit', 'wording:language'],
+      ['2026-11-19T15:17:00', 'Delivered, In/At Mailbox', 'MASSENA, NY, 13662', undefined, 'delivered', 'wording:language'],
+      ['2026-11-19T07:30:00', 'Out for Delivery', 'MASSENA, NY, 13662', undefined, 'out_for_delivery', 'wording:language'],
+      ['2026-11-19T07:30:00', 'Out for Delivery, Expected Delivery by 7:20pm', 'MASSENA, NY, 13662', undefined, 'out_for_delivery', 'wording:language'],
+      ['2026-11-19T07:19:00', 'Arrived at Post Office', 'MASSENA, NY, 13662', undefined, 'in_transit', 'wording:language'],
+      ['2026-11-19T02:26:00', 'Arrived at USPS Facility', 'WATERTOWN, NY, 13601', undefined, 'in_transit', 'wording:language'],
       ['2026-11-19T00:55:00', 'Departed USPS Facility', 'SYRACUSE NY DISTRIBUTION CENTER', undefined, 'in_transit', 'wording:language'],
       ['2026-11-18T12:55:00', 'Arrived at USPS Facility', 'SYRACUSE NY DISTRIBUTION CENTER', undefined, 'in_transit', 'wording:language'],
       ['2026-11-18T12:00:00', 'In Transit to Next Facility', undefined, undefined, 'in_transit', 'wording:language'],
@@ -56,7 +56,7 @@ describe('Yuanpeng tracking adapter', () => {
       ['2026-11-18T05:30:00', 'Departed USPS Facility', 'QUEENS NY DISTRIBUTION CENTER', undefined, 'in_transit', 'wording:language'],
       ['2026-11-17T12:47:00', 'Arrived at USPS Facility', 'QUEENS NY DISTRIBUTION CENTER', undefined, 'in_transit', 'wording:language'],
       ['2026-11-17T11:32:00', 'Accepted at USPS Facility', 'QUEENS NY DISTRIBUTION CENTER', undefined, 'in_transit', 'wording:language'],
-      ['2026-11-11T02:06:00', 'Shipping Label Created', 'SPRINGFIELD GARDENS, NY', undefined, 'registered', 'wording:language'],
+      ['2026-11-11T02:06:00', 'Shipping Label Created', 'SPRINGFIELD GARDENS, NY, 11413', undefined, 'registered', 'wording:language'],
       ['2026-11-11', 'Pre-Shipment Info Sent to USPS', undefined, undefined, 'registered', 'carrier_map'],
       ['2026-11-09T20:54:58+08:00', `Last Mile Tracking Number ${USPS}`, undefined, undefined, undefined, undefined],
       ['2026-11-09T20:54:58+08:00', 'Goods leaving the processing center', 'shenzhen', 'SHIPMENT', 'in_transit', 'carrier_map'],
@@ -66,7 +66,7 @@ describe('Yuanpeng tracking adapter', () => {
     expect(result.written_ahead).toHaveLength(8);
     expect(result.planned_events!.map((event) => event.description)).toContain('In clearance processing');
     const text = JSON.stringify(result);
-    for (const value of ['13662', '->', 'Your item', 'SAMPLE', REFERENCE]) expect(text, value).not.toContain(value);
+    for (const value of ['->', 'Your item', 'SAMPLE', REFERENCE]) expect(text, value).not.toContain(value);
   });
 
   it('finds the parcel by the shipper’s reference and names its own number', () => {

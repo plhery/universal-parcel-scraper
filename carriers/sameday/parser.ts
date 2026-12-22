@@ -29,6 +29,7 @@ interface Scan {
   instant: number;
   state: string;
   status: string;
+  wording: string;
   stateWording: string;
   inReturn: boolean;
 }
@@ -44,14 +45,17 @@ function scan(raw: unknown, parcel: string | null): Scan {
   const status = cleanScalar(raw.statusId, 8);
   if (!/^\d{1,6}$/.test(state) || !/^\d{1,8}$/.test(status)) throw new SchemaError(PROVIDER, 'Sameday returned a scan without its codes');
   const stateWording = clean(raw.statusState, 300);
-  const description = clean(raw.status, 500) || stateWording;
-  if (!description) throw new SchemaError(PROVIDER, 'Sameday returned a scan without wording');
+  const wording = clean(raw.status, 500) || stateWording;
+  if (!wording) throw new SchemaError(PROVIDER, 'Sameday returned a scan without wording');
+  // The reason of a scan, such as why a round did not deliver, follows its wording.
+  const reason = clean(raw.reason, 300);
+  const description = reason && !wording.includes(reason) ? `${wording} (${reason})` : wording;
   // The site shows the county and country of the scan, and nothing without a county.
   const county = clean(raw.county, 100);
   const location = county ? [county, clean(raw.country, 100)].filter(Boolean).join(', ') : '';
   return {
     event: { time: time.iso, description, ...(location ? { location } : {}), provider_code: samedayCode(state, status) },
-    instant: time.timestamp, state, status, stateWording, inReturn: raw.inReturn === true,
+    instant: time.timestamp, state, status, wording, stateWording, inReturn: raw.inReturn === true,
   };
 }
 
@@ -109,7 +113,7 @@ export function parseSamedayHistory(payload: Record<string, unknown>, requested:
   // without becoming the parcel's stage.
   let current: { scan: Scan; stage: ClassifiedWording } | null = null;
   for (const row of [...unique].reverse()) {
-    const mapped = samedayStage(row.state, row.status, row.inReturn, row.event.description!, row.stateWording);
+    const mapped = samedayStage(row.state, row.status, row.inReturn, row.wording, row.stateWording);
     const stage = mapped ?? { stage: current?.stage.stage ?? 'pending', source: 'none' };
     Object.assign(row.event, { stage: stage.stage, stage_source: stage.source });
     if (mapped) current = { scan: row, stage: mapped };

@@ -50,8 +50,9 @@ The delivery partner's reference is its tracking link's text, kept when unambigu
 partner's name names the carrier unless its link is on another carrier's site; when the name
 is not a catalog name, the link alone names it. A generic "Postal Carrier"
 names none: its number is an international postal item that the destination's post
-delivers. Of the ship-to place, only the country is read. Order references, package
-references and payment actions are excluded.
+delivers. The ship-to place, a town and a country, is the recipient's address. A delivery keeps
+its words, which say where the parcel was left. Order references, package references and
+payment actions are excluded.
 Deposit permission alone does not establish delivery; only a completion scan does.
 
 ## Numbers

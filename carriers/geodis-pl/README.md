@@ -45,7 +45,7 @@ the separate [`geodis`](../geodis/README.md) carrier.
 - The summary also shows terminals, dates, the shipment type and the item list. The adapter
   reads the status, the delivery country and the delivery postcode and town, which become the
   recipient's address. The remarks of the delivery that decides the status name who signed;
-  other remarks are not read.
+  another scan's remarks follow its wording in brackets.
 - Neither reply names a partner or its number, so there is no hand-off.
 
 ## Limitations

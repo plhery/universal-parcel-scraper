@@ -43,10 +43,11 @@ describe('SFC HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the delivery’s wall clocks and SFC’s wording, without the estimate or the repeated scan', () => {
+  it('keeps the delivery’s wall clocks, SFC’s wording with the partner’s text and who took the parcel, without the estimate or the repeated scan', () => {
+    const delivery = 'Delivered(【Sampletown】¡Envío entregado! La persona que recibió el envío【Sample Recipient】. Si requieres mayor información, contáctanos al: 0000000000)';
     const result = parseSfc(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: null, last_update_local: '2026-03-18T19:05:41', expected_delivery: null,
+      last_status_text: delivery, last_update: null, last_update_local: '2026-03-18T19:05:41', expected_delivery: null, signed_by: 'Sample Recipient',
       destination_country: 'MX', delivery_tracking_number: 'JMX000000000001' });
     // J&T's name is the Chinese network's and its website J&T Mexico's home page: the
     // tracker leaves the partner to the number's own detection.
@@ -54,8 +55,8 @@ describe('SFC HTTP adapter', () => {
     expect(result.events).toHaveLength(21);
     expect(result.events!.every((event) => event.time === undefined && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time)))).toBe(true);
     expect(result.events!.map((event) => [event.stage, event.description])).toEqual([
-      ['delivered', 'Delivered'],
-      ['out_for_delivery', 'Item out for delivery'],
+      ['delivered', delivery],
+      ['out_for_delivery', 'Item out for delivery(【Sampletown】【SMP-Sample Point.pdv】El mensajero de J&T Express Sample Driver está en camino a tu domicilio. Si requieres mayor información, contáctanos al 0000000000)'],
       ['in_transit', 'Processing at facility'],
       ['in_transit', 'In transit'],
       ['in_transit', 'Processing at facility'],
@@ -70,7 +71,7 @@ describe('SFC HTTP adapter', () => {
       ['in_transit', 'Arrive at international airport'],
       ['in_transit', 'Cargo have been handed over to line-haul'],
       ['in_transit', 'In transit to the international airport to abroad'],
-      ['in_transit', 'Last mile courier=>J&T. Tracking No.: JMX000000000001 Tracking website: https://www.jtexpress.mx/'],
+      ['in_transit', 'Last mile courier=>J&T. Tracking No.: JMX000000000001 Tel: 0000000000/000 000 0000 MON-FRI 9:00-18:00 Tracking website: https://www.jtexpress.mx/'],
       ['in_transit', 'Departured from SFC warehouse'],
       ['accepted', 'Arrived at SFC warehouse'],
       ['accepted', 'SFC driver pick-up'],
@@ -79,7 +80,7 @@ describe('SFC HTTP adapter', () => {
     expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
     expect(result.events!.slice(0, 3).map((event) => event.location)).toEqual(['SMP-Sample Point.pdv', 'SMP-Sample Point.pdv', 'SMP-Sample Point.pdv']);
     expect(result.events![7]).not.toHaveProperty('location');
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Recipient|Driver)|Sampletown|(?<!JMX)0{10}(?!1)|000 000 0000|MON-FRI|LP0000|sample\.invalid|SMPLEXP|WX0000|Estimated/);
+    expect(JSON.stringify(result)).not.toMatch(/LP0000|sample\.invalid|SMPLEXP|WX0000|Estimated/);
   });
 
   it('counts a delivery notice SFC writes again within a minute once, at the earlier clock', () => {
@@ -98,7 +99,7 @@ describe('SFC HTTP adapter', () => {
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(result).not.toHaveProperty('destination_country');
     expect(result.events!.find((event) => event.description!.startsWith('Last mile')))
-      .toMatchObject({ description: 'Last mile courier=>Sample Courier. Tracking No.: SC0000000002 Tracking website: https://courier.example/' });
+      .toMatchObject({ description: 'Last mile courier=>Sample Courier. Tracking No.: SC0000000002 Tel: +00 000 0000 000 Tracking website: https://courier.example/' });
   });
 
   it('names the partner when the hand-over scan points to one catalog carrier whose rules take the number', () => {
@@ -107,9 +108,8 @@ describe('SFC HTTP adapter', () => {
       body.trackingList[4]!.statu = statu;
     }), IN_TRANSIT);
     const estafeta = 'Last mile courier=>Estafeta. Tracking No.: 0000000001 Tel: 000 000 0000 Tracking website: https://www.estafeta.com/';
-    // A numeric partner number survives the phone numbers going.
     expect(handedTo(estafeta)).toMatchObject({ delivery_carrier: 'estafeta', delivery_tracking_number: '0000000001' });
-    expect(handedTo(estafeta).events![4]!.description).toBe('Last mile courier=>Estafeta. Tracking No.: 0000000001 Tracking website: https://www.estafeta.com/');
+    expect(handedTo(estafeta).events![4]!.description).toBe(estafeta);
     // The order's own partner number must agree with the scan.
     const conflicting = handedTo(estafeta, '0000000009');
     expect(conflicting).not.toHaveProperty('delivery_tracking_number');
@@ -146,19 +146,21 @@ describe('SFC HTTP adapter', () => {
     expect(older.events![0]).toMatchObject({ local_time: '2026-05-12T10:24:54' });
   });
 
-  it('keeps SFC’s wording without the partner’s text, people or phone numbers', () => {
-    expect(sfcWording('Delivered(¡Envío entregado! La persona que recibió el envío【Sample Person】, tel 000 000 0000)')).toEqual({ description: 'Delivered' });
+  it('keeps a scan as SFC writes it, and leaves out a bracket that repeats its wording', () => {
+    const delivery = 'Delivered(¡Envío entregado! La persona que recibió el envío【Sample Person】, tel 000 000 0000)';
+    expect(sfcWording(delivery)).toEqual({ description: delivery });
+    // The stage is read from SFC's own wording.
+    expect(sfcStage(delivery)).toEqual({ stage: 'delivered', source: 'carrier_map' });
+    expect(sfcStage('Synthetic note(¡Envío entregado!)')).toEqual(sfcStage('Synthetic note'));
+    expect(statusMapAnswer({ carrier: 'sfc', providerCode: null, description: delivery })).toEqual({ kind: 'mapped', stage: 'delivered' });
     expect(sfcWording('Released by customs（Released by customs）').description).toBe('Released by customs');
     // Brackets inside SFC's own wording stay.
     expect(sfcWording('Arrive at Sample Post (SP) facility').description).toBe('Arrive at Sample Post (SP) facility');
-    expect(sfcWording('Contact the courier Tel: +00 000 000 0000').description).toBe('Contact the courier');
-    expect(sfcWording('Call 000-000-0000 for help').description).toBe('Call for help');
+    expect(sfcWording('Contact the courier Tel: +00 000 000 0000').description).toBe('Contact the courier Tel: +00 000 000 0000');
     expect(sfcWording('Last mile courier=>Sample Post. Tracking No.: sp-000000001 Tel: 0000000000')).toEqual({
-      description: 'Last mile courier=>Sample Post. Tracking No.: SP000000001',
+      description: 'Last mile courier=>Sample Post. Tracking No.: sp-000000001 Tel: 0000000000',
       handover: { name: 'Sample Post', number: 'SP000000001', website: '' },
     });
-    // A date stays.
-    expect(sfcWording('Held until 2026-05-20').description).toBe('Held until 2026-05-20');
   });
 
   it('reads an unknown number as not found, an order without scans as no history, and several orders as inconclusive', () => {

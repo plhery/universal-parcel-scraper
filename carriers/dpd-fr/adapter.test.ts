@@ -124,6 +124,9 @@ it('reads the depot collection notice as ready for pickup', () => {
     ['08/10/2026', '10:00', wording, 'Agence DPD de Exemple'],
   ] }), TEST_TRACKING_NUMBER);
   expect(result.events?.[0]).toMatchObject({ description: wording, stage: 'ready_for_pickup' });
+  // The parcel waits at the depot the page's own tab describes.
+  expect(result.pickup_point).toBe('DPD France SAS Etablissement 283\n19 Private Street\n83260 LA CRAU');
+  expect(parseDPDFranceTrackingHtml(trackingFixture(), TEST_TRACKING_NUMBER).pickup_point).toBeUndefined();
 });
 
 describe('DPD France tracking input', () => {

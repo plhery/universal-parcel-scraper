@@ -56,11 +56,13 @@
       "location",
       "provider_code",
       "delivered_at",
-      "offset_timestamps"
-    ],
-    "discarded": [
+      "offset_timestamps",
       "driver_name",
       "contact_details",
+      "signatory",
+      "recipient_name"
+    ],
+    "discarded": [
       "proof_of_delivery"
     ],
     "unavailable": [

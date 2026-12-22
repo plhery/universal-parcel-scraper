@@ -61,11 +61,11 @@
       "status",
       "history",
       "location",
-      "eta"
+      "eta",
+      "recipient_name"
     ],
     "discarded": [
       "milestones",
-      "recipient_name",
       "sender_name",
       "parcel_count",
       "dimensions",

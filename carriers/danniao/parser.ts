@@ -6,8 +6,8 @@
  * `action`), newest first. A number of the wrong shape gets `mailNoError`, a well-shaped one the service does
  * not hold `mailNoNoMessage`.
  *
- * Scan sentences are Cainiao's and STO's: they can name the courier with a mobile, the station's phone and
- * a courtesy, which are left out as in ZTO's relayed sentences. Clocks are China wall clocks.
+ * Scan sentences are Cainiao's and STO's: they can name the courier with a mobile, the station with its phone
+ * and who signed, and are shown as ZTO's relayed sentences are. Clocks are China wall clocks.
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -17,7 +17,7 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { relayedZtoText } from '../zto/relayed.js';
+import { relayedZtoText, shownZtoText } from '../zto/relayed.js';
 
 export const PROVIDER = 'Danniao Express';
 export const DANNIAO_MAX_BYTES = 512 * 1024;
@@ -48,7 +48,9 @@ const ACTIONS = new Map<string, Stage>([
   ['STA_INBOUND', 'ready_for_pickup'],
   ['STA_SIGN', 'delivered'],
 ]);
-// The trunk line's driver, named after its collection: a person, left out as the courier is.
+// Who a delivery was signed for by: "您的包裹已送达签收，签收地:家人/朋友".
+const SIGNED_BY = /签收地\s*[:：]\s*([^，,。；;！!【】]{1,40})/u;
+// The trunk line's driver, named after its collection, which the bare step leaves out.
 const DRIVER = /[:：]?\s*干线司机【[^【】]*】/u;
 // The parcel's own status, where it settles the stage: signed for.
 const PARCEL_STAGES = new Map<string, Stage>([['SIGN', 'delivered']]);
@@ -90,9 +92,11 @@ export function parseDanniaoReply(body: string, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  let signer: string | undefined, point: string | undefined;
   for (const scan of scans) {
     if (!isRecord(scan)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid scan`);
-    const { description, city } = relayedZtoText(text(scan.desc, 2000).replace(DRIVER, ''));
+    const sentence = text(scan.desc, 2000);
+    const { description, city, signedBy, pickupPoint } = shownZtoText(sentence);
     if (!description) continue;
     const clock = text(scan.time, 40);
     const parsed = CLOCK.test(clock) ? zonedTime(clock, 'yyyy-MM-dd HH:mm:ss', ZONE) : null;
@@ -103,7 +107,9 @@ export function parseDanniaoReply(body: string, raw: string): CarrierResult {
     if (seen.has(key)) continue;
     seen.add(key);
     const mapped = action ? ACTIONS.get(action) : undefined;
-    const worded = mapped ? undefined : classifyWording(description, 'in_transit');
+    const worded = mapped ? undefined : classifyWording(relayedZtoText(sentence.replace(DRIVER, '')).description, 'in_transit');
+    if (mapped === 'delivered') signer ??= signedBy ?? SIGNED_BY.exec(sentence)?.[1]!.trim();
+    if (mapped === 'ready_for_pickup') point ??= pickupPoint;
     events.push({ time: parsed.iso, description, ...(location ? { location } : {}), ...(action ? { provider_code: action } : {}),
       ...(mapped ? { stage: mapped, stage_source: 'carrier_map' } : worded && worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) });
   }
@@ -120,6 +126,8 @@ export function parseDanniaoReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     expected_delivery: null,
+    ...(stage === 'delivered' && signer ? { signed_by: signer } : {}),
+    ...((stage === 'delivered' || stage === 'ready_for_pickup') && point ? { pickup_point: point } : {}),
     timezone: ZONE,
     events,
   };

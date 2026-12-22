@@ -122,6 +122,12 @@ function officeAddress(payload: unknown, codired: string): string {
   return `${street}\n${[clean(office.postalCode, 10), town].filter(Boolean).join(' ')}`;
 }
 
+/** The name in `firma_receptor`, or nothing for a link, an image or a bare mark. */
+function signerName(value: unknown): string {
+  const name = clean(value, 120);
+  return /\p{L}{2}/u.test(name) && /^[\p{L}\p{M}*][\p{L}\p{M}*.,'’ºª -]*$/u.test(name) ? name : '';
+}
+
 /** `expeditionCode` binds a parcel found through its expedition to that expedition. */
 export function parseCorreosSpainTrackingResponse(payload: unknown, trackingNumber: string, expeditionCode?: string): CarrierResult {
   return parseTracking(payload, trackingNumber, expeditionCode).result;
@@ -225,11 +231,15 @@ function parseTracking(payload: unknown, trackingNumber: string, expeditionCode?
   const sides = dims.every((value) => value < 1) ? dims.map((value) => Math.round(value * 1000) / 10) : dims;
   const dimensionsText = dims.every((value) => Number.isFinite(value) && value > 0)
     ? `${sides[0]} x ${sides[1]} x ${sides[2]} cm` : null;
-  // nombre_cliente is the recipient's name, as the tracker shows it; weight and
-  // dimensions are operational parcel data.
+  // nombre_cliente is the recipient's name, as the tracker shows it, and firma_receptor who
+  // signed for the parcel; weight and dimensions are operational parcel data.
   const recipient = clean(envelope.nombre_cliente, 120);
+  const address = clean(envelope.direccion_cliente, 300);
+  const signer = signerName(envelope.firma_receptor);
   const extras = {
     ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(signer && latest?.event.stage === 'delivered' ? { signed_by: signer } : {}),
     ...(weightKg != null ? { weight_kg: weightKg } : {}),
     ...(dimensionsText ? { dimensions_text: dimensionsText } : {}),
   };

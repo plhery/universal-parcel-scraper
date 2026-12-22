@@ -64,8 +64,8 @@ describe('Hongguang Supply Chain tracking lookup', () => {
     for (const field of ['delivery_carrier', 'canonical_tracking_number']) expect(result).not.toHaveProperty(field);
     const events = result.events!;
     expect(events.map(({ local_time: local, location, description, stage }) => [local, location, description, stage])).toEqual([
-      ['2026-04-11T17:27:00', 'LOS ANGELES, CA', 'Delivered, In/At Mailbox', 'delivered'],
-      ['2026-04-11T08:02:00', 'LOS ANGELES, CA', 'Out for Delivery', 'out_for_delivery'],
+      ['2026-04-11T17:27:00', 'LOS ANGELES, CA, 90001', 'Delivered, In/At Mailbox', 'delivered'],
+      ['2026-04-11T08:02:00', 'LOS ANGELES, CA, 90001', 'Out for Delivery', 'out_for_delivery'],
       ['2026-04-09T21:40:00', 'LOS ANGELES, CA', 'Arrived at USPS Regional Facility', 'in_transit'],
       ['2026-04-07T03:15:00', 'LOS ANGELES', 'Customs clearance completed', 'in_transit'],
       ['2026-04-05T23:50:00', 'YIWU', 'Flight departed', 'in_transit'],
@@ -75,8 +75,13 @@ describe('Hongguang Supply Chain tracking lookup', () => {
     ]);
     // Rows stating China's offset keep their wall clocks too, and codes are not read.
     expect(events.every((event) => event.local_time && !event.time && !event.provider_code)).toBe(true);
-    // The merchant's reference and the postcodes are never read.
-    expect(JSON.stringify(result)).not.toMatch(/SYNREF0001|90001/);
+    // The merchant's reference is never read.
+    expect(JSON.stringify(result)).not.toMatch(/SYNREF0001/);
+  });
+
+  it('names who took a delivered parcel', () => {
+    expect(parseHongguangSupplyChain(changed((r) => { Object.assign(r.data[0]!, { signatory_name: 'SAMPLE RECIPIENT' }); }), NUMBER))
+      .toMatchObject({ current_stage: 'delivered', signed_by: 'SAMPLE RECIPIENT' });
   });
 
   it('reads only the entry whose waybill is the whole number asked', () => {

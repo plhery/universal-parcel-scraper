@@ -41,8 +41,9 @@ and the S10 items other posts send to El Salvador, through the lookup its tracki
   `local_time`. The fraction orders scans in the same second and is then dropped.
 - The summary message stages the item only when no scan does. The weight is kept in kilograms
   and the destination as a country code; mail from abroad comes without one.
-- The page shows the item's class and origin country, which are not kept, nor are each scan's
-  reason and action, which it does not show.
+- A scan's reason and action (`razon`, `accion`) follow its wording in brackets, though the page
+  does not show them; "--" stands for none. The item's class and origin country, which the page
+  shows, are not kept.
 
 ## Limitations
 

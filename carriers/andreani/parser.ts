@@ -18,8 +18,8 @@ const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{6,30}$/;
 // A wall clock to the second, sometimes with a fraction.
 const CLOCK = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,7})?$/;
 const ZONE = 'America/Argentina/Buenos_Aires';
-// Phone and identity-card numbers, should a recipient's ever reach the wording.
-const PHONE = /(?<![A-Z\d])\+?\d(?:[\s().-]{0,2}\d){6,}(?![A-Z\d])/gi;
+// An identity-card number, should a recipient's ever reach the wording: named as one, or seven or eight digits alone.
+const IDENTITY = /(?<=\b(?:DNI|documento|CUI[LT])\b\D{0,8})\d[\d.-]{5,}\d|(?<![\p{L}\d+.()-]|\d )(?:\d{7,8}|\d{1,2}(?:\.\d{3}){2})(?![\p{L}\d()-]|[. ]\d)/giu;
 const MAX_MILESTONES = 30;
 const MAX_SCANS = 300;
 const MAX_EVENTS = 100;
@@ -33,11 +33,11 @@ export function normalizeAndreaniNumber(raw: string): string {
 
 /**
  * A scan's line as the page shows it: the HTML the service words it in, as
- * text. Phone and identity-card numbers are dropped.
+ * text. Identity-card numbers are dropped.
  */
 export function andreaniWording(html: string): string {
   const text = load(html.replace(/<br\s*\/?>|<\/(?:p|div|li)>/gi, ' '), null, false).text();
-  return clean(text.replace(PHONE, '').replace(/\s+([,;:.!?])/g, '$1'), 400);
+  return clean(text.replace(IDENTITY, '').replace(/\s+([,;:.!?])/g, '$1'), 400);
 }
 
 /**
@@ -142,6 +142,8 @@ export function parseAndreani(payload: unknown, raw: string): CarrierResult {
   const ended = events.findIndex((event) => event.stage && event.stage !== 'delivered');
   const delivery = stage === 'delivered'
     ? events.slice(0, ended < 0 ? undefined : ended).reverse().find((event) => event.stage === 'delivered') : undefined;
+  const lastMile = isRecord(payload.ultimaMilla) ? payload.ultimaMilla.domicilioDestino : undefined;
+  const address = typeof lastMile === 'string' ? clean(lastMile, 200) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
@@ -149,6 +151,7 @@ export function parseAndreani(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time!,
     expected_delivery: null,
     ...(delivery ? { delivered_at: delivery.time! } : {}),
+    ...(/\p{L}/u.test(address) ? { receiver_address: address } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

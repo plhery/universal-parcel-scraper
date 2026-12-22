@@ -114,7 +114,7 @@ const STREET_START = new RegExp(`\\s(?=${STREET_WORDS})`, 'gu');
 /** A name cut inside its street, as "TABACCHERIA VIALE DELLA" would be of "VIALE DELLA STRADA 3". */
 const CUT_SHORT = new RegExp(`(?:^|\\s)(?:DI|DEL|DELLA|DELLE|DEI|DEGLI|DELL'|${STREET_WORDS})$`, 'iu');
 
-/** A post office, a Punto Poste or a Kipoint as a scan writes it: the town it stands in, and its name and address lines. */
+/** A post office, a Punto Poste or a Kipoint as a scan writes it: the town it stands in with its postcode, and its name and address lines. */
 function pointOf(movement: Record<string, unknown>): { town: string; lines: string } | null {
   const text = clean(movement.luogo, 240);
   const match = POINT.exec(text);
@@ -123,14 +123,23 @@ function pointOf(movement: Record<string, unknown>): { town: string; lines: stri
     // The street follows the name with nothing between them: it starts at the last word that opens one.
     const start = [...head.matchAll(STREET_START)].map(({ index }) => index).reverse().find(index => !CUT_SHORT.test(head.slice(0, index)));
     const name = start === undefined ? [head] : [head.slice(0, start), head.slice(start + 1)];
-    return { town: `${town} (${province}), IT`, lines: [...name, `${postcode} ${town} (${province})`].join('\n') };
+    return { town: `${town} (${province}), ${postcode}, IT`, lines: [...name, `${postcode} ${town} (${province})`].join('\n') };
   }
   // Registered mail lists the office's fields one by one.
   const [office, street, postcode, town, province] = ['denominazioneUfficio', 'indirizzoUfficio', 'capUfficio', 'comuneUfficio', 'provinciaUfficio']
     .map(key => clean(movement[key], 80)) as [string, string, string, string, string];
-  if (!office || !street || !/^\d{5}$/.test(postcode) || !town || !/^[A-Z]{2}$/.test(province)) return null;
+  if (!office || !street || !/^\d{5}$/.test(postcode) || !town) return null;
+  const place = /^[A-Z]{2}$/.test(province) ? `${town} (${province})` : town;
   const kind = /^Ufficio Postale\s/iu.test(text) && !/^Ufficio Postale\s/iu.test(office) ? 'Ufficio Postale ' : '';
-  return { town: `${town} (${province}), IT`, lines: [`${kind}${office}`, street, `${postcode} ${town} (${province})`].join('\n') };
+  return { town: `${place}, ${postcode}, IT`, lines: [`${kind}${office}`, street, `${postcode} ${place}`].join('\n') };
+}
+
+/** Where an office's scan was: the office, then its town, postcode and country when the movement gives them. */
+function officePlace(movement: Record<string, unknown>): string {
+  const [office, code, town, province] = ['denominazioneUfficio', 'capUfficio', 'comuneUfficio', 'provinciaUfficio']
+    .map(key => clean(movement[key], 80)) as [string, string, string, string];
+  const parts = [town && /^[A-Z]{2}$/.test(province) ? `${town} (${province})` : town, /^\d{5}$/.test(code) ? code : ''].filter(Boolean);
+  return !office || !parts.length ? office : [office, ...parts, 'IT'].join(', ');
 }
 
 /** The product the parcel travels under; letter-post items echo their own number instead. */
@@ -282,13 +291,13 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
     if (abroad && classified?.stage === 'accepted') classified = { status: 'in_transit', stage: 'in_transit' };
     if (classified?.stage === 'ready_for_pickup') waited = true;
     previous = classified ?? previous;
-    const office = clean(rawEvent.denominazioneUfficio, 80);
+    const office = officePlace(rawEvent);
     const point = pointOf(rawEvent);
     const town = office ? '' : point?.town ?? townLabel(rawEvent.luogo);
     const country = office || town ? null : posteItalianeCountryAbroad(clean(rawEvent.luogo, 60));
     parsed.push({
-      // A post-office scan names its office, which becomes the location. Other scans keep the town and
-      // province luogo is or ends in, or a country abroad.
+      // A post-office scan names its office, which becomes the location with its town and postcode. Other scans keep
+      // the town and province luogo is or ends in, or a country abroad.
       // Unmapped wording keeps no stage: the sync classifies it and records
       // where the stage came from instead of assuming movement here.
       event: {
@@ -397,6 +406,8 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
   // deadline ("entro"): a parcel out for delivery is due on its round's day, in Italy, not by the deadline.
   const final = latest.classified!.stage === 'delivered' || latest.classified!.stage === 'returned';
   const round = latest.classified!.stage === 'out_for_delivery' ? roundDay(latest.event) : null;
+  // A parcel waits at the point its scan names, else at the office the envelope holds it at.
+  const heldAt = latest.classified!.stage === 'ready_for_pickup' && !latest.point ? clean(payload.ufficioGiacenza, 120) : '';
   return {
     status: latest.classified!.status,
     current_stage: latest.classified!.stage,
@@ -405,7 +416,7 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
     expected_delivery: final ? null : round ?? expectedDeliveryDay(payload.dataPrevistaConsegna),
     ...facts,
     ...(latest.classified!.stage === 'delivered' ? signerOf(payload) : {}),
-    ...pickupPoint(latest),
+    ...(heldAt ? { pickup_point: heldAt } : pickupPoint(latest)),
     events,
   };
 }

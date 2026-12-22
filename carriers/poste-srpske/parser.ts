@@ -30,7 +30,7 @@ const CLOCK = /^(\d{2}):(\d{2}):(\d{2})(?: UTC([+-]\d{2}:\d{2}))?$/;
 const NO_INTERNATIONAL = 'The international service currently has no data for this shipment.';
 const NO_EVENTS = 'There are currently no events available for display.';
 // An office's postcode, before its name on a domestic row and after it on an international one.
-const POSTCODE = /^\d{5}\s+|\s+\d{5}$/;
+const POSTCODE = /^(\d{5})\s+|\s+(\d{5})$/;
 // The mark of Pošte Srpske's own offices, and the operator name the international service gives it.
 const OWN_MARK = 'PS';
 const OWN_OPERATOR = /^Pošte Srpske\b/;
@@ -116,7 +116,9 @@ export function parsePosteSrpskePage(html: string, raw: string): PosteSrpskeAnsw
     const place = cells.eq(2).clone();
     const operator = clean(place.find('small').text(), 120);
     place.find('small, code').remove();
-    const location = clean(place.text(), 200).replace(POSTCODE, '').trim();
+    const office = clean(place.text(), 200);
+    const postcode = POSTCODE.exec(office);
+    const location = [office.replace(POSTCODE, '').trim(), postcode?.[1] ?? postcode?.[2]].filter(Boolean).join(', ');
     if (source === 'domestic' ? operator === OWN_MARK : OWN_OPERATOR.test(operator)) scannedByPosteSrpske = true;
     const times = rowTime(clock[0]!, clock[1]!);
     const code = clean($(row).attr('data-event'), 16);

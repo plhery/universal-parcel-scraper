@@ -67,9 +67,13 @@ const EVENT_TYPES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['1-353498', 'delivered'], // POD - Package Delivered, the proof of delivery, at the instant of the Delivered milestone
 ]);
 
+// An event's notes in brackets follow its name.
+const NOTES = /\s*\([^()]*\)$/;
+
 /** The stage the map gives a code and wording. */
 export function orianMappedStage(code: string | null, wording: string): Stage | undefined {
-  return (code ? EVENT_TYPES.get(code.trim()) : undefined) ?? WORDINGS.get(normalizeStatusWording(wording));
+  const name = normalizeStatusWording(wording);
+  return (code ? EVENT_TYPES.get(code.trim()) : undefined) ?? WORDINGS.get(name) ?? WORDINGS.get(name.replace(NOTES, ''));
 }
 
 /**

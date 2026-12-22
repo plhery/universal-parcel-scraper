@@ -47,7 +47,10 @@
       "history",
       "offset_timestamps",
       "delivered_at",
-      "signatory"
+      "signatory",
+      "driver_name",
+      "contact_details",
+      "recipient_name"
     ],
     "discarded": [
       "office_contact_details"

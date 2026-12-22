@@ -15,7 +15,7 @@ describe('Dragonfly Australia response', () => {
   it('reads a delivered history by its status codes', () => {
     const result = parseDragonflyAu(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Hooray! Your parcel is here', delivered_at: '2026-09-24T03:41:13.945Z' });
+      last_status_text: 'Hooray! Your parcel is here (It was left at your porch or outdoor entrance)', delivered_at: '2026-09-24T03:41:13.945Z' });
     expect(result.events?.map(event => [event.provider_code, event.stage])).toEqual([
       ['601', 'delivered'], ['300', 'out_for_delivery'], ['106', 'in_transit'], ['105', 'accepted'], ['0', 'registered']]);
     expect(result.events?.every(event => event.stage_source === 'carrier_map' && event.time && !event.location)).toBe(true);
@@ -25,9 +25,19 @@ describe('Dragonfly Australia response', () => {
     expect(result).not.toHaveProperty('expected_delivery');
   });
 
+  it('keeps the suburb a round or a delivery gives as its place and as the recipient\'s address', () => {
+    const payload = fixture('delivered');
+    for (const row of payload.data.result.status_list) if (row.package_location) row.package_location.address = { city: 'Testville', state: 'NSW', country: 'AU' };
+    const result = parseDragonflyAu(payload, DELIVERED);
+    expect(result).toMatchObject({ receiver_address: 'Testville, NSW' });
+    expect(result.events?.map(event => event.location)).toEqual(['Testville, NSW', 'Testville, NSW', undefined, undefined, undefined]);
+  });
+
   it('reads an address problem on a round, the return to the station and a later delivery', () => {
     const result = parseDragonflyAu(fixture('address-problem-then-delivered'), ADDRESS);
-    expect(result).toMatchObject({ status: 'delivered', delivered_at: '2026-04-15T09:39:45.673Z' });
+    expect(result).toMatchObject({ status: 'delivered', delivered_at: '2026-04-15T09:39:45.673Z',
+      last_status_text: 'Hooray! Your parcel is here (It was handed directly to you or someone in your household)' });
+    expect(result.events?.[0]?.description).toBe(result.last_status_text);
     expect(result.events?.map(event => [event.provider_code, event.stage])).toEqual([
       ['601', 'delivered'], ['108', 'in_transit'], ['610', 'failed_attempt'], ['595', 'failed_attempt'],
       ['300', 'out_for_delivery'], ['108', 'in_transit'], ['105', 'accepted'], ['0', 'registered']]);

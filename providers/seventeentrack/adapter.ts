@@ -1293,7 +1293,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
       const zone = chosen?.zone ?? null;
       const placed = wall && zone ? firstOccurrence(DateTime.fromISO(wall, { zone })) : null;
       let parsed: CarrierEvent | null;
-      // YTO's wording without the courier's name and phone and its hotline, as YTO's own result keeps neither.
+      // YTO's wording without its hotline, as YTO's own result has it.
       const scan = reported.key === YTO ? { ...raw, description: ytoRelayedWording(text(raw.description)) }
         : reported.key === XDP ? { ...raw, description: xdpRelayedWording(text(raw.description)) }
           : reported.key === CHRONOPOST ? chronopostRelayed(raw) : reported.key === QUICK_FORT ? quickFortRelayed(raw) : raw;

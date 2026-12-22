@@ -52,7 +52,7 @@ describe('Pengyou tracking adapter', () => {
     expect(adapter(environment(fetcher))).toMatchObject({ id: 'pengyou', recordsSteps: true, steps: ['direct', 'retry'], recognize: expect.any(Function) });
   });
 
-  it('holds back the timeline written ahead and reads the rows written at their clocks, without the parties', () => {
+  it('holds back the timeline written ahead and reads the rows written at their clocks, with the recipient but not the shipper', () => {
     const result = parsePengyouTrack(fixture('track'), NUMBER, READ_AT)!;
     expect(result).toMatchObject({
       status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Shipment arrived at facility',
@@ -67,9 +67,10 @@ describe('Pengyou tracking adapter', () => {
     const later = parsePengyouTrack(fixture('track'), NUMBER, Date.parse('2026-03-12T04:00:00Z'))!;
     expect(later.events).toHaveLength(2);
     expect(later.current_stage).toBe('in_transit');
+    expect(later).toMatchObject({ receiver_name: 'Synthetic Recipient', receiver_address: '1 Example Street, 00000' });
     const { planned_events: planned, ...scanned } = later;
     const text = JSON.stringify(scanned);
-    for (const value of ['Delivered', 'Out for delivery', 'Departed from facility', 'Synthetic Recipient', 'Synthetic Shop', 'PY-TEST-001', 'PYTEST0000000000001']) {
+    for (const value of ['Delivered', 'Out for delivery', 'Departed from facility', 'Synthetic Shop', 'PY-TEST-001', 'PYTEST0000000000001']) {
       expect(text, value).not.toContain(value);
     }
     // They are listed apart, as steps at the clocks held back, the earliest first, and still name no party.
@@ -139,7 +140,7 @@ describe('Pengyou tracking adapter', () => {
     expect(plannedEvents.map(({ time }) => time)).toEqual([...writtenAhead].sort());
   });
 
-  it('reads a delivery’s town as its place, on Beijing’s clock, without the postal code', () => {
+  it('reads a delivery’s town and postal code as its place, on Beijing’s clock', () => {
     const payload = structuredClone(fixture('track')) as [{ data: [{ trackDetails: { track_content: string; track_location: string; track_date: string; track_createdate: string }[] }] }];
     // A record written as it happened, and a delivery that leaves the row's place empty.
     const details = payload[0].data[0].trackDetails;
@@ -148,9 +149,9 @@ describe('Pengyou tracking adapter', () => {
       { track_content: 'Delivered Sample TownZ9Z 9Z9', track_location: '' });
     const result = parsePengyouTrack(payload, NUMBER, READ_AT)!;
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered' });
-    expect(result.events![0]).toMatchObject({ time: '2026-03-02T18:40:00+08:00', description: 'Delivered', location: 'Sample Town' });
-    expect(JSON.stringify(result)).not.toContain('Z9Z');
-    for (const [content, location] of [['Delivered Sample Town ST 00000', 'Sample Town ST'], ['Delivered Sample Town ZZ9 9ZZ', 'Sample Town'],
+    expect(result.events![0]).toMatchObject({ time: '2026-03-02T18:40:00+08:00', description: 'Delivered', location: 'Sample Town, Z9Z 9Z9' });
+    for (const [content, location] of [['Delivered Sample Town ST 00000', 'Sample Town ST, 00000'], ['Delivered Sample Town ZZ9 9ZZ', 'Sample Town, ZZ9 9ZZ'],
+      ['Delivered Sample TownZ9Z 9Z9', 'Sample Town, Z9Z 9Z9'],
       ['Delivered  Sample Town', 'Sample Town']]) expect(splitPengyouRow(content!, ''), content).toEqual({ content: 'Delivered', location });
     for (const content of ['Delivered', 'Delivered to airline DC', 'Delivered 1 Sample Street', 'Delivered Sample 1 Street', 'Shipment arrived at facility']) {
       expect(splitPengyouRow(content, ''), content).toEqual({ content, location: '' });

@@ -38,6 +38,9 @@ number. The adapter reads the tracker on `tracking.dpd.cn`.
 - Notices to the recipient and the recipient's redirection requests, to a safe place or a pickup
   point, keep the stage of the scan before them. A redirection can be dated before the parcel
   leaves China.
+- A scan that names the pickup point and its address keeps them, and they are the `pickup_point`
+  while the parcel waits there and once it is delivered. Phone numbers stay in the wording; e-mail
+  addresses do not.
 - A scan the map lacks takes the tracker's delivered mark, then the shared wording rules. When no
   scan has a stage, the row's `Status` gives it.
 - The destination comes from the row's `FromTo`. The rows already carry the delivering unit's

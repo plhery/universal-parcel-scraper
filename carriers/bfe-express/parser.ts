@@ -121,6 +121,7 @@ export function parseBfe(payload: unknown, raw: string): CarrierResult {
   const latest = events[0]!;
   const delivered = stage === 'delivered' ? events.find(event => event.stage === 'delivered')?.time : undefined;
   const country = text(item.destinctCountry, 'destination country', 20);
+  const postcode = text(item.destinctPostCode, 'destination postcode', 20);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -131,6 +132,7 @@ export function parseBfe(payload: unknown, raw: string): CarrierResult {
     expected_delivery: plannedDay(item.planDeliveryTimeDescription, stage, latest),
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(COUNTRY.test(country) ? { destination_country: country } : {}),
+    ...(/\d/.test(postcode) ? { receiver_address: postcode } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

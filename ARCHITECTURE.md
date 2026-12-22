@@ -409,10 +409,11 @@ A result's `receiver_name`, `receiver_address`, `signed_by` and `pickup_code` ho
 carrier shows about the recipient: the name the parcel is addressed to, the delivery address,
 who signed for or took the parcel, and the code that releases it at a locker or point. Adapters
 read them as the carrier gives them, masked or not. Adapters and universal providers keep a
-scan's wording and place as the carrier gives them too. `hasPrivateDeliveryDetails` tells whether
-they name a code, a door number or a signature, for a host that shows the history to people other
-than the parcel's owner: it shows such a scan only to the owner. `withoutChineseMobiles` takes a
-courier's phone out of the words those people read.
+scan's wording and place as the carrier gives them too. `hasPrivateDeliveryDetails` tells
+whether they name a code, a door number or a signature, for a host that shows the history to
+people other than the parcel's owner: it shows such a scan only to the owner.
+`holdsCollectionCode` finds the codes alone. `withoutChineseMobiles` takes a courier's phone out
+of the words those people read.
 An adapter drops none of these because they are personal: the person who reads them is the one
 waiting for the parcel, and who took it, where it was left, the courier's name and phone, a
 delivery note or the delivery's postcode answer "where is it?" when a parcel says Delivered and

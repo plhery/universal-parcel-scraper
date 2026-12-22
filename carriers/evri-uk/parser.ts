@@ -70,8 +70,11 @@ export function evriUkCodeStage(code: string): Stage | undefined {
 
 const ZONE = 'Europe/London';
 
-/** The wording of every delivery: Evri's own can name the recipient or a safe place. */
+/** The wording that alone says a delivery, for a row stored without its rail code. */
 export const EVRI_UK_DELIVERED = 'Delivered';
+
+// Who took a delivered parcel, as Evri's words name them.
+const TAKER = /\b(?:signed (?:for )?by|collected by)\s*:?\s*(\S.*?)[.\s]*$/i;
 
 export function normalizeEvriUkNumber(raw: string): string {
   const number = raw.toUpperCase().replace(/[\s-]/g, '');
@@ -122,7 +125,7 @@ export function evriUkUrnNames(urn: unknown, number: string): urn is string {
     && parts[5] === number && /^\d{4}-\d{2}-\d{2}$/.test(parts[6]!);
 }
 
-/** The redacted anonymous feed contains scans; ownership fields are unnecessary. */
+/** The anonymous feed's scans, and its recipient when it names one; ownership fields are unnecessary. */
 export function parseEvriUk(payload: unknown, raw: string, expectedUrn?: string): CarrierResult {
   const number = normalizeEvriUkNumber(raw);
   if (!isRecord(payload) || !Array.isArray(payload.results) || !Array.isArray(payload.failures)) {
@@ -159,12 +162,11 @@ export function parseEvriUk(payload: unknown, raw: string, expectedUrn?: string)
     const stageCode = cleanScalar(rawEvent.trackingStage.trackingStageCode, 64);
     if (!description || !code || !stageCode) throw new SchemaError('Evri UK', 'Evri UK returned invalid tracking events');
     const stage = stageOf(stageCode, code);
-    const privateDeliveryProse = /\b(?:delivered (?:to|by)|signed (?:for )?by)\b/i.test(description);
     const time = scanTime(rawEvent.dateTime);
     const clock = cleanScalar(rawEvent.dateTime, 64);
     const event: CarrierEvent = {
       ...(time ? { time: time.iso } : clock ? { provider_time_text: clock } : {}),
-      description: stage === 'delivered' ? EVRI_UK_DELIVERED : privateDeliveryProse ? 'Delivery update' : description,
+      description,
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
       provider_code: scanCode(stageCode, code),
       provider_stage_code: stageCode,
@@ -183,6 +185,10 @@ export function parseEvriUk(payload: unknown, raw: string, expectedUrn?: string)
   const current = events.find(event => event.stage !== 'pending') ?? newest;
   const stage = current.stage as Stage | undefined;
   const sender = senderName(parcel);
+  const taker = stage === 'delivered' ? clean(TAKER.exec(current.description ?? '')?.[1], 120) : '';
+  const recipient = isRecord(parcel.recipient) ? parcel.recipient : {};
+  const receiver = cleanScalar(recipient.name, 160);
+  const address = cleanScalar(recipient.deliveryAddress, 300);
   const service = isRecord(parcel.service) ? clean(parcel.service.serviceType, 80) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage } : {}),
@@ -192,6 +198,9 @@ export function parseEvriUk(payload: unknown, raw: string, expectedUrn?: string)
     ...(stage === 'delivered' && current.time ? { delivered_at: current.time } : {}),
     ...(isRecord(parcel.collection) ? collectByDay(stage, parcel.collection.collectionExpiryDate) : {}),
     ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(taker ? { signed_by: taker } : {}),
     ...(service ? { service_name: service } : {}),
     events: events.slice(0, 100),
     ...(events.length > 100 ? { history_truncated: true } : {}),

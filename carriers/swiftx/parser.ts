@@ -25,16 +25,15 @@ const VERIFICATION_CODES = new Set(['HUMAN_VERIFICATION_REQUIRED', 'SLIDER_VERIF
 const STAMP = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
 // "GMT-07:00" or "GMT-7:00", the scan site's offset at that time.
 const OFFSET = /^GMT([+-])(\d{1,2}):(\d{2})$/;
-/**
- * Rows at the recipient's door: their place is the recipient's town, state
- * and postcode, and a pickup or return row's is the shipper's.
- */
-const RECIPIENT_SIDE = new Set(['DELIVERED', 'DELIVERY_FAILED', 'DELIVERY_ATTEMPT', 'PICKUP_FAILED', 'RETURN_RECEIVED']);
+// Rows at the recipient's door, whose place is the recipient's.
+const AT_DOOR = new Set(['DELIVERED', 'DELIVERY_FAILED', 'DELIVERY_ATTEMPT']);
+// Pickup and return rows, whose place is the shipper's.
+const AT_SHIPPER = new Set(['PICKUP_FAILED', 'RETURN_RECEIVED']);
 // SwiftX's own sites: "LAX HUB", "SFO STATION", "EWR_DCA Warehouse".
 const SITE = /(?:^|[\s_])(?:HUB|STATION|WAREHOUSE)$/i;
 // The help line that ends a failed-delivery note, with SwiftX's phone and email.
 const HELP = /[\s,]*\bfor assistance\b.*$/i;
-const CONTACT = /\+?\d[\d ().-]{8,}\d|\S+@\S+/;
+const EMAIL = /\S+@\S+/;
 
 /** The tracker takes SwiftX's own numbers: SWX and eighteen digits. */
 export function normalizeSwiftxNumber(raw: string): string {
@@ -81,36 +80,37 @@ function scanTime(stamp: unknown, offset: unknown): { iso: string; timestamp: nu
 /**
  * The scan's wording on one line. A failed delivery adds the driver's note on
  * a second line and ends it with SwiftX's help line, which is left out; some
- * rows come in quotes.
+ * rows come in quotes. A phone number the driver writes stays in the note.
  */
 export function swiftxWording(raw: unknown): string {
   let text = clean(raw, 2000);
   if (text.length > 1 && text.startsWith('"') && text.endsWith('"')) text = clean(text.slice(1, -1), 2000);
   text = text.replace(HELP, '');
-  const contact = CONTACT.exec(text);
-  if (contact) text = text.slice(0, contact.index);
+  const email = EMAIL.exec(text);
+  if (email) text = text.slice(0, email.index);
   return clean(text.replace(/[\s,;:]+$/, ''), 500);
 }
 
-/** A SwiftX site's town and state. The site's name and postcode are not read. */
-function sitePlace(row: Record<string, unknown>, code: string): string {
-  if (RECIPIENT_SIDE.has(code) || !SITE.test(clean(row.location, 200))) return '';
+const postcodeOf = (row: Record<string, unknown>): string => {
+  const postcode = clean(row.postalCode, 16);
+  return /^[A-Z0-9 -]{3,10}$/i.test(postcode) ? postcode : '';
+};
+
+/** The town, state and postcode of a scan at a SwiftX site or at the recipient's door. The site's name is not read. */
+function scanPlace(row: Record<string, unknown>, code: string): string {
+  if (AT_SHIPPER.has(code) || (!AT_DOOR.has(code) && !SITE.test(clean(row.location, 200)))) return '';
   const town = clean(row.cityUppercase, 100);
   const state = clean(row.iso3166Sc, 8);
   if (!/^[A-Z][A-Z .'-]{0,60}[A-Z.]$/.test(town) || town === 'SYSTEM') return '';
-  return /^[A-Z]{2}$/.test(state) ? `${town}, ${state}` : town;
+  return [town, /^[A-Z]{2}$/.test(state) ? state : '', postcodeOf(row)].filter(Boolean).join(', ');
 }
-
-// Rows at the recipient's door, whose place is the recipient's.
-const AT_DOOR = new Set(['DELIVERED', 'DELIVERY_FAILED', 'DELIVERY_ATTEMPT']);
 
 /** The recipient's town, state and postcode, as a row at their door gives them. */
 function doorPlace(row: Record<string, unknown>, code: string): string {
   if (!AT_DOOR.has(code)) return '';
   const town = clean(row.cityUppercase, 100);
   const state = clean(row.iso3166Sc, 8);
-  const postcode = clean(row.postalCode, 16);
-  const area = [/^[A-Z]{2}$/.test(state) ? state : '', /^[A-Z0-9 -]{3,10}$/i.test(postcode) ? postcode : ''].filter(Boolean).join(' ');
+  const area = [/^[A-Z]{2}$/.test(state) ? state : '', postcodeOf(row)].filter(Boolean).join(' ');
   return [/\p{L}/u.test(town) ? town : '', area].filter(Boolean).join(', ');
 }
 
@@ -171,7 +171,7 @@ export function parseSwiftx(payload: unknown, raw: string, readAt = Date.now(), 
     const time = scanTime(item.localTime, item.localGmtOffset);
     // A scan stamped after the reply was read has not happened yet.
     if (time.timestamp > readAt) return;
-    const location = sitePlace(item, code);
+    const location = scanPlace(item, code);
     const event = { time: time.iso, description, ...(location ? { location } : {}), provider_code: code };
     const key = JSON.stringify(event);
     if (seen.has(key)) return;

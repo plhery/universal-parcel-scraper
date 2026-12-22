@@ -10,7 +10,7 @@ One bounded HTTP request retrieves the parcel page without session state.
 Exactly one shipment banner must match the complete requested identifier before
 its scan table, the one bordered table under the date, delivery time, action and
 place columns, is read. A page can also frame the sender and recipient in a
-bordered table, which is not read. The official consumer form also forwards the
+bordered table, whose recipient column gives their name and address. The official consumer form also forwards the
 full barcode unchanged. Distinct parcel histories remain separate.
 
 ## Notes
@@ -21,13 +21,13 @@ ties. A scan dated by its day alone keeps that day as `local_time`. If a date is
 unresolved, native position remains authoritative and its text is preserved. Unknown current wording cannot inherit older delivery.
 Histories capped by the adapter stay marked partial so enabled providers can complete them.
 
-The place column can contain recipient addresses. Only the established depot
-labels with their department code are retained: `TOWN 68 (68)` as written, and
-the town alone of `TOWN 44 (44 49X)` and of the origin hubs' `TOWN 69`, whose
-codes are dropped. Written once, the department must be a French one. Exception
-places are excluded. Customer and order blocks are ignored. Distinct native
-places remain separate scans even when privacy rules suppress both. A scan
-stored before its depot's town was read gains it in place.
+A depot label with its department code is kept as `TOWN 68 (68)` writes it, and
+as the town alone of `TOWN 44 (44 49X)` and of the origin hubs' `TOWN 69`, whose
+codes are dropped. Written once, the department must be a French one. Any other
+place is kept as written: the place column can hold the recipient's address, on
+the scan of a problem with it or of the delivery, which then gives
+`receiver_address` too. Customer and order blocks are ignored. A scan stored
+without its place gains it in place.
 
 "Acheminement contractuel du colis en 48h00" states the parcel's contractual
 transit time beside a depot scan. It has no stage and never decides the

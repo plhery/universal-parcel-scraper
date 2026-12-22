@@ -12,7 +12,8 @@ explicitly or use its tracking link; the shared numeric shape has no detection r
 
 The printed Rincos shipment number must match the whole requested number. Both origin and
 collapsed destination histories are retained, along with a recognized delivery partner and
-its number. Recipient, sender, order, print and remark details are omitted.
+its number. The consignee is the result's `receiver_name`, and an origin row's remark follows its
+words in brackets. Sender, order and print details are omitted.
 
 Origin and destination rows keep their local wall clocks and the portal's order within each
 leg. Korean origin clocks and destination facility clocks do not establish one shared zone;

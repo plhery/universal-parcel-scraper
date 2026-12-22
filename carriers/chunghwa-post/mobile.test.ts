@@ -7,7 +7,7 @@ const end = { header: { OutputType: 'EndBracket' }, body: { result: 'success' } 
 const init = (number = NUMBER) => [{ header: { OutputType: 'Screen' }, body: { host_rs: { MAILNO1: number } } }, end];
 const history = () => [{ header: { OutputType: 'Screen' }, body: { cptCheck: false, incorrectList: [], iType: 1,
   host_rs: { Status: 'S', MAILNO: NUMBER, ITEM: [{ EVCODE: 'A', STATUS: '交寄郵件', DATIME: '20260101090000',
-    BRHNAT: '郵局', BRHNO: '000003', RCVMAN: 'PRIVATE' }] } } }, end];
+    BRHNAT: '郵局', BRHNO: '000003', SENDER: 'PRIVATE' }] } } }, end];
 const opened = (cookie: string) => {
   const response = new Response('<html>mobile</html>', { headers: { 'Set-Cookie': `JSESSIONID=${cookie}; Path=/pstmail` } });
   Object.defineProperty(response, 'url', { value: 'https://postserv.post.gov.tw/pstmail/webview' });

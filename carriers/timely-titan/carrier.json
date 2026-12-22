@@ -52,10 +52,10 @@
     "scraped": [
       "history",
       "location",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory"
     ],
     "discarded": [
-      "signatory",
       "driver_name",
       "contact_details"
     ],

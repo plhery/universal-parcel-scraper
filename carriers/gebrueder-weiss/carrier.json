@@ -85,10 +85,10 @@
       "weight",
       "service_name",
       "offset_timestamps",
-      "recipient_address"
+      "recipient_address",
+      "postcodes"
     ],
     "discarded": [
-      "postcodes",
       "addresses",
       "customer_reference",
       "progress_rail",

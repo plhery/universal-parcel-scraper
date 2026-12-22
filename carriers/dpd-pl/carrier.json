@@ -49,13 +49,13 @@
     "scraped": [
       "status",
       "history",
-      "delivered_at"
+      "delivered_at",
+      "signatory",
+      "pickup_point",
+      "pickup_point_address"
     ],
     "discarded": [
       "depot_code",
-      "recipient_name",
-      "pickup_point",
-      "pickup_point_address",
       "parcel_count"
     ],
     "unavailable": [

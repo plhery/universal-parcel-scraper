@@ -66,6 +66,16 @@ describe('YITU tracking lookup', () => {
     expect(events.slice(2).every((event) => event.local_time && !event.time)).toBe(true);
   });
 
+  it('names who took a delivered parcel, and nobody for one on its way', () => {
+    const signed = (words: string, signatory = 'SAMPLE RECIPIENT') => parseYitu(changed((r) => {
+      Object.assign(r.data[0]!, { signatory_name: signatory });
+      Object.assign(r.data[0]!.details[0]!, { track_description: words, track_description_en: words });
+    }), NUMBER);
+    expect(signed('Delivered')).toMatchObject({ current_stage: 'delivered', signed_by: 'SAMPLE RECIPIENT' });
+    expect(signed('Delivered', '1')).not.toHaveProperty('signed_by');
+    expect(signed('快件操作完成')).not.toHaveProperty('signed_by');
+  });
+
   it('keeps the onward number only when it differs from the waybill', () => {
     expect(parseYitu(changed((r) => { r.data[0]!.channel_hawbcode = 'LV123456789DE'; }), NUMBER).delivery_tracking_number)
       .toBe('LV123456789DE');

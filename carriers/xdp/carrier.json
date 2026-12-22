@@ -76,7 +76,8 @@
       "weight",
       "service_name",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "postcodes"
     ],
     "discarded": [
       "depot_code",
@@ -87,7 +88,6 @@
       "customer_messages",
       "progress_rail",
       "sender_name",
-      "postcodes",
       "customer_reference"
     ],
     "unavailable": [

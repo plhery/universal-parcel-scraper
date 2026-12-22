@@ -49,12 +49,11 @@
       "location",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
-    ],
-    "discarded": [
+      "delivery_tracking_number",
       "courier_name",
       "driver_phone"
     ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [

@@ -5,7 +5,7 @@ import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import type { TrawlClient } from '../../core/transport/trawl.js';
 import { isRecord } from '../../core/types.js';
-import { dhlPolandScanStage } from './status.js';
+import { dhlPolandReceiver, dhlPolandScanStage } from './status.js';
 
 const PROVIDER = 'DHL eCommerce Poland';
 const ENDPOINT = 'https://sprawdz.dhl.com.pl/';
@@ -21,6 +21,7 @@ export function parseDhlPolandHistory(payload: unknown, waybill: string): Carrie
     || !Array.isArray(payload.events) || payload.events.length > 500) {
     throw new SchemaError(PROVIDER, 'DHL Poland returned a different or invalid history');
   }
+  let signer = '';
   const events: CarrierEvent[] = payload.events.map((row: unknown) => {
     if (!isRecord(row) || typeof row.date !== 'string' || typeof row.time !== 'string'
       || typeof row.location !== 'string' || row.location.length > 200
@@ -30,17 +31,23 @@ export function parseDhlPolandHistory(payload: unknown, waybill: string): Carrie
     const date = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(paddedDate(row.date)), time = paddedDate(row.time);
     const day = date && calendarDay(Number(date[3]), Number(date[2]), Number(date[1]));
     if (!day || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new SchemaError(PROVIDER, 'DHL Poland returned an invalid scan clock');
-    const description = clean(row.description, 500).replace(/\s*(?:The (?:shipment|parcel) (?:was )?received by|Przesyłka odebrana przez)\b[\s\S]*$/i, '').trim()
+    const sentence = clean(row.description, 500);
+    const receiver = dhlPolandReceiver(sentence);
+    // A sentence that leaves the name blank says nothing more than the delivery.
+    const description = (receiver.signer ? sentence : receiver.words)
       // A terminal the page leaves unnamed has an empty slot.
       .replace(/^(The shipment has reached DHL terminal) in \./i, '$1.');
     if (!description) throw new SchemaError(PROVIDER, 'DHL Poland returned an empty scan');
     const stage = dhlPolandScanStage(description);
+    // The page lists the newest scan first.
+    if (stage === 'delivered') signer ||= receiver.signer;
     const location = clean(row.location, 200);
     return { local_time: `${day}T${time}:00`, description,
       ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
   });
   if (!events.length) throw new IndeterminateError(PROVIDER, 'DHL Poland returned no scan history');
   return { summary_only: false, events: events.slice(0, 100), last_update_local: events[0]!.local_time,
+    ...(signer ? { signed_by: signer } : {}),
     ...(events.length > 100 ? { history_truncated: true } : {}) };
 }
 

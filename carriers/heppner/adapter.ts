@@ -10,10 +10,11 @@
  * different shipment cannot redirect the lookup.
  *
  * The detail payload also carries shipment parties, references, merchandise
- * descriptions, appointment tokens and an address on some scans. `parse()`
- * reads the recipient's name and the pickup code, and builds events from an
- * explicit allowlist (time, our own description, stage, event code) with no
- * location, because the scans' only location field is an address, not a depot.
+ * descriptions, appointment tokens and the delivery address on some scans.
+ * `parse()` reads the recipient's name and address and the pickup code, and
+ * builds events from an explicit allowlist (time, our own description, stage,
+ * event code) with no location, because the scans' only location field is that
+ * address, not a depot.
  */
 import { Buffer } from 'node:buffer';
 import { DateTime } from 'luxon';
@@ -199,6 +200,15 @@ function parseEvents(shipment: JsonObject): ParsedEvent[] {
   return parsedEvents.slice(0, MAX_EVENTS_TO_RETURN);
 }
 
+/** The delivery address, which the scans that have an `agency_location` repeat there: the newest one's. */
+function deliveryAddress(shipment: JsonObject): string {
+  return rawEvents(shipment).slice(0, MAX_EVENTS_TO_INSPECT)
+    .map((event) => ({ address: cleanScalar(event.agency_location, 300),
+      at: (eventTime(event.event_date) ?? eventTime(event.date))?.timestamp ?? 0 }))
+    .filter(({ address }) => address)
+    .sort((left, right) => right.at - left.at)[0]?.address ?? '';
+}
+
 export function parseHeppnerTrackingResponse(
   payload: unknown,
   rawTrackingNumber: string,
@@ -224,6 +234,7 @@ export function parseHeppnerTrackingResponse(
   const latest = parsed[0]!;
   const latestKnown = parsed.find((item) => item.status !== 'unknown');
   const receiver = cleanScalar(matching.customer_name, 160);
+  const address = deliveryAddress(matching);
   const pickupCode = cleanScalar(matching.pickup_code, 64);
   return {
     status: latest.status !== 'unknown' ? latest.status : latestKnown?.status ?? 'unknown',
@@ -234,6 +245,7 @@ export function parseHeppnerTrackingResponse(
     last_update: latest.event.time ?? null,
     expected_delivery: null,
     ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}),
     ...(pickupCode ? { pickup_code: pickupCode } : {}),
     timezone: 'Europe/Paris',
     events: parsed.map(({ event }) => event),

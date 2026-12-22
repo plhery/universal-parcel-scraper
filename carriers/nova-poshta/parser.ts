@@ -90,9 +90,11 @@ export function parseNovaPoshta(payload: unknown, raw: string): CarrierResult {
   // DateCreated is booking, TrackingUpdateDate is metadata refresh. Neither is
   // an instant for the current status. RecipientDateTime explicitly records receipt.
   const delivered = stage === 'delivered' ? receiptTime(item.RecipientDateTime) : undefined;
+  // The recipient's branch: a parcel brought to the door has one too, so it is named only where one waits.
+  const branch = stage === 'ready_for_pickup' ? clean(item.WarehouseRecipientAddress, 300) : '';
   return { status, ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: description, last_update: delivered ?? null, ...(delivered ? { delivered_at: delivered } : {}),
-    timezone: 'Europe/Kyiv', summary_only: true, events: [] };
+    ...(branch ? { pickup_point: branch } : {}), timezone: 'Europe/Kyiv', summary_only: true, events: [] };
 }
 
 /** The current public site's movement feed, including carrier-bound rerouting. */

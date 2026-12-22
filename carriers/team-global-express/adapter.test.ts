@@ -69,7 +69,7 @@ describe('Team Global Express HTTP adapter', () => {
     const result = delivered();
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'FREIGHT DELIVERED', last_update: null, last_update_local: '2026-09-22T13:42:00', expected_delivery: null,
-      service_name: 'Road Express', weight_kg: 5.6, destination_country: 'AU' });
+      service_name: 'Road Express', weight_kg: 5.6, destination_country: 'AU', receiver_address: 'TESTBURY, VIC', signed_by: 'SAMPLE SIGNER' });
     expect(result.events!.map((event) => [event.local_time, event.provider_code, event.stage ?? null, event.location ?? null])).toEqual([
       ['2026-09-22T13:42:00', '1$$8', 'delivered', 'TESTBURY'],
       ['2026-09-22T10:05:00', '1$$9', 'out_for_delivery', 'TESTBURY'],
@@ -86,15 +86,18 @@ describe('Team Global Express HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
     expect(result).not.toHaveProperty('canonical_tracking_number');
-    // Who signed, the sender's references and the page's own id are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE SIGNER|SAMPLE ORDER|0f1e2d3c|Sampleton, VIC|00093500000000017013/);
+    // An attempt says why it failed.
+    expect(result.events![4]!.description).toBe('Signature Required (The driver attempted delivery but a signatory was not available)');
+    // The sender's references and suburb and the page's own id are not kept.
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE ORDER|0f1e2d3c|Sampleton, VIC|00093500000000017013/);
   });
 
   it('keeps a state where the scan names one and the estimate while the parcel is on its way', () => {
     const result = inTransit();
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Processed in Depot PM', last_update_local: '2026-10-08T06:32:00', expected_delivery: '2026-10-20',
-      service_name: 'Global Express', weight_kg: 1.6, destination_country: 'AU' });
+      service_name: 'Global Express', weight_kg: 1.6, destination_country: 'AU', receiver_address: 'EXAMPLEVILLE NORTH, VIC' });
+    expect(result).not.toHaveProperty('signed_by');
     expect(result.events!.map((event) => [event.local_time, event.location, event.description])).toEqual([
       ['2026-10-08T06:32:00', 'EXAMPLEVILLE, VIC', 'Processed in Depot PM'],
       ['2026-10-07T16:51:00', 'EXAMPLE PARK, NSW', 'Depot Scan'],
@@ -330,7 +333,8 @@ describe('Team Global Express New Zealand', () => {
     }
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'GOODS DELIVERED', last_update: '2026-07-03T14:10:00+12:00', expected_delivery: null, timezone: 'Pacific/Auckland',
-      service_name: 'STANDARD', weight_kg: 15.5, destination_country: 'NZ' });
+      service_name: 'STANDARD', weight_kg: 15.5, destination_country: 'NZ',
+      receiver_address: 'Exampleville, 0000\nWELLINGTON', signed_by: 'Sample R' });
     // Both items' scans, newest first, a scan they share once, each on New Zealand's clock.
     expect(result.events!.map((event) => [event.time, event.description, event.location, event.stage])).toEqual([
       ['2026-07-03T14:10:00+12:00', 'GOODS DELIVERED', 'WELLINGTON', 'delivered'],
@@ -344,8 +348,8 @@ describe('Team Global Express New Zealand', () => {
       ['2026-07-01T15:03:00+12:00', 'BOOKED FOR COLLECTION', 'AUCKLAND', 'registered'],
     ]);
     expect(result).not.toHaveProperty('canonical_tracking_number');
-    // The sender, the places and references, the receiver who signed and the item ids are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/Sample Sender|Sampletown|Exampleville|SAMPLE-REF|ORDER-0000001|Sample R|0a1b2c3d|base64/);
+    // The sender, where it came from, the references and the item ids are not kept.
+    expect(JSON.stringify(result)).not.toMatch(/Sample Sender|Sampletown|SAMPLE-REF|ORDER-0000001|0a1b2c3d|base64/);
   });
 
   it('keeps a consignment in transit until every item is delivered, with its estimate', async () => {

@@ -44,7 +44,8 @@ const incidents: readonly { type: string; reason: string; status: ClassifiedStat
 /** A scan's status by its code and, for a delivery incident, its type or the reason in its wording. */
 export function classifyCttExpressStatus(code: string, incidentType = '', wording = ''): ClassifiedStatus | undefined {
   if (code === '1600') {
-    const words = normalizeStatusWording(wording);
+    // The note of the delivery can follow the reason in brackets.
+    const words = normalizeStatusWording(wording.replace(/ \([^()]*\)$/, ''));
     const incident = incidents.find(({ type, reason }) => type === incidentType || words.endsWith(`: ${reason}`));
     if (incident) return incident.status;
   }

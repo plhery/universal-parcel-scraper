@@ -51,6 +51,20 @@ test('accepts bound history despite a removed widget, retains challenge provenan
   assert.equal(result.html, ''); assert.equal(f.state.closed, 1); assert.equal(f.state.policy, 1);
   assert.equal(f.state.signal.aborted, true); assert.deepEqual(f.handlers, {});
 });
+test('keeps the recipient, who signed and the office of a scan, and skips one that is no text', async () => {
+  const people = { destinatario: 'Jane Example', indirizzoDestinatario: 'Via Esempio 1', firmaDestinatario: 'J. Example', ufficioGiacenza: 'UFFICIO ESEMPIO' };
+  const office = { denominazioneUfficio: 'UFFICIO ESEMPIO', indirizzoUfficio: 'VIA DI PROVA 1', capUfficio: '00000', comuneUfficio: 'PROVA', provinciaUfficio: 'XX' };
+  const f = fixture();
+  const row = { statoLavorazione: 'Consegnato', dataOra: 1767484800000 };
+  const read = async payload => {
+    f.page.goto = async () => { f.handlers.response(response(200, payload)); return { status: () => 200 }; };
+    return JSON.parse((await runPosteItalianeBrowser(f.options)).capturedResponses[0].body);
+  };
+  assert.deepEqual(await read({ idTracciatura: number, ...people, telefono: 'PRIVATE', listaMovimenti: [{ ...row, ...office, orariUfficio: 'PRIVATE' }] }),
+    { idTracciatura: number, ...people, listaMovimenti: [{ ...row, ...office }] });
+  assert.deepEqual(await read({ idTracciatura: number, firmaDestinatario: { image: 'PRIVATE' }, listaMovimenti: [{ ...row, capUfficio: null }] }),
+    { idTracciatura: number, listaMovimenti: [row] });
+});
 test('does not solve on a direct result or a non-CAPTCHA error', async () => {
   for (const reply of [response(), response(429), response(400, { id: 3, tipo: 'error' })]) {
     const f = fixture(); f.page.goto = async () => { f.handlers.response(reply); return { status: () => 200 }; };

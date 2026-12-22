@@ -65,16 +65,11 @@ function scanClock(row: Record<string, unknown>, provider: string): string {
 }
 
 /**
- * A scan's place without its postcode: "Puebla，72000" is Puebla.
- * Each part keeps the words before the first one holding a digit, a postcode
- * or a street number. Scans in a country's network name only its code ("CN").
+ * A scan's place, its postcode a part of its own: "Puebla，72000" is
+ * "Puebla, 72000". Scans in a country's network name only its code ("CN").
  */
 function place(raw: string): string {
-  const parts = raw.split(/[,，;；]/).map((part) => {
-    const words = part.trim().split(' ');
-    const index = words.findIndex((word) => /\d/.test(word));
-    return (index < 0 ? words : words.slice(0, index)).join(' ').replace(/[\s:：/-]+$/, '');
-  }).filter(Boolean);
+  const parts = raw.split(/[,，;；]|(?<=\p{L}) (?=\d{4,6}$)/u).map((part) => part.trim().replace(/[\s:：/-]+$/, '')).filter(Boolean);
   return [...new Set(parts)].join(', ');
 }
 

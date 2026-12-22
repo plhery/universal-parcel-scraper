@@ -21,7 +21,7 @@ export function normalizeGeisPlNumber(raw: string): string {
   return number;
 }
 
-/** The English tracking page for one number, read as the Geis Group's other sites are. */
+/** The English tracking page for one number, read as the Geis Group's other sites are, with who took delivery. */
 export function parseGeisPl(html: string, raw: string): CarrierResult {
   return parseGeis(html, normalizeGeisPlNumber(raw));
 }

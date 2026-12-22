@@ -28,9 +28,9 @@ them and preflight does not ask this adapter.
 ## Notes
 
 Movements carry wording without a code. Each names its unit's city and county, which become
-the location; a transfer between units names none. A reason, such as why a delivery failed, is
-added in brackets. Branch names and phones, the sender, the recipient and whoever took the
-parcel are not read.
+the location; a transfer between units names none. A detail, such as why a delivery failed, is
+added in brackets. The recipient's name is read, and who took a delivered parcel is the
+signatory. Branch names and phones and the sender are not read.
 
 A delivered or returned parcel's answer is a summary: the shipment date from the details, and
 the summary status at the last process time, in the delivery unit's city and county. It is

@@ -147,9 +147,9 @@ function isAfter(later: Clock, earlier: Clock): boolean {
  * number".
  *
  * The details must name the whole number asked. The receiver's suburb and
- * postcode and who received the delivery are read; the item counts, the
- * driver's reading and queue, the map's points and the authority-to-leave
- * note are not.
+ * postcode, who received the delivery, and the authority to leave the parcel
+ * with the name it was given under are read; the item counts, the driver's
+ * reading and queue and the map's points are not.
  */
 export function parseHunterExpress(html: string, raw: string): CarrierResult {
   const number = normalizeHunterExpressNumber(raw);
@@ -207,6 +207,13 @@ export function parseHunterExpress(html: string, raw: string): CarrierResult {
   }
   if (!scans.length) throw new NoHistoryError(PROVIDER);
 
+  // "Not available to sign for delivery?": where the receiver lets the driver leave the parcel. The page does not date
+  // it; the first round is a scan every later page has too.
+  const leaveAt = clean($('input#AuthToLeaveNote').attr('value'), 200);
+  const leaveName = clean($('input#AuthToLeaveName').attr('value'), 120);
+  const round = leaveAt ? scans.find(({ event }) => event.stage === 'out_for_delivery')?.event : undefined;
+  if (round) round.description += ` (${leaveAt})`;
+
   // Oldest first, as the page lists them.
   const events = scans.map(({ event }) => event).reverse();
   const newest = events[0]!;
@@ -229,6 +236,7 @@ export function parseHunterExpress(html: string, raw: string): CarrierResult {
     ...(expected?.from ? { expected_delivery_from: expected.from } : {}),
     delivered_at: delivered,
     ...(weight ? { weight_kg: weight } : {}),
+    ...(leaveName ? { receiver_name: leaveName } : {}),
     ...(suburb ? { receiver_address: suburb } : {}),
     ...(receivedBy ? { signed_by: receivedBy } : {}),
     events: events.slice(0, MAX_EVENTS),

@@ -64,13 +64,13 @@
       "history",
       "location",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "destination",
+      "driver_name",
+      "event_details"
     ],
     "discarded": [
-      "origin",
-      "destination",
-      "event_details",
-      "driver_name"
+      "origin"
     ],
     "unavailable": [
       "eta",

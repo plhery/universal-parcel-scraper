@@ -34,3 +34,10 @@ it('requires a confirmed result heading rather than an echoed input field', () =
   expect(() => parseTracking(html, '36348933')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   expect(() => parseTracking(empty, '36348933')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
 });
+
+it('keeps a milestone that names who signed and leaves out one that holds a PIN', () => {
+  const worded = (words: string) => parseTracking(html.replace('<td>Delivered</td>', `<td>${words}</td>`), '33256462');
+  expect(worded('Delivered, signed by Example Person').events?.[0])
+    .toMatchObject({ description: 'Delivered, signed by Example Person', stage: 'delivered' });
+  expect(worded('Delivered, PIN 1234').events?.[0]).toMatchObject({ description: 'Arrived' });
+});

@@ -124,26 +124,29 @@ describe('Ciblex status vocabulary', () => {
 });
 
 describe('Ciblex response normalization', () => {
-  it('projects a full native banner while excluding all parenthesized annotations and private places', () => {
+  it('projects a full native banner with the scans’ places while excluding all parenthesized annotations', () => {
     const html = readFileSync(new URL('./fixtures/full-barcode.html', import.meta.url), 'utf8');
     const result = parseCiblexTrackingHtml(html, '000000000000000000000001');
     expect(result.status).toBe('delivered'); expect(result.events).toHaveLength(8);
     expect(result.events?.[0]!.time).toBe('2026-01-23T10:01:23+01:00');
     expect(result.events?.[4]!.stage).toBeUndefined(); expect(result.events?.[7]!.stage).toBeUndefined();
+    expect(result.events?.slice(5).map(event => event.location)).toEqual(['SITE EXEMPLE A', 'SITE EXEMPLE B', "10 RUE DE L'EXEMPLE"]);
+    expect(result.receiver_address).toBe("10 RUE DE L'EXEMPLE");
     expect(JSON.stringify(result)).not.toContain('PRIVATE_SYNTHETIC');
     for (const invalid of [html.replace('(0000000000001)', 'other shipment 0000000000001'), html.replace('(0000000000001)', '(nested (0000000000001))')]) {
       expect(() => parseCiblexTrackingHtml(invalid, '000000000000000000000001')).toThrow(SchemaError);
     }
   });
 
-  it('reads the history beside a bordered sender and recipient block, which it leaves unread', () => {
+  it('reads the history beside a bordered sender and recipient block, and the recipient from it', () => {
     const html = readFileSync(new URL('./fixtures/full-barcode.html', import.meta.url), 'utf8');
     const parties = '<table border="2" cellpadding="2"><tr class="t_liste_titre"><td>Expéditeur</td><td>Destinataire</td></tr>'
-      + '<tr><td>PRIVATE_SYNTHETIC_SENDER</td><td>PRIVATE_SYNTHETIC_RECIPIENT</td></tr><tr><td>99999 PRIVATE_SYNTHETIC_TOWN</td><td>99999 PRIVATE_SYNTHETIC_TOWN</td></tr></table>';
+      + '<tr><td>PRIVATE_SYNTHETIC_SENDER</td><td>JANE EXEMPLE</td></tr><tr><td>99998 PRIVATE_SYNTHETIC_TOWN</td><td>99999 VILLE EXEMPLE</td></tr></table>';
     const framed = html.replace('<table border="2"', `${parties}\n<table border="2"`);
     const result = parseCiblexTrackingHtml(framed, '000000000000000000000001');
     expect(result).toMatchObject({ status: 'delivered', events: expect.arrayContaining([expect.objectContaining({ description: expect.any(String) })]) });
     expect(result.events).toHaveLength(8);
+    expect(result).toMatchObject({ receiver_name: 'JANE EXEMPLE', receiver_address: '99999 VILLE EXEMPLE' });
     expect(JSON.stringify(result)).not.toContain('PRIVATE_SYNTHETIC');
     // Two histories, or none under the four columns, are no reading of the shipment.
     const history = html.slice(html.indexOf('<table border="2"'), html.indexOf('</table>', html.indexOf('<table border="2"')) + 8);
@@ -171,12 +174,12 @@ describe('Ciblex response normalization', () => {
 
   it('retains unresolved newest clocks and unknown statuses without borrowing older delivery', () => {
     for (const [day, time] of [['31/02/2026', '09:00'], ['23/01/2026', '24:00'], ['23/01/2026', '09:99'], ['31/02/2026', ''], ['', '']] as const) {
-      const rows: Row[] = [[day, time, 'Statut provider nouveau', 'PRIVATE ADDRESS'], ['22/01/2026', '09:00', 'Colis Livré', '']];
+      const rows: Row[] = [[day, time, 'Statut provider nouveau', 'SITE EXEMPLE'], ['22/01/2026', '09:00', 'Colis Livré', '']];
       const result = parseCiblexTrackingHtml(trackingPage({ rows }), TEST_TRACKING_NUMBER);
       expect(result.status).toBe('unknown'); expect(result.current_stage).toBeUndefined(); expect(result.last_update).toBeNull();
       expect(result.events?.[0]!.time).toBeUndefined(); expect(result.events?.[0]!.provider_time_text).toBe([day, time].filter(Boolean).join(' ') || undefined);
       expect(result.events?.[0]!.stage).toBeUndefined(); expect(result.events?.[1]!.stage).toBe('delivered');
-      expect(JSON.stringify(result)).not.toContain('PRIVATE ADDRESS');
+      expect(result.events?.[0]!.location).toBe('SITE EXEMPLE'); expect(result).not.toHaveProperty('receiver_address');
     }
     // A scan dated by its day alone keeps that day, and still borrows no older delivery.
     const dayOnly = parseCiblexTrackingHtml(trackingPage({ rows: [['23/01/2026', '', 'Statut provider nouveau', ''], ['22/01/2026', '09:00', 'Colis Livré', '']] }), TEST_TRACKING_NUMBER);
@@ -186,19 +189,21 @@ describe('Ciblex response normalization', () => {
     expect(parseCiblexTrackingHtml(trackingPage({ rows: knownTime }), TEST_TRACKING_NUMBER).status).toBe('unknown');
   });
 
-  it('reads the depot town without its department and depot codes', () => {
+  it('reads the depot town without its department and depot codes, and any other place as written', () => {
     const rows: Row[] = [
       ['22/07/2026', '05:55:02', 'Mis en livraison', 'EXAMPLEVILLE 99 (99 99X)'],
       ['10/07/2026', '06:02', 'Colis Contrôle', 'SAINT-EXEMPLE SUR MER 98 (98 7)'],
       ['10/07/2026', '06:01', 'Colis Contrôle', 'Exampletown 99 (99)'],
       ['09/07/2026', '15:39', 'Colis Contrôle', 'EXAMPLEVILLE 99 (98 99X)'],
       ['09/07/2026', '15:38', 'Colis Contrôle', 'EXAMPLEVILLE 99'],
-      ['09/07/2026', '15:37', 'Colis Contrôle', '10 PRIVATE STREET 99 (99 99X)'],
-      ['09/07/2026', '15:36', 'COMPLEMENT ADRESSE', 'PRIVATE PLACE 99 (99 99X)'],
+      ['09/07/2026', '15:37', 'Colis Contrôle', '10 RUE DE L\'EXEMPLE 99 (99 99X)'],
+      ['09/07/2026', '15:36', 'COMPLEMENT ADRESSE', 'EXAMPLEVILLE 99 (99 99X)'],
+      ['09/07/2026', '15:35', 'Colis Contrôle', '-'],
     ];
     const result = parseCiblexTrackingHtml(trackingPage({ rows }), TEST_TRACKING_NUMBER);
-    expect(result.events?.map(event => event.location)).toEqual(['EXAMPLEVILLE', 'SAINT-EXEMPLE SUR MER', 'Exampletown 99 (99)', '', '', '', '']);
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|99X/);
+    expect(result.events?.map(event => event.location)).toEqual(['EXAMPLEVILLE', 'SAINT-EXEMPLE SUR MER', 'Exampletown 99 (99)',
+      'EXAMPLEVILLE 99', 'EXAMPLEVILLE 99', "10 RUE DE L'EXEMPLE 99", 'EXAMPLEVILLE', '']);
+    expect(JSON.stringify(result)).not.toMatch(/99X/);
   });
 
   it('reads the town alone of a hub written with its department only', () => {
@@ -211,15 +216,16 @@ describe('Ciblex response normalization', () => {
       ['09/07/2026', '15:35', 'Colis Contrôle', 'EXAMPLEVILLE 96'],
       ['09/07/2026', '15:34', 'Colis Contrôle', 'EXAMPLEVILLE 6'],
       ['09/07/2026', '15:33', 'Colis Contrôle', 'EXAMPLEVILLE 977'],
-      ['09/07/2026', '15:32', 'Colis Contrôle', 'PRIVATE STREET 75 10'],
-      ['09/07/2026', '15:31', 'Colis Contrôle', '10 PRIVATE STREET 75'],
-      ['09/07/2026', '15:30', 'COMPLEMENT ADRESSE', 'PRIVATE PLACE 75'],
+      ['09/07/2026', '15:32', 'Colis Contrôle', 'RUE EXEMPLE 75 10'],
+      ['09/07/2026', '15:31', 'Colis Contrôle', '10 RUE EXEMPLE 75'],
+      ['09/07/2026', '15:30', 'COMPLEMENT ADRESSE', 'PLACE EXEMPLE 75'],
     ];
     const result = parseCiblexTrackingHtml(trackingPage({ rows }), TEST_TRACKING_NUMBER);
     expect(result.events?.map(event => event.location)).toEqual([
-      'EXAMPLEVILLE', 'SAINT-EXEMPLE', "L'EXEMPLE-SUR-MER", 'Exampletown', '', '', '', '', '', '', '',
+      'EXAMPLEVILLE', 'SAINT-EXEMPLE', "L'EXEMPLE-SUR-MER", 'Exampletown', 'EXAMPLEVILLE 00', 'EXAMPLEVILLE 96', 'EXAMPLEVILLE 6', 'EXAMPLEVILLE 977',
+      'RUE EXEMPLE 75 10', '10 RUE EXEMPLE 75', 'PLACE EXEMPLE',
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|49X/);
+    expect(JSON.stringify(result)).not.toMatch(/49X/);
   });
 
   it('lets a stored hub scan without its town gain it in place', () => {
@@ -249,12 +255,14 @@ describe('Ciblex response normalization', () => {
     expect(parseCiblexTrackingHtml(trackingPage({ rows: rows.slice(0, 1) }), TEST_TRACKING_NUMBER).status).toBe('unknown');
   });
 
-  it('keeps equal-clock native positions and distinct redacted sites while collapsing only identical scans', () => {
-    const rows: Row[] = [['23/01/2026', '09:00', 'Colis Livré', 'PRIVATE SITE A'], ['23/01/2026', '09:00', 'Mis en livraison', 'PRIVATE SITE B'],
-      ['23/01/2026', '09:00', 'Colis Livré', 'PRIVATE SITE C'], ['23/01/2026', '09:00', 'Colis Livré', 'PRIVATE SITE A']];
+  it('keeps equal-clock native positions and distinct sites while collapsing only identical scans', () => {
+    const rows: Row[] = [['23/01/2026', '09:00', 'Colis Livré', 'SITE A'], ['23/01/2026', '09:00', 'Mis en livraison', 'SITE B'],
+      ['23/01/2026', '09:00', 'Colis Livré', 'SITE C'], ['23/01/2026', '09:00', 'Colis Livré', 'SITE A']];
     const result = parseCiblexTrackingHtml(trackingPage({ rows }), TEST_TRACKING_NUMBER);
     expect(result.status).toBe('delivered'); expect(result.events?.map(e => e.stage)).toEqual(['delivered', 'out_for_delivery', 'delivered']);
-    expect(JSON.stringify(result)).not.toContain('PRIVATE SITE');
+    expect(result.events?.map(e => e.location)).toEqual(['SITE A', 'SITE B', 'SITE C']);
+    // The place of a delivery that is no depot is the recipient's.
+    expect(result.receiver_address).toBe('SITE A');
   });
 
   it('rejects changed, incomplete or excessive histories instead of treating malformed scans as unknown parcels', () => {
@@ -336,7 +344,7 @@ describe('Ciblex response normalization', () => {
       provider_status: 'Colis Contrôle',
     }, {
       time: '2021-12-28T09:27:00+01:00',
-      location: '',
+      location: "10 RUE DE L'EXEMPLE (75)",
       description: 'Shipment exception',
       stage: 'exception',
       provider_status: 'COMPLEMENT ADRESSE',
@@ -344,7 +352,7 @@ describe('Ciblex response normalization', () => {
     const serialized = JSON.stringify(result);
     expect(serialized).not.toContain('PRIVATE CUSTOMER AND ORDER');
     expect(serialized).not.toContain('private@example.test');
-    expect(serialized).not.toContain('PRIVATE STREET');
+    expect(result.receiver_address).toBe("10 RUE DE L'EXEMPLE (75)");
   });
 
   it('produces every capability carrier.json declares', () => {

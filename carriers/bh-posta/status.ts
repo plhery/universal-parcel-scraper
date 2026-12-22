@@ -9,4 +9,12 @@ export function bhPostaStage(wording: string): ClassifiedWording | null {
   const shared = classifyWording(wording, 'in_transit');
   return shared.source === 'none' ? null : shared;
 }
-export const statusMap: CarrierStatusMap = { stage: (_code, wording) => WORDINGS.get(normalizeStatusWording(wording)), gaps: [] };
+// The scan's note, which the parser adds in brackets after its wording.
+const NOTE = /\s*\((?:[^()]|\([^()]*\))*\)$/;
+export const statusMap: CarrierStatusMap = {
+  stage: (_code, wording) => {
+    const text = normalizeStatusWording(wording);
+    return WORDINGS.get(text) ?? WORDINGS.get(text.replace(NOTE, ''));
+  },
+  gaps: [],
+};

@@ -40,10 +40,10 @@
     ],
     "scraped": [
       "status",
-      "history"
+      "history",
+      "recipient_address"
     ],
     "discarded": [
-      "recipient_details",
       "location_details"
     ],
     "unavailable": [

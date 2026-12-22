@@ -58,7 +58,7 @@ describe('Huiyu International tracking adapter', () => {
     expect(adapter(environment(fetcher))).toMatchObject({ id: 'huiyu', recordsSteps: true, steps: ['direct', 'retry'] });
   });
 
-  it('reads the order row in English and the receiving point’s bilingual scan on Beijing time, without the parties', () => {
+  it('reads the order row in English and the receiving point’s bilingual scan on Beijing time, and the recipient, without the shipper', () => {
     const result = parseHuiyuTrack(JSON.parse(own('track.json')), NUMBER, READ_AT)!;
     expect(result.events).toEqual([
       { time: '2026-03-05T10:20:00+08:00', description: '到达收货点 / Arrive at the delivery point', location: '深圳', provider_code: 'ARRIVAL',
@@ -66,8 +66,9 @@ describe('Huiyu International tracking adapter', () => {
       { time: '2026-03-03T15:50:29+08:00', description: 'The electronic cargo information has been received',
         stage: 'registered', stage_source: 'carrier_map', written_at: '2026-03-03T15:50:29+08:00' },
     ]);
+    expect(result).toMatchObject({ receiver_name: 'Synthetic Recipient', receiver_address: '1 Example Street, ZZ99 9ZZ' });
     const text = JSON.stringify(result);
-    for (const value of ['Synthetic Recipient', 'Synthetic Shop', 'HY-TEST-001', 'ZZ99 9ZZ']) expect(text, value).not.toContain(value);
+    for (const value of ['Synthetic Shop', 'HY-TEST-001']) expect(text, value).not.toContain(value);
   });
 
   it('settles the interface’s no-row answer with the page', async () => {

@@ -51,7 +51,9 @@
       "status",
       "history",
       "location",
-      "destination_country"
+      "destination_country",
+      "contact_details",
+      "pickup_point"
     ],
     "discarded": [
       "origin_country",

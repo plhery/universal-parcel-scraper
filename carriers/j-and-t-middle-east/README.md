@@ -41,10 +41,12 @@ lookup its tracking page makes.
   back to the sender: the scans from it on carry the return leg, and a transit, round or
   signature among them reads as the return under way, the signature as the parcel back with
   its sender.
-- A scan's location is its branch's town and province. The sentence under each label
-  (`customerTracking`) is free text with, as in J&T's other trackers, the courier's name and
-  phone. It is not read, nor are the fields for the courier, the signer and the branch's
-  contact, or the delivery pictures.
+- A round out for delivery adds its courier and their phone to the label in brackets, and a
+  problem its reason and remark. The sentence under each label (`customerTracking`) is the
+  scan's original wording. The delivery's signer is `signed_by`, and a recipient a sentence names
+  in brackets `receiver_name`.
+- A scan's location is its branch's town and province. The branch's contact and the delivery
+  pictures are not read.
 - The tracker gives each `scanTime` in the zone the request's `timezone` names, the page's
   visitor's, without an offset: the same scan reads an hour later for `GMT+0400` than for
   `GMT+0300`. The adapter asks for Saudi Arabia's `GMT+0300` and reads every scan as an

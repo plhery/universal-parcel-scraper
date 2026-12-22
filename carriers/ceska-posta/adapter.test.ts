@@ -47,31 +47,31 @@ describe('Česká pošta tracking adapter', () => {
     const result = parseCeskaPosta(JSON.parse(text('collected')), COLLECTED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivery of the consignment.', last_update: null, last_update_local: '2026-03-06',
-      expected_delivery: null, pickup_point: 'Example Town', weight_kg: 0.02 });
+      expected_delivery: null, pickup_point: 'Example Town, 99902', weight_kg: 0.02 });
     expect(result.delivered_at).toBeUndefined();
     expect(result.history_truncated).toBeUndefined();
     expect(rows(result)).toEqual([
-      ['2026-03-06', '91', 'delivered', 'carrier_map', 'Example Town'],
+      ['2026-03-06', '91', 'delivered', 'carrier_map', 'Example Town, 99902'],
       // Rows of one day come oldest first; a notice keeps the stage of the row before it.
       ['2026-03-04', '43', 'ready_for_pickup', 'none', null],
       ['2026-03-04', '42', 'ready_for_pickup', 'none', null],
-      ['2026-03-04', '82', 'ready_for_pickup', 'carrier_map', 'Example Town'],
-      ['2026-03-04', '53', 'out_for_delivery', 'carrier_map', 'Example Town'],
-      ['2026-03-04', '51', 'in_transit', 'carrier_map', 'Example Town'],
+      ['2026-03-04', '82', 'ready_for_pickup', 'carrier_map', 'Example Town, 99902'],
+      ['2026-03-04', '53', 'out_for_delivery', 'carrier_map', 'Example Town, 99902'],
+      ['2026-03-04', '51', 'in_transit', 'carrier_map', 'Example Town, 99902'],
       ['2026-03-03', '-F', 'in_transit', 'carrier_map', null],
-      ['2026-03-03', '21', 'accepted', 'carrier_map', 'Sample City 1'],
+      ['2026-03-03', '21', 'accepted', 'carrier_map', 'Sample City 1, 99901'],
       ['2026-03-02', '-M', 'registered', 'carrier_map', null],
     ]);
     expect(result.events!.every(event => !('time' in event))).toBe(true);
     const kept = JSON.stringify(result);
-    for (const dropped of ['99901', '99902', '999000111', 'Example Town post office', '2026-03-19', 'example line', 'nbsp']) {
+    for (const dropped of ['999000111', 'Example Town post office', '2026-03-19', 'example line', 'nbsp']) {
       expect(kept, dropped).not.toContain(dropped);
     }
   });
 
   it('names the office an item waits at while it waits there', () => {
     const result = parseCeskaPosta(edited('collected', item => { item.states.state = item.states.state.filter(row => row.id !== '91'); }), COLLECTED);
-    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'Example Town', pickup_deadline: '2026-03-19',
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'Example Town, 99902', pickup_deadline: '2026-03-19',
       last_status_text: 'The consignment was deposited - addressee not at home.', last_update_local: '2026-03-04' });
   });
 
@@ -90,24 +90,26 @@ describe('Česká pošta tracking adapter', () => {
       last_update_local: '2026-02-11', weight_kg: 0.58 });
     expect(result.pickup_point).toBeUndefined();
     expect(rows(result)).toEqual([
-      ['2026-02-11', '9V', 'returned', 'carrier_map', 'Depo Example 704'],
-      ['2026-02-10', '51', 'in_transit', 'carrier_map', 'Depo Example 704'],
-      ['2026-02-09', 'P3', 'exception', 'carrier_map', 'Example Town Box Sample Street'],
+      ['2026-02-11', '9V', 'returned', 'carrier_map', 'Depo Example 704, 99907'],
+      ['2026-02-10', '51', 'in_transit', 'carrier_map', 'Depo Example 704, 99907'],
+      ['2026-02-09', 'P3', 'exception', 'carrier_map', 'Example Town Box Sample Street, 99906'],
       ['2026-02-06', '43', 'ready_for_pickup', 'none', null],
       ['2026-02-05', '43', 'ready_for_pickup', 'none', null],
-      ['2026-02-05', 'P2', 'ready_for_pickup', 'carrier_map', 'Example Town Box Sample Street'],
+      ['2026-02-05', 'P2', 'ready_for_pickup', 'carrier_map', 'Example Town Box Sample Street, 99906'],
       ['2026-02-05', 'QB', 'out_for_delivery', 'none', null],
-      ['2026-02-05', '53', 'out_for_delivery', 'carrier_map', 'Depo Example 71'],
+      ['2026-02-05', '53', 'out_for_delivery', 'carrier_map', 'Depo Example 71, 99905'],
       ['2026-02-05', '43', 'in_transit', 'none', null],
-      ['2026-02-05', '51', 'in_transit', 'carrier_map', 'Depo Example 71'],
+      ['2026-02-05', '51', 'in_transit', 'carrier_map', 'Depo Example 71, 99905'],
       ['2026-02-05', '-B', 'in_transit', 'carrier_map', null],
-      ['2026-02-05', '-I', 'in_transit', 'carrier_map', 'Example sorting centre'],
+      ['2026-02-05', '-I', 'in_transit', 'carrier_map', 'Example sorting centre, 99904'],
       ['2026-02-04', '43', 'in_transit', 'none', null],
       ['2026-02-04', '-F', 'in_transit', 'carrier_map', null],
-      ['2026-02-04', '21', 'accepted', 'carrier_map', 'Depo Example 701'],
+      ['2026-02-04', '21', 'accepted', 'carrier_map', 'Depo Example 701, 99903'],
       ['2026-02-02', '-M', 'registered', 'carrier_map', null],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/49\.12|17\.76|10:11:12|9990[3-7]/);
+    // The attempt's clock follows its words; its coordinates stay out.
+    expect(result.events!.find(event => event.provider_code === 'QB')!.description).toBe('Geographical data from the delivery attempt. (10:11)');
+    expect(JSON.stringify(result)).not.toMatch(/49\.12|17\.76/);
     // A delivery after the item was sent back is the sender's.
     const delivered = parseCeskaPosta(edited('returned', item => {
       item.states.state = item.states.state.map(row => (row.id === '9V' ? { ...row, id: '91', text: 'Delivery of the consignment.' } : row));
@@ -117,9 +119,9 @@ describe('Česká pošta tracking adapter', () => {
     // Collected from the box: the box is the pickup point.
     const collected = parseCeskaPosta(edited('returned', item => {
       item.states.state = [...item.states.state.slice(0, 11),
-        { id: '91', date: '2026-02-06', text: 'Delivery of the consignment.', postoffice: 'Example Town Box Sample Street', publicAccess: 1 }];
+        { id: '91', date: '2026-02-06', text: 'Delivery of the consignment.', postoffice: 'Example Town Box Sample Street', postcode: '99906', publicAccess: 1 }];
     }), RETURNED);
-    expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: 'Example Town Box Sample Street' });
+    expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: 'Example Town Box Sample Street, 99906' });
   });
 
   it('reads the sender’s data alone as a registered item', async () => {
@@ -141,7 +143,7 @@ describe('Česká pošta tracking adapter', () => {
     expect(result.events!.slice(0, 3)).toEqual([
       { local_time: '2026-03-08', description: 'Z9', provider_code: 'Z9' },
       { local_time: '2026-03-07', description: 'The consignment left the register.', provider_code: '88' },
-      { local_time: '2026-03-06', description: 'Delivery of the consignment.', provider_code: '91', location: 'Example Town', stage: 'delivered', stage_source: 'carrier_map' },
+      { local_time: '2026-03-06', description: 'Delivery of the consignment.', provider_code: '91', location: 'Example Town, 99902', stage: 'delivered', stage_source: 'carrier_map' },
     ]);
     expect(result.events!.filter(event => event.provider_code === '91')).toHaveLength(1);
     const lower = parseCeskaPosta(edited('collected', item => {

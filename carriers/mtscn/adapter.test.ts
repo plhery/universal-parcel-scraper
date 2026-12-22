@@ -85,29 +85,28 @@ describe('Meiteshun Logistics tracking adapter', () => {
     expect(parseMtscnTrack(fixture('track'), REFERENCE, READ_AT)!.canonical_tracking_number).toBe(NUMBER);
   });
 
-  it('keeps the recipient’s town from the destination rows, never the postcode or the name', () => {
+  it('keeps the recipient’s town and postcode from the destination rows', () => {
     const result = parseMtscnTrack(asWritten(fixture('track')), NUMBER, AFTER)!;
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: '2026-03-27T21:51:15+08:00' });
     expect(result.events!.slice(0, 3)).toEqual([
-      { time: '2026-03-27T21:51:15+08:00', description: 'Delivered', location: 'Sampletown', stage: 'delivered', stage_source: 'carrier_map', written_at: '2026-03-27T21:51:15+08:00' },
-      { time: '2026-03-25T14:22:41+08:00', description: 'package is on the way', location: 'Sampletown, US', stage: 'in_transit', stage_source: 'carrier_map', written_at: '2026-03-25T14:22:41+08:00' },
+      { time: '2026-03-27T21:51:15+08:00', description: 'Delivered', location: 'Sampletown, 99999-0000', stage: 'delivered', stage_source: 'carrier_map', written_at: '2026-03-27T21:51:15+08:00' },
+      { time: '2026-03-25T14:22:41+08:00', description: 'package is on the way', location: 'Sampletown, 99999-0000, US', stage: 'in_transit', stage_source: 'carrier_map', written_at: '2026-03-25T14:22:41+08:00' },
       {
-        time: '2026-03-22T14:36:40+08:00', description: 'Arrive at the sorting and distribution center', location: 'Sampletown, US',
+        time: '2026-03-22T14:36:40+08:00', description: 'Arrive at the sorting and distribution center', location: 'Sampletown, 99999-0000, US',
         stage: 'in_transit', stage_source: 'carrier_map', written_at: '2026-03-22T14:36:40+08:00',
       },
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/99999|0000|Synthetic Recipient/);
   });
 
   it('splits only a place it can read, and leaves other text whole', () => {
     expect(splitMtscnRow('Hong Kong,Leaving the terminal, the airline will take off', '')).toEqual({ content: 'Leaving the terminal, the airline will take off', location: 'Hong Kong' });
     expect(splitMtscnRow('GB,Arriving at the mail processing centerENG', '')).toEqual({ content: 'Arriving at the mail processing center', location: 'ENG, GB' });
-    expect(splitMtscnRow('GB,Delivered Sampletown,AB1 2CD', '')).toEqual({ content: 'Delivered', location: 'Sampletown, GB' });
+    expect(splitMtscnRow('GB,Delivered Sampletown,AB1 2CD', '')).toEqual({ content: 'Delivered', location: 'Sampletown, AB1 2CD, GB' });
     expect(splitMtscnRow('Not Delivered', '')).toEqual({ content: 'Not Delivered', location: '' });
     expect(splitMtscnRow('Delivered to a neighbour', '')).toEqual({ content: 'Delivered to a neighbour', location: '' });
-    // A wording the script did not have: its country code, without the postcode.
-    expect(splitMtscnRow('US,Returned to sender Sampletown,99999', '')).toEqual({ content: 'Returned to sender Sampletown', location: 'US' });
+    // A wording the script did not have: its country code and the postcode.
+    expect(splitMtscnRow('US,Returned to sender Sampletown,99999', '')).toEqual({ content: 'Returned to sender Sampletown', location: '99999, US' });
     expect(splitMtscnRow('Returned, address unknown', '')).toEqual({ content: 'Returned, address unknown', location: '' });
   });
 
@@ -115,7 +114,7 @@ describe('Meiteshun Logistics tracking adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(json(fixture('no-track'))).mockResolvedValueOnce(html(page('page')));
     const result = await adapter(environment(fetcher)).track({ number: REFERENCE });
     expect(result).toMatchObject({ canonical_tracking_number: NUMBER, destination_country: 'US' });
-    expect(JSON.stringify(result)).not.toContain('Synthetic Recipient');
+    expect(result.receiver_name).toBe('Synthetic Recipient');
     expect(fetcher.mock.calls.map(([url, init]) => [String(url), init?.method])).toEqual([
       [`${MTSCN_ORIGIN}/selectTrack.htm?documentCode=${REFERENCE}`, 'GET'],
       [`${MTSCN_ORIGIN}/trackIndex.htm`, 'POST'],

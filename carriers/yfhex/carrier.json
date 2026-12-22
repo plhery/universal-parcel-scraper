@@ -50,11 +50,11 @@
       "history",
       "location",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "courier_name",
+      "signatory"
     ],
     "discarded": [
-      "courier",
-      "signatory",
       "related_tracking_numbers"
     ],
     "unavailable": []

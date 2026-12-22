@@ -39,18 +39,18 @@ No key, session or browser is needed.
   for unsuccessful deliveries. The delivered group also holds the COD payment to the
   seller, so it settles nothing.
 - The contact-recipient scan is the delivery officer's call, and the COD payment to the
-  seller follows the delivery. Both keep the stage before them. The call's detail masks
-  the recipient's phone number, so only its label is read, and the payment's office is
-  not a location.
+  seller follows the delivery. Both keep the stage before them. The call keeps the service's
+  words, which mask the recipient's phone number, and the payment's office is not a location.
 - `delivered_at` is the newest final delivery to the addressee, never a later call or
   payment.
 - `statusMap` in [status.ts](status.ts) answers the app's review queue by scan code. It
   leaves the call and the COD payment without a stage on purpose; a final delivery, a
   utility row and other codes depend on the rest of the scan, so it does not answer them.
 - The addressee's name is read into `receiver_name`, and the name a final delivery to the
-  addressee records into `signed_by`. The recipient's relation and phone, the signature
-  and photo, the delivery officer, the office phone, the GPS point and staff identifiers
-  are not read. The signature and location endpoints are not called.
+  addressee records into `signed_by`, with the taker's relation in brackets. The scan that
+  takes the item out for delivery adds the delivery officer's name and phone in brackets.
+  The recipient's phone, the signature and photo, the office phone, the GPS point and staff
+  identifiers are not read. The signature and location endpoints are not called.
 
 ## Mobile app and other routes
 

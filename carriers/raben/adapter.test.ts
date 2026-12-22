@@ -64,10 +64,10 @@ describe('Raben tracking adapter', () => {
   it('reads a delivery newest first, as instants in each country’s zone, with the page’s captions and codes', () => {
     const result = parseRaben(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'delivered', last_update: '2026-05-20T09:15:00+02:00', delivered_at: '2026-05-20T09:15:00+02:00',
+      last_status_text: 'delivered (Synthetic remark naming Erika Beispiel)', last_update: '2026-05-20T09:15:00+02:00', delivered_at: '2026-05-20T09:15:00+02:00',
       expected_delivery: null, weight_kg: 412.5 });
     expect(result.events!.map(event => [event.time, event.location, event.description, event.provider_code, event.stage])).toEqual([
-      ['2026-05-20T09:15:00+02:00', 'Beispielhof, AT', 'delivered', 'E03', 'delivered'],
+      ['2026-05-20T09:15:00+02:00', 'Beispielhof, AT', 'delivered (Synthetic remark naming Erika Beispiel)', 'E03', 'delivered'],
       // Of two rows at the same instant, the page lists the one with the higher sequence first.
       ['2026-05-20T06:02:00+02:00', 'Beispielhof, AT', 'in delivery', 'E05', 'out_for_delivery'],
       ['2026-05-20T06:02:00+02:00', 'Beispielhof, AT', 'loaded', 'E08', 'in_transit'],
@@ -77,9 +77,22 @@ describe('Raben tracking adapter', () => {
       ['2026-05-17T16:00:00+02:00', 'Musterstadt, DE', 'shipment parameters updated', 'E67', undefined],
       ['2026-05-17T09:30:00Z', undefined, 'registered in the system', 'E21', 'registered'],
     ]);
-    // Remarks, the customer-service depot, its phone numbers, colli and volume are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/Erika|Remark|Depot|Sample Unit|\+0000|1\.8|"colli"/i);
+    // The customer-service depot, its phone numbers, colli and volume are not kept.
+    expect(JSON.stringify(result)).not.toMatch(/Depot|Sample Unit|\+0000|1\.8|"colli"/i);
     expect(result).not.toHaveProperty('summary_only');
+  });
+
+  it('takes no stage from a remark on a row that moves nothing', () => {
+    const remark = (value: string) => edited('delivered', payload => {
+      const row = payload.objects.find(object => payload.changes[object.guid]?.DisplayShipmentStatus?.value === 'E67_shipment_parameters_updated')!;
+      payload.changes[row.guid]!.CustomerInfoDescription = { value };
+    });
+    const row = (value: string) => parseRaben(remark(value), DELIVERED).events!.find(event => event.provider_code === 'E67')!;
+    expect(row('Example gate')).toMatchObject({ description: 'shipment parameters updated (Example gate)' });
+    expect(row('Example gate').stage).toBeUndefined();
+    expect(row('Delivered to neighbour')).toMatchObject({ description: 'shipment parameters updated',
+      original_description: 'shipment parameters updated (Delivered to neighbour)' });
+    expect(row('Delivered to neighbour').stage).toBeUndefined();
   });
 
   it('reads a shipment on its way, with the planned delivery day', async () => {
@@ -128,7 +141,7 @@ describe('Raben tracking adapter', () => {
       loaded!.TimeStamp = { value: Date.UTC(2026, 4, 19) };
     }), DELIVERED);
     expect(midnight.events!.slice(0, 2)).toEqual([
-      { local_time: '2026-05-21', location: 'Beispielhof, IT', description: 'delivered', provider_code: 'E03', stage: 'delivered', stage_source: 'carrier_map' },
+      { local_time: '2026-05-21', location: 'Beispielhof, IT', description: 'delivered (Synthetic remark naming Erika Beispiel)', provider_code: 'E03', stage: 'delivered', stage_source: 'carrier_map' },
       expect.objectContaining({ local_time: '2026-05-21', provider_code: 'E05' }),
     ]);
     expect(midnight.events!.slice(0, 2).some(event => 'time' in event)).toBe(false);

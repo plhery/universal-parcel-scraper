@@ -102,9 +102,9 @@ describe('HayPost tracking adapter', () => {
       ['2026-11-16T08:49:00', '2026-11-16T09:00:00', '2026-11-16T17:10:00'].forEach((clock, at) => { rows[at]!.eventDate = clock; });
     }), IN_TRANSIT);
     expect(result.events!.map(event => [event.time ?? event.local_time, event.location, event.description])).toEqual([
-      ['2026-11-16T17:10:00+04:00', 'Russian Federation', 'Send item abroad (EDI-received)'],
-      ['2026-11-16T09:00:00', 'Russian Federation', 'Insert item into bag (Otb)'],
-      ['2026-11-16T08:49:00', 'Russian Federation', 'Receive item at office of exchange (Otb)'],
+      ['2026-11-16T17:10:00+04:00', '100000, Russian Federation', 'Send item abroad (EDI-received)'],
+      ['2026-11-16T09:00:00', '100000, Russian Federation', 'Insert item into bag (Otb)'],
+      ['2026-11-16T08:49:00', '100000, Russian Federation', 'Receive item at office of exchange (Otb)'],
     ]);
     expect(result).toMatchObject({ last_update: '2026-11-16T17:10:00+04:00', status: 'in_transit' });
     expect(result).not.toHaveProperty('last_update_local');
@@ -126,7 +126,7 @@ describe('HayPost tracking adapter', () => {
     expect(at('2026-05-19T21:40:00+04:00')[0]).toEqual(['2026-05-19T21:37:25+04:00', 'Send item abroad (EDI-received)']);
   });
 
-  it('reads a missed delivery, unknown wordings and places, and keeps only the reason from a row’s extra information', () => {
+  it('reads a missed delivery, unknown wordings and places, and adds a row’s extra information to its event', () => {
     const missed = parseHaypost(edited('inbound-delivered', (_reply, rows) => { rows.pop(); }), INBOUND);
     expect(missed).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: NOTICE,
       last_update: '2026-08-18T10:02:13+04:00', destination_country: 'AM' });
@@ -136,21 +136,21 @@ describe('HayPost tracking adapter', () => {
       rows.at(-1)!.extraInformation = 'Reason : Refused';
     }), INBOUND);
     expect(reasonOnly.last_status_text).toBe('The notification was sent to the customer: Refused');
-    // Any other detail can name the person who took the item: it is not part of the history.
+    // Any other detail, such as who took the item, follows the event without its long numbers, and leaves the stage alone.
     const detail = parseHaypost(edited('inbound-delivered', (_reply, rows) => {
       rows.at(-1)!.extraInformation = 'Received by Sample Person, 000000';
     }), INBOUND);
-    expect(detail.last_status_text).toBe('Deliver item (Inb)');
-    expect(JSON.stringify(detail)).not.toMatch(/Sample Person|000000/);
+    expect(detail).toMatchObject({ last_status_text: 'Deliver item (Inb): Received by Sample Person', current_stage: 'delivered' });
+    expect(JSON.stringify(detail)).not.toMatch(/000000/);
     const unnamed = parseHaypost(edited('in-transit', (_reply, rows) => { rows.at(-1)!.event = 'Sample event'; }), IN_TRANSIT);
     expect(unnamed).toMatchObject({ last_status_text: 'Sample event', current_stage: 'in_transit' });
     expect(unnamed.events![0]).not.toHaveProperty('stage');
-    // An office's postcode is dropped; a country named twice is named once.
+    // An office's postcode ends its place; a country named twice is named once.
     const places = parseHaypost(edited('in-transit', (_reply, rows) => {
       rows.at(-1)!.location = 'YEREVAN 0000';
       rows.at(-2)!.location = 'ARMENIA';
     }), IN_TRANSIT);
-    expect(places.events!.slice(0, 2).map(event => event.location)).toEqual(['YEREVAN, Armenia', 'Armenia']);
+    expect(places.events!.slice(0, 2).map(event => event.location)).toEqual(['YEREVAN, Armenia, 0000', 'Armenia']);
     // A scan in no country, or in one nobody can read, keeps its wall clock and settles no destination.
     const nowhere = parseHaypost(edited('in-transit', (_reply, rows) => {
       rows.at(-1)!.country = '';

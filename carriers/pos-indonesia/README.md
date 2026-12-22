@@ -39,9 +39,9 @@ page needs a browser for its check.
   process at an office, the postman's run sheet or the delivery. The step gives the stage.
 - The wording is kept as the page writes it, with the staff member who scanned the item and, after a
   delivery, who took it; who took it is read from the newest delivered scan. Locations are the last office a
-  sentence names, without its postcode or office code.
+  sentence names and its postcode, without the letters of its office code.
 - Indonesia keeps three time zones and the page names none, so scan clocks stay local times.
-- The reply also names the sender, the recipient and their addresses, which the helper drops, and the
+- The reply also names the sender, the recipient and their addresses, masked, which the helper drops, and the
   product, which is the service name.
 
 ## Limitations

@@ -34,9 +34,9 @@ The endpoint's newest-first order is preserved, including scans without offsets.
 offset-less clocks remain local wall times; invalid dates retain their text on an undated event. Incomplete
 scan rows fail the lookup so older progress cannot appear current. Each
 scan uses its own regional status code; unfamiliar codes keep their wording for review.
-The parser reads short scan descriptions and city/state, the weight and the parcel's
-sides in OnTrac's unit, excluding recipient details, references, signatures and
-proof-of-delivery images. The hold code asking the recipient for address details or
+The parser reads short scan descriptions with their city, state and ZIP code, the weight and the
+parcel's sides in OnTrac's unit, the recipient's name and address, and the proof-of-delivery text as
+the signer of a delivered parcel. References and proof-of-delivery images are excluded. The hold code asking the recipient for address details or
 instructions is an exception; a delivery stopped for missing address details is a failed
 attempt. NFRP, an order transferred to another carrier, is in transit although OnTrac's page
 calls it delivered: the reply does not name the carrier that delivers it. Delays and misroutes,

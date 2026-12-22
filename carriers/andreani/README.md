@@ -36,9 +36,10 @@ lookup its tracking page makes.
 - A current milestone that ends the journey, such as `Entregado`, decides the stage. Otherwise
   the newest scan does.
 - The scan's branch is its location.
-- Phone and identity-card numbers are stripped from lines. The sender, the merchant's account,
-  the delivery round's driver and coordinates, the help texts and the remarks in the reply are
-  not kept.
+- A line keeps the names and phone numbers it gives; identity-card numbers are stripped. The
+  delivery address the reply gives for the round (`domicilioDestino`) is `receiver_address`.
+- The sender, the merchant's account, the round's driver and coordinates, the help texts and the
+  remarks in the reply are not kept.
 
 ## Limitations
 

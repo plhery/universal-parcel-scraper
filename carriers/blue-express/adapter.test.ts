@@ -64,7 +64,7 @@ describe('Blue Express HTTP adapter', () => {
       ['2026-03-10T09:38:15', null, 'Aviso de envío recibido', 'GE', 'registered'],
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !('time' in event))).toBe(true);
-    // Scans without a title, internal place codes and the point's street address are not kept.
+    // Scans without a title and internal place codes are not kept, and the point the sender used is no pickup point.
     expect(JSON.stringify(result)).not.toMatch(/"(?:TR|CS|RH|FI)"|RDES|PBB0001|Calle Ejemplo|Web/);
   });
 
@@ -79,6 +79,21 @@ describe('Blue Express HTTP adapter', () => {
     // With the new address the newest scan, the failed round is the parcel's stage.
     const waiting = parseBlueExpress(changed('in-transit', (_body, days) => { days.splice(0, 2); }), IN_TRANSIT);
     expect(waiting).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'Nueva dirección de entrega' });
+  });
+
+  it('names the point where the parcel waits, with its address, and keeps it once the parcel is collected', () => {
+    const waiting = scan('19-04-2026', 'DAO', '10:13:00', 'Disponible para retiro', 'Punto Blue Express Tienda Ejemplo');
+    waiting.events[0]!.displayLocationAddress = 'Calle Ejemplo 100 , Ciudad Destino , Ciudad Destino , Region Ejemplo , Cl';
+    const point = 'Punto Blue Express Tienda Ejemplo\nCalle Ejemplo 100, Ciudad Destino, Region Ejemplo';
+    expect(parseBlueExpress(changed('in-transit', (_body, days) => { days.unshift(waiting); }), IN_TRANSIT))
+      .toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: point });
+    expect(parseBlueExpress(changed('in-transit', (_body, days) => { days.unshift(scan('20-04-2026', 'DL', '12:00:00', 'Entregado'), waiting); }), IN_TRANSIT))
+      .toMatchObject({ current_stage: 'delivered', pickup_point: point });
+    // Out for delivery again, on its way back, or at a place with a town alone, it waits at no point.
+    for (const newer of [scan('20-04-2026', 'LD', '12:00:00', 'En reparto'), scan('20-04-2026', 'SQ', '12:00:00', 'En proceso devolución al remitente'),
+      scan('20-04-2026', 'DAO', '12:00:00', 'Disponible para retiro')]) {
+      expect(parseBlueExpress(changed('in-transit', (_body, days) => { days.unshift(newer, waiting); }), IN_TRANSIT)).not.toHaveProperty('pickup_point');
+    }
   });
 
   it('keeps a parcel on its way back to the sender until the sender has it', () => {

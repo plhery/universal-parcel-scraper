@@ -107,7 +107,7 @@ describe('Foshan Qianhe tracking adapter', () => {
         ['2026-05-21T23:40:44+08:00', 'Accepted at USPS Facility', 'EXAMPLE GA DISTRIBUTION CENTER', 'in_transit'],
         ['2026-05-21T10:40:43+08:00', 'Package departed from the warehouse', 'NY', 'in_transit'],
         ['2026-05-20T17:12:19+08:00', 'Package received and scanned at warehouse', 'NY', 'accepted'],
-        ['2026-05-20T15:12:00+08:00', 'Shipping Label Created', 'EXAMPLE TOWN, GA', 'registered'],
+        ['2026-05-20T15:12:00+08:00', 'Shipping Label Created', 'EXAMPLE TOWN, GA, 30000', 'registered'],
       ]);
       expect(result.events?.some((event) => event.local_time || event.time_zone)).toBe(false);
       // The custom track product's row stays a planned step, as on every line.

@@ -16,17 +16,45 @@ const absent = () => ({ success: true, status_code: 2, results: [{ tracking_refe
   errors: [{ code: 400002, message: 'Invalid parameter(s)', details: 'No data found for this Tracking Reference' }] }] });
 
 describe('NZ Post exact-reference projection', () => {
-  it('returns actual scans, UTC instants and depot names while excluding recipient fields', () => {
+  it('returns actual scans, UTC instants and depot names, and who signed', () => {
     const result = normalizeCarrierResult(parseNzPost(payload(), NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-01-06T12:00:00Z',
       delivered_at: '2026-01-06T12:00:00Z', expected_delivery: null });
     expect(result.events?.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'accepted', 'registered']);
-    expect(result.events?.[0]).toMatchObject({ location: 'Example Depot', description: 'Delivered', provider_code: '22' });
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|signed_by|seqref|run_name|source/);
+    expect(result.events?.[0]).toMatchObject({ location: 'Example Depot', description: 'Delivered (Signed for by JANE EXAMPLE)', provider_code: '22' });
+    expect(result.signed_by).toBe('JANE EXAMPLE');
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|seqref|run_name|source/);
     const declared = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     const evidence: Record<string, boolean> = { history: Boolean(result.events?.length),
       location: Boolean(result.events?.[0]?.location), delivered_at: Boolean(result.delivered_at) };
     for (const capability of declared.capabilities) expect(evidence[capability], capability).toBe(true);
+  });
+
+  it('says who signed, where a parcel was left and why it was not delivered', () => {
+    const last = (change: Record<string, unknown>) => {
+      const value = payload(); Object.assign(value.results[0].tracking_events.at(-1), { signed_by: null }, change);
+      return parseNzPost(value, NUMBER);
+    };
+    expect(last({}).signed_by).toBe('JANE EXAMPLE');
+    const left = last({ description: 'Left at the front door' });
+    expect(left).toMatchObject({ last_status_text: 'Delivered (Left at the front door)', current_stage: 'delivered' });
+    expect(left).not.toHaveProperty('signed_by');
+    for (const name of ['-', 'https://example.invalid/signature.png', 7]) {
+      expect(last({ description: 'Delivered', signed_by: { name } })).not.toHaveProperty('signed_by');
+    }
+    expect(last({ description: 'Delivered' }).last_status_text).toBe('Delivered');
+    const missed = last({ status: 'Delivery attempted - refer to card', edifact_code: '52', description: 'No one was home at Example Town' });
+    expect(missed).toMatchObject({ status: 'exception', last_status_text: 'Delivery attempted - refer to card (No one was home at Example Town)' });
+    expect(missed).not.toHaveProperty('signed_by');
+    // A movement's description adds nothing to its status.
+    expect(parseNzPost(payload(), NUMBER).events?.map(event => event.description).slice(1))
+      .toEqual(['With courier for delivery', 'Processed at depot', 'Collected from sender', 'Tracking number allocated to parcel']);
+    // The scan takes over the row stored under its short status.
+    const { matches } = sameInstantIdentityPolicy('nz-post', { supportsScanMatching: true })!;
+    const stored = { stage: 'delivered', description: 'Delivered', location: 'Example Depot', providerCode: '22' };
+    expect(matches!({ ...stored, description: 'Delivered (Left at the front door)' }, stored)).toBe(true);
+    expect(matches!({ ...stored, description: 'Delivered (Left at the front door)', location: 'Other Depot' }, stored)).toBe(false);
+    expect(matches!({ ...stored, description: 'Delivered (Left at the front door)', providerCode: '5022' }, stored)).toBe(false);
   });
 
   it('rejects unrelated, duplicated or expanded references and malformed envelopes', () => {
@@ -59,7 +87,7 @@ describe('NZ Post exact-reference projection', () => {
       const value = payload(); value.results[0].tracking_events.at(-1).date_time = clock;
       const result = parseNzPost(value, NUMBER);
       expect(result.status).toBe('delivered'); expect(result.last_update).toBeNull();
-      expect(result.events?.[0]!.description).toBe('Delivered');
+      expect(result.events?.[0]!.provider_code).toBe('22');
       expect(result.events?.[0]).not.toHaveProperty('time'); expect(result).not.toHaveProperty('delivered_at');
       if (clock) expect(result.events?.[0]).toMatchObject({ provider_time_text: clock });
     });
@@ -75,7 +103,7 @@ describe('NZ Post exact-reference projection', () => {
     const duplicate = payload(); duplicate.results[0].tracking_events.push({ ...duplicate.results[0].tracking_events.at(-1), seqref: 'another' });
     expect(parseNzPost(duplicate, NUMBER).events).toHaveLength(5);
     const tie = payload(); tie.results[0].tracking_events.at(-1).date_time = tie.results[0].tracking_events.at(-2).date_time;
-    expect(parseNzPost(tie, NUMBER).events?.[0]!.description).toBe('Delivered');
+    expect(parseNzPost(tie, NUMBER).events?.[0]!.provider_code).toBe('22');
   });
 
   it('takes back the Auckland clock NZ Post reads a scan abroad on, after the item leaves New Zealand', () => {

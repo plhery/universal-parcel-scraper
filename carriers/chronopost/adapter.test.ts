@@ -16,6 +16,7 @@ import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
 import { sameInstantIdentityPolicy } from '../../app.js';
 import { adapter, ChronopostTracker } from './adapter.js';
+import { chronopostWorded } from './language.js';
 import { normalizeChronopostNumber, parseChronopostTrackingXml } from './parser.js';
 import { chronopostRelayedScan, chronopostStage, statusMap } from './status.js';
 
@@ -70,7 +71,27 @@ describe('Chronopost direct tracking', () => {
     expect(result.events?.[1]).toMatchObject({ location: 'EXAMPLE DEPOT - DE (depot 0001)', time: '2026-01-04T18:09:18+01:00' });
     expect(result.events?.[5]).toMatchObject({ location: 'EXAMPLE TOWN, FR', stage: 'accepted' });
     expect(result.events?.[6]).toMatchObject({ location: '', stage: 'registered' });
-    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC SHOP|EXAMPLE STREET|00000|Point de livraison|Média utilisé|Rang/);
+    // The address it is delivered at, and Chronopost's comments after its labels.
+    expect(result.receiver_address).toBe('SYNTHETIC SHOP\n1 EXAMPLE STREET\n00000 EXAMPLE CITY');
+    expect(result.events?.map(event => event.description).slice(2, 5)).toEqual([
+      "Colis en cours d'acheminement (Acheminé sur une liaison internationale)", "Colis en cours d'acheminement",
+      "Tri effectué dans l'agence de départ (Colis pris en charge par Chronopost, en cours d'acheminement)"]);
+    expect(JSON.stringify(result)).not.toMatch(/Point de livraison|Média utilisé|Rang/);
+  });
+
+  it('reads a scan with a comment after its label by the label, in either language, and lets it take over its row without one', () => {
+    const [plain, commented] = ["Colis en cours d'acheminement", "Colis en cours d'acheminement (Acheminé sur une liaison internationale)"];
+    expect(statusMap.stage('O', normalizeStatusWording(commented))).toBe('in_transit');
+    expect(statusMap.stage('O', normalizeStatusWording('Outbound linehaul scan (Acheminé sur une liaison internationale)'))).toBe('in_transit');
+    expect(statusMap.stage('S', normalizeStatusWording('Colis bloqué : documents manquants (facture ou documents douaniers) (Synthetic comment)'))).toBe('exception');
+    expect(statusMap.gapNote?.('CL', normalizeStatusWording('Instruction de livraison reçue (Synthetic comment)'))).toBeTruthy();
+    const worded = chronopostWorded(parseChronopostTrackingXml(fixture, number), 'en');
+    expect(worded.events?.[2]?.description).toBe('Outbound linehaul scan (Acheminé sur une liaison internationale)');
+    const matches = sameInstantIdentityPolicy('chronopost', { supportsScanMatching: true })!.matches!;
+    const stored = { stage: 'in_transit', description: plain, location: 'EXAMPLE HUB', providerCode: 'O' };
+    expect(matches({ ...stored, description: commented }, stored)).toBe(true);
+    expect(matches({ ...stored, description: commented }, { ...stored, description: 'Outbound linehaul scan' })).toBe(true);
+    expect(matches({ ...stored, description: commented }, { ...stored, providerCode: 'TS' })).toBe(false);
   });
 
   it("reads a delivery partner's missed rounds as attempts by their reason, and its postponement as a delay", () => {
@@ -465,7 +486,7 @@ describe('Chronopost direct tracking', () => {
     expect(back.delivered_at).toBeUndefined();
     expect(back.events?.map(event => [event.provider_code, event.stage])).toEqual([
       ['D', 'returned'], ['TA', 'out_for_delivery'], ['SD', 'in_transit'], ['SC', 'in_transit'], ['R', 'exception'], ['SJ', 'in_transit']]);
-    expect(JSON.stringify(back)).not.toContain('Synthetic reason');
+    expect(back.events?.find(event => event.provider_code === 'R')?.description).toBe('Colis en retour expéditeur (Synthetic reason)');
     // Without the return, the same delivery is the recipient's.
     expect(parseChronopostTrackingXml(history(customs, sorted, depot, round, delivered), number)).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', delivered_at: '2026-04-23T09:01:00+02:00' });
@@ -530,6 +551,8 @@ describe('Chronopost direct tracking', () => {
         'Colis mis à disposition au point de retrait', infos)), number);
       expect(result).toMatchObject({ current_stage: 'ready_for_pickup' });
       expect(result.pickup_point).toBeUndefined();
+      // Without a word on how it is collected, the delivery point is the recipient's address.
+      expect(result.receiver_address).toBe('Type de retrait' in infos ? undefined : 'EXAMPLE RELAY\n1 EXAMPLE STREET\n00000 EXAMPLE CITY');
     }
   });
 
@@ -1074,8 +1097,8 @@ describe('Chronopost direct tracking', () => {
       carrier: 'dpd-de', number: '12340678901235R', confirmed: known }, attempts: [
       { source: 'chronopost', kind: 'ok' }, { source: 'dpd-de', kind: known ? 'ok' : 'not_found' },
     ] });
-    // The hub's second forwarding scan, five minutes after the first, is one step with it.
-    expect(response.result.events).toHaveLength(6);
+    // The hub's second forwarding scan, five minutes after the first, says more in its comment and stays.
+    expect(response.result.events).toHaveLength(7);
     expect(Boolean(response.handoff?.result)).toBe(known);
     expect(partner).toHaveBeenCalledWith({ number: '12340678901235R' },
       expect.objectContaining({ signal: expect.any(AbortSignal), budgetMs: expect.any(Number) }));

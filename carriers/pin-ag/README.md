@@ -34,7 +34,8 @@ tracking page calls.
 - The page shows each stamp in UTC, so the clock it shows is the one stored: Berlin's wall clock,
   labelled UTC. The adapter keeps it as a local time without an offset.
 - Each status also carries the recipient's name and address, which the adapter reads from the
-  newest, and the depot's address and the sender's customer number, which it does not. The page
+  newest, and the depot's address, which is the pickup point of an item that waits there. The
+  sender's customer number is not read. The page
   reveals where an item was left once the recipient types their postcode; the adapter does not
   ask for it.
 

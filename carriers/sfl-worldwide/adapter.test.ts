@@ -36,3 +36,15 @@ it('recognizes the public tracker’s exact absent response', async () => {
   await expect(adapter({ ...config, fetcher }).track({ number: '101038384' }))
     .rejects.toMatchObject({ kind: 'not_found' });
 });
+
+it('keeps a movement that names who signed and leaves out one that holds a PIN', async () => {
+  const commented = async (comment: string) => {
+    const reply = structuredClone(delivered);
+    const [shipment] = reply.user.resultPass[0]!.spgetshipmentbytracking.data;
+    shipment!.trackingdetails.push({ ActualDate: '2025-09-22T11:05:00', Comments: comment });
+    return adapter({ ...config, fetcher: vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(reply)) }).track({ number });
+  };
+  expect((await commented('Delivered, signed by Example Person')).events?.[0])
+    .toMatchObject({ description: 'Delivered, signed by Example Person', local_time: '2025-09-22T11:05:00', stage: 'delivered' });
+  expect(JSON.stringify(await commented('Delivered, PIN 1234'))).not.toContain('1234');
+});

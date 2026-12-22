@@ -14,7 +14,8 @@ const TOKEN = 'CfDJ8SYNTHETICTOKENaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 const ANTIFORGERY = '.AspNetCore.Antiforgery.SyntheticKey';
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 const environment = (fetcher: typeof fetch) => ({ fetcher, trawl: null, browserExecutablePath: null, recorder: NOOP_RECORDER, env: {} });
-const PRIVATE = /ÖR\*\*|AL\*\*|GÖ\*\*|ÖRNEK MAH|0000 000|tel:|maps\.example|ORNEKSIPARIS|ÖRNEK TİCARET|ÖRNEKİL|900000000099|Teslim Alan|Desi|Peşin/;
+// The sender's details, links, the order number, the parcel's size and the payment.
+const PRIVATE = /GÖ\*\*|tel:|maps\.example|ORNEKSIPARIS|ÖRNEK TİCARET|900000000099|Desi|Peşin/;
 
 /** The page with its rows changed: `edit` gets each scan row and the page. */
 function edited(name: string, edit: ($: ReturnType<typeof load>) => void): string {
@@ -27,22 +28,26 @@ const formPage = (cookies: string[] = [`${ANTIFORGERY}=syntheticCookie_1; path=/
   'TS01abcdef=syntheticEdge; Path=/']) => new Response(fixture('form'), { headers: cookies.map(cookie => ['set-cookie', cookie] as [string, string]) });
 
 describe('DHL eCommerce Türkiye shipment page', () => {
-  it('reads dated scans newest first, with branches and failure reasons but no private detail', () => {
+  it('reads dated scans newest first, with branches, failure reasons and who took the parcel', () => {
     const result = normalizeCarrierResult(parseMngKargo(fixture('delivered'), NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Teslim Edildi', last_update: null, last_update_local: '2026-01-08', expected_delivery: null });
-    expect(result.events?.map(event => [event.local_time, event.stage, event.location ?? null, event.description?.slice(0, 40)])).toEqual([
+      last_status_text: 'Teslim Edildi', last_update: null, last_update_local: '2026-01-08', expected_delivery: null,
+      receiver_name: 'ÖR** AL**', signed_by: 'ÖR** AL**' });
+    expect(result).not.toHaveProperty('pickup_point');
+    expect(result.events?.map(event => [event.local_time, event.stage, event.location ?? null, event.description?.slice(0, 45)])).toEqual([
       ['2026-01-08', 'delivered', 'ÖRNEKKÖY', 'Teslim Edildi'],
-      ['2026-01-08', 'out_for_delivery', null, 'Gönderi Dağıtımda'],
+      ['2026-01-08', 'out_for_delivery', null, 'Gönderi Dağıtımda (Kurye: 0000 000 00 00)'],
       ['2026-01-07', 'failed_attempt', 'ÖRNEKKÖY', 'Teslim Edilemedi: Devir'],
-      ['2026-01-07', 'failed_attempt', 'ÖRNEKKÖY', 'Teslimat Denemesi Başarısız: 07.01.2026 '],
-      ['2026-01-07', 'out_for_delivery', null, 'Gönderi Dağıtımda'],
+      ['2026-01-07', 'failed_attempt', 'ÖRNEKKÖY', 'Teslimat Denemesi Başarısız: 07.01.2026 tarih'],
+      ['2026-01-07', 'out_for_delivery', null, 'Gönderi Dağıtımda (Kurye: 0000 000 00 00)'],
       ['2026-01-06', 'in_transit', 'ÖRNEKKÖY', 'Gönderi Teslimat Şubesinde'],
       ['2026-01-06', 'in_transit', null, 'Transfer Aşamasında'],
       ['2026-01-05', 'in_transit', null, 'Transfer Aşamasında'],
       ['2026-01-05', 'accepted', 'KAYNAKKÖY', 'Gönderi Hazırlanıyor'],
     ]);
-    // The reason names where the parcel waits; the courier line and the branch's contact details are not read.
+    expect(result.events?.[1]?.original_description).toContain('kuryemiz, 0000 000 00 00 numaralı telefon');
+    expect(statusMap.stage(null, 'gönderi dağıtımda (kurye: 0000 000 00 00)')).toBe('out_for_delivery');
+    // The reason names where the parcel waits.
     expect(result.events?.[3]?.description).toBe('Teslimat Denemesi Başarısız: 07.01.2026 tarihinde adresinizde sizi bulamadığımız için '
       + 'gönderinizi teslim edemedik. Gönderinizi 09.01.2026 00:00:00 tarihine kadar ÖRNEKKÖY birimimizden teslim alabilirsiniz. '
       + 'Belirtilen tarihe kadar teslim alınmayan gönderiler, göndericisine iade edilmektedir.');
@@ -87,17 +92,23 @@ describe('DHL eCommerce Türkiye shipment page', () => {
     expect(parseMngKargo(unreadable, NUMBER)).toMatchObject({ expected_delivery: null });
   });
 
-  it('drops reasons that hold anything but text and branch names', () => {
+  it('gives the branch a failed delivery sends the recipient to as the pickup point', () => {
+    const failed = edited('delivered', $ => { $('.rightBox > ul > li').slice(0, 3).remove(); });
+    expect(parseMngKargo(failed, NUMBER)).toMatchObject({ current_stage: 'failed_attempt',
+      pickup_point: 'ÖRNEKKÖY\nÖRNEK MAH. 1. SOK. NO: 1/A MERKEZ / ÖRNEKİL' });
+    expect(parseMngKargo(failed, NUMBER)).not.toHaveProperty('signed_by');
+  });
+
+  it('keeps a failed delivery’s reason whole', () => {
     const page = (sentence: string) => edited('delivered', $ => {
       $('.rightBox > ul > li').slice(0, 2).remove();
       $('.rightBox > ul > li').first().children('.right').children('.title').first().html(sentence);
     });
     const description = (sentence: string) => parseMngKargo(page(sentence), NUMBER).events?.[0]?.description;
     expect(description('Adres <br> hatalı')).toBe('Teslim Edilemedi: Adres hatalı');
-    expect(description('Alıcı <b>ÖR** AL**</b> adreste yok')).toBe('Teslim Edilemedi');
-    expect(description('<a href="tel:+900000000000">0000 000 00 00</a> arayınız')).toBe('Teslim Edilemedi');
-    expect(description('Kurye 0000 000 00 00 numaralı telefondan aradı')).toBe('Teslim Edilemedi');
-    expect(description('Teslim Alan, <b>ÖR** AL**</b>')).toBe('Teslim Edilemedi');
+    expect(description('Alıcı <b>ÖR** AL**</b> adreste yok')).toBe('Teslim Edilemedi: Alıcı ÖR** AL** adreste yok');
+    expect(description('<a href="tel:+900000000000">0000 000 00 00</a> arayınız')).toBe('Teslim Edilemedi: 0000 000 00 00 arayınız');
+    expect(description('Kurye 0000 000 00 00 numaralı telefondan aradı')).toBe('Teslim Edilemedi: Kurye 0000 000 00 00 numaralı telefondan aradı');
     expect(description('')).toBe('Teslim Edilemedi');
     // Any reason after a failed delivery's label is still a failed delivery.
     expect(parseMngKargo(page('Adres hatalı'), NUMBER)).toMatchObject({ current_stage: 'failed_attempt' });

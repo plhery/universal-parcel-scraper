@@ -27,11 +27,13 @@ The adapter reads its tracker's own lookup for numbers of MS, fourteen digits an
   clocks read as their town's: a delivery round would otherwise go out late at night. So every
   scan keeps its wall clock, and a consumer dates it by its place.
 - The delivering network's scans leave the place empty and follow the wording with the town and
-  ZIP Code, past a run of spaces: two before a town and ZIP Code, three or more otherwise. The town becomes the place, with the state the ZIP Code is in
-  for a parcel to the United States; the ZIP Code itself is not kept.
+  ZIP Code, past a run of spaces: two before a town and ZIP Code, three or more otherwise. The
+  town becomes the place, with the ZIP Code after it, and between them the state the ZIP Code is
+  in for a parcel to the United States.
 - Scans are English wording with the tracker's own codes, which the delivering network's scans
   lack, so the stage comes from the wording: [statuses.json](statuses.json), then the shared rules.
-- The merchant's order reference, the proof-of-delivery link and the signatory are not read.
+- Who signed is `signed_by` once the parcel is delivered. The merchant's order reference and the
+  proof-of-delivery link are not read.
 - The site its listings give no longer serves the company: over HTTPS its certificate names another
   host, and over HTTP it sends the visitor to an unrelated sign-in page.
   [Zhongzhou Logistics'](../zhongzhou-logistics/README.md) site links the same tracker.

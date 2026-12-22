@@ -91,7 +91,7 @@ describe('SHENGTU tracking adapter', () => {
     ]);
   });
 
-  it('never lets the recipient, the shipper, the account, the reference or the signatory reach the result', () => {
+  it('names the recipient and who signed, and never the shipper, the account or the reference', () => {
     const reply = fixture('delivered');
     const [record] = reply[0].data;
     Object.assign(record, {
@@ -103,7 +103,8 @@ describe('SHENGTU tracking adapter', () => {
     for (const detail of record.trackDetails) Object.assign(detail, { track_signperson: 'Synthetic Signer', track_zippost: '00000' });
     const result = parseShengtuTrack(reply, NUMBER, READ_AT)!;
     expect(result.events).toHaveLength(17);
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic|SYNTH|WO1111|example\.invalid|00000/);
+    expect(result).toMatchObject({ receiver_name: 'Synthetic Recipient', receiver_address: '1 Synthetic Street, 00000', signed_by: 'Synthetic Signer' });
+    expect(JSON.stringify(result)).not.toMatch(/Synthetic Shipper|SYNTH|WO1111|example\.invalid/);
   });
 
   it('takes a bracketed place and drops the kind before an English wording', () => {

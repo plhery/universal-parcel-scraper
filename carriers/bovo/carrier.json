@@ -48,12 +48,12 @@
       "history",
       "delivery_partner",
       "delivery_tracking_number",
-      "signatory"
+      "signatory",
+      "recipient_name"
     ],
     "discarded": [
       "progress_rail",
-      "sender_name",
-      "recipient_name"
+      "sender_name"
     ],
     "unavailable": [
       "location",

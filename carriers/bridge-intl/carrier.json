@@ -52,11 +52,10 @@
       "history",
       "weight",
       "delivery_partner",
-      "delivery_tracking_number"
-    ],
-    "discarded": [
+      "delivery_tracking_number",
       "recipient_address"
     ],
+    "discarded": [],
     "unavailable": [
       "scan_times",
       "offset_timestamps",

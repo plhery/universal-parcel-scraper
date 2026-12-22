@@ -28,7 +28,7 @@ tracking page on bestfulfillpacket.com asks.
   under `OutForDelivery_Other`, from the hand-off to the delivery carrier on, so a scan there worded
   as an arrival, a departure or the partner's collection is in transit. The rows seen are in
   [`statuses.json`](statuses.json).
-- A United States place's trailing ZIP code is dropped from the location.
+- A United States place's trailing ZIP code is a part of its own in the location: `TOWN, ST, 00000`.
 - The last-mile carrier's number comes from the reply's `localNumber`, or else from the scan
   `Last Mile Tracking Number: …`, and is kept as the delivery number, including when the reply has no scans. The reply's summary status is
   not read; the scans decide.

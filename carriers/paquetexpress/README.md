@@ -47,9 +47,12 @@ canonical number.
   in [status.ts](status.ts); other codes go to the shared wording rules. A cancelled pickup request
   moves nothing, and the rows the tracker hides are dropped. A parcel the recipient collects at
   the branch waits for pickup once its destination branch receives it.
-- The wording names people: the user who made a web-services label after "POR", the sender a
-  driver collected from after "A", and whoever took the delivery after ", recibió". The adapter
-  cuts each wording before them, and cuts unmapped wording at the first such word or comma.
+- The wording names people. Whoever took the delivery, after ", recibió", stays in the scan's
+  words and is returned as `signed_by`. The user who made a web-services label, after "POR", and
+  the sender a driver collected from, after "A", are cut. Unmapped wording is cut at the first
+  such word or comma, so that a name does not decide its stage, and kept whole in
+  `original_description`.
+- The recipient's city, `ciudadDestino`, is returned as `receiver_address`.
 - The backend stores each scan on central Mexico's wall clock and returns it as an epoch stamp
   read at UTC-6, so stamps from before Mexico ended daylight saving time are an hour late. The
   adapter reads the stored clock in Mexico City's zone for the instant. The row's `hora` is the
@@ -58,9 +61,9 @@ canonical number.
 - The estimated day is shown until the parcel is out for delivery, or while it is out for delivery
   when the shipper asks the tracker to show it, as on the tracker. It is dropped once the parcel
   waits at its branch or is delivered, and once a later day's scan has come.
-- The rows also carry the shipper's reference and the recipient's city, and the page shows the
-  signature, the delivery receipt and the branches' addresses from other routes. None of them is
-  read; scans are placed in the scanning branch's town.
+- The rows also carry the shipper's reference, and the page shows the signature, the delivery
+  receipt and the branches' addresses from other routes. None of them is read; scans are placed in
+  the scanning branch's town.
 
 ## Limitations
 

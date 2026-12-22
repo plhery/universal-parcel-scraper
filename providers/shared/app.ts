@@ -1,7 +1,7 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
 import { matchesLocationEnrichment, matchesRereadLocation } from '../../core/catalog/locationIdentity.js';
 import { chinaPostEnglish, chinaPostLabelPlace } from '../../carriers/china-post/status.js';
-import { ytoRelayedWording } from '../../carriers/yto/wording.js';
+import { withoutYtoContacts, ytoRelayedWording } from '../../carriers/yto/wording.js';
 import { withoutCarrierNote } from '../../carriers/aliexpress/status.js';
 import { withoutChineseMobiles } from '../../core/result/phone.js';
 import { chronopostOfficeLabel } from '../seventeentrack/chronopost.js';
@@ -48,13 +48,15 @@ function matchesOwnPlace(incoming: SameInstantScan, stored: SameInstantScan): bo
 }
 
 /**
- * A YTO scan stored with the courier's name and phone or YTO's hotline, before
- * 17TRACK's copy left them out: the stored wording without them, at the same
- * location, with provider codes that agree.
+ * A YTO scan stored without the courier's name and phone, before 17TRACK's copy
+ * kept them, or with YTO's hotline, before the copy left it out: the wording of
+ * the one without what the other lacks, at the same location, with provider codes
+ * that agree.
  */
 function matchesYtoContacts(incoming: SameInstantScan, stored: SameInstantScan): boolean {
-  const wording = ytoRelayedWording(stored.description);
-  return wording !== '' && normalized(wording) !== normalized(stored.description) && normalized(wording) === normalized(incoming.description)
+  const said = normalized(incoming.description);
+  const held = normalized(stored.description);
+  return held !== '' && said !== held && (normalized(ytoRelayedWording(stored.description)) === said || normalized(withoutYtoContacts(incoming.description)) === held)
     && normalized(incoming.location) === normalized(stored.location)
     && (!incoming.providerCode || !stored.providerCode || incoming.providerCode === stored.providerCode);
 }

@@ -63,11 +63,11 @@
       "location",
       "eta",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "pickup_point"
     ],
     "discarded": [
-      "order_date",
-      "pickup_point"
+      "order_date"
     ],
     "unavailable": [
       "provider_code",

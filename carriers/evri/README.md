@@ -49,8 +49,8 @@ International first for a `C` in the sixth place.
   the portal's newest-first order; `events[].time` is omitted and `last_update`
   is null, so the host never reads them as UTC. Clocks aren't sorted across
   legs.
-- The Destination field ends with the recipient's country code after their town. Only
-  the code is read, as `destination_country`: the scans after the export's clearance,
+- The Destination field gives the recipient's town, then their country code. The field is
+  `receiver_address` and the code `destination_country`: the scans after the export's clearance,
   which name no place, are the destination's ("In customs", "At the local depot"), and
   the host dates them on its clock rather than the origin's.
 - Paack's scans are the exception. When the Carrier field names Paack, its
@@ -66,13 +66,15 @@ International first for a `C` in the sixth place.
 - A row's comment can state the delivery estimate, month first ("Estimated
   delivery date is: 10-30-2026"). The newest one is `expected_delivery` until
   the parcel is delivered or returned.
+- The courier's comment on a delivery, a missed one, a parcel to collect or a problem
+  follows the event in brackets: "Delivery Attempted (No answer at the door)". Other
+  comments only repeat their event.
 - Exact duplicate scans are removed; at most 100 are returned.
 
 ## Limitations
 
 - International only; domestic UK numbers use the Evri UK adapter.
-- Sender names, the destination's town and outbound links are never read, nor is
-  anything in a comment but a delivery estimate.
+- Sender names and outbound links are never read.
 
 ## Testing
 

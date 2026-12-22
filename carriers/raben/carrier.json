@@ -85,13 +85,13 @@
       "eta_window",
       "weight",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "remarks"
     ],
     "discarded": [
       "parcel_count",
       "volume",
       "progress_rail",
-      "remarks",
       "office_contact_details"
     ],
     "unavailable": [

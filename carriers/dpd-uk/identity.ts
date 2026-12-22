@@ -1,12 +1,12 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
-import { dpdUkWording, withoutDriverName } from './wording.js';
+import { dpdUkWording, withoutNames } from './wording.js';
 
 // DPD UK rewords a depot scan as the parcel moves on: it has arrived at the depot, it is there
 // ready for delivery, then it is at the depot. The three are one scan.
 const DEPOT = /^your parcel (?:has arrived at|is at) our depot(?: ready for delivery)?$/;
 
 function wording(scan: SameInstantScan): string {
-  const text = dpdUkWording(withoutDriverName(scan.description));
+  const text = dpdUkWording(withoutNames(scan.description));
   return DEPOT.test(text) ? 'your parcel is at our depot' : text;
 }
 
@@ -16,7 +16,7 @@ function sameScan(incoming: SameInstantScan, stored: SameInstantScan): boolean {
 }
 
 // The round's notice drops the hour it gave for the delivery once the round is over, a depot
-// scan is reworded, and earlier releases kept the driver's name a scan gives. The scan keeps its row.
+// scan is reworded, and a stored scan can lack the driver or the person its sentence names. The scan keeps its row.
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   sourceCarrierId: 'dpd-uk', storedSources: ['dpd-uk'], requireProviderCode: false, matchEachScan: true, matches: sameScan,
 };

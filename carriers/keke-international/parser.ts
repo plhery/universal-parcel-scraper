@@ -6,7 +6,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { countryCode } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
-import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56Text } from '../yypost/rtb56.js';
+import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56SignedBy, rtb56Text } from '../yypost/rtb56.js';
 import { kekeStage, statusMap } from './status.js';
 
 export const PROVIDER = 'Keke International';
@@ -60,8 +60,8 @@ function withoutCategories(rows: unknown[]): unknown[] {
  * parcel, with the scans newest first. The lookup finds a parcel by the line's waybill, by the
  * merchant's reference and by the delivering network's number; only the entry whose
  * `server_hawbcode` or `channel_hawbcode` is the whole number asked is read, and the merchant's
- * reference, the proof of delivery and whoever signed never are. A bare `null`, which another tenant
- * of the platform answers a request that names a referring page, proves nothing.
+ * reference and the proof of delivery never are. A bare `null`, which another tenant of the platform
+ * answers a request that names a referring page, proves nothing.
  */
 export function parseKeke(payload: unknown, raw: string): CarrierResult {
   const number = normalizeKekeNumber(raw);
@@ -88,6 +88,7 @@ export function parseKeke(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(waybill !== number ? { canonical_tracking_number: waybill } : {}),
     ...(country ? { destination_country: country } : {}),
+    ...rtb56SignedBy(item, events, stage),
     ...(partner ? { delivery_carrier: partner } : {}),
     ...(onward && onward !== number ? { delivery_tracking_number: onward } : {}),
     events,

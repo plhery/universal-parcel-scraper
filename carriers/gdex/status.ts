@@ -12,7 +12,8 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^out for delivery$/, 'out_for_delivery'],
   // Filed under "In Transit": the parcel goes out again.
   [/^(?:unsuccessful delivery|undelivered) due to\b/, 'failed_attempt'],
-  [/^delivered$/, 'delivered'],
+  // A delivery can name who took the parcel after its own word.
+  [/^delivered(?=$|\s*[,;:.\-–(]|\s+(?:to|by)\b)/, 'delivered'],
 ];
 
 /**

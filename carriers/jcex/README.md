@@ -65,9 +65,11 @@ Tracked through the lookup its tracking page makes.
   JCEX lists such a scan again to the minute in the second form, and the offset written there
   dates the copy where the state keeps it then, on its main clock or another of its own (East
   Tennessee's Eastern time), whatever offset the row carries, so a partner's label created after
-  JCEX's receipt in China is not read on China's clock. That place reads as its town, its state
-  and the US ("TOWN, ST, US"), without the postcode or the offset: a state alone such as `IL`
-  would name a country. A row whose place is a bare country code keeps that country's
+  JCEX's receipt in China is not read on China's clock. That place reads as its town, its state,
+  its postcode and the US ("TOWN, ST, POSTCODE, US"), without the offset: a state alone such as
+  `IL` would name a country, so a row filed under the United States at one is shown as `IL, US`
+  too. A postcode in any other place is a part of it too ("TOWN, ST,
+  POSTCODE"). A row whose place is a bare country code keeps that country's
   clock: JCEX files its Hong Kong hub's rows under the destination with the destination's
   offset. An offset the place does not keep at that time, and a place without one clock, keep
   the wall clock: Colissimo's rows come on France's clock with China's offset. A row filed
@@ -85,7 +87,7 @@ Tracked through the lookup its tracking page makes.
   that offset, at a state, a town or the country alone, is read on it whenever the reply is
   read. The partner's label, under the order data's code, comes on its state's clock with
   that offset and keeps its wall clock. The partner writes its places state first
-  ("ST,TOWN,POSTCODE"), read as "ST, TOWN" on that state's clock.
+  ("ST,TOWN,POSTCODE"), read on that state's clock.
 - On a parcel to the United States, JCEX can file a US partner's scan under its state's code
   read as a country ("TOWN,IN", Indiana, under India with India's offset, or "CA,TOWN,POSTCODE",
   California, under Canada), or under China at a place its other rows file under the US. Such a
@@ -101,14 +103,15 @@ Tracked through the lookup its tracking page makes.
   it. Their clocks are named in `written_ahead`, or, for an order with nothing else, in its
   error, so that a provider's copies of them are set aside as well, and the rows are kept as
   planned steps.
-- The recipient's province, city and postcode, the postcodes in the rows' places, the
-  shipment's reference and the delivery estimate are never read.
+- The recipient's city, province and postcode are the result's `receiver_address`. A partner's
+  field after a delivery's wording, "-track_signperson:", is left out of it and names who signed,
+  unless it only says "OK". The shipment's reference and the delivery estimate are never read.
 - Common scans JCEX words in Chinese, such as the collection, the export and import releases and
   the flight's departure, carry scan templates, so readers outside China get them in their language.
 
 ## Limitations
 
-- No delivery estimate, service, sender, recipient or proof of delivery.
+- No delivery estimate, service, sender, recipient's name or proof of delivery.
 - The delivering partner and its number are not named: the reply leaves them empty.
 - A copy listed without the scan it copies keeps the offset it carries, which can be the
   destination's on Beijing's wall clock. The app's scan-identity policy lets that scan take the

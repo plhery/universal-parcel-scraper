@@ -125,13 +125,18 @@ describe('Polonez bound guest history', () => {
     expect(() => parsePolonez(withRows(xml, Array.from({ length: 501 }, () => source)), NUMBER)).toThrow();
   });
 
-  it('keeps unfamiliar or private wording generic and omits mixed locations', () => {
+  it('keeps the words of an unfamiliar scan after a generic label, without a stage, and a place with a street number', () => {
     const body = xml.replace('The parcel has been delivered..', 'SYNTHETIC PERSON signed: +19995550143 sender@example.invalid')
       .replace('<City_EN>Czeladz</City_EN>', '<City_EN>19 Example Road</City_EN>');
     const result = parsePolonez(body, NUMBER);
-    expect(result.events!.some(event => event.description === 'Tracking update')).toBe(true);
+    const signed = result.events!.find(event => event.description!.startsWith('Tracking update'))!;
+    expect(signed.description).toMatch(/^Tracking update \(SYNTHETIC PERSON signed: \+19995550143/);
+    expect(signed.original_description).toMatch(/^SYNTHETIC PERSON signed: \+19995550143/);
+    expect(signed).not.toHaveProperty('stage');
+    expect(statusMapAnswer({ carrier: 'polonez', description: signed.description! })).toMatchObject({ kind: 'intentional_gap' });
+    expect(JSON.stringify(result)).not.toContain('example.invalid');
     expect(result.history_truncated).toBeUndefined();
-    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC PERSON|19995550143|example\.invalid|Example Road/);
+    expect(result.events!.some(event => event.location === '19 Example Road')).toBe(true);
   });
 });
 

@@ -44,8 +44,8 @@ its wall clock under the offset of Geis's servers. A clock is kept as an instant
 is the one the row's country keeps at that time; rows without a country, which include many
 partner and delivery scans, keep a local time. A partner's row can name its country before the
 town ("DE town"); the code is read as the country. Identical rows are dropped. The total weight is
-read; the progress rail, the category, the pieces and their references, and the name of the person
-who took delivery are not.
+read, and the summary's "Delivered to" row, who took delivery, is the signatory; the progress rail,
+the category, the pieces and their references are not read.
 
 ## Limitations
 

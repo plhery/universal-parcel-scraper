@@ -77,11 +77,11 @@ describe('SEKO HTTP adapter', () => {
     expect(result).not.toHaveProperty('summary_only');
   });
 
-  it('keeps the delivery without its proof-of-delivery records, the signer, the references or the postcodes', () => {
+  it('keeps the delivery with its signer and the recipient’s town, without its proof-of-delivery records, the references or the origin', () => {
     const result = parseSekoPage(page('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Status Changed to [Shipment Delivered]', last_update_local: '2026-03-16T13:42:00', expected_delivery: null,
-      service_name: 'SEKO 3-5 Day', destination_country: 'US' });
+      service_name: 'SEKO 3-5 Day', destination_country: 'US', receiver_address: 'Sample Town, ZZ 00001 US', signed_by: 'Sample Signer' });
     expect(result).not.toHaveProperty('expected_delivery_from');
     expect(result.events!.map((event) => [event.stage, event.description])).toEqual([
       ['delivered', 'Status Changed to [Shipment Delivered]'],
@@ -94,7 +94,9 @@ describe('SEKO HTTP adapter', () => {
       ['in_transit', 'Shipment in transit to Delivery Station.'],
       ['registered', 'Shipment information received'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Signer|Town|City)|SAMPLE|0000[01]\b|POD|11:42|150|Mar 16/i);
+    expect(JSON.stringify(result)).not.toMatch(/Sample City|SAMPLE-ORDER|00000\b|POD|11:42|150|Mar 16/i);
+    const unsigned = parseSekoPage(page('delivered').replace('Sample Signer', 'N/A'), DELIVERED);
+    expect(unsigned).not.toHaveProperty('signed_by');
   });
 
   it('reads the page SEKO serves for a public shipment', () => {
@@ -109,7 +111,8 @@ describe('SEKO HTTP adapter', () => {
       ['2025-12-13T01:29:00', 'in_transit'],
       ['2025-12-12T17:20:00', 'accepted'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Wolff|WALHALLA|SAN DIEGO|29691|92120|DOORS|331|12:06/i);
+    expect(result).toHaveProperty('signed_by', 'J EXAMPLE');
+    expect(JSON.stringify(result)).not.toMatch(/SAN DIEGO|92120|DOORS|331|12:06/i);
   });
 
   it('reads an expected day or window, and leaves out wording it does not know', () => {

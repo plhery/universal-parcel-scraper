@@ -50,12 +50,12 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory"
     ],
     "discarded": [
       "delivery_office",
       "delivered_at",
-      "signatory",
       "parcel_count",
       "weight",
       "references",

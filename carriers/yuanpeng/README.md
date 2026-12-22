@@ -23,7 +23,7 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   airport to customs (`CO_C_CR`), which are named as written ahead rather than kept as scans.
 - The rows copied from USPS are read as [Kun Express](../kun-express/README.md) reads its own
   copies: the place they lead with and USPS's explanation after an arrow are cut, a wording
-  that ends with another's at one clock and place counts once, ZIP codes go, and rows to the
+  that ends with another's at one clock and place counts once, and rows to the
   minute keep USPS's wall clock while the forwarder's rows, to the second, are on Beijing time.
 - A row names the USPS number as `Last Mile Tracking Number …`; the result gives it with USPS as
   the delivery carrier, as USPS's own rule claims it.

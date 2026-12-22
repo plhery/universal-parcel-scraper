@@ -32,10 +32,9 @@ Asian networks. `spx-ph` and `spx-br` cover the Philippine and Brazilian network
   import clearance, the arrival at the last-mile hub and a return's way back are kept: no row
   the page shows stands for them, and a return's first shown row comes days after the parcel
   turned back.
-- Scans at SPX's hubs and sorting centres keep the place and coordinates the reply gives. The
-  line-haul end names the place the truck left, so it keeps none, nor do drop-offs, pickups,
-  deliveries and the final return, which can name the seller's or the recipient's area.
-  Facility addresses are not kept.
+- Scans keep the place the reply gives, except the line-haul end, which names the place the truck
+  left. Only scans at SPX's hubs and sorting centres keep its coordinates: a drop-off's, a
+  pickup's or a delivery's are a person's. Facility addresses are not kept.
 - Tracking codes give the stages. A failed pickup leaves the parcel registered, assigning a
   driver is still in transit, every leg of a return is returned, and a stalled return is an
   exception.

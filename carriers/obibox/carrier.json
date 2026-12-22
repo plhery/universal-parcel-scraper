@@ -59,12 +59,13 @@
       "offset_timestamps",
       "eta",
       "eta_window",
-      "sender_name"
+      "sender_name",
+      "location",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
-      "location",
       "customer_reference",
-      "recipient_address",
       "coordinates",
       "delivery_instructions",
       "proof_of_delivery"

@@ -31,9 +31,8 @@ points. Tracked through the lookup its tracking page makes.
   compensations and operational incidents, move nothing, so they give no stage. The same goes
   for a reactivation, which only reopens the record, and for a pick-up whose label does not say
   who picked the parcel up.
-- The courier's status can carry the courier's position, which can be the recipient's door, so
-  it is not kept. The destination city, the shipper's reference and the progress are not kept
-  either.
+- The destination city is the result's `receiver_address`. The courier's position, the shipper's
+  reference and the progress are not kept.
 - The reply's estimated delivery date lies a few days after the lookup even for a parcel
   returned long ago, so it is not read.
 

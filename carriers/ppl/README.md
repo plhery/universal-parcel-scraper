@@ -29,8 +29,8 @@ the maintainer's approval. A rejected key is a challenge.
   nothing and are intentional gaps in the `statusMap`; unknown codes keep the stage before them.
 - From a return scan on, the parcel travels back to its sender, so a later delivery leaves it
   returned.
-- The pickup point is named only while the parcel waits there, or once it was collected there.
-  Its name only: the reply's address, hours and position are not kept.
+- The pickup point is given only while the parcel waits there, or once it was collected there:
+  its name, address and PPL's note on how to find it. The reply's hours and position are not kept.
 - The expected day is kept only while the page itself shows it and the parcel is still on its
   way, and is dropped when it falls before the latest scan.
 - Scan clocks carry their UTC offset. A clock without one stays unresolved text.

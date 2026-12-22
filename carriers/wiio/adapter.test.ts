@@ -42,7 +42,7 @@ describe('Wiio tracking adapter', () => {
     expect(adapter(environment(fetcher))).toMatchObject({ id: 'wiio', recordsSteps: true, steps: ['direct', 'retry'], recognize: expect.any(Function) });
   });
 
-  it('reads its own rows on Beijing time and the airline’s and delivery carrier’s on their wall clocks, without the parties', () => {
+  it('reads its own rows on Beijing time and the airline’s and delivery carrier’s on their wall clocks, with the recipient and who signed, without the shipper', () => {
     const result = parseWiioTrack(fixture('track'), NUMBER, READ_AT)!;
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered',
@@ -65,8 +65,9 @@ describe('Wiio tracking adapter', () => {
       { at: '2026-03-01T11:17:28+08:00', description: 'Goods information has been received', location: undefined, stage: 'registered' },
       { at: '2026-03-01T11:17:28+08:00', description: 'Shipment information received', location: undefined, stage: 'registered' },
     ]);
+    expect(result).toMatchObject({ receiver_name: 'Synthetic Recipient', receiver_address: '1 Synthetic Street, XX0 0XX', signed_by: 'Synthetic Signatory' });
     const text = JSON.stringify(result);
-    for (const value of ['Synthetic Recipient', 'Synthetic Street', 'XX0 0XX', 'Synthetic Shop', 'Synthetic Signatory', 'SYNTHETICREF0001']) {
+    for (const value of ['Synthetic Shop', 'SYNTHETICREF0001']) {
       expect(text, value).not.toContain(value);
     }
   });

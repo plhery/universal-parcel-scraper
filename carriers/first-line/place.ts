@@ -2,9 +2,20 @@
 // "Melrose Park, IL, Melrose Park IL", or the state alone, "Melrose Park, IL IL".
 const REPEATED_TOWN = /^(\S[^,]{0,80}), ([A-Z]{2})(?:,? \1)? \2$/;
 // A USPS office's ZIP between the state and the state said again: "SAMPLE TOWN, MI 00000 MI".
-const ZIP_BEFORE_STATE = /^(\S[^,]{0,80}, ([A-Z]{2})) \d{5}(?:-\d{4})?(?= \2$)/;
+const ZIP_BEFORE_STATE = /^(\S[^,]{0,80}, ([A-Z]{2})) (\d{5}(?:-\d{4})?) \2$/;
+// The postcode a place ends with: "SAMPLE TOWN FL 00000".
+const LAST_POSTCODE = /^(.*\S)\s+(\d{4,6}(?:-\d{4})?)$/s;
+const POSTCODE_PART = /, \d{4,6}(?:-\d{4})?$/;
 
-/** A place as the tracker writes it, without a trailing postcode or a US town and state said twice. */
+/** A place as the tracker writes it, a US town and state named once and a postcode as a part of its own after them. */
 export function firstLinePlace(location: string): string {
-  return location.replace(/\s+\d{4,6}(?:-\d{4})?$/, '').trim().replace(ZIP_BEFORE_STATE, '$1').replace(REPEATED_TOWN, '$1, $2');
+  const place = location.trim();
+  const zip = ZIP_BEFORE_STATE.exec(place);
+  if (zip) return `${zip[1]}, ${zip[3]}`;
+  if (POSTCODE_PART.test(place)) return place;
+  const [, town = place, postcode] = LAST_POSTCODE.exec(place) ?? [];
+  return [town.replace(REPEATED_TOWN, '$1, $2'), postcode].filter(Boolean).join(', ');
 }
+
+/** The place without its postcode. */
+export const firstLineTown = (location: string): string => firstLinePlace(location).replace(POSTCODE_PART, '');

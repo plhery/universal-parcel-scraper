@@ -23,13 +23,10 @@ const FOUND = new Set([200, 202]);
 const MAX_ROWS = 500;
 // A firewall's, CDN's or bot check's page in place of the reply, which can come back with HTTP 200.
 const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|403 Forbidden|Request Rejected)|_cf_chl_opt|cf-turnstile|AwsWafIntegration|awswaf\.com|g-recaptcha|hcaptcha/i;
-// A run of nine or more digits, with spaces, brackets, dots or hyphens
-// between them, as phone numbers are written; a date stays.
-const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().-]{0,2}\d){7,}(?![A-Z\d])/gi;
-// The label written before a phone number, which goes with it.
-const PHONE_LABEL = /\b(?:tel[eé]fono|tel|cel(?:ular)?)\.?\s*:?\s*(?=\+?\d)/giu;
 // Who took or signed for the parcel, and anything after it.
 const RECEIVER = /\s*[,;:.\-–]?\s*\b(?:(?:recibid[oa]|firmad[oa]|entregad[oa])\s+(?:por|a)\b|recibe\s*:)[\s\S]*$/iu;
+// The name in that clause, up to the punctuation or the phone number after it.
+const SIGNER = /\b(?:(?:recibid[oa]|firmad[oa]|entregad[oa])\s+(?:por|a)\s|recibe\s*:)\s*([^,;:.\d]+)/iu;
 
 /** A guía for Forza's tracker, in upper case; anything else is not one Forza issues. */
 export function normalizeForzaNumber(raw: string): string {
@@ -60,12 +57,10 @@ function codeOf(value: unknown): string {
 
 /**
  * A scan's wording as the page shows it: the title, then the description
- * when it says more, after an incident's classification. Both lose phone
- * numbers.
+ * when it says more, after an incident's classification.
  */
 export function forzaWording(title: string, description = '', classification = ''): string {
-  const tidy = (value: string) => clean(value.replace(PHONE_LABEL, '').replace(PHONE, '').replace(/\s+([,;:.])/g, '$1'))
-    .replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
+  const tidy = (value: string) => clean(value.replace(/\s+([,;:.])/g, '$1')).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
   const label = tidy(title);
   const detail = [tidy(classification), tidy(description)].filter(Boolean).join(' - ');
   if (!detail || normalizeStatusWording(detail) === normalizeStatusWording(label)) return label;
@@ -93,7 +88,7 @@ function clockOf(value: unknown): string {
  * without the clause naming who took the parcel. Its user, map point and
  * proof of delivery are dropped.
  */
-function scanOf(row: unknown): CarrierEvent {
+function scanOf(row: unknown): { event: CarrierEvent; signer: string } {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Forza returned an invalid scan');
   const code = codeOf(row.stageId);
   const title = text(row, 'title');
@@ -102,11 +97,16 @@ function scanOf(row: unknown): CarrierEvent {
   const description = forzaWording(title, detail, classification);
   if (!description) throw new SchemaError(PROVIDER, 'Forza returned a scan without wording');
   const staged = forzaStage(code, forzaWording(title, detail.replace(RECEIVER, ''), classification));
+  // A name starts with a capital: "entregado a domicilio" names nobody.
+  const signer = clean(SIGNER.exec(detail)?.[1], 160).replace(/\s+(?:tel[eé]fono|tel|cel(?:ular)?)$/iu, '');
   return {
-    local_time: clockOf(row.date),
-    description,
-    ...(code ? { provider_code: code } : {}),
-    ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    signer: staged?.stage === 'delivered' && /^\p{Lu}/u.test(signer) ? signer : '',
+    event: {
+      local_time: clockOf(row.date),
+      description,
+      ...(code ? { provider_code: code } : {}),
+      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    },
   };
 }
 
@@ -129,7 +129,7 @@ function bindOrder(order: Record<string, unknown>, number: string): void {
  * envelope: `ObjectValue.IdResult` 404 for a guía the tracker does not
  * know, which the page reports as missing, else the order with its
  * milestones, newest first. The recipient's name and address are read; the
- * customer, sender, phone and prices in the order are not.
+ * customer, sender and prices in the order are not.
  */
 export function parseForza(payload: unknown, rawNumber: string): CarrierResult {
   const number = normalizeForzaNumber(rawNumber);
@@ -149,8 +149,10 @@ export function parseForza(payload: unknown, rawNumber: string): CarrierResult {
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  let signedBy = '';
   for (const row of rows) {
-    const event = scanOf(row);
+    const { event, signer } = scanOf(row);
+    signedBy ||= signer;
     // A scan the reply lists twice is kept once.
     const identity = JSON.stringify(event);
     if (seen.has(identity)) continue;
@@ -177,6 +179,7 @@ export function parseForza(payload: unknown, rawNumber: string): CarrierResult {
     expected_delivery: null,
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...(stage === 'delivered' && signedBy ? { signed_by: signedBy } : {}),
     events,
   };
 }

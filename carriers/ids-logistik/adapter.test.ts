@@ -60,7 +60,8 @@ describe('IDS Logistik tracking adapter', () => {
   it('reads a delivery after a failed attempt as the page shows it, from German wall clocks, with each depot’s town', () => {
     const result = parseIdsReply(fixture('delivered'), DELIVERED, POSTCODE, towns);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Ihre Sendung wurde zugestellt.', last_update: '2026-03-26T10:15:00+01:00', delivered_at: '2026-03-26T10:15:00+01:00' });
+      last_status_text: 'Ihre Sendung wurde zugestellt. (Received by Erika Beispiel)', last_update: '2026-03-26T10:15:00+01:00',
+      delivered_at: '2026-03-26T10:15:00+01:00', receiver_address: '00000 Synthetic Recipient Town', destination_country: 'DE' });
     expect(result.events!.map((event) => [event.time, event.location, event.stage, event.provider_code])).toEqual([
       ['2026-03-26T10:15:00+01:00', 'Beispielhausen', 'delivered', '27'],
       ['2026-03-26T08:00:00+01:00', 'Beispielhausen', 'out_for_delivery', '40'],
@@ -74,18 +75,19 @@ describe('IDS Logistik tracking adapter', () => {
       // The pickup repeated two minutes later shows once; the scan without a sentence not at all.
       ['2026-03-23T15:42:10+01:00', 'Musterstadt', 'accepted', undefined],
     ]);
+    // What the free text adds at the door follows the page's sentence; the tour's and the depots' own notes stay out.
     expect(result.events!.map((event) => event.description)).toEqual([
-      'Ihre Sendung wurde zugestellt.',
+      'Ihre Sendung wurde zugestellt. (Received by Erika Beispiel)',
       'Ihre Sendung befindet sich in der Zustellung.',
-      'Wir konnten Sie nicht antreffen oder Ihre Warenannahme war bereits geschlossen. Bei Sendungen mit vereinbartem Liefertermin melden wir uns erneut bei Ihnen.',
+      'Wir konnten Sie nicht antreffen oder Ihre Warenannahme war bereits geschlossen. Bei Sendungen mit vereinbartem Liefertermin melden wir uns erneut bei Ihnen. (Synthetic driver remark)',
       'Ihre Sendung befindet sich in der Zustellung.',
-      'Die Zustellung Ihrer Sendung ist zum angekündigten Zustelltermin geplant.',
+      'Die Zustellung Ihrer Sendung ist zum angekündigten Zustelltermin geplant. (Synthetic appointment for Erika Beispiel)',
       'Ihre Sendung ist im Zustelldepot eingetroffen und wird für die Zustellung vorbereitet.',
       'Ihre Sendung befindet sich auf dem Weg zu unserem Zustelldepot.',
       'Ihre Sendung wurde abgeholt und befindet sich in unserem Versanddepot.',
     ]);
     expect(result).not.toHaveProperty('summary_only');
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic|Erika|SYNTHETIC|38\.5|00001/);
+    expect(JSON.stringify(result)).not.toMatch(/Synthetic (?:pickup|internal|arrival|tour|Sender)|SYNTHETIC|38\.5|00001/);
   });
 
   it('reads a parcel on its way with the repeated hour as its first occurrence, and only the depot’s own arrival', () => {
@@ -286,11 +288,12 @@ describe('IDS Logistik status vocabulary', () => {
       expect(statusMapAnswer({ carrier: 'ids-logistik', providerCode: entry.code ?? null, description: entry.wording }), entry.wording)
         .toEqual({ kind: 'mapped', stage: entry.stage });
     }
-    // Every sentence the adapter writes is recorded.
+    // Every sentence the adapter writes is recorded, apart from the free text in brackets after it.
     const recorded = new Set((statuses.entries as Entry[]).map((entry) => normalizeStatusWording(entry.wording)));
     for (const name of ['delivered', 'in-transit']) {
       for (const event of parseIdsReply(fixture(name), name === 'delivered' ? DELIVERED : MOVING, POSTCODE).events!) {
-        expect(recorded.has(normalizeStatusWording(event.description!)), event.description).toBe(true);
+        expect(recorded.has(normalizeStatusWording(event.description!.replace(/ \(.*\)$/, ''))), event.description).toBe(true);
+        expect(idsMappedStage(null, event.description!), event.description).toBe(event.stage);
       }
     }
     expect(idsMappedStage('99', 'Synthetic status')).toBeUndefined();

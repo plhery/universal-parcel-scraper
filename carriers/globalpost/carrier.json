@@ -61,13 +61,13 @@
       "service_name",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "postcodes",
+      "destination"
     ],
     "discarded": [
       "progress_rail",
-      "origin",
-      "destination",
-      "postcodes"
+      "origin"
     ],
     "unavailable": [
       "eta",

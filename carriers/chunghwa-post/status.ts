@@ -59,6 +59,7 @@ export function chunghwaPostScan(label: string): ChunghwaPostScan | undefined {
     ...(stage === 'accepted' || wording === EXPORTED || wording === EXPORTED_SHORT ? { returnEnds: true as const } : {}) };
 }
 export const statusMap: CarrierStatusMap = {
-  stage: (_code, wording) => WORDING.get(wording),
+  // A scan's reason stands in brackets after its wording.
+  stage: (_code, wording) => WORDING.get(wording) ?? WORDING.get(wording.replace(/ \([^()]*\)$/, '')),
   gaps: [{ wording: normalizeStatusWording(EXPECTED_ARRIVAL), note: 'The arrival in the destination country forecast for the item: a planned step, not a scan, so it moves nothing.' }],
 };

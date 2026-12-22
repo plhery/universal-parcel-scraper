@@ -51,11 +51,11 @@
       "status",
       "history",
       "location",
-      "delivered_at"
+      "delivered_at",
+      "event_details"
     ],
     "discarded": [
       "customs_status",
-      "event_details",
       "tracking_alias",
       "notices"
     ],

@@ -12,7 +12,7 @@ import { gofoScanZone } from '../gofo/clock.js';
 import { isRecord } from '../../core/types.js';
 import { countryZones } from '../../places/zones.js';
 import { DHLINK_RECORD_ZONE as RECORD_ZONE, usClockReadings } from './clock.js';
-import { dhlinkEnglish, dhlinkNotice, dhlinkRound, dhlinkStage, FLIGHT_BOOKED, PENDING_DELIVERY } from './status.js';
+import { CONTACT, dhlinkEnglish, dhlinkNotice, dhlinkRound, dhlinkStage, dhlinkWording, FLIGHT_BOOKED, PENDING_DELIVERY, withoutPostcodes } from './status.js';
 
 export const PROVIDER = 'DHLink';
 // A long history is a few dozen kilobytes.
@@ -54,12 +54,16 @@ const COUNTRY = /^[A-Z]{2}$/;
 const PLACEHOLDERS = new Set(['', '.', '-', 'none', 'null', 'unknown', 'system']);
 // A forwarder's name a warehouse can write as its place ("SAMPLEEXP", "Sample Logistics"): it names no place.
 const FORWARDER = /(?:exp|express|logistics)$/;
-// A state with its ZIP code, as relayed USPS rows name the office: the state stays.
-const STATE_ZIP = /\b([A-Z]{2})[ ,;]+\d{5}(?:-\d{4})?\b/g;
-// British and Canadian postcodes.
-const POSTCODE = /\b(?:[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}|[A-Z]\d[A-Z] ?\d[A-Z]\d)\b/g;
-// Contact or signature details a relayed post can append: the scan's wording is what comes before.
-const CONTACT = /(?:投递员|快递员|派送员|联系电话|电话[:：]|手机[:：]|签收人[:：]|代收人[:：]|收件人[:：]|signed (?:for )?by\b|signature[:：]|\btel(?:ephone)?[:.：]|\bphone[:：])[\s\S]*$/i;
+// The postcode of a place: a ZIP code after its state, a British or Canadian one, else a number that ends a part.
+const PLACE_POSTCODES = [/\b[A-Z]{2}[ ,;]+(\d{5}(?:-\d{4})?)\b/, /\b([A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}|[A-Z]\d[A-Z] ?\d[A-Z]\d)\b/,
+  /(?:^|[,;])(?:[^\d,;]*\p{L}[^\d,;]* )?\s*(\d{4,6}(?:-\d{4})?)\s*(?:[,;]|$)/u];
+// Who took the parcel, after a relayed post's label for them.
+const SIGNER = /(?:签收人|代收人|signed (?:for )?by)\s*[:：]?\s*([^,，。;；:：()（）]{2,80})/i;
+// Who the parcel is for, after the same post's label for them.
+const RECIPIENT = /收件人\s*[:：]\s*([^,，。;；:：()（）]{1,80})/;
+const NO_SIGNER = /^(?:signed|signature|none|null|n\/?a|unknown|本人|已签收|-+)$/i;
+// A signature's picture, which is no detail to show.
+const LINK = /(?:signature[:：]?\s*)?https?:\/\/\S+/gi;
 
 /**
  * DHLink's last-leg partners. The reply gives the last leg's number
@@ -118,12 +122,9 @@ function text(row: Record<string, unknown>, key: string, maxLength = 500): strin
   return cleanScalar(value, maxLength);
 }
 
-function withoutPostcodes(value: string): string {
-  return value.replace(STATE_ZIP, '$1').replace(POSTCODE, '').replace(/\s+/g, ' ').trim();
-}
-
-function wordingOf(info: string): string {
-  return withoutPostcodes(info.replace(CONTACT, '')).replace(/[\s,，;；:：(（]+$/, '');
+/** A row's text with its postcodes and the contact or signature details after its words. */
+function wholeOf(info: string): string {
+  return info.replace(LINK, '').replace(/\s+/g, ' ').replace(/[\s,，;；:：(（]+$/, '').trim();
 }
 
 /** The words of a place part before the first one holding a digit: a postcode or a street number. */
@@ -155,12 +156,39 @@ function placeOf(raw: string): { location: string; china: boolean } {
   return { location: kept.every((part) => COUNTRY.test(part)) ? '' : [...new Set(kept)].join(', '), china };
 }
 
-/** A stored row's place as the parser now reads it, or nothing for a placeholder or a country alone. */
+/** A stored row's place as the parser reads it without its postcode, or nothing for a placeholder or a country alone. */
 export const dhlinkPlace = (raw: string): string => placeOf(raw).location;
+
+/** The postcode of a place outside China. */
+function postcodeOf(raw: string): string | null {
+  for (const pattern of PLACE_POSTCODES) {
+    const code = pattern.exec(raw)?.[1];
+    if (code) return code;
+  }
+  return null;
+}
+
+/** A place with its postcode as a part of its own, before the country. */
+function withPostcode(location: string, postcode: string | null): string {
+  const parts = location.split(', ');
+  if (!postcode) return location;
+  const country = parts.length > 1 && COUNTRY.test(parts.at(-1)!) && usStateTimeZone(parts.at(-1)!) === null ? parts.splice(-1) : [];
+  return [...parts, postcode, ...country].join(', ');
+}
+
+/** A place without the part that is its postcode. */
+export const dhlinkTown = (location: string): string => withoutPostcodes(location).split(',').map((part) => part.trim())
+  .filter((part) => part && !/^\d{4,6}(?:-\d{4})?$/.test(part)).join(', ');
 
 interface Scan {
   stamp: string;
+  /** The scan with the words its stage is read from and a place without its postcode. */
   event: CarrierEvent;
+  /** The row's text as it came, when it says more than the scan's words. */
+  whole: string | null;
+  /** The contact or signature details after the words, which only one of a scan's rows can give. */
+  contact: string | null;
+  postcode: string | null;
   /** Ranks the rows that share a clock: DHLink's node, English, a place, a stage, then the longer wording. */
   rank: readonly number[];
   /** A place in China. */
@@ -219,8 +247,10 @@ function projectRow(row: unknown, readAt: number): Scan | 'ahead' | null {
   if (earliest.toMillis() > readAt) return 'ahead';
   const info = text(row, 'info');
   // DHLink's nodes can end their wording with the row's own clock ("Shipment has delivered at …").
-  const said = wordingOf(info);
-  const description = said.endsWith(` at ${stamp}`) ? said.slice(0, -` at ${stamp}`.length).trim() : said;
+  const unclocked = (words: string) => (words.endsWith(` at ${stamp}`) ? words.slice(0, -` at ${stamp}`.length).trim() : words);
+  const whole = unclocked(wholeOf(info));
+  // A row that says only who signed is staged from that.
+  const description = unclocked(dhlinkWording(info)) || whole;
   if (!description || FLIGHT_BOOKED.test(description)) return null;
   const code = text(row, 'nodeCode', 32);
   const name = text(row, 'nodeName', 64);
@@ -239,12 +269,13 @@ function projectRow(row: unknown, readAt: number): Scan | 'ahead' | null {
   const hub = code === LAST_MILE_PICKUP ? (US_OFFICE.exec(place.toUpperCase()) ?? US_HUB.exec(place.toUpperCase()))?.[1] : undefined;
   const office = hub ?? (US_OFFICE.exec(place.toUpperCase()) ?? US_OFFICE.exec(info))?.[1];
   const state = office && !SPLIT_STATES.has(office) ? usStateTimeZone(office) : null;
-  return { stamp: local, event, rank, china, state, hub: usStateTimeZone(hub) !== null,
+  return { stamp: local, event, rank, china, state, whole: whole === description ? null : whole,
+    contact: CONTACT.exec(whole)?.[0] ?? null, postcode: location && !china ? postcodeOf(place) : null, hub: usStateTimeZone(hub) !== null,
     recorded: Math.min(recordedAt(row) ?? readAt, readAt) };
 }
 
-// The town and state a US partner can write before its wording ("Sampletown IL, "), as UniUni does.
-const TOWN_FIRST = /^([A-Z][A-Za-z .'-]{0,40}) ([A-Z]{2}), /;
+// The town and state a US partner can write before its wording ("Sampletown IL, "), as UniUni does, with a ZIP code or none.
+const TOWN_FIRST = /^([A-Z][A-Za-z .'-]{0,40}) ([A-Z]{2})(?: (\d{5}(?:-\d{4})?))?, /;
 
 /** A relayed wording without the town and state a US partner can write before it. */
 function unplaced(description: string | undefined): string {
@@ -253,11 +284,11 @@ function unplaced(description: string | undefined): string {
 
 /**
  * A relayed wording without the town and state before it when the row's place
- * starts with them too, so the place alone names them.
+ * starts with them too, and holds the ZIP code after them, so the place alone names them.
  */
 export function dhlinkWithoutTown(description: string, location: string): string {
   const town = TOWN_FIRST.exec(description);
-  if (!town || description.length === town[0].length) return description;
+  if (!town || description.length === town[0].length || (town[3] && !location.includes(town[3]))) return description;
   return location.trim().toLowerCase().startsWith(`${town[1]} ${town[2]}`.toLowerCase()) ? description.slice(town[0].length) : description;
 }
 
@@ -288,9 +319,31 @@ function outranks(left: readonly number[], right: readonly number[]): boolean {
   return index >= 0 && left[index]! > right[index]!;
 }
 
+/**
+ * The words a scan is shown with: its row's whole text, or DHLink's English for it with that text beside it, then the
+ * contact or signature details another row of the scan gives.
+ */
+function shownWords(scan: Scan, description: string, location: string): Pick<CarrierEvent, 'description' | 'original_description'> {
+  const english = scan.whole !== null && dhlinkEnglish(dhlinkWording(scan.whole)) !== undefined;
+  const words = dhlinkWithoutTown(english ? description : scan.whole ?? description, location);
+  return { description: scan.contact && !words.includes(scan.contact) ? `${words} (${scan.contact})` : words,
+    ...(english ? { original_description: scan.whole! } : {}) };
+}
+
+/** Who took the parcel, as the delivery's row names them. */
+function signerOf(scan: Scan): string | null {
+  const signer = SIGNER.exec(scan.contact ?? '')?.[1]?.trim() ?? '';
+  return signer && !NO_SIGNER.test(signer) ? signer : null;
+}
+
+/** Who the parcel is for, as the newest scan that names them does. */
+function recipientOf(scans: readonly Scan[]): string | null {
+  return scans.map((scan) => RECIPIENT.exec(scan.contact ?? '')?.[1]?.trim()).find((name) => name && !NO_SIGNER.test(name)) ?? null;
+}
+
 /** The delivery a relayed USPS round promises on its scan's day. */
-function roundDelivery(event: CarrierEvent): string | null {
-  return typeof event.time === 'string' ? uspsRoundDelivery(event.description ?? '', event.time.slice(0, 10)) : null;
+function roundDelivery(scan: Scan, event: CarrierEvent): string | null {
+  return typeof event.time === 'string' ? uspsRoundDelivery(scan.event.description ?? '', event.time.slice(0, 10)) : null;
 }
 
 type Leg = { leg: (typeof DHLINK_LAST_LEGS)[number]; number: string };
@@ -380,7 +433,7 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
     // The rows of one scan pool what they show of its clock: a place, and the earliest record.
     const kept = !held || outranks(scan.rank, held.rank) ? scan : held;
     scans.set(scan.stamp, held ? { ...kept, china: held.china || scan.china, state: held.state ?? scan.state,
-      hub: held.hub || scan.hub, recorded: Math.min(held.recorded, scan.recorded) } : kept);
+      contact: kept.contact ?? held.contact ?? scan.contact, hub: held.hub || scan.hub, recorded: Math.min(held.recorded, scan.recorded) } : kept);
   }
   const destination = destinationOf(entry);
   const last = lastLeg(entry);
@@ -460,10 +513,9 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
   const kept = dated.filter((entry) => !copies.has(entry));
   const events = kept
     .map(({ scan, time }): CarrierEvent => {
-      const { location, ...event } = scan.event;
-      const placed = location && !(destination && countryCode(location) === destination) ? { location } : {};
-      return { ...(time ? { time: time.iso } : { local_time: scan.stamp }), ...event,
-        ...(event.description ? { description: dhlinkWithoutTown(event.description, location ?? '') } : {}), ...placed };
+      const { location, description = '', ...event } = scan.event;
+      const placed = location && !(destination && countryCode(location) === destination) ? { location: withPostcode(location, scan.postcode) } : {};
+      return { ...(time ? { time: time.iso } : { local_time: scan.stamp }), ...shownWords(scan, description, placed.location ?? location ?? ''), ...event, ...placed };
     });
   // Rows dated after the read may be scans DHLink wrote early; otherwise only notices came, such as a booked flight.
   if (!events.length && !ahead) throw listedWithoutScans(entry, tracking);
@@ -502,7 +554,9 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
   }
   // The round the parcel is on, when it is the current scan and is read on the destination's clock.
   const round = stage === 'out_for_delivery' && current?.stage === 'out_for_delivery'
-    && ![null, RECORD_ZONE].includes(kept[events.indexOf(current)]!.zone) ? roundDelivery(current) : null;
+    && ![null, RECORD_ZONE].includes(kept[events.indexOf(current)]!.zone) ? roundDelivery(kept[events.indexOf(current)]!.scan, current) : null;
+  const signer = stage === 'delivered' && newest.stage === 'delivered' ? signerOf(kept[0]!.scan) : null;
+  const recipient = recipientOf(kept.map(({ scan }) => scan));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source! } : {}),
@@ -511,6 +565,8 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: round,
     ...(stage === 'delivered' && newest.stage === 'delivered' && newest.time ? { delivered_at: newest.time } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
     ...(partner ? { delivery_carrier: partner.leg.carrier, delivery_tracking_number: partner.number } : {}),
     ...(COUNTRY.test(destination) ? { destination_country: destination } : {}),
     events: events.slice(0, MAX_EVENTS),

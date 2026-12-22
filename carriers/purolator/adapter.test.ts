@@ -37,6 +37,19 @@ describe('Purolator direct tracking', () => {
     expect(result.weight_kg).toBeCloseTo(0.90718474);
   });
 
+  it('keeps who signed and the recipient with their address and postcode, where the reply gives them', () => {
+    expect(normalizeCarrierResult(parsePurolator(payload(), NUMBER)))
+      .toMatchObject({ signed_by: 'Private Signature', receiver_name: 'Private Recipient', receiver_address: 'Private Address, Z0Z0Z0' });
+    const value = payload();
+    // A picture, and a parcel the counter still holds, name no signer.
+    value.shipment[0].package[0].details.deliveryDetails.signature = 'https://example.test/signature.png';
+    expect(parsePurolator(value, NUMBER)).not.toHaveProperty('signed_by');
+    const waiting = payload(); waiting.shipment[0].package[0].events.shift();
+    expect(parsePurolator(waiting, NUMBER)).not.toHaveProperty('signed_by');
+    delete waiting.shipment[0].details;
+    expect(parsePurolator(waiting, NUMBER)).not.toHaveProperty('receiver_address');
+  });
+
   it('maps the delivery, label, delay and address codes the tracker also sends', () => {
     const scan = (code: string, description: string) => ({ dateTime: '2026-01-05 10:00:00', code, description, location: { city: 'Example City', provinceState: 'QC', countryCode: 'CA' } });
     for (const [code, description, status, stage] of [
@@ -156,10 +169,10 @@ describe('Purolator direct tracking', () => {
     expect(() => parsePurolator(listed, NUMBER)).not.toThrowError(expect.objectContaining({ reason: 'portal_not_found' }));
   });
 
-  it('deduplicates scans, bounds text and excludes recipient, reference and proof data', () => {
+  it('deduplicates scans, bounds text and excludes references and proof links', () => {
     const value = payload(); value.shipment[0].package[0].events.push(structuredClone(value.shipment[0].package[0].events[0]));
     expect(parsePurolator(value, NUMBER).events).toHaveLength(7);
-    expect(JSON.stringify(parsePurolator(value, NUMBER))).not.toMatch(/Private|Z0Z0Z0|private-proof|receiverName|deliveryDetails|estimatedDeliveryDate/);
+    expect(JSON.stringify(parsePurolator(value, NUMBER))).not.toMatch(/Private Reference|private-proof|estimatedDeliveryDate/);
     value.shipment[0].details.weight = { unit: 'KG', value: 2.5 };
     expect(parsePurolator(value, NUMBER).weight_kg).toBe(2.5);
     for (const weight of [{ unit: 'KG', value: 0 }, { unit: 'LB', value: -1 }, { unit: 'OZ', value: 1 }]) {

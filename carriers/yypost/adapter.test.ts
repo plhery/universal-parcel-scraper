@@ -11,6 +11,7 @@ import { createTracker } from '../../facade/index.js';
 import { dateLocalClocks } from '../../places/index.js';
 import { adapter, YYPOST_API, YYPOST_CALLBACK, YYPOST_PAGE, yypostLookupUrl, YypostTracker } from './adapter.js';
 import { normalizeYypostNumber, parseYypost } from './parser.js';
+import { rtb56Scans, rtb56SignedBy, rtb56Wording } from './rtb56.js';
 import { statusMap, yypostStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -139,7 +140,7 @@ describe('YYpost HTTP adapter', () => {
     expect(relayed('SAMPLEREF0001', accepted, sorted)).toMatchObject({ current_stage: 'out_for_delivery', current_stage_source: 'carrier_map' });
   });
 
-  it('checks every clock, stages new wording through the shared rules, and reads who took a delivery from the signatory alone', () => {
+  it('checks every clock, stages new wording through the shared rules, and names who took a delivery', () => {
     for (const date of ['2026-05-10 24:00:00', '2026-02-30 08:00:00', '2026-05-10T08:00:00', '2026-05-10 08:00', '', null]) {
       expect(() => parseYypost(changed((item) => { item.details = [{ ...scan('', 'Flight arrival'), track_occur_date: date }]; }), PARCEL), String(date))
         .toThrow(expect.objectContaining({ kind: 'schema' }));
@@ -150,7 +151,7 @@ describe('YYpost HTTP adapter', () => {
         scan('2026-05-15 07:00:00', 'Sample Status Note')];
     }), PARCEL);
     expect(worded.events!.map((event) => [event.description, event.stage, event.stage_source])).toEqual([
-      ['Delivered', 'delivered', 'carrier_map'], ['Out for delivery', 'out_for_delivery', 'wording:language'],
+      ['Delivered, signed by SAMPLE RECIPIENT', 'delivered', 'carrier_map'], ['Out for delivery', 'out_for_delivery', 'wording:language'],
       ['Sample Status Note', undefined, undefined]]);
     expect(worded).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       signed_by: 'SAMPLE RECIPIENT' });
@@ -164,14 +165,14 @@ describe('YYpost HTTP adapter', () => {
     expect(unstaged).not.toHaveProperty('signed_by');
   });
 
-  it('reads the Chinese wording when there is no English, and drops rows without either, postcodes and an unusable onward number', () => {
+  it('reads the Chinese wording when there is no English, and drops rows without either and an unusable onward number', () => {
     const result = parseYypost(changed((item) => {
       item.channel_hawbcode = 'SAMPLE-REF/1';
       item.destination_country = '';
       item.details = [{ ...scan('2026-05-16 08:00:00', ''), track_description: '已签收', track_location: 'SAMPLE TOWN 0000' },
         scan('2026-05-16 07:00:00', '')];
     }), PARCEL);
-    expect(result.events).toEqual([{ local_time: '2026-05-16T08:00:00', location: 'SAMPLE TOWN', description: '已签收',
+    expect(result.events).toEqual([{ local_time: '2026-05-16T08:00:00', location: 'SAMPLE TOWN, 0000', description: '已签收',
       stage: 'delivered', stage_source: 'wording:language' }]);
     expect(result).not.toHaveProperty('destination_country');
     expect(result).not.toHaveProperty('delivery_tracking_number');
@@ -286,6 +287,48 @@ describe('YYpost HTTP adapter', () => {
       handoff: { carrier: 'ecoscooting', number: ONWARD, confirmed: false } });
     expect(fetcher.mock.calls.filter(([url]) => String(url).startsWith(YYPOST_API)).map(([url]) => String(url)))
       .toEqual([yypostLookupUrl(POSTAL)]);
+  });
+});
+
+describe('the scan reader the rtb56 tenants share', () => {
+  const wording = (row: Row) => rtb56Wording(row, 'test');
+  const placed = (location: string) => wording({ track_location: location, track_description: 'Arrived' }).location;
+  const signed = (words: string, item: Row = {}, stage: 'delivered' | 'in_transit' = 'delivered') =>
+    rtb56SignedBy(item, [{ description: words, stage }], stage).signed_by;
+
+  it('keeps a place with its postcode, as a part of its own after the town', () => {
+    for (const [place, read] of [['LOS ANGELES, CA 90001', 'LOS ANGELES, CA, 90001'], ['RENO,NV 89502-1234', 'RENO,NV, 89502-1234'],
+      ['SYDNEY NSW 2000', 'SYDNEY NSW, 2000'], ['HEWITT,NJ,07421', 'HEWITT,NJ,07421'], ['10115 Berlin', 'Berlin, 10115'],
+      ['1012 AB Amsterdam', 'Amsterdam, 1012 AB'], ['90001', '90001'], ['SAMPLE TOWN', 'SAMPLE TOWN'], ['--', '']]) {
+      expect(placed(place!), place).toBe(read);
+    }
+    // The place without its postcode still tells a repeated row.
+    expect(wording({ track_location: 'LOS ANGELES, CA 90001', track_description: 'Arrived' }).bare.location).toBe('LOS ANGELES, CA');
+  });
+
+  it('keeps a delivery’s sentence as written, and its words without the name for the stage', () => {
+    const neighbour = 'Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist 【Bei Nachbarn abgegeben】Der Name des Nachbarn ist 【Sample Neighbour】';
+    expect(wording({ track_description: 'Delivered, signed by SAMPLE RECIPIENT' }))
+      .toMatchObject({ description: 'Delivered, signed by SAMPLE RECIPIENT', bare: { description: 'Delivered' } });
+    expect(wording({ track_description: neighbour })).toMatchObject({ description: neighbour,
+      bare: { description: 'Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist 【Bei Nachbarn abgegeben】' } });
+    expect(signed(neighbour)).toBe('Sample Neighbour');
+  });
+
+  it('names who took a delivered parcel from the signatory, else from the delivery’s words, and never a placeholder', () => {
+    expect(signed('Delivered, signed by SAMPLE NEIGHBOUR', { signatory_name: 'SAMPLE RECIPIENT' })).toBe('SAMPLE RECIPIENT');
+    for (const words of ['Delivered, signed by J. EXAMPLE', 'Delivered. Signed for by: J. EXAMPLE. Thank you', 'Delivered - Signature: J. EXAMPLE',
+      'Delivered, received by J. EXAMPLE, reception']) expect(signed(words, { signatory_name: '1' }), words).toBe('J. EXAMPLE');
+    for (const words of ['Delivered', 'Delivered, signature required', 'Delivered, signed by: ok']) {
+      for (const signatory of [null, 1, '-', 'SIGNED', '已签收']) expect(signed(words, { signatory_name: signatory }), words).toBeUndefined();
+    }
+    expect(signed('Arrived', { signatory_name: 'SAMPLE RECIPIENT' }, 'in_transit')).toBeUndefined();
+  });
+
+  it('reads a scan told twice once, in its fuller words', () => {
+    const rows = [scan('2026-05-16 08:00:00', 'Delivered', 'SAMPLE TOWN'), scan('2026-05-16 08:00:00', 'Delivered, signed by SAMPLE RECIPIENT', 'SAMPLE TOWN 0000')];
+    expect(rtb56Scans(rows, 'test', yypostStage, { offsets: false })).toEqual([{ local_time: '2026-05-16T08:00:00', location: 'SAMPLE TOWN, 0000',
+      description: 'Delivered, signed by SAMPLE RECIPIENT', stage: 'delivered', stage_source: 'carrier_map' }]);
   });
 });
 

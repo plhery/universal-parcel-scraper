@@ -10,6 +10,8 @@ import { chunghwaPostReturnStage, chunghwaPostStage, EXPECTED_ARRIVAL, EXPORT_CA
 
 export const PROVIDER = 'Chunghwa Post';
 const TAIWAN = 'Asia/Taipei';
+/** The scans whose reason says more than their wording: a failed round, customs' hold, a return. */
+const REASONED: ReadonlySet<string> = new Set(['failed_attempt', 'customs', 'exception', 'returned']);
 export const isSupportedChunghwaPostNumber = (number: string): boolean => /^(?:[CELR][A-Z]\d{9}[A-Z]{2}|(?:F[TZ]|U[CH])\d{9}TW)$/.test(number);
 export function normalizeChunghwaPostNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
@@ -118,6 +120,8 @@ function parseHistory(payload: unknown, raw: string, requireCaptcha: boolean): C
   if (!Array.isArray(host.ITEM) || host.ITEM.length > 500) throw new SchemaError(PROVIDER, 'Chunghwa Post returned an invalid history');
   if (!host.ITEM.length) throw new NoHistoryError(PROVIDER);
   const own: boolean[] = [];
+  const reasons = new Map<CarrierEvent, string>();
+  const takers = new Map<CarrierEvent, string>();
   const events: CarrierEvent[] = host.ITEM.map((row: unknown) => {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Chunghwa Post returned an invalid scan');
     const description = text(row, 'STATUS');
@@ -129,16 +133,24 @@ function parseHistory(payload: unknown, raw: string, requireCaptcha: boolean): C
     // A scan abroad is on that country's local clock, as the tracker's notes say, so it keeps its wall clock.
     own.push(ownBranch(row));
     const time = own.at(-1) ? taiwanInstant(localTime) : undefined;
-    return { ...(time ? { time } : {}), local_time: localTime, description, provider_code: code, ...(location ? { location } : {}),
+    const event: CarrierEvent = { ...(time ? { time } : {}), local_time: localTime, description, provider_code: code, ...(location ? { location } : {}),
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) };
+    const reason = clean(row['REASON-E'], 200);
+    if (reason && classified && REASONED.has(classified.stage)) reasons.set(event, reason);
+    // Who took the item, on its delivery.
+    const taker = clean(row.RCVMAN, 100);
+    if (/\p{L}/u.test(taker)) takers.set(event, taker);
+    return event;
   });
   returnLeg(events, own);
+  for (const [event, reason] of reasons) event.description = `${event.description} (${reason})`;
   const newest = events[0]!;
+  const taker = newest.stage === 'delivered' ? takers.get(newest) : undefined;
   const stage = newest.stage as Stage | undefined;
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: newest.stage_source ?? 'carrier_map' } : {}),
     provider_code: newest.provider_code!, last_status_text: newest.description!, last_update: newest.time ?? null,
-    last_update_local: newest.local_time!, expected_delivery: null, events: events.slice(0, 100),
+    last_update_local: newest.local_time!, expected_delivery: null, ...(taker ? { signed_by: taker } : {}), events: events.slice(0, 100),
     ...(events.length > 100 ? { history_truncated: true } : {}) };
 }
 

@@ -20,8 +20,8 @@ letters and digits.
 - Rows give no zone: each keeps its wall clock in `local_time` and is dated on its place's clock,
   or on Beijing's when it names no place. Rows are staged by the shared wording rules; a row they
   do not read has no stage.
-- Only the destination country is kept from the search; the postcode, FBA shipment id, references
-  and whoever signed are left out.
+- The search gives the destination country and the delivery's postcode (`receiver_address`); whoever a
+  delivery's words name is `signed_by`. The FBA shipment id and the references are left out.
 
 ## Limitations
 

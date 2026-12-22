@@ -47,7 +47,7 @@ describe('Flash Express Philippines HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads the delivery on Manila’s clock, town before province, with the recipient and who signed, without the couriers and phone numbers', () => {
+  it('reads the delivery on Manila’s clock, town before province, with the recipient, who signed and the courier, without the sender and staff ids', () => {
     const result = parseFlashExpressPh(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Your parcel has been delivered and signed by 【Sample Person(In Person)】. Thank you for using Flash Express service.',
@@ -71,14 +71,17 @@ describe('Flash Express Philippines HTTP adapter', () => {
       location: 'Origin City, Origin Province' });
     expect(result.events!.some((event) => 'provider_leg' in event)).toBe(false);
     expect(JSON.stringify({ ...result, receiver_name: undefined, signed_by: undefined, last_status_text: undefined,
-      events: result.events?.slice(1) })).not.toMatch(/Sample (?:Person|Courier|Sender|Recipient)|In Person|0900|signer|【/);
-    // The older courier wording named the courier after the note.
+      events: result.events?.slice(1) })).not.toMatch(/Sample (?:Person|Sender|Recipient)|In Person|0900|signer|【/);
+    expect(result.events!.map((event) => event.description).filter((words) => words!.includes('Sample Courier')))
+      .toEqual(['Your parcel is being delivered by Flash Express. (Sample Courier)']);
+    // The older courier wording names the courier after the note, with a staff id and a masked phone.
     const named = parseFlashExpressPh(changed('delivered', (_body, entry) => {
       entry.parcel_routes[2]!.message = 'Your parcel is being delivered by Flash Express. Courier informationSample Courier (000000) 090****0000'
         + 'Download the APP to view package details,【Sample Province】,【Sample City】';
     }), DELIVERED);
-    expect(named.events![2]).toMatchObject({ description: 'Your parcel is being delivered by Flash Express.', location: 'Sample City, Sample Province' });
-    expect(JSON.stringify(named)).not.toMatch(/Sample Courier|Courier information|\*{4}/);
+    expect(named.events!.find((event) => event.description!.includes('****'))).toMatchObject({ stage: 'out_for_delivery',
+      description: 'Your parcel is being delivered by Flash Express. (Sample Courier, 090****0000)', location: 'Sample City, Sample Province' });
+    expect(JSON.stringify(named)).not.toMatch(/Courier information|000000\)|Download/);
   });
 
   it('follows a parcel sent back to its sender, whose return delivery is the return', () => {
@@ -94,7 +97,7 @@ describe('Flash Express Philippines HTTP adapter', () => {
       ['RECEIVE_WAREHOUSE_SCAN', 'accepted', 'return', 'Parcel received by origin outlet'],
       ['PENDING_RETURN', 'returned', 'return', 'our shipment has been returned. Return waybill number: P0202000009RD.'],
       ['DELIVERY_MARKER', 'failed_attempt', null, 'Delivery at SMP_SP failed due to Recipient Missed Delivery.'],
-      ['DELIVERY_TICKET_CREATION_SCAN', 'out_for_delivery', null, 'Your package is currently being delivered by a Flash Express courier.'],
+      ['DELIVERY_TICKET_CREATION_SCAN', 'out_for_delivery', null, 'Your package is currently being delivered by a Flash Express courier. (Sample Courier)'],
       ['ARRIVAL_WAREHOUSE_SCAN', 'in_transit', null, 'Your package has arrived SMP_SP'],
       ['SHIPMENT_WAREHOUSE_SCAN', 'in_transit', null, 'Your shipment is in transit from ORG_PDC to SMP_SP.'],
       ['SHIPMENT_WAREHOUSE_SCAN', 'in_transit', null, 'Picked up by courier at ORG_PDC.'],

@@ -11,7 +11,7 @@ import { clean, textFromHtml } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { jAndTWording } from '../j-and-t-au/official.js';
 import { jAndTCnStage, statusMap } from './status.js';
-import { jAndTCnSentence } from './wording.js';
+import { jAndTCnPickupPoint, jAndTCnReceiver, jAndTCnSentence, jAndTCnShown, jAndTCnSigner } from './wording.js';
 
 export const PROVIDER = 'J&T Express China';
 // A long history is a few dozen kilobytes.
@@ -100,13 +100,13 @@ function scanInstant(row: Record<string, unknown>): { iso: string; timestamp: nu
 }
 
 /**
- * One scan: its instant, its sentence in a form the tracker writes, with the hub or site it
- * names as its place (`jAndTCnSentence`), and the status the page heads it with, such as 运送中,
- * which stages it and is its code. A sentence in no known form gives way to the status. A scan
- * without a status has its sentence without the people, phones and bracketed text it can name;
- * a sentence left with nothing is no scan.
+ * One scan: its instant, its sentence without the customer-service line (`jAndTCnShown`), the hub
+ * or site a sentence in a known form names as its place, and the status the page heads it with,
+ * such as 运送中, which stages it and is its code. A scan without a sentence has its status as its
+ * words. One without a status is staged by its sentence without the people, phones and bracketed
+ * text it can name.
  */
-function projectRow(row: Record<string, unknown>): { key: string; timestamp: number; event: CarrierEvent } | null {
+function projectRow(row: Record<string, unknown>): { key: string; timestamp: number; event: CarrierEvent; sentence: string } | null {
   if (row.status !== null && row.status !== undefined && typeof row.status !== 'string') {
     throw new SchemaError(PROVIDER, 'J&T Express China returned an invalid scan status');
   }
@@ -114,11 +114,11 @@ function projectRow(row: Record<string, unknown>): { key: string; timestamp: num
   const label = textFromHtml(row.status, 120);
   const sentence = clean(row.customerTracking, 1000);
   const told = jAndTCnSentence(sentence);
-  // Text cut out of a Chinese sentence leaves no space between the characters around it.
-  const description = told?.description || label
-    || jAndTWording(sentence).replace(/(?<=\p{Script=Han})\s+(?=\p{Script=Han})/gu, '').slice(0, 300);
+  const description = jAndTCnShown(sentence).slice(0, 500) || label;
   if (!description) return null;
-  const staged = jAndTCnStage(label || description);
+  // Text cut out of a Chinese sentence leaves no space between the characters around it.
+  const words = label || told?.words || jAndTWording(sentence).replace(/(?<=\p{Script=Han})\s+(?=\p{Script=Han})/gu, '').slice(0, 300);
+  const staged = words ? jAndTCnStage(words) : null;
   const event: CarrierEvent = {
     time: iso,
     description,
@@ -126,7 +126,21 @@ function projectRow(row: Record<string, unknown>): { key: string; timestamp: num
     ...(label ? { provider_code: label } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([timestamp, description, label]), timestamp, event };
+  return { key: JSON.stringify([timestamp, description, label]), timestamp, event, sentence };
+}
+
+/**
+ * What the sentences, newest first, and the answer tell of the delivery: who signed for the
+ * parcel, its recipient and their town (`receiverCityName`), and the point it waits at.
+ */
+function deliveryDetails(answer: Record<string, unknown>, sentences: readonly string[], stage: Stage | undefined): Partial<CarrierResult> {
+  const named = (read: (sentence: string) => string) => sentences.map(read).find(Boolean);
+  const signer = stage === 'delivered' ? named(jAndTCnSigner) : undefined;
+  const receiver = named(jAndTCnReceiver);
+  const town = clean(answer.receiverCityName, 100);
+  const point = stage === 'delivered' || stage === 'ready_for_pickup' ? named(jAndTCnPickupPoint) : undefined;
+  return { ...(signer ? { signed_by: signer } : {}), ...(receiver ? { receiver_name: receiver } : {}),
+    ...(town ? { receiver_address: town } : {}), ...(point ? { pickup_point: point } : {}) };
 }
 
 /** The scans of the waybill's answer, newest first, as the page lists them. */
@@ -139,17 +153,18 @@ export function parseJAndTCn(answer: Record<string, unknown>, raw: string): Carr
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'J&T Express China returned invalid scans');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'J&T Express China returned an oversized history');
   const seen = new Set<string>();
-  const scans: { timestamp: number; index: number; event: CarrierEvent }[] = [];
+  const scans: { timestamp: number; index: number; event: CarrierEvent; sentence: string }[] = [];
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'J&T Express China returned an invalid scan');
     const scan = projectRow(row);
     if (!scan || seen.has(scan.key)) continue;
     seen.add(scan.key);
-    scans.push({ timestamp: scan.timestamp, index: scans.length, event: scan.event });
+    scans.push({ timestamp: scan.timestamp, index: scans.length, event: scan.event, sentence: scan.sentence });
   }
   // The phone digits matched, so J&T knows the waybill: without scans it has no history yet.
   if (!scans.length) throw new NoHistoryError(PROVIDER);
-  const newestFirst = scans.sort((a, b) => b.timestamp - a.timestamp || a.index - b.index).map(({ event }) => event);
+  const sorted = scans.sort((a, b) => b.timestamp - a.timestamp || a.index - b.index);
+  const newestFirst = sorted.map(({ event }) => event);
   const newest = newestFirst[0]!;
   // A delivery stands only while no newer scan may have undone it, unless that scan moves nothing (`leadingScan`).
   const staged = leadingScan(newestFirst, statusMap);
@@ -162,6 +177,7 @@ export function parseJAndTCn(answer: Record<string, unknown>, raw: string): Carr
     last_update: newest.time,
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...deliveryDetails(answer, sorted.map(({ sentence }) => sentence), stage),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

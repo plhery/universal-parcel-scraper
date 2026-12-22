@@ -20,17 +20,32 @@ const rows = (value: ReturnType<typeof fixture>) => value.data.logistic[NUMBER].
 const png = async (pixels: Buffer, width: number, height: number) => (await sharp(pixels, { raw: { width, height, channels: 4 } }).png().toBuffer()).toString('base64');
 
 describe('Yunda domestic history', () => {
-  it('binds every scan, reads China time, preserves partial history, reads the recipient address and excludes private prose', () => {
+  it('binds every scan, reads China time, preserves partial history, reads the recipient address and keeps each scan\'s sentence', () => {
     const result = normalizeCarrierResult(parseYunda(fixture(), NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', timezone: 'Asia/Shanghai',
       last_update: '2026-01-03T18:00:00+08:00', delivered_at: '2026-01-03T18:00:00+08:00' });
     expect(result.events?.map(event => event.stage)).toEqual(['delivered', 'ready_for_pickup', 'out_for_delivery', 'in_transit', 'accepted']);
     expect(result.events?.[0]).toMatchObject({ description: 'Delivered', provider_code: '已签收', location: '示例市' });
     expect(result.receiver_address).toBe('Synthetic address\n示例市');
-    expect(JSON.stringify({ ...result, receiver_address: null })).not.toMatch(/Private synthetic|13000000000|Synthetic address|weight|qianshou/);
+    // The sender, the recipient's phone and the signature image stay out; the sentence keeps the courier.
+    expect(result.events?.[0]?.original_description).toBe('【示例市】Synthetic courier 13000000001, recipient Synthetic recipient, address Synthetic address');
+    expect(JSON.stringify(result)).not.toMatch(/Private synthetic|13000000000|weight|qianshou/);
     const declared = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities as string[];
     const evidence: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some(event => event.location)) };
     for (const capability of declared) expect(evidence[capability], capability).toBe(true);
+  });
+
+  it('names who signed, and keeps a pickup code out of the sentence', () => {
+    const value = fixture(); rows(value).at(-1).trackRecord = '【示例市】您的快件已签收，签收人：示例人，如有疑问请联系派件员';
+    rows(value).at(-2).trackRecord = '【示例市】快件已到达示例驿站，取件码：0-0-0000，请及时领取';
+    const result = parseYunda(value, NUMBER);
+    expect(result).toMatchObject({ current_stage: 'delivered', signed_by: '示例人' });
+    expect(result.events?.slice(0, 2).map(event => event.original_description)).toEqual([
+      '【示例市】您的快件已签收，签收人：示例人，如有疑问请联系派件员', '【示例市】快件已到达示例驿站，请及时领取']);
+    for (const mark of ['签收人：已签收', '签收人是寄件人', '签收人：123']) {
+      rows(value).at(-1).trackRecord = mark;
+      expect(parseYunda(value, NUMBER), mark).not.toHaveProperty('signed_by');
+    }
   });
 
   it('reads the recipient city alone, or the address alone when it names the city', () => {

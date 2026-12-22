@@ -80,7 +80,8 @@ it and its rules fit the number; without the panel's answer the number stays una
 panel calls Cainiao Express's network in France "Cainiao France", a name the catalog does not
 give Cainiao, whose home is China; on Cainiao's French home-delivery numbers it names Cainiao,
 which carries on tracking the parcel after WanbExpress's last row, the hand-over to it.
-Recipient details, proofs of delivery and photographs are excluded.
+The metadata's `ShippingAddress` is the recipient's address when it is text. Proofs of delivery
+and photographs are not read.
 
 Verification depends on the browser and its network. A datacenter network can be rejected by
 both reCAPTCHA flows; enabled universal providers then take over. An accepted CAPTCHA alone

@@ -17,7 +17,7 @@
       "locationAddr": {
         "city": "EXAMPLE CITY",
         "regionCd": "ON",
-        "postCd": "PRIVATE POSTCODE",
+        "postCd": "Z9Z 9Z9",
         "addressLine1": "PRIVATE ADDRESS"
       },
       "descEn": "Item in transit",
@@ -34,7 +34,7 @@
       "locationAddr": {
         "city": "EXAMPLE CITY",
         "regionCd": "ON",
-        "postCd": "PRIVATE POSTCODE",
+        "postCd": "Z9Z 9Z9",
         "addressLine1": "PRIVATE ADDRESS"
       },
       "descEn": "Item accepted at the Post Office",

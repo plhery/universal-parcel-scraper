@@ -35,6 +35,14 @@ function text(row: Record<string, unknown>, key: string, max = 500): string {
   return clean(value.startsWith('$$') ? value.slice(1) : value, max);
 }
 
+/** Optional text beside the scans: anything but a string the page holds itself is no text. */
+function note(row: unknown, key: string, max = 300): string {
+  const value = isRecord(row) ? row[key] : undefined;
+  if (typeof value !== 'string' || (value.startsWith('$') && !value.startsWith('$$'))) return '';
+  const words = clean(value.startsWith('$$') ? value.slice(1) : value, max);
+  return /\p{L}/u.test(words) ? words : '';
+}
+
 /** Only the day is supplied; midnight and a Brazilian offset would invent a scan clock. */
 function scanDay(value: string): string {
   const match = /^(\d{1,2}) ([a-zç]{3})\.?[,]? (\d{4})$/i.exec(value);
@@ -111,19 +119,30 @@ export function parseLoggi(html: string, raw: string): CarrierResult {
     if (!wording) throw new SchemaError(PROVIDER, 'Loggi returned a scan without wording');
     const day = scanDay(text(row, 'date', 40));
     const classified = loggiStage(wording);
-    // Descriptions on facility scans are towns. Delivery details and names are separate props, never read.
-    const location = ['Chegou em uma base', 'Saiu de uma base', 'Coletado'].includes(wording) ? text(row, 'description', 160) : '';
-    const description = wording;
+    // Descriptions on facility scans are towns; on others they say more about the scan and follow its title.
+    const facility = ['Chegou em uma base', 'Saiu de uma base', 'Coletado'].includes(wording);
+    const detail = facility ? '' : note(row, 'description');
+    const town = /^[\p{L} .'’-]+ - [A-Z]{2}$/u.test(detail);
+    const location = facility ? text(row, 'description', 160) : town ? detail : '';
+    const description = detail && !town && detail.toLowerCase() !== wording.toLowerCase() ? `${wording} (${detail})` : wording;
     // Two identical wordings on one day can be separate scans; the page supplies no clock to deduplicate them.
     events.push({ local_time: day, description, ...(location ? { location } : {}),
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) });
   }
   // The page lists newest first; equal dates retain that order.
   events.sort((a, b) => String(b.local_time).localeCompare(String(a.local_time)));
-  const newest = events[0]!;
   const current = loggiStage(text(shipment, 'status'));
+  // Who took a delivered parcel and the delivery's notes sit beside the history, with the person's document, which is not read.
+  const delivery = current?.stage === 'delivered' ? events.findIndex(event => event.stage === 'delivered') : -1;
+  const receiver = delivery >= 0 ? note(shipment.details, 'receiverName', 120) : '';
+  const deliveryNotes = delivery >= 0 ? note(shipment.details, 'deliveryNotes') : '';
+  if (deliveryNotes && !events[delivery]!.description!.toLowerCase().includes(deliveryNotes.toLowerCase())) {
+    const words = events[delivery]!.description!;
+    events[delivery] = { ...events[delivery]!, description: words.endsWith(')') ? `${words.slice(0, -1)}, ${deliveryNotes})` : `${words} (${deliveryNotes})` };
+  }
+  const newest = events[0]!;
   return { status: current ? languageStageStatus(current.stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
     last_status_text: text(shipment, 'status') || newest.description!, last_update: null, last_update_local: newest.local_time,
-    expected_delivery: null, events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
+    expected_delivery: null, ...(receiver ? { signed_by: receiver } : {}), events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
 }

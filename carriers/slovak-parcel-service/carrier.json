@@ -55,12 +55,12 @@
       "history",
       "location",
       "provider_code",
-      "weight"
+      "weight",
+      "recipient_name",
+      "postcodes"
     ],
     "discarded": [
       "sender_name",
-      "recipient_name",
-      "postcodes",
       "customer_reference",
       "tracking_alias",
       "delivery_partner_reference",

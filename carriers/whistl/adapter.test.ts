@@ -27,7 +27,7 @@ const rows = (result: ReturnType<typeof parseWhistl>) =>
 const rowOf = (code: string) => new RegExp(String.raw`\s*<tr class="[^"]*">\s*<td>[^<]*</td>\s*<td>${code}</td>[\s\S]*?</tr>`);
 const recode = (html: string, from: string, to: string) => html.replace(`<td>${from}</td>`, `<td>${to}</td>`);
 // Details the page shows that the adapter never reads.
-const PRIVATE = /SENDER-REF|RECIPIENT-REF|A RECIPIENT|NEIGHBOUR|\b101\b|\b102\b/;
+const PRIVATE = /SENDER-REF|RECIPIENT-REF|A RECIPIENT|\b101\b|\b102\b/;
 
 describe('Whistl tracking adapter', () => {
   it('asks the Parcelhub tracker once for the whole reference through the supplied transport and records the step', async () => {
@@ -45,16 +45,17 @@ describe('Whistl tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a parcel on Whistl’s network newest first, as wall clocks, with its final-mile number and no private details', () => {
+  it('reads a parcel on Whistl’s network newest first, as wall clocks, with its final-mile number and where it was left', () => {
     const result = parseWhistl(page('own'), OWN);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: null, last_update_local: '2026-06-18T12:43:52', expected_delivery: null,
+      last_status_text: 'Delivered (Left with A NEIGHBOUR at number 9)', last_update: null, last_update_local: '2026-06-18T12:43:52', expected_delivery: null,
       service_name: 'Standard Parcel DDU', delivery_tracking_number: FINAL_MILE });
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(result).not.toHaveProperty('canonical_tracking_number');
     // The repeated scan once; notes read as pending; the receipt stands for the weight captured at its second.
     expect(rows(result)).toEqual([
-      ['2026-06-18T12:43:52', 'Delivered', undefined, 'delivered'],
+      // The comment under the scan follows its wording.
+      ['2026-06-18T12:43:52', 'Delivered (Left with A NEIGHBOUR at number 9)', undefined, 'delivered'],
       ['2026-06-18T07:38:20', 'Shipment is Out for Delivery', undefined, 'out_for_delivery'],
       ['2026-06-16T17:34:00', 'Customs cleared', undefined, 'in_transit'],
       ['2026-06-16T17:33:00', 'Received by carrier', undefined, 'in_transit'],
@@ -70,7 +71,6 @@ describe('Whistl tracking adapter', () => {
     for (const [name, number] of [['own', OWN], ['partner', SHIPMENT], ['partner', PARTNER], ['multi', SECOND]] as const) {
       const { signed_by: signer, ...rest } = parseWhistl(page(name), number);
       expect(JSON.stringify(rest), name).not.toMatch(PRIVATE);
-      // The delivery's signatory is read; the comment under it is not.
       if (name !== 'multi') expect(signer, name).toBe('A RECIPIENT');
     }
   });
@@ -79,7 +79,7 @@ describe('Whistl tracking adapter', () => {
     const signed = page('own').replace('Shipment is Out for Delivery   ', 'Shipment is Out for Delivery  B COURIER ')
       .replace('Customs cleared   ', 'Customs cleared');
     const result = parseWhistl(signed, OWN);
-    expect(rows(result).slice(0, 3).map(([, description]) => description)).toEqual(['Delivered', 'Shipment is Out for Delivery', 'In transit']);
+    expect(rows(result).slice(0, 3).map(([, description]) => description)).toEqual(['Delivered (Left with A NEIGHBOUR at number 9)', 'Shipment is Out for Delivery', 'In transit']);
     expect(JSON.stringify(result)).not.toMatch(/B COURIER/);
     expect(result.signed_by).toBe('A RECIPIENT');
     const placed = parseWhistl(page('partner').replace('(WHISTL TESTTOWN - 101)  ', '(WHISTL TESTTOWN - 101) C SIGNER '), SHIPMENT);
@@ -142,7 +142,7 @@ describe('Whistl tracking adapter', () => {
     expect(rows(collected)[2]).toEqual(['2026-06-18T21:10:00', 'Parcel accepted', undefined, 'in_transit']);
     const noted = parseWhistl(page('own').replace(/<td>Delivered<\/td>(\s*)<td>Delivered<\/td>/, '<td>Information</td>$1<td>Item Weight Changed</td>')
       .replace('Delivered  A RECIPIENT ', 'Item weight updated   '), OWN);
-    expect(noted).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Item weight updated',
+    expect(noted).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Item weight updated (Left with A NEIGHBOUR at number 9)',
       last_update_local: '2026-06-18T12:43:52' });
     expect(noted.events![0]).toMatchObject({ provider_code: 'Item Weight Changed', stage: 'pending', stage_source: 'carrier_map' });
     // A sub category the list does not have falls back on the wording.

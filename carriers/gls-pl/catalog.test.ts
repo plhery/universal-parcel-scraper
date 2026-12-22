@@ -38,7 +38,8 @@ describe('GLS Poland', () => {
       ['in_transit', 'Poland Strykow', '2.0'],
       ['registered', 'Poland Strykow', '3.0'],
     ]);
-    expect(JSON.stringify(answer.result)).not.toMatch(/Private|private|\+48|00-000/);
+    expect(answer.result).toMatchObject({ receiver_name: 'Jane Example', receiver_address: 'Example Street 1\n00-000 Example Town', signed_by: 'Jane Example' });
+    expect(JSON.stringify(answer.result)).not.toMatch(/private|\+48/);
     const [overview, detail] = requested(fetcher);
     expect(`${overview!.pathname}?${overview!.searchParams.get('match')}`).toBe(`${SERVICE}/rstt029?${DELIVERED}`);
     expect(overview!.searchParams.has('postalCode')).toBe(false);

@@ -69,13 +69,13 @@
       "eta",
       "eta_window",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "postcodes"
     ],
     "discarded": [
       "sender_name",
       "sender_address",
       "contact_details",
-      "postcodes",
       "customer_reference",
       "order_contents",
       "parcel_count",

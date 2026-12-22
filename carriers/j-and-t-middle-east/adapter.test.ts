@@ -53,14 +53,14 @@ describe('J&T Express Middle East HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads each scan’s time as an instant in the zone asked, its label and its branch’s town, once, without the people, phones or pictures', () => {
+  it('reads each scan’s time as an instant in the zone asked, its label and its branch’s town, once, with the round’s courier', () => {
     const result = parseJAndTMiddleEast(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language',
       last_status_text: 'Delivered', last_update: '2026-05-14T16:42:10+03:00', delivered_at: '2026-05-14T16:42:10+03:00', expected_delivery: null });
     expect(result).not.toHaveProperty('last_update_local');
     expect(result.events!.map((event) => [event.time, event.provider_code, event.description, event.location, event.stage, event.stage_source])).toEqual([
       ['2026-05-14T16:42:10+03:00', '6', 'Delivered', 'Sample City, Sample Province', 'delivered', 'wording:language'],
-      ['2026-05-14T09:05:33+03:00', '4', 'Out for delivery', 'Sample City, Sample Province', 'out_for_delivery', 'wording:language'],
+      ['2026-05-14T09:05:33+03:00', '4', 'Out for delivery (Sample Courier, 0500000000)', 'Sample City, Sample Province', 'out_for_delivery', 'wording:language'],
       // The repeated arrival is kept once.
       ['2026-05-13T22:18:02+03:00', '3', 'Arrived', 'Sample City, Sample Province', 'in_transit', 'wording:language'],
       ['2026-05-12T19:47:51+03:00', '2', 'Departed', 'Origin Town, Sample Province', 'in_transit', 'wording:language'],
@@ -68,17 +68,38 @@ describe('J&T Express Middle East HTTP adapter', () => {
       ['2026-05-11T08:00:15+03:00', '1', 'Order creation', undefined, 'registered', 'carrier_map'],
     ]);
     expect(result.events!.every((event) => event.local_time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Branch|0[15]\d{8}|synthetic|signed for|Courier/);
+    // The branch's phone and the pictures stay out.
+    expect(JSON.stringify(result)).not.toMatch(/0110000000|synthetic/);
+  });
+
+  it('keeps the sentence under each label and who signed for the parcel', () => {
+    const result = parseJAndTMiddleEast(fixture('delivered'), DELIVERED);
+    expect(result.signed_by).toBe('Sample Recipient');
+    expect(result.events!.map((event) => event.original_description)).toEqual([
+      '【Sample City】Your parcel was signed for by Sample Recipient. Courier [Sample Courier] [0500000000]',
+      '【Sample City】Courier [Sample Courier] [0500000000] is delivering your parcel',
+      '【Sample City】Your parcel arrived at [Sample City Branch]',
+      '【Origin Town】Your parcel left [Origin Town Branch] for [Sample City Branch]',
+      '【Origin Town】Courier [Sample Collector] [0511111111] picked up your parcel',
+      'order created',
+    ]);
+    // The sentence names the signer when the fields do not.
+    const worded = changed('delivered', (answer) => { Object.assign(answer.details[0]!, { signer: null, signName: null }); });
+    expect(parseJAndTMiddleEast(worded, DELIVERED).signed_by).toBe('Sample Recipient');
+    const moving = changed('delivered', (answer) => { answer.details.shift(); });
+    expect(parseJAndTMiddleEast(moving, DELIVERED)).not.toHaveProperty('signed_by');
   });
 
   it('takes the current stage from the newest scan with one', () => {
     const result = parseJAndTMiddleEast(fixture('in-transit'), IN_TRANSIT);
-    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Problem shipment',
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Problem shipment (Recipient unreachable, Sample remark)', receiver_name: 'Sample Recipient',
       last_update: '2026-07-03T10:21:45+03:00' });
     expect(result).not.toHaveProperty('delivered_at');
-    expect(result.events![0]).toEqual({ time: '2026-07-03T10:21:45+03:00', description: 'Problem shipment', location: 'Sample Town, Sample Province',
+    expect(result.events![0]).toEqual({ time: '2026-07-03T10:21:45+03:00', description: 'Problem shipment (Recipient unreachable, Sample remark)',
+      original_description: '【Sample Town】The recipient [Sample Recipient] could not be reached at [0522222222]', location: 'Sample Town, Sample Province',
       provider_code: '7' });
-    expect(JSON.stringify(result)).not.toMatch(/Branch|Recipient unreachable|0522222222|synthetic/);
+    expect(result).not.toHaveProperty('signed_by');
+    expect(JSON.stringify(result)).not.toMatch(/0110000000|synthetic/);
   });
 
   it('orders the scans by their instants, newest first, as the page shows them', () => {
@@ -115,6 +136,15 @@ describe('J&T Express Middle East HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Signed',
       delivered_at: '2026-07-03T15:28:56+03:00' });
     expect(result.events!.map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery', 'failed_attempt', 'out_for_delivery', 'registered']);
+    // With its reason and the round's courier too, which the map reads past.
+    const told = parseJAndTMiddleEast(changed('in-transit', (answer) => {
+      const first = answer.details.at(-1)!;
+      answer.details = [{ ...first, scanTime: '2026-07-02 12:30:50', status: 'Abnormal Parcel', statusCode: 6, failReason: 'Recipient unreachable' },
+        { ...first, scanTime: '2026-07-02 10:08:40', status: 'Delivering', statusCode: 5, deliveryName: 'Sample Courier (2)', deliveryMobile: '0500000000' }];
+    }), IN_TRANSIT);
+    expect(told.events!.map((event) => [event.stage, event.description])).toEqual([['failed_attempt', 'Abnormal Parcel (Recipient unreachable)'],
+      ['out_for_delivery', 'Delivering (Sample Courier (2), 0500000000)']]);
+    expect(told.events!.map((event) => statusMap.stage(null, event.description!.toLowerCase()))).toEqual(['exception', 'out_for_delivery']);
     // Before any round, the problem parcel stays an exception.
     const early = parseJAndTMiddleEast(changed('in-transit', (answer) => {
       const first = answer.details.at(-1)!;
@@ -138,7 +168,7 @@ describe('J&T Express Middle East HTTP adapter', () => {
     const back = parseJAndTMiddleEast(changed('in-transit', (answer) => {
       const first = answer.details.at(-1)!;
       answer.details = [...rows, ['2026-07-06 15:00:00', 'Signed', 5] as const]
-        .map(([scanTime, status, statusCode]) => ({ ...first, scanTime, status, statusCode })).reverse();
+        .map(([scanTime, status, statusCode]) => ({ ...first, scanTime, status, statusCode, customerTracking: null })).reverse();
     }), IN_TRANSIT);
     expect(back).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned to the sender' });
     expect(back.delivered_at).toBeUndefined();

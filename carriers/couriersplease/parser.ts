@@ -15,6 +15,9 @@ export const COURIERSPLEASE_MAX_BYTES = 512 * 1024;
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{8,30}$/;
 // The tracking page's session token: "salt==:encrypted".
 const TOKEN = /<meta\s+name="csrf-token"\s+content="([A-Za-z0-9+/=_:-]{16,512})"/;
+// `POD` texts that name nobody: where the driver may leave the parcel, or no text at all.
+const LEFT = /\bauthority\b|\bATL\b|\bleave\b|\bleft\b/i;
+const NOBODY = /^(?:n\/?a|none|nil|unknown|signed|signature|[\W_]*)$/i;
 const MAX_ITEMS = 100;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
@@ -204,6 +207,10 @@ export function parseCouriersPlease(payload: unknown, raw: string): CarrierResul
 
   const current = events.find((event) => event.stage && event.stage_source !== 'none');
   const stage = current?.stage as Stage | undefined;
+  // The details' `POD` names who took the parcel, or the authority to leave it, which the delivery's wording can miss.
+  const pod = stage === 'delivered' ? clean(details.get('POD'), 120) : '';
+  const signer = pod && !LEFT.test(pod) && !NOBODY.test(pod) ? pod : '';
+  if (LEFT.test(pod) && current!.provider_code === 'deliver' && !LEFT.test(current!.description!)) current!.description += ` (${pod})`;
   // Once the parcel is delivered or back with its sender, a later notice, such as the receiver's authority to leave,
   // concerns a delivery already made: the outcome stays the status line.
   const shown = stage === 'delivered' || stage === 'returned' ? current! : events[0]!;
@@ -218,6 +225,7 @@ export function parseCouriersPlease(payload: unknown, raw: string): CarrierResul
     last_update: null,
     last_update_local: shown.local_time,
     expected_delivery: expected,
+    ...(signer ? { signed_by: signer } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

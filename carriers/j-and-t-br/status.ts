@@ -17,10 +17,6 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['Saída da encomenda expressa', 'in_transit'], ['enviando a encomenda', 'out_for_delivery'],
 ].map(([wording, stage]) => [normalizeStatusWording(wording!), stage as Stage]));
 /**
- * The tracking page's lines the parser keeps, without their bracketed city, centres and agency. Any other line, which
- * could name a recipient or a signer, gives way to J&T's status.
- */
-/**
  * The lines of the pre-clearance scans, 608, which say more than their code: the destination's pre-alert, sent before
  * the flight, is transit; the clearance and its tax review are customs, until the release a later scan reports.
  */
@@ -36,22 +32,35 @@ const PROBLEM_LINES: ReadonlyMap<string, Stage> = new Map([
   ['Falha na entrega', 'failed_attempt'], ['Falha na coleta', 'exception'], ['Pedidos problemáticos na transferência', 'exception'],
   ['Retorno-Pedidos problemáticos na transferência', 'exception'], ['Retorno-Pedidos problemáticos de devolução', 'exception'],
 ].map(([line, stage]) => [normalizeStatusWording(line!), stage as Stage]));
-const pageWording = (text: string): string => normalizeStatusWording(text.replace(/\[[^\]]*\]/g, ' '));
+/** Up to the first full stop that ends a sentence: one inside brackets, as in "[AG. EXEMPLO]", abbreviates an agency. */
+function firstSentence(text: string): string {
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (char === '[') depth++;
+    else if (char === ']') depth = Math.max(0, depth - 1);
+    else if (char === '.' && depth === 0 && (i + 1 === text.length || /\s/.test(text[i + 1]!))) return text.slice(0, i);
+  }
+  return text;
+}
+/**
+ * What a page line says of its scan: its first sentence, without the city, centres and agency in brackets, the courier's
+ * masked name ("A****1") or the contact note that can follow.
+ */
+const pageWording = (text: string): string => normalizeStatusWording(firstSentence(text)
+  .replace(/\[[^\]]*\]/g, ' ').replace(/[^\s[\]]*\*{2,}[^\s[\]]*/g, ' '));
 /** The stage a page line states whatever its scan's code says, or undefined when the code decides. */
 export const jAndTBrLineStage = (text: string): Stage | undefined => CUSTOMS_LINES.get(pageWording(text)) ?? PROBLEM_LINES.get(pageWording(text));
 const FAILED_COLLECTION = normalizeStatusWording('Falha na coleta');
 /** The problem scan's line for a collection from the sender that failed. */
 export const isJAndTBrFailedCollection = (text: string): boolean => pageWording(text) === FAILED_COLLECTION;
-const PAGE_LINES = new Set([...['Seu entregador retirou a encomenda', 'Chegada da encomenda expressa', 'Saída da encomenda expressa',
-  'Saída da encomenda expressa enviada para', 'O entregador está enviando a encomenda'].map(normalizeStatusWording),
-...CUSTOMS_LINES.keys(), ...PROBLEM_LINES.keys()]);
-export const isJAndTBrPageLine = (text: string): boolean => PAGE_LINES.has(pageWording(text));
+
 /**
  * The tracking page's line words a scan around its centres, in brackets: "[CD A] Seu entregador retirou a encomenda",
  * "Saída da encomenda expressa [CD A] enviada para [CD B]". Without the brackets it opens or ends with J&T's words.
  */
 function wordingStage(wording: string): Stage | undefined {
-  const text = normalizeStatusWording(wording.replace(/\[[^\]]*\]/g, ' '));
+  const text = pageWording(wording);
   for (const [words, stage] of WORDINGS) if (text === words || text.startsWith(`${words} `) || text.endsWith(` ${words}`)) return stage;
   return undefined;
 }

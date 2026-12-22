@@ -17,12 +17,15 @@ describe('Tusk Logistics guest page', () => {
     });
   });
 
-  it("keeps the status alone where the partner's sentence names who signed", () => {
-    const signed = found.replace('Your Parcel has been delivered', 'Delivered, signed by A Neighbour');
-    expect(signed).not.toBe(found);
-    const result = parseTuskLogistics(signed, number);
-    expect(result.events?.[0]).toMatchObject({ stage: 'delivered' });
-    expect(JSON.stringify(result)).not.toContain('Neighbour');
+  it("keeps who signed from the partner's sentence, and the status alone where it holds a PIN", () => {
+    const worded = (sentence: string) => parseTuskLogistics(found.replace('Your Parcel has been delivered', sentence), number);
+    const signed = worded('Delivered, signed by A Neighbour');
+    expect(signed).toMatchObject({ current_stage: 'delivered', signed_by: 'A Neighbour' });
+    expect(signed.events?.[0]).toMatchObject({ description: 'Delivered, signed by A Neighbour', stage: 'delivered' });
+    const coded = worded('Delivered with PIN 1234');
+    expect(coded.events?.[0]).toMatchObject({ description: 'Delivered', stage: 'delivered' });
+    expect(JSON.stringify(coded)).not.toContain('1234');
+    expect(parseTuskLogistics(found, number)).not.toHaveProperty('signed_by');
   });
 
   it('separates the explicit negative, unrelated result and unfinished page', () => {

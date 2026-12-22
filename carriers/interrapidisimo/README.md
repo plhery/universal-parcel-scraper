@@ -40,8 +40,10 @@ Tracked through the requests its tracker at `siguetuenvio.interrapidisimo.com` m
   is older than the newest milestone.
 - A guide made ahead of handover (`preenvio`) and without milestones is reported as not started,
   as the page shows it.
+- The summary's destination, the recipient's town and department, is returned as
+  `receiver_address`.
 - Warehouse addresses, the delivery window, the next milestone, the route map and the summary's
-  towns, service and client codes are not kept.
+  origin, service and client codes are not kept.
 
 ## Limitations
 

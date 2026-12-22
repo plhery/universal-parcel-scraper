@@ -40,7 +40,7 @@ function webtrack() {
       trackedValue: NUMBER, tmiUid: 'synthetic-package-id', trackingId: 'GM9999999999999980',
       packageId: 'SYNTHETICPACKAGE123', status: 'En Route', estimatedDeliveryDate: '2026-09-14',
       sender: { name: 'Synthetic Webshop', postalCode: 'PRIVATE POSTCODE' },
-      recipient: { name: 'PRIVATE RECIPIENT', address: 'PRIVATE ADDRESS' },
+      recipient: { name: 'Jane Example', address: '1 Example Street, Example Town' },
       events: [
         { primaryEventDescription: 'EN ROUTE', date: '2026-09-09', time: '05:40:17', timeZone: 'LT', location: 'FR' },
         { primaryEventDescription: 'PACKAGE RECEIVED AT DHL ECOMMERCE DISTRIBUTION CENTER', date: '2026-09-02', time: '05:04:26', timeZone: 'CT', location: 'Melrose Park, IL, US' },
@@ -107,6 +107,7 @@ describe('DHL eCommerce normalization', () => {
     const result = parseDHLEcommerceResponse(shipment());
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-09-09T03:40:17.000Z', expected_delivery: '2026-09-14' });
     expect(result.events?.[1]).toMatchObject({ time: '2026-08-31T07:11:58.000Z', stage: 'registered' });
+    expect(result.receiver_address).toBe('1 Example Street');
     expect(JSON.stringify(result)).not.toContain('PRIVATE');
     expect(JSON.stringify(result)).not.toContain('customer-confirmation');
   });
@@ -146,14 +147,14 @@ describe('DHL eCommerce normalization', () => {
     ['Carrier exception', 'failure', 'exception', 'exception'],
     ['DELIVERY ATTEMPT FAILED', 'failure', 'failed_attempt', 'exception'],
     ['RETURNED TO SENDER', 'delivered', 'returned', 'exception'],
-    ['Signed by PRIVATE', 'delivered', 'delivered', 'delivered'],
+    ['Signed by J EXAMPLE', 'delivered', 'delivered', 'delivered'],
   ])('maps %s without inventing progress', (description, code, stage, status) => {
     const payload = shipment(); payload.shipments[0]!.status = event(description, code);
     payload.shipments[0]!.events = [payload.shipments[0]!.status];
     const result = parseDHLEcommerceResponse(payload);
     expect(result).toMatchObject({ current_stage: stage, status });
     if (stage === 'delivered' || stage === 'returned') expect(result.expected_delivery).toBeNull();
-    if (stage === 'delivered') expect(JSON.stringify(result)).not.toContain('PRIVATE');
+    if (stage === 'delivered') expect(result).toMatchObject({ last_status_text: description, signed_by: 'J EXAMPLE' });
   });
 
   it('handles return delivery flags and invalid delivery estimates', () => {
@@ -345,7 +346,8 @@ describe('DHL eCommerce Webtrack', () => {
   it('binds an alias to one identified package and reads only public tracking fields', () => {
     const result = parseDHLEcommerceWebtrackResponse(webtrack(), NUMBER);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit',
-      last_update: '2026-09-09T03:40:17.000Z', expected_delivery: '2026-09-14', sender_name: 'Synthetic Webshop' });
+      last_update: '2026-09-09T03:40:17.000Z', expected_delivery: '2026-09-14', sender_name: 'Synthetic Webshop',
+      receiver_name: 'Jane Example', receiver_address: '1 Example Street, Example Town' });
     expect(result.events).toEqual([
       expect.objectContaining({ time: '2026-09-09T03:40:17.000Z', stage: 'in_transit' }),
       expect.objectContaining({ time: '2026-09-02T10:04:26.000Z', stage: 'accepted' }),
@@ -611,12 +613,18 @@ describe('DHL eCommerce Webtrack', () => {
     expect(parseDHLEcommerceWebtrackResponse(payload, NUMBER)).not.toHaveProperty('delivery_carrier');
   });
 
-  it('cleans delivery signatures and excludes delivered estimates', () => {
+  it('keeps where a delivery was left and who signed, and gives no estimate', () => {
     const payload = webtrack(); payload.packages[0]!.status = 'Delivered';
-    payload.packages[0]!.events[0]!.primaryEventDescription = 'Delivered to PRIVATE SIGNATORY';
-    const result = parseDHLEcommerceWebtrackResponse(payload, NUMBER);
-    expect(result).toMatchObject({ status: 'delivered', delivered_at: '2026-09-09T03:40:17.000Z', expected_delivery: null });
-    expect(JSON.stringify(result)).not.toContain('PRIVATE');
+    const delivered = (words: string) => {
+      payload.packages[0]!.events[0]!.primaryEventDescription = words;
+      return parseDHLEcommerceWebtrackResponse(payload, NUMBER);
+    };
+    const left = delivered('DELIVERED, FRONT DOOR/PORCH');
+    expect(left).toMatchObject({ status: 'delivered', last_status_text: 'DELIVERED, FRONT DOOR/PORCH',
+      delivered_at: '2026-09-09T03:40:17.000Z', expected_delivery: null, events: [{ stage: 'delivered', description: 'DELIVERED, FRONT DOOR/PORCH' }, {}, {}] });
+    expect(left).not.toHaveProperty('signed_by');
+    expect(delivered('DELIVERED - Signed by J EXAMPLE').signed_by).toBe('J EXAMPLE');
+    expect(delivered('DELIVERED').events?.[0]?.description).toBe('Delivered');
   });
 
   it('rejects mismatched, ambiguous and malformed histories instead of triggering a browser', async () => {

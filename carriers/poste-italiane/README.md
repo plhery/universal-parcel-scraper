@@ -182,15 +182,17 @@ it is its receipt from that post and reads as transit.
   del mittente", after a refusal for instance) is an exception: only the sender's word sends it
   out again or back.
 - Customs release wording maps to `in_transit`.
-- A post-office scan names its office, which becomes the event location. Other scans keep `luogo`
-  only when it is a town and province, such as `PESCARA (PE)`, a delivery "dalla sede operativa
-  di" that town, or a point's address, which ends in them. The location adds the country,
-  `PESCARA (PE), IT`, because many provinces share a country's code and a final code reads as
-  the country. Any other `luogo`, such as a street named with its province, is dropped.
+- A post-office scan names its office, which becomes the event location with the office's town,
+  province and postcode: `ROMA 99, ROMA (RM), 00100, IT`. Other scans keep `luogo` only when it
+  is a town and province, such as `PESCARA (PE)`, a delivery "dalla sede operativa di" that town,
+  or a point's address, whose town, province and postcode it ends in. The location adds the
+  country, `PESCARA (PE), IT`, because many provinces share a country's code and a final code
+  reads as the country. Any other `luogo`, such as a street named with its province, is dropped.
 - A parcel ready for collection names the post office, Punto Poste or Kipoint that holds it in
   that scan's `luogo`, on one line; registered mail also gives its fields one by one. It is read
-  as `pickup_point`, the name before the last word that opens a street. A delivery that names the
-  same place keeps it: the parcel was collected there. The opening hours are not read.
+  as `pickup_point`, the name before the last word that opens a street; without it, the
+  envelope's `ufficioGiacenza` is. A delivery that names the same place keeps it: the parcel was
+  collected there. The opening hours are not read.
 - "Sono in corso delle verifiche, la spedizione al momento non può essere consegnata" holds the
   parcel for checks before any round, so it is an exception and not a failed attempt.
 - `tipoProdotto` names the product, such as Poste Delivery Standard. Letter-post items echo

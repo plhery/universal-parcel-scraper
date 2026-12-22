@@ -27,9 +27,10 @@ the destination country. Tracked through the lookup its tracking page makes.
   number without `SFC` and the digit, or its AliExpress number is the number asked. A partner's
   number of ten to thirty digits counts when the order lists it as its own tracking number, so a
   reader who picks SFC for the number a shop gave can follow the order.
-- A scan's `statu` is SFC's English wording, then the partner's own text in brackets. That text
-  names the recipient and the courier and carries phone numbers, so only SFC's wording is kept,
-  and phone numbers are removed from every line.
+- A scan's `statu` is SFC's English wording, then the partner's own text in brackets, which can
+  name who took the parcel or the courier and gives the partner's phone number. The line is kept
+  whole, and its stage is read from SFC's own wording. A bracket that repeats the wording is left
+  out. The person J&T Express Mexico's delivery names is `signed_by`.
 - The scan written as the parcel leaves SFC's warehouse names the courier that delivers it,
   that courier's number and its website. The number is the hand-off's number when the order's
   own partner number agrees. The courier is named only when the website or the name points to

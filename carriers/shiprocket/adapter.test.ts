@@ -171,7 +171,7 @@ describe('Shiprocket tracking page', () => {
   it('keeps India’s clock for rows in India and Shiprocket’s own, and wall clocks abroad', () => {
     const { result } = parseShiprocket(abroad, '8320000000002', Date.parse('2026-10-01T00:00:00Z'));
     expect(normalizeCarrierResult(result)).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered',
-      last_update: null, last_update_local: '2026-09-16T11:06:00', service_name: 'SRX Premium' });
+      last_update: null, last_update_local: '2026-09-16T11:06:00', service_name: 'SRX Premium', receiver_address: 'Sampleville' });
     // A delivery abroad has no instant to give.
     expect(result.delivered_at).toBeUndefined();
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.description, event.location ?? null, event.stage ?? null])).toEqual([
@@ -188,7 +188,7 @@ describe('Shiprocket tracking page', () => {
       ['2026-09-08T10:12:00+05:30', 'Dispatched - Delivering At Shiprocket Warehouse', 'Exampur_Central_D (Delhi)', 'in_transit'],
       ['2026-09-04T15:39:00+05:30', 'In Transit - Shipment picked up', 'Demonagar_Depot_I (Uttar Pradesh)', 'accepted'],
       ['2026-09-03T22:49:00', 'Shipping Label Created, USPS Awaiting Item', null, 'registered'],
-      // The order's place is the buyer's town: it is left out.
+      // The order's place is the buyer's town: it is the delivery address, not the row's place.
       ['2026-09-03T11:40:00+05:30', 'Order Received', null, 'registered'],
     ]);
     // A wall clock abroad may be ahead of India's: read just after it in India's time, it still counts.
@@ -229,7 +229,7 @@ describe('Shiprocket tracking page', () => {
     expect(orderId).toBeNull();
     expect(normalizeCarrierResult(result)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Received by carrier', last_update: null, last_update_local: '2026-02-12T06:40:00', expected_delivery: '2026-02-16',
-      service_name: 'SRX Premium' });
+      service_name: 'SRX Premium', receiver_name: 'Synthetic Consignee', receiver_address: '1 Example Road, BUYERVILLE, 00000, Exampleland' });
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.description, event.location ?? null, event.stage])).toEqual([
       ['2026-02-12T06:40:00', 'Received by carrier', 'EXAMPLETOWN, NEWYORK, US', 'in_transit'],
       ['2026-02-10T03:15:27', 'AWB Handed over to Flight', null, 'in_transit'],
@@ -238,8 +238,12 @@ describe('Shiprocket tracking page', () => {
       ['2026-02-06T15:24:05', 'Picked Up', null, 'accepted'],
       ['2026-02-02', 'Order Received', null, 'registered'],
     ]);
-    // The merchant, the order, the buyer, the consignee, the route's ends and the page's tokens are never read.
-    expect(JSON.stringify(result)).not.toMatch(/Example Store|EX-1001|Synthetic|1 Example Road|Exampleland|BUYERVILLE|Merchantpur|OTP|1000000005|0{32}/);
+    // The merchant, the order, the origin and the page's tokens are never read.
+    expect(JSON.stringify(result)).not.toMatch(/Example Store|EX-1001|Merchantpur|OTP|1000000005|XXXX|0{32}/);
+    // The buyer stands in for a consignee the page does not name.
+    const unnamed = reshape((data) => { Object.assign(data.tracking_data.shipment_track[0]!, { consignee_name: 'NA', destination: '' }); });
+    expect(parseShiprocket(unnamed, number, Date.parse('2026-02-14T00:00:00Z')).result)
+      .toMatchObject({ receiver_name: 'Synthetic Buyer', receiver_address: '1 Example Road, 00000, Exampleland' });
     // Rows written after the read are not scans yet.
     expect(parseShiprocket(embedded, number, Date.parse('2026-02-09T10:00:00Z')).result)
       .toMatchObject({ last_status_text: 'Order Arrived at Facility', events: { length: 3 } });

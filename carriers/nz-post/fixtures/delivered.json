@@ -45,9 +45,9 @@
           "status": "Delivered",
           "edifact_code": "22",
           "depot_name": "Example Depot",
-          "description": "Signed for by PRIVATE RECIPIENT",
+          "description": "Signed for by JANE EXAMPLE",
           "signed_by": {
-            "name": "PRIVATE RECIPIENT",
+            "name": "JANE EXAMPLE",
             "signature": "PRIVATE ASSET"
           },
           "source": "CME",

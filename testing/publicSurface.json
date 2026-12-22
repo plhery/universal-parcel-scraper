@@ -76,6 +76,7 @@
       "formatTrackingNumber",
       "hasDirectHandoffAdapter",
       "hasPrivateDeliveryDetails",
+      "holdsCollectionCode",
       "inferStage",
       "isAmazonTrackingNumber",
       "isCpfNumber",

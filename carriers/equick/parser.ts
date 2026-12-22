@@ -44,7 +44,7 @@ function tidy(value: string): string {
   return clean(value.replace(/\s+([,;:.])/g, '$1')).replace(/^[\s,;:\-–]+|[\s,;:\-–]+$/g, '');
 }
 
-/** A scan's wording without phone numbers. */
+/** The wording a scan is staged by, without phone numbers. */
 export function equickWording(value: string): string {
   return tidy(value.replace(PHONE, ''));
 }
@@ -78,7 +78,7 @@ function scans(rows: unknown[], number: string): { events: CarrierEvent[]; count
     const said = text(row, 'traceContent', 2000);
     if (!said) throw new SchemaError(PROVIDER, 'Equick returned a scan without its wording');
     const local = wallClock(text(row, 'traceDateTime', 40));
-    const description = equickWording(said);
+    const description = tidy(said);
     country ||= text(row, 'traceCountry', 80);
     const partner = text(row, 'destinationWBNo', 200);
     if (partner && normalizeTrackingNumber(partner) !== number) partners.add(normalizeTrackingNumber(partner));
@@ -87,7 +87,7 @@ function scans(rows: unknown[], number: string): { events: CarrierEvent[]; count
     const key = JSON.stringify([local, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const { wording, signer } = equickSigner(description);
+    const { wording, signer } = equickSigner(equickWording(said));
     const staged = equickScanStage(wording);
     const event: CarrierEvent = {
       local_time: local,

@@ -1,9 +1,9 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
-import { jAndTMxEnglishLabel } from './status.js';
+import { jAndTMxEnglishLabel, jAndTMxLabel } from './status.js';
 import { jAndTMxHubStep } from './wording.js';
 
-// A scan's label: its code when its sentence tells it, else its words.
-const label = (scan: SameInstantScan) => jAndTMxEnglishLabel(scan.providerCode || scan.description);
+// A scan's label: its code when its sentence tells it, else the words before its sentence.
+const label = (scan: SameInstantScan) => jAndTMxEnglishLabel(scan.providerCode || jAndTMxLabel(scan.description));
 
 // The tracker writes its scans in the reader's language, so a parcel read by readers of Spanish and
 // English gets each scan in both. At one instant and place, a scan takes over the row stored under the

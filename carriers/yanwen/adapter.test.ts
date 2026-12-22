@@ -179,7 +179,7 @@ describe('Yanwen result projection', () => {
     expect(scanned('Köln DC Center').delivery_carrier).toBeUndefined();
   });
 
-  it('keeps postcodes out of scan places, and PINs and door numbers in the wording', () => {
+  it('gives a postcode its own part of a scan\'s place, and keeps PINs and door numbers in the wording', () => {
     const $ = load(fixture());
     $('.czhaodl').each((_, timeline) => {
       const rows = $(timeline).find('dd');
@@ -189,7 +189,7 @@ describe('Yanwen result projection', () => {
       rows.eq(2).find('h6').first().text('[Example Town,ZZ,00000-0000,US]');
     });
     const result = parse($.html(), NUMBER);
-    expect(result.events?.slice(0, 3).map((event) => event.location)).toEqual(['Example Town, ZZ', 'EXAMPLE TOWN, ZZ', 'Example Town, ZZ, US']);
+    expect(result.events?.slice(0, 3).map((event) => event.location)).toEqual(['Example Town, ZZ, Z9Z 9Z9', 'EXAMPLE TOWN, ZZ, 00000', 'Example Town, ZZ, 00000-0000, US']);
     $('.czhaodl').each((_, timeline) => { $(timeline).find('dd').eq(0).find('h6').first().text('[Not Available]'); });
     expect(parse($.html(), NUMBER).events?.[0]!.location).toBe('');
     $('.czhaodl').each((_, timeline) => { $(timeline).find('dd').eq(0).find('h6').first().text('[AA]'); });
@@ -221,7 +221,6 @@ describe('Yanwen result projection', () => {
       expect(yanwenStatus(wording), wording).toEqual({ status: 'exception', stage: 'failed_attempt' });
       expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe('failed_attempt');
     }
-    for (const value of ['Z9Z', '00000']) expect(JSON.stringify([result.last_status_text, result.events])).not.toContain(value);
   });
 
   it('drops the UTC copy of a relayed history and keeps each local scan with its place', () => {

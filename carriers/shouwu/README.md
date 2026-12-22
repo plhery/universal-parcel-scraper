@@ -110,12 +110,14 @@ numbers `shouwu-1` offers.
 - A scan's place is `traceLocation`, which the page leaves out and Shouwu's own back office shows
   before the wording. A country's code it opens with, as in `CN,` before a sort facility, is left
   out, and so is the empty one, the bare comma, before a last mile's town. A post office's ZIP
-  code after its town and state (`SAMPLE TOWN, MI 00000`) is left out too; anything else with a
-  digit, as an address or a postcode has, is dropped.
+  code after its town and state (`SAMPLE TOWN, MI 00000`) becomes a part of its own
+  (`SAMPLE TOWN, MI, 00000`), and an address stays as it is. A scan's clock is judged by a place
+  without a digit alone.
 - FedEx's rows in the United States open their wording with the town, state, country and
   postcode (`SAMPLE TOWN, CA, US, 00000, Arrived at FedEx location`), a delivery's the
-  recipient's. The wording is read without them, as the place is `traceLocation`, and a row
-  stored with them keeps its identity.
+  recipient's. The wording is read without them: the place is `traceLocation` with that
+  postcode, or the town, state and postcode where the row has none. A row stored with them in its
+  wording keeps its identity.
 - USPS's rows open their wording with their own `traceLocation`, a facility or a post office
   (`SAMPLE TOWN MI DISTRIBUTION CENTER, Arrived at USPS Facility`). The wording is read without
   it, and a row stored with it keeps its identity. USPS's acceptance comes after the flight and

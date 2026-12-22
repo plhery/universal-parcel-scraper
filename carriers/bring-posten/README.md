@@ -68,9 +68,12 @@ only as one large list of every unit in the country
 so the adapter does not read it. The day the parcel goes back to its sender is the
 pickup deadline while it waits.
 
-Status wording comes from public event and cause codes. Free-text descriptions,
-addresses, pickup codes and proof images are excluded. Weight and dimensions have
-explicit units. The consumer's negative response does not name the number, so
+Status wording comes from public event and cause codes. A delivery, an attempt, a round
+out for delivery, a parcel ready for pickup, a deviation and a delivery change show
+Bring's own sentence, which can say where the parcel was left, who took it or why it was
+not delivered; a deviation keeps its label before it. A sentence that gives a pickup code
+is not shown, and proof images are not read. The recipient's name and address are read
+when the reply gives them. Weight and dimensions have explicit units. The consumer's negative response does not name the number, so
 it remains inconclusive; the tracking page's own not-found carries the reason
 `portal_not_found`, so a consumer can tell it from an outage.
 

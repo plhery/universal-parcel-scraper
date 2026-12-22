@@ -47,11 +47,13 @@ export class CorreosDeMexicoTracker {
       let page: CorreosDeMexicoPage = readCorreosDeMexicoPage(await read(correosDeMexicoLookupUrl(number), { method: 'GET', headers }), number);
       const older = [...page.olderYears];
       let scans: CorreosDeMexicoScan[] = [];
+      let receivedBy = '';
       for (;;) {
         if (page.scans) {
           // An earlier year's events come before the later year's in the history's sequence.
           if (scans.length && Math.max(...page.scans.map(scan => scan.sequence)) >= firstSequence(scans)) break;
           scans = [...page.scans, ...scans];
+          receivedBy ||= page.receivedBy;
           if (firstSequence(scans) <= 1) break;
         }
         const year = older.shift();
@@ -64,7 +66,7 @@ export class CorreosDeMexicoTracker {
       }
       // Missing only when every year the form offers has no information on the number.
       if (!scans.length) throw new NotFoundError(PROVIDER);
-      return correosDeMexicoResult(scans, number);
+      return correosDeMexicoResult(scans, number, receivedBy);
     };
     // An attempt that fails to reach the site, or hangs, gets one more: the
     // first gets half of the budget, so the retry fits in the rest.

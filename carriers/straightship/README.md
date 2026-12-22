@@ -30,8 +30,7 @@ Ontario. Tracked through its tracking page's own lookup.
 - Station and delivery rows end with the town and province in brackets, such as `Delivered
   (Sampleton, BC)`, and a town can carry its county in brackets of its own. The bracket becomes
   the scan's location and the rest its wording, so one wording stages every station. The City
-  column, which holds the town alone, is the location of a row without one. A place with a digit
-  is not kept.
+  column, which holds the town alone, is the location of a row without one.
 - `Package Received with Origin Scan warehouse` is the first scan in Canada and accepts the
   parcel; a station row with the same clock follows it. `Package will be delivered before
   9:00pm` is the delivery round. An attempt names the reason and asks the recipient to email

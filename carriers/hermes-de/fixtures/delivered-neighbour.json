@@ -2,8 +2,8 @@
   {
     "barcode": "H9999999999999999980",
     "address": {
-      "name": "PRIVATE RECIPIENT",
-      "street": "PRIVATE STREET"
+      "name": "Jane Example",
+      "street": "Example Street 1"
     },
     "atg": {
       "companyName": "Example Webshop GmbH"

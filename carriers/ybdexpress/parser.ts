@@ -5,7 +5,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
-import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56Text } from '../yypost/rtb56.js';
+import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56SignedBy, rtb56Text } from '../yypost/rtb56.js';
 import { statusMap, ybdStage } from './status.js';
 
 export const PROVIDER = 'Ybd Express';
@@ -29,9 +29,9 @@ export function normalizeYbdNumber(raw: string): string {
 /**
  * The reply of the `Service.ashx` lookup on the rtb56 tenant Ybd's site linked: an entry per number, with the
  * scans newest first, each stating its offset. Only the entry whose `server_hawbcode` is the whole number asked
- * is read; the merchant's order reference (`shipper_hawbcode`), whoever signed (`signatory_name`) and the proof
- * of delivery (`pod_url`) never are. `channel_hawbcode` is the delivering network's number. A bare `null`, which
- * the tenant answers a request that names a referring page, proves nothing.
+ * is read; the merchant's order reference (`shipper_hawbcode`) and the proof of delivery (`pod_url`) never are.
+ * `channel_hawbcode` is the delivering network's number. A bare `null`, which the tenant answers a request that
+ * names a referring page, proves nothing.
  */
 export function parseYbd(payload: unknown, raw: string): CarrierResult {
   const number = normalizeYbdNumber(raw);
@@ -54,6 +54,7 @@ export function parseYbd(payload: unknown, raw: string): CarrierResult {
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
+    ...rtb56SignedBy(item, events, stage),
     ...(partner ? { delivery_carrier: partner } : {}),
     ...(onward ? { delivery_tracking_number: onward } : {}),
     events,

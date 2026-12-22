@@ -52,12 +52,12 @@
       "history",
       "location",
       "service_name",
-      "destination_country"
-    ],
-    "discarded": [
-      "customer_reference",
+      "destination_country",
       "recipient_name",
       "signatory"
+    ],
+    "discarded": [
+      "customer_reference"
     ],
     "unavailable": [
       "eta",

@@ -43,11 +43,14 @@ two scans, is skipped; a label that is present but malformed still fails the pag
 row is the newest, the summary that repeats it is empty too, and the newest scan with a label
 gives the current status.
 
-Only status labels and depot localities of movement scans are retained. A
-platform's locality is its town after "PLAT", cut to twelve letters
+A movement scan's depot locality is its location. A platform's locality is its town after "PLAT", cut to twelve letters
 ("PLATMADRID"); the location leaves "PLAT" out, and a scan stored with it keeps
 its row.
-Delivery recipient text, signatures and free-form instructions are excluded.
+The text after a delivery's label names who took the parcel and is `signed_by`, else
+the detail's "Firma/sello" is. An incident's note or instruction follows its label in
+brackets, "Ausente (PORTAL CERRADO)", and the [identity policy](identity.ts) lets such a scan
+take over the row stored without it. The agency's code before a note, the shipment's
+reference and the page's phone field are left out.
 A negative requires the portal's explicit no-shipment result after submission;
 empty pages, generic HTTP errors and missing histories remain inconclusive.
 

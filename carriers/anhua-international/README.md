@@ -27,7 +27,8 @@ Recognition asks the same lookup: a row says Anhua holds the number.
 - Every row, Anhua's in China and Hong Kong and the ones it copies from Australia Post, is on the
   platform's Beijing clock: Australia Post's own record dates the same scans three hours later, on
   eastern Australia's summer clock.
-- Australia Post's delivery row names who signed after "with signature from"; the name is dropped.
+- Australia Post's delivery row names who signed after "with signature from": the row is shown whole and the
+  name is the signatory.
 - The line writes its steps in Chinese, which the status map shows in English. The batch it names
   ahead of the declaration for Hong Kong and the day of the booked flight are read as ellipses; the
   booked flight and Australia Post's approval of the data are notices that move nothing.

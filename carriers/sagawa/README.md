@@ -40,8 +40,8 @@ lead for a history.
 - Only the delivered code is mapped, from live replies. The app declares three more codes
   but never uses or explains them, so they and any other code stay `unknown` with no
   stage.
-- A sentence that looks like it names a phone number keeps only its `【…】` label.
-  Nothing else in the reply is projected.
+- The sentence stays whole, with the branch and phone number it can name. Nothing else in the
+  reply is projected.
 
 ## Failures
 

@@ -28,7 +28,9 @@ shipper's site, hours before the terminal records the pickup, is already accepte
 distinct from parcel delivery. Shipment-level weight is retained only for a single-piece
 shipment. The estimated delivery day is kept while the parcel is on its way and dropped
 once a newer day's scan arrives or the parcel is delivered, returned or waiting at a
-counter. The destination country comes from the shipment. Recipient information, delivery instructions, references and proof data are excluded.
+counter. The destination country comes from the shipment, as do the recipient's name and
+address, when a reply gives them. Who signed is read from the delivered package's delivery details.
+References and the links to proof of delivery are excluded.
 
 ## Testing
 

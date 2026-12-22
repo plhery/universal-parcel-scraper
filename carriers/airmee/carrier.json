@@ -60,10 +60,10 @@
       "offset_timestamps",
       "eta_window",
       "sender_name",
-      "destination_country"
+      "destination_country",
+      "destination"
     ],
     "discarded": [
-      "destination",
       "delivery_attempts",
       "delivery_instructions",
       "coordinates"

@@ -30,7 +30,7 @@ const serve = (name: string) => vi.fn<typeof fetch>(async (input) => reply(Strin
   ? fixture(name === 'not-found' ? 'not-found' : `${name}.events`) : fixture(name === 'not-found' ? 'not-found' : `${name}.summary`)));
 // One scan as the history lists it, at a synthetic office.
 const scan = (time: string, code: string, name = 'Отделение Образцово', city = 'Город Образцово, улица Почтовая, дом 4') =>
-  ({ time, zip: '000000', city, cityKz: city, name, x_dep_id: '000004/01', status: [code], dep_code: '000004/01',
+  ({ time, zip: '000011', city, cityKz: city, name, x_dep_id: '000004/01', status: [code], dep_code: '000004/01',
     nondlv_reason: null, return_reason: null, forward_reason: null });
 const history = (number: string, days: Day[]) => ({ trackid: number, events: days, timestamp: '12:00:00 10.02.2026' });
 const BLOCKED = '<!DOCTYPE html><html><head><title>Just a moment...</title></head><body><div class="cf-turnstile"></div></body></html>';
@@ -52,13 +52,14 @@ describe('Kazpost tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a courier delivery newest first with each office’s wall clock, without the page’s hidden paperwork or people', () => {
+  it('reads a courier delivery newest first with each office’s wall clock, with the receiver, without the page’s hidden paperwork or the sender', () => {
     const result = parseKazpost(...replies('delivered'), DELIVERED);
-    const exchange = 'Международный пункт обмена Примерск, Примерская область, город Примерск, улица Образцовая, дом 1';
-    const delivery = 'Отделение доставки Образцово, Город Образцово, проспект Тестовый, дом 3';
+    const exchange = 'Международный пункт обмена Примерск, Примерская область, город Примерск, улица Образцовая, дом 1, 000011';
+    const delivery = 'Отделение доставки Образцово, Город Образцово, проспект Тестовый, дом 3, 000011';
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Вручено', last_update: null, last_update_local: '2026-02-03T16:11:19', expected_delivery: null,
-      weight_kg: 1.25, destination_country: 'KZ' });
+      weight_kg: 1.25, destination_country: 'KZ', receiver_name: 'Тестовый Получатель',
+      receiver_address: 'Город Образцово, улица Вымышленная, дом 9, квартира 9, 000009' });
     expect(result.events!.map(event => [event.local_time, event.location, event.description, event.stage, event.provider_code])).toEqual([
       // The handover and the courier's delivery at the same second keep the order they were made in.
       ['2026-02-03T16:11:19', delivery, 'Вручено', 'delivered', 'DPAY_I'],
@@ -74,12 +75,12 @@ describe('Kazpost tracking adapter', () => {
     expect(result).not.toHaveProperty('pickup_point');
     expect(result).not.toHaveProperty('summary_only');
     expect(result).not.toHaveProperty('delivered_at');
-    expect(JSON.stringify(result)).not.toMatch(/Тестовый Получатель|Вымышленная|Example Sender|Example Street|\+7 000|000000|Авиа|Обыкновенное/);
+    expect(JSON.stringify(result)).not.toMatch(/Example Sender|Example Street|\+7 000|000000|Авиа|Обыкновенное/);
   });
 
   it('names the office an item waits at as its pickup point, also once collected there, and none for an item that moved on', () => {
     const waiting = parseKazpost(...replies('pickup'), PICKUP);
-    const office = 'Почтовое отделение Образцово-4\nГород Образцово, улица Почтовая, дом 4';
+    const office = 'Почтовое отделение Образцово-4\nГород Образцово, улица Почтовая, дом 4, 000011';
     expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: office,
       last_status_text: 'Ожидает получателя в пункте выдачи', last_update_local: '2026-02-06T18:05:00', weight_kg: 0.4 });
     expect(waiting.events!.map(event => [event.provider_code, event.stage])).toEqual([
@@ -104,7 +105,7 @@ describe('Kazpost tracking adapter', () => {
       { date: '28.11.2026', activity: [scan('16:06:00', 'EMD', 'VPS', 'VPS')] },
       { date: '25.11.2026', activity: [scan('17:39:17', 'SND', 'Сортировочный центр Астана', 'Астана')] },
     ]), IN_TRANSIT);
-    expect(result.events!.map(event => event.location ?? null)).toEqual([null, null, 'Сортировочный центр Астана, Астана']);
+    expect(result.events!.map(event => event.location ?? null)).toEqual([null, null, 'Сортировочный центр Астана, Астана, 000011']);
     expect(result).toMatchObject({ current_stage: 'ready_for_pickup', destination_country: 'US' });
     expect(result).not.toHaveProperty('pickup_point');
     expect(dateLocalClocks('kazpost', result).events!.map(event => [event.time, event.time_zone, event.time_zone_basis])).toEqual([
@@ -126,7 +127,7 @@ describe('Kazpost tracking adapter', () => {
     for (const postcode of ['606011-0000', '60601']) {
       const result = parseKazpost(to(postcode), days, IN_TRANSIT);
       expect(result).toMatchObject({ current_stage: 'delivered', last_update: '2026-12-16T13:49:00-06:00', last_update_local: '2026-12-16T13:49:00' });
-      expect(JSON.stringify(result)).not.toContain('60601');
+      expect(result.receiver_address).toBe(`Город Образцово, улица Вымышленная, дом 9, квартира 9, ${postcode}`);
       expect(dateLocalClocks('kazpost', result).events!.map(event => [event.time, event.time_zone, event.time_zone_basis])).toEqual([
         ['2026-12-16T13:49:00-06:00', 'America/Chicago', 'destination'],
         ['2026-11-28T16:06:00-05:00', 'America/New_York', 'destination'],
@@ -150,7 +151,7 @@ describe('Kazpost tracking adapter', () => {
     const unknown = parseKazpost(summary, newer, IN_TRANSIT);
     expect(unknown).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'SAMPLE_NEW',
       last_update_local: '2026-02-09T08:00:00' });
-    expect(unknown.events![0]).toEqual({ local_time: '2026-02-09T08:00:00', location: 'Отделение Образцово, Город Образцово, улица Почтовая, дом 4',
+    expect(unknown.events![0]).toEqual({ local_time: '2026-02-09T08:00:00', location: 'Отделение Образцово, Город Образцово, улица Почтовая, дом 4, 000011',
       description: 'SAMPLE_NEW', provider_code: 'SAMPLE_NEW' });
     // A correction on one leg cancels that leg's scan; one without a leg cancels the latest on either.
     const legs = parseKazpost(summary, history(IN_TRANSIT, [{ date: '09.02.2026', activity: [
@@ -170,7 +171,8 @@ describe('Kazpost tracking adapter', () => {
     const result = parseKazpost(...replies('summary-only'), SUMMARY_ONLY);
     expect(result).toEqual({ status: 'in_transit', current_stage: 'accepted', current_stage_source: 'carrier_map',
       last_status_text: 'Зарегистрирован', provider_code: 'RCP', last_update: null, expected_delivery: null,
-      weight_kg: 0.325, destination_country: 'PL', summary_only: true, events: [] });
+      weight_kg: 0.325, destination_country: 'PL', receiver_name: 'Тестовый Получатель',
+      receiver_address: 'Город Образцово, улица Вымышленная, дом 9, квартира 9, 000009', summary_only: true, events: [] });
     const [summary, events] = replies('summary-only');
     const hidden = history(SUMMARY_ONLY, [{ date: '01.02.2026', activity: [scan('10:00:00', 'TRN'), scan('09:00:00', 'Act_G')] }]);
     expect(parseKazpost({ ...summary, status: 'Выдан', status_code: 'BOXISS', weight: 0, receiver: {} }, hidden, SUMMARY_ONLY))

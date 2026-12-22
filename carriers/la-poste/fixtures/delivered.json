@@ -34,11 +34,11 @@
           "date": "2026-01-08T11:14:50+01:00",
           "country": "FR",
           "order": 5,
-          "recipientAddress": "must never survive normalization"
+          "recipientAddress": "1 rue de l'Exemple, 99999 VILLE EXEMPLE"
         }
       ],
       "recipient": {
-        "address": "must never survive normalization"
+        "address": "1 rue de l'Exemple, 99999 VILLE EXEMPLE"
       }
     }
   }

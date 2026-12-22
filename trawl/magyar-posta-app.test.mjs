@@ -10,7 +10,7 @@ const capture = { captureResponses: [endpoint] };
 const widget = 'https://net.posta.hu/';
 const challenge = 'https://www.google.com/recaptcha/enterprise/bframe?hl=hu&v=PRIVATE&k=PRIVATE';
 const clip = n => `https://www.google.com/recaptcha/enterprise/payload?p=PRIVATE${n}&k=PRIVATE`;
-const reply = { data: [{ package_id: number, custom_name: 'PRIVATE', sender_name: 'PRIVATE', addressee_name: 'PRIVATE',
+const reply = { data: [{ package_id: number, custom_name: 'PRIVATE', sender_name: 'PRIVATE', addressee_name: 'Példa Címzett',
   payment: { PRIVATE: 1 }, current_status: 5, consignment_type: 'package', consignment_direction: 'national', delivery_type_key: 'home_delivery',
   package_details: { consignment_title: 'Üzleti csomag', base_service_code: 'A_175_UZL', cod_value: 'PRIVATE' },
   delivery_info: { alias: 'Sikeresen kézbesítve', text: 'Sikeresen kézbesítve háznál', phone_number: 'PRIVATE' },
@@ -118,6 +118,7 @@ test('answers the widget by audio and posts the number with its token, keeping t
   const kept = JSON.parse(result.capturedResponses[0].body);
   assert.equal(kept.data[0].events[0].date, '2026-03-03T12:20:14.000000Z');
   assert.equal(kept.data[0].package_details.consignment_title, 'Üzleti csomag');
+  assert.equal(kept.data[0].addressee_name, 'Példa Címzett');
   assert.equal(JSON.stringify(result).includes('PRIVATE'), false);
   assert.equal(result.status, 'success'); assert.equal(result.html, ''); assert.equal(active.state.closed, 1); assert.equal(active.state.policy, 1);
 });
@@ -182,7 +183,7 @@ test('ends a widget that never answers before the browser deadline, and needs sp
 
 test('keeps only the reply\'s tracking fields', () => {
   const kept = JSON.parse(magyarPostaAppReply(JSON.stringify(reply)));
-  assert.deepEqual(Object.keys(kept.data[0]).sort(), ['consignment_direction', 'consignment_type', 'current_status', 'delivery_info',
+  assert.deepEqual(Object.keys(kept.data[0]).sort(), ['addressee_name', 'consignment_direction', 'consignment_type', 'current_status', 'delivery_info',
     'delivery_type_key', 'events', 'package_details', 'package_id']);
   assert.deepEqual(kept.data[0].delivery_info, { alias: 'Sikeresen kézbesítve', text: 'Sikeresen kézbesítve háznál' });
   assert.deepEqual(Object.keys(kept.data[0].events[0]).sort(), ['alias', 'code', 'date', 'location', 'message', 'status']);

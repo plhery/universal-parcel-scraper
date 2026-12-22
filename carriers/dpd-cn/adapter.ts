@@ -9,7 +9,7 @@ import { trustingIntermediates } from '../../core/transport/intermediates.js';
 import { ZEROSSL_RSA_DV_SSL_CA_2 } from '../hecny-shipping/certificate.js';
 import { DPD_CN_MAX_BYTES, normalizeDpdCnNumber, parseDpdCnReply, PROVIDER } from './parser.js';
 
-export { dpdCnPlace, normalizeDpdCnNumber, parseDpdCn, parseDpdCnReply, withoutContacts } from './parser.js';
+export { dpdCnPlace, normalizeDpdCnNumber, parseDpdCn, parseDpdCnReply, withoutEmail } from './parser.js';
 
 /** The tracking service of the tracker on tracking.dpd.cn, which Lenton Group's other trackers share. */
 export const DPD_CN_API = 'https://apitracking.hub-ez.com/api/services/app/tracking/GetTrackingNew';

@@ -69,9 +69,10 @@ these labels and keeps the relayed wording.
 
 The recipient's initials and address are read, the pickup code when the reply gives one, and the
 last day of storage while the order waits: the app's service gives the instant it ends at the office.
-The sender's address, the offices with their phones, hours and coordinates, the courier's agreed
-slot and payments are not read. The site's reply gives no pickup code; its
-offices, weight, notes and dates are not read either.
+The recipient's office is the pickup point while the order waits there and once it is collected; the
+site's reply gives that office no name, so its address stands alone. The sender's address and office,
+the offices' phones, hours and coordinates, the courier's agreed slot and payments are not read. The
+site's reply gives no pickup code; its weight, notes and dates are not read either.
 
 ## Limitations
 

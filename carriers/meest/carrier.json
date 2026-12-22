@@ -77,7 +77,10 @@
       "provider_code",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "pickup_point",
+      "pickup_point_address",
+      "event_details"
     ],
     "discarded": [
       "parcel_count",
@@ -87,8 +90,6 @@
       "sender_name",
       "contact_details",
       "recipient_address",
-      "pickup_point",
-      "pickup_point_address",
       "postcodes",
       "office_opening_hours",
       "pickup_deadline",

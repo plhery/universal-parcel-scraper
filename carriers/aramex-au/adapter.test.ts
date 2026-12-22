@@ -57,11 +57,14 @@ describe('Aramex Australia tracking adapter', () => {
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
       last_update: null, last_update_local: '2026-03-05T13:09:14', expected_delivery: null, service_name: 'Economy Delivery',
+      receiver_name: 'Signer Fixture, Fixture Pty Ltd', receiver_address: '1 Fixture Lane\n2999 Wattle Creek',
     });
+    // The signature is a picture's link here, which names no one.
+    expect(result.signed_by).toBeUndefined();
     expect(result.delivered_at).toBeUndefined();
     expect(result.canonical_tracking_number).toBeUndefined();
     expect(result.events).toEqual([
-      { local_time: '2026-03-05T13:09:14', description: 'Delivered', location: 'Northgate', provider_code: 'R36', stage: 'delivered', stage_source: 'carrier_map' },
+      { local_time: '2026-03-05T13:09:14', description: 'Delivered', original_description: 'Delivered: Your parcel has been successfully delivered to your address as per the specified delivery instructions.', location: 'Northgate', provider_code: 'R36', stage: 'delivered', stage_source: 'carrier_map' },
       { local_time: '2026-03-05T06:45:26', description: 'Onboard for delivery', location: 'Northgate', provider_code: 'ONB',
         stage: 'out_for_delivery', stage_source: 'carrier_map' },
       { local_time: '2026-03-05T04:30:05', description: 'Received into Depot', location: 'Northgate', provider_code: 'RID', stage: 'in_transit', stage_source: 'carrier_map' },
@@ -73,10 +76,9 @@ describe('Aramex Australia tracking adapter', () => {
       // No place before pickup.
       { local_time: '2026-03-02T08:24:18', description: 'Sender preparing parcel for pick-up', provider_code: 'PP8', stage: 'registered', stage_source: 'carrier_map' },
     ]);
-    // The label's own record, internal scans, explanations, parties, couriers and references stay behind.
+    // The label's own record, internal scans, couriers, references and the signature's link stay behind.
     const text = JSON.stringify(result);
-    for (const value of ['Consignment created', 'Internal', 'successfully delivered', 'Signer Fixture', 'Fixture Pty', '2999', 'ZZfixture',
-      'Recipient Fixture', 'REF-FIXTURE', 'NAC', 'safe place']) expect(text, value).not.toContain(value);
+    for (const value of ['Consignment created', 'Internal', 'ZZfixture', 'REF-FIXTURE', 'NAC']) expect(text, value).not.toContain(value);
   });
 
   it('gives the page’s delivery estimate only while the parcel moves, and keeps a label notice after pickup from setting it back', () => {
@@ -100,6 +102,20 @@ describe('Aramex Australia tracking adapter', () => {
     expect(parseAramexAu(today, TRANSIT).expected_delivery).toBe('2026-03-13');
     const undated = edited('in-transit', (result) => { result.Scans.pop(); result.PickupFranchiseCurrentDate = null; });
     expect(parseAramexAu(undated, TRANSIT).expected_delivery).toBe('2026-03-13');
+  });
+
+  it('names the collection point while the parcel waits there, and keeps the reason of a missed delivery', () => {
+    const waiting = edited('in-transit', (result) => {
+      result.Scans.pop();
+      Object.assign(result.Scans.at(-1), { Status: 'CCP', Description: 'Ready for collection', StatusDescription: 'Your parcel is waiting at a collection point.' });
+    });
+    const result = parseAramexAu(waiting, TRANSIT);
+    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Fixture Newsagency\n9 Fixture Road\n2999 Wattle Creek' });
+    expect(result.events![0]!.original_description).toBe('Ready for collection: Your parcel is waiting at a collection point.');
+    const missed = edited('delivered', (result) => {
+      Object.assign(result.Scans.at(-1), { Status: 'CCL', Description: 'Calling card left', StatusDescription: 'No one was home.', Type: 'T' });
+    });
+    expect(parseAramexAu(missed, DELIVERED).events![0]).toMatchObject({ stage: 'failed_attempt', original_description: 'Calling card left: No one was home.' });
   });
 
   it('reads a parcel the courier has not collected as registered, without a place, service or estimate', () => {

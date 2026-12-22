@@ -26,7 +26,8 @@ describe('DPD UK public history projection', () => {
     expect(result.events?.map(event => event.time)).toEqual(['2026-01-06T08:15:00+00:00', '2026-01-06T06:59:00+00:00',
       '2026-01-06T02:49:00+00:00', '2026-01-05T20:22:00+00:00', '2026-01-05T12:38:00+00:00']);
     expect(result.events?.some(event => event.local_time !== undefined)).toBe(false);
-    expect(result.sender_name).toBe('Example Merchant');
+    expect(result).toMatchObject({ sender_name: 'Example Merchant', receiver_name: 'Jane Example', receiver_address: '1 Example Street, Example Town\nZZ9 9ZZ' });
+    expect(result).not.toHaveProperty('signed_by');
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE-SYNTHETIC|10000|15500000000001/);
   });
 
@@ -326,24 +327,29 @@ describe('DPD UK public history projection', () => {
     expect(result.last_status_text).toBe('Unrecognized current checkpoint');
   });
 
-  it('sanitizes recipient wording while retaining sender-return semantics', () => {
-    const payload = fixture(); payload.detail.data.trackingStatusCurrent = 'Your parcel has been delivered to PRIVATE-SYNTHETIC';
-    payload.history.data[0].eventText = 'Your parcel has been delivered and signed for by PRIVATE-SYNTHETIC';
-    expect(project(payload).status).toBe('delivered'); expect(JSON.stringify(project(payload))).not.toContain('PRIVATE-SYNTHETIC');
+  it('keeps the person a delivery names, and reads a return to the sender as one', () => {
+    const payload = fixture(); payload.detail.data.trackingStatusCurrent = 'Your parcel has been delivered to your neighbour at number 2';
+    payload.history.data[0].eventText = 'Your parcel has been delivered and signed for by EXAMPLE';
+    expect(project(payload)).toMatchObject({ status: 'delivered', current_stage_source: 'carrier_map', signed_by: 'EXAMPLE',
+      last_status_text: 'Your parcel has been delivered to your neighbour at number 2' });
+    expect(project(payload).events?.[0]).toMatchObject({ stage: 'delivered', stage_source: 'carrier_map',
+      description: 'Your parcel has been delivered and signed for by EXAMPLE' });
+    payload.detail.data.trackingStatusCurrent = 'Your parcel has been delivered and signed for by EXAMPLE at 08:15 on Tue 6 January 2026';
+    payload.history.data[0].eventText = 'Your parcel has been delivered';
+    expect(project(payload)).toMatchObject({ current_stage: 'delivered', signed_by: 'EXAMPLE' });
     payload.detail.data.trackingStatusCurrent = 'The parcel has been delivered back to the sender';
     payload.history.data[0].eventText = 'The parcel has been delivered back to the sender';
     expect(project(payload).current_stage).toBe('returned');
   });
 
-  it("leaves out the driver's name a scan gives", () => {
+  it("keeps the driver's name a scan gives", () => {
     const payload = fixture();
-    payload.detail.data.trackingStatusCurrent = "We missed you. Your driver PRIVATE SYNTHETIC won't be back today but we'll be back Wed 28 October with your parcel";
+    payload.detail.data.trackingStatusCurrent = "We missed you. Your driver Sample won't be back today but we'll be back Wed 28 October with your parcel";
     payload.history.data[0].eventText = payload.detail.data.trackingStatusCurrent;
     const result = project(payload);
     expect(result).toMatchObject({ current_stage: 'failed_attempt', current_stage_source: 'carrier_map',
-      last_status_text: "We missed you. Your driver won't be back today but we'll be back Wed 28 October with your parcel" });
+      last_status_text: "We missed you. Your driver Sample won't be back today but we'll be back Wed 28 October with your parcel" });
     expect(result.events?.[0]).toMatchObject({ stage: 'failed_attempt', description: result.last_status_text });
-    expect(JSON.stringify(result)).not.toContain('PRIVATE');
   });
 
   it('maps the observed partner wording without assigning numeric codes', () => {

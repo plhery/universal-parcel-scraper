@@ -62,11 +62,13 @@ kept as a wall clock without an offset when the country has several zones. Pakis
 gives its offices' wall clocks as UTC times, so the feed shows its rows five hours ahead of
 Pakistan Post's own tracker; the adapter reads the UTC time back as the office's clock.
 
-A place is kept when it is a town, a sorting centre or a country, which a row from abroad names
-in Lithuanian and the adapter in English. A parcel locker or post office keeps its name and town;
-its street and postcode are dropped, as is any other place with several parts, which could be a
-door address, and the self-service site that creates labels. The pickup point is the locker the
-parcel waits in, while it waits there or once it was collected there, unless it was sent back.
+A row's place is a town, a sorting centre or a country, which a row from abroad names in Lithuanian
+and the adapter in English, or a parcel locker or post office, by its name, town and postcode. The
+pickup point is the locker the parcel waits in, with its street address, while it waits there or once
+it was collected there, unless it was sent back. Any other street address is a door. On a courier's
+round, a failed visit or the delivery it is the recipient's: the row's place and the receiver's
+address. Elsewhere, or once the parcel was sent back, it can be the sender's and is left out, as is
+the self-service site that creates labels.
 
 ## Limitations
 

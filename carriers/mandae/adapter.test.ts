@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import jtHub from './fixtures/delivered-jt-hub.json' with { type: 'json' };
 import totalExpress from './fixtures/delivered-total-express.json' with { type: 'json' };
 import { adapter, MandaeTracker, mandaeApiUrl, mandaeTrackingUrl, parseMandae } from './adapter.js';
-import { MANDAE_EVENTS, MANDAE_ORDER_STATES } from './status.js';
+import { MANDAE_EVENTS, MANDAE_ORDER_STATES, statusMap } from './status.js';
+import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { TrawlClient } from '../../core/transport/index.js';
 import { NoHistoryError } from '../../core/errors/index.js';
 import type { AdapterEnvironment } from '../../core/adapter/index.js';
@@ -40,7 +41,11 @@ describe('Mandaê parser', () => {
   it('reads an older parcel processed at the partner\'s unit', () => {
     const result = parseMandae(totalExpress, totalExpress.codigoRastreamento);
     expect(result.events).toHaveLength(6);
-    expect(result.events!.map((event) => event.description).slice(-2)).toEqual(['Encomenda processada', 'Encomenda recebida na unidade da transportadora']);
+    expect(result.events!.map((event) => event.description)).toEqual(['Entrega realizada', 'Encomenda em rota final',
+      'Encomenda recebida na unidade da transportadora (RECEBIDO CD DE: - COY)', 'Encomenda em rota',
+      'Encomenda processada (RECEBIDA E PROCESSADA NO CD : HUB/MATRIZ)',
+      'Encomenda recebida na unidade da transportadora (COLETA RECEBIDA COM NC NO CD DE)']);
+    for (const event of result.events!) expect(statusMap.stage('', normalizeStatusWording(event.description!)), event.description).toBe(event.stage);
     expect(result.events!.at(-1)!.time).toBe('2018-03-16T19:58:57-03:00');
   });
 
@@ -67,9 +72,18 @@ describe('Mandaê parser', () => {
     expect(parseMandae(unknownOnly, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'accepted', last_status_text: 'Coletada' });
   });
 
-  it('never reads the sentences, the partner\'s name or the milestones', () => {
+  it('leaves out the stock sentences, the partner\'s name and the milestones', () => {
     const text = JSON.stringify(parseMandae(jtHub, NUMBER));
-    for (const hidden of ['Muito bem', 'JT_HUB', PARTNER, 'Em separação']) expect(text).not.toContain(hidden);
+    for (const hidden of ['Muito bem', 'Sua encomenda', 'JT_HUB', PARTNER, 'Em separação']) expect(text).not.toContain(hidden);
+  });
+
+  it('keeps what a sentence adds to its title, and leaves the stage to the title', () => {
+    const noted = (descricao: string) => parseMandae({ ...jtHub, historico: [{ ...scans[0]!, descricao,
+      complemento: 'Recebido na portaria por Jane Example' }] }, NUMBER).events![0];
+    expect(noted('Entrega realizada')).toEqual({ time: '2026-10-27T15:25:57-03:00',
+      description: 'Entrega realizada (Recebido na portaria por Jane Example)', stage: 'delivered', stage_source: 'carrier_map' });
+    expect(noted('Synthetic unknown handling')).toEqual({ time: '2026-10-27T15:25:57-03:00', description: 'Synthetic unknown handling',
+      original_description: 'Synthetic unknown handling (Recebido na portaria por Jane Example)' });
   });
 
   it('keeps a repeated scan once and leaves an unknown title visible', () => {

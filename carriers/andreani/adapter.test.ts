@@ -148,11 +148,24 @@ describe('Andreani HTTP adapter', () => {
     expect(result.events).toHaveLength(4);
   });
 
-  it('turns the page’s HTML into text and drops phone and identity-card numbers', () => {
+  it('reads the delivery address of the round, without its driver and coordinates', () => {
+    const result = parseAndreani(changed('in-transit', (body) => {
+      Object.assign((body as unknown as { ultimaMilla: Record<string, unknown> }).ultimaMilla, { domicilioDestino: ' Calle Ejemplo 123,  Ciudad Destino ',
+        nombreChofer: 'CHOFER EJEMPLO', dniChofer: '30000000', coordenadaDestino: '-34.000000,-58.000000' });
+    }), IN_TRANSIT);
+    expect(result.receiver_address).toBe('Calle Ejemplo 123, Ciudad Destino');
+    expect(JSON.stringify(result)).not.toMatch(/CHOFER|30000000|-34\./);
+    expect(parseAndreani(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('receiver_address');
+  });
+
+  it('turns the page’s HTML into text, with its phone numbers and without identity-card numbers', () => {
     expect(andreaniWording('Ya entregamos tu envío.<br>¡Esperamos volver a verte pronto!'))
       .toBe('Ya entregamos tu envío. ¡Esperamos volver a verte pronto!');
     expect(andreaniWording('<p>Llamanos al <b>+54 11 5555-0000</b> o mostrá tu DNI 30.000.000 &amp; listo.</p>'))
-      .toBe('Llamanos al o mostrá tu DNI & listo.');
+      .toBe('Llamanos al +54 11 5555-0000 o mostrá tu DNI & listo.');
+    expect(andreaniWording('Lo recibió Jane Ejemplo, DNI: 30000000.')).toBe('Lo recibió Jane Ejemplo, DNI:.');
+    expect(andreaniWording('Lo recibió Jane Ejemplo 30000000 en Calle Ejemplo 1234.')).toBe('Lo recibió Jane Ejemplo en Calle Ejemplo 1234.');
+    expect(andreaniWording('Llamá al 0800-122-0000 o al (011) 4555-0000.')).toBe('Llamá al 0800-122-0000 o al (011) 4555-0000.');
     expect(andreaniWording('<p> </p>')).toBe('');
   });
 

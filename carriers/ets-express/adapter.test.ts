@@ -100,10 +100,10 @@ describe('ETS Express native tracking', () => {
     ]);
     expect(result.events!.every((event) => event.local_time && !event.time && !event.written_at)).toBe(true);
     expect(result.events![4]).toMatchObject({ location: '示例市', provider_code: 'SHIPMENT' });
-    for (const field of ['canonical_tracking_number', 'delivery_tracking_number', 'delivery_carrier', 'receiver_name']) {
+    for (const field of ['canonical_tracking_number', 'delivery_tracking_number', 'delivery_carrier']) {
       expect(result).not.toHaveProperty(field);
     }
-    expect(JSON.stringify(result)).not.toContain('Synthetic private address');
+    expect(result).toMatchObject({ receiver_name: 'Synthetic recipient', receiver_address: 'Synthetic private address' });
   });
 
   it('requires the whole returned invoice or tracking number, without truncated-prefix matches', () => {

@@ -13,8 +13,12 @@ const stages = new Map<string, Stage>([
   ['parcel processed', 'in_transit'],
 ]);
 
+/** Who signed, alone or after a delivery's wording: "Signed by Sample Person", "Delivered, signed by Sample Person". */
+export const SIGNER = /[\s,;:–-]*\bsigned (?:for )?by\b\s*:?\s*(\S.*?)[.\s]*$/i;
+
 export function apgEcommerceStage(wording: string): Stage | undefined {
-  return stages.get(normalizeStatusWording(wording));
+  const words = wording.replace(SIGNER, '');
+  return stages.get(normalizeStatusWording(!words && wording ? 'Delivered' : words));
 }
 
 /** The map reads a scan's wording, which comes without a code. */

@@ -103,6 +103,22 @@ describe('Canadian Intelcom / Dragonfly response', () => {
     expect(parseIntelcom(payload, NUMBER).last_status_text).toBe('Delivered');
   });
 
+  it('adds where a delivered parcel was left, and reads the town of a round or a delivery as the recipient\'s', () => {
+    const payload = fixture(); const { last_status: latest, status_list: list } = payload.data.result;
+    latest.dropoff = { status: 601, code: '00', label: { en: 'Great news! Your package has been delivered today. It was left at your porch or outdoor entrance. Happy unboxing!', fr: '', nl: '' } };
+    // The current status carries the sentence; its copy in the history need not.
+    list[0] = { ...latest, dropoff: null, package_location: { address: { city: 'Example Town', state_province: 'QC', zip: 'X0X 0X0', address_line1: '' } } };
+    const result = parseIntelcom(payload, NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', receiver_address: 'Example Town, QC X0X 0X0',
+      last_status_text: 'Delivered (It was left at your porch or outdoor entrance)' });
+    expect(result.events![0]).toMatchObject({ description: 'Delivered (It was left at your porch or outdoor entrance)', location: 'Example Town, QC, X0X 0X0',
+      original_description: 'Great news! Your package has been delivered today. It was left at your porch or outdoor entrance. Happy unboxing!' });
+    // A depot's town is the scan's place, not the recipient's.
+    const depot = fixture(); depot.data.result.status_list[2].package_location = { address: { city: 'Sampleville', state: 'QC' } };
+    expect(parseIntelcom(depot, NUMBER).events![2]).toMatchObject({ location: 'Sampleville, QC' });
+    expect(parseIntelcom(depot, NUMBER)).not.toHaveProperty('receiver_address');
+  });
+
   it('accepts the website\'s older direct label shape and numeric-string steps', () => {
     const payload = fixture(); payload.data.result.last_status.labels = {};
     payload.data.result.last_status.shortLabel = { en: 'Delivered' };

@@ -61,8 +61,10 @@ Recognition uses the same lookup and requires a scan before claiming a match.
   at its instant, its code identifies it.
 - Timestamps are kept as sent; the host applies `Europe/Zurich` when there is no offset.
 - The recipient block gives the recipient's name and address, the street above the
-  postcode and town. On a delivered shipment the signature block's name is who signed;
-  its image is not read.
+  postcode and town. Without one, the rows' `GeoLocation` gives the postcode and town the
+  shipment goes to. On a delivered shipment the signature block's name is who signed; its
+  image is not read. A lookup by reference gives none of them, because the consignment it finds
+  can be somebody else's. The rule is in [swiss-post-cargo](../swiss-post-cargo/README.md).
 
 ## Limitations
 

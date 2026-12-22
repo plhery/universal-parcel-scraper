@@ -67,7 +67,14 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
     ? classifyDelhiveryStatus('RTO DELIVERED') : current;
   const updated = scanTime(item.status.statusDateTime);
   const currentTimeText = clean(item.status.statusDateTime, 64);
+  const instructions = noteText(item.status.instructions);
+  const recipient = isRecord(item.addressInfo) ? item.addressInfo : {};
+  const receiverName = noteText(recipient.name);
+  const receiverAddress = noteText(recipient.address, 400);
   const events: CarrierEvent[] = [];
+  // A scan's own label, beside the wording that adds its remark.
+  const labels = new Map<CarrierEvent, string>();
+  const remarked = new Set<CarrierEvent>();
   const seen = new Set<string>();
   const reached = typeof item.currentTrackIndex === 'number' && Number.isSafeInteger(item.currentTrackIndex) ? item.currentTrackIndex : -1;
   let deliveredAt: ParsedTime | null = null;
@@ -110,14 +117,18 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
       const timeText = clean(scan.scanDateTime, 64);
       const location = clean(scan.cityLocation, 160);
       const returnScan = scan.scanType === 'RT' || item.currentFlow === 'Reverse';
-      const key = `${time?.timestamp ?? timeText}\u0000${label}\u0000${location}\u0000${returnScan ? 'return' : ''}`;
+      const remark = noteText(scan.scanNslRemark);
+      const key = `${time?.timestamp ?? timeText}\u0000${label}\u0000${remark}\u0000${location}\u0000${returnScan ? 'return' : ''}`;
       if (seen.has(key)) continue;
       seen.add(key);
       const scanStatus = classifyDelhiveryStatus(label);
       const classified = returnScan && scanStatus?.stage === 'delivered'
         ? classifyDelhiveryStatus('RTO DELIVERED') : scanStatus;
-      events.push({ description: label, ...(time ? { time: time.iso } : timeText ? { provider_time_text: timeText } : {}), ...(location ? { location } : {}),
-        ...(classified ? { stage: classified.stage } : {}), ...(returnScan ? { provider_leg: 'return' } : {}) });
+      const event: CarrierEvent = { description: withNote(label, remark), ...(time ? { time: time.iso } : timeText ? { provider_time_text: timeText } : {}), ...(location ? { location } : {}),
+        ...(classified ? { stage: classified.stage } : {}), ...(returnScan ? { provider_leg: 'return' } : {}) };
+      events.push(event);
+      labels.set(event, label);
+      if (remark) remarked.add(event);
       scanEvents += 1;
     }
   }
@@ -128,7 +139,7 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
   const latest = only && updated && mapped && !only.time && !only.provider_time_text && only.stage === mapped.stage
     && (only.provider_leg === 'return') === returning ? only : undefined;
   if (latest) {
-    events[0] = { description: latest.description, time: updated!.iso, ...(latest.location ? { location: latest.location } : {}),
+    events[0] = { description: remarked.has(latest) ? latest.description : withNote(latest.description!, instructions), time: updated!.iso, ...(latest.location ? { location: latest.location } : {}),
       stage: mapped!.stage, ...(returning ? { provider_leg: 'return' } : {}), summary_snapshot: true };
   }
   // Repeated scan labels cannot bind a summary timestamp to a particular
@@ -138,12 +149,13 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
   // A milestone shows the minute, the status its seconds: a status in the stage and leg of the
   // milestone dated at its minute repeats that milestone ("OUT_DELIVERY" and "Out for Delivery").
   const minute = updated ? updated.timestamp - updated.timestamp % 60_000 : Number.NaN;
-  const milestoneRecorded = [...milestones].some(event => event.time && Date.parse(event.time) === minute
+  const milestoneRecorded = [...milestones].find(event => event.time && Date.parse(event.time) === minute
     && event.stage === mapped?.stage && (event.provider_leg === 'return') === returning);
+  if (milestoneRecorded) milestoneRecorded.description = withNote(milestoneRecorded.description!, instructions);
   if (snapshotDescription && !latest && !deliveryRecorded && !milestoneRecorded && (!updated || !events.some(event => event.time && Date.parse(event.time) === updated.timestamp
-    && event.description?.toUpperCase() === snapshotWords.toUpperCase() && event.stage === mapped?.stage
+    && (labels.get(event) ?? event.description)?.toUpperCase() === snapshotWords.toUpperCase() && event.stage === mapped?.stage
     && (!returning || event.provider_leg === 'return')))) {
-    events.unshift({ description: snapshotWords, ...(updated ? { time: updated.iso } : currentTimeText ? { provider_time_text: currentTimeText } : {}),
+    events.unshift({ description: withNote(snapshotWords, instructions), ...(updated ? { time: updated.iso } : currentTimeText ? { provider_time_text: currentTimeText } : {}),
       ...(mapped ? { stage: mapped.stage } : {}), ...(returning ? { provider_leg: 'return' } : {}), summary_snapshot: true });
   }
   const dated = events.filter(event => event.time);
@@ -154,9 +166,21 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
   // A freight status can date a later proof-of-delivery audit: its delivered milestone dates the delivery.
   const deliveryTime = deliveredAt ?? updated;
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
-    last_status_text: latest && !returning ? latest.description : statusWords(description), last_update: updated?.iso ?? null, expected_delivery: null,
+    last_status_text: latest && !returning ? events[0]!.description! : withNote(statusWords(description), instructions), last_update: updated?.iso ?? null, expected_delivery: null,
     ...(mapped?.status === 'delivered' && deliveryTime ? { delivered_at: deliveryTime.iso } : {}),
+    ...(receiverName ? { receiver_name: receiverName } : {}), ...(receiverAddress ? { receiver_address: receiverAddress } : {}),
     timezone: 'Asia/Kolkata', events: [...dated, ...undated].slice(0, 100) };
+}
+
+/** A remark, name or address as text: a string with a letter in it, never a link. */
+function noteText(value: unknown, max = 200): string {
+  const text = clean(value, max);
+  return /\p{L}/u.test(text) && !/https?:\/\//i.test(text) && !/^n\/?a$/i.test(text) ? text : '';
+}
+
+/** A label with Delhivery's remark in brackets, "Pending (Consignee unavailable)", unless the remark repeats it. */
+function withNote(label: string, note: string): string {
+  return note && note.toUpperCase() !== label.toUpperCase() ? `${label} (${note})` : label;
 }
 
 function statusWords(value: string): string {

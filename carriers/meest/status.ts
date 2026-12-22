@@ -109,8 +109,9 @@ export function codelessStage(wording: string): Stage | undefined {
   return CODELESS.find(([pattern]) => pattern.test(wording.trim()))?.[1];
 }
 
-/** The map reads the code alone, and a row without one by its wording: Meest words one code differently by source and language. */
+/** The map reads the code alone, and a row without one by its wording: Meest words one code differently by source and language.
+ *  A row's detail follows its wording in brackets. */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (code ? STAGES.get(code) : codelessStage(wording)),
+  stage: (code, wording) => (code ? STAGES.get(code) : codelessStage(wording.replace(/ \(.*\)$/u, ''))),
   gaps: [...QUIET].map(([code, note]) => ({ code, note })),
 };

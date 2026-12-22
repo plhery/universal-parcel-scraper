@@ -15,21 +15,38 @@ const WHOLE = 'D000000010000000000001';
 const fixture = () => JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'));
 
 describe('Canpar parcel history', () => {
-  it('retains native local scans, trims codes and excludes private detail and stale estimates', () => {
+  it('retains native local scans, trims codes and excludes contacts, references and stale estimates', () => {
     const result = normalizeCarrierResult(parseCanpar(fixture(), NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null,
       last_update_local: '2026-01-05T10:00:00', expected_delivery: null, service_name: 'GROUND' });
     expect(result.events).toHaveLength(6);
-    expect(result.events?.[0]).toMatchObject({ provider_code: 'DEL', stage: 'delivered', location: 'Example City, EX' });
+    expect(result.events?.[0]).toMatchObject({ provider_code: 'DEL', stage: 'delivered', location: 'Example City, EX, X0X 0X0' });
     expect(result.events?.[1]).toMatchObject({ provider_code: 'WC', stage: 'out_for_delivery' });
     expect(result.events?.[3]).toMatchObject({ stage: 'returned' });
     expect(result.events?.at(-1)).toMatchObject({ stage: 'accepted' });
     expect(result).not.toHaveProperty('delivered_at');
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|time_shift|signed_by|reference_num|signature|estimated_delivery|web_description/);
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|time_shift|reference_num|signature|estimated_delivery|web_description/);
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     expect(metadata.capabilities).toEqual(['history', 'location', 'eta', 'service_name']);
     const unnamed = fixture(); unnamed.result[0].service_description_en = null;
     expect(parseCanpar(unnamed, NUMBER)).not.toHaveProperty('service_name');
+  });
+
+  it('gives who signed, the delivery address, where the parcel was left and why a round failed', () => {
+    const result = parseCanpar(fixture(), NUMBER);
+    expect(result).toMatchObject({ signed_by: 'J Example', receiver_name: 'Jane Example', receiver_address: '1 Example Street, Example City, EX, X0X 0X0' });
+    expect(result.events?.map(event => event.description)).toEqual(['Our Package was Delivered (Left at front door)', 'Out for Delivery-Almost There!',
+      'Package Has Arrived at Our Facility', 'Returned to Sender', "Can't Find the Address-Checking Again! (No unit number)", 'Picked Up and On the Move!']);
+    expect(result).not.toHaveProperty('pickup_point');
+  });
+
+  it('names the shop where a parcel waits, not a recipient', () => {
+    const value = fixture(); value.result[0].signed_by = null;
+    Object.assign(value.result[0].events[0], { code: 'DRP', code_description_en: 'Ready for Pickup at Your Local SMARTSpot', comment: null });
+    Object.assign(value.result[0].events[0].address, { name: 'Example Shop' });
+    const result = parseCanpar(value, NUMBER);
+    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Example Shop\n1 Example Street, Example City, EX, X0X 0X0' });
+    expect(result).not.toHaveProperty('receiver_name');
   });
 
   it('keeps the expected delivery day only while the parcel is on its way', () => {
@@ -60,7 +77,7 @@ describe('Canpar parcel history', () => {
     }
   });
 
-  it('accepts the public client package envelope without retaining pickup address data', () => {
+  it('accepts the public client package envelope', () => {
     const value = fixture(); value.result = { packages: value.result, pickup_location: { address: 'PRIVATE' } };
     expect(parseCanpar(value, NUMBER).events).toHaveLength(6);
     expect(JSON.stringify(parseCanpar(value, NUMBER))).not.toContain('PRIVATE');

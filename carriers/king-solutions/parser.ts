@@ -1,10 +1,21 @@
 import { IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { classifyWording, hasPrivateDeliveryDetails, languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { classifyWording, holdsCollectionCode, languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 
 export const PROVIDER = 'King Solutions';
 const stages = new Map<string, Stage>([['Enroute', 'in_transit'], ['Delivered', 'delivered']]);
+
+// Who signed, as a note on a delivery says it: "Delivered, signed by Sample Person".
+const SIGNER = /\bdelivered\b.*\bsigned (?:for )?by\b\s*:?\s*(\S.*?)[.\s]*$/i;
+
+/** The consignee of the shipment record, and its town, state and ZIP code. */
+function consignee(item: Record<string, unknown>): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  const [name, city, state, zip] = ['destName', 'destCity', 'destState', 'destZip'].map((key) => (typeof item[key] === 'string' ? clean(item[key], 120) : ''));
+  const address = [city, [state, zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+}
 
 /** A status's stage: the map, else the shared wording rules, else none. */
 function statusStage(status: string): ClassifiedWording | null {
@@ -34,14 +45,16 @@ export function parseReply(body: string, number: string): CarrierResult {
   let omitted = false;
   const events: CarrierEvent[] = result.externalNotes.flatMap((note: unknown) => {
     if (!isRecord(note) || typeof note.comments !== 'string' || !note.comments.trim()) throw new SchemaError(PROVIDER, 'Invalid trace note');
-    // The notes are written by hand: one naming who signed, or a code, costs only its own row.
-    if (hasPrivateDeliveryDetails(note.comments)) { omitted = true; return []; }
+    // The notes are written by hand: one holding a code costs only its own row.
+    if (holdsCollectionCode(note.comments)) { omitted = true; return []; }
     const noteStage = typeof note.traceStatus === 'string' ? statusStage(note.traceStatus) : null;
     return [{ time: instant(note.traceDate), description: note.comments.trim(), ...(noteStage ? { stage: noteStage.stage, stage_source: noteStage.source } : {}) }];
   });
   events.sort((a, b) => b.time!.localeCompare(a.time!));
+  const signer = stage === 'delivered' ? events.map((event) => SIGNER.exec(event.description!)?.[1]).find(Boolean) : undefined;
   const delivery = stage === 'delivered' && item.actualDeliveryDate ? instant(item.actualDeliveryDate) : undefined;
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(read ? { current_stage: read.stage, current_stage_source: read.source } : {}),
     last_status_text: item.status, last_update: [delivery, events[0]?.time].filter(Boolean).sort().at(-1) ?? null, expected_delivery: null,
+    ...consignee(item), ...(signer ? { signed_by: signer } : {}),
     ...(delivery ? { delivered_at: delivery } : {}), ...(!events.length ? { summary_only: true } : {}), ...(omitted ? { history_truncated: true } : {}), events };
 }

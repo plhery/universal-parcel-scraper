@@ -344,9 +344,9 @@ describe('Poste Italiane response parsing', () => {
       pickup_point: 'Ufficio Postale PROVA CENTRO\nVIA DI PROVA 3\n00000 PROVA (XX)',
     });
     expect(result.events?.map((event) => [event.stage, event.location, event.time])).toEqual([
-      ['ready_for_pickup', 'PROVA CENTRO', '2026-01-03T08:00:00.000Z'],
-      ['in_transit', 'CENTRO DI PROVA', '2026-01-02T21:30:00.000Z'],
-      ['accepted', 'PROVA 99', '2026-01-01T10:00:00.000Z'],
+      ['ready_for_pickup', 'PROVA CENTRO, PROVA (XX), 00000, IT', '2026-01-03T08:00:00.000Z'],
+      ['in_transit', 'CENTRO DI PROVA, PROVA (XX), 00000, IT', '2026-01-02T21:30:00.000Z'],
+      ['accepted', 'PROVA 99, PROVA (XX), 00000, IT', '2026-01-01T10:00:00.000Z'],
     ]);
     // The movements' ends of sentences read after the label the page gives their box.
     expect(result.events?.map((event) => event.description)).toEqual([
@@ -355,7 +355,7 @@ describe('Poste Italiane response parsing', () => {
       'Presa in carico da un nostro operatore presso l\'Ufficio Postale',
     ]);
     const serialized = JSON.stringify(result);
-    for (const secret of ['VIA DI PROVA 1', 'VIA DI PROVA 2', '9999', '08:20', 'frazionario']) expect(serialized).not.toContain(secret);
+    for (const internal of ['9999', '08:20', 'frazionario']) expect(serialized).not.toContain(internal);
   });
 
   it('words registered mail\'s movements as the official page heads them, by their box', () => {
@@ -498,7 +498,7 @@ describe('Poste Italiane response parsing', () => {
     expect(result.events).toHaveLength(1);
   });
 
-  it('locates a post-office scan at its office without the office address, postcode or hours', () => {
+  it('locates a post-office scan at its office with its postcode, without its ids or hours', () => {
     const result = parsePosteItalianeTrackingResponse(parcel({
       stato: '3',
       listaMovimenti: [
@@ -510,10 +510,21 @@ describe('Poste Italiane response parsing', () => {
     }), TRACKING_NUMBER);
     expect(result.events?.map((event) => [event.stage, event.location])).toEqual([
       ['in_transit', ''],
-      ['accepted', 'UFFICIO DI PROVA'],
+      ['accepted', 'UFFICIO DI PROVA, 00000, IT'],
     ]);
+    // The parcel does not wait there.
+    expect(result).not.toHaveProperty('pickup_point');
     const serialized = JSON.stringify(result);
-    for (const secret of ['VIA DI PROVA', '00000', '99999', '08:20', 'Test Depot']) expect(serialized).not.toContain(secret);
+    for (const internal of ['99999', '08:20', 'Test Depot']) expect(serialized).not.toContain(internal);
+  });
+
+  it('names the office the envelope holds a waiting parcel at when its scan names none', () => {
+    const waiting = movement('disponibile per il ritiro dal giorno lavorativo successivo alla data indicata', 1767484800000);
+    expect(parsePosteItalianeTrackingResponse(parcel({ stato: '4', listaMovimenti: [waiting] }), TRACKING_NUMBER))
+      .toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'UFFICIO ESEMPIO CENTRALE' });
+    const office = { ...waiting, denominazioneUfficio: 'UFFICIO DI PROVA', indirizzoUfficio: 'VIA DI PROVA 1', capUfficio: '00000', comuneUfficio: 'PROVA' };
+    expect(parsePosteItalianeTrackingResponse(parcel({ stato: '4', listaMovimenti: [office] }), TRACKING_NUMBER).pickup_point)
+      .toBe('UFFICIO DI PROVA\nVIA DI PROVA 1\n00000 PROVA');
   });
 
   it('reads a drop-off at a Punto Poste as accepted', () => {
@@ -555,7 +566,7 @@ describe('Poste Italiane response parsing', () => {
       ],
     }), TRACKING_NUMBER);
     expect(office.service_name).toBeUndefined();
-    expect(office.events?.[0]?.location).toBe('EXAMPLE (XX), IT');
+    expect(office.events?.[0]?.location).toBe('EXAMPLE (XX), 00000, IT');
     expect(JSON.stringify(office)).not.toContain('VIA DI PROVA');
     // A street named with its province is an address, not a town.
     for (const street of ['VIA DI PROVA XX', 'PIAZZA EXAMPLE (XX)', 'CORSO EXAMPLE XX', 'LOCALITÀ EXAMPLE (XX)', 'dalla sede operativa di VIALE EXAMPLE (XX)']) {
@@ -580,12 +591,12 @@ describe('Poste Italiane response parsing', () => {
       ['EDICOLA PROVA VIALE DELLA STRADA 3, 00000 EXAMPLE TOWN (XX)', 'EDICOLA PROVA\nVIALE DELLA STRADA 3\n00000 EXAMPLE TOWN (XX)'],
       ['LOCKER ESEMPIO, 00000 EXAMPLE TOWN (XX)', 'LOCKER ESEMPIO\n00000 EXAMPLE TOWN (XX)'],
     ] as const) {
-      expect(ready(luogo), luogo).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: point, events: [{ location: 'EXAMPLE TOWN (XX), IT' }, {}] });
+      expect(ready(luogo), luogo).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: point, events: [{ location: 'EXAMPLE TOWN (XX), 00000, IT' }, {}] });
       expect(ready(luogo, [{ ...movement('la spedizione è stata consegnata', 1767398400000), luogo }]))
         .toMatchObject({ status: 'delivered', pickup_point: point });
     }
-    // A place that is no address names no point, and a delivery elsewhere was not made at the point.
-    expect(ready('EXAMPLE TOWN (XX)')).not.toHaveProperty('pickup_point');
+    // A place that is no address leaves the envelope's office, and a delivery elsewhere was not made at the point.
+    expect(ready('EXAMPLE TOWN (XX)').pickup_point).toBe('UFFICIO ESEMPIO CENTRALE');
     expect(ready('TABACCHERIA N. 9 VIA DI PROVA 25, 00000 EXAMPLE TOWN (XX)', [
       { ...movement('la spedizione è stata consegnata', 1767398400000), luogo: 'dalla sede operativa di EXAMPLE TOWN (XX)' },
     ])).not.toHaveProperty('pickup_point');
@@ -639,7 +650,7 @@ describe('Poste Italiane response parsing', () => {
     }
   });
 
-  it('reads the addressee, their address and who signed, and never retains sender, office, weight or estimate-source data', () => {
+  it('reads the addressee, their address and who signed, and never retains sender, weight or estimate-source data', () => {
     const result = parsePosteItalianeTrackingResponse(parcel({
       nombre_cliente: 'Example Customer',
       nom_codired: 'OFICINA EXAMPLE',
@@ -705,6 +716,13 @@ describe('Poste Italiane scan identity', () => {
     const abroad = { stage: 'in_transit', description: 'presso il Centro di lavorazione Internazionale', location: '', providerCode: '' };
     expect(matches({ ...abroad, location: 'GRAN BRETAGNA' }, abroad)).toBe(true);
     expect(matches({ ...abroad, location: 'ITALIA' }, abroad)).toBe(false);
+    // One stored with its office alone gains the office's town and postcode.
+    for (const location of ['UFFICIO DI PROVA, PROVA (XX), 00000, IT', 'UFFICIO DI PROVA, 00000, IT', 'UFFICIO DI PROVA, PROVA (XX), IT']) {
+      expect(matches({ ...incoming, location }, { ...incoming, location: 'UFFICIO DI PROVA' }), location).toBe(true);
+    }
+    for (const location of ['ALTRO UFFICIO, PROVA (XX), 00000, IT', 'UFFICIO DI PROVA, IT']) {
+      expect(matches({ ...incoming, location }, { ...incoming, location: 'UFFICIO DI PROVA' }), location).toBe(false);
+    }
     // The sentence does not turn back into its fragment, nor into another box's sentence.
     expect(matches(stored, incoming)).toBe(false);
     expect(matches({ ...stored, description: 'Consegnata con successo' }, { ...stored, description: 'in data' })).toBe(false);

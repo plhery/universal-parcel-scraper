@@ -32,7 +32,7 @@ Post takes the last leg. Tracked through the lookup its tracking page makes.
   order out of turn.
 - After customs, the tracker relays the domestic carrier's scans: CDEK's and Boxberry's with
   their own codes, Russian Post's operation names without a code. CDEK's wording ends with the
-  town in brackets, which becomes the scan's location.
+  town in brackets, which becomes the scan's location. A phone number in a wording stays in it.
 - `statusName` stages a scan; Russian Post's codeless scans are staged by their wording. An
   unknown code takes the tracker's own `statusCategoryId`, except for the categories that mix
   stages. CDEK's on-demand warehouse scan sits in the delivered category but is ready for pickup.

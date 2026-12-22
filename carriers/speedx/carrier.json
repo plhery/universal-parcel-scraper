@@ -47,10 +47,10 @@
       "location",
       "delivered_at",
       "eta",
-      "provider_code"
+      "provider_code",
+      "recipient_address"
     ],
     "discarded": [
-      "recipient_address",
       "delivery_comments",
       "proof_of_delivery"
     ],

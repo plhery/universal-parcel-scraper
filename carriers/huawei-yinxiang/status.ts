@@ -1,5 +1,6 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { kingtransWording } from '../yinghui/contacts.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 /**
@@ -22,10 +23,14 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => e
 const NOTICES: ReadonlyMap<string, string> = new Map(ENTRIES.filter((entry) => !entry.stage)
   .map((entry) => [rowKey(entry.wording), entry.note!]));
 
+// A row can end with a courier's or a recipient's name and phone, which its key leaves out.
+const read = <T>(map: ReadonlyMap<string, T>, wording: string): T | undefined =>
+  map.get(rowKey(wording)) ?? map.get(rowKey(kingtransWording(wording)));
+
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (code ? undefined : WORDINGS.get(rowKey(wording))),
+  stage: (code, wording) => (code ? undefined : read(WORDINGS, wording)),
   gaps: [],
-  gapNote: (code, wording) => (code ? undefined : NOTICES.get(rowKey(wording))),
+  gapNote: (code, wording) => (code ? undefined : read(NOTICES, wording)),
 };
 
 /** A row's stage: the map, else the shared wording rules, else nothing; a notice has none. */

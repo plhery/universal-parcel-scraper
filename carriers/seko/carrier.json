@@ -67,17 +67,17 @@
       "history",
       "eta",
       "service_name",
-      "destination_country"
+      "destination_country",
+      "postcodes",
+      "signatory",
+      "destination"
     ],
     "discarded": [
       "progress_rail",
       "origin",
-      "destination",
-      "postcodes",
       "customer_reference",
       "parcel_count",
       "delivered_at",
-      "signatory",
       "weight"
     ],
     "unavailable": [

@@ -63,10 +63,10 @@
       "eta",
       "sender_name",
       "service_name",
-      "pickup_point"
+      "pickup_point",
+      "postcodes"
     ],
     "discarded": [
-      "postcodes",
       "proof_of_delivery"
     ],
     "unavailable": [

@@ -49,14 +49,14 @@ describe('SFYD Express tracking lookup', () => {
     expect(own).toHaveLength(8);
     expect(own.every((event) => event.time!.endsWith('+08:00') && !event.local_time)).toBe(true);
     expect(result.events!.slice(0, 25).every((event) => event.local_time && !event.time)).toBe(true);
-    expect(result.events![1]).toMatchObject({ location: 'HEWITT,NJ', description: 'OUT FOR DELIVERY', stage: 'out_for_delivery' });
+    expect(result.events![1]).toMatchObject({ location: 'HEWITT,NJ,07421', description: 'OUT FOR DELIVERY', stage: 'out_for_delivery' });
     expect(result.events!.at(-1)).toMatchObject({ time: '2026-10-03T14:43:16+08:00', description: 'Shipment information received',
       provider_code: 'IR', stage: 'registered', stage_source: 'carrier_map' });
     expect(result.events!.at(-1)).not.toHaveProperty('location');
     expect(result.events!.find((event) => event.provider_code === 'AF')).toMatchObject({ location: 'CHINESE MAINLAND',
       description: 'Shipment arrived at facility', stage: 'accepted' });
     expect(result.events!.find((event) => event.description === 'Packaged')).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
-    expect(JSON.stringify(result)).not.toMatch(/892627597158884|07421/);
+    expect(JSON.stringify(result)).not.toMatch(/892627597158884/);
   });
 
   it('keeps the onward number only when it differs from the waybill', () => {
@@ -65,6 +65,16 @@ describe('SFYD Express tracking lookup', () => {
     for (const onward of ['', NUMBER, null, 'https://example.invalid/x']) {
       expect(parseSfyd(changed((r) => { r.data[0]!.channel_hawbcode = onward; }), NUMBER).delivery_tracking_number).toBeUndefined();
     }
+  });
+
+  it('names who took a delivered parcel, and nobody for one on its way', () => {
+    const signed = (words: string) => parseSfyd(changed((r) => {
+      Object.assign(r.data[0]!, { signatory_name: 'SAMPLE RECIPIENT' });
+      Object.assign(r.data[0]!.details[0]!, { track_description: words, track_description_en: words, track_code: '' });
+      r.data[0]!.details.length = 1;
+    }), NUMBER);
+    expect(signed('Delivered')).toMatchObject({ current_stage: 'delivered', signed_by: 'SAMPLE RECIPIENT' });
+    expect(signed('Out for Delivery')).not.toHaveProperty('signed_by');
   });
 
   it('reads the unknown answer as not found and anything else as a failure, never as not found', async () => {

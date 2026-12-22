@@ -34,9 +34,10 @@ lookup its tracking page makes.
   exception. An Update Message (`D810`) moves nothing.
 - The page's line under an out-for-delivery scan, "Expected delivery in 24 - 48 hours", is
   fixed text, not an estimate.
+- A pickup point's scan names the point as its location, which is also returned as
+  `pickup_point` while the parcel waits there and once it is collected.
 - The proof of delivery, delivery notes and a pickup point's details open only after the
-  delivery postcode is confirmed, and are not read. A pickup point's scan loses its location,
-  which names the point.
+  delivery postcode is confirmed, and are not read.
 
 ## Limitations
 

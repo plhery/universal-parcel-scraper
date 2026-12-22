@@ -33,8 +33,10 @@ tracks on the same tracker, so its name is an alias. Tracked through its public 
   Depot" once the van has left, becomes the newest scan.
 - The estimate is a day or a window of two days, until a delivery.
 - The receiver's suburb and postcode are read as the delivery address, and the name the delivery
-  was received by as its signatory. The item counts, the driver's position and queue, the map's
-  points and the authority-to-leave note are not kept.
+  was received by as its signatory. The receiver's authority to leave the parcel, such as a place at
+  the address, follows the first out-for-delivery scan in brackets, and the name given with it is
+  the recipient's. The item counts, the driver's position and queue and the map's points are not
+  kept.
 - No recognition: the tracker's only answer for a number it has no consignment for is the
   inconclusive one, and other Australian carriers on the same consignment software print the
   same layout.

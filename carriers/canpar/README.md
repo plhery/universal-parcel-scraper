@@ -33,8 +33,10 @@ progress. Each scan uses its own code. A completed return does not override late
 movement or delivery. The service, such as `GROUND`, is kept in English as
 `service_name`. The expected delivery day is kept while the parcel is on its way and
 dropped once a newer day's scan arrives or the parcel is delivered or returned.
-References, full addresses, comments, contacts, signatures and proof images are
-excluded.
+A scan's postal code is part of its place. The comment of a delivery, a missed round, a hold or
+a return follows its wording in brackets. A delivered parcel gives who signed (`signed_by`) and
+its delivery scan's name and address as the recipient's; a parcel waiting at a shop gives that
+scan's as the pickup point. References, contacts, signature and proof images are excluded.
 
 Detection offers Canpar for full barcodes only; the other forms are tracked
 when Canpar is chosen. Reference searches need the shipper number or a postal

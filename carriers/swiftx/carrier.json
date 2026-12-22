@@ -67,11 +67,11 @@
       "offset_timestamps",
       "delivered_at",
       "provider_code",
-      "delivery_comments"
+      "delivery_comments",
+      "recipient_address",
+      "postcodes"
     ],
     "discarded": [
-      "recipient_address",
-      "postcodes",
       "proof_of_delivery",
       "office_contact_details"
     ],

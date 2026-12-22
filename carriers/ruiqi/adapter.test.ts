@@ -21,18 +21,18 @@ const answer = (number: string, ...waybills: unknown[]) => JSON.stringify({ Succ
 const row = (Date: string, Record: string, Location = '') => ({ Date, Location, Record });
 
 describe('Ruiqi Logistics replies', () => {
-  it('reads the waybill’s rows newest first on their wall clocks, without the signatory', () => {
+  it('reads the waybill’s rows newest first on their wall clocks, with who signed', () => {
     const result = parseRuiqiReply(found, NUMBER.toLowerCase(), READ_AT);
     expect(result.events!.map(({ local_time, description, location }) => [local_time, description, location ?? null])).toEqual([
-      ['2026-03-11T14:20:00', 'Delivered', 'LONDON'],
+      ['2026-03-11T14:20:00', 'Delivered, signed by Synthetic Clerk', 'LONDON'],
       ['2026-03-10T07:45:00', 'Out for delivery', null],
       ['2026-03-05T03:10:00', 'Arrived at destination country', 'LONDON HEATHROW'],
       ['2026-03-04T22:10:00', '航班起飞', '深圳'],
       ['2026-03-02T09:30:00', '快件已到达深圳仓库', '深圳'],
     ]);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: null,
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered, signed by Synthetic Clerk', signed_by: 'Synthetic Clerk', last_update: null,
       last_update_local: '2026-03-11T14:20:00' });
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic|LASTMILE/);
+    expect(JSON.stringify(result)).not.toMatch(/Synthetic Recipient|LASTMILE/);
   });
 
   it('holds back rows dated after the lookup on the platform’s clock', () => {

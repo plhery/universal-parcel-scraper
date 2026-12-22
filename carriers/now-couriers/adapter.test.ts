@@ -58,18 +58,18 @@ describe('Now Couriers HTTP adapter', () => {
     ]);
   });
 
-  it('keeps a delivered customer printed label without the signatory, the photo, the tag or the postcode', () => {
+  it('keeps a delivered customer printed label with the authority to leave and the postcodes, without the links or the tag’s code', () => {
     const result = parse(fixture(), DELIVERED);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered',
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered (Authority to leave)',
       last_update: '2026-05-06T01:02:03Z', delivered_at: '2026-05-06T01:02:03Z', expected_delivery: null });
     expect(result.events!.map((event) => [event.provider_code, event.stage ?? null, event.location ?? null])).toEqual([
-      ['D', 'delivered', 'Sample Hills, Sample District'],
+      ['D', 'delivered', 'Sample Hills, Sample District, 0000'],
       ['ONBD', 'out_for_delivery', null],
       ['STAT/RZDEL', 'in_transit', null],
-      ['P', 'accepted', 'Sample Park, Sample City'],
+      ['P', 'accepted', 'Sample Park, Sample City, 0000'],
       ['LC', 'registered', null],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Signer|example\.invalid|A0000000000|0000"|SAMPLETON|SMH|00-000|barcode|New Zealand"/);
+    expect(JSON.stringify(result)).not.toMatch(/example\.invalid|A0000000000|SAMPLETON|SMH|00-000|barcode|New Zealand"/);
   });
 
   it('names no delivery carrier when Now Couriers made the newest scan, and Post Haste when it did', () => {

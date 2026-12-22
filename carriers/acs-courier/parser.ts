@@ -54,13 +54,10 @@ interface Scan {
  * `info` holds a signatory's or sender's name on some rows, so it is read only
  * as the reason on a failed delivery and as the signatory on a delivery.
  */
-/**
- * Why a delivery failed, as ACS words it on the scan ("DIFFICULT TO ACCESS AREA").
- * A masked name, a phone or an address carries an asterisk, a digit or an at sign, and is dropped.
- */
+/** Why a delivery failed, as ACS words it on the scan ("DIFFICULT TO ACCESS AREA"). An e-mail address is not kept. */
 function failureReason(info: unknown): string {
-  const reason = clean(info, 80);
-  return reason.length > 1 && !/[*@\d]/.test(reason) ? reason : '';
+  const reason = clean(info, 120);
+  return reason.length > 1 && !reason.includes('@') ? reason : '';
 }
 
 function scansOf(rows: readonly unknown[]): Scan[] {

@@ -33,8 +33,8 @@ Recognition asks the same lookup.
 - YITU's first scans carry a code (`IR`, `AF`, `DF`); its later ones come in Chinese without one.
   Both are mapped in [`statuses.json`](statuses.json); the delivering carrier's English scans go
   through the shared wording rules.
-- `channel_hawbcode` is kept as the onward number once the line gives one. The merchant's
-  reference and whoever signed are not kept.
+- `channel_hawbcode` is kept as the onward number once the line gives one. `signatory_name`
+  is `signed_by` once the parcel is delivered. The merchant's reference is not kept.
 
 ## Limitations
 

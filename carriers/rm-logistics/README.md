@@ -22,7 +22,7 @@ CAPTCHA or browser is needed.
 - [status.ts](status.ts) maps the Yiwu warehouse's receipt (`ARRIVAL`, worded in Chinese), the
   hub transfer and the US warehouse's pickup; the other English rows go through the shared rules.
 - Rows keep their wall clocks: they come from Yiwu, the airports and the delivering carrier's
-  facilities. Places drop ZIP codes.
+  facilities.
 - The record's product name is the service name. Records name no channel or transfer number, so
   no delivering carrier is handed over. The tracker also finds a parcel by the shipper's
   reference, and then names the RM number.

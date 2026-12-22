@@ -12,7 +12,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import { countryCode } from '../../core/time/index.js';
 import { clean, textFromHtml } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { zebraWording } from '../360zebra/parser.js';
+import { zebraSentence, zebraSigner, zebraWording } from '../360zebra/parser.js';
 import { statusMap } from './status.js';
 
 export const PROVIDER = 'Superb Express';
@@ -59,11 +59,12 @@ function wallClock(value: unknown): string | null {
 
 function scan(row: unknown): CarrierEvent | null {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid scan`);
-  const description = zebraWording(textFromHtml(row.context, 300));
+  const sentence = textFromHtml(row.context, 300);
+  const description = zebraSentence(sentence);
   if (!description) return null;
   const local = wallClock(row.time);
   if (!local) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid scan time`);
-  const staged = classifyWording(description, 'in_transit');
+  const staged = classifyWording(zebraWording(sentence), 'in_transit');
   return { local_time: local, description, ...(staged.source === 'none' ? {} : { stage: staged.stage, stage_source: staged.source }) };
 }
 
@@ -113,8 +114,10 @@ export function parseSuperbReply(text: string, raw: string): CarrierResult {
   // Newest first, as the reply lists them; its order breaks ties.
   events.reverse().sort((a, b) => (a.local_time! < b.local_time! ? 1 : a.local_time! > b.local_time! ? -1 : 0));
   const latest = events[0]!;
-  const lead = leadingScan(events, statusMap);
+  // A row that only names a person or a phone moves nothing.
+  const lead = leadingScan(events.filter((event) => zebraWording(event.description!)), statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? zebraSigner(lead!.description!) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -122,6 +125,7 @@ export function parseSuperbReply(text: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(signer ? { signed_by: signer } : {}),
     events,
     ...country(clean(parcel.destination, 80)),
   };

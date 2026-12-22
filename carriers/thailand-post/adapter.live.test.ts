@@ -9,13 +9,13 @@ describe('Thailand Post live tracking service', () => {
     await expect(instance().track({ number: 'EE900000005TH' })).rejects.toMatchObject({ kind: 'not_found' });
   });
 
-  it.skipIf(!process.env.THAILAND_POST_TRACKING_NUMBER)('reads a real number with its clocks and without recipient details', async () => {
+  it.skipIf(!process.env.THAILAND_POST_TRACKING_NUMBER)('reads a real number with its clocks and without the recipient\'s phone or the proof of delivery', async () => {
     const result = await instance().track({ number: process.env.THAILAND_POST_TRACKING_NUMBER! });
     expect(result.events?.length).toBeGreaterThan(0);
     // Thai scans are instants on Bangkok time; foreign posts' scans keep only their wall clock.
     expect(result.events?.every((event) => /T\d{2}:\d{2}:\d{2}\+07:00$/.test(event.time ?? '')
       || (event.time === undefined && typeof event.local_time === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(event.local_time)))).toBe(true);
     expect(result.events?.every((event) => event.provider_code && event.description)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/\*{3}|recipientName|signatureUrl|podImgUrl|latlng|delivery_officer|addressTelephone/);
+    expect(JSON.stringify(result)).not.toMatch(/recipientName|signatureUrl|podImgUrl|latlng|delivery_officer|addressTelephone/);
   });
 });

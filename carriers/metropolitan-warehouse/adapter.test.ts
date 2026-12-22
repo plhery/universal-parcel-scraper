@@ -123,10 +123,11 @@ describe('Metropolitan Warehouse HTTP adapter', () => {
     expect(long.events).toHaveLength(100);
   });
 
-  it('keeps the destination, references, order numbers and the page’s key out of the result', async () => {
+  it('reads the destination and keeps references, order numbers and the page’s key out of the result', async () => {
     for (const [name, number] of [['in-transit', IN_TRANSIT], ['delivered', DELIVERED]] as const) {
       const result = await carrier(found(name)).track({ number });
-      expect(JSON.stringify(result)).not.toMatch(/SAMPLEREF|99000\d|\b00000\b|Sampleville ZZ|[78]0000\d\d|\bROC\b|\bTH\b|33 cf|SyntheticKey|eqs/);
+      expect(result.receiver_address).toBe('Sampleville ZZ 00000');
+      expect(JSON.stringify(result)).not.toMatch(/SAMPLEREF|99000\d|[78]0000\d\d|\bROC\b|\bTH\b|33 cf|SyntheticKey|eqs/);
     }
   });
 

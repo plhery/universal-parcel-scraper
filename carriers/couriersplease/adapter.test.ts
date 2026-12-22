@@ -60,11 +60,11 @@ describe('CouriersPlease HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered consignment on local clocks, without the receiver, the driver, the references or the help links', () => {
+  it('reads a delivered consignment on local clocks and its receiver, without the driver, the references or the help links', () => {
     const result = parseCouriersPlease(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered with Authority to Leave (ATL)', last_update: null, last_update_local: '2026-03-06T12:05:00',
-      expected_delivery: null });
+      expected_delivery: null, signed_by: 'Sample Receiver' });
     expect(result).not.toHaveProperty('delivered_at');
     expect(result).not.toHaveProperty('weight_kg');
     expect(result.events!.map((event) => [event.local_time, event.provider_code, event.stage ?? null, event.location ?? null, event.description]))
@@ -82,7 +82,20 @@ describe('CouriersPlease HTTP adapter', () => {
         ['2026-03-02T09:15:00', 'manifest', 'registered', 'VIC', 'Shipment information received'],
       ]);
     expect(result.events!.every((event) => !('time' in event))).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Sample Receiver|driver|SAMPLE-REF|Declared|support\.couriersplease|0901|adelaide\)|Despatched/);
+    expect(JSON.stringify(result)).not.toMatch(/driver|SAMPLE-REF|Declared|support\.couriersplease|0901|adelaide\)|Despatched/);
+  });
+
+  it('adds an authority to leave to a delivery that does not name it, and takes no placeholder for a signer', () => {
+    const delivered = (pod: string, action: string) => parseCouriersPlease(changed('delivered', (entry) => {
+      (entry.consignmentInfo as Record<string, unknown>[]).find((row) => row.time === 'POD')!.action = pod;
+      entry.trakingInfo[0]!.tracker.track!.find((row) => row.nodeType === 'deliver')!.action = action;
+    }), DELIVERED);
+    const left = delivered('Authority to leave - front porch', 'Delivered');
+    expect(left).toMatchObject({ current_stage: 'delivered', last_status_text: 'Delivered (Authority to leave - front porch)' });
+    expect(left).not.toHaveProperty('signed_by');
+    expect(statusMap.stage('deliver', 'delivered (authority to leave - front porch)')).toBe('delivered');
+    expect(delivered('ATL', 'Delivered with Authority to Leave (ATL)').last_status_text).toBe('Delivered with Authority to Leave (ATL)');
+    for (const pod of ['', '-', 'N/A']) expect(delivered(pod, 'Delivered')).not.toHaveProperty('signed_by');
   });
 
   it('merges the items of a consignment on its way, with the estimate and without the sender’s details after the pickup', () => {

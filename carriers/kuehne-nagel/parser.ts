@@ -31,6 +31,10 @@ const OWN_KINDS = new Set(['TN', 'HAW', 'BI', 'BN', 'KN', 'KNE', 'KNI', 'SN', 'M
   .map(kind => `reference.${kind}`));
 // Free text naming a place, as the shipper's or consignee's town; with digits it can carry a postcode or a street.
 const DIGIT = /\d/;
+// A postcode before or after a town: "69003 Lyon", "SW1A 1AA London", "Warszawa 00-001", "Breda 4811 AB".
+const POSTCODE = String.raw`(?:[A-Z]{1,2}-)?\d{4,6}(?:-\d{3,4})?|\d{3} \d{2}|\d{2}-\d{3}|\d{4} [A-Z]{2}|[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}`;
+const POSTCODE_FIRST = new RegExp(`^(${POSTCODE})[ ,]+(\\D+)$`);
+const POSTCODE_LAST = new RegExp(`^(\\D+?)[ ,]+(${POSTCODE})$`);
 // The route's last stop: the consignee's town or the delivery point.
 const DESTINATION = /^route-location\.(?:destination|delivery)\./;
 // A clock without an offset is ordered as if read in Zurich, the catalog zone. It keeps no offset.
@@ -157,6 +161,15 @@ export function parseKuehneNagelSearch(payload: unknown, rawNumber: string): Kue
   return chosen.match;
 }
 
+/** A town as the tracker writes it, with a postcode beside it as its own part; nothing for text that can be a street. */
+function townOf(named: string): string {
+  if (!DIGIT.test(named)) return named;
+  const last = POSTCODE_LAST.exec(named);
+  if (last) return `${last[1]}, ${last[2]}`;
+  const first = POSTCODE_FIRST.exec(named);
+  return first ? `${first[2]}, ${first[1]}` : '';
+}
+
 /** A stop's town, as the page shows it, and its country. */
 function place(location: unknown): string | undefined {
   if (!isRecord(location)) return undefined;
@@ -164,7 +177,7 @@ function place(location: unknown): string | undefined {
   // A coded stop is a Kuehne+Nagel station, port or airport; an uncoded one is the shipper's or consignee's town.
   const named = location.locationCode != null ? clean(location.internationalName, 80) || clean(location.freeTextLocation, 80)
     : clean(location.freeTextLocation, 80);
-  const town = DIGIT.test(named) ? '' : named;
+  const town = townOf(named);
   if (town) return country ? `${town}, ${country}` : town;
   return clean(location.countryName, 60) || country || undefined;
 }
@@ -193,8 +206,9 @@ function suffix(label: unknown, prefix: string): string | null {
 /**
  * The shipment's route and its notices. The route lists the stops in order,
  * each with its milestones; a milestone counts once it has an actual date,
- * and a road milestone can carry an exception such as a failed delivery. The
- * notices are bookings, customs steps and documents, each with its date.
+ * and a road milestone can carry an exception such as a failed delivery, with
+ * an explanation, which follows its label in brackets. The notices are
+ * bookings, customs steps and documents, each with its date.
  */
 export function parseKuehneNagel(routing: unknown, information: unknown, match: KuehneNagelMatch, rawNumber: string): CarrierResult {
   const number = normalizeKuehneNagelNumber(rawNumber);
@@ -239,7 +253,15 @@ export function parseKuehneNagel(routing: unknown, information: unknown, match: 
       const label = isRecord(exception) ? clean(exception.label, 200).replace(/^routing\./, '') : '';
       if (label && /^[a-z0-9.-]+$/i.test(label)) {
         const when = (isRecord(exception) ? clock(exception.statusDate) : null) ?? at;
-        if (when) add(scan(label, when, location), when.order);
+        if (when) {
+          const event = scan(label, when, location);
+          const note = isRecord(exception) ? clean(exception.explanation, 300) : '';
+          const noted = `${event.description!} (${note})`;
+          // The code decides the stage; an unmapped one keeps its label alone, so that the note's words set none.
+          if (note && kuehneNagelStage(label)) event.description = noted;
+          else if (note) event.original_description = noted;
+          add(event, when.order);
+        }
       }
     }
   }

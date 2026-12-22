@@ -55,11 +55,11 @@ describe('Yurtiçi Kargo HTTP adapter', () => {
     expect(delivered.mock.calls.map(([url]) => new URL(String(url)).pathname)).toEqual(['/service/shipmentstrackingsearch', '/service/shipmentstracking']);
   });
 
-  it('reads a delivered parcel as a summary of its shipment and delivery in local time, without people or phones', () => {
+  it('reads a delivered parcel as a summary of its shipment and delivery in local time, with its recipient and who took it', () => {
     const result = parseYurtici(fixture('delivered'), undefined, DELIVERED, search(DELIVERED));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'DELIVERED', summary_only: true, last_update: null, last_update_local: '2026-03-06T14:45:00',
-      expected_delivery: null, service_name: 'STANDART' });
+      expected_delivery: null, service_name: 'STANDART', receiver_name: 'Synthetic Recipient', signed_by: 'Synthetic Neighbour' });
     expect(result.events).toEqual([
       { local_time: '2026-03-06T14:45:00', description: 'DELIVERED', location: 'Örnekşehir - Merkez', stage: 'delivered', stage_source: 'carrier_map' },
       { local_time: '2026-03-04T17:20:00', description: 'The transport document was issued.', location: 'Denemekent - Çarşı',
@@ -68,7 +68,7 @@ describe('Yurtiçi Kargo HTTP adapter', () => {
     expect(result.pickup_point).toBeUndefined();
     expect(result.canonical_tracking_number).toBeUndefined();
     const kept = JSON.stringify(result);
-    for (const dropped of ['Synthetic Recipient', 'Example Shop', 'Synthetic Neighbour', '0000 000', 'ZZ000001', 'ÖRNEK ŞUBE', 'DENEME ŞUBE']) {
+    for (const dropped of ['Example Shop', '0000 000', 'ZZ000001', 'ÖRNEK ŞUBE', 'DENEME ŞUBE']) {
       expect(kept).not.toContain(dropped);
     }
   });
@@ -80,6 +80,8 @@ describe('Yurtiçi Kargo HTTP adapter', () => {
       undefined, DELIVERED, search(DELIVERED));
     expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'İADE EDİLDİ', summary_only: true });
     expect(returned.pickup_point).toBeUndefined();
+    // Whoever took a returned parcel is its sender.
+    expect(returned.signed_by).toBeUndefined();
     expect(returned.events![0]).toMatchObject({ description: 'İADE EDİLDİ', stage: 'returned' });
     // An unfamiliar final summary falls back to whether the parcel was turned back.
     const unfamiliar = { ...fixture('delivered'), ShipmentStatus: 'SOMETHING NEW' };
@@ -96,7 +98,8 @@ describe('Yurtiçi Kargo HTTP adapter', () => {
     shuffled.push(shuffled.splice(2, 1)[0]!, { ...shuffled[0]! });
     const result = parseYurtici(fixture('returning'), shuffled, RETURNING, search(RETURNING));
     expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'NOT RETURNED',
-      last_update_local: '2026-03-10T12:29:00', expected_delivery: null, service_name: 'STANDART' });
+      last_update_local: '2026-03-10T12:29:00', expected_delivery: null, service_name: 'STANDART', receiver_name: 'Synthetic Recipient' });
+    expect(result.signed_by).toBeUndefined();
     expect(result.summary_only).toBeUndefined();
     expect(result.events!.map(event => [event.local_time, event.stage ?? null, event.description, event.location ?? null])).toEqual([
       ['2026-03-10T12:29:00', 'failed_attempt', 'NOT DELIVERED / WAITING AT BRANCH (To Return)', 'Denemekent - Çarşı'],
@@ -111,7 +114,7 @@ describe('Yurtiçi Kargo HTTP adapter', () => {
       ['2026-03-02T10:30:00', 'accepted', 'The transport document was issued.', 'Denemekent - Çarşı'],
     ]);
     const kept = JSON.stringify(result);
-    for (const dropped of ['Synthetic Recipient', 'Example Shop', 'ÖRNEK ŞUBE', 'DENEME ŞUBE', '9001', '0000 000']) expect(kept).not.toContain(dropped);
+    for (const dropped of ['Example Shop', 'ÖRNEK ŞUBE', 'DENEME ŞUBE', '9001', '0000 000']) expect(kept).not.toContain(dropped);
   });
 
   it('keeps the estimate while the parcel moves and not past its newest movement, and reads Turkish clocks', () => {

@@ -51,11 +51,11 @@
       "history",
       "eta",
       "sender_name",
-      "recipient_name"
+      "recipient_name",
+      "recipient_details"
     ],
     "discarded": [
       "driver_name",
-      "recipient_details",
       "proof_of_delivery"
     ],
     "unavailable": [

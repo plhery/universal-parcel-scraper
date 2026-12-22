@@ -9,6 +9,7 @@ import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, KoreaPostTracker, parse } from './adapter.js';
+import { statusMap } from './status.js';
 
 const NUMBER = 'EE000000005KR';
 const DOMESTIC = '6000000000000';
@@ -21,6 +22,8 @@ describe('Korea Post international history', () => {
     expect(result.events).toHaveLength(5);
     expect(result.events?.[0]).toMatchObject({ local_time: '2026-03-05T11:30:00', description: 'Delivery complete' });
     expect(result.events?.map((event) => event.stage)).toEqual(['delivered', 'failed_attempt', 'customs', 'in_transit', 'accepted']);
+    expect(result.events?.[1]?.description).toBe('Unsuccessful delivery (Reason : Example addressee absent)');
+    expect(statusMap.stage(null, 'unsuccessful delivery (reason : example addressee absent)')).toBe('failed_attempt');
     expect(result.events?.map((event) => event.time ?? null)).toEqual([null, null, null, null, '2026-03-01T08:10:00+09:00']);
     expect(JSON.stringify({ ...result, receiver_name: undefined })).not.toContain('PRIVATE');
     expect(result.signed_by).toBeUndefined();
@@ -183,9 +186,11 @@ describe('Korea Post domestic history', () => {
     expect(result.events?.[0]).toMatchObject({ time: '2026-09-30T01:08:00Z', local_time: '2026-09-30T10:08:00', description: delivery, location: 'EXAMPLE DELIVERY' });
     expect(result.events?.map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'in_transit', 'accepted', 'registered']);
     expect(result.events?.at(-1)).toMatchObject({ time: '2026-09-28T09:05:00Z', description: '운송장출력', location: 'EXAMPLE ORIGIN' });
-    // The sender, the courier, the offices' phones and the acceptance photo stay out.
+    // The courier's name and phone stay in the scan's words.
+    expect(result.events?.[1]?.description).toBe('배달준비(집배원 PRIVATE_COURIER PRIVATE_COURIER_PHONE)');
+    // The sender, the offices' phones and the acceptance photo stay out.
     const json = JSON.stringify(result);
-    for (const excluded of ['PRIVATE_SENDER', 'PRIVATE_COURIER', 'PRIVATE_OFFICE_PHONE', 'PRIVATE_PHOTO']) expect(json).not.toContain(excluded);
+    for (const excluded of ['PRIVATE_SENDER', 'PRIVATE_OFFICE_PHONE', 'PRIVATE_PHOTO']) expect(json).not.toContain(excluded);
   });
 
   it('keeps the latest scan in transit until delivery', () => {
@@ -227,13 +232,13 @@ describe('Korea Post domestic history', () => {
 
   it.each([['인수완료', 'accepted'], ['집하완료', 'accepted'], ['운송장출력', 'registered'], ['배달준비', 'out_for_delivery']])('maps the domestic label %s', (wording, stage) => {
     const result = parse(fixture('domestic').replace('<span class="evtnm">배달완료</span>', `<span class="evtnm">${wording}</span>`), DOMESTIC);
-    expect(result).toMatchObject({ current_stage: stage, last_status_text: wording });
+    expect(result).toMatchObject({ current_stage: stage, last_status_text: expect.stringMatching(new RegExp(`^${wording}`)) as string });
     expect(result.delivered_at).toBeUndefined();
   });
 
   it('leaves new wording unmapped', () => {
     const result = parse(fixture('domestic').replace('<span class="evtnm">배달완료</span>', '<span class="evtnm">새 처리현황</span>'), DOMESTIC);
-    expect(result).toMatchObject({ status: 'unknown', last_status_text: '새 처리현황' });
+    expect(result).toMatchObject({ status: 'unknown', last_status_text: expect.stringMatching(/^새 처리현황/) as string });
     expect(result.events?.[0]!.stage).toBeUndefined();
     expect(result.delivered_at).toBeUndefined();
   });

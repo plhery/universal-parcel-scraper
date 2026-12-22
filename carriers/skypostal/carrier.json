@@ -61,12 +61,12 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "comments"
     ],
     "discarded": [
       "delivery_tracking_number",
       "related_tracking_numbers",
-      "comments",
       "proof_of_delivery"
     ],
     "unavailable": [

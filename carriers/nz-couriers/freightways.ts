@@ -45,6 +45,8 @@ const ESTIMATE = /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s
 const REDIRECTS = [301, 302, 303, 307, 308];
 const VALIDATION = /"title"\s*:\s*"REQUEST_VALIDATION_ERROR"/;
 const LABEL_CREATED = /^label created$/i;
+// A signature noted without a name.
+const NO_SIGNER = /^(?:signed|signature|delivered|none|null|n\/?a|unknown)$/i;
 // Bot checks CloudFront or a firewall could put in place of the reply.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|AwsWafIntegration|awswaf\.com|gokuProps|Request blocked/i;
 
@@ -133,44 +135,53 @@ function sameConsignment(value: string, asked: FreightwaysQuery): boolean {
   return parts.length === 1 && (asked.query.length === 20 ? parts[0] === asked.query : withoutZeros(parts[0]!) === asked.query);
 }
 
-/**
- * Where a scan was, as the tracking page shows it: its suburb and region. The
- * postcode and the delivery run are not kept.
- */
+/** Where a scan was: its suburb and region, as the tracking page shows them, and its postcode. The delivery run is not kept. */
 function place(provider: string, row: Record<string, unknown>): string {
   const location = row.location;
   if (location === null || location === undefined) return '';
   if (!isRecord(location)) throw new SchemaError(provider, `${provider} returned an invalid scan location`);
-  return [text(provider, location, 'suburb', 80), text(provider, location, 'region', 80)].filter(Boolean).join(', ');
+  const town = [text(provider, location, 'suburb', 80), text(provider, location, 'region', 80)].filter(Boolean);
+  const postcode = text(provider, location, 'postCode', 12);
+  return [...town, ...(town.length && postcode ? [postcode] : [])].join(', ');
 }
 
-interface Scan { event: CarrierEvent; at: number; index: number; network: string }
+/** Who signed for a scan's parcel: the name under its signature, the attachment of type `SIGV`. */
+function signatory(provider: string, row: Record<string, unknown>): string {
+  const signature = Array.isArray(row.attachments)
+    ? row.attachments.find((item: unknown) => isRecord(item) && item.attachmentType === 'SIGV') as Record<string, unknown> | undefined : undefined;
+  const name = signature ? text(provider, signature, 'description', 120) : '';
+  return /\p{L}/u.test(name) && !NO_SIGNER.test(name) ? name : '';
+}
+
+interface Scan { event: CarrierEvent; at: number; index: number; network: string; signer: string }
 
 /**
- * One scan. `createdOn` is an instant in UTC. Its attachments (a signature
- * with the name of whoever signed, a delivery photo), the authority-to-leave
- * tag, the barcode and the driver are not kept. The lookup with the sender's
- * account gives the label's creation without a type; its wording stages it.
+ * One scan. `createdOn` is an instant in UTC. A delivery scanned on the tag of
+ * the recipient's authority to leave says so after its wording. The tag's
+ * code, the links to the signature and the photo, the barcode and the driver
+ * are not kept. The lookup with the sender's account gives the label's
+ * creation without a type; its wording stages it.
  */
 function projectScan(provider: string, row: unknown, index: number): Scan {
   if (!isRecord(row)) throw new SchemaError(provider, `${provider} returned an invalid scan`);
   const type = text(provider, row, 'eventType', 16).toUpperCase();
   const subtype = text(provider, row, 'eventSubType', 16).toUpperCase();
-  const description = text(provider, row, 'status');
+  const wording = text(provider, row, 'status');
   const at = explicitOffsetTime(row.createdOn);
-  const typed = type || (!subtype && LABEL_CREATED.test(description));
-  if (!typed || !description || !at) throw new SchemaError(provider, `${provider} returned a scan without its type, wording or time`);
+  const typed = type || (!subtype && LABEL_CREATED.test(wording));
+  if (!typed || !wording || !at) throw new SchemaError(provider, `${provider} returned a scan without its type, wording or time`);
   const code = subtype ? `${type}/${subtype}` : type;
   const location = place(provider, row);
-  const staged = nzCouriersStage(code, description);
+  const staged = nzCouriersStage(code, wording);
+  const left = staged?.stage === 'delivered' && row.locationIdType === true && text(provider, row, 'locationTag', 40) !== '';
   const event: CarrierEvent = {
     time: at.iso,
     ...(location ? { location } : {}),
-    description,
+    description: left ? `${wording} (Authority to leave)` : wording,
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { event, at: at.timestamp, index, network: text(provider, row, 'carrierName', 40) };
+  return { event, at: at.timestamp, index, network: text(provider, row, 'carrierName', 40), signer: signatory(provider, row) };
 }
 
 /**
@@ -233,6 +244,7 @@ export function parseFreightways(network: FreightwaysNetwork, payload: unknown, 
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? current!.time : undefined;
+  const signer = delivered ? scans.find((scan) => scan.event === current)!.signer : '';
   // Freightways' networks share the tracker; the network that scanned the
   // parcel last can be another courier's.
   const scanner = network.namesDeliveryCarrier === false ? undefined : scans.find((scan) => scan.network)?.network;
@@ -244,6 +256,7 @@ export function parseFreightways(network: FreightwaysNetwork, payload: unknown, 
     last_update: newest.time!,
     expected_delivery: stage === 'delivered' ? null : estimate(provider, payload, scans.at(-1)!.at),
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     ...(partner && partner !== network.carrier ? { delivery_carrier: partner } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

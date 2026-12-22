@@ -14,8 +14,8 @@
       "weightInGrams": 320,
       "dimensionsInCm": "26.1cm x 7.5cm x 38.4cm",
       "receiver": {
-        "name": "PRIVATE_RECIPIENT",
-        "address": "PRIVATE_ADDRESS",
+        "name": "Jane Example",
+        "address": "Example Street 1, 1000 Example Town",
         "countryCode": "BE"
       },
       "sender": {

@@ -62,8 +62,9 @@ describe('Hongyuan Express tracking lookup', () => {
       [null, null, '2018-10-19', '鸿远发货仓库', '货物已发出，发往目的地', 'in_transit'],
       [null, null, '2018-10-17', '鸿远仓库', '货物已入库', 'accepted'],
     ]);
-    // Neither the courier, the mobile, who signed nor the pickup point's name reaches the result.
-    expect(JSON.stringify(result)).not.toMatch(/某某|13800000000|代签收|联系/u);
+    expect(result.signed_by).toBe('某某超市');
+    // Neither the courier, the mobile, who signed nor the pickup point's name reaches the rows.
+    expect(JSON.stringify(result.events)).not.toMatch(/某某|13800000000|代签收|联系/u);
   });
 
   it('leaves out the courier, the phones and the signer, and keeps only a pickup point\'s kind', () => {

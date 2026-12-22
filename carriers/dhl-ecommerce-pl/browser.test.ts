@@ -5,7 +5,7 @@ import { dhlPolandBrowser, parseDhlPolandHistory } from './browser.js';
 const WAYBILL = '99999999990';
 const ENDPOINT = 'https://sprawdz.dhl.com.pl/';
 const history = () => ({ number: WAYBILL, events: [
-  { date: '04.03.2026', time: '10:15', location: 'Example delivery depot', description: 'Delivered to customer. The shipment received by PRIVATE' },
+  { date: '04.03.2026', time: '10:15', location: 'Example delivery depot', description: 'Delivered to customer. The shipment received by Jane Example' },
   { date: '04.03.2026', time: '08:30', location: 'Example delivery depot', description: 'With delivery courier' },
   { date: '03.03.2026', time: '15:20', location: 'Example foreign depot', description: 'The shipment is handled in Sorting Center' },
 ] });
@@ -15,7 +15,7 @@ const service = (responses = [capture()], statusCode = 200) => new TrawlClient('
   Response.json({ success: true, tier: 2, statusCode, html: '', capturedResponses: responses }));
 
 describe('DHL Poland browser history', () => {
-  it('keeps facility clocks local, maps observed wording and excludes recipient names', () => {
+  it('keeps facility clocks local, maps observed wording and says who took the parcel', () => {
     const result = parseDhlPolandHistory(history(), WAYBILL);
     expect(result.summary_only).toBe(false);
     expect(result.last_update_local).toBe('2026-03-04T10:15:00');
@@ -24,11 +24,16 @@ describe('DHL Poland browser history', () => {
     ]);
     expect(result.events?.every(event => !event.time)).toBe(true);
     expect(result).not.toHaveProperty('timezone');
-    expect(JSON.stringify(result)).not.toContain('PRIVATE');
+    expect(result.events?.[0]?.description).toBe('Delivered to customer. The shipment received by Jane Example');
+    expect(result.signed_by).toBe('Jane Example');
     const polish = history();
-    polish.events[0]!.description = 'Przesyłka doręczona do Odbiorcy. Przesyłka odebrana przez PRIVATE';
-    expect(parseDhlPolandHistory(polish, WAYBILL).events?.[0]?.stage).toBe('delivered');
-    expect(JSON.stringify(parseDhlPolandHistory(polish, WAYBILL))).not.toContain('PRIVATE');
+    polish.events[0]!.description = 'Przesyłka doręczona do Odbiorcy. Przesyłka odebrana przez Jane Example.';
+    expect(parseDhlPolandHistory(polish, WAYBILL)).toMatchObject({ signed_by: 'Jane Example',
+      events: [{ description: 'Przesyłka doręczona do Odbiorcy. Przesyłka odebrana przez Jane Example.', stage: 'delivered' }, {}, {}] });
+    // A sentence without its name says nothing more than the delivery.
+    polish.events[0]!.description = 'Przesyłka doręczona do Odbiorcy. Przesyłka odebrana przez .';
+    expect(parseDhlPolandHistory(polish, WAYBILL).events?.[0]?.description).toBe('Przesyłka doręczona do Odbiorcy.');
+    expect(parseDhlPolandHistory(polish, WAYBILL)).not.toHaveProperty('signed_by');
   });
   it('requires the complete waybill and valid rows, dates and clock readings', () => {
     for (const payload of [{ ...history(), number: '0' + WAYBILL }, { ...history(), number: Number(WAYBILL) },
@@ -67,8 +72,9 @@ describe('DHL Poland browser history', () => {
     payload.events[0]!.description = 'The shipment has left the gateway in origin country.';
     expect(parseDhlPolandHistory(payload, WAYBILL).events?.[0]?.stage).toBe('in_transit');
     // The page now words the delivery so; rows stored with the older wording keep it.
-    payload.events[0]!.description = 'The shipment was delivered to the Recipient. The shipment received by PRIVATE';
-    expect(parseDhlPolandHistory(payload, WAYBILL).events?.[0]).toMatchObject({ description: 'The shipment was delivered to the Recipient.', stage: 'delivered' });
+    payload.events[0]!.description = 'The shipment was delivered to the Recipient. The shipment received by Jane Example';
+    expect(parseDhlPolandHistory(payload, WAYBILL).events?.[0]).toMatchObject({
+      description: 'The shipment was delivered to the Recipient. The shipment received by Jane Example', stage: 'delivered' });
   });
   it('reads the way to a locker or point in transit, the locker or point holding the parcel as ready for pickup, and its collection as delivered', () => {
     const way = history();

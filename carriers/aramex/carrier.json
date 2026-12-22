@@ -52,7 +52,8 @@
       "history",
       "service_name",
       "weight",
-      "destination_country"
+      "destination_country",
+      "recipient_address"
     ],
     "discarded": [
       "recipient"

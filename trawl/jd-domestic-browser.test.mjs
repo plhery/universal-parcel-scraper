@@ -21,9 +21,9 @@ const phone = { code: 0, success: true, fail: false, message: '', data: { allNot
 const puzzle = { scene: 'data:image/png;base64,AA==', tip: 'data:image/png;base64,AQ==' };
 // The puzzle each refresh displays: a new scene and prompt every time.
 const puzzleAt = n => n ? { scene: `data:image/png;base64,S${n}==`, tip: `data:image/png;base64,T${n}==` } : puzzle;
-const payloadNew = () => ({ code: 1, msg: 'PRIVATE', obj: { passedCodes: [number], trackData: [{ rawWaybillCode: number, receiverName: 'PRIVATE',
+const payloadNew = () => ({ code: 1, msg: 'PRIVATE', obj: { passedCodes: [number], trackData: [{ rawWaybillCode: number, receiverName: '示例收件人',
   traceAllVoList: [{ categoryName: 'In transit', traceVoList: [{ operateMessage: 'In transit', trackDay: '2026-04-03', trackTime: '12:00:00', phone: 'PRIVATE' }] }] }] } });
-const payload = () => ({ code: 1, token: 'PRIVATE', obj: [{ rawWaybillCode: number, exists: true, receiverName: 'PRIVATE', map: 'PRIVATE',
+const payload = () => ({ code: 1, token: 'PRIVATE', obj: [{ rawWaybillCode: number, exists: true, receiverName: '示例收件人', map: 'PRIVATE',
   traceAllVoList: [{ categoryName: 'In transit', traceVoList: [{ operateMessage: 'In transit', trackDay: '2026-04-03', trackTime: '12:00:00',
     recipientName: 'PRIVATE', phone: 'PRIVATE', attachments: ['PRIVATE'] }] }] }] });
 
@@ -320,6 +320,7 @@ test('the page that opens the puzzle at once searches without a phone once CHECK
   assert.equal(entry.url, trackNew); assert.equal(entry.trackingNumberSubmitted, number);
   assert.deepEqual(JSON.parse(entry.body), jdDomesticReply(payloadNew()));
   assert.equal(JSON.parse(entry.body).obj.trackData[0].traceAllVoList[0].traceVoList[0].operateMessage, 'In transit');
+  assert.equal(JSON.parse(entry.body).obj.trackData[0].receiverName, '示例收件人');
   assert.equal(JSON.stringify(result).includes('PRIVATE'), false);
   assert.deepEqual(active.state.captures.map(x => [x.outcome, x.check]), [['response', 'passed']]);
 });

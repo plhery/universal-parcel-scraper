@@ -22,7 +22,8 @@ describe('PostNord direct tracking', () => {
     const result = parsePostnord(payload(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-01-04T12:00:00Z',
       delivered_at: '2026-01-04T12:00:00Z', expected_delivery: null, weight_kg: 1.5, dimensions_text: '40 × 30 × 20 cm',
-      sender_name: 'Example Shop AB', destination_country: 'SE', pickup_point: 'Example Service Point', service_name: 'Parcel' });
+      sender_name: 'Example Shop AB', destination_country: 'SE', pickup_point: 'Example Service Point', service_name: 'Parcel',
+      receiver_name: 'Jane Example', receiver_address: 'Example Street 1\n99999' });
     expect(result.events?.map((event) => event.stage)).toEqual(['delivered', 'ready_for_pickup', 'out_for_delivery', 'in_transit', 'registered']);
     expect(JSON.stringify(result.events)).not.toContain('text message');
     const waiting = payload(); waiting.items[0].events.splice(4, 1);
@@ -38,8 +39,8 @@ describe('PostNord direct tracking', () => {
     const ready = () => JSON.parse(readFileSync(new URL('./fixtures/ready-for-pickup.json', import.meta.url), 'utf8'));
     const waiting = parsePostnord(ready(), NUMBER);
     expect(waiting).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup',
-      pickup_point: 'Example Service Point\nExample Square 1\n111 11 Example Town', pickup_deadline: '2026-01-20' });
-    expect(waiting.pickup_point).not.toMatch(/Private|99999/);
+      pickup_point: 'Example Service Point\nExample Square 1\n111 11 Example Town', pickup_deadline: '2026-01-20',
+      receiver_name: 'Jane Example', receiver_address: 'Example Street 1\n99999 Example City' });
     // The scans themselves are unchanged by the record.
     expect(waiting.events?.[0]).toMatchObject({ location: 'Example Service Point', description: 'The shipment item has been delivered to a service point.' });
     const partial = ready(); delete partial.servicePoint.address.street;
@@ -81,6 +82,9 @@ describe('PostNord direct tracking', () => {
     const value = payload(); value.sender = { name: ' ' }; value.receiver.address.countryCode = 'Sweden';
     expect(parsePostnord(value, NUMBER)).not.toHaveProperty('sender_name');
     expect(parsePostnord(value, NUMBER)).not.toHaveProperty('destination_country');
+    delete value.receiver;
+    expect(parsePostnord(value, NUMBER)).not.toHaveProperty('receiver_name');
+    expect(parsePostnord(value, NUMBER)).not.toHaveProperty('receiver_address');
   });
 
   it('takes the milestone of the newest scan under EN_ROUTE\'s heading', () => {
@@ -303,7 +307,7 @@ describe('PostNord direct tracking', () => {
 
   it('excludes private fields, bounds history and keeps only unambiguous supported measurements', () => {
     const value = payload(); value.items[0].events[0].eventDescription = 'x'.repeat(600);
-    expect(JSON.stringify(parsePostnord(value, NUMBER))).not.toMatch(/Private|Address|99999|references|receiver|senderReference|deliveryInformation/);
+    expect(JSON.stringify(parsePostnord(value, NUMBER))).not.toMatch(/Private|references|senderReference|deliveryInformation/);
     expect(parsePostnord(value, NUMBER).events?.at(-1)?.description).toHaveLength(500);
     value.items[0].measurements[3] = { name: 'weight', unit: 'kg', value: 2.5 };
     expect(parsePostnord(value, NUMBER).weight_kg).toBe(2.5);

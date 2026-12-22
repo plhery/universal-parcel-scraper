@@ -242,7 +242,7 @@ describe('Shouwu International HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered parcel’s scans as wall clocks on Beijing time, newest first, with their towns, its destination, and no address', () => {
+  it('reads a delivered parcel’s scans as wall clocks on Beijing time, newest first, with their places, and its destination', () => {
     const result = parseShouwu(fixture('delivered'), DELIVERED);
     expect(result).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered, Front Door', last_update: null, last_update_local: '2026-04-17T01:39:12', expected_delivery: null,
@@ -250,19 +250,18 @@ describe('Shouwu International HTTP adapter', () => {
     expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.stage])).toEqual([
       ['2026-04-17T01:39:12', 'SAMPLE CITY, CA', 'Delivered, Front Door', 'delivered'],
       ['2026-04-16T16:15:14', 'SAMPLE CITY, CA', 'Out for Delivery', 'out_for_delivery'],
-      // A post office's town and state are read without its ZIP code.
-      ['2026-04-16T06:05:28', 'SAMPLE CITY, CA', 'Arrived at Sorting Facility', 'in_transit'],
+      // A post office's ZIP code is a part of its own.
+      ['2026-04-16T06:05:28', 'SAMPLE CITY, CA, 99999', 'Arrived at Sorting Facility', 'in_transit'],
       ['2026-04-13T14:20:00', 'EXAMPLE GATEWAY', 'Customs clearance completed', 'in_transit'],
       ['2026-04-12T18:41:09', 'Shanghai', 'Departed from origin airport', 'in_transit'],
       // The scan listed twice counts once.
       ['2026-04-11T10:00:12', '上海', '已出库', undefined],
-      // Another place with a digit could be an address, and is not read.
-      ['2026-04-10T17:30:45', undefined, '已入库', 'accepted'],
+      ['2026-04-10T17:30:45', '100 Sample Road', '已入库', 'accepted'],
       ['2026-04-10T11:12:00', undefined, 'Sample Status Note', undefined],
     ]);
     expect(result.events!.every((event) => !('time' in event) && !('provider_code' in event))).toBe(true);
     const json = JSON.stringify(result);
-    for (const excluded of ['Sample Road', '99999', 'Sample Desk', 'Sample status text', 'United States', 'TRACE_TYPE', 'TRACE_STATUS']) {
+    for (const excluded of ['Sample Desk', 'Sample status text', 'United States', 'TRACE_TYPE', 'TRACE_STATUS']) {
       expect(json).not.toContain(excluded);
     }
   });
@@ -785,31 +784,36 @@ describe('Shouwu International stored scans', () => {
     }
   });
 
-  it('reads FedEx\'s rows without the town, state, country and postcode before their wording, and lets the rows stored with them keep their identity', () => {
+  it('reads FedEx\'s rows without the town, state, country and postcode before their wording, keeps that postcode in their place, and lets the rows stored otherwise keep their identity', () => {
     const relayed = changed((traces) => {
       traces.splice(0, traces.length,
         trace(1_776_009_600, 'SAMPLE TOWN, TX, US, 00000, Delivered', 'US,TX,SAMPLE TOWN'),
         trace(1_775_923_200, 'SAMPLE HUB, CA, US, 00000-0000, Arrived at FedEx location', 'US,CA,SAMPLE HUB'),
         trace(1_775_919_600, 'SAMPLE HUB, CA, US, 00000, Picked up', 'US,CA,SAMPLE HUB'),
-        trace(1_775_916_000, 'Delivered, Front Door, SAMPLE', 'US,CA,SAMPLE HUB'));
+        trace(1_775_916_000, 'Delivered, Front Door, SAMPLE', 'US,CA,SAMPLE HUB'),
+        trace(1_775_915_000, 'SAMPLE HUB, CA, US, 00000, Departed FedEx location', null));
     });
     expect(parseShouwu(relayed, DELIVERED).events!.map((event) => [event.description, event.location, event.stage])).toEqual([
-      ['Delivered', 'TX,SAMPLE TOWN', 'delivered'],
-      ['Arrived at FedEx location', 'CA,SAMPLE HUB', 'in_transit'],
+      ['Delivered', 'TX,SAMPLE TOWN, 00000', 'delivered'],
+      ['Arrived at FedEx location', 'CA,SAMPLE HUB, 00000-0000', 'in_transit'],
       // FedEx collecting the parcel from Shouwu's depot abroad, after the clearance: no handover from the sender.
-      ['Picked up', 'CA,SAMPLE HUB', 'in_transit'],
+      ['Picked up', 'CA,SAMPLE HUB, 00000', 'in_transit'],
       ['Delivered, Front Door, SAMPLE', 'CA,SAMPLE HUB', 'delivered'],
+      ['Departed FedEx location', 'SAMPLE HUB, CA, 00000', 'in_transit'],
     ]);
     const policy = sameInstantIdentityPolicy('shouwu', { supportsScanMatching: true });
-    const scan = { stage: 'in_transit', description: 'Arrived at FedEx location', location: 'CA,SAMPLE HUB', providerCode: '' };
-    expect(policy?.matches?.(scan, { ...scan, description: 'SAMPLE HUB, CA, US, 00000, Arrived at FedEx location' })).toBe(true);
+    const scan = { stage: 'in_transit', description: 'Arrived at FedEx location', location: 'CA,SAMPLE HUB, 00000', providerCode: '' };
+    for (const stored of [{ ...scan, location: 'CA,SAMPLE HUB', description: 'SAMPLE HUB, CA, US, 00000, Arrived at FedEx location' },
+      { ...scan, location: 'CA,SAMPLE HUB' }, { ...scan, location: 'US,CA,SAMPLE HUB' }]) {
+      expect(policy?.matches?.(scan, stored), JSON.stringify(stored)).toBe(true);
+    }
     for (const other of [{ ...scan, description: 'SAMPLE HUB, CA, US, 00000, Departed FedEx location' },
       { ...scan, location: 'TX,SAMPLE TOWN', description: 'SAMPLE HUB, CA, US, 00000, Arrived at FedEx location' }]) {
       expect(policy?.matches?.(scan, other)).toBe(false);
     }
   });
 
-  it('reads USPS\'s rows without their own place before their wording, a post office\'s without its ZIP code, and lets the rows stored with it keep their identity', () => {
+  it('reads USPS\'s rows without their own place before their wording, a post office\'s with its ZIP code apart, and lets the rows stored with it keep their identity', () => {
     const relayed = changed((traces) => {
       traces.splice(0, traces.length,
         trace(1_776_009_600, 'SAMPLE TOWN, MI 00000, Arrived at USPS Facility', 'SAMPLE TOWN, MI 00000'),
@@ -819,7 +823,7 @@ describe('Shouwu International stored scans', () => {
         trace(1_775_916_000, 'OTHER CITY MI DISTRIBUTION CENTER, Arrived at USPS Facility', 'SAMPLE CITY MI DISTRIBUTION CENTER'));
     });
     expect(parseShouwu(relayed, DELIVERED).events!.map((event) => [event.description, event.location, event.stage, event.stage_source])).toEqual([
-      ['Arrived at USPS Facility', 'SAMPLE TOWN, MI', 'in_transit', 'carrier_map'],
+      ['Arrived at USPS Facility', 'SAMPLE TOWN, MI, 00000', 'in_transit', 'carrier_map'],
       ['Departed USPS Facility', 'SAMPLE CITY MI DISTRIBUTION CENTER', 'in_transit', 'carrier_map'],
       // USPS taking the parcel in from the line after the flight: Shouwu had it long before.
       ['Accepted at USPS Facility', 'SAMPLE CITY MI DISTRIBUTION CENTER', 'in_transit', 'carrier_map'],
@@ -833,9 +837,11 @@ describe('Shouwu International stored scans', () => {
     const facility = { stage: 'in_transit', description: 'Accepted at USPS Facility', location: 'SAMPLE CITY MI DISTRIBUTION CENTER', providerCode: '' };
     expect(policy?.matches?.(facility, { ...facility, stage: 'accepted', description: 'SAMPLE CITY MI DISTRIBUTION CENTER, Accepted at USPS Facility' })).toBe(true);
     // A post office's place, with its ZIP code, was dropped: the row was stored without one.
-    const office = { stage: 'in_transit', description: 'Arrived at USPS Facility', location: 'SAMPLE TOWN, MI', providerCode: '' };
+    const office = { stage: 'in_transit', description: 'Arrived at USPS Facility', location: 'SAMPLE TOWN, MI, 00000', providerCode: '' };
     expect(policy?.matches?.(office, { ...office, location: '', description: 'SAMPLE TOWN, MI 00000, Arrived at USPS Facility' })).toBe(true);
-    // So does a row whose wording did not name it.
+    // So does a row whose wording did not name it, and one stored without the ZIP code alone.
+    expect(policy?.matches?.(office, { ...office, location: 'SAMPLE TOWN, MI' })).toBe(true);
+    expect(policy?.matches?.(office, { ...office, location: 'OTHER TOWN, MI' })).toBe(false);
     expect(policy?.matches?.({ ...office, description: 'Arrived at Sorting Facility' }, { ...office, location: '', description: 'Arrived at Sorting Facility' })).toBe(true);
     expect(policy?.matches?.({ ...office, location: 'SAMPLE TOWN', description: 'Arrived at Sorting Facility' },
       { ...office, location: '', description: 'Arrived at Sorting Facility' })).toBe(false);

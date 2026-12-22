@@ -76,6 +76,18 @@ export function airmeeLabel(code: string, row: AirmeeRow, shipment: AirmeeShipme
   }
 }
 
+// The rows whose reason says how a delivery ended or why it did not happen: "unattended", "unreachable customer".
+const REASONED = new Set(['DROPOFF_CONFIRMED', 'POSTPONED_UNREACHABLE_CUSTOMER', 'POSTPONED_ATTEMPT', 'POSTPONED_OTHER']);
+// Labels the reason already gives, or that a reason at the door says nothing of.
+const PLAIN_LABELS = new Set(['Awaiting Handover', 'Returned']);
+
+/** A row's words: the page's label, then the courier's reason in brackets where it says what happened at the door. */
+export const airmeeWording = (code: string, label: string, reason: string): string =>
+  reason && REASONED.has(code) && !PLAIN_LABELS.has(label) ? `${label} (${reason})` : label;
+
+/** The label of a row's words, without the reason after it. */
+const labelOf = (wording: string): string => wording.replace(/ \(.*\)$/, '');
+
 /** The stage of a row by its code and the page's label for it. */
 export const airmeeStage = (code: string, label: string): Stage | undefined => CODED.get(key(code, label));
 
@@ -83,7 +95,7 @@ const EDIT_NOTE = 'A change of the booked delivery or return date, or damaged pa
   + 'not a move, so the parcel keeps the stage of the scan before it.';
 
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (code ? CODED.get(key(code, wording)) : WORDED.get(wording)),
+  stage: (code, wording) => (code ? CODED.get(key(code, labelOf(wording))) : WORDED.get(labelOf(wording))),
   gaps: [{ code: 'EDIT', note: EDIT_NOTE }],
   wholeWording: true,
 };

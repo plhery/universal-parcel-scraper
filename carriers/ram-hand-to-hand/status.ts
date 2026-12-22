@@ -60,9 +60,21 @@ const NOTES: ReadonlySet<string> = new Set(GAPS.map(({ wording }) => wording));
 // The record of a message, a call or the proof of delivery, which moves nothing whatever it says.
 const NOTICE = /^(?:(?:outgoing|incoming) (?:sms|email|call)\b|pod )/;
 
+// Who took the parcel, after a delivery's wording ("DELIVERED, RECEIVED BY …").
+export const RAM_RECEIVER = /[\s,;:.\-–]*\b(?:RECEIVED|SIGNED)\s+BY\b[\s\S]*$/i;
+// A detail after the wording and ` - ` that the map reads: a reason, a call's subject or a
+// message's text, in words only. What staff type, with RAM's # over digits, is a note.
+const DETAIL = /^[A-Za-z][A-Za-z ,'&()/]{0,79}$/;
+
+/** The words of a scan the map reads: its wording and one detail, without who took the parcel or staff notes. */
+function ramWords(wording: string): string {
+  const [head = '', detail = ''] = wording.replace(RAM_RECEIVER, '').split(' - ').map((part) => part.trim().replace(/[\s.]+$/, ''));
+  return (DETAIL.test(detail) ? `${head} - ${detail}` : head) || wording;
+}
+
 /** The stage RAM's own wording gives a scan. */
 export function ramMappedStage(wording: string): Stage | undefined {
-  const key = normalizeStatusWording(wording);
+  const key = normalizeStatusWording(ramWords(wording));
   const mapped = WORDINGS.get(key) ?? PREFIXES.find(([prefix]) => key.length > prefix.length && key.startsWith(prefix))?.[1];
   return mapped ?? (FAILED.some((failed) => key === failed || key.startsWith(`${failed} - `)) ? 'failed_attempt' : undefined);
 }
@@ -71,9 +83,10 @@ export function ramMappedStage(wording: string): Stage | undefined {
 export function ramStage(wording: string): ClassifiedWording | null {
   const mapped = ramMappedStage(wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
-  const key = normalizeStatusWording(wording);
+  const words = ramWords(wording);
+  const key = normalizeStatusWording(words);
   if (NOTES.has(key) || NOTICE.test(key)) return null;
-  const worded = classifyWording(wording, 'in_transit');
+  const worded = classifyWording(words, 'in_transit');
   return worded.source === 'none' ? null : worded;
 }
 
@@ -81,4 +94,10 @@ export const statusMap: CarrierStatusMap = {
   // The tracker gives no codes.
   stage: (code, wording) => (code ? undefined : ramMappedStage(wording)),
   gaps: GAPS,
+  // A record with the note staff typed after its subject.
+  gapNote: (code, wording) => {
+    const key = normalizeStatusWording(ramWords(wording));
+    if (code || !(NOTES.has(key) || NOTICE.test(key))) return undefined;
+    return GAPS.find((gap) => gap.wording === key)?.note ?? 'The record of a message, a call or the proof of delivery; it moves nothing.';
+  },
 };

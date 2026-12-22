@@ -98,7 +98,7 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
   is omitted so it cannot create a handoff back to the same identifier, and so is one of
   Cainiao's own numbers, such as the `CNG` number it gives beside an Ecoscooting `CNPRT`
   reference: it names no partner, and would hide Ecoscooting's hand-off. Cainiao can follow the
-  country with the recipient's town after a comma; only the part before the comma is read.
+  country with the recipient's town after a comma: that town is their address when the record gives no other.
 - Without a partner number, the carrier Cainiao names in `destCpInfo` is returned as
   `delivery_carrier` when it delivers in the destination country and the number is in none of
   Cainiao's own formats nor in one a rule claims with high confidence. Cainiao follows a Blue
@@ -249,8 +249,9 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
   none.
 - No pickup point: the scans do not name it, and the consumer page leaves self-pickup details to a
   signed-in AliExpress account.
-- At most 100 scans are kept so longer journeys retain their origin events. The recipient block and
-  proof-of-delivery links are never read.
+- At most 100 scans are kept so longer journeys retain their origin events. The recipient block
+  (`receiverName`, `receiverAddress`) gives `receiver_name` and `receiver_address`; proof-of-delivery
+  links are never read.
 
 ## Testing
 

@@ -30,8 +30,9 @@ for numbers of YWE and fourteen digits.
 - A hub's receipt of the container and of the parcel is in transit, not an acceptance: every YWE
   parcel is flown in from China, already on its way, and the receipt is its handover from the line
   that flew it in. Yanwen and Techlink relay these scans with the same stage.
-- A scan's place is its town, state and country. Its street lines, the proof-of-delivery photos,
-  the delivery window and the driver's position, which the page asks for separately, are not read.
+- A scan's place is its town, state and country. The street lines of a delivery or a failed attempt
+  are the recipient's and become `receiver_address`. The proof-of-delivery photos, the delivery window
+  and the driver's position, which the page asks for separately, are not read.
 - A number the tracker has nothing for comes back with its `expressCode` alone, which is no
   history rather than a missing parcel: the tracker answers any number that way. Redirects,
   404s and browser checks are never read as a missing parcel.

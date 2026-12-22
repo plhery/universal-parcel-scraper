@@ -60,14 +60,14 @@
       "location",
       "provider_code",
       "service_name",
-      "weight"
+      "weight",
+      "postcodes",
+      "destination"
     ],
     "discarded": [
       "progress_rail",
       "volume",
       "parcel_count",
-      "destination",
-      "postcodes",
       "order_reference",
       "customer_reference",
       "delivery_partner_reference"

@@ -39,9 +39,11 @@ parcels to Precision's tracker. Tracked through the lookup its tracking page mak
   another one is the parcel reaching a terminal again on its way, so it is in transit. A code the
   map does not name falls to the shared wording rules, and a route transfer has no stage.
 - The estimate is the calendar day of `edd`, dropped after a delivery.
-- Every scan repeats the recipient's and shipper's names, addresses, phones and email, and a
-  delivered one carries the signer, signature, delivery photos, the driver's name and comments
-  and coordinates. None of them is kept, nor the route, hub, account, weight or piece count.
+- Every scan repeats the recipient's and shipper's names, addresses, phones and email. The
+  recipient's name and address are read. A delivered scan names who signed, `signed_by`, and the
+  driver's note, such as where the parcel was left, which follows the scan's wording in brackets.
+  The shipper, phones and email, the driver's name, signature and delivery images, coordinates,
+  route, hub, account, weight and piece count are not kept.
 - `tracknum` is the shipper's own reference, such as a shipping platform's number or an Amazon
   reference, not another carrier's tracking number, so it is not a hand-off. The page fetches
   the proof of delivery of some parcels from GLS by Precision's parcel id; the reply names no

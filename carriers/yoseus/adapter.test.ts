@@ -15,19 +15,19 @@ describe('Yousheng International Express', () => {
   it('reads the scans newest first at their wall clocks, once each, staged by the shared wording rules', () => {
     const result = parseYoseusReply(found, ' ys2026030200001 ');
     expect(result.events!.map(({ local_time, description, stage }) => [local_time, description, stage])).toEqual([
-      ['2026-03-14T10:32:05', '已签收', 'delivered'],
+      ['2026-03-14T10:32:05', '已签收，签收人：本人', 'delivered'],
       ['2026-03-14T07:05:41', '派送中', 'out_for_delivery'],
       ['2026-03-09T15:20:00', '清关完成', 'in_transit'],
       ['2026-03-05T09:12:00', 'Shipment information received', 'registered'],
     ]);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: '已签收',
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', signed_by: '本人', last_status_text: '已签收，签收人：本人',
       last_update: null, last_update_local: '2026-03-14T10:32:05', expected_delivery: null });
     expect(result.events!.every((event) => !event.time && !event.location)).toBe(true);
     const instant = parseYoseusReply(withList([{ time: '2026-03-14T10:32:05-07:00', status: 'In transit' }]), 'YS2026030200001');
     expect(instant).toMatchObject({ last_update: '2026-03-14T17:32:05.000Z', last_status_text: 'In transit' });
   });
 
-  it('leaves out the people and phones in its own rows and the Chinese courier’s rows it relays, with their city as the place', () => {
+  it('keeps the people and phones in its own rows and the Chinese courier’s rows it relays, with their city as the place', () => {
     const result = parseYoseusReply(withList([
       { time: '2026-07-13 16:39:00', status: '[示例市]在官网运单查询&签收图片 可查看签收人示例甲' },
       { time: '2026-07-13 16:39:00', status: '[示例市]您的快件已由示例乙签收，如有疑问请电联快递员示例丙，电话：13800000000，感谢您使用顺丰，期待再次为您服务。（主单总件数：1件）' },
@@ -35,12 +35,12 @@ describe('Yousheng International Express', () => {
       { time: '2026-07-09 10:42:00', status: '正在办理清关手续.具体问题请联系国际件运营,联系人示例丁:13800000000.海关咨询电话:02100000000 (工作日 9:00-12:00,13:00-18:00)' },
     ]), 'YSF0000000000');
     expect(result.events!.map(({ local_time, location, description, stage }) => [local_time, location, description, stage])).toEqual([
-      ['2026-07-13T16:39:00', '示例市', '您的快件已签收', 'delivered'],
-      ['2026-07-13T15:38:00', '示例市', '正在派送途中', 'out_for_delivery'],
-      ['2026-07-09T10:42:00', undefined, '正在办理清关手续', undefined],
+      ['2026-07-13T16:39:00', '示例市', '在官网运单查询&签收图片 可查看签收人示例甲', undefined],
+      ['2026-07-13T16:39:00', '示例市', '您的快件已由示例乙签收，如有疑问请电联快递员示例丙，电话：13800000000，（主单总件数：1件）', 'delivered'],
+      ['2026-07-13T15:38:00', '示例市', '快件交给示例丙，正在派送途中（联系电话：13800000000，顺丰已开启“安全呼叫”保护您的电话隐私,请放心接听！）（主单总件数：1件）', 'out_for_delivery'],
+      ['2026-07-09T10:42:00', undefined, '正在办理清关手续。具体问题请联系国际件运营,联系人示例丁:13800000000.海关咨询电话:02100000000 (工作日 9:00-12:00,13:00-18:00)', undefined],
     ]);
-    expect(result.status).toBe('delivered');
-    expect(JSON.stringify(result)).not.toMatch(/示例[甲乙丙丁]|\d{5,}|电话|联系|交给/);
+    expect(result).toMatchObject({ status: 'delivered', signed_by: '示例乙' });
   });
 
   it('reads its no-such-number answer as not found, an empty list as no history and another answer as inconclusive', () => {

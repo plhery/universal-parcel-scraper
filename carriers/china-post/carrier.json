@@ -62,13 +62,13 @@
       "history",
       "location",
       "provider_code",
-      "destination_country"
+      "destination_country",
+      "contact_details",
+      "recipient_details"
     ],
     "discarded": [
       "service_name",
-      "contact_details",
       "sender_details",
-      "recipient_details",
       "coordinates"
     ],
     "unavailable": [

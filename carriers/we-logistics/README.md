@@ -29,7 +29,8 @@ The webservice needs no slider, session, cookie or account, and answers plain HT
   result gives the number without one.
 - One row's wording is only its place, the line's Shenzhen headquarters (深圳总部), after the
   warehouse dispatched the parcel; it reads as in transit.
-- The merchant's reference, whoever signed and the proof of delivery are never read.
+- Who signed is `signed_by` once the parcel is delivered. The merchant's reference
+  and the proof of delivery are never read.
 
 ## Limitations
 

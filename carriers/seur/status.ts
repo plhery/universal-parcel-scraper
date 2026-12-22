@@ -133,7 +133,8 @@ export function seurStatusGroup(code: string): string | undefined {
 
 /** What the map says about one scan, read with the group SEUR sends with its code. */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (code ? classifySeurStatus(code, seurStatusGroup(code) ?? '', wording)?.stage : undefined),
+  // A scan's comment follows its label in brackets.
+  stage: (code, wording) => (code ? classifySeurStatus(code, seurStatusGroup(code) ?? '', wording.replace(/ \(.*\)$/, ''))?.stage : undefined),
   gaps: ['LI300', 'LI582', 'LI557', 'LI587'].map((code) => ({ code, note: DELAY_NOTE })),
   gapNote: (_code, wording) => (delayWording(wording) ? DELAY_NOTE : undefined),
 };

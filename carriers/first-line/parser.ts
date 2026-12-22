@@ -126,7 +126,7 @@ function shipmentFor(html: string, number: string): string {
  * Scan times are each facility's own wall clock without an offset: rows in
  * China and Hong Kong, and the shipper's order data, are dated on Beijing's
  * clock, and the destination's rows stay wall clocks. The header's system
- * number and the places' postcodes are not read.
+ * number is not read.
  */
 export function parseFirstLine(body: string, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeFirstLineNumber(raw);

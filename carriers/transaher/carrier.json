@@ -49,11 +49,11 @@
     "scraped": [
       "status",
       "history",
-      "sender_name"
+      "sender_name",
+      "recipient_name"
     ],
     "discarded": [
       "progress_rail",
-      "recipient_name",
       "tracking_alias",
       "customer_reference",
       "departure_date",

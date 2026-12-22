@@ -30,7 +30,7 @@ visits it.
   morning there. One history mixes zones, so no row gets an offset.
 - Rows from China carry their place in brackets (`航空公司接收【Hong Kong】`). Destination rows
   add the recipient's town and postcode after the wording. [parser.ts](parser.ts) splits the
-  place from the wording and keeps the town; the postcode is dropped.
+  place from the wording: the town, then the postcode.
 - The record's product name is the service name.
 - The same server hosts the site of another Guangzhou forwarder, 广州务必达国际物流, which links
   to this system too. The waybills, products and customer accounts in it carry Jiuhao's

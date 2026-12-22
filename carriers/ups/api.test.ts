@@ -462,7 +462,7 @@ describe('UPS API reply', () => {
     expect(upgraded.delivery_tracking_number).toBeUndefined();
   });
 
-  it('reads the recipient and their address, and keeps the origin, signature, payments and references out of the result', () => {
+  it('reads the recipient, their address and where the parcel was left, and keeps the origin, signature, payments and references out of the result', () => {
     const result = parseUPSApiResponse(API_REPLY, TRACKING_NUMBER);
     expect(result).toMatchObject({ receiver_name: 'PRIVATE RECIPIENT', receiver_address: '10 PRIVATE STREET\nPRIVATE POSTCODE PRIVATE CITY' });
     // The parcel is still on its way, so nobody has taken it.
@@ -476,7 +476,16 @@ describe('UPS API reply', () => {
       expect(serialized).not.toContain(value);
     }
     const delivered = parseUPSApiResponse(apiFixture((item) => { item.activity = [activity('FS', 'DELIVERED ', {}, 'D')]; }), TRACKING_NUMBER);
-    expect(delivered).toMatchObject({ current_stage: 'delivered', signed_by: 'PRIVATE RECIPIENT' });
+    // The delivery's own location is where the parcel was left.
+    expect(delivered).toMatchObject({ current_stage: 'delivered', signed_by: 'PRIVATE RECIPIENT', last_status_text: 'DELIVERED (PRIVATE DOOR)',
+      events: [{ description: 'DELIVERED (PRIVATE DOOR)', stage: 'delivered' }] });
+  });
+
+  it("names a scan's postcode when the scan gives one", () => {
+    const result = parseUPSApiResponse(apiFixture((item) => {
+      item.activity = [activity('FS', 'DELIVERED ', { location: { address: { city: 'EXAMPLE CITY', stateProvince: 'NY', postalCode: '00000', countryCode: 'US' } } }, 'D')];
+    }), TRACKING_NUMBER);
+    expect(result.events?.[0]?.location).toBe('Example City, NY, 00000, United States');
   });
 
   it('reports a number UPS has no tracking for as not found, and fails closed on other answers', () => {

@@ -1,6 +1,6 @@
 import { IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { hasPrivateDeliveryDetails, languageStageStatus, trackingLanguageStage, type Stage } from '../../core/status/index.js';
+import { holdsCollectionCode, languageStageStatus, trackingLanguageStage, type Stage } from '../../core/status/index.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -24,11 +24,11 @@ function parseEvent(value: unknown): CarrierEvent & { stage?: Stage } {
   const stage = mapped ?? trackingLanguageStage(wording);
   const city = clean(value.city, 90);
   const country = clean(value.country, 60);
-  const location = countryCode(country) && /^[\p{L} .’'-]+$/u.test(city) && !hasPrivateDeliveryDetails(city)
+  const location = countryCode(country) && /^[\p{L} .’'-]+$/u.test(city) && !holdsCollectionCode(city)
     ? `${city}, ${country}` : undefined;
   return {
     ...(code ? { provider_code: code } : {}),
-    ...(wording && !hasPrivateDeliveryDetails(wording) ? { description: wording } : {}),
+    ...(wording && !holdsCollectionCode(wording) ? { description: wording } : {}),
     ...(clock ? { time: clock.iso } : {}),
     ...(stage ? { stage, stage_source: mapped ? 'carrier_map' : 'wording:language' } : {}),
     ...(location ? { location } : {}),

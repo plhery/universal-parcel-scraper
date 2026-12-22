@@ -35,14 +35,16 @@ digits of the recipient's or sender's phone the tracker asks for.
   parcel read in two languages gets each scan in both, so a scan in one takes over the row stored
   in the other at the same instant and place when its label translates the stored one and both
   tell the same move.
-- A scan's description is the label the page lists it under. An arrival at a hub and the
-  departure from it share one label and can be minutes apart, so these two are told by their
-  sentence instead, with the hubs it names and the label as the scan's code (`wording.ts`).
-- `statuses.json` maps the labels seen in replies; the shared wording rules stage any other.
+- A scan's description is the label the page lists it under, then its sentence in brackets, which
+  can name the courier, their phone or who took the parcel. An arrival at a hub and the departure
+  from it share one label and can be minutes apart, so these two are told by their sentence
+  alone, with the hubs it names and the label as the scan's code (`wording.ts`).
+- The label alone gives the stage: `statuses.json` maps the labels seen in replies; the shared
+  wording rules stage any other.
 - A scan's location is the place set apart in brackets at the head of its sentence. A phone there
-  is left out, as the sentence does not say whose it is. Any sentence that is not a move between
-  hubs is the scan's `original_description`: it names the courier with a phone, and who took the
-  parcel, which is also `signed_by`. The origin and destination towns are not read.
+  is left out, as the sentence does not say whose it is.
+- Who took the parcel, as a delivery's sentence names them, is `signed_by`, and the reply's
+  `receiverCityName` is the `receiver_address`. The sender's town is not read.
 - The tracker writes each `scanTime` in the zone the request's `timezone` header names. The
   adapter asks for Mexico City's `GMT-0600` and reads every scan as an instant at `-06:00`.
 

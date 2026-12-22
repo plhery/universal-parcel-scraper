@@ -97,13 +97,13 @@ function scanTime(row: Record<string, unknown>): string {
   return shown.toISO({ suppressMilliseconds: true })!;
 }
 
-/** A scan's place: its town and state, and its country outside the US. */
+/** A scan's place: its town, state and ZIP code, and its country outside the US. */
 function placeOf(row: Record<string, unknown>): string {
   const place = record(row, 'location');
   const town = text(place, 'city', 80);
   const state = text(place, 'state', 40);
   const country = text(place, 'country', 40);
-  const parts = [town, state, country && country.toUpperCase() !== 'US' ? country : ''].filter(Boolean);
+  const parts = [town, state, text(place, 'zip', 12), country && country.toUpperCase() !== 'US' ? country : ''].filter(Boolean);
   return parts.join(', ');
 }
 
@@ -120,19 +120,19 @@ function destinationOf(payload: Record<string, unknown>): string {
   return [town, text(address, 'zip', 12)].filter(Boolean).join(' ');
 }
 
-/** Who took the parcel, which a delivery's `event_details` names as `ConsigneeName`. */
-function takerOf(row: Record<string, unknown>): string {
+/** A field of a scan's `event_details`, which only a delivery or a failed attempt fills. */
+function detailOf(row: Record<string, unknown>, key: 'ConsigneeName' | 'DropoffLocation' | 'FailureReason'): string {
   const details = row.event_details;
-  const name = isRecord(details) ? details.ConsigneeName : undefined;
-  return typeof name === 'string' ? clean(name, 120) : '';
+  const value = isRecord(details) ? details[key] : undefined;
+  return typeof value === 'string' ? clean(value, 120) : '';
 }
 
 /**
- * One history row: its `status` code, `status_details`, clock and place. Of
- * its `event_details` only who took the parcel is read, not where it was left
- * or why a delivery failed; its `images` (delivery photos) and `location_info`
- * are not read. Only a hub scan keeps its coordinates: the others can be the
- * shipper's or the recipient's door.
+ * One history row: its `status` code, `status_details`, clock and place.
+ * Where its `event_details` say the parcel was left, or why a delivery
+ * failed, follows the wording in brackets. Its `images` (delivery photos) and
+ * `location_info` are not read. Only a hub scan keeps its coordinates: the
+ * others can be the shipper's or the recipient's door.
  */
 function projectRow(row: Record<string, unknown>): CarrierEvent | null {
   const code = text(row, 'status', 80).toUpperCase();
@@ -143,8 +143,10 @@ function projectRow(row: Record<string, unknown>): CarrierEvent | null {
   const location = placeOf(row);
   const point = location && isHubScan(code) ? eventPoint(row.latitude, row.longitude) : null;
   const staged = betterTrucksStage(code, description);
+  const note = detailOf(row, 'DropoffLocation') || detailOf(row, 'FailureReason');
   return {
-    time, ...(location ? { location } : {}), ...(point ? { point } : {}), description, provider_code: code,
+    time, ...(location ? { location } : {}), ...(point ? { point } : {}),
+    description: note ? `${description} (${note})` : description, provider_code: code,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
 }
@@ -195,7 +197,7 @@ export function parseBetterTrucks(payload: unknown, raw: string): CarrierResult 
     if (seen.has(key)) continue;
     seen.add(key);
     events.push(event);
-    takers.set(event, takerOf(row));
+    takers.set(event, detailOf(row, 'ConsigneeName'));
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
   // Every scan is an instant; newest first by the clock, the order stays stable.

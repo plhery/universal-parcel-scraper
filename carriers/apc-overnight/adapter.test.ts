@@ -84,7 +84,7 @@ describe('APC Overnight tracking adapter', () => {
     expect(back).toMatchObject({ current_stage: 'returned', last_status_text: 'Delivered' });
   });
 
-  it('reads an older consignment from its delivery records alone, and only the first line of each', () => {
+  it('reads an older consignment from its delivery records alone, with who signed', () => {
     const result = parseApcOvernight(page('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update_local: '2026-01-08T10:23:00', weight_kg: 20 });
     expect(rows(result)).toEqual([
@@ -93,8 +93,7 @@ describe('APC Overnight tracking adapter', () => {
     ]);
     const signed = parseApcOvernight(page('delivered').replaceAll('<p>Delivered (08-Jan-2026 10:23)</p>',
       '<p>Delivered (08-Jan-2026 10:23)</p><p>Signed by A. Example</p>'), DELIVERED);
-    expect(JSON.stringify(signed)).not.toContain('Example');
-    expect(signed.events).toEqual(result.events);
+    expect(signed).toEqual({ ...result, signed_by: 'A. Example' });
     // A known consignment without a row is no history, not a missing one.
     const empty = page('delivered').replace(/\s*<div class="pod-details">\s*<p>[^<]*<\/p>\s*<\/div>/g, '');
     expect(() => parseApcOvernight(empty, DELIVERED)).toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));

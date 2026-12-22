@@ -23,6 +23,10 @@ const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access denied)|_c
 const NOT_FOUND = 'Esta referencia no existe';
 const REFERENCE = 'Tu número de referencia:';
 const WEIGHT = 'Kilos:';
+const POINT = 'Punto:';
+const DESTINATION = 'Destino:';
+// The scan of a parcel that waits at a Celeritas Point; one held elsewhere waits at the agency.
+const AT_POINT = /\bpunto celeritas\b/i;
 const MAX_ROWS = 300;
 
 /** A Celeritas reference as its tracker takes it: nine digits. */
@@ -45,13 +49,18 @@ function wallClock(text: string): string | null {
 /**
  * The value of one line of the details list, by its label. The list also
  * names the shop, the shop's order number, the carrier that delivers, the
- * order date, the origin and destination towns, the Celeritas Point and the
- * parcel count; only the lines asked for are read.
+ * order date, the origin and the parcel count; only the lines asked for are
+ * read.
  */
 function detail($: CheerioAPI, lines: ReturnType<CheerioAPI>, label: string): string | null {
   const matches = lines.filter((_, line) => clean($(line).children('.first-column').text(), 80) === label);
   if (matches.length > 1) throw new SchemaError(PROVIDER, 'Celeritas repeated a detail of the shipment');
-  return matches.length ? clean(matches.children('.second-column').text(), 80) : null;
+  return matches.length ? clean(matches.children('.second-column').text(), 160) : null;
+}
+
+/** The Celeritas Point's name, without the "(+ info aquí)" its link ends with. */
+function pointOf(value: string | null): string {
+  return (value ?? '').replace(/\s*\(\+ info[^)]*\)$/i, '');
 }
 
 /** The weight in kilograms the details list gives, when it is a positive amount. */
@@ -123,6 +132,7 @@ export function parseCeleritas(html: string, raw: string): CarrierResult {
   const headingStage = heading ? celeritasHeadingStage(heading) : undefined;
   const kilos = weight(detail($, lines, WEIGHT));
   const facts = { expected_delivery: null, ...(kilos !== undefined ? { weight_kg: kilos } : {}) };
+  const town = detail($, lines, DESTINATION);
   if (!events.length) {
     if (!headingStage) throw new NoHistoryError(PROVIDER);
     return { status: languageStageStatus(headingStage), current_stage: headingStage, current_stage_source: 'carrier_map',
@@ -131,6 +141,7 @@ export function parseCeleritas(html: string, raw: string): CarrierResult {
   const newest = events[0]!;
   const fromHeading = Boolean(headingStage && headingStage !== newest.stage);
   const stage = (fromHeading ? headingStage : newest.stage) as Stage | undefined;
+  const point = stage === 'ready_for_pickup' && AT_POINT.test(newest.description!) ? pointOf(detail($, lines, POINT)) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: fromHeading ? 'carrier_map' : newest.stage_source } : {}),
@@ -138,6 +149,9 @@ export function parseCeleritas(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time!,
     ...facts,
+    // A return is no longer on its way to the recipient.
+    ...(town && stage !== 'returned' ? { receiver_address: town } : {}),
+    ...(point ? { pickup_point: point } : {}),
     events,
   };
 }

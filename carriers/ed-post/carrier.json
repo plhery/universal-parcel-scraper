@@ -56,12 +56,12 @@
       "service_name",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "customer_reference",
-      "recipient_name",
-      "recipient_address",
       "sender_name"
     ],
     "unavailable": [

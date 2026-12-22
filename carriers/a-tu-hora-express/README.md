@@ -43,10 +43,12 @@ makes.
   day is not before the departure, and as the delivery day once the status is final. The adapter
   keeps it as `expected_delivery` under the same rule while the shipment is open.
 - `pesoOri` is the weight the page shows, kept when above zero.
-- Each scan's coordinates, the recipient, the sender, the destination town and address, the
-  references, the remarks, the parcel count, the volume, the proof of delivery and the link to
-  change the delivery are not kept. The internal identifier opens the parcel without its
-  postcode, so it is neither kept nor logged.
+- The recipient, `nomDes`, is returned as `receiver_name`, and the street and town, `dirDes` and
+  `pobDes`, with the delivery postcode as `receiver_address`.
+- Each scan's coordinates, the sender, the references, the remarks for the whole shipment, the
+  parcel count, the volume, the proof of delivery and the link to change the delivery are not
+  kept. The internal identifier opens the parcel without its postcode, so it is neither kept nor
+  logged.
 
 ## Limitations
 

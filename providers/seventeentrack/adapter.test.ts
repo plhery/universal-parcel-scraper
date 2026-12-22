@@ -327,7 +327,7 @@ describe('17TRACK result parsing', () => {
     }
   });
 
-  it("leaves the courier's name and phone and the hotline out of YTO's wording, as YTO's own result does", () => {
+  it("keeps the courier's name and phone in YTO's wording and leaves its hotline out, as YTO's own result does", () => {
     const scan = (time: string, sub_status: string, description: string) => ({
       time_iso: `2026-11-03T${time}+08:00`, time_utc: null, time_raw: { date: '2026-11-03', time, timezone: null },
       description, location: '', stage: null, sub_status });
@@ -346,9 +346,10 @@ describe('17TRACK result parsing', () => {
       ['您的快件离开【示例转运中心】，已发往【其他转运中心】。预计【11月05日】到达【其他市】，请您放心！', 'in_transit'],
       ['您的快件已经到达【示例转运中心】', 'in_transit'],
       ['您的快件离开【示例市】，已发往【示例转运中心】', 'in_transit'],
-      ['您的快件在【示例市】已揽收', 'accepted'],
+      ['您的快件在【示例市】已揽收，揽收人: 示例（13000000000）', 'accepted'],
+      ['快递员示例（13000000000）正在为您揽件', 'in_transit'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/示例（|13000000000|热线|致电/u);
+    expect(JSON.stringify(result)).not.toMatch(/热线|致电/u);
   });
 
   it("writes XDP's scans as ParcelsApp does, so the two copies of a scan meet, and leaves out the emails XDP sends", () => {
@@ -395,7 +396,7 @@ describe('17TRACK result parsing', () => {
     expect(JSON.stringify(result)).not.toMatch(/GEO\/|Example Shop|Comment/);
   });
 
-  it("reads Quick Fort's rows as Quick Fort does, without a delivery's recipient street", () => {
+  it("reads Quick Fort's rows as Quick Fort does, with a delivery's street", () => {
     const scan = (time: string, subStatus: string, description: string) => ({
       time_iso: `2026-11-17T${time}+08:00`, time_utc: `2026-11-17T${time}+08:00`, time_raw: { date: '2026-11-17', time, timezone: '+08:00' },
       description, stage: null, sub_status: subStatus });
@@ -408,11 +409,10 @@ describe('17TRACK result parsing', () => {
     providers[0]!.provider = { key: 192084, name: 'Quick Fort' };
     const result = parse17TrackResponse(payload, number);
     expect(result.events?.map((event) => [event.description, event.location ?? ''])).toEqual([
-      ['Delivered', 'Sampleton, Example, ES'],
-      ['Out for delivery', 'Springfield, Sampleton, ES'],
+      ['Delivered Example Street 8', 'Sampleton, Example, 00000, ES'],
+      ['Out for delivery', 'Springfield, Sampleton, 00000, ES'],
       ['The shipment has left the airport.', ''],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Example Street|00000/);
   });
 
   it('reads an exact voided label as a problem despite the generic transit code', () => {

@@ -21,9 +21,9 @@
     {"code": "4", "wording": "ASIGNADO A DISTRIBUCION", "stage": "out_for_delivery", "language": "es", "confirmedBy": "live", "note": "Put on a postman's round."},
     {"code": "39", "wording": "ASIGNADO A DISTRIBUCION", "stage": "out_for_delivery", "language": "es", "confirmedBy": "live"},
     {"code": "4", "wording": "DISPONIBLE PARA RETIRAR EN SUCURSAL POR LOS PROXIMOS 30 DIAS CORRIDOS", "stage": "ready_for_pickup", "language": "es", "confirmedBy": "live"},
-    {"code": "16", "wording": "ENTREGADO", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "Comes as ENTREGADO A: followed by recipient details, which the adapter drops."},
+    {"code": "16", "wording": "ENTREGADO", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "Comes as ENTREGADO A: with who took the parcel, whose identity-document number the adapter drops."},
     {"code": "37", "wording": "ENTREGADO", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "Comes as ENTREGADO A: followed by recipient details; the international exchange reports the delivery the office reports under code 16."},
-    {"code": "16", "wording": "INTENTO DE ENTREGA", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "Comes as INTENTO DE ENTREGA: followed by recipient details, which the adapter drops."},
+    {"code": "16", "wording": "INTENTO DE ENTREGA", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "Comes as INTENTO DE ENTREGA: with the recipient's details, whose identity-document number the adapter drops."},
     {"code": "36", "wording": "INTENTO DE ENTREGA", "stage": "failed_attempt", "language": "es", "confirmedBy": "live"}
   ]
 }

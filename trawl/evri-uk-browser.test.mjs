@@ -118,11 +118,14 @@ test('Evri projects empty/ambiguous/redirected search distinctly and strips priv
   assert.equal(projectEvriUkSearch(raw).parcels[0].identifiers.at(-1).value, number + '9');
 });
 
-test('Evri history projection keeps binding and logistics data, never ownership or delivery prose', () => {
+test('Evri history projection keeps binding, scans in Evri’s words and the recipient, never ownership or contacts', () => {
   const raw = history(), row = raw.results[0]; row.contact = 'PRIVATE'; row.ownershipToken = 'PRIVATE';
   const delivered = row.trackingEvents.find(event => event.trackingStage.trackingStageCode === '5_COURIER');
-  if (delivered) delivered.trackingPoint.description = 'Delivered to PRIVATE PERSON';
+  if (delivered) delivered.trackingPoint.description = 'Delivered to JANE EXAMPLE';
+  row.recipient = { name: 'Jane Example', deliveryAddress: '1 Example Street, Example Town, ZZ9 9ZZ', email: 'PRIVATE', phone: 'PRIVATE' };
   const projected = projectEvriUkHistory(raw);
+  if (delivered) assert.ok(projected.results[0].trackingEvents.some(event => event.trackingPoint.description === 'Delivered to JANE EXAMPLE'));
+  assert.deepEqual(projected.results[0].recipient, { name: 'Jane Example', deliveryAddress: '1 Example Street, Example Town, ZZ9 9ZZ' });
   assert.equal(JSON.stringify(projected).includes('PRIVATE'), false);
   assert.equal(projected.results[0].trackingEvents.length, row.trackingEvents.length);
   assert.deepEqual(projectEvriUkHistory({ results: [], failures: [{ token: 'PRIVATE' }] }), { results: [], failures: [{}] });

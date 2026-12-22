@@ -56,11 +56,11 @@
       "offset_timestamps",
       "eta_window",
       "failed_delivery_reason",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "recipient_name"
     ],
     "discarded": [
       "progress_rail",
-      "recipient_name",
       "merchant",
       "order_reference",
       "shipping_label"

@@ -48,11 +48,13 @@ app identity policy in [identity.ts](identity.ts) (`relabelledFrom: 'Europe/Ljub
 an event take over the row stored under the Ljubljana reading, by wall clock, provider code and
 location.
 
-A scan's place is the post office's name; its number, a postcode, is dropped. The pickup point is
-the post office an item waits at, or was collected from. A delivery's signatory, else the
-recipient it names, is who signed for it. The scan's note, the parcel's sender and recipient
-details, which the guest lookup leaves empty, locker and post office addresses and pickup codes
-are not read.
+A scan's place is the post office's name and its number, a postcode; a post office abroad named only
+by its postcode is placed in its country. The pickup point is the post office or parcel locker an
+item waits at, or was collected from, with its address. The recipient a delivery names is the
+receiver, and its signatory, else that recipient, is who signed for it. The reason of a failed
+delivery stands in brackets after the scan's words, in Slovenian when the service gives no other. The
+scan's note, a code of Pošta Slovenije's own, and the parcel's sender and recipient details and pickup
+codes, which the guest lookup leaves empty, are not read.
 A reply without scans is read from the item's own heading as a summary.
 
 ## Limitations

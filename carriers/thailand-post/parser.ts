@@ -6,14 +6,14 @@ import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type ClassifiedWording } from '../../core/status/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { ACTIVITY, COD_REMITTANCE, FINAL_DELIVERY, thailandPostStage } from './status.js';
+import { ACTIVITY, COD_REMITTANCE, FINAL_DELIVERY, OUT_FOR_DELIVERY, thailandPostStage } from './status.js';
 
 export const PROVIDER = 'Thailand Post';
 const ZONE = 'Asia/Bangkok';
 const MAX_SCANS = 500;
 const MAX_EVENTS = 100;
-// Codes whose detail was seen to hold only the scan and its offices.
-const DETAILED = new Set(['3', '9', '15', '18', '23', '24', '25', '27', '31', '34', '35']);
+// Codes whose detail says more than their label: the scan's offices, or the call to the recipient.
+const DETAILED = new Set(['3', '9', '15', '18', '23', '24', '25', '27', '31', '34', '35', '57']);
 // A refusal that asks for a verification, or for a registered API account.
 const VERIFICATION = /captcha|turnstile|verif|robot|regist|cf-chl|challenge|just a moment|access denied/i;
 const THROTTLED = /too many requests|rate.?limit/i;
@@ -57,6 +57,12 @@ function nameOf(value: unknown): string {
   return /\p{L}/u.test(name) ? name : '';
 }
 
+/** A phone field of a scan: digits, which the service may mask in part. */
+function phoneOf(value: unknown): string {
+  const phone = cleanScalar(value, 40);
+  return /^[+\d*][\d* ()/-]{5,}$/.test(phone) ? phone : '';
+}
+
 function scan(raw: unknown, number: string): Scan {
   if (!isRecord(raw)) throw new SchemaError(PROVIDER, 'Thailand Post returned an invalid scan');
   if (typeof raw.mailingNo !== 'string' || raw.mailingNo.trim() !== number
@@ -71,10 +77,11 @@ function scan(raw: unknown, number: string): Scan {
   if (!/^\d{1,4}$/.test(code)) throw new SchemaError(PROVIDER, 'Thailand Post returned an invalid scan code');
   const label = isRecord(raw.statusName) ? clean(raw.statusName['1'], 300) : '';
   if (!label) throw new SchemaError(PROVIDER, 'Thailand Post returned a scan without a status');
-  const detail = isRecord(raw.statusDetail) ? clean(raw.statusDetail['1'], 500) : '';
-  // The contact scan's detail masks the recipient's phone number: only known
-  // details, and never a masked one, replace the label.
-  const description = DETAILED.has(code) && detail && !detail.includes('*') ? detail : label;
+  const detail = isRecord(raw.statusDetail) ? clean(raw.statusDetail['1'], 400) : '';
+  const words = DETAILED.has(code) && detail ? detail : label;
+  // Who brings the item, on the scan that takes it out: the officer's name and phone.
+  const officer = code === OUT_FOR_DELIVERY ? [nameOf(raw.delivery_officer_name), phoneOf(raw.delivery_officer_tel)].filter(Boolean).join(', ') : '';
+  const description = officer ? `${words} (${officer})` : words;
   // A payment to the seller is no scan of the parcel, so its office is no location.
   const location = isRecord(raw.outletName) && code !== COD_REMITTANCE ? clean(raw.outletName['1'], 200) : '';
   const clock = DateTime.fromMillis(created, { zone: ZONE });
@@ -85,14 +92,17 @@ function scan(raw: unknown, number: string): Scan {
   const group = typeof raw.statusGroup === 'number' ? raw.statusGroup : null;
   // The delivery result of a final delivery: the addressee's, or the sender's after a return.
   const result = cleanScalar(raw.dStatusCode, 8);
+  // On a final delivery, who took the item, with their relation to the addressee.
+  const taker = code === FINAL_DELIVERY ? nameOf(raw.recipientName) : '';
+  const relation = taker ? nameOf(raw.dRelationName) : '';
   return {
     event: {
       ...(foreign ? { local_time: clock.toFormat("yyyy-MM-dd'T'HH:mm:ss") } : { time: clock.toFormat("yyyy-MM-dd'T'HH:mm:ssZZ") }),
       description, ...(location ? { location } : {}), provider_code: code,
     },
     instant: foreign ? null : created, activity, mapped: activity ? null : thailandPostStage(code, label, group, result),
-    // The addressee the item was posted to, and on a final delivery who took it.
-    addressee: nameOf(raw.addressFullName), taker: code === FINAL_DELIVERY ? nameOf(raw.recipientName) : '',
+    // The addressee the item was posted to, and who took it.
+    addressee: nameOf(raw.addressFullName), taker: relation ? `${taker} (${relation})` : taker,
   };
 }
 

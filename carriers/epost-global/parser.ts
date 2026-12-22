@@ -55,6 +55,9 @@ function text(row: Record<string, unknown>, key: string, maxLength = 500): strin
   return cleanScalar(value, maxLength);
 }
 
+// A British postcode a partner writes after the town ("Hubton GB1 9ZZ").
+const UK_POSTCODE = /\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/;
+
 /**
  * A scan's place up to its first word holding a digit, where partners put a
  * postcode, a depot number or a street address. A dash is no place, and a
@@ -109,18 +112,21 @@ function projectScan(row: unknown, origin: string | null, partnerZone: string | 
   const description = text(row, 'Event');
   if (!description) return null;
   const stamp = text(row, 'EventDT', 64);
-  const place = placeOf(text(row, 'Loc', 200));
+  const named = text(row, 'Loc', 200);
+  const place = placeOf(named);
+  const postcode = text(row, 'Zip', 16) || UK_POSTCODE.exec(named)?.[0];
+  const location = [place, postcode].filter(Boolean).join(', ');
   const code = text(row, 'ECode', 32);
   const staged = epostGlobalStage(description, code);
   const event: CarrierEvent = {
     ...clockOf(stamp, facilityZone(description, place),
       postnlZone(code, place, origin) ?? (partnerZone && !epostGlobalOwnRow(description) ? partnerZone : null)),
     description,
-    ...(place ? { location: place } : {}),
+    ...(location ? { location } : {}),
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([stamp, description, place, code]), event };
+  return { key: JSON.stringify([stamp, description, location, code]), event };
 }
 
 /** The delivering partner: one the catalog knows by name, whose link, if any, is its own. */
@@ -142,9 +148,8 @@ function partnerNumber(raw: string, number: string): string | undefined {
  * The HTML fragment `POST /TrackingShipment/ShipmentData` answers: one card
  * per number asked, whose click handler carries the shipment's details as
  * JSON. The tracker also finds a shipment by its partner's number, so the
- * details count only when their own number is the one asked for. The
- * recipient's postcode, the scans' ZIP codes, the master air waybill and the
- * customer reference are never read.
+ * details count only when their own number is the one asked for. The master
+ * air waybill and the customer reference are never read.
  */
 export function parseEpostGlobal(html: string, raw: string): CarrierResult {
   const number = normalizeEpostGlobalNumber(raw);
@@ -226,6 +231,7 @@ export function parseEpostGlobal(html: string, raw: string): CarrierResult {
   const stage = current?.stage as Stage | undefined;
   const delivery = partnerNumber(track, number);
   const country = text(details, 'DC', 8).toUpperCase();
+  const postcode = text(details, 'Zipcode', 16);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -236,6 +242,7 @@ export function parseEpostGlobal(html: string, raw: string): CarrierResult {
     ...(partner ? { delivery_carrier: partner } : {}),
     ...(delivery ? { delivery_tracking_number: delivery } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
+    ...(postcode ? { receiver_address: postcode } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

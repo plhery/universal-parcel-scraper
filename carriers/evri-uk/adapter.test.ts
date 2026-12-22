@@ -44,9 +44,12 @@ async function inPage(replies: Response[], overrides: Record<string, unknown> = 
 const keys = () => Response.json({ keys: { 'spa-customer-track-key': 'SYNTHETIC_CUSTOMER_KEY', 'spa-track-key': 'SYNTHETIC_TRACK_KEY' } });
 
 describe('Evri UK anonymous history', () => {
-  it('projects actual scans, preserves their codes, and excludes progress rails and private fields', () => {
+  it('projects actual scans, preserves their codes and words, names the recipient, and excludes progress rails and private fields', () => {
     const result = parseEvriUk(history(), NUMBER, URN);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-01-03T19:00:00Z' });
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-01-03T19:00:00Z',
+      last_status_text: 'Delivered to your safe place: porch', receiver_name: 'Jane Example',
+      receiver_address: '1 Example Street, Example Town, ZZ9 9ZZ' });
+    expect(result).not.toHaveProperty('signed_by');
     expect(result.events).toHaveLength(6);
     expect(result.events?.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'out_for_delivery', 'in_transit', 'in_transit', 'registered']);
     expect(result.events?.every(event => event.stage_source === 'carrier_map')).toBe(true);
@@ -96,29 +99,29 @@ describe('Evri UK anonymous history', () => {
     expect(() => parseEvriUk(payload, NUMBER, URN)).toThrow();
   });
 
-  it('keeps unknown future wording unstaged and redacts unmapped delivery prose', () => {
+  it('keeps unknown future wording unstaged, as Evri writes it', () => {
     const payload = history();
     payload.results[0].trackingEvents = [
       { trackingPoint: { trackingPointCode: 'FUTURE', description: 'Your parcel will be delivered tomorrow' }, trackingStage: { trackingStageCode: 'UNKNOWN' }, dateTime: '2026-01-03T19:00:00Z' },
-      { trackingPoint: { trackingPointCode: 'UNKNOWN', description: 'Delivered by PRIVATE RECIPIENT' }, trackingStage: { trackingStageCode: 'UNKNOWN' }, dateTime: '2026-01-03T18:00:00Z' },
+      { trackingPoint: { trackingPointCode: 'UNKNOWN', description: 'Delivered by EXAMPLE COURIER' }, trackingStage: { trackingStageCode: 'UNKNOWN' }, dateTime: '2026-01-03T18:00:00Z' },
     ];
     const result = parseEvriUk(payload, NUMBER, URN);
     expect(result.status).toBe('unknown');
     expect(result.events?.[0]).toMatchObject({ description: 'Your parcel will be delivered tomorrow' });
     expect(result.events?.[0]).not.toHaveProperty('stage');
-    expect(result.events?.[1]).toMatchObject({ description: 'Delivery update' });
-    expect(JSON.stringify(result)).not.toContain('PRIVATE');
+    expect(result.events?.[1]).toMatchObject({ description: 'Delivered by EXAMPLE COURIER' });
+    expect(result).not.toHaveProperty('signed_by');
   });
 
-  it("reads a ParcelShop collection as delivered without the collector's wording", () => {
+  it("reads a ParcelShop collection as delivered, by the person its words name", () => {
     const payload = history();
     payload.results[0].trackingEvents = [
-      { trackingPoint: { trackingPointCode: 'SYNTHETIC_COLLECTED_POINT', description: 'Collected by PRIVATE RECIPIENT' },
+      { trackingPoint: { trackingPointCode: 'SYNTHETIC_COLLECTED_POINT', description: 'Collected by JANE EXAMPLE' },
         trackingStage: { trackingStageCode: '5_SHOP' }, dateTime: '2026-01-03T19:00:00Z' },
     ];
     const result = parseEvriUk(payload, NUMBER, URN);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', delivered_at: '2026-01-03T19:00:00Z' });
-    expect(JSON.stringify(result)).not.toContain('PRIVATE');
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Collected by JANE EXAMPLE',
+      signed_by: 'JANE EXAMPLE', delivered_at: '2026-01-03T19:00:00Z' });
   });
 
   it('retains partial-clock provider order without assigning an overseas zone', () => {
@@ -475,6 +478,8 @@ describe('Evri UK page protocol', () => {
     // The page's scans keep the same rail and tracking point codes as the guest API's.
     expect(parseEvriUk(result.payload, NUMBER, result.urn).events?.map(event => event.provider_code))
       .toEqual(parseEvriUk(history(), NUMBER, URN).events?.map(event => event.provider_code));
+    expect(parseEvriUk(result.payload, NUMBER, result.urn)).toMatchObject({ last_status_text: 'Delivered to your safe place: porch',
+      receiver_name: 'Jane Example', receiver_address: '1 Example Street, Example Town, ZZ9 9ZZ' });
     expect(calls.map(call => call.url)).toEqual(['/protected/keys.json', `https://api.evri.com/customer-tracking/v1/search/${NUMBER}`,
       `https://tracking.platform-apis.evri.com/v1/parcels?uniqueIds=${encodeURIComponent(URN)}`]);
     expect(calls.every(call => call.init.signal instanceof AbortSignal)).toBe(true);

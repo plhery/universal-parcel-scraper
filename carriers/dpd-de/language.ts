@@ -73,6 +73,9 @@ export const DPD_DE_SENTENCES: readonly DpdDeSentence[] = [
 // The app's return leg: the scan's own sentence, then the return.
 const RETURN = { en: ' (Return to sender)', de: ' (Retoure an Versender)' } as const;
 
+// A sentence with the reason the adapter adds to a failed attempt.
+const REASONED = /^(.+?\.)( \(.+\))$/s;
+
 // The English clock ("1:20 PM") and the German and French one ("13:20").
 const TWELVE_HOUR = '\\d{1,2}:\\d{2} [AP]M';
 const DAY_CLOCK = '\\d{2}:\\d{2}';
@@ -123,7 +126,10 @@ export function dpdDeSentence(code: string | null | undefined, english: string, 
     const leg = wordedSentence(null, english.slice(0, -RETURN.en.length), language);
     if (leg) return `${leg}${RETURN.de}`;
   }
-  return english;
+  // The reason of a failed attempt stays as DPD writes it.
+  const [, sentence = '', reason = ''] = (!code && REASONED.exec(english)) || [];
+  const attempt = sentence && wordedSentence(null, sentence, language);
+  return attempt ? `${attempt}${reason}` : english;
 }
 
 /** The table's English sentence a sentence of the table words, in any of its languages, for a scan with `code`; undefined for any other. */
@@ -141,7 +147,9 @@ export function dpdDeEnglish(code: string | null | undefined, wording: string): 
     const leg = ENGLISH.get(key(null, wording.trim().slice(0, -RETURN.de.length)));
     if (leg) return `${leg}${RETURN.en}`;
   }
-  return undefined;
+  const [, sentence = '', reason = ''] = (!code && REASONED.exec(wording.trim())) || [];
+  const attempt = sentence && ENGLISH.get(key(null, sentence));
+  return attempt ? `${attempt}${reason}` : undefined;
 }
 
 /**

@@ -30,9 +30,10 @@ that fails to reach the tracker or hangs gets one more try.
 
 ## Notes
 
-- Scan sentences are Cainiao's and STO's, which name the courier with a mobile, the station's phone and a
-  courtesy, and the trunk line's driver. The adapter keeps them without those, with the reader ZTO's relayed
-  sentences use.
+- Scan sentences are Cainiao's and STO's, which name the courier with a mobile, the trunk line's driver and
+  the station with its phone. The adapter shows them without their thanks, with the reader ZTO's relayed
+  sentences use. A delivery gives who signed (`签收人` or `签收地`, such as family or a neighbour) as
+  `signed_by`, and a station keeping the parcel is its `pickup_point`.
 - Actions stage the scans. A shop's warehouse steps before Danniao collects the parcel (`CREATE`,
   `FCS_SEND_STORE`, `WMS_*`, `CONSIGN`) are registered; Danniao's collection (`DANNIAO_ACCEPT`) is accepted;
   its sites' arrivals and departures, loading and the trunk line's steps (`TMS_AC_*`, `DIS_VEHICLE`, `TRUNK_*`)

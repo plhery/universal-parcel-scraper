@@ -78,7 +78,8 @@ describe('CDEK tracking adapter', () => {
       ['2026-05-04T09:10:11.123Z', 'CREATED', 'Создан', undefined, 'registered'],
     ]);
     expect(result.canonical_tracking_number).toBeUndefined();
-    expect(result.pickup_point).toBeUndefined();
+    expect(result.pickup_point).toBe('Образцово, на Вымышленной\nОбразцово, ул. Вымышленная, 7');
+    expect(parseCdek(fixture('courier'), COURIER).pickup_point).toBeUndefined();
     for (const [name, number] of [['pickup', PICKUP], ['courier', COURIER]] as const) {
       const serialized = JSON.stringify(parseCdek(fixture(name), number));
       for (const hidden of ['Условн', 'Черов', '+7000', '50.12', 'OBR99', 'Пункт выдачи',
@@ -306,7 +307,7 @@ describe('CDEK site tracker through TRAWL', () => {
     const result = parseCdekSite(site(), ORDER);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_status_text: 'Поступил. Заберите заказ',
       last_update: null, last_update_local: '2026-05-09', receiver_name: 'Иван П.', receiver_address: 'Образцово, ул. Вымышленная, 7',
-      pickup_deadline: '2026-05-17' });
+      pickup_point: 'Образцово, ул. Вымышленная, 7', pickup_deadline: '2026-05-17' });
     expect(result.events!.map(event => [event.local_time, event.provider_code, event.location, event.stage])).toEqual([
       ['2026-05-09', 'READY_FOR_PICK_UP', 'Образцово', 'ready_for_pickup'],
       ['2026-05-08', 'SENT_TO_PICK_UP_POINT', 'Образцово', 'in_transit'],

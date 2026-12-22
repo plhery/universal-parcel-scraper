@@ -52,9 +52,9 @@ const SUMMARY_STAGE = new Map<string, Stage>(Object.entries(SUMMARY_STATUS).map(
 /**
  * What the map says about one scan. Its summary stages it, and the stored scan keeps the summary
  * only when the row has no longer process text, so only a summary's own wording stages a scan;
- * the delivery the parcel's status adds reads "Delivered".
+ * the delivery the parcel's status adds reads "Delivered". The adapter appends a scan's reason in brackets.
  */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (code === 'DELIVERED' && wording === 'delivered' ? 'delivered' : SUMMARY_STAGE.get(wording)),
+  stage: (code, wording) => (code === 'DELIVERED' && wording === 'delivered' ? 'delivered' : SUMMARY_STAGE.get(wording.replace(/\s*\([^()]*\)$/, ''))),
   gaps: [],
 };

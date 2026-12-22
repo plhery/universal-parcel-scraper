@@ -5,7 +5,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, firstOccurrence } from '../../core/time/index.js';
-import { cleanScalar } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { aramexAuStage } from './status.js';
 
@@ -109,11 +109,20 @@ function placeOf(row: Record<string, unknown>, code: string, heading: string, ne
   return /\d/.test(name) ? '' : name;
 }
 
+// The scans whose longer explanation says how a delivery ended.
+const EXPLAINED: ReadonlySet<Stage> = new Set(['delivered', 'failed_attempt', 'ready_for_pickup']);
+
+/** The note a scan carries with the recipient's address, such as "Leave in the safe place". */
+function noteOf(row: Record<string, unknown>): string {
+  return isRecord(row.CompanyInfo) ? clean(row.CompanyInfo.comment, 200) : '';
+}
+
 /**
  * One scan: its heading, the depot, the code and the wall clock the depot
- * recorded, read in `zone` when the network keeps one. The scan's longer
- * explanation, the signatory, the courier's id and the collection point's
- * address are never read.
+ * recorded, read in `zone` when the network keeps one. A delivery carries the
+ * recipient's note in brackets, and a delivery, a missed one or a parcel to
+ * collect keeps the scan's longer explanation beside the heading. The
+ * courier's id is never read.
  */
 function eventOf(row: unknown, network: AramexNetwork, zone: string | null): CarrierEvent | null {
   const { provider } = network;
@@ -127,8 +136,37 @@ function eventOf(row: unknown, network: AramexNetwork, zone: string | null): Car
   const location = placeOf(row, code, description, network);
   const staged = network.stage(code, description);
   const clock = zone ? { time: firstOccurrence(DateTime.fromISO(local, { zone })).toISO({ suppressMilliseconds: true })! } : { local_time: local };
-  return { ...clock, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
+  const note = staged?.stage === 'delivered' ? noteOf(row) : '';
+  const explanation = staged && EXPLAINED.has(staged.stage) ? text(row, 'StatusDescription', provider, 500) : '';
+  return { ...clock, description: note ? `${description} (${note})` : description,
+    ...(explanation && explanation !== description ? { original_description: `${description}: ${explanation}` } : {}),
+    ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
+}
+
+// A signature that is a picture's link or a stamp in place of a name.
+const NO_SIGNER = /^(?:https?:|data:)|\.(?:png|jpe?g|gif)$|^(?:signed|signature|on file|none|null|n\/?a|atl|authority to leave)$/i;
+
+/** Who signed for the parcel, as its delivery scan names them: a network can put the picture's link there instead. */
+function signerOf(row: Record<string, unknown>, result: Record<string, unknown>): string {
+  return [row.Signature, result.Signature].map((value) => clean(value, 200))
+    .find((name) => /\p{L}/u.test(name) && !NO_SIGNER.test(name)) ?? '';
+}
+
+/** The person or company a scan names, and their address: the street lines, then the postcode and town. */
+function recipientOf(info: unknown): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  if (!isRecord(info)) return {};
+  const [name, company] = [clean(info.contactName, 120), clean(info.company, 120)];
+  const street = Array.from({ length: 8 }, (_, index) => clean(info[`address${index + 1}`], 120)).filter(Boolean).join(', ');
+  const address = [street, [cleanScalar(info.postcode, 20), clean(info.town, 100)].filter(Boolean).join(' ')].filter(Boolean).join('\n');
+  return { ...(name || company ? { receiver_name: [name, company].filter(Boolean).join(', ') } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
+/** The collection point a scan names: its name, then its address. */
+function collectionPoint(agent: unknown): string {
+  if (!isRecord(agent) || !clean(agent.name, 120)) return '';
+  return [clean(agent.name, 120), clean(agent.address1, 160), [cleanScalar(agent.postcode, 20), clean(agent.town, 100)].filter(Boolean).join(' ')]
+    .filter(Boolean).join('\n');
 }
 
 /**
@@ -149,8 +187,9 @@ function etaOf(result: Record<string, unknown>, newest: CarrierEvent, rows: read
  * on one network's host: the depots that collect and deliver the parcel with
  * their own date, the label, its scans oldest first and the delivery estimate.
  * A number the tracker has no scans for, unknown or only labelled, gets an
- * error naming it. The signatory, the delivery instructions, the sender's
- * reference and the collection point's details are never read.
+ * error naming it. The recipient is the one the newest scan after the pickup
+ * names. The sender's reference and the links to the signature and the
+ * delivery photo are never read.
  */
 export function parseAramex(payload: unknown, raw: string, network: AramexNetwork): CarrierResult {
   const { provider } = network;
@@ -172,7 +211,9 @@ export function parseAramex(payload: unknown, raw: string, network: AramexNetwor
   // A parcel coming from abroad can carry scans on other clocks.
   const zone = network.zone && result.IsInternationalJourney === false ? network.zone : null;
   // Oldest first, as the page receives them; it shows them the other way round.
-  const events = rows.map((row) => eventOf(row, network, zone)).filter((event): event is CarrierEvent => event !== null).reverse();
+  const scans = rows.map((row) => ({ row: row as Record<string, unknown>, event: eventOf(row, network, zone) }))
+    .filter((scan): scan is { row: Record<string, unknown>; event: CarrierEvent } => scan.event !== null).reverse();
+  const events = scans.map(({ event }) => event);
   if (!events.length) throw new NoHistoryError(provider);
 
   const newest = events[0]!;
@@ -181,6 +222,12 @@ export function parseAramex(payload: unknown, raw: string, network: AramexNetwor
   const stage = current?.stage as Stage | undefined;
   const original = network.sscc ? normalizeTrackingNumber(text(result, 'OriginalLabelNumber', provider, 64)) : number;
   const priority = network.priority ? result.IsPriorityParcel : undefined;
+  // A scan up to the pickup could name the sender.
+  const addressed = scans.find(({ row, event }) => isRecord(row.CompanyInfo) && event.stage !== 'registered' && event.stage !== 'accepted');
+  const delivery = stage === 'delivered' ? scans.find(({ event }) => event === current) : undefined;
+  const signer = delivery ? signerOf(delivery.row, result) : '';
+  const waiting = stage === 'ready_for_pickup' ? scans.find(({ event }) => event === current) : undefined;
+  const point = waiting ? collectionPoint(waiting.row.ParcelConnectAgent) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -189,6 +236,9 @@ export function parseAramex(payload: unknown, raw: string, network: AramexNetwor
     ...(stage === 'delivered' && current!.time ? { delivered_at: current!.time } : {}),
     expected_delivery: etaOf(result, newest, rows, network),
     ...(typeof priority === 'boolean' ? { service_name: priority ? 'Priority Delivery' : 'Economy Delivery' } : {}),
+    ...recipientOf(addressed?.row.CompanyInfo),
+    ...(signer ? { signed_by: signer } : {}),
+    ...(point ? { pickup_point: point } : {}),
     ...network.handoff?.(result),
     // Asked by its SSCC, the parcel keeps Aramex's own label.
     ...(original !== number && LABEL.test(original) ? { canonical_tracking_number: original } : {}),

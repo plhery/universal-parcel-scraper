@@ -40,9 +40,9 @@ In China the parcel goes on with a domestic courier. The fragment names its numb
 page for it; the adapter gives that number, with China as the destination, and names China Post only when
 the link names it and China Post's rules take the number.
 
-## Privacy
+## Recipient
 
-The recipient's address in the table is never read.
+The table's destination is the recipient's address (`receiver_address`).
 
 ## Limitations
 

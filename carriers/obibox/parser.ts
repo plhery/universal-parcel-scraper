@@ -74,17 +74,19 @@ function shipments(payload: Record<string, unknown>): { milestones: [string, Rec
   return { milestones, records };
 }
 
-function scan(row: unknown, index: number): { index: number; at: number; event: CarrierEvent } {
+function scan(row: unknown, index: number, note: string): { index: number; at: number; event: CarrierEvent } {
   if (!isRecord(row)) return invalid('Obibox returned an invalid scan');
   const code = text(row.status, 60);
   if (!CODE.test(code)) return invalid('Obibox returned a scan without its status code');
   const time = explicitOffsetTime(row.timestamp);
   if (!time || time.timestamp < Date.UTC(2015, 0, 1)) return invalid('Obibox returned an invalid scan time');
-  const description = text(row.description, 300) || spelled(code);
-  const staged = obiboxStage(code, description);
-  // The scan's place is not read: the page puts the recipient's address there for a delivery's steps.
+  const wording = text(row.description, 300) || spelled(code);
+  const staged = obiboxStage(code, wording);
+  // How the driver handed the parcel over, which the shipment gives once for its delivery.
+  const description = note && staged?.stage === 'delivered' && !wording.toLowerCase().includes(note.toLowerCase()) ? `${wording} (${note})` : wording;
+  const location = typeof row.location === 'string' ? clean(row.location, 200) : '';
   return { index, at: time.timestamp, event: {
-    time: time.iso, description, provider_code: code, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+    time: time.iso, description, provider_code: code, ...(location ? { location } : {}), ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   } };
 }
 
@@ -122,8 +124,9 @@ function estimate(payload: Record<string, unknown>, current: string | undefined,
  * its status code, an English description and an instant in UTC. The collection's milestone
  * gives the delivery window.
  *
- * The recipient's name and address, the shop's address, the delivery instructions, the order
- * number, the map positions and the driver's position are never read.
+ * The recipient's name and address and the driver's delivery note are read. The shop's address,
+ * the recipient's own delivery instructions, the order number, the map positions and the driver's
+ * position are not.
  */
 export function parseObibox(payload: unknown, raw: string): CarrierResult {
   const number = normalizeObiboxNumber(raw);
@@ -141,12 +144,19 @@ export function parseObibox(payload: unknown, raw: string): CarrierResult {
   const rows = payload.tracking_statuses ?? [];
   if (!Array.isArray(rows)) return invalid('Obibox returned an invalid history');
   if (rows.length > MAX_SCANS) return invalid('Obibox returned too many scans');
-  const events = newestFirst(rows.map(scan));
 
   // The page reads the last milestone as the current one; its copy of the shipment holds the current status.
   const [current, milestone] = milestones.at(-1) ?? [];
   const shipment = (milestone?.shipment ?? records[0]) as Record<string, unknown>;
+  const events = newestFirst(rows.map((row, index) => scan(row, index, text(shipment.delivery_note, 1000).slice(0, 300))));
   const sender = text(shipment.shipper_name, 120);
+  const recipient = text(shipment.recipients_name, 160);
+  const address = text(shipment.to_address, 400);
+  const people = {
+    ...(sender ? { sender_name: sender } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: address } : {}),
+  };
   const newest = events[0];
   if (!newest) {
     // Without scans, the current status stands alone when the map knows it.
@@ -156,7 +166,7 @@ export function parseObibox(payload: unknown, raw: string): CarrierResult {
     return {
       status: languageStageStatus(stage), current_stage: stage, current_stage_source: 'carrier_map', provider_code: code,
       last_status_text: spelled(code), last_update: null, expected_delivery: null,
-      ...(sender ? { sender_name: sender } : {}), summary_only: true, events: [],
+      ...people, summary_only: true, events: [],
     };
   }
 
@@ -172,7 +182,7 @@ export function parseObibox(payload: unknown, raw: string): CarrierResult {
     ...(open ? estimate(payload, current, shipment) : { expected_delivery: null }),
     // The driver's time and distance away while the parcel is out, which the page counts from the moment it asks.
     ...(open ? unreadEstimates({ 'on_delivery.tracking.eta': delivery.eta }) : {}),
-    ...(sender ? { sender_name: sender } : {}),
+    ...people,
     events,
   };
 }

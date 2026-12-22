@@ -126,6 +126,11 @@ function warehouse(result: unknown, side: 'Origen' | 'Destino'): string {
   return [text(result, `ciudadBodega${side}`, 80), text(result, `deptoBodega${side}`, 80)].filter(Boolean).join(', ');
 }
 
+/** The recipient's town and department, from the summary. */
+function destination(guide: Record<string, unknown>): string {
+  return [clean(guide.descripcionCiudadDestino, 80), clean(guide.departamentoDestino, 80)].filter(Boolean).join(', ');
+}
+
 /**
  * A milestone's clock: `MM/dd/yyyy HH:mm:ss` on Colombia's clock. Inter
  * Rapidísimo's network is within Colombia, which keeps one zone all year.
@@ -151,6 +156,8 @@ export function parseInterrapidisimo(summary: unknown, milestones: unknown, raw:
   const guide = summaryGuide(summary, number);
   if (typeof guide.preenvio !== 'boolean') throw new SchemaError(PROVIDER, 'Inter Rapidísimo returned an invalid summary');
   const rows = milestoneRows(milestones);
+  const receiver = destination(guide);
+  const recipient = receiver ? { receiver_address: receiver } : {};
   const result = isRecord(milestones) ? field(milestones, 'resultado') : undefined;
   const places: Readonly<Record<string, string>> = {
     [normalizeStatusWording('En bodega de origen')]: warehouse(result, 'Origen'),
@@ -186,7 +193,7 @@ export function parseInterrapidisimo(summary: unknown, milestones: unknown, raw:
     // A guide made ahead of handover has no milestones; the page reads it as not started.
     if (guide.preenvio) {
       return { status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map', last_status_text: 'Por iniciar',
-        last_update: null, expected_delivery: null, summary_only: true, events: [] };
+        last_update: null, expected_delivery: null, ...recipient, summary_only: true, events: [] };
     }
     throw new NoHistoryError(PROVIDER);
   }
@@ -205,6 +212,7 @@ export function parseInterrapidisimo(summary: unknown, milestones: unknown, raw:
     last_update: newest.time!,
     expected_delivery: expected,
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...recipient,
     events,
   };
 }

@@ -22,7 +22,8 @@ after clearance. Its tracking page lists the firm's rows and its partners' toget
 - Only the rows and the two numbers are read. The parcel record beside them holds the recipient's and
   sender's names, phones, addresses and identity card, and is never kept.
 - Rows copy ZTO's sentences, which name the courier and their mobile, the signer, the pickup point and
-  branch phones, and end on a courtesy: all are left out. A row keeps the place it starts with: the
+  branch phones, and end on a courtesy, which is left out. Who signed is `signed_by`, and the station or
+  locker that took the parcel in is `pickup_point`. A row keeps the place it starts with: the
   firm's city in Latin letters, a place in 【】, or the first ZTO site in brackets.
 - Every row is dated on China's clock with `carrier` as the basis, the firm's Tokyo rows too: its
   warehouse's intake and ZTO International's, both on China's clock, are a minute apart on the example.

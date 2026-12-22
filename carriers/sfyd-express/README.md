@@ -27,8 +27,9 @@ parcels. Tracked through its tenant of the rtb56 tracking platform.
 - The first scans carry a code (`IR`, `AF`, `DF`); later ones come in English without one. Both
   are mapped in [`statuses.json`](statuses.json) where the shared wording rules miss them; the
   flight's next stop, which names the destination's airport, is read by its pattern.
-- `channel_hawbcode` is kept as the onward number once the line gives one. Places drop postcodes.
-  The merchant's reference and whoever signed are not kept.
+- `channel_hawbcode` is kept as the onward number once the line gives one. Places keep their
+  postcodes. Who signed is `signed_by` once the parcel is delivered. The merchant's reference is
+  not kept.
 
 ## Limitations
 

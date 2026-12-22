@@ -57,8 +57,8 @@ describe('Bulgarian Posts tracking adapter', () => {
       delivered_at: '2026-10-28T17:39:00+02:00' });
     expect(result).not.toHaveProperty('last_update_local');
     expect(result.events!.map(event => [event.time ?? event.local_time, event.location, event.description, event.stage])).toEqual([
-      ['2026-10-28T17:39:00+02:00', 'Bulgaria', 'Deliver item (Inb)', 'delivered'],
-      ['2026-10-26T11:05:00+02:00', 'Bulgaria', 'Receive item at collection point for pick-up (Inb)', 'ready_for_pickup'],
+      ['2026-10-28T17:39:00+02:00', 'Bulgaria, 9999', 'Deliver item (Inb)', 'delivered'],
+      ['2026-10-26T11:05:00+02:00', 'Bulgaria, 9999', 'Receive item at collection point for pick-up (Inb)', 'ready_for_pickup'],
       ['2026-10-23T08:15:00+03:00', 'ПРИМЕРНО Митническо оформяне, Bulgaria', 'Send item to domestic location (Inb)', 'in_transit'],
       ['2026-10-22T16:20:00+03:00', 'Sklad in SAMPLE, Bulgaria', 'Return item from customs (Inb)', 'in_transit'],
       ['2026-10-21T11:47:00+03:00', 'Sklad in SAMPLE, Bulgaria',
@@ -73,8 +73,7 @@ describe('Bulgarian Posts tracking adapter', () => {
     expect(result.events!.slice(0, 7).every(event => event.time && !event.local_time)).toBe(true);
     expect(result.events!.slice(7).every(event => event.local_time && !event.time)).toBe(true);
     expect(result.events!.every(event => event.stage_source === 'carrier_map')).toBe(true);
-    // The office's postcode is dropped.
-    expect(JSON.stringify(result)).not.toMatch(/9999|PS \d/);
+    expect(JSON.stringify(result)).not.toMatch(/PS \d/);
   });
 
   it('reads mail held at customs with the status customs recorded, and the later of two scans at one clock first', async () => {
@@ -88,20 +87,19 @@ describe('Bulgarian Posts tracking adapter', () => {
   it('reads an item posted in Bulgaria up to the office of exchange as in transit', () => {
     expect(parseBulgarianPosts(fixture('outbound'), OUTBOUND)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit',
       last_status_text: 'Receive item at office of exchange (Otb)', last_update: '2026-07-15T01:00:00+03:00',
-      events: [{ location: 'SAMPLE LC/AO, Bulgaria' }, { time: '2026-07-14T13:04:00+03:00', location: 'Bulgaria', stage: 'accepted' }] });
+      events: [{ location: 'SAMPLE LC/AO, Bulgaria' }, { time: '2026-07-14T13:04:00+03:00', location: 'Bulgaria, 9999', stage: 'accepted' }] });
   });
 
-  it('reads the domestic scans, in Bulgarian, with the office’s town and without its postcode', () => {
+  it('reads the domestic scans, in Bulgarian, with the office’s town and postcode', () => {
     const result = parseBulgarianPosts(fixture('domestic'), DOMESTIC);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_status_text: 'За получаване в ПС',
       last_update: '2026-03-04T09:02:00+02:00' });
     expect(result.events!.map(event => [event.time, event.location, event.stage])).toEqual([
-      ['2026-03-04T09:02:00+02:00', 'ОБРАЗЕЦ 7, Bulgaria', 'ready_for_pickup'],
-      ['2026-03-03T13:25:00+02:00', 'ОБРАЗЕЦ 7, Bulgaria', 'in_transit'],
-      ['2026-03-03T06:40:00+02:00', 'ПРИМЕРНО-МО, Bulgaria', 'in_transit'],
-      ['2026-03-02T10:14:00+02:00', 'ПРИМЕРНО, Bulgaria', 'accepted'],
+      ['2026-03-04T09:02:00+02:00', 'ОБРАЗЕЦ 7, Bulgaria, 9997', 'ready_for_pickup'],
+      ['2026-03-03T13:25:00+02:00', 'ОБРАЗЕЦ 7, Bulgaria, 9997', 'in_transit'],
+      ['2026-03-03T06:40:00+02:00', 'ПРИМЕРНО-МО, Bulgaria, 9998', 'in_transit'],
+      ['2026-03-02T10:14:00+02:00', 'ПРИМЕРНО, Bulgaria, 9999', 'accepted'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/999\d/);
   });
 
   it('reads an intake after the posting office’s receipt as a movement, beside the record created with it', () => {
@@ -154,7 +152,7 @@ describe('Bulgarian Posts tracking adapter', () => {
     expect(skipped.time).toBeUndefined();
   });
 
-  it('takes a blank country for Bulgaria only beside a Bulgarian post office, and drops a foreign office’s postcode', () => {
+  it('takes a blank country for Bulgaria only beside a Bulgarian post office, and ends a place with its postcode', () => {
     const scans = parseBulgarianPosts({ parcels: [
       row('2026-05-01T08:00:00', 'CANADA, A1B2C3', 'Receive item from customer (Otb)'),
       row('2026-05-02T08:00:00', ', SAMPLE OFFICE', 'Insert item into bag (Otb) and Send item abroad '),
@@ -164,12 +162,12 @@ describe('Bulgarian Posts tracking adapter', () => {
       row('2026-05-06T08:00:00', ', PS 9999', 'Unsuccessful item delivery attempt (Inb)'),
     ], bulpost: { is_bulpost: false, html: null } }, DELIVERED).events!;
     expect(scans.map(event => [event.time ?? event.local_time, event.location ?? null])).toEqual([
-      ['2026-05-06T08:00:00+03:00', 'Bulgaria'],
+      ['2026-05-06T08:00:00+03:00', 'Bulgaria, 9999'],
       ['2026-05-05T08:00:00', null],
-      ['2026-05-04T08:00:00+03:00', 'Bulgaria'],
+      ['2026-05-04T08:00:00+03:00', 'Bulgaria, 9999'],
       ['2026-05-03T08:00:00', 'SAMPLE HUB'],
       ['2026-05-02T08:00:00', 'SAMPLE OFFICE'],
-      ['2026-05-01T08:00:00', 'Canada'],
+      ['2026-05-01T08:00:00', 'A1B2C3, Canada'],
     ]);
     expect(scans[0]).toMatchObject({ stage: 'failed_attempt' });
   });

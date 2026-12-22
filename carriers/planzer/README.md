@@ -92,8 +92,8 @@ country, or none, only once they have all missed the number.
 - The API gives each parcel's weight in grams and its length, width and height
   in millimetres. The result carries the total weight when every parcel read
   states one, and the measurements when a single parcel is read. The API's
-  delivery address gives the recipient's name and address, else its consignee
-  block does, and its country, which Planzer names in German. Who signed is
+  delivery address gives the recipient's name and address, with an addition such
+  as a floor, else its consignee block does, and its country, which Planzer names in German. Who signed is
   read for a delivery; the signature image and the shared page's blocks are not.
 - Once delivered, the delivery day is history: the estimate is cleared and the
   delivery scan's time becomes the delivery time.

@@ -35,7 +35,7 @@ suggests The APC for it, and preflight asks APC first.
 
 Each item of a consignment has its own journey through the network, and every item repeats the
 consignment's delivery records. The adapter merges them by clock and keeps a row once when items
-share it. Only the first line of a delivery record is read. "Delivery Rearranged By Customer" is
+share it. The first line of a delivery record is its wording and clock; a "Signed by" line under it is `signed_by`. "Delivery Rearranged By Customer" is
 a delivery moved by the recipient, not a movement, so the consignment keeps the stage it had. A
 delivery after a return to sender is the return reaching the sender. Wording the map does not
 know goes to the shared wording rules.

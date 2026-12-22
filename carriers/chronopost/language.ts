@@ -52,14 +52,27 @@ for (const sentence of CHRONOPOST_SENTENCES) {
   for (const language of CHRONOPOST_LANGUAGES) FRENCH.set(key(sentence.code, sentence[language]), sentence.fr);
 }
 
-/** Chronopost's sentence for a reader of `language` in place of the French one of a scan with `code`, or the French one when the table has none. */
-export function chronopostSentence(code: string | null | undefined, french: string, language: ChronopostLanguage): string {
-  return code ? BY_FRENCH.get(key(code, french))?.[language] ?? french : french;
+/**
+ * What a wording can be the label of: itself, or its start before a comment in brackets ("Colis en cours
+ * d'acheminement (Acheminé sur une liaison internationale)"). A label can end with brackets of its own.
+ */
+export function chronopostLabels(wording: string): string[] {
+  const cuts = [wording.lastIndexOf(' ('), wording.indexOf(' (')].filter((at) => at > 0);
+  return [...new Set([wording, ...cuts.map((at) => wording.slice(0, at))])];
 }
 
-/** The table's French sentence a sentence of the table words, in any of its languages, for a scan with `code`; undefined for any other. */
+/** Chronopost's sentence for a reader of `language` in place of the French one of a scan with `code`, or the French one when the table has none; a comment after it stays as written. */
+export function chronopostSentence(code: string | null | undefined, french: string, language: ChronopostLanguage): string {
+  for (const label of code ? chronopostLabels(french) : []) {
+    const sentence = BY_FRENCH.get(key(code, label))?.[language];
+    if (sentence) return sentence + french.slice(label.length);
+  }
+  return french;
+}
+
+/** The table's French sentence a sentence of the table words, in any of its languages, for a scan with `code`, without a comment after it; undefined for any other. */
 export function chronopostFrench(code: string | null | undefined, wording: string): string | undefined {
-  return code ? FRENCH.get(key(code, wording)) : undefined;
+  return code ? chronopostLabels(wording).map((label) => FRENCH.get(key(code, label))).find((french) => french !== undefined) : undefined;
 }
 
 /** A result with its scans worded for a reader of `language`, French without one; the latest status follows the scan it words. */

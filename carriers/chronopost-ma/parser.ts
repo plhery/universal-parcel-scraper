@@ -58,6 +58,12 @@ function wallClock(row: Record<string, unknown>): string {
   return wall;
 }
 
+/** The recipient's postcode and town, which every event repeats. */
+function recipientTown(row: unknown): string {
+  if (!isRecord(row)) return '';
+  return [clean(row.RecipientZipCode, 16), clean(row.RecipientCity, 80)].filter(Boolean).join(' ');
+}
+
 interface Scan { event: CarrierEvent & { local_time: string }; wording: string; classified: ClassifiedWording | null }
 
 function scanOf(row: unknown, number: string): Scan {
@@ -94,12 +100,14 @@ export function parseChronopostMa(payload: unknown, rawNumber: string): CarrierR
   const scans = payload.AllTrackingEvents.map(row => scanOf(row, number));
   const newest = scans[0] ?? last;
   const stage = newest.classified;
+  const town = recipientTown(payload.LastEvent);
   return {
     status: stage ? languageStageStatus(stage.stage) : 'unknown',
     ...(stage ? { current_stage: stage.stage, current_stage_source: stage.source } : {}),
     last_status_text: newest.wording,
     last_update: null,
     last_update_local: newest.event.local_time,
+    ...(town ? { receiver_address: town } : {}),
     events: (scans.length ? scans : [last]).map(scan => scan.event),
   };
 }

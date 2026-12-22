@@ -8,8 +8,8 @@
  * message about the code.
  *
  * The reader keeps the status and the rows' messages and times. It drops anything else a row carries, such as
- * the name the page's script no longer shows, and the clauses of a message that name or reach a person: the
- * courier's round names them with their mobile, "日日顺小哥：【<name>】【<mobile>】正在为您派件".
+ * the name the page's script no longer shows. A message is staged without the clauses that name or reach a
+ * person: the courier's round names them with their mobile, "日日顺小哥：【<name>】【<mobile>】正在为您派件".
  */
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -18,7 +18,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { zebraWording } from '../360zebra/parser.js';
+import { zebraSentence, zebraWording } from '../360zebra/parser.js';
 
 export const PROVIDER = 'RRS Logistics';
 export const RRS_MAX_BYTES = 512 * 1024;
@@ -110,14 +110,15 @@ export function parseRrsReply(body: string, raw: string): CarrierResult {
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row`);
     const heading = text(row.oneNodemes, 120);
-    const description = zebraWording(text(row.message, 500)) || heading;
+    const message = text(row.message, 500);
+    const description = zebraSentence(message) || heading;
     if (!description) continue;
     const clock = readClock(row.datetime);
     if (!clock) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row time`);
     const key = JSON.stringify([clock.local, description]);
     if (seen.has(key)) continue;
     seen.add(key);
-    let worded = classifyWording(description, 'in_transit');
+    let worded = classifyWording(zebraWording(message) || heading, 'in_transit');
     if (worded.source === 'none' && heading && heading !== description) worded = classifyWording(heading, 'in_transit');
     const event: CarrierEvent = { local_time: clock.local, description,
       ...(worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) };
@@ -130,7 +131,8 @@ export function parseRrsReply(body: string, raw: string): CarrierResult {
   const position = new Map(events.map((event, index) => [event, index]));
   events.sort((a, b) => order.get(b)! - order.get(a)! || position.get(b)! - position.get(a)!);
   const latest = events[0]!;
-  const lead = leadingScan(events, statusMap);
+  // A row that only names a person or a phone moves nothing.
+  const lead = leadingScan(events.filter((event) => zebraWording(event.description!)), statusMap);
   const stage = lead?.stage as Stage | undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',

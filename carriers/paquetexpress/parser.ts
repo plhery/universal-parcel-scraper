@@ -97,23 +97,31 @@ function scanTime(row: Record<string, unknown>): { time: string; timestamp: numb
 }
 
 /**
- * A row's wording as the tracker prints it, without the person it names. The
- * service appends the user who made a web-services label after "POR", the
- * sender a driver collected from after "A", and whoever took a delivery after
- * ", recibió". A code the map does not know is cut at the first of these.
+ * A row's wording as the tracker prints it. The service appends whoever took
+ * a delivery after ", recibió", which stays; the user who made a web-services
+ * label after "POR" and the sender a driver collected from after "A" are cut.
+ * A code the map does not know is cut at the first name it may hold, so that
+ * no name decides the stage; its whole wording is returned beside it.
  */
-function wording(code: string, status: string): string {
+function wording(code: string, status: string): { description: string; whole?: string } {
   // The tracker repairs this one mis-encoded letter as well.
-  const fixed = status.replaceAll('Ã³', 'ó');
-  const cuts = paquetexpressKnown(code)
-    ? [/,/, /(?:^|\s)POR\s/, ...(code === 'HCM' ? [/(?:^|\s)a\s/i] : [])]
+  const fixed = clean(status.replaceAll('Ã³', 'ó'), 500);
+  const known = paquetexpressKnown(code);
+  const cuts = known
+    ? [/,\s*recibi[oó][\s:.-]*$/i, /(?:^|\s)POR\s/, ...(code === 'HCM' ? [/(?:^|\s)a\s/i] : [])]
     : [/[,:;]/, /(?:^|\s)(?:por|a)\s/i, /(?:^|\s)recib/i];
   let end = fixed.length;
   for (const cut of cuts) {
     const match = cut.exec(fixed);
     if (match && match.index < end) end = match.index;
   }
-  return clean(fixed.slice(0, end), 200) || paquetexpressLabel(code) || code;
+  const description = clean(fixed.slice(0, end), 300) || paquetexpressLabel(code) || code;
+  return { description, ...(!known && fixed && fixed !== description ? { whole: fixed } : {}) };
+}
+
+/** Whoever took the delivery, as the wording of the row names them. */
+function receiver(event: CarrierEvent): string {
+  return /,\s*recibi[oó]\s+(\S.*)$/i.exec(event.description ?? '')?.[1] ?? '';
 }
 
 /** The estimated day, as `YYYY-MM-DD`, if the row's promise is a valid date. */
@@ -158,8 +166,8 @@ function decidingScan(scans: readonly Scan[]): Scan | undefined {
  * tracking codes, guías and shippers' references, so a row counts only when
  * its tracking code, or its guía, is the number asked; a guía covers every
  * parcel on it. Each row's code, wording, clocks and place are read, with the
- * estimated day and delivery type of the newest. The shipper's reference, the
- * recipient's city and the names inside the wording are never read.
+ * estimated day, delivery type and recipient's city of the newest. The
+ * shipper's reference is never read.
  */
 export function parsePaquetexpress(payload: unknown, raw: string): CarrierResult {
   const number = normalizePaquetexpressNumber(raw);
@@ -185,10 +193,11 @@ export function parsePaquetexpress(payload: unknown, raw: string): CarrierResult
     const code = text(row, 'eventoId', 16).toUpperCase();
     if (paquetexpressHidden(code)) continue;
     const { time, timestamp } = scanTime(row);
-    const description = wording(code, text(row, 'status', 500));
+    const { description, whole } = wording(code, text(row, 'status', 500));
     if (!description) throw new SchemaError(PROVIDER, 'Paquetexpress returned a row without a code or wording');
     const location = text(row, 'ciudadEvento', 200) || text(row, 'sucursal', 100);
-    const event: Scan['event'] = { time, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}) };
+    const event: Scan['event'] = { time, description, ...(whole ? { original_description: whole } : {}),
+      ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}) };
     const parcel = text(row, 'rastreo', 40);
     const key = JSON.stringify(event);
     const repeated = seen.get(key);
@@ -213,6 +222,8 @@ export function parsePaquetexpress(payload: unknown, raw: string): CarrierResult
   const promised = stage && (ESTIMATED.has(stage) || (stage === 'out_for_delivery' && showAlways)) ? promisedDay(newest.row) : null;
   // A day already behind the newest scan is no longer an estimate.
   const expected = promised && promised >= newest.event.time.slice(0, 10) ? promised : null;
+  const signer = stage === 'delivered' ? receiver(moving!.event) : '';
+  const destination = text(newest.row, 'ciudadDestino', 200);
   const events = scans.map((scan) => scan.event);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -221,6 +232,8 @@ export function parsePaquetexpress(payload: unknown, raw: string): CarrierResult
     last_update: newest.event.time,
     expected_delivery: expected,
     ...(stage === 'delivered' ? { delivered_at: moving!.event.time } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+    ...(destination ? { receiver_address: destination } : {}),
     ...(stored !== number ? { canonical_tracking_number: stored } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

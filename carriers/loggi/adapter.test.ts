@@ -12,9 +12,9 @@ const OLD_ASSETS = ['101', 'static/chunks/app/(public)/rastreador/%5Btracking-co
 const RENAMED_ASSETS = Array.from({ length: 19 }, (_, index) => [String(index), `static/chunks/${index.toString(16).padStart(8, '0')}.js`]).flat();
 const layouts = [{ name: 'route assets', assets: OLD_ASSETS }, { name: 'renamed assets', assets: RENAMED_ASSETS }];
 const shipment = () => ({ trackingCode: { loggi: NUMBER, correios: '$undefined' }, status: 'Entregue', isPackageDelivered: true,
-  details: { receiverName: 'PRIVATE', receiverDocument: 'PRIVATE', deliveryNotes: 'PRIVATE' },
+  details: { receiverName: 'Jane Exemplo', receiverDocument: 'PRIVATE', deliveryNotes: 'Deixado com o porteiro' },
   history: [
-    { date: '12 mar, 2026', title: 'Entregue', description: 'PRIVATE' },
+    { date: '12 mar, 2026', title: 'Entregue', description: 'Recebido na portaria' },
     { date: '12 mar, 2026', title: 'Em rota', description: null },
     { date: '12 mar, 2026', title: 'Chegou em uma base', description: ' Cidade Exemplo - SP' },
     { date: '11 mar, 2026', title: 'Coletado', description: ' Outra Cidade - SP' },
@@ -47,11 +47,12 @@ describe('Loggi tracking data', () => {
     expect(JSON.stringify(result)).not.toContain('PRIVATE');
   });
 
-  it('keeps calendar days, same-day scan order and facility towns, dropping recipient details', () => {
+  it('keeps calendar days, same-day scan order, facility towns, who took the parcel and the delivery’s notes, without a document', () => {
     const result = parseLoggi(html(), NUMBER);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null, last_update_local: '2026-03-12' });
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null, last_update_local: '2026-03-12',
+      last_status_text: 'Entregue', signed_by: 'Jane Exemplo' });
     expect(result.events?.map(event => [event.local_time, event.description, event.stage])).toEqual([
-      ['2026-03-12', 'Entregue', 'delivered'], ['2026-03-12', 'Em rota', 'out_for_delivery'],
+      ['2026-03-12', 'Entregue (Recebido na portaria, Deixado com o porteiro)', 'delivered'], ['2026-03-12', 'Em rota', 'out_for_delivery'],
       ['2026-03-12', 'Chegou em uma base', 'in_transit'], ['2026-03-11', 'Coletado', 'accepted'],
       ['2026-03-10', 'Adicionado no sistema', 'registered'],
     ]);
@@ -60,6 +61,25 @@ describe('Loggi tracking data', () => {
     expect(result.delivered_at).toBeUndefined();
     expect(JSON.stringify(result)).not.toContain('PRIVATE');
     expect(parseLoggi(html(shipment(), { generic404: true }), NUMBER).status).toBe('delivered');
+  });
+
+  it('reads delivery details only on a delivery, and a scan’s stage from its title alone', () => {
+    const [, , ...before] = shipment().history;
+    const failed = parseLoggi(html({ ...shipment(), status: 'Imprevisto na entrega',
+      history: [{ date: '12 mar, 2026', title: 'Imprevisto na entrega', description: 'Entregue ao vizinho não foi possível' },
+        { date: '12 mar, 2026', title: 'Conferido', description: 'Cidade Exemplo - SP' }, ...before] }), NUMBER);
+    expect(failed).toMatchObject({ current_stage: 'failed_attempt' });
+    expect(failed).not.toHaveProperty('signed_by');
+    expect(failed.events?.slice(0, 2)).toMatchObject([
+      { description: 'Imprevisto na entrega (Entregue ao vizinho não foi possível)', stage: 'failed_attempt' },
+      { description: 'Conferido', location: 'Cidade Exemplo - SP', stage: 'accepted' },
+    ]);
+    expect(statusMapAnswer({ carrier: 'loggi', description: 'Imprevisto na entrega (Entregue ao vizinho não foi possível)' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    for (const details of [undefined, null, '$undefined', { receiverName: null, deliveryNotes: '$undefined' }, { receiverName: '-', deliveryNotes: {} }]) {
+      const plain = parseLoggi(html({ ...shipment(), details, history: [{ date: '12 mar, 2026', title: 'Entregue', description: null }] }), NUMBER);
+      expect(plain.events?.[0]?.description).toBe('Entregue');
+      expect(plain).not.toHaveProperty('signed_by');
+    }
   });
 
   it.each(layouts)('requires a matching route and whole tracking code with $name', ({ assets }) => {

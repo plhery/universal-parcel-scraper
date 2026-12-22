@@ -93,14 +93,13 @@ describe('WeDo Czech guest tracker', () => {
     }
   });
 
-  it('does not expose unknown prose, and a hidden wording does not cut the history short', () => {
+  it('keeps a sentence outside the standard wordings, without a stage', () => {
     const payload = fixture();
-    payload.status[1]!.description = 'Signed by PRIVATE person at PRIVATE address';
+    payload.status[1]!.description = 'Handed to  Jane Example at 1 Example Street';
     const result = parseWedo(payload, NUMBER);
-    expect(result.events![1]).toMatchObject({ description: 'Tracking update' });
+    expect(result.events![1]).toMatchObject({ description: 'Handed to Jane Example at 1 Example Street' });
     expect(result.events![1]!.stage).toBeUndefined();
     expect(result.history_truncated).toBeUndefined();
-    expect(JSON.stringify(result)).not.toContain('PRIVATE');
   });
 
   it.each([{}, [], { status: {} }, { status: [null] }, { status: [], packageNo: '1ZZ00000002' }])(

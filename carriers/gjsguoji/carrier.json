@@ -43,22 +43,24 @@
       "courier_name",
       "driver_phone",
       "pickup_point",
-      "office_contact_details"
+      "office_contact_details",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "delivery_tracking_number",
-      "delivery_partner"
-    ],
-    "discarded": [
-      "origin_country",
-      "destination_city",
+      "delivery_partner",
       "courier_name",
       "driver_phone",
       "pickup_point",
-      "office_contact_details"
+      "office_contact_details",
+      "signatory"
+    ],
+    "discarded": [
+      "origin_country",
+      "destination_city"
     ],
     "unavailable": [
       "offset_timestamps",

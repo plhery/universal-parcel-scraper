@@ -80,18 +80,18 @@ describe('JTHQ tracking lookup', () => {
     expect(result.events!.find(({ description }) => description === 'Customs clearance in progress')).toMatchObject({ time: '2026-11-22T09:00:00+08:00' });
   });
 
-  it('reads the line to the United States, delivered by USPS, without postcodes', () => {
+  it('reads the line to the United States, delivered by USPS, its places with their postcodes', () => {
     const result = parseJthq(fixture('usps'), US);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered, In/At Mailbox',
       last_update: '2026-11-20T16:14:47-05:00', destination_country: 'US', delivery_carrier: 'usps',
       // The routing barcode without the recipient's ZIP code.
       delivery_tracking_number: '9214490424563600907159' });
     expect(result.events).toHaveLength(29);
-    expect(result.events![0]).toMatchObject({ location: 'US KY RUSSELL', stage: 'delivered' });
+    expect(result.events![0]).toMatchObject({ location: 'US KY RUSSELL, 00000', stage: 'delivered' });
     expect(result.events!.filter(({ description }) => description?.startsWith('Out for Delivery')).map(({ stage, stage_source }) => [stage, stage_source]))
       .toEqual(Array(3).fill(['out_for_delivery', 'carrier_map']));
     expect(result.events!.at(-1)).toMatchObject({ time: '2026-11-03T15:23:09+08:00', stage: 'registered' });
-    expect(JSON.stringify(result)).not.toMatch(/41169|25704|11434|XM25PJH107137/);
+    expect(JSON.stringify(result)).not.toMatch(/41169|XM25PJH107137/);
   });
 
   it('names a delivering carrier only for a number it would claim on that line', () => {
@@ -107,6 +107,16 @@ describe('JTHQ tracking lookup', () => {
     for (const onward of ['', IN_TRANSIT, 'https://example.invalid/x']) {
       expect(partner(onward), onward).not.toHaveProperty('delivery_tracking_number');
     }
+  });
+
+  it('names who took a delivered parcel, and nobody for one on its way', () => {
+    const signed = (words: string) => parseJthq(changed((r) => {
+      Object.assign(r.data[0]!, { signatory_name: 'SAMPLE RECIPIENT' });
+      Object.assign(r.data[0]!.details[0]!, { track_description: words, track_description_en: words, track_code: '' });
+      r.data[0]!.details.length = 1;
+    }), IN_TRANSIT);
+    expect(signed('Delivered')).toMatchObject({ current_stage: 'delivered', signed_by: 'SAMPLE RECIPIENT' });
+    expect(signed('Out for Delivery')).not.toHaveProperty('signed_by');
   });
 
   it('reads the unknown answer as not found and anything else as a failure, never as not found', async () => {

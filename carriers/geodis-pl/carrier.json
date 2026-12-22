@@ -64,16 +64,16 @@
       "delivered_at",
       "destination_country",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "remarks",
+      "postcodes"
     ],
     "discarded": [
       "origin_country",
       "depot_code",
       "departure_date",
       "service_type",
-      "parcel_count",
-      "postcodes",
-      "remarks"
+      "parcel_count"
     ],
     "unavailable": [
       "eta",

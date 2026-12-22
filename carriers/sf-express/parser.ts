@@ -115,6 +115,18 @@ function withoutAddresses(text: string): string {
   });
 }
 
+// Where a parcel waits for its recipient: the Hive Box locker a remark names (125), "… to HIVE BOXPlease pick up your
+// shipment at 【<locker>】 with the pickup code.", or the partner store (657), "… handed over to SF CVS (<store>).".
+const PICKUP_SITES: ReadonlyMap<string, RegExp> = new Map([
+  ['125', /\bpick up your shipment at\s*【([^【】]*\p{L}[^【】]*)】/iu],
+  ['657', /\bSF CVS\s*[(（]\s*([^()（）]*\p{L}[^()（）]*?)\s*[)）]/iu],
+]);
+/** The locker or store a waiting parcel's remark names, its address on the next line when the remark gives one. */
+function pickupSite(remark: string, code: string): string | undefined {
+  const site = PICKUP_SITES.get(code)?.exec(remark)?.[1];
+  return site?.split(ADDRESS).map((part) => clean(part, 200)).filter(Boolean).join('\n');
+}
+
 // A courier's remark names them and gives their number: "… is being delivered by <name> (contact
 // number: <number>. Please answer the call …)". The remark keeps both; its place is read without them.
 const CONTACT = /\s*[（(]\s*(?:contact (?:number|phone)|联系电话|聯繫電話)\s*[:：].*$/isu;
@@ -195,7 +207,7 @@ export function parse(payload: unknown, trackingNumber: string, readAt = Date.no
   if (!Array.isArray(shipment.routes) || !shipment.routes.length || shipment.routes.length > 500) {
     throw new SchemaError(PROVIDER, 'SF Express returned incomplete tracking history');
   }
-  const scans: { local: string; time: string; status: ClassifiedStatus | undefined; event: CarrierEvent; signer?: string }[] = [];
+  const scans: { local: string; time: string; status: ClassifiedStatus | undefined; event: CarrierEvent; signer?: string; point?: string }[] = [];
   const seen = new Set<string>();
   for (const raw of shipment.routes) {
     if (!isRecord(raw)) throw new SchemaError(PROVIDER, 'SF Express returned an invalid scan');
@@ -220,8 +232,9 @@ export function parse(payload: unknown, trackingNumber: string, readAt = Date.no
       ...(status ? { stage: status.stage } : {}),
       ...(code === TIMED_POSITION_CODE ? { timed_position: true as const } : {}),
     };
+    const point = status?.stage === 'ready_for_pickup' ? pickupSite(remark, code) : undefined;
     const key = JSON.stringify([local, event.description, code, reason]);
-    if (!seen.has(key)) { scans.push({ local, time, status, event, ...(signer ? { signer } : {}) }); seen.add(key); }
+    if (!seen.has(key)) { scans.push({ local, time, status, event, ...(signer ? { signer } : {}), ...(point ? { point } : {}) }); seen.add(key); }
   }
   if (!scans.length) throw new SchemaError(PROVIDER, 'SF Express returned no historical scans');
   // The official frontend orders by these same wall clocks, which share one zone.
@@ -245,9 +258,12 @@ export function parse(payload: unknown, trackingNumber: string, readAt = Date.no
   const service = clean(shipment.productCode, 32) ? clean(shipment.productName, 80) : '';
   // A delivered parcel's newest delivery scan dates its delivery.
   const delivery = status?.status === 'delivered' ? scans.find((scan) => scan.status?.status === 'delivered') : undefined;
+  // The locker or store where the parcel waits or was collected.
+  const point = status?.stage === 'ready_for_pickup' || delivery ? scans.find((scan) => scan.point)?.point : undefined;
   return { status: status?.status ?? 'unknown', ...(status ? { current_stage: status.stage } : {}),
     last_status_text: status?.status === 'delivered' ? delivery?.event.description ?? 'Delivered' : summaryText ?? latest.event.description,
     last_update: latest.time, ...(delivery ? { delivered_at: delivery.time } : {}), ...(delivery?.signer ? { signed_by: delivery.signer } : {}),
+    ...(point ? { pickup_point: point } : {}),
     ...(status?.status === 'delivered' || status?.stage === 'returned' ? { expected_delivery: null } : deliveryEstimate(shipment, readAt)),
     ...(service ? { service_name: service } : {}),
     events: scans.slice(0, MAX_EVENTS).map((scan) => scan.event),

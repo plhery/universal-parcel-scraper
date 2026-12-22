@@ -12,8 +12,8 @@ with the reason `portal_not_found`: the service shows nothing under the identifi
 Dates stay as days without invented times or offsets. A scan's stage comes from its
 category; the categories that cover several steps, such as the delivering courier's "arrived in the
 destination country", are read by the scan's words. Each scan names its office and town before
-its words, and the adapter drops an empty one rather than keep a bare comma and dash. Repeated scans count once;
-sender, recipient, address and payment fields are discarded. Registered-item tracking
+its words, and the adapter drops an empty one rather than keep a bare comma and dash. Repeated scans count once.
+The item's delivery address is the `receiver_address`; the sender and the payment fields are discarded. Registered-item tracking
 covers the carrier's domestic leg, so enabled providers can supplement its history.
 
 ## Numbers

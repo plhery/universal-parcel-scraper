@@ -37,7 +37,7 @@ carrier for delivery abroad. Tracked through the lookup its tracking page makes.
   `Package is out for delivery.En Route`. The sentence stages the scan: the shared rules read
   some of those endings as another stage. A clause naming who signed for or took the parcel
   stays in the wording but does not stage it, and the name after "Signed by", "received by" or
-  "Teslim alan" in a delivery scan is `signed_by`. Wording loses phone numbers.
+  "Teslim alan" in a delivery scan is `signed_by`. A phone number stays in the wording too.
 - A partner can also give its own Spanish scans alone, without a sentence: its planned and made
   pickups and its branches' receipts, read by their opening words.
 - The tracker's status (`status_description`, else `realCarrierStatusDescription`) decides a

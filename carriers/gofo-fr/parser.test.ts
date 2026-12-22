@@ -12,10 +12,10 @@ import { gofoPlace, normalizeGofoFranceNumber, parseGofoFrance, regionalGofoRequ
 import { gofoFranceStage } from './status.js';
 
 const cases = [
-  { region: 'fr', number: 'GFFR00000000000019', parse: parseGofoFrance, normalize: normalizeGofoFranceNumber, stage: gofoFranceStage, delivery: 'Livré', count: 7 },
-  { region: 'it', number: 'GFIT00000000000019', parse: parseGofoItaly, normalize: normalizeGofoItalyNumber, stage: gofoItalyStage, delivery: 'Consegnato', count: 10 },
-  { region: 'nl', number: 'GFNL00000000000019', parse: parseGofoNetherlands, normalize: normalizeGofoNetherlandsNumber, stage: gofoNetherlandsStage, delivery: 'Bezorgd', count: 9 },
-  { region: 'es', number: 'GFES00000000000019', parse: parseGofoSpain, normalize: normalizeGofoSpainNumber, stage: gofoSpainStage, delivery: 'Entregado', count: 10 },
+  { region: 'fr', number: 'GFFR00000000000019', parse: parseGofoFrance, normalize: normalizeGofoFranceNumber, stage: gofoFranceStage, delivery: 'Livré', left: 'Livré En boîte aux lettres', count: 7 },
+  { region: 'it', number: 'GFIT00000000000019', parse: parseGofoItaly, normalize: normalizeGofoItalyNumber, stage: gofoItalyStage, delivery: 'Consegnato', left: 'Consegnato da Consegnato al destinatario, Numero civico: PRIVATE', count: 10 },
+  { region: 'nl', number: 'GFNL00000000000019', parse: parseGofoNetherlands, normalize: normalizeGofoNetherlandsNumber, stage: gofoNetherlandsStage, delivery: 'Bezorgd', left: 'Bezorgd op het bezorgadres, Deurnummer: PRIVATE', count: 9 },
+  { region: 'es', number: 'GFES00000000000019', parse: parseGofoSpain, normalize: normalizeGofoSpainNumber, stage: gofoSpainStage, delivery: 'Entregado', left: 'Entregado por En persona, Número de puerta: PRIVATE', count: 10 },
 ];
 const fixture = (region: string) => JSON.parse(readFileSync(new URL(`../gofo-${region}/fixtures/delivered.json`, import.meta.url), 'utf8'));
 const item = (value: ReturnType<typeof fixture>) => value.data[0];
@@ -46,15 +46,15 @@ describe('GOFO France acceptance', () => {
   });
 });
 
-describe.each(cases)('GOFO $region identity and history', ({ region, number, parse, normalize, stage, delivery, count }) => {
+describe.each(cases)('GOFO $region identity and history', ({ region, number, parse, normalize, stage, delivery, left, count }) => {
   it('binds the whole national parcel and keeps explicit instants, service and code evidence', () => {
     const result = normalizeCarrierResult(parse(fixture(region), number));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       destination_country: region.toUpperCase(), canonical_tracking_number: number, service_name: 'GOFO Parcel',
       expected_delivery: null, delivered_at: region === 'fr' ? '2026-01-04T12:00:00+01:00' : '2026-01-05T12:00:00+01:00' });
     expect(result.events).toHaveLength(count);
-    expect(result.events?.[0]).toMatchObject({ description: delivery, provider_code: '205', stage_source: 'carrier_map' });
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|weight|proof|pin|civico|deurnummer|puerta|reference/i);
+    expect(result.events?.[0]).toMatchObject({ description: left, provider_code: '205', stage: 'delivered', stage_source: 'carrier_map' });
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE (?:SUPPORT|REFERENCE|SIGNATURE|PROOF|NOTICE)|weight|proof|\bpin\b|reference/i);
   });
 
   it("keeps GOFO's expected delivery date until the parcel is delivered or returned, as a date", () => {
@@ -160,7 +160,7 @@ describe.each(cases)('GOFO $region identity and history', ({ region, number, par
     const value = fixture(region);
     item(value).trackEventList.unshift({ ...item(value).trackEventList[0], processCode: '999', mainContent: 'Awaiting review' }); bind(value);
     expect(parse(value, number)).toMatchObject({ status: 'unknown', last_status_text: 'Awaiting review' });
-    expect(parse(value, number).events?.[1]?.description).toBe(delivery);
+    expect(parse(value, number).events?.[1]?.description).toBe(left);
     item(value).trackEventList.push(item(value).trackEventList[0]); bind(value);
     expect(parse(value, number).events).toHaveLength(count + 1);
     for (let i = 0; i < 105; i++) item(value).trackEventList.push({ ...item(value).trackEventList[0], processLocation: `Example ${i}` }); bind(value);

@@ -65,10 +65,14 @@ function estimateOf(row: Record<string, unknown>): string | null {
   return null;
 }
 
-/** The office or locker a scan names through its office-map link: its name only, never its address. */
+/** The office or locker a scan names through its office-map link: its name, then its address from the note after it. */
 function officeOf(row: Record<string, unknown>): string {
-  const office = comments(row).find(comment => /^https:\/\/services\.speedy\.bg\/officesmap/i.test(clean(comment.url, 300)));
-  return office ? clean(office.text, 160) : '';
+  const notes = comments(row);
+  const at = notes.findIndex(comment => /^https:\/\/services\.speedy\.bg\/officesmap/i.test(clean(comment.url, 300)));
+  const name = at >= 0 ? clean(notes[at]!.text, 160) : '';
+  const next = notes[at + 1];
+  const address = name && next && !clean(next.url, 300) ? clean(next.text, 200) : '';
+  return [name, address].filter(Boolean).join('\n');
 }
 
 /** Who took the parcel, as a delivery scan's "received from: …" note names them, masked as Speedy shows them. */

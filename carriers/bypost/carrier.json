@@ -61,13 +61,13 @@
       "weight",
       "pickup_point",
       "destination",
-      "signatory"
+      "signatory",
+      "postcodes"
     ],
     "discarded": [
       "origin",
       "dimensions",
-      "proof_of_delivery",
-      "postcodes"
+      "proof_of_delivery"
     ],
     "unavailable": [
       "eta",

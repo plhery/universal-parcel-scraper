@@ -77,36 +77,43 @@ function clockOf(value: unknown, country: string | null): Clock | null {
   return local ? { order: local.timestamp, time: local.iso } : { order: labeled.timestamp, localTime: wall };
 }
 
+// The rows that happen at the recipient's door: the round, a failed visit and the delivery.
+const AT_THE_DOOR: ReadonlySet<string> = new Set(['TRANSFERRED_FOR_DELIVERY_COURIER', 'TRANSFERRED_FOR_DELIVERY_POSTMAN',
+  'DELIVERY_UNSUCCESSFUL_DELIVERY', 'DELIVERY_DELIVERED']);
+
 interface Place {
   readonly location?: string;
-  /** A parcel locker or post office: its name, then its town on the next line. */
+  /** A parcel locker or post office: its name, then its address on the next line. */
   readonly point?: string;
+  /** A street address that is neither: the recipient's door, or the sender's. */
+  readonly door?: string;
 }
 
 /**
- * A row's place: a town, a sorting centre or a country, or a parcel locker or
- * post office with its street, town and postcode. The street and postcode are
- * left out, and so is any other place with several parts, which could be a
- * door address.
+ * A row's place: a town, a sorting centre or a country, a parcel locker or
+ * post office with its street, town and postcode, or a door address. A locker
+ * or office is placed by its name, town and postcode; its street goes with its
+ * address as a pickup point.
  */
 function placeOf(value: unknown, country: string | null): Place {
   const parts = clean(value, 300).split(',').map(part => part.trim()).filter(Boolean);
-  if (parts.length > 1 && POSTCODE.test(parts.at(-1)!)) parts.pop();
+  const postcode = parts.length > 1 && POSTCODE.test(parts.at(-1)!) ? parts.pop()! : '';
   if (!parts.length) return {};
   const [first] = parts as [string, ...string[]];
+  const joined = (...named: string[]) => [...named, postcode].filter(Boolean).join(', ');
   if (parts.length === 1) {
     if (SELF_SERVICE.test(first)) return {};
-    if (POINT.test(first)) return { location: first, point: first };
-    if (/\d/.test(first)) return {};
+    if (POINT.test(first)) return { location: joined(first), point: [first, postcode].filter(Boolean).join('\n') };
+    if (/\d/.test(first)) return { door: joined(first) };
     // A row from abroad names its country in Lithuanian.
-    if (country && country !== HOME && LITHUANIAN_REGIONS.of(country) === first) return { location: ENGLISH_REGIONS.of(country) ?? first };
-    return { location: first };
+    if (country && country !== HOME && LITHUANIAN_REGIONS.of(country) === first) return { location: joined(ENGLISH_REGIONS.of(country) ?? first) };
+    return { location: joined(first) };
   }
-  if (!POINT.test(first)) return {};
+  if (!POINT.test(first)) return { door: joined(...parts) };
   const town = parts.at(-1)!;
-  const name = parts.slice(0, parts.length > 2 ? -2 : 1).join(', ');
-  if (/\d/.test(town)) return { location: name, point: name };
-  return { location: `${name}, ${town}`, point: `${name}\n${town}` };
+  const named = parts.length > 2 ? parts.length - 2 : 1;
+  const name = parts.slice(0, named).join(', ');
+  return { location: /\d/.test(town) ? joined(name) : joined(name, town), point: `${name}\n${joined(...parts.slice(named))}` };
 }
 
 interface Row {
@@ -175,11 +182,17 @@ export function parseLietuvosPastas(payload: unknown, rawNumber: string): Carrie
   scans.sort((left, right) => right.row.clock.order - left.row.clock.order || right.row.index - left.row.index);
 
   // Oldest first: a notice keeps the stage of the row before it, and a
-  // delivery after the parcel was sent back reaches the sender.
+  // delivery after the parcel was sent back reaches the sender. So a door
+  // address is the recipient's only on a round before that.
   let returning = false;
   let previous: Stage | undefined;
+  let address = '';
   for (const { event, row } of [...scans].reverse()) {
     if (RETURN_STARTS.has(row.code)) returning = true;
+    if (row.place.door && !returning && AT_THE_DOOR.has(row.code)) {
+      event.location = row.place.door;
+      address = row.place.door;
+    }
     if (isLietuvosPastasNotice(row.code)) {
       if (previous) Object.assign(event, { stage: previous, stage_source: 'none' });
       continue;
@@ -218,6 +231,7 @@ export function parseLietuvosPastas(payload: unknown, rawNumber: string): Carrie
     expected_delivery: null,
     ...(stage === 'delivered' && decider.event.time ? { delivered_at: decider.event.time } : {}),
     ...(point ? { pickup_point: point } : {}),
+    ...(address ? { receiver_address: address } : {}),
     ...(destination ? { destination_country: destination } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

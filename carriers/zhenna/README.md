@@ -33,7 +33,8 @@ numbers of ZN and twelve digits.
 - GOFO's support line, its phone and email after some rows, is dropped.
 - The record gives no channel number for GOFO, so there is no hand-off. A channel number, if one
   comes, is shown as the delivering network's without naming it.
-- The merchant's order reference, the signatory field and the proof-of-delivery link are not read.
+- Who signed is `signed_by` once the parcel is delivered. The merchant's order reference and the
+  proof-of-delivery link are not read.
 
 ## Limitations
 

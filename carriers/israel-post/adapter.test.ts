@@ -39,7 +39,8 @@ describe('Israel Post guest tracking', () => {
       ['2026-03-12', '5', 'delivered'], ['2026-03-12', '3', 'in_transit'], ['2026-03-10', '23', 'accepted'],
     ]);
     expect(result.events!.every(e => e.time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC|payment|SenderName|DeliveryAddress/);
+    expect(result.receiver_address).toBe('SYNTHETIC ADDRESS');
+    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC (?!ADDRESS)|payment|SenderName|DeliveryAddress/);
     expect(result.delivered_at).toBeUndefined();
   });
 

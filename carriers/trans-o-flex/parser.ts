@@ -3,7 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { calendarDay, isoTime } from '../../core/time/index.js';
+import { calendarDay, countryCode, isoTime } from '../../core/time/index.js';
 import { clean, cleanScalar, textFromHtml } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { isTransOFlexDelivery, transOFlexProgress, transOFlexStage } from './status.js';
@@ -126,6 +126,18 @@ function expectedDay(window: unknown): string | null {
   return day ? calendarDay(Number(day[3]), Number(day[2]), Number(day[1])) : null;
 }
 
+/** The recipient's block: its name, and the street and house number above the postcode and town. */
+function recipientOf(shipment: Record<string, unknown>): Pick<CarrierResult, 'receiver_name' | 'receiver_address' | 'destination_country'> {
+  const receiver = isRecord(shipment.receiver) ? shipment.receiver : {};
+  const address = isRecord(receiver.address) ? receiver.address : {};
+  const line = (...parts: unknown[]) => parts.map((part) => cleanScalar(part, 100)).filter(Boolean).join(' ');
+  const name = clean(receiver.name123, 120);
+  const lines = [line(address.street, address.houseNumber), line(address.postalcode, address.city)].filter(Boolean).join('\n');
+  const country = countryCode(clean(address.country, 60));
+  return { ...(name ? { receiver_name: name } : {}), ...(lines ? { receiver_address: lines } : {}),
+    ...(country ? { destination_country: country } : {}) };
+}
+
 /** The one shipment the reply holds for the number: alone, or the only one of several naming it. */
 function shipmentFor(list: unknown[], number: string): Record<string, unknown> {
   if (list.length > MAX_SHIPMENTS) throw new SchemaError(PROVIDER, 'trans-o-flex returned too many shipments');
@@ -144,7 +156,7 @@ function shipmentFor(list: unknown[], number: string): Record<string, unknown> {
  * The reply of `GET insight.tof.de/tracking/v2/shipments` for one number, delivery postcode and
  * house number: `{ shipments: [...] }`. The tracker shows a lone shipment, lets the visitor pick one
  * of several, and alerts for none. A shipment's `progress.code` is one of the tracker's five steps,
- * and `eventList.list` its scans, newest first. Nothing about the recipient is read.
+ * and `eventList.list` its scans, newest first.
  */
 export function parseTransOFlex(payload: unknown, raw: string): CarrierResult {
   const number = normalizeTransOFlexNumber(raw);
@@ -194,6 +206,7 @@ export function parseTransOFlex(payload: unknown, raw: string): CarrierResult {
     ...(newest?.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: expected,
     ...(delivery ? { delivered_at: delivery.time } : {}),
+    ...recipientOf(shipment),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

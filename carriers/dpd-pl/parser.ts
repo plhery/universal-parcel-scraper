@@ -47,10 +47,33 @@ export function validateDpdPlBootstrap(html: string): void {
 
 const text = (value: string | undefined, max = 200) => clean(value, max);
 
-/** The first line of a description: the scan's wording, without the recipient, pickup point or links after it. */
-function wordingOf(html: string): string {
+// The name on the line under a delivery, in English and in Polish.
+const TAKEN_BY = /^(?:Recipient|Odbiorca)\s*:\s*(.+)$/i;
+
+interface Described {
+  /** The first line up to a colon: the words the map stages. */
+  wording: string;
+  /** The first line whole. */
+  line: string;
+  /** Who took the parcel, from the line under a delivery. */
+  takenBy: string;
+  /** The pickup point the lines below link to: its name, then the address the link's title holds. */
+  point: string;
+}
+
+/** A description's first line, the scan's own words, and what the lines below it name. */
+function described(html: string): Described {
   const first = html.split(/<br\b[^>]*>/i, 1)[0]!;
-  return text(load(first, null, false).root().text()).replace(/\s*:.*$/, '');
+  const line = text(load(first, null, false).root().text());
+  const below = load(html.slice(first.length), null, false);
+  const link = below('a[title]').first();
+  const name = text(link.text(), 120);
+  const address = text(link.attr('title'), 200);
+  return {
+    wording: line.replace(/\s*:.*$/, ''), line: /[<>@]/.test(line) ? line.replace(/\s*:.*$/, '') : line,
+    takenBy: TAKEN_BY.exec(text(below.root().text()))?.[1] ?? '',
+    point: name ? [name, address === name ? '' : address].filter(Boolean).join('\n') : '',
+  };
 }
 
 /** The stages a scan after the return started shows as the return under way. */
@@ -101,14 +124,14 @@ export function parseDpdPl(html: string, raw: string): CarrierResult {
   const rows = table.find('tbody > tr');
   if (!rows.length) throw new IndeterminateError(PROVIDER, 'DPD Poland returned empty parcel history');
   if (rows.length > 500) throw new SchemaError(PROVIDER, 'DPD Poland returned too many scans');
-  const scans: { wording: string; event: CarrierEvent }[] = [];
+  const scans: { wording: string; takenBy: string; point: string; event: CarrierEvent }[] = [];
   const seen = new Set<string>();
   for (const row of rows.toArray()) {
     const cells = $(row).children('td');
     if (cells.length !== 4) throw new SchemaError(PROVIDER, 'DPD Poland history columns changed');
     const day = text(cells.eq(0).text(), 16);
     const time = text(cells.eq(1).text(), 16);
-    const wording = wordingOf(cells.eq(2).html() ?? '');
+    const { wording, line, takenBy, point } = described(cells.eq(2).html() ?? '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^\d{2}:\d{2}:\d{2}$/.test(time)) {
       throw new SchemaError(PROVIDER, 'DPD Poland returned an invalid scan');
     }
@@ -121,12 +144,12 @@ export function parseDpdPl(html: string, raw: string): CarrierResult {
     if (!clock) throw new SchemaError(PROVIDER, 'DPD Poland returned an invalid scan time');
     const event: CarrierEvent = {
       ...(polish ? { time: clock.iso } : { local_time: clock.iso.slice(0, 19), provider_time_text: `${day} ${time}` }),
-      description: wording,
+      description: line,
     };
     const identity = JSON.stringify(event);
     if (seen.has(identity)) continue;
     seen.add(identity);
-    scans.push({ wording, event });
+    scans.push({ wording, takenBy, point, event });
   }
   // Oldest first: a collection accepts the parcel unless an earlier scan
   // already moved it, and a notice keeps the stage of the scan before it.
@@ -154,11 +177,16 @@ export function parseDpdPl(html: string, raw: string): CarrierResult {
   if (!decider) throw new IndeterminateError(PROVIDER, 'DPD Poland returned no parcel scans');
   const stage = decider.stage as Stage | undefined;
   const latest = events[0]!;
+  // The delivery names who took the parcel; the scan that put it at a pickup point links to the point.
+  const signer = stage === 'delivered' ? scans.find(scan => scan.event === decider)?.takenBy : '';
+  const point = stage === 'ready_for_pickup' || stage === 'delivered'
+    ? scans.find(scan => scan.event.stage === 'ready_for_pickup' && scan.event.stage_source === 'carrier_map')?.point : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage } : {}),
     last_status_text: decider.description ?? null, last_update: latest.time ?? null,
     ...(latest.time ? {} : { last_update_local: latest.local_time }),
     ...(stage === 'delivered' && decider.time ? { delivered_at: decider.time } : {}),
+    ...(signer ? { signed_by: signer } : {}), ...(point ? { pickup_point: point } : {}),
     events: events.slice(0, 100),
   };
 }

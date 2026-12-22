@@ -62,9 +62,9 @@ sent within Brazil. Tracked through the lookups its two tracking pages make.
 - Anjun Express spells its codes apart (`statusCode`, as `transfer_in_storage`); the same map
   reads them. It tags every row of a parcel from abroad `CROSS_BORDER`, which its page does not
   show. Its `collected` is the collection from the sender, the first scan of a parcel sent
-  within Brazil. Its place is kept only as the town and state it gives (`Town / UF`); the note it
+  within Brazil. Its place is kept as the town and state it gives (`Town / UF`); the note it
   shows under a collection, its sites, couriers, coordinates and photos are not read. A
-  collection names the sender's street before the town and state: that place is not kept.
+  collection names the sender's street before the town and state: the street is not kept.
 - The `stateCode` stages each scan. The tracker spells codes with stray spaces and mixed case,
   as `LM _has _collected`, so the map reads them in lower case without spaces. A code the map
   does not know falls to the shared wording rules. The codes the page's script sorts parcels by
@@ -72,10 +72,11 @@ sent within Brazil. Tracked through the lookups its two tracking pages make.
 - Scan lines come in English for the legs in China and in Portuguese for those in Brazil. A
   failed delivery's reason (`extraData.problemType`) and the detail the page shows beside a line
   (`extraData.statusDetail`) follow the line. So does the note the page shows under it, without
-  phone numbers or e-mail addresses. A delivery's note is dropped, as it can name who took the
-  parcel.
-- The recipient's street, number and district, which the page shows beside some lines, are not
-  kept, nor are coordinates, facility addresses, the courier's name or the proof-of-delivery file.
+  e-mail addresses or the sentences that send to customer service ("Dúvidas: …"). A delivery's
+  note that says who took the parcel ("Recebido por …") also gives `signed_by`.
+- The recipient's street, number and district (`extraData.logradouro`, `numero`, `bairro`), which
+  the page shows beside some lines, are `receiver_address`. Coordinates, facility addresses, the
+  courier's name (`operateUserName`) and the proof-of-delivery file are not read.
 - The page shows the destination's country code from `extra.countryCode` when the reply has one;
   the adapter keeps it as the destination country. Anjun Express carries parcels within Brazil,
   so its answers have Brazil as their destination, and a scan without a place takes a Brazilian clock.

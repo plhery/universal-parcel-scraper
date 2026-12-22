@@ -15,6 +15,12 @@ describe('Nova Poshta summary parser', () => {
       delivered_at: '2026-01-03T12:00:00+02:00', last_update: '2026-01-03T12:00:00+02:00', events: [] });
     expect(JSON.stringify(result)).not.toContain('PRIVATE-SYNTHETIC');
   });
+  it('names the recipient’s branch while the parcel waits there', () => {
+    const value = fixture(); value.data[0].StatusCode = '7'; value.data[0].Status = 'Прибув на відділення';
+    expect(parseNovaPoshta(value, NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup',
+      pickup_point: 'Відділення №2, Зразкове місто, вул. Прикладна, 2' });
+    expect(parseNovaPoshta(fixture(), NUMBER)).not.toHaveProperty('pickup_point');
+  });
   it('does not date transit from booking or metadata refresh', () => {
     const value = fixture(); value.data[0].StatusCode = '5'; value.data[0].Status = 'In transit';
     expect(parseNovaPoshta(value, NUMBER)).toMatchObject({ status: 'in_transit', last_update: null, events: [] });

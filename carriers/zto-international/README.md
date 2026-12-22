@@ -39,11 +39,13 @@ Tracked through the lookup its mobile tracking page makes.
   has an arrival's English words ("Arrival at inward office of exchange.") but its Chinese line
   says 派件中 and its copy falls at the second of the carrier's out-for-delivery scan: the round.
 - A scan's description is its English line without the place in brackets that opens it; a
-  scan without English keeps its Chinese line. Both lose the clauses naming a courier, scanner,
-  picker, signer, operator, collection point, bag or phone. The place is the station a delivery
+  scan without English keeps its Chinese line. Both keep the people and phones they name and lose
+  bag numbers and staff given by a number alone; the stage is read without any of them. A round
+  whose English line names no courier gives the Chinese line's courier and phone in brackets. The place is the station a delivery
   was signed at, else the first bracket of the Chinese line: a station, warehouse, city or
   country.
-- The signer a delivery's Chinese line names in brackets (`签收人[…]`) becomes `signed_by`.
+- The signer a delivery's Chinese line names in brackets (`签收人[…]`) becomes `signed_by`, and the
+  station or locker that took the parcel in (`已被[…]代收`) `pickup_point`.
 - Code 16's English line says Delivered, but its Chinese line has a parcel station or someone
   else taking the parcel in for the recipient, and the collection follows as code 15. The
   adapter words it "Received on the recipient's behalf" and stages it ready for pickup.

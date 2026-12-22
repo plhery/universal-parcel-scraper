@@ -9,7 +9,8 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 export function aramexStageMap(headings: Readonly<Record<string, Stage>>, groups: readonly (readonly [Stage, readonly string[]])[]) {
   const codes: ReadonlyMap<string, Stage> = new Map(groups.flatMap(([stage, list]) => list.map((code) => [code, stage] as const)));
   const mapped = (code: string, heading: string): Stage | undefined => {
-    const key = normalizeStatusWording(heading);
+    // The note a delivery carries follows the heading in brackets.
+    const key = normalizeStatusWording(heading).replace(/ \(.*\)$/, '');
     return (Object.hasOwn(headings, key) ? headings[key] : undefined) ?? codes.get(code);
   };
   const stage = (code: string, heading: string): ClassifiedWording | null => {

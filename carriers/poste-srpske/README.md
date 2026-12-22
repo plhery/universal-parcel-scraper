@@ -20,7 +20,7 @@ express items at home and abroad.
   page shows the domestic row and notes the international one beside it; the note is not read.
 - The adapter reads the wordings the page has shown into their stages (`statuses.json`) and others by the
   shared wording rules. Each row keeps its event code in `provider_code`.
-- The office's postcode is dropped from the place, and so is the UPU code of an office of exchange.
+- The office's postcode ends the place; the UPU code of an office of exchange is dropped.
 - An item nothing is known about comes back with HTTP 502 and two notices: the international service has no
   data, and no events are available. That page alone is not found; any other 502 is an outage, and another
   notice is inconclusive.

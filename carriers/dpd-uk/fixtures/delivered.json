@@ -8,7 +8,7 @@
       "parcelCode": "15500000000001*10000",
       "trackingStatusCurrent": "Your parcel has been delivered at 08:15 on Tue 6 January 2026",
       "parcelStatusHtml": "PRIVATE-SYNTHETIC markup",
-      "consumer": { "name": "PRIVATE-SYNTHETIC", "address": "PRIVATE-SYNTHETIC", "postcode": "PRIVATE-SYNTHETIC" },
+      "consumer": { "name": "Jane Example", "address": "1 Example Street, Example Town", "postcode": "ZZ9 9ZZ" },
       "partnerRef": [{ "carrierRef": "PRIVATE-SYNTHETIC", "carrierURL": "https://example.invalid/PRIVATE-SYNTHETIC" }],
       "shipperDetails": { "accountNumber": "PRIVATE-SYNTHETIC", "customerDisplayName": "Example Merchant", "customerDisplayShortName": "ExampleMerchant", "organisation": "Example Merchant Ltd" },
       "shipmentDate": "2026-01-05"

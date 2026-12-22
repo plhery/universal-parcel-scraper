@@ -52,11 +52,11 @@
       "location",
       "eta",
       "delivered_at",
-      "service_name"
+      "service_name",
+      "office_postcode"
     ],
     "discarded": [
       "event_details",
-      "office_postcode",
       "office_contact_details",
       "size_class",
       "delivery_office",

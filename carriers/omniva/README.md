@@ -44,14 +44,15 @@ sending post (`TRT_SHIPMENT_EDH`), a moment after its own scan, without a site a
 post office. Within minutes of Omniva's own scan of the site it repeats that scan and is dropped,
 so the item reads as waiting at the parcel machine. Alone, it is kept.
 
-A scan's site is kept by its English name, else its own, only when it is one of Omniva's or its
-partners' sites, such as a parcel machine, post office or terminal. Sender and recipient
-addresses at scans, postcodes, internal workstation codes and the event parameters, such as
-notification channels and failure reasons, are dropped. The street and postcode a courier item
-is delivered to, its chosen delivery location, are read as the recipient's address. The pickup
-point is the parcel machine or post office an item waits at, or was collected from, else the
-recipient's chosen one while it waits. A reply without scans is read from the item's state as a
-summary.
+A scan's site is kept by its English name, else its own, with its postcode, when it is one of
+Omniva's or its partners' sites, such as a parcel machine, post office or terminal. A failed
+delivery keeps its reason in brackets, from the reason code among the event's parameters. The
+sender's address at a scan, internal workstation codes and the other parameters, such as the
+notification channel, are not read. The street and postcode a courier item is delivered to, its
+chosen delivery location or else the address of the courier's visit, are read as the recipient's
+address. The pickup point is the parcel machine or post office an item waits at, or was collected
+from, else the recipient's chosen one while it waits. A reply without scans is read from the item's
+state as a summary.
 
 ## Limitations
 

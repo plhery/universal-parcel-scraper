@@ -61,13 +61,13 @@
       "history",
       "location",
       "origin_country",
-      "destination_country"
+      "destination_country",
+      "recipient_address"
     ],
     "discarded": [
       "delivery_partner",
       "delivery_tracking_number",
-      "delivery_photos",
-      "recipient_address"
+      "delivery_photos"
     ],
     "unavailable": []
   },

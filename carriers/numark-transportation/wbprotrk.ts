@@ -52,8 +52,12 @@ const DAY = /^(\d{4})(\d{2})(\d{2})$/;
 const CLOCK = /^([01]?\d|2[0-3])([0-5]\d)$/;
 // A terminal, by its town: "VERNON", or "CARSON, CA." with its state.
 const TERMINAL = /^[A-Z][A-Z ,.'/-]{0,39}$/i;
-// The consignee's town line, "SAN CARLOS, CA 94070-0000": its town and state.
-const TOWN = /^([A-Z][A-Z .'-]{0,39}),\s*([A-Z]{2})(?:\s+\d{5}(?:-\d{4})?)?$/i;
+// The consignee's town line, "SAN CARLOS, CA 94070-0000": its town, state and ZIP code, "-0000" for one without its last four digits.
+const TOWN = /^([A-Z][A-Z .'-]{0,39}),\s*([A-Z]{2})(?:\s+(\d{5}(?:-\d{4})?))?$/i;
+// The status whose signature is a person's: the other rows give a manifest number there.
+const DELIVERY = /^DELIVERED\b/i;
+// Who signed: "J.SAMPLE". A number is a manifest's, and a dash or "N/A" is nobody.
+const SIGNER = /^(?=.*\p{L}.*\p{L})(?!N\/?A$|NONE$|SIGNED$)[\p{L} .,'&/-]{2,60}$/iu;
 const COLUMNS = ['Status', 'Date', 'In', 'Out', 'Origin Term', 'Destination Term'] as const;
 const MAX_ROWS = 200;
 
@@ -118,20 +122,26 @@ export async function fetchWbprotrk(tenant: WbprotrkTenant, pro: string, options
 
 const cellsOf = ($: CheerioAPI, row: Element) => $(row).children('td').toArray().map((cell) => clean($(cell).text(), 120));
 
-/** The consignee's town and state, without its name or postcode, when the page gives them as expected. */
-function consigneeTown($: CheerioAPI): string | undefined {
+/** The consignee's name and its town line, when the page gives them as expected. */
+function consigneeOf($: CheerioAPI): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
   const label = $('b').filter((_, element) => clean($(element).text(), 40) === 'Consignee');
-  if (label.length !== 1) return undefined;
-  // The label's table, then the name's, then the town line's.
-  const line = clean(label.closest('table').nextAll('table').eq(1).text(), 120);
-  const town = TOWN.exec(line);
-  return town ? `${town[1]}, ${town[2]}` : undefined;
+  if (label.length !== 1) return {};
+  // The label's table, then the name's beside the P.O. number, then the town line's.
+  const tables = label.closest('table').nextAll('table');
+  const town = TOWN.exec(clean(tables.eq(1).text(), 120));
+  if (!town) return {};
+  const name = clean(tables.eq(0).find('td').first().text(), 120);
+  const zip = town[3]?.replace(/-0000$/, '');
+  return {
+    ...(/\p{L}/u.test(name) ? { receiver_name: name } : {}),
+    receiver_address: `${town[1]}, ${town[2]}${zip ? ` ${zip}` : ''}`,
+  };
 }
 
 /**
  * Reads the trace's page for one PRO number. A row keeps its status, its day, the driver's
- * clock when one is given and its terminal. The signature column, which gives a manifest
- * number or who signed, the shipper, the consignee's name and postcode, the debtor and the
+ * clock when one is given and its terminal. The signature column gives who signed on the
+ * delivery's row. The manifest numbers it gives on the others, the shipper, the debtor and the
  * references stay behind.
  */
 export function parseWbprotrk(html: string, pro: string, tenant: WbprotrkTenant): CarrierResult {
@@ -168,6 +178,8 @@ export function parseWbprotrk(html: string, pro: string, tenant: WbprotrkTenant)
   if (rows.length > MAX_ROWS) throw new SchemaError(provider, `${name} returned too many statuses`);
 
   const terminal = (value: string) => (TERMINAL.test(value) ? value : undefined);
+  const signature = headings.indexOf('Signature');
+  let signer: string | undefined;
   const events = rows.map((row): CarrierEvent & { local_time: string } => {
     const cells = cellsOf($, row);
     const wording = cells[status!];
@@ -181,6 +193,8 @@ export function parseWbprotrk(html: string, pro: string, tenant: WbprotrkTenant)
     // A transfer's row runs from the terminal it leaves to the one it heads for: it happens at the first.
     const location = terminal(cells[origin!]!) ?? terminal(cells[destination!]!);
     const stage = tenant.stage(wording);
+    // The rows are listed oldest first, so the last delivery's signature stands.
+    if (DELIVERY.test(wording) && SIGNER.test(cells[signature] ?? '')) signer = cells[signature];
     return {
       description: wording,
       local_time: clock ? `${calendar}T${clock[1]!.padStart(2, '0')}:${clock[2]}:00` : calendar,
@@ -193,14 +207,14 @@ export function parseWbprotrk(html: string, pro: string, tenant: WbprotrkTenant)
   const newest = events[0];
   if (!newest) throw new NoHistoryError(provider, `${name} lists the bill without a status`, { reason: 'listed' });
 
-  const town = consigneeTown($);
   return {
     status: newest.stage ? languageStageStatus(newest.stage as Stage) : 'unknown',
     ...(newest.stage ? { current_stage: newest.stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description,
     last_update: null,
     last_update_local: newest.local_time,
-    ...(town ? { receiver_address: town } : {}),
+    ...(signer ? { signed_by: signer } : {}),
+    ...consigneeOf($),
     events,
   };
 }

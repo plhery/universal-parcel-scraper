@@ -58,9 +58,9 @@ describe('Jiayang HTTP adapter', () => {
       last_status_text: 'Leaving the sorting center', last_update: '2026-03-27T10:12:40+08:00',
       expected_delivery: null, destination_country: 'US' });
     expect(result.events!.map((event) => [event.time, event.stage, event.location ?? null])).toEqual([
-      ['2026-03-27T10:12:40+08:00', 'in_transit', 'Sample Town, Sample State'],
-      ['2026-03-26T21:05:13+08:00', 'in_transit', 'Sample Town, Sample State'],
-      ['2026-03-26T08:47:52+08:00', 'in_transit', 'Sample Town, Sample State'],
+      ['2026-03-27T10:12:40+08:00', 'in_transit', 'Sample Town, Sample State, 00000'],
+      ['2026-03-26T21:05:13+08:00', 'in_transit', 'Sample Town, Sample State, 00000'],
+      ['2026-03-26T08:47:52+08:00', 'in_transit', 'Sample Town, Sample State, 00000'],
       ['2026-03-24T19:41:05+08:00', 'in_transit', null],
       ['2026-03-23T08:20:13+08:00', 'customs', 'Sample Port'],
       ['2026-03-21T02:51:38+08:00', 'in_transit', null],
@@ -70,7 +70,7 @@ describe('Jiayang HTTP adapter', () => {
       ['2026-03-13T04:03:05+08:00', 'accepted', null],
       ['2026-03-12T16:07:29+08:00', 'registered', null],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/中国|天|00000/);
+    expect(JSON.stringify(result)).not.toMatch(/中国|天/);
   });
 
   it('reads only the tracker’s unknown-number answer as not found, and binds the reply to the number asked', () => {

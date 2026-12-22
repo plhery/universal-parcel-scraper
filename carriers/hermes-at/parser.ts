@@ -54,6 +54,17 @@ function lines(cell: AnyNode, $: CheerioAPI): string[] {
     .map((part) => clean(load(part, null, false).root().text(), 300)).filter(Boolean);
 }
 
+/** The recipient's address in the details: its country, and whatever the page writes before it. */
+function recipient($: CheerioAPI, list: Cheerio<Element>): Pick<CarrierResult, 'destination_country' | 'receiver_address'> {
+  const label = 'Empfängeradresse:';
+  const item = list.children('li').toArray().find((node) => clean($(node).children('span.bold').first().text(), 80) === label);
+  if (!item) return {};
+  const parts = lines(item, $).flatMap((line) => line.replace(label, '').split(',')).map((part) => clean(part, 120)).filter(Boolean);
+  const country = countryCode(parts.at(-1) ?? '');
+  const address = (country ? parts.slice(0, -1) : parts).join('\n').slice(0, 300);
+  return { ...(country ? { destination_country: country } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
 /**
  * A scan's place after `Ort:`: a country, or a town or a PaketShop with a
  * country, in either order. "undetermined" stands for no place; a PaketShop
@@ -108,7 +119,7 @@ function austrianPostLeg($: CheerioAPI, plugin: Cheerio<Element>): Pick<CarrierR
 /**
  * The tracker's page for one number, `/sendungsverfolgung/trackingnummer/{number}/`,
  * which the site renders on its server. For a parcel it holds it lists the
- * parcel's numbers, the recipient's country and the scans, newest first, each
+ * parcel's numbers, the recipient's address and the scans, newest first, each
  * with its time, its wording and its place. For a number it holds nothing for
  * it says so under the form; the form alone is no answer.
  */
@@ -167,8 +178,6 @@ export function parseHermesAt(html: string, rawNumber: string): CarrierResult {
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
   const deliveredAt = stage === 'delivered' && typeof current!.time === 'string' ? current!.time : null;
-  // The recipient's country only: an address with more in it is never kept.
-  const destination = countryCode(detail($, details, 'Empfängeradresse:') ?? '');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
@@ -177,7 +186,7 @@ export function parseHermesAt(html: string, rawNumber: string): CarrierResult {
     ...(typeof newest.time === 'string' ? {} : { last_update_local: newest.local_time }),
     expected_delivery: null,
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
-    ...(destination ? { destination_country: destination } : {}),
+    ...recipient($, details),
     ...austrianPostLeg($, plugin),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

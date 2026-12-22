@@ -75,9 +75,16 @@ describe('Temu shared tracking pages', () => {
       stage: 'in_transit', stage_source: 'carrier_map' });
     expect(events.map((event) => event.stage)).toEqual(['failed_attempt', 'out_for_delivery', ...Array.from({ length: 14 }, () => 'in_transit'),
       'customs', 'in_transit', 'in_transit', 'in_transit', 'in_transit']);
-    // The names of the couriers and of the person who shared the link stay out.
-    expect(events[1]!.description).toBe('【ONS-NORTH UNITY】scanned for delivery');
-    expect(JSON.stringify(result)).not.toMatch(/Clerk A|Courier B|A Friend|Sorting machine/);
+    // The round names its courier. The scanning clerks and the person who shared the link stay out.
+    expect(events[1]!.description).toMatch(/^【ONS-NORTH UNITY】scanned for delivery.*Courier B/);
+    expect(JSON.stringify(result)).not.toMatch(/Clerk A|A Friend/);
+  });
+
+  it('names who signed for a delivery', () => {
+    const result = parseTemuOrder(phonePage({ track_info_list: [
+      row('Delivered', '【Parcel delivered】 and Received by【Sample Person】', 'May 17, 2026, 1:39 pm'), SHIPPED] }), NUMBER);
+    expect(result).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-05-17T13:39:00Z', signed_by: 'Sample Person',
+      last_status_text: '【Parcel delivered】 and Received by【Sample Person】' });
   });
 
   it('hands the parcel over to the carrier the page names, under the same number', () => {

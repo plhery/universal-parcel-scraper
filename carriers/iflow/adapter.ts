@@ -7,7 +7,7 @@ import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js'
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { IFLOW_MAX_BYTES, isIflowServerError, normalizeIflowNumber, parseIflowOrderReply, parseIflowSearch, PROVIDER } from './parser.js';
 
-export { normalizeIflowNumber, parseIflowOrder, parseIflowSearch, withoutPeople } from './parser.js';
+export { normalizeIflowNumber, parseIflowOrder, parseIflowSearch, withoutIdentity } from './parser.js';
 
 /** The API that iFLOW's tracker on tracking.iflow21.com asks from the browser. */
 export const IFLOW_API = 'https://api-btp.iflow21.com';

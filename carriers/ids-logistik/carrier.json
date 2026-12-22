@@ -59,7 +59,8 @@
       "status",
       "history",
       "location",
-      "delivered_at"
+      "delivered_at",
+      "recipient_address"
     ],
     "discarded": [
       "progress_rail",
@@ -70,7 +71,6 @@
       "service_name",
       "sender_name",
       "recipient_name",
-      "recipient_address",
       "signatory",
       "proof_of_delivery",
       "pickup_point",

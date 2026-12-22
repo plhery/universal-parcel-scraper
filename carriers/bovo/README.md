@@ -28,10 +28,11 @@ carries Bovo's number with BVO in front, Bir Günde Kargo's its own barcode. Ara
 Bovo's number under Bovo's customer account at Aras rather than an Aras number, so it names no
 partner. The partner's logo is not read: without the link there is no number to follow.
 
-## Privacy
+## Recipient
 
-The sender and the recipient's masked name are not read. The delivery title is kept as the page
-words it, with the masked name of whoever took the parcel.
+The page masks the recipient's name, which is kept as given (`receiver_name`). The delivery title is
+kept as the page words it, with the masked name of whoever took the parcel, also read as
+`signed_by`. The sender is not read.
 
 ## Numbers
 

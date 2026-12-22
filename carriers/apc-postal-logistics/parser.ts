@@ -19,9 +19,9 @@ const NUMBER = /^(?:\d{5}P\d{16}|\d{5}A\d{9,10}|\d{16})$/;
 const ISO_CLOCK = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
 const UTC_LABEL = /(?:Z|[+-]00:00)$/;
 const CODE = /^[0-9A-Z]{1,8}$/;
-// A facility, town or country as the tracker names it: no digits, which a street or postcode would carry.
-const PLACE = /^\p{L}[\p{L}\p{M} .,'’()&/-]{0,63}$/u;
-// Scans that can happen at the recipient's address.
+// A facility, town, country or address as the tracker names it.
+const PLACE = /^[\p{L}\p{N}][\p{L}\p{M}\p{N} .,'’()&/#-]{0,79}$/u;
+// Scans where the partner's own words say who took the parcel, or why nobody did.
 const AT_ADDRESS: readonly Stage[] = ['delivered', 'failed_attempt', 'returned'];
 const FINAL: readonly Stage[] = ['delivered', 'returned'];
 const MAX_ROWS = 500;
@@ -56,13 +56,9 @@ function scanClock(value: unknown, code: string): { time: string } | { local_tim
   return { local_time: mislabeledWallTime(text)!.replace(/\.\d+$/, '') };
 }
 
-/**
- * The place of a scan. A label's place can be the sender's, and a delivery,
- * an attempt or a return can happen at the recipient's address, so theirs is
- * not kept; elsewhere only a name without digits is.
- */
+/** The place of a scan. A label's can be the sender's, so it is not kept. */
 function place(value: unknown, code: string, stage: Stage | undefined): string {
-  if (code === 'DR' || stage === 'registered' || (stage && AT_ADDRESS.includes(stage))) return '';
+  if (code === 'DR' || stage === 'registered') return '';
   const text = clean(value, 80);
   return PLACE.test(text) ? text : '';
 }
@@ -79,12 +75,15 @@ function scan(row: unknown, partner: string | undefined): CarrierEvent {
   if (!description) throw new SchemaError(PROVIDER, 'APC returned a scan without its description');
   // A scan given without its code is read by APC's own wording.
   const stage = code ? apcStage(code) : apcWordingStage(description);
-  // An unknown code's wording still decides whether its place can be an address.
+  // An unknown code's wording still decides what the scan is.
   const worded = stage ?? classifyWording(description).stage;
   const location = place(row.location, code, worded);
+  const partnerWords = clean(row.carrierMetaDescription, 300);
+  const noted = partnerWords && partnerWords !== description && AT_ADDRESS.includes(worded);
   return {
     ...scanClock(row.eventDateTimeISOFormat, code),
-    description,
+    description: noted ? `${description} (${partnerWords})` : description,
+    ...(partnerWords ? { original_description: partnerWords } : {}),
     ...(location ? { location } : {}),
     ...(code ? { provider_code: code } : {}),
     ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
@@ -123,8 +122,8 @@ function estimatedDay(value: unknown): string | null {
  * `packageNumber` is APC's number until a delivery partner takes over, then
  * the partner's number, which `carrierTrackingNumber` repeats. The tracker
  * also opens a parcel by the partner's number; such a reply is another
- * carrier's shipment. The recipient's address is read; the merchant's
- * reference, the partner's free text and the links are not.
+ * carrier's shipment. The recipient's address and the partner's own words on
+ * a scan are read; the merchant's reference and the links are not.
  */
 export function parseApcPostalLogistics(payload: unknown, raw: string): CarrierResult {
   const number = normalizeApcNumber(raw);

@@ -7,7 +7,7 @@ import { TrawlClient } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, TrendyolTracker } from './adapter.js';
 import { normalizeTrendyolNumber, parseTrendyol, trendyolTrackingUrl } from './parser.js';
-import { trendyolStage } from './status.js';
+import { statusMap, trendyolStage } from './status.js';
 
 const NUMBER = '7330123456789012';
 const OTHER = '7330123456789013';
@@ -23,13 +23,24 @@ describe('Trendyol Express public browser adapter', () => {
   it('reads all collapsed history and ignores the duplicate summary and future rail', () => {
     const result = parseTrendyol(page, NUMBER);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_update: null, last_update_local: '2026-04-12T09:30:00', timezone: 'Europe/Istanbul', expected_delivery: null });
+      last_update: null, last_update_local: '2026-04-12T09:30:00', timezone: 'Europe/Istanbul', expected_delivery: null,
+      receiver_name: 'SAMPLE RECIPIENT', receiver_address: 'SAMPLE ADDRESS' });
+    expect(result).not.toHaveProperty('signed_by');
     expect(result.events).toEqual([
       { local_time: '2026-04-12T09:30:00', description: 'Gönderi Yolda', stage: 'in_transit', stage_source: 'carrier_map' },
-      { local_time: '2026-04-11T22:10:00', description: 'Transfer Merkezinde', location: 'İstanbul', stage: 'in_transit', stage_source: 'carrier_map' },
-      { local_time: '2026-04-11T15:45:00', description: 'Gönderi Alındı', stage: 'accepted', stage_source: 'carrier_map' },
+      { local_time: '2026-04-11T22:10:00', description: 'Transfer Merkezinde (SAMPLE FACILITY)', location: 'İstanbul', stage: 'in_transit', stage_source: 'carrier_map' },
+      { local_time: '2026-04-11T15:45:00', description: 'Gönderi Alındı (SAMPLE SIGNATURE)', stage: 'accepted', stage_source: 'carrier_map' },
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE|987654321|receiver|signature|address/i);
+    expect(JSON.stringify(result)).not.toContain('987654321');
+  });
+
+  it('reads who took a delivered parcel from the acknowledgement on its delivery scan', () => {
+    const delivered = page.replaceAll('Gönderi Yolda', 'Teslim Edildi').replace('</time></span></div>',
+      '</time></span><span id="history-list-item-delivered-info">Teslim Alan: Jane Example</span></div>');
+    const result = parseTrendyol(delivered, NUMBER);
+    expect(result).toMatchObject({ current_stage: 'delivered', signed_by: 'Jane Example' });
+    expect(result.events![0]).toMatchObject({ description: 'Teslim Edildi (Teslim Alan: Jane Example)', stage: 'delivered' });
+    expect(statusMap.stage(null, 'teslim edildi (teslim alan: jane example)')).toBe('delivered');
   });
 
   it('uses the existing Turkish stage map for delivery and returns', () => {

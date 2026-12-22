@@ -67,7 +67,7 @@ describe('Transaher HTTP adapter', () => {
     const result = await carrier(fetcher).track({ number: DELIVERED });
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Entregado', last_update: null, last_update_local: '2026-03-04T12:30:05', expected_delivery: null,
-      sender_name: 'TIENDA DE EJEMPLO, S.L.' });
+      sender_name: 'TIENDA DE EJEMPLO, S.L.', receiver_name: 'Lucía Ejemplo Inventada' });
     expect(result.events!.map((event) => [event.local_time, event.stage ?? null, event.description])).toEqual([
       // The van's row is filed after the delivery it led to.
       ['2026-03-04T12:30:05', 'out_for_delivery', 'EN REPARTO'],
@@ -81,15 +81,15 @@ describe('Transaher HTTP adapter', () => {
     expect(result.events!.every((event) => event.time === undefined && event.location === undefined)).toBe(true);
     expect(result).not.toHaveProperty('summary_only');
     expect(result).not.toHaveProperty('history_truncated');
-    // The recipient, the reference, the shipping day and the proof of delivery are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/Lucía|PEDIDO|02-03-2026|Conforme|090-70012345/);
+    // The reference, the shipping day and the proof of delivery are not kept.
+    expect(JSON.stringify(result)).not.toMatch(/PEDIDO|02-03-2026|Conforme|090-70012345/);
   });
 
   it('goes as far as the history when the summary’s status lags it', async () => {
     const { fetcher } = hub({ polls: [shipment('in-transit.html')] });
     await expect(carrier(fetcher).track({ number: IN_TRANSIT })).resolves.toEqual({ status: 'in_transit', current_stage: 'in_transit',
       current_stage_source: 'carrier_map', last_status_text: 'SALIDA DE ORIGEN', last_update: null, last_update_local: '2026-03-05T23:10:20',
-      expected_delivery: null, sender_name: 'ALMACENES SINTÉTICOS, S.A.', events: [
+      expected_delivery: null, sender_name: 'ALMACENES SINTÉTICOS, S.A.', receiver_name: 'Pablo Ficticio Muestra', events: [
         { local_time: '2026-03-05T23:10:20', description: 'SALIDA DE ORIGEN', stage: 'in_transit', stage_source: 'carrier_map' },
         { local_time: '2026-03-05T16:45:00', description: 'REGISTRADO', stage: 'registered', stage_source: 'carrier_map' },
       ] });

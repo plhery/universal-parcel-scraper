@@ -62,15 +62,15 @@
       "location",
       "weight",
       "dimensions",
-      "destination_country"
+      "destination_country",
+      "postcodes",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",
       "origin_country",
-      "postcodes",
       "departure_date",
-      "delivery_partner",
-      "signatory"
+      "delivery_partner"
     ],
     "unavailable": [
       "provider_code",

@@ -2,11 +2,14 @@ import { load } from 'cheerio';
 import { DateTime } from 'luxon';
 import { IndeterminateError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { hasPrivateDeliveryDetails, languageStageStatus, type Stage } from '../../core/status/index.js';
+import { holdsCollectionCode, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { stages } from './status.js';
 
 export const provider = 'volaris-cargo';
+
+// Who signed, after a scan's own words: "Delivered, signed by Sample Person". The stage is read without it.
+const SIGNER = /[\s,;:–-]*\bsigned (?:for )?by\b.*$/i;
 
 export function parseTracking(html: string, number: string): CarrierResult {
   const page = load(html);
@@ -23,11 +26,11 @@ export function parseTracking(html: string, number: string): CarrierResult {
     const cells = page(row).children('td');
     if (cells.length < 6) continue;
     const description = clean(cells.eq(1).text());
-    if (!description || hasPrivateDeliveryDetails(description) || /^(?:planned|scheduled|expected|estimated)\b/i.test(description)) continue;
+    if (!description || holdsCollectionCode(description) || /^(?:planned|scheduled|expected|estimated)\b/i.test(description)) continue;
     const stamp = DateTime.fromFormat(clean(cells.eq(5).text()), 'dd/MM/yyyy HH:mm', { zone: 'UTC' });
     if (!stamp.isValid) continue;
     const station = clean(cells.eq(0).text());
-    const stage = stages.get(description.toLowerCase());
+    const stage = stages.get(description.replace(SIGNER, '').toLowerCase());
     events.push({
       local_time: stamp.toFormat("yyyy-MM-dd'T'HH:mm"),
       description,

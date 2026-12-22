@@ -28,6 +28,7 @@ tracking page makes, on the same J&T platform as `j-and-t-au`, whose
 - The courier's collection for the delivery round ("collected and is on its way") is out for
   delivery: the reply files it as a delivery scan. An incomplete address on the same day is a
   failed attempt.
+- Who a delivery's sentence says signed for the parcel is `signed_by`.
 - The reply writes `scanTime` in the zone the request names in `timezone`: the same scans come
   back eight hours later for `GMT+0800`. The adapter names `GMT+0000`, so each scan time is an
   instant in UTC, in British Summer Time as in winter.

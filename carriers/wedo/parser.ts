@@ -36,11 +36,10 @@ export function parseWedo(payload: unknown, raw: string): CarrierResult {
         throw new SchemaError(PROVIDER, 'The Czech tracker returned a scan without a valid stated offset');
       }
       if (!row.description.trim() || row.description.length > 1000) throw new SchemaError(PROVIDER, 'The Czech tracker returned invalid wording');
-      const description = WORDINGS.get(normalizeStatusWording(row.description));
-      // Only standard logistics wording leaves the page: unknown prose can name a recipient.
-      return { eventTimestamp: row.eventTimestamp, description: description ?? 'Tracking update' };
+      // A standard wording takes the catalogue's spelling; any other stays as the tracker words it.
+      const description = WORDINGS.get(normalizeStatusWording(row.description)) ?? row.description;
+      return { eventTimestamp: row.eventTimestamp, description };
     }) : rows;
-  // A scan whose wording stays hidden is still a scan, so the history is not cut short.
   return parseAllegroTrackingHistory({ status: projected }, PROVIDER, () => {
     throw new NoHistoryError(PROVIDER, 'The Czech tracker has no retained scans for this number');
   }, true);

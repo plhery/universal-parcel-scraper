@@ -47,13 +47,13 @@
       "location",
       "provider_code",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",
       "seller_location",
-      "office_addresses",
-      "signatory"
+      "office_addresses"
     ],
     "unavailable": [
       "eta",

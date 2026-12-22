@@ -18,7 +18,7 @@
           "heureSuivi": "09:30:00",
           "libelleCentre": "AGENCE PARIS",
           "libelleSuivi": "En cours de livraison",
-          "listInformationsComplementaires": ["PRIVATE DELIVERY INSTRUCTION"],
+          "listInformationsComplementaires": ["Interphone en panne"],
           "adresse": "10 PRIVATE STREET"
         }
       ]
@@ -40,7 +40,7 @@
     "telephoneContact": "PRIVATE PHONE",
     "adresse1": "PRIVATE ORIGIN"
   },
-  "destinataire": { "nom": "PRIVATE RECIPIENT", "adresse1": "PRIVATE DESTINATION" },
+  "destinataire": { "nom": "Jane Exemple", "adresse1": "1 rue de l'Exemple" },
   "listImagesBordereauxLivr": [{ "url": "https://private.example/document" }],
   "dateLivraisonPrevue": "30/08/2026",
   "nbColis": 2,

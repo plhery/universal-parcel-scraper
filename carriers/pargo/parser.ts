@@ -69,24 +69,32 @@ function refusal(errors: unknown[], number: string): never {
   return invalid('Pargo refused the lookup with an unknown error');
 }
 
+/** The order's one address of a type; none when it lists several. */
+function addressOf(addresses: unknown, type: string): Record<string, unknown> | undefined {
+  if (!Array.isArray(addresses)) return undefined;
+  const found = addresses.filter((address) => isRecord(address) && address.type === type) as Record<string, unknown>[];
+  return found.length === 1 ? found[0] : undefined;
+}
+
+/** An address's street lines, its suburb, then its town with the postcode. */
+function addressLines(address: Record<string, unknown>): string[] {
+  const place = [text(address.city, 80), text(address.postalCode, 12)].filter(Boolean).join(' ');
+  return [text(address.address1, 160), text(address.address2, 160), text(address.suburb, 80), place].filter((line): line is string => !!line);
+}
+
 /** The pickup point of an order bound for one: its name, then its address lines. */
 function pickupPoint(addresses: unknown): { name: string; lines: string[]; town?: string } | undefined {
-  if (!Array.isArray(addresses)) return undefined;
-  const points = addresses.filter((address) => isRecord(address) && address.type === 'pickupPoint') as Record<string, unknown>[];
-  if (points.length !== 1) return undefined;
-  const point = points[0]!;
-  const name = text(point.businessName, 160);
+  const point = addressOf(addresses, 'pickupPoint');
+  const name = point && text(point.businessName, 160);
   if (!name) return undefined;
   const town = text(point.city, 80);
-  const place = [town, text(point.postalCode, 12)].filter(Boolean).join(' ');
-  const lines = [text(point.address1, 160), text(point.address2, 160), text(point.suburb, 80), place].filter((line): line is string => !!line);
-  return { name, lines, ...(town ? { town } : {}) };
+  return { name, lines: addressLines(point), ...(town ? { town } : {}) };
 }
 
 /**
  * Reads the tracker's answer for one code: the order, its scans and its current status. Scan
- * times are instants with their offset. The recipient's address, the shop's support contacts,
- * the courier and the progress steps stay behind.
+ * times are instants with their offset. The shop's support contacts, the courier and the
+ * progress steps stay behind.
  */
 export function parsePargo(payload: unknown, number: string): CarrierResult {
   if (!isRecord(payload)) return invalid('Pargo returned an unreadable reply');
@@ -142,7 +150,11 @@ export function parsePargo(payload: unknown, number: string): CarrierResult {
     const location = [atPoint.name, atPoint.town].filter(Boolean).join(', ');
     for (const event of events) if (event.stage === 'ready_for_pickup' || event === deliveredScan) event.location = location;
   }
-  const sender = type && FROM_WAREHOUSE.has(type) && isRecord(order.owner) ? text(order.owner.name, 120) : undefined;
+  const fromWarehouse = !!type && FROM_WAREHOUSE.has(type);
+  const sender = fromWarehouse && isRecord(order.owner) ? text(order.owner.name, 120) : undefined;
+  // On a customer's return, the home address is where the parcel comes from.
+  const home = fromWarehouse ? addressOf(data.addresses, 'residential') : undefined;
+  const receiver = home ? addressLines(home).join('\n') : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.stage_source } : {}),
@@ -153,6 +165,7 @@ export function parsePargo(payload: unknown, number: string): CarrierResult {
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(atPoint ? { pickup_point: [atPoint.name, ...atPoint.lines].join('\n') } : {}),
     ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_address: receiver } : {}),
     events,
   };
 }

@@ -74,11 +74,12 @@
       "pickup_point",
       "pickup_deadline",
       "destination_country",
-      "service_name"
+      "service_name",
+      "recipient_name",
+      "recipient_address",
+      "event_details"
     ],
     "discarded": [
-      "descriptions",
-      "addresses",
       "contact_details",
       "proof_images",
       "pickup_code"

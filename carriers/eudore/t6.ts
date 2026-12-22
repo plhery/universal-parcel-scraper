@@ -45,10 +45,16 @@ const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|a
 const BRACKETED = /^【(.*)】$/s;
 // Four to six digits standing alone in a place are a postcode.
 const POSTCODE_RUN = /(^|[^\p{L}\p{N}])\d{4,6}(?![\p{L}\p{N}])/gu;
+// The same closing a part of a place, after its town: "NEW YORK NY 10001".
+const TRAILING_POSTCODE = /(\p{L}[^,，]*?)\s+(\d{4,6})(?=\s*(?:[,，]|$))/gu;
 // An Amazon FBA shipment id, which a line delivering to Amazon can write into a row.
 const FBA_ID = /(^|[^A-Z0-9])FBA[0-9A-Z]{8,10}(?![A-Z0-9])/gi;
 // Who took a delivered parcel, as a row can name them.
 const RECEIVER = /\s*[,，;；]?\s*(?:[签簽]收人|\b(?:signed(?:\s+for)?\s+by|received\s+by|signatory)\b).*$/i;
+// The name in it, up to the next clause or sentence, whose full stop follows a word and no initial or title.
+const SIGNER = /(?:[签簽]收人|\b(?:signed(?:\s+for)?\s+by|received\s+by|signatory)\b)\s*[:：]?\s*(\p{L}.*?)\s*(?:[,;|，；。]|(?<=\p{L}{4})\.\s|\.?$)/iu;
+// A signature noted without a name.
+const NO_SIGNER = /^(?:ok|signed|signature|delivered|none|null|n\/?a|unknown|已?[签簽]收)$/i;
 // A zone that dates a row more than this after the read is not its clock.
 const AHEAD_MS = 10 * 60_000;
 
@@ -89,8 +95,10 @@ export interface T6Entry {
   readonly waybill: string;
   /** The destination country's ISO code. */
   readonly country: string | null;
-  /** The delivery postcode and FBA shipment id, kept out of the rows. */
-  readonly withheld: readonly string[];
+  /** The delivery's postcode, or ''. */
+  readonly postcode: string;
+  /** The FBA shipment id, or '', kept out of the rows. */
+  readonly fba: string;
 }
 
 /** A number field of a waybill, normalized; a field that holds no text or integer is a changed reply. */
@@ -151,8 +159,8 @@ export function t6Entry(payload: unknown, number: string, provider: string): T6E
   if (typeof pkid !== 'number' || !Number.isSafeInteger(pkid) || pkid <= 0 || !NUMBER.test(waybill)) {
     throw new SchemaError(provider, `${provider} returned a waybill without its record`);
   }
-  const withheld = [textField(row, 'zipcode', provider, 20), textField(row, 'fbanumber', provider, 40)].filter((value) => value.length >= 3);
-  return { pkid, waybill, country: countryCode(textField(row, 'countrycode', provider, 8)), withheld };
+  return { pkid, waybill, country: countryCode(textField(row, 'countrycode', provider, 8)),
+    postcode: textField(row, 'zipcode', provider, 20), fba: textField(row, 'fbanumber', provider, 40) };
 }
 
 /** One timeline row as the page gives it. */
@@ -191,19 +199,21 @@ function wallClock(clock: string, provider: string): string {
   return local;
 }
 
-/** Text with the withheld values taken out, and the brackets or separators they leave behind. */
-function withhold(text: string, withheld: readonly string[]): string {
+/** Text with FBA shipment ids and the given values taken out, and the brackets or separators they leave behind. */
+function without(text: string, values: readonly string[]): string {
   let kept = text.replace(FBA_ID, '$1');
-  for (const value of withheld) kept = kept.replace(new RegExp(`(^|[^\\p{L}\\p{N}])${escape(value)}(?![\\p{L}\\p{N}])`, 'giu'), '$1');
+  for (const value of values.filter((item) => item.length >= 3)) kept = kept.replace(new RegExp(`(^|[^\\p{L}\\p{N}])${escape(value)}(?![\\p{L}\\p{N}])`, 'giu'), '$1');
   return clean(kept.replace(/[(（[【]\s*[)）\]】]/g, ''), 500).replace(/^[\s,，;；:：]+|[\s,，;；:：]+$/g, '');
 }
 
 const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** A row's place without the platform's brackets, its parts set apart by a comma and a space, and without postcodes. */
-function place(location: string, withheld: readonly string[]): string {
-  const bare = BRACKETED.exec(location)?.[1] ?? location;
-  const parts = withhold(bare.replace(POSTCODE_RUN, '$1'), withheld).split(/\s*[,，]\s*/).filter((part) => /[\p{L}\p{N}]/u.test(part));
+/** A row's place without the platform's brackets. */
+const unbracketed = (location: string) => BRACKETED.exec(location)?.[1] ?? location;
+
+/** A place without the given values, its parts set apart by a comma and a space. */
+function place(location: string, values: readonly string[]): string {
+  const parts = without(location, values).split(/\s*[,，]\s*/).filter((part) => /[\p{L}\p{N}]/u.test(part));
   return clean(parts.join(', '), 120);
 }
 
@@ -233,26 +243,40 @@ function dated(local: string, location: string, readAt: number): Pick<CarrierEve
 
 /**
  * A waybill's timeline, newest first as the page lists it. Each row keeps its wall clock in
- * `local_time`, with the instant its place's zone gives it. A row without wording says nothing,
- * and a repeated one is read once.
+ * `local_time`, with the instant its place's zone gives it. A row without wording says nothing.
+ * The stage, the clock and whether a row is a repeated one are read without postcodes and without
+ * whoever took the parcel; a repeated row is read once, in its fuller words and place.
  */
 export function t6Scans(rows: readonly T6Row[], entry: T6Entry, tenant: T6Tenant, readAt: number): CarrierEvent[] {
-  const seen = new Set<string>();
-  const events: CarrierEvent[] = [];
+  const seen = new Map<string, CarrierEvent>();
   for (const row of rows) {
     const local = wallClock(row.clock, tenant.provider);
-    const description = withhold(row.wording.replace(RECEIVER, ''), entry.withheld);
+    const description = without(row.wording, [entry.fba]);
+    const bare = without(row.wording.replace(RECEIVER, ''), [entry.postcode, entry.fba]);
     if (!description) continue;
-    const location = place(row.location, entry.withheld);
-    const key = JSON.stringify([local, location, description]);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const staged = tenant.stage(description);
-    events.push({ local_time: local, ...dated(local, location, readAt), ...(location ? { location } : {}), description,
+    const written = unbracketed(row.location);
+    const location = place(written.replace(TRAILING_POSTCODE, '$1, $2'), [entry.fba]);
+    const town = place(written.replace(POSTCODE_RUN, '$1'), [entry.postcode, entry.fba]);
+    const key = JSON.stringify([local, town, bare]);
+    const twin = seen.get(key);
+    if (twin) {
+      if (description.length > twin.description!.length) twin.description = description;
+      if (location.length > (twin.location?.length ?? 0)) twin.location = location;
+      continue;
+    }
+    const staged = tenant.stage(bare || description);
+    seen.set(key, { local_time: local, ...dated(local, town, readAt), ...(location ? { location } : {}), description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
   }
+  const events = [...seen.values()];
   if (!events.length) throw new NoHistoryError(tenant.provider, `${tenant.provider} lists the waybill without a timeline`, { reason: 'listed' });
   return events;
+}
+
+/** Who took a delivered parcel, as the delivery's own words name them; "Signed" names nobody. */
+function signer(events: readonly CarrierEvent[]): string {
+  const name = clean(SIGNER.exec(events.find((event) => event.stage === 'delivered')?.description ?? '')?.[1], 120);
+  return NO_SIGNER.test(name) ? '' : name;
 }
 
 /** The result of a waybill's search entry and its timeline page. */
@@ -263,6 +287,7 @@ export function parseT6(list: unknown, html: string, raw: string, tenant: T6Tena
   const latest = events[0]!;
   const staged = leadingScan(events, tenant.statusMap);
   const stage = staged?.stage as Stage | undefined;
+  const signed = stage === 'delivered' ? signer(events) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),
@@ -271,6 +296,8 @@ export function parseT6(list: unknown, html: string, raw: string, tenant: T6Tena
     ...(latest.time ? {} : { last_update_local: latest.local_time }),
     expected_delivery: null,
     ...(entry.country ? { destination_country: entry.country } : {}),
+    ...(signed ? { signed_by: signed } : {}),
+    ...(entry.postcode ? { receiver_address: entry.postcode } : {}),
     events,
   };
 }

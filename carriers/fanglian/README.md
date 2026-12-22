@@ -24,7 +24,8 @@ the result gives as the canonical number.
 - The record names the line, kept as the service name, and the destination country. The partner's
   number, the customer's reference, the weight and the piece count are not kept.
 - Rows keep their wall clocks with no instant, as the platform gives no zone; a consumer dates them
-  by their place. Clauses that name a person or give a phone are dropped.
+  by their place. A row keeps the people and phones it names; its stage is read without
+  them, and a signer it names is `signed_by`.
 - Rows are staged by the shared wording rules. A row they do not read has no stage.
 
 ## Limitations

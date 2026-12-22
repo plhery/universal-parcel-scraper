@@ -7,7 +7,7 @@ vi.mock('../../core/transport/localBrowser.js', () => ({ withRemoteBrowser: vi.f
 const number = 'WNBZZ9990000001YQ';
 const challenge = { Succeeded: false, Error: { Code: '0x110012' } };
 const found = { Succeeded: true, Data: { TrackingNumber: number, Match: 'ParcelId', Status: 'InTransit',
-  Metadata: { ShippingAddress: 'PRIVATE RECIPIENT' }, TrackPoints: [
+  Metadata: { ShippingAddress: '1 Example Road, Example Town, 00000' }, TrackPoints: [
     { Time: '2031-04-16T10:00:00Z', Content: 'In transit', Status: 'InTransit', Location: 'Example City' },
   ] } };
 const reply = (value: unknown, status = 200, url = `${API}?TrackingNumber=${number}`, headers: Record<string, string> = {}) =>
@@ -39,10 +39,10 @@ function harness(options: { version?: string; verification?: unknown; status?: n
 afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
 
 describe('WanbExpress private browser flow', () => {
-  it('runs verification in the page, binds the final reply and preserves clocks while omitting recipient data', async () => {
+  it('runs verification in the page, binds the final reply and keeps the clocks and the address while its token stays in the page', async () => {
     const h = harness();
     const answer = await h.run();
-    expect(answer).toMatchObject({ current_stage: 'in_transit', events: [{ time: '2031-04-16T10:00:00Z' }] });
+    expect(answer).toMatchObject({ current_stage: 'in_transit', receiver_address: '1 Example Road, Example Town, 00000', events: [{ time: '2031-04-16T10:00:00Z' }] });
     expect(JSON.stringify(answer)).not.toMatch(/PRIVATE|TOKEN/);
     expect(h.page.goto).toHaveBeenCalledWith(`${ORIGIN}/`, expect.objectContaining({ timeout: 3000 }));
     expect(h.fetcher).toHaveBeenCalledTimes(3);

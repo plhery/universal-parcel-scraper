@@ -61,10 +61,10 @@
       "delivered_at",
       "pickup_point",
       "destination_country",
-      "recipient_address"
+      "recipient_address",
+      "postcodes"
     ],
     "discarded": [
-      "postcodes",
       "event_details"
     ],
     "unavailable": [

@@ -36,8 +36,9 @@ express arm. Tracked through the lookup its tracking page makes.
   without saying what happened, so it has no stage.
 - The newest leg's `eta`, which the page does not show, is the expected delivery day until the
   parcel is delivered.
-- Scans name a two-letter branch code rather than a place, so they have no location. The
-  signer's name, the scan notes, the sender's delivery note and order numbers and the parcel
+- Scans name a two-letter branch code rather than a place, so they have no location. A scan's
+  note follows its wording in brackets, unless the wording says it already, and the delivery's
+  signer (`firma`) is `signed_by`. The sender's delivery note and order numbers and the parcel
   count are not kept.
 - The reply names no partner and no other carrier's number, so there is no hand-off.
 

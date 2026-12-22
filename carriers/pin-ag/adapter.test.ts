@@ -86,7 +86,9 @@ describe('PIN AG HTTP adapter', () => {
     const result = parsePinAg(payload, PARCEL);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup' });
     expect(result.events![0]).toMatchObject({ provider_code: '990302', stage: 'ready_for_pickup' });
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE DEPOT/);
+    expect(result.pickup_point).toBe('PRIVATE DEPOT\nPRIVATE STREET\n00000 PRIVATE CITY');
+    Object.assign(waiting, { depotAddress: null });
+    expect(parsePinAg(payload, PARCEL).pickup_point).toBeUndefined();
   });
 
   it('keeps a step the map does not know, and a clock it cannot read, visible without a stage', () => {

@@ -335,16 +335,51 @@ function parseEventTime(dateValue: unknown, timeValue: unknown): {
   return parsed.isValid && iso ? { iso, timestamp: parsed.toMillis() } : null;
 }
 
-function eventLocation(raw: JsonObject): string {
+/** Where a scan was made: the ParcelShop or locker when it names one, its country and town. */
+function scanPlace(raw: JsonObject): string {
   if (!isRecord(raw.address)) return '';
-  // Retain coarse operational scan locations (city/country) plus the
-  // ParcelShop/locker name when the provider supplies it. Street, postcode
-  // and recipient contact fields in the same object are still dropped.
   const shop = text(raw.address.parcelShopName ?? raw.address.shopName ?? raw.parcelShop, 200);
   return [shop, plainText(raw.address.countryName, 80), plainText(raw.address.city, 120)]
     .filter(Boolean)
     .join(' ')
     .slice(0, 200);
+}
+
+/** That place, then its postcode as a part of its own. The street is left to the parcel's delivery address. */
+function eventLocation(raw: JsonObject): string {
+  const place = scanPlace(raw);
+  const area = isRecord(raw.address) && isRecord(raw.address.postalArea) ? raw.address.postalArea : {};
+  return [place, plainText(area.postalCodeDisplay, 16)].filter(Boolean).join(', ');
+}
+
+/** An address of the reply: its street and number, then its postcode and town, each part when given. */
+function addressLines(address: JsonObject): string[] {
+  const area = isRecord(address.postalArea) ? address.postalArea : {};
+  return [
+    [plainText(address.street1, 120), plainText(address.blockNo1, 20)],
+    [plainText(area.postalCodeDisplay, 16), plainText(area.city, 80)],
+  ].map((line) => line.filter(Boolean).join(' ')).filter(Boolean);
+}
+
+// The signature's value when it names nobody: a mark that there is one, or a filler.
+const UNSIGNED = /^(?:true|false|yes|no|signature|signed|n\/?a|[-.\s]*)$/i;
+
+/**
+ * The recipient's name and address, which the detail gives as its `DELIVERY` address, and who
+ * signed for the parcel. A delivery scan that names its recipient fills in for an address without a name.
+ */
+function recipientOf(parcel: JsonObject, delivered: boolean): Pick<CarrierResult, 'receiver_name' | 'receiver_address' | 'signed_by'> {
+  const entry = records(parcel.addresses).find((address) => statusCode(address.type) === 'DELIVERY');
+  const address = isRecord(entry?.value) ? entry.value : {};
+  const name = plainText(address.name1, 120)
+    || records(parcel.history).map((scan) => plainText(scan.recipient, 120)).find(Boolean) || '';
+  const lines = addressLines(address).join('\n');
+  const signature = isRecord(parcel.signature) ? plainText(parcel.signature.value, 120) : '';
+  return {
+    ...(name ? { receiver_name: name } : {}),
+    ...(lines ? { receiver_address: lines } : {}),
+    ...(delivered && signature && !UNSIGNED.test(signature) ? { signed_by: signature } : {}),
+  };
 }
 
 /**
@@ -365,7 +400,7 @@ function parcelShop(parcel: JsonObject): string | null {
 
 function parcelShopName(parcel: JsonObject): string | null {
   for (const event of records(parcel.history)) {
-    const name = eventLocation(event);
+    const name = scanPlace(event);
     if (/parcel.?shop|locker|point relais|paketshop/i.test(name) && name) return name.slice(0, 200);
   }
   return null;
@@ -603,6 +638,7 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
     ...unreadArrival(parcel),
     timezone: 'Europe/Zurich',
     ...pickup,
+    ...recipientOf(parcel, status === 'delivered'),
     ...(weight != null ? { weight_kg: weight } : {}),
     ...(product ? { service_name: product } : {}),
     ...(status === 'delivered' && events[0]?.time ? { delivered_at: events[0].time } : {}),

@@ -86,9 +86,11 @@ export function anPostScanStage(code: number, description: string): AnPostStage 
  * wording rules, which stay open for review.
  */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => {
+  stage: (code, described) => {
     if (!code || !/^(?:0|[1-9]\d{0,3})$/.test(code)) return undefined;
     const trace = Number(code);
+    // A scan's reason follows its wording in brackets.
+    const wording = described.replace(/ \(.*\)$/, '');
     if (trace === 16) return wording === normalizeStatusWording(ATTEMPT_DELIVERED) ? 'delivered' : 'failed_attempt';
     return CODES.has(trace) ? anPostScanStage(trace, wording)?.stage : undefined;
   },

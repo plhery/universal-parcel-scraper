@@ -29,6 +29,7 @@ const TYPE = /^[A-Z][A-Z0-9 /&-]{0,39}$/;
 const SYSTEM_STATUS = /^(?:Spirit|DriverX|ScanX) Status: "([^"]{1,200})"$/;
 // Wording that goes on to name a person; the scan is staged and told apart without the name.
 const PERSON = /\s+(?:sent to|signed by|signed for by|received by)\b.*$/i;
+const SIGNER = /\s(?:signed by|signed for by|received by)\b\s*:?\s*(.*\p{L}.*)$/iu;
 const LABELS = new Map([['CREATE', 'Order received'], ['PRINT', 'Label printed']]);
 const WEIGHT = /^(\d{1,5}(?:\.\d{1,3})?)\s*KG$/i;
 const SERVICE = /^[A-Z0-9][A-Z0-9 /&+-]{0,39}$/i;
@@ -103,9 +104,9 @@ function given($: CheerioAPI, label: string): string {
  * The legacy tracker's page for one consignment: its details and every scan,
  * newest first, each piece's scan on a row of its own. A consignment shows
  * only with its delivery or collection postcode, and an unknown number and a
- * wrong postcode get the same notice. The recipient's name and postcode are
- * read; their company, the references, the depot and driver codes and the
- * messages XDP sent are not.
+ * wrong postcode get the same notice. The recipient's name, company and
+ * postcode and who signed are read; the references, the depot and driver codes
+ * and the messages XDP sent are not.
  */
 export function parseXdp(html: string, raw: string): CarrierResult {
   const number = normalizeXdpNumber(raw);
@@ -177,7 +178,8 @@ export function parseXdp(html: string, raw: string): CarrierResult {
   const weight = WEIGHT.exec(labelled($, 'Weight'));
   const kilograms = weight ? Number(weight[1]) : 0;
   const service = labelled($, 'Service');
-  const consignee = given($, 'Consignee Name');
+  const consignee = [...new Set([given($, 'Consignee Name'), given($, 'Company')])].filter(Boolean).join(', ');
+  const signer = current === 'delivered' ? events.map((event) => SIGNER.exec(event.description!)?.[1]).find(Boolean) : undefined;
   const postcode = given($, 'Delivery Postcode');
   return {
     status: current ? languageStageStatus(current) : 'unknown',
@@ -190,6 +192,7 @@ export function parseXdp(html: string, raw: string): CarrierResult {
     ...(SERVICE.test(service) && service.toUpperCase() !== 'N/A' ? { service_name: service } : {}),
     ...(consignee ? { receiver_name: consignee } : {}),
     ...(postcode ? { receiver_address: postcode } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events: events.slice(0, MAX_EVENTS),
   };
 }

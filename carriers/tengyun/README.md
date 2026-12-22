@@ -33,7 +33,7 @@ Recognition asks the same lookup: a row says Tengyun holds the number.
   moves nothing.
 - eparcel56.com, which ParcelPanel lists beside Tengyun, is another firm with its own Hualei
   tracker; the adapter does not ask it.
-- The recipient's, sender's, signatory's, account and receipt fields are never read.
+- The sender's, account and receipt fields are never read.
 
 ## Limitations
 

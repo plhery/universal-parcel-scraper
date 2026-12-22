@@ -6,7 +6,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
-import { quickFortRow } from './row.js';
+import { quickFortAddress, quickFortRow } from './row.js';
 import { quickFortStage } from './status.js';
 import { onlyPlannedDelivery, withoutPlannedDelivery } from '../../core/result/written.js';
 
@@ -79,6 +79,7 @@ export function parseQuickFort(html: string, raw: string, readAt = Date.now()): 
   if (normalizeTrackingNumber(asked.slice(0, 64)) !== number) throw new IndeterminateError(PROVIDER, 'Quick Fort answered for another number');
   const events: (CarrierEvent & { time: string })[] = [];
   const seen = new Set<string>();
+  let address: string | undefined;
   for (const [date, sentence] of orderRows($)) {
     const written = clean(sentence, 400);
     const time = zonedTime(date.trim(), 'yyyy-MM-dd HH:mm:ss', ZONE)?.iso;
@@ -87,6 +88,7 @@ export function parseQuickFort(html: string, raw: string, readAt = Date.now()): 
     const key = JSON.stringify([time, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
+    address ??= quickFortAddress({ description, location });
     const staged = quickFortStage(description);
     events.push({ time, description, ...(location ? { location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
@@ -103,6 +105,7 @@ export function parseQuickFort(html: string, raw: string, readAt = Date.now()): 
     status: staged ? languageStageStatus(staged.stage) : 'unknown',
     ...(staged ? { current_stage: staged.stage, current_stage_source: staged.source } : {}),
     last_status_text: newest.description!, last_update: newest.time, expected_delivery: planned ? planned.time.slice(0, 10) : null,
+    ...(address ? { receiver_address: address } : {}),
     ...(scans.length > MAX_EVENTS ? { history_truncated: true } : {}),
     events: scans.slice(0, MAX_EVENTS),
     ...(ahead ?? {}),

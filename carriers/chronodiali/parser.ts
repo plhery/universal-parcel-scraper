@@ -106,9 +106,16 @@ function instant(value: unknown): { iso: string; timestamp: number } {
 
 interface Scan { event: CarrierEvent; timestamp: number; code: string }
 
+/** The courier who takes the parcel out, with their phone, after the scan's words. */
+function withCourier(description: string, row: Record<string, unknown>): string {
+  const courier = [cleanScalar(row.worker_name, 120), cleanScalar(row.worker_phone, 40)].filter(Boolean).join(', ');
+  return courier ? `${description} (${courier})` : description;
+}
+
 /**
- * One event: its type, clock and hub. The courier, the signature and photos,
- * the GPS position, the vehicle and the trip are not read.
+ * One event: its type, clock and hub, and the courier of a delivery run. The
+ * couriers of other scans, the signature and photos, the GPS position, the
+ * vehicle and the trip are not read.
  */
 function projectEvent(row: Record<string, unknown>): Scan | null {
   const code = text(row, 'type', 64);
@@ -122,7 +129,7 @@ function projectEvent(row: Record<string, unknown>): Scan | null {
   return { code, timestamp, event: {
     time: iso,
     ...(location ? { location } : {}),
-    description,
+    description: staged?.stage === 'out_for_delivery' ? withCourier(description, row) : description,
     provider_code: code,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   } };
@@ -150,8 +157,8 @@ function recipient(payload: Record<string, unknown>): Pick<CarrierResult, 'recei
 /**
  * The reply of Shipsy's `consignment/track` for Chronodiali's account. An
  * unknown number is HTTP 400 with `Consignment not found`. A shipment must name
- * the number asked. The sender's details, the phones, the cash-on-delivery
- * amount and proof-of-delivery images are not read.
+ * the number asked. The sender's details, the recipient's phone, the
+ * cash-on-delivery amount and proof-of-delivery images are not read.
  */
 export function parseChronodiali(payload: unknown, raw: string): CarrierResult {
   const number = normalizeChronodialiNumber(raw);

@@ -82,7 +82,16 @@ export function parseUkrposhtaOverview(payload: unknown, requested: string): Ukr
     label: text(row.eventName, 'overview status', true), location: text(row.name, 'overview location'), country: text(row.country, 'overview country') };
 }
 
-interface ScanRow { date: string; code: string; label: string; location: string; country: string; reason: string }
+/** `reason` is the reason's code, `detail` its words and `postcode` the facility's. */
+interface ScanRow {
+  date: string; code: string; label: string; location: string; country: string; reason: string; detail: string; postcode: string;
+}
+
+/** The scan's words with the reason the row gives for it, unless they already say it. */
+function wordingOf(row: ScanRow): string {
+  return /\p{L}/u.test(row.detail) && !row.label.toLowerCase().includes(row.detail.toLowerCase())
+    ? `${row.label} (${row.detail})` : row.label;
+}
 
 /**
  * The name the API gives an office of exchange, and an airport or another post's scan abroad: the
@@ -125,9 +134,11 @@ function project(rows: ScanRow[]): CarrierResult {
     const site = FACILITY_KIND.test(row.location) ? '' : row.location;
     // The sending post's event dated on its clock names no place; one whose clock stays unread keeps its country for it.
     const placed = !(sender && time) && (site || row.country);
+    // A post office in Ukraine has a postcode of five digits.
+    const postcode = site && countryCode(row.country) === 'UA' && /^(?!0+$)\d{5}$/.test(row.postcode) ? row.postcode : '';
     events[index] = {
-      description: row.label, provider_code: row.code,
-      ...(placed ? { location: [site, row.country].filter(Boolean).join(', ') } : {}),
+      description: wordingOf(row), provider_code: row.code,
+      ...(placed ? { location: [site, row.country, postcode].filter(Boolean).join(', ') } : {}),
       ...(time ? { time, ...(sender ? { time_zone: sender, time_zone_basis: 'carrier' } : {}) }
         : local ? { local_time: local } : row.date ? { provider_time_text: row.date } : {}),
       ...(classified ? { stage: classified.stage } : {}), ...(returnLeg ? { provider_leg: 'return' } : {}),
@@ -139,7 +150,7 @@ function project(rows: ScanRow[]): CarrierResult {
   const seen = new Set<string>();
   const deduplicated = events.filter(event => { const key = JSON.stringify(event); if (seen.has(key)) return false; seen.add(key); return true; });
   // A delivery scan in Ukraine has an instant to date the delivery; a foreign one keeps its wall clock.
-  return { status, ...(stage ? { current_stage: stage } : {}), last_status_text: latest.label, last_update: current.time ?? null,
+  return { status, ...(stage ? { current_stage: stage } : {}), last_status_text: current.description!, last_update: current.time ?? null,
     ...(stage === 'delivered' && current.time ? { delivered_at: current.time } : {}), events: deduplicated.slice(0, 100) };
 }
 
@@ -163,7 +174,7 @@ export function parseUkrposhtaStatuses(payload: unknown, requested: string): Car
     if (raw.eventReason_id != null && !/^\d{1,9}$/.test(reason)) throw new SchemaError(PROVIDER, 'Ukrposhta returned an invalid scan reason code');
     return { step: Number(raw.step), date: text(raw.date, 'scan clock'), code: cleanScalar(raw.event, 64),
       label: text(raw.eventName, 'scan status', true), location: text(raw.name, 'scan location'), country: text(raw.country, 'scan country'),
-      reason };
+      reason, detail: text(raw.eventReason, 'scan reason'), postcode: cleanScalar(raw.index, 16) };
   });
   if (rows.some(row => !row.code)) throw new SchemaError(PROVIDER, 'Ukrposhta omitted scan code');
   // The API lists scans oldest first; the position, not the foreign wall clock, orders them.
@@ -190,7 +201,8 @@ export function parseUkrposhtaHistory(payload: unknown, overview: UkrposhtaOverv
     checkIdentity(raw.nod_barcode);
     return { date: text(raw.gtt_date, 'scan clock'), code: text(raw.gtt_event, 'scan code', true),
       label: text(raw.gtt_event_name, 'scan status', true), location: text(raw.gtt_name, 'scan location'), country: text(raw.gtt_country, 'scan country'),
-      reason: text(raw.gtt_eventreason_id, 'scan reason code') };
+      reason: text(raw.gtt_eventreason_id, 'scan reason code'), detail: text(raw.gtt_eventreason, 'scan reason'),
+      postcode: cleanScalar(raw.gtt_index, 16) };
   });
   const latest = rows[0]!;
   const latestClock = ukrposhtaWallClock(latest.date), overviewClock = ukrposhtaWallClock(overview.date);
@@ -201,6 +213,9 @@ export function parseUkrposhtaHistory(payload: unknown, overview: UkrposhtaOverv
   if (!sameClock || latest.code !== overview.code || latest.label !== overview.label
     || latest.location !== overview.location || latest.country !== overview.country) throw new IndeterminateError(PROVIDER, 'Ukrposhta overview and current history disagree');
 
-  return project(rows);
+  const result = project(rows);
+  // The town the parcel goes to; a return goes elsewhere.
+  const town = result.events!.some(event => event.provider_leg === 'return') ? '' : text(data.from_to.city_to, 'destination town');
+  return { ...result, ...(town ? { receiver_address: town } : {}) };
 }
 

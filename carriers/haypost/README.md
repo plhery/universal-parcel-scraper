@@ -40,8 +40,9 @@ through the lookup its tracking page at haypost.am makes.
 - IPS names countries in ISO's style, "Netherlands (the)". The adapter drops the article.
 - The country of an inward scan becomes the destination.
 - A scan's extra information carries the reason an item was not delivered and what happens
-  next, which the adapter adds to the event. It drops any other detail, which could name a
-  person.
+  next, which the adapter adds to the event. It adds any other detail too, such as who took the
+  item, without long numbers, which could be a phone's or a document's.
+- An office's postcode ends its place, after the country; without an office's name it comes first.
 - The reply lists scans oldest first; the adapter lists them newest first, as the page does.
 - HayPost's Android app asks another host for the same records. The page's lookup is enough.
 

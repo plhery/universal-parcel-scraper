@@ -37,8 +37,8 @@ is needed. The site itself sends visitors to 17TRACK, which files these parcels 
 - A row can name its city after its wording, in square or full-width brackets ("[Shenzhen City]",
   "【Hong Kong】"), and leave its place empty. The city becomes the place.
 - A delivery names its town after the wording, unbracketed, sometimes with a state or province
-  and the recipient's postal code, and leaves the row's place empty. The town becomes the place and
-  the postal code is dropped.
+  and the recipient's postal code, and leaves the row's place empty. The town becomes the place,
+  with the postal code after it as a part of its own.
 
 ## Limitations
 

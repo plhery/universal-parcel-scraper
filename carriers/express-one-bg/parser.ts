@@ -97,7 +97,7 @@ export function parseExpressOneBg(html: string, raw: string): CarrierResult {
   if (!rows.length) throw new NoHistoryError(PROVIDER);
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Express One Bulgaria returned an oversized history');
   const seen = new Set<string>();
-  const statuses: { local: string; index: number; event: CarrierEvent }[] = [];
+  const statuses: { local: string; index: number; event: CarrierEvent; point: string }[] = [];
   rows.each((index, element) => {
     const cells = $(element).children('td');
     const titles = cells.map((_, cell) => clean($(cell).children('span.mobile-title').text(), 40)).get();
@@ -115,7 +115,8 @@ export function parseExpressOneBg(html: string, raw: string): CarrierResult {
     const { wording, office, town } = expressOneBgPlace(text);
     const location = [office, town].filter(Boolean).join(', ');
     const staged = expressOneBgStage(wording);
-    statuses.push({ local, index, event: {
+    const point = office ? [office, town].filter(Boolean).join('\n') : '';
+    statuses.push({ local, index, point, event: {
       local_time: local,
       description: wording,
       ...(location ? { location } : {}),
@@ -129,6 +130,10 @@ export function parseExpressOneBg(html: string, raw: string): CarrierResult {
   const newest = events[0]!;
   const latest = events.find((event) => event.stage);
   const stage = latest?.stage as Stage | undefined;
+  // The office or partner point the parcel waits at, from the newest status that names it.
+  const before = statuses.findIndex(({ event }) => event.stage && event.stage !== 'ready_for_pickup');
+  const point = stage === 'ready_for_pickup'
+    ? statuses.slice(0, before < 0 ? undefined : before).find((status) => status.point)?.point : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: latest!.stage_source! } : {}),
@@ -136,6 +141,7 @@ export function parseExpressOneBg(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(point ? { pickup_point: point } : {}),
     ...(bill !== number ? { canonical_tracking_number: bill } : {}),
     events,
   };

@@ -478,7 +478,7 @@ describe('Planzer declared capabilities and privacy', () => {
 
   it('reads the recipient and who signed, and drops the pickup address, the proof of delivery and another shipment\'s history', () => {
     expect(delivered).toMatchObject({
-      receiver_name: 'Made Up Recipient', receiver_address: 'Example Street 1\n9999 Example City', signed_by: 'Made Up Recipient',
+      receiver_name: 'Made Up Recipient', receiver_address: 'Example Street 1, Made Up Floor\n9999 Example City', signed_by: 'Made Up Recipient',
     });
     expect(outForDelivery).toMatchObject({ receiver_name: 'Made Up Recipient' });
     expect(outForDelivery).not.toHaveProperty('signed_by');

@@ -27,8 +27,8 @@ the parcel's state, unless it repeats an older row, as a network delay does once
 scan follows: the newest row then does, when its wording is known. Domestic scans use
 India time; unresolved date labels stay separate from timestamps. Unknown wording keeps
 its text without inheriting the shipment's current status. An unresolved date retains
-its valid clock without creating an instant. Recipient and reference-number
-rows, feedback forms and page scripts are excluded.
+its valid clock without creating an instant. The summary's recipient is who took
+a delivered shipment (`signed_by`). Reference-number rows, feedback forms and page scripts are excluded.
 
 The no-information panel exists hidden in successful pages too. Only its server-provided
 activation marker makes a missing summary a confirmed negative.

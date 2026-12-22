@@ -58,23 +58,34 @@ export function parsePinAgMissing(status: number, text: string): never {
   throw new IndeterminateError(PROVIDER, `PIN AG answered HTTP ${status}`);
 }
 
-/** The recipient a status names: their name, and their street and house number above the postcode and town. */
-function recipientOf(row: Record<string, unknown>): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
-  const address = row.deliveryAddress;
-  if (address === null || address === undefined) return {};
-  if (!isRecord(address)) throw new SchemaError(PROVIDER, 'PIN AG returned an invalid deliveryAddress');
-  const name = field(address, 'name', 120);
+/** An address a status gives: its name, and its street and house number above the postcode and town. */
+function addressOf(row: Record<string, unknown>, key: 'deliveryAddress' | 'depotAddress'): { name: string; lines: string } {
+  const address = row[key];
+  if (address === null || address === undefined) return { name: '', lines: '' };
+  if (!isRecord(address)) throw new SchemaError(PROVIDER, `PIN AG returned an invalid ${key}`);
   const street = [field(address, 'street', 120), field(address, 'houseNumber', 20)].filter(Boolean).join(' ');
   const town = [field(address, 'postCode', 20), field(address, 'city', 120)].filter(Boolean).join(' ');
-  const lines = [street, town].filter(Boolean).join('\n');
+  return { name: field(address, 'name', 120), lines: [street, town].filter(Boolean).join('\n') };
+}
+
+function recipientOf(row: Record<string, unknown>): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  const { name, lines } = addressOf(row, 'deliveryAddress');
   return { ...(name ? { receiver_name: name } : {}), ...(lines ? { receiver_address: lines } : {}) };
+}
+
+/** The depot an item waits at for collection. */
+function depotOf(row: Record<string, unknown>): Pick<CarrierResult, 'pickup_point'> {
+  const { name, lines } = addressOf(row, 'depotAddress');
+  const depot = [name, lines].filter(Boolean).join('\n');
+  return depot ? { pickup_point: depot } : {};
 }
 
 /**
  * The statuses of the number asked for. The reply does not repeat the number:
  * they are those of the number in the request. Each status's code, stage,
  * label and clock are read, and the recipient's name and address from the
- * newest; the depot's address and the sender's customer number are not.
+ * newest, with the depot's when the item waits there. The sender's customer
+ * number is not read.
  */
 export function parsePinAg(reply: unknown, raw: string): CarrierResult {
   normalizePinAgNumber(raw);
@@ -109,5 +120,5 @@ export function parsePinAg(reply: unknown, raw: string): CarrierResult {
   const mapped = pinAgStatus(field(last, 'stage', 64), field(last, 'statusCode', 32));
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: latest.description, last_update: null, last_update_local: latest.local_time ?? null,
-    ...recipientOf(last), events: events.slice(0, MAX_EVENTS) };
+    ...recipientOf(last), ...(mapped?.stage === 'ready_for_pickup' ? depotOf(last) : {}), events: events.slice(0, MAX_EVENTS) };
 }

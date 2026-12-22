@@ -9,6 +9,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, DHLINK_API, DhlinkTracker } from './adapter.js';
 import { DHLINK_LAST_LEGS, normalizeDhlinkNumber, parseDhlink } from './parser.js';
+import { sameInstantIdentityPolicy } from './identity.js';
 import { dhlinkEnglish, dhlinkStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -214,7 +215,7 @@ describe('DHLink HTTP adapter', () => {
     expect(result.events!.some((event) => /已妥投|安排投递|飞机到达进港|送交出口海关/.test(String(event.description)))).toBe(false);
   });
 
-  it('keeps one row of a scan relayed twice in two formats, without the ZIP codes', () => {
+  it('keeps one row of a scan relayed twice in two formats, with the ZIP codes', () => {
     const result = parseDhlink(fixture('usps-relayed'), LINE, LATER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', destination_country: 'US',
       last_update: '2026-01-24T16:07:00-05:00', delivered_at: '2026-01-24T16:07:00-05:00' });
@@ -222,11 +223,11 @@ describe('DHLink HTTP adapter', () => {
     // USPS's offices keep their state's time. DHLink's rows recorded before a US clock could have
     // struck keep its Beijing time; the others could be on either and stay wall clocks.
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.description, event.stage, event.location ?? null])).toEqual([
-      ['2026-01-24T16:07:00-05:00', 'Delivered', 'delivered', 'SAMPLEVILLE, NY'],
-      ['2026-01-24T16:02:00-05:00', 'SAMPLEVILLE, NY, No Access to Delivery Location', 'failed_attempt', 'SAMPLEVILLE, NY'],
-      ['2026-01-24T06:18:00-05:00', 'SAMPLEVILLE, NY, US, Out for Delivery, Expected Delivery by 7:40pm', 'out_for_delivery', 'SAMPLEVILLE, NY, US'],
+      ['2026-01-24T16:07:00-05:00', 'Delivered', 'delivered', 'SAMPLEVILLE, NY, 99901'],
+      ['2026-01-24T16:02:00-05:00', 'SAMPLEVILLE, NY 99901, No Access to Delivery Location', 'failed_attempt', 'SAMPLEVILLE, NY, 99901'],
+      ['2026-01-24T06:18:00-05:00', 'SAMPLEVILLE, NY, US 99901, Out for Delivery, Expected Delivery by 7:40pm', 'out_for_delivery', 'SAMPLEVILLE, NY, 99901, US'],
       // The office's place comes from the scan's other row.
-      ['2026-01-20T11:42:00-05:00', 'EXAMPLETON, NJ, Arrived Shipping Partner Facility, USPS Awaiting Item', 'in_transit', 'EXAMPLETON, NJ'],
+      ['2026-01-20T11:42:00-05:00', 'EXAMPLETON, NJ 99902, Arrived Shipping Partner Facility, USPS Awaiting Item', 'in_transit', 'EXAMPLETON, NJ, 99902'],
       ['2026-01-19T00:01:04', '货物已交UPS/USPS/Fedex,The goods have been delivered to UPS/USPS/Fedex', 'in_transit', null],
       ['2026-01-16T20:20:00+08:00', 'Flight arrival', 'in_transit', null],
       ['2026-01-16T00:48:29', 'Customs clearance completed', 'in_transit', null],
@@ -236,7 +237,6 @@ describe('DHLink HTTP adapter', () => {
       ['2026-01-06T20:47:56+08:00', 'The collection warehouse has completed sorting', 'accepted', null],
       ['2026-01-03T17:58:49+08:00', 'Arrive at the collection warehouse', 'accepted', null],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/9990[12]/);
   });
 
   it("keeps the stage before USPS's relayed label and leaves the label's town out of its place", () => {
@@ -281,7 +281,7 @@ describe('DHLink HTTP adapter', () => {
       .toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: null });
   });
 
-  it('drops contact details, signatures and British or Canadian postcodes from a relayed row', () => {
+  it('keeps the contact details, signatures and British or Canadian postcodes of a relayed row', () => {
     const result = parseDhlink(changed('postal-delivered', (parcel) => {
       Object.assign(parcel.trackinfoList[0]!, { info: '【GB】已妥投，签收人：示例', place: 'SAMPLEBURY ZZ9 9ZZ' });
       Object.assign(parcel.trackinfoList[1]!, { info: 'Delivered, signed for by SAMPLE NAME' });
@@ -289,17 +289,36 @@ describe('DHLink HTTP adapter', () => {
       Object.assign(parcel.trackinfoList[8]!, { info: 'Handed over to Airlines at the airport hotel: gate 9' });
     }), POSTAL, LATER);
     expect(result.events!.slice(0, 2).map((event) => [event.description, event.stage, event.location ?? null])).toEqual([
-      ['Delivered', 'delivered', null],
-      ['Scheduled for Delivery SAMPLETOWN', 'out_for_delivery', null],
+      ['Delivered, signed for by SAMPLE NAME', 'delivered', null],
+      ['Scheduled for Delivery SAMPLETOWN Z9Z 9Z9, tel: 99 9999 9999', 'out_for_delivery', null],
     ]);
+    expect(result.signed_by).toBe('SAMPLE NAME');
     expect(result.events![4]!.description).toBe('Handed over to Airlines at the airport hotel: gate 9');
-    expect(JSON.stringify(result)).not.toMatch(/签收人|SAMPLE NAME|ZZ9|Z9Z|9999/);
-    // The Chinese row, now without a better English twin, keeps its wording up to the signature.
+    // A signature only the scan's other row gives follows the words shown.
+    const pooled = parseDhlink(changed('postal-delivered', (parcel) => {
+      Object.assign(parcel.trackinfoList[0]!, { info: '【GB】已妥投，签收人：示例' });
+    }), POSTAL, LATER);
+    expect(pooled).toMatchObject({ signed_by: '示例' });
+    expect(pooled.events![0]).toMatchObject({ description: 'Shipment has delivered (签收人：示例)', stage: 'delivered' });
+    // The stage of a stored row is read from the words before the details.
+    for (const description of ['【GB】已妥投，签收人：示例', 'Out for delivery, tel: 99 9999 9999']) {
+      expect(statusMapAnswer({ carrier: 'dhlink', providerCode: null, description })).toMatchObject({ stage: description.startsWith('Out') ? 'out_for_delivery' : 'delivered' });
+    }
+    // A row stored without the details is the scan read with them, on another clock too.
+    const scan = { sourceCarrierId: 'dhlink', stage: 'delivered', providerCode: '', location: 'SAMPLEVILLE, NY, 99901, US', description: 'SAMPLEVILLE, NY, US 99901, Delivered, signed by SAMPLE NAME' };
+    expect(sameInstantIdentityPolicy.matches!(scan, { ...scan, location: 'SAMPLEVILLE, NY, US', description: 'SAMPLEVILLE, NY, US, Delivered' })).toBe(true);
+    expect(sameInstantIdentityPolicy.matches!(scan, { ...scan, location: 'EXAMPLETON, NJ', description: 'SAMPLEVILLE, NY, US, Delivered' })).toBe(false);
+    // The Chinese row without a better English twin.
     const chinese = parseDhlink(changed('postal-delivered', (parcel) => {
       parcel.trackinfoList.splice(1, 1);
       Object.assign(parcel.trackinfoList[0]!, { info: '【GB】已妥投，签收人：示例', place: 'SAMPLEBURY ZZ9 9ZZ' });
     }), POSTAL, LATER);
-    expect(chinese.events![0]).toMatchObject({ description: '【GB】已妥投', stage: 'delivered', location: 'SAMPLEBURY' });
+    expect(chinese.events![0]).toMatchObject({ description: '【GB】已妥投，签收人：示例', stage: 'delivered', location: 'SAMPLEBURY, ZZ9 9ZZ' });
+    expect(chinese.signed_by).toBe('示例');
+    expect(chinese).not.toHaveProperty('receiver_name');
+    expect(parseDhlink(changed('postal-delivered', (parcel) => {
+      Object.assign(parcel.trackinfoList[0]!, { info: '【GB】已妥投，收件人：示例，电话：99999' });
+    }), POSTAL, LATER)).toMatchObject({ receiver_name: '示例' });
   });
 
   it('places a scan’s clock by when DHLink recorded it, and leaves it a wall clock when either zone fits', () => {
@@ -324,7 +343,7 @@ describe('DHLink HTTP adapter', () => {
       row('2026-03-09 08:00:00', '2026-03-11 14:00:00', 'none', 'Shipping Label Created')];
     for (const [lastTurnNo, label] of [['GFUS99000000000001', '2026-03-09T08:00:00-07:00'], ['SWX990000000000000001', '2026-03-09T08:00:00+08:00']]) {
       expect(timeline(relayed(late, 'US', lastTurnNo).events), lastTurnNo).toEqual([
-        ['2026-03-09T21:30:00+08:00', null, 'in_transit', 'SAMPLEVILLE, GA'], [label, null, 'registered', null]]);
+        ['2026-03-09T21:30:00+08:00', null, 'in_transit', 'SAMPLEVILLE, GA, 99901'], [label, null, 'registered', null]]);
     }
     // GOFO's scans at a station GOFO names keep that station's clock, and so do its scans without a place after the
     // first of them, by the station row nearest them. DHLink's own rows before stay on Beijing time.
@@ -544,7 +563,7 @@ describe('DHLink HTTP adapter', () => {
   it('reads DHLink’s delivered count when the last feed’s wording says less', () => {
     const result = parseDhlink(changed('usps-relayed', (parcel) => { parcel.trackinfoList.splice(0, 2); }), LINE, LATER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'SAMPLEVILLE, NY, No Access to Delivery Location' });
+      last_status_text: 'SAMPLEVILLE, NY 99901, No Access to Delivery Location' });
     const moving = parseDhlink(changed('usps-relayed', (parcel) => { parcel.state = 2; parcel.trackinfoList.splice(0, 2); }), LINE, LATER);
     expect(moving).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
   });

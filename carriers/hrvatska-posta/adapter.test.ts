@@ -39,7 +39,7 @@ describe('Hrvatska pošta tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a parcel collected from a locker newest first, on Zagreb’s clock where an office scanned it, without the offices’ postcodes', () => {
+  it('reads a parcel collected from a locker newest first, on Zagreb’s clock where an office scanned it, with the offices’ postcodes', () => {
     const result = parseHrvatskaPosta(page('locker'), LOCKER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Item delivered', last_update: '2026-03-05T10:15:45+01:00', expected_delivery: null,
@@ -49,7 +49,7 @@ describe('Hrvatska pošta tracking adapter', () => {
       ['2026-03-05T10:15:45+01:00', 'Item delivered', 'Paketomat Primjer Trgovina', 'delivered'],
       ['2026-03-04T13:21:50+01:00', 'The shipment has been handed over to the parcelstation', 'Paketomat Primjer Trgovina', 'ready_for_pickup'],
       ['2026-03-03T17:01:52', 'Delivery was redirected to the parcelstation', undefined, 'in_transit'],
-      ['2026-03-03T16:28:12+01:00', 'Item received', 'PRIMJERGRAD', 'accepted'],
+      ['2026-03-03T16:28:12+01:00', 'Item received', 'PRIMJERGRAD, 99000', 'accepted'],
       ['2026-03-03T04:39:49', 'Item announced', undefined, 'registered'],
     ]);
     // A scan without an office keeps its wall clock.
@@ -57,7 +57,7 @@ describe('Hrvatska pošta tracking adapter', () => {
     expect(result.last_update_local).toBeUndefined();
     for (const name of ['locker', 'returned', 'abroad']) {
       const number = { locker: LOCKER, returned: RETURNED, abroad: ABROAD }[name]!;
-      expect(JSON.stringify(parseHrvatskaPosta(page(name), number)), name).not.toMatch(/\b99\d{3}\b|69999/);
+      expect(JSON.stringify(parseHrvatskaPosta(page(name), number)), name).not.toMatch(/69999/);
     }
   });
 
@@ -76,16 +76,16 @@ describe('Hrvatska pošta tracking adapter', () => {
     expect(result.pickup_point).toBeUndefined();
     // The repeated office scan appears once.
     expect(rows(result)).toEqual([
-      ['2026-03-18T06:49:48+01:00', 'Item delivered to sender', 'PRIMJERGRAD', 'returned'],
-      ['2026-03-18T06:49:13+01:00', 'Item can be picked up at the Post Office', 'PRIMJERGRAD', 'ready_for_pickup'],
-      ['2026-03-17T07:31:20+01:00', 'Item returned to sender', 'PRIMJERGRAD-ISTOK', 'returned'],
-      ['2026-03-17T07:31:19+01:00', 'Item not delivered', 'PRIMJERGRAD-ISTOK', 'failed_attempt'],
-      ['2026-03-10T07:34:28+01:00', 'Item can be picked up at the Post Office', 'PRIMJERGRAD-ISTOK', 'ready_for_pickup'],
-      ['2026-03-09T09:40:22+01:00', 'Delivery attempt', 'PRIMJERGRAD', 'failed_attempt'],
-      ['2026-03-09T07:53:52+01:00', 'Item is out for delivery', 'PRIMJERGRAD', 'out_for_delivery'],
-      ['2026-03-06T13:12:49+01:00', 'Item received', 'PRIMJERGRAD', 'accepted'],
+      ['2026-03-18T06:49:48+01:00', 'Item delivered to sender', 'PRIMJERGRAD, 99000', 'returned'],
+      ['2026-03-18T06:49:13+01:00', 'Item can be picked up at the Post Office', 'PRIMJERGRAD, 99000', 'ready_for_pickup'],
+      ['2026-03-17T07:31:20+01:00', 'Item returned to sender', 'PRIMJERGRAD-ISTOK, 99119', 'returned'],
+      ['2026-03-17T07:31:19+01:00', 'Item not delivered', 'PRIMJERGRAD-ISTOK, 99119', 'failed_attempt'],
+      ['2026-03-10T07:34:28+01:00', 'Item can be picked up at the Post Office', 'PRIMJERGRAD-ISTOK, 99119', 'ready_for_pickup'],
+      ['2026-03-09T09:40:22+01:00', 'Delivery attempt', 'PRIMJERGRAD, 99104', 'failed_attempt'],
+      ['2026-03-09T07:53:52+01:00', 'Item is out for delivery', 'PRIMJERGRAD, 99104', 'out_for_delivery'],
+      ['2026-03-06T13:12:49+01:00', 'Item received', 'PRIMJERGRAD, 99000', 'accepted'],
       ['2026-03-06T12:20:28', 'Item announced', undefined, 'registered'],
-      ['2026-03-06T12:16:03+01:00', 'Item announced', 'PRIMJERGRAD', 'registered'],
+      ['2026-03-06T12:16:03+01:00', 'Item announced', 'PRIMJERGRAD, 99000', 'registered'],
     ]);
     // A delivery once the item is on its way back reaches its sender.
     const plain = parseHrvatskaPosta(page('returned').replace('>Item delivered to sender<', '>Item delivered<'), RETURNED);
@@ -103,9 +103,9 @@ describe('Hrvatska pošta tracking adapter', () => {
       ['2026-03-09T12:13:00', 'Item delivered', undefined, 'delivered'],
       ['2026-03-05T00:39:00', 'Item received in destination country', 'ZZXMPA EXAMPLEVILLE AP', 'in_transit'],
       ['2026-03-05T00:34:00', 'Item received', 'ZZXMPA EXAMPLEVILLE AP', 'in_transit'],
-      ['2026-03-03T02:12:21+01:00', 'Item sent', 'PRIMJERGRAD', 'in_transit'],
-      ['2026-03-02T22:43:45+01:00', 'Item received at exchange office', 'PRIMJERGRAD', 'in_transit'],
-      ['2026-03-01T13:25:35+01:00', 'Item received', 'ČUDNOVO SELO', 'accepted'],
+      ['2026-03-03T02:12:21+01:00', 'Item sent', 'PRIMJERGRAD, 99003', 'in_transit'],
+      ['2026-03-02T22:43:45+01:00', 'Item received at exchange office', 'PRIMJERGRAD, 99003', 'in_transit'],
+      ['2026-03-01T13:25:35+01:00', 'Item received', 'ČUDNOVO SELO, 99236', 'accepted'],
     ]);
   });
 
@@ -115,8 +115,8 @@ describe('Hrvatska pošta tracking adapter', () => {
       .replace('>Item sent</span>', '>SWAP</span>').replace('>Item received at exchange office</span>', '>Item sent</span>')
       .replace('>SWAP</span>', '>Item received at exchange office</span>');
     expect(rows(parseHrvatskaPosta(html, ABROAD)).slice(3, 5)).toEqual([
-      ['2026-03-02T22:43:45+01:00', 'Item sent', 'PRIMJERGRAD', 'in_transit'],
-      ['2026-03-02T22:43:45+01:00', 'Item received at exchange office', 'PRIMJERGRAD', 'in_transit'],
+      ['2026-03-02T22:43:45+01:00', 'Item sent', 'PRIMJERGRAD, 99003', 'in_transit'],
+      ['2026-03-02T22:43:45+01:00', 'Item received at exchange office', 'PRIMJERGRAD, 99003', 'in_transit'],
     ]);
     // Other scans at one clock keep the page's order.
     const same = page('abroad').replaceAll('00:39:00', '00:34:00');

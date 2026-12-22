@@ -82,7 +82,8 @@ describe('Shanghai Aerospace Logistics tracking lookup', () => {
       ['2018-11-09T22:19:00+08:00', 'place', '2018-11-09T22:19', '上海', '已取件', 'accepted'],
       ['2018-11-09T21:26:00+08:00', 'place', '2018-11-09T21:26', 'SHANGHAI - CHINA, PEOPLES REPUBLIC', 'DHL已取件', 'accepted'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/某某|签收人/u);
+    expect(result.signed_by).toBe('某某');
+    expect(JSON.stringify(result.events)).not.toMatch(/某某|签收人/u);
   });
 
   it('leaves out the place a row repeats and who signed', () => {

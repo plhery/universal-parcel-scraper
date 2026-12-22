@@ -34,18 +34,18 @@ describe('TForce Logistics final mile tracker', () => {
     for (const input of ['TF1', 'TF 1234<5678>', '-TF12345', 'X'.repeat(41)]) expect(() => tforceNumber(input), input).toThrow();
   });
 
-  it('reads each row on the offset its zone names, without postal codes or companion rows', () => {
+  it('reads each row on the offset its zone names, with its postal code and its companion row\'s value', () => {
     const result = parseTForce(RETURNED, NUMBER, NOW);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map',
-      last_status_text: 'Return to Sender', last_update: '2026-08-20T09:53:00-06:00' });
+      last_status_text: 'Return to Sender (Not Performed: RTS)', last_update: '2026-08-20T09:53:00-06:00', receiver_address: 'Grande Prairie, AB T8V 3R6' });
     expect(rows(result)).toEqual([
-      ['2026-08-20T09:53:00-06:00', 'Return to Sender', 'Grande Prairie, AB', 'returned'],
-      ['2026-07-28T07:38:00-06:00', 'Received At Delivery Facility', 'Edmonton, AB', 'in_transit'],
+      ['2026-08-20T09:53:00-06:00', 'Return to Sender (Not Performed: RTS)', 'Grande Prairie, AB, T8V 3R6', 'returned'],
+      ['2026-07-28T07:38:00-06:00', 'Received At Delivery Facility', 'Edmonton, AB, T6B 3E3', 'in_transit'],
       ['2026-07-24T21:35:00-04:00', 'Received At Sort Facility', null, 'in_transit'],
       ['2026-07-23T10:37:00-06:00', 'Manifested By Shipper', null, 'registered'],
     ]);
     const json = JSON.stringify(result);
-    for (const hidden of ['T8V', 'T6B', 'T5V', 'Not Performed', 'Lbs', 'stopId']) expect(json).not.toContain(hidden);
+    for (const hidden of ['T5V', 'Lbs', 'stopId']) expect(json).not.toContain(hidden);
   });
 
   it('dates scans in the year that puts them before the lookup, across the new year', () => {

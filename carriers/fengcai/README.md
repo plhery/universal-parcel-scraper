@@ -28,8 +28,8 @@ lookup.
 - Every scan keeps its wall clock. Some tenants of the platform state China's offset on scans
   abroad too, and Fengcai's offsets have not been seen.
 - `channel_hawbcode` is given as the delivering network's number, without naming the network.
-- The merchant's reference, whoever signed and the proof of delivery are never read; postcodes
-  are taken out of places.
+- Who signed is `signed_by` once the parcel is delivered, and places keep their postcodes. The
+  merchant's reference and the proof of delivery are never read.
 
 ## Limitations
 

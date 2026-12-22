@@ -21,15 +21,17 @@ const BRANCH_FIELD = /^Teslimat Şube\s*:\s*(.+)$/u;
 // What follows a branch name in bold where the scan happened there: "<b>X</b> şubemize ulaşmıştır",
 // "<b>X</b> şubesinde ... hazırlanmaktadır". A branch the parcel will leave from or is sent to is no scan place.
 const BRANCH_HERE = /^\s*şube(?:mize ulaşmıştır|sinde\s)/u;
-// What may follow any bold name in a reason the adapter keeps: a branch or unit of the carrier.
-const BRANCH_AFTER = /^\s*(?:şube|birim)/u;
 const BRANCH_NAME = /^[\p{L}\p{N}][\p{L}\p{N} .()'/&-]{0,79}$/u;
-const PHONE = /\d{3}\s?\d{3}\s?\d{2}\s?\d{2}/;
+// The number the courier may call from, in the sentence of a parcel out for delivery.
+const COURIER = /\bkuryemiz,?\s+(\+?\d[\d\s]{8,16}\d)/iu;
+// A failed delivery's sentence that sends the recipient to the branch the parcel waits at.
+const COLLECT = /\s(?:birim|şube)imizden teslim alabilirsiniz/iu;
+// Who took the parcel: "Gönderiniz teslim edilmiştir. Teslim Alan, ÖR** AL**".
+const TAKER = /Teslim Alan\s*[,:]\s*(.+)$/iu;
 // Labels whose sentence gives the reason a delivery did not happen. The sentence of any
-// other label is the page's own explanation, or names whoever received the parcel.
+// other label is the page's own explanation, the courier's number or whoever received the parcel.
 const REASONED = new Set(['Teslim Edilemedi', 'Teslimat Denemesi Başarısız', 'Teslimat Denemesi Planlandı']);
 const TEXT = 3;
-const COMMENT = 8;
 const MAX_ROWS = 200;
 const MAX_EVENTS = 100;
 
@@ -91,20 +93,9 @@ function scanBranch($: CheerioAPI, fields: Selection, sentence: Selection): stri
   return '';
 }
 
-/**
- * The reason in a failed delivery's sentence ("Devir", or why the courier could not deliver),
- * or '' when it holds anything but text and the names of the carrier's branches.
- */
-function reasonOf($: CheerioAPI, sentence: Selection): string {
-  let text = '';
-  for (const { node, after } of childNodes($, sentence)) {
-    if (node.nodeType === TEXT) text += $(node).text();
-    else if ($(node).is('b') && BRANCH_AFTER.test(after)) text += $(node).text();
-    else if ($(node).is('br')) text += ' ';
-    else if (node.nodeType !== COMMENT) return '';
-  }
-  const reason = clean(text, 300);
-  return reason && !/Teslim Alan/iu.test(reason) && !PHONE.test(reason) ? reason : '';
+/** A scan's whole sentence: for a failed delivery, its reason ("Devir", or why the courier could not deliver). */
+function sentenceOf($: CheerioAPI, sentence: Selection): string {
+  return clean(sentence.contents().toArray().map(node => $(node).is('br') ? ' ' : $(node).text()).join(''), 500);
 }
 
 /** The page's field with this title in each of its two layouts, desktop and mobile. */
@@ -113,10 +104,18 @@ function fieldValues($: CheerioAPI, title: string): string[] {
     .toArray().map(node => clean($(node).children('.desc').first().text(), 80));
 }
 
+/** Who took the parcel, on the line after the delivery day ("Teslimat Tarihi ve Teslim Alan"). */
+function takerOf($: CheerioAPI): string {
+  const field = $('.cargoTrackingPost .listBox .textBox')
+    .filter((_, node) => clean($(node).children('.title').first().text(), 80) === 'Teslimat Tarihi ve Teslim Alan').first();
+  return clean(field.children('.desc').eq(1).text(), 120);
+}
+
 /**
  * The tracker's page for one shipment, bound to the number it shows. The scans
- * carry a date, a status label and a sentence. Recipient, sender and branch
- * contact details on the page are never read.
+ * carry a date, a status label and a sentence. The recipient and who took the
+ * parcel are read as the page shows them, masked. The sender's details are not
+ * read.
  */
 export function parseMngKargo(html: string, raw: string): CarrierResult {
   const number = normalizeMngKargoNumber(raw);
@@ -142,7 +141,8 @@ export function parseMngKargo(html: string, raw: string): CarrierResult {
   if (!rows.length) throw new NoHistoryError(PROVIDER);
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'DHL eCommerce Türkiye returned too many scans');
 
-  const scans: { event: CarrierEvent; day: string; index: number }[] = [];
+  const scans: { event: CarrierEvent; day: string; index: number; text: string }[] = [];
+  const addresses = new Map<string, string>();
   const seen = new Set<string>();
   rows.each((index, row) => {
     const node = $(row);
@@ -154,13 +154,17 @@ export function parseMngKargo(html: string, raw: string): CarrierResult {
     const day = dayOf(clean(detail.children('.dateBox').first().text(), 32));
     if (!day) throw new SchemaError(PROVIDER, 'DHL eCommerce Türkiye returned a scan without a date');
     const location = scanBranch($, detail.children('.desc'), sentence);
-    const reason = REASONED.has(label) ? reasonOf($, sentence) : '';
-    const description = reason ? `${label}: ${reason}` : label;
+    const text = sentenceOf($, sentence);
+    const address = clean(detail.children('.desc').first().text(), 200);
+    if (location && address && !BRANCH_FIELD.test(address)) addresses.set(location, address);
+    const courier = REASONED.has(label) ? '' : clean(COURIER.exec(text)?.[1], 24);
+    const description = REASONED.has(label) && text ? `${label}: ${text}` : courier ? `${label} (Kurye: ${courier})` : label;
     const identity = `${day}\u0000${description}\u0000${location}`;
     if (seen.has(identity)) return;
     seen.add(identity);
     const stage = mngKargoStage(description);
-    scans.push({ event: { description, local_time: day, ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) }, day, index });
+    scans.push({ event: { description, ...(courier ? { original_description: text } : {}), local_time: day, ...(location ? { location } : {}),
+      ...(stage ? { stage, stage_source: 'carrier_map' } : {}) }, day, index, text });
   });
   // Newest first, as the page lists them; scans of one day keep the page's order.
   scans.sort((left, right) => right.day > left.day ? 1 : right.day < left.day ? -1 : left.index - right.index);
@@ -174,6 +178,10 @@ export function parseMngKargo(html: string, raw: string): CarrierResult {
   const estimate = dayOf(estimateText ?? '');
   const newestDay = scans[0]!.day;
   const active = ['pending', 'in_transit', 'out_for_delivery'].includes(status);
+  const recipient = fieldValues($, 'Alıcı Adı')[0] ?? '';
+  const taker = stage === 'delivered' ? takerOf($) || clean(TAKER.exec(scans[0]!.text)?.[1], 120) : '';
+  // After a failed delivery the parcel can wait at the branch its sentence names.
+  const branch = stage === 'failed_attempt' && COLLECT.test(scans[0]!.text) ? newest.location ?? '' : '';
 
   return {
     status,
@@ -182,6 +190,9 @@ export function parseMngKargo(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newestDay,
     expected_delivery: active && estimate && estimate >= newestDay ? estimate : null,
+    ...(/\p{L}/u.test(recipient) ? { receiver_name: recipient } : {}),
+    ...(/\p{L}/u.test(taker) ? { signed_by: taker } : {}),
+    ...(branch ? { pickup_point: [branch, addresses.get(branch)].filter(Boolean).join('\n') } : {}),
     events: events.slice(0, MAX_EVENTS),
   };
 }

@@ -64,20 +64,23 @@ function scanClock(row: Record<string, unknown>): string {
   return local;
 }
 
-/** One scan: its wording, code and clock. The signer, the branch code and the note are not kept. */
-function projectRow(row: Record<string, unknown>): { key: string; event: CarrierEvent } {
-  const description = text(row, 'stato');
-  if (!description) throw new SchemaError(PROVIDER, 'TWS returned a scan without wording');
+/** One scan: its wording with its note in brackets, unless the wording says it already, its code and clock, and who signed. */
+function projectRow(row: Record<string, unknown>): { key: string; event: CarrierEvent; signer: string } {
+  const wording = text(row, 'stato');
+  if (!wording) throw new SchemaError(PROVIDER, 'TWS returned a scan without wording');
   const code = cleanScalar(row.codiceStato, 16).toUpperCase();
   const local = scanClock(row);
-  const staged = twsStage(code, description);
+  const staged = twsStage(code, wording);
+  const note = text(row, 'note');
+  const description = note && !wording.toUpperCase().includes(note.toUpperCase()) ? `${wording} (${note})` : wording;
+  const signer = text(row, 'firma', 120);
   const event: CarrierEvent = {
     local_time: local,
     description,
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([local, code, description]), event };
+  return { key: JSON.stringify([local, code, description]), event, signer: /\p{L}/u.test(signer) ? signer : '' };
 }
 
 /** A scan of one parcel, which names the parcel's code; the page lists those apart. */
@@ -140,6 +143,7 @@ export function parseTws(payload: unknown, raw: string): CarrierResult {
   if (history.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'TWS returned an oversized history');
 
   const seen = new Set<string>();
+  const signers = new Map<CarrierEvent, string>();
   const scans: { event: CarrierEvent; order: number }[] = [];
   for (const row of history) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'TWS returned an invalid scan');
@@ -147,6 +151,7 @@ export function parseTws(payload: unknown, raw: string): CarrierResult {
     if (seen.has(scan.key)) continue;
     seen.add(scan.key);
     scans.push({ event: scan.event, order: scans.length });
+    signers.set(scan.event, scan.signer);
   }
   if (!scans.length) throw new NoHistoryError(PROVIDER);
   // Newest first. The legs list their scans oldest first, so of two scans on
@@ -157,6 +162,7 @@ export function parseTws(payload: unknown, raw: string): CarrierResult {
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? signers.get(staged!) : '';
   // The newest leg's estimate, which the page does not show; a delivered or returned parcel has none.
   const expected = stage === 'delivered' || stage === 'returned' ? null : estimate(text(legs.at(-1)!, 'eta', 16));
   return {
@@ -166,6 +172,7 @@ export function parseTws(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: expected,
+    ...(signer ? { signed_by: signer } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

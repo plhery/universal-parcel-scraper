@@ -70,6 +70,16 @@ function history(consignment: XmlNode): Scan[] {
   return scans.sort((a, b) => b.timestamp - a.timestamp || a.index - b.index);
 }
 
+/** The recipient's name and address, the postcode, town and province on their own line. */
+function recipient(consignment: XmlNode): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  const details = children(consignment, 'ReceiverDetails')[0];
+  if (!details) return {};
+  const name = field(details, 'RcvName', 160);
+  const town = ['RcvZIP', 'RcvTown', 'RcvProvince'].map((part) => field(details, part, 120)).filter(Boolean).join(' ');
+  const address = [field(details, 'RcvAddress', 200), town].filter(Boolean).join('\n');
+  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
 /** Why the tracker answered without a shipment. */
 function refusal(error: XmlNode): never {
   const code = field(error, 'Code', 16);
@@ -126,6 +136,7 @@ export function parseTntItaly(xml: string, raw: string): CarrierResult {
   const stage = events.find((event) => event.stage)?.stage as Stage | undefined;
   // The delivery's own clock, to the second; the delivery scan can be a minute apart.
   const delivered = stage === 'delivered' ? zonedTime(field(consignment, 'DeliveryDate', 32), 'd/M/yyyy, H:mm:ss', ZONE) : null;
+  const signedBy = stage === 'delivered' ? field(consignment, 'CollectionName', 160) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -133,6 +144,8 @@ export function parseTntItaly(xml: string, raw: string): CarrierResult {
     last_update: latest.time!,
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered.iso } : {}),
+    ...(signedBy ? { signed_by: signedBy } : {}),
+    ...recipient(consignment),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

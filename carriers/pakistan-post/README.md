@@ -27,9 +27,9 @@ send to Pakistan, through the lookup its tracking page makes.
   destination country` leg is not reliable: the tracker gives Pakistani scans of items from
   abroad the origin's leg too. The adapter stages them by the event and keeps the wording.
 - Domestic scans name the offices in their wording. The page adds the bag a scan moved in, the
-  person who took a delivered item, and reasons for a failed attempt or a return that can be free
-  text. The adapter drops the bag and the person, keeps the reasons the delivery staff's list
-  gives and drops the rest, and drops phone numbers from any scan.
+  person who took a delivered item, often with a phone number, and the reason of a failed attempt
+  or a return, which can be free text. The adapter drops the bag and keeps the rest of the wording;
+  the person is `signed_by`.
 - An international item's destination country is kept. The summary's origin, the booking and
   delivery offices of a domestic article, and the money order a cash-on-delivery or value-payable
   item's page appends, under its own number, are not.

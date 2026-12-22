@@ -48,12 +48,12 @@
     "scraped": [
       "status",
       "history",
-      "location"
-    ],
-    "discarded": [
-      "eta",
+      "location",
       "recipient_name",
       "recipient_address"
+    ],
+    "discarded": [
+      "eta"
     ],
     "unavailable": [
       "weight",

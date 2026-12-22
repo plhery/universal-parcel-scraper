@@ -4,9 +4,9 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent } from '../../core/result/index.js';
-import type { ClassifiedWording } from '../../core/status/index.js';
+import type { ClassifiedWording, Stage } from '../../core/status/index.js';
 import { explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
-import { clean } from '../../core/transport/index.js';
+import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { withoutJAndTGermanyNeighbour } from '../j-and-t-de/copies.js';
 
@@ -25,8 +25,20 @@ const CODE = /^[A-Z]{1,8}\d{0,3}$/;
 const MAX_ROWS = 500;
 // Four to six digits standing alone in a place are a postcode.
 const POSTCODE_RUN = /(^|[^\p{L}\p{N}])\d{4,6}(?![\p{L}\p{N}])/gu;
+// The same at either end of a part of a place, beside its town, with the two letters that close a Dutch one before it.
+const TRAILING_POSTCODE = /^(\s*)(.*\p{L}.*?)[\s-]+(\d{4,6}(?:-\d{3,4})?)(\s*)$/u;
+const LEADING_POSTCODE = /^(\s*)(\d{4} [A-Z]{2}(?=\s)|\d{4,6}(?:-\d{3,4})?)[\s-]+(.*\p{L}.*?)(\s*)$/u;
 // Who took a delivered parcel, as a delivery line can name them.
 const RECEIVER = /\s*[,;:.\-–]?\s*\b(?:(?:signed|received|collected|accepted)(?:\s+for)?\s+by|signatory|signature)\b.*$/i;
+// The name in it, up to the next clause or sentence, whose full stop follows a word and no initial or title.
+const SIGNER = /\b(?:(?:signed|received|collected|accepted)(?:\s+for)?\s+by\s*:?|(?:signatory|signature)\s*:)\s*(\p{L}.*?)\s*(?:[,;|，；。]|(?<=\p{L}{4})\.\s|\.?$)/iu;
+// The neighbour J&T Express Germany's delivery, copied in German, names.
+const NEIGHBOUR = /\bDer Name des Nachbarn ist\s*【([^】]*)/u;
+// A signature noted without a name.
+const NO_SIGNER = /^(?:ok|signed|signature|delivered|none|null|n\/?a|unknown|已?签收)$/i;
+// USPS's sentence after its status, past an arrow: "Delivered, In/At Mailbox -> Your item was delivered in or at the
+// mailbox at 10:50 am on June 24, 2026 in SAMPLE CITY, NY 09999."
+const SENTENCE = /\s+->\s[\s\S]*$/;
 
 /** The page's request for one number: `param` the JSON of its query, `key` the Base64 of that text's MD5 in hexadecimal. */
 export function rtb56LookupUrl(api: string, callback: string, number: string): string {
@@ -96,13 +108,50 @@ export function rtb56Clock(row: Record<string, unknown>, provider: string): { lo
   return instant ? { local, instant } : { local };
 }
 
-/** A scan's wording without whoever took a delivered parcel, or the neighbour J&T Express Germany names, and its place without postcodes. */
-export function rtb56Wording(row: Record<string, unknown>, provider: string): { description: string; location: string } {
+/** A place with a postcode as a part of its own, after its town: "LOS ANGELES, CA 90001" is "LOS ANGELES, CA, 90001". */
+function placeWithPostcode(place: string): string {
+  return place.split(',').map((part) => part.replace(TRAILING_POSTCODE, '$1$2, $3$4').replace(LEADING_POSTCODE, '$1$3, $2$4')).join(',');
+}
+
+/** A place's text; a placeholder such as "--" names none. */
+function placeText(text: string): string {
+  const place = clean(text, 120).replace(/^[\s,;:]+|[\s,;:]+$/g, '');
+  return /[\p{L}\p{N}]/u.test(place) ? place : '';
+}
+
+/**
+ * A scan's wording as the carrier writes it, and its place with its postcode. `bare` holds the
+ * wording without whoever took a delivered parcel, which its stage is read from, and the place
+ * without postcodes: together they tell a repeated row.
+ */
+export function rtb56Wording(row: Record<string, unknown>, provider: string):
+  { description: string; location: string; bare: { description: string; location: string } } {
   const wording = rtb56Text(row, 'track_description_en', provider) || rtb56Text(row, 'track_description', provider);
-  const description = clean(/^delivered\b/i.test(wording) ? wording.replace(RECEIVER, '') : withoutJAndTGermanyNeighbour(wording), 300);
-  const location = clean(rtb56Text(row, 'track_location', provider, 120).replace(POSTCODE_RUN, '$1'), 120).replace(/^[\s,;:]+|[\s,;:]+$/g, '');
-  // A placeholder such as "--" names no place.
-  return { description, location: /[\p{L}\p{N}]/u.test(location) ? location : '' };
+  const place = rtb56Text(row, 'track_location', provider, 120);
+  return { description: wording, location: placeText(placeWithPostcode(place)), bare: {
+    description: clean(/^delivered\b/i.test(wording) ? wording.replace(RECEIVER, '') : withoutJAndTGermanyNeighbour(wording), 300),
+    location: placeText(place.replace(POSTCODE_RUN, '$1')) } };
+}
+
+/**
+ * Who took a delivered parcel, as `signed_by`: the reply's `signatory_name`, else whoever the
+ * delivery's own words name, J&T Express Germany's neighbour included. A number, a tick or
+ * "Signed" names nobody.
+ */
+export function rtb56SignedBy(item: Record<string, unknown>, events: readonly CarrierEvent[], stage: Stage | undefined): { signed_by?: string } {
+  if (stage !== 'delivered') return {};
+  const words = events.find((event) => event.stage === 'delivered')?.description ?? '';
+  const name = [cleanScalar(item.signatory_name, 120), NEIGHBOUR.exec(words)?.[1], SIGNER.exec(words)?.[1]]
+    .map((value) => clean(value, 120)).find((value) => /\p{L}/u.test(value) && !NO_SIGNER.test(value));
+  return name ? { signed_by: name } : {};
+}
+
+/** A scan with USPS's status alone as its wording, and the whole text when USPS's sentence follows the status. */
+function withoutSentence(row: Record<string, unknown>, provider: string): { status: Record<string, unknown>; whole: string } {
+  const text = (key: string) => rtb56Text(row, key, provider, 1000);
+  const whole = text('track_description_en') || text('track_description');
+  return { whole: SENTENCE.test(whole) ? whole : '', status: { ...row,
+    track_description_en: text('track_description_en').replace(SENTENCE, ''), track_description: text('track_description').replace(SENTENCE, '') } };
 }
 
 /**
@@ -118,46 +167,56 @@ export function rtb56Wording(row: Record<string, unknown>, provider: string): { 
  * With `codes`, a scan keeps its `track_code`, which the stage is asked with,
  * and a row without a code repeating a coded scan's Chinese wording at its
  * clock and place is that scan relayed.
+ * With `sentences`, a scan's wording is USPS's status alone, and the text with
+ * the sentence USPS writes after it the scan's `original_description`.
  * The tracker orders the scans by their wall clocks, whatever their offsets;
  * when every scan has an instant they are ordered by it, equal ones in the
  * tracker's order. A row without wording says nothing, and a repeated one is
- * read once.
+ * read once, in its fuller words.
  */
 export function rtb56Scans(rows: unknown[], provider: string, stage: (wording: string, code: string) => ClassifiedWording | null,
-  { offsets, codes = false, zone }: { offsets: boolean | ((row: Record<string, unknown>) => boolean); codes?: boolean;
+  { offsets, codes = false, sentences = false, zone }: { offsets: boolean | ((row: Record<string, unknown>) => boolean); codes?: boolean; sentences?: boolean;
     zone?: { name: string; readAt: number; dates: (row: Record<string, unknown>) => boolean } }): CarrierEvent[] {
   const read = rows.flatMap((row) => {
     if (!isRecord(row)) throw new SchemaError(provider, `${provider} returned an invalid scan`);
     const clock = rtb56Clock(row, provider);
     const instant = (typeof offsets === 'function' ? offsets(row) : offsets) ? clock.instant : undefined;
-    const { description, location } = rtb56Wording(row, provider);
+    const { status, whole } = sentences ? withoutSentence(row, provider) : { status: row, whole: '' };
+    const { description, location, bare } = rtb56Wording(status, provider);
     if (!description) return [];
     const code = codes ? rtb56Text(row, 'track_code', provider, 16).toUpperCase() : '';
     if (code && !CODE.test(code)) throw new SchemaError(provider, `${provider} returned an invalid scan code`);
-    const sourceWording = rtb56Text(row, 'track_description', provider) || rtb56Text(row, 'track_description_en', provider);
-    const twin = JSON.stringify([instant?.iso ?? clock.local, location, sourceWording]);
+    const sourceWording = rtb56Text(status, 'track_description', provider) || rtb56Text(status, 'track_description_en', provider);
+    const twin = JSON.stringify([instant?.iso ?? clock.local, bare.location, sourceWording]);
     const dated = !instant && zone?.dates(row) ? firstOccurrence(DateTime.fromISO(clock.local, { zone: zone.name })) : null;
     const tenant = dated && dated.toMillis() <= zone!.readAt + CLOCK_SKEW_MS
       ? { iso: dated.toISO({ suppressMilliseconds: true })!, timestamp: dated.toMillis() } : undefined;
-    return [{ local: clock.local, instant, tenant, description, location, code, twin }];
+    return [{ local: clock.local, instant, tenant, description, location, bare, whole, code, twin }];
   });
   const coded = new Set(read.filter((scan) => scan.code).map((scan) => scan.twin));
-  const seen = new Set<string>();
+  const seen = new Map<string, CarrierEvent>();
   const scans: { event: CarrierEvent; at: number | null; index: number }[] = [];
-  for (const { local, instant, tenant, description, location, code, twin } of read) {
+  for (const { local, instant, tenant, description, location, bare, whole, code, twin } of read) {
     if (!code && coded.has(twin)) continue;
-    const key = JSON.stringify([instant?.iso ?? local, location, description, code]);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const staged = stage(description, code);
-    scans.push({ at: (instant ?? tenant)?.timestamp ?? null, index: scans.length, event: {
+    const key = JSON.stringify([instant?.iso ?? local, bare.location, bare.description, code]);
+    const told = seen.get(key);
+    if (told) {
+      if (description.length > told.description!.length) told.description = description;
+      if (location.length > (told.location ?? '').length) told.location = location;
+      continue;
+    }
+    const staged = stage(bare.description, code);
+    const event: CarrierEvent = {
       // A scan without its place's offset keeps its wall clock.
       ...(instant ? { time: instant.iso } : tenant ? { time: tenant.iso, local_time: local, time_zone: zone!.name, time_zone_basis: 'carrier' } : { local_time: local }),
       ...(location ? { location } : {}),
       description,
+      ...(whole ? { original_description: whole } : {}),
       ...(code ? { provider_code: code } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    } });
+    };
+    seen.set(key, event);
+    scans.push({ at: (instant ?? tenant)?.timestamp ?? null, index: scans.length, event });
   }
   if (!scans.length) throw new NoHistoryError(provider);
   if (scans.every((scan) => scan.at !== null)) scans.sort((left, right) => right.at! - left.at! || left.index - right.index);

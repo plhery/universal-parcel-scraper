@@ -4,23 +4,22 @@ import { jAndTDeStage } from './status.js';
 
 export const PROVIDER = 'J&T Express Germany';
 
-// The ways of delivering the site offers, as its English page names them, which the
-// delivered scan gives in brackets. A recipient's signature adds nothing to the delivery.
-const DELIVERY_TYPES = new Set(['Left with neighbor', 'Front Door Porch', 'Front Desk Reception', 'Garden Yard', 'Mailbox', 'Garage']);
-const DELIVERY_TYPE = /\s*The delivery type is\s*【([^】]{0,60})】\s*\.?/iu;
+// How the parcel was delivered, which the delivered scan gives in brackets: one of the ways the site
+// offers, such as "Left with neighbor", or its own words, such as "Signed by recipient".
+const DELIVERY_TYPE = /\s*The delivery type is\s*【([^】]{0,200})】\s*\.?/iu;
+// Any other text the scan sets apart in brackets, such as the neighbour's name.
+const BRACKETS = /【([^】]{0,200})】|\[([^\]]{0,200})\]/gu;
 // The closing line of the delivered scan: "If you have any questions or complaints, please call our customer service hotline at +49 …".
 const HOTLINE = /\s*If you have any questions or complaints, please call our customer service hotline(?: at)?[^.]*?(?:\.(?!\d)|$)/iu;
 
 /**
- * The delivered scan's sentence with its delivery type out of brackets when it
- * is one of the site's ways of delivering, and without it otherwise, and
- * without the customer service line it ends with.
+ * A scan's sentence with what it sets apart in brackets, such as the delivery
+ * type, out of them, and without the customer service line it ends with.
  */
 export function jAndTDeWording(sentence: string): string {
-  return sentence.replace(HOTLINE, '').replace(DELIVERY_TYPE, (_whole, type: string) => {
-    const named = type.trim();
-    return DELIVERY_TYPES.has(named) ? ` The delivery type is ${named}.` : '';
-  });
+  return sentence.replace(HOTLINE, '')
+    .replace(DELIVERY_TYPE, (_whole, type: string) => (type.trim() ? ` The delivery type is ${type.trim()}.` : ''))
+    .replace(BRACKETS, (_whole, corner?: string, square?: string) => ` ${(corner ?? square ?? '').trim()} `);
 }
 
 export const J_AND_T_DE: JAndTNetwork = {

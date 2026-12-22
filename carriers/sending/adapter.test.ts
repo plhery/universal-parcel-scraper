@@ -50,13 +50,15 @@ describe('Sending tracking adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'sending', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads a delivered history as wall clocks, without the receipt, the reference, the addresses or the branch codes', () => {
+  it('reads a delivered history as wall clocks, with who took the parcel and the recipient\'s town, without the reference, the sender or the branch codes', () => {
     const result = normalizeCarrierResult(parseSending(delivered, DELIVERED));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'El envio ha sido entregado', last_update: null, last_update_local: '2026-09-14T14:00:00', expected_delivery: null });
+      last_status_text: 'El envio ha sido entregado', last_update: null, last_update_local: '2026-09-14T14:00:00', expected_delivery: null,
+      signed_by: 'papelería ejemplo', receiver_address: '99999 Aldea Privada' });
     expect(result.provider_code).toBeUndefined();
     expect(result.events?.map(event => [event.local_time, event.description, event.location, event.stage, event.stage_source])).toEqual([
       ['2026-09-14T14:00:00', 'El envio ha sido entregado', 'Villaejemplo', 'delivered', 'carrier_map'],
+      ['2026-09-14T14:00:00', 'Recibido papelería ejemplo', 'Villaejemplo', 'delivered', 'carrier_map'],
       ['2026-09-14T13:59:00', 'Tu envio esta en reparto', 'Villaejemplo', 'out_for_delivery', 'carrier_map'],
       ['2026-09-14T13:59:00', 'El envio ha llegado a tu delegacion mas cercana', 'Villaejemplo', 'in_transit', 'carrier_map'],
       ['2026-09-11T19:36:00', 'Has sido ausente', 'Villaejemplo', 'failed_attempt', 'carrier_map'],
@@ -69,7 +71,19 @@ describe('Sending tracking adapter', () => {
     ]);
     expect(result.events?.every(event => !event.time && !event.provider_code)).toBe(true);
     const json = JSON.stringify(result);
-    for (const kept of ['Recibido', 'papeler', '00000', '99999', 'Aldea Privada', '(450)', '450', 'TURNO', 'VILLAEJEMPLO']) expect(json, kept).not.toContain(kept);
+    for (const kept of ['00000', '(450)', '450', 'TURNO', 'VILLAEJEMPLO']) expect(json, kept).not.toContain(kept);
+  });
+
+  it('reads a receipt away from a delivery as a notice, and one that names nobody as no signature', () => {
+    const early = edit($ => $('#tracking td.time').eq(1).find('span').text('13:59'));
+    const result = parseSending(early, DELIVERED);
+    expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: 'El envio ha sido entregado' });
+    expect(result).not.toHaveProperty('signed_by');
+    expect(result.events?.[1]).toMatchObject({ description: 'Recibido papelería ejemplo', stage: 'out_for_delivery', stage_source: 'none' });
+    const unnamed = edit($ => $('#tracking td.info h1').eq(1).text('Recibido'));
+    expect(parseSending(unnamed, DELIVERED)).not.toHaveProperty('signed_by');
+    // A page without the recipient's block gives no address.
+    expect(parseSending(edit($ => $('#info').remove()), DELIVERED)).not.toHaveProperty('receiver_address');
   });
 
   it('reads a parcel still on its rounds, keeping a day without a clock as the day alone', () => {
@@ -82,7 +96,8 @@ describe('Sending tracking adapter', () => {
       ['2026-10-14T01:05:00', 'in_transit'], ['2026-10-14T00:50:00', 'in_transit'], ['2026-10-13T18:45:00', 'accepted'],
     ]);
     // The sender's reference and the delivery options are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/REF0000001|Vecino|Corregir|Caserio|00001/);
+    expect(JSON.stringify(result)).not.toMatch(/REF0000001|Vecino|Corregir|00001/);
+    expect(result.receiver_address).toBe('99998 Caserio Privado');
   });
 
   it('reads a collection after the parcel moved on, from abroad for instance, as a step in transit', () => {

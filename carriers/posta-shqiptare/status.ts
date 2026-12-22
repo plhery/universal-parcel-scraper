@@ -47,7 +47,9 @@ const WAITING_NOTE = 'Waiting at the delivery office to be handed over, seen min
 
 /** The stage the map gives Posta Shqiptare's wording, if it knows it. */
 export function postaShqiptareScanStage(wording: string): Stage | undefined {
-  return STAGES.get(albanianOf(wording));
+  const words = albanianOf(wording);
+  // A delivery's words can go on with who took the item: "Dorëzuar - Emër Mbiemër".
+  return STAGES.get(words) ?? (/^(?:dorezuar|objekti u dorezua)\s*[-–:]/.test(words) ? 'delivered' : undefined);
 }
 
 /**

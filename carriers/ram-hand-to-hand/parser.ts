@@ -5,7 +5,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { ramStage } from './status.js';
+import { RAM_RECEIVER, ramStage } from './status.js';
 
 export const PROVIDER = 'RAM Hand-to-Hand Couriers';
 // A long history is a few kilobytes.
@@ -34,11 +34,9 @@ function text(row: Record<string, unknown>, key: string, maxLength = 300): strin
   return clean(value, maxLength);
 }
 
-// Who took the parcel, after a delivery's wording ("DELIVERED, RECEIVED BY …").
-const RECEIVER = /[\s,;:.\-–]*\b(?:RECEIVED|SIGNED)\s+BY\b[\s\S]*$/i;
-// A detail kept after the wording and ` - `: a reason, a call's subject or a message's text, in
-// words only. Notes staff type, with RAM's # over digits, addresses or e-mail addresses, are not.
-const DETAIL = /^[A-Za-z][A-Za-z ,'&()/]{0,79}$/;
+// The person's name in "RECEIVED BY SAMPLE PERSON", up to a note after it.
+const SIGNER = /\b(?:RECEIVED|SIGNED)\s+BY\b[\s:]*(.+?)(?: - .*)?$/i;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 // A road leg names both ends; the scan happened where it left from or arrived.
 const DEPARTURE = /^(DEPARTED BY [A-Z]+ TO .+?) FROM (.+)$/;
 const ARRIVAL = /^(ARRIVED BY [A-Z]+ FROM .+?) TO (.+)$/;
@@ -50,18 +48,22 @@ const NO_PLACE = /^(?:client site|bob go)$/i;
 /**
  * A line of the tracker as a scan's wording and place: the place after `IN`
  * or at the scanning end of a road leg moves to the location, and the line
- * keeps one detail after ` - `. A delivery loses who took the parcel; a staff
- * note after the detail is dropped.
+ * keeps what follows it, such as a reason, a staff note or who took the
+ * parcel, which is given apart too.
  */
-export function ramLine(raw: string): { description: string; location?: string } {
-  const line = clean(raw.replace(RECEIVER, ''), 2000);
-  const [head = '', detail = ''] = line.split(' - ').map((part) => part.trim().replace(/[\s.]+$/, ''));
+export function ramLine(raw: string): { description: string; location?: string; signer?: string } {
+  const line = clean(raw, 2000).replace(/[\s.]+$/, '');
+  const receiver = RAM_RECEIVER.exec(line)?.[0] ?? '';
+  const [head = '', ...details] = line.slice(0, line.length - receiver.length).split(' - ')
+    .map((part) => part.trim().replace(/[\s.]+$/, ''));
   const road = DEPARTURE.exec(head) ?? ARRIVAL.exec(head);
   const placed = road ? null : PLACED.exec(head);
   const wording = road?.[1] ?? placed?.[1] ?? head;
   const place = clean(road?.[2] ?? placed?.[2], 120);
-  const description = DETAIL.test(detail) ? `${wording} - ${detail}` : wording;
-  return { description, ...(place && !NO_PLACE.test(place) ? { location: place } : {}) };
+  const said = [wording, ...details.filter((detail) => detail && !EMAIL.test(detail))].join(' - ');
+  const description = clean(said ? said + receiver : receiver.replace(/^[^A-Za-z]+/, ''), 500);
+  const signer = clean(SIGNER.exec(receiver)?.[1], 120).replace(/[\s,;:.\-–]+$/, '');
+  return { description, ...(place && !NO_PLACE.test(place) ? { location: place } : {}), ...(signer ? { signer } : {}) };
 }
 
 /**
@@ -131,13 +133,15 @@ export function parseRam(payload: unknown, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  let signedBy: string | undefined;
   // Newest first; the stable sort keeps the reply's order, turned round, within a minute.
   for (const { local, said } of scans.reverse().sort((left, right) => right.local.localeCompare(left.local))) {
-    const { description, location } = ramLine(said);
+    const { description, location, signer } = ramLine(said);
     const key = JSON.stringify([local, description, location]);
     if (!description || seen.has(key)) continue;
     seen.add(key);
     const staged = ramStage(description);
+    if (staged?.stage === 'delivered') signedBy ??= signer;
     events.push({
       local_time: local,
       ...(location ? { location } : {}),
@@ -157,6 +161,7 @@ export function parseRam(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(stage === 'delivered' && signedBy ? { signed_by: signedBy } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

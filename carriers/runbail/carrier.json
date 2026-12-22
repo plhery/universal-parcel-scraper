@@ -57,12 +57,12 @@
       "provider_code",
       "service_name",
       "destination_country",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "recipient_name"
     ],
     "discarded": [
       "parcel_count",
-      "customer_reference",
-      "recipient_name"
+      "customer_reference"
     ],
     "unavailable": [
       "eta",

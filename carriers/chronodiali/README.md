@@ -29,9 +29,10 @@ Al-Maghrib and Geopost. Tracked through the lookup its tracking page makes.
 - An event's hub is its location. The partner hub a parcel from abroad waits at for customs,
   `3PL HUB`, names no place and is dropped.
 - The recipient's name and address come from `destination_details`, and the person who took
-  the parcel at its delivery from `receiver_name`. The sender's details, the phones, the
-  cash-on-delivery amount, the courier, GPS positions, delivery trips and proof-of-delivery
-  images are not kept.
+  the parcel at its delivery from `receiver_name`. The scan that takes the parcel out adds the
+  courier's name and phone in brackets. The sender's details, the recipient's phone, the
+  cash-on-delivery amount, the couriers of other scans, GPS positions, delivery trips and
+  proof-of-delivery images are not kept.
 
 ## Limitations
 

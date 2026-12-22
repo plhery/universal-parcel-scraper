@@ -30,8 +30,9 @@ tenant of the rtb56 tracking platform.
 - DpdEx's own scans carry a code, mapped in [`statuses.json`](statuses.json); the delivering
   carrier's come in English without one and go through the shared wording rules unless the map
   names them.
-- `channel_hawbcode` is the delivering carrier's number, kept as the onward number. The
-  merchant's reference and whoever signed are not kept.
+- `channel_hawbcode` is the delivering carrier's number, kept as the onward number. Who
+  signed is `signed_by` once the parcel is delivered. The merchant's reference is not
+  kept.
 
 ## Limitations
 

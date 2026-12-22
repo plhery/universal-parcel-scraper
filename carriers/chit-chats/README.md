@@ -52,8 +52,7 @@ offers the common shape at low confidence, so recognition asks Chit Chats about 
   delivered or returned. No delivery time is set apart, since the delivery is a relayed scan.
 - The recipient's name and destination town, province or state and postcode are read as given.
   The sender's town and postcode, the reply's token and the scans' subtitles, which repeat the
-  partner's routing barcode, are not. Postcodes are cut out of scan places, and a place still
-  holding a digit is dropped as a possible street address.
+  partner's routing barcode, are not. A scan's postcode is a part of its own at the end of its place.
 
 ## Limitations
 

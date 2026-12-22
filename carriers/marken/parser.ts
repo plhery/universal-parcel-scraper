@@ -2,12 +2,15 @@ import { load } from 'cheerio';
 import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { hasPrivateDeliveryDetails, languageStageStatus, trackingLanguageStage, type Stage } from '../../core/status/index.js';
+import { holdsCollectionCode, languageStageStatus, trackingLanguageStage, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { stageForWording } from './status.js';
 
 export const provider = 'marken';
 export const referencePattern = /^[A-Z0-9]{6,20}$/;
+
+// Who signed, after a scan's own words: "Delivered, signed by Sample Person".
+const SIGNER = /[\s,;:–-]*\bsigned (?:for )?by\b\s*:?\s*(\S.*?)[.\s]*$/i;
 
 function clockOf(value: string): string | undefined {
   const parsed = DateTime.fromFormat(value.replace(/\bSEPT\b/i, 'SEP'), "yyyy MMM d 'AT' HH:mm", {
@@ -18,10 +21,11 @@ function clockOf(value: string): string | undefined {
 
 function eventOf(wording: string, rawClock: string): CarrierEvent & { stage?: Stage } {
   const clock = clockOf(rawClock);
-  const mapped = stageForWording(wording);
-  const stage = mapped ?? trackingLanguageStage(wording);
+  const words = wording.replace(SIGNER, '') || wording;
+  const mapped = stageForWording(words);
+  const stage = mapped ?? trackingLanguageStage(words);
   return {
-    ...(wording ? { description: wording, provider_code: wording } : {}),
+    ...(wording ? { description: wording, provider_code: words } : {}),
     ...(clock ? { local_time: clock } : {}),
     ...(stage ? { stage, stage_source: mapped ? 'carrier_map' : 'wording:language' } : {}),
   };
@@ -56,24 +60,26 @@ export function parseTracking(html: string, reference: string): CarrierResult {
     const spans = $(row).children('div').children('span.block');
     const wording = clean(spans.eq(-2).text(), 150);
     const rawClock = clean(spans.last().text(), 70);
-    return wording && !hasPrivateDeliveryDetails(wording) && rawClock ? [eventOf(wording, rawClock)] : [];
+    return wording && !holdsCollectionCode(wording) && rawClock ? [eventOf(wording, rawClock)] : [];
   }).reverse();
 
   const summary = panel.children('div').first().children('p');
   const rawStatus = clean(summary.first().text(), 170);
   const wording = /^Delivered\s+at\b/i.test(rawStatus) ? 'Delivered'
-    : hasPrivateDeliveryDetails(rawStatus) ? '' : rawStatus;
+    : holdsCollectionCode(rawStatus) ? '' : rawStatus;
   const current = wording ? eventOf(wording, clean(summary.eq(1).text(), 70)) : events[0];
   if (!current) throw new NoHistoryError(provider);
 
   const weight = /^(\d+(?:[.,]\d+)?)\s*kg$/i.exec(values.get('Weight') ?? '');
   const staged = current.stage ? current : events.find(event => event.stage);
   const stage = staged?.stage;
+  const signer = stage === 'delivered' && !holdsCollectionCode(rawStatus) ? SIGNER.exec(rawStatus)?.[1] : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged?.stage_source } : {}),
     ...(current.provider_code ? { provider_code: current.provider_code } : {}),
-    last_status_text: current.description ?? null,
+    last_status_text: signer && wording === 'Delivered' ? `Delivered (signed by ${signer})` : current.description ?? null,
+    ...(signer ? { signed_by: signer } : {}),
     last_update: null,
     ...(current.local_time ? { last_update_local: current.local_time } : {}),
     ...(weight ? { weight_kg: Number(weight[1]!.replace(',', '.')) } : {}),

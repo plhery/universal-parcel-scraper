@@ -50,14 +50,14 @@
       "history",
       "location",
       "scan_times",
-      "recipient_address"
+      "recipient_address",
+      "signatory",
+      "recipient_name",
+      "postcodes"
     ],
     "discarded": [
-      "signatory",
       "sender_name",
       "sender_address",
-      "recipient_name",
-      "postcodes",
       "customer_reference",
       "payment_details"
     ],

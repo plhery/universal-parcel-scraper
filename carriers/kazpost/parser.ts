@@ -80,6 +80,9 @@ interface Summary {
   code: string;
   weight?: number;
   country?: string;
+  /** The receiver's name, and their address with its postcode. */
+  name: string;
+  address: string;
   /** The clock of the receiver's area, in a country of several. */
   zone?: string;
 }
@@ -87,7 +90,7 @@ interface Summary {
 /**
  * A US receiver's clock, from the state of its ZIP code. Kazpost writes the code's five digits first, at times
  * followed by a sixth and the four-digit extension; six digits that start with 0 could be a padded code and are left
- * out. The code itself is not kept.
+ * out.
  */
 function receiverZone(country: string | null, postcode: unknown): string | null {
   if (country !== 'US' || typeof postcode !== 'string') return null;
@@ -96,10 +99,16 @@ function receiverZone(country: string | null, postcode: unknown): string | null 
   return usStateTimeZone(usZipState(digits.slice(0, 5)));
 }
 
+/** A postcode as the reply gives it; "" for none, or for one of zeros alone. */
+function postcodeOf(value: unknown): string {
+  const code = clean(value, 16);
+  return /[1-9]/.test(code) ? code : '';
+}
+
 /**
  * The item's summary: its status and the code behind it, its weight in
- * kilograms, the receiver's country and, in the United States, the clock its
- * ZIP code gives. Names, addresses, phone numbers and postcodes are left out.
+ * kilograms, the receiver with their address and, in the United States, the
+ * clock their ZIP code gives. The sender's details are left out.
  */
 function summaryOf(reply: unknown, number: string): Summary {
   const summary = replyFor(reply, number, 'summary');
@@ -112,6 +121,8 @@ function summaryOf(reply: unknown, number: string): Summary {
     code: clean(summary.status_code, 60),
     ...(typeof weight === 'number' && Number.isFinite(weight) && weight > 0 ? { weight } : {}),
     ...(country ? { country } : {}),
+    name: clean(receiver.name, 120),
+    address: [clean(receiver.address, 240), postcodeOf(receiver.x_postindex)].filter(Boolean).join(', '),
     ...(zone ? { zone } : {}),
   };
 }
@@ -120,6 +131,7 @@ interface Scan {
   code: string;
   local: string;
   name: string;
+  /** The office's address and postcode. */
   address: string;
   index: number;
 }
@@ -163,8 +175,11 @@ function scansOf(reply: unknown, number: string): Scan[] {
       // The page reads a scan's first code.
       const code = clean(activity.status[0], 60);
       if (!code) throw new SchemaError(PROVIDER, 'Kazpost returned a scan without its code');
-      scans.push({ code, local: wallClock(day.date, activity.time), name: office(activity.name, 160),
-        address: office(activity.city, 240), index: scans.length });
+      const name = office(activity.name, 160);
+      const town = office(activity.city, 240);
+      // The postcode alone names no office: abroad, the scan names none.
+      const address = name || town ? [town, postcodeOf(activity.zip)].filter(Boolean).join(', ') : '';
+      scans.push({ code, local: wallClock(day.date, activity.time), name, address, index: scans.length });
     }
   }
   return scans;
@@ -222,6 +237,8 @@ export function parseKazpost(summaryReply: unknown, historyReply: unknown, rawNu
   const details = {
     ...(summary.weight !== undefined ? { weight_kg: summary.weight } : {}),
     ...(summary.country ? { destination_country: summary.country } : {}),
+    ...(summary.name ? { receiver_name: summary.name } : {}),
+    ...(summary.address ? { receiver_address: summary.address } : {}),
   };
 
   const seen = new Set<string>();

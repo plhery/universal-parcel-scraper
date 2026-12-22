@@ -137,5 +137,5 @@ export function classifyStatus(description: string): ClassifiedStatus {
   return { status: 'unknown' };
 }
 
-/** What the map says about one scan: its French sentence, as the adapter classifies it. */
-export const statusMap: CarrierStatusMap = { stage: (_code, wording) => classifyStatus(wording).stage, gaps: [] };
+/** What the map says about one scan: its French sentence, as the adapter classifies it, without the information that follows in brackets. */
+export const statusMap: CarrierStatusMap = { stage: (_code, wording) => classifyStatus(wording.replace(/ \(.*\)$/, '')).stage, gaps: [] };

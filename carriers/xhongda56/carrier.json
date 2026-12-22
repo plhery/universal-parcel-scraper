@@ -43,13 +43,15 @@
       "parcel_count",
       "weight",
       "delivered_at",
-      "staff_details"
+      "staff_details",
+      "signatory"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "weight"
+      "weight",
+      "signatory"
     ],
     "discarded": [
       "origin",

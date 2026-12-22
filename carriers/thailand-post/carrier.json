@@ -47,13 +47,13 @@
       "status",
       "history",
       "location",
-      "provider_code"
-    ],
-    "discarded": [
+      "provider_code",
       "recipient_name",
-      "signature",
       "driver_name",
       "contact_details"
+    ],
+    "discarded": [
+      "signature"
     ],
     "unavailable": [
       "eta"

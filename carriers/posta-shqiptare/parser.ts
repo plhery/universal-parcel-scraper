@@ -20,10 +20,10 @@ const MISSING = new Set(['Pakoja nuk ekziston', 'package_not_found']);
 // Between a scan's Albanian wording and the IPS event name in English that
 // Posta Shqiptare's own scans add: "Pranim objekti nga klienti / Receive item from customer".
 const HALVES = /^(.*?)\s*\/(?:\s+(.*))?$/;
-// A delivery's wording, which could go on to name who took the item.
-const DELIVERY = /^(?:dorëzuar|dorezuar|objekti u dorëzua|objekti u dorezua)(?=$|[\s,;:.\-–])/i;
-// A run of four digits or more, as a postcode is written, names the delivery area.
-const POSTCODE = /\d{4,}/;
+// A delivery's wording, which can go on after a dash to name who took the item: "Dorëzuar - Emër Mbiemër".
+const DELIVERY = /^(dorëzuar|dorezuar|objekti u dorëzua|objekti u dorezua)(?:\s*[-–:]\s*(.+))?$/i;
+// A courier's office can start with its postcode: "12345 SHEMBULL-GRC".
+const POSTCODE = /^(\d{4,6})\s+(.*\p{L}.*)$/u;
 const ENGLISH_REGIONS = new Intl.DisplayNames(['en'], { type: 'region' });
 const ALBANIAN_REGIONS = new Intl.DisplayNames(['sq'], { type: 'region' });
 /** A name compared without case, accents or spacing differences. */
@@ -51,25 +51,28 @@ function text(row: Record<string, unknown>, key: string, maxLength: number): str
 }
 
 /**
- * The scan's wording as the page shows it, without an empty English half. A
- * delivery keeps only its own words, as anything after them could name who
- * took the item. `own` is true for Posta Shqiptare's own scans, the ones that
- * add the IPS event name in English.
+ * The scan's wording as the page shows it, without an empty English half, the
+ * words that stage it, and who took the item when a delivery names them.
+ * `own` is true for Posta Shqiptare's own scans, the ones that add the IPS
+ * event name in English.
  */
-function wordingOf(raw: string): { description: string; own: boolean } {
+function wordingOf(raw: string): { description: string; staged: string; signer: string; own: boolean } {
   const halves = HALVES.exec(raw);
   const albanian = halves ? halves[1]! : raw;
   const english = halves?.[2] ?? '';
   const delivery = DELIVERY.exec(albanian);
-  const own = delivery ? delivery[0] : albanian;
-  return { description: english ? `${own} / ${english}` : own, own: Boolean(english) };
+  const signer = clean(delivery?.[2], 120);
+  const worded = (own: string) => (english ? `${own} / ${english}` : own);
+  return { description: worded(albanian), staged: worded(delivery?.[1] ?? albanian),
+    signer: /\p{L}/u.test(signer) ? signer : '', own: Boolean(english) };
 }
 
-/** The scan's place: a foreign post's country by its English name, else the office as the tracker names it. */
+/** The scan's place: a foreign post's country by its English name, else the office as the tracker names it, its postcode last. */
 function placeOf(office: string): string {
   const code = ALBANIAN_COUNTRIES.get(nameKey(office)) ?? countryCode(office);
   if (code) return ENGLISH_REGIONS.of(code) ?? office;
-  return POSTCODE.test(office) ? '' : office;
+  const postcode = POSTCODE.exec(office);
+  return postcode ? `${postcode[2]}, ${postcode[1]}` : office;
 }
 
 /**
@@ -92,19 +95,19 @@ function clockOf(raw: string, own: boolean): Pick<CarrierEvent, 'time'> & { loca
   return { local_time: wall };
 }
 
-function scanOf(row: unknown): CarrierEvent {
+function scanOf(row: unknown): { event: CarrierEvent; signer: string } {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Posta Shqiptare returned an invalid scan');
-  const { description, own } = wordingOf(text(row, 'description', 300));
+  const { description, staged: words, signer, own } = wordingOf(text(row, 'description', 300));
   if (!description) throw new SchemaError(PROVIDER, 'Posta Shqiptare returned a scan without wording');
   const clock = clockOf(text(row, 'date', 40), own);
   const location = placeOf(text(row, 'office', 120));
-  const staged = postaShqiptareStage(description);
-  return {
+  const staged = postaShqiptareStage(words);
+  return { signer, event: {
     ...clock,
     description,
     ...(location ? { location } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-  };
+  } };
 }
 
 /**
@@ -124,12 +127,14 @@ export function parsePostaShqiptare(payload: unknown, raw: string): CarrierResul
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const signers = new Map<CarrierEvent, string>();
   for (const row of payload) {
-    const event = scanOf(row);
+    const { event, signer } = scanOf(row);
     const identity = JSON.stringify(event);
     if (seen.has(identity)) continue;
     seen.add(identity);
     events.push(event);
+    if (signer) signers.set(event, signer);
   }
   // Newest first, as the page lists them; an oldest-first reply is turned round.
   const wall = (event: CarrierEvent) => (event.time ?? event.local_time) as string;
@@ -138,6 +143,7 @@ export function parsePostaShqiptare(payload: unknown, raw: string): CarrierResul
   const latest = events[0]!;
   const scanned = events.find(event => event.stage);
   const stage = scanned?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? signers.get(scanned!) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source! } : {}),
@@ -145,6 +151,7 @@ export function parsePostaShqiptare(payload: unknown, raw: string): CarrierResul
     last_update: latest.time ?? null,
     ...(latest.time ? {} : { last_update_local: latest.local_time }),
     expected_delivery: null,
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }

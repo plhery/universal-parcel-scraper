@@ -6,7 +6,8 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, J_AND_T_AU_API, J_AND_T_AU_APP_ID, J_AND_T_AU_SIGNING_KEY, J_AND_T_AU_ZONE, JAndTAuTracker } from './adapter.js';
-import { jAndTReceiver, jAndTWording } from './official.js';
+import { sameInstantIdentityPolicy } from './identity.js';
+import { jAndTReceiver, jAndTRecipient, jAndTShown } from './official.js';
 import { jAndTAuWording, normalizeJAndTAuNumber, parseJAndTAu } from './parser.js';
 import { jAndTAuStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -75,18 +76,21 @@ describe('J&T Express Australia HTTP adapter', () => {
     expect(result).not.toHaveProperty('last_update_local');
   });
 
-  it('keeps the delivery and who signed for it, without the courier, the depot or a phone', () => {
+  it('keeps the delivery, who signed for it, the courier with their phone and the depot', () => {
     const result = parseJAndTAu(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language',
-      last_status_text: 'The parcel has been delivered and signed for by Sample Recipient.', last_update: '2026-05-14T04:22:31Z',
+      last_status_text: 'The parcel has been delivered and signed for by Sample Recipient. Courier [Sample Courier] [0400 000 000]', last_update: '2026-05-14T04:22:31Z',
       delivered_at: '2026-05-14T04:22:31Z', signed_by: 'Sample Recipient' });
     expect(result.events!.slice(0, 3).map((event) => [event.stage, event.description])).toEqual([
-      ['delivered', 'The parcel has been delivered and signed for by Sample Recipient.'],
-      ['out_for_delivery', 'The parcel is out for delivery.'],
-      ['in_transit', 'The parcel arrives at the distribution center and is prepared for transport to the next destination.'],
+      ['delivered', 'The parcel has been delivered and signed for by Sample Recipient. Courier [Sample Courier] [0400 000 000]'],
+      ['out_for_delivery', 'The parcel is out for delivery. Courier [Sample Courier] [0400000000]'],
+      ['in_transit', '【Sample Depot】The parcel arrives at the distribution center and is prepared for transport to the next destination.'],
     ]);
     expect(result.events).toHaveLength(6);
-    expect(JSON.stringify(result)).not.toMatch(/Sample Courier|Sample Depot|0400|130000|Customer service/);
+    expect(JSON.stringify(result)).not.toMatch(/130000|Customer service/);
+    // The map reads a stored sentence with the people it names.
+    expect(result.events!.slice(2).map((event) => statusMap.stage(null, event.description!.toLowerCase())))
+      .toEqual(['in_transit', 'in_transit', 'accepted', 'accepted']);
     // Before the delivery nobody has signed.
     const moving = parseJAndTAu(changed('delivered', (answer) => { answer.details.shift(); }), DELIVERED);
     expect(moving).toMatchObject({ current_stage: 'out_for_delivery' });
@@ -94,15 +98,43 @@ describe('J&T Express Australia HTTP adapter', () => {
   });
 
   it('keeps who signed for, received or collected the parcel, in brackets or not', () => {
-    expect(jAndTWording('Your parcel was signed for by Sample Recipient. Courier [Sample Courier] [0400 000 000]', { receiver: true }))
-      .toBe('Your parcel was signed for by Sample Recipient.');
-    expect(jAndTWording('The parcel has been delivered and signed for by [Sample Recipient]. Courier [Sample Courier]', { receiver: true }))
-      .toBe('The parcel has been delivered and signed for by Sample Recipient.');
-    expect(jAndTWording('Received by 【Sample Person】; awaiting collection', { receiver: true })).toBe('Received by Sample Person; awaiting collection');
+    expect(jAndTShown('The parcel has been delivered and signed for by [Sample Recipient]. Courier [Sample Courier]'))
+      .toBe('The parcel has been delivered and signed for by Sample Recipient. Courier [Sample Courier]');
+    expect(jAndTShown('Received by 【Sample Person】; awaiting collection')).toBe('Received by Sample Person; awaiting collection');
     expect(jAndTReceiver('The parcel has been delivered and signed for by [Sample Recipient]. Courier [Sample Courier] [0400 000 000]'))
       .toBe('Sample Recipient');
     expect(jAndTReceiver('Collected by Sample Person 0400 000 000. If you have any questions, please call')).toBe('Sample Person');
     expect(jAndTReceiver('The parcel is out for delivery. Courier [Sample Courier]')).toBe('');
+  });
+
+  it('shows a sentence whole but for the customer service line, its courtesy and the sender', () => {
+    for (const sentence of ['The driver (Sample Driver) will deliver today', 'The courier is delivering the parcel. Please call 0400-000-000',
+      '快件已签收，签收人：【样例】。派件员【样例】0400000000']) expect(jAndTShown(sentence)).toBe(sentence);
+    expect(jAndTShown('Courier: Sample Person, will deliver today. Customer service hotline: 13 00 00')).toBe('Courier: Sample Person, will deliver today.');
+    expect(jAndTShown('Your parcel is out for delivery. Courier [Sample Courier]. If you have any questions, please call 1300 000 000, Thank you for your patience.'))
+      .toBe('Your parcel is out for delivery. Courier [Sample Courier].');
+    expect(jAndTShown('The parcel has been picked up. Sender [Sample Sender] [0400 000 000]')).toBe('The parcel has been picked up.');
+  });
+
+  it('names the recipient a failed delivery could not reach', () => {
+    const sentence = 'The recipient [Jane Example] could not be reached at [+61 400 000 000]';
+    expect(jAndTRecipient(sentence)).toBe('Jane Example');
+    expect(jAndTRecipient('The recipient could not be reached. Courier [Sample Courier]')).toBe('');
+    const result = parseJAndTAu(changed('in-transit', (answer) => {
+      answer.details.unshift({ scanTime: '2026-06-03 02:00:00', customerTracking: sentence });
+    }), IN_TRANSIT);
+    expect(result).toMatchObject({ last_status_text: sentence, receiver_name: 'Jane Example' });
+    expect(result).not.toHaveProperty('signed_by');
+  });
+
+  it('keeps the row of a scan stored without the courier or with the courtesy', () => {
+    const scan = (description: string, stage = 'out_for_delivery') => ({ description, stage, location: '', providerCode: null });
+    const matches = (incoming: string, stored: string, stage?: string) => sameInstantIdentityPolicy.matches!(scan(incoming) as never, scan(stored, stage) as never);
+    const whole = 'The parcel is out for delivery. Courier [Sample Courier] [0400000000]';
+    expect(matches(whole, 'The parcel is out for delivery.')).toBe(true);
+    expect(matches('Your parcel is out for delivery.', 'Your parcel is out for delivery. If you have any questions, please call, Thank you for your patience.')).toBe(true);
+    expect(matches(whole, 'The parcel is out for delivery.', 'in_transit')).toBe(false);
+    expect(matches(whole, 'The parcel arrives at the distribution center')).toBe(false);
   });
 
   it('sorts scans newest first, as the page does, whatever order the reply lists them in', () => {

@@ -61,31 +61,32 @@ describe('Délivro tracking adapter', () => {
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Order delivered', last_update: '2026-06-30T17:44:19-04:00', expected_delivery: null,
-      delivered_at: '2026-06-30T17:44:19-04:00',
+      delivered_at: '2026-06-30T17:44:19-04:00', receiver_address: 'DROPOFF TOWN',
       events: [
         { time: '2026-06-30T17:44:19-04:00', description: 'Order delivered', stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2026-06-30T10:25:20-04:00', description: 'Order released', stage: 'in_transit', stage_source: 'carrier_map' },
-        { time: '2026-06-30T09:48:47-04:00', description: 'Order put on hold', stage: 'exception', stage_source: 'carrier_map' },
+        { time: '2026-06-30T09:48:47-04:00', description: 'Order put on hold (Missing information)', stage: 'exception', stage_source: 'carrier_map' },
         { time: '2026-06-29T14:49:00-04:00', description: 'Order picked up', stage: 'accepted', stage_source: 'carrier_map' },
         { time: '2026-06-27T10:34:53-04:00', description: 'Order information received', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
   });
 
-  it('never reads the towns, the map positions, the signature, the checkpoints\' notes or the support line', () => {
+  it('gives the drop-off town and the checkpoints\' notes, but not the pickup town, the map positions, the signature or the support line', () => {
     const result = parseDelivro(edited((reply) => {
       reply.canShowOrderMapTracking = true;
       reply.canShowOrderMapTrackingPositions = true;
       reply.deliveryLocation = { latitude: 46.123456, longitude: -71.123456 };
       reply.driverLocation = { latitude: 46.654321, longitude: -71.654321 };
       reply.displayDeliverySignature = true;
-      reply.history[0]!.additionalCheckpointInfo = 'RECEIVED BY RECIPIENT NAME';
-      reply.history[0]!.additionalInfo = 'Left at RECIPIENT STREET';
+      reply.history[0]!.additionalCheckpointInfo = 'Received by Jane Example';
+      reply.history[0]!.additionalInfo = 'Left at the front desk';
     }), ITEM);
-    expect(JSON.stringify(result)).not.toMatch(/TOWN|RECIPIENT|Missing information|418|46\.|71\.|dispatchstorage|signature|#e8412c/i);
-    expect(result).not.toHaveProperty('receiver_name');
-    expect(result).not.toHaveProperty('receiver_address');
-    expect(result).not.toHaveProperty('signed_by');
+    expect(result).toMatchObject({ current_stage: 'delivered', current_stage_source: 'carrier_map', receiver_address: 'DROPOFF TOWN' });
+    expect(result.events![0]).toMatchObject({ description: 'Order delivered (Left at the front desk; Received by Jane Example)', stage: 'delivered', stage_source: 'carrier_map' });
+    expect(delivroStage('Order delivered (Left at the front desk; Received by Jane Example)', false)).toEqual({ stage: 'delivered', source: 'carrier_map' });
+    expect(statusMap.stage(null, normalizeStatusWording('Order put on hold (Missing information)'))).toBe('exception');
+    expect(JSON.stringify(result)).not.toMatch(/PICKUP|418|46\.|71\.|dispatchstorage|signature|#e8412c/i);
     expect(result.events!.every((event) => event.location === undefined && event.point === undefined)).toBe(true);
   });
 
@@ -155,7 +156,7 @@ describe('Délivro tracking adapter', () => {
     expect(parseDelivro(edited((reply) => { reply.history = []; reply.status = 3; reply.statusDeliveredDate = null; }), ITEM)).toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', provider_code: '3',
       last_status_text: 'En Route', last_update: null, expected_delivery: '2026-06-30T23:00:00-04:00',
-      expected_delivery_from: '2026-06-29T08:00:00-04:00', summary_only: true, events: [] });
+      expected_delivery_from: '2026-06-29T08:00:00-04:00', receiver_address: 'DROPOFF TOWN', summary_only: true, events: [] });
     expect(() => parseDelivro(edited((reply) => { reply.history = []; reply.status = '7'; }), ITEM))
       .toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
     expect(parseDelivro(edited((reply) => {

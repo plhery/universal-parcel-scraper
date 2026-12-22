@@ -49,7 +49,7 @@ describe('PPL tracking through its tracking page’s service', () => {
     const result = normalizeCarrierResult(parsePpl(payload(), NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'We have delivered the shipment to the recipient', last_update: '2026-01-06T15:10:00+01:00',
-      delivered_at: '2026-01-06T15:10:00+01:00', weight_kg: 1.25, pickup_point: 'PBOX Example Square', expected_delivery: null });
+      delivered_at: '2026-01-06T15:10:00+01:00', weight_kg: 1.25, pickup_point: 'PBOX Example Square\nExample Street 1, 00000 Example Town\nSynthetic note', expected_delivery: null });
     expect(result.events?.map(event => [event.time, event.provider_code, event.stage])).toEqual([
       ['2026-01-06T15:10:00+01:00', 'Delivered', 'delivered'],
       ['2026-01-06T10:00:00+01:00', 'Delivered.Parcelshop', 'ready_for_pickup'],
@@ -60,7 +60,7 @@ describe('PPL tracking through its tracking page’s service', () => {
       ['2026-01-05T08:15:30.120+01:00', 'WaitingForShipment', 'registered'],
     ]);
     expect(result.events?.every(event => event.stage_source === 'carrier_map' && !event.location)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC SENDER|SYNTHREF|Example Street|Example Town|00000|Parcelbox 001|Synthetic note|KM0/);
+    expect(JSON.stringify(result)).not.toMatch(/SYNTHETIC SENDER|SYNTHREF|Parcelbox 001|KM0/);
     const declared = JSON.parse(read('../carrier.json'));
     const ahead = payload();
     ahead.events = ahead.events.slice(0, 4);
@@ -111,7 +111,7 @@ describe('PPL tracking through its tracking page’s service', () => {
       return parsePpl(value, NUMBER);
     };
     expect(point(row('Delivered.Parcelshop', '2026-01-06T10:00:00+01:00'))).toMatchObject({
-      status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'PBOX Example Square' });
+      status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'PBOX Example Square\nExample Street 1, 00000 Example Town\nSynthetic note' });
     // A parcel brought to the door has none, even when the reply names a point.
     const door = point(row('LoadingForDelivery', '2026-01-06T06:05:00+01:00'), row('Delivered', '2026-01-06T15:10:00+01:00'));
     expect(door).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-01-06T15:10:00+01:00' });
@@ -215,7 +215,7 @@ describe('PPL tracking through its tracking page’s service', () => {
     const fetcher = transport(() => reply(delivered));
     const answer = await createTracker({ fetcher, providers: [] })
       .track({ number: NUMBER, carrier: 'ppl' }, { budgetMs: 3000 });
-    expect(answer).toMatchObject({ carrier: 'ppl', source: 'ppl', result: { current_stage: 'delivered', pickup_point: 'PBOX Example Square' } });
+    expect(answer).toMatchObject({ carrier: 'ppl', source: 'ppl', result: { current_stage: 'delivered', pickup_point: 'PBOX Example Square\nExample Street 1, 00000 Example Town\nSynthetic note' } });
     expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([API]);
   });
 });

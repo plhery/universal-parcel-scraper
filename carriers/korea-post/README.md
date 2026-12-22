@@ -29,11 +29,12 @@ dates. They are notices: each keeps the stage of the scan before it, and one
 dated after the lookup is held back until it is due.
 The basic-information table's addressee becomes `receiver_name`. The details
 column mixes routing notes with the delivery's result; the adapter reads the
-status and facility columns, and from a delivery's details only who took the
-parcel, as `signed_by`. On the domestic page the basic table's addressee and
-receiver are read and its sender is not. The status cell goes on with the
-courier's name and phone before a delivery, which stay out, and with who took the
-parcel on the delivery, which stays in its wording.
+status and facility columns, who took the parcel from a delivery's details
+(`signed_by`), and a failed delivery's details, which follow its words in
+brackets. On the domestic page the basic table's addressee and receiver are read
+and its sender is not. The status cell goes on with the courier's name and phone
+before a delivery, and with who took the parcel on the delivery: a scan keeps
+the cell's whole wording.
 
 Run `npm run test:carriers:live -- carriers/korea-post`.
 Set `KOREA_POST_TRACKING_NUMBER` outside the repository for a real international

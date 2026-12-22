@@ -43,10 +43,12 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
-      "addresses",
+      "sender_address",
       "contact_details",
       "booking_details",
       "unlabelled_weight"

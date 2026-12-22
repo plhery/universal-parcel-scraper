@@ -35,8 +35,10 @@ The details list the tenant's milestones, each with its English and Hebrew name,
 them the shipment's events. Done milestones with a date and the events become the scans,
 newest first, with the milestone's code or the event's type as the provider code. The highest
 milestone done by its weight is the current status, unless the newest staged event is further
-along, as an early customs release is before the arrival milestone. Event notes, names,
-addresses and the locker are not read.
+along, as an early customs release is before the arrival milestone. An event's notes follow its
+name in brackets. The consignee's name is read into `receiver_name`, and the locker's name,
+address and town into `pickup_point`. The shipper, the customer, the locker's code and the
+milestones' generic notes are not read.
 
 The clocks carry no offset. They are Orian's wall clocks in Israel and stay wall clocks.
 

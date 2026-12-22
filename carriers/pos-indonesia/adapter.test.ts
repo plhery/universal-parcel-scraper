@@ -41,17 +41,17 @@ describe('Pos Indonesia tracker', () => {
     // The incoming international office receives it two seconds after the exchange office's first scan.
     expect(rows(result).slice(-2)).toEqual([
       ['2026-10-06T13:50:59', 'Accepted at Post Office', 'in_transit', 'Cabang INCOMING LUAR NEGERI'],
-      ['2026-10-06T13:50:57', 'On Shipping', 'in_transit', 'Hub IPC JAKARTA']]);
+      ['2026-10-06T13:50:57', 'On Shipping', 'in_transit', 'Hub IPC JAKARTA, 10900']]);
     expect(result.events!.every(event => !event.time && event.description?.includes(' | '))).toBe(true);
   });
 
-  it('reads an item sent abroad to the exchange office, its offices without their postcodes', () => {
+  it('reads an item sent abroad to the exchange office, its offices with their postcodes', () => {
     const result = parsePosIndonesia(outbound, outbound.receiptId);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', service_name: 'EPacket',
       last_status_text: 'On Shipping | Paket diproses di Hub IPC JAKARTA KTSH 19000', last_update_local: '2025-10-28T09:52:28' });
     expect(result).not.toHaveProperty('signed_by');
     expect(rows(result).at(-1)).toEqual(['2025-10-26T18:38:31', 'Accepted at Post Office', 'in_transit', 'Cabang KOTA ADM. JAKARTA SELATAN']);
-    expect(rows(result).at(2)).toEqual(['2025-10-28T00:19:08', 'On Shipping', 'in_transit', 'Hub JAKARTASOEKARNOHATTA']);
+    expect(rows(result).at(2)).toEqual(['2025-10-28T00:19:08', 'On Shipping', 'in_transit', 'Hub JAKARTASOEKARNOHATTA, 19400']);
   });
 
   it('reads an older waybill’s sentences by the step each names, and who took it', () => {
@@ -60,17 +60,17 @@ describe('Pos Indonesia tracker', () => {
       service_name: 'Kiriman Pos Indonesia', signed_by: 'Rizki', last_update_local: '2024-07-12T15:31:17' });
     expect(rows(result)).toEqual([
       ['2024-07-12T15:31:17', null, 'delivered', null],
-      ['2024-07-12T09:43:21', null, 'out_for_delivery', 'KC GARUT'],
-      ['2024-07-12T07:45:24', null, 'in_transit', 'KC GARUT'],
-      ['2024-07-12T07:05:04', null, 'in_transit', 'KC GARUT'],
-      ['2024-07-12T01:40:06', null, 'in_transit', 'SPP BANDUNG'],
-      ['2024-07-12T00:12:25', null, 'in_transit', 'SPP BANDUNG'],
-      ['2024-07-11T23:40:10', null, 'in_transit', 'SPP BANDUNG'],
-      ['2024-07-11T23:37:28', null, 'in_transit', 'SPP BANDUNG'],
-      ['2024-07-11T19:32:50', null, 'in_transit', 'AGEN SANGKALI'],
-      ['2024-07-11T19:30:46', null, 'in_transit', 'AGEN SANGKALI'],
-      ['2024-07-11T19:25:35', null, 'in_transit', 'AGEN SANGKALI'],
-      ['2024-07-11T19:15:58', null, 'accepted', 'AGEN SANGKALI']]);
+      ['2024-07-12T09:43:21', null, 'out_for_delivery', 'KC GARUT, 44100'],
+      ['2024-07-12T07:45:24', null, 'in_transit', 'KC GARUT, 44100'],
+      ['2024-07-12T07:05:04', null, 'in_transit', 'KC GARUT, 44100'],
+      ['2024-07-12T01:40:06', null, 'in_transit', 'SPP BANDUNG, 40400'],
+      ['2024-07-12T00:12:25', null, 'in_transit', 'SPP BANDUNG, 40400'],
+      ['2024-07-11T23:40:10', null, 'in_transit', 'SPP BANDUNG, 40400'],
+      ['2024-07-11T23:37:28', null, 'in_transit', 'SPP BANDUNG, 40400'],
+      ['2024-07-11T19:32:50', null, 'in_transit', 'AGEN SANGKALI, 40199'],
+      ['2024-07-11T19:30:46', null, 'in_transit', 'AGEN SANGKALI, 40199'],
+      ['2024-07-11T19:25:35', null, 'in_transit', 'AGEN SANGKALI, 40199'],
+      ['2024-07-11T19:15:58', null, 'accepted', 'AGEN SANGKALI, 40199']]);
   });
 
   it('reads scan wording for the wording rules without staff, recipients and office codes', () => {
@@ -89,7 +89,7 @@ describe('Pos Indonesia tracker', () => {
     const later = { date: '2026-07-01 08:00:00', description: 'On Delivery | Kurir Contoh sudah ditugaskan dan paket siap diantar' };
     expect(rows(parsePosIndonesia(shipment([scan, scan, later]), NUMBER))).toEqual([
       ['2026-07-01T08:00:00', 'On Delivery', 'out_for_delivery', null],
-      ['2026-07-01T08:00:00', 'On Shipping', 'in_transit', 'Hub CONTOH']]);
+      ['2026-07-01T08:00:00', 'On Shipping', 'in_transit', 'Hub CONTOH, 99999']]);
     const unknown = parsePosIndonesia(shipment([{ date: '2026-07-01 08:00:00', description: 'Returned | Paket dikembalikan ke pengirim' }]), NUMBER);
     expect(unknown.events?.[0]).toMatchObject({ provider_code: 'Returned', stage: 'returned', stage_source: expect.stringMatching(/^wording:/) });
     const unread = parsePosIndonesia(shipment([{ date: '2026-07-01 08:00:00', description: 'Lorem ipsum' }]), NUMBER);

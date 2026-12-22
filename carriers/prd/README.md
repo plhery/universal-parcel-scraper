@@ -16,7 +16,7 @@ the rtb56 tracking platform.
 - A number with no waybill is HTTP 200 with `"success":0` and "No query to track information",
   which is not found. Any other message is inconclusive, and a 404 or a redirect is a moved route.
 - Only the entry whose `server_hawbcode` is the whole number asked is read; the merchant's
-  reference, the proof of delivery and whoever signed never are.
+  reference and the proof of delivery never are.
 - The tracking page, `track_query.aspx`, ignores a number in its address, so the catalog's link
   opens its empty search form.
 
@@ -32,6 +32,8 @@ the rtb56 tracking platform.
   through the shared wording rules. The delivering network's notice comes in its own language.
 - `channel_hawbcode` is the delivering network's number, kept as the onward number. Its carrier is
   named when that carrier's own rules claim the number whole.
+- `signed_by` is the tracker's `signatory_name` once the parcel is delivered, or else the neighbour
+  J&T Express Germany's delivery names.
 
 ## Limitations
 

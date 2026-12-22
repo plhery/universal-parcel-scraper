@@ -37,6 +37,15 @@ function identityMap(value: unknown): Record<string, unknown> {
   return value;
 }
 
+// The code that releases a parcel at a station or locker: "取件码：0-0-0000".
+const PICKUP_CODE = /[，,]?\s*取件码\s*[：:]?\s*[0-9A-Za-z][0-9A-Za-z-]{0,31}/gu;
+
+/** Who signed for a parcel, "签收人：<name>"; a mark that it was signed for or went back names nobody. */
+function signerOf(detail: string): string {
+  const signer = /签收人(?:是|为|[:：])\s*([^，,。；;、！!【】（）()]{1,60})/u.exec(detail)?.[1]!.trim() ?? '';
+  return /\p{L}/u.test(signer) && !/^(?:寄件人|发件人|退回|(?:已|正常)?签收)/u.test(signer) ? signer : '';
+}
+
 export function parseYunda(payload: unknown, trackingNumber: string): CarrierResult {
   const number = normalizeYundaNumber(trackingNumber);
   const envelope = yundaEnvelope(payload);
@@ -61,6 +70,7 @@ export function parseYunda(payload: unknown, trackingNumber: string): CarrierRes
   // among dated events or borrowing another event's time.
   const events: CarrierEvent[] = [];
   let returning = false;
+  let signer = '';
   for (const raw of history.gn) {
     if (!isRecord(raw) || returnedTrackingNumber(raw.mailNo) !== number) {
       throw new SchemaError(PROVIDER, 'Yunda returned mixed or incomplete scan identities');
@@ -80,17 +90,19 @@ export function parseYunda(payload: unknown, trackingNumber: string): CarrierRes
     const clock = clean(raw.scanTm, 64);
     const time = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(clock)
       ? zonedTime(clock, 'yyyy-MM-dd HH:mm:ss', ZONE)?.iso : null;
-    // The bracketed city is a separate coarse location. The remaining prose
-    // includes courier phones, names and pickup/recipient addresses.
+    if (stage === 'delivered') signer = signerOf(detail);
+    // The bracketed city is the scan's location. The sentence, which can name the courier and their phone, who signed
+    // and where the parcel waits, is kept whole beside the short label, without a pickup code.
+    const sentence = detail.replace(PICKUP_CODE, '').trim();
     const location = /^【([\p{Script=Han}]{1,30}(?:市|县|区))】/u.exec(detail)?.[1];
-    events.push({ description, provider_code: label,
+    events.push({ description, ...(sentence && sentence !== description ? { original_description: sentence } : {}), provider_code: label,
       ...(time ? { time } : clock ? { provider_time_text: clock } : {}),
       ...(location ? { location } : {}), ...(stage ? { stage } : {}),
       ...(returning ? { provider_leg: 'return' } : {}) });
   }
   const seen = new Set<string>();
   const unique = events.reverse().filter(event => {
-    const key = JSON.stringify(event);
+    const key = JSON.stringify({ ...event, original_description: undefined });
     if (seen.has(key)) return false;
     seen.add(key); return true;
   });
@@ -107,5 +119,6 @@ export function parseYunda(payload: unknown, trackingNumber: string): CarrierRes
     timezone: ZONE, last_status_text: latest.description, last_update: latest.time ?? null,
     ...(mapped?.stage === 'delivered' && !returned && latest.time ? { delivered_at: latest.time } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...(signer && latest.stage === 'delivered' ? { signed_by: signer } : {}),
     events: unique.slice(0, 100) };
 }

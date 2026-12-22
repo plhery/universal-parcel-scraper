@@ -70,14 +70,13 @@ describe('Intel-Valley HTTP adapter', () => {
       ['2026-07-03T20:05:00', 'HKG', 'The flight has departed', 'in_transit'],
       // The booked flight is left out, and the row listed twice counts once.
       ['2026-07-01T10:50:31', 'SHENZHEN', 'During transportation', 'in_transit'],
-      // The postcode in the place is dropped.
-      ['2026-06-28T15:43:21', 'SHENZHEN', 'Shipment departed from facility', 'in_transit'],
+      ['2026-06-28T15:43:21', 'SHENZHEN, 518000', 'Shipment departed from facility', 'in_transit'],
       ['2026-06-28T13:32:17', 'SHENZHEN', 'Shipment arrived at facility', 'in_transit'],
       ['2026-06-25T21:09:53', undefined, 'Shipment information received', 'registered'],
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !('time' in event))).toBe(true);
     const json = JSON.stringify(result);
-    for (const excluded of ['SAMPLEORDER0001', '900000', '800000', '518000', '英国']) expect(json).not.toContain(excluded);
+    for (const excluded of ['SAMPLEORDER0001', '900000', '800000', '英国']) expect(json).not.toContain(excluded);
   });
 
   it('stages new wording through the shared rules, reads the signatory, and keeps the onward number', () => {
@@ -87,10 +86,10 @@ describe('Intel-Valley HTTP adapter', () => {
         scan('2026-07-07 07:00:00', 'Sample Status Note')];
     }), PARCEL);
     expect(worded.events!.map((event) => [event.description, event.stage, event.stage_source])).toEqual([
-      ['Delivered', 'delivered', 'wording:language'], ['Out for delivery', 'out_for_delivery', 'wording:language'],
+      ['Delivered, signed by SAMPLE RECIPIENT', 'delivered', 'wording:language'], ['Out for delivery', 'out_for_delivery', 'wording:language'],
       ['Sample Status Note', undefined, undefined]]);
     expect(worded).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivery_tracking_number: 'SAMPLE0000000001' });
-    expect(worded).not.toHaveProperty('signed_by');
+    expect(worded).toMatchObject({ signed_by: 'SAMPLE RECIPIENT' });
     // The reply's signatory is who took the delivered parcel; before the delivery nobody has.
     const signed = parseIntelValley(changed((item) => {
       item.signatory_name = 'SAMPLE RECIPIENT';

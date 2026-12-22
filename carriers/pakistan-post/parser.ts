@@ -30,16 +30,13 @@ const PHONE = /(?<![A-Z\d])\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
 // The bag a domestic scan moved in, as "(BagID:BAG00000000)".
 const BAG = /\s*\(BagID:[^)]*\)/gi;
 // A delivery names who took the item after "to": "Delivered to Addresse NAME".
-const RECEIVER = /^(delivered\b.*?)\s+to\s.*$/i;
-// A scan with a reason after a colon: the reason is a postman's pick from a
-// list or free text, which can name a person.
+const RECEIVER = /^delivered\b.*?\s+to\s+(?:addressee?\s+)?(.+)$/i;
+// A scan with a reason after a colon: a postman's pick from a list or free
+// text, or the office a missent item is sent on to.
 const REASONED = /^(undelivered reason|return to sender reason|miss?sent)\s*:\s*(.*)$/i;
 const LABELS: Readonly<Record<string, string>> = {
   'undelivered reason': 'Undelivered', 'return to sender reason': 'Return to sender', missent: 'Missent', misssent: 'Missent',
 };
-// The reasons that recur as the delivery staff's list gives them, spelled as the page spells them.
-const REASONS = new Set(['deposit', 'address not found', 'addressee not found', 'receipient not at home', 'refused to received',
-  'wrong address', 'incomplete address', 'address changed', 'uncalimed', 'missent', 'rts']);
 
 /**
  * The tracker looks up S10 item codes, Pakistan Post's own ending PK and those
@@ -52,21 +49,20 @@ export function normalizePakistanPostNumber(raw: string): string {
   throw new InvalidInputError(PROVIDER, 'Pakistan Post tracks S10 item codes and domestic article numbers of three letters and eight digits');
 }
 
-/**
- * A scan's wording, as the page writes it, without the bag it moved in, the
- * person a delivery names, a reason the delivery staff's list does not give
- * and phone numbers. A missent scan keeps no reason: it is the office it is
- * sent on to.
- */
+/** A scan's wording, as the page writes it, without the bag it moved in. A reason follows a plain label. */
 export function pakistanPostWording(text: string): string {
-  let wording = clean(text.replace(BAG, ''), 300).replace(RECEIVER, '$1');
+  const wording = clean(text.replace(BAG, ''), 300);
   const reasoned = REASONED.exec(wording);
-  if (reasoned) {
-    const label = LABELS[reasoned[1]!.toLowerCase()]!;
-    const reason = clean(reasoned[2], 80);
-    wording = label !== 'Missent' && REASONS.has(reason.toLowerCase()) ? `${label}: ${reason}` : label;
-  }
-  return clean(wording.replace(PHONE, '')).replace(/[\s,;:-]+$/, '');
+  if (!reasoned) return wording.replace(/[\s,;:-]+$/, '');
+  const label = LABELS[reasoned[1]!.toLowerCase()]!;
+  const reason = reasoned[2]!;
+  return reason && !/^mis?s ?sent$/i.test(reason) ? `${label}: ${reason}` : label;
+}
+
+/** Who a delivery's wording says took the item, without the phone number written after the name. */
+function takerOf(wording: string): string {
+  const taker = clean(RECEIVER.exec(wording)?.[1]?.replace(PHONE, ''), 160).replace(/[\s,;:-]+$/, '');
+  return /\p{L}/u.test(taker) ? taker : '';
 }
 
 /** A scan's date ("January 09, 2026") and 12-hour time ("7:41 AM"): the scanning office's wall clock, with no zone. */
@@ -175,6 +171,7 @@ export function parsePakistanPost(html: string, rawNumber: string): CarrierResul
   // An update has no stage; the newest scan with one sets the item's.
   const current = events.find(event => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const taker = stage === 'delivered' ? events.map(event => event.stage === 'delivered' ? takerOf(event.description!) : '').find(Boolean) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
@@ -182,6 +179,7 @@ export function parsePakistanPost(html: string, rawNumber: string): CarrierResul
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(taker ? { signed_by: taker } : {}),
     ...destinationOf($),
     events,
   };

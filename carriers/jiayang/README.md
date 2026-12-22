@@ -26,8 +26,8 @@ through the lookup its tracking page makes.
 
 - The scans run from the order data through the flight and import clearance to the last-mile
   network in the United States, in the system's words, and CTTYEX's map stages them. The rows
-  there open with the town, state and ZIP code, and the clearance with the port's town: the town
-  becomes the location and the ZIP code is dropped.
+  there open with the town, state and ZIP code, and the clearance with the port's town: these
+  become the location, the ZIP code as its last part.
 - Every row is a wall clock on Beijing time, the rows abroad too; a universal provider relaying
   the tracker gives the same instants.
 - Universal providers name the carrier JIAYANG.

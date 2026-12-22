@@ -42,14 +42,14 @@ describe('MeiHoo Pegasus tracking adapter', () => {
     expect(adapter(environment(fetcher))).toMatchObject({ id: 'meihoo-pegasus', recordsSteps: true, steps: ['direct', 'retry'] });
   });
 
-  it('reads every row on Beijing time, with the delivery’s town as its place and without its postcode or the parties', () => {
+  it('reads every row on Beijing time, with the delivery’s town and postcode as its place', () => {
     const result = parseMeihooPegasusTrack(fixture('track'), NUMBER, READ_AT)!;
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered to mailbox',
       last_update: '2026-03-24T17:02:12+08:00', service_name: 'MYH-17单号', destination_country: 'IT',
     });
     expect(result.events!.map(({ time, description, location, stage, stage_source }) => [time, description, location, stage, stage_source])).toEqual([
-      ['2026-03-24T17:02:12+08:00', 'Delivered to mailbox', 'Sampletown ST', 'delivered', 'carrier_map'],
+      ['2026-03-24T17:02:12+08:00', 'Delivered to mailbox', 'Sampletown ST, 00000', 'delivered', 'carrier_map'],
       ['2026-03-24T15:47:21+08:00', 'Arriving at Sampletown, and wait for delivery', 'Sampletown', 'in_transit', 'carrier_map'],
       ['2026-03-23T05:22:55+08:00', 'Your package has been sorted.', 'IT', 'in_transit', 'carrier_map'],
       ['2026-03-21T20:04:58+08:00', 'The package has been sorted at the warehouse.', 'IT', 'in_transit', 'carrier_map'],
@@ -74,7 +74,7 @@ describe('MeiHoo Pegasus tracking adapter', () => {
     ]);
     expect(result.canonical_tracking_number ?? result.delivery_tracking_number ?? result.delivery_carrier).toBeUndefined();
     const text = JSON.stringify(result);
-    for (const value of ['00000', 'Synthetic', 'Example Street', REFERENCE, '签收']) expect(text, value).not.toContain(value);
+    for (const value of [REFERENCE, '签收']) expect(text, value).not.toContain(value);
   });
 
   it('holds back the rows dated after the lookup on Beijing time', () => {
@@ -88,10 +88,10 @@ describe('MeiHoo Pegasus tracking adapter', () => {
     expect(parseMeihooPegasusTrack(fixture('track'), REFERENCE, READ_AT)?.canonical_tracking_number).toBe(NUMBER);
   });
 
-  it('takes the place a placeless row leads with before a known wording, without its postcode', () => {
-    expect(splitMeihooPegasusRow('Sampletown ST 00000 Delivered to mailbox', '')).toEqual({ content: 'Delivered to mailbox', location: 'Sampletown ST' });
-    expect(splitMeihooPegasusRow('San Sample d’Ouest 00000-000 Delivered to mailbox', '')).toEqual({ content: 'Delivered to mailbox', location: 'San Sample d’Ouest' });
-    expect(splitMeihooPegasusRow('Sampletown 00-000 Delivered to mailbox', '')).toEqual({ content: 'Delivered to mailbox', location: 'Sampletown' });
+  it('takes the place a placeless row leads with before a known wording', () => {
+    expect(splitMeihooPegasusRow('Sampletown ST 00000 Delivered to mailbox', '')).toEqual({ content: 'Delivered to mailbox', location: 'Sampletown ST, 00000' });
+    expect(splitMeihooPegasusRow('San Sample d’Ouest 00000-000 Delivered to mailbox', '')).toEqual({ content: 'Delivered to mailbox', location: 'San Sample d’Ouest, 00000-000' });
+    expect(splitMeihooPegasusRow('Sampletown 00-000 Delivered to mailbox', '')).toEqual({ content: 'Delivered to mailbox', location: 'Sampletown, 00-000' });
     // A row with its own place, a wording without a postcode, a postcode at the end or one before a wording the map does not know stays whole.
     expect(splitMeihooPegasusRow('Sampletown ST 00000 Delivered to mailbox', 'IT')).toEqual({ content: 'Sampletown ST 00000 Delivered to mailbox', location: 'IT' });
     expect(splitMeihooPegasusRow('Customs inspection', '')).toEqual({ content: 'Customs inspection', location: '' });

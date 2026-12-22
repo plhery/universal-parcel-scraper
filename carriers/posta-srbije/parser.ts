@@ -18,9 +18,9 @@ const MAX_EVENTS = 100;
 const CODE = /^[A-Z0-9]{1,8}$/;
 const CLOCK = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,7})?$/;
 // A Serbian office: its five-digit number, which is its postcode, then its name.
-const OFFICE = /^\d{5}\s+(\S.*)$/;
-// A foreign post's office: its country, a dash and the office's code or postcode.
-const FOREIGN = /^([A-Z]{2})-/;
+const OFFICE = /^(\d{5})\s+(\S.*)$/;
+// A foreign post's office: its country, a dash and the office's code or, in digits alone, its postcode.
+const FOREIGN = /^([A-Z]{2})-(?:(\d{3,10})$)?/;
 // A Serbian office of exchange by its UPU code.
 const EXCHANGE = /^RS[A-Z0-9]{4}$/;
 // The service's answer to a number it holds no item for, in English and in Serbian.
@@ -53,22 +53,23 @@ function embedded(value: unknown, what: string): unknown {
 interface Place { readonly location: string; readonly zone: string | null }
 
 /**
- * Where an event happened. A Serbian office keeps its name without its
- * number, which is its postcode. A foreign post's event names only its
- * country: its office code can be the postcode of the delivery office.
+ * Where an event happened. A Serbian office is its name, then its number,
+ * which is its postcode. A foreign post's event is the postcode of its
+ * office, when it gives one, and its country.
  */
 function placeOf(value: unknown): Place {
   const place = clean(value, 120);
   const office = OFFICE.exec(place);
-  if (office) return { location: office[1]!, zone: ZONE };
+  if (office) return { location: `${office[2]!}, ${office[1]!}`, zone: ZONE };
   const foreign = FOREIGN.exec(place) ?? (EXCHANGE.test(place) ? ['', 'RS'] : null);
   if (foreign) {
     const code = countryCode(foreign[1]);
     if (!code) return { location: '', zone: null };
-    return { location: ENGLISH_REGIONS.of(code) ?? code, zone: code === 'RS' ? ZONE : countryTimeZone(code) };
+    const location = [foreign[2], ENGLISH_REGIONS.of(code) ?? code].filter(Boolean).join(', ');
+    return { location, zone: code === 'RS' ? ZONE : countryTimeZone(code) };
   }
-  // Any other place keeps its name, without a postcode, and its wall clock.
-  return { location: place.replace(/\b\d{5}\b/g, '').replace(/\s+/g, ' ').trim(), zone: null };
+  // Any other place keeps its name and its wall clock.
+  return { location: place, zone: null };
 }
 
 /**
@@ -98,7 +99,7 @@ function codeOf(row: Record<string, unknown>): string {
   return parts.join(';');
 }
 
-interface Scan { readonly event: CarrierEvent; readonly returned: boolean; readonly weight: number | null }
+interface Scan { readonly event: CarrierEvent; readonly returned: boolean; readonly weight: number | null; readonly signer: string }
 
 function scanOf(row: unknown, number: string): Scan {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Pošta Srbije returned an invalid event');
@@ -110,7 +111,9 @@ function scanOf(row: unknown, number: string): Scan {
   const event: CarrierEvent = { ...clockOf(row.DatumKretanja, place.zone), description: clean(row.Status, 200) || code,
     provider_code: code, ...(place.location ? { location: place.location } : {}) };
   const weight = typeof row.Masa === 'number' && Number.isInteger(row.Masa) && row.Masa > 0 && row.Masa < 100_000 ? row.Masa : null;
-  return { event, returned: clean(row.Retur, 4).toUpperCase() === 'D', weight };
+  // Who signed for the item: a delivery's row names them.
+  const signer = clean(row.Potpisnik, 100);
+  return { event, returned: clean(row.Retur, 4).toUpperCase() === 'D', weight, signer: /\p{L}/u.test(signer) ? signer : '' };
 }
 
 /** The history of an item the service answered for: its events, newest first. */
@@ -142,6 +145,8 @@ function historyOf(value: unknown, number: string): CarrierResult {
   // The counter weighs the item at acceptance, the oldest event.
   const weight = [...scans].reverse().find(scan => scan.weight !== null)?.weight;
   const events = scans.map(scan => scan.event);
+  // After a return the sender signs.
+  const signer = stage === 'delivered' ? scans[0]!.signer : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: newest.stage_source } : {}),
@@ -150,6 +155,7 @@ function historyOf(value: unknown, number: string): CarrierResult {
     ...(newest.time ? {} : { last_update_local: newest.local_time! }),
     expected_delivery: null,
     ...(stage === 'delivered' && newest.time ? { delivered_at: newest.time } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     ...(weight ? { weight_kg: weight / 1000 } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

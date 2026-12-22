@@ -31,7 +31,7 @@ describe('Chronopost Maroc tracker', () => {
   it('reads the history newest first on its wall clocks, with places and reasons', () => {
     const result = parseChronopostMa(fixture(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Livré',
-      last_update: null, last_update_local: '2026-11-05T12:28:00' });
+      last_update: null, last_update_local: '2026-11-05T12:28:00', receiver_address: 'RABAT' });
     expect(result.events!.map(event => [event.local_time, event.description, event.location, event.stage])).toEqual([
       ['2026-11-05T12:28:00', 'Livré', 'AGENCE CHRONOPOST RABAT', 'delivered'],
       ['2026-11-05T08:52:02', 'En cours de livraison', 'AGENCE CHRONOPOST RABAT', 'out_for_delivery'],
@@ -42,6 +42,11 @@ describe('Chronopost Maroc tracker', () => {
     ]);
     expect(result.events!.every(event => event.time === undefined)).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(/"Maroc"/);
+    const zoned = fixture();
+    Object.assign(zoned.LastEvent, { RecipientZipCode: '10000' });
+    expect(parseChronopostMa(zoned, NUMBER).receiver_address).toBe('10000 RABAT');
+    Object.assign(zoned.LastEvent, { RecipientZipCode: '', RecipientCity: null });
+    expect(parseChronopostMa(zoned, NUMBER)).not.toHaveProperty('receiver_address');
   });
 
   it('classifies a wording it does not map by the shared rules', () => {

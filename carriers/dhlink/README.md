@@ -141,17 +141,21 @@ page makes.
   A parcel with no last-leg number whose tracking number has a partner's layout names that
   partner under it. SwiftX's own numbers come so, and DHLink records their scans after a US
   reading of their clocks: they are read as a parcel's with no known last leg.
-- Places lose postcodes, placeholders such as a relayed label row's "SYSTEM", a forwarder's name a
-  warehouse writes as its place (one ending in "EXP", "Express" or "Logistics") and the destination
-  code feeds append to Chinese places, whether written in Chinese, as a province or city in Latin
-  letters ("SHENZHEN, US") or as an airport's code ("PVG, US"). A place naming only the destination country is the parcel's, not the
-  scan's: a Canada line's airline hand-over in China reads "Canada". It is left out, and a scan
-  stored with it, or with a placeholder or forwarder's name ("SYSTEM, US"), keeps its row, as
-  does one stored with a forwarder's name beside its town once shown with the town alone.
-  Wordings lose US ZIP codes, British and Canadian postcodes, contact or signature details a
-  post appends, and the row's own clock a node's wording ends with ("Shipment has delivered
-  at …"); a scan stored with that clock keeps its row. The order id, the DHLink number and
-  the feeds' and rows' ids are never read.
+- A place's postcode is a part of its own after the town, before the country ("SAMPLEVILLE, NY, 00000,
+  US"); a Chinese place's is left out. Places lose placeholders such as a relayed label row's
+  "SYSTEM", a forwarder's name a warehouse writes as its place (one ending in "EXP", "Express" or
+  "Logistics") and the destination code feeds append to Chinese places, whether written in Chinese, as
+  a province or city in Latin letters ("SHENZHEN, US") or as an airport's code ("PVG, US"). A place
+  naming only the destination country is the parcel's, not the scan's: a Canada line's airline
+  hand-over in China reads "Canada". It is left out, and a scan stored with it, or with a placeholder
+  or forwarder's name ("SYSTEM, US"), keeps its row, as does one stored with a forwarder's name beside
+  its town once shown with the town alone. Wordings lose the row's own clock a node's wording ends
+  with ("Shipment has delivered at …"); a scan stored with that clock keeps its row.
+- Wordings keep their postcodes and the contact or signature details a post appends (the courier's
+  name and phone, who signed): the stage, and which of a scan's rows is kept, are read from the words
+  without them. Details only the row left out gives follow in brackets, `signed_by` names who took a
+  delivered parcel, and `receiver_name` who a scan says it is for. A row stored without them keeps its
+  row. The order id, the DHLink number and the feeds' and rows' ids are never read.
 - The destination is the reply's `destCountryCode`, where DHLink writes Britain as UK; it is
   read as GB.
 - A relayed USPS round, "Out for Delivery, Expected Delivery by 7:40pm" or "Between" two clocks,
@@ -161,7 +165,7 @@ page makes.
 
 ## Limitations
 
-- No delivery estimate besides a relayed round's, and no delivery time, weight, service, sender or recipient.
+- No delivery estimate besides a relayed round's, and no delivery time, weight, service, sender or recipient's address.
 - A parcel asked by its DHLink number is inconclusive when it has another tracking number.
 - The share links on tr.dhlink.com need DHgate's order id, which the adapter never sends.
 - The progress rail and the origin are not read.

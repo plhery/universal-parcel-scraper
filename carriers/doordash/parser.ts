@@ -98,6 +98,13 @@ function instant(value: unknown): { iso: string; timestamp: number } | null {
   return explicitOffsetTime(value.startsWith(DATE_PREFIX) ? value.slice(DATE_PREFIX.length) : value);
 }
 
+/** The recipient's street, then their town, state and ZIP code. */
+function addressOf(value: unknown): string {
+  if (!isRecord(value)) return '';
+  const region = [text(value.state, 40), text(value.zipcode, 16)].filter(Boolean).join(' ');
+  return [text(value.street, 160), [text(value.city, 80), region].filter(Boolean).join(', ')].filter(Boolean).join('\n');
+}
+
 /** DoorDash's own timeline, when the page gives one: each step's instant and header, newest first. */
 function timelineOf(details: unknown): (CarrierEvent & { time: string })[] {
   if (!isRecord(details) || !Array.isArray(details.timelineEvents)) return [];
@@ -153,8 +160,11 @@ export function parseDoorDash(html: string, raw: string): CarrierResult {
   const expected = stage === 'delivered' ? null : instant(eta.maxEstimatedDeliveryTime) ?? instant(eta.estimatedDeliveryTime);
   const merchant = isRecord(order.merchantDetails) ? order.merchantDetails : {};
   const sender = text(merchant.businessName, 80) ?? text(merchant.name, 80);
+  const consumer = isRecord(order.consumerDetails) ? order.consumerDetails : {};
+  const recipient = text(consumer.name, 120);
+  const address = addressOf(consumer.address);
   const events = timelineOf(data.timelineDetails);
-  // The recipient's address and the courier's name and position are left out.
+  // The courier's position is left out, and the first name beside it, which no wording of the page carries.
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -164,6 +174,8 @@ export function parseDoorDash(html: string, raw: string): CarrierResult {
     expected_delivery: expected?.iso ?? null,
     ...(delivered ? { delivered_at: delivered.iso } : {}),
     ...(sender ? { sender_name: sender } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: address } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

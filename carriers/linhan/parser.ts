@@ -7,7 +7,7 @@ import { isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { chineseCountryCode } from './countries.js';
-import { linhanActivity, linhanScan, linhanSignatory } from './scan.js';
+import { linhanActivity, linhanScan, linhanSignatory, linhanWords } from './scan.js';
 import { LINHAN_NOT_FOUND, linhanMappedStage, linhanStage } from './status.js';
 
 export const PROVIDER = 'LinHan International';
@@ -88,7 +88,7 @@ export function parseLinhan(payload: unknown, raw: string): CarrierResult {
     const key = JSON.stringify([local, location, description]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const staged = linhanStage(linhanActivity(description));
+    const staged = linhanStage(linhanWords(linhanActivity(description)));
     // A German row has come before its wall clock's instant in Berlin, so the rows abroad are on Beijing time too.
     // China keeps one offset all year: every valid wall clock is an instant there.
     events.push({

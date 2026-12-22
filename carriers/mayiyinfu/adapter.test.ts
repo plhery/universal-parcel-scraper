@@ -87,7 +87,7 @@ describe('Mayi Yinfu tracking adapter', () => {
       expect(parseMayiyinfuTrack(record, NUMBER, READ_AT)).not.toHaveProperty('delivery_carrier');
     }
     expect(result).not.toHaveProperty('canonical_tracking_number');
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic (?:Recipient|Shipper)|Sintética|00000"|1\.2/);
+    expect(JSON.stringify(result)).not.toMatch(/Synthetic Shipper|1\.2/);
     // Asked by the shipper's reference, the order's own number comes back.
     expect(parseMayiyinfuTrack(fixture('track'), REFERENCE, READ_AT)!.canonical_tracking_number).toBe(NUMBER);
   });

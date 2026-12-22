@@ -42,12 +42,14 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['item delivered to addressee', 'delivered'],
 ]);
 
-// The leg a name ends with.
+// The leg a name ends with, and the note a scan keeps after it.
 const LEG = /\s*\((?:otb|inb|domestic)\)$/;
+const NOTE = /^([^(]+?(?:\s*\((?:otb|inb|domestic)\))?)\s*\(.+\)$/;
 
 /** The stage the map gives Cyprus Post's wording, if it knows it. */
 export function cyprusPostScanStage(wording: string): Stage | undefined {
-  return STAGES.get(normalizeStatusWording(wording).replace(LEG, ''));
+  const name = normalizeStatusWording(wording);
+  return STAGES.get(name.replace(LEG, '')) ?? STAGES.get(name.replace(NOTE, '$1').replace(LEG, ''));
 }
 
 /**

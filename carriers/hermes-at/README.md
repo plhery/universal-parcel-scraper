@@ -36,8 +36,8 @@ both legs.
 - A parcel left in an Austrian Post receiving box is ready for pickup, as Austrian Post's
   tracker records the same scan. A later scan records the recipient taking it out.
 - A handover after a scan that sends the parcel back is its return to the sender.
-- Only the recipient's country is kept from the details; anything more in the address is
-  dropped.
+- The details' recipient address is usually the country alone, the `destination_country`.
+  Whatever the page writes before the country is the `receiver_address`.
 
 ## Limitations
 

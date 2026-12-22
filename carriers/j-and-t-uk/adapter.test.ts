@@ -78,6 +78,14 @@ describe('J&T Express UK HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/派件|运送中|问题件/);
   });
 
+  it('names who signed for a delivery', () => {
+    const result = parseJAndTUk(changed('failed-delivery', (answer) => {
+      answer.details[0]!.customerTracking = 'The parcel has been delivered and signed for by [Sample Person]';
+    }), FAILED);
+    expect(result).toMatchObject({ current_stage: 'delivered', signed_by: 'Sample Person',
+      last_status_text: 'The parcel has been delivered and signed for by Sample Person' });
+  });
+
   it('keeps an unknown waybill, a moved route, a refusal and a page apart', async () => {
     const lookup = (body: unknown, init?: ResponseInit) => carrier(vi.fn<typeof fetch>().mockResolvedValue(reply(body, init))).track({ number: UNKNOWN });
     await expect(lookup(fixture('not-found'))).rejects.toMatchObject({ kind: 'not_found' });

@@ -7,7 +7,7 @@
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "note": "Indonesian app router. Courier pick-up scan (取件扫描); its sentence names the courier, which is dropped."
+      "note": "Indonesian app router. Courier pick-up scan (取件扫描); its sentence names the courier."
     },
     {
       "code": "210",
@@ -39,7 +39,7 @@
       "language": "en",
       "stage": "out_for_delivery",
       "confirmedBy": "live",
-      "note": "Indonesian app router. Out for delivery (派件); its sentence names the courier, which is dropped."
+      "note": "Indonesian app router. Out for delivery (派件); its sentence names the courier."
     },
     {
       "code": "100",

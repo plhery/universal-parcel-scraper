@@ -53,12 +53,13 @@ A Slovak event is dated on Bratislava's clock. An event abroad is dated on its c
 when that country keeps one, and otherwise keeps its wall clock as a local time.
 
 A Slovak event's place is the post office, BalíkoBOX or PoštaPOINT by the name the page shows,
-with the town for the last two; older wordings carry a placeholder the page fills with it. An event
-abroad is placed in its country. The pickup point is the branch the item's state says it waits at,
-or the branch of the event that made it ready for collection, while it waits there or once it was
-collected there, unless the item was sent back. While it waits, the state counts the last day to
-collect in days from 1970. Branch addresses, postcodes, coordinates and phone
-numbers are not read, nor are the sender's country, item category, services,
+with the town for the last two and the branch's postcode at the end; older wordings carry a
+placeholder the page fills with the name. An event abroad is placed in its country. The pickup
+point is the branch the item's state says it waits at, or the branch of the event that made it
+ready for collection, with its address, while it waits there or once it was collected there,
+unless the item was sent back. While it waits, the state counts the last day to collect in days
+from 1970. Branch coordinates and phone numbers are not read, nor are the sender's country, item
+category, services,
 cash on delivery, insurance, receipts or delivery changes. Without events, the item's state is read
 as a summary.
 

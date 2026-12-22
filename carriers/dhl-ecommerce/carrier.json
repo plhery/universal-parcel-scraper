@@ -72,10 +72,10 @@
       "service_name",
       "weight",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "recipient_address"
     ],
     "discarded": [
-      "recipient_address",
       "customer_reference"
     ],
     "unavailable": []

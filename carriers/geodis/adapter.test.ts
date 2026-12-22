@@ -13,7 +13,7 @@ import {
   parseGeodisTrackingResponse,
 } from './adapter.js';
 import { dateLocalClocks } from '../../places/clocks.js';
-import { classifyStatus } from './status.js';
+import { classifyStatus, statusMap } from './status.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const OFFICIAL_SYNTHETIC_NUMBER = '1G123GEODIS0';
@@ -21,13 +21,10 @@ const CAPABILITIES: readonly string[] = JSON.parse(
   readFileSync(path.join(here, 'carrier.json'), 'utf8'),
 ).capabilities;
 const PRIVATE_PLACEHOLDERS = [
-  'PRIVATE DELIVERY INSTRUCTION',
   'PRIVATE STREET',
   'PRIVATE CONTACT',
   'PRIVATE PHONE',
   'PRIVATE ORIGIN',
-  'PRIVATE RECIPIENT',
-  'PRIVATE DESTINATION',
   'private.example',
 ];
 
@@ -105,7 +102,7 @@ describe('GEODIS wording classifier', () => {
 });
 
 describe('GEODIS response normalization', () => {
-  it('normalizes the allowlisted timeline and never retains private or complementary fields', () => {
+  it('normalizes the allowlisted timeline with its complementary information and the recipient, and never retains the sender’s contact details', () => {
     const result = parseGeodisTrackingResponse(successPayload(), OFFICIAL_SYNTHETIC_NUMBER);
 
     expect(result).toMatchObject({
@@ -116,6 +113,8 @@ describe('GEODIS response normalization', () => {
       last_update_local: '2026-08-29T09:30:00',
       expected_delivery: '2026-08-30',
       sender_name: 'EXAMPLE SENDER',
+      receiver_name: 'Jane Exemple',
+      receiver_address: "1 rue de l'Exemple",
       service_name: 'Example Express Service',
       weight_kg: 12.5,
       timezone: 'Europe/Paris',
@@ -124,7 +123,7 @@ describe('GEODIS response normalization', () => {
       {
         local_time: '2026-08-29T09:30:00',
         location: 'AGENCE PARIS',
-        description: 'En cours de livraison',
+        description: 'En cours de livraison (Interphone en panne)',
         stage: 'out_for_delivery',
       },
       {
@@ -138,6 +137,19 @@ describe('GEODIS response normalization', () => {
     for (const privateValue of PRIVATE_PLACEHOLDERS) {
       expect(serialized).not.toContain(privateValue);
     }
+  });
+
+  it('keeps the stage of the wording whatever the information beside it says', () => {
+    const scan = (libelleSuivi: string, listInformationsComplementaires: unknown) => parseGeodisTrackingResponse(successPayload({
+      timeline: { listTimesteps: [{ actif: true, libelle: 'Mise en livraison' }] },
+      listJoursSuivis: [{ dateSuivi: '29/08/2026', suivis: [{ heureSuivi: '14:10:00', libelleSuivi, listInformationsComplementaires }] }],
+    }), OFFICIAL_SYNTHETIC_NUMBER);
+    const missed = scan('Destinataire absent', ['Avis laissé chez le voisin', 'Avis laissé chez le voisin', 'destinataire absent', ' ', '-', { code: 1 }]);
+    expect(missed).toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'Destinataire absent (Avis laissé chez le voisin)' });
+    const round = scan('En cours de livraison', ['Absent le matin, livré au gardien']);
+    expect(round.events?.[0]).toMatchObject({ stage: 'out_for_delivery', description: 'En cours de livraison (Absent le matin, livré au gardien)' });
+    expect(statusMap.stage(null, 'en cours de livraison (absent le matin, livré au gardien)')).toBe('out_for_delivery');
+    for (const none of [null, undefined, [], 'text']) expect(scan('Destinataire absent', none).last_status_text).toBe('Destinataire absent');
   });
 
   it('returns every capability declared in carrier.json', () => {

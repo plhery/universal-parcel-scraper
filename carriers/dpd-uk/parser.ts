@@ -9,7 +9,7 @@ import { explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { dpdNetworkZone } from './clock.js';
-import { dpdUkWording, isDpdUkNotice, withoutDriverName } from './wording.js';
+import { dpdUkWording, isDpdUkNotice, signerIn, withoutNames } from './wording.js';
 
 export const PROVIDER = 'DPD UK';
 
@@ -164,20 +164,14 @@ function requestedDay(events: readonly CarrierEvent[]): string | null {
  * round's notice the hour it gives for the delivery.
  */
 export function classifyDpdUkWording(description: string) {
-  const wording = dpdUkWording(withoutDriverName(description));
+  const named = withoutNames(description);
+  const wording = dpdUkWording(named);
   // A sender's cancellation goes on to name the sender to contact.
   const stage = Object.hasOwn(VERIFIED_WORDING, wording) ? VERIFIED_WORDING[wording]
     : /^your delivery has been cancelled\b/.test(wording) ? 'exception' : MISSED.test(wording) ? 'failed_attempt' : undefined;
   if (stage) return { stage, source: 'carrier_map' };
   // A delivery notice moves nothing, whatever the shared rules read in it, such as a delay.
-  return isDpdUkNotice(description) ? { stage: 'in_transit' as Stage, source: 'none' } : classifyWording(description);
-}
-
-function publicDescription(value: unknown): string {
-  const text = withoutDriverName(clean(value, 1000));
-  // A sender return is a shipment stage, rather than a recipient's identity.
-  if (/\bdelivered (?:back )?to (?:the )?(?:sender|shipper)\b/i.test(text)) return text;
-  return text.replace(/(\bdelivered)\s+(?:to\s+.+|and\s+signed\s+(?:for\s+)?by\s+.+|signed\s+(?:for\s+)?by\s+.+)$/i, '$1');
+  return isDpdUkNotice(named) ? { stage: 'in_transit' as Stage, source: 'none' } : classifyWording(named);
 }
 
 /**
@@ -236,7 +230,7 @@ export function parseDpdUkHistory(detailPayload: unknown, historyPayload: unknow
     if (!isRecord(row)) throw new SchemaError(PROVIDER);
     if ((row.parcelNumber !== undefined && !isParcel(row.parcelNumber, number))
       || (row.parcelCode !== undefined && row.parcelCode !== code)) throw new SchemaError(PROVIDER, 'DPD UK returned a different scan identity');
-    const description = publicDescription(row.eventText);
+    const description = clean(row.eventText, 1000);
     const clock = clean(row.eventDate, 64);
     if (!description || !clock || typeof row.eventDate !== 'string' || row.eventDate.length > 64) throw new SchemaError(PROVIDER, 'DPD UK returned an incomplete scan');
     const classification = classifyDpdUkWording(description);
@@ -273,11 +267,11 @@ export function parseDpdUkHistory(detailPayload: unknown, historyPayload: unknow
   const latest = retained[0]!;
   // A parcel handed in by its sender names none: null drops the account an earlier check named.
   handedIn = events.some(event => HANDED_IN.has(dpdUkWording(event.description!)));
-  const summary = publicDescription(detail.trackingStatusCurrent);
-  const summaryWording = dpdUkWording(withoutDriverName(summary));
+  const summary = clean(detail.trackingStatusCurrent, 1000);
+  const summaryWording = dpdUkWording(withoutNames(summary));
   // The summary restates the newest scan with its time: it takes that scan's stage, which the history
   // around it settles, as the driver's collection that the summary's words alone read as on the way.
-  const summaryClassification = latest.stage && summaryWording === dpdUkWording(latest.description!)
+  const summaryClassification = latest.stage && summaryWording === dpdUkWording(withoutNames(latest.description!))
     ? { stage: latest.stage as Stage, source: latest.stage_source ?? 'carrier_map' }
     : outbound && summaryWording === BACK_TO_SENDER ? { stage: 'in_transit' as Stage, source: 'carrier_map' } : classifyDpdUkWording(summary);
   // The summary turns to a bare "In transit" on the shipping day while the newest scan is still the order record, which
@@ -290,11 +284,17 @@ export function parseDpdUkHistory(detailPayload: unknown, historyPayload: unknow
   const kept = staged ? { stage: staged.stage as Stage, source: staged.stage_source ?? 'carrier_map' } : null;
   const current = summary && !ahead && !(kept && summaryClassification.source === 'none' && isDpdUkNotice(summary)) ? summaryClassification
     : latest.stage ? { stage: latest.stage as Stage, source: latest.stage_source ?? 'carrier_map' } : kept ?? classifyDpdUkWording(latest.description!);
+  const signer = current.stage !== 'delivered' ? '' : clean(signerIn(retained.find(event => event.stage === 'delivered')?.description ?? '') || signerIn(summary), 120);
+  // On a parcel its sender hands in, a return among them, the reply does not say which side its consumer is.
+  const consumer = isRecord(detail.consumer) && !handedIn ? detail.consumer : {};
+  const receiver = clean(consumer.name, 160);
+  const address = [clean(consumer.address, 300), clean(consumer.postcode, 32)].filter(Boolean).join('\n');
   return { status: current.source !== 'none' ? languageStageStatus(current.stage) : 'unknown',
     ...(current.source !== 'none' ? { current_stage: current.stage, current_stage_source: current.source } : {}),
     last_status_text: (!ahead && summary) || latest.description, last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(handedIn ? { sender_name: null } : sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}), ...(signer ? { signed_by: signer } : {}),
     ...(requested && current.stage !== 'delivered' ? { expected_delivery: requested } : {}),
     ...(current.stage === 'delivered' && latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}), events: retained };
 }

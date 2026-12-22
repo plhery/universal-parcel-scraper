@@ -2,7 +2,7 @@ import { load } from 'cheerio';
 import { DateTime } from 'luxon';
 import { IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
-import { classifyWording, hasPrivateDeliveryDetails, languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { classifyWording, holdsCollectionCode, languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
 
 export const PROVIDER = 'Tusk Logistics';
@@ -14,6 +14,9 @@ const stages = new Map<string, Stage>([
   ['out for delivery', 'out_for_delivery'],
   ['delivered', 'delivered'],
 ]);
+
+// Who signed, after a scan's own words: "Delivered, signed by Sample Person".
+const SIGNER = /[\s,;:–-]*\bsigned (?:for )?by\b\s*:?\s*(\S.*?)[.\s]*$/i;
 
 /** A status's stage: the map, else the shared wording rules, else none. */
 function statusStage(status: string): ClassifiedWording | null {
@@ -47,8 +50,8 @@ export function parseTuskLogistics(html: string, number: string): CarrierResult 
     const location = [city, state].filter(Boolean).join(', ');
     return {
       local_time: wall.toFormat("yyyy-MM-dd'T'HH:mm:ss"),
-      // The partner's sentence, unless it names who signed or a code: then the status alone.
-      description: details && !hasPrivateDeliveryDetails(details) ? details : status,
+      // The partner's sentence, unless it holds a code: then the status alone.
+      description: details && !holdsCollectionCode(details) ? details : status,
       ...(location ? { location } : {}),
       ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}),
     };
@@ -57,6 +60,7 @@ export function parseTuskLogistics(html: string, number: string): CarrierResult 
   const summary = detail.find(text => /^Label Status:\s*/i.test(text))?.replace(/^Label Status:\s*/i, '');
   const summed = summary ? statusStage(summary) : null;
   const stage = summed?.stage ?? latest.stage;
+  const signer = stage === 'delivered' ? SIGNER.exec(events.find((event) => event.stage === 'delivered')?.description ?? '')?.[1] : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: summed?.source ?? latest.stage_source } : {}),
@@ -64,6 +68,7 @@ export function parseTuskLogistics(html: string, number: string): CarrierResult 
     last_update: null,
     last_update_local: latest.local_time,
     expected_delivery: null,
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }

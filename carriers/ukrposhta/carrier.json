@@ -48,10 +48,10 @@
       "status",
       "history",
       "location",
-      "delivered_at"
+      "delivered_at",
+      "postcodes"
     ],
     "discarded": [
-      "postcodes",
       "query_time",
       "free_form_details",
       "delivery_date"

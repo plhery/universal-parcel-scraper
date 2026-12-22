@@ -40,9 +40,14 @@ Tracked through the lookup its help centre's tracking page makes.
 - A scan keeps its Spanish wording and its event type (`cod_tipo_evento`), which stages it.
   Deliveries and dispatches worded `al remitente` are the return leg and stage as returned.
 - The location is the facility that scanned, or the branch holding the parcel for collection.
-- The receiver's name and RUT, route notes, observations, the sender's references and the
-  masked delivery address are dropped. The service, the weight, the dimensions and the
-  promised day are kept; the promised day is dropped once delivered or returned.
+- A scan's remark, `gls_motivo` or `gls_observacion`, follows its wording in brackets, such as
+  "Dirección errónea (DIRECCION NO EXISTE)". The route notes `(LOCAL)` and `(RUTA)` are left out.
+- Who took the parcel, `gls_recibe`, is returned as `signed_by` once it is delivered. The recipient,
+  `gls_destinatario`, is `receiver_name`, and the delivery address, whose street the service masks,
+  `receiver_address`.
+- The receiver's RUT and the sender's references are dropped. The service, the weight, the
+  dimensions and the promised day are kept; the promised day is dropped once delivered or
+  returned.
 - Links to the help centre's `/pre-seguimiento/` or `/seguimiento/` page and the old tracker's
   `Resultado-busqueda.aspx?DATA=` links name the number.
 

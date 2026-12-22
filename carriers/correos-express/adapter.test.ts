@@ -11,7 +11,7 @@ import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { universalCarrierHints } from '../../providers/shared/hints.js';
 import { CorreosExpressTracker, adapter } from './adapter.js';
 import {
-  correosExpressFeedResult, fixedExplanation, normalizeCorreosExpressNumber, parseCorreosExpress, parseCorreosExpressFeed,
+  correosExpressFeedResult, explained as explainedText, normalizeCorreosExpressNumber, parseCorreosExpress, parseCorreosExpressFeed,
   type CorreosExpressFeed,
 } from './parser.js';
 import { classifyCorreosExpressStatus, correosExpressCodeLabel, statusMap } from './status.js';
@@ -53,9 +53,8 @@ const routed = (form: () => Response | Promise<Response>, localizador: () => Res
   vi.fn(async (url: string | URL | Request) => (String(url).startsWith(FORM) ? form() : localizador())) as unknown as typeof fetch;
 const environment = (fetcher: typeof fetch) => ({ fetcher, env: {}, trawl: null, browserExecutablePath: null, recorder: { step() {}, lookup() {} } });
 const urls = (fetcher: typeof fetch) => vi.mocked(fetcher).mock.calls.map(([url]) => String(url));
-/** A result without the fields that keep what the carrier shows of the recipient: its scans' own wording, the names and the PIN. */
-const shared = (result: CarrierResult) => JSON.stringify({ ...result, receiver_name: undefined, signed_by: undefined, pickup_code: undefined,
-  events: result.events?.map(event => ({ ...event, original_description: undefined })) });
+/** A result without the PIN, whose fixture value is a marker too. */
+const shared = (result: CarrierResult) => JSON.stringify({ ...result, pickup_code: undefined });
 const EXPLAINED = {
   INFORMADO: 'Ya hemos recibido la información de su envío, en breve dispondremos de su mercancía. Si necesita información adicional por favor póngase en contacto con su remitente.',
   EN_RUTA: 'Su envío está en uno de nuestro vehículos siendo transportado a la localidad de destino. Lo recibirá en la fecha de entrega prevista.',
@@ -67,17 +66,16 @@ const EXPLAINED = {
 describe('Correos Express direct tracking', () => {
   it('projects matching actual scans, their depots\' clocks, locality, date-only estimates and the delivery PIN', () => {
     const result = normalizeCarrierResult(parseCorreosExpress(html, NUMBER));
-    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'NUEVO REPARTO',
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'NUEVO REPARTO. Entregar por la tarde',
       last_update: '2026-01-05T18:27:00+01:00', expected_delivery: '2026-01-06' });
     expect(result.last_update_local).toBeUndefined();
     expect(result.events).toHaveLength(7);
     expect(result.events?.[0]).toMatchObject({ time: '2026-01-05T18:27:00+01:00', location: 'BARCELONA2', provider_status: 'NUEVO REPARTO', stage: 'in_transit' });
-    // Notes that are not the carrier's fixed sentences stay in the scan's original wording only.
-    expect(result.events?.map(event => event.description)).toEqual(['NUEVO REPARTO', 'EN ALMACÉN', 'EN REPARTO', 'EN DESTINO',
-      'EN RUTA A LOCALIDAD DE DESTINO', 'ADMITIDO', 'INFORMADO']);
-    expect(result.events?.map(event => event.original_description)).toEqual(['NUEVO REPARTO. PRIVATE_SYNTHETIC_DELIVERY_COMMENT',
-      'EN ALMACÉN. Su envío no ha podido ser entregado.', undefined, undefined, 'EN RUTA A LOCALIDAD DE DESTINO. PRIVATE_SYNTHETIC_OTHER_COMMENT',
-      undefined, 'INFORMADO. Ya hemos recibido la información de su envío.']);
+    // The notes the form writes after a label are kept as it words them.
+    expect(result.events?.map(event => event.description)).toEqual(['NUEVO REPARTO. Entregar por la tarde',
+      'EN ALMACÉN. Su envío no ha podido ser entregado.', 'EN REPARTO', 'EN DESTINO', 'EN RUTA A LOCALIDAD DE DESTINO. Viaja con retraso',
+      'ADMITIDO', 'INFORMADO. Ya hemos recibido la información de su envío.']);
+    expect(result.events?.every(event => event.original_description === undefined)).toBe(true);
     expect(result.pickup_code).toBe('PRIVATE_SYNTHETIC_PIN');
     expect(result.signed_by).toBeUndefined();
     // The host and aggregators relaying these wall clocks read them in Spanish time.
@@ -95,15 +93,14 @@ describe('Correos Express direct tracking', () => {
     expect(classifyCorreosExpressStatus('constructor')).toBeUndefined();
   });
 
-  it('describes a scan by its label and the fixed sentences that explain it, and keeps what follows them as its original wording', () => {
+  it('describes a scan by its label, the fixed sentences that explain it and the note that follows them', () => {
     const result = parseCorreosExpress(explained, NUMBER);
-    expect(result.events?.map(event => event.description)).toEqual(['NUEVO REPARTO', `EN ALMACÉN. ${EXPLAINED.ADDRESS}`,
-      `EN REPARTO. ${EXPLAINED.EN_REPARTO}`, 'EN DESTINO', `EN RUTA A LOCALIDAD DE DESTINO. ${EXPLAINED.EN_RUTA}`, 'ADMITIDO',
+    expect(result.events?.map(event => event.description)).toEqual(['NUEVO REPARTO. Entregar por la tarde', `EN ALMACÉN. ${EXPLAINED.ADDRESS} Llamar al portal 2`,
+      `EN REPARTO. ${EXPLAINED.EN_REPARTO}`, 'EN DESTINO', `EN RUTA A LOCALIDAD DE DESTINO. ${EXPLAINED.EN_RUTA} Viaja con retraso`, 'ADMITIDO',
       `INFORMADO. ${EXPLAINED.INFORMADO}`]);
     expect(result.events?.map(event => event.stage)).toEqual(['in_transit', 'exception', 'out_for_delivery', 'in_transit', 'in_transit', 'accepted', 'registered']);
-    expect(result.events?.map(event => event.original_description)).toEqual(['NUEVO REPARTO. PRIVATE_SYNTHETIC_DELIVERY_COMMENT',
-      `EN ALMACÉN. ${EXPLAINED.ADDRESS} PRIVATE_SYNTHETIC_NOTE`, undefined, undefined,
-      `EN RUTA A LOCALIDAD DE DESTINO. ${EXPLAINED.EN_RUTA}PRIVATE_SYNTHETIC_OTHER_COMMENT`, undefined, undefined]);
+    // The app reads each description back to its scan's stage.
+    for (const { description, stage } of result.events!) expect(statusMap.stage(null, normalizeStatusWording(description!)), description).toBe(stage);
     expect(result.events?.every(event => !event.provider_code)).toBe(true);
     expect(shared(result)).not.toContain('PRIVATE_SYNTHETIC');
   });
@@ -163,9 +160,8 @@ describe('Correos Express direct tracking', () => {
   it('reads an incident in customer service and the end of the pickup period', () => {
     const ended = 'EL PERIODO DE RECOGIDA DEL ENVÍO EN EL PUNTO DE CONVENIENCIA SELECCIONADO HA FINALIZADO Y SE PROCEDERÁ A SU DEVOLUCIÓN A ORIGEN';
     for (const [label, status, stage] of [['EN GESTIÓN', 'exception', 'exception'], [ended, 'exception', 'returned']] as const) {
-      const result = parseCorreosExpress(edit($ => $('tbody tr').first().find('td').last().text(`${label}. PRIVATE_SYNTHETIC_NOTE`)), NUMBER);
-      expect(result).toMatchObject({ status, current_stage: stage, last_status_text: label, expected_delivery: null });
-      expect(result.events?.[0]!.original_description).toBe(`${label}. PRIVATE_SYNTHETIC_NOTE`);
+      const result = parseCorreosExpress(edit($ => $('tbody tr').first().find('td').last().text(`${label}. Llamar al portal 2`)), NUMBER);
+      expect(result).toMatchObject({ status, current_stage: stage, last_status_text: `${label}. Llamar al portal 2`, expected_delivery: null });
       expect(shared(result)).not.toContain('PRIVATE_SYNTHETIC');
     }
     const explained = parseCorreosExpress(edit($ => $('tbody tr').first().find('td').last()
@@ -173,18 +169,20 @@ describe('Correos Express direct tracking', () => {
     expect(explained.last_status_text).toBe(`${ended}. Tiempo de recogida finalizado en Punto de Conveniencia.`);
   });
 
-  it('keeps only the fixed sentences that open an explanation', () => {
-    expect(fixedExplanation(' Su envío se encuentra en el punto de conveniencia seleccionado y en breve recibirá las instrucciones para recogerlo.PRIVATE_SYNTHETIC_POINT. 1 PRIVATE_SYNTHETIC_STREET'))
+  it('tells the fixed sentences that open an explanation from the note after them', () => {
+    const fixedExplanation = (text: string) => explainedText(text).sentences;
+    expect(explainedText('Su envío está entregado. Dejado en portería')).toEqual({ sentences: 'Su envío está entregado.', rest: 'Dejado en portería' });
+    expect(fixedExplanation(' Su envío se encuentra en el punto de conveniencia seleccionado y en breve recibirá las instrucciones para recogerlo.LIBRERIA EJEMPLO. 1 CALLE EJEMPLO'))
       .toBe('Su envío se encuentra en el punto de conveniencia seleccionado y en breve recibirá las instrucciones para recogerlo.');
-    expect(fixedExplanation('Tu envío está disponible para que lo recojas en el punto indicado. PRIVATE_SYNTHETIC_POINT'))
+    expect(fixedExplanation('Tu envío está disponible para que lo recojas en el punto indicado. LIBRERIA EJEMPLO'))
       .toBe('Tu envío está disponible para que lo recojas en el punto indicado.');
     expect(classifyCorreosExpressStatus('ENTREGADO EN PUNTO CONCERTADO')).toEqual({ status: 'in_transit', stage: 'ready_for_pickup' });
     expect(fixedExplanation('Su envío está en uno de nuestros vehí­culos  siendo transportado a la localidad de destino.'))
       .toBe('Su envío está en uno de nuestros vehículos siendo transportado a la localidad de destino.');
     expect(fixedExplanation('. Su envío  no ha podido ser entregado por una incidencia logística en nuestro reparto. Ya hemos gestionado su envío y lo recibirá en la fecha de entrega prevista'))
       .toBe('Su envío no ha podido ser entregado por una incidencia logística en nuestro reparto. Ya hemos gestionado su envío y lo recibirá en la fecha de entrega prevista.');
-    for (const text of ['PRIVATE_SYNTHETIC_NOTE. Su envío está entregado.', 'Su envío está entregado a PRIVATE_SYNTHETIC_NAME.',
-      'Su envío no ha podido ser entregado por PRIVATE_SYNTHETIC_REASON.', 'SU ENVÍO ESTÁ ENTREGADO.', '']) {
+    for (const text of ['Llamar al portal 2. Su envío está entregado.', 'Su envío está entregado a Jane Example.',
+      'Su envío no ha podido ser entregado por cierre del edificio.', 'SU ENVÍO ESTÁ ENTREGADO.', '']) {
       expect(fixedExplanation(text), text).toBe('');
     }
   });
@@ -209,12 +207,12 @@ describe('Correos Express direct tracking', () => {
   it('retains label-free and unrecognized native scans under a neutral description, with their own wording as the original', () => {
     const changed = edit($ => {
       const first = $('tbody tr').first();
-      first.find('td').last().text('. PRIVATE_SYNTHETIC_INCIDENT');
+      first.find('td').last().text('. Acceso cortado');
       const unknown = first.clone();
       unknown.find('td').first().text('05/01/2026 18:20');
-      unknown.find('td').last().text('FIRMADO POR PRIVATE_SYNTHETIC_NAME. Su envío está entregado.');
+      unknown.find('td').last().text('FIRMADO POR Jane Example. Su envío está entregado.');
       first.after(unknown);
-      $('tbody tr').eq(2).find('td').last().text('ENTREGADO. PRIVATE_SYNTHETIC_SIGNATURE');
+      $('tbody tr').eq(2).find('td').last().text('ENTREGADO. Dejado en portería');
     });
     const result = parseCorreosExpress(changed, NUMBER);
     expect(result).toMatchObject({ status: 'unknown', last_status_text: 'Tracking update', expected_delivery: null });
@@ -226,32 +224,29 @@ describe('Correos Express direct tracking', () => {
     ]);
     expect(result.events?.[0]!.provider_status).toBeUndefined();
     expect(result.events?.[1]!.provider_status).toBeUndefined();
-    expect(result.events?.map(event => event.original_description).slice(0, 3)).toEqual(['. PRIVATE_SYNTHETIC_INCIDENT',
-      'FIRMADO POR PRIVATE_SYNTHETIC_NAME. Su envío está entregado.', 'ENTREGADO. PRIVATE_SYNTHETIC_SIGNATURE']);
-    expect(result.events?.[2]).toMatchObject({ description: 'ENTREGADO', stage: 'delivered' });
+    expect(result.events?.map(event => event.original_description).slice(0, 3)).toEqual(['. Acceso cortado',
+      'FIRMADO POR Jane Example. Su envío está entregado.', undefined]);
+    expect(result.events?.[2]).toMatchObject({ description: 'ENTREGADO. Dejado en portería', stage: 'delivered' });
     expect(shared(result)).not.toContain('PRIVATE_SYNTHETIC');
   });
 
-  it('describes a label-free failed round by its fixed wording, and reads pickup-point scans and the signatory', () => {
+  it('describes a label-free failed round by its reason, and reads pickup-point scans, the point and the signatory', () => {
     const result = normalizeCarrierResult(parseCorreosExpress(failedRound, NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'ENTREGADO. Su envío está entregado.',
       last_update: '2026-01-16T17:40:00+01:00', delivered_at: '2026-01-16T17:40:00+01:00', expected_delivery: null,
-      signed_by: 'PRIVATE_SYNTHETIC_NAME' });
+      signed_by: 'Jane Example' });
     expect(result.events?.map(event => event.stage)).toEqual(['delivered', 'ready_for_pickup', 'in_transit', 'failed_attempt',
       'out_for_delivery', 'in_transit', 'in_transit', 'accepted', 'registered']);
-    expect(result.events?.[2]!.description).toBe('ENTREGADO EN PUNTO DE CONVENIENCIA. Su envío se encuentra en el punto de conveniencia seleccionado y en breve recibirá las instrucciones para recogerlo.');
-    expect(result.events?.[2]!.original_description).toMatch(/recogerlo\.PRIVATE_SYNTHETIC_PICKUP_POINT$/);
-    expect(result.events?.[3]).toEqual({ description: FAILED_ROUND, provider_status: FAILED_ROUND, stage: 'failed_attempt',
-      original_description: '. Su envío no ha podido ser entregado por PRIVATE_SYNTHETIC_REASON. Si PRIVATE_SYNTHETIC_INSTRUCTIONS.',
-      time: '2026-01-15T09:45:00+01:00', location: 'VALENCIA' });
-    expect(result.events?.[8]!.description).toBe('INFORMADO. Ya hemos recibido la información de su envío, en breve dispondremos de su mercancía.');
+    expect(result.events?.[2]!.description).toBe('ENTREGADO EN PUNTO DE CONVENIENCIA. Su envío se encuentra en el punto de conveniencia seleccionado y en breve recibirá las instrucciones para recogerlo. LIBRERIA EJEMPLO. CALLE EJEMPLO 1, 99999 VALENCIA');
+    expect(result.events?.[3]).toEqual({ description: 'Su envío no ha podido ser entregado por cierre del edificio. Si lo desea puede recogerlo en la delegación.',
+      provider_status: FAILED_ROUND, stage: 'failed_attempt', time: '2026-01-15T09:45:00+01:00', location: 'VALENCIA' });
+    expect(result.events?.[8]!.description).toMatch(/^INFORMADO\. Ya hemos recibido la información de su envío, en breve dispondremos de su mercancía\. Si necesita/);
     expect(shared(result)).not.toContain('PRIVATE_SYNTHETIC');
     expect(JSON.stringify(result)).not.toContain('PRIVATE_SYNTHETIC_SIGNATURE');
-    for (const note of ['. Su envío no ha podido ser entregado por PRIVATE_SYNTHETIC_REASON.',
-      'Su envío no ha podido ser entregado por PRIVATE_SYNTHETIC_REASON', '. SU ENVIO NO HA PODIDO SER ENTREGADO POR PRIVATE_SYNTHETIC_REASON']) {
+    for (const note of ['. Su envío no ha podido ser entregado por cierre del edificio.',
+      'Su envío no ha podido ser entregado por cierre del edificio', '. SU ENVIO NO HA PODIDO SER ENTREGADO POR cierre del edificio']) {
       const newest = parseCorreosExpress(edit($ => { $('tbody tr').slice(0, 3).remove(); $('tbody tr').first().find('td').last().text(note); }, failedRound), NUMBER);
-      expect(newest).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: FAILED_ROUND, expected_delivery: null });
-      expect(newest.events?.[0]!.original_description).toBe(note);
+      expect(newest).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: note.replace(/^\. /, ''), expected_delivery: null });
       // Only a delivered parcel's proof of delivery names who took it.
       expect(newest.signed_by).toBeUndefined();
       expect(shared(newest)).not.toContain('PRIVATE_SYNTHETIC');
@@ -260,17 +255,22 @@ describe('Correos Express direct tracking', () => {
     const reasoned = parseCorreosExpress(edit($ => { $('tbody tr').slice(0, 3).remove(); $('tbody tr').first().find('td').last().text(`. ${EXPLAINED.ADDRESS}`); }, failedRound), NUMBER);
     expect(reasoned).toMatchObject({ current_stage: 'failed_attempt', last_status_text: EXPLAINED.ADDRESS });
     expect(reasoned.events?.[0]!.provider_status).toBe(FAILED_ROUND);
+    const bare = parseCorreosExpress(edit($ => { $('tbody tr').slice(0, 3).remove(); $('tbody tr').first().find('td').last().text(`. ${FAILED_ROUND}.`); }, failedRound), NUMBER);
+    expect(bare).toMatchObject({ current_stage: 'failed_attempt', last_status_text: FAILED_ROUND });
     const waiting = parseCorreosExpress(edit($ => $('tbody tr').first().remove(), failedRound), NUMBER);
     expect(waiting).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup',
       last_status_text: 'DISPONIBLE EN PUNTO DE CONVENIENCIA. Su envío ya está disponible en el punto de conveniencia seleccionado para poder ser recogido.' });
+    // While it waits there, the point the drop named.
+    expect(waiting.pickup_point).toBe('LIBRERIA EJEMPLO\nCALLE EJEMPLO 1, 99999 VALENCIA');
+    expect(result.pickup_point).toBeUndefined();
   });
 
   it('keeps newest unknown or malformed-clock rows ahead of older delivery and preserves unresolved digits', () => {
     for (const clock of ['', '31/02/2026 12:00', '05/01/2026 25:00', '05/01/2026 24:00', 'Tomorrow']) {
       const changed = edit($ => {
         $('tbody tr').first().find('td').eq(0).text(clock);
-        $('tbody tr').first().find('td').eq(2).text('NUEVO ESTADO. PRIVATE_SYNTHETIC_DETAIL');
-        $('tbody tr').eq(1).find('td').eq(2).text('ENTREGADO. PRIVATE_SYNTHETIC_SIGNATURE');
+        $('tbody tr').first().find('td').eq(2).text('NUEVO ESTADO. Detalle del estado');
+        $('tbody tr').eq(1).find('td').eq(2).text('ENTREGADO. Dejado en portería');
       });
       for (const result of [parseCorreosExpress(changed, NUMBER), parseCorreosExpress(changed, NUMBER, feed)]) {
         expect(result).toMatchObject({ status: 'unknown', last_status_text: 'Tracking update', last_update: null, expected_delivery: null });
@@ -278,7 +278,7 @@ describe('Correos Express direct tracking', () => {
         expect(result.delivered_at).toBeUndefined();
         expect(result.events?.[0]!.local_time).toBeUndefined();
         expect(result.events?.[0]!.provider_status).toBeUndefined();
-        expect(result.events?.[0]!.original_description).toBe('NUEVO ESTADO. PRIVATE_SYNTHETIC_DETAIL');
+        expect(result.events?.[0]!.original_description).toBe('NUEVO ESTADO. Detalle del estado');
         expect(shared(result)).not.toContain('PRIVATE_SYNTHETIC');
         if (clock) expect(result.events?.[0]!.provider_time_text).toBe(clock);
       }
@@ -288,7 +288,7 @@ describe('Correos Express direct tracking', () => {
   it('preserves latest terminal semantics and dates a delivery only on a depot\'s clock', () => {
     const terminal = (label: string, place = 'BARCELONA2') => parseCorreosExpress(edit($ => {
       $('tbody tr').first().find('td').eq(1).text(place);
-      $('tbody tr').first().find('td').last().text(label + '. PRIVATE_SYNTHETIC_SIGNATURE');
+      $('tbody tr').first().find('td').last().text(label + '. Dejado en portería');
     }), NUMBER);
     expect(terminal('ENTREGADO')).toMatchObject({ status: 'delivered', current_stage: 'delivered', expected_delivery: null,
       last_update: '2026-01-05T18:27:00+01:00', delivered_at: '2026-01-05T18:27:00+01:00' });
@@ -310,7 +310,7 @@ describe('Correos Express direct tracking', () => {
       $('table.miyazaki tbody').append(row);
     });
     expect(parseCorreosExpress(deduped, NUMBER).events).toHaveLength(7);
-    expect(parseCorreosExpress(deduped, NUMBER).last_status_text).toBe('NUEVO REPARTO');
+    expect(parseCorreosExpress(deduped, NUMBER).last_status_text).toBe('NUEVO REPARTO. Entregar por la tarde');
     const many = edit($ => { const first = $('table.miyazaki tbody tr').first();
       for (let i = 0; i < 105; i++) { const row = first.clone(); row.find('td').eq(1).text('LOCALITY ' + i); $('table.miyazaki tbody').append(row); } });
     expect(parseCorreosExpress(many, NUMBER).events).toHaveLength(100);
@@ -450,7 +450,7 @@ describe('Correos Express history from the Correos localizador', () => {
   it('gives the form scans situation codes and fixed explanations, keeping the minute the form shows', () => {
     const result = normalizeCarrierResult(parseCorreosExpress(explained, NUMBER, feed));
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-01-05T18:27:00+01:00',
-      last_status_text: 'NUEVO REPARTO. Concertación entrega flexible.', expected_delivery: '2026-01-06' });
+      last_status_text: 'NUEVO REPARTO. Concertación entrega flexible. Entregar por la tarde', expected_delivery: '2026-01-06' });
     expect(result.events?.map(({ time, local_time, provider_code, location }) => [time ?? local_time, provider_code, location])).toEqual([
       ['2026-01-05T18:27:00+01:00', 'X110430V', 'BARCELONA2'],
       // A coded scan in a minute the form does not show, which has no locality and so keeps its wall clock.
@@ -473,9 +473,9 @@ describe('Correos Express history from the Correos localizador', () => {
     const alone = parseCorreosExpress(edit($ => $('tbody tr').find('td:nth-child(2)').text('LOCALIDAD SINTETICA'), explained), NUMBER);
     expect(alone.events?.map(event => event.local_time)).toEqual(undated.events?.filter(event => event.location).map(event => event.local_time));
     expect(undated.events?.every(event => !event.time)).toBe(true);
-    expect(result.events?.map(event => event.description)).toEqual(['NUEVO REPARTO. Concertación entrega flexible.',
-      `EN DESTINO. ${EXPLAINED.EN_DESTINO}`, `EN ALMACÉN. ${EXPLAINED.ADDRESS}`, `EN REPARTO. ${EXPLAINED.EN_REPARTO}`,
-      `EN DESTINO. ${EXPLAINED.EN_DESTINO}`, `EN RUTA A LOCALIDAD DE DESTINO. ${EXPLAINED.EN_RUTA}`, 'ADMITIDO', `INFORMADO. ${EXPLAINED.INFORMADO}`]);
+    expect(result.events?.map(event => event.description)).toEqual(['NUEVO REPARTO. Concertación entrega flexible. Entregar por la tarde',
+      `EN DESTINO. ${EXPLAINED.EN_DESTINO}`, `EN ALMACÉN. ${EXPLAINED.ADDRESS} Llamar al portal 2`, `EN REPARTO. ${EXPLAINED.EN_REPARTO}`,
+      `EN DESTINO. ${EXPLAINED.EN_DESTINO}`, `EN RUTA A LOCALIDAD DE DESTINO. ${EXPLAINED.EN_RUTA} Viaja con retraso`, 'ADMITIDO', `INFORMADO. ${EXPLAINED.INFORMADO}`]);
     expect(resultTimezone('correos-express', result)).toBe('Europe/Madrid');
     expect(shared(result)).not.toContain('PRIVATE_SYNTHETIC');
   });
@@ -506,10 +506,13 @@ describe('Correos Express history from the Correos localizador', () => {
     const other = scans([{ local_time: '2026-01-01T12:00:40', code: 'X080000V', explanation: 'Explicación sintética.' }]);
     expect(other[3]).toMatchObject({ local_time: '2026-01-01T12:00:00', description: 'EN DESTINO' });
     expect(other).toHaveLength(7);
-    // A failed round in the localizador is the form's label-free note.
-    const failed = parseCorreosExpress(failedRound, NUMBER, { shipment: NUMBER, scans: [
+    // A failed round in the localizador is the form's label-free note, whose own reason stands over the fixed one.
+    const round = (page: string) => parseCorreosExpress(page, NUMBER, { shipment: NUMBER, scans: [
       { local_time: '2026-01-15T09:45:31', code: 'X090060R', explanation: 'Su envío no ha podido ser entregado por no localizar al destinatario en el momento de la entrega.' }] });
-    expect(failed.events?.[3]).toMatchObject({ time: '2026-01-15T09:45:00+01:00', provider_code: 'X090060R', stage: 'failed_attempt',
+    expect(round(failedRound).events?.[3]).toMatchObject({ provider_code: 'X090060R', stage: 'failed_attempt',
+      description: 'Su envío no ha podido ser entregado por cierre del edificio. Si lo desea puede recogerlo en la delegación.' });
+    const bare = edit($ => $('tbody tr').eq(3).find('td').last().text(`. ${FAILED_ROUND}`), failedRound);
+    expect(round(bare).events?.[3]).toMatchObject({ time: '2026-01-15T09:45:00+01:00', provider_code: 'X090060R', stage: 'failed_attempt',
       description: 'Su envío no ha podido ser entregado por no localizar al destinatario en el momento de la entrega.' });
     // A localizador history of another shipment is not used.
     expect(parseCorreosExpress(html, NUMBER, { ...feed, shipment: OTHER }).events?.every(event => !event.provider_code)).toBe(true);
@@ -518,10 +521,10 @@ describe('Correos Express history from the Correos localizador', () => {
   it('reads the localizador reply only for the whole number or a label of the shipment it names', () => {
     expect(feed.shipment).toBe(NUMBER);
     expect(feed.scans).toHaveLength(9);
-    expect(feed.recipient).toBe('PRIVATE_SYNTHETIC_NAME');
+    expect(feed.recipient).toBe('Jane Example');
     expect(JSON.stringify({ ...feed, recipient: undefined })).not.toContain('PRIVATE_SYNTHETIC');
     // The form's page takes the recipient's name from the localizador of its own shipment only.
-    expect(parseCorreosExpress(html, NUMBER, feed).receiver_name).toBe('PRIVATE_SYNTHETIC_NAME');
+    expect(parseCorreosExpress(html, NUMBER, feed).receiver_name).toBe('Jane Example');
     expect(parseCorreosExpress(html, NUMBER, { ...feed, shipment: OTHER }).receiver_name).toBeUndefined();
     expect(parseCorreosExpress(html, NUMBER).receiver_name).toBeUndefined();
     expect(parseCorreosExpressFeed(noTrace(), NUMBER)).toBeNull();
@@ -551,7 +554,7 @@ describe('Correos Express history from the Correos localizador', () => {
     const result = normalizeCarrierResult(correosExpressFeedResult(feed, NUMBER));
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: null,
       last_status_text: 'NUEVO REPARTO. Concertación entrega flexible.', last_update_local: '2026-01-05T18:27:05', expected_delivery: null,
-      receiver_name: 'PRIVATE_SYNTHETIC_NAME' });
+      receiver_name: 'Jane Example' });
     expect(result.events?.map(({ local_time, description }) => [local_time, description])).toEqual([
       ['2026-01-05T18:27:05', 'NUEVO REPARTO. Concertación entrega flexible.'],
       ['2026-01-03T08:30:12', `EN DESTINO. ${EXPLAINED.EN_DESTINO}`],
@@ -752,13 +755,13 @@ describe('Correos Express in Portuguese', () => {
         desTextoAmpliado: 'O seu envio está nas nossas instalações de destino e estamos a classificá-lo. Recebê-lo-á na data de entrega prevista.' },
       { fecEvento: '15/01/2026', horEvento: '09:45:12', codEvento: 'X090060R',
         desTextoAmpliado: 'O seu envio  não pôde ser entregue porque o destinatário não foi encontrado no momento da entrega. Se deseja gerir uma nova entrega por favor prima a opção Gerir nova entrega.' },
-      { fecEvento: '15/01/2026', horEvento: '10:30:00', codEvento: 'X140000V', desTextoAmpliado: 'PRIVATE_SYNTHETIC_NOTE' },
+      { fecEvento: '15/01/2026', horEvento: '10:30:00', codEvento: 'X140000V', desTextoAmpliado: 'Llamar al portal 2' },
       { fecEvento: '15/01/2026', horEvento: '11:00:05', codEvento: 'X080000V',
-        desTextoAmpliado: 'O seu envio encontra-se em distribuição. Recebê-lo-á na data de entrega prevista.PRIVATE_SYNTHETIC_NOTE' },
+        desTextoAmpliado: 'O seu envio encontra-se em distribuição. Recebê-lo-á na data de entrega prevista.Llamar al portal 2' },
     ];
   }), NUMBER)!;
   const NOT_DELIVERED = 'O seu envio não pôde ser entregue porque o destinatário não foi encontrado no momento da entrega. Se deseja gerir uma nova entrega por favor prima a opção Gerir nova entrega.';
-  const IN_DELIVERY = 'EM DISTRIBUIÇÃO. O seu envio encontra-se em distribuição. Recebê-lo-á na data de entrega prevista.';
+  const IN_DELIVERY = 'EM DISTRIBUIÇÃO. O seu envio encontra-se em distribuição. Recebê-lo-á na data de entrega prevista. Llamar al portal 2';
 
   it('reads the Portuguese page as the Spanish one: the same clocks, places and stages, worded in Portuguese', () => {
     const spanish = normalizeCarrierResult(parseCorreosExpress(failedRound, NUMBER));
@@ -766,17 +769,17 @@ describe('Correos Express in Portuguese', () => {
     const facts = (read: typeof result) => read.events?.map(({ time, local_time, location, stage }) => [time ?? local_time, location, stage]);
     expect(facts(result)).toEqual(facts(spanish));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'ENTREGUE. Seu envio foi entregue.',
-      last_update: spanish.last_update, delivered_at: spanish.delivered_at, expected_delivery: null, signed_by: 'PRIVATE_SYNTHETIC_NAME' });
+      last_update: spanish.last_update, delivered_at: spanish.delivered_at, expected_delivery: null, signed_by: 'Jane Example' });
     expect(result.events?.map(event => event.description)).toEqual(['ENTREGUE. Seu envio foi entregue.',
       'DISPONÍVEL EM PONTO DE CONVENIÊNCIA. Sua remessa já está disponível no ponto de conveniência selecionado para retirada.',
       // The Portuguese form runs the pickup point's name straight on from the sentence.
-      'ENTREGUE EM PONTO DE CONVENIÊNCIA. Sua remessa está no ponto de conveniência selecionado e em breve você receberá instruções para retirá-la.',
-      FAILED_ROUND_PT,
+      'ENTREGUE EM PONTO DE CONVENIÊNCIA. Sua remessa está no ponto de conveniência selecionado e em breve você receberá instruções para retirá-la. LIBRERIA EJEMPLO. CALLE EJEMPLO 1, 99999 VALENCIA',
+      'Não foi possivel entregar o seu envio porque o edifício está fechado. Se desejar pode levantá-lo na delegação',
       'EM DISTRIBUIÇÃO. Seu envio encontra-se em distribuição. Será entregue na data prevista.',
       'NO DESTINO. Seu envio está nas nossas instalações de destino e estamos a classificá-lo. Será entregue na data prevista.',
       'EM TRANSITO PARA A LOCALIDADE DE DESTINO. Seu envio está em trânsito para a localidade destino nos nossos veículos. Será entregue na data prevista.',
       'ADMITIDO',
-      'INFORMADO. Já recebemos as informações do seu envio, em breve teremos a sua mercadoria na nossa posse.']);
+      'INFORMADO. Já recebemos as informações do seu envio, em breve teremos a sua mercadoria na nossa posse. Se precisar de informações adicionais, consulte a su tienda']);
     expect(result.events?.[3]).toMatchObject({ provider_status: FAILED_ROUND_PT, stage: 'failed_attempt' });
     // Each description reads back to its scan's stage as the app keys it.
     for (const { description, stage } of result.events!) expect(statusMap.stage(null, normalizeStatusWording(description!)), description).toBe(stage);
@@ -784,8 +787,8 @@ describe('Correos Express in Portuguese', () => {
     for (const [label, status, stage] of [['A SER GERENCIADO', 'exception', 'exception'], ['DEVOLVIDO', 'exception', 'returned'],
       ['EM ARMAZÉM', 'exception', 'exception'], ['EM REDISTRIBUIÇÃO', 'in_transit', 'in_transit'],
       ['O PRAZO PARA RETIRADA DA REMESSA NO PONTO DE CONVENIÊNCIA SELECIONADO TERMINOU E ELA SERÁ DEVOLVIDA À SUA ORIGEM', 'exception', 'returned']] as const) {
-      const newest = parseCorreosExpress(edit($ => $('tbody tr').first().find('td').last().text(`${label}. PRIVATE_SYNTHETIC_NOTE`), portuguese), NUMBER);
-      expect(newest, label).toMatchObject({ status, current_stage: stage, last_status_text: label });
+      const newest = parseCorreosExpress(edit($ => $('tbody tr').first().find('td').last().text(`${label}. Llamar al portal 2`), portuguese), NUMBER);
+      expect(newest, label).toMatchObject({ status, current_stage: stage, last_status_text: `${label}. Llamar al portal 2` });
     }
     const negativePt = negative().replace('Lo sentimos, no se ha encontrado ningún envío con el número indicado.',
       'Desculpe, não foi encontrado nenhum envio com o número indicado.');
@@ -801,16 +804,15 @@ describe('Correos Express in Portuguese', () => {
     const result = normalizeCarrierResult(parseCorreosExpress(portuguese, NUMBER, portugueseFeed));
     expect(result.events?.slice(3, 7).map(({ time, local_time, provider_code, stage, description }) => [time ?? local_time, provider_code, stage, description])).toEqual([
       ['2026-01-15T11:00:05', 'X080000V', 'out_for_delivery', IN_DELIVERY],
-      ['2026-01-15T10:30:00', 'X140000V', 'in_transit', 'CAMBIO DE DESTINO'],
-      // The localizador gives the round its fixed reason, which the form's note left out.
-      ['2026-01-15T09:45:00+01:00', 'X090060R', 'failed_attempt', NOT_DELIVERED],
+      ['2026-01-15T10:30:00', 'X140000V', 'in_transit', 'CAMBIO DE DESTINO. Llamar al portal 2'],
+      ['2026-01-15T09:45:00+01:00', 'X090060R', 'failed_attempt', 'Não foi possivel entregar o seu envio porque o edifício está fechado. Se desejar pode levantá-lo na delegação'],
       ['2026-01-15T07:30:00+01:00', undefined, 'out_for_delivery', 'EM DISTRIBUIÇÃO. Seu envio encontra-se em distribuição. Será entregue na data prevista.'],
     ]);
     expect(result.events?.[7]).toMatchObject({ provider_code: 'X060000V', description: expect.stringMatching(/^NO DESTINO\. Seu envio/) });
     expect(shared(result)).not.toContain('PRIVATE_SYNTHETIC');
     const alone = normalizeCarrierResult(correosExpressFeedResult(portugueseFeed, NUMBER, 'pt'));
     expect(alone).toMatchObject({ status: 'out_for_delivery', last_status_text: IN_DELIVERY });
-    expect(alone.events?.map(event => event.description)).toEqual([IN_DELIVERY, 'CAMBIO DE DESTINO', NOT_DELIVERED,
+    expect(alone.events?.map(event => event.description)).toEqual([IN_DELIVERY, 'CAMBIO DE DESTINO. Llamar al portal 2', NOT_DELIVERED,
       'NO DESTINO. O seu envio está nas nossas instalações de destino e estamos a classificá-lo. Recebê-lo-á na data de entrega prevista.']);
     expect(statusMap.stage(null, normalizeStatusWording(NOT_DELIVERED))).toBe('failed_attempt');
   });
@@ -850,7 +852,7 @@ describe('Correos Express in Portuguese', () => {
   });
 
   it('asks again in Spanish when the Portuguese page shows a label the map does not read, and keeps the Portuguese when that fails', async () => {
-    const unread = edit($ => $('tbody tr').eq(1).find('td').last().text('ESTADO SINTÉTICO. PRIVATE_SYNTHETIC_NOTE'), portuguese);
+    const unread = edit($ => $('tbody tr').eq(1).find('td').last().text('ESTADO SINTÉTICO. Llamar al portal 2'), portuguese);
     const answering = (page: string, spanish: () => Response) => vi.fn(async (url: string | URL | Request) => (String(url) === FORM_PT ? response(page)
       : String(url) === FORM ? spanish() : json(noTrace()))) as unknown as typeof fetch;
     const asked = answering(unread, () => response(failedRound));
@@ -860,9 +862,9 @@ describe('Correos Express in Portuguese', () => {
     expect(urls(asked).filter(url => url.startsWith(FEED)).map(url => new URL(url).searchParams.get('codIdioma'))).toEqual(['PT', 'ES']);
     const kept = await adapter(environment(answering(unread, () => new Response('Unavailable', { status: 503 })))).track({ number: NUMBER, language: 'pt' });
     expect(kept.events?.map(event => event.description).slice(0, 3)).toEqual(['ENTREGUE. Seu envio foi entregue.', 'Tracking update',
-      'ENTREGUE EM PONTO DE CONVENIÊNCIA. Sua remessa está no ponto de conveniência selecionado e em breve você receberá instruções para retirá-la.']);
+      'ENTREGUE EM PONTO DE CONVENIÊNCIA. Sua remessa está no ponto de conveniência selecionado e em breve você receberá instruções para retirá-la. LIBRERIA EJEMPLO. CALLE EJEMPLO 1, 99999 VALENCIA']);
     // A note without a label reads no better in Spanish, so it is not asked again.
-    const note = answering(edit($ => $('tbody tr').eq(1).find('td').last().text('. PRIVATE_SYNTHETIC_INCIDENT'), portuguese), () => response(failedRound));
+    const note = answering(edit($ => $('tbody tr').eq(1).find('td').last().text('. Acceso cortado'), portuguese), () => response(failedRound));
     expect((await adapter(environment(note)).track({ number: NUMBER, language: 'pt' })).events?.[1]).toMatchObject({ description: 'Tracking update' });
     expect(urls(note).filter(url => !url.startsWith(FEED))).toEqual([FORM_PT]);
   });

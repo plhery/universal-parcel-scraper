@@ -108,10 +108,10 @@ describe('Meest HTTP adapter', () => {
         provider_code: '203', stage: 'in_transit', stage_source: 'carrier_map' },
       { local_time: '2026-01-08T08:16:05', description: 'Arrival at outward office of exchange', location: 'Guangzhou, CHINA',
         provider_code: '202', stage: 'in_transit', stage_source: 'carrier_map' },
-      { local_time: '2026-01-05T04:12:48', description: 'Parcel/shipment registered', location: 'Guangzhou, CHINA',
+      { local_time: '2026-01-05T04:12:48', description: 'Parcel/shipment registered (Посилка знаходиться на складі комплектації)', location: 'Guangzhou, CHINA',
         provider_code: '101', stage: 'accepted', stage_source: 'carrier_map' },
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/складі|Registered|MCHINA/);
+    expect(JSON.stringify(result)).not.toMatch(/Registered|MCHINA/);
   });
 
   it("keeps the reply's later row first on equal clocks, and its Ukrainian wording when English is missing", () => {
@@ -157,7 +157,7 @@ describe('Meest HTTP adapter', () => {
     expect(unplaced.destination_country).toBeUndefined();
   });
 
-  it('reads a parcel cleared and delivered in Ukraine, without the hidden row, details or other numbers', () => {
+  it('reads a parcel cleared and delivered in Ukraine with its details, without the hidden row or other numbers', () => {
     const result = parseMeest(xml('domestic'), DOMESTIC);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Shipment received',
       last_update_local: '2026-03-19T12:44:06', destination_country: 'UA' });
@@ -173,7 +173,22 @@ describe('Meest HTTP adapter', () => {
       ['303', 'in_transit', 'New York, USA'],
     ]);
     expect(result.delivery_carrier).toBeUndefined();
-    expect(JSON.stringify(result)).not.toMatch(/1628|Delivery attempt|Branch No|Synthetic street|синтетичний|Synthetic preparation note|ZZ987654321UA/);
+    expect(result.events!.filter(event => event.description!.includes('(')).map(event => event.description)).toEqual([
+      'Shipment ready for pickup (Branch No. 0 Zhytomyr, Synthetic street 1)',
+      'Preparations are in progress for submitting the parcel for customs clearance (Synthetic preparation note)',
+    ]);
+    expect(result.pickup_point).toBeUndefined();
+    expect(JSON.stringify(result)).not.toMatch(/1628|Delivery attempt|синтетичний|ZZ987654321UA/);
+  });
+
+  it('names the branch that holds a parcel ready for pickup, and leaves out a detail with contact details', () => {
+    const reply = xml('domestic');
+    const last = reply.lastIndexOf('<items>');
+    const waiting = reply.slice(0, last) + reply.slice(reply.indexOf('</items>', last) + '</items>'.length);
+    expect(parseMeest(waiting, DOMESTIC)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Branch No. 0 Zhytomyr, Synthetic street 1' });
+    const contact = parseMeest(waiting.replace('Synthetic street 1<', 'Synthetic street 1, sender@example.invalid<'), DOMESTIC);
+    expect(contact.pickup_point).toBeUndefined();
+    expect(contact.events![0]!.description).toBe('Shipment ready for pickup');
   });
 
   it('keeps a number Meest notes only as a partner reference, and scans it hides, apart from a parcel', () => {

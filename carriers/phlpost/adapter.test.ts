@@ -6,7 +6,7 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, PHLPOST_API, PhlpostTracker } from './adapter.js';
-import { normalizePhlpostNumber, parsePhlpost, phlpostWording } from './parser.js';
+import { normalizePhlpostNumber, parsePhlpost } from './parser.js';
 import { phlpostEventStage, phlpostStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -45,11 +45,11 @@ describe('PHLPost tracking adapter', () => {
 
   it('reads mail from abroad delivered in the Philippines, with Manila instants for PHLPost’s scans and wall clocks for the sending post’s', () => {
     const result = parsePhlpost(rows('inbound-delivered'), INBOUND);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Item delivered',
-      last_update: '2026-09-15T11:00:00+08:00', delivered_at: '2026-09-15T11:00:00+08:00', expected_delivery: null, destination_country: 'PH' });
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Item delivered - Received by Sample Person (Relative)',
+      signed_by: 'Sample Person (Relative)', last_update: '2026-09-15T11:00:00+08:00', delivered_at: '2026-09-15T11:00:00+08:00', expected_delivery: null, destination_country: 'PH' });
     // The domestic rows take their place among the IPS rows by clock, and the repeated IPS row is kept once.
     expect(result.events!.map(event => [event.time ?? event.local_time, event.location, event.description, event.provider_code, event.stage])).toEqual([
-      ['2026-09-15T11:00:00+08:00', undefined, 'Item delivered', '37', 'delivered'],
+      ['2026-09-15T11:00:00+08:00', undefined, 'Item delivered - Received by Sample Person (Relative)', '37', 'delivered'],
       ['2026-09-15T09:02:00+08:00', undefined, 'Item out for delivery', '39', 'out_for_delivery'],
       ['2026-09-15T08:55:00+08:00', undefined, 'Item arrived at delivery office', '30', 'in_transit'],
       ['2026-09-14T08:12:18+08:00', 'PHILIPPINES', 'Receive item at delivery office', '32', 'in_transit'],
@@ -65,18 +65,17 @@ describe('PHLPost tracking adapter', () => {
     ]);
     expect(result.events!.slice(-4).every(event => event.time === undefined)).toBe(true);
     expect(result.events!.every(event => event.stage_source === 'carrier_map')).toBe(true);
-    // Whoever received the item is not part of its history.
-    expect(JSON.stringify(result)).not.toMatch(/Sample Person|Relative|Received by/i);
   });
 
   it('reads a PHLPost item delivered abroad, keeping the foreign post’s wall clocks and naming the country it went to', async () => {
     const result = await carrier(vi.fn<typeof fetch>().mockResolvedValue(reply(text('outbound-delivered')))).track({ number: OUTBOUND });
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Item delivered', last_update: null,
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Item delivered (RECEIVED BY SAMPLE PERSON)',
+      signed_by: 'SAMPLE PERSON', last_update: null,
       last_update_local: '2026-06-03T13:52:00', destination_country: 'US' });
     // A wall clock in the United States does not settle one of its zones, so the delivery has no instant.
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.map(event => [event.time ?? event.local_time, event.location, event.description])).toEqual([
-      ['2026-06-03T13:52:00', 'United States of America', 'Item delivered'],
+      ['2026-06-03T13:52:00', 'United States of America', 'Item delivered (RECEIVED BY SAMPLE PERSON)'],
       ['2026-06-03T04:35:00', 'United States of America', 'Receive item at delivery office'],
       ['2026-06-01T12:23:00', 'United States of America', 'Returned from Customs'],
       ['2026-06-01T01:51:00', 'United States of America', 'Receive at country of destination'],
@@ -87,7 +86,7 @@ describe('PHLPost tracking adapter', () => {
       ['2026-05-19T11:36:29+08:00', 'PHILIPPINES', 'Posting of item'],
       ['2026-05-18T15:09:00+08:00', undefined, 'Item posted at acceptance Post Office'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE PERSON|RECEIVED BY|\(the\)/);
+    expect(JSON.stringify(result)).not.toMatch(/\(the\)/);
   });
 
   it('reads mail from abroad held at customs as in transit to the Philippines', () => {
@@ -126,11 +125,15 @@ describe('PHLPost tracking adapter', () => {
     expect(parsePhlpost([domestic('Item sent to delivery office', 'Jun 9 2026 10:43AM')], OUTBOUND)).toMatchObject({ destination_country: 'PH' });
   });
 
-  it('keeps a delivery and drops whoever received it and phone numbers from wordings', () => {
-    expect(phlpostWording('Item delivered - Received by Sample Person (Relative)')).toBe('Item delivered');
-    expect(phlpostWording(' Item delivered (RECEIVED BY SAMPLE PERSON)')).toBe('Item delivered');
-    expect(phlpostWording('Item delivered')).toBe('Item delivered');
-    expect(phlpostWording('Unsuccessful delivery - REASON: Call 0900 000 0000 first')).toBe('Unsuccessful delivery - REASON: Call first');
+  it('keeps a wording whole, whoever it names, and gives a delivery that names nobody no signatory', () => {
+    const plain = parsePhlpost([domestic('Item delivered', 'Jun 9 2026  2:15PM', '37')], OUTBOUND);
+    expect(plain).toMatchObject({ current_stage: 'delivered', last_status_text: 'Item delivered' });
+    expect(plain).not.toHaveProperty('signed_by');
+    expect(parsePhlpost([domestic('Unsuccessful delivery - REASON: Call 0900 000 0000 first', 'Jun 9 2026  2:15PM', '36')], OUTBOUND))
+      .toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'Unsuccessful delivery - REASON: Call 0900 000 0000 first' });
+    for (const description of ['Item delivered - Received by Sample Person (Relative)', 'Item delivered (RECEIVED BY SAMPLE PERSON)']) {
+      expect(statusMapAnswer({ carrier: 'phlpost', providerCode: '37', description }), description).toEqual({ kind: 'mapped', stage: 'delivered' });
+    }
   });
 
   it('reads the tracker’s not-found row as missing, and anything else short of a history as no answer', async () => {

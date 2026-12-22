@@ -55,12 +55,12 @@
       "location",
       "service_name",
       "destination_country",
-      "canonical_tracking_number"
-    ],
-    "discarded": [
-      "customer_reference",
+      "canonical_tracking_number",
       "recipient_name",
       "signatory"
+    ],
+    "discarded": [
+      "customer_reference"
     ],
     "unavailable": [
       "eta",

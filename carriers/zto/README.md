@@ -14,8 +14,7 @@ from `mapi.zto.com/captcha/image2`, solves a slider and, when requested, clicks
 Chinese characters in order using local OCR. It asks for another puzzle when it cannot
 read one, at most twice, and once for each refused answer, since Dingxiang shows the
 same picture again after a refusal. The page submits its own verification
-token and repeats tracking in the same context. Tokens and recipient details stay
-inside that context.
+token and repeats tracking in the same context. Tokens stay inside that context.
 
 Verification can fail or exceed the lookup budget. The challenge reason says where it
 stopped, from the [shared set](../../ARCHITECTURE.md), and the service's `zto.verification`
@@ -24,7 +23,9 @@ remain available for those failures and for fuller history: the public PC tracke
 suppresses earlier traces even after verification. The adapter marks its history
 as incomplete and keeps the carrier's epoch scan clocks. A trace's label in Chinese shows
 the English of its type, and takes over the row stored in Chinese. A reader of Chinese gets
-ZTO's own label instead, which takes over the row stored in English.
+ZTO's own label instead, which takes over the row stored in English. A trace's sentence
+(`traceDescText`) names the courier with a mobile, who signed (`signed_by`) and the station or locker
+where the parcel waits (`pickup_point`); it is kept beside the label as `original_description`.
 
 HTTP recognition does not ask ZTO: its gateway challenges a server's probes, and most
 twelve-digit numbers it would be asked about belong to FedEx, which issues the same shape.
@@ -48,9 +49,10 @@ without its detail.
 Forwarders that hand parcels to ZTO, such as [ESOWAY](../esoway/README.md) and
 [Global Express](../globalexp/README.md), copy ZTO's
 sentences into their own trackers, with the courier's name and mobile, the branch's
-phones and the pickup point. [`relayed.ts`](relayed.ts) keeps such a sentence without
-them or the courier the parcel was handed to for the round, and the city its brackets
-open with as the place.
+phones and the pickup point. [`relayed.ts`](relayed.ts) reads such a sentence: `shownZtoText`
+gives it with all of them, who signed and the pickup point apart, without ZTO's help line and
+thanks; `relayedZtoText` gives the bare step without them. Both give the city its brackets open
+with as the place.
 
 ## Testing
 

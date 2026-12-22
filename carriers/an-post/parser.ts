@@ -34,6 +34,8 @@ export interface AnPostSummary {
   status: string;
   /** The summary's own status wording, empty when it gave none. */
   reported: string;
+  /** The summary's reason, as `reasonNote` gives it. */
+  note: string;
   date: string | null;
 }
 
@@ -88,14 +90,20 @@ const same = (left: string, right: string) => left.toLowerCase() === right.toLow
  * The website's wording for a delivery attempt (trace code 16, or a summary
  * without a status), whose reason says whether the item was delivered. The
  * website takes any reason containing DELIVERED; a negated one ("NOT
- * DELIVERED", "UNDELIVERED") stays an attempt here. The reason itself is
- * never shown: it can say where or to whom the item was handed.
+ * DELIVERED", "UNDELIVERED") stays an attempt here. The reason follows the
+ * wording (`reasonNote`): it says where or to whom the item was handed.
  */
 function attemptOutcome(reason: string): string | null {
   if (!reason) return null;
   const delivered = /\bDELIVERED\b/i.test(reason)
     && !/\b(?:NOT|NON|NEVER|CANNOT|CAN'?T|COULDN'?T|UNABLE|FAILED)\b(?:[\s-]+\w+){0,3}?[\s-]+DELIVERED\b/i.test(reason);
   return delivered ? ATTEMPT_DELIVERED : ATTEMPT_MADE;
+}
+
+/** A scan's reason in brackets after its wording, " (NO ACCESS)", or nothing when it says no more than the wording. */
+function reasonNote(reason: string, wording: string): string {
+  return /\p{L}{2}/u.test(reason) && !/^(?:NOT[\s-]*|UN|NON[\s-]*)?DELIVERED\.?$/i.test(reason)
+    && !wording.toLowerCase().includes(reason.toLowerCase()) ? ` (${reason})` : '';
 }
 
 export function parseAnPostSummary(payload: unknown, raw: string): AnPostSummary {
@@ -137,10 +145,12 @@ function summaryOf(item: Record<string, unknown>, number: string): AnPostSummary
   // senderNo is the sender's reference, read only to bind a lookup by it.
   const date = text(item.date, 32);
   const reported = text(item.status, 300);
-  const status = reported || attemptOutcome(text(item.reason, 300)) || '';
+  const reason = text(item.reason, 300);
+  const status = reported || attemptOutcome(reason) || '';
   const receiver = text(item.receiverName, 120);
   const signer = text(item.geisDeliveryName, 120);
-  return { number, ...(receiver ? { receiver } : {}), ...(signer ? { signer } : {}), status, reported, date: date ? wallClock(date) : null };
+  return { number, ...(receiver ? { receiver } : {}), ...(signer ? { signer } : {}), status, reported,
+    note: reasonNote(reason, status), date: date ? wallClock(date) : null };
 }
 
 interface Current {
@@ -156,6 +166,8 @@ interface Scan extends Current {
   code: number;
   /** The scan's own wording, empty for a delivery attempt worded from its reason. */
   activity: string;
+  /** The scan's wording without the reason that follows it. */
+  wording: string;
 }
 
 /** Whether the item is another post's, sent to Ireland: an S10 number of another country than Ireland. */
@@ -181,11 +193,11 @@ function currentState(scans: readonly Scan[], summary: AnPostSummary): Current {
   const date = summary.date;
   if (!date) return first;
   const atClock = scans.filter(({ local }) => local === date);
-  const named = atClock.find(({ activity, text }) => !summary.reported || same(activity, summary.reported)
-    || same(text, summary.reported)) ?? atClock[0];
+  const named = atClock.find(({ activity, wording }) => !summary.reported || same(activity, summary.reported)
+    || same(wording, summary.reported)) ?? atClock[0];
   if (named) return date > first.local ? named : first;
   if (summary.status && date > first.local) {
-    return { stage: anPostSummaryStage(summary.status), text: placeless(summary.status), local: date, office: anPostPostOffice(52, summary.status) };
+    return { stage: anPostSummaryStage(summary.status), text: `${placeless(summary.status)}${summary.note}`, local: date, office: anPostPostOffice(52, summary.status) };
   }
   return first;
 }
@@ -216,12 +228,14 @@ export function parseAnPostEvents(payload: unknown, summary: AnPostSummary): Car
     if (code < 0 || code > 9999) invalid();
     const activity = text(row.activity, 300);
     // The website words a delivery attempt from its reason alone, whatever its activity.
-    const worded = (code === 16 ? attemptOutcome(text(row.reason, 300)) : null) ?? activity;
+    const reason = text(row.reason, 300);
+    const worded = (code === 16 ? attemptOutcome(reason) : null) ?? activity;
     if (!worded) invalid('An Post returned an empty scan');
     const local = wallClock(row.date);
     const office = anPostPostOffice(code, worded);
     const location = text(row.location, 200) || office;
-    const description = location ? worded : placeless(worded);
+    const wording = location ? worded : placeless(worded);
+    const description = `${wording}${reasonNote(reason, worded)}`;
     const stage = anPostScanStage(code, worded);
     const event: CarrierEvent = { description, local_time: local,
       ...(location ? { location } : {}), provider_code: String(code),
@@ -230,7 +244,7 @@ export function parseAnPostEvents(payload: unknown, summary: AnPostSummary): Car
     const key = JSON.stringify(event);
     if (seen.has(key)) continue;
     seen.add(key);
-    scans.push({ event, code, activity, stage, text: description, local, ...(office ? { office } : {}) });
+    scans.push({ event, code, activity, wording, stage, text: description, local, ...(office ? { office } : {}) });
   }
   // The mail centre's "We have your item" (48, or 37 in the same words) after the post office's hand-in (15), or
   // after any scan that moved the item, takes it in on its way: in transit.

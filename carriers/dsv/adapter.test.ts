@@ -143,12 +143,12 @@ describe('DSV tracking adapter', () => {
     expect(result.events!.some(event => event.local_time === '2026-03-05T22:05:00')).toBe(false);
   });
 
-  it('reads the history groups without port data, drops postcodes and keeps the delivery estimate until delivery', () => {
+  it('reads the history groups without port data, gives a postcode its own part of the place and keeps the delivery estimate until delivery', () => {
     const result = parseDsvStatuses(json('statuses-road'), ROAD);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'accepted', last_status_text: 'Actual pickup',
       last_update_local: '2026-05-12T16:40:00', expected_delivery: '2026-05-15', expected_delivery_from: '2026-05-14' });
     expect(rows(result)).toEqual([
-      ['2026-05-12T16:40:00', 'ACTUAL_PICKUP', 'accepted', 'SENDERTOWN, XA'],
+      ['2026-05-12T16:40:00', 'ACTUAL_PICKUP', 'accepted', 'SENDERTOWN, 00000, XA'],
       ['2026-05-11T14:25:00', 'CREATION', 'registered', null],
     ]);
     const delivered = editedHistory('statuses-road', payload => {
@@ -163,16 +163,19 @@ describe('DSV tracking adapter', () => {
     expect(parseDsvStatuses(day, ROAD).expected_delivery_from).toBeUndefined();
   });
 
-  it('reads the consignee as the recipient, and never the sender, references, contacts or the shipment key', async () => {
+  it('reads the consignee as the recipient and who signed, and never the sender, references, contacts or the shipment key', async () => {
     const result = await carrier(routes('search-road', null, 'statuses-road')).track({ number: BOOKING });
     const air = await carrier(routes('search-air', 'details-air', 'statuses-air')).track({ number: HOUSE_BILL });
     expect(result).toMatchObject({ receiver_name: 'Example Receiver', receiver_address: '2 Sample Road\n11111 RECEIVERTOWN' });
     // The air shipment's consignee has no name or street.
     expect(air).toMatchObject({ receiver_address: '99999-000 RECEIVERTOWN' });
     expect(air.receiver_name).toBeUndefined();
+    // Only the details, asked for a house bill, name who signed.
+    expect(air.signed_by).toBe('Example Signer');
+    expect(result.signed_by).toBeUndefined();
     for (const answer of [result, air]) {
-      // The recipient aside, nothing else of the parties shows.
-      expect(JSON.stringify({ ...answer, receiver_name: undefined, receiver_address: undefined })).not.toMatch(/Example (?:Sender|Receiver|Signer)|Sample (?:Street|Road)|RECEIVERTOWN|00000(?!-)|11111|99999-000|PO-EXAMPLE|example@|\+00|00000000-0000|123\.4/);
+      // The recipient and who signed aside, nothing else of the parties shows.
+      expect(JSON.stringify({ ...answer, receiver_name: undefined, receiver_address: undefined, signed_by: undefined })).not.toMatch(/Example (?:Sender|Receiver|Signer)|Sample (?:Street|Road)|RECEIVERTOWN|(?<!, )00000(?!-)|11111|99999-000|PO-EXAMPLE|example@|\+00|00000000-0000|123\.4/);
     }
   });
 
@@ -354,7 +357,7 @@ describe('DSV former DB Schenker tracker', () => {
       ['2026-05-12T06:29:34', 'ENM', 'in_transit', 'Transit Terminal, XB'],
       ['2026-05-12T02:34:00', 'MAN', 'in_transit', 'Origin Terminal, XA'],
       ['2026-05-11T16:36:17', 'ENM', 'in_transit', 'Origin Terminal, XA'],
-      ['2026-05-11T16:36:17', 'COL', 'accepted', 'Sendertown, XA'],
+      ['2026-05-11T16:36:17', 'COL', 'accepted', 'Sendertown, 11111, XA'],
       ['2026-05-11T09:28:19', 'ENT', 'registered', 'Origin Terminal, XA'],
     ]);
     expect(result.events!.every(event => event.time === undefined && event.description)).toBe(true);
@@ -502,11 +505,11 @@ describe('DSV former DB Schenker tracker', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered',
       last_update_local: '2026-05-14T10:05:00', expected_delivery: null });
     expect(result.events![0]).toEqual({ local_time: '2026-05-14T10:05:00', description: 'Delivered', provider_code: 'DLV',
-      location: 'Receivertown, XC', stage: 'delivered', stage_source: 'carrier_map' });
+      location: 'Receivertown, 99999, XC', stage: 'delivered', stage_source: 'carrier_map' });
     expect(result).toMatchObject({ receiver_name: 'Example Receiver', receiver_address: '2 Sample Road\n99999 RECEIVERTOWN',
       signed_by: 'Example Signer' });
     // The recipient and who signed aside, nothing else of the parties shows.
-    expect(JSON.stringify({ ...result, receiver_name: undefined, receiver_address: undefined, signed_by: undefined })).not.toMatch(/Example (?:Sender|Receiver|Signer|service|terms)|Sample (?:Street|Road)|SENDERTOWN|RECEIVERTOWN|ORIGIN\b|11111|99999|EXAMPLE|123\.4|ZZXAA|99900000011|CTTS/);
+    expect(JSON.stringify({ ...result, receiver_name: undefined, receiver_address: undefined, signed_by: undefined })).not.toMatch(/Example (?:Sender|Receiver|Signer|service|terms)|Sample (?:Street|Road)|SENDERTOWN|RECEIVERTOWN|ORIGIN\b|EXAMPLE|123\.4|ZZXAA|99900000011|CTTS/);
     // Without a delivery address, the consignee's postcode and town; a name on a failed delivery
     // is not who signed, and neither is a name that is not text.
     const consignee = land(payload => {

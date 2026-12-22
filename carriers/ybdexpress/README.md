@@ -34,7 +34,8 @@ line's scans and the delivering network's.
   The stage comes from the English: [statuses.json](statuses.json), then the shared rules.
 - `channel_hawbcode` is the delivering network's number, which becomes `delivery_tracking_number`.
   On a parcel for Canada, sixteen digits with their GS1 check digit are Canada Post's.
-- The merchant's order reference, the signatory field and the proof-of-delivery link are not read.
+- Who signed is `signed_by` once the parcel is delivered. The merchant's order reference and the
+  proof-of-delivery link are not read.
 
 ## Limitations
 

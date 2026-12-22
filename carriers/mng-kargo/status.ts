@@ -37,10 +37,13 @@ const LABELS = new Map(Object.entries(MNG_KARGO_LABELS).map(([label, stage]) => 
 const FAILED = MNG_KARGO_FAILED_LABELS.map(label => normalizeStatusWording(label));
 const CARRIED_OVER = normalizeStatusWording(MNG_KARGO_CARRIED_OVER);
 
+// The courier's number, which the parser adds in brackets after the label.
+const COURIER = /\s*\(kurye: [^()]*\)$/;
+
 function stageOf(wording: string): Stage | undefined {
   if (wording === CARRIED_OVER) return 'failed_attempt';
   if (FAILED.some(label => wording === label || wording.startsWith(`${label}: `))) return 'failed_attempt';
-  return LABELS.get(wording);
+  return LABELS.get(wording.replace(COURIER, ''));
 }
 
 /** The stage a scan's description gives it, if any. */

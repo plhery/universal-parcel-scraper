@@ -20,8 +20,8 @@ const CLOCK = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/;
 const PARCEL_ID = /^parcel-([A-Z0-9]{6,40})$/;
 // The first part of a scan's place when it is a Venipak locker or pickup point.
 const POINT_KIND = /^Venipak [^,]{1,40}$/;
-// A terminal or depot, which the tracker writes in capitals ("VILNIUS TM2").
-// Anything else after a scan's wording is not read: it could be an address.
+// A terminal or depot, which the tracker writes in capitals ("VILNIUS TM2"). Anything else after a
+// scan's wording can be an address: the recipient's, or the sender's while the parcel is with them.
 const TERMINAL = /^[\p{Lu}\d][\p{Lu}\d .'-]{0,39}$/u;
 const MAX_ROWS = 200;
 const MAX_EVENTS = 100;
@@ -60,23 +60,31 @@ function wallClock(text: string): string | null {
 }
 
 interface Place {
-  /** Where the scan happened, as far as it names a terminal or a Venipak point. */
+  /** Where the scan happened: a terminal, a Venipak point or an address. */
   readonly location?: string;
-  /** A Venipak locker or pickup point: its name, then its town on the next line. */
+  /** A Venipak locker or pickup point: its name, then its street and town on the next line. */
   readonly point?: string;
+  /** The recipient's address, where the parcel goes or was brought to. */
+  readonly address?: string;
 }
 
 /**
  * The parts of a scan's text after its wording. A locker or pickup point comes
- * as its kind, its name and often its town; a terminal as one word in capitals.
+ * as its kind, its name and often its street and town; a terminal as one word
+ * in capitals. The address of a scan at the sender's is the sender's, and is
+ * not read.
  */
-function placeOf(parts: readonly string[]): Place {
+function placeOf(parts: readonly string[], wording: string, stage: Stage | undefined): Place {
   if (!parts.length) return {};
-  if (POINT_KIND.test(parts[0]!) && parts.length >= 2 && parts.length <= 3) {
-    const named = parts.slice(1);
-    return { location: named.join(', '), point: named.join('\n') };
+  if (POINT_KIND.test(parts[0]!)) {
+    const [name, ...rest] = parts.slice(1);
+    return name ? { location: [name, ...rest].join(', '), point: [name, rest.join(', ')].filter(Boolean).join('\n') } : {};
   }
-  return parts.length === 1 && TERMINAL.test(parts[0]!) ? { location: parts[0]! } : {};
+  if (parts.length === 1 && TERMINAL.test(parts[0]!)) return { location: parts[0]! };
+  if (stage === 'registered' || stage === 'accepted' || /\bsender\b/i.test(wording)) return {};
+  const location = parts.join(', ');
+  const atDoor = (stage === 'out_for_delivery' || stage === 'delivered') && parts.length > 1 && /\d/.test(location);
+  return { location, ...(atDoor ? { address: location } : {}) };
 }
 
 interface Scan {
@@ -84,6 +92,7 @@ interface Scan {
   readonly time: string;
   readonly wording: string;
   readonly point?: string;
+  readonly address?: string;
   readonly index: number;
 }
 
@@ -94,10 +103,11 @@ function scanOf(row: ReturnType<CheerioAPI>, index: number): Scan {
   if (places.length !== 1) throw new SchemaError(PROVIDER, 'Venipak returned a scan without its text');
   const [wording, ...rest] = clean(places.text(), 300).split(/\s*,\s*/).map((part) => part.trim());
   if (!wording) throw new SchemaError(PROVIDER, 'Venipak returned a scan without wording');
-  const { location, point } = placeOf(rest.filter(Boolean));
   const stage = venipakScanStage(wording);
+  const { location, point, address } = placeOf(rest.filter(Boolean), wording, stage);
   return { event: { local_time: time, description: wording, ...(location ? { location } : {}),
-    ...(stage ? { stage, stage_source: 'carrier_map' } : {}) }, time, wording, ...(point ? { point } : {}), index };
+    ...(stage ? { stage, stage_source: 'carrier_map' } : {}) }, time, wording, ...(point ? { point } : {}),
+    ...(address ? { address } : {}), index };
 }
 
 /** The parcel the reply is about, with the number the result reports when the lookup named its shipment. */
@@ -176,6 +186,7 @@ export function parseVenipak(reply: unknown, raw: string): CarrierResult {
   const ready = scans.find(({ event }) => event.stage === 'ready_for_pickup');
   const atPoint = (stage === 'ready_for_pickup' || stage === 'delivered') && lastMovement(events) === 'ready_for_pickup';
   const point = atPoint ? ready?.point : undefined;
+  const address = scans.find((scan) => scan.address)?.address;
 
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -185,6 +196,7 @@ export function parseVenipak(reply: unknown, raw: string): CarrierResult {
     last_update_local: newest.time,
     expected_delivery: null,
     ...(point ? { pickup_point: point } : {}),
+    ...(address ? { receiver_address: address } : {}),
     ...(canonical ? { canonical_tracking_number: canonical } : {}),
     events: events.slice(0, MAX_EVENTS),
   };

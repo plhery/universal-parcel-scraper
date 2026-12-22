@@ -120,7 +120,7 @@ describe('GTA AirSkip HTTP adapter', () => {
     }), RETURNED)).toMatchObject({ current_stage: 'returned', last_status_text: 'General Delay' });
   });
 
-  it('keeps a reason or a place only when it holds no phone number, and an offset the reply gives', () => {
+  it('keeps the phone number in a reason or a place, and an offset the reply gives', () => {
     const result = parseGtaAirskip(changed('returned', (shipment) => {
       shipment.Events[7]!.Description = 'Call 000 000 0000';
       shipment.Events[1]!.Location = '1 Sample Street, Sampleville, ON';
@@ -129,10 +129,10 @@ describe('GTA AirSkip HTTP adapter', () => {
     expect(result.events![0]).toMatchObject({ time: '2026-01-16T19:40:25.857-05:00', description: 'Return at hub' });
     expect(result.events![0]).not.toHaveProperty('local_time');
     expect(result).toMatchObject({ last_update: '2026-01-16T19:40:25.857-05:00' });
-    expect(result.events!.find((event) => event.provider_code === '10')).toMatchObject({ description: 'Undelivered' });
+    expect(result.events!.find((event) => event.provider_code === '10')).toMatchObject({ description: 'Undelivered: Call 000 000 0000', stage: 'failed_attempt' });
     expect(result.events!.at(-2)).toMatchObject({ location: '1 Sample Street, Sampleville, ON' });
     const called = parseGtaAirskip(changed('returned', (shipment) => { shipment.Events[1]!.Location = 'Sampleville, ON 000-000-0000'; }), RETURNED);
-    expect(called.events!.at(-2)).not.toHaveProperty('location');
+    expect(called.events!.at(-2)).toMatchObject({ location: 'Sampleville, ON 000-000-0000' });
   });
 
   it('reads an empty list as not found and a refused lookup as inconclusive', () => {

@@ -8,6 +8,6 @@
     {"code": "COLLECT", "wording": "Item has been received by local delivery depot", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "At the depot that delivers the parcel, in Victoria or South Australia."},
     {"code": "OUT", "wording": "Item onboard ready for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "On board the courier's vehicle."},
     {"code": "DOWN", "wording": "Delivered-Left at safe place", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Left at the address without a signature; the page shows Delivered."},
-    {"wording": "Delivered by STORE", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle", "note": "The courier app's wording for a parcel left at a collection shop, followed in brackets by the shop's name, address and phone, which the adapter drops. The app records the shop's handover to the recipient under the code SELF-PICK."}
+    {"wording": "Delivered by STORE", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle", "note": "The courier app's wording for a parcel left at a collection shop, followed in brackets by the shop's name, address and phone. The adapter keeps the sentence and gives the shop as the pickup point. The app records the shop's handover to the recipient under the code SELF-PICK."}
   ]
 }

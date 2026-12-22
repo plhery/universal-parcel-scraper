@@ -70,7 +70,8 @@ describe('Aramex direct tracking', () => {
     const result = parseAramex(html, NUMBER);
     expect(result).toMatchObject({ service_name: 'E-commerce Parcel Express', destination_country: 'KW' });
     expect(result.weight_kg).toBe(0.227);
-    expect(JSON.stringify(result)).not.toMatch(/Example Destination Town|Example Origin/);
+    expect(result.receiver_address).toBe('Example Destination Town');
+    expect(JSON.stringify(result)).not.toMatch(/Example Origin/);
     const kilos = parseAramex(html.replace('0.5 <sup>LB</sup>', '0.5 <sup>KG</sup>'), NUMBER);
     expect(kilos.weight_kg).toBe(0.5);
     const unknown = parseAramex(html.replace('0.5 <sup>LB</sup>', 'n/a').replace('>Kuwait<', '>Atlantis<'), NUMBER);

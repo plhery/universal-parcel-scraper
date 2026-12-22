@@ -63,18 +63,18 @@
       "estimated_delivery",
       "delivered_at",
       "provider_code",
-      "offset_timestamps"
+      "offset_timestamps",
+      "destination",
+      "recipient_name"
     ],
     "discarded": [
       "progress_rail",
       "service_type",
       "origin",
-      "destination",
       "customer_reference",
       "signature",
       "proof_of_delivery",
       "branch_addresses",
-      "recipient_name",
       "sender_name"
     ],
     "unavailable": [

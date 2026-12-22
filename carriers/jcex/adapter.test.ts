@@ -128,9 +128,9 @@ describe('JCEX HTTP adapter', () => {
       expected_delivery: null, destination_country: 'US' });
     expect(result.last_update_local).toBeUndefined();
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.provider_code ?? null, event.stage, event.location ?? null])).toEqual([
-      ['2026-04-20T10:05:00-05:00', 'Delivered_Other', 'delivered', 'EXAMPLE, MO'],
-      ['2026-04-20T06:44:00-05:00', 'OutForDelivery_Other', 'out_for_delivery', 'EXAMPLE, MO'],
-      ['2026-04-20T06:33:00-05:00', 'InTransit_Other', 'in_transit', 'EXAMPLE, MO'],
+      ['2026-04-20T10:05:00-05:00', 'Delivered_Other', 'delivered', 'EXAMPLE, MO, 00000'],
+      ['2026-04-20T06:44:00-05:00', 'OutForDelivery_Other', 'out_for_delivery', 'EXAMPLE, MO, 00000'],
+      ['2026-04-20T06:33:00-05:00', 'InTransit_Other', 'in_transit', 'EXAMPLE, MO, 00000'],
       ['2026-04-18T13:07:00-05:00', 'InTransit_Other', 'in_transit', 'EXAMPLE CITY KS DISTRIBUTION CENTER'],
       ['2026-04-18T04:10:00-05:00', null, 'in_transit', 'EXAMPLE TOWN IL DISTRIBUTION CENTER'],
       // The United States keeps several clocks, and these rows name no state.
@@ -145,8 +145,9 @@ describe('JCEX HTTP adapter', () => {
       // JCEX's order data, filed under neither a country nor a place, is on Beijing's clock.
       ['2026-04-08T12:01:25+08:00', 'InfoReceived', 'registered', null],
     ]);
-    // The recipient's city and postcode and the shipment's reference are never read.
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLEVILLE|99999|9900000000001/);
+    expect(result.receiver_address).toBe('SAMPLEVILLE, MO, 99999');
+    // The shipment's reference is never read.
+    expect(JSON.stringify(result)).not.toMatch(/9900000000001/);
   });
 
   it('reads the handover to the delivering partner as transit and orders the rows by their clocks', () => {
@@ -160,7 +161,7 @@ describe('JCEX HTTP adapter', () => {
       ['2026-10-19T08:34:41', 'OutForDelivery_Other', 'out_for_delivery', 'FR'],
       ['2026-10-17T15:39:42', 'InTransit_Other', 'in_transit', 'FR'],
       // JCEX lists its handover first and files it as delivered.
-      ['2026-10-17T14:47:28', 'Delivered_Other', 'in_transit', 'Exampleville, FR'],
+      ['2026-10-17T14:47:28', 'Delivered_Other', 'in_transit', 'Exampleville, FR, 00000'],
       ['2026-10-17T07:47:40', 'InTransit_Other', 'in_transit', null],
       ['2026-10-16T22:22:29+08:00', 'InTransit_Departure', 'in_transit', 'SH, CN'],
       ['2026-10-09T09:14:17+08:00', 'InTransit_Departure', 'in_transit', 'SH, CN'],
@@ -169,7 +170,8 @@ describe('JCEX HTTP adapter', () => {
       // Colissimo's announcement, at the time JCEX received the order on France's clock.
       ['2026-10-06T04:21:14', 'InTransit_Other', 'registered', 'FR'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLEVILLE|99999|XYZ0000000001|00000"/);
+    expect(result.receiver_address).toBe('SAMPLEVILLE, SAMPLE, 99999');
+    expect(JSON.stringify(result)).not.toMatch(/XYZ0000000001/);
   });
 
   it("leaves out the partner's signer field after a delivery's wording, and GOFO's support line before it", () => {
@@ -180,6 +182,9 @@ describe('JCEX HTTP adapter', () => {
     expect(gofo.events![0]).toMatchObject({ description: 'Delivered, Door/Yard.', stage: 'delivered' });
     expect(gofo.last_status_text).toBe('Delivered, Door/Yard.');
     expect(delivered('Delivered -track_signperson:OK').events![0]).toMatchObject({ description: 'Delivered', stage: 'delivered' });
+    for (const mark of ['OK', 'OK.', '.OK']) expect(delivered(`Delivered -track_signperson:${mark}`), mark).not.toHaveProperty('signed_by');
+    // The field names who signed.
+    expect(delivered('Delivered -track_signperson:Jane Example')).toMatchObject({ signed_by: 'Jane Example', last_status_text: 'Delivered' });
     // A wording of the field alone keeps it.
     expect(delivered('-track_signperson:OK').events![0]!.description).toBe('-track_signperson:OK');
   });
@@ -235,11 +240,11 @@ describe('JCEX HTTP adapter', () => {
     expect([0, 3, 9].map((index) => result.events![index]!.local_time)).toEqual(['2026-04-20T10:05:00', '2026-04-18T13:07:00', '2026-04-11T01:09:38']);
   });
 
-  it('reads a place JCEX writes with full-width commas as its town and state, without the postcode', () => {
+  it('reads a place JCEX writes with full-width commas as its town, its state and its postcode', () => {
     const result = parseJcex(changed('delivered', (content) => {
       Object.assign(content.trackDetails[3]!, { location: 'HARRISBURG\uFF0CPA\uFF0C17101', timeZone: '-04:00', countryCode: 'US' });
     }), NUMBER, READ);
-    expect(result.events![3]).toMatchObject({ location: 'HARRISBURG, PA', time: '2026-04-18T13:07:00-04:00' });
+    expect(result.events![3]).toMatchObject({ location: 'HARRISBURG, PA, 17101', time: '2026-04-18T13:07:00-04:00' });
   });
 
   it.each(['深圳集散中心 已收货 , Sample Town,cn', '深圳集散中心 已收货, Another Hub, CN', '已落地'])('reads the uncoded JCEX transit scan %s', (wording) => {
@@ -280,8 +285,7 @@ describe('JCEX HTTP adapter', () => {
     expect(labels(parseJcex(withLabel({ eventTime: '2026-04-10 15:30:47', timeZone: '-05:00', location: 'IL,US' },
       { eventTime: '2026-04-10 15:30:00', timeZone: '-05:00', location: 'Example Town;IL;00000;-05:00' }), NUMBER, READ).events!)).toEqual([
       ['2026-04-10T15:30:47-05:00', null, null, 'IL, US'],
-      // The postcode is not read.
-      ['2026-04-10T15:30:00-05:00', null, null, 'Example Town, IL, US'],
+      ['2026-04-10T15:30:00-05:00', null, null, 'Example Town, IL, 00000, US'],
     ]);
     // An offset the state does not keep then, or a region no state is, dates nothing.
     for (const [location, place] of [[';IL;;-06:00', 'IL, US'], [';IL;;+08:00', 'IL, US'], [';ZZ;;-05:00', 'ZZ, US']]) {
@@ -310,11 +314,11 @@ describe('JCEX HTTP adapter', () => {
       delivered_at: '2026-09-22T09:15:20Z', destination_country: 'IT' });
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.description, event.location ?? null])).toEqual([
       // The partner's scans keep UTC, wherever their place and country.
-      ['2026-09-22T09:15:20Z', 'Delivered', 'SAMPLECITY, IT'],
-      ['2026-09-22T06:40:10Z', 'Package is out for delivery.', 'IT, Sampleville, Lazio'],
+      ['2026-09-22T09:15:20Z', 'Delivered', 'SAMPLECITY, IT, 00000'],
+      ['2026-09-22T06:40:10Z', 'Package is out for delivery.', 'IT, Sampleville, Lazio, 00000'],
       // JCEX's copies go: under China's offset at the same instant, under Italy's six hours late.
-      ['2026-09-22T00:30:05Z', 'Consignment Received At Transit Point', 'IT, Sampleville, Lazio'],
-      ['2026-09-20T19:12:44Z', departed, 'IT, Exampletown, Lombardy'],
+      ['2026-09-22T00:30:05Z', 'Consignment Received At Transit Point', 'IT, Sampleville, Lazio, 00000'],
+      ['2026-09-20T19:12:44Z', departed, 'IT, Exampletown, Lombardy, 00000'],
       // Yanwen's scans in the destination keep its offset, and its words rather than JCEX's.
       ['2026-09-20T15:40:31+01:00', 'Batch delivery to carrier', null],
       ['2026-09-18T12:05:00+01:00', 'Port of destination - Arrival', null],
@@ -324,7 +328,7 @@ describe('JCEX HTTP adapter', () => {
       ['2026-09-16T14:10:02Z', label, null],
       ['2026-09-16T22:09:56+08:00', 'Processing information input', null],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLEVILLE|99999|XYZ0000000003|00000"/);
+    expect(JSON.stringify(result)).not.toMatch(/XYZ0000000003/);
     // The partner's receipt on the way is no acceptance: JCEX took the parcel in long before.
     expect(result.events!.find((event) => event.description === 'Consignment Received At Transit Point')?.stage).toBe('in_transit');
   });
@@ -494,9 +498,9 @@ describe('JCEX HTTP adapter', () => {
     ]);
     // When Nevada's clock keeps the order the reply lists, its rows keep their wall clocks.
     const own = parsed('2026-12-15 00:30:15');
-    expect(own.events!.filter((event) => event.location === 'NV').map((event) => [event.time, event.local_time]))
+    expect(own.events!.filter((event) => event.location === 'NV, US').map((event) => [event.time, event.local_time]))
       .toEqual([[undefined, '2026-12-15T00:30:15'], [undefined, '2026-12-14T23:10:40']]);
-    expect(own.events!.find((event) => event.location === 'NJ')).toMatchObject({ time: '2026-12-15T06:20:05-05:00' });
+    expect(own.events!.find((event) => event.location === 'NJ, US')).toMatchObject({ time: '2026-12-15T06:20:05-05:00' });
   });
 
   it("reads the rows JCEX files in the US under China's offset on Beijing's clock, whenever the reply is read", () => {
@@ -601,6 +605,9 @@ describe('JCEX HTTP adapter', () => {
     const partner = { stage: 'out_for_delivery', description: 'Out for Delivery', location: 'IL, US', providerCode: '' };
     expect(policy?.matches?.(partner, { ...partner, location: ';IL;;-06:00' })).toBe(true);
     expect(policy?.matches?.({ ...partner, location: 'Example Town, IL, US' }, { ...partner, location: 'Example Town;IL;;-05:00' })).toBe(true);
+    expect(policy?.matches?.(partner, { ...partner, location: 'IL' })).toBe(true);
+    // A row stored without its postcode takes the scan that shows it.
+    expect(policy?.matches?.({ ...partner, location: 'EXAMPLE TOWN, IL, 00000' }, { ...partner, location: 'EXAMPLE TOWN, IL' })).toBe(true);
     expect(policy?.matches?.(partner, { ...partner, location: ';TN;;-06:00' })).toBe(false);
     expect(policy?.matches?.(partner, { ...partner, location: 'Example Town;IL;;-05:00' })).toBe(false);
   });

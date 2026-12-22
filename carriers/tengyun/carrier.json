@@ -62,12 +62,12 @@
       "service_name",
       "destination_country",
       "delivery_partner",
-      "delivery_tracking_number"
-    ],
-    "discarded": [
-      "customer_reference",
+      "delivery_tracking_number",
       "recipient_name",
       "signatory"
+    ],
+    "discarded": [
+      "customer_reference"
     ],
     "unavailable": [
       "eta",

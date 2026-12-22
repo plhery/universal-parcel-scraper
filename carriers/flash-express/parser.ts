@@ -57,11 +57,9 @@ const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().-]{0,2}\d){8
 // A phone number with its middle masked, as the page lists the courier's calls.
 const MASKED_PHONE = /\d{2,4}\*{3,}\d{2,4}/g;
 
-/** Wording without its phone numbers, empty brackets and stray punctuation. */
+/** Wording without empty brackets and stray punctuation. */
 function tidy(value: string): string {
   return clean(value
-    .replace(PHONE, '')
-    .replace(MASKED_PHONE, '')
     .replace(/【\s*】/g, '')
     .replace(/\[\s+/g, '[').replace(/\s+\]/g, ']')
     .replace(/\s+([,，;；.。])/g, '$1'), 500)
@@ -71,8 +69,8 @@ function tidy(value: string): string {
 /**
  * A scan's wording and place: the district and province suffix becomes the
  * place. A tracker that names the province first gets it put after the town.
- * The description keeps who signed and what a change of details changed;
- * `wording`, which stages the scan, leaves both out.
+ * The description keeps who signed, phone numbers and what a change of
+ * details changed; `wording`, which stages the scan, leaves them out.
  */
 export function flashExpressWording(raw: string, code = '', options: { provinceFirst?: boolean } = {}): {
   description: string; wording: string; location: string;
@@ -83,7 +81,13 @@ export function flashExpressWording(raw: string, code = '', options: { provinceF
   if (options.provinceFirst) places.reverse();
   const body = suffix ? value.slice(0, suffix.index) : value;
   const bare = (CHANGE_CODES.has(code) ? body.replace(CHANGE, '') : body).replace(SIGNER, '');
-  return { description: tidy(body), wording: tidy(bare), location: [...new Set(places)].join(', ') };
+  return { description: tidy(body), wording: tidy(bare.replace(PHONE, '').replace(MASKED_PHONE, '')), location: [...new Set(places)].join(', ') };
+}
+
+/** A scan's words with the courier who takes the parcel out, in brackets: their name and phone. */
+export function withCourier(description: string, name: string, phone = ''): string {
+  const courier = [name, /\d{2}/.test(phone) ? phone : ''].filter((part) => part && !description.includes(part)).join(', ');
+  return courier ? `${description} (${courier})` : description;
 }
 
 /** A scan's time: its wall clock in Bangkok. */
@@ -99,10 +103,12 @@ function scanTime(row: Record<string, unknown>): string {
 
 function projectRow(row: Record<string, unknown>): FlashExpressScan {
   const code = text(row, 'route_action', 64);
-  const { description, wording, location } = flashExpressWording(text(row, 'message', 1000), code);
-  if (!description) throw new SchemaError(PROVIDER, 'Flash Express returned a scan without wording');
+  const { description: words, wording, location } = flashExpressWording(text(row, 'message', 1000), code);
+  if (!words) throw new SchemaError(PROVIDER, 'Flash Express returned a scan without wording');
   const time = scanTime(row);
   const staged = flashExpressStage(code, wording);
+  // The scan that takes the parcel out names the courier; the pickup's courier went to the sender.
+  const description = staged?.stage === 'out_for_delivery' ? withCourier(words, text(row, 'staff_info_name', 120), text(row, 'staff_info_phone', 40)) : words;
   const event: FlashExpressScan['event'] = {
     time,
     ...(location ? { location } : {}),

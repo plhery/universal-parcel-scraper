@@ -33,3 +33,10 @@ it('requires an exact guide and only accepts the guide-specific missing response
   expect(() => parseTracking(fixture('missing'), '000000000000')).toThrow(expect.objectContaining({ kind: 'not_found' }));
   expect(() => parseTracking(fixture('missing'), number)).toThrow(expect.objectContaining({ kind: 'schema' }));
 });
+
+it('keeps a scan that names who signed and leaves out one that holds a PIN', () => {
+  const worded = (words: string) => parseTracking(history.replace('"ESTADO": "Descargado"', `"ESTADO": "${words}"`), number);
+  expect(worded('Descargado, firmado por Persona Ejemplo').events)
+    .toContainEqual(expect.objectContaining({ description: 'Descargado, firmado por Persona Ejemplo', stage: 'in_transit' }));
+  expect(JSON.stringify(worded('Descargado, PIN 1234'))).not.toContain('1234');
+});

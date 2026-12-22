@@ -10,7 +10,7 @@ import { placesForEvents } from '../../places/index.js';
 import { mainZone } from '../../places/zones.js';
 import { imileCountryClock } from './clock.js';
 import { IMILE_SUPPORT, imileReturnStart, imileStage } from './status.js';
-import { imileDisplayWording, PLACE_RECEIVER, withoutOperator } from './wording.js';
+import { DESK_RECEIVER, imileDisplayWording, PLACE_RECEIVER, withoutContacts, withoutOperator } from './wording.js';
 
 export const PROVIDER = 'iMile';
 // A long history is a few kilobytes.
@@ -56,13 +56,8 @@ function text(row: Record<string, unknown>, key: string, maxLength = 500): strin
 // The proof-of-delivery link some countries' delivery scans carry, the only markup the page
 // reads in a wording: it shows the rest as text, angle brackets included.
 const PROOF = /<div[^>]*\bviewPic\b[^>]*>[\s\S]*?<\/div>/gi;
-// The driver's phone an out-for-delivery scan offers: "You can contact him by clicking +966 …".
-const CONTACT = /\s*You can contact\b[\s\S]*$/i;
 // Who took the parcel, in 【】: "received by 【Self】", ", Receiver Type:【Self】".
 const RECEIVER = /\s*[,，;；]?\s*(?:\bby|\bReceiver Type\s*[:：]?)\s*【([^】]*)】/gi;
-// A run of nine or more digits, with spaces, brackets, dots or hyphens
-// between them, as phone numbers are written; a date stays.
-const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().\-/]{0,2}\d){8,}(?![A-Z\d])/gi;
 
 function tidy(text: string): string {
   return clean(text.replace(/\s+([,，;；.。])/g, '$1')).replace(/^[\s,，;；]+|[\s,，;；]+$/g, '');
@@ -74,27 +69,27 @@ function placeReceiver(clause: string, receiver: string): boolean {
 }
 
 /**
- * A scan's wording without the driver's phone, the proof-of-delivery link,
- * the support footer and the hub operator's name. Who took the parcel stays,
- * and so do the centre names in 【】 for the stage rules to read past.
+ * A scan's wording without the proof-of-delivery link, the support footer and
+ * the hub operator's name. Who took the parcel and the driver's phone stay, and
+ * so do the centre names in 【】 for the stage rules to read past.
  */
 export function imileWording(raw: string): string {
   return tidy(withoutOperator(raw)
     .replace(PROOF, ' ')
     .replace(IMILE_SUPPORT, '')
-    .replace(CONTACT, '')
-    .replace(PHONE, ''));
+    .replace(/(?<=\S)(?=You can contact\b)/i, ' '));
 }
 
-/** The wording a scan is staged by: without who took the parcel, unless the receiver type names a place. */
+/** The wording a scan is staged by: without a phone or who took the parcel, unless the receiver type names a place. */
 function stagingWording(wording: string): string {
-  return tidy(wording.replace(RECEIVER, (clause: string, receiver: string) => placeReceiver(clause, receiver) ? clause : ''));
+  return tidy(withoutContacts(wording).replace(RECEIVER, (clause: string, receiver: string) => placeReceiver(clause, receiver) ? clause : ''));
 }
 
-/** Who took the parcel, as a scan names them in 【】: "Self", "Family" or a name. A place is not one. */
+/** Who took the parcel, as a scan names them in 【】: "Self", "Family", "Reception" or a name. A mail box or a locker is not one. */
 export function imileReceiver(wording: string): string {
   for (const match of wording.matchAll(RECEIVER)) {
-    if (!PLACE_RECEIVER.test(match[1]!.trim())) return clean(match[1], 120);
+    const receiver = match[1]!.trim();
+    if (DESK_RECEIVER.test(receiver) || !PLACE_RECEIVER.test(receiver)) return clean(match[1], 120);
   }
   return '';
 }
@@ -143,7 +138,7 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([local, code, description, location]), event, receiver: staged?.stage === 'delivered' ? imileReceiver(written) : '',
+  return { key: JSON.stringify([local, code, tidy(withoutContacts(description)), location]), event, receiver: staged?.stage === 'delivered' ? imileReceiver(written) : '',
     returnStart: imileReturnStart(code, stagingWording(written)) };
 }
 

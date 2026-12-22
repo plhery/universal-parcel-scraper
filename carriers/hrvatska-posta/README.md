@@ -54,8 +54,8 @@ scans carry no code. Wording the map does not know goes to the shared wording ru
 received abroad after it was sent is in transit, and a delivery once the item is on its way back
 is a return.
 
-A Croatian office or parcel locker comes with its five-digit number, a postcode, which is
-dropped; the office's or locker's name stays. A facility abroad keeps the name and code the page
+A Croatian office comes with its five-digit number, its postcode, which goes after its name. A
+parcel locker's number is not a postcode, and only its name is kept. A facility abroad keeps the name and code the page
 shows. Scan clocks carry no offset. A numbered Croatian office's or locker's scan is on Zagreb's
 clock. A scan relayed from abroad is on its facility's clock, which the facility's UPU office
 code (`GBLALA`) settles when it names a country keeping one civil time; Spain and Portugal, whose

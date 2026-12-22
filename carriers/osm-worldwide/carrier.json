@@ -53,11 +53,11 @@
       "history",
       "location",
       "estimated_delivery",
-      "provider_code"
+      "provider_code",
+      "postcodes"
     ],
     "discarded": [
       "customer_reference",
-      "postcodes",
       "delivery_instructions"
     ],
     "unavailable": [

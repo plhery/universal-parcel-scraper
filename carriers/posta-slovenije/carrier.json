@@ -55,11 +55,11 @@
       "provider_code",
       "delivered_at",
       "pickup_point",
-      "signatory"
+      "signatory",
+      "pickup_point_address",
+      "postcodes"
     ],
     "discarded": [
-      "postcodes",
-      "pickup_point_address",
       "pickup_code"
     ],
     "unavailable": [

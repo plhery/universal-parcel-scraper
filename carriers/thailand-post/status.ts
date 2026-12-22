@@ -39,6 +39,8 @@ const CODES: Readonly<Record<string, Stage>> = {
 const UTILITY = '34';
 const UNSUCCESSFUL = 4;
 
+/** The delivery officer takes the item out. */
+export const OUT_FOR_DELIVERY = '31';
 /** The final delivery code; its delivery result says who received the item. */
 export const FINAL_DELIVERY = '35';
 // The site's table gives code 35 two delivery results: S, the addressee's

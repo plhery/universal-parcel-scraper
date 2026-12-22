@@ -51,9 +51,11 @@ here.
   (`expediteur.nom`, which the page prints after "Envoyé par"), the weight (`poids`, which
   the page prints in kilograms) and the service (`prestationCommerciale.libelle`, which the
   page prints after "Prestation"). When the name is empty the page shows the sender's contact
-  person instead; that is a person, so it is not read. The rest of the sender block, the
-  recipient block, `listInformationsComplementaires` (free-text access instructions) and
-  delivery documents are never retained; a test asserts it.
+  person instead; that is a person, so it is not read. The recipient's name
+  (`destinataire.nom`) and street (`destinataire.adresse1`) are read too, and a scan's
+  `listInformationsComplementaires` (free-text information) follows its wording in brackets;
+  the stage comes from the wording alone. The rest of the sender block, a scan's own address
+  and delivery documents are not retained; a test asserts it.
 
 ## Links
 

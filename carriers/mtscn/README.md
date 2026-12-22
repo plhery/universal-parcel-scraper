@@ -35,8 +35,8 @@ JavaScript redirect and a cookie check, and the adapter never visits it. The old
   too, as [GZYL's](../gzyl/README.md) are, and are read on it.
 - A row's place is inside its text, before a comma (`ShenZhen`, `Hong Kong`, the destination's
   country code). Destination rows add the recipient's town or region after the wording, then a
-  comma and the postcode. [parser.ts](parser.ts) splits the place from the script's wording and
-  keeps the town; the postcode is dropped. Some orders' rows carry no place at all.
+  comma and the postcode. [parser.ts](parser.ts) splits the place from the script's wording: the
+  town, the postcode, then the country. Some orders' rows carry no place at all.
 - The map reads the script's wording alone. Its customs row is spelled `Customs clearanceisin
   progress`, and the row before the delivery, `package is on the way`, stays in transit.
 - The record's product name, `MTS全球小包`, is the service name.

@@ -38,14 +38,30 @@ const capabilities = (JSON.parse(
 afterEach(() => vi.restoreAllMocks());
 
 describe('Hermes Germany', () => {
-  it('orders and deduplicates real milestones, keeping display text but dropping address PII', () => {
+  it('orders and deduplicates real milestones, keeping display text and whom the address block names', () => {
     const result = parseHermesGermanyResponse(delivered(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', expected_delivery: null });
     expect(result.events?.map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery', 'registered']);
-    expect(JSON.stringify(result)).not.toContain('PRIVATE STREET');
-    expect(JSON.stringify(result)).not.toContain('PRIVATE RECIPIENT');
+    expect(result).toMatchObject({ receiver_name: 'Jane Example', receiver_address: 'Example Street 1' });
+    expect(result.signed_by).toBeUndefined();
     expect(result.events?.[0]?.description).toContain('Nachbarn');
     expect(result.last_update).toBe('2026-09-03T09:00:00.000Z');
+  });
+
+  it('reads the neighbour who took the parcel, the recipient and a safe place from the address block', () => {
+    const block = { lastName: 'Example', street: 'Example Street 3', zipCode: '12345', city: 'Example Town' };
+    const named = (code: string, address: object) => parseHermesGermanyResponse([{ barcode: NUMBER, address,
+      parcelProgress: [{ parcelStatus: 'DELIVERY_TOUR_STARTED', timestamp: '2026-09-03T07:00:00Z' }, { parcelStatus: code, timestamp: '2026-09-03T09:00:00Z' }] }], NUMBER);
+    const neighbour = named('DELIVERED_NEIGHBOUR', { ...block, addressType: 'NEIGHBOUR' });
+    expect(neighbour).toMatchObject({ status: 'delivered', signed_by: 'Example, Example Street 3, 12345 Example Town' });
+    expect(neighbour.receiver_name).toBeUndefined();
+    expect(neighbour.receiver_address).toBeUndefined();
+    expect(named('DELIVERED_HOMEDELIVERY', block)).toMatchObject({ receiver_name: 'Example', receiver_address: 'Example Street 3\n12345 Example Town' });
+    const left = named('DELIVERED_DROPOFF', block);
+    expect(left.receiver_address).toBe('Example Street 3\n12345 Example Town');
+    expect(left.receiver_name).toBeUndefined();
+    const shop = parseHermesGermanyResponse(atShop('PARCELSHOP_READY_FOR_COLLECTION'), NUMBER);
+    expect([shop.receiver_name, shop.receiver_address, shop.signed_by]).toEqual([undefined, undefined, undefined]);
   });
 
   it('covers every capability declared in carrier.json', () => {
@@ -497,7 +513,7 @@ describe('Hermes Germany', () => {
     expect(parseHermesGermanyResponse(inBox('RETURN_TO_SENDER', { readyForParcelBoxCollection: true }), NUMBER).current_stage).toBe('exception');
   });
 
-  it('names the ParcelShop or Hermes Box that holds the parcel or handed it over, and no other address', () => {
+  it('names the ParcelShop or Hermes Box that holds the parcel or handed it over, and no other address as the point', () => {
     expect(parseHermesGermanyResponse(atShop('PARCELSHOP_READY_FOR_COLLECTION'), NUMBER).pickup_point)
       .toBe('Example Kiosk\nBeispielweg 1\n10115 Beispielstadt');
     expect(parseHermesGermanyResponse(atShop('PARCELSHOP_COLLECTED_BY_CUSTOMER'), NUMBER))
@@ -517,12 +533,13 @@ describe('Hermes Germany', () => {
     // A booked shop the parcel never reached, and addresses that are not a shop.
     expect(parseHermesGermanyResponse(atShop('DELIVERED_NEIGHBOUR'), NUMBER).pickup_point).toBeUndefined();
     expect(parseHermesGermanyResponse(atShop('SORTED'), NUMBER).pickup_point).toBeUndefined();
-    for (const addressType of ['HOMEDELIVERY', 'NEIGHBOUR', 'DROPOFF']) {
+    const shop = 'Beispielweg 1\n10115 Beispielstadt';
+    for (const [addressType, name, address] of [['HOMEDELIVERY', 'Example Kiosk', shop], ['NEIGHBOUR', undefined, undefined], ['DROPOFF', undefined, shop]] as const) {
       const payload = atShop('PARCELSHOP_READY_FOR_COLLECTION');
       payload[0]!.address = { ...(payload[0]!.address as object), addressType };
       const result = parseHermesGermanyResponse(payload, NUMBER);
       expect(result.pickup_point).toBeUndefined();
-      expect(JSON.stringify(result)).not.toContain('Beispielweg');
+      expect([result.receiver_name, result.receiver_address, result.signed_by]).toEqual([name, address, undefined]);
     }
   });
 

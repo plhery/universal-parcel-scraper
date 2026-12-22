@@ -61,7 +61,7 @@ describe('Lingdong International tracking adapter', () => {
     expect(adapter(environment(fetcher))).toMatchObject({ id: 'lingdong', recordsSteps: true, steps: ['direct', 'retry'] });
   });
 
-  it('reads its warehouse rows on Beijing time, without the parties', () => {
+  it('reads its warehouse rows on Beijing time, and the recipient without the sender', () => {
     const result = parseLingdongTrack(fixture('track'), NUMBER, READ_AT)!;
     expect(result).toMatchObject({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: 'Shipment departed from facility',
@@ -74,8 +74,9 @@ describe('Lingdong International tracking adapter', () => {
         stage: 'accepted', stage_source: 'carrier_map', written_at: '2026-03-03T07:58:04+08:00' },
     ]);
     expect(result.canonical_tracking_number ?? result.delivery_tracking_number).toBeUndefined();
+    expect(result.receiver_name).toBe('Synthetic Recipient');
     const text = JSON.stringify(result);
-    for (const value of ['Synthetic Recipient', 'Synthetic Shop', 'LD-TEST-001', 'LDTEST0000000000001']) expect(text, value).not.toContain(value);
+    for (const value of ['Synthetic Shop', 'LD-TEST-001', 'LDTEST0000000000001']) expect(text, value).not.toContain(value);
   });
 
   it('keeps the fuller of the two rows it lists for one partner scan, headline alone and with its sentence', () => {
@@ -302,7 +303,7 @@ describe('Lingdong International tracking adapter', () => {
       ['2026-03-07T03:58:00+08:00', 'EXAMPLE TOWN IL DISTRIBUTION CENTER', 'Arrived at USPS Facility', 'in_transit', 'carrier_map'],
       ['2026-03-07T02:58:00+08:00', 'EXAMPLE TOWN IL DISTRIBUTION CENTER', 'Arrived at USPS Facility', 'in_transit', 'carrier_map'],
       ['2026-03-07T01:43:00+08:00', 'EXAMPLE TOWN IL DISTRIBUTION CENTER', 'Accepted at USPS Facility', 'in_transit', 'carrier_map'],
-      ['2026-03-05T18:36:00+08:00', 'EXAMPLE TOWN, IL', label, 'registered', 'carrier_map'],
+      ['2026-03-05T18:36:00+08:00', 'EXAMPLE TOWN, IL, 00000', label, 'registered', 'carrier_map'],
       ['2026-03-04T21:58:03+08:00', 'SHENZHEN', 'Shipment departed from facility', 'in_transit', 'carrier_map'],
       ['2026-03-03T07:58:04+08:00', 'SHENZHEN', 'Shipment arrived at facility', 'accepted', 'carrier_map'],
     ]);

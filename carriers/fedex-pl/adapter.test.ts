@@ -66,11 +66,11 @@ describe('FedEx Poland HTTP adapter', () => {
     expect(result.events!.every((event) => event.local_time === undefined && event.stage_source === 'carrier_map')).toBe(true);
   });
 
-  it('keeps the delivery without the signature, the sender’s reference or the repeated scan', () => {
+  it('keeps the delivery and who signed for it, without the sender’s reference or the repeated scan', () => {
     const result = parseFedexPl(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Przesyłka doręczona do odbiorcy.', last_update: '2026-01-14T13:05:10+01:00',
-      delivered_at: '2026-01-14T13:05:10+01:00', expected_delivery: null, weight_kg: 3.2 });
+      delivered_at: '2026-01-14T13:05:10+01:00', signed_by: 'SAMPLE RECIPIENT', expected_delivery: null, weight_kg: 3.2 });
     // The courier's window is over once the parcel is delivered.
     expect(result).not.toHaveProperty('expected_delivery_from');
     expect(result.events).toHaveLength(10);
@@ -80,7 +80,7 @@ describe('FedEx Poland HTTP adapter', () => {
       // A scan without a code is staged by its wording.
       [null, 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE|DS-SIG|Planowane/);
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE-REF|DS-SIG|Planowane/);
   });
 
   it('gives the courier’s delivery window while the parcel is out for delivery', () => {

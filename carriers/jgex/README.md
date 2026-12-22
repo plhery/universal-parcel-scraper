@@ -20,7 +20,7 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
 
 - The rows the tracker copies from USPS come to the minute on the facility's clock and keep it as
   a wall clock, a midnight one as its day alone; the line's own rows come to the second on the
-  platform's Beijing clock. Places lose their ZIP code. This is Kun Express's reading
+  platform's Beijing clock. This is Kun Express's reading
   ([kun-express/parser.ts](../kun-express/parser.ts)).
 - The rows from Shanghai's warehouse to the first US facility come from the platform's custom
   track product (`CO_C_CR`), written in one batch days ahead of their clocks. They are named as

@@ -84,7 +84,7 @@ describe('Courier Center HTTP adapter', () => {
       const text = JSON.stringify({ ...result, receiver_address: undefined, signed_by: undefined,
         last_status_text: result.last_status_text === DELIVERY_WORDING ? undefined : result.last_status_text,
         events: result.events?.map((event) => (event.description === DELIVERY_WORDING ? {} : event)) });
-      expect(text, name).not.toMatch(/ΔΕΙ\*|\*{3}|00000\]|2100000000|5550123|ΑΦΕΤΗΡΙΑ|ΠΡΟΟΡΙΣΜΟΣ|link\.example|https?:|@|SAMPLE-REF|ΔΙΟΙΚΗΣΗ|WEB STATION|ΤΗΛΕΦΩΝΟ|EMAIL|Ημ\/νια|Ειδοποίησης|99999|LOCKERS-ATH|ELTA COURIER/);
+      expect(text, name).not.toMatch(/ΔΕΙ\*|\*{3}|00000\]|2100000000|5550123|ΑΦΕΤΗΡΙΑ|ΠΡΟΟΡΙΣΜΟΣ|link\.example|https?:|@|SAMPLE-REF|ΔΙΟΙΚΗΣΗ|WEB STATION|ΤΗΛΕΦΩΝΟ|EMAIL|Ημ\/νια|Ειδοποίησης|LOCKERS-ATH|ELTA COURIER/);
     }
     const delivered = parseCourierCenter(fixture('delivered'), DELIVERED);
     expect(delivered.events![0]).toMatchObject({ description: DELIVERY_WORDING, stage: 'delivered' });
@@ -121,9 +121,9 @@ describe('Courier Center HTTP adapter', () => {
     const elta = parseCourierCenter(fixture('elta'), ELTA);
     expect(elta).toMatchObject({ status: 'delivered', delivery_carrier: 'elta', delivery_tracking_number: 'XI000000014GR',
       delivered_at: '2026-10-13T08:11:00+03:00', last_status_text: 'ΠΑΡΑΔΟΘΗΚΕ' });
-    // ELTA's offices lose their postcode.
+    // ELTA's offices keep the postcode the page writes before their name.
     expect(elta.events!.slice(0, 3).map((event) => [event.stage, event.location])).toEqual([
-      ['delivered', 'ΚΑΤΑΣΤΗΜΑ ΔΕΙΓΜΑΤΟΣ'], ['in_transit', 'ΚΑΤΑΣΤΗΜΑ ΔΕΙΓΜΑΤΟΣ'], ['in_transit', 'Κ.Δ. ΔΕΜΑΤΩΝ ΔΕΙΓΜΑΤΟΣ'],
+      ['delivered', 'ΚΑΤΑΣΤΗΜΑ ΔΕΙΓΜΑΤΟΣ, 99999'], ['in_transit', 'ΚΑΤΑΣΤΗΜΑ ΔΕΙΓΜΑΤΟΣ, 99999'], ['in_transit', 'Κ.Δ. ΔΕΜΑΤΩΝ ΔΕΙΓΜΑΤΟΣ, 99998'],
     ]);
     const boxNow = parseCourierCenter(fixture('box-now'), BOX_NOW);
     expect(boxNow).toMatchObject({ status: 'delivered', delivery_carrier: 'box-now', delivery_tracking_number: '9900000001',

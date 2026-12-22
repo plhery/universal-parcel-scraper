@@ -26,13 +26,14 @@ The webservice needs no slider, session, cookie or account, and answers plain HT
 - Scans keep the wall clock the tracker gives them. The line's own rows state `+08:00`, some placed
   in the United States too, and UniUni's copies `-05:00` in Chicago and Dallas before daylight
   saving began, so no offset is trusted.
-- USPS's sentence after an arrow, which names the recipient's ZIP code, goes.
+- USPS's delivery comes with a sentence after an arrow. The status before it is the scan's wording,
+  and the whole text its `original_description`.
 - USPS's "Shipping Label Created" and UniUni's "Order received", both made after the line's
   facility dispatched the parcel, are records rather than scans and move nothing.
 - `channel_hawbcode` is the delivering network's number; a USPS routing barcode gives its package
   identifier. USPS or UniUni is named only when its rule claims the number whole.
-- The merchant's reference, whoever signed and the proof of delivery are never read; places lose
-  their postcodes.
+- Who signed is `signed_by` once the parcel is delivered, and places keep their postcodes. The
+  merchant's reference and the proof of delivery are never read.
 
 ## Limitations
 

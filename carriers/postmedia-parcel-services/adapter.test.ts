@@ -89,15 +89,15 @@ describe('Postmedia Parcel Services HTTP adapter', () => {
     expect(parsePostmedia(changed('in-transit', (body) => { delete body.expected_delivery_date; }), MOVING)).toMatchObject({ expected_delivery: null });
   });
 
-  it('reads a parcel waiting for collection, and never the pickup point’s address', () => {
+  it('reads a parcel waiting for collection, with the pickup point’s description and address', () => {
     const waiting = changed('in-transit', (body) => {
       body.statuses.push({ ...body.statuses[2], event_date_time: '2026-11-25 01:10:00', parcel_status_message: 'Available for pickup',
         parcel_status_message_french: 'Disponible pour ramassage', pickup_information: { shipping_street: '1 Synthetic Lane', shipping_city: 'Fakeview',
           shipping_state: 'BC', shipping_country: 'Canada', shipping_postal_code: POSTCODE, description: 'Synthetic Depot, open daily' } });
     });
     const result = parsePostmedia(waiting, MOVING);
-    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_update: '2026-11-25T01:10:00Z' });
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic|Z9Z/);
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_update: '2026-11-25T01:10:00Z',
+      pickup_point: 'Synthetic Depot, open daily\n1 Synthetic Lane, Fakeview, British Columbia, Z9Z 9Z9' });
   });
 
   it('falls back to the French message, leaves out a scan without either, and keeps equal scans once', () => {

@@ -34,7 +34,8 @@ trip and which the delivery carrier's own tracker does not show.
 - The order placed, paid, picked and packed is left out of the events: it is the shop's news. A parcel
   that has only such steps is registered.
 - After its own steps Temu relays the delivery carrier's scans, to the minute and in the carrier's words.
-  They name couriers, which are removed as Speedaf's adapter does.
+  Those name the courier and who signed, which are kept, and the scanning clerk, who is not, as in
+  Speedaf's adapter.
 - A link opens for fifteen days. A link past them, one its owner stopped and one Temu never gave answer
   alike: the lookup is inconclusive (`session_rejected`), not a missing parcel.
 - Errors carry no address, which is the key to the parcel.

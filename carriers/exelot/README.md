@@ -36,14 +36,15 @@ tracker page makes.
 - The lookup names the place of each scan, which the page does not show. Only a town with its
   country code, or a country code alone, is kept, except on a delivery, a refusal or a failed
   attempt: those happen at the recipient's address, and their place is kept as Exelot names
-  it, part of that address included.
+  it, part of that address included, and is also the recipient's address.
+- A scan's `message`, such as whom the parcel was left with, follows its wording in brackets.
 - The pickup point the page shows is kept with its name, street and town.
-- The remark, the buyer's masked email and phone, the order number, the origin district, the
-  delivery partner's name, number and link, and any note on a scan are not kept.
+- The remark, the buyer's masked email and phone, the order number, the origin district, and
+  the delivery partner's name, number and link are not kept.
 
 ## Limitations
 
-- No delivery estimate, weight, service, sender or recipient.
+- No delivery estimate, weight, service, sender or recipient's name.
 - The delivery partner the page names is not reported: its name is free text that no catalog
   carrier is matched to.
 

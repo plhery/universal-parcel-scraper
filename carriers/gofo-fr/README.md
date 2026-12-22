@@ -47,6 +47,8 @@ or GOFO's own summary: it can read `Delivered` while the list still ends with
 the driver on the way, before the delivery scan comes. The parcel is then
 delivered, in the client's word for it and without a delivery time. Over any
 other latest scan the summary is not read.
+A delivery scan keeps GOFO's sentence, which says where the parcel was left or to
+whom it was handed, and in some countries the house number.
 Preparing a parcel does not mean the carrier has received it, nor does a shipment in transit to GOFO, which the official client also keeps in its announced step. A sorting
 centre taking the parcel in (202) is the acceptance when it is GOFO's first scan in a whole list;
 the same code names later sorting centres, which are in transit. A return to the
@@ -61,9 +63,9 @@ or `edtEndTime`, which the adapter does not read yet, is named in
 
 An empty result, or a parcel listed without scans, is a `NoHistoryError`: GOFO
 answers a label not yet scanned and one it never issued alike, so it stays
-inconclusive rather than not-found. Proof images, recipient verification,
-detailed delivery prose and unrelated references are excluded. Weight has no
-verified unit.
+inconclusive rather than not-found. Proof images, whether a delivery code was
+asked, the support text under a scan and unrelated references are excluded.
+Weight has no verified unit.
 
 ## Live test
 

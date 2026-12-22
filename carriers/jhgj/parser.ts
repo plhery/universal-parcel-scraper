@@ -14,15 +14,13 @@ const BRACKETED = /^([^【】]*[^\s【】])\s*【([^【】]+)】$/u;
 const POSTCODE = /(?:^|\s+)[\p{L}\p{N}-]*\d[\s\S]*$/u;
 // "Town", "Nowy Dwór", "Saint-Étienne": the recipient's town after the wording.
 const TOWN = /^\p{Lu}[\p{L}\p{M} .'’-]{0,59}$/u;
-// A postcode ending a row whose wording the script did not have yet: `00-000`, `AB1 2CD`, `1234 AB`.
-const POSTCODE_TAIL = /\s+(?=[\p{L}\p{N}-]*\d)[\p{Lu}\p{N}][\p{Lu}\p{N}-]*(?:\s[\p{Lu}\p{N}]{2,4})?$/u;
 
 /**
  * A row's text is the script's wording, with its place in brackets on rows
  * from China, and the recipient's town and postcode after it on rows at the
  * destination: `Delivered Town 00-000`. The wording stays as the script writes
- * it and the place is the bracketed one or the town. The postcode is never
- * kept, and text after a wording that is not a town leaves the row whole.
+ * it and the place is the bracketed one or the town with its postcode. Text
+ * after a wording that is not a town leaves the row whole.
  */
 export function splitJhgjRow(content: string, location: string): { content: string; location: string } {
   const text = content.trim();
@@ -32,11 +30,13 @@ export function splitJhgjRow(content: string, location: string): { content: stri
   const wording = WORDINGS.find((candidate) => lower.startsWith(candidate.toLowerCase())
     && (text.length === candidate.length || /\s/u.test(text[candidate.length]!)));
   if (wording) {
-    const town = text.slice(wording.length).replace(POSTCODE, '').trim();
-    if (!town || TOWN.test(town)) return { content: text.slice(0, wording.length), location: town || location };
+    const place = text.slice(wording.length).trim();
+    const town = place.replace(POSTCODE, '').trim();
+    const postcode = place.slice(town.length).trim();
+    if (!town || TOWN.test(town)) return { content: text.slice(0, wording.length), location: [town || location, postcode].filter(Boolean).join(', ') };
   }
-  // A wording the script did not have yet: the row whole, without a postcode.
-  return { content: text.replace(POSTCODE_TAIL, ''), location };
+  // A wording the script did not have yet: the row whole.
+  return { content: text, location };
 }
 
 /** Rows keep their wall clocks: the delivery row added later is on the destination's clock. */

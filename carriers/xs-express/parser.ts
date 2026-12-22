@@ -16,7 +16,7 @@ const COUNTRY_LEAD = /^([^,，]+)[,，]\s*(\S[\s\S]*)$/u;
  * The line's own rows lead with their country's name, which goes: the row's place names the town.
  * The rows copied from USPS end with their place in full, the town, state and ZIP code, where the
  * place field can hold the town alone: the wording ends where the place starts, and that whole
- * place is the row's, its ZIP code dropped by the shared cleaning. The line to Europe's partner
+ * place is the row's, its ZIP code a part of its own. The line to Europe's partner
  * writes most of its rows twice, once after its kind of event ("InTransit, "), which goes, so that
  * the two are one row (`withoutEventKind`).
  */

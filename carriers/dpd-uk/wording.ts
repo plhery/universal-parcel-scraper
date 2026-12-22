@@ -1,9 +1,19 @@
 // The driver's name after "Your driver", as in "Your driver Sample won't be back today".
 const DRIVER = /\b(your driver)\s+(?!(?:won['’]t|will|is|has|was|tried|couldn['’]t)\b)[^.,;!?]{1,60}?(?=\s+(?:won['’]t|will|is|has|was|tried|couldn['’]t)\b)/gi;
 
-/** A sentence without the driver's name it gives. */
-export function withoutDriverName(sentence: string): string {
-  return sentence.replace(DRIVER, '$1');
+// Who a delivery was handed to or signed by, after "delivered". A return to the sender names no one.
+const TAKER = /(\bdelivered)\s+(?:to\s+.+|and\s+signed\s+(?:for\s+)?by\s+.+|signed\s+(?:for\s+)?by\s+.+)$/i;
+const TO_SENDER = /\bdelivered (?:back )?to (?:the )?(?:sender|shipper)\b/i;
+
+/** A sentence without the driver or the person it names, as the map and the identity policy read it. */
+export function withoutNames(sentence: string): string {
+  const text = sentence.replace(DRIVER, '$1');
+  return TO_SENDER.test(text) ? text : text.replace(TAKER, '$1');
+}
+
+/** Who signed for a delivered parcel, as the sentence names them, without the time the summary appends. */
+export function signerIn(sentence: string): string {
+  return /\bsigned\s+(?:for\s+)?by\s+(\S.*?)(?:\s+at\s+\d{1,2}:\d{2}\s+on\s.+)?[.\s]*$/i.exec(sentence)?.[1] ?? '';
 }
 
 /**

@@ -53,14 +53,14 @@
       "status",
       "history",
       "provider_code",
-      "eta"
+      "eta",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "progress_rail",
       "origin",
       "destination",
-      "recipient_name",
-      "recipient_address",
       "sender_name",
       "delivery_method",
       "payment_details",

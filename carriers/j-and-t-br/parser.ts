@@ -4,7 +4,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
-import { isJAndTBrFailedCollection, isJAndTBrPageLine, jAndTBrLineStage, jAndTBrStage } from './status.js';
+import { isJAndTBrFailedCollection, jAndTBrLineStage, jAndTBrStage } from './status.js';
 export const PROVIDER = 'J&T Express Brazil';
 export const JT_BR_PAGE = 'https://www.jtexpress.com.br/trajectoryQuery';
 export const JT_BR_API = 'https://official.jtjms-br.com/official/logisticsTracking/queryPodTracking';
@@ -31,37 +31,28 @@ function clock(raw: unknown): Pick<CarrierEvent, 'time' | 'local_time' | 'time_z
   if (!explicitOffsetTime(time)) throw new SchemaError(PROVIDER, 'J&T Brazil returned an invalid stated offset');
   return { time };
 }
-/** The text before the first full stop outside brackets, so a centre named "[AG. EXEMPLO]" stays whole. */
-function firstSentence(text: string): string {
-  let depth = 0;
-  for (let i = 0; i < text.length; i++) {
-    const char = text[i];
-    if (char === '[') depth++;
-    else if (char === ']') depth = Math.max(0, depth - 1);
-    else if (char === '.' && depth === 0 && (i + 1 === text.length || /\s/.test(text[i + 1]!))) return text.slice(0, i);
-  }
-  return text;
-}
+/** Who a delivery's line says took the parcel, before any contact note: "Pedido entregue para Jane Example". */
+const TAKEN_BY = /\bentregue para ([^:]{2,120}?)\s*(?:\.\s+(?:se|em caso)\b.*)?\.?$/iu;
 /**
  * The line the tracking page shows for a scan (`customerTracking`): the scan's city in brackets, then J&T's words with
  * its centres in brackets ("[City] Saída da encomenda expressa [CD A] enviada para [CD B]"). J&T's own status says
  * "Em transferencia" for every arrival and departure alike. A collection names the courier, masked, then adds a note
- * with a phone number: both are dropped. A problem scan's line puts its city in full-width brackets ("【City】Falha na
- * entrega. Em caso de dúvidas, …" with the courier's phone, dropped too), or spells J&T's label with dots for spaces
- * and its Chinese name after ("Pedidos.problemáticos.na.transferência.运输问题件"), read in words without the name.
- * Null for a line of another shape or with nothing left, and the status stands in.
+ * with the agency's phone number; a problem scan's line puts its city in full-width brackets and ends with the courier's
+ * ("【City】Falha na entrega. Em caso de dúvidas, …"), or spells J&T's label with dots for spaces and its Chinese name
+ * after ("Pedidos.problemáticos.na.transferência.运输问题件"), read in words without the name. The rest is kept as J&T
+ * writes it. Null without a line, or for one with a link or markup, and the status stands in.
  */
-function scanLine(raw: unknown): Pick<CarrierEvent, 'description' | 'location'> | null {
+function scanLine(raw: unknown): (Pick<CarrierEvent, 'description' | 'location'> & { takenBy?: string }) | null {
   if (typeof raw !== 'string' || raw.length > 300) return null;
   const lead = /^\s*(?:\[([^\]]{1,60})\]|【([^】]{1,60})】)\s*/.exec(raw);
   const label = /^([\p{L}-]+(?:\.[\p{L}-]+)+)\.\p{Script=Han}+$/u.exec(raw.trim());
-  const text = label ? label[1]!.replaceAll('.', ' ') : firstSentence((lead ? raw.slice(lead[0].length) : raw)
-    .replace(/\[[^\]]*\*[^\]]*\]/g, ' ')
-    .replace(/[^\s[\]]*\*{2,}[^\s[\]]*/g, ' '))
-    .replace(/\s+/g, ' ').trim();
-  if (!text || /\d{6,}|https?:|[<>@*]/.test(text) || !isJAndTBrPageLine(text)) return null;
+  // A bracket at the head that names the courier, masked, or holds a number is no city: it stays in the line.
   const city = (lead?.[1] ?? lead?.[2])?.replace(/\s+/g, ' ').trim();
-  return { description: text, ...(city && !/[\d*@<>]/.test(city) ? { location: city } : {}) };
+  const place = city && !/[\d*@<>]/.test(city) ? city : '';
+  const text = (label ? label[1]!.replaceAll('.', ' ') : place ? raw.slice(lead![0].length) : raw).replace(/\s+/g, ' ').trim();
+  if (!/\p{L}/u.test(text) || /https?:|[<>@]/.test(text)) return null;
+  const takenBy = TAKEN_BY.exec(text)?.[1];
+  return { description: text, ...(place ? { location: place } : {}), ...(takenBy ? { takenBy } : {}) };
 }
 /** A reply's code or flag as the message shows it: a short number, word or boolean, else its type. */
 function replyScalar(value: unknown): string {
@@ -86,6 +77,7 @@ export function parseJAndTBr(data: unknown, raw: string): CarrierResult {
   if (!isRecord(record) || record.keyword !== number || !Array.isArray(record.details) || record.details.length > 1000) {
     throw new SchemaError(PROVIDER, 'J&T Brazil returned another waybill or changed its history');
   }
+  let signedBy = '';
   const events: CarrierEvent[] = record.details.map((value: unknown) => {
     if (!isRecord(value) || typeof value.status !== 'string' || !value.status.trim() || value.status.length > 120
       || /[<>@\r\n]|https?:|\d{9,}/i.test(value.status)) throw new SchemaError(PROVIDER, 'J&T Brazil changed a milestone');
@@ -94,6 +86,7 @@ export function parseJAndTBr(data: unknown, raw: string): CarrierResult {
     if (!code) throw new SchemaError(PROVIDER, 'J&T Brazil returned an invalid milestone code');
     const line = scanLine(value.customerTracking);
     const stage = (line?.description ? jAndTBrLineStage(line.description) : undefined) ?? jAndTBrStage(code);
+    if (stage === 'delivered' && line?.takenBy) signedBy ||= line.takenBy;
     return { ...clock(value.scanTime), provider_code: code, description: line?.description ?? value.status.trim(),
       ...(line?.location ? { location: line.location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
   });
@@ -108,5 +101,6 @@ export function parseJAndTBr(data: unknown, raw: string): CarrierResult {
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     provider_code: newest.provider_code, last_status_text: newest.description,
     last_update: newest.time ?? null, last_update_local: newest.local_time ?? null, expected_delivery: null,
+    ...(signedBy ? { signed_by: signedBy } : {}),
     ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }

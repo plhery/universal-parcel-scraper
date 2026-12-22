@@ -23,13 +23,13 @@ describe('Pošte Srpske pages', () => {
   it('reads the item’s rows newest first on the posts’ wall clock, staged by the page’s wordings', () => {
     const { result, scannedByPosteSrpske } = parsePosteSrpskePage(returned, PUBLIC.toLowerCase());
     expect(result.events!.map(({ local_time, description, location, provider_code, stage }) => [local_time, description, location, provider_code, stage])).toEqual([
-      ['2026-08-19T14:42:11', 'The item dispatched from the post office', 'Gradiška', '21', 'in_transit'],
-      ['2026-08-18T14:21:41', 'The item returned to sender', 'Gradiška', '11', 'returned'],
-      ['2026-08-18T07:50:47', 'The item in delivery process', 'Gradiška', '17', 'out_for_delivery'],
-      ['2026-08-18T07:47:03', 'The item arrived in the post office', 'Gradiška', '22', 'in_transit'],
-      ['2026-08-17T11:47:43', 'The item arrived inbound and dispatched from the Office of Exchange', 'IP Banjaluka', '52', 'in_transit'],
-      ['2026-08-17T11:28:58', 'The item arrived inbound and dispatched from the Office of Exchange', 'IP Banjaluka', '52', 'in_transit'],
-      ['2026-08-15T15:03:27', 'The item dispatched from the post office', 'IP Sarajevo', '21', 'in_transit'],
+      ['2026-08-19T14:42:11', 'The item dispatched from the post office', 'Gradiška, 78400', '21', 'in_transit'],
+      ['2026-08-18T14:21:41', 'The item returned to sender', 'Gradiška, 78400', '11', 'returned'],
+      ['2026-08-18T07:50:47', 'The item in delivery process', 'Gradiška, 78400', '17', 'out_for_delivery'],
+      ['2026-08-18T07:47:03', 'The item arrived in the post office', 'Gradiška, 78400', '22', 'in_transit'],
+      ['2026-08-17T11:47:43', 'The item arrived inbound and dispatched from the Office of Exchange', 'IP Banjaluka, 78003', '52', 'in_transit'],
+      ['2026-08-17T11:28:58', 'The item arrived inbound and dispatched from the Office of Exchange', 'IP Banjaluka, 78003', '52', 'in_transit'],
+      ['2026-08-15T15:03:27', 'The item dispatched from the post office', 'IP Sarajevo, 71003', '21', 'in_transit'],
     ]);
     expect(result.events!.some((event) => 'time' in event)).toBe(false);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: null, last_update_local: '2026-08-19T14:42:11' });
@@ -39,10 +39,10 @@ describe('Pošte Srpske pages', () => {
   it('keeps the offset an international row states and leaves a merged international record to its domestic row', () => {
     const { result, scannedByPosteSrpske } = parsePosteSrpskePage(merged, SYNTHETIC);
     expect(result.events!.map(({ time, local_time, description, location }) => [time ?? null, local_time, description, location])).toEqual([
-      [null, '2026-01-06T08:00:00', 'The item sent abroad - Outbound', 'IP Banjaluka'],
-      ['2026-01-05T19:30:00+01:00', '2026-01-05T19:30:00', 'Departure from outward OE', 'BANJA LUKA'],
-      [null, '2026-01-05T14:00:00', 'The item dispatched from the post office', 'Banja Luka'],
-      [null, '2026-01-05T09:15:00', 'The item accepted in post office', 'Banja Luka'],
+      [null, '2026-01-06T08:00:00', 'The item sent abroad - Outbound', 'IP Banjaluka, 78003'],
+      ['2026-01-05T19:30:00+01:00', '2026-01-05T19:30:00', 'Departure from outward OE', 'BANJA LUKA, 78003'],
+      [null, '2026-01-05T14:00:00', 'The item dispatched from the post office', 'Banja Luka, 78000'],
+      [null, '2026-01-05T09:15:00', 'The item accepted in post office', 'Banja Luka, 78000'],
     ]);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'The item sent abroad - Outbound' });
     expect(scannedByPosteSrpske).toBe(true);

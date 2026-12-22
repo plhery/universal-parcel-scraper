@@ -28,7 +28,7 @@ on hyeship.com, which HGD, SRJ and the other GInfo tenants also run.
   signed. The adapter leaves out the courier, the phones and the signer, keeps 已签收 alone for the
   signature, and keeps only the kind of a pickup point (寄存点, 驿站…), whose name can give the recipient's
   street or building. A pickup point's place is dropped for the same reason.
-- `SIGN` holds who signed and is not kept. The destination country is kept; the origin, the piece count,
+- `SIGN` holds who signed, which is kept. The destination country is kept; the origin, the piece count,
   the service name and the firm's inner number are not.
 
 ## Limitations

@@ -62,12 +62,12 @@
       "provider_code",
       "offset_timestamps",
       "delivered_at",
-      "failed_delivery_reason"
+      "failed_delivery_reason",
+      "postcodes"
     ],
     "discarded": [
       "origin",
       "destination",
-      "postcodes",
       "customer_reference",
       "awb_date",
       "progress_rail"

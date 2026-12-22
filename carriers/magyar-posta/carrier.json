@@ -61,7 +61,8 @@
       "location",
       "provider_code",
       "pickup_point",
-      "service_name"
+      "service_name",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",
@@ -70,8 +71,7 @@
       "payment_details",
       "delivery_method",
       "pickup_deadline",
-      "tracking_alias",
-      "signatory"
+      "tracking_alias"
     ],
     "unavailable": [
       "eta",

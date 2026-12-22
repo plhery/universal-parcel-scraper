@@ -61,7 +61,8 @@ describe('ZES Express guest RTB56 adapter', () => {
     expect(result.events![2]).toMatchObject({ time: '2031-01-02T09:41:07+08:00', location: 'МОСКВА', stage: 'in_transit' });
     expect(result.events![3]).toMatchObject({ time: '2031-01-02T09:34:01+08:00', stage: 'accepted' });
     expect(result.events!.every(event => !event.time_zone && !event.time_zone_basis)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|private\.invalid|signatory|pod_url|MERCHANT/);
+    expect(JSON.stringify(result)).not.toMatch(/private\.invalid|signatory|pod_url|MERCHANT/);
+    expect(result.signed_by).toBe('PRIVATE SYNTHETIC');
   });
 
   it('reads an explicit onward identifier without inventing a CDEK mapping or claiming closure is delivery', () => {
@@ -76,14 +77,16 @@ describe('ZES Express guest RTB56 adapter', () => {
     expect(statusMap.gaps).toContainEqual(expect.objectContaining({ wording: 'партионный' }));
   });
 
-  it('omits explicitly labelled recipient and signature suffixes in Russian scan wording', () => {
+  it('names the recipient or signature a Russian delivery names, and stages it by the words before', () => {
     for (const label of ['Получатель', 'Подпись', 'ФИО получателя']) {
+      const wording = `Вручение адресату; ${label}: SAMPLE PERSON +79000000000`;
       const result = parseZesExpress(changed(d => {
-        d.data[0].details[0].track_description_en = `Вручение адресату; ${label}: PRIVATE PERSON +79000000000`;
+        d.data[0].signatory_name = '';
+        d.data[0].details[0].track_description_en = wording;
       }), NUMBER);
-      expect(result.events![0]!.description).toBe('Вручение адресату');
-      expect(result.current_stage).toBe('delivered');
-      expect(JSON.stringify(result)).not.toMatch(/PRIVATE|79000000000/);
+      expect(result.events![0]).toMatchObject({ description: wording, stage: 'delivered', stage_source: 'carrier_map' });
+      expect(result).toMatchObject({ current_stage: 'delivered', signed_by: 'SAMPLE PERSON' });
+      expect(statusMap.stage('O010', wording)).toBe('delivered');
     }
   });
 

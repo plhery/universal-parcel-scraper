@@ -19,8 +19,8 @@ const payload = () => ({ results: [{ id: number, duplicate: false, hasDuplicateS
     { description: 'Shipment picked up', date: 'Friday, October 02, 2026', time: '17:18', location: 'EXAMPLE CITY - USA' },
   ] }] });
 const unifiedPayload = () => ({ shipments: [{ id: number, service: 'express',
-  destination: { address: { countryCode: 'CA', streetAddress: 'PRIVATE' } },
-  details: { proofOfDelivery: 'https://example.invalid/private', consignee: 'PRIVATE', pieceIds: ['PRIVATE'] },
+  destination: { address: { countryCode: 'CA', streetAddress: 'Example Street 1', postalCode: 'ZZ9 9ZZ', addressLocality: 'EXAMPLE CITY' } },
+  details: { proofOfDelivery: 'https://example.invalid/private', consignee: 'JANE EXAMPLE', pieceIds: ['PRIVATE'] },
   status: { description: 'Delivered', statusCode: 'delivered', timestamp: '2026-10-05T15:06:00-04:00' },
   events: [
     { description: 'Delivered', statusCode: 'delivered', status: 'OK', timestamp: '2026-10-05T15:06:00-04:00', location: { address: { addressLocality: 'EXAMPLE CITY', streetAddress: 'PRIVATE' } } },
@@ -661,12 +661,18 @@ describe('DHL mobile API', () => {
 
 
 describe('DHL public browser API', () => {
-  it('preserves offsets, binds Express and excludes recipient and piece details', () => {
+  it('preserves offsets, binds Express and reads the recipient, without piece details or links', () => {
     const result = parseUnified(unifiedPayload(), number);
     expect(result).toMatchObject({ status: 'delivered', last_update: '2026-10-05T15:06:00-04:00', destination_country: 'CA',
       events: [{ time: '2026-10-05T15:06:00-04:00', provider_code: 'OK', stage: 'delivered', location: 'EXAMPLE CITY' },
-        { stage: 'out_for_delivery' }, { stage: 'accepted', time: '2026-10-02T17:18:00-07:00' }] });
+        { stage: 'out_for_delivery' }, { stage: 'accepted', time: '2026-10-02T17:18:00-07:00' }],
+      receiver_name: 'JANE EXAMPLE', receiver_address: 'Example Street 1\nZZ9 9ZZ EXAMPLE CITY' });
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|private|proofOfDelivery|consignee|pieceIds|streetAddress/);
+    // A destination without a street is the service area, which is no address.
+    const area = unifiedPayload();
+    Object.assign(area.shipments[0]!, { destination: { address: { countryCode: 'CA', addressLocality: 'EXAMPLE CITY - CANADA' } }, details: {} });
+    expect(parseUnified(area, number).receiver_address).toBeUndefined();
+    expect(parseUnified(area, number).receiver_name).toBeUndefined();
   });
   it('gives the day of DHL\'s delivery estimate while the shipment is on its way', () => {
     const estimated = (estimate: unknown, delivered = false) => {

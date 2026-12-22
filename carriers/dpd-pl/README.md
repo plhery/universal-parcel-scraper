@@ -75,8 +75,10 @@ under the same number.
 - "Return to the sender" starts the way back without a new number: the moves
   and rounds after it are the return under way, an exception, and a delivery
   is the parcel back with its sender.
-- A description keeps the scan's first line only, without the recipient's
-  name, the pickup point or the links after it. A row without wording, or
+- A description is the scan's first line. The line under a delivery names who
+  took the parcel (`signed_by`), and the scan that puts a parcel at a pickup
+  point links to the point, whose name and address give `pickup_point`. Other
+  lines, such as a return's number, are not kept. A row without wording, or
   whose first line reads as an email or markup, is left out.
 - Rows have a date and a time without an offset. A row scanned by a Polish
   depot or pickup point is read in Polish time. Registration, collections
@@ -108,9 +110,9 @@ under the same number.
 ## Limitations
 
 Reference, dispatch code and order number searches are not supported. Depot
-codes are not places, so events carry no location. The recipient, the pickup
-point and the parcel's other packages are not read, and the page shows no
-estimate, sender or weight. Apart from Chronopost and DPD France, the
+codes are not places, so events carry no location. The parcel's other packages
+are not read, and the page shows no estimate, sender or weight. It shows more
+of the parcel for the recipient's postcode and a CAPTCHA, which are not sent. Apart from Chronopost and DPD France, the
 destination country's own DPD tracker is not named.
 
 ## Testing

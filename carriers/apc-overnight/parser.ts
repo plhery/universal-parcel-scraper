@@ -81,6 +81,9 @@ function searchPage($: CheerioAPI, html: string, number: string, now: number): n
   throw new IndeterminateError(PROVIDER, 'APC Overnight answered with another notice');
 }
 
+// The line under a delivery record that names who signed for it.
+const SIGNED = /^Signed (?:for )?by:?\s+(.+)$/i;
+
 interface Row { local_time: string; description: string; index: number }
 
 function row(text: string, index: number): Row {
@@ -116,8 +119,7 @@ export function parseApcOvernight(html: string, rawNumber: string, now = Date.no
     const journey = $(item).children('div.detailed-journey-container').children('ul');
     const delivery = $(item).children('div.detailed-delivery-container');
     if (journey.length !== 1 || delivery.length !== 1) throw new SchemaError(PROVIDER, 'APC Overnight item layout changed');
-    // Only the first line of a delivery record is read: it is the record's
-    // wording and clock, and nothing after it.
+    // The first line of a delivery record is its wording and clock.
     const texts = [
       ...journey.children('li').toArray().map(node => clean($(node).text(), 300)),
       ...delivery.children('div.pod-details').toArray().map(node => clean($(node).children('p').first().text(), 300)),
@@ -134,6 +136,8 @@ export function parseApcOvernight(html: string, rawNumber: string, now = Date.no
     }
   });
   if (!rows.length) throw new NoHistoryError(PROVIDER);
+  const signer = items.find('div.detailed-delivery-container > div.pod-details > p').toArray()
+    .map(node => SIGNED.exec(clean($(node).text(), 200))?.[1]).find(Boolean);
 
   // Oldest first, equal clocks in the page's order: a notice keeps the stage
   // before it, and a delivery once the consignment was sent back reaches its
@@ -174,6 +178,7 @@ export function parseApcOvernight(html: string, rawNumber: string, now = Date.no
     expected_delivery: null,
     ...(weight && Number(weight) > 0 ? { weight_kg: Number(weight) } : {}),
     ...(serviceName ? { service_name: serviceName } : {}),
+    ...(signer && stage === 'delivered' ? { signed_by: signer } : {}),
     events,
   };
 }

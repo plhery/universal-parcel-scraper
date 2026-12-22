@@ -63,6 +63,16 @@ describe('YWD tracking lookup', () => {
     }
   });
 
+  it('names who took a delivered parcel, and nobody for one on its way', () => {
+    const signed = (words: string) => parseYwd(changed((r) => {
+      Object.assign(r.data[0]!, { signatory_name: 'SAMPLE RECIPIENT' });
+      Object.assign(r.data[0]!.details[0]!, { track_description: words, track_description_en: words, track_code: '' });
+      r.data[0]!.details.length = 1;
+    }), NUMBER);
+    expect(signed('Delivered')).toMatchObject({ current_stage: 'delivered', signed_by: 'SAMPLE RECIPIENT' });
+    expect(signed('Out for Delivery')).not.toHaveProperty('signed_by');
+  });
+
   it('reads the unknown answer as not found and anything else as a failure, never as not found', async () => {
     expect(() => parseYwd(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseYwd(changed((r) => { r.data[0]!.server_hawbcode = UNKNOWN; }), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));

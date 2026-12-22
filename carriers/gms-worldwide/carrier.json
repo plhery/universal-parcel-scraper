@@ -54,7 +54,8 @@
       "location",
       "delivered_at",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "postcodes"
     ],
     "discarded": [
       "origin",
@@ -64,8 +65,7 @@
       "parcel_count",
       "awb_date",
       "proof_of_delivery",
-      "recipient_contact",
-      "postcodes"
+      "recipient_contact"
     ],
     "unavailable": [
       "eta",

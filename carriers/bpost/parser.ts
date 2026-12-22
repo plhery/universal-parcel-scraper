@@ -52,6 +52,14 @@ function pickupPoint(point: unknown): string {
   return [name, street, town].join('\n');
 }
 
+/** The recipient's name and address, when the reply gives them as text. */
+function receiverOf(receiver: unknown): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  if (!isRecord(receiver)) return {};
+  const name = clean(receiver.name, 160);
+  const address = clean(receiver.address, 300);
+  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
 /**
  * The delivery time, on Brussels time. bpost gives it without an offset and its
  * own page prints it as it comes, so it is read only for a receiver in Belgium.
@@ -219,6 +227,7 @@ export function parseBpost(payload: unknown, number: string): CarrierResult {
       ? { dimensions_text: `${dimensionMatch.slice(1).join(' × ')} cm` } : {}),
     ...(point ? { pickup_point: point } : {}),
     ...(isRecord(item.latestAvailableTime) ? collectByDay(current?.stage, item.latestAvailableTime.day) : {}),
+    ...receiverOf(item.receiver),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(destination ? { destination_country: destination } : {}),
     ...(international ? { international_tracking_number: international } : {}),

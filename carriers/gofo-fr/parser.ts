@@ -59,6 +59,8 @@ function scanClock(value: unknown, provider: string): Pick<CarrierEvent, 'time'>
   return { time: instant.iso };
 }
 
+// Whether the driver asked the recipient for a code: "Livré En boîte aux lettres, PIN: Non".
+const PIN_CLAUSE = /\s*,\s*PIN\s*:[^,]*/i;
 const DELIVERED: Record<GofoRegion, string> = { FR: 'Livré', IT: 'Consegnato', NL: 'Bezorgd', ES: 'Entregado' };
 // GOFO can name a hub by a code rather than a town: "GOFO-" and its province's letters
 // ("GOFO-NA" near Naples), or in Italy the province's letters and the hub's own ("FI-ARS"
@@ -133,9 +135,8 @@ export function parseRegionalGofo(payload: unknown, rawNumber: string, region: G
     if (!code || !wording) throw new SchemaError(provider, 'GOFO returned an incomplete scan');
     const stage = stageOf(code, wording);
     if (code === '205' && stage !== 'delivered') throw new IndeterminateError(provider, 'GOFO returned contradictory delivery wording');
-    // Delivery prose can embed recipient details. Keep its milestone alone;
     // subContent, notices, POD data and unrelated references are not projected.
-    const description = code === '205' ? DELIVERED[region] : wording;
+    const description = code === '205' ? wording.replace(PIN_CLAUSE, '') : wording;
     const location = gofoPlace(clean(row.processLocation, 160), region);
     const event: CarrierEvent = { ...scanClock(row.processDate, provider), description, provider_code: code,
       ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };

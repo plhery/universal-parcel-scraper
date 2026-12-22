@@ -73,6 +73,12 @@ export function isSendingReceipt(wording: string): boolean {
   return RECEIPT.test(comparable(wording));
 }
 
+/** Whoever took the parcel, as the receipt names them. */
+export function sendingReceiver(wording: string): string {
+  const name = wording.replace(/^\s*recibido(?:\s+por\b)?[\s:]*/iu, '').trim();
+  return /\p{L}/u.test(name) ? name : '';
+}
+
 /** The end state a rail phase declares, if any. */
 export function sendingPhaseStage(phase: string): Stage | undefined {
   return PHASES.get(phase);

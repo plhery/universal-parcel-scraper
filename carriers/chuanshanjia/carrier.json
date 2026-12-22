@@ -50,11 +50,10 @@
       "status",
       "history",
       "location",
-      "destination_country"
-    ],
-    "discarded": [
+      "destination_country",
       "postcodes"
     ],
+    "discarded": [],
     "unavailable": [
       "provider_code",
       "eta",

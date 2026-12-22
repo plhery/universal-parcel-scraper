@@ -32,8 +32,9 @@ code. No public page shows a code, so the rule is low and recognition asks the t
 
 ## Limitations
 
-The destination postcode, town and state, the comments, the customs flags and documents and the
-package count are never read, though the page shows them. The reply's weight is read.
+The destination's postcode, town and state become `receiver_address`, and a scan's comments follow
+its wording in brackets. The customs flags and documents and the package count are never read,
+though the page shows them. The reply's weight is read.
 
 A missing shipment is an empty list. An HTTP 404 is read as a moved service, never as a missing
 shipment, and a reply that says the lookup failed is a transport failure.

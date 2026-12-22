@@ -1,17 +1,46 @@
 /**
- * J&T Express China's scan sentences (`customerTracking`), kept only in the forms the tracker
- * writes. Each form is rebuilt from its own words and the network's hubs and sites it names in
- * 【】, the first of which is where the scan was made. Couriers, signers, recipients, pickup
- * stations and their addresses, phones and the service lines that follow are left out: a form
- * names them in its own places, which nothing rebuilt keeps. A sentence in no known form gives
- * way to the scan's status.
+ * J&T Express China's scan sentences (`customerTracking`). A scan shows its sentence without the
+ * line that sends to customer service and the courtesy. The forms the tracker writes are also
+ * known by their own words: the first hub or site a form names in 【】 is where the scan was made,
+ * and its words alone, without the people, stations and phones, stage a scan without a status.
  */
+
+// "（物流问题无需找商家或平台，请联系专属客服电话：【…】，更快解决！）", ",物流问题请联系：…为您解决".
+const CUSTOMER_SERVICE = /[，,]?\s*(?:[（(]\s*物流问题[^（）()]*[）)]|物流问题[^（）()。]*?为您(?:解决|处理))/gu;
+// "感谢使用极兔速递，期待下次为您服务！", "极兔速递全程守护，让每一份期待安心抵达。"
+const COURTESY = /(?:感谢使用极兔速递|极兔速递全程守护)[^。！!]*[。！!]?/gu;
+
+/** A scan's sentence without its customer-service line and courtesy. */
+export function jAndTCnShown(sentence: string): string {
+  return sentence.replace(CUSTOMER_SERVICE, '').replace(COURTESY, '').trim();
+}
+
+/** Who a delivery's sentence says signed for the parcel: "您的快件已送达，签收人：…". */
+export function jAndTCnSigner(sentence: string): string {
+  return /签收人\s*[:：](?!\s*(?:已|正常)?签收)\s*([^，,。；;、！!【】（）()]{1,40})/u.exec(sentence)?.[1]!.trim() ?? '';
+}
+
+/** The recipient a delivery's sentence names: "包裹已按址投递！收件人是…". */
+export function jAndTCnReceiver(sentence: string): string {
+  return /收件人是\s*([^，,。；;、！!【】（）()]{1,40})/u.exec(sentence)?.[1]!.trim() ?? '';
+}
+
+// A pickup point keeping the parcel: "您的快件已暂存于【…】", "…送达菜鸟驿站暂存", "…暂由【…】为您代为保管".
+const POINTS = [/^您的快件已暂存于【([^【】]{1,100})】/u, /^快件已由兔兔快递员[^，,。；;！!]{0,40}?送达([^，,。；;！!]{1,20}?)暂存/u,
+  /^您的包裹已等候多时，暂由【([^【】]{1,100})】/u];
+
+/** The pickup point a sentence says keeps the parcel: its name, then its address when the sentence gives one (取件地址). */
+export function jAndTCnPickupPoint(sentence: string): string {
+  const name = POINTS.map((pattern) => pattern.exec(sentence.trim())?.[1]!.trim()).find(Boolean);
+  const address = /取件地址\s*[:：]\s*([^，,。；;]{2,120})/u.exec(sentence)?.[1]!.trim();
+  return name ? [name, address].filter(Boolean).join('\n') : '';
+}
 
 /** A hub or site's name: no brackets and no run of three digits, as a phone or an address has. */
 const SITE = String.raw`【([^【】]{1,60})】`;
 const SITE_NAME = /^(?!.*\d{3})[^【】]{1,60}$/u;
-// The pickup points a courier leaves a parcel at, by kind, longest first: a point is named by the kind its name
-// ends with, or else as a pickup point (代收点), never by its own name, which can place the recipient.
+// The pickup points a courier leaves a parcel at, by kind, longest first: a form's own words name a point by the kind
+// its name ends with, or else as a pickup point (代收点).
 const PICKUP_KINDS = ['京东快递柜', '丰巢快递柜', '丰巢智能柜', '菜鸟驿站', '妈妈驿站', '快宝驿站', '中邮驿站', '兔喜生活', '熊猫快收', '近邻宝',
   '快递柜', '智能柜', '代收点', '丰巢', '兔喜', '驿站'];
 
@@ -45,17 +74,17 @@ const FORMS: readonly Form[] = [
   { pattern: /^您的包裹已从【([^【】]{1,100})】重新取出/u, words: (m) => `您的包裹已从${pickupKind(m[1]!)}重新取出，兔兔快递员将继续为您派件` },
   { pattern: /^您的快件驿站即将为您送货上门/u, words: () => '您的快件驿站即将为您送货上门' },
   { pattern: /^您的包裹已送达【[^【】]{1,100}】[，,]将由中转仓换单发往目的地/u, words: () => '您的包裹已送达中转仓，将由中转仓换单发往目的地' },
-  // Delivered: who signed, received or took it stays out.
+  // Delivered.
   { pattern: /^(您的快件已送达|您的快件已签收|快件已签收)(?=[，,。！!]|$)/u, words: (m) => m[1]! },
   { pattern: /^包裹已签收[！!]?[（(]凭取件码[)）]/u, words: () => '包裹已签收！（凭取件码）' },
   { pattern: /^包裹已按址投递(?=[！!，,。]|$)/u, words: () => '包裹已按址投递！' },
 ];
 
 /**
- * A scan's sentence in its known form, with the hub or site it names first as its place, or
+ * The words of a scan's sentence in a known form, with the hub or site it names first as its place, or
  * null for a sentence in no known form or naming a hub as no hub is named.
  */
-export function jAndTCnSentence(sentence: string): { description: string; location?: string } | null {
+export function jAndTCnSentence(sentence: string): { words: string; location?: string } | null {
   const text = sentence.trim();
   for (const form of FORMS) {
     const match = form.pattern.exec(text);
@@ -63,7 +92,7 @@ export function jAndTCnSentence(sentence: string): { description: string; locati
     const sites = (form.sites ?? []).map((group) => match[group]!.trim());
     if (sites.some((site) => !SITE_NAME.test(site))) return null;
     for (const group of form.sites ?? []) match[group] = match[group]!.trim();
-    return { description: form.words(match), ...(sites[0] ? { location: sites[0] } : {}) };
+    return { words: form.words(match), ...(sites[0] ? { location: sites[0] } : {}) };
   }
   return null;
 }

@@ -1,11 +1,14 @@
 import { DateTime } from 'luxon';
 import { IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { hasPrivateDeliveryDetails, languageStageStatus } from '../../core/status/index.js';
+import { holdsCollectionCode, languageStageStatus } from '../../core/status/index.js';
 import { isRecord } from '../../core/types.js';
 import { stageOf, wordingOf } from './status.js';
 
 const provider = 'velocity-express-in';
+
+// Who signed, after a scan's own words: "Delivered, signed by Sample Person".
+const SIGNER = /[\s,;:–-]*\bsigned (?:for )?by\b\s*:?\s*(\S.*?)[.\s]*$/i;
 
 export function parseTracking(body: string, number: string, httpStatus: number): CarrierResult {
   let reply: unknown;
@@ -41,8 +44,8 @@ export function parseTracking(body: string, number: string, httpStatus: number):
     if (seen.has(key)) continue;
     seen.add(key);
     const stage = stageOf(Statuscode);
-    // A remark that names who signed or a delivery code gives way to the status's own wording.
-    const description = hasPrivateDeliveryDetails(Remarks) ? wordingOf(Statuscode) ?? Statuscode : Remarks;
+    // A remark that holds a delivery code gives way to the status's own wording.
+    const description = holdsCollectionCode(Remarks) ? wordingOf(Statuscode) ?? Statuscode : Remarks;
     events.push({ local_time, description, provider_code: Statuscode, ...(location ? { location } : {}),
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}) });
   }
@@ -51,9 +54,10 @@ export function parseTracking(body: string, number: string, httpStatus: number):
   const newest = events[0];
   if (!newest) throw new NoHistoryError(provider);
   const stage = stageOf(newest.provider_code!);
+  const signer = stage === 'delivered' ? SIGNER.exec(newest.description!)?.[1] : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: newest.description!, last_update_local: newest.local_time!, events,
+    last_status_text: newest.description!, last_update_local: newest.local_time!, ...(signer ? { signed_by: signer } : {}), events,
   };
 }

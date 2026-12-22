@@ -50,7 +50,8 @@ const INCIDENCES = new Map(Object.entries(GLS_SPAIN_INCIDENCES).map(([wording, s
 function mappedStage(code: string | null, wording: string): Stage | undefined {
   if (!code || !Object.hasOwn(GLS_SPAIN_STATES, code)) return undefined;
   if (code !== 'incidence') return GLS_SPAIN_STATES[code];
-  return INCIDENCES.get(wording) ?? (REDIRECTED.test(wording) ? 'in_transit' : GLS_SPAIN_STATES[code]);
+  // The reason follows the sentence in brackets.
+  return INCIDENCES.get(wording) ?? INCIDENCES.get(wording.replace(/ \(.*\)$/, '')) ?? (REDIRECTED.test(wording) ? 'in_transit' : GLS_SPAIN_STATES[code]);
 }
 
 /** The stage of a state code and its sentence: the map first, then the shared wording rules. */

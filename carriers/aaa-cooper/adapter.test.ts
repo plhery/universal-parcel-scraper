@@ -19,8 +19,8 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORD
 const carrier = (fetcher: typeof fetch) => adapter(environment(fetcher));
 const rows = (result: ReturnType<typeof parseAaaCooper>) =>
   result.events!.map(event => [event.local_time, event.location, event.description, event.stage]);
-// Who signed, the references, the service centers' phones and the payment terms the page shows.
-const PRIVATE = /Warehouse|TOL81164280|BOL00000000|\(260\) 245-1036|\(504\) 831-2500|Prepaid/;
+// The references, the service centers' phones and the payment terms the page shows.
+const PRIVATE = /TOL81164280|BOL00000000|\(260\) 245-1036|\(504\) 831-2500|Prepaid/;
 const status = (html: string, wording: string) => html.replace(/(lblDeliveryStatus" class="contentCSS">)[^<]*/, `$1${wording}`);
 
 describe('AAA Cooper tracking adapter', () => {
@@ -48,11 +48,11 @@ describe('AAA Cooper tracking adapter', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
-  it('reads the tracing rows newest first, as wall clocks with the place each names, without who signed or the references', () => {
+  it('reads the tracing rows newest first, as wall clocks with the place each names and who signed, without the references', () => {
     const result = parseAaaCooper(page('delivered'), DELIVERED);
     expect(result).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2026-04-15T16:18:00', expected_delivery: null,
-      events: expect.any(Array) });
+      signed_by: 'Warehouse', events: expect.any(Array) });
     expect(rows(result)).toEqual([
       ['2026-04-15T16:18:00', 'HOUMA, LA', 'Delivered To Consignee In HOUMA, LA', 'delivered'],
       ['2026-04-15T06:01:00', 'NEW ORLEANS, LA', 'Shipment arrived at destination Service Center NEW ORLEANS, LA', 'in_transit'],
@@ -88,6 +88,8 @@ describe('AAA Cooper tracking adapter', () => {
     // A delivery the status field reports before its row comes in counts; a status it does not settle waits for the rows.
     expect(parseAaaCooper(status(page('out-for-delivery'), 'Delivered'), MOVING))
       .toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered' });
+    // Its empty signature names nobody.
+    expect(parseAaaCooper(status(page('out-for-delivery'), 'Delivered'), MOVING)).not.toHaveProperty('signed_by');
     expect(parseAaaCooper(status(page('out-for-delivery'), 'In Transit'), MOVING))
       .toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Shipment Out For Delivery To Consignee In HOUMA, LA' });
   });

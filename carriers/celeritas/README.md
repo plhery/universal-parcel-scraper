@@ -36,11 +36,13 @@ Recognition stays HTTP-only.
   and is dropped.
 - Clocks are wall clocks without an offset and are kept as local times, since the network covers
   both Spain and Portugal.
-- The details list also names the shop, the shop's order number, the carrier that delivers, the
-  order date, the origin and destination towns, the Celeritas Point and the parcel count. None of
-  them is read. The delivering carrier comes without a number of its own, so there is no
-  hand-off. The point is the one the order was routed to, or where a return was dropped off, and
-  a parcel that misses it waits at the agency instead, so it is not given as a pickup point.
+- The details list names the destination town, which is the recipient's address except on a
+  return, and the Celeritas Point the order was routed to, or where a return was dropped off. A
+  parcel that misses its point waits at the agency instead, so the point is the pickup point only
+  while the newest scan says the parcel waits at a Punto Celeritas.
+- The list also names the shop, the shop's order number, the carrier that delivers, the order
+  date, the origin and the parcel count. None of them is read. The delivering carrier comes
+  without a number of its own, so there is no hand-off.
 - The site answers bursts of lookups with HTTP 429 and a Cloudflare challenge.
 
 ## Limitations

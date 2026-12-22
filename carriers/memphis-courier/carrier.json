@@ -51,11 +51,11 @@
       "history",
       "location",
       "provider_code",
-      "weight"
+      "weight",
+      "postcodes"
     ],
     "discarded": [
       "parcel_count",
-      "postcodes",
       "destination",
       "remarks",
       "progress_rail",

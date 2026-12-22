@@ -9,10 +9,12 @@ const POSTCODE_RUN = /(^|[^\p{L}\p{N}])(?<!\d{1,2}[-/.]\d{1,2}[-/.]|\b(?:jan(?:u
 const POSTCODE_FORM = /(^|[^\p{L}\p{N}])(?:\d{3} \d{2}|\d{2}-\d{3}|\d{4}-\d{3}|[A-Z]\d[A-Z] ?\d[A-Z]\d|[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}|\d{4} ?[A-Z]{2})(?![\p{L}\p{N}])/gu;
 // A country's letters before a postcode, as in "CH-8001", "NL-1012 AB" or "SK-811 01", go with it.
 const POSTCODE_COUNTRY = /(^|[^\p{L}\p{N}])[A-Z]{1,2}-(?=(?:\d{3} \d{2}|\d{2}-\d{3}|\d{4}-\d{3}|\d{4} ?[A-Z]{2}|\d{4,6})(?![\p{L}\p{N}]))/gu;
+// Brazil's postcodes, five and three digits, and the United States' nine digits.
+const LONG_POSTCODE = /(?<![\p{L}\p{N}])\d{5}-\d{3,4}(?![\p{L}\p{N}])/gu;
 // Brackets a postcode leaves empty.
 const EMPTY_BRACKETS = /\(\s*\)|（\s*）/g;
-// A signatory's name follows these markers.
-const SIGNATORY = /(?:签收人|signed (?:for )?by|signatory)[\s\S]*$/i;
+// A signatory's name follows these markers, the last of them Australia Post's: "Left with concierge/reception with signature from …".
+const SIGNATORY = /(?:签收人|signed (?:for )?by|signatory|with signature from\b)[\s\S]*$/i;
 
 // The interface replies in GBK, which has no room for some spaces: one between two words, or between a
 // month and its day ("November?4"), arrives as `?`.
@@ -44,17 +46,30 @@ export interface HualeiTextOptions {
   readonly lostLetters?: true;
 }
 
-/**
- * Scan text without markup, a signatory or a postcode; nothing where no letter or digit is left, as
- * in a row worded ".", unless a question mark stands for letters GBK could not carry.
- */
-export function hualeiScanText(value: string, maxLength = 500, options: HualeiTextOptions = {}): string {
+/** Text without markup, its lost letters and spaces back. */
+function restored(value: string, options: HualeiTextOptions): string {
   const text = restoreLetters(value.replace(MARKUP, ' ').replace(ENTITY, (entity) => ENTITIES[entity]!));
-  const scan = clean((options.lostLetters ? text : text.replace(LOST_SPACE, ' ')).replace(SIGNATORY, '').replace(POSTCODE_COUNTRY, '$1').replace(POSTCODE_FORM, '$1')
-    .replace(POSTCODE_RUN, '$1').replace(EMPTY_BRACKETS, ''), maxLength)
-    .replace(/^[\s,，:：;；/]+|[\s,，:：;；/]+$/g, '');
+  return options.lostLetters ? text : text.replace(LOST_SPACE, ' ');
+}
+
+/** Text on one line without the punctuation around it; nothing where no letter or digit is left. */
+function trimmed(text: string, maxLength: number): string {
+  const scan = clean(text, maxLength).replace(/^[\s,，:：;；/]+|[\s,，:：;；/]+$/g, '');
   return /[\p{L}\p{N}?]/u.test(scan) ? scan : '';
 }
+
+/**
+ * Scan text as the status maps know it, without markup, a signatory or a postcode; nothing where no letter
+ * or digit is left, as in a row worded ".", unless a question mark stands for letters GBK could not carry.
+ */
+export function hualeiScanText(value: string, maxLength = 500, options: HualeiTextOptions = {}): string {
+  return trimmed(restored(value, options).replace(SIGNATORY, '').replace(POSTCODE_COUNTRY, '$1').replace(POSTCODE_FORM, '$1')
+    .replace(POSTCODE_RUN, '$1').replace(EMPTY_BRACKETS, ''), maxLength);
+}
+
+/** Scan text as it is shown, with the signatory and the postcode it names. */
+export const hualeiWholeText = (value: string, maxLength = 500, options: HualeiTextOptions = {}): string =>
+  trimmed(restored(value, options), maxLength);
 
 // What some trackers print in a row's place when it has none: the platform's "SYSTEM", alone or after a
 // country's code as a relayed label row gives it ("US, SYSTEM, SYSTEM"), a form's "Delivery Location",
@@ -78,12 +93,57 @@ export function hualeiPlace(value: string, options: HualeiTextOptions = {}): str
 }
 
 /**
+ * A row's place as it is shown, its postcode a part of its own beside its town: "Example Town, 00000, ZZ" for
+ * "00000 Example Town, ZZ". Nothing where the tracker prints a word for no place.
+ */
+export function hualeiShownPlace(value: string, options: HualeiTextOptions = {}): string {
+  const place = hualeiPlace(value, options);
+  const whole = trimmed(restored(value, options).replace(SIGNATORY, ''), 200);
+  if (place === whole || (!place && hualeiScanText(value, 200, options))) return place;
+  return whole.split(/[,，]/).flatMap((part) => {
+    const text = part.trim();
+    const town = hualeiScanText(text.replace(LONG_POSTCODE, ''), 200, options).replace(/^[\s-]+|[\s-]+$/g, '');
+    if (town === text) return [text];
+    if (text.includes(town)) return [town, text.replace(town, '').replace(/^[\s(（]+|[\s)）]+$/g, '')];
+    // A postcode between two names, as in "ZZ 00000 US", stands between them; one written into a word stays as it is.
+    const [words, names] = [text.split(/\s+/), town.split(/\s+/)];
+    const ahead = names.findIndex((name, index) => name !== words[index]);
+    const after = words.length - names.length + ahead;
+    if (ahead < 1 || words.slice(after).join(' ') !== names.slice(ahead).join(' ')) return [text];
+    return [names.slice(0, ahead).join(' '), words.slice(ahead, after).join(' '), names.slice(ahead).join(' ')];
+  }).filter(Boolean).join(', ');
+}
+
+/** Who a row's wording says signed for the parcel, or nothing. */
+export function hualeiSignatory(content: string, options: HualeiTextOptions = {}): string {
+  const named = /(?:签收人|signed (?:for )?by|signatory|with signature from\b)([\s\S]*)$/i.exec(hualeiWholeText(content, 500, options))?.[1] ?? '';
+  return hualeiSigner(named.replace(/^[\s:：【[]+/, '').split(/[。，,；;】\]]|(?<=\p{L}{2})\.(?:\s|$)/u)[0]!);
+}
+
+// What a signature field holds that names nobody.
+const NO_SIGNER = /^(?:ok|n\/?a|null|none|yes|signed|signature|system|(?:已)?签收)$/i;
+
+/** A signature field's name, or nothing for a number, a mark or a word that names nobody, whatever marks stand around it (".OK"). */
+export function hualeiSigner(value: unknown): string {
+  const name = typeof value === 'string' ? clean(value, 120) : '';
+  const word = name.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
+  return word && !NO_SIGNER.test(word) ? name : '';
+}
+
+/**
  * A row's wording as scan text, without its place where the tracker writes that place again at the
  * head of the wording: "US, SYSTEM, SYSTEM, Shipping Label Created" at "US, SYSTEM, SYSTEM".
  */
 export function hualeiWording(content: string, location: string, options: HualeiTextOptions = {}): string {
-  const wording = hualeiScanText(content, 500, options);
-  const place = hualeiScanText(location, 200, options);
+  return withoutPlaceAhead(hualeiScanText(content, 500, options), hualeiScanText(location, 200, options));
+}
+
+/** The same wording as it is shown, with the signatory and the postcode it names. */
+export function hualeiShownWording(content: string, location: string, options: HualeiTextOptions = {}): string {
+  return withoutPlaceAhead(hualeiWholeText(content, 500, options), hualeiWholeText(location, 200, options));
+}
+
+function withoutPlaceAhead(wording: string, place: string): string {
   if (!place || wording.slice(0, place.length).toLowerCase() !== place.toLowerCase()) return wording;
   const rest = /^\s*[,，]\s*(\S[\s\S]*)$/.exec(wording.slice(place.length));
   return rest ? rest[1]! : wording;

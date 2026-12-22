@@ -7,7 +7,7 @@ import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js'
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { normalizeZebraNumber, parseZebraReply, PROVIDER, ZEBRA_MAX_BYTES } from './parser.js';
 
-export { normalizeZebraNumber, parseZebraReply, zebraWording } from './parser.js';
+export { normalizeZebraNumber, parseZebraReply, zebraSentence, zebraSigner, zebraWording } from './parser.js';
 export { zebraStage } from './status.js';
 
 const ORIGIN = 'https://www.360zebra.com';

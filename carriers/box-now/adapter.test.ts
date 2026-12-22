@@ -34,21 +34,22 @@ describe('BOX NOW HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a collected parcel newest first, without the sender, postcodes or the locker address', () => {
+  it('reads a collected parcel newest first, with its postcodes and the locker’s address, without the sender', () => {
     const result = parseBoxNow(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Parcel has been delivered', last_update: '2026-03-04T17:05:00Z', delivered_at: '2026-03-04T17:05:00Z',
-      expected_delivery: null, pickup_point: 'BOX NOW Example Kiosk', destination_country: 'GR' });
+      expected_delivery: null, pickup_point: 'BOX NOW Example Kiosk\n2 Example Avenue, 22222 Exampleville\nNext to the example kiosk',
+      destination_country: 'GR' });
     expect(result.events!.map(event => [event.time, event.provider_code, event.stage, event.location ?? null])).toEqual([
       ['2026-03-04T17:05:00Z', 'delivered', 'delivered', null],
-      ['2026-03-04T09:50:00Z', 'final-destination', 'ready_for_pickup', 'BOX NOW Example Kiosk'],
-      ['2026-03-03T21:40:00Z', 'in-depot', 'in_transit', 'EXAMPLE DEPOT'],
-      ['2026-03-03T15:30:00Z', 'in-depot', 'in_transit', 'SAMPLE HUB'],
-      ['2026-03-02T12:20:00Z', 'accepted-to-locker', 'accepted', 'BOX NOW STORE - Sample Square'],
+      ['2026-03-04T09:50:00Z', 'final-destination', 'ready_for_pickup', 'BOX NOW Example Kiosk, 22222'],
+      ['2026-03-03T21:40:00Z', 'in-depot', 'in_transit', 'EXAMPLE DEPOT, 55555'],
+      ['2026-03-03T15:30:00Z', 'in-depot', 'in_transit', 'SAMPLE HUB, 44444'],
+      ['2026-03-02T12:20:00Z', 'accepted-to-locker', 'accepted', 'BOX NOW STORE - Sample Square, 33333'],
       ['2026-03-02T08:10:00Z', 'new', 'registered', null],
     ]);
     const kept = JSON.stringify(result);
-    for (const dropped of ['Example Shop Warehouse', 'Example Avenue', '11111', '22222', '33333', 'Next to', '37.0', 'locker.jpg', 'prepaid']) {
+    for (const dropped of ['Example Shop Warehouse', '11111', '37.0', 'locker.jpg', 'prepaid']) {
       expect(kept).not.toContain(dropped);
     }
   });
@@ -83,7 +84,7 @@ describe('BOX NOW HTTP adapter', () => {
     expect(moving.pickup_point).toBeUndefined();
     const waiting = parseBoxNow(fixture('ready'), READY);
     expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', expected_delivery: null,
-      pickup_point: 'BOX NOW Example Pharmacy', last_status_text: 'Parcel has reached its final destination, waiting for pickup',
+      pickup_point: 'BOX NOW Example Pharmacy\n5 Example Lane, 99999 Examplemouth\nOutside the example pharmacy', last_status_text: 'Parcel has reached its final destination, waiting for pickup',
       pickup_deadline: '2026-03-20T11:00:00.000Z' });
     expect(JSON.stringify(waiting)).not.toMatch(/Sample Logistics|"cod"|12\.00/);
   });

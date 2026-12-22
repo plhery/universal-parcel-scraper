@@ -142,9 +142,11 @@ upstream error.
   other failure one. Carrier recognition uses it, and the user is then asked
   for the postcode.
 - The postcode is a tracking credential: sent only to `rstt028`, never to the
-  overview, never logged. Scan locations keep ParcelShop name, country and
-  city; the street and postcode in the same `address` object are dropped, as
-  are recipient, phone, signature and references.
+  overview, never logged.
+- The detail gives the recipient's name and address (`receiver_name`, `receiver_address`)
+  and, once delivered, who signed (`signed_by`). A scan's location holds its ParcelShop's
+  name, country, town and postcode; its street is left out, as are the phone number,
+  whose owner GLS does not say, and the references.
 
 ## Rejected approaches
 

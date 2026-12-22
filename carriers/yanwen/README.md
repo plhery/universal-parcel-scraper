@@ -113,8 +113,8 @@ for YWE's references. UPS hands its lightest parcels to USPS under a USPS
 package number, which goes to USPS, as UPS's own tracker hands it. Without notes,
 a scan place that starts with a carrier's name ("iMile Köln DC Center") names
 the partner on the same terms. Contact numbers and the
-customer's order number are not read. Scan locations keep the town and region
-without Canadian postcodes or US ZIP codes. A partner's "Not Available", bare
+customer's order number are not read. Scan locations keep the town and region, then a
+Canadian postcode or a US ZIP code as a part of its own ("EXAMPLE TOWN, ZZ, 00000"). A partner's "Not Available", bare
 "AA", a code of one or two digits and the partner's own name ("INPOST") are no
 place. Scans stored with such a placeholder as their place keep their row, on
 the stage the map now gives them. Relayed wording keeps GOFO's PIN and door

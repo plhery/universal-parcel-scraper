@@ -49,10 +49,10 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "signatory"
     ],
     "discarded": [
-      "signatory",
       "delivery_pin",
       "customer_reference",
       "parcel_count"

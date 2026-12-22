@@ -149,7 +149,7 @@ function eventOf(scan: Scan, domestic: boolean): CarrierEvent {
   const clock = scan.dayOnly ? { local_time: wall.toISODate()! }
     : indiaClock(scan, domestic) ? { time: wall.toISO({ suppressMilliseconds: true, includeOffset: true })! }
       : { local_time: wall.toFormat("yyyy-MM-dd'T'HH:mm:ss") };
-  // The order's place is the buyer's, not the parcel's.
+  // The order's place is the buyer's, not the parcel's: it is the delivery address.
   const location = wording(scan.description) === ORDER_ROW ? '' : scan.location;
   return {
     ...clock,
@@ -159,11 +159,17 @@ function eventOf(scan: Scan, domestic: boolean): CarrierEvent {
   };
 }
 
+interface Recipient {
+  readonly name?: string;
+  readonly address?: string;
+}
+
 /**
  * The history and status of a shipment's rows, newest first, for the service
- * the page names; the estimate is left to the caller.
+ * the page names; the estimate is left to the caller. Without an address of
+ * its own, the recipient's is the buyer's town the order's row names.
  */
-function historyOf(scans: readonly Scan[], service: string, readAt: number): CarrierResult {
+function historyOf(scans: readonly Scan[], service: string, readAt: number, recipient: Recipient = {}): CarrierResult {
   const domestic = DOMESTIC.some((name) => townKey(service).startsWith(name));
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
@@ -180,9 +186,12 @@ function historyOf(scans: readonly Scan[], service: string, readAt: number): Car
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const address = recipient.address || scans.find((scan) => wording(scan.description) === ORDER_ROW && scan.location)?.location;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
+    ...(recipient.name ? { receiver_name: recipient.name } : {}),
+    ...(address ? { receiver_address: address } : {}),
     last_status_text: newest.description!,
     last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
@@ -308,11 +317,28 @@ function embeddedScan(activity: unknown): Scan {
   return { description, location: clean(row.location, 300), wall, dayOnly: wall.toFormat('HH:mm:ss') === '00:00:00' };
 }
 
+/** A text field of the page's data, '' for the page's placeholders. */
+function field(value: unknown, maxLength: number): string {
+  const text = cleanScalar(value, maxLength);
+  return /^(?:n\/?a|not available|null|-+)$/i.test(text) ? '' : text;
+}
+
+/** Who the parcel is for and where it goes: the consignee, and the buyer's street, town, postcode and country. */
+function recipientOf(order: unknown, shipment: Record<string, unknown>): Recipient {
+  const buyer = isRecord(order) ? order : {};
+  const parts: string[] = [];
+  for (const part of [field(buyer.buyer_address, 300), field(shipment.destination, 120), field(buyer.customer_pincode, 20), field(buyer.customer_country, 80)]) {
+    if (part && !parts.join(', ').toLowerCase().includes(part.toLowerCase())) parts.push(part);
+  }
+  const name = field(shipment.consignee_name, 120) || field(buyer.buyer_name, 120);
+  return { name: /\p{L}/u.test(name) ? name : '', address: parts.join(', ') };
+}
+
 /**
- * The shipment the page's data holds: its service, its rows newest first and
- * the courier's delivery estimate. The data counts only when its one shipment
- * is the AWB asked. The buyer, the consignee, the order, the merchant, the
- * delivery code and the shipment's origin and destination are never read.
+ * The shipment the page's data holds: its service, its rows newest first,
+ * its recipient and the courier's delivery estimate. The data counts only
+ * when its one shipment is the AWB asked. The buyer's phone and e-mail, the
+ * order, the merchant, the delivery code and the origin are never read.
  */
 function embeddedOf(data: Record<string, unknown>, number: string, readAt: number): CarrierResult {
   const tracking = data.tracking_data;
@@ -327,7 +353,7 @@ function embeddedOf(data: Record<string, unknown>, number: string, readAt: numbe
   if (!Array.isArray(activities)) throw new SchemaError(PROVIDER, 'Shiprocket returned a page without its history');
   if (activities.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Shiprocket returned an oversized history');
   if (!activities.length) throw new NoHistoryError(PROVIDER);
-  const result = historyOf(activities.map(embeddedScan), clean(shipment.courier_name, 80), readAt);
+  const result = historyOf(activities.map(embeddedScan), clean(shipment.courier_name, 80), readAt, recipientOf(data.order, shipment));
   const estimate = result.current_stage === 'delivered' ? null : stampDay(shipment.edd);
   return estimate ? { ...result, expected_delivery: estimate } : result;
 }
@@ -338,7 +364,7 @@ function embeddedOf(data: Record<string, unknown>, number: string, readAt: numbe
  * templates, shows the shipment's status, its courier and its rows, newest
  * first; or the archived view of an older shipment. The page counts only when
  * the AWB it holds is the one asked. The merchant, the order's reference and
- * contents, the buyer and the map of the delivery address are never read.
+ * contents and the map of the delivery address are never read.
  */
 export function parseShiprocket(html: string, raw: string, readAt = Date.now()): ShiprocketPage {
   const number = normalizeShiprocketNumber(raw);

@@ -51,14 +51,14 @@
       "status",
       "history",
       "provider_code",
-      "eta"
+      "eta",
+      "signatory"
     ],
     "discarded": [
       "parcel_count",
       "customer_reference",
       "order_reference",
       "depot_code",
-      "signatory",
       "remarks"
     ],
     "unavailable": [

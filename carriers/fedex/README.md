@@ -81,7 +81,7 @@ fallback')`.
   `estDelTimeWindow`, which it fills once the delivery day is planned, is read the same way
   against its `estDeliveryDt`. Every rule below
   applies to both. A scan's place is its town and its state or province, else its
-  country, as the page writes it; its street and postcode are never read. A scan dated
+  country, as the page writes it, then the postcode the API gives. A scan dated
   midnight without an offset keeps its day, as the page's pickup does. Its `NOTFOUND` answer
   is final; any other API failure except recipient verification goes on to the browser.
 - A token FedEx stops accepting (401) is replaced once. Keys FedEx refuses are a
@@ -171,7 +171,8 @@ fallback')`.
 - Delivered scans keep FedEx's line, which names the signatory. The signatory comes from
   `receivedByNm` on the page and `deliveryDetails` in the API. The recipient's name and
   address come from `recipientName` and `recipientAddress` on the page, which often gives
-  only `recipientCity`, and from `recipientInformation` in the API.
+  only `recipientCity`, and from `recipientInformation` in the API, or its
+  `actualDeliveryAddress` when that has no address.
 - Scan times come from `date` + `time` + `gmtOffset`. FedEx sends its pickup (`PU`) with a
   00:00:00 time and no offset. That scan keeps its day in `local_time`, and in
   `last_update_local` when it is the newest, instead of an invented midnight. It sorts by the

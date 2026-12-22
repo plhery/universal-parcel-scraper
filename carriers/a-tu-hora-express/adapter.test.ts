@@ -168,10 +168,20 @@ describe('A Tu Hora Express HTTP adapter', () => {
       last_status_text: 'Pendiente de realizar', last_update_local: '2026-11-11T12:00:00' });
   });
 
-  it('keeps no recipient, sender, address, reference, remark, link, coordinates or shipment identifier', () => {
+  it('returns the recipient and the delivery address with its postcode', () => {
+    expect(parseATuHora(fixture('delivered'), DELIVERED_CREDENTIAL, DELIVERED_GUID))
+      .toMatchObject({ receiver_name: 'DESTINATARIA DE MUESTRA', receiver_address: '99999 POBLACION DE MUESTRA' });
+    expect(parseATuHora(changed('delivered', (data) => { data.dirDes = 'CALLE DE MUESTRA 1'; }), DELIVERED_CREDENTIAL, DELIVERED_GUID))
+      .toMatchObject({ receiver_address: 'CALLE DE MUESTRA 1, 99999 POBLACION DE MUESTRA' });
+    const bare = parseATuHora(changed('delivered', (data) => { Object.assign(data, { nomDes: null, pobDes: null }); }), DELIVERED_CREDENTIAL, DELIVERED_GUID);
+    expect(bare).not.toHaveProperty('receiver_name');
+    expect(bare).not.toHaveProperty('receiver_address');
+  });
+
+  it('keeps no sender, reference, remark, link, coordinates or shipment identifier', () => {
     for (const [name, credential, guid] of [['delivered', DELIVERED_CREDENTIAL, DELIVERED_GUID], ['in-transit', IN_TRANSIT_CREDENTIAL, IN_TRANSIT_GUID]] as const) {
       const result = JSON.stringify(parseATuHora(fixture(name), credential, guid));
-      expect(result, name).not.toMatch(/MUESTRA|PEDIDO|CALLE|LLAMAR|600 000|https?:|example|40\.0000|3\.0000|00000000-0000|modificar/);
+      expect(result, name).not.toMatch(/REMITENTE|PEDIDO|LLAMAR|600 000|https?:|example|40\.0000|3\.0000|00000000-0000|modificar/);
     }
   });
 

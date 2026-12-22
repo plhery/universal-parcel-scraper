@@ -28,13 +28,13 @@ describe('Meiyi on the T6 platform', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'meiyi', step: 'direct', outcome: 'ok' }));
   });
 
-  it("reads the timeline on its places' clocks, staged by the shared wording rules, without the postcode", () => {
+  it("reads the timeline on its places' clocks, staged by the shared wording rules, with the delivery's postcode", () => {
     const result = parseT6(JSON.parse(text('list.json')), text('item.html'), NUMBER, MEIYI, READ_AT);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: '已签收',
-      last_update: '2026-11-20T10:15:00-08:00', destination_country: 'US' });
+      last_update: '2026-11-20T10:15:00-08:00', destination_country: 'US', receiver_address: '90001' });
     expect(result.events).toEqual([
       { local_time: '2026-11-20T10:15:00', time: '2026-11-20T10:15:00-08:00', time_zone: 'America/Los_Angeles', time_zone_basis: 'place',
-        location: 'LOS ANGELES, CA, US', description: '已签收', stage: 'delivered', stage_source: 'wording:language' },
+        location: 'LOS ANGELES, CA, 90001, US', description: '已签收', stage: 'delivered', stage_source: 'wording:language' },
       { local_time: '2026-11-12T14:30:00', time: '2026-11-12T14:30:00-08:00', time_zone: 'America/Los_Angeles', time_zone_basis: 'place',
         location: 'LOS ANGELES, CA, US', description: '清关完成', stage: 'in_transit', stage_source: 'wording:language' },
       { local_time: '2026-10-28T18:00:00', time: '2026-10-28T18:00:00+08:00', time_zone: 'Asia/Shanghai', time_zone_basis: 'place',
@@ -42,7 +42,7 @@ describe('Meiyi on the T6 platform', () => {
       { local_time: '2026-10-26T09:20:00', time: '2026-10-26T09:20:00+08:00', time_zone: 'Asia/Shanghai', time_zone_basis: 'carrier',
         description: '货物已入仓' },
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/90001|MYREF|MY261026/);
+    expect(JSON.stringify(result)).not.toMatch(/MYREF|MY261026/);
     expect(meiyiStage('货物已离港')).toBeNull();
   });
 

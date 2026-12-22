@@ -38,17 +38,13 @@ function text(row: Record<string, unknown>, key: string, maxLength = 300): strin
 
 // The courier app words a delivery to a collection shop with the shop's name,
 // address and phone in brackets: "Delivered by STORE(name. address:… phone:…)".
-const SHOP_DETAILS = /\s*\((?=[^)]*\b(?:address|phone)\s*:)[\s\S]*$/i;
-// A run of eight or more digits, with spaces, brackets, dots or hyphens between them, as phone numbers are written.
-const PHONE = /(?<![A-Z\d])\+?\d(?:[\s().-]{0,2}\d){7,}(?![A-Z\d])/gi;
+const SHOP_DETAILS = /^Delivered by STORE\s*\(\s*(.*?)[\s.,]*\baddress\s*:\s*(.*?)[\s.,]*(?:\bphone\s*:.*)?\)?$/i;
 
-/** A scan's wording, without a collection shop's details or a phone number. */
-export function microExpressWording(description: string): string {
-  return clean(description.replace(SHOP_DETAILS, '').replace(PHONE, '')).replace(/[\s,;:\-–]+$/, '');
+/** The collection shop a scan's wording names, then its address on the next line. */
+export function microExpressShop(description: string): string {
+  const [, name = '', address = ''] = SHOP_DETAILS.exec(description) ?? [];
+  return [name, address].map((part) => clean(part, 300)).filter(Boolean).join('\n');
 }
-
-// A town with digits in it is an address, not a depot's suburb.
-const NOT_A_PLACE = /\d/;
 
 interface Scan {
   millis: number;
@@ -72,10 +68,9 @@ function scanOf(row: unknown, index: number): Scan {
   const named = text(row, 'time_zone', 64);
   const time = DateTime.fromMillis(millis, { zone: IANAZone.isValidZone(named) ? named : ZONE }).toISO({ suppressMilliseconds: true })!;
   const code = text(row, 'event_code', 32).toUpperCase();
-  const description = microExpressWording(text(row, 'description')) || code;
+  const description = text(row, 'description') || code;
   if (!description) throw new SchemaError(PROVIDER, 'Micro Express returned a scan without wording');
-  const place = text(row, 'location', 80);
-  const location = NOT_A_PLACE.test(place) ? '' : place;
+  const location = text(row, 'location', 160);
   const staged = microExpressStage(code, description);
   return {
     millis, index,
@@ -125,6 +120,7 @@ export function parseMicroExpress(payload: unknown, raw: string): CarrierResult 
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
+  const shop = events.map((event) => microExpressShop(event.description!)).find(Boolean);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source! } : {}),
@@ -132,6 +128,7 @@ export function parseMicroExpress(payload: unknown, raw: string): CarrierResult 
     last_update: newest.time!,
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: staged!.time! } : {}),
+    ...(shop ? { pickup_point: shop } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

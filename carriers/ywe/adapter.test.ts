@@ -52,11 +52,11 @@ describe('YWE HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads the scans at the offsets the tracker states, with their places and codes and without the street lines', () => {
+  it('reads the scans at the offsets the tracker states, with their places and codes, and the street lines of the attempt as the recipient\'s address', () => {
     const result = parseYwe(fixture('returned'), PARCEL);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map',
       last_status_text: 'Returned to sender, shipment has been received in sender warehouse.', last_update: '2026-05-23T08:34:37-07:00',
-      expected_delivery: null });
+      expected_delivery: null, receiver_address: '1 EXAMPLE STREET\nUNIT 2\nEXAMPLE TOWN, CA' });
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.map((event) => [event.time, event.location, event.description, event.provider_code, event.stage])).toEqual([
       ['2026-05-23T08:34:37-07:00', 'EXAMPLE HUB CITY, CA, US', 'Returned to sender, shipment has been received in sender warehouse.', '18', 'returned'],
@@ -75,7 +75,7 @@ describe('YWE HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !('local_time' in event))).toBe(true);
     const json = JSON.stringify(result);
-    for (const excluded of ['PRIVATE', 'Returned"', 'Alert', 'Awaiting"']) expect(json).not.toContain(excluded);
+    for (const excluded of ['Returned"', 'Alert', 'Awaiting"']) expect(json).not.toContain(excluded);
   });
 
   it('maps the recorded wording whatever hub, reason or place it names, and stages new wording through the shared rules', () => {

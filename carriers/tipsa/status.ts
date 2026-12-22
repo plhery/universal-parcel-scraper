@@ -39,7 +39,8 @@ export function tipsaStatus(label: string): ClassifiedStatus | undefined {
   const key = comparable(label);
   // The destination agency's name follows ("LECTURA EN AGENCIA DESTINO EJEMPLO 01").
   if (/^LECTURA EN AGENCIA DESTINO\b/.test(key)) return { status: 'in_transit', stage: 'in_transit' };
-  const known = LABELS.get(key);
+  // The note a delivery was recorded with follows its label in brackets.
+  const known = LABELS.get(key.replace(/^(ENTREGADO) \(.*\)$/, '$1'));
   if (known) return known;
   const worded = trackingLanguageStage(label);
   return worded ? { status: languageStageStatus(worded), stage: worded } : undefined;

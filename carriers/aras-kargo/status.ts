@@ -46,15 +46,17 @@ export const ARAS_REDIRECTIONS: Readonly<Record<string, Stage>> = {
   'YÖNLENDİRİLDİ': 'in_transit',
 };
 
-/** A redirection's reason, which the parser adds in brackets. */
+/** A redirection's reason or a failed delivery's note, which the parser adds in brackets. */
 const REASON = /\s*\([^()]*\)$/;
+const NON_DELIVERIES = Object.keys(ARAS_NON_DELIVERIES).map((wording) => normalizeStatusWording(wording));
 
 const WORDINGS = new Map(Object.entries({ ...ARAS_STATUSES, ...ARAS_MOVEMENTS, ...ARAS_NON_DELIVERIES })
   .map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 const REDIRECTIONS = new Map(Object.entries(ARAS_REDIRECTIONS).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 
 function stageOf(wording: string): Stage | undefined {
-  return WORDINGS.get(wording) ?? REDIRECTIONS.get(wording.replace(REASON, ''));
+  return WORDINGS.get(wording) ?? (NON_DELIVERIES.some((reason) => wording.startsWith(`${reason} (`)) ? 'failed_attempt' : undefined)
+    ?? REDIRECTIONS.get(wording.replace(REASON, ''));
 }
 
 /** The stage the tracker's wording gives a status or a scan, if any. */

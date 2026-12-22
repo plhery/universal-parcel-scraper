@@ -3,7 +3,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { languageStageStatus } from '../../core/status/index.js';
+import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean } from '../../core/transport/text.js';
 import { trendyolStage } from './status.js';
@@ -29,6 +29,12 @@ function clock(raw: string): string {
   // UTC validates the calendar digits only; the carrier supplies no offset.
   if (!date.isValid || date.toFormat('dd.MM.yyyy HH:mm') !== text) throw new SchemaError(PROVIDER, 'Trendyol Express returned an invalid scan day');
   return date.toFormat("yyyy-MM-dd'T'HH:mm:ss");
+}
+
+/** A name field of the page: the recipient, or who took the parcel; anything without a letter is no name. */
+function nameOf(text: string): string {
+  const name = clean(text.replace(/^\s*teslim\s+alan(?:\s+kişi)?\s*:?\s*/i, ''), 120);
+  return /\p{L}/u.test(name) ? name : '';
 }
 
 /** The entire timeline is in the DOM even when its expand control hides it. */
@@ -57,6 +63,7 @@ export function parseTrendyol(html: string, raw: string): CarrierResult {
   if (rows.length > 500) throw new SchemaError(PROVIDER, 'Trendyol Express returned too many scans');
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
+  let signer = '';
   for (const row of rows.toArray()) {
     const status = $(row).children('[id=history-list-item-status]');
     const stamp = status.children('time');
@@ -64,23 +71,33 @@ export function parseTrendyol(html: string, raw: string): CarrierResult {
     const local = clock(clean(stamp.text(), 40));
     const label = status.clone();
     label.children('time').remove();
-    const description = clean(label.text(), 200);
-    if (!description) throw new SchemaError(PROVIDER, 'Trendyol Express returned an unnamed scan');
+    const wording = clean(label.text(), 200);
+    if (!wording) throw new SchemaError(PROVIDER, 'Trendyol Express returned an unnamed scan');
+    const staged = trendyolStage(wording);
+    // The scan's own lines under its label: its detail, and the delivery's acknowledgement.
+    const detail = clean($(row).children('[id=history-list-item-description]').text(), 200);
+    const acknowledged = clean($(row).children('[id=history-list-item-delivered-info]').text(), 200);
+    const note = [detail, acknowledged].filter(Boolean).join(', ');
+    const description = note ? `${wording} (${note})` : wording;
     const location = clean($(row).children('[id=history-list-item-city]').text(), 160);
     const key = JSON.stringify([local, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const staged = trendyolStage(description);
+    if (!signer && staged?.stage === 'delivered') signer = nameOf(acknowledged);
     events.push({ local_time: local, description, ...(location ? { location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
   // The page lists newest first; the progress rail also contains future steps.
   const staged = events.find(event => event.stage);
-  const stage = staged ? trendyolStage(staged.description!) : null;
+  const stage = staged?.stage as Stage | undefined;
+  const receiver = nameOf($('[id=receiver-name-list-item-value]').first().text());
+  const address = clean($('[id=receiver-address-list-item-value]').first().text(), 300);
   return {
-    status: stage ? languageStageStatus(stage.stage) : 'unknown',
-    ...(stage ? { current_stage: stage.stage, current_stage_source: stage.source } : {}),
+    status: stage ? languageStageStatus(stage) : 'unknown',
+    ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}),
+    ...(signer && stage === 'delivered' ? { signed_by: signer } : {}),
     last_status_text: clean($('#delivery-state').text(), 200) || events[0]!.description!,
     last_update: null, last_update_local: events[0]!.local_time!, expected_delivery: null,
     timezone: 'Europe/Istanbul', events,

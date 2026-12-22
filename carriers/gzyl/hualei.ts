@@ -29,7 +29,7 @@ import { isRecord, type JsonObject } from '../../core/types.js';
 import type { CarrierId } from '../../generated/catalog.js';
 import { HualeiOcr } from './ocr.js';
 import { hualeiServiceName } from './service.js';
-import { hualeiPlace, hualeiScanText, hualeiWording } from './text.js';
+import { hualeiPlace, hualeiScanText, hualeiShownPlace, hualeiShownWording, hualeiSignatory, hualeiSigner, hualeiWording } from './text.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
 export { hualeiScanText };
@@ -252,7 +252,7 @@ const PICTURE_MS = 1_500;
 const PICTURE_MAX_BYTES = 50_000;
 // The record's own numbers: tracking number, the shipper's reference, the waybill code and the channel's transfer number.
 const IDENTITY_FIELDS = ['trackingNumber', 'referenceNumber', 'business_seqinvoicecode', 'business_channeltransfercode'] as const;
-// The page's columns that carry those numbers. The recipient's column is never read.
+// The page's columns that carry those numbers.
 const PAGE_IDENTITY_COLUMNS = ['参考号', '跟踪号码', '渠道转单号'] as const;
 const PAGE_OWN_COLUMNS = ['跟踪号码', '渠道转单号'] as const;
 const RECIPIENT_COLUMN = '收件人';
@@ -349,10 +349,10 @@ function wallClock(value: string, provider: string): string {
 
 /**
  * One row as the reply gives it: its wall clock, text, place and kind code, and
- * the platform's clock when it was written, which only the track interface gives.
+ * the platform's clock when it was written and who signed, which only the track interface gives.
  */
 export interface HualeiRow {
-  readonly clock: string; readonly content: string; readonly location: string; readonly code: string; readonly written?: string;
+  readonly clock: string; readonly content: string; readonly location: string; readonly code: string; readonly written?: string; readonly signer?: string;
 }
 
 /**
@@ -450,17 +450,19 @@ function stageOf(tenant: HualeiTenant, code: string, description: string): { sta
  * written ahead or on the page, which shows no creation times. Identical rows count
  * once, and so do rows the tenant says repeat another. A row the tenant has
  * English for is staged and deduplicated by its own wording, then shown in
- * English. `ahead` lists the clocks of the rows held back as written ahead
+ * English. A row is staged and compared by its wording and place without the
+ * postcode and the signatory they can name (`hualeiScanText`), and shown with
+ * them; `signer` is who signed the newest delivery. `ahead` lists the clocks of the rows held back as written ahead
  * and of the custom track's, as the tenant reads them, and `planned` those
  * rows as steps at the same clocks, the earliest first.
  */
 function scans(rows: readonly HualeiRow[], tenant: HualeiTenant, readAt: number, page: boolean): {
-  events: CarrierEvent[]; truncated: boolean; ahead: string[]; planned: PlannedEvent[];
+  events: CarrierEvent[]; truncated: boolean; ahead: string[]; planned: PlannedEvent[]; signer: string;
 } {
   const seen = new Set<string>();
   const ahead = new Set<string>();
   const held: { clock: string; index: number; step: PlannedEvent }[] = [];
-  const kept: { clock: string; index: number; event: CarrierEvent; english?: string; notice: boolean }[] = [];
+  const kept: { clock: string; index: number; event: CarrierEvent; english?: string; notice: boolean; signer: string }[] = [];
   const clocks = rows.map((row) => wallClock(row.clock, tenant.provider));
   const read = rows.map((row) => {
     const parts = tenant.split?.(row.content, row.location) ?? row;
@@ -468,7 +470,9 @@ function scans(rows: readonly HualeiRow[], tenant: HualeiTenant, readAt: number,
     const wording = hualeiWording(parts.content, parts.location, tenant);
     const description = wording || place;
     const notice = description !== '' && tenant.notice?.(row.code || null, normalizeStatusWording(description)) === true;
+    const shownPlace = hualeiShownPlace(parts.location, tenant);
     return { wording, description, location: wording ? place : '', notice,
+      shown: { description: wording ? hualeiShownWording(parts.content, parts.location, tenant) : shownPlace, location: wording ? shownPlace : '' },
       staged: description && !notice ? stageOf(tenant, row.code, description) : undefined };
   });
   const forecast = tenant.oneBatch
@@ -489,15 +493,15 @@ function scans(rows: readonly HualeiRow[], tenant: HualeiTenant, readAt: number,
       : typeof reading === 'object' && !isOffsetClock(reading) && reading.misread ? zoned?.iso : undefined);
     // Rows are ordered on the platform's clock: a row under an offset by its instant there.
     const order = stated ? DateTime.fromMillis(stated.timestamp, { zone: HUALEI_ZONE }).toFormat("yyyy-MM-dd'T'HH:mm:ss") : local;
-    const { wording, description, location, staged, notice } = read[index]!;
+    const { wording, description, location, staged, notice, shown } = read[index]!;
     const english = wording ? tenant.english?.(row.code || null, normalizeStatusWording(wording), wording) : undefined;
     // A row held back is named by its clock as the tenant reads it, and listed as a step at that same clock,
     // in the words a scan would show.
     const hold = () => {
       const clock = instant ?? local;
       ahead.add(clock);
-      const step = plannedEvent({ ...(instant ? { time: clock } : { local_time: clock }), description: english ?? description,
-        ...(location ? { location } : {}), ...(staged ? { stage: staged.stage } : {}) });
+      const step = plannedEvent({ ...(instant ? { time: clock } : { local_time: clock }), description: english ?? shown.description,
+        ...(shown.location ? { location: shown.location } : {}), ...(staged ? { stage: staged.stage } : {}) });
       if (step) held.push({ clock: order, index, step });
     };
     if (row.code === CUSTOM_TRACK || forecast[index]) {
@@ -514,7 +518,7 @@ function scans(rows: readonly HualeiRow[], tenant: HualeiTenant, readAt: number,
       return;
     }
     const written = writtenAt(row);
-    kept.push({ clock: order, index, notice, ...(english ? { english } : {}), event: {
+    kept.push({ clock: order, index, notice, signer: row.signer || hualeiSignatory(row.content, tenant), ...(english ? { english } : {}), event: {
       ...(stated && isOffsetClock(reading) ? reading.zone
         ? { local_time: local, time: stated.iso, time_zone: reading.zone, time_zone_basis: 'neighbour' } : { time: stated.iso }
         : reading === 'platform' ? { time: placed.iso } : { local_time: reading === 'day' ? local.slice(0, 10) : zoned?.wall ?? local }),
@@ -546,8 +550,11 @@ function scans(rows: readonly HualeiRow[], tenant: HualeiTenant, readAt: number,
   // Rows come newest first; rows on one clock keep the reply's order.
   unique.sort((a, b) => (a.clock === b.clock ? a.index - b.index : a.clock < b.clock ? 1 : -1));
   const returns = returnStages(unique.map(({ event }) => event));
-  const events = unique.map(({ event, english }, index) => ({ ...event, ...(english ? { description: english } : {}),
-    ...(returns[index] ? { stage: returns[index] } : {}) }));
+  const events: CarrierEvent[] = unique.map(({ event, english, index: row }, index) => {
+    const { shown } = read[row]!;
+    return { ...event, description: english ?? shown.description, ...(english && shown.description !== event.description ? { original_description: shown.description } : {}),
+      ...(shown.location ? { location: shown.location } : {}), ...(returns[index] ? { stage: returns[index] } : {}) };
+  });
   // Oldest first. A notice takes the stage of the scan before it, with no source of its own. A scan that
   // accepts the parcel again after it was accepted and moved on is a hand-over on the way: SHENGAO's
   // receiving point writes its arrival a second time, and a line's warehouse or collection, or the
@@ -569,7 +576,8 @@ function scans(rows: readonly HualeiRow[], tenant: HualeiTenant, readAt: number,
   }
   // The steps held back, the earliest first, each once.
   held.sort((a, b) => (a.clock === b.clock ? b.index - a.index : a.clock < b.clock ? -1 : 1));
-  return { events: events.slice(0, MAX_EVENTS), truncated: events.length > MAX_EVENTS, ahead: [...ahead],
+  const signer = unique.find((entry, index) => entry.signer && events[index]!.stage === 'delivered')?.signer ?? '';
+  return { events: events.slice(0, MAX_EVENTS), truncated: events.length > MAX_EVENTS, ahead: [...ahead], signer,
     planned: plannedEvents(held.map(({ step }) => step)) };
 }
 
@@ -613,6 +621,10 @@ interface Facts {
   readonly partner?: { readonly carrier: CarrierId; readonly number: string };
   /** The delivery carrier's number, its carrier unnamed. */
   readonly downstream?: string;
+  /** The recipient's name, their address with its postcode, and who signed, as the record gives them. */
+  readonly receiver?: string;
+  readonly address?: string;
+  readonly signer?: string;
   /** The record's status code, read for a tenant that names its moving one (`moving`). */
   readonly status?: string;
 }
@@ -623,7 +635,7 @@ interface Facts {
  * step past registration and with none held back.
  */
 function result(rows: readonly HualeiRow[], facts: Facts, tenant: HualeiTenant, readAt: number, page = false): CarrierResult {
-  const { events, truncated, ahead, planned } = scans(rows, tenant, readAt, page);
+  const { events, truncated, ahead, planned, signer } = scans(rows, tenant, readAt, page);
   const handed = arrived(rows, facts, tenant);
   const partner = handed ? facts.partner : undefined;
   const deliveryTrackingNumber = !handed ? undefined : partner && partner.number !== identity(facts.number) ? partner.number
@@ -650,6 +662,7 @@ function result(rows: readonly HualeiRow[], facts: Facts, tenant: HualeiTenant, 
   // The tracking number is the order's own unless it is the delivery carrier's.
   const canonical = facts.tracking && identity(facts.tracking) !== identity(facts.number)
     && identity(facts.tracking) !== facts.partner?.number ? facts.tracking : '';
+  const signedBy = stage === 'delivered' ? signer || facts.signer : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: rewritten ? 'carrier_map' : current!.stage_source! } : {}),
@@ -659,6 +672,9 @@ function result(rows: readonly HualeiRow[], facts: Facts, tenant: HualeiTenant, 
     expected_delivery: null,
     ...(facts.service ? { service_name: facts.service } : {}),
     ...(/^[A-Z]{2}$/.test(facts.destination) ? { destination_country: facts.destination } : {}),
+    ...(facts.receiver ? { receiver_name: facts.receiver } : {}),
+    ...(facts.address ? { receiver_address: facts.address } : {}),
+    ...(signedBy ? { signed_by: signedBy } : {}),
     ...(canonical ? { canonical_tracking_number: canonical } : {}),
     ...(partner ? { delivery_carrier: partner.carrier } : {}),
     ...(deliveryTrackingNumber ? { delivery_tracking_number: deliveryTrackingNumber } : {}),
@@ -686,6 +702,7 @@ function trackRow(raw: unknown, provider: string): HualeiRow {
     location: text(raw, 'track_location', provider, 200), code: text(raw, 'track_kind', provider, 64),
     // A creation time it cannot read is no evidence either way.
     written: typeof raw.track_createdate === 'string' ? clean(raw.track_createdate, 64) : '',
+    signer: hualeiSigner(raw.track_signperson),
   };
 }
 
@@ -835,6 +852,19 @@ function partnerOf(record: JsonObject, destination: string, tenant: HualeiTenant
   return named && takes(named, downstream, destination) ? { carrier: named, number: downstream } : undefined;
 }
 
+/** A text field of the parties, or nothing where it holds no letter or digit. */
+const party = (value: unknown): string => {
+  const read = typeof value === 'string' ? clean(value, 300) : '';
+  return /[\p{L}\p{N}]/u.test(read) && !/^(?:n\/?a|null|none)$/i.test(read) ? read : '';
+};
+
+/** The recipient's address with its postcode as a part of its own, unless the address holds it already. */
+function receiverAddress(record: JsonObject): string {
+  const address = party(record.consignee_address);
+  const postcode = party(record.consignee_postcode);
+  return [address, address.includes(postcode) ? '' : postcode].filter(Boolean).join(', ');
+}
+
 /** An empty optional field: absent, null or an empty string. */
 const blank = (value: unknown): boolean => value === undefined || value === null || value === '';
 
@@ -855,8 +885,9 @@ function echoesOnly(records: readonly JsonObject[], number: string): boolean {
 /**
  * The reply of `selectTrack.htm` for one number: the record whose own numbers
  * include the one asked, or null when the service says it holds no row for
- * it, or answers with a record that only echoes the number. Recipient, sender,
- * signature, fee and weight fields are never read. `page`, the tracking page for
+ * it, or answers with a record that only echoes the number. The recipient's name,
+ * address and postcode and who signed are read; sender, signature image, fee and
+ * weight fields never are. `page`, the tracking page for
  * the number, gives the rows whose wording or place GBK lost, when it shows the
  * number as one shipment.
  */
@@ -928,8 +959,9 @@ export function parseHualeiTrack(payload: unknown, raw: string, tenant: HualeiTe
   // On a tenant that names its own numbers, a tracking number of another shape is the delivery carrier's.
   const downstream = tenant.ownNumber && tracking && !own(tracking) ? tracking : '';
   const given = details.map((row) => trackRow(row, provider));
-  const rows = page !== undefined && given.some((row) => hualeiLostToGbk(row.content) || lostPlace(row.location))
-    ? restoreLostRows(given, shownRows(page, number, tenant)) : given;
+  const shown = page === undefined ? undefined : shownWaybill(page, number, tenant);
+  const rows = shown && given.some((row) => hualeiLostToGbk(row.content) || lostPlace(row.location))
+    ? restoreLostRows(given, shown.rows) : given;
   // Else the number the newest row that hands the parcel on names, the rows coming newest first.
   const handed = downstream || text(record, 'business_channeltransfercode', provider, 64) || !tenant.handOff ? ''
     : rows.map((row) => identity(tenant.handOff!(row.content) ?? '')).find((value) => value && value !== identity(number)) ?? '';
@@ -938,6 +970,7 @@ export function parseHualeiTrack(payload: unknown, raw: string, tenant: HualeiTe
     number, destination, partner: partnerOf(record, destination, tenant, onward, rows),
     tracking: downstream ? '' : tracking, ...(onward ? { downstream: onward } : {}),
     service: hualeiServiceName(text(record, 'productKindName', provider, 100)) || undefined,
+    receiver: party(record.consignee_name) || party(shown?.cells.get(RECIPIENT_COLUMN)), address: receiverAddress(record), signer: hualeiSigner(record.trackSignperson),
     ...(tenant.moving ? { status: text(record, 'businessStatusCode', provider, 16) } : {}),
   }, tenant, readAt);
 }
@@ -959,7 +992,7 @@ function pageWaybill($: CheerioAPI, block: Parameters<CheerioAPI>[0], provider: 
   }
   const cells = new Map<string, string>();
   headers.forEach((header, index) => {
-    if (header !== RECIPIENT_COLUMN) cells.set(header, clean($(values[index]).text(), 500));
+    cells.set(header, clean($(values[index]).text(), 500));
   });
   const rows = $(block).find('.difmeam table tr').toArray().map((tr) => {
     const row = $(tr).children('td').toArray().map((td) => clean($(td).text(), 500));
@@ -1013,12 +1046,12 @@ function boundWaybill(html: string, number: string, tenant: HualeiTenant): PageW
   return waybill;
 }
 
-/** The page's rows for the number, or none when it does not show the number as one shipment. */
-function shownRows(html: string, number: string, tenant: HualeiTenant): readonly HualeiRow[] {
+/** The page's waybill for the number, or none when it does not show the number as one shipment. */
+function shownWaybill(html: string, number: string, tenant: HualeiTenant): PageWaybill | undefined {
   try {
-    return boundWaybill(html, number, tenant).rows;
+    return boundWaybill(html, number, tenant);
   } catch {
-    return [];
+    return undefined;
   }
 }
 
@@ -1041,6 +1074,7 @@ export function parseHualeiPage(html: string, raw: string, tenant: HualeiTenant,
   const destination = (waybill.cells.get('目的地') ?? '').toUpperCase();
   return result(waybill.rows, {
     number, tracking: tenant.pageEcho || handed ? '' : tracking, ...(downstream ? { downstream } : {}), destination,
+    receiver: party(waybill.cells.get(RECIPIENT_COLUMN)),
     partner: unlabelledPartner([transfer, downstream], tenant) ?? copiedPartner(tracking, waybill.rows, destination, tenant)
       ?? rowPartner([downstream, transfer], waybill.rows, destination, tenant),
   }, tenant, readAt, true);

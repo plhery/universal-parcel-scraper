@@ -2,12 +2,14 @@ import { load } from 'cheerio';
 import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { hasPrivateDeliveryDetails, languageStageStatus } from '../../core/status/index.js';
+import { holdsCollectionCode, languageStageStatus } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { stages } from './status.js';
 
 export const provider = 'esm-logistica';
 
+// Who signed, after a scan's own words: "ENTREGADO, FIRMADO POR EJEMPLO". The stage is read without it.
+const SIGNER = /[\s,;:-]*\bfirmad[oa] por\b.*$/i;
 const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const datePattern = /^(\d{1,2}) ([a-z]+) (\d{4})(?:\s+(\d{1,2}):(\d{2}) (am|pm))?$/i;
 
@@ -44,15 +46,15 @@ export function parseTracking(body: string, number: string): CarrierResult {
   }
 
   const summary = clean($('.tracking-result__estado').text());
-  const stage = stages.get(summary.toLowerCase());
+  const stage = stages.get(summary.replace(SIGNER, '').toLowerCase());
   const events: CarrierEvent[] = [];
   for (const row of $('.esm-timeline-item').toArray()) {
     const description = clean($(row).find('.esm-timeline-title').text());
     const date = $(row).find('.esm-timeline-date');
     const day = date.clone().children().remove().end().text();
     const local = localTime(clean(day) + ' ' + clean(date.find('small').text()));
-    if (!local || !description || hasPrivateDeliveryDetails(description)) continue;
-    const eventStage = stages.get(description.toLowerCase());
+    if (!local || !description || holdsCollectionCode(description)) continue;
+    const eventStage = stages.get(description.replace(SIGNER, '').toLowerCase());
     events.push({
       description, local_time: local,
       ...(eventStage && { stage: eventStage, stage_source: 'carrier_map' }),
@@ -66,7 +68,7 @@ export function parseTracking(body: string, number: string): CarrierResult {
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
-    ...(summary && !hasPrivateDeliveryDetails(summary) && { last_status_text: summary }),
+    ...(summary && !holdsCollectionCode(summary) && { last_status_text: summary }),
     ...(summaryEvent && { last_update_local: summaryEvent.local_time }),
     ...(events.length ? { events } : { summary_only: true }),
   };

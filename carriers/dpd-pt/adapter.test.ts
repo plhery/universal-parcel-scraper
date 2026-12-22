@@ -129,14 +129,23 @@ describe('DPD Portugal tracking adapter', () => {
       ['743', 'PEDIDO DE ALTERAÇÃO DE MORADA', 'in_transit', 'none'],
       ['410', 'ENVIO EM ARMAZÉM', 'in_transit', 'carrier_map'],
       ['403', 'RETORNO ARMAZÉM (PÁRA AEP)', 'in_transit', 'carrier_map'],
-      ['501', 'ENDEREÇO DO DESTINATÁRIO INCOMPLETO OU ILEGÍVEL', 'failed_attempt', 'carrier_map'],
+      // With the driver's note on what the address lacks.
+      ['501', 'ENDEREÇO DO DESTINATÁRIO INCOMPLETO OU ILEGÍVEL (FALTA NR PORTA)', 'failed_attempt', 'carrier_map'],
       ['OFD', 'EM DISTRIBUIÇÃO', 'out_for_delivery', 'carrier_map'],
       ['PEC', 'ENTRADA EM ARMAZÉM', 'in_transit', 'carrier_map'],
       ['HUB', 'PASSAGEM POR HUB', 'in_transit', 'carrier_map'],
       ['HUB', 'PASSAGEM POR HUB', 'in_transit', 'carrier_map'],
       ['INB', 'ENTRADA EM ARMAZÉM', 'in_transit', 'carrier_map'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/FALTA NR PORTA|SAC|"NL"/);
+    expect(JSON.stringify(result)).not.toMatch(/SAC|"NL"/);
+  });
+
+  it("follows a failed attempt's wording with the reason in words, not with a code, a reference or the wording again", () => {
+    const attempt = (comment: string) => parseDpdPt(history(['506', '04-03-2026', '14:25', 'AUSÊNCIA DO DESTINATÁRIO', comment]), DELIVERED);
+    expect(attempt('Portaria fechada')).toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'AUSÊNCIA DO DESTINATÁRIO (Portaria fechada)' });
+    for (const comment of ['', '999', 'SAC', 'PT00001', 'REFER0000001', 'Ausência do destinatário']) {
+      expect(attempt(comment).last_status_text, comment).toBe('AUSÊNCIA DO DESTINATÁRIO');
+    }
   });
 
   it("reads the recipient's request for another address during the round as a notice, and the pickup point after it", () => {

@@ -7,7 +7,8 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar, textFromHtml } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { jAndTMiddleEastStage } from './status.js';
+import { jAndTReceiver, jAndTRecipient, jAndTShown } from '../j-and-t-au/wording.js';
+import { jAndTMiddleEastLabel, jAndTMiddleEastStage } from './status.js';
 
 export const PROVIDER = 'J&T Express Middle East';
 // A long history is a few dozen kilobytes.
@@ -48,7 +49,7 @@ function wayBack(events: CarrierEvent[]): void {
   for (let index = start; index >= 0; index--) {
     const event = events[index]!;
     events[index] = { ...event, ...(TRIP.has(event.stage ?? '') ? { stage: 'returned', stage_source: 'carrier_map' } : {}),
-      ...(event.stage === 'delivered' ? { description: 'Returned to the sender', original_description: event.description! } : {}),
+      ...(event.stage === 'delivered' ? { description: 'Returned to the sender', original_description: event.original_description ?? event.description! } : {}),
       provider_leg: 'return' };
   }
 }
@@ -87,32 +88,46 @@ function scanInstant(row: Record<string, unknown>): { iso: string; timestamp: nu
   return { iso, timestamp: parsed.toMillis() };
 }
 
+/** Who took the parcel and who it is for, as a scan names them. */
+interface People { readonly signer: string; readonly recipient: string }
+
+/** What a scan adds to its label: the round's courier and their phone, or why a delivery failed and the courier's remark. */
+function scanNote(row: Record<string, unknown>, stage: string | undefined): string {
+  const parts = stage === 'out_for_delivery' ? [clean(row.deliveryName, 80), clean(row.deliveryMobile, 30)]
+    : [clean(row.failReason, 200), clean(row.remark, 200)];
+  return [...new Set(parts.filter((part) => /[\p{L}\d]/u.test(part)))].join(', ');
+}
+
 /**
- * One scan: its instant, the label the page heads it with, its status code
- * and the scanning branch's town and province. The sentence under the label
- * (`customerTracking`) and the fields for the courier, the signer, the
- * branch's contact and the pictures are not read.
+ * One scan: its instant, the label the page heads it with, what the scan adds to it in brackets, the
+ * sentence under it (`customerTracking`) as its original wording, its status code and the scanning
+ * branch's town and province. The label stages it. The branch's contact and the pictures are not read.
  */
-function projectRow(row: Record<string, unknown>, number: string): { key: string; timestamp: number; event: CarrierEvent } {
+function projectRow(row: Record<string, unknown>, number: string): { key: string; timestamp: number; event: CarrierEvent; people: People } {
   checkIdentity(row, number);
   if (row.status !== null && row.status !== undefined && typeof row.status !== 'string') {
     throw new SchemaError(PROVIDER, 'J&T Express Middle East returned an invalid scan status');
   }
-  const description = textFromHtml(row.status, 120);
-  if (!description) throw new SchemaError(PROVIDER, 'J&T Express Middle East returned a scan without a status');
+  const label = textFromHtml(row.status, 120);
+  if (!label) throw new SchemaError(PROVIDER, 'J&T Express Middle East returned a scan without a status');
   const { iso, timestamp } = scanInstant(row);
   const raw = cleanScalar(row.statusCode, 8);
   const code = /^\d{1,4}$/.test(raw) ? raw : '';
   const location = [clean(row.scanNetworkCity, 100), clean(row.scanNetworkProvince, 100)].filter(Boolean).join(', ');
-  const staged = jAndTMiddleEastStage(description);
+  const staged = jAndTMiddleEastStage(label);
+  const note = scanNote(row, staged?.stage), sentence = clean(row.customerTracking, 1000);
+  const description = note ? `${label} (${note})` : label;
+  const shown = jAndTShown(sentence);
   const event: CarrierEvent = {
     time: iso,
     description,
+    ...(shown && shown !== description ? { original_description: shown } : {}),
     ...(location ? { location } : {}),
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([timestamp, code, description, location]), timestamp, event };
+  const people = { signer: clean(row.signer, 120) || clean(row.signName, 120) || jAndTReceiver(sentence), recipient: jAndTRecipient(sentence) };
+  return { key: JSON.stringify([timestamp, code, description, location]), timestamp, event, people };
 }
 
 /** The refusal or failure a reply that is not a success stands for. */
@@ -150,19 +165,20 @@ export function parseJAndTMiddleEast(payload: unknown, raw: string): CarrierResu
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'J&T Express Middle East returned an oversized history');
 
   const seen = new Set<string>();
-  const scans: { timestamp: number; index: number; event: CarrierEvent }[] = [];
+  const scans: { timestamp: number; index: number; event: CarrierEvent; people: People }[] = [];
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'J&T Express Middle East returned an invalid scan');
     const scan = projectRow(row, number);
     if (seen.has(scan.key)) continue;
     seen.add(scan.key);
-    scans.push({ timestamp: scan.timestamp, index: scans.length, event: scan.event });
+    scans.push({ timestamp: scan.timestamp, index: scans.length, event: scan.event, people: scan.people });
   }
   // The page tells a waybill without scans that it cannot track it. J&T lists the waybill: an
   // unknown one has its own code.
   if (!scans.length) throw new NoHistoryError(PROVIDER, 'J&T Express Middle East lists the waybill without a scan', { reason: 'listed' });
   // Newest first, as the page lists them; scans at one instant keep the reply's order.
-  const newestFirst = scans.sort((a, b) => b.timestamp - a.timestamp || a.index - b.index).map(({ event }) => event);
+  const sorted = scans.sort((a, b) => b.timestamp - a.timestamp || a.index - b.index);
+  const newestFirst = sorted.map(({ event }) => event);
   // An import's pickup comes after its clearance and transit at the gateway branch: J&T
   // collecting it for the last mile, not the sender handing it over.
   // J&T's problem parcel right after the courier's round is that round failing at the door: a failed attempt.
@@ -170,7 +186,7 @@ export function parseJAndTMiddleEast(payload: unknown, raw: string): CarrierResu
   let previous: Stage | undefined;
   for (const event of [...newestFirst].reverse()) {
     if (event.stage === 'accepted' && moved) event.stage = 'in_transit';
-    if (event.stage === 'exception' && previous === 'out_for_delivery' && normalizeStatusWording(event.description ?? '') === PROBLEM_PARCEL) {
+    if (event.stage === 'exception' && previous === 'out_for_delivery' && normalizeStatusWording(jAndTMiddleEastLabel(event.description ?? '')) === PROBLEM_PARCEL) {
       event.stage = 'failed_attempt';
     }
     if (event.stage && event.stage !== 'registered') moved = true;
@@ -182,6 +198,8 @@ export function parseJAndTMiddleEast(payload: unknown, raw: string): CarrierResu
   const staged = newestFirst.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? staged!.time as string : null;
+  const signer = stage === 'delivered' ? sorted[newestFirst.indexOf(staged!)]!.people.signer : '';
+  const recipient = sorted.map(({ people }) => people.recipient).find(Boolean);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source! } : {}),
@@ -189,6 +207,8 @@ export function parseJAndTMiddleEast(payload: unknown, raw: string): CarrierResu
     last_update: newest.time,
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

@@ -233,6 +233,12 @@ describe('Poczta Polska identity-bound scans', () => {
     expect(parsePocztaPolska(value, NUMBER)).not.toHaveProperty('pickup_point');
   });
 
+  it('gives the street and city of the office that holds the item', () => {
+    const value = payload(); value.mailInfo.events = unclaimed();
+    Object.assign(value.mailInfo.events.at(-1), { postOffice: { name: 'Example Post Office', description: { street: 'ul. Example 1', city: 'Example City', openingHours: { workingDays: {} } } } });
+    expect(parsePocztaPolska(value, NUMBER).pickup_point).toBe('Example Post Office\nul. Example 1, Example City');
+  });
+
   it('turns the trip around at a return scan, so a final delivery back at the sender reads as returned', () => {
     const value = payload();
     value.mailInfo.events = [...unclaimed(),

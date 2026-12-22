@@ -59,7 +59,7 @@ describe('ShipEntegra HTTP adapter', () => {
       ['2026-05-14T13:05:00', 'delivered', 'Package has been delivered.Signed by SAMPLE PERSON'],
       // The sentence outranks the partner's words after it.
       ['2026-05-14T08:40:00', 'out_for_delivery', 'Package is out for delivery.En Route'],
-      ['2026-05-13T17:22:00', 'failed_attempt', 'Delivery was attempted, but was unsuccessful.Delivery failed ( no answer, call )'],
+      ['2026-05-13T17:22:00', 'failed_attempt', 'Delivery was attempted, but was unsuccessful.Delivery failed ( no answer, call 000 000 0000 )'],
       ['2026-05-13T09:15:00', 'out_for_delivery', 'Package is out for delivery.En Route'],
       // The repeated sorting scan is kept once.
       ['2026-05-12T22:48:00', 'in_transit', 'Package is sorted, waiting for delivery.'],
@@ -109,9 +109,11 @@ describe('ShipEntegra HTTP adapter', () => {
     expect(parcel('US').events!.every((event) => event.time === undefined)).toBe(true);
   });
 
-  it('keeps neither a phone number, the seller’s account nor the summary’s delivery date', () => {
+  it('keeps a failed delivery’s reason and phone number, and neither the seller’s account nor the summary’s delivery date', () => {
     const result = parseShipentegra(fixture('delivered'), DELIVERED);
-    expect(JSON.stringify(result)).not.toMatch(/000 000 0000|10001|12:05|1778060700/);
+    expect(result.events!.find((event) => event.stage === 'failed_attempt')?.description)
+      .toBe('Delivery was attempted, but was unsuccessful.Delivery failed ( no answer, call 000 000 0000 )');
+    expect(JSON.stringify(result)).not.toMatch(/10001|12:05|1778060700/);
     // Widect's tracker takes the delivering carrier's number, which the reply does not name.
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(result).not.toHaveProperty('delivery_tracking_number');
@@ -168,7 +170,7 @@ describe('ShipEntegra HTTP adapter', () => {
     expect(result.events!.at(-1)).toMatchObject({ stage: 'registered' });
   });
 
-  it('keeps who signed in the wording, reads them, and takes phone numbers out', () => {
+  it('keeps who signed and phone numbers in the wording, and reads who signed', () => {
     expect(shipentegraWording('Package has been delivered.Signed by Sample Person')).toBe('Package has been delivered.Signed by Sample Person');
     expect(shipentegraWording('Package has been delivered.Delivered to Sample Person')).toBe('Package has been delivered.Delivered to Sample Person');
     expect(shipentegraSigner('Package has been delivered.Signed by Sample Person')).toBe('Sample Person');
@@ -181,7 +183,7 @@ describe('ShipEntegra HTTP adapter', () => {
       body.status_description = 'PENDING';
     }), IN_TRANSIT)).toMatchObject({ current_stage: 'registered', last_status_text: 'Synthetic note, received by Sample Person' });
     expect(shipentegraWording('Delivery was attempted, but was unsuccessful.Call +00 (0) 000 000 0000 back'))
-      .toBe('Delivery was attempted, but was unsuccessful.Call back');
+      .toBe('Delivery was attempted, but was unsuccessful.Call +00 (0) 000 000 0000 back');
     // A date and the partner's own reason stay.
     expect(shipentegraWording('Package is out for delivery.New date 2026-05-20')).toBe('Package is out for delivery.New date 2026-05-20');
     expect(shipentegraWording('Package Received at ShipEntegra Distribution Center ')).toBe('Package Received at ShipEntegra Distribution Center');

@@ -28,7 +28,7 @@ const json = (body: unknown, init: ResponseInit = {}, headers: Record<string, st
   { ...init, headers: { 'Content-Type': 'application/json', ...headers } });
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
-// A synthetic order sent from a warehouse to a pickup point, with its point and a recipient's address it must not show.
+// A synthetic order sent from a warehouse to a pickup point, with its point and the recipient's address.
 const POINT = { type: 'pickupPoint', businessName: 'Example Pharmacy', address1: 'Shop 1 Example Centre', address2: '1 Example Road',
   suburb: 'Exampleville', city: 'Example City', postalCode: '0001', country: 'ZA', province: 'Example Province',
   openingHours: 'Mon-Fri: 9am-6pm', photoUrl: 'https://files.example.com/point.jpg', shortUrlCode: 'Abcd', reference: 'pup0001' };
@@ -140,11 +140,12 @@ describe('Pargo replies', () => {
     ]);
     expect(events[0]).toEqual({ time: '2026-07-17T20:35:56Z', description: 'Parcel delivered', provider_code: '1.40.4.400',
       stage: 'delivered', stage_source: 'carrier_map' });
-    // The shop's support contacts, its order reference, the courier and the recipient's address stay behind.
+    expect(result.receiver_address).toBeUndefined();
+    // The shop's support contacts, its order reference and the courier stay behind.
     expect(JSON.stringify(result)).not.toMatch(/example\.com|0000000000|WO25305|DPD|residential|W2D/);
   });
 
-  it('names the pickup point an order waits at and was collected from, never the recipient’s address', () => {
+  it('names the pickup point an order waits at and was collected from, and the recipient’s address', () => {
     const waiting = parsePargo(toPoint(), NUMBER);
     const point = 'Example Pharmacy\nShop 1 Example Centre\n1 Example Road\nExampleville\nExample City 0001';
     expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: point,
@@ -157,7 +158,13 @@ describe('Pargo replies', () => {
     const collected = parsePargo(toPoint(scan('1.20.4.500', '2026-07-18T10:00:00+00:00', 5, 'Parcel collected')), NUMBER);
     expect(collected).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-07-18T10:00:00Z', pickup_point: point });
     expect(collected.events!.slice(0, 2).map((event) => event.location)).toEqual(['Example Pharmacy, Example City', 'Example Pharmacy, Example City']);
-    for (const result of [waiting, collected]) expect(JSON.stringify(result)).not.toMatch(/Recipient|0002|Mon-Fri|files\.example|pup0001/);
+    for (const result of [waiting, collected]) {
+      expect(result.receiver_address).toBe('1 Recipient Street\nRecipientville\nExample City 0002');
+      expect(JSON.stringify(result)).not.toMatch(/Mon-Fri|files\.example|pup0001/);
+    }
+    expect(parsePargo(edit({ addresses: [HOME] }), NUMBER).receiver_address).toBe('1 Recipient Street\nRecipientville\nExample City 0002');
+    // On a customer's return it is where the parcel comes from.
+    expect(parsePargo(edit({ addresses: [HOME] }, undefined, { orderType: 'P2W_RETURN' }), NUMBER).receiver_address).toBeUndefined();
 
     // Not collected, it goes back: no point is named.
     const back = parsePargo(toPoint(scan('1.20.4.10010', '2026-07-25T10:00:00+00:00', 5, 'Parcel not collected')), NUMBER);

@@ -4,9 +4,9 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { countryCode, isoTime } from '../../core/time/index.js';
-import { clean, cleanScalar } from '../../core/transport/index.js';
+import { cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { RTB56_MAX_BYTES, rtb56Clock, rtb56Entry, rtb56Text, rtb56Wording } from './rtb56.js';
+import { RTB56_MAX_BYTES, rtb56Clock, rtb56Entry, rtb56SignedBy, rtb56Text, rtb56Wording } from './rtb56.js';
 import { yypostStage } from './status.js';
 
 export const PROVIDER = 'YYpost';
@@ -41,7 +41,8 @@ export function normalizeYypostNumber(raw: string): string {
  * tracker does not know gets `success` 0 and its "No query to track
  * information" message. Only the entry whose `server_hawbcode` is the whole
  * number asked is read; the merchant's order reference and the proof of
- * delivery never are. `signatory_name` gives who took a delivered parcel.
+ * delivery never are. `signatory_name`, or the delivery's own words, give who
+ * took a delivered parcel.
  */
 export function parseYypost(payload: unknown, raw: string): CarrierResult {
   const number = normalizeYypostNumber(raw);
@@ -58,15 +59,15 @@ export function parseYypost(payload: unknown, raw: string): CarrierResult {
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'YYpost returned an invalid scan');
     const { local } = rtb56Clock(row, PROVIDER);
-    const { description, location } = rtb56Wording(row, PROVIDER);
+    const { description, location, bare } = rtb56Wording(row, PROVIDER);
     // A row without wording says nothing.
     if (!description) continue;
-    const key = JSON.stringify([local, location, description]);
+    const key = JSON.stringify([local, bare.location, bare.description]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const staged = yypostStage(description);
+    const staged = yypostStage(bare.description);
     // A row without a code of YYpost's or a place is the onward network's, on that network's clock.
-    const relayed = onwardClock && !cleanScalar(row.track_code, 40) && !location ? isoTime(local, onwardClock) : null;
+    const relayed = onwardClock && !cleanScalar(row.track_code, 40) && !bare.location ? isoTime(local, onwardClock) : null;
     events.push({
       ...(relayed ? { time: relayed.iso } : { local_time: local }),
       ...(location ? { location } : {}),
@@ -89,7 +90,6 @@ export function parseYypost(payload: unknown, raw: string): CarrierResult {
   const staged = events.find((event) => event.stage && event.stage !== 'registered') ?? events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
   const country = countryCode(rtb56Text(item, 'destination_country', PROVIDER, 8));
-  const signatory = stage === 'delivered' ? clean(item.signatory_name, 120) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),
@@ -98,7 +98,7 @@ export function parseYypost(payload: unknown, raw: string): CarrierResult {
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
-    ...(signatory ? { signed_by: signatory } : {}),
+    ...rtb56SignedBy(item, events, stage),
     // The number of the network that carries the parcel on; the hand-off decides who that is.
     ...(onward ? { delivery_tracking_number: onward } : {}),
     events: events.slice(0, MAX_EVENTS),

@@ -43,7 +43,7 @@ describe('Meso-global tracking adapter', () => {
     expect(adapter(environment(fetcher))).toMatchObject({ id: 'meso-global', recordsSteps: true, steps: ['direct', 'retry'] });
   });
 
-  it('reads the rows on Beijing time in English with the stages its map gives, without the parties', () => {
+  it('reads the rows on Beijing time in English with the stages its map gives, and the recipient, without the shipper', () => {
     const result = parseMesoGlobalTrack(fixture('track'), NUMBER, READ_AT)!;
     expect(result).toMatchObject({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
@@ -60,8 +60,9 @@ describe('Meso-global tracking adapter', () => {
       { time: '2026-03-01T06:43:00+08:00', description: 'Shipment information received', stage: 'registered' },
     ]);
     expect(result.delivery_carrier).toBeUndefined();
+    expect(result).toMatchObject({ receiver_name: 'Synthetic Recipient', receiver_address: '1 Example Street, 00000' });
     const text = JSON.stringify(result);
-    for (const value of ['Synthetic Recipient', 'Example Street', 'MG-TEST-001', 'MGTEST0000000000001']) expect(text, value).not.toContain(value);
+    for (const value of ['MG-TEST-001', 'MGTEST0000000000001']) expect(text, value).not.toContain(value);
   });
 
   it('counts DHL’s row written again with another tracking link once, as its first record', () => {

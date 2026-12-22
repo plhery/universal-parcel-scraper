@@ -49,3 +49,10 @@ it('requires the requested guide in the shipment and all of its scans', () => {
   response.data_track[0].tagid = Number(delivered);
   expect(() => parseTracking(JSON.stringify(response), returned, 200)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
 });
+
+it('keeps a scan that names who signed and leaves out one that holds a PIN', () => {
+  const worded = (words: string) => parseTracking(fixture('delivered').replace('ENTREGA SIN IMAGEN', words), delivered, 200);
+  expect(worded('ENTREGA SIN IMAGEN, FIRMADO POR PERSONA EJEMPLO').events?.[0])
+    .toMatchObject({ description: 'ENTREGA SIN IMAGEN, FIRMADO POR PERSONA EJEMPLO', stage: 'delivered' });
+  expect(JSON.stringify(worded('ENTREGA SIN IMAGEN, PIN 1234'))).not.toContain('1234');
+});

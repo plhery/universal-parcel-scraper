@@ -1,13 +1,16 @@
 import { DateTime } from 'luxon';
 import { IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { hasPrivateDeliveryDetails, languageStageStatus, type Stage } from '../../core/status/index.js';
+import { holdsCollectionCode, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { blueDartHandoff, stages } from './status.js';
 
 export const provider = 'sfl-worldwide';
 type Movement = CarrierEvent & { description: string; stage: Stage };
+
+// Who signed, after a scan's own words: "Delivered, signed by Sample Person". The stage is read without it.
+const SIGNER = /[\s,;:–-]*\bsigned (?:for )?by\b.*$/i;
 
 function reference(value: unknown): string {
   if (typeof value === 'number' && Number.isSafeInteger(value)) return String(value);
@@ -18,7 +21,7 @@ function movement(value: unknown): { event: Movement; sortTime: number } | undef
   if (!isRecord(value) || typeof value.Comments !== 'string' || typeof value.ActualDate !== 'string') return;
   const raw = clean(value.Comments);
   const description = /^Shipment has been connected via Blue Dart(?: under AWB\b|$)/i.test(raw) ? blueDartHandoff : raw;
-  const stage = stages.get(description);
+  const stage = holdsCollectionCode(description) ? undefined : stages.get(description.replace(SIGNER, ''));
   if (!stage || !/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}.*)?$/.test(value.ActualDate)
     || value.ActualDate.startsWith('0001-')) return;
   const clock = DateTime.fromISO(value.ActualDate, { zone: 'UTC', setZone: true });
@@ -57,9 +60,9 @@ export function parseTracking(response: unknown, number: string): CarrierResult 
     return event ? [event] : [];
   }).sort((a, b) => b.sortTime - a.sortTime).map(update => update.event);
   const raw = typeof shipment.transactionstatus === 'string' ? clean(shipment.transactionstatus) : '';
-  const summary = hasPrivateDeliveryDetails(raw) ? '' : raw;
+  const summary = holdsCollectionCode(raw) ? '' : raw;
   const latest = summary ? updates.find(event => event.description === summary) : updates[0];
-  const stage = summary ? stages.get(summary) : latest?.stage;
+  const stage = summary ? stages.get(summary.replace(SIGNER, '')) : latest?.stage;
   const statusText = summary || latest?.description;
   if (!statusText) {
     throw new IndeterminateError(provider, 'SFL Worldwide listed the shipment without a public status', { reason: 'listed' });

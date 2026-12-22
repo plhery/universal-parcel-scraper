@@ -80,7 +80,7 @@ describe.each(NETWORKS)('$provider tracking links with the sender’s account', 
     const result = await carrier(network, fetcher).track({ number: NUMBER, trackingUrl: composite });
     expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([accountLookup]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered',
-      delivered_at: '2026-04-07T19:17:00.977Z' });
+      delivered_at: '2026-04-07T19:17:00.977Z', signed_by: 'Signer' });
     expect(result.events!.map((event) => [event.time, event.provider_code ?? null, event.stage ?? null, event.description])).toEqual([
       ['2026-04-07T19:17:00.977Z', 'D', 'delivered', 'Delivered'],
       ['2026-04-07T18:35:17.183Z', 'ONBD', 'out_for_delivery', 'Out for Delivery'],
@@ -88,7 +88,7 @@ describe.each(NETWORKS)('$provider tracking links with the sender’s account', 
       ['2026-04-06T04:09:16Z', null, 'registered', 'Label Created'],
       ['2026-04-06T03:16:59Z', 'P', 'accepted', 'Picked Up'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Signer|example\.invalid/);
+    expect(JSON.stringify(result)).not.toMatch(/example\.invalid/);
     // The servlet's link is asked the same way.
     await expect(carrier(network, vi.fn<typeof fetch>().mockResolvedValue(reply(body))).track({ number: NUMBER, trackingUrl: servlet }))
       .resolves.toMatchObject({ current_stage: 'delivered' });

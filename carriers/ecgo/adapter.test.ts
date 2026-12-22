@@ -38,7 +38,7 @@ describe('ECGO Logistics tracking lookup', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'ecgo', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads the platform\'s record newest first on wall clocks, with the line and the destination, without the contact', () => {
+  it('reads the platform\'s record newest first on wall clocks, with the line, the destination and the contact', () => {
     const result = parseEcgo(fixture('record.xml'), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language',
       last_status_text: 'Delivered, Front Door/Porch', last_update: null, last_update_local: '2026-07-08T16:12:00', expected_delivery: null,
@@ -50,12 +50,12 @@ describe('ECGO Logistics tracking lookup', () => {
       ['2026-07-08T07:55:00', 'Out for Delivery', 'DALLAS TX', 'out_for_delivery'],
       ['2026-07-07T22:30:00', 'Departed USPS Regional Facility', 'COPPELL TX', 'in_transit'],
       ['2026-07-06T05:10:00', 'USPS in possession of item', 'LOS ANGELES CA', null],
-      ['2026-07-05T13:00:00', '清关完成，已转USPS派送', 'LOS ANGELES', 'in_transit'],
+      ['2026-07-05T13:00:00', '清关完成，已转USPS派送，业务员：赵六', 'LOS ANGELES', 'in_transit'],
       ['2026-07-02T00:45:00', '航班已起飞', '深圳', null],
       ['2026-07-01T17:30:00', '已出仓', '深圳', null],
       ['2026-07-01T09:02:44', '已入库', '深圳', 'accepted'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(new RegExp(`赵六|REF-0000|1\\.050|${PARTNER}`));
+    expect(JSON.stringify(result)).not.toMatch(new RegExp(`REF-0000|1\\.050|${PARTNER}`));
   });
 
   it('keeps the stage of the newest row the shared rules read under rows they do not', () => {

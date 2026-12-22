@@ -25,7 +25,7 @@ is needed.
   (`飞行到达；Flight arrived`). The English half is shown and staged; a Chinese row alone is shown
   in English. These rows are on the platform's Beijing clock.
 - The rows the tracker copies from USPS are in English alone and keep the facility's wall clock,
-  one at midnight its day alone. Places lose their ZIP code.
+  one at midnight its day alone.
 - Royal Mail's copies are in English alone too, but on the platform's clock: each was written
   within the hour after its clock read on Beijing's, while a USPS copy was written thirteen hours or
   more after it and a UK wall clock would be written seven hours or more after it. A copy written

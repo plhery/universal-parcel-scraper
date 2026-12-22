@@ -153,7 +153,11 @@ usual name, street, postcode, city and country layout. A scan names it as the
 pickup point, or as the delivery point together with how the parcel is
 collected or the relay's own reference ("Point de proximité"); a delivery point
 alone can be the recipient's home. A post office comes as its name alone. A
-delivered parcel has none, collected there or not.
+delivered parcel has none, collected there or not. A delivery point no scan says
+how to collect from is the recipient's address (`receiver_address`).
+
+Chronopost's comment on a scan (`Commentaire`) and the reason of a return (`Motif`) follow its label
+in brackets, in French whatever the reader's language. The label alone gives the stage.
 
 A checked `GEO/` parcel reference with an explicit German or Portuguese delivery
 country proposes DPD Germany or DPD Portugal: Chronopost's European service runs
@@ -168,10 +172,8 @@ identities remain separate.
 
 ## Limitations
 
-Only the public page estimates delivery, and only while the parcel is on its way. Recipient addresses, delivery-point contact
-details and free-form supplementary comments are discarded; only the delivery
-country's code and a pickup point's name and address are read from the address
-fields.
+Only the public page estimates delivery, and only while the parcel is on its way. The contact block an
+office label can carry after a shop's town is discarded. No scan names who signed.
 
 ## Testing
 

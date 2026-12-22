@@ -37,9 +37,10 @@ Recognition makes the same request.
 - For an order sent from a warehouse to a point, the point's name and address are the pickup point
   once the parcel waits there or was collected, and its name and town become the place of those
   scans. Other flows leave the point out.
-- For an order from a shop's warehouse, the shop is the sender.
-- The recipient's address, the shop's support contacts and order reference, the courier, the
-  point's opening hours and photo, and the progress steps stay behind.
+- For an order from a shop's warehouse, the shop is the sender and the home address is the
+  recipient's. On a return the home address is the sender's, so it stays behind.
+- The shop's support contacts and order reference, the courier, the point's opening hours and
+  photo, and the progress steps stay behind.
 - Detection suggests Pargo for `PAR` and ten digits. Shop waybills have no shape of their own,
   except `B2C` and eight digits, which its tracker answered for a shop's warehouse-to-point order
   that DPD South Africa carried. That layout stays a low suggestion, asked only for South Africa.

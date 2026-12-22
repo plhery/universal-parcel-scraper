@@ -68,13 +68,13 @@
       "provider_code",
       "recipient_address",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "postcodes"
     ],
     "discarded": [
       "progress_rail",
       "service_name",
-      "sender_town",
-      "postcodes"
+      "sender_town"
     ],
     "unavailable": [
       "offset_timestamps"

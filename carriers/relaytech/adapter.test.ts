@@ -50,10 +50,10 @@ describe('Relay HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps a delivery without the address, the safe place, the courier’s notes, the photo or the repeated scan', () => {
+  it('keeps a delivery with the courier’s notes, without the safe place, the coordinates, the photo or the repeated scan', () => {
     const result = normalizeCarrierResult(parseRelaytech(fixture('delivered'), DELIVERED));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: '2026-03-31T13:42:10+01:00', expected_delivery: null,
+      last_status_text: 'Delivered (Left with neighbour at number 3)', last_update: '2026-03-31T13:42:10+01:00', expected_delivery: null,
       delivered_at: '2026-03-31T13:42:10+01:00' });
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage])).toEqual([
       ['2026-03-31T13:42:10+01:00', 'delivered', 'delivered'],
@@ -69,9 +69,15 @@ describe('Relay HTTP adapter', () => {
     expect(result).not.toHaveProperty('expected_delivery_from');
     expect(result.receiver_address).toBe('1 Example Street, Flat 2\nSampletown ZZ1 1ZZ');
     expect(result).not.toHaveProperty('signed_by');
+    // The courier's notes follow the scans' words.
+    expect(result.last_status_text).toBe('Delivered (Left with neighbour at number 3)');
+    expect(result.events!.find((event) => event.stage === 'failed_attempt')?.description).toBe('Delivery attempted (Nobody at Flat 2, card left with Sam)');
     const kept = JSON.stringify(result);
-    for (const value of ['Exampleshire', 'card left', 'neighbour', 'example.invalid', 'Example Shop', 'Drop-off', '51.5']) {
+    for (const value of ['Exampleshire', '0000"', 'door_number', 'example.invalid', 'Example Shop', 'Drop-off', '51.5']) {
       expect(kept, value).not.toContain(value);
+    }
+    for (const note of [null, '', '-', 'Delivered']) {
+      expect(parseRelaytech(changed('delivered', (shipment) => { shipment.events.at(-1)!.courier_note = note; }), DELIVERED).last_status_text).toBe('Delivered');
     }
   });
 

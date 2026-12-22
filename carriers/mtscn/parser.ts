@@ -9,7 +9,7 @@ export const MTSCN_ORIGIN = 'http://182.254.194.208:8082';
 // The script's wordings, longest first, so that a short one never cuts a longer one short.
 const WORDINGS = statuses.entries.map((entry) => entry.wording).sort((a, b) => b.length - a.length);
 // A destination row ends with the recipient's town, a comma and the postcode.
-const POSTCODE_TAIL = /\s*,[^,]*\d[^,]*$/;
+const POSTCODE_TAIL = /\s*,\s*([^,]*\d[^,]*?)\s*$/;
 // "ShenZhen,", "Hong Kong, ", "US,": the place a row starts with, and its comma.
 const PLACE_HEAD = /^(\p{Lu}{2}|\p{Lu}\p{L}*(?: \p{Lu}\p{L}*)*)\s*,\s*$/u;
 // Before a wording the script did not have, only a country code is taken for a place.
@@ -22,8 +22,8 @@ const AREA = /^\p{Lu}[\p{L}\p{N} .'-]*$/u;
  * destination row adds the recipient's town or region after the wording, then
  * the postcode: `US,Arrive at the sorting and distribution center Town,00000`.
  * The wording stays as the script writes it; the place is the town or region,
- * then the row's own place. The postcode is never kept, and text around a
- * wording that is not a place leaves the row whole.
+ * then the postcode, then the row's own place, and text around a wording that
+ * is not a place leaves the row whole.
  */
 export function splitMtscnRow(content: string, location: string): { content: string; location: string } {
   const text = content.trim();
@@ -32,15 +32,18 @@ export function splitMtscnRow(content: string, location: string): { content: str
     const at = lower.indexOf(wording.toLowerCase());
     if (at < 0) continue;
     const head = at ? PLACE_HEAD.exec(text.slice(0, at))?.[1] : '';
-    const tail = text.slice(at + wording.length).replace(POSTCODE_TAIL, '').trim();
+    const after = text.slice(at + wording.length);
+    const postcode = POSTCODE_TAIL.exec(after)?.[1];
+    const tail = after.replace(POSTCODE_TAIL, '').trim();
     if (head === undefined || (tail && !AREA.test(tail))) break;
-    const place = [tail, head].filter(Boolean).join(', ');
+    const place = [tail, postcode, head].filter(Boolean).join(', ');
     return { content: text.slice(at, at + wording.length), location: place || location };
   }
-  // A wording the script did not have yet: its country, if it starts with one, and no postcode.
+  // A wording the script did not have yet: its postcode, and its country if it starts with one.
+  const postcode = POSTCODE_TAIL.exec(text)?.[1];
   const rest = text.replace(POSTCODE_TAIL, '');
   const head = COUNTRY_HEAD.exec(rest);
-  return head ? { content: rest.slice(head[0].length), location: head[1]! } : { content: rest, location };
+  return { content: head ? rest.slice(head[0].length) : rest, location: [head ? '' : location, postcode, head?.[1]].filter(Boolean).join(', ') };
 }
 
 // The script, its delivery included, is written when the order is created. The page shows no

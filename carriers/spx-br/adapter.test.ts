@@ -50,7 +50,7 @@ describe('SPX Express Brazil HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the scans of a delivery once, as instants, with the recipient and who received it, without the seller’s town', () => {
+  it('keeps the scans of a delivery once, as instants, with their places, the recipient and who received it', () => {
     const result = parseSpxBr(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Pedido entregue', last_update: '2026-05-19T12:53:20Z', delivered_at: '2026-05-19T12:53:20Z',
@@ -67,8 +67,7 @@ describe('SPX Express Brazil HTTP adapter', () => {
       ['2026-05-17T16:46:40Z', 'F510', 'in_transit', 'Vila Amostra - SP'],
       ['2026-05-17T14:00:00Z', 'F450', 'in_transit', 'Cidade Exemplo - SP'],
       ['2026-05-17T03:26:40Z', 'F440', 'in_transit', 'Cidade Exemplo - SP'],
-      // The pickup names the seller's town, which is not kept.
-      ['2026-05-17T01:06:40Z', 'F100', 'accepted', null],
+      ['2026-05-17T01:06:40Z', 'F100', 'accepted', 'Bairro do Vendedor - SP'],
       // A pickup that collected nothing, which the page hides; its bookkeeping stays out.
       ['2026-05-16T22:20:00Z', 'F001', 'registered', null],
       ['2026-05-16T14:00:00Z', 'F000', 'registered', null],
@@ -76,9 +75,29 @@ describe('SPX Express Brazil HTTP adapter', () => {
     expect(result.events![7]).toMatchObject({ point: { latitude: -23.5, longitude: -46.6 },
       description: 'Seu pedido chegou ao centro logístico' });
     expect(result.events![3]).not.toHaveProperty('point');
+    // The coordinates of a pickup are the seller's.
+    expect(result.events![8]).not.toHaveProperty('point');
+    // The buyer's line names who received the parcel, which the page's own does not.
+    expect(result.events![0]).toMatchObject({ description: 'Pedido entregue', original_description: 'Pedido entregue. Recebido por: Pessoa Exemplo' });
     expect(result.events!.every((event) => !('local_time' in event))).toBe(true);
-    const rest = { ...result, receiver_name: undefined, signed_by: undefined };
-    expect(JSON.stringify(rest)).not.toMatch(/Pessoa Exemplo|Recebido|Vendedor|Rua |Avenida|R101|1000000000000000001/);
+    expect(JSON.stringify(result)).not.toMatch(/Rua |Avenida|R101|1000000000000000001/);
+  });
+
+  it('places a delivery where the reply says, and adds the reason a round failed', () => {
+    const result = parseSpxBr(changed('delivered', (tracking) => {
+      Object.assign(tracking.records[0]!, { tracking_code: 'F650', description: 'Houve um imprevisto durante a entrega do seu pedido',
+        reason_code: 'R000', reason_desc: 'Destinatário ausente', buyer_description: '' });
+      Object.assign(tracking.records[1]!.current_location as Row, { location_name: 'Porto Modelo - RJ', lat: '-22.8', lng: '-43.2' });
+    }), DELIVERED);
+    expect(result.events!.slice(0, 2)).toMatchObject([
+      { description: 'Houve um imprevisto durante a entrega do seu pedido. Motivo: Destinatário ausente', stage: 'failed_attempt' },
+      { location: 'Porto Modelo - RJ', stage: 'out_for_delivery' },
+    ]);
+    expect(result.events![1]).not.toHaveProperty('point');
+    // A line that gives the reason itself does not repeat it.
+    expect(parseSpxBr(changed('delivered', (tracking) => {
+      Object.assign(tracking.records[0]!, { tracking_code: 'F653', description: 'Insucesso na entrega por endereço incorreto.', reason_desc: 'Endereço incorreto' });
+    }), DELIVERED).events![0]!.description).toBe('Insucesso na entrega por endereço incorreto.');
   });
 
   it('files a parcel from abroad under customs, newest scan first by its clock', () => {
@@ -99,7 +118,7 @@ describe('SPX Express Brazil HTTP adapter', () => {
       ['F300', 'in_transit', 'Aeroporto Amostra'],
       ['F299', 'in_transit', 'Origem'],
       ['F200', 'in_transit', 'Origem'],
-      ['F099', 'accepted', null],
+      ['F099', 'accepted', 'Cidade do Vendedor'],
       ['F000', 'registered', null],
     ]);
     expect(result.events![4]!.description).toBe('Pedido em inspeção na alfândega de importação: RFB - Descrição insuficiente/incompleta');
@@ -239,15 +258,17 @@ describe('SPX Express Brazil HTTP adapter', () => {
     const waiting = { stage: 'ready_for_pickup', description: 'Pedido deve ser retirado na agência', location: 'Cidade Exemplo - SP', providerCode: 'F601' };
     expect(policy?.matches?.(waiting, { ...waiting, description: 'Pedido deve ser retirado na agência: Cidade Exemplo - SP', location: '' })).toBe(true);
 
-    // A posting names the town of its drop-off point, the seller's town: it leaves the wording and is no place.
+    // A posting names the town of its drop-off point, its place.
     const posted = parseSpxBr(changed('delivered', (tracking) => {
       tracking.records = tracking.records.filter((record) => record.tracking_code !== 'F001');
       Object.assign(tracking.records.find((record) => record.tracking_code === 'F000')!, { tracking_code: 'F098', description: 'Pedido postado Cidade Exemplo - SP' });
     }), DELIVERED).events!.find((event) => event.provider_code === 'F098')!;
-    expect(posted).toMatchObject({ description: 'Pedido postado', stage: 'accepted', stage_source: 'carrier_map' });
-    expect(posted.location).toBeUndefined();
-    const posting = { stage: 'accepted', description: 'Pedido postado', location: '', providerCode: 'F098' };
-    expect(policy?.matches?.(posting, { ...posting, description: 'Pedido postado Cidade Exemplo - SP' })).toBe(true);
+    expect(posted).toMatchObject({ description: 'Pedido postado', location: 'Cidade Exemplo - SP', stage: 'accepted', stage_source: 'carrier_map' });
+    const posting = { stage: 'accepted', description: 'Pedido postado', location: 'Cidade Exemplo - SP', providerCode: 'F098' };
+    expect(policy?.matches?.(posting, { ...posting, description: 'Pedido postado Cidade Exemplo - SP', location: '' })).toBe(true);
+    // One stored without its town.
+    expect(policy?.matches?.(posting, { ...posting, location: '' })).toBe(true);
+    expect(policy?.matches?.(posting, { ...posting, location: 'Vila Amostra - SP' })).toBe(false);
     expect(policy?.matches?.(posting, { ...posting, description: 'Pedido postado Cidade Exemplo - SP', providerCode: 'F100' })).toBe(false);
     // A delivery stored without who received it.
     const delivery = { stage: 'delivered', description: 'Seu pacote foi entregue a [Pessoa Exemplo]', location: '', providerCode: 'Delivered' };
@@ -380,7 +401,7 @@ describe('SPX Express Brazil HTTP adapter', () => {
     }
   });
 
-  it('reads a drop-off point without its keeper\'s name, and an unloading its hub has not yet scanned at that hub', () => {
+  it('reads a drop-off point with its name, and an unloading its hub has not yet scanned at that hub', () => {
     const fleet = fixture('fleet-delivered') as unknown as { data: { tracking_list: Record<string, unknown>[] } };
     fleet.data.tracking_list = [
       { timestamp: 1_779_000_000, status: 'DOP_Received', message: '[Nome Sintético] Seu pacote foi recebido pelo ponto de coleta' },
@@ -394,9 +415,8 @@ describe('SPX Express Brazil HTTP adapter', () => {
       ['LMHub_Received', 'in_transit', 'Porto Modelo, RJ', 'Seu pacote foi recebido pelo centro de distribuição'],
       ['SOC_LHUnloading', 'in_transit', 'Cidade Exemplo, SP', 'Unloading'],
       ['FMHub_Pickup_Onhold', 'accepted', null, 'Coleta do pacote em espera. Motivo:[Baú com capacidade atingida]'],
-      ['DOP_Received', 'accepted', null, 'Seu pacote foi recebido pelo ponto de coleta'],
+      ['DOP_Received', 'accepted', null, '[Nome Sintético] Seu pacote foi recebido pelo ponto de coleta'],
     ]);
-    expect(JSON.stringify(result)).not.toContain('Nome Sintético');
     // A day after the unloading, the hub's scan is another arrival.
     fleet.data.tracking_list = [fleet.data.tracking_list[2]!,
       { timestamp: 1_779_090_000 + 86_401, status: 'SOC_Received', message: '[SoC_SP_Cidade Exemplo] Seu pacote foi recebido pelo centro de triagem' }];

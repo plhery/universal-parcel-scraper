@@ -1,16 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../app.js';
 import { adapter, JdLogisticsTracker } from './adapter.js';
-import { jdDomesticBrowser, jdDomesticWording, jdRoute, JD_DOMESTIC_PROXY, JD_DOMESTIC_TRACK, JD_DOMESTIC_TRACK_NEW, JD_PHONE_REST_MS, parseJdDomestic } from './domestic.js';
+import { jdDomesticBrowser, jdRoute, JD_DOMESTIC_PROXY, JD_DOMESTIC_TRACK, JD_DOMESTIC_TRACK_NEW, JD_PHONE_REST_MS, parseJdDomestic } from './domestic.js';
 import { TrawlClient } from '../../core/transport/index.js';
 import { keepAdapterHolds, resetAdapterHolds, serviceTag, type AdapterHold } from '../../core/runner/holds.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import statuses from './statuses.json' with { type: 'json' };
+import { jdDomesticNames, jdDomesticShown, jdDomesticWording } from './wording.js';
 
 const NUMBER = 'JDJ146283975062', OTHER = 'JDJ257394086173', UNSEEN = 'JDQ146283975062';
-const history = (number = NUMBER) => ({ code: 1, obj: [{ rawWaybillCode: number, exists: true, receiverName: 'PRIVATE',
+const history = (number = NUMBER) => ({ code: 1, obj: [{ rawWaybillCode: number, exists: true, receiverName: '示例收件人',
   traceAllVoList: [{ categoryName: 'Delivered', traceVoList: [
-    { operateMessage: '已签收，签收人：PRIVATE', createTime: '2026-04-03 12:30:00', trackDay: '1999-01-01', trackTime: '01:00', state: '9' },
+    { operateMessage: '已签收，签收人：示例', createTime: '2026-04-03 12:30:00', trackDay: '1999-01-01', trackTime: '01:00', state: '9' },
     { operateMessage: 'In transit', trackDay: '2026-04-02', trackTime: '10:20', attachment: 'PRIVATE' },
   ] }] }] });
 const empty = () => new Response(JSON.stringify({ code: 1, data: [] }));
@@ -24,10 +25,11 @@ function client(body: unknown = history(), extra = {}) {
 }
 
 describe('JD domestic history', () => {
-  it('binds the whole shipment, retains clocks and removes contact/recipient fields', () => {
+  it('binds the whole shipment, retains clocks and keeps the recipient and who signed', () => {
     const result = parseJdDomestic(history(), NUMBER);
     expect(result.events).toHaveLength(2);
-    expect(result.events?.[0]).toMatchObject({ description: '已签收', local_time: '2026-04-03T12:30:00', provider_code: '9' });
+    expect(result.events?.[0]).toMatchObject({ description: '已签收，签收人：示例', local_time: '2026-04-03T12:30:00', provider_code: '9' });
+    expect(result).toMatchObject({ receiver_name: '示例收件人', signed_by: '示例' });
     expect(result.events?.[1]).toMatchObject({ description: 'In transit', local_time: '2026-04-02T10:20:00' });
     expect(result.last_update).toBeNull(); expect(result.last_update_local).toBe('2026-04-03T12:30:00');
     expect(JSON.stringify(result)).not.toContain('PRIVATE');
@@ -45,27 +47,26 @@ describe('JD domestic history', () => {
 
   it('does not turn an older courier-first row into the group\'s current delivered status', () => {
     const data = history();
-    data.obj[0]!.traceAllVoList[0]!.traceVoList[1]!.operateMessage = '配送员PRIVATE正在为您派送，联系电话PRIVATE';
+    data.obj[0]!.traceAllVoList[0]!.traceVoList[1]!.operateMessage = '配送员示例正在为您派送，联系电话10000000000';
     const event = parseJdDomestic(data, NUMBER).events![1]!;
-    expect(event.description).toBe('正在为您派送'); expect(event.stage).not.toBe('delivered');
-    expect(JSON.stringify(event)).not.toContain('PRIVATE');
+    expect(event.description).toBe('配送员示例正在为您派送，联系电话10000000000'); expect(event.stage).not.toBe('delivered');
   });
 
-  it('stages Chinese scans by their state, the newest one setting the status, and drops a station phone', () => {
+  it('stages Chinese scans by their state, the newest one setting the status, with the courier and a station\'s phone', () => {
     const data = history();
     data.obj[0]!.traceAllVoList[0]!.traceVoList = [
       { operateMessage: '您的快件已送达，请开箱验视', trackDay: '2026-04-03', trackTime: '14:25', state: '10034' },
       { operateMessage: '您的快件正在派送中，请当面签收', trackDay: '2026-04-03', trackTime: '08:15', state: '11000' },
-      { operateMessage: '您的快件已到达【示例站】，电话：PRIVATE', trackDay: '2026-04-03', trackTime: '06:47', state: '200000' },
+      { operateMessage: '您的快件已到达【示例站】，电话：10000000000', trackDay: '2026-04-03', trackTime: '06:47', state: '200000' },
       { operateMessage: '京东快件已取件', trackDay: '2026-04-01', trackTime: '10:05', state: 200001 },
-      { operateMessage: '您的快件将由京东小哥PRIVATE揽收', trackDay: '2026-04-01', trackTime: '06:05', state: '200034' },
+      { operateMessage: '您的快件将由京东小哥示例揽收', trackDay: '2026-04-01', trackTime: '06:05', state: '200034' },
     ] as never;
     const result = parseJdDomestic(data, NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map' });
     expect(result.events?.map(event => [event.provider_code, event.stage])).toEqual([
       ['10034', 'delivered'], ['11000', 'out_for_delivery'], ['200000', 'in_transit'], ['200001', 'accepted'], ['200034', 'registered']]);
-    expect(result.events?.[2]?.description).toBe('您的快件已到达【示例站】');
-    expect(JSON.stringify(result)).not.toContain('PRIVATE');
+    expect(result.events?.[2]?.description).toBe('您的快件已到达【示例站】，电话：10000000000');
+    expect(result.events?.[4]?.description).toBe('您的快件将由京东小哥示例揽收');
     for (const entry of statuses.entries) {
       if (/^\d+$/.test(entry.code ?? '') && entry.code!.length > 4) {
         expect(statusMapAnswer({ carrier: 'jd-logistics', providerCode: entry.code, description: '已到达' })).toEqual({ kind: 'mapped', stage: entry.stage });
@@ -79,7 +80,36 @@ describe('JD domestic history', () => {
     }
   });
 
-  it('keeps the status phrase of a scan that names a courier or the recipient, and no name, phone or place', () => {
+  it('shows a sentence with the courier, the place and the agreed time, without the sender\'s address and JD\'s courtesies', () => {
+    const NAME = '张三', PHONE = '10000000000', ADDRESS = '示例市示例路1号';
+    for (const [raw, shown] of [
+      [`您的快件将由快递员${NAME}上门取件，联系电话：${PHONE}`, `您的快件将由快递员${NAME}上门取件，联系电话：${PHONE}`],
+      [`您的快件将由快递员${NAME}上门取件，取件地址：${ADDRESS}`, `您的快件将由快递员${NAME}上门取件`],
+      [`您的快件将由快递员${NAME}上门取件，联系电话：${PHONE}，取件地址：${ADDRESS}`, `您的快件将由快递员${NAME}上门取件，联系电话：${PHONE}`],
+      [`您的快件正在派送中，请您准备签收（快递员：${NAME}，联系电话：${PHONE}，营业部电话：${PHONE}）。京东已开启“号码保护”，您的电话号码不会被泄露，请放心接听！`,
+        `您的快件正在派送中，请您准备签收（快递员：${NAME}，联系电话：${PHONE}，营业部电话：${PHONE}）`],
+      [`您的快件已送达至【示例柜】，快递员：${NAME}，联系电话：${PHONE}，感谢您的信任`, `您的快件已送达至【示例柜】，快递员：${NAME}，联系电话：${PHONE}`],
+    ] as const) expect(jdDomesticShown(raw), raw).toBe(shown);
+  });
+
+  it('reads who signed, the recipient and the delivery address from a sentence, and never the sender\'s address', () => {
+    expect(jdDomesticNames('已签收，签收人：示例，感谢您的信任')).toEqual({ signer: '示例', receiver: '', address: '' });
+    expect(jdDomesticNames('您的快件已送达，签收人：已签收').signer).toBe('');
+    expect(jdDomesticNames('您的快件已由【示例前台】签收')).toMatchObject({ signer: '示例前台' });
+    expect(jdDomesticNames('Recipient name: Jane Example. Signed by Reception.')).toMatchObject({ signer: 'Reception', receiver: 'Jane Example' });
+    const agreed = '已与收件人约定新的派送时间（2026-04-02 18:00），待再次派送，派送地址：示例市示例路1号';
+    const data = history(); data.obj[0]!.traceAllVoList[0]!.traceVoList = [
+      { operateMessage: '您的快件将由快递员示例上门取件，取件地址：示例市寄件路2号', trackDay: '2026-04-01', trackTime: '06:05', state: '200034' },
+      { operateMessage: agreed, trackDay: '2026-04-02', trackTime: '11:40', state: '200003' }] as never;
+    const result = parseJdDomestic(data, NUMBER);
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: agreed, receiver_address: '示例市示例路1号' });
+    expect(result).not.toHaveProperty('signed_by');
+    expect(JSON.stringify(result)).not.toContain('寄件路');
+    data.obj[0]!.traceAllVoList[0]!.traceVoList.pop();
+    expect(parseJdDomestic(data, NUMBER)).not.toHaveProperty('receiver_address');
+  });
+
+  it('reads the step of a sentence that names a courier or the recipient without any name, phone or place', () => {
     const NAME = '张三', OTHER_NAME = '李四', PHONE = '10000000000', ADDRESS = '示例市示例路1号';
     const cases: Array<[string, string]> = [
       [`您的快件将由快递员${NAME}上门取件，联系电话：${PHONE}`, '您的快件将由快递员上门取件'],
@@ -111,16 +141,15 @@ describe('JD domestic history', () => {
   it('reads the page\'s oldest-first rows newest first, so the newest scan sets the status', () => {
     const data = history();
     data.obj[0]!.traceAllVoList[0]!.traceVoList = [
-      { operateMessage: '您的快件将由快递员PRIVATE上门取件，联系电话：PRIVATE', trackDay: '2026-04-01', trackTime: '06:05', state: '200034' },
+      { operateMessage: '您的快件将由快递员示例上门取件，联系电话：10000000000', trackDay: '2026-04-01', trackTime: '06:05', state: '200034' },
       { operateMessage: '京东快递已取件', trackDay: '2026-04-01', trackTime: '10:05', state: '200001' },
-      { operateMessage: '已与收件人约定新的派送时间（2026-04-02 18:00），待再次派送，快递员电话：PRIVATE', trackDay: '2026-04-02', trackTime: '11:40', state: '200003' },
-      { operateMessage: '您的快件已送达，快递员：PRIVATE', trackDay: '2026-04-02', trackTime: '18:25', state: '10034' },
+      { operateMessage: '已与收件人约定新的派送时间（2026-04-02 18:00），待再次派送，快递员电话：10000000000', trackDay: '2026-04-02', trackTime: '11:40', state: '200003' },
+      { operateMessage: '您的快件已送达，快递员：示例', trackDay: '2026-04-02', trackTime: '18:25', state: '10034' },
     ] as never;
     const result = parseJdDomestic(data, NUMBER);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: '您的快件已送达', last_update_local: '2026-04-02T18:25:00' });
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: '您的快件已送达，快递员：示例', last_update_local: '2026-04-02T18:25:00' });
     expect(result.events?.map(event => event.provider_code)).toEqual(['10034', '200003', '200001', '200034']);
-    expect(result.events?.[1]).toMatchObject({ description: '已与收件人约定新的派送时间（2026-04-02 18:00），待再次派送', stage: 'in_transit' });
-    expect(JSON.stringify(result)).not.toContain('PRIVATE');
+    expect(result.events?.[1]).toMatchObject({ description: '已与收件人约定新的派送时间（2026-04-02 18:00），待再次派送，快递员电话：10000000000', stage: 'in_transit' });
   });
 
   it('refuses wrong identities, multiple records and malformed clocks', () => {
@@ -132,13 +161,27 @@ describe('JD domestic history', () => {
     expect(() => parseJdDomestic(bad, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
-  it('keeps usable history partial when a row is wordless or contains only private contact clauses', () => {
-    for (const message of ['', '收件人：PRIVATE', 'Recipient name: PRIVATE', undefined]) {
+  it('keeps a row that only names a contact, which never sets the status', () => {
+    for (const [message, name] of [['收件人：示例', '示例'], ['Recipient name: Jane Example', 'Jane Example']] as const) {
+      const data = history(); data.obj[0]!.receiverName = '';
+      data.obj[0]!.traceAllVoList[0]!.traceVoList[0]!.operateMessage = message;
+      const result = parseJdDomestic(data, NUMBER);
+      expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'In transit', last_update_local: '2026-04-02T10:20:00',
+        receiver_name: name, events: [{ description: message, local_time: '2026-04-03T12:30:00' }, { description: 'In transit' }] });
+      expect(result.events?.[0]).not.toHaveProperty('stage');
+      expect(result).not.toHaveProperty('history_truncated');
+      // Alone, it says nothing of the parcel.
+      data.obj[0]!.traceAllVoList[0]!.traceVoList.pop();
+      expect(() => parseJdDomestic(data, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    }
+  });
+
+  it('keeps usable history partial when a row is wordless', () => {
+    for (const message of ['', undefined]) {
       const data = history(); data.obj[0]!.traceAllVoList[0]!.traceVoList[0]!.operateMessage = message as never;
       const result = parseJdDomestic(data, NUMBER);
       expect(result).toMatchObject({ history_truncated: true, current_stage: 'in_transit', events: [{ description: 'In transit' }] });
       expect(result.events).toHaveLength(1);
-      expect(JSON.stringify(result)).not.toContain('PRIVATE');
     }
   });
 
@@ -182,7 +225,7 @@ describe('JD domestic history', () => {
 
 describe('JD domestic recovery boundaries', () => {
   it('keeps the partial-history flag through tracking recovery for provider completion', async () => {
-    const data = history(); data.obj[0]!.traceAllVoList[0]!.traceVoList[0]!.operateMessage = '收件人：PRIVATE';
+    const data = history(); data.obj[0]!.traceAllVoList[0]!.traceVoList[0]!.operateMessage = '';
     const { trawl } = client(data);
     const result = await new JdLogisticsTracker({ trawl, fetcher: async () => empty() }).fetch(NUMBER);
     expect(result).toMatchObject({ history_truncated: true, events: [{ description: 'In transit' }] });
@@ -250,8 +293,8 @@ describe('JD domestic recovery boundaries', () => {
     delete listed.exists;
     const { trawl } = client({ code: 1, msg: '成功', obj: { passedCodes: [NUMBER], trackData: [listed] } }, { url: JD_DOMESTIC_TRACK_NEW });
     const result = await jdDomesticBrowser(trawl, NUMBER, new AbortController().signal, 20000);
-    expect(result.events?.map(event => event.description)).toEqual(['已签收', 'In transit']);
-    expect(JSON.stringify(result)).not.toContain('PRIVATE');
+    expect(result.events?.map(event => event.description)).toEqual(['已签收，签收人：示例', 'In transit']);
+    expect(result).toMatchObject({ receiver_name: '示例收件人', signed_by: '示例' });
     expect(() => parseJdDomestic({ code: 1, obj: { trackData: [] } }, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseJdDomestic({ code: 1, obj: { trackData: [{ ...listed, exists: false }] } }, NUMBER)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseJdDomestic({ code: 1, obj: [listed] }, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));

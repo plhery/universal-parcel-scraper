@@ -30,8 +30,9 @@ from Japan. Detection leaves `U`-prefixed numbers ending `JP` out.
   HTTP 404/410 means the endpoint is gone (transport error), not the parcel.
 - During system maintenance the portal answers every number with HTTP 200 and a page titled
   `メンテナンス中`; it reads as maintenance, never as an absent item.
-- History rows come in pairs: the event row, then a postal-code row that is not an event. Postal
-  codes, the free-form details column and office contacts are discarded.
+- History rows come in pairs: the event row, then the office's postal code, which ends the scan's
+  place. What the free-form details column adds follows the label in brackets; the stage is the
+  label's. Office contacts are discarded.
 - The history header labels overseas scans as local time: a scan abroad carries the clock of the
   post that made it, as Singapore Post's, Ukrposhta's and Canada Post's offsets for the same scans
   show. Every event keeps its wall clock in `local_time`. A UTC `time` is added only when the row's

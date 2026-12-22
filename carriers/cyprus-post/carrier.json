@@ -54,15 +54,15 @@
       "history",
       "location",
       "pickup_point",
-      "delivered_at"
+      "delivered_at",
+      "signatory",
+      "postcodes"
     ],
     "discarded": [
-      "postcodes",
       "office_addresses",
       "next_office",
       "item_category",
-      "event_details",
-      "signatory"
+      "event_details"
     ],
     "unavailable": [
       "eta",

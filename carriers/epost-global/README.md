@@ -65,8 +65,9 @@ it on ppxtrack.com, so that name counts as ePost Global's.
   partner's number is the delivery tracking number. GLS's European network is not named, since
   the reply does not say which national GLS company delivers.
 - Places are cut at their first word holding a digit, where partners put postcodes, depot
-  numbers or street addresses. The recipient's postcode, the scans' ZIP codes, the master air
-  waybill and the shipper's reference are never read.
+  numbers or street addresses; the scan's ZIP code, or a British postcode at the end, follows as
+  its own part. The recipient's postcode is `receiver_address`. The master air waybill and the
+  shipper's reference are never read.
 
 ## Numbers
 
@@ -87,7 +88,7 @@ number at the end of a shop's `/t/{shop}/{number}` page.
 
 ## Limitations
 
-- No delivery estimate, delivery time, weight, service, sender or recipient.
+- No delivery estimate, delivery time, weight, service or sender, and no recipient beyond their postcode.
 - Partners' scans keep the wall clocks ePost Global copies from them, except PostNL's own records,
   GLS's rows and Royal Mail's.
 

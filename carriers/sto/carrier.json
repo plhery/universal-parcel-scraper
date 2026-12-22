@@ -58,13 +58,13 @@
       "location",
       "delivered_at",
       "provider_code",
-      "weight"
+      "weight",
+      "contact_details",
+      "pickup_point"
     ],
     "discarded": [
-      "contact_details",
       "signature",
       "collection_addresses",
-      "pickup_point",
       "pickup_code"
     ],
     "unavailable": [

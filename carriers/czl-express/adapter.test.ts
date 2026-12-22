@@ -31,7 +31,7 @@ describe('CZL Express', () => {
     const result = await adapter(environment(fetcher)).track({ number: NUMBER });
     expect(result).toMatchObject({ destination_country: 'CH', current_stage: 'customs' });
     expect(result.events!.length).toBeGreaterThan(0);
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic Recipient|Example Street/);
+    expect(result).toMatchObject({ receiver_name: 'Synthetic Recipient', receiver_address: '1 Example Street, 0000' });
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 

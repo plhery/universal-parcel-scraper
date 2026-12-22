@@ -59,10 +59,10 @@
       "pickup_point",
       "destination_country",
       "delivered_at",
-      "service_name"
+      "service_name",
+      "pickup_point_address"
     ],
     "discarded": [
-      "office_addresses",
       "office_opening_hours",
       "payment_documents",
       "additional_services"

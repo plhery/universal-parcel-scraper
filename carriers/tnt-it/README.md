@@ -33,8 +33,8 @@ consignments belong to [TNT](../tnt/README.md). Tracked through the lookup its t
 - A courier's collection has no scan of its own. The origin depot's departure (`07`) right
   after the booking is the acceptance; after a drop-off at a FedEx Location it is in transit.
 - Code `65` is a delay at the destination depot, not a delivery attempt, so it stays in transit.
-- The reply's sender, recipient, sender's reference, parcel count, weights and signatory are not
-  kept.
+- The recipient's name and address are kept, and the signatory of a delivered parcel. The sender, the
+  sender's reference, the parcel count and the weights are not.
 - tnt.com's tracker refuses a national waybill and points to tnt.it.
 
 ## Limitations

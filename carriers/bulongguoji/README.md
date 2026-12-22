@@ -24,7 +24,7 @@ is needed.
 - The rows the tracker copies from USPS come to the minute on the facility's clock and keep it as
   a wall clock; the line's own rows come to the second on the platform's Beijing clock. This is
   Kun Express's reading ([kun-express/parser.ts](../kun-express/parser.ts)), which also cuts USPS's
-  explanation after the arrow and the place's ZIP code.
+  explanation after the arrow.
 - The tracker copies one USPS scan up to twice at the same minute and place: alone, and with USPS's
   category ahead (`On the Way, Arrived at USPS Facility`) or its detail after
   (`Out for Delivery, Expected Delivery by 9:00pm`). The scan counts once, in its shorter wording.

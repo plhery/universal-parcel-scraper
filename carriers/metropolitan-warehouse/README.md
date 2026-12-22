@@ -34,8 +34,8 @@ through the requests the tracker on gomwd.com makes.
 - The tracker writes the receiving hub as `Metro-<Warehouse>-Hub`, a placeholder it leaves
   unfilled; the event reads `Metro-Hub`. A row placed `In Transit` names no place and gets
   none.
-- The service level, such as Room of Choice, and the weight, given in pounds, are kept. The
-  page also names the destination town and postcode, the order's and the client's references,
+- The service level, such as Room of Choice, the weight, given in pounds, and the destination's
+  town, state and ZIP code are kept. The page also names the order's and the client's references,
   the delivering partner's PRO number, the item count and their volume. None of them is read,
   and the key in the page's address is not kept.
 

@@ -91,11 +91,9 @@ describe('Sagawa Express widget reply', () => {
     expect(result.current_stage).toBeUndefined();
   });
 
-  it('keeps only the label of a state sentence that names a phone number', () => {
+  it('keeps a state sentence that names the branch to call whole', () => {
     const labelled = widget(info => { info.state = '0099'; info.stateMassage = '【お知らせ】 担当店 03-0000-0000 までご連絡ください。'; });
-    expect(parseSagawaWidget(labelled, NUMBER).last_status_text).toBe('【お知らせ】');
-    const bare = widget(info => { info.state = '0099'; info.stateMassage = '担当店（ＴＥＬ）までご連絡ください。'; });
-    expect(parseSagawaWidget(bare, NUMBER).last_status_text).toBeNull();
+    expect(parseSagawaWidget(labelled, NUMBER).last_status_text).toBe('【お知らせ】 担当店 03-0000-0000 までご連絡ください。');
   });
 
   it('projects no recipient, sender, address or staff data the reply might carry', () => {

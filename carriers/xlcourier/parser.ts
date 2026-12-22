@@ -39,13 +39,11 @@ function text(row: Record<string, unknown>, key: string, maxLength = 300): strin
   return clean(value, maxLength);
 }
 
-// A run of nine or more digits, as phone numbers are written, and e-mail addresses.
-const PHONE = /(?<![A-Z\d])\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
 
-/** Free text without phone numbers or e-mail addresses. */
+/** Free text without e-mail addresses. */
 function scrubbed(value: string): string {
-  return clean(value.replace(EMAIL, '').replace(PHONE, '').replace(/\s+([,;:.!])/g, '$1')).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
+  return clean(value.replace(EMAIL, '').replace(/\s+([,;:.!])/g, '$1')).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
 }
 
 /**

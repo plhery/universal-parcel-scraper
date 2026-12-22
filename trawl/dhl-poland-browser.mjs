@@ -31,8 +31,7 @@ export function dhlPolandHistory(html) {
   return { number: text(heads[0]), events: rows.map(row => {
     const cells = [...row.children].filter(child => child.localName === 'div');
     if (cells.length !== 4) return null;
-    // The delivery row appends the recipient's acknowledgement name.
-    const description = text(cells[3]).replace(/\s*(?:The (?:shipment|parcel) (?:was )?received by|Przesyłka odebrana przez)\b[\s\S]*$/i, '').trim();
+    const description = text(cells[3]);
     if (description.length > 500 || text(cells[2]).length > 200) return null;
     return { date: text(cells[0]), time: text(cells[1]), location: text(cells[2]), description };
   }) };

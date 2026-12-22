@@ -119,6 +119,8 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
   }
 
   const events: CarrierEvent[] = [];
+  // Each row's stage and status come from its label, without the details shown after it.
+  const labels = new Map<CarrierEvent, string>();
   for (let index = 0; index < rows.length; index += 2) {
     const cells = rows.eq(index).children('td');
     const postalCode = rows.eq(index + 1).children('td');
@@ -128,17 +130,22 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
       throw new SchemaError(PROVIDER, 'Japan Post returned an invalid event row');
     }
     const localTime = wallTime(clean(cells.eq(0).text(), 64));
-    const description = clean(cells.eq(1).text(), 500);
-    if (!description) throw new SchemaError(PROVIDER, 'Japan Post returned an empty event');
+    const label = clean(cells.eq(1).text(), 500);
+    if (!label) throw new SchemaError(PROVIDER, 'Japan Post returned an empty event');
+    // The Details column: what the post adds to the label, such as why an item was not delivered.
+    const details = clean(cells.eq(2).text(), 300);
+    const description = details && details !== label ? `${label} (${details})` : label;
     const region = clean(cells.eq(4).text(), 100);
     const office = clean(cells.eq(3).text(), 150);
-    const location = [office, region].filter(Boolean).join(', ');
+    const location = [office, region, clean(postalCode.text(), 20)].filter(Boolean).join(', ');
     const time = eventInstant(localTime, region, office);
-    const status = japanPostStatus(description);
+    const status = japanPostStatus(label);
     // The host treats `time` as an instant and applies the catalog's timezone
     // when no offset is present. Keep unresolved wall clocks in local_time.
-    events.push({ ...(time ? { time } : {}), local_time: localTime, description,
-      ...(location ? { location } : {}), ...(status ? { stage: status.stage } : {}) });
+    const event: CarrierEvent = { ...(time ? { time } : {}), local_time: localTime, description,
+      ...(location ? { location } : {}), ...(status ? { stage: status.stage } : {}) };
+    labels.set(event, label);
+    events.push(event);
   }
   // The carrier presents oldest first. Preserve its sequence when some scans
   // have unresolved zones, rather than mixing UTC and local-clock sorting.
@@ -155,8 +162,8 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
   // return or another problem says more.
   const delivery = latestFirst.findIndex((event) => event.stage === 'delivered');
   const current = delivery > 0 && latestFirst.slice(0, delivery)
-    .every((event) => japanPostStatus(event.description!)?.status !== 'exception') ? latestFirst[delivery]! : latest;
-  const status = japanPostStatus(current.description!);
+    .every((event) => japanPostStatus(labels.get(event)!)?.status !== 'exception') ? latestFirst[delivery]! : latest;
+  const status = japanPostStatus(labels.get(current)!);
   const settled = status && (status.status === 'exception' || ['delivered', 'returned', 'ready_for_pickup'].includes(status.stage));
   // The class of goods is the Japan Post service the item travels under: Yu-Pack, or EMS or Parcel abroad.
   const service = clean(fields.get('Class of goods'), 80);

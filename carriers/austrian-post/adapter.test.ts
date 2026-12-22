@@ -4,7 +4,8 @@ import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, AustrianPostTracker, normalizeAustrianPostNumber, parseAustrianPostResponse } from './adapter.js';
-import { austrianPostPlace } from './identity.js';
+import type { SameInstantScan } from '../../core/catalog/eventIdentity.js';
+import { austrianPostPlace, sameInstantIdentityPolicy } from './identity.js';
 import { austrianPostEventStatus, austrianPostSummaryStatus, statusMap } from './status.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { resultStage } from '../../core/result/resolve.js';
@@ -119,29 +120,40 @@ describe('Austrian Post public tracking', () => {
     expect(unmeasured.dimensions_text).toBeUndefined();
   });
 
-  it('never keeps a postcode as a scan place', () => {
+  it('keeps the postcode of a delivery area and of a facility', () => {
     const payload = fixture();
     const scans: Array<{ status: string; eventPlaceName: string }> = payload.data.einzelsendung.sendungsEvents;
     scans.find((scan) => scan.status === 'IZ')!.eventPlaceName = 'PLZ 9873';
     scans.find((scan) => scan.status === 'AZT')!.eventPlaceName = 'Zustellbasis Beispielort, PLZ 8762';
     const result = parseAustrianPostResponse(payload, NUMBER);
-    expect(result.events?.[0]).not.toHaveProperty('location');
-    expect(result.events?.map((event) => event.location)).toContain('Zustellbasis Beispielort');
-    expect(JSON.stringify(result)).not.toMatch(/PLZ|9873|8762/);
+    expect(result.events?.[0]?.location).toBe('9873');
+    expect(result.events?.map((event) => event.location)).toContain('Zustellbasis Beispielort, 8762');
+    expect(JSON.stringify(result)).not.toContain('PLZ');
   });
 
-  it('gives a scan no place rather than its delivery area abroad', () => {
+  it('writes a delivery area abroad as its postcode and country', () => {
     const result = parseAustrianPostResponse(returned(), RETURNED);
-    expect(result.events?.map((event) => event.location)).toEqual([undefined, undefined, undefined, undefined, 'Synthetic logistics centre', undefined]);
+    expect(result.events?.map((event) => event.location)).toEqual(['X, DE', '1, DE', 'DE', undefined, 'Synthetic logistics centre', undefined]);
     expect(JSON.stringify(result)).not.toContain('PLZ');
-    for (const area of ['PLZ IT', 'plz at', 'PLZ FR 1', 'PLZ  NL  X', 'PLZ GB AB1 2CD', 'PLZ 12345']) expect(austrianPostPlace(area), area).toBe('');
+    for (const [area, place] of [['PLZ IT', 'IT'], ['plz at', 'AT'], ['PLZ FR 1', '1, FR'], ['PLZ  NL  X', 'X, NL'],
+      ['PLZ GB AB1 2CD', 'AB1 2CD, GB'], ['PLZ 12345', '12345']]) expect(austrianPostPlace(area!), area).toBe(place);
     // A partner's scan abroad names the country after the delivery area.
-    for (const area of ['PLZ 12345, Deutschland', 'plz 01234,  Italien', 'PLZ DE, Deutschland']) expect(austrianPostPlace(area), area).toBe('');
+    for (const [area, place] of [['PLZ 12345, Deutschland', '12345, Deutschland'], ['plz 01234,  Italien', '01234, Italien'],
+      ['PLZ DE, Deutschland', 'Deutschland']]) expect(austrianPostPlace(area!), area).toBe(place);
     // A place with the letters inside a word stays, and so does a depot the partner names after them.
     for (const place of [
       'Plzeň', 'PLZEN 1', 'Logistikzentrum Plzeňská', 'PLZ BEISPIELSTADT 2, Deutschland', 'PLZ Beispielort, Italien',
       'Logistikzentrum Beispielstadt, Deutschland',
     ]) expect(austrianPostPlace(place), place).toBe(place);
+  });
+
+  it('keeps the row of a scan stored without its postcode, or with the word for it', () => {
+    const scan = (location: string) => ({ description: 'Synthetic wording', location, stage: 'in_transit', providerCode: 'AZT' }) as unknown as SameInstantScan;
+    for (const [incoming, stored] of [['9873', ''], ['9873', 'PLZ 9873'], ['DE', 'PLZ DE'], ['Zustellbasis Beispielort, 8762', 'Zustellbasis Beispielort'],
+      ['Zustellbasis Beispielort, 8762', 'Zustellbasis Beispielort, PLZ 8762']]) {
+      expect(sameInstantIdentityPolicy.matches!(scan(incoming!), scan(stored!)), `${stored} → ${incoming}`).toBe(true);
+    }
+    expect(sameInstantIdentityPolicy.matches!(scan('Zustellbasis Beispielort, 8762'), scan('Zustellbasis Musterort'))).toBe(false);
   });
 
   describe('a parcel in a Post Empfangsbox', () => {
@@ -318,7 +330,7 @@ describe('Austrian Post public tracking', () => {
     const result = parseAustrianPostResponse(eurodis(), ABROAD);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-03-12T10:15:00Z' });
     expect(result.events?.map((event) => [event.provider_code, event.stage, event.location])).toEqual([
-      ['IZ', 'delivered', undefined], ['AZT', 'out_for_delivery', undefined], ['IMP', 'in_transit', 'PLZ Eurodis, Italien'],
+      ['IZ', 'delivered', '00000, Italien'], ['AZT', 'out_for_delivery', '00000, Italien'], ['IMP', 'in_transit', 'PLZ Eurodis, Italien'],
       ['PUG', 'in_transit', 'Synthetic logistics centre'], ['BEI', 'in_transit', 'Synthetic logistics centre'], ['AV', 'registered', undefined],
     ]);
     // The partner's barcode answers for the same parcel.

@@ -43,18 +43,18 @@
     "scraped": [
       "status",
       "history",
-      "location"
-    ],
-    "discarded": [
+      "location",
       "contact_details",
       "recipient_details",
+      "pickup_point"
+    ],
+    "discarded": [
       "collection_addresses",
       "signature_images",
       "unlabelled_weight"
     ],
     "unavailable": [
-      "eta",
-      "pickup_point"
+      "eta"
     ]
   },
   "links": [

@@ -133,8 +133,8 @@ function wallClock(stamp: string): string {
 
 /**
  * One history row. A Polish terminal's scan is on Polish time; a terminal
- * abroad keeps its wall clock. Its `TS_REMARKS` are kept beside it, since a
- * delivery's name who signed.
+ * abroad keeps its wall clock. Its `TS_REMARKS` are kept beside it: a
+ * delivery's name who signed, another scan's are its note.
  */
 function projectRow(row: unknown): Scan {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'GEODIS Poland returned an invalid scan');
@@ -235,6 +235,11 @@ export function parseGeodisPlHistory(payload: unknown, summary: GeodisPlSummary,
     previous = staged.stage;
   }
   if (!kept.length) return summaryOnly(summary);
+  // A note follows the wording once its stage is read; a delivery's names who signed instead.
+  for (const { event, remarks } of kept) {
+    const delivery = event.stage === 'delivered' && event.stage_source !== 'none';
+    if (remarks && event.stage && !delivery) event.description = `${event.description} (${remarks})`;
+  }
 
   const events = kept.map((scan) => scan.event).reverse();
   const newest = events[0]!;

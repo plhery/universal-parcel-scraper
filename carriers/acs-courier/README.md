@@ -55,9 +55,9 @@ waits there or was collected from it.
 The reply names the recipient and their address, masked, and each scan's information can hold a
 masked signatory or sender name or a delivery problem's reason. The adapter reads the recipient
 fields, the information on a delivery as its signatory, and the information on a failed
-delivery as its reason after the scan's wording, dropping any reason that holds an asterisk, a
-digit or an at sign, as a masked name, a phone or an address does. It reads none of the notes,
-the sender or branch phone fields, the progress rail or the summary delivery date.
+delivery as its reason after the scan's wording, unless it is an e-mail address. It reads none of
+the notes, which repeat the recipient, the sender or branch phone fields, the progress rail or the
+summary delivery date.
 
 ## Limitations
 

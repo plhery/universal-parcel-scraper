@@ -11,7 +11,7 @@ page is built inline in the tests.
 
 `public-delivered.html` is the tracking section of the page SEKO serves for the shipping number
 a [Trustpilot review](https://www.trustpilot.com/reviews/6aa065e723f57535b0e1f741) gives, as
-served, without the sidebar's icons.
+served, without the sidebar's icons and with the signer's name replaced.
 
 `omniparcel-delivered.html` and `omniparcel-hub.html` are the pages OmniParcel's tracker serves
 with its clocks in UTC for two of the archived tracker addresses in

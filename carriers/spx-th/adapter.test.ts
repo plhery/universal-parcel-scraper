@@ -57,9 +57,10 @@ describe('SPX Express Thailand HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'พัสดุถูกจัดส่งสำเร็จแล้ว',
       delivered_at: '2026-05-18T22:40:00Z' });
     expect(result.events!.map((event) => [event.provider_code, event.location ?? null])).toEqual([
-      ['F980', null], ['F600', null], ['F599', 'HCTO-A - ตัวอย่าง'], ['F510', 'SOCX'], ['F098', null], ['F000', null],
+      ['F980', 'HCTO-A - ตัวอย่าง'], ['F600', 'HCTO-A - ตัวอย่าง'], ['F599', 'HCTO-A - ตัวอย่าง'], ['F510', 'SOCX'],
+      ['F098', 'ร้านตัวอย่าง'], ['F000', null],
     ]);
-    expect(result.events![0]).toEqual({ time: '2026-05-18T22:40:00Z', description: 'พัสดุถูกจัดส่งสำเร็จแล้ว', provider_code: 'F980',
+    expect(result.events![0]).toEqual({ time: '2026-05-18T22:40:00Z', location: 'HCTO-A - ตัวอย่าง', description: 'พัสดุถูกจัดส่งสำเร็จแล้ว', provider_code: 'F980',
       stage: 'delivered', stage_source: 'carrier_map' });
     expect(JSON.stringify(result)).not.toMatch(/คนขับ|0800000000|REF-0000|ถนน|"eta|edd/);
     expect(parseSpxTh(fixture('delivered'), DELIVERED_SLS)).toEqual(result);

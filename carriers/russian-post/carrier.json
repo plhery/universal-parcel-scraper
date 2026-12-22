@@ -48,7 +48,9 @@
       "delivered_at",
       "provider_code",
       "destination_country",
-      "pickup_deadline"
+      "pickup_deadline",
+      "recipient_name",
+      "postcodes"
     ],
     "discarded": [],
     "unavailable": []

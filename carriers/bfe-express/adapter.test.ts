@@ -37,7 +37,7 @@ describe('BFE Express tracking', () => {
     const result = normalizeCarrierResult(parseBfe(reply(), NUMBER.toLowerCase()));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Entregado', last_update: '2026-01-07T12:15:00-03:00', expected_delivery: null,
-      delivered_at: '2026-01-07T12:15:00-03:00', destination_country: 'UY' });
+      delivered_at: '2026-01-07T12:15:00-03:00', destination_country: 'UY', receiver_address: '00000' });
     expect(result).not.toHaveProperty('provider_code');
     expect(result.events?.map(event => [event.description, event.location, event.stage])).toEqual([
       ['Entregado', undefined, 'delivered'],

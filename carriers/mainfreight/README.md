@@ -45,19 +45,20 @@ and app make.
 - Air and ocean milestones marked `(Estimated)` have not happened and are left out. Their
   estimated delivery date, or a European shipment's expected arrival day, is the ETA.
 - American scans name the place in their wording, followed by its ZIP code. The adapter takes
-  the place off the wording into the location and drops the ZIP code. A transit row naming a
-  leg, `TOWN to TOWN`, has no location.
+  both off the wording into the location. A transit row naming a leg, `TOWN to TOWN`, has no
+  location.
+- The consignee's postcode of an American consignment is `receiver_address`.
 - A cleared customs milestone puts the cargo back in transit. A container job's legs between
   sites are moves; the last leg ends with its final delivery.
 - The reply's `statusDateUtc` is the status's wall clock, not UTC, so it is not used.
-- Branch contacts, postcodes, the sender's reference, documents and the notification and
+- Branch contacts, the sender's postcode and reference, documents and the notification and
   watchlist keys in the reply are not kept.
 - The site's hCaptcha guards its contact forms, not tracking.
 
 ## Limitations
 
 - Customs declarations open without a status or a milestone, which is no history.
-- The tracker has no recipient or proof of delivery. Air and ocean jobs have no delivery instant
+- The tracker has no recipient's name or proof of delivery. Air and ocean jobs have no delivery instant
   with a zone.
 - The adapter removes spaces, dots and dashes from the number, so a sender's reference that
   keeps them in Mainfreight's records may not be found.

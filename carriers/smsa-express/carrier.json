@@ -65,16 +65,16 @@
       "weight",
       "destination_country",
       "provider_code",
-      "offset_timestamps"
+      "offset_timestamps",
+      "recipient_name",
+      "signatory"
     ],
     "discarded": [
       "origin",
       "destination",
       "parcel_count",
       "progress_rail",
-      "signatory",
-      "sender_name",
-      "recipient_name"
+      "sender_name"
     ],
     "unavailable": [
       "service_name"

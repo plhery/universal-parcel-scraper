@@ -387,13 +387,24 @@ function domesticObservations(collo: JsonObject, observations: readonly JsonObje
   }).sort((a, b) => Math.sign(observedAt(b) - observedAt(a)) || 0);
 }
 
+/** Whom the domestic reply names as the recipient, by person or else company, and their address. */
+function domesticRecipient(collo: JsonObject): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  const recipient = record(collo.recipient);
+  const names = record(recipient.names);
+  const address = record(recipient.address);
+  const name = domesticText(names.personName) || domesticText(names.companyName);
+  const town = [domesticText(address.postalCode), domesticText(address.town)].filter(Boolean).join(' ');
+  const lines = [domesticText(address.street), town].filter(Boolean);
+  return { ...(name ? { receiver_name: name } : {}), ...(lines.length ? { receiver_address: lines.join('\n') } : {}) };
+}
+
 /**
  * Projects one domestic tracker reply, keyed by barcode under `colli`. Its
  * observations can leave the delivery out: `isDelivered` says it happened and
  * `deliveryDate`, when present, when, which is also the instant of the
  * observation that reports it when there is one. The estimate holds until
- * delivery, a pick-up point or a return. Recipient, sender and route details are
- * not read. Pure: the offline tests target this.
+ * delivery, a pick-up point or a return. The recipient comes with it; sender and
+ * route details are not read. Pure: the offline tests target this.
  */
 export function parsePostNLDomesticResponse(value: unknown, trackingNumber: string, destination = 'NL'): CarrierResult {
   const colli = record(value).colli;
@@ -459,7 +470,7 @@ export function parsePostNLDomesticResponse(value: unknown, trackingNumber: stri
     if (phase.index !== 0 || !phaseMessage) throw new NoHistoryError(PROVIDER, 'PostNL lists the parcel without scans', { reason: 'listed' });
     return {
       status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map',
-      last_status_text: phaseMessage, last_update: null, ...estimate, ...unread, summary_only: true, events: [],
+      last_status_text: phaseMessage, last_update: null, ...estimate, ...unread, ...domesticRecipient(collo), summary_only: true, events: [],
     };
   }
   const events = scans.map(({ observation, description, time, zoned, classified }): CarrierEvent => {
@@ -488,6 +499,7 @@ export function parsePostNLDomesticResponse(value: unknown, trackingNumber: stri
     ...(/^[A-Z]{2}$/.test(destination) && destination !== 'NL' ? { destination_country: destination } : {}),
     ...(settled ? { expected_delivery: null } : { ...estimate, ...unread }),
     ...(deliveredAt ? { delivered_at: deliveredAt.iso } : {}),
+    ...domesticRecipient(collo),
     events,
   };
 }
@@ -520,9 +532,11 @@ export function mergePostNLTrackers(domestic: CarrierResult, international: Carr
   const { destination_country } = international;
   if (domestic.status !== 'delivered' && newest(abroad) > newest(home)) {
     const delivered = international.status === 'delivered';
-    const { expected_delivery, expected_delivery_from, unread_estimates, unread_estimate_values } = domestic;
+    const { expected_delivery, expected_delivery_from, unread_estimates, unread_estimate_values, receiver_name, receiver_address } = domestic;
     return {
       ...international,
+      ...(receiver_name ? { receiver_name } : {}),
+      ...(receiver_address ? { receiver_address } : {}),
       ...(delivered ? {} : {
         expected_delivery: expected_delivery ?? null,
         ...(expected_delivery_from ? { expected_delivery_from } : {}),

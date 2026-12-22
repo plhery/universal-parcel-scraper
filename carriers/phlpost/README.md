@@ -34,8 +34,8 @@ the Philippines, through the lookup its tracking page at tracking.phlpost.gov.ph
   50 characters. The adapter drops the article; a cut name stays as it is, without a country.
 - The country of IPS's arrival in the country of destination becomes the destination, else the
   Philippines when the domestic system sends the item to a delivery office or delivers it.
-- Deliveries name who received the item and how they relate to the addressee. The adapter keeps
-  only "Item delivered".
+- Deliveries name who received the item and how they relate to the addressee: that is the
+  signatory, and the wording is kept whole.
 - One of the tracker's two addresses accepts no connection. Clients that try both addresses,
   such as Node's fetch, connect at once; one that waits on the dead address times out.
 

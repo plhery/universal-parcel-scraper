@@ -2,7 +2,7 @@ import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
 export interface StoScan extends ClassifiedStatus {
-  /** The wording stored for the scan; STO's own text names couriers, phones and addresses. */
+  /** The wording shown for the scan; STO's own sentence is its original wording. */
   wording: string;
 }
 
@@ -41,15 +41,16 @@ export function isStoReturnScan(scanType: string): boolean {
 /**
  * What the map says about one scan, by its scan type and the wording the
  * parser stored for it: the type's own wording (a departure followed by its
- * next facility), its wording on the trip back, where a signature is a return,
- * or a return scan's.
+ * next facility, a round by its courier in brackets), its wording on the trip
+ * back, where a signature is a return, or a return scan's.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
     const scan = code ? stoScan(code) : undefined;
     if (!scan) return code && isStoReturnScan(code) && wording === normalizeStatusWording(STO_RETURN_STARTED) ? 'exception' : undefined;
     const own = normalizeStatusWording(scan.wording);
-    if (wording === own || (code === '发件' && wording.startsWith(`${own} for `))) return scan.stage;
+    if (wording === own || (code === '发件' && wording.startsWith(`${own} for `))
+      || (code === '派件' && wording.startsWith(`${own} (`))) return scan.stage;
     const back = STO_RETURN_LEG[scan.stage];
     if (back && wording === normalizeStatusWording(back)) return scan.stage === 'delivered' ? 'returned' : scan.stage;
     return undefined;

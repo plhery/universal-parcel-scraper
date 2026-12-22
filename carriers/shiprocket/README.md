@@ -48,7 +48,9 @@ Tracked through the tracking page Shiprocket serves for an AWB.
   is filed while the parcel is still in India: `dateLocalClocks` dates it on the clock of the
   rows beside it, India's.
 - A row at midnight gives its day only.
-- The order's row is placed at the buyer's town, so its place is left out.
+- The order's row is placed at the buyer's town, so that place is the delivery address rather
+  than the row's. The page's data also names the consignee and gives the buyer's address,
+  town, postcode and country, as the page shows or masks them.
 - The domestic courier's wording is kept as it comes. "Manifested - Out for Pickup" is a
   pickup still to come, and "Dispatched - Delivering At Shiprocket Warehouse" takes a
   ShiprocketX parcel to Shiprocket's export hub, not to the buyer. The export hub's rows,
@@ -60,13 +62,12 @@ Tracked through the tracking page Shiprocket serves for an AWB.
 - An older shipment's page is an archived view: its last status, the day of that status, its
   service and its AWB, without rows, which only the buyer sees after a code sent to their
   phone. It is read as a summary without history. After about a year the AWB is not found.
-- The merchant, the order's reference and contents, the buyer, the consignee, the delivery
-  code, the shipment's origin and destination and the map of the delivery address are never
-  read.
+- The merchant, the order's reference and contents, the buyer's phone and e-mail, the delivery
+  code, the shipment's origin and the map of the delivery address are never read.
 
 ## Limitations
 
-- No proof of delivery, weight, sender or recipient.
+- No proof of delivery, weight or sender.
 - A ShiprocketX delivery abroad has a wall clock, so it gives no delivery time.
 - An archived view gives no history.
 

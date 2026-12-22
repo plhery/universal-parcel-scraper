@@ -113,7 +113,8 @@ function recipient(payload: Record<string, unknown>, cnote: Record<string, unkno
  * `status` "00" with a `cnote` summary and a `history`; an unknown number
  * answers "04". The shipment must echo the number asked. The recipient's name
  * and address are read, and a delivery's signatory is the summary's
- * `cnote_pod_receiver`, else the recipient its scan names. The shipper, the
+ * `cnote_pod_receiver`, else the recipient its scan names, with their relation
+ * to the recipient (`keterangan`) in brackets. The shipper, the
  * proof of delivery's images, the goods and the price are not.
  */
 export function parseJne(payload: unknown, raw: string): CarrierResult {
@@ -155,6 +156,9 @@ export function parseJne(payload: unknown, raw: string): CarrierResult {
   const delivery = events.find((event) => event.stage === 'delivered');
   const signedBy = stage === 'delivered'
     ? receiverName(optional(cnote, 'cnote_pod_receiver', 200)) || (delivery ? receivers.get(delivery) ?? '' : '') : '';
+  // Who that is to the recipient, such as "YANG BERSANGKUTAN", the person themselves.
+  const relation = signedBy ? optional(cnote, 'keterangan', 120) : '';
+  const taker = /\p{L}/u.test(relation) && relation !== signedBy ? `${signedBy} (${relation})` : signedBy;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -164,7 +168,7 @@ export function parseJne(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(kg !== null ? { weight_kg: kg } : {}),
     ...recipient(payload, cnote, number),
-    ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(taker ? { signed_by: taker } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

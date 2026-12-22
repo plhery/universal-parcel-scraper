@@ -40,10 +40,10 @@ the hub's country, a delivery time or the estimate. The reply names no number fo
 A merchant's warehouse, where a return ends, keeps the delivery.
 
 The estimate is kept as the day the trackers print, in Athens, while the parcel is on its way.
-The pickup point is the destination locker's name, once the parcel waits there or was
-collected from it. The locker's address, photo, notes and coordinates,
-the compartment size, the payment, the sender and every postcode are dropped. The first scan's
-place names the sender, so it has none.
+The pickup point is the destination locker's name, address and note, which says where it stands,
+once the parcel waits there or was collected from it. A scan's place ends with its postcode. The
+locker's photo and coordinates, the compartment size, the payment and the sender are not read. The
+first scan's place names the sender, so it has none.
 
 ## Limitations
 

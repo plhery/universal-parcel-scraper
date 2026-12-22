@@ -81,13 +81,14 @@ export function parseIsraelPost(payload: unknown, raw: string): CarrierResult {
   }
   // Preserve the server's order within a day; there is no time of day to infer.
   events.sort((a, b) => String(b.local_time).localeCompare(String(a.local_time)));
+  const address = clean(payload.DeliveryAddress, 240);
   const newest = events[0]!;
   const stage = israelPostStage(newest.provider_code!, newest.description);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description!, last_update: null, last_update_local: newest.local_time,
-    expected_delivery: null, events: events.slice(0, MAX_EVENTS),
+    expected_delivery: null, ...(/[\p{L}\d]/u.test(address) ? { receiver_address: address } : {}), events: events.slice(0, MAX_EVENTS),
     // The carrier warns that registered-item tracking covers its domestic leg.
     // Let enabled providers supplement the history, including foreign scans.
     history_truncated: true,

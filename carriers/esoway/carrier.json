@@ -50,7 +50,9 @@
       "delivery_partner",
       "delivery_tracking_number",
       "staff_details",
-      "contact_details"
+      "contact_details",
+      "signatory",
+      "pickup_point"
     ],
     "scraped": [
       "status",
@@ -58,15 +60,17 @@
       "location",
       "weight",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "staff_details",
+      "contact_details",
+      "signatory",
+      "pickup_point"
     ],
     "discarded": [
       "origin",
       "destination",
       "parcel_count",
-      "delivered_at",
-      "staff_details",
-      "contact_details"
+      "delivered_at"
     ],
     "unavailable": [
       "eta",

@@ -55,10 +55,10 @@
       "provider_code",
       "offset_timestamps",
       "delivered_at",
-      "destination_country"
+      "destination_country",
+      "office_contact_details"
     ],
     "discarded": [
-      "office_contact_details",
       "event_details"
     ],
     "unavailable": [

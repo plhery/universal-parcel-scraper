@@ -57,3 +57,10 @@ it('rejects tracking redirects to another host without following them', async ()
   await expect(tracker.track({ number: '18709025' })).rejects.toMatchObject({ kind: 'transport' });
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
+
+it('keeps a milestone that names who signed and leaves out one that holds a PIN', () => {
+  const worded = (words: string) => parseTracking(html.replace('>Delivered</td>', `>${words}</td>`), '03618709025');
+  expect(worded('Delivered, signed by Example Person').events?.[0])
+    .toMatchObject({ description: 'Delivered, signed by Example Person', stage: 'delivered' });
+  expect(worded('Delivered, PIN 1234').events?.[0]).toMatchObject({ description: 'Arrived' });
+});

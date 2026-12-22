@@ -45,13 +45,17 @@ function instant(value: unknown, form = INSTANT): { iso: string; timestamp: numb
   return { iso: parsed.setZone(ZONE).toISO({ suppressMilliseconds: true })!, timestamp: parsed.toMillis() };
 }
 
-interface Scan { key: string; timestamp: number; event: CarrierEvent }
+interface Scan { key: string; timestamp: number; event: CarrierEvent; taker?: string }
+
+// "Details: delivered_at_customer Jane Example|$$Location: …"
+const TAKER = /^\s*Details:\s*delivered_at_[a-z_]+\s+([^|]+)/i;
 
 /**
  * One row of `trackingDetails`. The page shows the Greek or English wording
  * and the moment; a row without either wording is hidden. The `notes` beside
- * it hold the hub again, the courier's remarks and, on a delivery, where the
- * courier stood: the page never shows them, and they are not read.
+ * it, which the page never shows, hold the hub again or the crew's remarks
+ * and, on a delivery, who took the parcel, the only part read, and where the
+ * courier stood.
  */
 function projectRow(row: Record<string, unknown>): Scan | null {
   if (typeof row.description_en !== 'string' && typeof row.description_gr !== 'string') {
@@ -71,7 +75,9 @@ function projectRow(row: Record<string, unknown>): Scan | null {
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([clock.timestamp, code, description]), timestamp: clock.timestamp, event };
+  const taker = staged?.stage === 'delivered' && typeof row.notes === 'string' ? clean(TAKER.exec(row.notes)?.[1], 160) : '';
+  return { key: JSON.stringify([clock.timestamp, code, description]), timestamp: clock.timestamp, event,
+    ...(/\p{L}/u.test(taker) ? { taker } : {}) };
 }
 
 /**
@@ -127,11 +133,13 @@ export function parseSkroutz(payload: unknown, raw: string): CarrierResult {
     };
   }
   // Newest first; scans at the same moment keep the reply's order, oldest first.
-  const events = scans.reverse().sort((a, b) => b.timestamp - a.timestamp).map((scan) => scan.event);
+  scans.reverse().sort((a, b) => b.timestamp - a.timestamp);
+  const events = scans.map((scan) => scan.event);
   const newest = events[0]!;
   const scanned = events.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? scanned : undefined;
+  const taker = scans.find((scan) => scan.event === delivered)?.taker;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source ?? 'carrier_map' } : {}),
@@ -139,6 +147,7 @@ export function parseSkroutz(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time!,
     ...estimate(payload, stage),
     ...(delivered ? { delivered_at: delivered.time! } : {}),
+    ...(taker ? { signed_by: taker } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

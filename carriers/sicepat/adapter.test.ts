@@ -34,8 +34,8 @@ describe('SiCepat app history', () => {
     expect(result.events![0]).toMatchObject({ provider_code: 'RETURN TO SHIPPER', stage: 'returned', local_time: '2026-11-10T21:31', location: 'Tangerang Kosambi FM' });
     expect(result.events!.at(-1)).toMatchObject({ provider_code: 'PICKREQ', stage: 'registered', local_time: '2026-10-30T07:17' });
     expect(result.events!.every(e => !e.time)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic Courier|receiver|address|sigesit_img|POD_/);
-    expect(result.events!.find(e => e.provider_code === 'ANT')!.description).toBe('Paket dibawa [SIGESIT]');
+    expect(JSON.stringify(result)).not.toMatch(/receiver|address|sigesit_img|POD_/);
+    expect(result.events!.find(e => e.provider_code === 'ANT')!.description).toBe('Paket dibawa [SIGESIT - Synthetic Courier]');
     expect(result.events!.find(e => e.provider_code === 'ANT')!.location).toBeUndefined();
     expect(result.events!.find(event => event.description?.includes('pick up oleh'))).not.toHaveProperty('location');
     expect(result.events!.at(-1)!.location).toBeUndefined();
@@ -84,8 +84,9 @@ describe('SiCepat app history', () => {
     expect(sicepatStage('DROP', 'Paket telah di drop di gerai [Sample Outlet]')).toBe('accepted');
     const delivered = parseSicepat(changed(p => { const scan = p.data.sicepat.result.track_history.at(-1); scan.status = 'DLV'; scan.city = 'Paket diterima oleh [Synthetic Recipient]'; }), NUMBER);
     expect(delivered.current_stage).toBe('delivered');
-    expect(delivered.events![0]).toMatchObject({ provider_code: 'DLV', description: 'Delivered' });
-    expect(JSON.stringify(delivered)).not.toContain('Synthetic Recipient');
+    expect(delivered.events![0]).toMatchObject({ provider_code: 'DLV', description: 'Paket diterima oleh [Synthetic Recipient]' });
+    expect(delivered.signed_by).toBe('Synthetic Recipient');
+    expect(delivered.events![0]).not.toHaveProperty('location');
   });
 });
 
@@ -143,6 +144,6 @@ it('places delivery after a departure in the same minute', () => {
     p.data.sicepat.result.track_history = ['ANT', 'DLV'].map(status => ({ status, city: 'Synthetic scan', date_time: '2026-11-10 12:00' }));
   }), NUMBER);
   expect(result.current_stage).toBe('delivered');
-  expect(result.last_status_text).toBe('Delivered');
+  expect(result.last_status_text).toBe('Synthetic scan');
   expect(result.events?.map(event => event.provider_code)).toEqual(['DLV', 'ANT']);
 });

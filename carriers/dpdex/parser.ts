@@ -4,7 +4,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
-import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56Text } from '../yypost/rtb56.js';
+import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56SignedBy, rtb56Text } from '../yypost/rtb56.js';
 import { dpdexStage, statusMap } from './status.js';
 
 export const PROVIDER = 'DpdEx';
@@ -25,8 +25,8 @@ export function normalizeDpdexNumber(raw: string): string {
  * The reply of DpdEx's `Service.ashx` lookup on the rtb56 platform: an entry
  * per number, with the scans newest first, each a wall clock. Only the entry
  * whose `server_hawbcode` is the whole number asked is read; the merchant's
- * order reference and whoever signed never are. `channel_hawbcode` is the
- * delivering carrier's number.
+ * order reference never is. `channel_hawbcode` is the delivering carrier's
+ * number.
  */
 export function parseDpdex(payload: unknown, raw: string): CarrierResult {
   const number = normalizeDpdexNumber(raw);
@@ -45,6 +45,7 @@ export function parseDpdex(payload: unknown, raw: string): CarrierResult {
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
+    ...rtb56SignedBy(item, events, stage),
     ...(ONWARD.test(onward) && onward !== number ? { delivery_tracking_number: onward } : {}),
     events,
   };

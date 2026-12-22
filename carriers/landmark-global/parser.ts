@@ -7,7 +7,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { classifyWording, languageStageStatus, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
-import { keepsLandmarkStage, landmarkStatus, PARTNER_DELIVERY } from './status.js';
+import { keepsLandmarkStage, landmarkStatus } from './status.js';
 
 const ABSENT = "We couldn't find a match for this value. Please try a different value.";
 
@@ -95,7 +95,7 @@ export function parseLandmark(html: string, rawNumber: string): CarrierResult {
     if (!wording) throw new SchemaError('Landmark Global', 'Landmark returned an empty scan');
     const mapped = landmarkStatus(wording);
     const event: CarrierEvent = { ...clock(clean(cells.eq(1).attr('data-time') ?? cells.eq(1).text(), 64), clean(cells.eq(1).text(), 64), !UNLABELLED_CLOCKS.has(wording)),
-      description: mapped?.stage === 'delivered' && wording !== PARTNER_DELIVERY ? 'Delivered' : wording, location: clean(cells.eq(2).text(), 200),
+      description: wording, location: clean(cells.eq(2).text(), 200),
       ...(mapped ? { stage: mapped.stage } : {}) };
     const key = JSON.stringify(event);
     if (!seen.has(key)) { seen.add(key); events.push(event); }
@@ -114,13 +114,13 @@ export function parseLandmark(html: string, rawNumber: string): CarrierResult {
     : held ? { status: languageStageStatus(held), stage: held } : currentStatus(clean(firstCells.eq(0).text(), 500));
   const partnerName = clean(partner.clone().find('form').remove().end().text(), 100);
   const partnerCarrier = carrierIdFromPartner(partnerName, clean(partner.find('form').attr('action'), 500));
-  // Only the country of the ship-to place is read; the town is the recipient's.
+  // The ship-to place, the recipient's town and country: "Exampletown, DE".
   const shipTo = clean($('.shipping-details h6').filter((_, node) => clean($(node).text()) === 'Shipping To').first().next('p').text(), 200);
   const destination = /,\s*([A-Z]{2})$/.exec(shipTo)?.[1];
   return { status: current.status, ...(current.stage ? { current_stage: current.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null, expected_delivery: null,
     ...(number !== canonical ? { canonical_tracking_number: canonical } : {}),
-    ...(destination ? { destination_country: destination } : {}),
+    ...(destination ? { destination_country: destination, receiver_address: shipTo } : {}),
     ...(/^[A-Z0-9]{4,40}$/.test(partnerNumber) && partnerNumber !== number && partnerNumber !== canonical ? { delivery_tracking_number: partnerNumber,
       ...(partnerCarrier && partnerCarrier !== 'landmark-global' ? { delivery_carrier: partnerCarrier } : {}) } : {}), events: events.slice(0, 100) };
 }

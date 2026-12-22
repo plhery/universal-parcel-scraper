@@ -104,11 +104,25 @@ function abroadClock(raw: string, location: string, description: string, destina
 // overseas partner can report a delivery office by postcode alone.
 const POSTCODE = /^(?:[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}|\d{3,10}(?:-\d{3,4})?)$/i;
 
-/** A scan's place without postcodes, which can narrow down a recipient's area. */
+/** A scan's place without postcodes, as its clock and its wording read it. */
 function placeName(value: unknown): string {
   const text = cleanScalar(value, 250).replace(/\s*\[([^\]]*)\]$/, (bracket, inner: string) => POSTCODE.test(inner.trim()) ? '' : bracket);
   return POSTCODE.test(text) ? '' : text;
 }
+
+const DIGITS_ONLY = /^[\d-]+$/;
+
+/**
+ * A scan's place with its postcode as a part of its own: "Example Post Office, ZZ9 9ZZ". A postcode that stands alone
+ * in digits is an overseas partner's, so the country the item goes to follows it.
+ */
+function scanPlace(value: unknown, destination: string | null): string {
+  const text = cleanScalar(value, 250).replace(/\s*\[([^\]]*)\]$/, (bracket, inner: string) => POSTCODE.test(inner.trim()) ? `, ${inner.trim()}` : bracket);
+  return POSTCODE.test(text) && DIGITS_ONLY.test(text) && destination && !ROYAL_MAIL_HOME.has(destination) ? `${text}, ${destination}` : text;
+}
+
+/** A scan's office without the postcode after it, which one of two rows can lack. */
+const officeOf = (place: string | null | undefined): string => (place ?? '').replace(/, ([^,]+)$/, (part, code: string) => POSTCODE.test(code) ? '' : part);
 
 // Royal Mail ends some scans where its page shows the place: "Arrived at", "Item received at",
 // "Due to be delivered today by".
@@ -239,19 +253,20 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
     const stage = royalMailScanStage(code, description);
     const timeText = cleanScalar(raw.eventDateTime, 64);
     const location = placeName(raw.locationName);
+    const place = scanPlace(raw.locationName, destinationCountry);
     const clock = abroadClock(timeText, location, description, abroadCountry, departure, leftUk);
     if (clock && !abroad.has(timeText)) abroad.set(timeText, clock);
     const time = clock ? ('time' in clock ? clock.time : null) : eventTime(raw.eventDateTime);
     const event: CarrierEvent = {
       ...(clock ?? (time ? { time } : {})),
       ...(!time && !clock && timeText ? { provider_time_text: timeText } : {}),
-      ...(location ? { location } : {}),
+      ...(place ? { location: place } : {}),
       description: sentence(description, location),
       ...(stage ? { stage } : {}),
       ...(mapped ? { stage_source: 'carrier_map' } : {}),
       ...(/^[A-Za-z0-9_-]+$/.test(code) ? { provider_code: code } : {}),
     };
-    const identity = JSON.stringify([time ?? timeText, location, event.description]);
+    const identity = JSON.stringify([time ?? timeText, place, event.description]);
     if (seen.has(identity)) continue;
     seen.add(identity);
     events.push(event);
@@ -280,7 +295,7 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
       if (event.provider_code !== 'EVKLC' && event.provider_code !== 'EVPLA') continue;
       const before = events.slice(index + 1).find(older => older.stage && older.stage !== 'pending');
       if (before?.provider_code === 'EVKOP' && before.stage === 'delivered'
-        && (event.provider_code === 'EVPLA' || before.location === event.location)) before.stage = 'in_transit';
+        && (event.provider_code === 'EVPLA' || officeOf(before.location) === officeOf(event.location))) before.stage = 'in_transit';
     }
     const first = [...events].reverse().find(event => event.stage !== 'registered' && event.stage !== 'pending');
     if (first?.stage === 'in_transit' && FIRST_RECEIPTS.has(first.provider_code ?? '')) {

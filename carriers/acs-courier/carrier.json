@@ -64,13 +64,13 @@
       "pickup_point",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "delivery_comments"
     ],
     "discarded": [
       "delivered_at",
       "progress_rail",
       "sender_name",
-      "delivery_comments",
       "office_contact_details"
     ],
     "unavailable": [

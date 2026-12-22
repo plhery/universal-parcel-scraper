@@ -36,9 +36,9 @@ OmniParcel tracker, which its server renders too.
   copies are merged. Proof-of-delivery filing rows and a booked return move nothing and are
   dropped or left without a stage.
 - The page gives an expected day or a delivery window. Its weight has no unit and is not kept.
-- The origin and destination addresses, postcodes, references, piece count, proof-of-delivery
-  time and signer are not kept. The destination's country code is. The milestones name no
-  location.
+- The destination (town, state, postcode and country) is kept as the recipient's address, and who
+  signed for a delivery as its signer. The origin, references, piece count and proof-of-delivery
+  time are not kept. The milestones name no location.
 - OmniParcel's scans give a day heading, a 12-hour time and, before the last mile, a place.
   `timezoneId=91` is the tracker's id for UTC, so the clocks are instants; the page must show
   it selected. The tracker's default, "(UTC+10:00) Canberra, Melbourne, Sydney", stays +10:00

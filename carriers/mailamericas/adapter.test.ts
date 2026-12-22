@@ -230,13 +230,13 @@ describe('MailAmericas HTTP adapter', () => {
     expect(clocks(result)).toEqual([['2026-03-24T16:47:00-03:00', 'PF-1'], ['2026-03-24T15:00:00', 'WH-3'], ['2026-03-04T11:26:00-05:00', 'WH-1']]);
   });
 
-  it('keeps who took the parcel in the wording and takes phone numbers out', () => {
+  it('keeps who took the parcel and whom to call in the wording', () => {
     expect(mailamericasWording('Finished', 'Delivered by Sample Person')).toBe('Finished: Delivered by Sample Person');
     expect(mailamericasWording('Delivery office', 'Recibido por Sample Person')).toBe('Delivery office: Recibido por Sample Person');
     expect(mailamericasWording('Finished', 'Entregue pelo carteiro a Sample Person')).toBe('Finished: Entregue pelo carteiro a Sample Person');
     expect(mailamericasWording('Received in destination office', 'Received by Last Mile Provider'))
       .toBe('Received in destination office: Received by Last Mile Provider');
-    expect(mailamericasWording('Notification', 'Call +00 (0) 000 000 0000 or 000-000-0000.')).toBe('Notification: Call or.');
+    expect(mailamericasWording('Notification', 'Call +00 (0) 000 000 0000 or 000-000-0000.')).toBe('Notification: Call +00 (0) 000 000 0000 or 000-000-0000.');
     // A date stays, and a line that repeats its leg is not doubled.
     expect(mailamericasWording('Notification', 'New delivery date 2026-05-20')).toBe('Notification: New delivery date 2026-05-20');
     expect(mailamericasWording('Delivered', 'Delivered')).toBe('Delivered');

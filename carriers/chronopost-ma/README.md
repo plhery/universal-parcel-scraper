@@ -21,7 +21,8 @@ An event's clock is a wall clock without a zone: the reply writes it as a UTC in
 the time of day apart, and the page shows it as written. The adapter keeps it in `local_time`
 and rejects a reply whose two copies disagree.
 
-The origin, destination, piece count and associated number are left out.
+The destination's postcode and town are the recipient's address. The origin, piece count and
+associated number are left out.
 
 ## Numbers
 

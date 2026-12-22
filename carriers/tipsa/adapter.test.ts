@@ -53,10 +53,12 @@ describe('TIPSA shipment page', () => {
 
   it('reads the history table once per cell, on Madrid time across the clock change', () => {
     const result = normalizeCarrierResult(parseTipsaDetail(DETAIL, NUMBER));
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'ENTREGADO',
-      last_update: '2026-03-30T18:40:00+02:00', timezone: 'Europe/Madrid', sender_name: 'EJEMPLO ENVIOS S.L.', weight_kg: 3 });
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'ENTREGADO (Dejado en portería)',
+      last_update: '2026-03-30T18:40:00+02:00', timezone: 'Europe/Madrid', sender_name: 'EJEMPLO ENVIOS S.L.', weight_kg: 3,
+      // Masked as the page shows them.
+      receiver_name: 'JANE EX*****', receiver_address: 'CALLE EJ*****\n99999 VILLA EJEMPLO', signed_by: 'CONSERJE EJ*****' });
     expect(result.events?.map(({ time, description, location, stage }) => [time, description, location, stage])).toEqual([
-      ['2026-03-30T18:40:00+02:00', 'ENTREGADO', undefined, 'delivered'],
+      ['2026-03-30T18:40:00+02:00', 'ENTREGADO (Dejado en portería)', undefined, 'delivered'],
       ['2026-03-30T09:05:00+02:00', 'REPARTO', undefined, 'out_for_delivery'],
       ['2026-03-30T09:05:00+02:00', 'LECTURA EN AGENCIA DESTINO EJEMPLO 01', 'VILLA EJEMPLO', 'in_transit'],
       ['2026-03-28T20:11:00+01:00', 'Ausente', undefined, 'failed_attempt'],
@@ -66,9 +68,23 @@ describe('TIPSA shipment page', () => {
       ['2026-03-26T22:24:00+01:00', 'TRANSITO', undefined, 'in_transit'],
       ['2026-03-26T17:50:00+01:00', 'PENDIENTE DE ENTREGAR A TIPSA', undefined, 'registered'],
     ]);
-    // Recipient, reference, postcode, agency and proof of delivery stay out.
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE_SYNTHETIC|99999|Receptor|Observaciones|0\.01/);
+    // The reference, the contact person and the agency's address stay out.
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE_SYNTHETIC|Receptor|Observaciones|0\.01/);
     for (const entry of statuses.entries) expect(tipsaStatus(entry.wording)?.stage).toBe(entry.stage);
+  });
+
+  it('reads the delivery data only on a delivery, whose stage the note does not change', () => {
+    expect(tipsaStatus('ENTREGADO (Ausente, dejado en vecino)')?.stage).toBe('delivered');
+    const page = (receiver: string, note: string) => DETAIL.replace('CONSERJE EJ*****', receiver).replace('Dejado en portería', note);
+    for (const [receiver, note] of [[' ', ' '], ['*****', '-'], ['.', 'Entregado']]) {
+      const result = parseTipsaDetail(page(receiver!, note!), NUMBER);
+      expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: 'ENTREGADO' });
+      expect(result).not.toHaveProperty('signed_by');
+    }
+    const waiting = parseTipsaDetail(DETAIL.replace(/<tr><td class="mdl-data-table__cell--non-numeric">30\/03\/26 18:40<\/td>.*?<\/tr>/, ''), NUMBER);
+    expect(waiting).toMatchObject({ current_stage: 'out_for_delivery', receiver_name: 'JANE EX*****' });
+    expect(waiting).not.toHaveProperty('signed_by');
+    expect(JSON.stringify(waiting)).not.toContain('portería');
   });
 
   it('declares the destination agency read as a gap, since its stage comes from the scans before it', () => {

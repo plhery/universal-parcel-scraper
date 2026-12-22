@@ -49,10 +49,11 @@ describe('Sundarban Courier HTTP adapter', () => {
   it('lists the statuses newest first as days and stages them by Sundarban’s wording', () => {
     const result = parseSundarban(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: null, last_update_local: '2026-03-04', expected_delivery: null });
+      last_status_text: 'Delivered (Received by Sample Receiver)', signed_by: 'Sample Receiver',
+      last_update: null, last_update_local: '2026-03-04', expected_delivery: null });
     expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.stage])).toEqual([
-      ['2026-03-04', 'হাব নমুনা', 'Delivered', 'delivered'],
-      ['2026-03-04', 'হাব নমুনা', 'Out for Delivery', 'out_for_delivery'],
+      ['2026-03-04', 'হাব নমুনা', 'Delivered (Received by Sample Receiver)', 'delivered'],
+      ['2026-03-04', 'হাব নমুনা', 'Out for Delivery (Sample Rider)', 'out_for_delivery'],
       ['2026-03-03', 'হাব নমুনা', 'Received by Dest.', 'in_transit'],
       ['2026-03-03', 'হাব কেন্দ্র', 'Out for Destination', 'in_transit'],
       ['2026-03-03', 'হাব কেন্দ্র', 'Received by Dest.', 'in_transit'],
@@ -64,12 +65,12 @@ describe('Sundarban Courier HTTP adapter', () => {
     expect(result).not.toHaveProperty('pickup_point');
   });
 
-  it('reads the recipient’s name and address, and keeps no sender, phone, contents, vehicle, manifest, bag, delivery man or remark', () => {
+  it('reads the recipient’s name and address, and keeps no sender, phone, contents, vehicle, manifest, bag or booking remark', () => {
     const result = parseSundarban(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ receiver_name: 'Sample Receiver', receiver_address: '2 Example Lane' });
-    const rest = { ...result, receiver_name: undefined, receiver_address: undefined };
+    const rest = { ...result, receiver_address: undefined };
     const json = JSON.stringify(rest);
-    expect(json).not.toMatch(/Sample (?:Sender|Receiver|Goods|Rider|booking)|Example (?:Road|Lane|Branch)|Sample Town|01000000|SAMPLE-VEHICLE|900001|SMP-DOC|N\/A|10009999999980/);
+    expect(json).not.toMatch(/Sample (?:Sender|Goods|booking)|Example (?:Road|Lane|Branch)|Sample Town|0{7}|01000000|SAMPLE-VEHICLE|900001|SMP-DOC|N\/A|10009999999980/);
   });
 
   it('reads a parcel on its way, and keeps a time the service gives beside the day', () => {
@@ -97,15 +98,15 @@ describe('Sundarban Courier HTTP adapter', () => {
     const international = parseSundarban(changed('in-transit', (shipment) => {
       shipment.cnStatusList.push({ ...shipment.cnStatusList[2]!, status: 'customs_clearance_at_dest', statusDate: '2026-03-12T00:00:00', remarks: 'Sample remark' });
     }), IN_TRANSIT);
-    expect(international.events![0]).toMatchObject({ description: 'Customs Clearance At Destination', provider_code: 'customs_clearance_at_dest',
+    expect(international.events![0]).toMatchObject({ description: 'Customs Clearance At Destination (Sample remark)', provider_code: 'customs_clearance_at_dest',
       stage: 'customs', stage_source: 'carrier_map' });
-    expect(JSON.stringify(international)).not.toContain('Sample remark');
+    expect(sundarbanWordingStage('Out for Delivery (Sample Rider)')).toBe('out_for_delivery');
     const returned = parseSundarban(changed('in-transit', (shipment) => {
       shipment.cnStatusList.push({ ...shipment.cnStatusList[2]!, status: 'Parcel returned to sender', statusDate: '2026-03-12T00:00:00' });
     }), IN_TRANSIT);
     expect(returned).toMatchObject({ current_stage: 'returned', current_stage_source: 'wording:language' });
     const unknown = parseSundarban(changed('in-transit', (shipment) => {
-      shipment.cnStatusList = [{ ...shipment.cnStatusList[0]!, status: 'Sample note' }];
+      shipment.cnStatusList = [{ ...shipment.cnStatusList[0]!, status: 'Sample note', remarks: '' }];
     }), IN_TRANSIT);
     expect(unknown).toMatchObject({ status: 'unknown', last_status_text: 'Sample note' });
     expect(unknown).not.toHaveProperty('current_stage');

@@ -23,8 +23,8 @@ them, in Amazon's wording, without naming that network.
   reads its wording without the time.
 - The stage is the newest staged scan's. The page's state can lag the scans, In Transit over a scan
   out for delivery, so it leads only when it says delivered or a problem the newest scan does not.
-- The delivery scan's place is the recipient's address. Parts with a digit, streets and postcodes,
-  are dropped from places, and a part given twice is kept once.
+- The delivery scan's place is the recipient's address, with its street and postcode, and is also
+  `receiver_address`. A part a place gives twice is kept once.
 - The relative arrival line, such as "Arriving tomorrow", is not read.
 
 ## Limitations

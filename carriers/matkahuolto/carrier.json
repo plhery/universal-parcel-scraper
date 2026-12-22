@@ -54,11 +54,11 @@
       "location",
       "pickup_point",
       "pickup_deadline",
-      "service_name"
+      "service_name",
+      "postcodes"
     ],
     "discarded": [
-      "additional_services",
-      "postcodes"
+      "additional_services"
     ],
     "unavailable": [
       "eta",

@@ -5,7 +5,7 @@
   "serviceName": "Parcel",
   "serviceCode": "19",
   "references": [{ "name": "Order", "value": "Private order reference" }],
-  "receiver": { "address": { "name": "Private Recipient", "street": "Example Private Address", "postCode": "99999", "countryCode": "SE" } },
+  "receiver": { "address": { "name": "Jane Example", "street": "Example Street 1", "postCode": "99999", "countryCode": "SE" } },
   "sender": { "name": "Example Shop AB", "address": { "street": "Private Sender Address" } },
   "items": [{
     "itemId": "00573099999999999981",

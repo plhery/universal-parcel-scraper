@@ -59,12 +59,12 @@
       "history",
       "location",
       "provider_code",
-      "signatory"
-    ],
-    "discarded": [
+      "signatory",
       "driver_name",
       "contact_details",
-      "pickup_point",
+      "pickup_point"
+    ],
+    "discarded": [
       "office_contact_details"
     ],
     "unavailable": [

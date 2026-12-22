@@ -38,9 +38,10 @@ whole tracking number can now propose a direct handoff confirmation.
 
 ## Limitations
 
-Remarks, event details, postcodes, phone numbers, upstream references and proof
-images are excluded. Locations use only the feed's city and province. Histories
-beyond the output limit are marked partial. The retired OMS hostname is needed
+A scan's remark and event details, such as the courier or where the parcel was
+left, follow its milestone in brackets. Its place is the feed's city, province
+and postcode. Phone numbers, upstream references and proof images are not read.
+Histories beyond the output limit are marked partial. The retired OMS hostname is needed
 only as source evidence, not during retrieval.
 
 ## Links

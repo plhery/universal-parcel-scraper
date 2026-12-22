@@ -11,9 +11,10 @@ export type JAndTDeLanguage = (typeof J_AND_T_DE_LANGUAGES)[number];
 
 const DELIVERED = 'Your package has been successfully delivered.';
 
-// The delivery types the adapter keeps, as the German reply names them. The French, Spanish, Italian
+// The delivery types the site offers, as the German reply names them. The French, Spanish, Italian
 // and Chinese replies drop the type and say the recipient took the parcel, so a delivery with a type
-// keeps its English for their readers. Garage has not been seen in German.
+// keeps its English for their readers. Garage has not been seen in German: it and any other type stand
+// in the German sentence as the English reply gives them.
 const GERMAN_DELIVERY_TYPES: Readonly<Record<string, string>> = {
   'Left with neighbor': 'Nachbar',
   'Front Door Porch': 'Haustür',
@@ -115,15 +116,22 @@ for (const { english, worded } of WORDED.values()) {
   for (const sentence of Object.values(worded)) ENGLISH.set(normalizeStatusWording(sentence), english);
 }
 
+// The delivered sentence with a delivery type the table does not hold, in English and in German.
+const TYPED = /^Your package has been successfully delivered\. The delivery type is ([^.]+)\.$/iu;
+const TYPED_DE = /^Ihr Paket wurde erfolgreich zugestellt\. Die Zustellart ist ([^.]+)\.?$/iu;
+
 /** The tracker's sentence for a reader of `language` in place of an English one, or the English one when the table has none. */
 export function jAndTDeSentence(english: string, language: JAndTDeLanguage | 'en'): string {
-  return (language === 'en' ? undefined : WORDED.get(normalizeStatusWording(english))?.worded[language]) ?? english;
+  const worded = language === 'en' ? undefined : WORDED.get(normalizeStatusWording(english))?.worded[language];
+  const type = !worded && language === 'de' ? TYPED.exec(english)?.[1] : undefined;
+  return worded ?? (type ? `Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist ${type}.` : english);
 }
 
 /** The table's English sentence a sentence of the table words, in any of its languages; undefined for any other. */
 export function jAndTDeEnglish(sentence: string): string | undefined {
   const key = normalizeStatusWording(sentence);
-  return ENGLISH.get(key) ?? WORDED.get(key)?.english;
+  const type = TYPED_DE.exec(sentence.trim())?.[1];
+  return ENGLISH.get(key) ?? WORDED.get(key)?.english ?? (type ? `${DELIVERED} The delivery type is ${type}.` : undefined);
 }
 
 /** A result with its scans worded for a reader of `language`. */

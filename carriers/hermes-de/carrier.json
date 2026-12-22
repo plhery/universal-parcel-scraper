@@ -63,11 +63,12 @@
       "sender_name",
       "delivered_at",
       "pickup_point",
-      "provider_code"
-    ],
-    "discarded": [
+      "provider_code",
       "recipient_name",
       "recipient_address",
+      "signatory"
+    ],
+    "discarded": [
       "delivery_instructions"
     ],
     "unavailable": []

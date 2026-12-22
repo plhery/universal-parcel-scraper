@@ -336,7 +336,13 @@ function historyRows(shipment: JsonObject): JsonObject[] {
 // handed over to customs. A letter with your customs information is on its way to you.", "an den Zoll übergeben").
 const CUSTOMS_HANDOVER = /\bhand(?:ed|ing) over to customs\b|\ban den zoll übergeben\b|\bübergabe an (?:den )?zoll\b/i;
 
-/** Parse only public status fields: never persist recipient, address, signature or service data. */
+/** The recipient's name, as DHL's record gives it beside the number. */
+function recipient(shipment: JsonObject): Pick<CarrierResult, 'receiver_name'> {
+  const name = isRecord(shipment.sendungsinfo) ? clean(shipment.sendungsinfo.empfaenger, 160) : '';
+  return name ? { receiver_name: name } : {};
+}
+
+/** Read the shipment DHL's record holds under the number: its scans, state, delivery window, country and recipient. */
 export function parseDHLTrackingResponse(payload: unknown, trackingNumber: string, readAt = Date.now()): CarrierResult {
   const shipment = matchingShipment(payload, trackingNumber);
   const missing = isRecord(shipment.sendungNichtGefunden) ? shipment.sendungNichtGefunden : {};
@@ -471,6 +477,7 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
     timezone: TIMEZONE, events,
     ...(deliveryCarrier ? { delivery_carrier: deliveryCarrier } : {}),
     ...destination(details),
+    ...recipient(shipment),
   };
 }
 

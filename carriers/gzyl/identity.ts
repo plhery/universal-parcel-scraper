@@ -1,6 +1,6 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
 import { matchesDroppedLocation, matchesRereadLocation } from '../../core/catalog/locationIdentity.js';
-import { hualeiPlace, hualeiScanText, hualeiWording } from './text.js';
+import { hualeiPlace, hualeiScanText, hualeiShownPlace, hualeiWording } from './text.js';
 
 const normalized = (value: string) => value.replace(/\s+/g, ' ').trim().toLocaleLowerCase('en-US');
 
@@ -36,16 +36,31 @@ export function matchesWordless(incoming: SameInstantScan, stored: SameInstantSc
     && !incoming.location.trim() && normalized(incoming.description) === place;
 }
 
+// A nine-digit US postcode leaves its dash in the scan text.
+const placeParts = (location: string): string => hualeiPlace(location).split(/[,，]/).map((part) => normalized(part).replace(/\s+-$/, ''))
+  .filter((part) => /[\p{L}\p{N}]/u.test(part)).join(' ');
+
 /**
- * A tenant's rows as the shared client rereads them: a delivery row stored with the recipient's
- * postcode in its place takes the place without it, or none, and so does a row stored at "SYSTEM"
- * or with its place repeated at the head of its wording, or with a space GBK lost, or worded ".".
+ * Whether a row is stored without the postcode or the signatory the incoming scan names in its wording or
+ * its place: the same scan text at the same town.
+ */
+export function matchesNamedDetails(incoming: SameInstantScan, stored: SameInstantScan): boolean {
+  const wording = normalized(hualeiScanText(incoming.description));
+  return wording !== '' && wording === normalized(stored.description) && placeParts(incoming.location) === placeParts(stored.location)
+    && (wording !== normalized(incoming.description) || normalized(incoming.location) !== normalized(stored.location));
+}
+
+/**
+ * A tenant's rows as the shared client rereads them: a row stored without the postcode or the signatory
+ * its wording or its place names, or with that postcode beside its town, takes the scan as it is shown,
+ * and so does a row stored at "SYSTEM" or with its place repeated at the head of its wording, or with a
+ * space GBK lost, or worded ".".
  */
 export function hualeiIdentityPolicy(sourceCarrierId: string): SameInstantIdentityPolicy {
   return {
     sourceCarrierId, storedSources: [sourceCarrierId], requireProviderCode: false,
     matchEachScan: true,
-    matches: (incoming, stored) => matchesRereadLocation(incoming, stored, hualeiPlace)
+    matches: (incoming, stored) => matchesRereadLocation(incoming, stored, hualeiShownPlace) || matchesNamedDetails(incoming, stored)
       || matchesDroppedLocation(incoming, stored, (location) => !hualeiPlace(location)) || placeless(incoming, stored)
       || matchesRereadText(incoming, stored) || matchesWordless(incoming, stored),
   };

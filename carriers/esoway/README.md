@@ -29,19 +29,21 @@ GInfo system on esoway.com, which HGD, SRJ and the other GInfo tenants also run.
   record writes the waybill row first.
 - Once ZTO has the parcel, ESOWAY copies ZTO's sentences. They name the city in brackets, the courier with a
   mobile, the branch's and complaint lines, the pickup locker and who signed, and end on a courtesy. The
-  shared [`../zto/relayed.ts`](../zto/relayed.ts) keeps the sentence and takes the city as the place;
-  a locker's name, which can give the recipient's building, is not kept as the place either.
+  shared [`../zto/relayed.ts`](../zto/relayed.ts) shows the sentence without the courtesy and takes the
+  city as the place, the locker or station as `pickup_point` and who signed as `signed_by`. A locker's
+  name in the place column is not kept as the place.
 - A row whose place reads 中通转单号 gives ZTO's waybill, which `REFER_NBR` repeats. ZTO and that waybill
   become the delivery carrier and number when ZTO's rules take it and `REFER_NBR` gives no other. ZTO's
   waybills are 14 digits, a shape other carriers share, so the shared reader's own check would not name ZTO.
 - `STATE` 3 is what the tracking page shows as delivered (送达！), with `ADATE` as the delivery time, and the
   parcel reads as delivered from it.
 - `statuses.json` writes the branch or centre in a sentence as `…`.
-- The origin, the destination province, the piece count and `SIGN`, the delivery spot, are not kept.
+- `SIGN` holds who signed, or the spot the parcel was left at (`在…`), which the rows give already. The
+  origin, the destination province and the piece count are not kept.
 
 ## Limitations
 
-- No delivery estimate, service name, sender or recipient.
+- No delivery estimate, service name, sender or recipient's name.
 
 ## Numbers
 

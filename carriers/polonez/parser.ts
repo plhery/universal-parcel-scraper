@@ -14,6 +14,7 @@ export const PROVIDER = 'Polonez';
 export const POLONEZ_MAX_BYTES = 1_000_000;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
+const UNREAD = 'Tracking update';
 const PARTNER = /^Transferred to Final Destination\. GLS tracking number: ([0-9]{11})\s*$/i;
 
 export function normalizePolonezNumber(raw: string): string {
@@ -70,12 +71,12 @@ function wording(raw: string, finalLeg: boolean, originWarehouse: boolean): stri
   if (text === 'the parcel has reached the parcel center') return 'Arrived at parcel center';
   if (text === 'the parcel is expected to be delivered during the day') return 'Delivery expected today';
   if (/^(?:delivered|the parcel has been delivered|doręczona - \d{4}-\d{2}-\d{2})$/.test(text)) {
-    return finalLeg ? 'Delivered' : originWarehouse ? 'Delivered to origin warehouse' : 'Tracking update';
+    return finalLeg ? 'Delivered' : originWarehouse ? 'Delivered to origin warehouse' : UNREAD;
   }
-  return 'Tracking update';
+  return UNREAD;
 }
 function place(city: string, country: string): string | undefined {
-  const safe = city && city.length <= 80 && /^[\p{L}\p{M} ,.'’-]+$/u.test(city) && !/^(?:on the truck|on the ship)$/i.test(city) ? city : '';
+  const safe = city && city.length <= 80 && /^(?=.*\p{L})[\p{L}\p{M}\d ,.'’/-]+$/u.test(city) && !/^(?:on the truck|on the ship)$/i.test(city) ? city : '';
   const nation = country === 'PL' ? 'Poland' : country === 'US' ? 'United States' : '';
   return [safe, nation].filter(Boolean).join(', ') || undefined;
 }
@@ -122,10 +123,13 @@ export function parsePolonez(xml: string, raw: string): CarrierResult {
   const seen = new Set<string>();
   const shown = rows.map(row => {
     const finalLeg = firstHandoff >= 0 && row.index >= firstHandoff;
-    const description = wording(row.text, finalLeg, /^port reading$/i.test(row.city));
-    const stage = statusMap.stage(null, description);
+    const label = wording(row.text, finalLeg, /^port reading$/i.test(row.city));
+    const stage = statusMap.stage(null, label);
+    // Words the map does not know, such as who signed, follow the label as the portal gives them, less e-mail addresses.
+    const unread = label === UNREAD ? row.text.replace(/\S+@\S+/g, '').replace(/\s+/g, ' ').trim() : '';
+    const description = unread ? `${label} (${unread})` : label;
     const location = place(row.city, row.country);
-    const event: CarrierEvent = { local_time: row.local, description,
+    const event: CarrierEvent = { local_time: row.local, description, ...(unread ? { original_description: unread } : {}),
       ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
     return { ...row, event, stage };
   }).filter(row => {

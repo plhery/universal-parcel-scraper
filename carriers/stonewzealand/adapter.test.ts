@@ -61,8 +61,9 @@ describe('Stone New Zealand tracking lookup', () => {
       { local_time: '2025-12-02', location: '新西兰', description: '货件进入仓库分拣中心', stage: 'accepted', stage_source: 'carrier_map' },
     ]);
     expect(events.every((event) => event.stage_source === 'carrier_map')).toBe(true);
-    // The couriers, the recipient and every phone stay out, with the hotline notices.
-    expect(JSON.stringify(result)).not.toMatch(PEOPLE);
+    expect(result.signed_by).toMatch(PEOPLE);
+    // The couriers, the recipient and every phone stay out of the rows, with the hotline notices.
+    expect(JSON.stringify(events)).not.toMatch(PEOPLE);
     expect(JSON.stringify(result)).not.toMatch(/如遇|公众号|外呼|\d{3,4}-\d{7}/u);
   });
 

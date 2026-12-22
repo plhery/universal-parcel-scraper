@@ -76,8 +76,7 @@ function handoff(payload: Record<string, unknown>, country: string | undefined):
  * The reply of `GET /ecommerce/tracking/public/packages/{number}`: one parcel,
  * its scans newest first, the destination and the last-mile carrier. Only a
  * reply whose `maerskTrackingNumber` is the whole number asked is read. The
- * client's order number and code, the destination's town and postcode and the
- * partner's tracking link are never read.
+ * client's order number and code and the partner's tracking link are never read.
  */
 export function parseMaersk(payload: unknown, raw: string): CarrierResult {
   const number = normalizeMaerskNumber(raw);
@@ -109,6 +108,7 @@ export function parseMaersk(payload: unknown, raw: string): CarrierResult {
   const delivery = events.find((event) => event.stage === 'delivered');
   const destination = isRecord(payload.destinationAddress) ? payload.destinationAddress : {};
   const country = COUNTRIES[text(destination, 'countryIso3', 3).toUpperCase()];
+  const town = [text(destination, 'city', 100), text(destination, 'stateOrProvince', 80)].filter(Boolean).join(', ');
   // The tracker shows this day as the expected delivery, with a clock that names no zone.
   const estimate = /^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}:\d{2}$/.exec(text(payload, 'estimatedDeliveryDate', 32))?.[1];
   const service = text(payload, 'serviceName', 80).replace(/_/g, ' ');
@@ -121,6 +121,7 @@ export function parseMaersk(payload: unknown, raw: string): CarrierResult {
     expected_delivery: delivery || !estimate ? null : estimate,
     ...(delivery?.time ? { delivered_at: delivery.time } : {}),
     ...(service ? { service_name: service } : {}),
+    ...(town ? { receiver_address: town } : {}),
     ...(country ? { destination_country: country } : {}),
     ...handoff(payload, country),
     events: events.slice(0, MAX_EVENTS),

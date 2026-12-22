@@ -49,12 +49,12 @@
       "status",
       "history",
       "location",
-      "delivered_at"
-    ],
-    "discarded": [
+      "delivered_at",
       "recipient",
       "signatures",
-      "delivery_descriptions",
+      "delivery_descriptions"
+    ],
+    "discarded": [
       "delivery_assets"
     ],
     "unavailable": [

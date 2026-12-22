@@ -1,7 +1,7 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { normalizeHualeiNumber, parseHualeiPage, parseHualeiTrack, type HualeiTenant } from './hualei.js';
 import { gzylStage, PLACED_WORDINGS, TOWN } from './status.js';
-import { hualeiScanText } from './text.js';
+import { hualeiScanText, hualeiShownPlace, hualeiWholeText } from './text.js';
 
 export const PROVIDER = 'GZYL';
 export const GZYL_ORIGIN = 'http://134.175.243.207:8082';
@@ -10,8 +10,8 @@ export const GZYL_ORIGIN = 'http://134.175.243.207:8082';
  * GZYL writes the town of a sorting centre, or of the parcel's way, after some
  * wordings ("Leaving the sorting center Town") and leaves the row's place
  * empty. The town becomes the place, so a wording reads the same for every
- * town; other rows stay whole. A postcode is cut first, so a town written after
- * one, as in "Delivered 00000 Town", is still read as the town.
+ * town; other rows stay whole. A postcode beside the town, before it as in
+ * "Delivered 00000 Town" or after it, is a part of the place of its own.
  */
 export function splitGzylRow(content: string, location: string): { content: string; location: string } {
   const text = hualeiScanText(content);
@@ -20,7 +20,8 @@ export function splitGzylRow(content: string, location: string): { content: stri
     const town = text.slice(wording.length + 1);
     if (!TOWN.test(town)) break;
     const own = location.trim();
-    return { content: text.slice(0, wording.length), location: own && own.toLowerCase() !== town.toLowerCase() ? `${town}, ${own}` : town };
+    const place = hualeiShownPlace(hualeiWholeText(content).slice(wording.length)) || town;
+    return { content: text.slice(0, wording.length), location: own && own.toLowerCase() !== town.toLowerCase() ? `${place}, ${own}` : place };
   }
   return { content, location };
 }

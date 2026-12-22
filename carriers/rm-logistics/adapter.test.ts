@@ -40,11 +40,11 @@ describe('RM Logistics tracking adapter', () => {
     });
     expect(result.events!.map(({ time, local_time, description, location, provider_code, stage, stage_source }) =>
       [time ?? local_time, description, location, provider_code, stage, stage_source])).toEqual([
-      ['2026-09-15T13:07:41', 'Delivered. Position: Front door', 'SUFFOLK, VA', undefined, 'delivered', 'wording:language'],
-      ['2026-09-15T08:08:35', 'Out for Delivery', 'SUFFOLK, VA', undefined, 'out_for_delivery', 'wording:language'],
-      ['2026-09-14T09:08:10', 'Arrival at Destination Facility', 'Linden, NJ', undefined, 'in_transit', 'wording:language'],
-      ['2026-09-14T01:34:20', 'In transit to destination facility', 'Linden, NJ', undefined, 'in_transit', 'wording:language'],
-      ['2026-09-13T09:24:36', 'Processing at Designated Facility', 'Linden, NJ', undefined, 'in_transit', 'wording:language'],
+      ['2026-09-15T13:07:41', 'Delivered. Position: Front door', 'SUFFOLK, VA, 23435', undefined, 'delivered', 'wording:language'],
+      ['2026-09-15T08:08:35', 'Out for Delivery', 'SUFFOLK, VA, 23435', undefined, 'out_for_delivery', 'wording:language'],
+      ['2026-09-14T09:08:10', 'Arrival at Destination Facility', 'Linden, NJ, 07036', undefined, 'in_transit', 'wording:language'],
+      ['2026-09-14T01:34:20', 'In transit to destination facility', 'Linden, NJ, 07036', undefined, 'in_transit', 'wording:language'],
+      ['2026-09-13T09:24:36', 'Processing at Designated Facility', 'Linden, NJ, 07036', undefined, 'in_transit', 'wording:language'],
       ['2026-09-12T09:12:00', 'Arrived at facility', 'US', undefined, 'in_transit', 'wording:language'],
       ['2026-09-11T19:34:00', 'Warehouse pickup', 'US', undefined, 'in_transit', 'carrier_map'],
       ['2026-09-11T19:11:00', 'Clearance processing completed - Import', undefined, undefined, 'in_transit', 'wording:language'],
@@ -55,7 +55,7 @@ describe('RM Logistics tracking adapter', () => {
       ['2026-09-09T06:22:11', 'Arrived at the origin international airport', undefined, undefined, 'in_transit', 'wording:language'],
       ['2026-09-09T02:02:59', 'Shipment is in transit to next facility', undefined, undefined, 'in_transit', 'wording:language'],
       ['2026-09-08T21:06:38', 'The shipment is being transshipped via the hub', 'CN', undefined, 'in_transit', 'carrier_map'],
-      ['2026-09-08T07:00:21', 'Shipping Label Created', 'Linden, NJ', undefined, 'registered', 'wording:language'],
+      ['2026-09-08T07:00:21', 'Shipping Label Created', 'Linden, NJ, 07036', undefined, 'registered', 'wording:language'],
       ['2026-07-03T14:11:11', 'The electronic information of the goods has been received', undefined, undefined, 'registered', 'wording:language'],
       ['2026-07-03T14:11:10', 'Parcel Data Received', undefined, undefined, 'registered', 'wording:language'],
     ]);

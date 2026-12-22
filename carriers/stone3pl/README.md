@@ -46,8 +46,8 @@ bucket establishes no information. An empty history without it is inconclusive.
 
 ## Limitations
 
-- No ETA or location is invented. Phone numbers are discarded. A delivery keeps the signer it
-  names, which is also read as who signed for the parcel.
+- No ETA or location is invented. Phone numbers stay in a scan's words. A delivery keeps the signer it
+  names, which is also read as who signed for the parcel, and so does a row that says nothing else.
 
 ## Testing
 

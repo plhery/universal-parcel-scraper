@@ -7,9 +7,9 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { countryCode } from '../../core/time/index.js';
-import { clean, escapeRegExp } from '../../core/transport/index.js';
+import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { chukou1Stage, chukou1SummaryStage } from './status.js';
+import { chukou1Stage, chukou1SummaryStage, HANDOVER } from './status.js';
 
 export const PROVIDER = 'Chukou1';
 // A delivered parcel's reply embeds its proof of delivery, a PDF of photos, in
@@ -62,39 +62,28 @@ function scanClock(row: Record<string, unknown>): string {
   return parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss");
 }
 
-// A run of nine or more digits, with spaces, brackets, dots or hyphens
-// between them, as phone numbers are written; a date stays.
-const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
-// The courier who delivered the parcel, after a delivery scan's wording.
-const COURIER = /\s*[,，;；:：.]?\s*(?:投递员|派件员|快递员)[\s\S]*$/;
 // Who took the parcel, as a delivery scan names them: "signed by A. SAMPLE", "签收人是【示例】".
 const SIGNATORY = /(?:\b(?:signed for by|signed by|received by)\b|签收人是?)\s*[:：]?\s*【?([^,，;；【】]+)/i;
-const HANDOVER = /\bdelivered\b|\bsigned\b|签收|妥投|投递/i;
-// A part that is only a postcode or a site code: "00001", "00001-0000", "00000033".
-const CODE_PART = /^\d{4,}(?:-\d{4})?$/;
+// A part that is only a site's code: "00000033".
+const SITE_CODE = /^\d{7,}$/;
+// A part that is only a postcode: "00001", "00001-0000", or a British or Canadian one.
+const POSTCODE_PART = /^(?:\d{4,6}(?:-\d{4})?|[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}|[A-Z]\d[A-Z] ?\d[A-Z]\d)$/i;
 
-/** The destination postcode as scans write it; a ZIP+4 code also as its five digits. */
-function postcodePattern(postcode: string): RegExp {
-  const zip = /^(\d{5})-\d{4}$/.exec(postcode);
-  const code = zip ? `${zip[1]}(?:-\\d{4})?` : escapeRegExp(postcode).replace(/\\? /g, '\\s*');
-  return new RegExp(`(?<![A-Z0-9])${code}(?![A-Z0-9])`, 'gi');
-}
+/** A part as it is compared with another: a postcode without its spaces, and a ZIP+4 code by its five digits. */
+const partKey = (part: string): string => (POSTCODE_PART.test(part) ? part.replace(/\s+/g, '').replace(/^(\d{5})-\d{4}$/, '$1') : part)
+  .toLocaleLowerCase('en-US');
 
 /**
  * A scan's text as its parts: the comma-separated place and wording, without
- * the destination postcode, other bare postcodes and site codes, phone
- * numbers, a delivery's courier, or a part repeated ("Springfield,ZZ,00001,
- * Springfield, ZZ, 00001, Delivered" is Springfield, ZZ, Delivered).
+ * site codes or a part repeated ("Springfield,ZZ,00001, Springfield, ZZ,
+ * 00001, Delivered" is Springfield, ZZ, 00001, Delivered).
  */
-function scanParts(raw: string, postcode: string): string[] {
-  let value = raw.replace(PHONE, '');
-  if (postcode) value = value.replace(postcodePattern(postcode), '');
-  if (HANDOVER.test(value)) value = value.replace(COURIER, '');
-  const parts = value.split(',').map((part) => clean(part.replace(/\s+([.;:])/g, '$1')).replace(/^[\s.;:]+/, ''))
-    .filter((part) => part && !CODE_PART.test(part));
+function scanParts(raw: string): string[] {
+  const parts = raw.split(',').map((part) => clean(part.replace(/\s+([.;:])/g, '$1')).replace(/^[\s.;:]+/, ''))
+    .filter((part) => part && !SITE_CODE.test(part));
   const seen = new Set<string>();
   return parts.filter((part) => {
-    const key = part.toLocaleLowerCase('en-US');
+    const key = partKey(part);
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -108,9 +97,9 @@ const COUNTRY_CODE = /^[A-Z]{2}$/;
  * A partner scan that heads its wording with an address: the country's code,
  * region, town and postcode, then the same place written out and the
  * country's name ("GB,ZZ,EXAMPLETON,ZZ1 1ZZ, EXAMPLETON, ZZ, ZZ1 1ZZ, United
- * Kingdom, Shipment delivered to customer"). Its parts, without the postcodes
- * and repeats, part at the country's name: the town, region and country are
- * the place, and what follows is the wording, without a country code before
+ * Kingdom, Shipment delivered to customer"). Its parts, without the repeats,
+ * part at the country's name: the town, region, postcode and country are the
+ * place, and what follows is the wording, without a country code before
  * it or as a tag ("【GB】Out for delivery"). Null for any other scan.
  */
 function addressedScan(parts: string[]): { location: string; description: string } | null {
@@ -124,8 +113,10 @@ function addressedScan(parts: string[]): { location: string; description: string
   const description = clean(rest.join(', ').replace(/^【[A-Z]{2}】/, ''), 300);
   if (!description) return null;
   // The address runs from the country to the town; a place reads from the town.
-  const place = parts.slice(1, at).filter((part) => !COUNTRY_CODE.test(part)).reverse();
-  return { location: clean([...place, parts[at]!].join(', '), 120), description };
+  const address = parts.slice(1, at).filter((part) => !COUNTRY_CODE.test(part));
+  const town = address.filter((part) => !POSTCODE_PART.test(part)).reverse();
+  const postcodes = address.filter((part) => POSTCODE_PART.test(part));
+  return { location: clean([...town, ...postcodes, parts[at]!].join(', '), 120), description };
 }
 
 interface Scan { local: string; event: CarrierEvent; tail: string; signatory?: string }
@@ -135,19 +126,20 @@ interface Scan { local: string; event: CarrierEvent; tail: string; signatory?: s
  * China, Item received by Logistics Centre"). A partner's scan is kept whole,
  * since its wording can itself hold commas, unless an address heads it.
  */
-function projectScan(row: unknown, postcode: string, own: boolean): Scan | null {
+function projectScan(row: unknown, own: boolean): Scan | null {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Chukou1 returned an invalid scan');
   const local = scanClock(row);
   const raw = text(row, 'description', 1000);
   if (!raw) throw new SchemaError(PROVIDER, 'Chukou1 returned a scan without wording');
-  const parts = scanParts(raw, postcode);
-  if (!parts.length) return null;
+  const parts = scanParts(raw);
+  if (parts.every((part) => POSTCODE_PART.test(part))) return null;
   const whole = parts.join(', ');
   const split = own && parts.length > 1;
   const addressed = own ? null : addressedScan(parts);
   const description = addressed?.description ?? clean(split ? parts.at(-1)! : whole, 300);
   const location = addressed?.location ?? (split ? clean(parts.slice(0, -1).join(', '), 120) : '');
-  const staged = chukou1Stage(description);
+  // A postcode before the wording says nothing about its stage.
+  const staged = chukou1Stage(description.split(', ').filter((part) => !POSTCODE_PART.test(part)).join(', '));
   const event: CarrierEvent = {
     local_time: local,
     ...(location ? { location } : {}),
@@ -211,7 +203,7 @@ export function parseChukou1(payload: unknown, raw: string): CarrierResult {
   const given = new Map<string, number>();
   feeds.forEach((feed, index) => {
     for (const row of feed.rows) {
-      const scan = projectScan(row, postcode, false);
+      const scan = projectScan(row, false);
       if (!scan) continue;
       const key = JSON.stringify([scan.local, scan.tail]);
       const owner = given.get(key);
@@ -222,7 +214,7 @@ export function parseChukou1(payload: unknown, raw: string): CarrierResult {
   });
   const seen = new Set<string>();
   for (const row of list(shipment, 'firstLegTrackingDetails', MAX_ROWS)) {
-    const scan = projectScan(row, postcode, true);
+    const scan = projectScan(row, true);
     if (scan) scans.push(scan);
   }
   const kept = scans.filter(({ event }) => {

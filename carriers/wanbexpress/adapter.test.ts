@@ -16,7 +16,7 @@ vi.mock('./browser.js', () => ({ fetchWanbInBrowser: vi.fn() }));
 const number = 'WNBZZ9990000001YQ';
 const unknown = 'WNBZZ9999999999YQ';
 const found = () => ({ Succeeded: true, Data: { TrackingNumber: number, Match: 'ParcelId', Status: 'Delivered',
-  Metadata: { OriginCountryCode: 'CN', DestinationCountryCode: 'US', ShippingAddress: 'PRIVATE' },
+  Metadata: { OriginCountryCode: 'CN', DestinationCountryCode: 'US', ShippingAddress: '1 Example Road, Example Town, 00000' },
   TrackPoints: [
     { Time: '2031-04-16T10:00:00Z', TimeZone: 8, Content: 'Parcel Data Received', Status: 'DataReceived', Location: '' },
     { Time: '2031-04-18T19:30:00Z', TimeZone: -4, Content: 'Parcel has been delivered.', Status: 'LastMileDelivered', Location: 'Example City' },

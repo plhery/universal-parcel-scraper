@@ -11,9 +11,9 @@
  * Taiwanese couriers' it relays state none and are read on China's clock. The list is ordered by wall
  * clocks across offsets, so the reader orders it by the instants they stand for.
  *
- * The reader keeps each row's place and sentence, less its scanners', collectors' and couriers'
- * names, the signatory, the transfer number, and the clauses that give a phone, a hotline, advice or
- * thanks. It reads the international carrier as the delivery partner when it names FedEx.
+ * The reader keeps each row's place and sentence, with the courier, their phone and who took the
+ * parcel, less its scanners' and collectors' names, the transfer number and advertising. It reads
+ * the international carrier as the delivery partner when it names FedEx.
  */
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
@@ -40,6 +40,10 @@ const OFFSET = /\(\s*Timezone\s*:\s*([+-]?)(\d{1,2})(?::?([0-5]\d))?\s*\)\s*$/iu
 const LEADING_CLOCK = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?\s*/u;
 // A clause that gives a phone, a hotline, an app, a note, advice or thanks, or the transfer number.
 const CONTACT = /电话|致电|热线|联系|手机|微信|小程序|关注|感谢|如有|如遇|猜您|为您|疑问|建议|备注|签收图片|中转单号|(?<!\d)\d{5,}|\d{3}\*{2,}\d{2,}/u;
+// A clause that advertises the courier's app or thanks the reader.
+const ADVERT = /微信|小程序|关注|感谢|猜您/u;
+// Who took the parcel, in a domestic courier's delivery: "已被【…】【签收】".
+const SIGNER = /已被【([^【】]{1,30})】\s*【签收】/u;
 const PARTNERS: ReadonlyMap<string, string> = new Map([['FEDEX', 'fedex']]);
 
 type Row = Record<string, unknown>;
@@ -51,9 +55,25 @@ export function normalizeYfhexNumber(raw: string): string {
   return number;
 }
 
+// A comma inside brackets ends no clause.
+const clausesOf = (text: string): string[] => text.split(/(?<=[，,；;。！!])(?![^【】]*】)/u).map((clause) => clause.trim())
+  .filter((clause) => clause && !/^[,，;；。！!]+$/u.test(clause));
+const sentenceOf = (clauses: string[]): string => clean(clauses.join(''), 500)
+  .replace(/(?<=\p{Script=Han}|】)\s+(?=\p{Script=Han}|【)/gu, '').replace(/^[\s,，;；:：。！!、]+|[\s,，;；:：。！!、]+$/gu, '');
+
+/** A row's sentence as it is shown: without its scanners' and collectors' names, the transfer number, an empty note and advertising. */
+export function yfhexSentence(value: string): string {
+  return sentenceOf(clausesOf(value
+    .replace(/[,，]?\s*扫描员是【[^【】]{0,30}】/gu, '')
+    .replace(/由【[^【】]{0,30}】(?=已进行)/gu, '')
+    .replace(/的【[^【】]{0,30}】(?=已收件)/gu, '')
+    .replace(/[,，]?\s*中转单号\s*[:：]?\s*【[^【】]*】/gu, '')
+    .replace(/[,，]?\s*备注【[\s/-]*】/gu, '')).filter((clause) => !ADVERT.test(clause)));
+}
+
 /**
- * A row's sentence without the people it names (scanners, collectors, couriers, the signatory),
- * the transfer number, and the clauses that give a phone, a hotline, advice or thanks.
+ * The words a row's stage is read from: its sentence without the people it names (scanners, collectors, couriers,
+ * the signatory), the transfer number, and the clauses that give a phone, a hotline, advice or thanks.
  */
 export function yfhexWording(value: string): string {
   const text = value
@@ -63,23 +83,16 @@ export function yfhexWording(value: string): string {
     .replace(/的?业务员\s*【[^【】]{0,30}】/gu, '')
     .replace(/已被【[^【】]{0,30}】【签收】/gu, '已签收')
     .replace(/【[^【】]{0,120}\d{5,}[^【】]{0,120}】/gu, '');
-  const kept: string[] = [];
-  // A comma inside brackets ends no clause.
-  for (const clause of text.split(/(?<=[，,；;。！!])(?![^【】]*】)/u)) {
-    const words = clause.trim();
-    if (!words || /^[,，;；。！!]+$/u.test(words) || CONTACT.test(words)) continue;
-    kept.push(words);
-  }
-  return clean(kept.join(''), 300).replace(/(?<=\p{Script=Han}|】)\s+(?=\p{Script=Han}|【)/gu, '')
-    .replace(/^[\s,，;；:：。！!、]+|[\s,，;；:：。！!、]+$/gu, '');
+  return sentenceOf(clausesOf(text).filter((clause) => !CONTACT.test(clause)));
 }
 
 const text = (row: Row, key: string, max: number) => (typeof row[key] === 'string' ? clean(row[key], max) : '');
 
-/** The facility or town a row names, without the postcode FedEx adds. */
+/** The facility or town a row names, the postcode FedEx adds as a part of its own; its three-digit code for Hong Kong is none. */
 function placeOf(row: Row): string | undefined {
-  const place = text(row, 'ProcessNotes', 120).replace(/\s+\d{3,6}$/u, '').trim();
-  return place && place.length <= 60 ? place : undefined;
+  const [, place = '', code = ''] = /^(.*?)(?:\s+(\d{3,6}))?$/u.exec(text(row, 'ProcessNotes', 120)) ?? [];
+  if (!place || place.length > 60) return undefined;
+  return code.length > 3 ? `${place}, ${code}` : place;
 }
 
 /** A row's instant: on the offset it states, else on China's clock; null for one after the lookup. */
@@ -114,18 +127,22 @@ export function parseYfhexReply(body: string, raw: string, readAt = Date.now()):
 
   const seen = new Set<string>();
   const read: { event: CarrierEvent; at: number }[] = [];
+  let signer = '';
   for (const row of own) {
     const clock = CLOCK.exec(text(row, 'ProcessTime', 40));
     const date = clock && calendarDay(+clock[1]!, +clock[2]!, +clock[3]!);
     if (!clock || !date) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row time`);
     const step = text(row, 'FlowStep', 2000).replace(LEADING_CLOCK, '');
     const stated = OFFSET.exec(step);
-    const description = yfhexWording(stated ? step.slice(0, stated.index) : step);
-    if (!description) continue;
+    const sentence = stated ? step.slice(0, stated.index) : step;
+    const wording = yfhexWording(sentence);
+    if (!wording) continue;
+    const description = yfhexSentence(sentence) || wording;
     const wall = `${date}T${clock[4]}`;
     const instant = instantOf(wall, stated, readAt);
-    const code = yfhexCode(description);
-    const staged = yfhexStage(code, description);
+    const code = yfhexCode(wording);
+    const staged = yfhexStage(code, wording);
+    signer ||= staged?.stage === 'delivered' ? clean(SIGNER.exec(sentence)?.[1], 60) : '';
     const location = placeOf(row);
     const event: CarrierEvent = {
       ...(instant ? { time: instant.time.toISO({ suppressMilliseconds: true })! } : {}),
@@ -159,6 +176,7 @@ export function parseYfhexReply(body: string, raw: string, readAt = Date.now()):
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
     ...(stage === 'delivered' && lead?.time ? { delivered_at: lead.time } : {}),
+    ...(stage === 'delivered' && signer ? { signed_by: signer } : {}),
     ...(partner ? { delivery_carrier: partner, delivery_tracking_number: onward } : {}),
     events,
   };

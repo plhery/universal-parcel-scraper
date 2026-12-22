@@ -58,7 +58,7 @@ describe('APC Postal Logistics HTTP adapter', () => {
   it('reads a parcel handed to a partner in the reply’s order, APC’s scans on their UTC instants and the others on their wall clocks', () => {
     const result = parseApcPostalLogistics(parcel('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered.', last_update: null, last_update_local: '2026-03-12T13:30:43', expected_delivery: null,
+      last_status_text: 'Delivered. (Delivered to Dana Sample, signed)', last_update: null, last_update_local: '2026-03-12T13:30:43', expected_delivery: null,
       service_name: 'APC Priority DDU w/ DC', receiver_address: 'XX0 0XX', destination_country: 'GB', delivery_carrier: 'royal-mail',
       delivery_tracking_number: PARTNER });
     // The partner's delivery clock is no instant.
@@ -67,13 +67,12 @@ describe('APC Postal Logistics HTTP adapter', () => {
     expect(result).not.toHaveProperty('timezone');
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.description, event.location ?? null, event.provider_code, event.stage ?? null]))
       .toEqual([
-        // A delivery happens at the recipient's address: its place is not kept.
-        ['2026-03-12T13:30:43', 'Delivered.', null, '11', 'delivered'],
+        // The partner's own words say who took the parcel.
+        ['2026-03-12T13:30:43', 'Delivered. (Delivered to Dana Sample, signed)', '12 Example Street, Sampletown', '11', 'delivered'],
         ['2026-03-12T07:48:02', 'Out for delivery.', 'Sampletown DO', '08', 'out_for_delivery'],
         // The scan listed twice is kept once.
         ['2026-03-11T22:47:00', 'On the way.', 'Example Parcel Hub', '04', 'in_transit'],
-        // A place holding a number may be a street.
-        ['2026-03-11T06:12:00', 'On the way.', null, '04', 'in_transit'],
+        ['2026-03-11T06:12:00', 'On the way.', 'Unit 4, Example Estate', '04', 'in_transit'],
         ['2026-03-10T10:46:00', 'Cleared customs.', 'Testport, GB', '03', 'in_transit'],
         ['2026-03-10T10:45:00', 'Customs inspection in progress.', 'Testport, GB', '02', 'customs'],
         ['2026-03-10T06:30:43', 'Arrived at airport.', 'XYZ, GB', '914', 'in_transit'],
@@ -87,13 +86,14 @@ describe('APC Postal Logistics HTTP adapter', () => {
         ['2026-03-02T17:31:34Z', 'Label created.', null, 'DR', 'registered'],
       ]);
     expect(result.events!.filter((event) => event.time).map((event) => event.provider_code)).toEqual(['912', '911', '50', 'DR']);
+    expect(result.events!.filter((event) => event.original_description).map((event) => event.original_description))
+      .toEqual(['Delivered to Dana Sample, signed', 'Item received at Example Parcel Hub']);
     expect(result.events!.every((event) => !('time' in event && 'local_time' in event))).toBe(true);
   });
 
-  it('keeps no person, street, reference, partner note, link or flag', () => {
+  it('keeps no sender’s place, reference, link or flag', () => {
     const text = JSON.stringify(parseApcPostalLogistics(parcel('delivered'), DELIVERED)) + JSON.stringify(parseApcPostalLogistics(parcel('in-transit'), TRANSIT));
-    for (const kept of ['Dana', 'Example Street', 'Sampletown,', 'SAMPLE-SHOP', 'Item received', 'Synthetic partner note', 'royalmail.com',
-      'example.com', 'Unit 4', 'Sendertown', 'Sample Lane', 'PRIUDC', 'PRIPDC', 'isDutyPaid', '05:31:34 PM', 'Ready for Export', '{TRACK_NUMBER}']) {
+    for (const kept of ['SAMPLE-SHOP', 'royalmail.com', 'example.com', 'Sendertown', 'PRIUDC', 'PRIPDC', 'isDutyPaid', '05:31:34 PM', 'Ready for Export', '{TRACK_NUMBER}']) {
       expect(text, kept).not.toContain(kept);
     }
   });
@@ -108,8 +108,7 @@ describe('APC Postal Logistics HTTP adapter', () => {
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.description, event.location ?? null, event.provider_code, event.stage ?? null]))
       .toEqual([
         ['2026-03-09T08:05:00', 'Synthetic status.', 'Example Depot', '998', null],
-        // An unknown code worded as an attempt can be at the recipient's address.
-        ['2026-03-09T07:40:00', 'Delivery attempted, recipient not available.', null, '997', null],
+        ['2026-03-09T07:40:00', 'Delivery attempted, recipient not available.', 'Sample Lane', '997', null],
         ['2026-03-08T09:15:00-05:00', 'On the way.', 'Exampleville, ON', '01', 'in_transit'],
         ['2026-03-07T14:23:42Z', 'Departed APC facility, on the way.', 'East Rutherford, NJ', '912', 'in_transit'],
         ['2026-03-07T14:13:38Z', 'Order processed and ready for export at APC.', 'East Rutherford, NJ', '911', 'in_transit'],
@@ -120,7 +119,7 @@ describe('APC Postal Logistics HTTP adapter', () => {
     // A scan the tracker gives without its code is read by APC's own wording.
     const uncoded = parseApcPostalLogistics(changed('in-transit', (reply) => { for (const event of reply.events) delete event.code; }), TRANSIT);
     expect(uncoded.events!.map((event) => [event.description, event.location ?? null, event.stage ?? null])).toEqual([
-      ['Synthetic status.', 'Example Depot', null], ['Delivery attempted, recipient not available.', null, null],
+      ['Synthetic status.', 'Example Depot', null], ['Delivery attempted, recipient not available.', 'Sample Lane', null],
       ['On the way.', 'Exampleville, ON', 'in_transit'], ['Departed APC facility, on the way.', 'East Rutherford, NJ', 'in_transit'],
       ['Order processed and ready for export at APC.', 'East Rutherford, NJ', 'in_transit'], ['Arrived at APC.', 'East Rutherford, NJ', 'accepted'],
       // The label's place can be the sender's.

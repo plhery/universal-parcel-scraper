@@ -13,14 +13,14 @@
     ]
   },
   "arrivalTime": { "name": "Delivered on:", "value": "19-Jun-2026 at 10:59 o`clock" },
-  "signature": { "name": "Signature", "value": "Private Recipient" },
+  "signature": { "name": "Signature", "value": "Jane Example" },
   "addresses": [
     {
       "type": "DELIVERY",
       "value": {
-        "name1": "Private Recipient",
-        "street1": "Private Street",
-        "postalArea": { "postalCodeDisplay": "8000", "city": "Private City" }
+        "name1": "Jane Example",
+        "street1": "Example Street 1",
+        "postalArea": { "postalCodeDisplay": "8000", "city": "Example Town" }
       }
     }
   ],
@@ -35,10 +35,10 @@
       "address": {
         "countryName": "Switzerland",
         "city": "Zurich",
-        "street1": "Private Street",
+        "street1": "Example Street 1",
         "postalArea": { "postalCodeDisplay": "8000" }
       },
-      "recipient": "Private Recipient"
+      "recipient": "Jane Example"
     },
     {
       "date": "18-Jun-2026",

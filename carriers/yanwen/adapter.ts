@@ -33,17 +33,26 @@ export function yanwenTrackingUrl(raw: string): string {
 }
 
 // Partner scans can carry the delivery postcode: a Canadian one before the
-// town, a US ZIP after the state. A location keeps its town and region only,
-// and a partner's "Not Available" or bare "AA", a code no country holds, is
-// none, as are a code of one or two digits and the partner's own name.
+// town, a US ZIP after the state. The postcode is a part of its own, after the
+// town. A partner's "Not Available" or bare "AA", a code no country holds, is
+// no place, as are a code of one or two digits and the partner's own name.
 const POSTCODE = /^(?:[A-Z]\d[A-Z] ?\d[A-Z]\d|\d{5}(?:-\d{4})?)$/i;
+const placeParts = (location: string): string[] => location.split(',').map((part) => part.trim()).filter(Boolean);
 
 function place(raw: string): string {
   if (isYanwenPlaceholder(raw)) return '';
-  const parts = raw.split(',').map((part) => part.trim());
-  const kept = parts.map((part) => part.replace(/^([A-Z]{2}) \d{5}(?:-\d{4})?$/, '$1')).filter((part) => part && !POSTCODE.test(part));
-  return kept.join(',') === parts.join(',') ? raw : kept.join(', ');
+  const parts = placeParts(raw).flatMap((part) => {
+    const zip = /^([A-Z]{2}) (\d{5}(?:-\d{4})?)$/.exec(part);
+    return zip ? [zip[1]!, zip[2]!] : [part];
+  });
+  if (!parts.some((part) => POSTCODE.test(part))) return raw.split(',').length === parts.length ? raw : parts.join(', ');
+  // "Z9Z 9Z9, Example Town, ZZ": the town leads.
+  if (parts.length > 1 && POSTCODE.test(parts[0]!)) parts.push(parts.shift()!);
+  return parts.join(', ');
 }
+
+/** A scan's town and region, without the postcode one copy of a scan can give and the other leave out. */
+const townOf = (location: string): string => placeParts(location).filter((part) => !POSTCODE.test(part)).join(', ');
 
 /** The one carrier among these, other than Yanwen, whose detection offers the reference. */
 function offering(carriers: string[], reference: string): string | undefined {
@@ -192,7 +201,7 @@ function withoutUtcCopies(events: CarrierEvent[]): CarrierEvent[] {
     const { offset } = clocks[i]!;
     if (offset && clocks[j]!.offset === offset && clocks[j]!.toMillis() === clocks[i]!.toMillis() - offset * 60_000
       && copy.description === local.description && copy.provider_code === local.provider_code
-      && (!copy.location || !local.location || copy.location === local.location)) pairs.push([i, j]);
+      && (!copy.location || !local.location || townOf(copy.location) === townOf(local.location))) pairs.push([i, j]);
   }));
   const uses = new Map<number, number>();
   for (const index of pairs.flat()) uses.set(index, (uses.get(index) ?? 0) + 1);

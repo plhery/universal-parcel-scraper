@@ -29,7 +29,7 @@ Recognition asks the same lookup: a row says DYJ holds the number.
 - The line's warehouse, flight and clearance rows are the platform's custom track rows
   (`CO_C_CR`), written by script: they are held back as written ahead and listed as planned steps,
   as on every Hualei tenant.
-- Place fields carry US ZIP codes, which the shared cleaning drops.
+- Place fields carry US ZIP codes, each kept as a part of its own: `TOWN, ST, 00000`.
 
 ## Limitations
 

@@ -253,7 +253,8 @@ how a consumer learns that DHL holds one behind a postcode.
   Deutsche Post's letter-post items go to the destination's post.
 - `zielland`, the destination country DHL names in the lookup's language, becomes
   `destination_country`, or `destination_country_name` when the name maps to no
-  ISO code. Nothing else of the delivery address is read.
+  ISO code.
+- The recipient's name (`sendungsinfo.empfaenger`) becomes `receiver_name`.
 - Links to dhl.com name DHL, except DHL's division pages and DHL eCommerce's
   regional pages: the network they mean depends on the country, so they name
   none.
@@ -285,9 +286,8 @@ how a consumer learns that DHL holds one behind a postcode.
   such a parcel's history comes from universal providers, and the catalog
   offers the postcode for twelve-digit numbers only.
 - No weight, dimensions or sender is read. The reply names no pickup point: a ready parcel's
-  record says only that it waits at an outlet or a Packstation.
-- Recipient name, address (beyond its country), signature and service details
-  are never read; a test asserts it.
+  record says only that it waits at an outlet or a Packstation. Nor are the delivery address
+  and who took the parcel read, whose fields no reply in the repository shows.
 
 ## Testing
 

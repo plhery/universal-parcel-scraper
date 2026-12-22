@@ -25,11 +25,11 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, env: {}, trawl: null,
   userAgent: 'HostAgent/1.0', recorder: { step() {}, lookup() {} } });
 
 describe('GLS Spain direct tracking', () => {
-  it('reads the scans newest first as instants, with their codes, the weight, the point, the town and who received it', () => {
+  it('reads the scans newest first as instants, with their codes, the weight, the point and its address, the town and who received it', () => {
     const result = normalizeCarrierResult(parseGLSSpain(fixture(), NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-03-06T10:21:00Z', delivered_at: '2026-03-06T10:21:00Z',
-      expected_delivery: null, pickup_point: 'Example Point Shop', weight_kg: 1.2,
+      expected_delivery: null, pickup_point: 'Example Point Shop\nExample Street 2\n99997 Point Town', weight_kg: 1.2,
       receiver_address: 'PRIVATETOWN', signed_by: 'PRIVATE RECEIVER' });
     // The repeated scan is kept once.
     expect(result.events).toHaveLength(8);
@@ -42,7 +42,12 @@ describe('GLS Spain direct tracking', () => {
     expect(result.events!.every((event) => /Z$/.test(event.time ?? '') && !('location' in event))).toBe(true);
     expect(result).not.toHaveProperty('canonical_tracking_number');
     expect(result).not.toHaveProperty('summary_only');
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE(?!TOWN| RECEIVER)|SAMPLE|Sample|99997|99998|000000000|Mon to Fri/);
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE(?!TOWN| RECEIVER)|SAMPLE|Sample|99998|000000000|Mon to Fri/);
+    // The reason of an incidence follows its sentence, and leaves its stage.
+    expect(result.events![2]!.description).toBe('Shipment redirected to GLS Point Example Point Shop (Nobody at home)');
+    const absent = (reaseon: unknown) => parseGLSSpain(shipment((found) => { found.tracking[3]!.reaseon = reaseon; }), NUMBER).events![3];
+    expect(absent('Doorbell out of order')).toMatchObject({ description: 'Absent (Doorbell out of order)', stage: 'failed_attempt', stage_source: 'carrier_map' });
+    for (const none of [null, '', '-', 12, 'absent']) expect(absent(none)!.description, String(none)).toBe('Absent');
     expect(result).not.toHaveProperty('pickup_code');
     // A fuller destination address gives its street, then its postcode and town.
     const street = parseGLSSpain(shipment((found) => {
@@ -63,7 +68,7 @@ describe('GLS Spain direct tracking', () => {
         parcelShop: { codeQr: 'PRIVATEQR', pin: '4821' }, parcelShopExpirationDate: '2026-01-15' };
     }), NUMBER);
     expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_status_text: 'Received in Example Point Shop',
-      pickup_point: 'Example Point Shop', pickup_deadline: '2026-01-15', pickup_code: '4821' });
+      pickup_point: 'Example Point Shop\nExample Street 2\n99997 Point Town', pickup_deadline: '2026-01-15', pickup_code: '4821' });
     expect(waiting).not.toHaveProperty('delivered_at');
     expect(waiting).not.toHaveProperty('signed_by');
     expect(JSON.stringify(waiting)).not.toMatch(/PRIVATEQR/);
@@ -90,7 +95,7 @@ describe('GLS Spain direct tracking', () => {
     }), NUMBER));
     expect(result.events!.map((event) => [event.description, event.tie_order ?? null])).toEqual([
       ['Delivered', null], ['Received in Example Point Shop', null],
-      ['Shipment redirected to GLS Point Example Point Shop', 1], ['Absent', 0],
+      ['Shipment redirected to GLS Point Example Point Shop (Nobody at home)', 1], ['Absent', 0],
       ['Out for delivery', 1], ['At delivery agency', 0],
       ['Parcel picked up by GLS. Pending to arrive to final destination', null],
       ['Label created. The shipment has not yet been delivered to GLS by the sender', null],
@@ -181,6 +186,7 @@ describe('GLS Spain direct tracking', () => {
       if ('stage' in entry) expect(glsSpainStage(entry.code, description)).toEqual({ stage: entry.stage, source: 'carrier_map' });
     }
     expect(statusMapAnswer({ carrier: 'gls-es', providerCode: 'incidence', description: '  ABSENT ' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    expect(statusMapAnswer({ carrier: 'gls-es', providerCode: 'incidence', description: 'Absent (Doorbell out of order)' })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     for (const code of ['constructor', 'toString', 'Delivered', null]) {
       expect(statusMapAnswer({ carrier: 'gls-es', providerCode: code, description: 'Delivered' }), String(code)).toEqual({ kind: 'unknown' });
     }

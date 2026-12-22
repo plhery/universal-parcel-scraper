@@ -7,7 +7,7 @@ import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js'
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { CARRIER, HUBO_MAX_BYTES, normalizeHuboNumber, notJson, parseHubo, PROVIDER } from './parser.js';
 
-export { huboDestination, normalizeHuboNumber, parseHubo } from './parser.js';
+export { huboCountry, normalizeHuboNumber, parseHubo } from './parser.js';
 
 /** The service HUBO's enquiry page asks for one order. */
 export const HUBO_API = 'https://gwapi.hubologistics.com/gw/order/customer/orderInfo/';

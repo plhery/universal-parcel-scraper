@@ -26,7 +26,7 @@ Recognition asks the same lookup: a row says SHENGTU holds the number.
   wording. A Chinese wording keeps its kind, and the map gives it English.
 - The line's own rows, those without a place and those at a place in China are on the platform's
   Beijing clock. The rows under 伦敦 (London) keep their wall clocks.
-- The recipient's, sender's, signatory's, account, invoice and reference fields are never read.
+- The sender's, account, invoice and reference fields are never read.
 
 ## Limitations
 

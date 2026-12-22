@@ -8,8 +8,8 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 const NUMBER = '0000000001';
 const KEY = 'synthetic-key-01';
 const TOKEN = '00000000-0000-4000-8000-000000000001';
-const shipment = () => ({ status: 'success', result: { billNo: NUMBER, receiverName: 'PRIVATE', receiverAddress: 'PRIVATE', tracks: [
-  { operateTime: '2026-03-12 15:30:00', opreateType: 'SIGNED', contentNoLinkLabel: '已签收，签收人：PRIVATE' },
+const shipment = () => ({ status: 'success', result: { billNo: NUMBER, receiverName: 'Jane Example', receiverAddress: '示例市示例路1号', tracks: [
+  { operateTime: '2026-03-12 15:30:00', opreateType: 'SIGNED', contentNoLinkLabel: '已签收，签收人：示例前台' },
   { operateTime: '2026-03-12 09:20:00', opreateType: 'SENT_SCAN', contentNoLinkLabel: '正在派送 联系电话：13900000000' },
   { operateTime: '2026-03-11 18:00:00', opreateType: 'ARRIVAL', contentNoLinkLabel: '到达转运中心' },
 ] } });
@@ -20,16 +20,33 @@ const decode = (encoded: string) => {
 };
 
 describe('Deppon history', () => {
-  it('binds the whole waybill, keeps local clocks and codes, and discards recipient data', () => {
+  it('binds the whole waybill, keeps local clocks and codes, the recipient, who signed and the phone of the round', () => {
     const result = parseDeppon(shipment(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null, last_update_local: '2026-03-12T15:30:00' });
     expect(result.events?.map(event => [event.local_time, event.provider_code, event.stage])).toEqual([
       ['2026-03-12T15:30:00', 'SIGNED', 'delivered'], ['2026-03-12T09:20:00', 'SENT_SCAN', 'out_for_delivery'],
       ['2026-03-11T18:00:00', 'ARRIVAL', 'in_transit'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|13900000000/);
+    expect(result.events?.map(event => event.description)).toEqual(['已签收，签收人：示例前台', '正在派送 联系电话：13900000000', '到达转运中心']);
+    expect(result).toMatchObject({ signed_by: '示例前台', receiver_name: 'Jane Example', receiver_address: '示例市示例路1号' });
     const wrong = shipment(); wrong.result.billNo += '0';
     expect(() => parseDeppon(wrong, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+  });
+
+  it('reads who signed and the recipient from the sentences', () => {
+    const scan = (opreateType: string, contentNoLinkLabel: string) => {
+      const value = shipment(); value.result.tracks = [{ operateTime: '2026-03-12 15:30:00', opreateType, contentNoLinkLabel }];
+      return parseDeppon({ ...value, result: { ...value.result, receiverName: null, receiverAddress: { city: '示例市' } } }, NUMBER);
+    };
+    expect(scan('SIGNED', '正常签收，此件已由本人签收，感谢使用')).toMatchObject({ signed_by: '本人' });
+    const door = scan('SIGNED', '正常签收，经收货人同意，此件放置在家门口');
+    expect(door).toMatchObject({ current_stage: 'delivered', last_status_text: '正常签收，经收货人同意，此件放置在家门口' });
+    for (const field of ['signed_by', 'receiver_name', 'receiver_address']) expect(door).not.toHaveProperty(field);
+    expect(scan('SIGNED', '已签收，签收人：已签收')).not.toHaveProperty('signed_by');
+    // A scan without a known code is staged by its words, not by the people it names.
+    const failed = scan('NEW_TYPE', '新状态，收件人：Jane Example，联系电话：13900000000');
+    expect(failed).toMatchObject({ status: 'unknown', receiver_name: 'Jane Example', last_status_text: '新状态，收件人：Jane Example，联系电话：13900000000' });
+    expect(failed).not.toHaveProperty('signed_by');
   });
 
   it('stages the order, the sort before the next site, a city passed and the round by their operation types', () => {

@@ -5,6 +5,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { shownZtoText, type ShownZtoText } from './relayed.js';
 import { ztoEnglish, ztoStage } from './status.js';
 
 export const API = 'https://hdgateway.zto.com/batchGetTrace';
@@ -40,26 +41,39 @@ export function parseZto(payload: unknown, raw: string, chinese = false): Carrie
   const item: unknown = payload.result.items[0];
   if (!isRecord(item) || item.billCode !== number || !Array.isArray(item.traces) || item.traces.length > 500) throw new SchemaError(PROVIDER);
   if (!item.traces.length) throw new NoHistoryError(PROVIDER);
+  const sentences = new Map<CarrierEvent, ShownZtoText>();
   const events: CarrierEvent[] = item.traces.map((row: unknown) => {
     if (!isRecord(row) || typeof row.traceTime !== 'number' || !Number.isSafeInteger(row.traceTime)
       || row.traceTime < Date.UTC(1990, 0, 1) || row.traceTime > Date.UTC(2100, 0, 1)) throw new SchemaError(PROVIDER);
     const code = text(row.traceTypeCode, 64);
     if (!/^[A-Z][A-Z_]{0,63}$/.test(code)) throw new SchemaError(PROVIDER);
-    // The generic milestone and facility omit courier contacts and recipient wording.
+    // The trace type's label is the scan; ZTO's sentence, which names the courier, who signed and where the
+    // parcel waits, is kept beside it.
     const description = text(row.traceTypeDesc, 200);
     if (!description) throw new SchemaError(PROVIDER);
     const location = text(row.traceSiteName, 200);
     const classified = ztoStage(code, description);
-    return { time: new Date(row.traceTime).toISOString().replace('.000Z', 'Z'), description: (chinese ? undefined : ztoEnglish(code, description)) ?? description,
+    const sentence = typeof row.traceDescText === 'string' ? shownZtoText(row.traceDescText) : undefined;
+    const event: CarrierEvent = { time: new Date(row.traceTime).toISOString().replace('.000Z', 'Z'), description: (chinese ? undefined : ztoEnglish(code, description)) ?? description,
+      ...(sentence?.description && sentence.description !== description ? { original_description: sentence.description } : {}),
       provider_code: code, ...(location ? { location } : {}),
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) };
+    if (sentence) sentences.set(event, sentence);
+    return event;
   });
   events.sort((a, b) => b.time!.localeCompare(a.time!));
   const newest = events[0]!;
   const current = ztoStage(newest.provider_code!, newest.description!);
+  // The newest sentence at a stage that names someone or a point.
+  const told = (stage: string, key: 'signedBy' | 'pickupPoint') => events.filter((event) => event.stage === stage)
+    .map((event) => sentences.get(event)?.[key]).find(Boolean);
+  const signer = current?.stage === 'delivered' ? told('delivered', 'signedBy') : undefined;
+  const point = current?.stage === 'delivered' || current?.stage === 'ready_for_pickup' ? told('ready_for_pickup', 'pickupPoint') : undefined;
+  const receiver = typeof item.recipientName === 'string' ? clean(item.recipientName, 120) : '';
   return { status: current ? languageStageStatus(current.stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
     last_status_text: newest.description!, last_update: newest.time!, expected_delivery: null,
+    ...(signer ? { signed_by: signer } : {}), ...(point ? { pickup_point: point } : {}), ...(receiver ? { receiver_name: receiver } : {}),
     // The public PC client suppresses earlier order traces even after verification.
     events: events.slice(0, 100), history_truncated: true };
 }

@@ -32,8 +32,8 @@ the same lookup.
 - China Post's dispatch from an office of exchange abroad to China ("离开境外出口互换局(尚未抵达中国邮政)")
   is the parcel going back on this export line, and the rows after it are the way back.
 - A Correios wording the map does not list takes the stage Correios's own map gives it.
-- The tracking page shows the recipient's name. The adapter reads the page only to settle a number
-  the interface does not know, and never reads that column or the interface's consignee fields.
+- The recipient's name and address come from the interface's consignee fields. The adapter reads the page only
+  to settle a number the interface does not know, and then takes the name from its recipient column.
 
 ## Limitations
 

@@ -20,11 +20,9 @@ const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{6,40}$/;
 const ZONE = 'Asia/Shanghai';
 // "2024-04-24 14:02:39": the clock HUBO's system writes, without a zone.
 const CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
-// A mainland mobile number inside a text is left out.
-const MOBILE = /(?<!\d)1[3-9]\d{9}(?!\d)/gu;
-// A destination in the United States: the town, the state and the ZIP code, after the street or before it.
+// A destination in the United States: a town, the state and the ZIP code, after the street or before it.
 const US_STATES = 'AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|PR';
-const US_TOWN = new RegExp(`(?:^|,)\\s*([A-Za-z][A-Za-z .'-]{0,40}?)\\s*,?\\s+(${US_STATES})\\s+\\d{5}(?:-\\d{4})?(?=[\\s,]|$)`);
+const US_ADDRESS = new RegExp(`(?:^|,)\\s*[A-Za-z][A-Za-z .'-]{0,40}?\\s*,?\\s+(?:${US_STATES})\\s+\\d{5}(?:-\\d{4})?(?=[\\s,]|$)`);
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf|waf\.tencent|<title>\s*(?:滑动验证|验证码|安全验证|访问受限|访问被拒绝)/i;
 const MAX_ROWS = 300;
 
@@ -58,17 +56,8 @@ function wallClock(value: unknown): string {
   return local;
 }
 
-/**
- * The town and country of a destination address, without the street or the ZIP code: "Fontana, CA" in
- * the United States. Another country's address gives nothing.
- */
-export function huboDestination(address: string): { country: string; town: string } | null {
-  const match = US_TOWN.exec(address);
-  if (!match) return null;
-  const town = clean(match[1]!, 40);
-  // A town of more words is the street run into it.
-  return { country: 'US', town: town.split(' ').length <= 3 ? `${town}, ${match[2]}` : '' };
-}
+/** The country of a destination address: the United States by its state and ZIP code. Another country's address names none. */
+export const huboCountry = (address: string): string | null => (US_ADDRESS.test(address) ? 'US' : null);
 
 interface Row {
   readonly local: string;
@@ -91,7 +80,7 @@ function row(value: unknown, number: string): Row {
   const english = text(value.routingEnContent, 300);
   return {
     local: wallClock(value.routingTime), code,
-    description: clean((text(value.routingCnContent, 300) || english).replace(MOBILE, ''), 300),
+    description: text(value.routingCnContent, 300) || english,
     country: /^[A-Z]{2}$/.test(country) ? country : '',
     city: text(value.city, 60),
     relayed: english !== '',
@@ -114,8 +103,7 @@ function rowZone(entry: Row): { zone: string; basis: string } | null {
  * HUBO's route for one order, newest first: the reply of `orderInfo/{order}`, `{code, msg, data}`, whose
  * `data` holds the order (its number, channel, totals and destination warehouse) and `routeList`, its rows
  * newest first. A row gives a clock without a zone, a Chinese text, and on newer rows a node code, a country
- * and a city. The staff who wrote each row, the pictures a delivery links and the destination's street and
- * ZIP code are left out.
+ * and a city. The staff who wrote each row and the pictures a delivery links are left out.
  */
 export function parseHubo(payload: unknown, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeHuboNumber(raw);
@@ -157,7 +145,8 @@ export function parseHubo(payload: unknown, raw: string, readAt = Date.now()): C
   const latest = events[0]!;
   const staged = leadingScan(events, statusMap);
   const current = staged?.stage as Stage | undefined;
-  const destination = huboDestination(text(order.destAddress, 200));
+  const address = text(order.destAddress, 200);
+  const country = huboCountry(address);
   const service = text(order.customerChannelName, 80);
   const weight = typeof order.totalWeight === 'number' && Number.isFinite(order.totalWeight) && order.totalWeight > 0
     ? order.totalWeight : null;
@@ -168,8 +157,8 @@ export function parseHubo(payload: unknown, raw: string, readAt = Date.now()): C
     last_update: latest.time ?? null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
-    ...(destination ? { destination_country: destination.country } : {}),
-    ...(destination?.town ? { receiver_address: destination.town } : {}),
+    ...(country ? { destination_country: country } : {}),
+    ...(address ? { receiver_address: address } : {}),
     ...(service ? { service_name: service } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),
     events,

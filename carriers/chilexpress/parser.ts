@@ -55,7 +55,22 @@ function scanClock(row: Record<string, unknown>): string {
   return local;
 }
 
-function projectRow(row: Record<string, unknown>): { key: string; event: CarrierEvent } | null {
+/**
+ * The remark on a scan, such as "DIRECCION NO EXISTE" under a wrong address or
+ * the reason beside it. A route note, "(LOCAL)" or "(RUTA)", and a dash say
+ * nothing about the parcel.
+ */
+function remark(row: Record<string, unknown>, description: string): string {
+  const said = description.toLocaleLowerCase('es');
+  const notes = [clean(row.gls_motivo, 200), clean(row.gls_observacion, 300)]
+    .filter((note) => /[\p{L}\d]/u.test(note) && !/^\([^)]*\)$/.test(note) && !said.includes(note.toLocaleLowerCase('es')));
+  return [...new Set(notes)].join(', ');
+}
+
+/** Whether a value names someone rather than standing in for a name the reply does not have. */
+const named = (value: string): boolean => /\p{L}{2}/u.test(value) && !/^(?:n\/?a|s\/?n|sin nombre|no aplica)$/i.test(value);
+
+function projectRow(row: Record<string, unknown>): { key: string; event: CarrierEvent; receiver: string } | null {
   const type = row.cod_tipo_evento;
   if (typeof type !== 'number' || !Number.isSafeInteger(type)) throw new SchemaError(PROVIDER, 'Chilexpress returned a scan without its event type');
   const code = String(type);
@@ -66,14 +81,27 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
   // The facility that scanned, or the branch holding the parcel for collection.
   const location = text(row, 'gls_Destino', 120);
   const stage = chilexpressStage(code, description);
+  const note = remark(row, description);
+  const words = note ? `${description} (${note})` : description;
   const event: CarrierEvent = {
     local_time: local,
     ...(location ? { location } : {}),
-    description,
+    // A scan without a stage keeps its wording alone, so that a remark does not give it one.
+    description: stage ? words : description,
+    ...(note && !stage ? { original_description: words } : {}),
     provider_code: code,
     ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
   };
-  return { key: JSON.stringify([local, code, description, location]), event };
+  const receiver = clean(row.gls_recibe, 120);
+  return { key: JSON.stringify([local, code, words, location]), event, receiver: named(receiver) ? receiver : '' };
+}
+
+/** The recipient's name, and the delivery address with its street masked as the service gives it. */
+function recipient(order: Record<string, unknown> | null, rows: readonly unknown[]): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  const name = rows.map((row) => (isRecord(row) ? clean(row.gls_destinatario, 120) : '')).find(named);
+  const street = order ? ['direccionCalle', 'dirNumero', 'dirComplemento'].map((key) => clean(order[key], 120)).filter(Boolean).join(' ') : '';
+  const address = [street, order ? clean(order.gls_cobertura, 80) : ''].filter(Boolean).join(', ');
+  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
 }
 
 /** The day the service promises, or null when the reply has none. */
@@ -117,6 +145,7 @@ export function parseChilexpress(payload: unknown, raw: string): CarrierResult {
   const asked = number.replace(/^0+(?=\d)/, '');
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  const receivers = new Map<CarrierEvent, string>();
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Chilexpress returned an invalid scan');
     if (orderNumber(row.nro_ot) !== asked) throw new IndeterminateError(PROVIDER, 'Chilexpress answered for another transport order');
@@ -124,13 +153,17 @@ export function parseChilexpress(payload: unknown, raw: string): CarrierResult {
     if (!scan || seen.has(scan.key)) continue;
     seen.add(scan.key);
     events.push(scan.event);
+    receivers.set(scan.event, scan.receiver);
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
   // Newest first, as the page lists them; an oldest-first reply is turned round.
   const newestFirst = (events[0]!.local_time as string) < (events.at(-1)!.local_time as string) ? events.reverse() : events;
 
   const newest = newestFirst[0]!;
-  const stage = newestFirst.find((event) => event.stage)?.stage as Stage | undefined;
+  const current = newestFirst.find((event) => event.stage);
+  const stage = current?.stage as Stage | undefined;
+  // Every scan repeats who took the parcel; a parcel back with its sender was taken by the sender.
+  const signer = stage === 'delivered' ? receivers.get(current!) : '';
   const service = order ? text(order, 'gls_servicio', 80) : '';
   const weight = measure(order, 'peso');
   const [length, width, height] = ['largo', 'ancho', 'alto'].map((key) => measure(order, key));
@@ -141,6 +174,8 @@ export function parseChilexpress(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: stage === 'delivered' || stage === 'returned' ? null : estimate(order),
+    ...(signer ? { signed_by: signer } : {}),
+    ...recipient(order, rows),
     ...(service ? { service_name: service } : {}),
     ...(weight ? { weight_kg: weight } : {}),
     ...(length && width && height ? { dimensions_text: `${length} × ${width} × ${height} cm` } : {}),

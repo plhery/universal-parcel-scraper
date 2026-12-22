@@ -64,8 +64,8 @@ describe('Domain-wide tracking lookup', () => {
     for (const field of ['delivery_carrier', 'canonical_tracking_number']) expect(result).not.toHaveProperty(field);
     const events = result.events!;
     expect(events.map(({ local_time: local, location, description, stage }) => [local, location, description, stage])).toEqual([
-      ['2026-05-14T15:42:00', 'HOUSTON, TX', 'Delivered, Front Door/Porch', 'delivered'],
-      ['2026-05-14T07:55:00', 'HOUSTON, TX', 'Out for Delivery', 'out_for_delivery'],
+      ['2026-05-14T15:42:00', 'HOUSTON, TX, 77002', 'Delivered, Front Door/Porch', 'delivered'],
+      ['2026-05-14T07:55:00', 'HOUSTON, TX, 77002', 'Out for Delivery', 'out_for_delivery'],
       ['2026-05-12T22:10:00', 'HOUSTON, TX', 'Arrived at USPS Regional Destination Facility', 'in_transit'],
       ['2026-05-10T04:30:00', 'CHICAGO', 'Customs clearance completed', 'in_transit'],
       ['2026-05-08T21:05:00', 'YIWU', 'Departed from origin airport', 'in_transit'],
@@ -75,8 +75,13 @@ describe('Domain-wide tracking lookup', () => {
     ]);
     // Rows stating China's offset keep their wall clocks too, and codes are not read.
     expect(events.every((event) => event.local_time && !event.time && !event.provider_code)).toBe(true);
-    // The merchant's reference and the postcodes are never read.
-    expect(JSON.stringify(result)).not.toMatch(/SYNREF0002|77002/);
+    // The merchant's reference is never read.
+    expect(JSON.stringify(result)).not.toMatch(/SYNREF0002/);
+  });
+
+  it('names who took a delivered parcel', () => {
+    expect(parseDomainWide(changed((r) => { Object.assign(r.data[0]!, { signatory_name: 'SAMPLE RECIPIENT' }); }), NUMBER))
+      .toMatchObject({ current_stage: 'delivered', signed_by: 'SAMPLE RECIPIENT' });
   });
 
   it('reads only the entry whose waybill is the whole number asked', () => {

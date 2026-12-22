@@ -56,12 +56,20 @@ function instant(value: unknown): DateTime | null {
 
 const iso = (time: DateTime) => time.toISO({ suppressMilliseconds: true })!;
 
-interface Scan { at: number; code: number; branch: string; event: CarrierEvent }
+interface Scan { at: number; code: number; branch: string; note: string; event: CarrierEvent }
 
 /**
- * One of a parcel's `esiti`. The driver who handled it and the driver's note
- * are not read.
+ * A scan with the driver's note beside its wording, such as who signed or the
+ * neighbour told. A scan without a stage keeps its wording alone, so that a
+ * note does not give it one, and the note in `original_description`.
  */
+function withNote(event: CarrierEvent, note: string): CarrierEvent {
+  if (!note) return event;
+  const words = `${event.description} (${note})`;
+  return event.stage ? { ...event, description: words } : { ...event, original_description: words };
+}
+
+/** One of a parcel's `esiti`. The driver's name is not read. */
 function projectScan(row: unknown): Scan {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Liccardi returned an invalid scan');
   const time = instant(row.eventDateTime);
@@ -71,8 +79,9 @@ function projectScan(row: unknown): Scan {
   if (!description) throw new SchemaError(PROVIDER, 'Liccardi returned a scan without wording');
   const location = text(row, 'descFiliale', 120);
   const staged = liccardiStage(String(code), description);
+  const note = text(row, 'note', 300);
   return {
-    at: time.toMillis(), code, branch: text(row, 'filiale', 40) || location,
+    at: time.toMillis(), code, branch: text(row, 'filiale', 40) || location, note,
     event: {
       time: iso(time),
       ...(location ? { location } : {}),
@@ -102,15 +111,24 @@ function parcelScans(tracking: Record<string, unknown>): Scan[][] {
 /**
  * The shipment's history, newest first. Each parcel of a shipment has its own
  * scans, which mostly repeat the others' a second or two apart; a scan is kept
- * once per branch and code within a minute.
+ * once per branch and code within a minute, with the note any of them has.
  */
 function history(parcels: Scan[][]): Scan[] {
   const kept: Scan[] = [];
   for (const scan of parcels.flat().sort((a, b) => a.at - b.at)) {
-    const repeat = kept.some((other) => other.code === scan.code && other.branch === scan.branch && scan.at - other.at <= REPEAT_MS);
-    if (!repeat) kept.push(scan);
+    const repeat = kept.findIndex((other) => other.code === scan.code && other.branch === scan.branch && scan.at - other.at <= REPEAT_MS);
+    if (repeat < 0) kept.push(scan);
+    else if (!kept[repeat]!.note) kept[repeat] = { ...kept[repeat]!, note: scan.note };
   }
-  return kept.reverse();
+  return kept.reverse().map((scan) => ({ ...scan, event: withNote(scan.event, scan.note) }));
+}
+
+/** The recipient's name and address, of which most replies give the town, province and postcode alone. */
+function recipient(tracking: Record<string, unknown>): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  const name = clean(tracking.rsd, 120);
+  const town = [clean(tracking.capDest, 16), clean(tracking.localitaDest, 120)].filter(Boolean).join(' ');
+  const address = [clean(tracking.indirizzoDest, 200), town, clean(tracking.provinciaDest, 40)].filter(Boolean).join(', ');
+  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
 }
 
 /**
@@ -169,8 +187,8 @@ function summaryScan(tracking: Record<string, unknown>): Scan | null {
  * The reply of the tracker's `/tracking/{number}` for one shipment. The
  * service finds a shipment by its own number (`ldv`) or by its label's
  * thirteen digits (`courierLdv`); the reply must give back the one asked. The
- * recipient's town and postcode, the sender's references, the drivers, the
- * proof of delivery and the pickup the parcel came in are not kept.
+ * sender's references, the drivers' names, the proof of delivery and the
+ * pickup the parcel came in are not kept.
  */
 export function parseLiccardi(payload: unknown, raw: string): CarrierResult {
   const number = normalizeLiccardiNumber(raw);
@@ -186,7 +204,7 @@ export function parseLiccardi(payload: unknown, raw: string): CarrierResult {
   const parcels = parcelScans(tracking);
   const scans = history(parcels);
   const waybill = partnerWaybill(tracking, [number, label, String(shipment)]);
-  const handoff = waybill ? { delivery_tracking_number: waybill } : {};
+  const handoff = { ...(waybill ? { delivery_tracking_number: waybill } : {}), ...recipient(tracking) };
   if (!scans.length) {
     // A shipment whose parcels have no scan yet still has its summary's event.
     const summary = summaryScan(tracking);

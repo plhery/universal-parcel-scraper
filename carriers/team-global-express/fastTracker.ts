@@ -1,4 +1,4 @@
-import { load } from 'cheerio';
+import { load, type CheerioAPI } from 'cheerio';
 import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -92,8 +92,8 @@ export function parseFastTrackerSearch(html: string, consignment: string): FastT
   return own;
 }
 
-/** One item's page as read: its scans, newest first, its service and its estimate. */
-export interface FastTrackerItemPage { events: CarrierEvent[]; service: string; estimate: string | null }
+/** One item's page as read: its scans, newest first, its service, its estimate, where it goes and who took it. */
+export interface FastTrackerItemPage { events: CarrierEvent[]; service: string; estimate: string | null; address: string; receiver: string }
 
 /** A scan's clock, `dd/MM/yy HH:mm`, New Zealand's. */
 function scanTime(raw: string): string {
@@ -104,11 +104,24 @@ function scanTime(raw: string): string {
   return parsed.iso;
 }
 
+/** Where the item goes, "Exampleville, 0000" above its branch, without the receiver's reference. */
+function destinationOf($: CheerioAPI): string {
+  const lines = ($('#ConsignmentDetails_lblTo').html() ?? '').split(/<br\s*\/?>/i).map((line) => clean(load(line).text(), 120));
+  return lines.filter((line) => line && !/^Receiver Reference:/i.test(line)).join('\n');
+}
+
+/** Who took the item, from the table of its proof of delivery. */
+function receiverOf($: CheerioAPI): string {
+  const table = $('table').filter((_, element) => /^POD Date$/i.test(clean($(element).find('th').first().text(), 40))).first();
+  const column = table.find('th').toArray().findIndex((cell) => /^Receiver$/i.test(clean($(cell).text(), 40)));
+  return column < 0 ? '' : table.find('tr').toArray().map((row) => clean($(row).find('td').eq(column).text(), 120)).filter(Boolean).at(-1) ?? '';
+}
+
 /**
- * The page of one item. It names the item, its service and estimate, and its
- * scans, oldest first, with their wording, time and branch. Where it came
- * from and goes to, the references, the receiver who signed and the signature
- * are not kept.
+ * The page of one item. It names the item, its service and estimate, where it
+ * goes, who took it, and its scans, oldest first, with their wording, time and
+ * branch. The sender, where it came from, the references, the truck and the
+ * signature's image are not kept.
  */
 export function parseFastTrackerItem(html: string, item: FastTrackerItem): FastTrackerItemPage {
   const $ = load(html);
@@ -133,7 +146,8 @@ export function parseFastTrackerItem(html: string, item: FastTrackerItem): FastT
   }).reverse();
   const estimate = paddedDate(clean($('#ConsignmentDetails_lblEDDVal').text(), 16));
   const day = ESTIMATE.test(estimate) ? DateTime.fromFormat(estimate, 'dd/MM/yyyy', { zone: 'UTC' }) : null;
-  return { events, service: clean($('#ConsignmentDetails_lblService').text(), 80), estimate: day?.isValid ? day.toISODate() : null };
+  return { events, service: clean($('#ConsignmentDetails_lblService').text(), 80), estimate: day?.isValid ? day.toISODate() : null,
+    address: destinationOf($), receiver: receiverOf($) };
 }
 
 /**
@@ -161,6 +175,8 @@ export function fastTrackerResult(number: string, consignment: string, items: re
   if (stage === 'delivered' && pages.some((page) => itemStage(page) !== 'delivered')) stage = 'in_transit';
   const source = stage && stage !== current?.stage ? 'carrier_map' : current?.stage_source;
   const service = pages.map((page) => page.service).find(Boolean);
+  const address = pages.map((page) => page.address).find(Boolean);
+  const receivers = stage === 'delivered' ? [...new Set(pages.map((page) => page.receiver).filter(Boolean))].join(', ') : '';
   const estimate = pages.map((page) => page.estimate).find(Boolean) ?? null;
   const kilograms = items.every((item) => item.kilograms !== null) ? items.reduce((sum, item) => sum + item.kilograms!, 0) : 0;
   return {
@@ -173,6 +189,8 @@ export function fastTrackerResult(number: string, consignment: string, items: re
     ...(service ? { service_name: service } : {}),
     ...(kilograms > 0 ? { weight_kg: Math.round(kilograms * 1000) / 1000 } : {}),
     destination_country: 'NZ',
+    ...(address ? { receiver_address: address } : {}),
+    ...(receivers ? { signed_by: receivers } : {}),
     ...(consignment !== number ? { canonical_tracking_number: consignment } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS || items.length > pages.length ? { history_truncated: true } : {}),

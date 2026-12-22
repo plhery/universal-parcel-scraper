@@ -34,3 +34,10 @@ it('rejects absent or mismatching guide rows and mismatching details', () => {
   expect(() => verifySearch(fixture('summary.html'), '16692486')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   expect(() => parseTracking(fixture('detail.txt'), '16692486')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
 });
+
+it('keeps a movement that names who signed and leaves out one that holds a PIN', () => {
+  const worded = (words: string) => parseTracking(fixture('detail.txt').replace('<td>CREACION GUIA</td>', `<td>${words}</td>`), number);
+  expect(worded('CREACION GUIA, FIRMADO POR PERSONA EJEMPLO').events)
+    .toEqual([expect.objectContaining({ description: 'CREACION GUIA, FIRMADO POR PERSONA EJEMPLO', stage: 'registered' })]);
+  expect(() => worded('CREACION GUIA, PIN 1234')).toThrow();
+});

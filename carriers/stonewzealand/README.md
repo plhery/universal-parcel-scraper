@@ -27,7 +27,7 @@ Delivery and Xinhongda also run.
   number when that courier's rules take it whole.
 - The courier's rows name collectors and couriers with their mobiles, the recipient, the stations' phones and
   hotline notices. A row keeps its first sentence without them, and a pickup point keeps its kind without its
-  name and address. A place drops the phone a station gives beside it. `SIGN` is never read.
+  name and address. A place drops the phone a station gives beside it. `SIGN` holds who signed, which is kept.
 - `STATE` reads 3 for a parcel left at a pickup point as for one delivered, so the rows decide the stage.
 - `EMSKIND` holds a channel or shipper label and `DES` a Chinese town; neither is kept.
 

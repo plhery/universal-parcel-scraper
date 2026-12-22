@@ -38,6 +38,18 @@ describe('Sameday history', () => {
     expect(JSON.stringify(result)).not.toMatch(/Midtown|transitLocation|reason|createdBy|parcelAwbNumber|inReturn|easybox/);
   });
 
+  it('gives the reason of a scan after its wording, which alone sets the stage', () => {
+    const value = fixture();
+    Object.assign(parcelRows(value).at(-1), { status: 'The parcel could not be delivered.', statusId: 70, statusStateId: 10,
+      reasonId: 3, reason: 'Recipient not at the address' });
+    const result = parseSamedayHistory(value, AWB);
+    expect(result.events?.[0]).toMatchObject({ description: 'The parcel could not be delivered. (Recipient not at the address)',
+      provider_code: '10/70', stage: 'failed_attempt' });
+    // A state the map does not list is staged by the scan's wording, not by its reason.
+    Object.assign(parcelRows(value).at(-1), { status: 'Synthetic scan', statusState: '', statusStateId: 99, statusId: 999, reason: 'Delivered' });
+    expect(parseSamedayHistory(value, AWB).events?.[0]).toMatchObject({ description: 'Synthetic scan (Delivered)', stage_source: 'none' });
+  });
+
   it('binds a parcel number to its own scans and names the AWB', () => {
     const value = fixture();
     value.parcelsList[`${AWB}002`] = parcelRows(value).slice(0, 3).map((row: object) => ({ ...row, parcelAwbNumber: `${AWB}002` }));

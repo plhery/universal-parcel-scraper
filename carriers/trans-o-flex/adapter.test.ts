@@ -132,7 +132,7 @@ describe('trans-o-flex tracking adapter', () => {
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Sendung zugestellt',
       last_update: '2026-03-12T10:41:00+01:00', last_update_local: '2026-03-12T10:41:00', delivered_at: '2026-03-12T10:41:00+01:00',
-      expected_delivery: null,
+      expected_delivery: null, receiver_name: 'Erika Mustermann', receiver_address: 'Musterstraße 1\n10115 Berlin', destination_country: 'DE',
     });
     const events = result.events ?? [];
     expect(events).toHaveLength(4);
@@ -141,8 +141,8 @@ describe('trans-o-flex tracking adapter', () => {
       stage_source: 'carrier_map' });
     expect(events[3]).toMatchObject({ description: 'Sendung an trans-o-flex übergeben', stage: 'accepted' });
     expect(events[3]).not.toHaveProperty('provider_code');
-    // Nothing about the recipient or the sender is kept.
-    expect(JSON.stringify(result)).not.toMatch(/Mustermann|Musterstraße|Beispiel Versand|10115/);
+    // The sender is left out.
+    expect(JSON.stringify(result)).not.toContain('Beispiel Versand');
   });
 
   it('reads the step, a repeated autumn hour as its first occurrence, a stated offset and the delivery window\'s day', () => {

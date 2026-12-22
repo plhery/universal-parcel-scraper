@@ -30,9 +30,11 @@ Peru, through the lookup its tracking page at serpost.com.pe makes.
   or two in the newer one. The wording sets the stage. A wording the map does not know takes the
   stage the page itself gives its code when it marks the item delivered or not delivered.
 - The tracker writes the office into some scans, then its address and an invitation to collect
-  the item there through the office's WhatsApp number. The adapter keeps the office's name as the
-  location and drops the rest. A scan's `observacion` is the page's note under it, which is
-  dropped, or a map of the office, which becomes the event's point when it lies in Peru.
+  the item there through the office's WhatsApp number. The scan keeps that sentence whole, without
+  an invitation that names no number, and has the office's name as its location. The office that
+  received an item last, with its address, is the `pickup_point` while the item is held for
+  collection. A scan's `observacion` is the page's fixed note under it, which is dropped, or a map
+  of the office, which becomes the event's point when it lies in Peru.
 - The page's script shows no history for some S10 series, which it calls an economic service
   without online tracking, and rewrites a few scans for display. The adapter reads the reply's
   scans as the tracker gives them.

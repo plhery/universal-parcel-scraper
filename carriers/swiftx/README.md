@@ -69,12 +69,11 @@ with no field, and has no history to read.
   that hands the parcel over has already carried it to the United States, and DHLink relays the
   same scan in transit.
 - A failed delivery's wording carries the driver's note on a second line, then SwiftX's help line
-  with its phone number and email. The note is kept and the help line is not.
-- Scans at SwiftX's hubs, stations and warehouses carry the town and state the reply gives for the
-  site. Delivery and failed-delivery rows give the recipient's town, state and postcode as their
-  place; the newest is read as the recipient's address, not as a scan's place. Pickup and return
-  rows' places, the sites' postcodes and the proof-of-delivery images the page offers are not
-  read.
+  with its phone number and email. The note is kept whole and the help line is not.
+- Scans at SwiftX's hubs, stations and warehouses carry the town, state and postcode the reply gives
+  for the site. Delivery and failed-delivery rows give the recipient's town, state and postcode as
+  their place; the newest is also read as the recipient's address. Pickup and return rows' places,
+  which are the shipper's, and the proof-of-delivery images the page offers are not read.
 
 ## Limitations
 

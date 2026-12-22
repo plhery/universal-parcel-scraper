@@ -30,7 +30,8 @@ weight.
 The rows are the staff's words for each step and the delivery partner's scans, both in Chinese.
 Rows that name a port, the vessel's position or a date are listed in [statuses.json](statuses.json)
 with an ellipsis in their place; other text goes through the shared wording rules. Clauses that name
-a person or give a phone are dropped.
+a person or give a phone stay in the row's words, and the stage is read without them; the name after
+签收人 or 代收人 is who took the parcel.
 
 The rows give no zone: the staff write China's clock and the partner's scans abroad keep the
 facility's. Each row keeps its wall clock with no instant.

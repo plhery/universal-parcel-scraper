@@ -54,13 +54,14 @@ rows stay local times. The delivery time of an item from abroad comes from the n
 
 The national history splits a delivery visit into "INTENTO DE ENTREGA" and a status column saying
 how it went. The adapter joins them, as in "INTENTO DE ENTREGA: ENTREGADO", because the event alone
-reads as a failed attempt. IPS events keep their English names and leg. The map reads both; wording
+reads as a failed attempt. IPS events keep their English names and leg, followed in brackets by the
+reason and the action columns. The map reads both; wording
 it does not know goes to the shared rules. After "PLAZO VENCIDO NO RECLAMO", nobody collected the
 item in time and it goes back to its sender, so its later movements are its return. A shop's parcel
 starts with "PREIMPOSICION", its label, at a plant that is only the post's own name and is left out.
 
-The AFIP customs box, the payment line, the import footnote, the IPS reason and action columns, the
-domestic number of an item from abroad and the label's code of a shop's parcel are not read.
+The AFIP customs box, the payment line, the import footnote, the domestic number of an item from
+abroad and the label's code of a shop's parcel are not read.
 
 ## Limitations
 

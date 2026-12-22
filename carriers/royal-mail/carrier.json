@@ -61,12 +61,12 @@
       "destination",
       "delivered_at",
       "provider_code",
-      "signatory"
+      "signatory",
+      "postcodes"
     ],
     "discarded": [
       "proof of delivery extras",
-      "recipient details",
-      "postcodes"
+      "recipient details"
     ],
     "unavailable": []
   },

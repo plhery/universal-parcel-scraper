@@ -48,12 +48,12 @@
       "status",
       "history",
       "location",
-      "delivery_partner"
+      "delivery_partner",
+      "postcodes"
     ],
     "discarded": [
       "order_references",
       "contact_details",
-      "postcodes",
       "delivery_pin"
     ],
     "unavailable": [

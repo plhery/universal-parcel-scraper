@@ -120,8 +120,8 @@ which takes HTTPS only, lists the carrier instead of probing it.
   written after the change, an hour later. Of two rows alike but for clocks an hour apart, the one
   written later is dropped only when the writes are at least a day apart.
 - GZYL leaves a row's place empty and writes the town after some wordings, as in "Leaving the
-  sorting center" followed by the town, a postcode sometimes before it. The adapter cuts the
-  postcode and reads that town as the place, so a wording reads the same for every town. A row can also name its city after the wording, in brackets,
+  sorting center" followed by the town, a postcode sometimes before it. The adapter reads that
+  town and the postcode as the place, so a wording reads the same for every town. A row can also name its city after the wording, in brackets,
   China Post's full-width ones included; the status map reads the wording without it, and the row keeps it as written.
 - A record that names its channel and the channel's transfer number hands the parcel over when
   the channel label is in the platform's table, the delivery carrier's own detection offers the
@@ -144,11 +144,17 @@ which takes HTTPS only, lists the carrier instead of probing it.
   "Parcel handed to DPD". The delivery carrier's number is then that brand's when one of its
   networks fits it, alone or by a preferred rule such as DPD Switzerland's depot range, serves the
   destination and no channel names another carrier.
-- Recipient, sender, address, postcode, weight, fee, signature, signatory and delivery photo
-  fields are never read; postcodes, with a country's letters before them (`CH-`), and signatories
-  are cut from scan text, including a delivery row's place, which can carry the recipient's
-  postcode. Wording can name it too, so the cut covers the whole row; a date's year stays. A row stored with one takes the place without it
-  ([identity.ts](identity.ts)).
+- A record's `consignee_name`, or the page's recipient column, is the recipient's name, and its
+  `consignee_address` and `consignee_postcode` their address. Who signed a delivered parcel is the
+  delivery row's `track_signperson`, the name after "signed by" or 签收人 in its wording, or the
+  record's `trackSignperson`; a number or a word such as "OK" names nobody. Sender, weight, fee,
+  signature image and delivery photo fields are never read, and a row's `track_zippost`, empty on
+  every record seen, is not either.
+- A row's wording is shown whole, with the postcode and the signatory it names. A postcode in its
+  place, with a country's letters before it (`CH-`) or not, is a part of the place of its own:
+  `Example Town, 00000`. The status maps read the row without them (`hualeiScanText`), and so do
+  the comparisons between rows; a date's year stays. A row stored without them, or with the
+  postcode beside the town, is taken over by the scan with them ([identity.ts](identity.ts)).
 - Some tenants print "SYSTEM" or "Delivery Location" in a row's place when it has none, or "海关",
   Chinese for customs, on a customs row, and a relayed label row can read "US, SYSTEM, SYSTEM"; those
   are not read as a place, and a row stored with one is taken over by the same row without it.

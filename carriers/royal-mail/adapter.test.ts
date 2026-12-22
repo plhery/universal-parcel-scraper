@@ -518,7 +518,8 @@ describe('Royal Mail structured response', () => {
     expect(result.events?.[0]).toMatchObject({ local_time: '2026-01-09T09:24:00' });
     expect(result.events?.[1]).toMatchObject({ time: '2026-01-09T13:10:00+01:00' });
     expect(result.events?.map(event => event.location)).toEqual([
-      'Exampleville, United States of America', undefined, undefined, undefined, undefined, undefined, undefined, undefined, 'Example Post Office', 'Example DO [Main]', undefined,
+      'Exampleville, United States of America', '99999, US', '99999-1234, US', undefined, undefined, undefined, undefined, undefined,
+      'Example Post Office, ZZ9 9ZZ', 'Example DO [Main]', undefined,
     ]);
   });
 
@@ -564,8 +565,8 @@ describe('Royal Mail structured response', () => {
       ['Arrived at Example MC', 'Example MC'],
       ['Item received at Sample MC', 'Sample MC'],
       ['Arrived at a Royal Mail office', null],
-      // A place given by its postcode alone is left out, and the sentence ends without it.
-      ['Due to be delivered today', null],
+      // A postcode alone is the scan's place, and the sentence ends without it.
+      ['Due to be delivered today', '99999'],
     ]);
   });
 

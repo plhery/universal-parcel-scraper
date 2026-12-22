@@ -23,8 +23,9 @@ first in the list with a UTC clock (`2026-07-03T01:10:20Z`), which stays that in
 can be older than the scans after it, so the first checkpoint is current unless a later one is
 surely newer: a wall clock is compared with an instant only beyond fourteen hours. The adapter does not
 infer a scan location from a destination in the wording, a time zone from the company's home,
-or an event from its day-only shipment date. Proof-of-delivery links and recipient metadata
-are omitted.
+or an event from its day-only shipment date. The reply's destination, a town or state and its
+country, is the delivery address, and a checkpoint keeps the recipient its wording names.
+Proof-of-delivery links are omitted.
 
 ## Testing
 

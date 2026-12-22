@@ -56,12 +56,12 @@
       "eta",
       "delivered_at",
       "signatory",
-      "recipient_address"
+      "recipient_address",
+      "postcodes"
     ],
     "discarded": [
       "origin",
       "destination",
-      "postcodes",
       "parcel_count",
       "weight",
       "references"

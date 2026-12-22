@@ -6,12 +6,11 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { stone3plScanStage, stone3plUnsigned } from './status.js';
+import { stone3plScanStage } from './status.js';
 
 export const PROVIDER = 'Stone3PL';
 const NUMBER = /^(?=.*\d)[A-Z0-9]{4,40}$/;
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})$/;
-const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
 // The name after a delivery's signer label, up to the next clause.
 const SIGNED_BY = /\b(?:signed(?: for)? by|signatory|received by)\b\s*[:\-–]?\s*([^,;\n]+)/i;
 
@@ -38,9 +37,9 @@ function identity(row: Record<string, unknown>, key: string): string {
   return number;
 }
 
-/** A scan's wording without phone numbers; a delivery keeps its signer. */
+/** A scan's wording, with the signer and the phone numbers it gives. */
 export function stone3plWording(value: string): string {
-  return clean(value.replace(PHONE, '').replace(/\s+([,;:.])/g, '$1'))
+  return clean(value.replace(/\s+([,;:.])/g, '$1'))
     .replace(/^[\s,;:\-–]+|[\s,;:\-–]+$/g, '');
 }
 
@@ -103,8 +102,7 @@ function scans(value: unknown, destination: boolean): CarrierEvent[] {
     const local = wallClock(timestamp);
     const description = stone3plWording(wording);
     const providerCode = code(raw.status);
-    // A row that says nothing but who signed is no scan of its own.
-    if (!stone3plUnsigned(description)) continue;
+    if (!description) continue;
     const staged = stone3plScanStage(description);
     events.push({ local_time: local, description,
       ...(providerCode === undefined ? {} : { provider_code: String(providerCode) }),
@@ -163,7 +161,9 @@ export function parseStone3pl(payload: unknown, raw: string): CarrierResult {
   const canonical = identity(shipment, 'number');
   const summary = stone3plWording(text(shipment, 'track_desc', 2000));
   const signer = stage === 'delivered'
-    ? stone3plSigner(events.find(event => event.stage === 'delivered')?.description ?? '') || stone3plSigner(summary) : '';
+    ? stone3plSigner(events.find(event => event.stage === 'delivered')?.description ?? '') || stone3plSigner(summary)
+      // Some rows say who signed and nothing else, beside the delivery's own.
+      || events.map(event => stone3plSigner(event.description ?? '')).find(Boolean) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),

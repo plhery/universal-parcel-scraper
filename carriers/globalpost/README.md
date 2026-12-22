@@ -61,9 +61,9 @@ Tracked through the page its tracker renders for one number, in the browser serv
   delivery at the recipient's town. The scan's own place is the sender's town, as Canada Post's
   return scans for the same parcel confirm. A delivery scan at the sender's town, when sender
   and recipient are in different countries and towns, is `returned`.
-- The service and the destination country are kept. The recipient's and shipper's towns, read
-  to tell a return, the shipper's country, read for an `SDC` number's origin, the shipper's ZIP
-  code and the progress rail are not.
+- The service and the destination country are kept, and the recipient's town is `receiver_address`.
+  The shipper's town, read to tell a return, their country, read for an `SDC` number's origin, their
+  ZIP code and the progress rail are not.
 
 ## Numbers
 

@@ -355,8 +355,7 @@ function parseRow(cells: string[], index: number, readAt: number): ParsedRow | n
     event: {
       ...(at ? { time: at.iso } : rawTime ? { time: rawTime } : {}),
       ...(location ? { location: location.slice(0, 250) } : {}),
-      // A delivered line may name who signed; the event keeps the fact, not the name.
-      description: stage === 'delivered' ? 'Delivered' : description,
+      description,
       ...(stage ? { stage } : {}),
     },
     timestamp: at?.timestamp ?? Number.NEGATIVE_INFINITY,
@@ -394,9 +393,14 @@ function parseTimelineRow(description: string, dateText: string, location: strin
   return {
     ...(at ? { time: at.iso } : wall ? { local_time: wall } : { raw_time: dateText }),
     ...(location ? { location: location.slice(0, 250) } : {}),
-    description: stage === 'delivered' ? 'Delivered' : description,
+    description,
     ...(stage ? { stage } : {}),
   };
+}
+
+/** Who signed for the item, as a delivery's sentence ends: "Delivered, Left with Individual. Signed for by J EXAMPLE". */
+function signerOf(description: string): string | undefined {
+  return /\bsigned for by:?\s+(.+?)[.\s]*$/i.exec(description)?.[1];
 }
 
 /**
@@ -433,7 +437,8 @@ function returnLeg(events: CarrierEvent[]): CarrierEvent[] {
     if (!returning) continue;
     const trip = RETURN_TRIP.has(event.stage ?? '');
     result[index] = { ...event, ...(trip ? { stage: 'returned' } : {}),
-      ...(event.stage === 'delivered' ? { description: 'Returned to the sender' } : {}), provider_leg: 'return' };
+      ...(event.stage === 'delivered' ? { description: 'Returned to the sender',
+        ...(event.description !== 'Delivered' ? { original_description: event.description } : {}) } : {}), provider_leg: 'return' };
   }
   return result;
 }
@@ -515,12 +520,16 @@ export function parseUSPSTrackingHtml(page: string, trackingNumber: string, read
   const stage = returning ? 'returned' : moving;
   const status = returning ? 'exception' : uspsStatus(`${statusText} ${banner}`, events.length > 0);
   const delivered = stage === 'delivered';
+  // The delivery's own sentence says where the item was left: "Delivered, In/At Mailbox".
+  const delivery = delivered ? events.find((event) => event.stage === 'delivered')?.description : undefined;
+  const signer = signerOf(delivery ?? '');
   return {
     status,
     ...(stage ? { current_stage: stage } : {}),
-    last_status_text: delivered ? 'Delivered' : returning && moving === 'delivered' ? 'Returned to the sender' : statusText,
+    last_status_text: delivered ? delivery ?? (detail || 'Delivered') : returning && moving === 'delivered' ? 'Returned to the sender' : statusText,
     last_update: events[0]?.time || null,
     ...(events[0]?.local_time ? { last_update_local: events[0].local_time } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     expected_delivery: delivered ? null : estimateOf(expectedDelivery(`${estimateArea} ${banner}`)
       ?? (BETWEEN_SCANS.test(statusText) ? null : bannerEstimate(estimate)), roundEstimate(events[0])),
     events,

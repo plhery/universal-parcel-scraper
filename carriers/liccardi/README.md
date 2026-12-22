@@ -57,13 +57,17 @@ refused.
 - When the reply names another courier and its waybill, which the page shows as that courier's
   lettera di vettura, the waybill becomes the delivery number. The reply's courier codes are
   not known, so the number's own detection decides whether another carrier is asked.
-- The drivers' names and positions, scan notes, the recipient's town, province and postcode, the
-  sender's references, the proof of delivery, the shipment's internal progress codes and the
-  pickup the parcel came in, which lists every parcel of that pickup, are not kept.
+- A driver's note on a scan, such as who signed or the neighbour told, follows the scan's words in
+  brackets; a scan without a stage keeps it in `original_description`.
+- The recipient's postcode, town and province, with the name and street when the reply fills
+  them, are returned as `receiver_name` and `receiver_address`.
+- The drivers' names and positions, the sender's references, the proof of delivery, the shipment's
+  internal progress codes and the pickup the parcel came in, which lists every parcel of that
+  pickup, are not kept.
 
 ## Limitations
 
-- No weight, service name, sender or recipient.
+- No weight, service name or sender.
 
 ## Numbers
 

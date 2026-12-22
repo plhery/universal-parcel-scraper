@@ -62,7 +62,7 @@ describe('Speedaf HTTP adapter', () => {
     expect(result.events!.every((event) => event.local_time === undefined && event.location === undefined)).toBe(true);
   });
 
-  it('keeps the delivery with its signer, without the courier, the clerk, the hidden action or the repeated scan', () => {
+  it('keeps the delivery with its signer and the courier, without the clerk, the hidden action or the repeated scan', () => {
     const result = parseSpeedaf(fixture('delivered'), DELIVERED);
     const wording = 'Parcel delivered 【Collected】and Received by 【SAMPLE RECIPIENT】; Collection site is 【SMP01-Site】.';
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
@@ -70,13 +70,13 @@ describe('Speedaf HTTP adapter', () => {
       delivered_at: '2026-04-29T16:51:35+02:00', destination_country: 'ZA', signed_by: 'SAMPLE RECIPIENT' });
     expect(result.events!.map((event) => [event.provider_code, event.stage, event.description])).toEqual([
       ['5', 'delivered', wording],
-      ['4', 'out_for_delivery', '【SMP01-Site】scanned for delivery'],
+      ['4', 'out_for_delivery', '【SMP01-Site】scanned for delivery; The delivery courier is 【Sample Courier】【0000000000】.'],
       ['-1:IP06', 'failed_attempt', 'Issue Parcel Reason【Rescheduled delivery】,Reschedule Time【2026-04-28】'],
       ['80', 'in_transit', 'In Transit'],
       ['3:3002', 'in_transit', 'Arrived at Site【SMP01-Site】'],
       ['2:2001', 'in_transit', 'Loaded at 【ZA DC】; Departed for 【SMP01-Site】'],
       ['3:3001', 'in_transit', 'Arrive at Distribution【ZA DC】'],
-      ['1', 'in_transit', 'Received in 【ZA speedaf】'],
+      ['1', 'in_transit', 'Received in 【ZA speedaf】，Pick-Up Courier is【Sample Picker】'],
       ['370', 'in_transit', '【South Africa】Customs Clearance Completed'],
       ['361', 'customs', 'Customs clearance tax paid'],
       // Later than the flight's departure, although its wall clock reads earlier.
@@ -86,7 +86,7 @@ describe('Speedaf HTTP adapter', () => {
       ['402', 'in_transit', 'clearance in progress'],
       ['150', 'accepted', '[Guangzhou warehouse] [InternationalLogistics] processing, order has been inbounded'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Courier|Picker)|0000000000|Problem|pod\/view|topay|Android/);
+    expect(JSON.stringify(result)).not.toMatch(/Problem|pod\/view|topay|Android/);
   });
 
   it('shows the hidden action when the waybill carries its exception flag', () => {
@@ -94,33 +94,37 @@ describe('Speedaf HTTP adapter', () => {
     expect(result.events!.find((event) => event.provider_code === '-2')).toMatchObject({ description: 'Problem parcel' });
   });
 
-  it('takes the courier, the clerk and phone numbers out of the English and Chinese wording, and keeps the recipient who signed', () => {
-    expect(speedafWording('【Sample Courier】in 【SMP01-Site】scanned for delivery; The delivery courier is 【Sample Courier】【0000000000】.'))
-      .toBe('【SMP01-Site】scanned for delivery');
-    expect(speedafWording('Received in 【ZA speedaf】，Pick-Up Courier is【Sample Picker】')).toBe('Received in 【ZA speedaf】');
-    expect(speedafWording('Received in【Sample Site】，The pick-up is 【Sample Picker】')).toBe('Received in【Sample Site】');
+  it('takes the clerk out of the English and Chinese wording, keeps the courier and the recipient who signed, and stages without them', () => {
+    const round = '【SMP01-Site】scanned for delivery; The delivery courier is 【Sample Courier】【0000000000】.';
+    expect(speedafWording(`【Sample Clerk】in ${round}`)).toBe(round);
+    expect(speedafStageWording(round)).toBe('【SMP01-Site】scanned for delivery');
+    expect(speedafStageWording('Received in 【ZA speedaf】，Pick-Up Courier is【Sample Picker】')).toBe('Received in 【ZA speedaf】');
+    expect(speedafStageWording('Received in【Sample Site】，The pick-up is 【Sample Picker】')).toBe('Received in【Sample Site】');
     expect(speedafWording('包裹【已签收】,签收人是【样本】,签收网点是【SMP01-Site】')).toBe('包裹【已签收】,签收人是【样本】,签收网点是【SMP01-Site】');
     expect(speedafStageWording('包裹【已签收】,签收人是【样本】,签收网点是【SMP01-Site】')).toBe('包裹【已签收】,签收网点是【SMP01-Site】');
     expect(speedafSigner('包裹【已签收】,签收人是【样本】,签收网点是【SMP01-Site】')).toBe('样本');
-    expect(speedafWording('【SMP01-Site】已做派件扫描，扫描员是【样本】，派件员是【样本】【+000 00 000 0000】')).toBe('【SMP01-Site】已做派件扫描');
-    expect(speedafWording('【ISB CITY】scanned for delivery;The courier is 【Sample Rider】')).toBe('【ISB CITY】scanned for delivery');
+    expect(speedafWording('【SMP01-Site】已做派件扫描，扫描员是【样本】，派件员是【样例】【+000 00 000 0000】')).toBe('【SMP01-Site】已做派件扫描，派件员是【样例】【+000 00 000 0000】');
+    expect(speedafStageWording('【SMP01-Site】已做派件扫描，派件员是【样例】【+000 00 000 0000】')).toBe('【SMP01-Site】已做派件扫描');
+    expect(speedafStageWording('【ISB CITY】scanned for delivery;The courier is 【Sample Rider】')).toBe('【ISB CITY】scanned for delivery');
     expect(speedafWording('【Parcel delivered】 and Received by【Sample Person】')).toBe('【Parcel delivered】 and Received by【Sample Person】');
     expect(speedafStageWording('【Parcel delivered】 and Received by【Sample Person】')).toBe('【Parcel delivered】');
     expect(speedafSigner('【Parcel delivered】 and Received by【Sample Person】')).toBe('Sample Person');
     // A rescheduled delivery's new day stays.
     expect(speedafWording('Issue Parcel Reason【Rescheduled delivery】,Reschedule Time【2026-04-28】'))
       .toBe('Issue Parcel Reason【Rescheduled delivery】,Reschedule Time【2026-04-28】');
-    // The courier's label ends the wording, whatever follows it.
-    expect(speedafWording('【Sample Site】scanned for delivery;The courier is Sample Person 000(0)000 00 00 00')).toBe('【Sample Site】scanned for delivery');
+    expect(speedafSigner('Received by Sample Person The courier is 【Sample Rider】')).toBe('Sample Person');
+    // The courier's label ends the wording the stage is read from, whatever follows it.
+    expect(speedafStageWording('【Sample Site】scanned for delivery;The courier is Sample Person 000(0)000 00 00 00')).toBe('【Sample Site】scanned for delivery');
     expect(speedafWording('包裹【已签收】,签收人：样本')).toBe('包裹【已签收】,签收人：样本');
     expect(speedafStageWording('包裹【已签收】,签收人：样本')).toBe('包裹【已签收】');
     expect(speedafSigner('包裹【已签收】,签收人：样本')).toBe('样本');
-    // A phone number goes wherever it is; a recipient without brackets stays, and its stage is read without them.
+    // A recipient without brackets or a phone number stays, and the stage is read without them.
     expect(speedafWording('Delivered, signed by Sample Person at the door')).toBe('Delivered, signed by Sample Person at the door');
     expect(speedafStageWording('Delivered, signed by Sample Person at the door')).toBe('Delivered');
     expect(speedafWording('【Sample Site】已做派件扫描，扫描员：样本')).toBe('【Sample Site】已做派件扫描');
-    expect(speedafWording('Call the site on 0000000000 to arrange delivery')).toBe('Call the site on to arrange delivery');
-    expect(speedafWording('Call the site on +000 (0)00 00 00 00 or 000-000-0000.')).toBe('Call the site on or.');
+    expect(speedafWording('【Sample Site】已做派件扫描，扫描员：样本，派件员：样例')).toBe('【Sample Site】已做派件扫描，派件员：样例');
+    expect(speedafWording('Call the site on 0000000000 to arrange delivery')).toBe('Call the site on 0000000000 to arrange delivery');
+    expect(speedafStageWording('Call the site on +000 (0)00 00 00 00 or 000-000-0000.')).toBe('Call the site on or.');
     expect(speedafWording('Arrived at Site【Sample Site 0216】')).toBe('Arrived at Site【Sample Site 0216】');
   });
 

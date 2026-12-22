@@ -11,6 +11,7 @@ import {
   parseIndiaPostTrackingHtml,
 } from './adapter.js';
 import { classifyIndiaPostEvent, statusMap } from './status.js';
+import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { locatePlace } from '../../places/index.js';
 
 // Every identifier, office, pincode and timestamp below is synthetic; both
@@ -207,20 +208,21 @@ describe('India Post tracking input', () => {
 });
 
 describe('India Post response normalization', () => {
-  it('sorts real-format events, maps stages, and excludes private response fields', () => {
+  it('sorts real-format events, maps stages, and keeps who a delivery remark says took the item', () => {
     const result = parseIndiaPostTrackingHtml(trackingHistoryHtml(), SAMPLE_NUMBER);
 
     expect(result).toMatchObject({
       status: 'delivered',
       current_stage: 'delivered',
-      last_status_text: 'Item Delivered',
+      last_status_text: 'Item Delivered (Received by Jane Example)',
+      signed_by: 'Jane Example',
       expected_delivery: null,
       timezone: 'Asia/Kolkata',
     });
     expect(result.events).toHaveLength(3);
     expect(result.events?.[0]).toMatchObject({
       location: 'Maker SO 841215',
-      description: 'Item Delivered',
+      description: 'Item Delivered (Received by Jane Example)',
       stage: 'delivered',
       provider_code: 'ItemDelivered',
     });
@@ -228,6 +230,19 @@ describe('India Post response normalization', () => {
     expect(JSON.stringify(result)).not.toContain('recipient_address');
     expect(JSON.stringify(result)).not.toContain('pincode_info');
     expect(JSON.stringify(result)).not.toContain('must never survive normalization');
+  });
+
+  it('shows a remark that says more than the event after its wording, and reads its stage with it', () => {
+    const row = (event: string, eventType: string, remarks: string) => parseIndiaPostTrackingHtml(trackingHistoryHtml(SAMPLE_NUMBER, [{
+      tracked_at: '2026-09-01T11:25:04.000000Z', event, event_type: eventType, office: 'Example SO', pincode: '110001', remarks,
+    }]), SAMPLE_NUMBER).events?.[0];
+    const missed = row('ITEM_RECEIVE', 'ItemReceived', 'Addressee refused the item');
+    expect(missed).toMatchObject({ description: 'Item Received (Addressee refused the item)', stage: 'exception' });
+    expect(statusMap.stage('ItemReceived', normalizeStatusWording(missed!.description!))).toBe('exception');
+    // A remark that repeats the event, as its code or its words, or gives a flight adds nothing.
+    for (const remark of ['ITEM_RECEIVE', 'Item Received', 'BAG_RECEIVE', 'NA', '-', 'Flight No: ZZ0102 (From CHZRH To USJFK)']) {
+      expect(row('ITEM_RECEIVE', 'ItemReceived', remark)?.description).toBe('Item Received');
+    }
   });
 
   it('reads the rows after the destination office sends the item back as the return, until the sender has it', () => {
@@ -464,13 +479,10 @@ describe('India Post response normalization', () => {
     expect(locatePlace(flight?.location)).toMatchObject({ country: 'DE', name: 'Frankfurt' });
     expect(parse('Flight No: ZZ0101 (From FRA To CDG)', 'Aircraft Departure')).toEqual(flight);
     for (const remarks of [
-      'private recipient details must never survive normalization',
-      'Flight No: ZZ0101 (From FRA To CDG) private recipient details',
+      'unrelated details',
+      'Flight No: ZZ0101 (From FRA To CDG) unrelated details',
       'Flight No: ZZ0101 (From DEL To CDG)',
-    ]) {
-      expect(parse(remarks)?.description).toBe('Aircraft Departure');
-      expect(JSON.stringify(parse(remarks))).not.toContain('private');
-    }
+    ]) expect(parse(remarks)?.description).toBe('Aircraft Departure');
     expect(classifyIndiaPostEvent('AircraftTakeOff', 'UPLIFT')).toEqual({ status: 'in_transit', stage: 'in_transit' });
   });
 
@@ -513,12 +525,10 @@ describe('India Post response normalization', () => {
         tracked_at: '2026-07-12T10:15:00Z', event: 'MAIL_ARRIVED', event_type: eventType, office, remarks,
       }]), SAMPLE_NUMBER).events?.[0];
     for (const remarks of [
-      '', 'private recipient details', 'Flight No: ZZ0102 (From FRA To CDG) private recipient details',
-      'Flight No: ZZ0102 (From DEL To CDG)',
+      '', 'Flight No: ZZ0102 (From FRA To CDG) unrelated details', 'Flight No: ZZ0102 (From DEL To CDG)',
     ]) {
       // An office India Post does not name abroad has no location.
       expect(parse(remarks)).toMatchObject({ description: 'Mail Arrived', location: '' });
-      expect(JSON.stringify(parse(remarks))).not.toContain('private');
     }
     expect(parse('Flight No: ZZ0102 (From FRA To CDG)', 'ItemReceived'))
       .toMatchObject({ description: 'Mail Arrived', location: '' });

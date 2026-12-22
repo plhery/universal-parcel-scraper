@@ -29,9 +29,10 @@ quick trace form on its site opens.
   on Pacific and Arizona time.
 - A row's place is its origin terminal, else its destination terminal: a transfer runs from the
   first to the second. A delivery names no terminal.
-- The signature column gives a manifest number, or who signed for a delivery, so it is not kept.
-  Of the parties only the consignee's town and state are kept, as `receiver_address`, without
-  its name or postcode; the shipper, the debtor and the shipper and P.O. numbers stay behind.
+- The signature column gives who signed on a delivery's row, kept as `signed_by`, and a manifest
+  number on the others, left out. The consignee's name is `receiver_name`, and its town, state and
+  ZIP code `receiver_address`: the page gives no street. The shipper, the debtor and the shipper
+  and P.O. numbers stay behind.
 - Wording the map does not know stays without a stage: the shared wording rules read "pick up"
   as a parcel waiting at a pickup point, which an LTL pickup is not.
 

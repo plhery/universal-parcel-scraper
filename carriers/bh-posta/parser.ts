@@ -3,7 +3,7 @@ import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { languageStageStatus } from '../../core/status/index.js';
+import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { bhPostaStage } from './status.js';
 
@@ -62,21 +62,21 @@ export function parseBhPosta(html: string, raw: string): CarrierResult {
     const cells = $(row).children('td,th').toArray().map(cell => clean($(cell).text(), 500));
     if (JSON.stringify(cells) === JSON.stringify(HEADINGS)) continue;
     if (cells.length !== 5) throw new SchemaError(PROVIDER, 'BH Pošta changed its event columns');
-    const [written, country, office, wording] = cells;
+    const [written, country, office, wording, note] = cells;
     const date = /^\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}:\d{2}$/.test(written!)
       ? DateTime.fromFormat(written!, 'dd.MM.yyyy HH:mm:ss', { zone: 'UTC' }) : null;
     if (!date?.isValid || date.toFormat('dd.MM.yyyy HH:mm:ss') !== written || !wording) {
       throw new SchemaError(PROVIDER, 'BH Pošta returned an invalid dated event');
     }
     const stage = bhPostaStage(wording), location = [office, country].filter(Boolean).join(', ');
-    events.push({ local_time: date.toFormat("yyyy-MM-dd'T'HH:mm:ss"), description: wording,
+    events.push({ local_time: date.toFormat("yyyy-MM-dd'T'HH:mm:ss"), description: note && note !== wording ? `${wording} (${note})` : wording,
       ...(location ? { location } : {}), ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) });
   }
   // The same heading and an empty table are the observed unknown reply, with
   // no explicit missing verdict. Keep it inconclusive for provider fallback.
   if (!events.length) throw new IndeterminateError(PROVIDER, 'BH Pošta returned an empty event table');
   events.sort((a, b) => b.local_time!.localeCompare(a.local_time!));
-  const newest = events[0]!, stage = bhPostaStage(newest.description!);
+  const newest = events[0]!, stage = newest.stage ? { stage: newest.stage as Stage, source: newest.stage_source! } : null;
   return { status: stage ? languageStageStatus(stage.stage) : 'unknown',
     ...(stage ? { current_stage: stage.stage, current_stage_source: stage.source } : {}),
     last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, events };

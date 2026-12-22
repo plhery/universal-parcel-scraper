@@ -22,8 +22,8 @@ Recognition asks the same lookup. No account, cookie, CAPTCHA or browser is need
   partner's scans abroad. The status map holds none: the shared wording rules stage the rows they
   read, and the rest keep no stage.
 - Rows keep their wall clocks and are dated on their place's clock. A row naming only a country
-  keeps its wall clock alone. References, postcodes and the delivering partner's number stay out
-  of the result.
+  keeps its wall clock alone. The search's postcode is `receiver_address`; the references and
+  the delivering partner's number of the search stay out of the result.
 
 ## Limitations
 

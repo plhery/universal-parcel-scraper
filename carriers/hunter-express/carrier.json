@@ -69,7 +69,8 @@
       "delivered_at",
       "destination",
       "postcodes",
-      "signatory"
+      "signatory",
+      "recipient_name"
     ],
     "discarded": [
       "progress_rail",
@@ -77,8 +78,7 @@
       "parcel_scans",
       "coordinates",
       "delivery_queue",
-      "delivery_instructions",
-      "recipient_name"
+      "delivery_instructions"
     ],
     "unavailable": [
       "provider_code",

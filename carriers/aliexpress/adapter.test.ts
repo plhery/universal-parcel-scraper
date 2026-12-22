@@ -1002,13 +1002,16 @@ describe('Cainiao projection', () => {
       .toEqual({ kind: 'mapped', stage: 'registered' });
   });
 
-  it('reads the destination country without the town Cainiao can add after it', () => {
-    const destination = (destCountry: string) => parseCainiaoTrackingResponse({ module: [{
-      mailNo: 'LP00000000000001', destCountry, latestTrace: { actionCode: 'LH_ARRIVE' }, detailList: [],
-    }] }, 'LP00000000000001').destination_country_name;
-    expect(destination('France,Sampletown')).toBe('France');
-    expect(destination(' Germany ')).toBe('Germany');
-    expect(destination(',Sampletown')).toBeUndefined();
+  it('reads the destination country, and the recipient\'s town Cainiao can add after it as their address', () => {
+    const destination = (destCountry: string) => {
+      const result = parseCainiaoTrackingResponse({ module: [{
+        mailNo: 'LP00000000000001', destCountry, latestTrace: { actionCode: 'LH_ARRIVE' }, detailList: [],
+      }] }, 'LP00000000000001');
+      return [result.destination_country_name, result.receiver_address];
+    };
+    expect(destination('France,Sampletown')).toEqual(['France', 'Sampletown']);
+    expect(destination(' Germany ')).toEqual(['Germany', undefined]);
+    expect(destination(',Sampletown')).toEqual([undefined, 'Sampletown']);
   });
 });
 
@@ -1036,9 +1039,10 @@ describe('Cainiao declared capabilities and privacy', () => {
     expect(results.some((result) => check!(result))).toBe(true);
   });
 
-  it('drops the recipient identity the module carries', () => {
+  it('keeps the recipient the module carries, and leaves out the proof of delivery\'s picture', () => {
+    expect(results[0]).toMatchObject({ receiver_name: 'Made Up Recipient', receiver_address: 'Example Street 1, 8000 Example City' });
     const projected = JSON.stringify(results[0]);
-    for (const value of ['Made Up Recipient', 'Example Street 1', 'proof-of-delivery', 'signPictureUrl']) {
+    for (const value of ['proof-of-delivery', 'signPictureUrl']) {
       expect(projected).not.toContain(value);
     }
   });

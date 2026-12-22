@@ -98,15 +98,19 @@ function destination(address: unknown): Pick<CarrierResult, 'destination_country
 
 /**
  * The recipient the delivery address names, else the consignee: the name, and
- * the street and house number above the postcode and town.
+ * the street, house number and the address's addition, such as a floor, above
+ * the postcode and town.
  */
 function recipient(payload: JsonObject): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
   const address = record(payload.deliveryAddress);
   const consignee = record(payload.consignee);
   const join = (separator: string, ...parts: unknown[]) => parts.map((part) => text(part).trim()).filter(Boolean).join(separator);
   const name = (join(' ', address.name) || join(' ', consignee.name)).slice(0, 120);
-  const lines = join('\n', join(' ', address.street, address.houseNumber), join(' ', address.postcode, address.city))
-    || join('\n', consignee.street, consignee.city);
+  const street = join(' ', address.street, address.houseNumber);
+  const town = join(' ', address.postcode, address.city);
+  // An addition alone is no address: the consignee's block then says more.
+  const lines = street || town ? join('\n', join(', ', street, address.addition), town)
+    : join('\n', consignee.street, consignee.city);
   return { ...(name ? { receiver_name: name } : {}), ...(lines ? { receiver_address: lines.slice(0, 300) } : {}) };
 }
 

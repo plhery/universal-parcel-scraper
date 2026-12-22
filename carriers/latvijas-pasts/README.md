@@ -64,8 +64,8 @@ An unsuccessful delivery (36) at the second of a redirection's relabelling (1127
 redirection, not a round, so it is in transit: the item goes on to its new address.
 
 An office without an English name comes back as "Pasts", the company's name, and gets no
-location. Office postcodes, the delivery office named ahead of the delivery and the non-delivery
-reason and action are not read.
+location. An office's postcode, when its name carries one, ends the location. The delivery office
+named ahead of the delivery and the non-delivery reason and action are not read.
 
 ## Limitations
 

@@ -49,11 +49,10 @@
       "history",
       "provider_code",
       "recipient_address",
-      "recipient_name"
-    ],
-    "discarded": [
+      "recipient_name",
       "office_addresses"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "weight",

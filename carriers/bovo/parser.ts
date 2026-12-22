@@ -18,6 +18,7 @@ export const BOVO_MAX_BYTES = 512 * 1024;
 const NUMBER = /^[A-Z0-9]{5,40}$/;
 const REFERENCE = /^[A-Z0-9]{4,40}$/;
 const NUMBER_LABEL = 'Gönderi Numarası:';
+const RECIPIENT_LABEL = 'Alıcı:';
 const PARTNER_LINK = 'Taşıyıcının Sitesine Git';
 // The page's notice for a number it does not know, under the number asked.
 const NOT_FOUND = /^Böyle bir gönderi numarası bulunmamaktadır\./;
@@ -29,6 +30,8 @@ const BLOCK = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Reque
 const MOVES = /\bconst movesData = \[([\s\S]*?)\];/g;
 const MOVE = /\{\s*title:\s*"([^"]*)",\s*date:\s*"([^"]*)",\s*time:\s*"([^"]*)"\s*\}\s*,?/g;
 const ORDER_ID = /\bconst orderId = "([^"]*)";/g;
+// 'Gönderiniz şu kişiye teslim edildi: "a***** b*****"': the delivery, with whoever took the parcel.
+const TAKER = /teslim edildi\s*:\s*"([^"]*)"/u;
 const MAX_ROWS = 500;
 
 /** A number for Bovo's tracker; anything else is not one its form takes. */
@@ -59,6 +62,13 @@ function printedNumber($: CheerioAPI): string {
   const labels = $('div').filter((_, element) => $(element).children().length === 0 && clean($(element).text(), 60) === NUMBER_LABEL);
   if (labels.length !== 1) return invalid('Bovo returned an unexpected page');
   return normalizeTrackingNumber(clean(labels.next('div').text(), 64));
+}
+
+/** The recipient's name, masked as the page prints it, or ''. */
+function recipient($: CheerioAPI): string {
+  const label = $('span').filter((_, element) => clean($(element).text(), 40) === RECIPIENT_LABEL).first();
+  const name = clean(label.next('span').text(), 120);
+  return /\p{L}/u.test(name) ? name : '';
 }
 
 /**
@@ -104,7 +114,7 @@ function movements(html: string): { local: string; description: string }[] {
  * notice instead.
  *
  * The header must name the whole number asked, and so must the script's `orderId`. The
- * sender and the recipient's name are never read.
+ * sender is never read.
  */
 export function parseBovo(html: string, raw: string): CarrierResult {
   const number = normalizeBovoNumber(raw);
@@ -122,6 +132,7 @@ export function parseBovo(html: string, raw: string): CarrierResult {
   if (ids.some((id) => id !== number)) throw new IndeterminateError(PROVIDER, 'Bovo answered for another shipment');
 
   const facts = handoff($, number);
+  const receiver = recipient($);
   const seen = new Set<string>();
   const scans: { local: string; index: number; event: CarrierEvent }[] = [];
   movements(html).forEach(({ local, description }, index) => {
@@ -147,6 +158,7 @@ export function parseBovo(html: string, raw: string): CarrierResult {
   const newest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const taker = stage === 'delivered' ? TAKER.exec(lead?.description ?? '')?.[1]?.trim() ?? '' : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -155,6 +167,8 @@ export function parseBovo(html: string, raw: string): CarrierResult {
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...facts,
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(/\p{L}/u.test(taker) ? { signed_by: taker } : {}),
     events,
   };
 }

@@ -46,8 +46,8 @@ connection.
 - The summary's status heads the page and follows its progress rail, which can lag the
   history. It decides a delivery; otherwise the further of the summary and the newest staged
   situation is the current stage. A note to agree a day and time to unload moves nothing.
-- The sender is kept. The recipient, the sender's reference, the shipping day, the progress
-  rail and the proof of delivery are not. The situations name no place.
+- The sender and the recipient's name are kept. The sender's reference, the shipping day, the
+  progress rail and the proof of delivery are not. The situations name no place.
 
 ## Limitations
 

@@ -43,13 +43,13 @@ function text(row: Record<string, unknown>, key: string, maxLength = 500): strin
 }
 
 /**
- * A place without its postcode. Destination rows name the recipient's town and
- * postcode, and the first row a town and an office code: each comma-separated
- * part ends before its first digit, and a part that starts with one is dropped.
- * The wording keeps them, and the recipient's town and postcode are read as the
- * delivery address.
+ * A row's town. Destination rows name the recipient's town and postcode, and the
+ * first row a town and an office code: each comma-separated part ends before its
+ * first digit, and a part that starts with one is dropped. The wording keeps them,
+ * a destination row's place keeps its postcode (`projectRow`), and the recipient's
+ * town and postcode are read as the delivery address.
  */
-export function hywlPlace(raw: string): string {
+export function hywlTown(raw: string): string {
   return raw.split(/[,，]/).map((part) => {
     const digit = part.search(/\d/);
     let kept = digit === -1 ? part : part.slice(0, digit);
@@ -75,6 +75,12 @@ export function hywlEnglishHalf(wording: string): string {
   return place ? `${english!.trim()} [${place}]` : english!.trim();
 }
 
+/** A destination row's place: the postcode after its town as a part of its own ("Sampletown 00000" is "Sampletown, 00000"). */
+function hywlPlace(location: string, town: string): string {
+  const code = !location.includes(',') && location.startsWith(`${town} `) ? location.slice(town.length + 1).trim() : '';
+  return town && /\d/.test(code) ? `${town}, ${code}` : location;
+}
+
 /** A row's wall clock. Its `+00:00` and `UTC` are not kept: see the README. */
 function wallClock(stamp: string): string {
   const match = STAMP.exec(stamp);
@@ -92,15 +98,18 @@ function projectRow(row: unknown, readAt: number): { key: string; clock: string;
   const stamp = text(row, 'time', 64);
   const code = text(row, 'status_code', 64);
   const location = text(row, 'location', 200);
-  const place = hywlPlace(location);
+  const town = hywlTown(location);
   const description = hywlEnglishHalf(text(row, 'description')) || code;
   if (!stamp || !description) throw new SchemaError(PROVIDER, 'Huiyi Logistics returned a scan without a time or wording');
   const local = wallClock(stamp);
   // A row in China is on Beijing's clock; any other keeps its wall clock.
-  const instant = hywlInChina(place) ? firstOccurrence(DateTime.fromISO(local, { zone: HYWL_CHINA_ZONE })) : null;
+  const instant = hywlInChina(town) ? firstOccurrence(DateTime.fromISO(local, { zone: HYWL_CHINA_ZONE })) : null;
   // A row dated after the read is not a scan yet: one in China by its instant, any other as the reply labels it.
   if ((instant ?? DateTime.fromISO(local, { zone: 'UTC' })).toMillis() > readAt) return null;
   const staged = hywlStage(code, description);
+  // A destination row's place is the recipient's town and postcode; the pickup's town and office code are not.
+  const addressed = /\d/.test(location) && !hywlInChina(town) && staged?.stage !== 'accepted' ? hywlPlace(location, town) : '';
+  const place = addressed || town;
   const event: CarrierEvent = {
     ...(instant ? { time: instant.toISO({ suppressMilliseconds: true })! } : { local_time: local }),
     description,
@@ -108,8 +117,6 @@ function projectRow(row: unknown, readAt: number): { key: string; clock: string;
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  // A destination row's place is the recipient's town and postcode; the pickup's town and office code are not.
-  const addressed = /\d/.test(location) && !hywlInChina(place) && staged?.stage !== 'accepted' ? location : '';
   return { key: JSON.stringify([local, code, description, place]), clock: local, event, addressed };
 }
 

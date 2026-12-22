@@ -6,7 +6,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, SPX_ID_API } from './adapter.js';
 import { normalizeSpxIdNumber, parseSpxId, SPX_ID } from './parser.js';
-import { spxDeliveryWording, SpxRegionalTracker } from './regional.js';
+import { spxSigner, SpxRegionalTracker } from './regional.js';
 import { spxIdStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
@@ -49,28 +49,32 @@ describe('SPX Express Indonesia HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the visible scans of a delivery once, as instants, without the receiver, the seller’s area or addresses', () => {
+  it('keeps the visible scans of a delivery once, as instants, with their places and the receiver, without addresses', () => {
     const result = parseSpxId(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Pesanan tiba di alamat tujuan.', last_update: '2026-05-19T08:40:00Z', delivered_at: '2026-05-19T08:40:00Z' });
+      last_status_text: 'Pesanan tiba di alamat tujuan. diterima oleh Orang Contoh.', last_update: '2026-05-19T08:40:00Z',
+      delivered_at: '2026-05-19T08:40:00Z', receiver_name: 'Orang Contoh', signed_by: 'Orang Contoh' });
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage, event.location ?? null])).toEqual([
-      ['2026-05-19T08:40:00Z', 'F980', 'delivered', null],
-      ['2026-05-19T04:40:00Z', 'F600', 'out_for_delivery', null],
+      ['2026-05-19T08:40:00Z', 'F980', 'delivered', 'Hub Contoh'],
+      ['2026-05-19T04:40:00Z', 'F600', 'out_for_delivery', 'Hub Contoh'],
       ['2026-05-18T22:40:00Z', 'F599', 'in_transit', 'Hub Contoh'],
       // The end of the line haul names the place it left.
       ['2026-05-18T21:40:00Z', 'F580', 'in_transit', null],
       ['2026-05-18T12:40:00Z', 'F550', 'in_transit', 'DC Sampel'],
       // The repeated sorting scan is kept once.
       ['2026-05-18T02:40:00Z', 'F510', 'in_transit', 'DC Sampel'],
-      // The pickup names the seller's area, which is not kept.
-      ['2026-05-17T16:40:00Z', 'F100', 'accepted', null],
+      ['2026-05-17T16:40:00Z', 'F100', 'accepted', 'Kota Penjual'],
       ['2026-05-17T06:40:00Z', 'F000', 'registered', null],
     ]);
     expect(result.events![2]).toMatchObject({ point: { latitude: -6.2, longitude: 106.8 },
       description: 'Pesanan diproses di lokasi transit Kota Contoh, Hub Contoh.' });
     expect(result.events!.every((event) => !('local_time' in event))).toBe(true);
+    // The coordinates of a pickup or a delivery are a person's.
+    for (const code of ['F980', 'F600', 'F100']) {
+      expect(result.events!.find((event) => event.provider_code === code), code).not.toHaveProperty('point');
+    }
     expect(result).not.toHaveProperty('timezone');
-    expect(JSON.stringify(result)).not.toMatch(/Orang Contoh|diterima|Penjual|Jalan|1000000000000000001/);
+    expect(JSON.stringify(result)).not.toMatch(/Jalan|1000000000000000001/);
     // Asked by its Shopee number, the parcel answers the same.
     expect(parseSpxId(fixture('delivered'), DELIVERED_SLS)).toEqual(result);
   });
@@ -86,8 +90,8 @@ describe('SPX Express Indonesia HTTP adapter', () => {
       ['F510', 'in_transit', 'DC Sampel'],
       ['F450', 'in_transit', 'Hub Awal'],
       ['F440', 'in_transit', 'Hub Awal'],
-      ['F100', 'accepted', null],
-      ['F004', 'registered', null],
+      ['F100', 'accepted', 'Kota Penjual'],
+      ['F004', 'registered', 'Kota Penjual'],
       ['F000', 'registered', null],
     ]);
     expect(result.events![1]!.description).toBe('Packed in Domestic Sorting Centre');
@@ -99,6 +103,12 @@ describe('SPX Express Indonesia HTTP adapter', () => {
     });
     expect(parseSpxId(at('F650', 'Pengiriman ditunda karena Pesanan ditolak pembeli.'), DELIVERED))
       .toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
+    // The reply's reason follows a line that does not give it.
+    const reasoned = parseSpxId(changed('delivered', (tracking) => {
+      Object.assign(tracking.records[0]!, { tracking_code: 'F650', description: 'Pengiriman ditunda', reason_desc: 'Alamat tidak lengkap' });
+    }), DELIVERED);
+    expect(reasoned).toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'Pengiriman ditunda (Alamat tidak lengkap)' });
+    expect(reasoned).not.toHaveProperty('signed_by');
     const returned = parseSpxId(at('F999', 'Pesanan dikembalikan ke Pengirim '), DELIVERED);
     expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Pesanan dikembalikan ke Pengirim' });
     expect(returned).not.toHaveProperty('delivered_at');
@@ -136,18 +146,19 @@ describe('SPX Express Indonesia HTTP adapter', () => {
       ['F671', 'returned', 'Hub Contoh'],
       ['F599', 'in_transit', 'Hub Contoh'],
       ['F650', 'failed_attempt', null],
-      ['F600', 'out_for_delivery', null],
+      ['F600', 'out_for_delivery', 'Hub Contoh'],
     ]);
     expect(result.events!.filter((event) => event.provider_code === 'F650')).toHaveLength(1);
     expect(result.events!.map((event) => event.provider_code)).not.toContain('F672');
     expect(result).toMatchObject({ current_stage: 'returned' });
   });
 
-  it('takes whoever received the parcel out of a delivery’s wording only', () => {
-    expect(spxDeliveryWording('Pesanan tiba di alamat tujuan. diterima oleh Yang bersangkutan.')).toBe('Pesanan tiba di alamat tujuan.');
-    expect(spxDeliveryWording('[Hub Contoh] Your parcel has been delivered [Orang Contoh] ')).toBe('[Hub Contoh] Your parcel has been delivered');
-    expect(spxDeliveryWording('Parcel has been delivered, received by Orang Contoh')).toBe('Parcel has been delivered');
-    expect(spxDeliveryWording('Pesanan tiba di alamat tujuan.')).toBe('Pesanan tiba di alamat tujuan.');
+  it('reads whoever received the parcel from a delivery’s wording', () => {
+    expect(spxSigner('Pesanan tiba di alamat tujuan. diterima oleh Yang bersangkutan.')).toBe('Yang bersangkutan');
+    expect(spxSigner('[Hub Contoh] Your parcel has been delivered [Orang Contoh] ')).toBe('Orang Contoh');
+    expect(spxSigner('Parcel has been delivered, received by Orang Contoh')).toBe('Orang Contoh');
+    expect(spxSigner('Parcel has been delivered [***]')).toBe('');
+    expect(spxSigner('Pesanan tiba di alamat tujuan.')).toBe('');
     // Other scans keep their wording as it came.
     const sorted = parseSpxId(changed('in-transit', (tracking) => {
       tracking.records[0]!.description = 'Paket telah diterima oleh Pusat Sortir Contoh';

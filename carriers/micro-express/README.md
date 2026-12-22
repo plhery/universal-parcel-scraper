@@ -28,10 +28,9 @@ through the lookup its Track Item page makes.
 - The page calls a parcel delivered when its newest scan has the code `DOWN`, and in transit
   otherwise. The codes stage the scans; `tracking_status` is not read.
 - The courier app words a delivery to a collection shop `Delivered by STORE`, followed by the
-  shop's name, address and phone. The adapter keeps the first words only and files the scan as
-  ready for pickup, and the shop's handover, `SELF-PICK`, as the delivery.
-- Phone numbers and locations with digits are dropped. The reply carries no names or proof of
-  delivery.
+  shop's name, address and phone. The scan keeps the sentence and is ready for pickup, the shop is
+  the result's `pickup_point`, and the shop's handover, `SELF-PICK`, is the delivery.
+- The reply carries no recipient's name or proof of delivery.
 
 ## Limitations
 

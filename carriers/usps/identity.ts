@@ -25,8 +25,16 @@ const RELAYED: ReadonlyMap<string, string> = new Map([
 /** A place's city: ePost Global names the country by its code, USPS by its name. */
 const city = (location: string): string => location.split(',')[0]!.replace(/\s+/g, ' ').trim().toLowerCase();
 
+/** One place, or one of the two without its ZIP: "WASHINGTON, DC" and "WASHINGTON, DC 20212". */
+function samePlace(incoming: string, stored: string): boolean {
+  const [shown, saved] = [incoming.trim(), stored.trim()];
+  const withoutZip = (place: string) => place.replace(/ \d{5}(?:-\d{4})?(?=,|$)/, '');
+  return shown === saved || withoutZip(shown) === saved || shown === withoutZip(saved);
+}
+
 // A scan takes over the row stored in its earlier wording at its instant and place, or ePost
-// Global's copy of it for a parcel ePost handed over. A place-less scan is dated on a deduced zone
+// Global's copy of it for a parcel ePost handed over. A delivery's sentence ("Delivered, In/At
+// Mailbox") takes over a row that says "Delivered" alone. A place-less scan is dated on a deduced zone
 // that a later scan can change: it takes over the row showing its wall clock under another offset.
 // USPS re-dates a facility's departure up to a day on, after listing it, and then lists only the
 // new time: it moved one ten and a half hours on.
@@ -36,7 +44,7 @@ export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   matches: (incoming, stored) => {
     const [shown, saved] = [lastingWording(incoming.description), lastingWording(stored.description)];
     if (shown === '') return false;
-    if (shown === saved) return incoming.location.trim() === stored.location.trim();
+    if (shown === saved || (incoming.stage === 'delivered' && saved === 'delivered')) return samePlace(incoming.location, stored.location);
     return (RELAYED.get(shown) === saved || RELAYED.get(saved) === shown)
       && city(incoming.location) !== '' && city(incoming.location) === city(stored.location);
   },

@@ -32,11 +32,11 @@ describe('Weixu International Logistics on the T6 platform', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'weixu-international', step: 'direct', outcome: 'ok' }));
   });
 
-  it("reads the timeline on its places' clocks, staged by the shared wording rules, without the references or postcode", () => {
+  it("reads the timeline on its places' clocks, staged by the shared wording rules, with the delivery's postcode and without the references", () => {
     const result = parseT6(JSON.parse(text('list.json')), text('item.html'), NUMBER, WEIXU, READ_AT);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered',
       last_status_text: 'Delivered Left at garage. Signature Service not requested.', last_update: '2026-03-13T11:29:30-04:00',
-      destination_country: 'US' });
+      destination_country: 'US', receiver_address: '30315' });
     const events = result.events ?? [];
     expect(events).toHaveLength(21);
     expect(events[0]).toEqual({ local_time: '2026-03-13T11:29:30', time: '2026-03-13T11:29:30-04:00', time_zone: 'America/New_York',
@@ -47,7 +47,7 @@ describe('Weixu International Logistics on the T6 platform', () => {
     // A row naming only the country keeps its wall clock alone.
     expect(events.find((event) => event.location === 'United States')).toEqual({ local_time: '2026-03-11T22:32:34', location: 'United States',
       description: 'United States, in transit via fedex tracking number 399513119318', stage: 'in_transit', stage_source: 'wording:language' });
-    expect(JSON.stringify(result)).not.toMatch(/30315|13751192|SYS260309/);
+    expect(JSON.stringify(result)).not.toMatch(/13751192|SYS260309/);
   });
 
   it('reads the search for an unknown number as not found, and recognizes neither it nor a malformed number', async () => {

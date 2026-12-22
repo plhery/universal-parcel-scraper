@@ -22,7 +22,7 @@ const noHistory = { codigo_error: 'ERR_CNSPLI_002', identificador_busqueda: null
 describe('SEUR simplified anonymous tracking', () => {
   it('projects observed scan semantics, Spanish wall clocks and explicitly labelled kilogram weight', () => {
     const result = normalizeCarrierResult(parseSeur(fixture, NUMBER));
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered',
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'EL ENVÍO HA SIDO ENTREGADO A UN VECINO. (JOHN EXAMPLE, 2B)',
       last_update: null, last_update_local: '2026-01-23T13:13:05', weight_kg: 1.2 });
     expect(result.delivered_at).toBeUndefined();
     expect(result.events).toHaveLength(6);
@@ -34,6 +34,25 @@ describe('SEUR simplified anonymous tracking', () => {
     for (const entry of statuses.entries) {
       expect(classifySeurStatus(entry.code, seurStatusGroup(entry.code)!, entry.wording)?.stage).toBe(entry.stage);
     }
+  });
+
+  it("names the recipient and who took the parcel, and adds a scan's comment to its label", () => {
+    expect(parseSeur(fixture, NUMBER)).toMatchObject({ receiver_name: 'JANE EXAMPLE', signed_by: 'JOHN EXAMPLE' });
+    expect(statusMapAnswer({ carrier: 'seur', providerCode: 'LL020', description: 'EL ENVÍO HA SIDO ENTREGADO A UN VECINO. (JOHN EXAMPLE, 2B)' }))
+      .toEqual({ kind: 'mapped', stage: 'delivered' });
+    // Without a name, the label says who took it; a dash or a link names nobody.
+    for (const value of [null, '', '-', 'https://example.invalid/firma.png']) {
+      const [delivery, ...before] = copy().situaciones;
+      const result = parseSeur({ ...copy(), receptor: value, destinatario: { nombre: value }, situaciones: [{ ...delivery, comentario: value }, ...before] }, NUMBER);
+      expect(result).toMatchObject({ signed_by: 'UN VECINO', last_status_text: 'EL ENVÍO HA SIDO ENTREGADO A UN VECINO.' });
+      expect(result).not.toHaveProperty('receiver_name');
+    }
+    const attempt = { fecha: '2026-01-23T13:13:05Z', cod_situacion: 'LI523', grupo_situacion: 'EN INCIDENCIA',
+      descripcion_situacion: statuses.entries.find(entry => entry.code === 'LI523')!.wording, comentario: 'PORTAL CERRADO' };
+    const missed = parseSeur({ ...copy(), situaciones: [attempt, ...copy().situaciones.slice(1)] }, NUMBER);
+    expect(missed).toMatchObject({ current_stage: 'failed_attempt',
+      last_status_text: 'EL ENVÍO NO SE HA ENTREGADO POR AUSENCIA O CIERRE. SE PUEDE REPROGRAMAR UNA NUEVA ENTREGA. (PORTAL CERRADO)' });
+    expect(missed).not.toHaveProperty('signed_by');
   });
 
   it('keeps the stage a parcel had through each delay notice', () => {
@@ -70,7 +89,8 @@ describe('SEUR simplified anonymous tracking', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup', last_update_local: '2026-01-24T10:00:00' });
     expect(result.events?.map(e => e.stage)).toEqual(['ready_for_pickup', 'in_transit', 'failed_attempt', 'in_transit', 'in_transit', 'customs']);
     body.situaciones.unshift(scan('LL010', '2026-01-25T11:00:00Z') as never);
-    expect(parseSeur(body, NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered' });
+    expect(parseSeur(body, NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered',
+      last_status_text: 'EL DESTINATARIO HA RETIRADO EL ENVÍO DE LA TIENDA SEUR PICKUP SELECCIONADA.' });
   });
 
   it('reads the return scheduled and then made as returned, and a collection the recipient still makes at the shop as delivered', () => {

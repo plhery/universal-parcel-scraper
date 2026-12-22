@@ -85,23 +85,25 @@ describe('New Zealand Couriers HTTP adapter', () => {
     expect(String(fetcher.mock.calls[0]![0])).toBe(`${NZ_COURIERS_API}?query=${CUSTOMER}`);
   });
 
-  it('keeps the delivery by the rural partner without the signatory, the photo, the tag or the postcode', () => {
+  it('keeps the delivery by the rural partner with the signatory and the postcodes, without the links or the tag’s code', () => {
     const result = parseNzCouriers(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivery (3rd Party)', last_update: '2026-03-13T02:00:57.908Z', delivered_at: '2026-03-13T02:00:57.908Z',
-      expected_delivery: null });
+      expected_delivery: null, signed_by: 'Sample Signer' });
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage ?? null, event.location ?? null])).toEqual([
-      ['2026-03-13T02:00:57.908Z', '3P/D', 'delivered', 'Sample Valley, Sample District'],
+      ['2026-03-13T02:00:57.908Z', '3P/D', 'delivered', 'Sample Valley, Sample District, 0000'],
       // New Zealand Couriers' own delivery scan hands the parcel to the partner.
-      ['2026-03-10T23:23:49.770Z', 'D', 'in_transit', 'Sample Hills, Sample District'],
+      ['2026-03-10T23:23:49.770Z', 'D', 'in_transit', 'Sample Hills, Sample District, 0000'],
       ['2026-03-10T21:43:24.652Z', 'ONBD', 'out_for_delivery', null],
       // The repeated notice is kept once.
-      ['2026-03-10T16:41:24.777Z', 'STAT/RZDEL', 'in_transit', 'Sample Hills North, Sample District'],
-      ['2026-03-09T05:12:40Z', 'P', 'accepted', 'Sample Park, Sample City'],
+      ['2026-03-10T16:41:24.777Z', 'STAT/RZDEL', 'in_transit', 'Sample Hills North, Sample District, 0000'],
+      ['2026-03-09T05:12:40Z', 'P', 'accepted', 'Sample Park, Sample City, 0000'],
     ]);
     expect(result.events!.every((event) => event.local_time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Signer|example\.invalid|A0000000000|0000"|SAMPLETON|SMH|00-000|barcode|New Zealand"/);
+    // A tag on a scan that is no delivery says nothing.
+    expect(result.events!.map((event) => event.description).join()).not.toContain('Authority');
+    expect(JSON.stringify(result)).not.toMatch(/example\.invalid|A0000000000|SAMPLETON|SMH|00-000|barcode|New Zealand"/);
   });
 
   it('keeps every parcel’s scans together, with the estimate, and shows a label only when its parcel’s history opens', () => {

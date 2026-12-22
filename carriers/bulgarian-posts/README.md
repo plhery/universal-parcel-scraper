@@ -43,8 +43,8 @@ tracking page makes.
   Bulgarian and put the office's postcode before its town. The English reply leaves the country
   of Bulgarian post offices blank, which the Bulgarian reply fills in, so a blank country counts
   as Bulgaria only for `PS` and a postcode, or an office named in Cyrillic.
-- Postcodes are dropped: a post office named only by its postcode becomes `Bulgaria`, and a
-  foreign office whose name has a digit keeps only its country.
+- An office's postcode ends the place, after the country: `ПРИМЕРНО, Bulgaria, 9999`, or
+  `Bulgaria, 9999` for a post office named only by its postcode.
 
 ## Limitations
 

@@ -3,12 +3,12 @@
  *
  * One signed form request asks for one waybill. The reply binds every scan to
  * the waybill it was asked about; anything else is refused as a schema error.
- * Only the scan code, its English label, the scan clock, the scanning town and
- * a whitelisted part of the customer sentence are projected, with the name a
- * delivery sentence gives who took the parcel. Couriers' names, phone
- * numbers, remarks, coordinates and proof-of-delivery links are not. The scan
- * network's code and name are read only to recognize the router's own system
- * network, whose scans name no place.
+ * The scan code, its English label, the scan clock, the scanning town and the
+ * customer sentence are projected, with who took the parcel, a round's courier
+ * and their phone, and a hold's note. The sender, the facility's phone,
+ * coordinates and proof-of-delivery links are not. The scan network's code and
+ * name are read only to recognize the router's own system network, whose scans
+ * name no place.
  */
 import { createHash } from 'node:crypto';
 import { DateTime } from 'luxon';
@@ -49,18 +49,13 @@ const SYSTEM_NETWORK_CODE = /^SISTEM/i;
 const SYSTEM_NETWORK_NAME = /_AUTO$/i;
 /** A delivery sentence and who took the parcel. */
 const DELIVERED_TO = /^Package has been delivered to (\S.*)$/;
-/** A town followed by one of the facility types the router names. */
-const FACILITY = /^(.+) (?:Drop Point|Drop Center|Transit Center)$/;
-/** Hold reasons read live. The router picks them from a fixed list; any other is not repeated. */
-const HOLD_REASONS: ReadonlySet<string> = new Set([
-  'Barang dilarang kirim',
-  'Menunggu konfirmasi Untuk Delivery',
-  'Pengirim meminta penjadwalan ulang pick up',
-  'Pengiriman dihentikan/diterminasi',
-  'Reschedule waktu pengiriman',
-  'TLC Salah, sehingga paket salah sortir',
-  'Telepon tidak diangkat atau non-aktif',
-]);
+/** A facility the router names in a sentence, after its town. */
+const FACILITY = /\b(?:Drop Point|Drop Center|Transit Center)\b/;
+/** The codes of a round out for delivery and of a hold, whose fields add the courier's phone and a note. */
+const ROUND = '94';
+const HOLD = '110';
+/** A link, such as a picture's. */
+const LINK = /(?:https?:\/\/|www\.)\S+/giu;
 
 export function normalizeJntNumber(raw: string): string {
   const number = normalizeTrackingNumber(raw);
@@ -101,25 +96,17 @@ function scanClock(value: unknown): string {
 }
 
 /**
- * The customer sentence, kept only in the forms the router is known to write.
- * A facility must be the scan's own town and a facility type, as the router
- * writes it, and a hold reason one read live. A delivery keeps the name of
- * who took the parcel. The forms that end in a courier's name lose it; any
- * other wording gives way to the scan's English label.
+ * The customer sentence as the router writes it, with the phone of the courier
+ * it hands a round to and the note of a hold in brackets. A sentence on the
+ * parcel going back names its sender, and one of the router's own system
+ * network its registered town: the scan's English label takes their place.
  */
-function describe(sentence: string, label: string, town: string): string {
-  const text = sentence.replace(/[,.\s]+$/, '');
-  const facility = (value: string) => Boolean(town) && FACILITY.exec(value)?.[1] === town;
-  const processed = /^Package has been processed at (.+?) by\b/.exec(text);
-  if (processed) return facility(processed[1]!) ? `Package has been processed at ${processed[1]}` : label;
-  const moved = /^Package (?:will be departed to|has been arrived at) (.+)$/.exec(text);
-  if (moved) return facility(moved[1]!) ? text : label;
-  if (/^Package will be delivered to\b/.test(text)) return 'Package will be delivered';
-  if (DELIVERED_TO.test(text)) return text;
-  if (/^Package has been delivered to\b/.test(text)) return 'Package has been delivered';
-  const delayed = /^Shipment process is being delayed for the reason: (.+)$/.exec(text);
-  if (delayed) return HOLD_REASONS.has(delayed[1]!) ? text : 'Shipment process is being delayed';
-  return label;
+function describe(row: Record<string, unknown>, code: string, label: string, system: boolean): string {
+  const text = clean(clean(row.customerTracking, 500).replace(LINK, '')).replace(/[,.\s]+$/, '');
+  if (!text || /^return/i.test(label) || (system && FACILITY.test(text))) return label;
+  const words = /^Package has been delivered to$/.test(text) ? 'Package has been delivered' : text;
+  const note = code === ROUND ? clean(row.staffContact, 40) : code === HOLD ? clean(clean(row.remark2, 300).replace(LINK, '')) : '';
+  return /[\p{L}\d]/u.test(note) && !words.includes(note) ? `${words} (${note})` : words;
 }
 
 function project(row: unknown, number: string): CarrierEvent {
@@ -129,13 +116,11 @@ function project(row: unknown, number: string): CarrierEvent {
     : typeof row.code === 'string' && /^\d{1,6}$/.test(row.code) ? row.code : invalid('J&T returned an invalid scan code');
   const label = clean(row.status, 100);
   const system = SYSTEM_NETWORK_CODE.test(clean(row.scanNetworkCode, 50)) || SYSTEM_NETWORK_NAME.test(clean(row.scanNetworkName, 100));
-  // A system scan's town is the network's registered one, so neither its location nor its sentence repeats it.
-  const town = system ? '' : clean(row.scanNetworkCity, 100);
-  const sentence = clean(row.customerTracking, 500);
-  const description = sentence ? describe(sentence, label, town) : label;
+  const description = describe(row, code, label, system);
   if (!description) invalid('J&T returned an empty scan');
+  // A system scan's town is the network's registered one, not the parcel's.
   const location = code === DEPARTURE || system ? ''
-    : [town, clean(row.scanNetworkProvince, 100)].filter(Boolean).join(', ');
+    : [clean(row.scanNetworkCity, 100), clean(row.scanNetworkProvince, 100)].filter(Boolean).join(', ');
   const mapped = jntCodeStatus(code);
   return { local_time: scanClock(row.scanTime), description, ...(location ? { location } : {}), provider_code: code,
     ...(mapped ? { stage: mapped.stage, stage_source: 'carrier_map' } : {}) };

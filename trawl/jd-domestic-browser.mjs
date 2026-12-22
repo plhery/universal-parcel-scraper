@@ -35,14 +35,14 @@ function newSearch(capture) {
   return list.length === 3 && list[2] === TRACK_NEW ? true : list.length === 2 ? false : null;
 }
 
-// Only tracking fields cross the browser boundary. Proofs, names, phones, maps,
+// Only tracking fields and the recipient's name cross the browser boundary. Proofs, maps,
 // signature images and attachments are deliberately not copied.
 const scalar = value => typeof value === 'string' ? value.slice(0, 2000)
   : typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 const fields = (source, keys) => Object.fromEntries(keys.map(key => [key, scalar(source?.[key])]).filter(([, value]) => value !== undefined));
 const record = value => !!value && typeof value === 'object' && !Array.isArray(value);
 const waybill = item => ({
-  ...fields(item, ['rawWaybillCode']), exists: typeof item?.exists === 'boolean' ? item.exists : null,
+  ...fields(item, ['rawWaybillCode', 'receiverName']), exists: typeof item?.exists === 'boolean' ? item.exists : null,
   ...(Array.isArray(item?.traceAllVoList) && { traceAllVoList: item.traceAllVoList.slice(0, 101).map(group => ({
     ...fields(group, ['category', 'categoryName', 'operateDay']),
     ...(Array.isArray(group?.traceVoList) && { traceVoList: group.traceVoList.slice(0, 201).map(row =>

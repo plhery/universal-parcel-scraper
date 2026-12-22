@@ -18,8 +18,8 @@ scan list are available in the returned HTML. The adapter uses the English page.
 - “Dispatch Courier to Pickup” and “Pickup Package” in a numeric job can describe a
   planned pickup. “Collected on” confirms possession.
 - The weight is reported only when the carrier explicitly displays kilograms. The
-  adapter omits signatures, addresses, collection and delivery appointments, and
-  private shipment details.
+  delivery banner's signer is given as `signed_by`. The adapter omits addresses,
+  collection and delivery appointments, and scans that hold a code.
 
 ## Limitations
 

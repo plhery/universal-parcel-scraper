@@ -67,11 +67,11 @@ the summary falls back to accepted (`AN`): the result then follows the newest
 scan past acceptance.
 Timestamps carry explicit offsets, which are preserved. A scan place given
 only as `PLZ` and a postcode, or as `PLZ` and a country code with or without
-part of a postcode (`PLZ DE`), is the delivery area and is dropped, also when a
-partner's scan abroad adds the country's name. A facility keeps its name
-without the postcode, and a depot a partner names after `PLZ` stays as the page
-shows it. The app's scan-identity policy lets a scan stored with a delivery
-area as its place keep its row once it loses it, provided its instant, wording
+part of a postcode (`PLZ DE`), is the delivery area: the scan's place is that
+postcode and country, without the word. A facility keeps its name and the
+postcode after it, and a depot a partner names after `PLZ` stays as the page
+shows it. The app's scan-identity policy lets a scan stored without its
+postcode, or with `PLZ` before it, keep its row, provided its instant, wording
 and known stage agree.
 
 Mail from abroad reaches Austrian Post when a caller names it, a provider names

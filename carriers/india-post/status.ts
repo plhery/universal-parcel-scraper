@@ -171,14 +171,14 @@ const EVENT_CODES = new Map(Object.entries(EVENT_TEXT).map(([code, text]) => [no
 
 /**
  * What the map says about one scan: its `event_type` code and wording, read as the adapter reads a
- * row whose remarks add nothing. A remark, which the stored scan does not keep, can give a row
- * another stage, such as a return or an exception. The adapter keeps a row it does not recognize
+ * row, whose remark follows its wording in brackets. The adapter keeps a row it does not recognize
  * in transit so no scan is dropped; the map leaves that row open, so the app's review shows the
  * India Post wording no rule knows instead of a stage nothing read.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
-    const classified = classifyIndiaPostEvent(code, wording, EVENT_CODES.get(wording));
+    const [, words = wording, remark = ''] = /^(.+?) \((.*)\)$/.exec(wording) ?? [];
+    const classified = classifyIndiaPostEvent(code, words, remark, EVENT_CODES.get(words));
     return classified.status === 'unknown' ? undefined : classified.stage;
   },
   gaps: [],

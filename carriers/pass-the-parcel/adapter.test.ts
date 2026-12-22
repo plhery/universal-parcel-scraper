@@ -50,18 +50,18 @@ describe('Pass the Parcel HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the whole trip, across both networks, without the signatory, the links, the postcode or the courier', () => {
+  it('keeps the whole trip, across both networks, with the signatory and the postcodes, without the links or the courier', () => {
     const result = parsePassTheParcel(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-10-16T02:49:36.493Z', delivered_at: '2026-10-16T02:49:36.493Z',
-      expected_delivery: null });
+      expected_delivery: null, signed_by: 'Signer' });
     expect(result.events!.map((event) => [event.time, event.provider_code, event.description, event.stage ?? null, event.location ?? null])).toEqual([
-      ['2026-10-16T02:49:36.493Z', 'D', 'Delivered', 'delivered', 'Seatoun, Wellington City'],
+      ['2026-10-16T02:49:36.493Z', 'D', 'Delivered', 'delivered', 'Seatoun, Wellington City, 6022'],
       ['2026-10-16T00:21:30.956Z', 'ONBD', 'Out for Delivery', 'out_for_delivery', null],
-      ['2026-10-14T22:27:26Z', 'P', 'Picked Up', 'accepted', 'Springfield, Rotorua District'],
+      ['2026-10-14T22:27:26Z', 'P', 'Picked Up', 'accepted', 'Springfield, Rotorua District, 3015'],
     ]);
     expect(result.events!.every((event) => event.local_time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Signer|example\.invalid|SIGV|6022|3015|ROTORUA|WLG|31496|12-901|NZCouriers|PostHaste/);
+    expect(JSON.stringify(result)).not.toMatch(/example\.invalid|SIGV|ROTORUA|WLG|31496|12-901|NZCouriers|PostHaste/);
   });
 
   it('names no delivery carrier, whichever network made the newest scan', () => {
@@ -82,8 +82,8 @@ describe('Pass the Parcel HTTP adapter', () => {
       ['D', 'delivered', 'carrier_map'], ['ONBD', 'out_for_delivery', 'carrier_map'],
       ['STAT/DELAY', 'in_transit', 'wording:language'], ['P', 'accepted', 'carrier_map'],
     ]);
-    expect(result.events![2]).toMatchObject({ time: '2025-07-01T03:34:05.295Z', description: 'Potential Transit Delay', location: 'Ngauranga, Wellington City' });
-    expect(JSON.stringify(result)).not.toMatch(/Signer|example\.invalid|Photo/);
+    expect(result.events![2]).toMatchObject({ time: '2025-07-01T03:34:05.295Z', description: 'Potential Transit Delay', location: 'Ngauranga, Wellington City, 6035' });
+    expect(JSON.stringify(result)).not.toMatch(/example\.invalid|Photo/);
     // While the parcel is still on its way, the delay notice is its newest stage.
     const delayed = parsePassTheParcel(changed('delayed', (body, scans) => { body.consignmentItems[0]!.trackingEvents = scans.slice(0, 2); }), DELAYED);
     expect(delayed).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Potential Transit Delay' });

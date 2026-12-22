@@ -15,8 +15,8 @@ With the optional TRAWL service, the adapter uses that shipment's confirmed
 waybill to request scan history from `sprawdz.dhl.com.pl`. A fresh context
 rejects optional cookies, completes the page's reCAPTCHA flow, and submits
 its form. The captured POST and the returned history must both name the
-waybill. Recipient acknowledgements, form tokens and self-service links are
-excluded before the browser response leaves the service.
+waybill. Form tokens and self-service links are excluded before the browser
+response leaves the service.
 
 The API and the history page answer in English or Polish. The API is asked in
 Polish (`Accept-Language: pl`) for a Polish reader (`language` `pl`) and in
@@ -38,7 +38,8 @@ time is an instant; posting dates are calendar days. The estimate is the
 delivery hours the portal shows, as instants on the Polish clock, else the
 planned day. History rows retain facility-local clocks without an invented
 offset, including international scans. Unknown history wording remains
-unclassified.
+unclassified. A delivery's sentence names who took the parcel ("The shipment
+received by …"): it stays in the scan's words and gives `signed_by`.
 
 The API's status takes the stage of its code, else of its timeline step. A
 parcel a DHL BOX locker or DHL POP point holds stays on the step "For

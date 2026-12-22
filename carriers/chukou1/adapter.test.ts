@@ -10,7 +10,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, CHUKOU1_API, Chukou1Tracker, signChukou1Lookup } from './adapter.js';
 import { normalizeChukou1Number, parseChukou1 } from './parser.js';
-import { chukou1Stage, chukou1SummaryStage, statusMap } from './status.js';
+import { chukou1MappedStage, chukou1Stage, chukou1SummaryStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 
@@ -91,19 +91,19 @@ describe('Chukou1 HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered parcel as wall clocks, newest first, with the destination postcode apart and without the proof of delivery', () => {
+  it('reads a delivered parcel as wall clocks, newest first, with the destination postcode and without the proof of delivery', () => {
     const result = normalizeCarrierResult(parseChukou1(fixture('delivered'), DELIVERED));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language',
-      last_status_text: 'SPRINGFIELD, ZZ, Delivered, In/At Mailbox -> Your item was delivered in or at the mailbox at 1:48 pm on September 12, 2026 in SPRINGFIELD, ZZ.',
+      last_status_text: 'SPRINGFIELD, ZZ, 00001, Delivered, In/At Mailbox -> Your item was delivered in or at the mailbox at 1:48 pm on September 12, 2026 in SPRINGFIELD, ZZ 00001.',
       last_update: null, last_update_local: '2026-09-12T13:48:00', expected_delivery: null,
       delivery_carrier: 'usps', delivery_tracking_number: USPS, destination_country: 'US' });
     expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.stage])).toEqual([
       ['2026-09-12T13:48:00', undefined, result.last_status_text, 'delivered'],
-      ['2026-09-12T07:20:00', undefined, 'SPRINGFIELD, ZZ, Out for Delivery', 'out_for_delivery'],
-      ['2026-09-12T07:03:00', undefined, 'SPRINGFIELD, ZZ, Arrived at Post Office', 'in_transit'],
+      ['2026-09-12T07:20:00', undefined, 'SPRINGFIELD, ZZ, 00001, Out for Delivery', 'out_for_delivery'],
+      ['2026-09-12T07:03:00', undefined, 'SPRINGFIELD, ZZ, 00001, Arrived at Post Office', 'in_transit'],
       ['2026-09-11T01:33:00', undefined, 'EXAMPLE PROCESSING ANNEX, Departed USPS Regional Facility', 'in_transit'],
       ['2026-09-11T01:33:00', undefined, 'EXAMPLE PROCESSING ANNEX, Arrived at USPS Regional Facility', 'in_transit'],
-      ['2026-09-09T20:56:00', undefined, 'EXAMPLETOWN, ZZ, Arrived Shipping Partner Facility, USPS Awaiting Item', 'in_transit'],
+      ['2026-09-09T20:56:00', undefined, 'EXAMPLETOWN, ZZ, 00002, Arrived Shipping Partner Facility, USPS Awaiting Item', 'in_transit'],
       ['2026-09-08T14:11:00', 'United States', 'Turned over to last mile facility', 'in_transit'],
       ['2026-09-08T04:17:00', 'United States', 'Transport to next facility', 'in_transit'],
       ['2026-09-07T11:02:00', 'United States', 'Customs declaration completed', 'in_transit'],
@@ -115,13 +115,13 @@ describe('Chukou1 HTTP adapter', () => {
       ['2026-09-03T07:29:00', 'SHENZHEN, China', 'Item was sent out from Logistics Centre', 'in_transit'],
       ['2026-09-02T23:32:00', 'SHENZHEN, China', 'Item received by Logistics Centre', 'accepted'],
       ['2026-09-01T15:03:00', undefined, 'Shipment information received', 'registered'],
-      ['2026-09-01T11:39:00', undefined, 'EXAMPLETOWN, ZZ, Shipping Label Created, USPS Awaiting Item', 'registered'],
+      ['2026-09-01T11:39:00', undefined, 'EXAMPLETOWN, ZZ, 00002, Shipping Label Created, USPS Awaiting Item', 'registered'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.provider_code === undefined)).toBe(true);
     expect(result.events!.filter((event) => event.location).every((event) => event.stage_source === 'carrier_map')).toBe(true);
     expect(result.receiver_address).toBe('00001-0000');
     expect(result).not.toHaveProperty('signed_by');
-    expect(JSON.stringify({ ...result, receiver_address: undefined })).not.toMatch(/(?<!\d)0000[12](?!\d)|JVBERi|Chukou1|Unknown/);
+    expect(JSON.stringify(result)).not.toMatch(/JVBERi|Chukou1|Unknown/);
     // The delivery carrier and its number propose the confirmation lookup.
     expect(deliveryHandoff('chukou1', DELIVERED, result)).toMatchObject({ carrier: 'usps', number: USPS });
   });
@@ -172,7 +172,7 @@ describe('Chukou1 HTTP adapter', () => {
     ]) expect(handoff(change)).toEqual(none);
   });
 
-  it('drops phone numbers, a delivery’s courier, every form of the destination postcode and repeated parts, and keeps who signed', () => {
+  it('keeps phone numbers, a delivery’s courier, who signed and the postcode once, and drops repeated parts', () => {
     const parsed = (postcode: string, ...descriptions: string[]) => parseChukou1(changed('delivered', (shipment) => {
       shipment.destinctPostCode = postcode;
       shipment.supplierTrackingDetails[0]!.trackingDetails = descriptions.map((description, index) =>
@@ -186,16 +186,19 @@ describe('Chukou1 HTTP adapter', () => {
       'Exampleton, 已妥投, 投递员: 示例员',
     );
     expect(result.events!.filter((event) => !event.location).map((event) => [event.description, event.stage])).toEqual([
-      ['Exampleton, 已妥投', undefined],
+      ['Exampleton, 已妥投, 投递员: 示例员', undefined],
       ['Exampleton, Arrived at the delivery office, received by the delivery office', 'in_transit'],
       ['Exampleton, Delivered to the recipient, 签收人是【示例】', 'delivered'],
-      ['Exampleton, Out for delivery, call', 'out_for_delivery'],
-      ['Exampleton, Delivered, signed by A. SAMPLE', 'delivered'],
+      ['Exampleton, Out for delivery, call +44 0000 000000', 'out_for_delivery'],
+      ['Exampleton, ZZ1 1ZZ, Delivered, signed by A. SAMPLE', 'delivered'],
       ['Shipment information received', 'registered'],
     ]);
     // The newest delivery that names who took the parcel.
     expect(result).toMatchObject({ signed_by: '示例', receiver_address: 'ZZ1 1ZZ' });
     expect(parsed('ZZ1 1ZZ', 'Exampleton, Delivered, signed by A. SAMPLE')).toMatchObject({ signed_by: 'A. SAMPLE' });
+    // The courier after China Post's delivery and a phone number leave a stored scan's stage alone.
+    expect(chukou1MappedStage('Exampleton, 妥投, 投递员: 示例员, 000 0000 0000')).toBe(chukou1MappedStage('Exampleton, 妥投'));
+    expect(chukou1MappedStage('Out for delivery, 投递员: 示例员, 000 0000 0000')).toBe('out_for_delivery');
   });
 
   it('parts a partner’s scan headed by an address into its place and wording', () => {
@@ -212,14 +215,13 @@ describe('Chukou1 HTTP adapter', () => {
       ].map((description, index) => ({ description, dateTimeString: `Sep 2${5 - index} 2026 10:00 AM`, viewOrder: index + 1 }));
     }), DELIVERED);
     expect(result.events!.slice(0, 6).map((event) => [event.location, event.description, event.stage, event.stage_source])).toEqual([
-      ['EXAMPLETON, United Kingdom', 'Shipment delivered to customer', 'delivered', 'carrier_map'],
+      ['EXAMPLETON, ZZ1 1ZZ, United Kingdom', 'Shipment delivered to customer', 'delivered', 'carrier_map'],
       ['United Kingdom', 'Out for delivery', 'out_for_delivery', 'carrier_map'],
       ['United Kingdom', 'Shipment loaded, prepare to send to next station.', 'in_transit', 'carrier_map'],
       ['Exampleton, United Kingdom', 'Shipment arrived in the destination country', 'in_transit', 'carrier_map'],
-      ['示例市, guangdong, China', 'Carrier received the shipment, pick up', 'accepted', 'carrier_map'],
+      ['示例市, guangdong, 000001, China', 'Carrier received the shipment, pick up', 'accepted', 'carrier_map'],
       [undefined, 'DE, Exampleton, Arrived at the depot', 'in_transit', 'wording:language'],
     ]);
-    expect(JSON.stringify(result.events)).not.toMatch(/ZZ1 1ZZ|000001/);
   });
 
   it('keeps the page’s Delivered over an earlier scan, and a later return over it', () => {

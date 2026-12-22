@@ -206,9 +206,11 @@ with [DPD Switzerland](../dpd/README.md), whose Pickup shops
   guest API's "Parcel handed to DPD" as the status line, so both services
   give the parcel the same stage. The app's own "Parcel handed to DPD" after a
   scan that moved the parcel, such as the driver's pickup from the shop the
-  sender dropped it at, stays in transit rather than stepping back. An unmapped wording that names who took the parcel is
-  described as a delivery update, keeping its wording as the original, so the
-  shared classifier does not stage it. A collection the sender booked is still
+  sender dropped it at, stays in transit rather than stepping back. An unmapped wording that names who took the parcel
+  keeps its words and reads as in transit without a milestone, so the
+  shared classifier does not read a delivery in it. A failed attempt's reason, the
+  text of its additional code, follows the sentence in brackets, "(Consignee not
+  located, notification has been left)", as DPD writes it in English. A collection the sender booked is still
   registration; the recipient's collection from a Pickup station or shop is the delivery, though
   the progress rail already reads delivered while the shop holds the parcel. A
   delivered rail sets the status only beside a newest scan that is a delivery
@@ -254,9 +256,10 @@ with [DPD Switzerland](../dpd/README.md), whose Pickup shops
 
 ## Limitations
 
-The guest API's recipient details and addresses, delivery proofs and preference links are discarded.
-No UK service is inferred from a German result. The app service's reason codes
-and driver details are not projected. The app service does not name the sender,
+The guest API's delivery proofs and preference links are discarded. Its verified reply gives the
+recipient's name and address, as for [Switzerland](../dpd/README.md).
+No UK service is inferred from a German result. The app service's driver details
+are not projected. The app service does not name the sender,
 nor does the guest API's unverified reply. An estimate requires a forecast in
 DPD's reply. A delivery postcode can unlock the guest API's window.
 

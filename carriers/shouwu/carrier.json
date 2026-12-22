@@ -50,7 +50,8 @@
       "status",
       "history",
       "location",
-      "destination_country"
+      "destination_country",
+      "postcodes"
     ],
     "discarded": [],
     "unavailable": [

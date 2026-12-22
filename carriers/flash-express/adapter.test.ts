@@ -43,7 +43,7 @@ describe('Flash Express HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads the delivery on the Bangkok clock with who signed and the destination, without the couriers and phone numbers', () => {
+  it('reads the delivery on the Bangkok clock with who signed, the destination and the courier, without the call list and the branch phones', () => {
     const result = parseFlashExpress(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Your parcel has been delivered and signed by 【Sample Person(In Person)】. Thank you for using Flash Express service.',
@@ -67,11 +67,14 @@ describe('Flash Express HTTP adapter', () => {
       ['2026-03-01T15:32:52+07:00', 'RECEIVED', 'accepted'],
     ]);
     expect(result.events![1]).toMatchObject({ description: 'Call the receiver(2)', location: 'Sample District, Sample Province' });
+    // The courier who takes the parcel out, not the one who fetched it from the sender.
+    expect(result.events![2]).toMatchObject({ description: 'Your parcel is being delivered by Flash Express. (Sample Courier, 0000000000)' });
     // A closure has no place after it.
     expect(result.events![4]).not.toHaveProperty('location');
     expect(result.events!.at(-1)).toMatchObject({ description: 'Your parcel has been picked up by the [FH-Sample Agent] courier.',
       location: 'Origin District, Origin Province' });
-    expect(JSON.stringify({ ...result, signed_by: undefined, last_status_text: undefined, events: result.events?.slice(1) })).not.toMatch(/Sample (?:Person|Courier)|In Person|000\*|0000000|fle-asset|signer|【/);
+    expect(JSON.stringify({ ...result, signed_by: undefined, last_status_text: undefined, events: result.events?.filter((_event, index) => index !== 0 && index !== 2) }))
+      .not.toMatch(/Sample (?:Person|Courier)|In Person|000\*|0000000|fle-asset|signer|【/);
     // Before the delivery, nobody has signed.
     expect(parseFlashExpress(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('signed_by');
   });
@@ -104,7 +107,7 @@ describe('Flash Express HTTP adapter', () => {
       ['HURRY_PARCEL', null, 'The order has been reminded, and the relevant staff are processing it urgently.'],
       ['ARRIVAL_WAREHOUSE_SCAN', 'in_transit', 'Your package has arrived 9SMP_BDC-Sample Town'],
       ['DELIVERY_MARKER', 'failed_attempt', 'Delivery at 9SMP_BDC-Sample Town failed due to Delivery rescheduled.'],
-      ['DELIVERY_TICKET_CREATION_SCAN', 'out_for_delivery', 'Your package is currently being delivered by a Flash Express courier.'],
+      ['DELIVERY_TICKET_CREATION_SCAN', 'out_for_delivery', 'Your package is currently being delivered by a Flash Express courier. (Sample Courier, 0000000000)'],
       ['ARRIVAL_WAREHOUSE_SCAN', 'in_transit', 'Your package has arrived 9SMP_BDC-Sample Town'],
       ['SHIPMENT_WAREHOUSE_SCAN', 'in_transit', 'Your shipment is in transit from 5ORG_PDC-Origin Town to 9SMP_BDC-Sample Town.'],
       ['RECEIVE_WAREHOUSE_SCAN', 'accepted', 'Your shipment has been received and stored at 2ORG_PU-Origin Town.'],
@@ -119,7 +122,7 @@ describe('Flash Express HTTP adapter', () => {
       last_status_text: 'Your shipment has been delivered. Thank you for using Flash Express!' });
   });
 
-  it('keeps the signer and changed details in the description, stages without them, and takes phone numbers and the place off', () => {
+  it('keeps the signer and changed details in the description, as phone numbers, stages without them, and takes the place off', () => {
     expect(flashExpressWording('Your parcel has been delivered and signed by 【Sample Person(Reception)】. Thank you for using Flash Express service.,【Sample District】,【Sample Province】'))
       .toEqual({ description: 'Your parcel has been delivered and signed by 【Sample Person(Reception)】. Thank you for using Flash Express service.',
         wording: 'Your parcel has been delivered. Thank you for using Flash Express service.', location: 'Sample District, Sample Province' });
@@ -128,7 +131,7 @@ describe('Flash Express HTTP adapter', () => {
     expect(flashExpressWording('พัสดุของคุณถูกเซ็นรับแล้ว เซ็นรับโดย【ตัวอย่าง】,【เขตตัวอย่าง】,【จังหวัดตัวอย่าง】'))
       .toEqual({ description: 'พัสดุของคุณถูกเซ็นรับแล้ว เซ็นรับโดย【ตัวอย่าง】', wording: 'พัสดุของคุณถูกเซ็นรับแล้ว', location: 'เขตตัวอย่าง, จังหวัดตัวอย่าง' });
     expect(flashExpressWording('Call the courier on 000-000-0000 or 000****0000 for help,【Sample Province】'))
-      .toEqual({ description: 'Call the courier on or for help', wording: 'Call the courier on or for help', location: 'Sample Province' });
+      .toEqual({ description: 'Call the courier on 000-000-0000 or 000****0000 for help', wording: 'Call the courier on or for help', location: 'Sample Province' });
     expect(flashExpressWording('ข้อมูลพัสดุมีการเปลี่ยนแปลงชื่อผู้รับ จาก ตัวอย่าง เปลี่ยนเป็น ตัวอย่าง', 'CHANGE_PARCEL_INFO'))
       .toMatchObject({ description: 'ข้อมูลพัสดุมีการเปลี่ยนแปลงชื่อผู้รับ จาก ตัวอย่าง เปลี่ยนเป็น ตัวอย่าง', wording: 'ข้อมูลพัสดุมีการเปลี่ยนแปลงชื่อผู้รับ' });
     expect(flashExpressWording('Your parcel information has been modified, recipient name from Sample to Sample', 'CUSTOMER_CHANGE_PARCEL_INFO'))

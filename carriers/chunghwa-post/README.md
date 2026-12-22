@@ -28,8 +28,10 @@ client's `EB500200` query envelope. One fresh challenge is allowed after an unre
 explicitly refused answer. Cookies and verification material stay within that lookup.
 
 For this fallback, the server must confirm verification and repeat the requested item. The parser keeps scan
-wording, event codes and processing locations. Recipient, dispatch-bag and expanded remark fields
-are omitted. Only the server's explicit absence message for the requested item is not found.
+wording, event codes and processing locations. The English reason of a failed round, a customs
+scan or a return (`REASON-E`) stands in brackets after its wording, and the receiver a delivery
+names (`RCVMAN`) signed for the item. Sender, dispatch-bag and expanded remark fields are not
+read. Only the server's explicit absence message for the requested item is not found.
 The posting, the arrival at the outward office of exchange and the export carry scan templates,
 so readers of other languages get them in theirs.
 
@@ -87,7 +89,7 @@ The tracker retains six months of history, and destination posts can withhold sc
 notes say thirteen posts, the United States', the United Kingdom's and France's among them,
 no longer give online tracking of registered letters.
 A return to the sender after an unsuccessful delivery abroad shows only in its remark, which the
-adapter discards.
+adapter does not read.
 Scans abroad have no instant, so an item that has left Taiwan has a wall clock as its last update.
 ParcelsApp relays a scan as the office and the status in one label, with the follow-up column
 after them when it is empty. The status is read by this map and the office becomes the place; a

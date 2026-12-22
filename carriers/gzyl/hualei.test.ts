@@ -9,7 +9,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import {
   HualeiTracker, hualeiPartner, hualeiScanText, normalizeHualeiNumber, parseHualeiPage, parseHualeiTrack, type HualeiRow,
 } from './hualei.js';
-import { hualeiPlace } from './text.js';
+import { hualeiPlace, hualeiShownPlace, hualeiShownWording, hualeiSignatory } from './text.js';
 import { XINGHE_FREIGHT } from '../xinghe-freight/parser.js';
 import { GZYL } from './parser.js';
 
@@ -119,7 +119,7 @@ describe('Hualei track interface', () => {
     expect(() => parseHualeiTrack(twice, 'NOTFOUND000001', GZYL, READ_AT)).toThrow(NoHistoryError);
   });
 
-  it('holds back rows written ahead of the lookup on the trackers’ clock, and reads none of the parties', () => {
+  it('holds back rows written ahead of the lookup on the trackers’ clock, and reads the recipient without the sender', () => {
     const result = parseHualeiTrack(fixture('track'), NUMBER, GZYL, READ_AT)!;
     expect(result.events!.map((event) => event.time)).not.toContain('2026-03-06T15:10:42+08:00');
     expect(result).toMatchObject({ last_update: '2026-03-05T09:31:20+08:00', current_stage: 'customs' });
@@ -127,8 +127,9 @@ describe('Hualei track interface', () => {
     expect(parseHualeiTrack(fixture('track'), NUMBER, GZYL, Date.parse('2026-03-06T07:11:00Z'))?.last_update).toBe('2026-03-06T15:10:42+08:00');
     // An order whose every row is ahead has nothing to show yet.
     expect(() => parseHualeiTrack(fixture('track'), NUMBER, GZYL, Date.parse('2026-03-01T12:00:00Z'))).toThrow(NoHistoryError);
+    expect(result).toMatchObject({ receiver_name: 'Synthetic Recipient', receiver_address: '1 Example Street, 0000' });
     const text = JSON.stringify(result);
-    for (const value of ['Synthetic Recipient', 'Example Street', 'Synthetic Shop', 'TEST01', '0.250', 'SHOP-REF-0001', 'GZYL-TEST000001', '转运中']) {
+    for (const value of ['Synthetic Shop', 'TEST01', '0.250', 'SHOP-REF-0001', 'GZYL-TEST000001', '转运中']) {
       expect(text, value).not.toContain(value);
     }
   });
@@ -276,7 +277,32 @@ describe('Hualei track interface', () => {
         track_createdate: '2026-03-07 22:20:00' });
     });
     expect(parseHualeiTrack(live, NUMBER, GZYL, after)).toMatchObject({ current_stage: 'delivered', last_status_text: 'Delivered',
-      events: expect.arrayContaining([expect.objectContaining({ description: 'Delivered', location: 'Sampletown', stage: 'delivered' })]) });
+      events: expect.arrayContaining([expect.objectContaining({ description: 'Delivered', location: 'Sampletown, 00000', stage: 'delivered' })]) });
+  });
+
+  it('names who signed a delivered parcel, from the row, its wording or the record', () => {
+    const after = Date.parse('2026-03-10T00:00:00Z');
+    const XS = { ...GZYL, stage: (_code: string | null, wording: string) => (/^delivered/i.test(wording) ? 'delivered' as const : 'in_transit' as const), split: undefined };
+    const signed = (content: string, person: string, recordPerson = '') => parseHualeiTrack(edited((record) => {
+      record.trackSignperson = recordPerson;
+      record.trackDetails.unshift({ ...record.trackDetails[0], track_content: content, track_location: 'EXAMPLETOWN 99999', track_date: '2026-03-07 10:00:00',
+        track_createdate: '2026-03-07 22:20:00', track_signperson: person });
+    }), NUMBER, XS, after)!;
+    expect(signed('Delivered', 'Jane Example').signed_by).toBe('Jane Example');
+    expect(signed('Delivered', '', 'Reception').signed_by).toBe('Reception');
+    // The map reads the wording without the signatory; the scan shows it.
+    const worded = signed('Delivered, signed by Jane Example', '');
+    expect(worded).toMatchObject({ signed_by: 'Jane Example', last_status_text: 'Delivered, signed by Jane Example' });
+    expect(worded.events![0]).toMatchObject({ description: 'Delivered, signed by Jane Example', location: 'EXAMPLETOWN, 99999', stage: 'delivered' });
+    // A word or a number names nobody, and nobody signs before the delivery.
+    for (const mark of ['OK', 'OK.', '.OK', '已签收', '1234', '']) expect(signed('Delivered', mark), mark).not.toHaveProperty('signed_by');
+    expect(signed('Out for delivery', 'Jane Example')).not.toHaveProperty('signed_by');
+    // English shown for the row's wording leaves the whole wording beside it.
+    const chinese = parseHualeiTrack(edited((record) => {
+      record.trackDetails.unshift({ ...record.trackDetails[0], track_content: 'Delivered，签收人：测试', track_date: '2026-03-07 10:00:00', track_createdate: '2026-03-07 22:20:00' });
+    }), NUMBER, { ...XS, english: (_code, wording) => (wording === 'delivered' ? 'Delivered.' : undefined) }, after)!;
+    expect(chinese.signed_by).toBe('测试');
+    expect(chinese.events![0]).toMatchObject({ description: 'Delivered.', original_description: 'Delivered，签收人：测试' });
   });
 
   it('keeps when the platform wrote each row, which only the track interface says', () => {
@@ -329,7 +355,7 @@ describe('Hualei track interface', () => {
     expect(hualeiPlace('Linehaul Agent Hub')).toBe('Linehaul Agent Hub');
   });
 
-  it('keeps no postcode or signatory in scan text', () => {
+  it('keeps no postcode or signatory in the text the status maps read', () => {
     expect(hualeiScanText('Arrived at EXAMPLETOWN 0000 hub, signed by Synthetic Clerk')).toBe('Arrived at EXAMPLETOWN hub');
     expect(hualeiScanText('已签收，签收人：测试')).toBe('已签收');
     expect(hualeiScanText('EXAMPLETOWN, 75001')).toBe('EXAMPLETOWN');
@@ -379,6 +405,18 @@ describe('Hualei track interface', () => {
     }
   });
 
+  it('shows a row with the postcode and the signatory it names, the postcode a part of its place', () => {
+    expect(hualeiShownWording('US, 00000, Arrived at EXAMPLETOWN 0000 hub, signed by Jane Example', 'US, 00000')).toBe('Arrived at EXAMPLETOWN 0000 hub, signed by Jane Example');
+    for (const [written, shown] of [['EXAMPLETOWN, 75001', 'EXAMPLETOWN, 75001'], ['00000 Example Town, ZZ', 'Example Town, 00000, ZZ'],
+      ['EXAMPLE TOWN, ZZ 00000 US', 'EXAMPLE TOWN, ZZ, 00000, US'], ['EXAMPLETOWN（99999）', 'EXAMPLETOWN, 99999'], ['ZZ-9999 EXAMPLETOWN', 'EXAMPLETOWN, ZZ-9999'],
+      ['EXAMPLETOWN ZZ9 9ZZ', 'EXAMPLETOWN, ZZ9 9ZZ'], ['99999', '99999'], ['EXAMPLETOWN', 'EXAMPLETOWN'], ['US, SYSTEM, SYSTEM', '']] as const) {
+      expect(hualeiShownPlace(written), written).toBe(shown);
+    }
+    expect(hualeiSignatory('已签收，签收人：测试')).toBe('测试');
+    expect(hualeiSignatory('Delivered. Signed for by: J. Example, front desk')).toBe('J. Example');
+    expect(hualeiSignatory('Delivered')).toBe('');
+  });
+
   it('keeps no markup in scan text', () => {
     // DHL's row as JRT copies it, its link escaped, and as a page shows it.
     const failed = 'The shipment could not be delivered. Please find more information here.';
@@ -390,13 +428,18 @@ describe('Hualei track interface', () => {
     expect(hualeiScanText('Weight <2 kg, 3 > 2')).toBe('Weight <2 kg, 3 > 2');
   });
 
-  it('lets a delivery row stored with a postcode in its place take the place without it, or none', () => {
+  it('takes over a row stored without the postcode or the signatory the scan shows, or with the postcode beside its town', () => {
     const policy = sameInstantIdentityPolicy('gzyl', { supportsScanMatching: true });
-    const stored = { stage: 'delivered', description: 'Delivered', location: 'EXAMPLETOWN 99-999', providerCode: '' };
-    expect(policy?.matches?.({ ...stored, location: 'EXAMPLETOWN' }, stored)).toBe(true);
-    expect(policy?.matches?.({ ...stored, location: '' }, { ...stored, location: 'Z9Z9Z9' })).toBe(true);
-    expect(policy?.matches?.({ ...stored, location: 'OTHERTOWN' }, stored)).toBe(false);
-    expect(policy?.matches?.({ ...stored, location: '' }, { ...stored, location: 'EXAMPLETOWN' })).toBe(false);
+    const stored = { stage: 'delivered', description: 'Delivered', location: 'EXAMPLETOWN', providerCode: '' };
+    const shown = { ...stored, location: 'EXAMPLETOWN, 99-999' };
+    expect(policy?.matches?.(shown, stored)).toBe(true);
+    expect(policy?.matches?.(shown, { ...stored, location: 'EXAMPLETOWN 99-999' })).toBe(true);
+    expect(policy?.matches?.({ ...shown, description: 'Delivered, signed by Jane Example' }, stored)).toBe(true);
+    expect(policy?.matches?.({ ...stored, location: 'EXAMPLE TOWN, ZZ, 00000, US' }, { ...stored, location: 'EXAMPLE TOWN, ZZ US' })).toBe(true);
+    expect(policy?.matches?.({ ...stored, location: '99-999' }, { ...stored, location: '' })).toBe(true);
+    expect(policy?.matches?.({ ...shown, location: 'OTHERTOWN, 99-999' }, stored)).toBe(false);
+    expect(policy?.matches?.({ ...shown, description: 'Out for delivery' }, stored)).toBe(false);
+    expect(policy?.matches?.({ ...stored, location: '' }, stored)).toBe(false);
   });
 });
 
@@ -470,18 +513,19 @@ describe('Hualei delivery partners', () => {
 });
 
 describe('Hualei tracking page', () => {
-  it('reads the waybill bound to the number without its recipient', () => {
+  it('reads the waybill bound to the number, with its recipient', () => {
     const result = parseHualeiPage(page('page'), NUMBER, GZYL, READ_AT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'customs', destination_country: 'CH', last_update: '2026-03-05T09:31:20+08:00' });
     expect(result.service_name).toBeUndefined();
     expect(result.events!.map((event) => [event.description, event.location ?? null])).toEqual([
       ['local carrier Agent Import customs clearance', null],
-      ['Arrived at EXAMPLETOWN hub', 'EXAMPLETOWN'],
+      ['Arrived at EXAMPLETOWN 0000 hub, signed by Synthetic Clerk', 'EXAMPLETOWN, 0000'],
       ['Order information received', null],
     ]);
     expect(parseHualeiPage(page('page'), 'SHOP-REF-0001', GZYL, READ_AT).canonical_tracking_number).toBe(NUMBER);
     const text = JSON.stringify(result);
-    for (const value of ['Synthetic Recipient', 'Synthetic Clerk', '0000', 'SHOP-REF-0001']) expect(text, value).not.toContain(value);
+    expect(result.receiver_name).toBe('Synthetic Recipient');
+    expect(text).not.toContain('SHOP-REF-0001');
   });
 
   it("holds back the delivery row GZYL's script ends in, since the page shows no creation times", () => {
@@ -494,7 +538,7 @@ describe('Hualei tracking page', () => {
     expect(parseHualeiPage(delivered, NUMBER, XINGHE_FREIGHT, after)).toMatchObject({ current_stage: 'customs' });
     // A tenant whose scripts end in no delivery row shows it as a scan, its town as the place.
     expect(parseHualeiPage(delivered, NUMBER, { ...GZYL, scriptedDelivery: undefined }, after)).toMatchObject({ current_stage: 'delivered',
-      events: [expect.objectContaining({ description: 'Delivered', location: 'Sampletown' }), expect.anything(), expect.anything(), expect.anything(), expect.anything()] });
+      events: [expect.objectContaining({ description: 'Delivered', location: 'Sampletown, 00000' }), expect.anything(), expect.anything(), expect.anything(), expect.anything()] });
     expect(parseHualeiPage(page('page'), NUMBER, GZYL, after)).not.toHaveProperty('written_ahead');
   });
 

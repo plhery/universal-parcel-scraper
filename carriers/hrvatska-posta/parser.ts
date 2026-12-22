@@ -30,8 +30,9 @@ const BAD_FORMAT = 'Invalid shipment number format';
 // A firewall or bot check's page, which can come back with HTTP 200.
 const BLOCKED = /<title>\s*(?:Request Rejected|Access Denied|Just a moment)|requested URL was rejected|_cf_chl_opt|cf-turnstile/i;
 const STAMP = /^(\d{2}\.\d{2}\.\d{4}) (\d{2}:\d{2}:\d{2})$/;
-// A Croatian post office or parcel locker comes with its five-digit number, which is a postcode.
-const OFFICE_NUMBER = /^\d{5}\s+/;
+// A Croatian post office comes with its five-digit number, which is its postcode, and a parcel locker with one of its own.
+const OFFICE_NUMBER = /^(\d{5})\s+/;
+const LOCKER = /^paketomat/i;
 // A facility abroad comes with its UPU office code before its name ("GBLALA LANGLEY HWDC").
 const FOREIGN_OFFICE = /^([A-Z]{2}[A-Z]{3}[A-Z0-9])\s+\S/;
 const WEIGHT = /^(\d{1,7}) g$/;
@@ -92,9 +93,12 @@ function clockOf(wall: string, zone: string | null): { time: string } | { local_
   return { local_time: wall };
 }
 
-/** The office, locker or foreign facility, without the number of a Croatian one. */
+/** The Croatian office with its postcode after its name, the locker without its number, or the foreign facility. */
 function place(raw: string): string {
-  return clean(raw, 200).replace(OFFICE_NUMBER, '');
+  const office = clean(raw, 200);
+  const name = office.replace(OFFICE_NUMBER, '');
+  const postcode = OFFICE_NUMBER.exec(office)?.[1];
+  return name && postcode && !LOCKER.test(name) ? `${name}, ${postcode}` : name;
 }
 
 function weightKg(raw: string): number | undefined {

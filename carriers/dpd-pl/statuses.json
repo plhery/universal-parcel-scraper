@@ -27,7 +27,7 @@
     {"wording": "Parcel not delivered - refusal", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "The parcel was refused at delivery; delivery stops, as for a recipient who resigned."},
     {"wording": "Waiting for pickup timeout", "stage": "exception", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-09", "note": "Nobody collected the parcel from the pickup point in time."},
     {"wording": "Parcel return", "stage": "returned", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-09", "note": "A return to the sender under a new parcel number; the original parcel's history ends here."},
-    {"wording": "Parcel delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-09", "note": "The recipient's name after it is not kept.", "template": "delivered"},
+    {"wording": "Parcel delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-09", "note": "The line under it names who took the parcel, which gives `signed_by`.", "template": "delivered"},
     {"wording": "Mail notification", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-09", "note": "A message to the recipient, not a movement: it has no stage of its own and the parcel keeps the one it had."},
     {"wording": "SMS notification", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-09", "note": "A message to the recipient, not a movement: it has no stage of its own and the parcel keeps the one it had."},
     {"wording": "Sent notification", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-09", "note": "A message to the recipient, not a movement: it has no stage of its own and the parcel keeps the one it had."},

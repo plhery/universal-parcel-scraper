@@ -42,11 +42,10 @@
     "scraped": [
       "status",
       "history",
-      "location"
-    ],
-    "discarded": [
+      "location",
       "recipient_address"
     ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [

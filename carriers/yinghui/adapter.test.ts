@@ -5,7 +5,7 @@ import { NoHistoryError } from '../../core/errors/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, YINGHUI_ORIGIN, YinghuiTracker } from './adapter.js';
-import { kingtransText } from './kingtrans.js';
+import { kingtransSigner, kingtransWording } from './contacts.js';
 import { normalizeYinghuiNumber, parseYinghui } from './parser.js';
 import { statusMap, yinghuiForm, yinghuiStage } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -41,7 +41,7 @@ describe('Yinghui International tracking lookup', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'yinghui', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads the record newest first on its wall clocks, with the line and the destination, without a phone', () => {
+  it('reads the record newest first on its wall clocks, with the line, the destination and the staff\'s phone', () => {
     const result = parseYinghui(fixture('record.xml'), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: '已签收',
       last_update: null, last_update_local: '2026-03-06T14:20:00', expected_delivery: null,
@@ -59,12 +59,27 @@ describe('Yinghui International tracking lookup', () => {
       ['2026-02-28T18:00:00', '在ROTTERDAM (NL)卸船', 'ROTTERDAM', 'in_transit'],
       ['2026-02-10T03:00:00', '目前位于新加坡附近，预计2.27到达鹿特丹港口', undefined, 'in_transit'],
       ['2026-01-30T12:00:00', '在NINGBO, CHINA (CN)装船', 'NINGBO', 'in_transit'],
-      ['2026-01-28T09:30:00', '1.28装柜 预计1.30开船', '宁波', 'in_transit'],
+      ['2026-01-28T09:30:00', '1.28装柜 预计1.30开船，联系电话13800000000', '宁波', 'in_transit'],
       ['2026-01-26T10:15:00', '出仓', '深圳', 'in_transit'],
       ['2026-01-24T16:13:48', '入仓', '深圳', 'accepted'],
     ]);
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/13800000000|REF-0000|YH0000000000|12\.000/);
+    expect(JSON.stringify(result)).not.toMatch(/REF-0000|YH0000000000|12\.000/);
+    expect(result).not.toHaveProperty('signed_by');
+  });
+
+  it('keeps who took the parcel and the courier\'s contact, and reads the stage without them', () => {
+    const named = fixture('record.xml').replace('place="BERLIN" intro="已签收"', 'place="BERLIN" intro="已签收，签收人：Jane Example"')
+      .replace('intro="即将交付"', 'intro="即将交付，派送员John Example，电话13800000000"');
+    const result = parseYinghui(named, NUMBER);
+    expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: '已签收，签收人：Jane Example', signed_by: 'Jane Example' });
+    expect(result.events![1]).toMatchObject({ description: '即将交付，派送员John Example，电话13800000000', stage: 'out_for_delivery' });
+    // A row that only names a person is kept, and leaves the parcel's stage as the rows under it set it.
+    const alone = parseYinghui(fixture('record.xml').replace('<trackitem index="trackitem_0_0"',
+      '<trackitem index="trackitem_0_x" sdate="2026-03-06 14:25:00" manual="0" place="" intro="签收人：Jane Example" />\n<trackitem index="trackitem_0_0"'), NUMBER);
+    expect(alone).toMatchObject({ current_stage: 'delivered', signed_by: 'Jane Example' });
+    expect(alone.events![0]).toMatchObject({ description: '签收人：Jane Example' });
+    expect(alone.events![0]).not.toHaveProperty('stage');
   });
 
   it('follows a number the tracker knows as the changed or partner number under its own waybill', () => {
@@ -111,6 +126,8 @@ describe('Yinghui International tracking lookup', () => {
     expect(yinghuiForm('1.30已开船 目前位于宁波附近')).toBe('…已开船…');
     expect(yinghuiForm('尝试DHL投递——地址不详')).toBe('尝试DHL投递——…');
     expect(yinghuiStage('货物已到港')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
-    expect(kingtransText('已到仓，司机张三，电话13800000000')).toBe('已到仓');
+    expect(kingtransWording('已到仓，司机张三，电话13800000000')).toBe('已到仓');
+    expect(statusMap.stage(null, '货物已到港，联系电话13800000000')).toBe('in_transit');
+    expect(kingtransSigner('签收人：已签收')).toBe('');
   });
 });

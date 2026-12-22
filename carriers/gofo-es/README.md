@@ -41,9 +41,9 @@ return to the sender. The service name is retained as the carrier supplies it.
 
 An empty result, or a parcel listed without scans, is a `NoHistoryError`: GOFO
 answers a label not yet scanned and one it never issued alike, so it stays
-inconclusive rather than not-found. Proof images, recipient verification,
-detailed delivery prose, failed-delivery reasons and unrelated references are
-excluded. Weight has no verified unit. `expected_delivery` is GOFO's
+inconclusive rather than not-found. Proof images, whether a delivery code was
+asked, the support text under a scan and unrelated references are excluded.
+Weight has no verified unit. `expected_delivery` is GOFO's
 `expectedDeliveryTime`, kept as a date until the parcel is delivered or returned.
 A filled `edtStartTime` or `edtEndTime`, which the adapter does not read yet, is
 named in `unread_estimates`.

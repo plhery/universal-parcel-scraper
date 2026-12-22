@@ -49,37 +49,38 @@ describe('Lietuvos paštas tracking adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'lietuvos-pastas', step: 'direct', outcome: 'ok' }));
   });
 
-  it('orders a parcel collected from a locker newest first, keeps Vilnius offsets and leaves streets and postcodes out', () => {
+  it('orders a parcel collected from a locker newest first, keeps Vilnius offsets and places a locker by its name, town and postcode', () => {
     const result = parseLietuvosPastas(JSON.parse(text('locker')), LOCKER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'The parcel has been delivered to the recipient', last_update: '2026-02-04T17:45:00+02:00',
-      expected_delivery: null, delivered_at: '2026-02-04T17:45:00+02:00', pickup_point: '9002 paštomatas, Sample Store\nSample City' });
+      expected_delivery: null, delivered_at: '2026-02-04T17:45:00+02:00', pickup_point: '9002 paštomatas, Sample Store\nExample g. 2A, Sample City, LT-00002' });
+    expect(result.receiver_address).toBeUndefined();
     expect(result.history_truncated).toBeUndefined();
     expect(result.last_update_local).toBeUndefined();
     expect(rows(result)).toEqual([
-      ['2026-02-04T17:45:00+02:00', 'DELIVERY_DELIVERED', 'delivered', 'carrier_map', '9002 paštomatas, Sample Store, Sample City'],
+      ['2026-02-04T17:45:00+02:00', 'DELIVERY_DELIVERED', 'delivered', 'carrier_map', '9002 paštomatas, Sample Store, Sample City, LT-00002'],
       // A message to the recipient keeps the stage of the row before it.
       ['2026-02-03T12:00:30+02:00', 'NOTIFICATIONS_INFORMED', 'ready_for_pickup', 'none', null],
-      ['2026-02-03T12:00:00+02:00', 'RECEIVED_TERMINAL', 'ready_for_pickup', 'carrier_map', '9002 paštomatas, Sample Store, Sample City'],
+      ['2026-02-03T12:00:00+02:00', 'RECEIVED_TERMINAL', 'ready_for_pickup', 'carrier_map', '9002 paštomatas, Sample Store, Sample City, LT-00002'],
       ['2026-02-03T06:50:00+02:00', 'TRANSFERRED_FOR_DELIVERY_COURIER', 'out_for_delivery', 'carrier_map', null],
       ['2026-02-03T05:40:00+02:00', 'RECEIVED_LC', 'in_transit', 'carrier_map', 'Kaunas'],
       ['2026-02-02T22:30:05+02:00', 'DELIVERY_TRANSFER', 'in_transit', 'carrier_map', 'Vilnius'],
       ['2026-02-02T22:30:00+02:00', 'RECEIVED_LC', 'in_transit', 'carrier_map', 'Vilnius'],
-      ['2026-02-02T18:20:00+02:00', 'RECEIVED_TERMINAL_OUT', 'in_transit', 'carrier_map', '9001 paštomatas, Example Market, Example Town'],
-      ['2026-02-02T15:10:00+02:00', 'ACCEPTED_TERMINAL', 'accepted', 'carrier_map', '9001 paštomatas, Example Market, Example Town'],
+      ['2026-02-02T18:20:00+02:00', 'RECEIVED_TERMINAL_OUT', 'in_transit', 'carrier_map', '9001 paštomatas, Example Market, Example Town, 00001'],
+      ['2026-02-02T15:10:00+02:00', 'ACCEPTED_TERMINAL', 'accepted', 'carrier_map', '9001 paštomatas, Example Market, Example Town, 00001'],
       // A fraction of a second is dropped, and the self-service site is not a place.
       ['2026-02-02T09:00:11+02:00', 'LABEL_CREATED', 'registered', 'carrier_map', null],
     ]);
     expect(result.events![0]!.description).toBe('The parcel has been delivered to the recipient');
     const kept = JSON.stringify(result);
-    for (const dropped of ['Sample g. 1', 'Example g. 2A', '00001', '00002', 'Savitarna', '9a000000', 'Label created']) {
+    for (const dropped of ['Savitarna', '9a000000', 'Label created']) {
       expect(kept, dropped).not.toContain(dropped);
     }
   });
 
   it('names the locker a parcel waits in while it waits there', () => {
     const result = parseLietuvosPastas(edited('locker', (_payload, events) => { events.pop(); }), LOCKER);
-    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: '9002 paštomatas, Sample Store\nSample City',
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: '9002 paštomatas, Sample Store\nExample g. 2A, Sample City, LT-00002',
       last_status_text: 'The parcel was delivered to the UNISEND parcel locker', last_update: '2026-02-03T12:00:30+02:00' });
     expect(result.delivered_at).toBeUndefined();
     // Brought to the door: no pickup point.
@@ -145,24 +146,30 @@ describe('Lietuvos paštas tracking adapter', () => {
     expect(deliveryHandoff('lietuvos-pastas', ABROAD, exported, 'PL')).toEqual({ carrier: 'poczta-polska', number: ABROAD, basis: 'destination' });
   });
 
-  it('reads a parcel sent back as returned, without the return label’s mail, a pickup point or a door address', () => {
+  it('reads a parcel sent back as returned, with the door it was brought to and without the return label’s mail or a pickup point', () => {
     const result = parseLietuvosPastas(JSON.parse(text('returned')), RETURNED);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map',
-      last_update: '2026-03-23T11:00:00+02:00' });
+      last_update: '2026-03-23T11:00:00+02:00', receiver_address: 'Example g. 9-9, Sample City' });
     expect(result.pickup_point).toBeUndefined();
     expect(result.delivered_at).toBeUndefined();
     expect(rows(result)).toEqual([
       ['2026-03-23T11:00:00+02:00', 'DELIVERY_DELIVERED', 'returned', 'carrier_map', 'Example Town 1-asis paštas, Example Town'],
       ['2026-03-21T03:00:00+02:00', 'RECEIVED_LC', 'in_transit', 'carrier_map', 'Vilnius'],
-      ['2026-03-20T09:00:00+02:00', 'DELIVERY_RETURNED', 'exception', 'carrier_map', 'Sample City paštas, Sample City'],
-      ['2026-03-03T15:00:00+02:00', 'RECEIVED_DELIVERY_POST', 'in_transit', 'carrier_map', 'Sample City paštas, Sample City'],
-      ['2026-03-03T13:00:00+02:00', 'DELIVERY_UNSUCCESSFUL_DELIVERY', 'failed_attempt', 'carrier_map', null],
+      ['2026-03-20T09:00:00+02:00', 'DELIVERY_RETURNED', 'exception', 'carrier_map', 'Sample City paštas, Sample City, 00002'],
+      ['2026-03-03T15:00:00+02:00', 'RECEIVED_DELIVERY_POST', 'in_transit', 'carrier_map', 'Sample City paštas, Sample City, 00002'],
+      ['2026-03-03T13:00:00+02:00', 'DELIVERY_UNSUCCESSFUL_DELIVERY', 'failed_attempt', 'carrier_map', 'Example g. 9-9, Sample City'],
       ['2026-03-03T08:00:00+02:00', 'TRANSFERRED_FOR_DELIVERY_POSTMAN', 'out_for_delivery', 'carrier_map', null],
       ['2026-03-03T02:00:00+02:00', 'RECEIVED_LC', 'in_transit', 'carrier_map', 'Vilnius'],
-      ['2026-03-02T16:00:00+02:00', 'ACCEPTED', 'accepted', 'carrier_map', 'Example Town 1-asis paštas, Example Town'],
+      ['2026-03-02T16:00:00+02:00', 'ACCEPTED', 'accepted', 'carrier_map', 'Example Town 1-asis paštas, Example Town, 00003'],
       ['2026-03-02T08:00:00+02:00', 'LABEL_CREATED', 'registered', 'carrier_map', null],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Example g\. 9-9|Market g\. 5|Sample g\. 3|0000[23]|CC900000019LT|2026-03-24/);
+    expect(JSON.stringify(result)).not.toMatch(/CC900000019LT|2026-03-24/);
+    // The sender's door: where the courier took the parcel, and where it came back to.
+    const collected = parseLietuvosPastas(edited('returned', (_payload, events) => {
+      for (const row of events) if (['ACCEPTED', 'DELIVERY_DELIVERED'].includes(row.publicEventType)) row.location = 'Market g. 9-1, Example Town, 00003';
+    }), RETURNED);
+    expect(collected.receiver_address).toBe('Example g. 9-9, Sample City');
+    expect(JSON.stringify(collected)).not.toContain('Market g. 9-1');
   });
 
   it('keeps new and unclear types visible, staged by their wording when it says enough, drops repeated rows and caps long histories', () => {

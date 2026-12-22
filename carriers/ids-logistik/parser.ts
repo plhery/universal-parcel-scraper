@@ -4,7 +4,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InputRequiredError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { EXPLICIT_OFFSET_PATTERN, firstOccurrence } from '../../core/time/index.js';
+import { countryCode, EXPLICIT_OFFSET_PATTERN, firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { AT_END_DEPOT_CODES, IDS_BORDERED, IDS_CODES, IDS_MP, IDS_STEPS } from './status.js';
@@ -24,6 +24,8 @@ const MAX_SCANS = 500;
 const MAX_PARTNERS = 1_000;
 // The page shows only the older of two equal sentences less than five minutes apart.
 const REPEAT_MS = 5 * 60_000;
+// The scans whose free text says what happened at the door; an appointment's says when it is.
+const NOTED: ReadonlySet<Stage> = new Set(['delivered', 'failed_attempt', 'exception']);
 
 /** A number for IDS's tracker; anything else is not one it issues. */
 export function normalizeIdsNumber(raw: string): string {
@@ -85,6 +87,14 @@ function depotOf(header: JsonObject, key: 'start' | 'end'): string {
   return text(end, 'depotId', 16);
 }
 
+/** The postcode and town of the header's delivering end, which are the recipient's, and its country. */
+function recipientOf(header: JsonObject): Pick<CarrierResult, 'receiver_address' | 'destination_country'> {
+  const end = isRecord(header.end) ? header.end : {};
+  const address = [clean(end.zipCode, 16), clean(end.city, 100)].filter(Boolean).join(' ');
+  const country = countryCode(clean(end.country, 60));
+  return { ...(address ? { receiver_address: address } : {}), ...(country ? { destination_country: country } : {}) };
+}
+
 /**
  * The partner list the tracking page reads (`GET /api/ids/partner`), as each
  * depot's town. Only the depot ids and towns are read.
@@ -101,7 +111,7 @@ export function parseIdsPartners(payload: unknown): ReadonlyMap<string, string> 
   return towns;
 }
 
-interface Scan { event: CarrierEvent; at: number; order: number }
+interface Scan { event: CarrierEvent; sentence: string; at: number; order: number }
 
 /** The step of the page's progress rail the reply's `status` names. */
 function stepOf(value: unknown): number {
@@ -146,9 +156,12 @@ export function parseIdsReply(payload: unknown, raw: string, rawPostcode: string
   let step = stepOf(result.status);
 
   const scans: Scan[] = [];
-  const add = (at: DateTime, order: number, depot: string, named: { wording: string; stage: Stage }, code?: string) => {
+  const add = (at: DateTime, order: number, depot: string, named: { wording: string; stage: Stage }, code?: string, note = '') => {
     const town = depot ? towns?.get(depot) : undefined;
-    scans.push({ at: at.toMillis(), order, event: { time: iso(at), ...(town ? { location: town } : {}), description: named.wording,
+    // The scan's free text follows the page's sentence.
+    const told = /\p{L}/u.test(note) && !named.wording.toLowerCase().includes(note.toLowerCase()) ? note : '';
+    scans.push({ at: at.toMillis(), order, sentence: named.wording, event: { time: iso(at), ...(town ? { location: town } : {}),
+      description: told ? `${named.wording} (${told})` : named.wording,
       stage: named.stage, stage_source: 'carrier_map', ...(code ? { provider_code: code } : {}) } });
   };
   const times = rows.map((row, index) => {
@@ -157,13 +170,15 @@ export function parseIdsReply(payload: unknown, raw: string, rawPostcode: string
     if (!time) throw new SchemaError(PROVIDER, 'IDS Logistik returned a scan without its time');
     const code = text(row, 'code', 16);
     const coded = IDS_CODES.get(code);
+    const appointment = AT_END_DEPOT_CODES.has(code);
+    const note = clean(row.text, 200);
     if (coded) {
-      add(time, index, AT_END_DEPOT_CODES.has(code) ? end : text(row, 'depotId', 16), coded, code);
+      add(time, index, appointment ? end : text(row, 'depotId', 16), coded, code, appointment || NOTED.has(coded.stage) ? note : '');
     } else {
       const depot = text(row, 'depotId', 16);
       const marked = IDS_MP.get(text(row, 'mp', 16));
       if (marked && depot && depot === (marked.depot === 'start' ? start : end)) {
-        add(time, index, depot, marked);
+        add(time, index, depot, marked, undefined, NOTED.has(marked.stage) ? note : '');
         step = Math.max(step, marked.step);
       }
     }
@@ -182,7 +197,7 @@ export function parseIdsReply(payload: unknown, raw: string, rawPostcode: string
   const ordered = scans.sort((left, right) => right.at - left.at || right.order - left.order);
   const events = ordered.filter((scan, index) => {
     const older = ordered[index + 1];
-    return !older || older.event.description !== scan.event.description || Math.abs(scan.at - older.at) >= REPEAT_MS;
+    return !older || older.sentence !== scan.sentence || Math.abs(scan.at - older.at) >= REPEAT_MS;
   }).map(({ event }) => event);
 
   const summary = IDS_STEPS[step] ?? null;
@@ -201,6 +216,7 @@ export function parseIdsReply(payload: unknown, raw: string, rawPostcode: string
     last_status_text: events[0]?.description ?? summary?.label ?? IDS_STEPS[1]!.label,
     last_update: events[0]?.time ?? null,
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...recipientOf(header),
     ...(events.length ? {} : { summary_only: true }),
     events,
   };

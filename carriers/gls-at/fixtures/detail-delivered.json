@@ -24,7 +24,7 @@
       { "status": "DELIVERED", "imageStatus": "CURRENT", "imageText": "Delivered", "statusText": "The parcel has been delivered." }
     ]
   },
-  "signature": { "name": "Signature:", "value": "Private Recipient" },
+  "signature": { "name": "Signature:", "value": "Jane Example" },
   "references": [
     { "type": "UNITNO", "name": "Parcel number:", "value": "10000000003" },
     { "type": "CUSTREF", "name": "Customer reference", "value": "private-order-reference" }
@@ -38,9 +38,9 @@
     {
       "type": "DELIVERY",
       "value": {
-        "name1": "Private Recipient",
-        "street1": "Private Street",
-        "postalArea": { "postalCodeDisplay": "9999", "city": "Private Town" }
+        "name1": "Jane Example",
+        "street1": "Example Street 1",
+        "postalArea": { "postalCodeDisplay": "9999", "city": "Example Town" }
       }
     }
   ],
@@ -49,7 +49,7 @@
       "date": "2026-09-16",
       "time": "11:05:12",
       "evtDscr": "The parcel has been delivered.",
-      "address": { "countryCode": "AT", "countryName": "Austria", "city": "Hagenbrunn", "street1": "Private Street" }
+      "address": { "countryCode": "AT", "countryName": "Austria", "city": "Hagenbrunn", "street1": "Example Street 1" }
     },
     {
       "date": "2026-09-16",

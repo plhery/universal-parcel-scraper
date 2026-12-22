@@ -49,12 +49,12 @@
       "status",
       "history",
       "location",
-      "eta"
+      "eta",
+      "recipient",
+      "delivery_comments"
     ],
     "discarded": [
-      "recipient",
       "proof_of_delivery",
-      "delivery_comments",
       "contact_details",
       "merchant_reference"
     ],

@@ -7,7 +7,7 @@ import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js'
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { normalizeSgxpressNumber, parseSgxpressReply, PROVIDER, SGXPRESS_MAX_BYTES } from './parser.js';
 
-export { normalizeSgxpressNumber, parseSgxpressReply, sgxpressWording } from './parser.js';
+export { normalizeSgxpressNumber, parseSgxpressReply, sgxpressSentence, sgxpressWording } from './parser.js';
 export { sgxpressCode, sgxpressStage } from './status.js';
 
 /** The tracking page its query form opens for a number. */

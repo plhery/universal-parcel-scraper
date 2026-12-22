@@ -41,16 +41,30 @@ export function bringWording(code: string, cause = ''): string {
     ?? labels.get(code) ?? code.replaceAll('_', ' ').toLowerCase().replace(/^./, letter => letter.toUpperCase());
 }
 
+/** The codes whose sentence says where the parcel was left, who took it, or why it was not delivered. */
+const TOLD = new Set(['TRANSPORT_TO_RECIPIENT', 'READY_FOR_PICKUP', 'DELIVERED', 'DELIVERED_SENDER', 'ATTEMPTED_DELIVERY',
+  'DEVIATION', 'DELIVERY_CHANGED', 'DELIVERY_CANCELLED']);
+
+/**
+ * A scan's words: Bring's own sentence where it tells more than the label, else the label. A deviation keeps its label
+ * before the sentence, since the label tells its cause. A sentence that gives a pickup code is not shown.
+ */
+export function bringDescription(code: string, cause: string, sentence: string): string {
+  const label = bringWording(code, cause);
+  if (!TOLD.has(code) || !/\p{L}/u.test(sentence) || /\b(?:pin|\w*(?:code|kode))\b/i.test(sentence)) return label;
+  return code === 'DEVIATION' ? `${label} (${sentence.replace(/\.$/, '')})` : sentence;
+}
+
 /** A deviation's cause, by the wording it gives the scan. */
 const CAUSE_BY_WORDING = new Map([...CAUSES].map(([cause, wording]) => [normalizeStatusWording(wording), cause]));
 
 /**
  * What the map says about one scan: its event code, as the parser reads it, with a deviation's
- * cause told by the wording it gives the scan. The wording is ours, not Bring's, so a copy
+ * cause told by the label its wording starts with. The wording is ours, not Bring's, so a copy
  * without a code stays open.
  */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (code ? bringStatus(code, CAUSE_BY_WORDING.get(wording))?.stage : undefined),
+  stage: (code, wording) => (code ? bringStatus(code, CAUSE_BY_WORDING.get(wording.replace(/ \(.*\)$/, '')))?.stage : undefined),
   gaps: [
     { code: 'DELIVERY_CHANGED', note: 'A delivery change or added delivery details, which move nothing: the parcel keeps the stage of the scan before it, which the stored scan does not keep.' },
     { code: 'NOTIFICATION_SENT', note: 'A message to the recipient, which moves nothing: the parcel keeps the stage of the scan before it, which the stored scan does not keep.' },

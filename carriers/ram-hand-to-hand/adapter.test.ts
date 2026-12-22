@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
+import { normalizeStatusWording, statusGapNote } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, RAM_API, RamTracker } from './adapter.js';
@@ -62,21 +63,22 @@ describe('RAM HTTP adapter', () => {
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
   });
 
-  it('keeps the delivery without the receiver, the staff notes or the reference', () => {
+  it('keeps the delivery with its receiver and the staff notes, without the reference', () => {
     const result = parseRam(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'POD CAPTURED', last_update_local: '2026-03-05T19:30:00', expected_delivery: null });
+      last_status_text: 'POD CAPTURED', last_update_local: '2026-03-05T19:30:00', expected_delivery: null,
+      signed_by: 'SAMPLE PERSON' });
     expect(result.events!.map((event) => [event.local_time, event.description, event.stage ?? null])).toEqual([
       ['2026-03-05T19:30:00', 'POD CAPTURED', null],
       ['2026-03-05T17:30:00', 'POD RETURNED', null],
-      ['2026-03-05T10:30:00', 'DELIVERED', 'delivered'],
-      ['2026-03-05T10:30:00', 'RAMMobile Delivered', 'delivered'],
+      ['2026-03-05T10:30:00', 'DELIVERED, RECEIVED BY SAMPLE PERSON', 'delivered'],
+      ['2026-03-05T10:30:00', 'RAMMobile Delivered - RECEIVED BY SAMPLE PERSON', 'delivered'],
       ['2026-03-05T07:20:00', 'Outgoing SMS - Consignment has been dispatched for delivery attempt', null],
       ['2026-03-05T07:15:00', 'OUT FOR DELIVERY', 'out_for_delivery'],
-      ['2026-03-04T09:45:00', 'Incoming Call - Arrangements Made', null],
-      ['2026-03-04T08:30:00', 'Outgoing Call - Follow up Account Query', null],
-      ['2026-03-03T17:00:00', 'UNSUCCESSFULL DELIVERY - Incorrect Address', 'failed_attempt'],
-      ['2026-03-03T14:00:00', 'RAMMobile NonDelivery - Incorrect Address', 'failed_attempt'],
+      ['2026-03-04T09:45:00', 'Incoming Call - Arrangements Made - please see clients full address : UNIT # NO ## SAMPLE STREET SAMPLE FLATS', null],
+      ['2026-03-04T08:30:00', 'Outgoing Call - Follow up Account Query - SAMPLE NOTE CALLED ### ### #### LEFT MESSAGE ###@###.##', null],
+      ['2026-03-03T17:00:00', 'UNSUCCESSFULL DELIVERY - Incorrect Address - Incorrect address on Waybill', 'failed_attempt'],
+      ['2026-03-03T14:00:00', 'RAMMobile NonDelivery - Incorrect Address - Incorrect address on Waybill', 'failed_attempt'],
       ['2026-03-03T07:05:00', 'Outgoing Email - Consignment has been dispatched for delivery attempt', null],
       ['2026-03-03T07:05:00', 'Outgoing SMS - Consignment has been dispatched for delivery attempt', null],
       ['2026-03-03T07:00:00', 'OUT FOR DELIVERY', 'out_for_delivery'],
@@ -87,14 +89,22 @@ describe('RAM HTTP adapter', () => {
       ['2026-03-02T09:10:00', 'CONSIGNED', 'accepted'],
     ]);
     expect(result.events![8]).toMatchObject({ location: 'Exampleville Hub, Sampleton' });
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE (?:PERSON|NOTE|STREET|FLATS)|SAMPLEREF|RECEIVED|#|address on Waybill/i);
+    expect(JSON.stringify(result)).not.toContain('SAMPLEREF');
+    // The map reads each line as the parser does, whatever follows its wording.
+    for (const event of result.events!) {
+      const wording = normalizeStatusWording(event.description!);
+      expect(statusMap.stage(null, wording) ?? null, wording).toBe(event.stage ?? null);
+      expect(statusGapNote(statusMap, null, wording) === undefined, wording).toBe(Boolean(event.stage));
+    }
   });
 
-  it('keeps one detail after the wording, in words only', () => {
-    expect(ramLine('DELIVERED, RECEIVED BY SAMPLE PERSON.')).toEqual({ description: 'DELIVERED' });
-    expect(ramLine('RAMMobile Delivered - Received by Sample Person')).toEqual({ description: 'RAMMobile Delivered' });
-    expect(ramLine('Outgoing Call - Sample caller left 000 000 0000')).toEqual({ description: 'Outgoing Call' });
-    expect(ramLine('Incoming Call - see address : UNIT #')).toEqual({ description: 'Incoming Call' });
+  it('keeps what follows the wording, and the place and the receiver apart', () => {
+    expect(ramLine('DELIVERED, RECEIVED BY SAMPLE PERSON.')).toEqual({ description: 'DELIVERED, RECEIVED BY SAMPLE PERSON', signer: 'SAMPLE PERSON' });
+    expect(ramLine('DELIVERED IN SAMPLETON, RECEIVED BY SAMPLE PERSON - left at reception.'))
+      .toEqual({ description: 'DELIVERED, RECEIVED BY SAMPLE PERSON - left at reception', location: 'SAMPLETON', signer: 'SAMPLE PERSON' });
+    expect(ramLine('Received by Sample Person.')).toEqual({ description: 'Received by Sample Person', signer: 'Sample Person' });
+    expect(ramLine('Outgoing Call - Sample caller left 000 000 0000')).toEqual({ description: 'Outgoing Call - Sample caller left 000 000 0000' });
+    expect(ramLine('Incoming Call - see address : UNIT #')).toEqual({ description: 'Incoming Call - see address : UNIT #' });
     expect(ramLine('Outgoing Email - sample@example.com')).toEqual({ description: 'Outgoing Email' });
     expect(ramLine('OUT FOR DELIVERY IN SAMPLETON.')).toEqual({ description: 'OUT FOR DELIVERY', location: 'SAMPLETON' });
     expect(ramLine('INTO CONTAINER IN Client Site.')).toEqual({ description: 'INTO CONTAINER' });

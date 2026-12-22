@@ -134,11 +134,13 @@ describe('ACS Courier HTTP adapter', () => {
     expect(result).not.toHaveProperty('signed_by');
   });
 
-  it('reads no masked name, phone or address as a failed delivery\'s reason', () => {
-    for (const info of ['J*** D**', 'CALL 6900000000', 'example@example.com', '-', '']) {
+  it('keeps a failed delivery\'s note as written, without an e-mail address', () => {
+    for (const [info, description] of [['REFUSED BY J*** D**', 'Not delivered (REFUSED BY J*** D**)'],
+      ['CALL 6900000000', 'Not delivered (CALL 6900000000)'], ['example@example.com', 'Not delivered'],
+      ['-', 'Not delivered'], ['', 'Not delivered']] as const) {
       const payload = fixture('failed-attempt');
       payload.items[0]!.statusHistory[5]!.info = info;
-      expect(parseAcs(payload, ATTEMPTED).events![1], info).toMatchObject({ description: 'Not delivered', stage: 'failed_attempt' });
+      expect(parseAcs(payload, ATTEMPTED).events![1], info).toMatchObject({ description, stage: 'failed_attempt' });
     }
   });
 

@@ -15,13 +15,14 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { countryCode } from '../../core/time/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { clean } from '../../core/transport/text.js';
+import { kingtransSigner, kingtransWording } from './contacts.js';
 
 export interface KingtransTenant {
   readonly carrier: string;
   readonly provider: string;
   /** The tenant's tracker host, as `https://<tenant>.kingtrans.net`. */
   readonly origin: string;
-  /** A row's stage from its text, or null when neither the tenant's map nor the shared rules know it. */
+  /** A row's stage from its text without its contacts, or null when neither the tenant's map nor the shared rules know it. */
   readonly stage: (description: string) => ClassifiedWording | null;
   readonly statusMap: CarrierStatusMap;
   /**
@@ -42,8 +43,6 @@ const SESSION = /^JSESSIONID=[A-Za-z0-9._-]{8,200}$/;
 // "2026-01-02 08:30:00": a wall clock, on China's clock for the rows written in China and on the
 // facility's for a partner's scans abroad.
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/;
-// A clause that names a person or gives a phone.
-const CONTACT = /电话|手机|致电|联系|电联|快递员|派送员|派件员|配送员|业务员|司机|姓名|签收人|代收人|收件人|收货人(?!已)|\d{7,}/u;
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf|waf\.tencent|<title>\s*(?:滑动验证|验证码|安全验证|访问受限|访问被拒绝)/i;
 
 /** A waybill on a Kingtrans tracker, without spaces. */
@@ -53,11 +52,9 @@ export function normalizeKingtransNumber(raw: string, provider: string): string 
   return number;
 }
 
-/** A row's text without the clauses that name a person or give a phone. */
+/** A row's text as the tenant's staff wrote it, with the people and phones it names. */
 export function kingtransText(value: string): string {
-  const text = clean(value, 1000);
-  const kept = text.split(/(?<=[，,；;。])/u).filter((clause) => !CONTACT.test(clause));
-  return clean(kept.join(''), 300).replace(/^[\s,，;；:：。]+|[\s,，;；:：。]+$/gu, '');
+  return clean(value, 500).replace(/^[\s,，;；:：。]+|[\s,，;；:：。]+$/gu, '');
 }
 
 function wallClock(value: string, provider: string): string {
@@ -106,6 +103,8 @@ export function parseKingtransRecord(xml: string, raw: string, tenant: Kingtrans
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  // The rows as the status maps read them, without those that only name a person or a phone.
+  const steps: CarrierEvent[] = [];
   for (const item of items.toArray()) {
     const row = $(item);
     const local = wallClock(row.attr('sdate') ?? '', provider);
@@ -115,17 +114,21 @@ export function parseKingtransRecord(xml: string, raw: string, tenant: Kingtrans
     const key = JSON.stringify([local, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const staged = tenant.stage(description);
-    events.push({
+    const wording = kingtransWording(description);
+    const staged = tenant.stage(wording || description);
+    const event: CarrierEvent = {
       local_time: local, description, ...(location ? { location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
-    });
+    };
+    events.push(event);
+    if (wording || staged) steps.push({ ...event, description: wording || description });
   }
   if (!events.length) throw new NoHistoryError(provider);
 
   const latest = events[0]!;
-  const lead = leadingScan(events, tenant.statusMap);
+  const lead = leadingScan(steps, tenant.statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? events.map((event) => kingtransSigner(event.description ?? '')).find(Boolean) : undefined;
   const billid = normalizeTrackingNumber(clean(track.attr('billid') ?? '', 64));
   const service = clean(track.attr('rchannelid') ?? '', 80);
   const destination = countryCode(clean(track.attr('countryEn') ?? '', 60));
@@ -138,6 +141,7 @@ export function parseKingtransRecord(xml: string, raw: string, tenant: Kingtrans
     expected_delivery: null,
     ...(service ? { service_name: service } : {}),
     ...(destination ? { destination_country: destination } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     ...(billid && billid !== number && NUMBER.test(billid) ? { canonical_tracking_number: billid } : {}),
     events,
   };

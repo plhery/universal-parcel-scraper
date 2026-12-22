@@ -69,10 +69,10 @@
       "eta_window",
       "pickup_point",
       "destination_country",
-      "service_name"
+      "service_name",
+      "recipient_name"
     ],
     "discarded": [
-      "recipient_name",
       "address",
       "delivery_proof"
     ],

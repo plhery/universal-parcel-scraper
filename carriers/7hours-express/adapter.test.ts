@@ -143,16 +143,18 @@ describe('7 Hours Express replies', () => {
       status: 'unknown', last_status_text: 'Synthetic delivered', last_update: null, last_update_local: '2026-11-20T16:05', expected_delivery: null,
       events: [
         { local_time: '2026-11-20T16:05', location: 'Example City - Door', description: 'Synthetic delivered' },
-        { local_time: '2026-11-20T13:40', description: 'Synthetic loaded on vehicle' },
-        { local_time: '2026-11-20T13:40', description: 'Synthetic pickup by driver' },
+        { local_time: '2026-11-20T13:40', description: 'Synthetic loaded on vehicle (Gate code 0000)' },
+        { local_time: '2026-11-20T13:40', description: 'Synthetic pickup by driver (Synthetic note left beside the garage)' },
         { local_time: '2026-11-20T09:15', location: 'Sample Town', description: 'Synthetic order created' },
       ],
     });
   });
 
-  it('reads a note that names a place, with where a delivery was left, as the row’s place, and no other note, photo or coordinate', () => {
+  it('reads a note that names a place, with where a delivery was left, as the row’s place, any other note after the wording, and no photo or coordinate', () => {
     const answer = JSON.stringify(parseSevenHours(JSON.parse(ROWS), OTHER));
-    for (const hidden of ['note', 'garage', 'Gate', '0000', 'example.invalid', 'proof', '1.25', '2.25', '1.5', '2.5', 'Latitude']) expect(answer).not.toContain(hidden);
+    for (const hidden of ['example.invalid', 'proof', '1.25', '2.25', '1.5', '2.5', 'Latitude']) expect(answer).not.toContain(hidden);
+    const event = (note: unknown) => parseSevenHours(reply([{ ...row('2026-11-20', '14:05'), note }]), OTHER).events![0]!;
+    expect(event('Left the parcel behind the side gate').description).toBe(`${event('').description} (Left the parcel behind the side gate)`);
     const place = (note: unknown) => parseSevenHours(reply([{ ...row('2026-11-20', '14:05'), note }]), OTHER).events?.[0]?.location;
     for (const named of ['Sample Town', 'Sample Town - Door', 'Sample Town - Front Desk', 'Saint-Example', 'Coeur d’Example', 'Señora Example Hub', 'Example City - Left With Neighbor']) {
       expect(place(named), named).toBe(named);

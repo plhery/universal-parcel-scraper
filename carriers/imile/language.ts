@@ -1,6 +1,6 @@
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { cainiaoSentence } from '../aliexpress/language.js';
-import { PLACE_RECEIVER } from './wording.js';
+import { driverContact, PLACE_RECEIVER } from './wording.js';
 
 /**
  * The languages besides English iMile's tracker words its scans in when the request's `lang` header
@@ -133,11 +133,17 @@ function sentenceIn(english: string, location: string, language: ImileLanguage):
 
 /**
  * A scan's English wording as iMile writes it for a reader of `language`, at the scan's location, with the
- * name before it kept. A sentence the table does not hold stays in English.
+ * name before it kept and the driver's phone in brackets after it. A sentence the table does not hold stays
+ * in English.
  */
 export function imileSentence(english: string, location: string, language: ImileLanguage | 'en'): string {
   if (language === 'en') return english;
   const text = tidy(english);
+  const contact = driverContact(text);
+  if (contact) {
+    const worded = imileSentence(contact.sentence, location, language);
+    return worded === contact.sentence ? english : `${worded} (${contact.phone})`;
+  }
   const whole = sentenceIn(text, location, language);
   if (whole !== undefined) return whole;
   const heading = HEADING.exec(text);
@@ -163,12 +169,15 @@ function englishOf(sentence: string): string | undefined {
   return undefined;
 }
 
+// The driver's phone the adapter puts after a sentence worded for a reader of another language.
+const DRIVER_PHONE = / \(\+?\d[\d\s().\-/]{7,}\)$/;
+
 /**
  * The English sentence a wording the adapter gave a reader of another language stands for, with the name
- * before it kept; undefined for an English wording and any other.
+ * before it kept and without the driver's phone after it; undefined for an English wording and any other.
  */
 export function imileEnglish(wording: string): string | undefined {
-  const text = tidy(wording);
+  const text = tidy(wording).replace(DRIVER_PHONE, '');
   const whole = englishOf(text);
   if (whole !== undefined) return whole;
   const heading = HEADING.exec(text);

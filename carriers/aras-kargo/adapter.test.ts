@@ -44,7 +44,7 @@ describe('Aras Kargo direct tracking', () => {
       receiver_name: 'R---- E----', signed_by: 'T---- A----' });
     expect(result.events?.map(event => [event.local_time, event.description, event.location, event.stage])).toEqual([
       ['2026-01-12T10:20:00', 'TESLİM EDİLDİ', 'ÖRNEK', 'delivered'],
-      ['2026-01-11', 'UĞRAMA NOTU BIRAKILDI (1-2)', undefined, 'failed_attempt'],
+      ['2026-01-11', 'UĞRAMA NOTU BIRAKILDI (1-2) (ÖRNEK NOT)', undefined, 'failed_attempt'],
       ['2026-01-11T08:30:12', 'ŞUBEDE ARAÇ İNDİRME', 'ÖRNEK, ÖRNEKİL', 'in_transit'],
       ['2026-01-10T23:00:00', 'AKTARMADA SUBE ARACI YUKLEME', 'ÖRNEKİL TRANSFER', 'in_transit'],
       ['2026-01-10T06:40:00', 'AKTARMADA TORBA DOLDURMA', 'ÖRNEKİL TRANSFER', 'in_transit'],
@@ -117,7 +117,7 @@ describe('Aras Kargo direct tracking', () => {
   it('makes a failed delivery after the last movement the news, and keeps a current estimate', () => {
     const waiting = status('TESLİMAT ŞUBESİNDE');
     expect(parseAras(waiting, movements, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'failed_attempt',
-      last_status_text: 'UĞRAMA NOTU BIRAKILDI (1-2)', last_update_local: '2026-01-11', expected_delivery: null });
+      last_status_text: 'UĞRAMA NOTU BIRAKILDI (1-2) (ÖRNEK NOT)', last_update_local: '2026-01-11', expected_delivery: null });
     const moved = edit(movements, $ => $('#transactionsDataGrid').append(row('12.1.2026 09:00:00', 'ÖRNEKİL', 'ÖRNEK', 'ŞUBEDE ARAÇ İNDİRME')));
     expect(parseAras(waiting, moved, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit',
       last_status_text: 'TESLİMAT ŞUBESİNDE', last_update_local: '2026-01-12T09:00:00', expected_delivery: null });

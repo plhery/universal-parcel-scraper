@@ -37,7 +37,7 @@ destination. Tracked through the lookup its tracking page makes.
   Arrive at …". One names the town after its verb: "Arrive Town, at the sorting and
   distribution center", and the import clearance after the port's town: "Town Import customs
   clearance". The town, with its state, becomes the location so the wording stays the same
-  from town to town; the postcode is dropped. A processing center's town inside the wording
+  from town to town, and the postcode is a part of its own after them. A processing center's town inside the wording
   stays there, and the map reads it as "…".
 - A delivery's wording can name who took the parcel ("Delivered, signed by …"). It stays in the
   wording and is the result's signatory; the stage is read from the words before it.

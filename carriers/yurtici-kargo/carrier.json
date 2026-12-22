@@ -57,12 +57,12 @@
       "location",
       "eta",
       "service_name",
-      "pickup_point"
+      "pickup_point",
+      "recipient_name",
+      "signatory"
     ],
     "discarded": [
-      "recipient_name",
       "sender_name",
-      "signatory",
       "contact_details",
       "payment_details"
     ],

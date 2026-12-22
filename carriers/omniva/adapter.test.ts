@@ -43,27 +43,27 @@ describe('Omniva tracking adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'omniva', step: 'direct', outcome: 'ok' }));
   });
 
-  it('orders an item collected from a parcel machine newest first, keeps UTC clocks and names only Omniva’s sites', () => {
+  it('orders an item collected from a parcel machine newest first, keeps UTC clocks and names Omniva’s sites with their postcodes', () => {
     const result = parseOmniva(JSON.parse(text('collected')), COLLECTED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Shipment delivered', last_update: '2026-03-04T17:05:22.097Z', delivered_at: '2026-03-04T17:05:22.097Z',
-      expected_delivery: null, pickup_point: 'Example Centre parcel machine', destination_country: 'EE' });
+      expected_delivery: null, pickup_point: 'Example Centre parcel machine\n10001', destination_country: 'EE' });
     expect(result.history_truncated).toBeUndefined();
     expect(rows(result)).toEqual([
-      ['2026-03-04T17:05:22.097Z', 'TRT_SHIPMENT_DELIVERED', 'delivered', 'carrier_map', 'Example Centre parcel machine'],
+      ['2026-03-04T17:05:22.097Z', 'TRT_SHIPMENT_DELIVERED', 'delivered', 'carrier_map', 'Example Centre parcel machine, 10001'],
       // A notice keeps the stage of the scan before it.
       ['2026-03-03T09:50:13.004Z', 'TRT_SHIPMENT_ARRIVAL_PM_NOTIFICATION', 'ready_for_pickup', 'none', null],
-      ['2026-03-03T09:50:11.500Z', 'TRT_SHIPMENT_STORED_IN_PM', 'ready_for_pickup', 'carrier_map', 'Example Centre parcel machine'],
-      ['2026-03-02T21:35:16.721Z', 'TRT_SHIPMENT_ARRIVED_TO_PO', 'in_transit', 'carrier_map', 'Example terminal'],
-      ['2026-03-02T21:32:13.876Z', 'TRT_SHIPMENT_ARRIVED_TO_PO', 'in_transit', 'carrier_map', 'Example sorting center'],
+      ['2026-03-03T09:50:11.500Z', 'TRT_SHIPMENT_STORED_IN_PM', 'ready_for_pickup', 'carrier_map', 'Example Centre parcel machine, 10001'],
+      ['2026-03-02T21:35:16.721Z', 'TRT_SHIPMENT_ARRIVED_TO_PO', 'in_transit', 'carrier_map', 'Example terminal, 40004'],
+      ['2026-03-02T21:32:13.876Z', 'TRT_SHIPMENT_ARRIVED_TO_PO', 'in_transit', 'carrier_map', 'Example sorting center, 40004'],
       ['2026-03-02T21:30:01.500Z', 'TRT_SHIPMENT_ARRIVED_TO_PO', 'in_transit', 'carrier_map', null],
-      ['2026-03-02T15:00:57.237Z', 'TRT_SHIPMENT_DEPARTED_FROM_PM', 'in_transit', 'carrier_map', 'Sample Square parcel machine'],
-      ['2026-03-02T12:19:19Z', 'TRT_SHIPMENT_HANDOVER_TO_PM', 'accepted', 'carrier_map', 'Sample Square parcel machine'],
+      ['2026-03-02T15:00:57.237Z', 'TRT_SHIPMENT_DEPARTED_FROM_PM', 'in_transit', 'carrier_map', 'Sample Square parcel machine, 30003'],
+      ['2026-03-02T12:19:19Z', 'TRT_SHIPMENT_HANDOVER_TO_PM', 'accepted', 'carrier_map', 'Sample Square parcel machine, 30003'],
       ['2026-03-02T08:10:42.123Z', 'TRT_SHIPMENT_REGISTERED', 'registered', 'carrier_map', null],
     ]);
     expect(result.events![0]!.description).toBe('Shipment delivered');
     const kept = JSON.stringify(result);
-    for (const dropped of ['10001', '20002', '30003', '40004', 'Sample Shop', 'Example Road', 'IPS_GENERAL', 'Example sorting line',
+    for (const dropped of ['20002', 'Sample Shop', 'Example Road', 'IPS_GENERAL', 'Example sorting line',
       'Näidise', '+372', 'SMS', 'NOTIFICATION_CHANNEL', '1000001']) {
       expect(kept, dropped).not.toContain(dropped);
     }
@@ -90,7 +90,7 @@ describe('Omniva tracking adapter', () => {
     }), COLLECTED);
     const copied = waiting('2026-03-03T09:50:11.617Z');
     expect(copied).toMatchObject({ current_stage: 'ready_for_pickup', last_update: '2026-03-03T09:50:11.500Z',
-      last_status_text: 'Shipment is ready for collection from the parcel machine', pickup_point: 'Example Centre parcel machine' });
+      last_status_text: 'Shipment is ready for collection from the parcel machine', pickup_point: 'Example Centre parcel machine\n10001' });
     expect(copied.events!.map(event => event.provider_code)).not.toContain('TRT_SHIPMENT_EDH');
     // Without Omniva's own scan near it, the UPU event is the item's news.
     for (const lone of [waiting('2026-03-03T12:00:00Z'), waiting('2026-03-03T09:50:11.617Z', false)]) {
@@ -98,9 +98,9 @@ describe('Omniva tracking adapter', () => {
     }
   });
 
-  it('keeps a courier item’s failed attempt current past the notices, reads the recipient’s address and drops the reason', () => {
+  it('keeps a courier item’s failed attempt current past the notices, reads the recipient’s address and says why', () => {
     const result = parseOmniva(JSON.parse(text('courier')), COURIER);
-    expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'Delivery attempt made',
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'Delivery attempt made (recipient not home)',
       last_update: '2026-03-10T09:32:00.500Z', destination_country: 'LT', receiver_address: 'Example Lane 7-1\n60006' });
     expect(result.pickup_point).toBeUndefined();
     expect(rows(result).slice(0, 4)).toEqual([
@@ -111,7 +111,11 @@ describe('Omniva tracking adapter', () => {
     ]);
     // The address is not a scan's place.
     expect(JSON.stringify(result.events)).not.toMatch(/Example Lane|60006/);
-    expect(JSON.stringify(result)).not.toMatch(/70007|RECIPIENT_NOT_HOME|EMAIL|Sample sorting line/);
+    expect(JSON.stringify(result)).not.toMatch(/EMAIL|Sample sorting line/);
+    // Without a chosen delivery location, the courier's visit gives the address.
+    const visited = parseOmniva(edited('courier', payload => { delete (payload as unknown as Record<string, unknown>).deliveryLocation; }), COURIER);
+    expect(visited).toMatchObject({ receiver_address: 'Example Lane 7-1\n60006' });
+    expect(visited.destination_country).toBeUndefined();
   });
 
   it('reads a delivery after a return as the sender’s, without a pickup point', () => {
@@ -128,12 +132,12 @@ describe('Omniva tracking adapter', () => {
       payload.returningShipment = false;
       payload.events.splice(3, 0, { eventCode: 'TRT_SHIPMENT_RETURN_CANCELLED', eventName: 'Shipment return has been cancelled', eventDate: '2026-02-10T12:00:00Z' });
     }), RETURNED);
-    expect(resumed).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-02-12T16:00:00.600Z', pickup_point: 'Sample Square parcel machine' });
+    expect(resumed).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-02-12T16:00:00.600Z', pickup_point: 'Sample Square parcel machine\n30003' });
   });
 
   it('marks an old item’s history that keeps only its delivery as truncated, and caps long histories', () => {
     const delivered = parseOmniva(edited('collected', payload => { payload.events = payload.events.filter(row => row.eventCode === 'TRT_SHIPMENT_DELIVERED'); }), COLLECTED);
-    expect(delivered).toMatchObject({ current_stage: 'delivered', history_truncated: true, pickup_point: 'Example Centre parcel machine' });
+    expect(delivered).toMatchObject({ current_stage: 'delivered', history_truncated: true, pickup_point: 'Example Centre parcel machine\n10001' });
     const long = parseOmniva(edited('customs', payload => {
       payload.events.push(...Array.from({ length: 120 }, (_, index) => ({ eventCode: 'TRT_SHIPMENT_ARRIVED_TO_PO',
         eventName: 'Shipment has arrived at a postal facility for further processing', eventDate: new Date(Date.UTC(2026, 2, 2, 0, index)).toISOString() })));
@@ -147,7 +151,7 @@ describe('Omniva tracking adapter', () => {
       current_stage_source: 'carrier_map', last_status_text: 'Delivered', provider_code: 'DELIVERED', summary_only: true,
       last_update: null, expected_delivery: null, events: [] });
     const waiting = parseOmniva(edited('collected', payload => { payload.events = []; payload.currentStateCode = 'READY_FOR_PICKUP'; }), COLLECTED);
-    expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'Example Centre parcel machine',
+    expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'Example Centre parcel machine\n10001',
       provider_code: 'READY_FOR_PICKUP', summary_only: true });
     const unknown = parseOmniva(edited('summary', payload => { payload.currentStateCode = 'PARCEL_WEIGHED'; }), SUMMARY);
     expect(unknown).toMatchObject({ status: 'unknown', last_status_text: 'PARCEL_WEIGHED', provider_code: 'PARCEL_WEIGHED', summary_only: true });

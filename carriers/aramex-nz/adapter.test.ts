@@ -60,7 +60,8 @@ describe('Aramex New Zealand tracking adapter', () => {
   it('reads a delivered parcel newest first on New Zealand’s clock, across the end of daylight saving', () => {
     const result = parseAramexNz(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({
-      status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
+      status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered (Leave in the safe place)',
+      signed_by: 'Signer Fixture', receiver_name: 'Recipient Fixture, Fixture Ltd', receiver_address: '1 Fixture Lane, Southvale',
       last_update: '2026-04-06T11:42:09+12:00', delivered_at: '2026-04-06T11:42:09+12:00', expected_delivery: null,
     });
     expect(result.last_update_local).toBeUndefined();
@@ -69,7 +70,7 @@ describe('Aramex New Zealand tracking adapter', () => {
     expect(result.canonical_tracking_number).toBeUndefined();
     expect(result.events).toEqual([
       // A courier's run keeps its area's name.
-      { time: '2026-04-06T11:42:09+12:00', description: 'Delivered', location: 'Southvale', provider_code: 'R36', stage: 'delivered', stage_source: 'carrier_map' },
+      { time: '2026-04-06T11:42:09+12:00', description: 'Delivered (Leave in the safe place)', original_description: 'Delivered: Your parcel has been successfully delivered to your address as per the specified delivery instructions.', location: 'Southvale', provider_code: 'R36', stage: 'delivered', stage_source: 'carrier_map' },
       { time: '2026-04-06T07:05:12+12:00', description: 'Onboard for delivery', location: 'Southvale', provider_code: 'ONB',
         stage: 'out_for_delivery', stage_source: 'carrier_map' },
       // The hour the clocks go back happens twice: the first reading is kept.
@@ -78,10 +79,9 @@ describe('Aramex New Zealand tracking adapter', () => {
       { time: '2026-04-03T15:10:22+13:00', description: 'Picked up from sender', location: 'Harbourside', provider_code: 'PPP',
         stage: 'accepted', stage_source: 'carrier_map' },
     ]);
-    // Explanations, parties, couriers and references stay behind.
+    // Couriers and references stay behind.
     const text = JSON.stringify(result);
-    for (const value of ['successfully delivered', 'Signer Fixture', 'Fixture Ltd', 'Fixture Lane', 'Recipient Fixture', 'REF-FIXTURE', 'safe place',
-      'Zone', '518']) expect(text, value).not.toContain(value);
+    for (const value of ['REF-FIXTURE', 'Zone', '518']) expect(text, value).not.toContain(value);
   });
 
   it('keeps the depots’ wall clocks when the reply does not say the journey stays in New Zealand', () => {
@@ -92,7 +92,8 @@ describe('Aramex New Zealand tracking adapter', () => {
       expect(result.events!.every((event) => event.local_time && !event.time), String(flag)).toBe(true);
     }
     // The shared parser still reads Australian depots on their own clocks, without the zone's area as a place.
-    expect(parseAramexAu(fixture('delivered'), DELIVERED).events![0]).toEqual({ local_time: '2026-04-06T11:42:09', description: 'Delivered',
+    expect(parseAramexAu(fixture('delivered'), DELIVERED).events![0]).toEqual({ local_time: '2026-04-06T11:42:09', description: 'Delivered (Leave in the safe place)',
+      original_description: 'Delivered: Your parcel has been successfully delivered to your address as per the specified delivery instructions.',
       provider_code: 'R36', stage: 'delivered', stage_source: 'carrier_map' });
   });
 
@@ -103,7 +104,7 @@ describe('Aramex New Zealand tracking adapter', () => {
     // A depot named after two towns stays as the page shows it; a failed collection before pickup keeps its depot.
     expect(transit.events!.map((event) => [event.provider_code, event.location, event.stage])).toEqual([
       ['NBR', 'Northbank,Riverton', 'in_transit'], ['PPP', 'Harbourside', 'accepted'], ['NOH', 'Harbourside', 'registered']]);
-    expect(JSON.stringify(transit)).not.toContain('Fixture');
+    expect(transit.receiver_address).toBe('1 Fixture Lane, Southvale');
     for (const [label, change] of [
       ['passed', (result: Reply) => { result.PickupFranchiseCurrentDate = '13/02/2026'; }],
       ['no pickup depot', (result: Reply) => { result.PickupFranchiseCode = ''; }],

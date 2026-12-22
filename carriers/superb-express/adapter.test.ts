@@ -44,20 +44,21 @@ describe('Superb Express HTTP adapter', () => {
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
   });
 
-  it('reads scans listed as an object, drops the courier’s contact details and lets the newest staged scan lead', () => {
+  it('reads scans listed as an object, keeps the courier’s contact details and lets the newest staged scan lead', () => {
     const keyed = changed((parcel) => {
       (parcel as Parcel).data = Object.fromEntries(parcel.data.map((row, index) => [String(index), row]));
     });
     expect(parseSuperbReply(keyed, SAMPLE).events).toHaveLength(4);
     const contact = changed((parcel) => { parcel.data[0]!.context = '已签收，签收人：本人，投递员：示例'; });
-    expect(parseSuperbReply(contact, SAMPLE).events![0]).toMatchObject({ description: '已签收', stage: 'delivered' });
+    expect(parseSuperbReply(contact, SAMPLE).events![0]).toMatchObject({ description: '已签收，签收人：本人，投递员：示例', stage: 'delivered' });
     const bracketed = changed((parcel) => {
       parcel.data[0]!.context = '您的快件已妥收【本人签收，示例甲】，如有疑问请电联快递员【示例乙，电话：13800000000】，期待再次为您服务';
       parcel.data[1]!.context = '快件正在派送中，请耐心等待，保持电话畅通，准备签收，如有疑问请电联快递员【示例乙，電話：13800000000】';
     });
     expect(parseSuperbReply(bracketed, SAMPLE).events!.slice(0, 2)).toMatchObject([
-      { description: '您的快件已妥收', stage: 'delivered' }, { description: '快件正在派送中，准备签收', stage: 'out_for_delivery' }]);
-    expect(JSON.stringify(parseSuperbReply(bracketed, SAMPLE))).not.toMatch(/示例[甲乙]|\d{5,}|电|電/);
+      { description: '您的快件已妥收【本人签收，示例甲】，如有疑问请电联快递员【示例乙，电话：13800000000】', stage: 'delivered' },
+      { description: '快件正在派送中，保持电话畅通，准备签收，如有疑问请电联快递员【示例乙，電話：13800000000】', stage: 'out_for_delivery' }]);
+    expect(parseSuperbReply(bracketed, SAMPLE)).toMatchObject({ signed_by: '示例甲' });
     const unstaged = changed((parcel) => { parcel.data[0]!.context = 'Example notice'; });
     expect(parseSuperbReply(unstaged, SAMPLE)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Example notice' });
     const nothing = changed((parcel) => { parcel.data = [{ time: '2024-03-15 22:10', context: 'Example notice' }]; });

@@ -62,17 +62,18 @@ describe('Pošta Slovenije tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered item newest first, on UTC clocks, with post offices and its signatory, without postcodes', () => {
+  it('reads a delivered item newest first, on UTC clocks, with post offices, their postcodes, its recipient and its signatory', () => {
     const result = parsePostaSlovenije(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'The item was delivered to the mailbox / P.O. box. The item was delivered to the doorstep',
-      last_update: '2026-03-04T08:15:20Z', delivered_at: '2026-03-04T08:15:20Z', expected_delivery: null, signed_by: 'V. Primerni' });
+      last_update: '2026-03-04T08:15:20Z', delivered_at: '2026-03-04T08:15:20Z', expected_delivery: null, signed_by: 'V. Primerni',
+      receiver_name: 'Vzorec Primerni' });
     expect(rows(result)).toEqual([
-      ['2026-03-04T08:15:20Z', 'VL', 'The item was delivered to the mailbox / P.O. box. The item was delivered to the doorstep', 'Primerno',
+      ['2026-03-04T08:15:20Z', 'VL', 'The item was delivered to the mailbox / P.O. box. The item was delivered to the doorstep', 'Primerno, 9002',
         'delivered'],
-      ['2026-03-04T05:10:42.083Z', 'N', 'The item is expected to be delivered today. The item is out for doorstep delivery', 'Primerno',
+      ['2026-03-04T05:10:42.083Z', 'N', 'The item is expected to be delivered today. The item is out for doorstep delivery', 'Primerno, 9002',
         'out_for_delivery'],
-      ['2026-03-03T15:40:05.117Z', 'S', 'The item has arrived at Pošta Slovenije', 'Vzorčni Center', 'accepted'],
+      ['2026-03-03T15:40:05.117Z', 'S', 'The item has arrived at Pošta Slovenije', 'Vzorčni Center, 9001', 'accepted'],
       ['2026-03-02T12:00:10.250Z', 'NAJ',
         'The item information has been received in the Pošta Slovenije system. The sender has not yet handed over the item to Pošta Slovenije',
         undefined, 'registered'],
@@ -80,10 +81,7 @@ describe('Pošta Slovenije tracking adapter', () => {
     expect(result.pickup_point).toBeUndefined();
     expect(result.events!.every(event => event.local_time === undefined)).toBe(true);
     for (const [name, number] of [['delivered', DELIVERED], ['returned', RETURNED], ['waiting', WAITING]] as const) {
-      const serialized = JSON.stringify(parsePostaSlovenije(fixture(name), number));
-      for (const hidden of ['Vzorec', '1BOX2', 'cesta', 'ulica', 'Paketomat', 'PM900', '"900']) {
-        expect(serialized, `${name} ${hidden}`).not.toContain(hidden);
-      }
+      expect(JSON.stringify(parsePostaSlovenije(fixture(name), number)), name).not.toContain('1BOX2');
     }
     // A delivery without a signatory names who received it; a delivery back to the sender names nobody.
     const unsigned = edited('delivered', payload => { Object.assign(payload.result.statuses.at(-1)!, { signatory: '' }); });
@@ -100,7 +98,7 @@ describe('Pošta Slovenije tracking adapter', () => {
       ['2026-03-05T17:21:30Z', 'EMF'], ['2026-03-05T17:20:56Z', 'EMD'], ['2026-03-04T14:48:00+02:00', 'EMC'],
       ['2026-03-04T00:44:00+02:00', 'EMB'], ['2026-03-02T17:07:00+02:00', 'EMA']]);
     expect(result.events!.every(event => event.local_time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toContain('99001');
+    expect(result.events!.at(-1)!.location).toBe('99001, Lithuania');
 
     // A country with several zones keeps the wall clock, and the newest one stands in for the last update.
     const american = edited('abroad', payload => {
@@ -155,7 +153,8 @@ describe('Pošta Slovenije tracking adapter', () => {
   it('reads an item sent back after a missed locker pickup as an exception, and its later delivery as a return', () => {
     const result = parsePostaSlovenije(fixture('returned'), RETURNED);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'exception',
-      last_status_text: 'Unsuccessful delivery attempt. Item is being returned to the sender', last_update: '2026-02-20T09:30:21.687Z' });
+      last_status_text: 'Unsuccessful delivery attempt. Item is being returned to the sender (Naslovnik ni prevzel pošiljke)',
+      last_update: '2026-02-20T09:30:21.687Z' });
     expect(result.pickup_point).toBeUndefined();
     expect(result.delivered_at).toBeUndefined();
     expect(rows(result).map(row => [row[1], row[4]])).toEqual([['V', 'exception'], ['IZR', 'ready_for_pickup'], ['V', 'failed_attempt'],
@@ -171,21 +170,26 @@ describe('Pošta Slovenije tracking adapter', () => {
 
   it('names the post office an item waits at, and the one it was collected from', () => {
     const waiting = parsePostaSlovenije(fixture('waiting'), WAITING);
-    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Poskusno',
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Poskusno\nPoskusna ulica 3 a, 9004 Poskusno',
       last_status_text: 'The item is ready for pickup at the post office' });
     expect(rows(waiting)[1]).toEqual(['2026-03-10T05:58:59Z', 'VDO',
-      'Unsuccessful delivery attempt. The item will be redirected to the post office', 'Poskusno', 'failed_attempt']);
+      'Unsuccessful delivery attempt. The item will be redirected to the post office', 'Poskusno, 9004', 'failed_attempt']);
     const collected = parsePostaSlovenije(edited('waiting', payload => { payload.result.statuses.push(collection('2026-03-12T11:00:00Z')); }),
       WAITING);
     expect(collected).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      pickup_point: 'Poskusno', delivered_at: '2026-03-12T11:00:00Z',
+      pickup_point: 'Poskusno\nPoskusna ulica 3 a, 9004 Poskusno', delivered_at: '2026-03-12T11:00:00Z',
       last_status_text: 'The item has been picked up. The item was picked up at the post office' });
     const handed = parsePostaSlovenije(edited('waiting', payload => { payload.result.statuses.push(delivery('2026-03-12T11:00:00Z')); }), WAITING);
-    expect(handed).toMatchObject({ current_stage: 'delivered', pickup_point: 'Poskusno' });
-    // A wait that is not at a post office, or a delivery to the door, names no pickup point.
-    const locker = parsePostaSlovenije(edited('waiting', payload => { payload.result.statuses.at(-1)!.unitType = 8; }), WAITING);
-    expect(locker).toMatchObject({ current_stage: 'ready_for_pickup' });
-    expect(locker.pickup_point).toBeUndefined();
+    expect(handed).toMatchObject({ current_stage: 'delivered', pickup_point: 'Poskusno\nPoskusna ulica 3 a, 9004 Poskusno' });
+    const locker = parsePostaSlovenije(edited('waiting', payload => {
+      Object.assign(payload.result.statuses.at(-1)!, { unitType: 8,
+        pickupAddress: 'PS Paketomat (PM900) 9003 Zgledno, Vzorčna trgovina, Primerna cesta 1, 9003 Zgledno' });
+    }), WAITING);
+    expect(locker).toMatchObject({ current_stage: 'ready_for_pickup',
+      pickup_point: 'PS Paketomat (PM900) 9003 Zgledno\nVzorčna trgovina, Primerna cesta 1, 9003 Zgledno' });
+    // A wait elsewhere, or a delivery to the door, names no pickup point.
+    const elsewhere = parsePostaSlovenije(edited('waiting', payload => { payload.result.statuses.at(-1)!.unitType = 0; }), WAITING);
+    expect(elsewhere.pickup_point).toBeUndefined();
     expect(parsePostaSlovenije(fixture('delivered'), DELIVERED).pickup_point).toBeUndefined();
   });
 
@@ -196,7 +200,7 @@ describe('Pošta Slovenije tracking adapter', () => {
     const updated = parsePostaSlovenije(edited('waiting', payload => {
       payload.result.statuses.push(collection('2026-03-12T11:00:00Z'), notice('2026-03-12T11:00:20Z'));
     }), WAITING);
-    expect(updated).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', pickup_point: 'Poskusno',
+    expect(updated).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', pickup_point: 'Poskusno\nPoskusna ulica 3 a, 9004 Poskusno',
       delivered_at: '2026-03-12T11:00:00Z', last_update: '2026-03-12T11:00:00Z',
       last_status_text: 'The item has been picked up. The item was picked up at the post office' });
     expect(updated.events![0]).toMatchObject({ provider_code: 'X', description: 'The status has been updated', stage: 'delivered', stage_source: 'none' });
@@ -231,7 +235,7 @@ describe('Pošta Slovenije tracking adapter', () => {
     expect(unknown).toMatchObject({ status: 'unknown', last_status_text: 'Weighed' });
     expect(unknown.current_stage).toBeUndefined();
     expect(unknown.delivered_at).toBeUndefined();
-    expect(unknown.events![0]).toEqual({ time: '2026-03-04T08:15:20Z', description: 'Weighed', provider_code: 'TEHT', location: 'Primerno' });
+    expect(unknown.events![0]).toEqual({ time: '2026-03-04T08:15:20Z', description: 'Weighed', provider_code: 'TEHT', location: 'Primerno, 9002' });
     // Slovenian wording stands in when the English heading is missing.
     const slovenian = parsePostaSlovenije(edited('delivered', payload => {
       Object.assign(payload.result.statuses.at(-1)!, { codeDescriptionEN: null, codeDetailedDescriptionEN: null });

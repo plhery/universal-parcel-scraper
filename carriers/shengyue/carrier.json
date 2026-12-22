@@ -51,11 +51,10 @@
       "history",
       "location",
       "service_name",
-      "destination_country"
-    ],
-    "discarded": [
+      "destination_country",
       "postcodes"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "delivered_at",

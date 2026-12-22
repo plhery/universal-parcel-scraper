@@ -377,8 +377,11 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
       ?? (rawStatus ? (scanned ? 'in_transit' : 'unknown') : details.length === 0 ? 'pending' : 'unknown'));
   const currentStage = cainiaoActionStage(standingAction) ?? cainiaoStageByStatus()[status];
   const carriers = carrierNames(trackingModule, details);
-  // Cainiao can follow the country with the recipient's town, "France,Town": only the country is read.
-  const destination = text(trackingModule.destCountry).split(',')[0]!.trim().slice(0, 80);
+  // Cainiao can follow the country with the recipient's town, "France,Town".
+  const [destinationName = '', ...town] = text(trackingModule.destCountry).split(',').map((part) => part.trim().slice(0, 80));
+  const destination = destinationName;
+  const receiver = text(trackingModule.receiverName).trim().slice(0, 160);
+  const address = text(trackingModule.receiverAddress).trim().slice(0, 300) || town.filter(Boolean).join(', ');
   const destinationZone = destination ? countryTimeZone(countryCode(destination)) : null;
   const localClocks = destinationZone ? deliveringCarrierClocks([latest, ...details]) : [];
   const rows = details.slice(0, MAX_EVENTS_TO_RETURN).map((event): CarrierEvent => {
@@ -433,6 +436,8 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
     ...(partner ? { delivery_tracking_number: partner } : {}),
     ...(deliverer ? { delivery_carrier: deliverer } : {}),
     ...(destination ? { destination_country_name: destination } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(address ? { receiver_address: address } : {}),
     ...(planned.length ? { planned_events: planned } : {}),
     events,
   };

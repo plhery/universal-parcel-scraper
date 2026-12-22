@@ -55,7 +55,7 @@ describe('Haihehui International tracking lookup', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'hhh', step: 'direct', outcome: 'ok' }));
   });
 
-  it('reads a parcel USPS delivered on its scans’ wall clocks, without USPS’s sentence or postcodes', () => {
+  it('reads a parcel USPS delivered on its scans’ wall clocks, with USPS’s status as the wording and its sentence whole beside it', () => {
     const result = parseHhh(fixture('delivered'), SAMPLE);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered, Front Door/Porch', last_update: null, last_update_local: '2026-02-17T13:04:00',
@@ -64,7 +64,8 @@ describe('Haihehui International tracking lookup', () => {
     expect(result).not.toHaveProperty('delivery_carrier');
     const events = result.events!;
     expect(events).toHaveLength(13);
-    expect(events[0]).toMatchObject({ local_time: '2026-02-17T13:04:00', location: 'BRUNSWICK, GA, US', description: 'Delivered, Front Door/Porch', stage: 'delivered' });
+    expect(events[0]).toMatchObject({ local_time: '2026-02-17T13:04:00', location: 'BRUNSWICK, GA, US', description: 'Delivered, Front Door/Porch', stage: 'delivered',
+      original_description: expect.stringMatching(/^Delivered, Front Door\/Porch -> Your item was delivered .*porch at /) });
     // USPS's label, made after the line's facility dispatched the parcel, moves nothing.
     expect(events.find(({ description }) => description === 'Shipping Label Created, USPS Awaiting Item'))
       .toEqual({ local_time: '2026-02-07T11:10:00', location: 'US', description: 'Shipping Label Created, USPS Awaiting Item' });
@@ -73,8 +74,8 @@ describe('Haihehui International tracking lookup', () => {
     expect(events.at(-2)).toMatchObject({ location: 'SHENZHEN', description: 'Shipment arrived at facility', stage: 'accepted' });
     expect(events.at(-1)).toMatchObject({ local_time: '2026-02-03T21:18:51', description: 'Shipment information received', stage: 'registered' });
     expect(events.every((event) => event.local_time && !event.time && !event.provider_code)).toBe(true);
-    // The merchant's reference, the recipient's ZIP code and USPS's sentence are never read.
-    expect(JSON.stringify(result)).not.toMatch(/XM0000000000|00000|->|porch at/);
+    // The merchant's reference is never read.
+    expect(JSON.stringify(result)).not.toMatch(/XM0000000000/);
   });
 
   it('names USPS or UniUni only for a number its rule claims whole, and keeps a routing barcode’s package identifier', () => {
@@ -105,6 +106,16 @@ describe('Haihehui International tracking lookup', () => {
     expect(() => parseHhh(elsewhere, SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseHhh(changed((r) => { r.data[0]!.server_hawbcode = LATER; }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(parseHhh(changed((r) => { r.data[0]!.server_hawbcode = 'hhh1001984021yq'; }), SAMPLE)).toMatchObject({ current_stage: 'delivered' });
+  });
+
+  it('names who took a delivered parcel, and nobody for one on its way', () => {
+    const signed = (words: string) => parseHhh(changed((r) => {
+      Object.assign(r.data[0]!, { signatory_name: 'SAMPLE RECIPIENT' });
+      Object.assign(r.data[0]!.details[0]!, { track_description: words, track_description_en: words, track_code: '' });
+      r.data[0]!.details.length = 1;
+    }), SAMPLE);
+    expect(signed('Delivered')).toMatchObject({ current_stage: 'delivered', signed_by: 'SAMPLE RECIPIENT' });
+    expect(signed('Out for Delivery')).not.toHaveProperty('signed_by');
   });
 
   it('reads the unknown answer as not found and anything else as a failure, never as not found', async () => {

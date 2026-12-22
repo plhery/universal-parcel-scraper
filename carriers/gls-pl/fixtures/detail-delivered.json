@@ -14,14 +14,14 @@
     "retourFlag": false
   },
   "arrivalTime": { "name": "Delivered on:", "value": "15-Sep-2026 at 10:20 o`clock" },
-  "signature": { "name": "Signature", "value": "Private Recipient" },
+  "signature": { "name": "Signature", "value": "Jane Example" },
   "addresses": [
     {
       "type": "DELIVERY",
       "value": {
-        "name1": "Private Recipient",
-        "street1": "Private Street",
-        "postalArea": { "postalCodeDisplay": "00-000", "city": "Private Town" }
+        "name1": "Jane Example",
+        "street1": "Example Street 1",
+        "postalArea": { "postalCodeDisplay": "00-000", "city": "Example Town" }
       }
     }
   ],
@@ -36,8 +36,8 @@
       "time": "10:20",
       "evtDscr": "The parcel has been delivered.",
       "evtNo": "0.100",
-      "address": { "countryName": "Poland", "city": "Gniezno", "street1": "Private Street" },
-      "recipient": "Private Recipient"
+      "address": { "countryName": "Poland", "city": "Gniezno", "street1": "Example Street 1" },
+      "recipient": "Jane Example"
     },
     {
       "date": "15-Sep-2026",

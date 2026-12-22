@@ -5,8 +5,8 @@
   "alternative_tracking_number": "SYNTHETIC_PRIVATE_REFERENCE",
   "primary_client_name": "Fontylink",
   "carrier_name": "SYNTHETIC_OPERATOR",
-  "customer_municipality": "SYNTHETIC_CITY",
-  "customer_state": "SYNTHETIC_STATE",
+  "customer_municipality": "Example Town",
+  "customer_state": "Example State",
   "phone_carrier": "SYNTHETIC_PHONE",
   "estimated_delivery_date": "2040-01-02",
   "tracking_summary": null,
@@ -27,7 +27,7 @@
       },
       "created_at": "2026-05-01 08:00:00",
       "gmt_offset": "GMT-06:00",
-      "notes": "SYNTHETIC_RECIPIENT SIGNATURE phone@example.invalid",
+      "notes": null,
       "employee": {
         "name": "SYNTHETIC_PERSON"
       },
@@ -53,7 +53,7 @@
       },
       "created_at": "2026-05-02 09:00:00",
       "gmt_offset": "GMT-06:00",
-      "notes": "SYNTHETIC_RECIPIENT SIGNATURE phone@example.invalid",
+      "notes": null,
       "employee": {
         "name": "SYNTHETIC_PERSON"
       },
@@ -79,7 +79,7 @@
       },
       "created_at": "2026-05-03 10:00:00",
       "gmt_offset": "GMT-06:00",
-      "notes": "SYNTHETIC_RECIPIENT SIGNATURE phone@example.invalid",
+      "notes": null,
       "employee": {
         "name": "SYNTHETIC_PERSON"
       },
@@ -105,7 +105,7 @@
       },
       "created_at": "2026-05-03 11:00:00",
       "gmt_offset": "GMT-06:00",
-      "notes": "SYNTHETIC_RECIPIENT SIGNATURE phone@example.invalid",
+      "notes": null,
       "employee": {
         "name": "SYNTHETIC_PERSON"
       },
@@ -131,7 +131,7 @@
       },
       "created_at": "2026-05-03 12:00:00",
       "gmt_offset": "GMT-06:00",
-      "notes": "SYNTHETIC_RECIPIENT SIGNATURE phone@example.invalid",
+      "notes": null,
       "employee": {
         "name": "SYNTHETIC_PERSON"
       },
@@ -157,7 +157,7 @@
       },
       "created_at": "2026-05-03 12:00:00",
       "gmt_offset": "GMT-06:00",
-      "notes": "SYNTHETIC_RECIPIENT SIGNATURE phone@example.invalid",
+      "notes": "Nobody at home, courier 000 000 0000, office@example.invalid",
       "employee": {
         "name": "SYNTHETIC_PERSON"
       },
@@ -183,7 +183,7 @@
       },
       "created_at": "2026-05-03 13:00:00",
       "gmt_offset": "GMT-06:00",
-      "notes": "SYNTHETIC_RECIPIENT SIGNATURE phone@example.invalid",
+      "notes": null,
       "employee": {
         "name": "SYNTHETIC_PERSON"
       },
@@ -209,7 +209,7 @@
       },
       "created_at": "2026-05-03 14:00:00",
       "gmt_offset": "GMT-06:00",
-      "notes": "SYNTHETIC_RECIPIENT SIGNATURE phone@example.invalid",
+      "notes": null,
       "employee": {
         "name": "SYNTHETIC_PERSON"
       },
@@ -235,7 +235,7 @@
       },
       "created_at": "2026-05-04 09:00:00",
       "gmt_offset": "GMT-06:00",
-      "notes": "SYNTHETIC_RECIPIENT SIGNATURE phone@example.invalid",
+      "notes": null,
       "employee": {
         "name": "SYNTHETIC_PERSON"
       },
@@ -261,7 +261,7 @@
       },
       "created_at": "2026-05-04 10:00:00",
       "gmt_offset": "GMT-06:00",
-      "notes": "SYNTHETIC_RECIPIENT SIGNATURE phone@example.invalid",
+      "notes": "Left with Jane Example",
       "employee": {
         "name": "SYNTHETIC_PERSON"
       },

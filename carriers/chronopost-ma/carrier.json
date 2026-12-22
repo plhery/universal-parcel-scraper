@@ -44,11 +44,11 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "destination"
     ],
     "discarded": [
       "origin",
-      "destination",
       "canonical_tracking_number",
       "parcel_count"
     ],

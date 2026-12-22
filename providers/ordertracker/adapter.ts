@@ -100,8 +100,7 @@ function readLines(lines: string[], feed: OrdertrackerFeed): Scan {
       const match = BRACKETED.exec(line);
       return match ? place(match[1] ?? match[2]) : null;
     }
-    // Without the delivery office's postcode before the country ("10001,USA").
-    if (PLACE_LINES.some((pattern) => pattern.test(line))) return place(line.replace(/^\d{3,6}(?:-\d{4})?,\s?/, ''));
+    if (PLACE_LINES.some((pattern) => pattern.test(line))) return place(line);
     // The town alone of a scan that lost its wording, as Pitney Bowes writes an international scan's ("New York City"):
     // a lone line the shared rules do not read and the places know. Beside a wording, such a town names no country
     // and is left out.

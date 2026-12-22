@@ -65,14 +65,14 @@
       "provider_code",
       "pickup_point",
       "weight",
-      "destination_country"
-    ],
-    "discarded": [
+      "destination_country",
       "recipient_name",
       "recipient_address",
+      "postcodes"
+    ],
+    "discarded": [
       "sender_name",
       "sender_address",
-      "postcodes",
       "item_category",
       "delivery_method"
     ],

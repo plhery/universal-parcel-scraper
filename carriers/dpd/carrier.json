@@ -77,12 +77,11 @@
       "pickup_point",
       "weight",
       "delivered_at",
-      "provider_code"
-    ],
-    "discarded": [
+      "provider_code",
       "recipient_name",
       "recipient_address"
     ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [

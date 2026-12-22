@@ -55,7 +55,8 @@
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "pickup_point"
     ],
     "discarded": [
       "eta",
@@ -64,7 +65,6 @@
       "receiver_name",
       "origin",
       "destination",
-      "pickup_point",
       "proof_of_delivery"
     ],
     "unavailable": [

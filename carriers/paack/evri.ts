@@ -29,7 +29,7 @@ export function parsePaackEvriReply(html: string, number: string): CarrierResult
   if (shipment.carrierTracking !== number || evriPartner(shipment.carrierLabel) !== 'paack') {
     throw new SchemaError('Paack', 'Evri International returned a parcel another carrier delivers');
   }
-  return shipment.result;
+  return { ...shipment.result, ...(shipment.destination ? { receiver_address: shipment.destination } : {}) };
 }
 
 export async function trackPaackThroughEvri(

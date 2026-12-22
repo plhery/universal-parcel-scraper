@@ -118,7 +118,7 @@ describe('DayOne HTTP adapter', () => {
     }
   });
 
-  it('takes the summary’s status when no scan has a stage, stages new wording through the shared rules, and drops who took a delivery from its scan', () => {
+  it('takes the summary’s status when no scan has a stage, stages new wording through the shared rules, and names who took a delivery', () => {
     const summary = parseDayone(changed((item) => { item.track_status = 'DD'; item.details = [scan('2026-04-16 07:00:00', 'Sample Status Note', '+10:00')]; }), DELIVERED);
     expect(summary).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map' });
     expect(summary.events![0]).not.toHaveProperty('stage');
@@ -131,7 +131,7 @@ describe('DayOne HTTP adapter', () => {
       item.details = [scan('2026-04-16 08:00:00', 'Delivered, signed by SAMPLE RECIPIENT', '+10:00'), scan('2026-04-16 07:00:00', 'Out for delivery', '+10:00')];
     }), DELIVERED);
     expect(worded.events!.map((event) => [event.description, event.stage, event.stage_source])).toEqual([
-      ['Delivered', 'delivered', 'wording:language'], ['Out for delivery', 'out_for_delivery', 'wording:language']]);
+      ['Delivered, signed by SAMPLE RECIPIENT', 'delivered', 'wording:language'], ['Out for delivery', 'out_for_delivery', 'wording:language']]);
     expect(worded).toMatchObject({ current_stage: 'delivered', current_stage_source: 'wording:language', delivered_at: '2026-04-16T08:00:00+10:00' });
   });
 
@@ -142,7 +142,7 @@ describe('DayOne HTTP adapter', () => {
       item.details = [{ ...scan('2026-04-16 08:00:00', '', '+10:00'), track_description: '已签收', track_location: 'SAMPLE TOWN NSW 2000' },
         { ...scan('2026-04-16 07:00:00', '', '+10:00') }];
     }), DELIVERED);
-    expect(result.events).toEqual([{ time: '2026-04-16T08:00:00+10:00', location: 'SAMPLE TOWN NSW', description: '已签收',
+    expect(result.events).toEqual([{ time: '2026-04-16T08:00:00+10:00', location: 'SAMPLE TOWN NSW, 2000', description: '已签收',
       stage: 'delivered', stage_source: 'wording:language' }]);
     expect(result).toMatchObject({ destination_country: 'AU' });
     expect(result).not.toHaveProperty('delivery_tracking_number');

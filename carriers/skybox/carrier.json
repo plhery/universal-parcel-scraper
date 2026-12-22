@@ -52,7 +52,8 @@
     ],
     "scraped": [
       "history",
-      "location"
+      "location",
+      "recipient_name"
     ],
     "discarded": [
       "progress_rail",
@@ -60,7 +61,6 @@
       "destination",
       "awb_date",
       "recipient_id",
-      "recipient_name",
       "weight",
       "order_contents",
       "tracking_alias"

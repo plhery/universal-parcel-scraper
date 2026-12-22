@@ -48,10 +48,10 @@
     "scraped": [
       "status",
       "history",
-      "provider_code"
+      "provider_code",
+      "recipient_name"
     ],
     "discarded": [
-      "recipient_name",
       "recipient_contact",
       "recipient_id",
       "upstream_reference"

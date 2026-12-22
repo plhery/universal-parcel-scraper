@@ -296,8 +296,27 @@ const PATTERNS: readonly (readonly [RegExp, Stage])[] = [
   [/^arrive at [a-z ]{2,30} transit cent(?:er|re)(?:, [a-z ]{2,30})?$/, 'in_transit'],
 ];
 
+// A state with its ZIP code, as relayed USPS rows name the office: the state stays.
+const STATE_ZIP = /\b([A-Z]{2})[ ,;]+\d{5}(?:-\d{4})?\b/g;
+// British and Canadian postcodes.
+const POSTCODE = /\b(?:[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}|[A-Z]\d[A-Z] ?\d[A-Z]\d)\b/g;
+/** Contact or signature details a relayed post can append, to the end of the row. */
+export const CONTACT = /(?:投递员|快递员|派送员|联系电话|电话[:：]|手机[:：]|签收人[:：]|代收人[:：]|收件人[:：]|signed (?:for )?by\b|signature[:：]|\btel(?:ephone)?[:.：]|\bphone[:：])[\s\S]*$/i;
+
+export function withoutPostcodes(value: string): string {
+  return value.replace(STATE_ZIP, '$1').replace(POSTCODE, '').replace(/\s+/g, ' ').trim();
+}
+
+/** The words a row's stage is read from, before any contact or signature details and without its postcodes. */
+export function dhlinkWording(text: string): string {
+  return withoutPostcodes(text.replace(CONTACT, '')).replace(/[\s,，;；:：(（]+$/, '');
+}
+
+/** The same words of a normalized, lower-case wording; the whole of it when it holds nothing else. */
+const normalizedWords = (wording: string): string => normalizeStatusWording(dhlinkWording(normalizeStatusWording(wording).toUpperCase())) || normalizeStatusWording(wording);
+
 function wordingStage(wording: string): Stage | undefined {
-  const key = normalizeStatusWording(wording);
+  const key = normalizedWords(wording);
   return WORDINGS.get(key) ?? PATTERNS.find(([pattern]) => pattern.test(key))?.[1];
 }
 
@@ -323,7 +342,7 @@ export function dhlinkEnglish(wording: string): string | undefined {
 const USPS_LABEL = /^(?:[^,]{1,60}, [a-z]{2}, )?(?:usps awaiting item, shipping label created|shipping label created, usps awaiting item)(?:$|\s*->|[.,])/;
 
 /** Whether a row is USPS's label notice, which keeps the stage of the scan before it and drops its place. */
-export const dhlinkNotice = (wording: string): boolean => USPS_LABEL.test(normalizeStatusWording(wording));
+export const dhlinkNotice = (wording: string): boolean => USPS_LABEL.test(normalizedWords(wording));
 
 /** The flight DHLink books the parcel on, written before it: no scan, so the adapter drops the row. */
 export const FLIGHT_BOOKED = /^预计配载航班(?:\d{1,2}月\d{1,2}日|时间[:：])/;

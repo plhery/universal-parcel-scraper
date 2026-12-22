@@ -68,8 +68,8 @@ describe('Jieyi Tongda tracking adapter', () => {
     expect(events.find(({ description }) => description === 'יציאה')).toMatchObject({ stage_source: 'carrier_map', written_at: '2026-07-29T18:53:55+08:00' });
     // The warehouse's rows keep their kind codes, and so Beijing's clock, which the page alone does not show.
     expect(events.find(({ provider_code: code }) => code === 'SHIPMENT')).toMatchObject({ time: '2026-07-17T15:31:51+08:00', location: 'SHENZHEN' });
-    expect(JSON.stringify(result)).not.toContain('Synthetic Recipient');
-    expect(JSON.stringify(parseJytdPage(page('page-delivered'), NUMBER, READ_AT))).not.toContain('Synthetic Recipient');
+    expect(result.receiver_name).toBe('Synthetic Recipient');
+    expect(parseJytdPage(page('page-delivered'), NUMBER, READ_AT).receiver_name).toBe('Synthetic Recipient');
   });
 
   it('drops the rows lost to GBK as before when the page cannot be read or does not show the number', async () => {

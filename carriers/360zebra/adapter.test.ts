@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { adapter, normalizeZebraNumber, parseZebraReply, zebraLookup, zebraStage, ZebraTracker, zebraWording } from './adapter.js';
+import { adapter, normalizeZebraNumber, parseZebraReply, zebraLookup, zebraSentence, zebraSigner, zebraStage, ZebraTracker, zebraWording } from './adapter.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const delivered = fixture('delivered.html');
@@ -15,10 +15,10 @@ const reply = (rows: readonly (readonly [string, string])[], number = NUMBER) =>
   + `<p class="state-icon fll"></p><p class="state-txt fll">${text}</p></li>`).join('')}</ul></div></div>`;
 
 describe('360 Zebra replies', () => {
-  it("reads the public sample's rows newest first on their three clocks, without couriers, phones or the last leg's number", () => {
+  it("reads the public sample's rows newest first on their three clocks, with couriers and phones, without courtesies or the last leg's number", () => {
     const result = parseZebraReply(delivered, NUMBER, READ_AT);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', provider_code: '包裹已送达', last_status_text: '包裹已送达',
-      last_update: '2026-01-08T03:15:00Z', delivered_at: '2026-01-08T03:15:00Z',
+      last_update: '2026-01-08T03:15:00Z', delivered_at: '2026-01-08T03:15:00Z', signed_by: '本人',
       destination_country: 'CN', delivery_carrier: 'sf-express', delivery_tracking_number: 'SF6310000000000' });
     expect(result.last_update_local).toBeUndefined();
     const events = result.events!;
@@ -28,9 +28,9 @@ describe('360 Zebra replies', () => {
       { time: '2026-01-08T03:15:00Z', time_zone: 'UTC', time_zone_basis: 'carrier', description: '包裹已送达', provider_code: '包裹已送达',
         stage: 'delivered', stage_source: 'carrier_map' },
       { time: '2026-01-08T10:50:03+08:00', time_zone: 'Asia/Shanghai', time_zone_basis: 'place', local_time: '2026-01-08T10:50:03', location: '肇庆市',
-        description: '您的快件已派送至本人', provider_code: '已派送至本人', stage: 'delivered', stage_source: 'carrier_map' },
+        description: '您的快件已派送至本人，如有疑问请电联快递员【示例甲，电话：00000000000】', provider_code: '已派送至本人', stage: 'delivered', stage_source: 'carrier_map' },
       { time: '2026-01-08T08:11:49+08:00', time_zone: 'Asia/Shanghai', time_zone_basis: 'place', local_time: '2026-01-08T08:11:49', location: '肇庆市',
-        description: '正在派送途中', provider_code: '正在派送途中', stage: 'out_for_delivery', stage_source: 'carrier_map' },
+        description: '快件交给【示例甲，联系电话：00000000000】，正在派送途中', provider_code: '正在派送途中', stage: 'out_for_delivery', stage_source: 'carrier_map' },
     ]);
     expect(events.find((event) => event.description?.startsWith('快件离开【佛山'))).toMatchObject({ description: '快件离开【佛山官窑转运中心】，已在发往【肇庆四会新元大道店】的路上' });
     expect(events.find((event) => event.provider_code === '已收取快件')).toMatchObject({ description: '顺丰速运 已收取快件', stage: 'in_transit' });
@@ -41,10 +41,26 @@ describe('360 Zebra replies', () => {
     expect(events.at(-1)).toEqual({ time: '2025-11-25T16:01:52Z', time_zone: 'UTC', time_zone_basis: 'carrier', location: 'City of Industry, CA',
       description: '收到包裹信息：等待交货至斑马', provider_code: '收到包裹信息', stage: 'registered', stage_source: 'carrier_map' });
     const text = JSON.stringify(result);
-    for (const word of ['示例甲', '电话', '00000000000', '末段单号', '体验', '光伏', '期待']) expect(text).not.toContain(word);
+    for (const word of ['末段单号', '体验', '光伏', '期待', '最大的动力']) expect(text).not.toContain(word);
   });
 
-  it('takes out asides, couriers, phones, a parcel point address, advice and courtesies', () => {
+  it('shows couriers, phones, a parcel point address, who signed and where the parcel was left, less empty advice and courtesies', () => {
+    expect(zebraSentence('您的快件已派送成功（家门口），如有疑问请电联快递员【示例乙，电话：00000000000】。您的体验对于我们至关重要，我们一定用心倾听'))
+      .toBe('您的快件已派送成功（家门口），如有疑问请电联快递员【示例乙，电话：00000000000】');
+    expect(zebraSentence('快件到达 【示例店，地址：示例路1号一楼】')).toBe('快件到达【示例店，地址：示例路1号一楼】');
+    expect(zebraSentence('快件交给示例甲（电话:00000000000），今日将为您派送')).toBe('快件交给示例甲（电话:00000000000），今日将为您派送');
+    expect(zebraSentence('【示例市】日日顺小哥：【示例甲】【13800000000】正在为您派件，感谢您的耐心等待')).toBe('【示例市】日日顺小哥：【示例甲】【13800000000】正在为您派件');
+    expect(zebraSentence('您的快件已由示例甲签收，如有疑问请电联快递员示例乙，电话：13800000000，感谢您使用示例快递'))
+      .toBe('您的快件已由示例甲签收，如有疑问请电联快递员示例乙，电话：13800000000');
+    expect(zebraSentence('已到达示例驿站，取件码1234')).toBe('已到达示例驿站');
+    expect(zebraSigner('您的快件已妥收【本人签收，示例甲】')).toBe('示例甲');
+    expect(zebraSigner('您的快件已由示例丰巢柜签收')).toBe('示例丰巢柜');
+    expect(zebraSigner('您的快件已派送成功（家门口）')).toBeUndefined();
+    const result = parseZebraReply(reply([['2026-12-07 12:00:00', '[示例市]快件交给【示例乙】，联系电话13800000000'], ['2026-12-07 10:00:00', '[示例市]您的快件已由示例甲签收']]), NUMBER, READ_AT);
+    expect(result).toMatchObject({ status: 'delivered', signed_by: '示例甲', last_status_text: '快件交给【示例乙】，联系电话13800000000' });
+  });
+
+  it('stages a row by its words without asides, couriers, phones, a parcel point address, advice and courtesies', () => {
     expect(zebraWording('您的快件已派送成功（家门口），如有疑问请电联快递员【示例乙，电话：00000000000】。您的体验对于我们至关重要，我们一定用心倾听')).toBe('您的快件已派送成功');
     expect(zebraWording('快件到达【示例店】，快件交给【示例乙，联系电话：00000000000】，正在派送途中（如有任何问题可先联系我）')).toBe('快件到达【示例店】，正在派送途中');
     expect(zebraWording('快件到达 【示例店，地址：示例路1号一楼】')).toBe('快件到达【示例店】');

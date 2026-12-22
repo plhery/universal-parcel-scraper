@@ -152,7 +152,7 @@ describe('GLS Switzerland response normalization', () => {
     }
   });
 
-  it('normalizes detailed history and excludes recipient, address, and reference data', () => {
+  it('normalizes detailed history with the recipient, their address and who signed, without the references', () => {
     const result = parseGLSSwitzerlandTrackingResponse(
       detailedFixture(),
       OFFICIAL_TEST_PARCEL_NUMBER,
@@ -163,10 +163,13 @@ describe('GLS Switzerland response normalization', () => {
       last_update: '2026-06-19T10:59:00+02:00',
       expected_delivery: null,
       timezone: 'Europe/Zurich',
+      receiver_name: 'Jane Example',
+      receiver_address: 'Example Street 1\n8000 Example Town',
+      signed_by: 'Jane Example',
     });
     expect(result.events).toEqual([{
       time: '2026-06-19T10:59:00+02:00',
-      location: 'Switzerland Zurich',
+      location: 'Switzerland Zurich, 8000',
       description: 'The parcel has been delivered.',
       stage: 'delivered',
       provider_code: '0.100',
@@ -178,13 +181,16 @@ describe('GLS Switzerland response normalization', () => {
       provider_code: '2.0',
     }]);
     const serialized = JSON.stringify(result);
-    for (const privateValue of [
-      'Private Recipient',
-      'Private Street',
-      'private-order-reference',
-      '+41000000000',
-      '8000',
-    ]) expect(serialized).not.toContain(privateValue);
+    for (const left of ['private-order-reference', '+41000000000']) expect(serialized).not.toContain(left);
+
+    // A signature that only says there is one names nobody, and an address can give less.
+    for (const value of ['true', true, 'Signature', '-', '']) {
+      const unsigned = parseGLSSwitzerlandTrackingResponse({ ...detailedFixture(), signature: { name: 'Signature', value } }, OFFICIAL_TEST_PARCEL_NUMBER);
+      expect(unsigned.signed_by, String(value)).toBeUndefined();
+    }
+    const town = parseGLSSwitzerlandTrackingResponse({ ...detailedFixture(),
+      addresses: [{ type: 'DELIVERY', value: { postalArea: { postalCodeDisplay: '8000', city: 'Example Town' } } }] }, OFFICIAL_TEST_PARCEL_NUMBER);
+    expect(town).toMatchObject({ receiver_name: 'Jane Example', receiver_address: '8000 Example Town' });
   });
 
   it('covers every capability declared in carrier.json', () => {
@@ -209,7 +215,8 @@ describe('GLS Switzerland response normalization', () => {
     // At the shop, the arrival field holds the day the parcel came there; on its way, the day it is expected.
     expect(parseGLSSwitzerlandTrackingResponse(movingFixture('20-Jun-2026'), OFFICIAL_TEST_PARCEL_NUMBER))
       .toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-06-20' });
-    expect(JSON.stringify(waiting)).not.toContain('Private Street');
+    expect(waiting).toMatchObject({ receiver_name: 'Jane Example', receiver_address: 'Example Street 1' });
+    expect(waiting.signed_by).toBeUndefined();
     expect(JSON.stringify(waiting)).not.toMatch(/2760000000|07:00/);
 
     // A driver who could not deliver left the parcel at a ParcelShop. The heading still reads "Not delivered", but the

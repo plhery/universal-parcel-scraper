@@ -40,14 +40,16 @@ a foreign post's failed delivery keeps its Serbian wording, and a delivery back 
 reads as a delivery, so the codes decide; a code the map does not know goes to the shared wording
 rules. A delivery the service flags as a return is the sender's.
 
-A Serbian office comes with its five-digit number, which is its postcode and is dropped; the
-office's name stays and its events are dated on Belgrade's clock. A foreign post's events name its
-country and an office code that can be a postcode; only the country is kept. They come on that
-country's wall clock, so they are dated on its clock when it keeps one and otherwise stay local
-times. A Serbian office of exchange given by its UPU code is placed in Serbia.
+A Serbian office comes with its five-digit number, which is its postcode: the place is the
+office's name, then that postcode, and its events are dated on Belgrade's clock. A foreign post's
+events name its country and an office code; the country is kept, after the code when it is a
+postcode. They come on that country's wall clock, so they are dated on its clock when it keeps one
+and otherwise stay local times. A Serbian office of exchange given by its UPU code is placed in
+Serbia.
 
-The weight is the one taken at acceptance, in grams, kept in kilograms. The signer, the office an
-event sends the item to, cash-on-delivery documents and the service's own ids are not read.
+`signed_by` is the name on the delivery's row, except when the item went back to the sender. The
+weight is the one taken at acceptance, in grams, kept in kilograms. The office an event sends the
+item to, cash-on-delivery documents and the service's own ids are not read.
 
 ## Limitations
 

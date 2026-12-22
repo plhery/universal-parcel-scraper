@@ -135,8 +135,9 @@ first, over HTTP.
   country code.
 - `receiver_address` is the ship-to address, else the delivery address: the street lines, then
   "City, ST 12345" when a state or province is named and "12345 City" otherwise. Once the parcel
-  is delivered, `receivedBy` is `signed_by`. The API also names the destination, which becomes
-  `receiver_name`.
+  is delivered, `receivedBy` is `signed_by`, and where the courier left it (the page's `leftAt`, the
+  API's `deliveryInformation.location`) closes the delivering scan's words: "DELIVERED (Front Door)".
+  The API also names the destination, which becomes `receiver_name`.
 - `weight_kg` and `dimensions_text` come from the API, in the units its reply names.
 - A government agency's release and "A hold on your package has been resolved." move the parcel on
   under the codes that otherwise hold it at customs, and the latter ends what `B5` or `7F` asks.
@@ -170,7 +171,8 @@ first, over HTTP.
   unavailable". The rendered page never stands in for them. Other error codes keep the
   "could not locate" result.
 - The app scan-identity policy updates a scan when UPS adds its location, provided its
-  exact instant, wording and known stage agree. Conflicting locations and distinct
+  exact instant, wording and known stage agree, or when a delivery gains where the parcel was
+  left or a place its postcode. Conflicting locations and distinct
   messages at one instant remain separate. Wording is compared with HTML escapes decoded.
   Two scans with activity codes must share the code rather than the stage, and their town
   rather than their wording: the API leaves out the page's second sentence ("— Your

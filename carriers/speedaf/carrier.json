@@ -78,12 +78,12 @@
       "provider_code",
       "delivered_at",
       "destination_country",
-      "offset_timestamps"
-    ],
-    "discarded": [
+      "offset_timestamps",
       "signatory",
       "driver_name",
-      "contact_details",
+      "contact_details"
+    ],
+    "discarded": [
       "proof_of_delivery",
       "payment_details",
       "parcel_count"

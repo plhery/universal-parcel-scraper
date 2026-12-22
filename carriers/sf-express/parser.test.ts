@@ -204,6 +204,26 @@ describe('SF Express public route parsing', () => {
     expect(parse(value, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
   });
 
+  it('names the locker or the store where the parcel waits or was collected', () => {
+    const LOCKER = 'The shipment has been delivered to HIVE BOXPlease pick up your shipment at 【示例丰巢柜】 with the pickup code.';
+    const STORE = 'The shipment has been handed over to SF CVS (示例便利店). The CVS will contact you for delivery or self-pickup. Please keep the phone available.';
+    const waiting = (opCode: string, remark: string) => {
+      const value = copy(); const shipment = value.result[0]!; shipment.signed = false; shipment.routes.pop();
+      shipment.routes.push({ ...shipment.routes[0]!, scanDateTime: '2026-01-08 10:00:00', opCode, remark });
+      return value;
+    };
+    expect(parse(waiting('125', LOCKER), NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: '示例丰巢柜' });
+    expect(parse(waiting('657', STORE), NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: '示例便利店' });
+    expect(parse(waiting('125', LOCKER.replace('柜】', '柜，Address：示例路1号】')), NUMBER).pickup_point).toBe('示例丰巢柜\n示例路1号');
+    const collected = waiting('125', LOCKER);
+    collected.result[0]!.signed = true;
+    collected.result[0]!.routes.push(copy().result[0]!.routes.at(-1)!);
+    expect(parse(collected, NUMBER)).toMatchObject({ current_stage: 'delivered', pickup_point: '示例丰巢柜' });
+    const back = waiting('125', LOCKER);
+    back.result[0]!.routes.push({ ...back.result[0]!.routes[0]!, scanDateTime: '2026-01-09 10:00:00', opCode: '208', remark: 'Status updated' });
+    expect(parse(back, NUMBER)).not.toHaveProperty('pickup_point');
+  });
+
   it('does not turn warehouse dispatch, redirects, returns or ambiguous codes into delivery', () => {
     expect(sfExpressEventStatus('202', '')).toMatchObject({ status: 'in_transit' });
     expect(sfExpressEventStatus('626', '')).toMatchObject({ status: 'in_transit' });

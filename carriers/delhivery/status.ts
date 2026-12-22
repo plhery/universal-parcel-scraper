@@ -39,15 +39,23 @@ export function classifyDelhiveryStatus(value: string): ClassifiedStatus | undef
   return statuses[value.toUpperCase().replaceAll('_', ' ')];
 }
 
+const gaps = [
+  { wording: 'delivered', note: 'Delivered to the recipient, or to the seller when its scan type or the shipment\'s flow is a return: the stored scan does not keep either.' },
+  { wording: 'pickup', note: 'The bare "PICKUP" status token, before the next scan: it does not say whether the courier is yet to collect the parcel or has collected it.' },
+];
+
+/** A scan's label without the remark that follows it in brackets. */
+const labelOf = (wording: string) => wording.replace(/ \(.*\)$/, '');
+
 /**
- * What the map says about one scan: its wording, as the adapter classifies it. A delivery on the
+ * What the map says about one scan: its label, as the adapter classifies it. A delivery on the
  * return leg reaches the seller, and the stored scan does not keep the leg, so it stays open.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => {
-    const stage = classifyDelhiveryStatus(wording)?.stage;
+    const stage = classifyDelhiveryStatus(labelOf(wording))?.stage;
     return stage === 'delivered' ? undefined : stage;
   },
-  gaps: [{ wording: 'delivered', note: 'Delivered to the recipient, or to the seller when its scan type or the shipment\'s flow is a return: the stored scan does not keep either.' },
-    { wording: 'pickup', note: 'The bare "PICKUP" status token, before the next scan: it does not say whether the courier is yet to collect the parcel or has collected it.' }],
+  gaps,
+  gapNote: (_code, wording) => gaps.find(gap => gap.wording === labelOf(wording))?.note,
 };

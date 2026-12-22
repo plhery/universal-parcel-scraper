@@ -35,9 +35,9 @@ through that service.
   its day in Polish time.
 - Locations are the FedEx branches and hubs that scanned the parcel. The weight is the
   shipment's total.
-- The signature, the proof of delivery, which needs the payer's account number, the sender's
-  reference, the dispatch and delivery branches, the shipping date, the parcel count and linked
-  return shipments are not kept.
+- The name on a delivery scan's `signature` becomes `signed_by`. The proof of delivery, which
+  needs the payer's account number, the sender's reference, the dispatch and delivery branches,
+  the shipping date, the parcel count and linked return shipments are not kept.
 
 ## Limitations
 

@@ -64,14 +64,23 @@ for (const { english, worded } of WORDED.values()) {
   for (const sentence of Object.values(worded)) ENGLISH.set(normalizeStatusWording(sentence), english);
 }
 
+// A delivery's words close with where the parcel was left, as UPS gives it: "DELIVERED (Front Door)".
+export const LEFT_AT = /^(.*\S)( \([^()]+\))$/s;
+
 /** UPS's sentence for a reader of `language` in place of an English one, or the English one when the table has none. */
 export function upsSentence(english: string, language: UpsLanguage | 'en'): string {
-  return (language === 'en' ? undefined : WORDED.get(normalizeStatusWording(english))?.worded[language]) ?? english;
+  if (language === 'en') return english;
+  const [, sentence, note] = LEFT_AT.exec(english) ?? [];
+  const worded = WORDED.get(normalizeStatusWording(english))?.worded[language];
+  const beforeNote = sentence && WORDED.get(normalizeStatusWording(sentence))?.worded[language];
+  return worded ?? (beforeNote ? beforeNote + note! : english);
 }
 
 /** The table's English sentence a sentence of the table words, in any of its languages; undefined for any other. */
 export function upsEnglish(sentence: string): string | undefined {
-  return ENGLISH.get(normalizeStatusWording(sentence));
+  const [, worded, note] = LEFT_AT.exec(sentence) ?? [];
+  const beforeNote = worded && ENGLISH.get(normalizeStatusWording(worded));
+  return ENGLISH.get(normalizeStatusWording(sentence)) ?? (beforeNote ? beforeNote + note! : undefined);
 }
 
 /** A result with its scans and latest status worded for a reader of `language`. */

@@ -58,12 +58,12 @@
       "history",
       "location",
       "provider_code",
-      "signatory"
+      "signatory",
+      "driver_name",
+      "contact_details"
     ],
     "discarded": [
       "recipient_name",
-      "driver_name",
-      "contact_details",
       "proof_of_delivery",
       "coordinates"
     ],

@@ -73,17 +73,16 @@ describe('Runbai tracking adapter', () => {
     }
   });
 
-  it('never reads the recipient: the interface’s consignee fields and the page’s recipient column', () => {
+  it('names the recipient, from the interface’s consignee fields or the page’s recipient column', () => {
     const payload = JSON.parse(fixture('track.json'));
     Object.assign(payload[0].data[0], { consignee_name: 'Recipient Placeholder', consignee_address: 'Rua Placeholder 1', consignee_postcode: '80000-000' });
-    const track = JSON.stringify(parseHualeiTrack(payload, NUMBER, RUNBAIL, READ_AT));
-    expect(track).not.toMatch(/Placeholder|80000/);
+    expect(parseHualeiTrack(payload, NUMBER, RUNBAIL, READ_AT)).toMatchObject({ receiver_name: 'Recipient Placeholder', receiver_address: 'Rua Placeholder 1, 80000-000' });
     const html = fixture('page.html');
     expect(html).toContain('Recipient Placeholder');
     const page = parseHualeiPage(html, NUMBER, RUNBAIL, READ_AT);
-    expect(page).toMatchObject({ current_stage: 'returned', canonical_tracking_number: POSTAL, destination_country: 'BR' });
+    expect(page).toMatchObject({ current_stage: 'returned', canonical_tracking_number: POSTAL, destination_country: 'BR', receiver_name: 'Recipient Placeholder' });
     expect(page.events).toHaveLength(27);
-    expect(JSON.stringify(page)).not.toMatch(/Placeholder|13800000000|<!--/);
+    expect(JSON.stringify(page)).not.toMatch(/13800000000|<!--/);
   });
 
   it('settles the interface’s no-row answer with the page', async () => {

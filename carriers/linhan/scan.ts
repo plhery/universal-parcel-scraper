@@ -27,8 +27,17 @@ function town(value: string): string {
   return TOWN.test(name) && classifyWording(name, 'pending').source === 'none' ? name : '';
 }
 
-/** Scan text without postcodes or phone numbers. */
-function scrub(value: string): string {
+/** A postcode written beside a town: "00000 Sample Town". */
+const besideTown = (value: string): string => (value.match(DIGIT_WORD) ?? []).map((word) => word.trim()).find((word) => POSTCODE_SEGMENT.test(word)) ?? '';
+
+/** A place with its postcode as a part of its own. */
+const placed = (place: string, postcode: string): string => [place, postcode].filter(Boolean).join(', ');
+
+/** A place without its postcode. */
+export const linhanTown = (location: string): string => location.split(/\s*,\s*/).filter((part) => part && !POSTCODE_SEGMENT.test(part)).join(', ');
+
+/** A scan's words without postcodes or phone numbers, which its stage is read from. */
+export function linhanWords(value: string): string {
   return clean(value.replace(PHONE, ' ').replace(POSTCODE_RUN, '$1'), 300).replace(/^[\s,;:]+|[\s,;:]+$/g, '');
 }
 
@@ -49,24 +58,33 @@ export function linhanSignatory(description: string): string {
  * the state comes between them: "Town, State, 00000 Arrive at …". One names
  * the town after its verb: "Arrive Town, at the sorting and distribution
  * center", and the import clearance before it: "Town Import customs
- * clearance". The town, and the state with it, becomes the location and the
- * postcode is dropped; text that does not open with a town stays whole.
+ * clearance". The town, and the state with it, becomes the location, with the
+ * postcode after it; text that does not open with a town stays whole.
  */
 export function linhanScan(content: string): { description: string; location: string } {
   const text = textFromHtml(content, 300);
   const arrive = ARRIVE.exec(text);
   const arrivedAt = arrive ? town(arrive[2]!) : '';
-  if (arrive && arrivedAt) return { description: scrub(`${arrive[1]} ${arrive[3]}`), location: arrivedAt };
+  if (arrive && arrivedAt) return { description: `${arrive[1]} ${arrive[3]}`, location: placed(arrivedAt, besideTown(arrive[2]!)) };
   const clearance = CLEARANCE.exec(text);
   // The destination agent's clearance names no town.
   const port = clearance && !/\b(?:agent|carrier)\b/i.test(clearance[1]!) ? town(clearance[1]!) : '';
-  if (clearance && port) return { description: scrub(clearance[2]!), location: port };
+  if (clearance && port) return { description: clearance[2]!, location: placed(port, besideTown(clearance[1]!)) };
   const [head = '', ...rest] = text.split(/\s*,\s*/);
   const region = rest.length > 1 && POSTCODE_LEAD.test(rest[1]!) ? town(rest[0]!) : '';
   if (region) rest.shift();
-  while (rest.length && POSTCODE_SEGMENT.test(rest[0]!)) rest.shift();
+  let postcode = '';
+  while (rest.length && POSTCODE_SEGMENT.test(rest[0]!)) {
+    const segment = rest.shift()!;
+    postcode ||= segment;
+  }
+  const lead = POSTCODE_LEAD.exec(rest[0] ?? '')?.[0];
+  if (lead) {
+    postcode ||= lead;
+    rest[0] = rest[0]!.slice(lead.length).trim();
+  }
   const place = rest.length ? town(head) : '';
-  const description = place ? scrub(rest.join(', ')) : '';
-  if (place && /\p{L}/u.test(description)) return { description, location: region ? `${place}, ${region}` : place };
-  return { description: scrub(text), location: '' };
+  const description = place ? rest.filter(Boolean).join(', ') : '';
+  if (place && /\p{L}/u.test(linhanWords(description))) return { description, location: placed(region ? `${place}, ${region}` : place, postcode || besideTown(head)) };
+  return { description: text, location: '' };
 }

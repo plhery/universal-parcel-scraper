@@ -88,27 +88,26 @@ describe('SwiftX tracking reply', () => {
     }
   });
 
-  it('reads a delivered parcel newest first on each site\'s own offset, with towns only at SwiftX sites', () => {
+  it('reads a delivered parcel newest first on each site\'s own offset, with each scan\'s town and postcode', () => {
     const result = parseSwiftx(fixture('delivered'), DELIVERED, READ_AT);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-03-12T15:41:07-04:00', delivered_at: '2026-03-12T15:41:07-04:00' });
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage, event.location])).toEqual([
-      ['2026-03-12T15:41:07-04:00', 'DELIVERED', 'delivered', undefined],
-      ['2026-03-12T08:02:19-04:00', 'OUT_FOR_DELIVERY', 'out_for_delivery', 'EASTFIELD, NY'],
-      ['2026-03-11T17:13:52-04:00', 'DELIVERY_FAILED', 'failed_attempt', undefined],
-      ['2026-03-11T07:58:40-04:00', 'OUT_FOR_DELIVERY', 'out_for_delivery', 'EASTFIELD, NY'],
-      ['2026-03-10T23:36:05-04:00', 'WHS_ARRIVAL_SCAN', 'in_transit', 'EASTFIELD, NY'],
-      ['2026-03-10T21:04:33-04:00', 'DESTINATION_HUB_DEPARTURE', 'in_transit', 'HARBOR CITY, NJ'],
-      ['2026-03-10T09:27:48-04:00', 'TRANSFER_ARRIVAL_SCAN', 'in_transit', 'HARBOR CITY, NJ'],
-      ['2026-03-07T02:19:11-08:00', 'ORIGIN_HUB_DEPARTURE', 'in_transit', 'WESTVALE, CA'],
-      ['2026-03-06T22:45:30-08:00', 'PICKUP_ARRIVAL_SCAN', 'in_transit', 'WESTVALE, CA'],
+      ['2026-03-12T15:41:07-04:00', 'DELIVERED', 'delivered', 'SAMPLETOWN, NY, 00001'],
+      ['2026-03-12T08:02:19-04:00', 'OUT_FOR_DELIVERY', 'out_for_delivery', 'EASTFIELD, NY, 00002'],
+      ['2026-03-11T17:13:52-04:00', 'DELIVERY_FAILED', 'failed_attempt', 'SAMPLETOWN, NY, 00001'],
+      ['2026-03-11T07:58:40-04:00', 'OUT_FOR_DELIVERY', 'out_for_delivery', 'EASTFIELD, NY, 00002'],
+      ['2026-03-10T23:36:05-04:00', 'WHS_ARRIVAL_SCAN', 'in_transit', 'EASTFIELD, NY, 00002'],
+      ['2026-03-10T21:04:33-04:00', 'DESTINATION_HUB_DEPARTURE', 'in_transit', 'HARBOR CITY, NJ, 00003'],
+      ['2026-03-10T09:27:48-04:00', 'TRANSFER_ARRIVAL_SCAN', 'in_transit', 'HARBOR CITY, NJ, 00003'],
+      ['2026-03-07T02:19:11-08:00', 'ORIGIN_HUB_DEPARTURE', 'in_transit', 'WESTVALE, CA, 00004'],
+      ['2026-03-06T22:45:30-08:00', 'PICKUP_ARRIVAL_SCAN', 'in_transit', 'WESTVALE, CA, 00004'],
       ['2026-03-05T06:31:58-07:00', 'CREATED', 'registered', undefined],
     ]);
     expect(result.events![2]!.description).toBe('Delivery failed Note: Business was closed during delivery attempt. Please provide alternative delivery instructions.');
-    // The delivery row's place is the recipient's address; it stays out of the scans, as do the sites' postcodes, the help line and the proof of delivery.
+    // The delivery row's place is the recipient's; the help line and the proof of delivery stay out.
     expect(result.receiver_address).toBe('SAMPLETOWN, NY 00001');
-    const rest = { ...result, receiver_address: undefined };
-    expect(JSON.stringify(rest)).not.toMatch(/SAMPLETOWN|0000[1-8]|555|example\.com|For assistance|pod/i);
+    expect(JSON.stringify(result)).not.toMatch(/555|example\.com|For assistance|pod/i);
   });
 
   it('keeps a quoted note without its help line and calls a missing package an exception', () => {
@@ -118,7 +117,7 @@ describe('SwiftX tracking reply', () => {
       receiver_address: 'SAMPLETOWN, CA 00007' });
     expect(result.delivered_at).toBeUndefined();
     // A label a station created carries its town.
-    expect(result.events!.map((event) => event.location)).toEqual([undefined, 'LAKEMONT, CA', 'LAKEMONT, CA']);
+    expect(result.events!.map((event) => event.location)).toEqual(['SAMPLETOWN, CA, 00007', 'LAKEMONT, CA, 00008', 'LAKEMONT, CA, 00008']);
     const missing = fixture('failed-attempt');
     answer(missing).trackingEventList[0]!.description = 'Package Missing';
     expect(parseSwiftx(missing, FAILED, READ_AT)).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Package Missing' });
@@ -128,8 +127,8 @@ describe('SwiftX tracking reply', () => {
     const result = parseSwiftx(fixture('in-transit'), MOVING, READ_AT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-05-03T06:10:44-07:00' });
     expect(result.events!.map((event) => [event.provider_code, event.stage, event.location])).toEqual([
-      ['WHS_ARRIVAL_SCAN', 'in_transit', 'HILLCREST, CA'],
-      ['SORTING_CENTER_INBOUND_SCAN', 'in_transit', 'WESTVALE, CA'],
+      ['WHS_ARRIVAL_SCAN', 'in_transit', 'HILLCREST, CA, 00005'],
+      ['SORTING_CENTER_INBOUND_SCAN', 'in_transit', 'WESTVALE, CA, 00004'],
       ['PICKUP_FAILED', undefined, undefined],
       ['CREATED', 'registered', undefined],
     ]);
@@ -185,7 +184,7 @@ describe('SwiftX tracking reply', () => {
   it('cleans failed-delivery wording as the tracker shows it', () => {
     expect(swiftxWording('Delivery failed \n Note: Gate was locked. For assistance, please contact SwiftX at +1 555-010-0000 or help@example.com'))
       .toBe('Delivery failed Note: Gate was locked.');
-    expect(swiftxWording('Delivery failed, Note: Call +1 555-010-0000')).toBe('Delivery failed, Note: Call');
+    expect(swiftxWording('Delivery failed, Note: Call +1 555-010-0000')).toBe('Delivery failed, Note: Call +1 555-010-0000');
     expect(swiftxWording('"Out for Delivery"')).toBe('Out for Delivery');
   });
 });

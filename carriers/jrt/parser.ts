@@ -109,7 +109,7 @@ export function dateJrtUspsSentences(result: CarrierResult, dates: (event: Carri
 // clock: the copy under the place alone when one comes at that clock, else the one with the code. Where every copy
 // under the place alone came an hour early, as at the delivering post office, a row there with no other copy, such
 // as the delivery, is moved on the hour too.
-const COUNTRY_CODE_TAIL = / [A-Z]{2}$/;
+const COUNTRY_CODE_TAIL = /(?:(?<=\d),)? [A-Z]{2}$/;
 const HOUR = 3_600_000;
 const SKEW = 60_000;
 
@@ -117,9 +117,9 @@ const SKEW = 60_000;
 export function dateJrtUspsCopies(result: CarrierResult): CarrierResult {
   const events = result.events ?? [];
   const places = new Set(events.map((event) => event.location ?? ''));
-  const coded = (event: CarrierEvent) => COUNTRY_CODE_TAIL.test(event.location ?? '') && places.has(event.location!.slice(0, -3));
+  const coded = (event: CarrierEvent) => COUNTRY_CODE_TAIL.test(event.location ?? '') && places.has(event.location!.replace(COUNTRY_CODE_TAIL, ''));
   if (!events.some(coded)) return result;
-  const placeOf = (event: CarrierEvent) => (coded(event) ? event.location!.slice(0, -3) : event.location ?? '');
+  const placeOf = (event: CarrierEvent) => (coded(event) ? event.location!.replace(COUNTRY_CODE_TAIL, '') : event.location ?? '');
   const statusOf = (event: CarrierEvent) => normalizeStatusWording((event.description ?? '').split(' -> ')[0]!);
   const copiedPlaces = new Set(events.filter(coded).map(placeOf));
   const copies = (event: CarrierEvent, lead: number) => (copiedPlaces.has(placeOf(event)) ? events.filter((other) => other !== event

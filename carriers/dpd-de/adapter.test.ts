@@ -30,7 +30,7 @@ function guest(reply: Response) {
 }
 
 describe('DPD Germany guest tracking', () => {
-  it('selects Germany without changing parcel identity and omits recipient data', async () => {
+  it('selects Germany without changing parcel identity', async () => {
     const fetcher = guest(Response.json(fixture));
     const result = await tracking(fetcher).track({ number: NUMBER });
     expect(result).toMatchObject({ status: 'delivered', tracking_url: `https://tracking.dpd.de/status/en_US/parcel/${NUMBER}` });
@@ -38,7 +38,9 @@ describe('DPD Germany guest tracking', () => {
     const url = new URL(String(fetcher.mock.calls[3]![0]));
     expect(url.searchParams.get('businessUnit')).toBe('DPD-DE');
     expect(url.searchParams.get('continueWithoutVerification')).toBe('true');
-    expect(result).not.toHaveProperty('receiver');
+    // Without the postcode the reply names no recipient.
+    expect(result).not.toHaveProperty('receiver_name');
+    expect(result).not.toHaveProperty('receiver_address');
     expect(result.events?.[0]?.time).toBe('2026-07-16T10:12:00+02:00');
   });
 

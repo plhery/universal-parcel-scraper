@@ -135,9 +135,8 @@ const ISSUED = 'The transport document was issued.';
 /**
  * The movements the tracker lists for a parcel on its way, oldest first by
  * their order number. Each names its unit's city and county, and the unit's
- * own name, which the adapter does not read. A reason, such as why a
- * delivery failed, is appended in brackets; a delivery's reason is never
- * read, as it could name who took the parcel.
+ * own name, which the adapter does not read. A detail, such as why a
+ * delivery failed, is appended in brackets.
  */
 function movementsOf(payload: unknown): Scan[] {
   if (isRecord(payload)) {
@@ -158,7 +157,7 @@ function movementsOf(payload: unknown): Scan[] {
     const wording = clean(row.Description, 200);
     if (!wording) throw new SchemaError(PROVIDER, 'Yurtiçi Kargo returned a movement without wording');
     const stage = yurticiScanStage(wording);
-    const reason = stage === 'delivered' ? '' : clean(row.DetailDescription, 160).replace(/[()]/g, '');
+    const reason = clean(row.DetailDescription, 160).replace(/[()]/g, '');
     const description = reason && reason !== wording ? `${wording} (${reason})` : wording;
     const written = writtenDate(row.EventDate);
     const text = clean(row.EventDate, 64);
@@ -175,6 +174,9 @@ function movementsOf(payload: unknown): Scan[] {
   }
   return scans.reverse();
 }
+
+/** A person's name as the details give it. */
+const person = (value: unknown) => { const name = clean(value, 120); return /\p{L}/u.test(name) ? name : ''; };
 
 const cityCounty = (city: unknown, county: unknown) => [clean(city, 60), clean(county, 60)].filter(Boolean).join(' - ');
 
@@ -238,6 +240,9 @@ export function parseYurtici(detail: unknown, movements: unknown, raw: string, s
   // A parcel the recipient collects from the delivery branch.
   const branch = stage === 'delivered' && detail.IsAddressDelivery === false ? clean(detail.DeliveryUnitName, 80) : '';
   const service = clean(detail.ProductName, 80);
+  const receiver = person(detail.Receiver);
+  // A returned parcel was handed back to its sender.
+  const taker = stage === 'delivered' ? person(detail.DeliveredTo) : '';
   const canonical = number.length === 16 ? printed(search.id) : '';
 
   return {
@@ -249,6 +254,8 @@ export function parseYurtici(detail: unknown, movements: unknown, raw: string, s
     last_update_local: newest,
     expected_delivery: expected,
     ...(service ? { service_name: service } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(taker ? { signed_by: taker } : {}),
     ...(branch ? { pickup_point: branch } : {}),
     ...(canonical && canonical !== number ? { canonical_tracking_number: canonical } : {}),
     events: events.slice(0, MAX_EVENTS),

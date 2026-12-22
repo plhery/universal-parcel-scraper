@@ -53,8 +53,9 @@ Portugal. It runs its own tracker on `tracking.dpd.pt`, apart from the `dpd.com`
   or address keep the stage of the scan before them. The expected delivery day row (714) names
   no day: its date and time are when DPD set one, and its comment holds at most a country code.
   It is left out, since as a step it would show a day the parcel was not due.
-- The comment column mixes the receiver's name, delivery windows, depot numbers, country
-  codes, pickup point codes and references. The name the pickup point's own scan gives is
+- The comment column mixes the receiver's name, delivery windows, a failed attempt's reason, depot
+  numbers, country codes, pickup point codes and references. A failed attempt's reason in words, such
+  as `FALTA NR PORTA`, follows the scan's wording in brackets. The name the pickup point's own scan gives is
   kept, as the pickup point of a parcel that waits there or was collected there, and the
   hour the delivery-day message (706) gives the recipient, as the expected delivery window on
   that message's day. It holds while only the van's scans and other messages follow it that

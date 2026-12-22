@@ -72,10 +72,10 @@
       "history",
       "location",
       "eta",
-      "destination_country"
+      "destination_country",
+      "recipient_name"
     ],
     "discarded": [
-      "recipient_name",
       "recipient_address",
       "signature"
     ],

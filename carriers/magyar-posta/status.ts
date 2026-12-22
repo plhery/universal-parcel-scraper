@@ -93,9 +93,12 @@ export function isMagyarPostaSettlement(wording: string): boolean {
   return SETTLEMENT.has(normalizeStatusWording(wording));
 }
 
-/** The stage of a scan's category (`1` to `5`) and wording, if they give one. */
+/** The stage of a scan's category (`1` to `5`) and wording, with or without the note in brackets after it, if they give one. */
 export function magyarPostaStage(code: string | null, wording: string): Stage | undefined {
-  const normalized = normalizeStatusWording(wording);
+  const whole = normalizeStatusWording(wording);
+  const bare = whole.replace(/ \([^()]*\)$/, '');
+  const known = STAGES.has(whole) || !(STAGES.has(bare) || SETTLEMENT.has(bare) || bare === LOCKER_FAILURE);
+  const normalized = known ? whole : bare;
   if (SETTLEMENT.has(normalized) || normalized === LOCKER_FAILURE) return undefined;
   return STAGES.get(normalized) ?? (code && Object.hasOwn(CATEGORIES, code) ? CATEGORIES[code] : undefined);
 }

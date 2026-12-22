@@ -82,15 +82,16 @@ describe('Zhenna Supply Chain tracking lookup', () => {
       provider_code: 'IR', stage: 'registered', stage_source: 'carrier_map' });
   });
 
-  it("never lets the merchant's reference, the signatory or the proof of delivery reach the result", () => {
+  it("names who took a delivered parcel, and never lets the merchant's reference or the proof of delivery reach the result", () => {
     const result = parseZhenna(changed((item) => {
       item.shipper_hawbcode = 'ORDERREF0000000000001';
       item.signatory_name = 'Synthetic Signer';
       item.pod_url = 'https://example.invalid/pod/synthetic.jpg';
       item.details[0]!.track_description_en = 'Delivered, signed by Synthetic Signer';
     }), NUMBER);
-    expect(result.events![0]).toMatchObject({ description: 'Delivered', stage: 'delivered' });
-    expect(JSON.stringify(result)).not.toMatch(/ORDERREF|Synthetic Signer|example\.invalid/i);
+    expect(result).toMatchObject({ current_stage: 'delivered', signed_by: 'Synthetic Signer' });
+    expect(result.events![0]).toMatchObject({ description: 'Delivered, signed by Synthetic Signer', stage: 'delivered' });
+    expect(JSON.stringify(result)).not.toMatch(/ORDERREF|example\.invalid/i);
   });
 
   it('gives a channel number as the delivering network’s, naming no network', () => {

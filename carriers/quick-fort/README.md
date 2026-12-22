@@ -48,10 +48,10 @@ it.
   ([`written.ts`](../../core/result/written.ts)), and the parcel keeps the stage of its last scan.
 - Some rows write a place before, within or after the sentence, with a region or country code and
   a postcode, which can precede the town in the same part: English rows name it after "in" or ", serving". The adapter takes it out of the
-  sentence and keeps its names and codes as the row's place, without the postcode. A place with
+  sentence and keeps its names, codes and postcode as the row's place. A place with
   neither, such as a town and "usa", stays in the sentence, and the map reads the sentence without
-  it. The English delivery row ends with the recipient's street and house number, which the
-  adapter leaves out.
+  it. The English delivery row ends with the recipient's street and house number, which stay in its
+  words and give the delivery address with the row's place.
 
 ## Numbers
 

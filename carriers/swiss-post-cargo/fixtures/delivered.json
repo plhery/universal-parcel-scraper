@@ -4,8 +4,8 @@
     {
       "Identifier": "1234ABC789",
       "Consignee": {
-        "Name": "Private recipient",
-        "Address": "Secret street"
+        "Name": "Jane Example",
+        "Address": "Example Street 1, 0999 Example Town"
       },
       "History": [
         {

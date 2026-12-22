@@ -118,4 +118,12 @@ describe('Huawei Yinxiang tracking lookup', () => {
     expect(huaweiYinxiangStage('Received by Canada Post')).toBeNull();
     expect(statusMap.stage(null, 'delivered')).toBeUndefined();
   });
+
+  it('keeps a courier\'s name and phone in a row\'s words, and reads its stage without them', () => {
+    const result = parseHuaweiYinxiang(fixture('record.xml')
+      .replace('intro="Item out for delivery"', 'intro="Item out for delivery，派送员Jane Example，电话13800000000"'), NUMBER);
+    expect(result.events![1]).toMatchObject({ description: 'Item out for delivery，派送员Jane Example，电话13800000000', stage: 'out_for_delivery' });
+    expect(statusMapAnswer({ carrier: 'huawei-yinxiang', providerCode: null, description: '航班预计 3.4 起飞 Flight estimated departure on Mar.04，联系电话13800000000' }))
+      .toMatchObject({ kind: 'intentional_gap' });
+  });
 });

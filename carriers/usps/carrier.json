@@ -54,10 +54,10 @@
       "status",
       "history",
       "eta",
-      "location"
+      "location",
+      "signatory"
     ],
     "discarded": [
-      "signatory",
       "delivery instructions",
       "tracking plus upsells"
     ],

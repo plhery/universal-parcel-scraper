@@ -48,6 +48,15 @@ function nearestDay(near: string, month: number, day: number): string | null {
     .sort((a, b) => distance(a) - distance(b))[0] ?? null;
 }
 
+/**
+ * The note after a scan's label, a comment, an instruction or who took the parcel, without the
+ * agency's code before it: ": LLAMAR ANTES DE ENTREGAR", "9901 - CERRADO".
+ */
+function noteText(trailing: string): string {
+  const note = trailing.replace(/^[\s:-]+/, '').replace(/^\d{4}(?:-\d{1,3})?\s*-\s*/, '');
+  return /\p{L}{2}/u.test(note) && !/^(?:https?:|data:|n\/a$)/i.test(note) ? note : '';
+}
+
 const AGENCY_CODE = /\s*\(\d{4}(?:-\d{1,3})?\)$/;
 /** An acceptance placed at the agency's web channel: the shipment is booked online, not yet in NACEX's hands. */
 const WEB_CHANNEL = /^\d{4}(?:-\d{1,3})?\s*-\s*WEB$/i;
@@ -101,12 +110,13 @@ export function parseNacex(html: string, raw: string): CarrierResult {
     throw new SchemaError('NACEX', 'NACEX returned a different or incomplete shipment');
   }
   const metadata = $('#capa_detalle_no_loginado .fuente_label');
-  for (const [label, expected] of [['Agencia origen', agency], ['Nº Albarán', albaran]]) {
-    const values = metadata.filter((_, node) => clean($(node).text(), 40) === label).map((_, node) => {
-      const parent = $(node).parent().clone();
-      parent.children().remove();
-      return clean(parent.text(), 40);
-    }).get();
+  const detail = (label: string, limit: number) => metadata.filter((_, node) => clean($(node).text(), 40) === label).map((_, node) => {
+    const parent = $(node).parent().clone();
+    parent.children().remove();
+    return clean(parent.text(), limit);
+  }).get();
+  for (const [label, expected] of [['Agencia origen', agency], ['Nº Albarán', albaran]] as const) {
+    const values = detail(label, 40);
     if (!values.length || values.length > 2 || values.some(value => value !== expected)) {
       throw new SchemaError('NACEX', 'NACEX returned a different or ambiguous shipment detail');
     }
@@ -126,7 +136,7 @@ export function parseNacex(html: string, raw: string): CarrierResult {
   const rows = history.find('tr');
   if (!rows.length) throw new IndeterminateError('NACEX', 'NACEX returned empty shipment history');
   if (rows.length > 500) throw new SchemaError('NACEX', 'NACEX returned too many scans');
-  const scans: { event: CarrierEvent; mapped?: ClassifiedStatus; notice: boolean }[] = [];
+  const scans: { event: CarrierEvent; mapped?: ClassifiedStatus; notice: boolean; note: string }[] = [];
   let dayText = '';
   let day: string | null = null;
   for (const row of rows.toArray()) {
@@ -143,9 +153,9 @@ export function parseNacex(html: string, raw: string): CarrierResult {
     // A row whose cell holds no text at all, an empty `<b></b>`, can stand between two scans: it records nothing.
     if (!clean(cell.text(), 300)) continue;
     const labels = cell.children('b, font.fuente_titulo_green');
-    // Comments, signatures and contact instructions follow this label as
-    // separate text nodes. A parenthetical agency or pickup point is routing
-    // detail, not code.
+    // Comments, the person who took the parcel and contact instructions follow
+    // this label as separate text nodes. A parenthetical agency or pickup point
+    // is routing detail, not code.
     const label = clean(labels.text(), 160).replace(AGENCY_CODE, '');
     if (labels.length !== 1 || !/^[\p{L}][\p{L}\s.,-]{1,119}$/u.test(label)) {
       throw new SchemaError('NACEX', 'NACEX returned an invalid scan label');
@@ -153,10 +163,12 @@ export function parseNacex(html: string, raw: string): CarrierResult {
     const trailing = clean(cell.contents().filter((_, node) => node.nodeType === 3).map((_, node) => $(node).text()).get().join(' '), 300);
     const booked = classifyNacexStatus(label)?.stage === 'accepted' && WEB_CHANNEL.test(trailing);
     const mapped = booked ? BOOKED : classifyNacexStatus(label);
-    // The same trailing column holds a recipient after delivery. Only the
-    // observed depot/locality shape of a movement scan is a location.
+    // The same trailing column holds who took the parcel after delivery, and an incident's note. Only the
+    // observed depot/locality shape of a movement scan is a location. A notice names the agency's town.
     const locality = !booked && isNacexMovement(label) && /^\d{4}(?:-\d{1,3})?\s*-\s*([\p{L}][\p{L}\s.()-]{1,99})$/u.exec(trailing)?.[1];
-    scans.push({ mapped, notice: isNacexNotice(label), event: { description: mapped?.status === 'delivered' ? 'Delivered' : label,
+    const note = isNacexMovement(label) || classifyNacexStatus(label)?.stage === 'registered' ? '' : noteText(trailing);
+    const description = mapped?.status === 'delivered' ? 'Delivered' : note ? `${label} (${note})` : label;
+    scans.push({ mapped, notice: isNacexNotice(label), note, event: { description,
       provider_status: label, ...(day ? { local_time: day } : dayText ? { provider_time_text: dayText } : {}),
       ...(locality ? { location: nacexPlace(locality) } : {}) } });
   }
@@ -195,8 +207,10 @@ export function parseNacex(html: string, raw: string): CarrierResult {
   }
   const estimate = block && !block.delivered && newestDay && current?.stage !== 'exception'
     ? nearestDay(newestDay, block.month, block.day) : null;
+  // Who took the parcel, written after the delivery's label, else in the signature field of the detail.
+  const signer = mapped?.status === 'delivered' ? latestPhysical?.note || noteText(detail('Firma/sello', 160)[0] ?? '') : '';
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
-    last_status_text: mapped?.status === 'delivered' ? 'Delivered' : shown,
+    last_status_text: shown === events[0]!.provider_status ? events[0]!.description : mapped?.status === 'delivered' ? 'Delivered' : shown,
     last_update: null, ...(events[0]!.local_time ? { last_update_local: events[0]!.local_time } : {}),
-    ...(estimate && estimate >= newestDay! ? { expected_delivery: estimate } : {}), events: events.slice(0, 100) };
+    ...(estimate && estimate >= newestDay! ? { expected_delivery: estimate } : {}), ...(signer ? { signed_by: signer } : {}), events: events.slice(0, 100) };
 }

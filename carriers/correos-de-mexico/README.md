@@ -51,8 +51,9 @@ Foreign posts' events use the same names, so an arrival abroad is worded as an a
 The map reads these names; the shared wording rules read most of them as no milestone. Wording the
 map does not know goes to the shared rules. After "Pieza devuelta", the item goes back to its
 sender, so its later counter wait and delivery are its return. The pickup point is the office
-whose counter the item waits at, while it waits there or once it was collected there. Who received
-the item, the query time and the page's notices are not read.
+whose counter the item waits at, while it waits there or once it was collected there. The page's
+"Recibió" field, who received a delivered item, is the signatory. The query time and the page's
+notices are not read.
 
 ## Limitations
 

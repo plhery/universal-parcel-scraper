@@ -6,15 +6,16 @@
  * reference it does not hold gets HTTP 200 with an empty body.
  *
  * The page lists the events Jetpak reported, or the proof of delivery, with the event's name, its
- * transfer point and the time it was reported. Only those are read, with the status and the latest
- * planned delivery time: the booking's addresses, contacts and proof-of-delivery images are left in
- * the reply.
+ * transfer point and the time it was reported. Those are read, with the status, the latest planned
+ * delivery time and the recipient's name and address: the sender, the door codes, the customer
+ * reference and the proof-of-delivery images are left in the reply.
  */
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 
@@ -58,6 +59,17 @@ function readClock(value: unknown): Clock | null {
     result.instant = new Date(`${result.day}T${clock}${offset}`).toISOString();
   }
   return result;
+}
+
+/** Who the booking is delivered to: the name, the street with its number, the postcode and the town. The door code is not read. */
+function recipientOf(value: unknown): Pick<CarrierResult, 'receiver_name' | 'receiver_address' | 'destination_country'> {
+  if (!isRecord(value)) return {};
+  const name = text(value.name, 120);
+  const address = [[text(value.streetAddress, 120), text(value.streetNumber, 20)], [text(value.postcode, 20), text(value.city, 80)]]
+    .map(parts => parts.filter(Boolean).join(' ')).filter(Boolean).join('\n');
+  const country = countryCode(text(value.country, 40));
+  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}),
+    ...(country ? { destination_country: country } : {}) };
 }
 
 /** The booking for one reference: the events Jetpak reported, newest first, staged by their names. */
@@ -116,6 +128,7 @@ export function parseJetpakReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: due ? due.instant ?? `${due.day} ${due.clock.slice(0, 5)}` : null,
+    ...recipientOf(booking.deliveryAddress),
     events,
   };
 }

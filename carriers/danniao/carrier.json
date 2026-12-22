@@ -49,7 +49,10 @@
       "status",
       "history",
       "location",
-      "scan_times"
+      "scan_times",
+      "contact_details",
+      "signatory",
+      "pickup_point"
     ],
     "discarded": [],
     "unavailable": []

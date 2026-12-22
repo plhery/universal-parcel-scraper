@@ -45,7 +45,7 @@ describe('Kun Express tracking adapter', () => {
     expect(adapter(environment(fetcher))).toMatchObject({ id: 'kun-express', recordsSteps: true, steps: ['direct', 'retry'] });
   });
 
-  it('reads its own rows on Beijing time and the USPS rows it copies as wall clocks, each once, without the parties', () => {
+  it('reads its own rows on Beijing time and the USPS rows it copies as wall clocks, each once, without the sender', () => {
     const result = parseKunExpressTrack(fixture('track'), NUMBER, READ_AT)!;
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered, In/At Mailbox',
@@ -53,11 +53,11 @@ describe('Kun Express tracking adapter', () => {
     });
     expect(result.events!.map(({ time, local_time, description, location, provider_code, stage, stage_source }) =>
       [time ?? local_time, description, location, provider_code, stage, stage_source])).toEqual([
-      ['2026-03-10T11:55:00', 'Delivered, In/At Mailbox', 'SAMPLETOWN, NY', undefined, 'delivered', 'carrier_map'],
-      ['2026-03-10T08:30:00', 'Out for Delivery', 'SAMPLETOWN, NY', undefined, 'out_for_delivery', 'carrier_map'],
+      ['2026-03-10T11:55:00', 'Delivered, In/At Mailbox', 'SAMPLETOWN, NY, 00001', undefined, 'delivered', 'carrier_map'],
+      ['2026-03-10T08:30:00', 'Out for Delivery', 'SAMPLETOWN, NY, 00001', undefined, 'out_for_delivery', 'carrier_map'],
       ['2026-03-09', 'In Transit to Next Facility', undefined, undefined, 'in_transit', 'carrier_map'],
       ['2026-03-08T21:07:00', 'Arrived at USPS Regional Facility', 'EXAMPLE NY DISTRIBUTION CENTER', undefined, 'in_transit', 'wording:language'],
-      ['2026-03-07T09:04:00', 'Accepted at USPS Origin Facility', 'SAMPLE CITY, CA', undefined, 'in_transit', 'wording:language'],
+      ['2026-03-07T09:04:00', 'Accepted at USPS Origin Facility', 'SAMPLE CITY, CA, 00002', undefined, 'in_transit', 'wording:language'],
       ['2026-03-07T02:24:00', 'custom clearance completed', 'US', undefined, 'in_transit', 'carrier_map'],
       ['2026-03-06T05:06:55+08:00', 'arrived at airport of destination', 'LAX', undefined, 'in_transit', 'carrier_map'],
       ['2026-03-05T15:16:01+08:00', 'departed from airport of origin', 'PVG', undefined, 'in_transit', 'carrier_map'],
@@ -70,7 +70,7 @@ describe('Kun Express tracking adapter', () => {
     expect(result.events!.filter((event) => event.time).every((event) => event.stage_source === 'carrier_map')).toBe(true);
     expect(result.canonical_tracking_number ?? result.delivery_tracking_number ?? result.delivery_carrier).toBeUndefined();
     const text = JSON.stringify(result);
-    for (const value of ['Synthetic Recipient', 'Synthetic Shop', 'Example Street', '00001', '00002', '->', 'Your item', 'OK.', 'On the Way']) {
+    for (const value of ['Synthetic Shop', '->', 'Your item', 'OK.', 'On the Way']) {
       expect(text, value).not.toContain(value);
     }
   });
@@ -115,11 +115,11 @@ describe('Kun Express tracking adapter', () => {
     ]);
   });
 
-  it('cuts the place a copied row leads with, USPS’s explanation and the ZIP code', () => {
+  it('cuts the place a copied row leads with and USPS’s explanation', () => {
     expect(splitKunExpressRow('SAMPLETOWN, NY 00001, Out for Delivery', 'SAMPLETOWN,NY 00001'))
-      .toEqual({ content: 'Out for Delivery', location: 'SAMPLETOWN, NY' });
+      .toEqual({ content: 'Out for Delivery', location: 'SAMPLETOWN, NY 00001' });
     expect(splitKunExpressRow('SAMPLETOWN,NY 00001-0001, Delivered -> Your item was delivered in SAMPLETOWN, NY 00001-0001.', 'SAMPLETOWN, NY 00001-0001'))
-      .toEqual({ content: 'Delivered', location: 'SAMPLETOWN, NY' });
+      .toEqual({ content: 'Delivered', location: 'SAMPLETOWN, NY 00001-0001' });
     // A wording that does not lead with the row's place stays whole.
     expect(splitKunExpressRow('In Transit to Next Facility, Arriving On Time ->', 'US'))
       .toEqual({ content: 'In Transit to Next Facility, Arriving On Time', location: 'US' });
@@ -129,7 +129,7 @@ describe('Kun Express tracking adapter', () => {
     // A row copied without USPS's status reads as its explanation, with its place or without.
     const explanation = 'Your item could not be delivered or returned to sender. As of 9:00 am on March 9, 2026, it is being forwarded to the USPS Mail Recovery Center where it will be processed. Please initiate a missing mail search on your item.';
     expect(splitKunExpressRow(`, -> ${explanation}`, 'US')).toEqual({ content: explanation, location: 'US' });
-    expect(splitKunExpressRow(`SAMPLETOWN, NY 00001, -> ${explanation}`, 'SAMPLETOWN, NY 00001')).toEqual({ content: explanation, location: 'SAMPLETOWN, NY' });
+    expect(splitKunExpressRow(`SAMPLETOWN, NY 00001, -> ${explanation}`, 'SAMPLETOWN, NY 00001')).toEqual({ content: explanation, location: 'SAMPLETOWN, NY 00001' });
   });
 
   it('reads USPS’s explanation of a row copied without its status, the item sent to the Mail Recovery Center, as an exception', () => {

@@ -61,13 +61,13 @@
       "offset_timestamps",
       "delivered_at",
       "destination_country",
-      "event_details"
+      "event_details",
+      "recipient_address",
+      "postcodes"
     ],
     "discarded": [
       "origin_country",
-      "sender_address",
-      "recipient_address",
-      "postcodes"
+      "sender_address"
     ],
     "unavailable": [
       "eta",

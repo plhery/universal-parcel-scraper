@@ -53,10 +53,10 @@
       "history",
       "location",
       "pickup_point",
-      "delivered_at"
+      "delivered_at",
+      "signatory"
     ],
     "discarded": [
-      "signatory",
       "query_time",
       "notices"
     ],

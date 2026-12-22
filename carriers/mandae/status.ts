@@ -75,8 +75,8 @@ export function mandaeStage(wording: string): ClassifiedWording | null {
   return worded.source === 'none' ? null : worded;
 }
 
-/** The title sets a scan's stage; the order state reaches the result, never a scan. */
+/** The title sets a scan's stage, without the partner's words in brackets; the order state reaches the result, never a scan. */
 export const statusMap: CarrierStatusMap = {
-  stage: (_code, wording) => mandaeEventStage(wording),
+  stage: (_code, wording) => mandaeEventStage(wording) ?? mandaeEventStage(wording.replace(/ \(.*\)$/, '')),
   gaps: [],
 };

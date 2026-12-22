@@ -85,16 +85,16 @@ describe('Pakistan Post tracking adapter', () => {
     expect(new URL(String(fetcher.mock.calls[0]![0])).searchParams.get('ArticleIDz')).toBe(INBOUND);
   });
 
-  it('reads a domestic item without its bags, the person who took it, free-text reasons or phone numbers', () => {
+  it('reads a domestic item with who took it and why a delivery failed, without its bags', () => {
     const result = parsePakistanPost(page('domestic'), DOMESTIC);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered at delivery office Sample Village PO',
-      last_update_local: '2026-07-04T12:00:00' });
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered at delivery office Sample Village PO to A SAMPLE PERSON 03000000000',
+      signed_by: 'A SAMPLE PERSON',      last_update_local: '2026-07-04T12:00:00' });
     expect(result.events!.map(event => [event.local_time, event.location, event.description, event.stage])).toEqual([
-      ['2026-07-04T12:00:00', 'Sample Village PO', 'Delivered at delivery office Sample Village PO', 'delivered'],
+      ['2026-07-04T12:00:00', 'Sample Village PO', 'Delivered at delivery office Sample Village PO to A SAMPLE PERSON 03000000000', 'delivered'],
       ['2026-07-04T10:20:00', 'Sample Village PO', 'Sent out for delivery', 'out_for_delivery'],
-      ['2026-07-03T14:15:00', 'Sample Village PO', 'Undelivered', 'failed_attempt'],
+      ['2026-07-03T14:15:00', 'Sample Village PO', 'Undelivered: A SAMPLE NEIGHBOUR 0300 0000000 asked to call', 'failed_attempt'],
       ['2026-07-03T10:30:00', 'Sample Village PO', 'Sent out for delivery', 'out_for_delivery'],
-      ['2026-07-03T09:02:00', 'Sample Town GPO', 'Missent', 'in_transit'],
+      ['2026-07-03T09:02:00', 'Sample Town GPO', 'Missent: sent on to Sample Village PO', 'in_transit'],
       ['2026-07-02T16:41:00', 'Sample Town GPO', 'Undelivered: Deposit', 'failed_attempt'],
       ['2026-07-02T10:16:00', 'Sample Town GPO', 'Sent out for delivery', 'out_for_delivery'],
       ['2026-07-02T06:10:00', 'Sample Town', 'Dispatch from DMO Sample Town to delivery office Sample Town GPO', 'in_transit'],
@@ -106,29 +106,36 @@ describe('Pakistan Post tracking adapter', () => {
     // A domestic summary names offices, not a destination country.
     expect(result).not.toHaveProperty('destination_country');
     expect(result).not.toHaveProperty('destination_country_name');
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE PERSON|SAMPLE NEIGHBOUR|BagID|BAG0|0300|ADDRESSEE/i);
+    expect(JSON.stringify(result)).not.toMatch(/BagID|BAG0/i);
   });
 
-  it('takes bags, people, free-text reasons and phone numbers out of the wording', () => {
-    expect(pakistanPostWording('Delivered to A SAMPLE PERSON')).toBe('Delivered');
-    expect(pakistanPostWording('Delivered at delivery office Sample PO to ADDRESSEE')).toBe('Delivered at delivery office Sample PO');
+  it('takes bags out of the wording and writes a reason after a plain label', () => {
+    expect(pakistanPostWording('Delivered to A SAMPLE PERSON')).toBe('Delivered to A SAMPLE PERSON');
     expect(pakistanPostWording('Dispatch from DMO Sample to delivery office Sample PO (BagID:BAG00000000)'))
       .toBe('Dispatch from DMO Sample to delivery office Sample PO');
     expect(pakistanPostWording('Undelivered reason : Address not found')).toBe('Undelivered: Address not found');
-    expect(pakistanPostWording('Undelivered reason : A SAMPLE PERSON asked to call')).toBe('Undelivered');
+    expect(pakistanPostWording('Undelivered reason : A SAMPLE PERSON asked to call')).toBe('Undelivered: A SAMPLE PERSON asked to call');
     expect(pakistanPostWording('Return to sender reason : Refused To Received')).toBe('Return to sender: Refused To Received');
-    expect(pakistanPostWording('Return to sender reason : sample note')).toBe('Return to sender');
+    expect(pakistanPostWording('Return to sender reason : sample note')).toBe('Return to sender: sample note');
     expect(pakistanPostWording('MissSent : Miss Sent')).toBe('Missent');
-    expect(pakistanPostWording('MissSent : sent on to A SAMPLE PERSON')).toBe('Missent');
-    expect(pakistanPostWording('Sample note, call +92 300 0000000')).toBe('Sample note, call');
+    expect(pakistanPostWording('Undelivered reason : ')).toBe('Undelivered');
+    expect(pakistanPostWording('Sample note, call +92 300 0000000')).toBe('Sample note, call +92 300 0000000');
   });
 
   it('reads only a cash-on-delivery item\'s own history, not the money order back to its sender', () => {
     const result = parsePakistanPost(page('cod'), COD);
-    expect(result).toMatchObject({ status: 'delivered', last_status_text: 'Delivered', last_update_local: '2026-08-03T13:52:00' });
-    expect(result.events!.map(event => event.description)).toEqual(['Delivered', 'Sent out for delivery',
+    expect(result).toMatchObject({ status: 'delivered', last_status_text: 'Delivered to A SAMPLE PERSON', signed_by: 'A SAMPLE PERSON',
+      last_update_local: '2026-08-03T13:52:00' });
+    expect(result.events!.map(event => event.description)).toEqual(['Delivered to A SAMPLE PERSON', 'Sent out for delivery',
       'Dispatch from DMO Sample Town to delivery office Sample Town GPO', 'Received at Sample Town DMO']);
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE PERSON|SAMPLE SENDER|UMO00000001/);
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE SENDER|UMO00000001/);
+  });
+
+  it('names whoever a delivery says took the item, by relation too, and nobody when it says nothing', () => {
+    const taker = (wording: string) => parsePakistanPost(withRows(day('July 01, 2026') + scan('12:10 PM', 'Sample City GPO', wording)), DOMESTIC).signed_by;
+    expect(taker('Delivered to Addresse A SAMPLE PERSON')).toBe('A SAMPLE PERSON');
+    expect(taker('Delivered at delivery office Sample PO to ADDRESSEE')).toBe('ADDRESSEE');
+    expect(taker('Delivered at delivery office Sample PO')).toBeUndefined();
   });
 
   it('gives the destination as a country code, its name when it has none, and nothing for a placeholder', () => {

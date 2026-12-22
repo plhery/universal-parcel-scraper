@@ -127,22 +127,22 @@ describe('Kuehne+Nagel tracking adapter', () => {
       stops[2]!.locationMilestones[1]!.exception = { label: 'routing.road-exception.name.delivery-attempt-failed',
         statusDate: clock('2026-03-12', '11:05:00', '+01:00'), explanation: 'Synthetic note' };
     });
-    expect(failed).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'Delivery attempt failed',
+    expect(failed).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'Delivery attempt failed (Synthetic note)',
       last_update: '2026-03-12T11:05:00+01:00', delivered_at: null });
-    expect(failed.events![0]).toEqual({ time: '2026-03-12T11:05:00+01:00', description: 'Delivery attempt failed',
+    expect(failed.events![0]).toEqual({ time: '2026-03-12T11:05:00+01:00', description: 'Delivery attempt failed (Synthetic note)',
       provider_code: 'road-exception.name.delivery-attempt-failed', location: 'Exempleville, FR', stage: 'failed_attempt', stage_source: 'carrier_map' });
-    expect(JSON.stringify(failed)).not.toContain('Synthetic note');
     // Without a date of its own, the exception takes its milestone's; a delivery with discrepancies is a delivery.
     const discrepancies = delivered((stops) => {
       stops[3]!.locationMilestones[0]!.exception = { label: 'routing.road-exception.name.delivery-with-discrepancies' };
     });
     expect(discrepancies).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-03-12T09:40:00+01:00' });
     expect(rows(discrepancies)[1]).toEqual(['2026-03-12T09:40:00+01:00', 'road-exception.name.delivery-with-discrepancies', 'delivered', 'Villefictive, FR']);
-    // A label the messages do not hold is kept, worded from its code and without a stage.
+    // A label the messages do not hold is kept, worded from its code and without a stage, which its explanation does not set.
     const unknown = delivered((stops) => {
-      stops[2]!.locationMilestones[1]!.exception = { label: 'routing.road-exception.name.synthetic-hold', statusDate: clock('2026-03-12', '12:00:00', '+01:00') };
+      stops[2]!.locationMilestones[1]!.exception = { label: 'routing.road-exception.name.synthetic-hold', explanation: 'Delivered next door', statusDate: clock('2026-03-12', '12:00:00', '+01:00') };
     });
     expect(unknown.events![0]).toEqual({ time: '2026-03-12T12:00:00+01:00', description: 'Road exception synthetic hold',
+      original_description: 'Road exception synthetic hold (Delivered next door)',
       provider_code: 'road-exception.name.synthetic-hold', location: 'Exempleville, FR' });
     expect(unknown).toMatchObject({ current_stage: 'delivered', last_status_text: 'Proof of delivery available' });
   });
@@ -183,7 +183,7 @@ describe('Kuehne+Nagel tracking adapter', () => {
     expect(notice.current_stage).toBeUndefined();
   });
 
-  it('keeps a stop’s town only without digits and its country, the consignee’s as written, and a date without a clock as a local date', () => {
+  it('keeps a stop’s town with its postcode and country but no street, the consignee’s as written, and a date without a clock as a local date', () => {
     const result = delivered((stops) => {
       stops[3]!.location.freeTextLocation = '12 Rue Fictive';
       stops[1]!.location = { locationCode: 'DEBSF', countryCode: 'DE', countryName: 'Germany', freeTextLocation: 'Beispielfeld Hbf' };
@@ -194,6 +194,11 @@ describe('Kuehne+Nagel tracking adapter', () => {
     expect(rows(result)).toContainEqual(['2026-03-10', 'departure.vehicle-arrived.road', 'in_transit', 'Beispielfeld Hbf, DE']);
     expect(result.receiver_address).toBe('12 Rue Fictive');
     expect(JSON.stringify(result.events)).not.toContain('Rue Fictive');
+    for (const [written, place] of [['00000 Villefictive', 'Villefictive, 00000, FR'], ['Villefictive 00000', 'Villefictive, 00000, FR'],
+      ['ZZ9 9ZZ Villefictive', 'Villefictive, ZZ9 9ZZ, FR'], ['Villefictive 0000 AB', 'Villefictive, 0000 AB, FR'], ['1 Rue Fictive 00000', 'France']]) {
+      const stop = delivered((stops) => { stops[3]!.location.freeTextLocation = written!; });
+      expect(stop.events!.find(event => event.provider_code === 'destination.cargo-delivered.road')?.location, written).toBe(place);
+    }
   });
 
   it('rejects malformed routes and notices', () => {

@@ -42,7 +42,7 @@ describe('Yilong Logistics tracking adapter', () => {
     expect(adapter(environment(fetcher))).toMatchObject({ id: 'yilong-logistics', recordsSteps: true, steps: ['direct', 'retry'] });
   });
 
-  it('reads its warehouse, customs and airline rows on Beijing time, without the parties', () => {
+  it('reads its warehouse, customs and airline rows on Beijing time, and the recipient, without the shipper', () => {
     const result = parseYilongTrack(fixture('track'), NUMBER, READ_AT)!;
     expect(result).toMatchObject({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: 'Package handed over to airline',
@@ -57,8 +57,9 @@ describe('Yilong Logistics tracking adapter', () => {
         stage: 'accepted', stage_source: 'carrier_map', written_at: '2026-03-03T05:00:18+08:00' },
     ]);
     expect(result.canonical_tracking_number ?? result.delivery_tracking_number).toBeUndefined();
+    expect(result).toMatchObject({ receiver_name: 'Synthetic Recipient', receiver_address: '1 Example Street, 0000' });
     const text = JSON.stringify(result);
-    for (const value of ['Synthetic Recipient', 'Synthetic Shop', 'YL-TEST-001', 'YLTEST0000000000001']) expect(text, value).not.toContain(value);
+    for (const value of ['Synthetic Shop', 'YL-TEST-001', 'YLTEST0000000000001']) expect(text, value).not.toContain(value);
   });
 
   it('drops the words the tracker prints for no place, and those rows stored with them are taken over', () => {

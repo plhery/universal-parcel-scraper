@@ -12,7 +12,7 @@ const CHINESE_HALF = /^[^；;]*\p{Script=Han}[^；;]*[；;]\s*(?=\S)/u;
 
 /**
  * A row's English half when the forwarder words it in Chinese and English; a row copied from
- * USPS is cut as Kun Express cuts its copies, without the place's ZIP code.
+ * USPS is cut as Kun Express cuts its copies.
  */
 export function splitShilianxinRow(content: string, location: string): { content: string; location: string } {
   const english = content.replace(CHINESE_HALF, '');

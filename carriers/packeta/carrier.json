@@ -61,11 +61,11 @@
       "sender_name",
       "pickup_point",
       "pickup_deadline",
-      "delivered_at"
+      "delivered_at",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
-      "recipient_name",
-      "recipient_address",
       "signature"
     ],
     "unavailable": [

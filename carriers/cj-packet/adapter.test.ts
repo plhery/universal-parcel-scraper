@@ -6,7 +6,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, CJ_PACKET_API, CjPacketTracker } from './adapter.js';
 import { cjPacketWording, normalizeCjPacketNumber, parseCjPacket } from './parser.js';
-import { cjPacketStage, statusMap } from './status.js';
+import { cjPacketStage, cjPacketStageWording, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const IN_TRANSIT = 'CJPZZA0000000001YQ';
@@ -158,10 +158,13 @@ describe('CJ Packet HTTP adapter', () => {
       .toEqual(['2026-09-22T16:48:00', '2026-09-21T21:47:00+01:00', '2026-09-21T10:22:00']);
   });
 
-  it('takes the courier’s support contact, phone numbers and addresses out of the wording, and keeps who signed', () => {
-    expect(cjPacketWording('Delivered, At the door/Yard，For Delivery Issues & Tracking Support, Contact Sample Courier at +1 000 000-0000 or help@sample.example'))
-      .toBe('Delivered, At the door/Yard');
-    expect(cjPacketWording('Arrived at the station, call 000-000-0000')).toBe('Arrived at the station, call');
+  it('keeps the courier’s support contact and phone numbers, which the stage is read without, and who signed', () => {
+    const contact = 'Delivered, At the door/Yard，For Delivery Issues & Tracking Support, Contact Sample Courier at +1 000 000-0000';
+    expect(cjPacketWording(`${contact} or help@sample.example`)).toBe(contact);
+    expect(cjPacketStageWording(contact)).toBe('Delivered, At the door/Yard');
+    expect(cjPacketStage(contact)).toEqual({ stage: 'delivered', source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'cj-packet', providerCode: null, description: contact })).toEqual({ kind: 'mapped', stage: 'delivered' });
+    expect(cjPacketWording('Arrived at the station, call 000-000-0000')).toBe('Arrived at the station, call 000-000-0000');
     expect(cjPacketWording('Notice sent to sample@sample.example on 2026-05-20')).toBe('Notice sent to on 2026-05-20');
     const result = parseCjPacket(changed('delivered', (shipment) => {
       shipment.trackEvent[0]!.activity = '<b>[US,SAMPLE CITY,ST]</b> Package delivered, received by Sample Person';

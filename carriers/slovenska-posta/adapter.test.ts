@@ -46,22 +46,22 @@ describe('Slovenská pošta tracking adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'slovenska-posta', step: 'direct', outcome: 'ok' }));
   });
 
-  it('dates a domestic item on Bratislava’s clock and names the post office it was collected from', () => {
+  it('dates a domestic item on Bratislava’s clock and names the post office it was collected from, with its address', () => {
     const result = parseSlovenskaPosta(JSON.parse(json('collected')), COLLECTED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Picked up', last_update: '2026-03-05T15:42:10+01:00', delivered_at: '2026-03-05T15:42:10+01:00',
-      expected_delivery: null, pickup_point: 'Pošta Príkladná Ves 2', weight_kg: 0.02 });
+      expected_delivery: null, pickup_point: 'Pošta Príkladná Ves 2\nVzorová 1, 99999 Príkladná Ves', weight_kg: 0.02 });
     expect(result.last_update_local).toBeUndefined();
     expect(rows(result)).toEqual([
-      ['2026-03-05T15:42:10+01:00', 'OKP', 'delivered', 'Pošta Príkladná Ves 2'],
-      ['2026-03-04T11:05:31+01:00', 'ZNP1AN', 'ready_for_pickup', 'Pošta Príkladná Ves 2'],
-      ['2026-03-04T08:12:44+01:00', 'VDOOK', 'out_for_delivery', 'Pošta Príkladná Ves 2'],
+      ['2026-03-05T15:42:10+01:00', 'OKP', 'delivered', 'Pošta Príkladná Ves 2, 99999'],
+      ['2026-03-04T11:05:31+01:00', 'ZNP1AN', 'ready_for_pickup', 'Pošta Príkladná Ves 2, 99999'],
+      ['2026-03-04T08:12:44+01:00', 'VDOOK', 'out_for_delivery', 'Pošta Príkladná Ves 2, 99999'],
       ['2026-03-03T21:30:02+01:00', 'VDOIO', 'in_transit', null],
-      ['2026-03-03T16:05:19+01:00', 'PODOD', 'accepted', 'Pošta Vzorovo 1'],
+      ['2026-03-03T16:05:19+01:00', 'PODOD', 'accepted', 'Pošta Vzorovo 1, 99999'],
     ]);
     expect(result.events!.every(event => !('local_time' in event))).toBe(true);
     const kept = JSON.stringify(result);
-    for (const dropped of ['Vzorová', '99999', '0900000000', '48.9999', '999902', 'príkladnáves2', 'Vyzdvihnutá']) {
+    for (const dropped of ['0900000000', '48.9999', '999902', 'príkladnáves2', 'Vyzdvihnutá']) {
       expect(kept, dropped).not.toContain(dropped);
     }
     // Brought to the door, an item has no pickup point.
@@ -72,7 +72,7 @@ describe('Slovenská pošta tracking adapter', () => {
     expect(door.pickup_point).toBeUndefined();
     // While it waits at the office, the office is its pickup point.
     const waiting = parseSlovenskaPosta(edited('collected', parcel => { parcel.events!.shift(); }), COLLECTED);
-    expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'Pošta Príkladná Ves 2' });
+    expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'Pošta Príkladná Ves 2\nVzorová 1, 99999 Príkladná Ves' });
   });
 
   it('puts a scan abroad on its country’s clock, names the country and fills the branch into older wordings', () => {
@@ -87,7 +87,7 @@ describe('Slovenská pošta tracking adapter', () => {
       ['2026-07-03T18:02:00+02:00', 'IPS_EMD_THERE', 'in_transit', 'Germany'],
       ['2026-07-02T03:15:00+02:00', 'IPS_EMC_THERE', 'in_transit', null],
       ['2026-07-01T19:40:12+02:00', 'VDOIO', 'in_transit', null],
-      ['2026-07-01T14:06:55+02:00', 'PODOD', 'accepted', 'Pošta Vzorovo 1'],
+      ['2026-07-01T14:06:55+02:00', 'PODOD', 'accepted', 'Pošta Vzorovo 1, 99999'],
     ]);
     expect(result.events!.at(-1)!.description).toBe('Posted Pošta Vzorovo 1');
     // Another clock: the scan keeps Tokyo's offset.
@@ -106,9 +106,9 @@ describe('Slovenská pošta tracking adapter', () => {
       ['2026-05-15T13:30:00', 'IPS_EMI_BACK', 'returned', 'United States'],
       ['2026-05-04T09:10:00+02:00', 'IPS_EMC_BACK', 'in_transit', null],
       ['2026-05-03T12:00:00+02:00', 'VYSVR', 'in_transit', null],
-      ['2026-05-02T08:01:00+02:00', 'P-NOL', 'exception', 'Pošta Príkladná Ves 2'],
-      ['2026-04-17T10:30:00+02:00', 'ZNP1AN', 'ready_for_pickup', 'Pošta Príkladná Ves 2'],
-      ['2026-04-17T07:55:00+02:00', 'VDOOK', 'out_for_delivery', 'Pošta Príkladná Ves 2'],
+      ['2026-05-02T08:01:00+02:00', 'P-NOL', 'exception', 'Pošta Príkladná Ves 2, 99999'],
+      ['2026-04-17T10:30:00+02:00', 'ZNP1AN', 'ready_for_pickup', 'Pošta Príkladná Ves 2, 99999'],
+      ['2026-04-17T07:55:00+02:00', 'VDOOK', 'out_for_delivery', 'Pošta Príkladná Ves 2, 99999'],
       ['2026-04-16T05:00:00+02:00', 'VDOIO', 'in_transit', 'Vzorovo 090'],
       ['2026-04-15T14:00:00+02:00', 'IPS_EDC', 'in_transit', null],
       ['2026-04-14T07:30:00+02:00', 'IPS_EME_73', 'customs', null],
@@ -131,19 +131,19 @@ describe('Slovenská pošta tracking adapter', () => {
       provider_code: 'IPS_EMI_BACK', stage: 'returned', stage_source: 'carrier_map' });
   });
 
-  it('names the box an item waits in from its state, and a notice keeps the stage before it', () => {
+  it('names the box an item waits in from its state, with its address, and a notice keeps the stage before it', () => {
     const result = parseSlovenskaPosta(JSON.parse(json('retained')), RETAINED);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup',
-      pickup_point: 'BalíkoBOX Vzorovo Námestie, Vzorovo', pickup_deadline: '2026-04-07', last_update: '2026-04-02T09:14:00+02:00' });
+      pickup_point: 'BalíkoBOX Vzorovo Námestie, Vzorovo\nVzorová 1, 99999 Vzorovo', pickup_deadline: '2026-04-07', last_update: '2026-04-02T09:14:00+02:00' });
     expect(result.expected_delivery).toBeNull();
     expect(result.events![1]).toEqual({ time: '2026-04-01T18:00:00+02:00', description: 'Change of delivery day', provider_code: 'ZDD',
       stage: 'in_transit', stage_source: 'none' });
-    expect(JSON.stringify(result)).not.toMatch(/Vzorová|99999|48\.9999|0900000000|20550/);
+    expect(JSON.stringify(result)).not.toMatch(/48\.9999|0900000000|20550/);
     // Without events, the state alone is a summary.
     const summary = parseSlovenskaPosta(edited('retained', parcel => { parcel.events = []; }), RETAINED);
     expect(summary).toEqual({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',
       provider_code: 'retained', last_status_text: 'Deposited in ParcelBOX', last_update: null, expected_delivery: null,
-      pickup_point: 'BalíkoBOX Vzorovo Námestie, Vzorovo', pickup_deadline: '2026-04-07', weight_kg: 2.5, summary_only: true, events: [] });
+      pickup_point: 'BalíkoBOX Vzorovo Námestie, Vzorovo\nVzorová 1, 99999 Vzorovo', pickup_deadline: '2026-04-07', weight_kg: 2.5, summary_only: true, events: [] });
     const customs = parseSlovenskaPosta(edited('retained', parcel => {
       delete parcel.events;
       parcel.state = { state: 'customs' };

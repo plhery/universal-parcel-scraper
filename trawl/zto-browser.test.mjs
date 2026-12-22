@@ -5,8 +5,8 @@ import { projectZtoReply, runZtoBrowser, widgetState, ztoBrowserNumber } from '.
 const number = '79990000000001', api = 'https://hdgateway.zto.com/batchGetTrace';
 const url = `https://www.zto.com/check/detail?waybills=${number}`, capture = { captureResponses: [api] };
 const challenge = { status: false, statusCode: '10201', message: '请输入验证码', token: 'PRIVATE' };
-const found = { status: true, statusCode: 'E0000', result: { items: [{ billCode: number, recipient: 'PRIVATE', traces: [
-  { traceTime: 1900000000000, traceTypeCode: 'SIGNED', traceTypeDesc: '签收', traceSiteName: 'Example depot', traceDescText: 'PRIVATE' },
+const found = { status: true, statusCode: 'E0000', result: { items: [{ billCode: number, recipientName: 'Jane Example', recipientPhone: 'PRIVATE', traces: [
+  { traceTime: 1900000000000, traceTypeCode: 'SIGNED', traceTypeDesc: '签收', traceSiteName: 'Example depot', traceDescText: '快件已签收，签收人：示例', courierId: 'PRIVATE' },
 ] }] } };
 const response = (payload = found, overrides = {}) => ({ url: () => api, status: () => 200,
   request: () => ({ method: () => 'POST', postDataJSON: () => ({ items: [{ billCode: number }] }) }),
@@ -32,7 +32,9 @@ test('only the domestic ZTO page and exact capture endpoint enter the helper', (
   for (const value of [url + '&extra=1', url + '#x', url.replace('www.zto.com', 'example.test'), url.replace(number, number + '0'), url.replace('www.zto.com', 'user@www.zto.com')]) assert.equal(ztoBrowserNumber(value, capture), null);
   assert.equal(ztoBrowserNumber(url, { captureResponses: [api, 'https://example.test'] }), null);
 });
-test('projects identity and scan clocks without token or recipient fields', () => {
+test('projects identity, scans with their sentence and the recipient’s name, without tokens or other fields', () => {
+  const item = projectZtoReply(found, number).result.items[0];
+  assert.equal(item.recipientName, 'Jane Example'); assert.equal(item.traces[0].traceDescText, '快件已签收，签收人：示例');
   assert.equal(JSON.stringify(projectZtoReply(found, number)).includes('PRIVATE'), false);
   assert.equal(JSON.stringify(projectZtoReply(challenge, number)).includes('PRIVATE'), false);
   assert.equal(projectZtoReply(found, '79990000000002').result, undefined);

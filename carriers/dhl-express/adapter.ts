@@ -149,8 +149,14 @@ function unifiedResult(shipment: Record<string, unknown>): CarrierResult {
       : ['pending', 'registered'].includes(current.stage!) ? 'pending' : 'in_transit';
   const destination = isRecord(shipment.destination) && isRecord(shipment.destination.address) ? shipment.destination.address : {};
   const expected = ['delivered', 'returned'].includes(current.stage!) ? null : estimatedDay(shipment.estimatedTimeOfDelivery);
+  // Whom the shipment is for and their street. A destination without a street names DHL's service area, not an address.
+  const street = clean(destination.streetAddress, 200);
+  const town = [clean(destination.postalCode, 20), clean(destination.addressLocality, 120)].filter(Boolean).join(' ');
+  const consignee = isRecord(shipment.details) ? clean(shipment.details.consignee, 120) : '';
   return { status: parcel, current_stage: current.stage, current_stage_source: current.stage_source,
     last_status_text: current.description, last_update: current.time ?? null, expected_delivery: expected, events,
+    ...(consignee ? { receiver_name: consignee } : {}),
+    ...(street ? { receiver_address: [street, town].filter(Boolean).join('\n') } : {}),
     ...(typeof destination.countryCode === 'string' && /^[A-Z]{2}$/.test(destination.countryCode) ? { destination_country: destination.countryCode } : {}) };
 }
 

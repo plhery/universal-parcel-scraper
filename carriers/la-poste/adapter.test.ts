@@ -64,12 +64,10 @@ describe('La Poste tracking input', () => {
     const data = deliveredFixture();
     Object.assign(data[0]!.shipment, { contextData: {
       arrivalCountry: 'FI', partner: { name: 'Posti', reference: 'CW123456785FR', url: 'https://www.posti.fi/en/tracking/CW123456785FR' },
-      recipient: 'PRIVATE_RECIPIENT',
     } });
     expect(parseLaPosteTrackingResponse(data, TRACKING_NUMBER)).toMatchObject({
       destination_country: 'FI', delivery_carrier: 'posti', delivery_tracking_number: 'CW123456785FR',
     });
-    expect(JSON.stringify(parseLaPosteTrackingResponse(data, TRACKING_NUMBER))).not.toContain('PRIVATE_RECIPIENT');
     Object.assign(data[0]!.shipment, { contextData: { arrivalCountry: 'FINLAND', partner: { name: 'GLS', reference: 'bad?reference' } } });
     const result = parseLaPosteTrackingResponse(data, TRACKING_NUMBER);
     expect(result.delivery_carrier).toBeUndefined();
@@ -79,7 +77,6 @@ describe('La Poste tracking input', () => {
     const waiting = deliveredFixture();
     Object.assign(waiting[0]!.shipment, { isFinal: false, contextData: {
       merchantName: 'Example Shop', removalPoint: { type: 'A2P', isPickUp: true, name: 'CONSIGNE PICKUP EXEMPLE' },
-      recipient: 'PRIVATE_RECIPIENT',
     } });
     waiting[0]!.shipment.event[1] = {
       ...waiting[0]!.shipment.event[1]!, group: 'DISMAD', code: 'AG1',
@@ -99,7 +96,6 @@ describe('La Poste tracking input', () => {
     expect(result).toMatchObject({ current_stage: 'delivered', expected_delivery: null, delivered_at: '2026-01-08T11:14:50+01:00' });
     expect(result.sender_name).toBeUndefined();
     expect(result.pickup_point).toBeUndefined();
-    expect(JSON.stringify(parseLaPosteTrackingResponse(waiting, TRACKING_NUMBER))).not.toContain('PRIVATE_RECIPIENT');
   });
   it('ignores an arrival country that only repeats the origin while scans happen elsewhere', () => {
     const data = deliveredFixture();
@@ -327,7 +323,9 @@ describe('La Poste import charges', () => {
   ])('keeps the parcel without charges after %s', async (_, page) => {
     const result = await lookup({}, page).result;
     expect(result).toMatchObject({ current_stage: 'in_transit' });
-    for (const field of ['import_charges', 'receiver_name', 'receiver_address']) expect(result).not.toHaveProperty(field);
+    for (const field of ['import_charges', 'receiver_name']) expect(result).not.toHaveProperty(field);
+    // The tracker's own delivery address stays.
+    expect(result.receiver_address).toBe("1 rue de l'Exemple, 99999 VILLE EXEMPLE");
   });
 });
 
@@ -557,7 +555,7 @@ describe('La Poste response normalization', () => {
         provider_code: 'ACHNAT/TR1',
       },
     ]);
-    expect(JSON.stringify(result)).not.toContain('must never survive');
+    expect(result.receiver_address).toBe("1 rue de l'Exemple, 99999 VILLE EXEMPLE");
   });
 
   it('returns every declared capability from a waiting and a delivered fixture', () => {
@@ -723,7 +721,7 @@ describe('La Poste response normalization', () => {
       date: '2026-08-13T09:55:00+02:00',
       country: '',
       order: 100,
-      recipientAddress: 'must never survive normalization',
+      recipientAddress: '2 rue de l’Exemple, 99999 VILLE EXEMPLE',
     }];
 
     const result = parseLaPosteTrackingResponse(fixture, chronopostNumber);
@@ -734,7 +732,12 @@ describe('La Poste response normalization', () => {
       events: [{ provider_code: 'DI1', stage: 'delivered' }],
     });
     expect(result.delivery_tracking_number).toBeUndefined();
-    expect(JSON.stringify(result)).not.toContain('must never survive');
+    // The shipment's address first, else the one a scan states.
+    expect(result.receiver_address).toBe("1 rue de l'Exemple, 99999 VILLE EXEMPLE");
+    delete (fixture[0]!.shipment as { recipient?: unknown }).recipient;
+    expect(parseLaPosteTrackingResponse(fixture, chronopostNumber).receiver_address).toBe('2 rue de l’Exemple, 99999 VILLE EXEMPLE');
+    fixture[0]!.shipment.event[0]!.recipientAddress = '';
+    expect(parseLaPosteTrackingResponse(fixture, chronopostNumber).receiver_address).toBeUndefined();
   });
 
   it('hands a Chronopost item to Chronopost, under the identity the feed answered', () => {

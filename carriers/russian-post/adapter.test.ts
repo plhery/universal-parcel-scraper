@@ -9,10 +9,10 @@ import { russianPostEnglish, russianPostPlace } from './status.js';
 
 const NUMBER = '8546073916204' + [...'0123456789'].find(digit => CHECKSUMS.gs1('8546073916204' + digit))!;
 const row = (operationType = 2, operationAttr = 6, humanStatus = 'Delivered to the addressee', date = '2026-03-12T16:58:40.000+07:00') => ({
-  operationType, operationAttr, humanStatus, humanOperationStatus: null, date, cityName: 'Sample City', countryName: 'Russia', description: 'PRIVATE extra detail', index: 'PRIVATE postcode',
+  operationType, operationAttr, humanStatus, humanOperationStatus: null, date, cityName: 'Sample City', countryName: 'Russia', description: 'PRIVATE extra detail', index: '000000',
 });
 const fixture = () => [{ userTrackingItemId: 'PRIVATE account field', trackingItem: { barcode: NUMBER, globalStatus: 'ARCHIVED',
-  isReturned: false, lastOperationDateTime: '2026-03-12T16:58:40.000+00:00', sender: 'PRIVATE sender', recipient: 'PRIVATE recipient',
+  isReturned: false, lastOperationDateTime: '2026-03-12T16:58:40.000+00:00', sender: 'PRIVATE sender', recipient: 'Jane Example',
   trackingHistoryItemList: [row(), row(8, 18, 'Forwarded to the postman', '2026-03-12T09:41:17.000+07:00')],
   futurePathList: [row(2, 25, 'Delivered', '2027-01-01T00:00:00.000+07:00')], hiddenHistoryList: [],
 } }];
@@ -30,8 +30,9 @@ describe('Russian Post anonymous tracking', () => {
     const options = fetcher.mock.calls[0]![1]!;
     expect(options).toMatchObject({ signal: expect.any(AbortSignal), headers: { 'User-Agent': 'SyntheticHost/1.0' } });
     for (const header of ['Authorization', 'Cookie', 'csrf-token']) expect(new Headers(options.headers).has(header)).toBe(false);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-03-12T16:58:40.000+07:00', delivered_at: '2026-03-12T16:58:40.000+07:00' });
-    expect(result.events).toHaveLength(2);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-03-12T16:58:40.000+07:00', delivered_at: '2026-03-12T16:58:40.000+07:00',
+      receiver_name: 'Jane Example' });
+    expect(result.events?.map(event => event.location)).toEqual(['Sample City, 000000, Russia', 'Sample City, 000000, Russia']);
     expect(JSON.stringify(result)).not.toContain('PRIVATE');
   });
 
@@ -109,7 +110,7 @@ describe('Russian Post anonymous tracking', () => {
     const body = fixture(); Object.assign(body[0]!.trackingItem, { globalStatus: 'IN_PROGRESS', trackingHistoryItemList: [
       { ...row(8, 4, 'Departed from local distribution center', '2026-03-10T12:01:13.000+03:00'), cityName: '63' },
       { ...row(8, 3, 'Arrived at the local distribution center', '2026-03-10T09:01:00.000+03:00'), cityName: 'Sample City 2' }] });
-    expect(parseRussianPost(body, NUMBER).events!.map(event => event.location)).toEqual(['Russia', 'Sample City 2, Russia']);
+    expect(parseRussianPost(body, NUMBER).events!.map(event => event.location)).toEqual(['Russia', 'Sample City 2, 000000, Russia']);
     expect(russianPostPlace('63, Russia')).toBe('Russia');
     for (const location of ['Sample City, Russia', 'Sample City 2, Russia', 'Russia', '63']) expect(russianPostPlace(location)).toBe(location);
     const policy = sameInstantIdentityPolicy('russian-post', { supportsScanMatching: true })!;

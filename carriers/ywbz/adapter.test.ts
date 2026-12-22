@@ -85,9 +85,9 @@ describe('YWBZ Express HTTP adapter', () => {
     expect(result).not.toHaveProperty('delivery_tracking_number');
     expect(result).not.toHaveProperty('signed_by');
     expect(result.events!.slice(0, 3).map((event) => [event.local_time, event.location, event.description, event.stage])).toEqual([
-      ['2026-04-11T17:27:00', 'DESOTO, TX', 'delivered', 'delivered'],
-      ['2026-04-11T16:03:00', 'DESOTO, TX', 'Out for Delivery', 'out_for_delivery'],
-      ['2026-04-11T06:19:00', 'DESOTO, TX', 'Arrived at USPS Facility', 'in_transit'],
+      ['2026-04-11T17:27:00', 'DESOTO, TX, 75115', 'delivered', 'delivered'],
+      ['2026-04-11T16:03:00', 'DESOTO, TX, 75115', 'Out for Delivery', 'out_for_delivery'],
+      ['2026-04-11T06:19:00', 'DESOTO, TX, 75115', 'Arrived at USPS Facility', 'in_transit'],
     ]);
     expect(result.events!.find((event) => event.description === 'Accepted at USPS Regional Facility'))
       .toMatchObject({ location: 'METRO NY DISTRIBUTION CENTER', stage: 'in_transit', stage_source: 'carrier_map' });
@@ -95,7 +95,7 @@ describe('YWBZ Express HTTP adapter', () => {
       ['2026-04-01T14:41:34+08:00', 'YIWU'], ['2026-04-01T14:22:29', undefined], ['2026-04-01T14:08:09+08:00', 'YIWU'],
       ['2026-03-30T16:44:14+08:00', undefined]]);
     const json = JSON.stringify(result);
-    for (const excluded of ['YSI21', '75115', '75211', '美国', 'Case Close']) expect(json).not.toContain(excluded);
+    for (const excluded of ['YSI21', '美国', 'Case Close']) expect(json).not.toContain(excluded);
   });
 
   it('hands on only a number the record or a hand-over scan gives, and names only a network the line was seen to use', () => {
@@ -149,7 +149,8 @@ describe('YWBZ Express HTTP adapter', () => {
         scan('2026-07-07 07:00:00', '', 'Sample Status Note')];
     }), PARCEL);
     expect(worded.events!.map((event) => [event.time ?? event.local_time, event.description, event.stage, event.stage_source])).toEqual([
-      ['2026-07-08T08:00:00-04:00', 'Delivered', 'delivered', 'wording:language'], ['2026-07-07T07:00:00', 'Sample Status Note', undefined, undefined]]);
+      ['2026-07-08T08:00:00-04:00', 'Delivered, signed by SAMPLE RECIPIENT', 'delivered', 'wording:language'], ['2026-07-07T07:00:00', 'Sample Status Note', undefined, undefined]]);
+    expect(worded.signed_by).toBe('SAMPLE RECIPIENT');
     const unstaged = parseYwbz(changed((item) => { item.details = [scan('2026-07-07 07:00:00', '+08:00', 'Sample Status Note')]; }), PARCEL);
     expect(unstaged).toMatchObject({ status: 'unknown', last_update: '2026-07-07T07:00:00+08:00' });
     expect(unstaged).not.toHaveProperty('current_stage');

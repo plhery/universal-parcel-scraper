@@ -31,8 +31,8 @@ the Freightways lookup under Post Haste's name, with the group's tracker and par
   the code anyway.
 - Scan types share New Zealand Couriers' status map. A transit delay notice has no code of its
   own there, and the wording rules read it as in transit.
-- Signatures with the signatory's name, delivery photos, postcodes, branches, couriers and runs
-  are not kept.
+- Whoever signed for a delivery is `signed_by`, and a scan's place ends with its postcode. The
+  signature, delivery photos, branches, couriers and runs are not kept.
 
 ## Limitations
 

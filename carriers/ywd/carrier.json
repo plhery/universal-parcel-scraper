@@ -53,11 +53,12 @@
       "location",
       "provider_code",
       "destination_country",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory",
+      "postcodes"
     ],
     "discarded": [
-      "customer_reference",
-      "signatory"
+      "customer_reference"
     ],
     "unavailable": [
       "eta",

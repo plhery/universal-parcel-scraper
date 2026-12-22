@@ -3,7 +3,7 @@ import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { collectByDay } from '../../core/result/pickup.js';
+import { collectByDay, lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -62,15 +62,21 @@ function scanOf(code: string, wording: unknown, clock: unknown, place: string, i
   };
 }
 
+/** Whether an order's scans, newest first, have it waiting at an office or collected there. */
+export function cdekCollected(events: readonly CarrierEvent[]): boolean {
+  return ['ready_for_pickup', 'delivered'].includes(events[0]?.stage ?? '') && lastMovement(events) === 'ready_for_pickup';
+}
+
 /**
  * The tracking service's reply for one order: its number and its milestones
  * in order, each with a code, Russian wording and a UTC clock, and the scans
  * within each milestone grouped by the city they happened in. Milestones the
  * order has not reached yet are listed too, marked as future, and are left
  * out. A milestone without scans, such as the delivery, is an event of its
- * own. The recipient's initials and address, and the pickup code when the
- * reply gives one, are read. The sender's address, the offices, phones and the
- * milestones' comments are not.
+ * own. The recipient's initials and address, the office the order waits at or
+ * was collected from, and the pickup code when the reply gives one, are read.
+ * The sender's address and office, the offices' phones and the milestones'
+ * comments are not.
  */
 /**
  * The last day an office keeps the order: the reply gives the instant that day ends there, and the office's offset in
@@ -139,6 +145,9 @@ export function parseCdek(payload: unknown, raw: string): CarrierResult {
   const receiver = clean(data.receiverInitials, 120);
   const address = clean(data.receiverAddress, 300);
   const code = clean(data.pickupCode, 40);
+  const office = cdekCollected(events) && isRecord(data.receiverOffice) ? data.receiverOffice : {};
+  const point = [clean(office.name, 160), [clean(office.city, 120), clean(office.address, 240)].filter(Boolean).join(', ')]
+    .filter(Boolean).join('\n');
 
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -150,6 +159,7 @@ export function parseCdek(payload: unknown, raw: string): CarrierResult {
     ...(order !== number ? { canonical_tracking_number: order } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
+    ...(point ? { pickup_point: point } : {}),
     ...collectByDay(stage, storageEnd(data)),
     ...(code ? { pickup_code: code } : {}),
     events: events.slice(0, MAX_EVENTS),

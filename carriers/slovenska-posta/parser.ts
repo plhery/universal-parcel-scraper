@@ -45,14 +45,13 @@ export function normalizeSlovenskaPostaNumber(raw: string): string {
 interface Scan {
   readonly event: CarrierEvent;
   readonly code: string;
-  readonly place: string;
+  readonly point: string;
 }
 
 /**
  * The place the tracking page shows for an event: a post office, BalíkoBOX or
  * PoštaPOINT by its display name, the last two with their town; an older
- * organisational unit by its name. Street, postcode, coordinates and phone
- * numbers are never read.
+ * organisational unit by its name. Coordinates and phone numbers are never read.
  */
 function branchName(on: Record<string, unknown>): string {
   if ('kind' in on) {
@@ -61,6 +60,17 @@ function branchName(on: Record<string, unknown>): string {
     return name && town ? `${name}, ${town}` : name;
   }
   return clean(on.name, 120);
+}
+
+function branchPostcode(on: Record<string, unknown>): string {
+  return clean(on.zip, 12);
+}
+
+/** The branch an item waits at: its name, then its address on the next line. */
+function branchPoint(on: Record<string, unknown>): string {
+  const name = branchName(on);
+  const address = [clean(on.street, 160), `${branchPostcode(on)} ${clean(on.city, 80)}`.trim()].filter(Boolean).join(', ');
+  return name && address ? `${name}\n${address}` : name;
 }
 
 /**
@@ -97,13 +107,13 @@ function scanOf(value: unknown): Scan {
   const abroad = country !== null && country !== 'SK' ? country : null;
   const known = abroad ? countryCode(abroad) : null;
   const place = on && country === null ? branchName(on) : '';
-  const location = known ? ENGLISH_REGIONS.of(known) ?? known : place;
+  const location = known ? ENGLISH_REGIONS.of(known) ?? known : [place, place && branchPostcode(on!)].filter(Boolean).join(', ');
   const desc = isRecord(value.desc) ? value.desc : {};
   // Older wordings leave a placeholder for the branch, which the page fills in.
   const wording = (clean(desc.en, 300) || clean(desc.sk, 300)).replaceAll('{office}', place).replace(/\s+/g, ' ').trim();
   const event: CarrierEvent = { ...clockOf(value.at, abroad), description: wording || code, provider_code: code,
     ...(location ? { location } : {}) };
-  return { event, code, place };
+  return { event, code, point: place ? branchPoint(on!) : '' };
 }
 
 function identityOf(parcel: Record<string, unknown>, key: 'barcode' | 'query'): string {
@@ -182,7 +192,7 @@ export function parseSlovenskaPosta(payload: unknown, rawNumber: string): Carrie
     ...(recipient ? { destination_country: recipient } : {}),
   };
   // The state's branch is where the item waits; the page names it.
-  const retainedAt = stateName === 'retained' && isRecord(state.on) && 'kind' in state.on ? branchName(state.on) : '';
+  const retainedAt = stateName === 'retained' && isRecord(state.on) && 'kind' in state.on ? branchPoint(state.on) : '';
 
   // Its last day there, counted from 1970.
   const until = stateName === 'retained' && Number.isInteger(state.till) ? new Date(Number(state.till) * 86_400_000) : null;
@@ -233,11 +243,11 @@ export function parseSlovenskaPosta(payload: unknown, rawNumber: string): Carrie
   // was collected there when it waited there last. A return's is the sender's.
   let point = '';
   if (!returning) {
-    if (stage === 'ready_for_pickup') point = retainedAt || (eventStage === 'ready_for_pickup' ? decider.place : '');
+    if (stage === 'ready_for_pickup') point = retainedAt || (eventStage === 'ready_for_pickup' ? decider.point : '');
     else if (stage === 'delivered' && eventStage === 'delivered') {
       const earlier = scans.slice(scans.indexOf(decider) + 1);
       if (lastMovement(earlier.map(scan => scan.event)) === 'ready_for_pickup') {
-        point = earlier.find(scan => scan.event.stage === 'ready_for_pickup' && !isSlovenskaPostaNotice(scan.code))?.place ?? '';
+        point = earlier.find(scan => scan.event.stage === 'ready_for_pickup' && !isSlovenskaPostaNotice(scan.code))?.point ?? '';
       }
     }
   }

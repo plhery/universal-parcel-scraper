@@ -58,8 +58,9 @@ its place's clock change skips or repeats, also remains `local_time`; UTAPI cloc
 with an offset beyond fourteen hours or otherwise malformed are omitted. Converted
 instants use UTC. Scans keep each source's newest-first order unless every one has an
 instant. The coarse status does not replace a more precise
-latest scan, and delivered descriptions omit signatures. Recipient addresses and
-customer references are excluded.
+latest scan. A delivery keeps DHL's words, and the name after "signed by" is `signed_by`.
+The recipient's name and address become `receiver_name` and `receiver_address`; customer
+references are excluded.
 
 Webtrack also gives the product name, the weight in pounds, and the last-mile
 partner with its own number for the parcel. The partner is named from the label

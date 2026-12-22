@@ -89,11 +89,15 @@ const CATEGORIES: ReadonlyMap<number, Stage> = new Map([
 const DELETED = 'DELETED_ON_SHIPTOR';
 const DELETED_CATEGORY = 100;
 
+// A courier's or an office's phone number in a wording: nine or more digits, with spaces, brackets, dots or
+// hyphens between them. The wording is read without it.
+const PHONE = /(?<![\p{L}\d])\+?\d(?:[\s().-]{0,2}\d){8,}(?![\p{L}\d])/gu;
+
 /** The stage DobroPost's maps give a code (null without one) and a wording in `normalizeStatusWording` form. */
 export function dobropostMappedStage(code: string | null, wording: string): Stage | undefined {
   if (code === RELEASE_PAID) return RETURN.test(wording) ? 'returned' : 'in_transit';
   if (code) return CODES.get(code);
-  return WORDINGS.get(wording);
+  return WORDINGS.get(wording) ?? WORDINGS.get(normalizeStatusWording(wording.replace(PHONE, ' ')));
 }
 
 /** A scan's stage: its code or wording, else the tracker's category, else nothing. */

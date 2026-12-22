@@ -29,8 +29,8 @@ its tracking page makes.
   their place.
 - Rows are staged by the system's wording, as CTTYEX's map reads it, else by the shared wording
   rules; a row neither reads has no stage. The summary's status counts only when no scan has one.
-- A row abroad can open with a town, state and ZIP code: the town and state become the location and
-  the ZIP code is dropped. The destination's name becomes a country code where it names a country.
+- A row abroad can open with a town, state and ZIP code: they become the location, the ZIP code
+  as its last part. The destination's name becomes a country code where it names a country.
 
 ## Limitations
 

@@ -61,8 +61,9 @@ describe('BYHD tracking adapter', () => {
       stage: 'registered', stage_source: 'carrier_map' }]);
     expect(result.canonical_tracking_number).toBeUndefined();
     expect(result.delivery_carrier).toBeUndefined();
+    expect(result).toMatchObject({ receiver_name: 'Synthetic Recipient' });
     const text = JSON.stringify(result);
-    for (const value of ['Synthetic Recipient', 'S0001-001', 'Synthetic Line']) expect(text, value).not.toContain(value);
+    for (const value of ['S0001-001', 'Synthetic Line']) expect(text, value).not.toContain(value);
   });
 
   it('takes the page’s record only for the one number its form echoes, and only on its own tenant', () => {

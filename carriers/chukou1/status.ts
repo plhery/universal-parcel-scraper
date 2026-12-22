@@ -69,6 +69,19 @@ const SUMMARIES: ReadonlyMap<string, Stage> = new Map([
   ['Delivered', 'delivered'],
 ]);
 
+// A run of nine or more digits, with spaces, brackets, dots or hyphens
+// between them, as phone numbers are written; a date is none.
+const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
+// The courier who delivered the parcel, after a delivery scan's wording.
+const COURIER = /\s*[,，;；:：.]?\s*(?:投递员|派件员|快递员)[\s\S]*$/;
+export const HANDOVER = /\bdelivered\b|\bsigned\b|签收|妥投|投递/i;
+
+/** The words a scan's stage is read from: its wording without phone numbers or a delivery's courier. */
+function stageWords(wording: string): string {
+  const value = wording.replace(PHONE, '');
+  return (HANDOVER.test(value) ? value.replace(COURIER, '') : value).trim();
+}
+
 // China Post's scans in its feed, kept whole after the place ("<town>, 航空公司启运"), read as China Post's scans
 // relayed in Chinese are. Its receipt keeps a space after its name: "中国邮政 已收取邮件".
 const chinaPostStage = (wording: string): Stage | undefined => chinaPostRelayedStage(wording.slice(wording.lastIndexOf(',') + 1)
@@ -76,7 +89,8 @@ const chinaPostStage = (wording: string): Stage | undefined => chinaPostRelayedS
 
 /** The stage Chukou1's wordings give a scan, or China Post's in its feed, if the map knows it. */
 export function chukou1MappedStage(wording: string): Stage | undefined {
-  return WORDINGS.get(wording.toLocaleLowerCase('en-US').trim().split(/\s+/).join(' ')) ?? chinaPostStage(wording);
+  const words = stageWords(wording);
+  return WORDINGS.get(words.toLocaleLowerCase('en-US').split(/\s+/).join(' ')) ?? chinaPostStage(words);
 }
 
 /** The stage of a shipment's own status, if the page shows one. */
@@ -88,7 +102,7 @@ export function chukou1SummaryStage(status: string): Stage | undefined {
 export function chukou1Stage(wording: string): ClassifiedWording | null {
   const mapped = chukou1MappedStage(wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
-  const worded = classifyWording(wording, 'in_transit');
+  const worded = classifyWording(stageWords(wording), 'in_transit');
   return worded.source === 'none' ? null : worded;
 }
 

@@ -58,12 +58,18 @@ describe('Chronodiali HTTP adapter', () => {
       ['2026-05-05T13:10:00Z', 'pickup_completed', 'accepted', 'Sampletown'],
       ['2026-05-04T10:00:00Z', 'softdata_upload', 'registered', 'Sampletown'],
     ]);
-    // The page's own message where it has one, else the reply's label; never the delivery trip.
-    expect(result.events!.slice(1, 3).map((event) => event.description)).toEqual(['Out For Delivery', 'Delivery Scheduled']);
+    // The page's own message where it has one, else the reply's label, with the courier who takes the parcel out; never the delivery trip.
+    expect(result.events!.slice(1, 3).map((event) => event.description)).toEqual(['Out For Delivery (Sample Courier, +000000000000)', 'Delivery Scheduled']);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && event.local_time === undefined)).toBe(true);
     expect(result).toMatchObject({ receiver_name: 'Sample Recipient', receiver_address: '2 Example Avenue\n00000 Exampleville' });
     expect(result).not.toHaveProperty('signed_by');
-    expect(JSON.stringify(result)).not.toMatch(/Sample (?:Sender|Courier|Shop|goods)|\+0{12}|Sample Street|SAMPLE-|SMPL|FLM Trip|example\.invalid|249|0\.5|Call Log/);
+    // The other scans' couriers, the sender and the recipient's phone stay out.
+    expect(JSON.stringify({ ...result, events: result.events!.filter((event) => event.stage !== 'out_for_delivery') }))
+      .not.toMatch(/Sample (?:Sender|Courier|Shop|goods)|\+0{11}|Sample Street|SAMPLE-|SMPL|FLM Trip|example\.invalid|249|0\.5|Call Log/);
+    const unnamed = parseChronodiali(changed('delivered', (shipment) => {
+      for (const event of shipment.events) Object.assign(event, { worker_name: null, worker_phone: null });
+    }), DELIVERED);
+    expect(unnamed.events![1]).toMatchObject({ stage: 'out_for_delivery', description: 'Out For Delivery' });
   });
 
   it('reads who took the parcel at its delivery, and the recipient’s details as far as the reply gives them', () => {

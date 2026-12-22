@@ -234,7 +234,7 @@ describe('JS Express tracking adapter', () => {
     expect(kept.events![0]).toMatchObject({ description: '【Sample01】Delivered, Receiver Type:【Self】.', stage: 'delivered' });
   });
 
-  it('moves a courier\'s place into the location, stages a delivery without who took it and drops phone numbers', () => {
+  it('moves a courier\'s place into the location, stages a delivery without who took it or a phone, and shows both', () => {
     expect(jsExpressScan('Delivered (Sample Town, ON)', 'Sample Town')).toEqual({ description: 'Delivered', location: 'Sample Town, ON' });
     // A place the label does not name stays in the wording.
     expect(jsExpressScan('Held at depot (weekend)', 'Sample Town')).toEqual({ description: 'Held at depot (weekend)', location: 'Sample Town' });
@@ -243,7 +243,7 @@ describe('JS Express tracking adapter', () => {
     expect(jsExpressScan('Delivered - received by A SAMPLE PERSON (Sample Town, ON)', 'Sample Town').description).toBe('Delivered');
     expect(jsExpressScan('Delivered Signature: SAMPLE', 'Sample Town').description).toBe('Delivered');
     // The wording shown keeps who took the parcel, and the name is read from it.
-    const kept = jsExpressScan('Delivered - received by A SAMPLE PERSON (Sample Town, ON)', 'Sample Town', { receiver: true });
+    const kept = jsExpressScan('Delivered - received by A SAMPLE PERSON (Sample Town, ON)', 'Sample Town', { whole: true });
     expect(kept).toEqual({ description: 'Delivered - received by A SAMPLE PERSON', location: 'Sample Town, ON' });
     expect(jsExpressReceiver(kept.description)).toBe('A SAMPLE PERSON');
     expect(jsExpressReceiver('Delivered Signature: SAMPLE')).toBe('SAMPLE');
@@ -255,7 +255,12 @@ describe('JS Express tracking adapter', () => {
     expect(signed).toMatchObject({ current_stage: 'delivered', signed_by: 'A SAMPLE PERSON',
       events: [{ description: 'Delivered, signed by A SAMPLE PERSON', stage: 'delivered' }, {}] });
     expect(jsExpressScan('Delivery attempted, call +1 555 000 0000', 'Sample Town').description).toBe('Delivery attempted, call');
-    // JS Express's own notice loses the label of the local office's number with it.
+    // The wording shown keeps the phone to call, as JS Express's own notice gives it.
+    expect(jsExpressScan('Delivery attempted, call +1 555 000 0000', 'Sample Town', { whole: true }).description).toBe('Delivery attempted, call +1 555 000 0000');
+    const held = '收件人地址不详或有误，派送失败，逾期退回或销毁的具体费用以账单为准，麻烦让收件人联系下当地，当地电话：555 0000 0000';
+    const waiting = parseJsExpress(withList([{ ...row('2026-05-03 10:20:00', 'US', held), code: 'DZW' } as Row, row('2026-05-02 09:00:00', 'Sample Town, NY', 'Departed USPS Facility')]), DELIVERED);
+    expect(waiting).toMatchObject({ current_stage: 'exception', events: [{ description: expect.stringMatching(/^The recipient's address is unclear .+ local office \(555 0000 0000\)$/), original_description: held, stage: 'exception' }, {}] });
+    // Staged without it, the notice loses the label of the local office's number too.
     expect(jsExpressScan('收件人地址不详或有误，派送失败，麻烦让收件人联系下当地，当地电话：555 0000 0000', 'US').description)
       .toBe('收件人地址不详或有误，派送失败，麻烦让收件人联系下当地');
     // Its English, the number gone and a slash left after the label.
@@ -660,6 +665,9 @@ describe('JS Express tracking adapter', () => {
       ['Presented to export customs', '示例市', 'customs'],
       ['货物电子信息已经收到', undefined, undefined],
     ]);
+    // The Chinese, which names the office, stays beside the English.
+    expect(events!.map((event) => event.original_description)).toEqual([undefined, '邮件到达【示例集散中心】',
+      '快件到达【示例集散中心】，该处理中心已实现光伏绿色能源供电，绿色邮政，绿动未来！', '邮件离开【示例中心】，正在发往下一站', undefined, undefined]);
     const policy = sameInstantIdentityPolicy('js-express', { supportsScanMatching: true });
     const departure = { stage: 'in_transit', description: 'Departed for the next stop', location: '示例市', providerCode: 'OIT' };
     expect(policy?.matches?.(departure, { ...departure, description: '邮件离开【示例中心】，正在发往下一站' })).toBe(true);
@@ -763,6 +771,14 @@ describe('JS Express tracking adapter', () => {
     // A J&T sentence without an offset keeps its wall clock.
     const unstated = parseJsExpress(waybill([stated('2026-11-04 12:00:00', 'SMP001', '【Sample District】Die Sendung ist bei【Sample HUB】 angekommen.', '')], { country: 'Germany' }), DELIVERED);
     expect(unstated.events?.[0]).toMatchObject({ local_time: '2026-11-04T12:00:00' });
+  });
+
+  it("names the neighbour J&T Express Germany's delivery left the parcel with, and stages it without them", () => {
+    const wording = 'Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist 【Nachbar】 . Der Name des Nachbarn ist 【SAMPLE】.';
+    const result = parseJsExpress(withList([{ ...row('2026-11-04 12:17:18', 'SMP001', wording), code: 'DSD' } as Row,
+      row('2026-11-03 09:46:00', 'Sample Town', 'Delivery to local courier')]), DELIVERED);
+    expect(result).toMatchObject({ current_stage: 'delivered', signed_by: 'SAMPLE', events: [{ description: wording, stage: 'delivered' }, {}] });
+    expect(jsExpressScan(wording, 'SMP001').description).toBe('Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist 【Nachbar】 .');
   });
 
   it("dates Micro Express's copied rows on UTC, whatever their place, and maps them", () => {

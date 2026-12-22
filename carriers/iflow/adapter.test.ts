@@ -6,7 +6,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { languageStageStatus, STAGES } from '../../core/status/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
-import { adapter, iflowOrderUrl, iflowSearchUrl, IflowTracker, normalizeIflowNumber, parseIflowOrder, parseIflowSearch, withoutPeople } from './adapter.js';
+import { adapter, iflowOrderUrl, iflowSearchUrl, IflowTracker, normalizeIflowNumber, parseIflowOrder, parseIflowSearch, withoutIdentity } from './adapter.js';
 import { statusMap } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
 import statuses from './statuses.json' with { type: 'json' };
@@ -149,7 +149,8 @@ describe('iFLOW replies', () => {
     const result = parseIflowOrder(fixture('synthetic-order'), NUMBER, ID);
     expect(result).toMatchObject({ status: languageStageStatus('in_transit'), current_stage: 'in_transit', current_stage_source: 'carrier_map',
       provider_code: 'Despachado a Nodo Interno', last_status_text: 'Tu pedido se encuentra en camino a la sucursal más cercana a tu domicilio',
-      last_update: '2026-11-12T12:13:00.000-03:00', expected_delivery: '2026-11-20', expected_delivery_from: '2026-11-18' });
+      last_update: '2026-11-12T12:13:00.000-03:00', expected_delivery: '2026-11-20', expected_delivery_from: '2026-11-18',
+      receiver_name: 'Persona Inventada Prueba' });
     expect(result.canonical_tracking_number).toBeUndefined();
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage])).toEqual([
       ['2026-11-12T12:13:00.000-03:00', 'Despachado a Nodo Interno', 'in_transit'],
@@ -160,7 +161,7 @@ describe('iFLOW replies', () => {
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !('local_time' in event))).toBe(true);
     expect(Date.parse(result.events![0]!.time!)).toBe(Date.parse('2026-11-12T15:13:00.000Z'));
-    expect(JSON.stringify(result)).not.toMatch(/Persona|Inventada|Tienda|654321|synthetic-label|Paso sint/);
+    expect(JSON.stringify(result)).not.toMatch(/Tienda|654321|synthetic-label|Paso sint/);
   });
 
   it('reads only the shipment asked of an order that holds several', () => {
@@ -217,18 +218,21 @@ describe('iFLOW replies', () => {
     expect(parseIflowOrder(unread, NUMBER, ID).events![0]!.stage).toBeUndefined();
   });
 
-  it('takes names, phone and identity numbers out of the wording', () => {
-    const names = ['Persona Inventada Prueba', 'Tienda Sintética'];
-    expect(withoutPeople('Entregado a persona  inventada prueba', names)).toBe('Entregado a');
-    expect(withoutPeople('Recibió: Persona Inventada Prueba DNI 12.345.678', names)).toBe('Recibió');
-    expect(withoutPeople('Llamamos al +54 9 11 5555-0000 sin respuesta, reprogramado', names)).toBe('Llamamos al sin respuesta, reprogramado');
-    expect(withoutPeople('Devuelto a Tienda Sintética el 19/11/2026', names)).toBe('Devuelto a el 19/11/2026');
-    expect(withoutPeople('Tu pedido llegó a nuestro centro de distribución', names)).toBe('Tu pedido llegó a nuestro centro de distribución');
+  it('keeps the names and phone numbers of the wording, without identity and tax numbers', () => {
+    for (const kept of ['Entregado a Persona Inventada Prueba', 'Llamamos al +54 9 11 5555-0000 sin respuesta, reprogramado',
+      'Llamamos al 1155550000', 'Tel. 55550000 sin respuesta', 'Tel: 5555-0000', 'Devuelto a Tienda Sintética el 19/11/2026',
+      'Tu pedido llegó a nuestro centro de distribución']) expect(withoutIdentity(kept)).toBe(kept);
+    expect(withoutIdentity('Recibió: Persona Inventada Prueba DNI 12.345.678')).toBe('Recibió: Persona Inventada Prueba');
+    expect(withoutIdentity('Recibió: Persona Inventada Prueba, D.N.I. N° 12345678, en portería')).toBe('Recibió: Persona Inventada Prueba, en portería');
+    for (const number of ['12.345.678', '12345678', '20-12345678-9', 'CUIT 20-12345678-9']) {
+      expect(withoutIdentity(`Entregado a Persona Inventada Prueba ${number}`), number).toBe('Entregado a Persona Inventada Prueba');
+    }
     const named = changed((order) => {
       order.shippings[0].steps[2].states.push(state('Visita', '2026-11-19T17:05:00.000Z', '19/11/2026 14:05', 'No pudimos entregar tu pedido',
         'Persona Inventada Prueba no respondió al 1155550000'));
     });
-    expect(JSON.stringify(parseIflowOrder(named, NUMBER, ID))).not.toMatch(/Persona|Inventada|1155550000/);
+    expect(parseIflowOrder(named, NUMBER, ID)).toMatchObject({ receiver_name: 'Persona Inventada Prueba',
+      last_status_text: 'No pudimos entregar tu pedido - Persona Inventada Prueba no respondió al 1155550000' });
   });
 
   it('places the window’s days in the year nearest the newest state, and leaves an unplaceable one unread', () => {

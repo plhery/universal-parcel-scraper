@@ -85,7 +85,7 @@ export function parseShipglobalUs(payload: unknown, raw: string, httpStatus = 20
     const code = field(row, 'status'), wording = listForm(row.description) ? '' : field(row, 'description');
     named.add(normalizeStatusWording(code)); if (wording) named.add(normalizeStatusWording(wording));
     const location = listForm(row.location) ? '' : field(row, 'location', true);
-    const description = wording.split(/https?:\/\/|(?:recipient|phone)\s*:/i, 1)[0]!.trim() || code;
+    const description = wording.replace(/\s*https?:\/\/\S+/gi, '').trim() || code;
     const stage = shipglobalUsStage(code);
     const event: CarrierEvent = { ...clock(field(row, 'date')), description, provider_code: code,
       ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
@@ -98,9 +98,12 @@ export function parseShipglobalUs(payload: unknown, raw: string, httpStatus = 20
   // newest, though a newer checkpoint can follow the one it names.
   if (!named.has(normalizeStatusWording(summary))) throw new SchemaError(PROVIDER, 'ShipGlobal US returned a contradictory current status');
   const { code, event: newest } = current!, stage = shipglobalUsStage(code);
+  // Its town or state, then its country: "LONDON United Kingdom".
+  const destination = typeof record.Destination === 'string' ? clean(record.Destination, 200) : '';
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     provider_code: code, last_status_text: newest.description, last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}), expected_delivery: null,
+    ...(destination ? { receiver_address: destination } : {}),
     ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }

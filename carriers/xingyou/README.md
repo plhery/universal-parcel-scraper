@@ -27,8 +27,9 @@ USPS deliver the parcels. Tracked through its tenant of the rtb56 tracking platf
   carrier's state nothing, so rows keep their wall clocks and the result keeps the tracker's order.
 - Xingyou's rows carry a code, mapped in [`statuses.json`](statuses.json); the delivering
   carrier's English scans go through the shared wording rules.
-- `channel_hawbcode` is kept as the onward number once the line gives one. Places drop postcodes.
-  The merchant's reference and whoever signed are not kept.
+- `channel_hawbcode` is kept as the onward number once the line gives one. Places keep their
+  postcodes. Who signed is `signed_by` once the parcel is delivered. The merchant's reference is
+  not kept.
 
 ## Limitations
 

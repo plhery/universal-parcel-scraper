@@ -66,9 +66,19 @@ export function summaryStage(message: string): Stage | undefined {
   return SUMMARIES.get(normalizeStatusWording(message));
 }
 
+/** The stage of a stored wording, whose brackets can hold the scan's reason and action after the leg. */
+function notedStage(wording: string): Stage | undefined {
+  for (let label = wording; ;) {
+    const stage = correosElSalvadorEventStage(label);
+    const shorter = label.replace(/ \([^()]*\)$/, '');
+    if (stage || shorter === label) return stage;
+    label = shorter;
+  }
+}
+
 /** The wording sets the stage; the scan's code, the IPS event type, is kept for review. */
 export const statusMap: CarrierStatusMap = {
-  stage: (_code, wording) => correosElSalvadorEventStage(wording),
+  stage: (_code, wording) => notedStage(wording),
   gaps: [
     { wording: UPDATED, note: 'The former tracker\'s record update, which moves nothing.' },
     { wording: DETAILS, note: 'The former tracker\'s note that more item details were recorded, which moves nothing.' },

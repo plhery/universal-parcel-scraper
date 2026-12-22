@@ -51,9 +51,9 @@ function cancelledRows(codes: readonly string[]): Set<number> {
 
 /**
  * The tracker's reply for one voucher: its checkpoints, oldest first, each with
- * its code, wording, service point and wall clock. The name of whoever received
- * the parcel, the scanning device's coordinates, the return voucher and the
- * delivery summary are never read.
+ * its code, wording, service point and wall clock, and the name of whoever
+ * received the parcel. The scanning device's coordinates, the return voucher
+ * and the rest of the delivery summary are not read.
  */
 export function parseGeniki(payload: unknown, raw: string): CarrierResult {
   const number = normalizeGenikiNumber(raw);
@@ -108,7 +108,9 @@ export function parseGeniki(payload: unknown, raw: string): CarrierResult {
   if (!events.length) throw new IndeterminateError(PROVIDER, 'Geniki Taxydromiki returned only cancelled checkpoints');
   const latest = events[0]!;
   const stage = genikiStage(latest.provider_code!);
+  const consignee = stage === 'delivered' ? clean(reply.Consignee, 120) : '';
+  const signer = /\p{L}/u.test(consignee) ? consignee : '';
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage } : {}),
     last_status_text: latest.description ?? null, last_update: null, last_update_local: latest.local_time ?? null,
-    expected_delivery: null, events };
+    expected_delivery: null, ...(signer ? { signed_by: signer } : {}), events };
 }

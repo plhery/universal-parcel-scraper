@@ -31,12 +31,13 @@ The rows run on three clocks, and the page sorts them by the instants they stand
   minute and state no zone, so they keep their wall clocks.
 - The Chinese courier's rows it relays, under a Chinese city or none, are read on China's clock.
 
-## Privacy and wording
+## Wording
 
-The Chinese courier's rows name couriers with their phones, a parcel point's address and courtesies. The adapter
-keeps each row's place and sentence without asides in parentheses, the address, who signed, and the clauses
-that name a courier or a phone, give advice or court the recipient. Yousheng and Superb Express clean the
-courier rows they relay the same way. The clearance row gives the number the parcel gets for
+The Chinese courier's rows name couriers with their phones, a parcel point's address, who signed and where the
+parcel was left, and add courtesies. The adapter keeps each row's place and sentence with all of these, less
+one-time codes and the advice and courtesies that give no courier or phone (`zebraSentence`). Whoever took a
+delivered parcel is `signed_by`. A row is staged by its words without the people and phones (`zebraWording`).
+Yousheng, Superb Express and RRS Logistics read the courier rows they relay the same way. The clearance row gives the number the parcel gets for
 its last leg; it is left out of the wording and read as the delivery partner when detection names its courier
 with high confidence.
 

@@ -70,7 +70,7 @@ Tracked through the lookup its tracking page makes.
   held by customs is an exception. The summary reads returned as soon as the branch takes a parcel
   back from a round (`DV-1`), which the postman takes out again, so that scan keeps its failed
   attempt.
-- Every line loses phone numbers; a clause naming who took the parcel stays. The buyer's name is
+- A scan's line stays whole, with who took the parcel or a number to call. The buyer's name is
   the recipient's, and the recipient's town and state are their address. The buyer's tax ID, the
   merchant and the proof of delivery in the reply are not kept.
 - The reply names the courier that delivers, which can be MailAmericas' own arm in the country,

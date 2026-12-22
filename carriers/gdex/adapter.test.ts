@@ -102,7 +102,17 @@ describe('GDEX HTTP adapter', () => {
     expect(result.events![0]).toMatchObject({ provider_code: 'In Transit' });
   });
 
-  it('takes the person a delivery names, receivers, signers and phone numbers out of a scan’s wording', () => {
+  it('keeps the person and the phone number a scan names, and reads who took the parcel', () => {
+    const named = (description: string) => parseGdex(changed('delivered', (body) => { scans(body)[0]!.description = description; }), DELIVERED);
+    expect(named('Delivered, received by Penerima Contoh')).toMatchObject({ current_stage: 'delivered', signed_by: 'Penerima Contoh',
+      last_status_text: 'Delivered, received by Penerima Contoh', events: expect.arrayContaining([expect.objectContaining({ stage: 'delivered' })]) });
+    const failed = named('Unsuccessful delivery due to Receiver not present 012-000 0000');
+    expect(failed.events![0]).toMatchObject({ stage: 'failed_attempt', description: 'Unsuccessful delivery due to Receiver not present 012-000 0000' });
+    expect(failed).not.toHaveProperty('signed_by');
+    expect(statusMap.stage(null, 'delivered, received by penerima contoh')).toBe('delivered');
+  });
+
+  it('stages a scan by its wording without the person a delivery names, receivers, signers and phone numbers', () => {
     expect(gdexWording('Delivered to Penerima Contoh')).toBe('Delivered');
     expect(gdexWording('Delivered (Penerima Contoh)')).toBe('Delivered');
     expect(gdexWording('Delivered, received by Penerima Contoh')).toBe('Delivered');

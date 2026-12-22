@@ -64,11 +64,12 @@
       "delivered_at",
       "destination_country",
       "pickup_point",
-      "offset_timestamps"
+      "offset_timestamps",
+      "event_details",
+      "recipient_address"
     ],
     "discarded": [
       "progress_rail",
-      "event_details",
       "customer_reference",
       "delivery_tracking_number",
       "delivery_partner",
@@ -83,7 +84,6 @@
       "service_name",
       "sender_name",
       "recipient_name",
-      "recipient_address",
       "proof_of_delivery",
       "signatory"
     ]

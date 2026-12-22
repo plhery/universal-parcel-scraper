@@ -30,7 +30,7 @@
     {"wording": "New tracking number assigned", "language": "en", "confirmedBy": "live", "unmapped": true, "firstSeen": "2026-12-15", "note": "JiaYou's number for the parcel, written seconds after its warehouse scanned the parcel in: it moves nothing, so the parcel keeps the stage it had."},
     {"wording": "The package has been sorted and sent from the warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "JiaYou's warehouse in China sending the parcel on, days after scanning it in, as JiaYou's own map reads it."},
     {"wording": "Your parcel arrives at the airport of the country of origin", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "JiaYou's parcel at the airport in China, hours after its warehouse sent it on, as JiaYou's own map reads it."},
-    {"wording": "Delivered, At the door/Yard", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The destination courier's delivery line; the adapter drops the support contact the courier appends to it."},
+    {"wording": "Delivered, At the door/Yard", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The destination courier's delivery line; the courier can append its support contact, which the map leaves out."},
     {"wording": "Departed local facility", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Arrived at local facility", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Departed Gofo Distribution Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live"},

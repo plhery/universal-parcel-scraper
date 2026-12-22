@@ -20,8 +20,9 @@ const INSTANT = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,6})?Z$/;
 const CLOCK = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,7})?$/;
 const CODE = /^(?:[a-z][a-z0-9_]{0,63}|\d{1,4})$/;
 const COUNTRY = /^[A-Z]{2}$/;
+const COURIER_STAGES = new Set<string>(['out_for_delivery', 'failed_attempt']);
 // An office's six-digit postcode, which the delivery system puts in its offices' names.
-const POSTCODE = /(?:^|\s)\d{6}(?=\s|$)/g;
+const POSTCODE = /(?:^|\s)(\d{6})(?=\s|$)/g;
 
 /**
  * Uzbekistan Post's tracker takes UPU S10 item codes: its own, ending UZ, and
@@ -72,7 +73,7 @@ function wallClock(digits: string | undefined): DateTime {
   return parsed;
 }
 
-interface Scan { event: CarrierEvent; order: number }
+interface Scan { event: CarrierEvent; order: number; signer?: string }
 
 /**
  * A scan from Uzbekistan Post's delivery system. Its `date` is an instant in
@@ -92,9 +93,14 @@ function shipoxScan(row: unknown): Scan {
     throw new SchemaError(PROVIDER, 'Uzbekistan Post returned an invalid external_id');
   }
   // The Russian page's wording; a code the system gives no wording keeps its code.
-  const description = text(row, 'status_ru', 200) || text(row, 'status_desc', 200) || text(row, 'status_eng', 200) || code;
+  const wording = text(row, 'status_ru', 200) || text(row, 'status_desc', 200) || text(row, 'status_eng', 200) || code;
   const location = external ? '' : officeName(text(part(row, 'warehouse'), 'name', 160));
-  const staged = uzbekistanPostStage(code, description);
+  const staged = uzbekistanPostStage(code, wording);
+  // The postman of a round or of a failed attempt, and a comment that says more than the wording.
+  const driver = isRecord(row.driver) && COURIER_STAGES.has(staged?.stage ?? '') ? row.driver : {};
+  const comment = clean(row.comment_ru, 300) || clean(row.comment_eng, 300);
+  const note = [comment === wording ? '' : comment, clean(driver.name, 80), clean(driver.phone, 32)].filter(Boolean).join(', ');
+  const description = note ? `${wording} (${note})` : wording;
   const event: CarrierEvent = {
     ...(external ? { local_time: instant.toFormat("yyyy-MM-dd'T'HH:mm:ss") }
       : { time: instant.setZone(ZONE).toISO({ suppressMilliseconds: true })! }),
@@ -106,10 +112,12 @@ function shipoxScan(row: unknown): Scan {
   return { event, order: DateTime.fromISO(raw).toMillis() };
 }
 
-/** An office's name without its postcode: "Примерск ОПС - Примерск - 999999" becomes "Примерск ОПС - Примерск". */
+/** An office's name with its postcode last: "Примерск ОПС - Примерск - 999999" becomes "Примерск ОПС - Примерск, 999999". */
 function officeName(name: string): string {
-  return name.split(/\s+-\s+/).map(segment => segment.replace(POSTCODE, ' ').replace(/\s+/g, ' ').trim())
+  const postcodes = [...name.matchAll(POSTCODE)].map(match => match[1]!);
+  const office = name.split(/\s+-\s+/).map(segment => segment.replace(POSTCODE, ' ').replace(/\s+/g, ' ').trim())
     .filter(Boolean).join(' - ');
+  return [office, ...new Set(postcodes)].filter(Boolean).join(', ');
 }
 
 /**
@@ -148,11 +156,10 @@ function ipsScan(row: unknown): Scan {
   // The page shows why an item was kept or not delivered beside the event.
   const detail = [text(part(row, 'RetentionReason'), 'Name', 160), text(part(row, 'NonDeliveryReason'), 'Name', 160)].filter(Boolean).join('; ');
   const description = detail ? `${name}: ${detail}` : name;
-  const office = text(part(row, 'EventOffice'), 'Name', 120);
-  // An office named with a run of digits may be named by its postcode.
-  const location = /\d{4}/.test(office) ? '' : office;
+  const location = officeName(text(part(row, 'EventOffice'), 'Name', 120));
   const { clock, order } = ipsClock(row);
   const staged = uzbekistanPostStage(code || null, description);
+  const signer = staged?.stage === 'delivered' ? clean(part(row, 'Delivery').SignatoryName, 160) : '';
   const event: CarrierEvent = {
     ...clock,
     ...(location ? { location } : {}),
@@ -160,7 +167,7 @@ function ipsScan(row: unknown): Scan {
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { event, order };
+  return { event, order, ...(/\p{L}/u.test(signer) ? { signer } : {}) };
 }
 
 function scansOf(rows: unknown, read: (row: unknown) => Scan): Scan[] {
@@ -179,7 +186,7 @@ function scansOf(rows: unknown, read: (row: unknown) => Scan): Scan[] {
   return scans;
 }
 
-function resultOf(scans: Scan[], destination: string, truncated: boolean): CarrierResult {
+function resultOf(scans: Scan[], destination: string, address: string, truncated: boolean): CarrierResult {
   if (!scans.length) throw new NoHistoryError(PROVIDER);
   // Newest first, as the page lists them.
   if (listsNewestFirst(scans.map(({ event }) => event)) === false) scans.reverse();
@@ -187,6 +194,7 @@ function resultOf(scans: Scan[], destination: string, truncated: boolean): Carri
   const latest = events[0]!;
   const current = events.find(event => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? scans.find(({ event }) => event === current)?.signer : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
@@ -195,19 +203,24 @@ function resultOf(scans: Scan[], destination: string, truncated: boolean): Carri
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
     ...(stage === 'delivered' && current!.time ? { delivered_at: current!.time } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     ...(COUNTRY.test(destination) ? { destination_country: destination } : {}),
+    ...(address ? { receiver_address: address } : {}),
     ...(truncated ? { history_truncated: true } : {}),
     events,
   };
 }
 
-/** The country code of the recipient's location in the item's header. */
-function destinationOf(data: Record<string, unknown>): string {
+/** The country code and the address of the recipient's location in the item's header. */
+function destinationOf(data: Record<string, unknown>): { country: string; address: string } {
   const locations = data.locations;
-  if (locations === null || locations === undefined) return '';
+  if (locations === null || locations === undefined) return { country: '', address: '' };
   if (!Array.isArray(locations)) throw new SchemaError(PROVIDER, 'Uzbekistan Post returned invalid locations');
   const recipient: unknown = locations.find(location => isRecord(location) && location.pickup === false);
-  return isRecord(recipient) ? text(part(recipient, 'country'), 'code', 8) : '';
+  if (!isRecord(recipient)) return { country: '', address: '' };
+  const [street, city, postcode] = [clean(recipient.address, 200), clean(recipient.address_city, 80), clean(recipient.postcode, 16)];
+  const named = street.toLowerCase() === city.toLowerCase() ? '' : street;
+  return { country: text(part(recipient, 'country'), 'code', 8), address: [named, city, postcode].filter(Boolean).join(', ') };
 }
 
 /**
@@ -233,7 +246,7 @@ function parseShipox(payload: Record<string, unknown>, number: string): CarrierR
   const { list, total } = history.data;
   const scans = scansOf(list, shipoxScan);
   const truncated = typeof total === 'number' && Array.isArray(list) && total > list.length;
-  return resultOf(scans, destination, truncated);
+  return resultOf(scans, destination.country, destination.address, truncated);
 }
 
 /**
@@ -255,7 +268,7 @@ function parseIps(payload: unknown[], number: string): CarrierResult {
   if (id && !sameItem(id, number)) throw new SchemaError(PROVIDER, 'Uzbekistan Post answered for a different item');
   const events = part(info, 'Events');
   const rows = scanned ? events.TMailitemEventScanning : events.TMailitemEventEDI;
-  return resultOf(scansOf(rows ?? [], ipsScan), text(part(info, 'DestCountry'), 'Code', 8), false);
+  return resultOf(scansOf(rows ?? [], ipsScan), text(part(info, 'DestCountry'), 'Code', 8), '', false);
 }
 
 /** The reply of the tracking page's `GET /api/v1/public/test/{number}/` for one item. */

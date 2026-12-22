@@ -35,11 +35,12 @@ abroad through customs. Tracked through the scan lookup its tracking page makes.
   the sender: the delivery rounds after it carry the parcel back. New delivery details, the
   next working day's forecast and administrative incidents, which can follow a delivery,
   move nothing.
-- The scans' street addresses and internal place codes are not kept.
+- A parcel that waits at a Blue Express point has it as `pickup_point`, with the street address
+  its scan gives. The internal place codes are not kept.
 
 ## Limitations
 
-- No estimate, delivery point, sender, recipient or proof of delivery. The page reads them
+- No estimate, delivery address, sender, recipient or proof of delivery. The page reads them
   from a second lookup, `POST /api/tracking`, which Cloudflare refuses outside a browser.
 - The lookup may answer a failure of its own with the same 404 as an unknown number.
 - No weight or service.

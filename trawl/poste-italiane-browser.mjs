@@ -22,13 +22,18 @@ const pick = (value, fields) => Object.fromEntries(fields.filter(key => Object.h
   if (value[key] !== null && !['string', 'number', 'boolean'].includes(typeof value[key])) throw new Error('Invalid tracking field');
   return [key, value[key]];
 }));
+// Who the parcel is for, who took it and the office that has it: text the page may leave out, so any other type is skipped.
+const PEOPLE = ['destinatario', 'indirizzoDestinatario', 'firmaDestinatario', 'ufficioGiacenza'];
+const OFFICE = ['indirizzoUfficio', 'capUfficio', 'comuneUfficio', 'provinciaUfficio'];
+const texts = (value, fields) => Object.fromEntries(fields.filter(key => typeof value[key] === 'string').map(key => [key, value[key].slice(0, 300)]));
 function trackingOnly(payload) {
   if (!record(payload)) throw new Error('Invalid tracking envelope');
-  const result = pick(payload, ['idTracciatura', 'esitoRicerca', 'tipoSpedizione', 'tipoProdotto', 'stato', 'flagRitorno', 'dataPrevistaConsegna']);
+  const result = { ...pick(payload, ['idTracciatura', 'esitoRicerca', 'tipoSpedizione', 'tipoProdotto', 'stato', 'flagRitorno', 'dataPrevistaConsegna']),
+    ...texts(payload, PEOPLE) };
   if (Object.hasOwn(payload, 'listaMovimenti')) {
     if (!Array.isArray(payload.listaMovimenti) || payload.listaMovimenti.length > 500) throw new Error('Invalid tracking history');
     result.listaMovimenti = payload.listaMovimenti.map(row => record(row)
-      ? pick(row, ['statoLavorazione', 'dataOra', 'luogo', 'denominazioneUfficio', 'flagRitorno']) : null);
+      ? { ...pick(row, ['statoLavorazione', 'dataOra', 'luogo', 'denominazioneUfficio', 'flagRitorno']), ...texts(row, OFFICE) } : null);
   }
   return result;
 }

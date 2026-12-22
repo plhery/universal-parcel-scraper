@@ -509,11 +509,8 @@ describe('PostNL declared capabilities and privacy', () => {
     expect([delivered, slotted].some((result) => check!(result))).toBe(true);
   });
 
-  it('drops the recipient and the signature', () => {
-    const projected = JSON.stringify(delivered);
-    for (const value of ['Made Up Recipient', 'Example Street 1', 'proof-of-delivery']) {
-      expect(projected).not.toContain(value);
-    }
+  it('drops the link to the signature', () => {
+    expect(JSON.stringify(delivered)).not.toContain('proof-of-delivery');
   });
 });
 
@@ -833,7 +830,7 @@ describe('PostNL domestic tracker', () => {
   const domesticUrl = (url: unknown) => String(url).startsWith('https://jouw.postnl.nl/');
   const notFound = { data: { items: [{ item: barcode, message: 'The shipment barcode was not found.', events: [] }] } };
 
-  it('reads the observations and their stages without the recipient or sender', () => {
+  it('reads the observations and their stages, and the recipient but not the sender', () => {
     const result = parsePostNLDomesticResponse(reply(collo()), barcode);
     expect(result).toMatchObject({
       status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map',
@@ -842,7 +839,14 @@ describe('PostNL domestic tracker', () => {
     expect(result.events?.map((event) => [event.provider_code, event.stage])).toEqual([
       ['J05', 'out_for_delivery'], ['J01', 'in_transit'], ['B01', 'accepted'], ['A01', 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic|1234AB/);
+    expect(result).toMatchObject({ receiver_name: 'Synthetic Person', receiver_address: 'Synthetic Street\n1234AB SYNTHETIC TOWN' });
+    expect(JSON.stringify(result)).not.toContain('Synthetic Shop');
+    // An announced parcel and one addressed to a company, and a reply that names nobody.
+    const announced = parsePostNLDomesticResponse(reply(collo({ observations: [], statusPhase: { index: 0, message: 'Shipment expected' },
+      recipient: { names: { companyName: 'Example Company' }, address: { town: 'EXAMPLE TOWN' } } })), barcode);
+    expect(announced).toMatchObject({ summary_only: true, receiver_name: 'Example Company', receiver_address: 'EXAMPLE TOWN' });
+    const nobody = parsePostNLDomesticResponse(reply(collo({ recipient: null })), barcode);
+    expect([nobody.receiver_name, nobody.receiver_address]).toEqual([undefined, undefined]);
     // The sorting scan and the pre-advice before PostNL has the shipment, by the labels the domestic tracker gives them.
     expect(statusMap.stage('J06', 'shipment sorted in sorting centre')).toBe('in_transit');
     expect(statusMap.stage('J01', 'Shipment has been sorted')).toBe('in_transit');

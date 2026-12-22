@@ -5,8 +5,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
-import { isRecord } from '../../core/types.js';
-import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56Text } from '../yypost/rtb56.js';
+import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56SignedBy, rtb56Text } from '../yypost/rtb56.js';
 import { luluExpressStage, statusMap } from './status.js';
 
 export const PROVIDER = 'luluExpress';
@@ -15,9 +14,6 @@ export const LULU_EXPRESS_MAX_BYTES = RTB56_MAX_BYTES;
 // LULU and ten digits.
 const NUMBER = /^LULU\d{10}$/;
 const ONWARD = /^[A-Z0-9]{6,40}$/;
-// USPS's sentence after its status ("Delivered, In/At Mailbox -> Your item was delivered … in TOWN, ST 00000."), which
-// repeats the scan's clock and place and names the recipient's ZIP code.
-const SENTENCE = /\s+->\s[\s\S]*$/;
 
 /** A luluExpress waybill, without spaces or hyphens. Anything else is not a number it issues. */
 export function normalizeLuluExpressNumber(raw: string): string {
@@ -26,28 +22,21 @@ export function normalizeLuluExpressNumber(raw: string): string {
   return number;
 }
 
-/** A scan without the sentence USPS writes after its status. */
-function withoutSentence(row: unknown): unknown {
-  if (!isRecord(row)) return row;
-  const wording = (key: string) => rtb56Text(row, key, PROVIDER, 1000).replace(SENTENCE, '');
-  return { ...row, track_description_en: wording('track_description_en'), track_description: wording('track_description') };
-}
-
 /**
  * The reply of luluExpress's `Service.ashx` lookup on the rtb56 platform: an
  * entry per number, with the scans newest first, each stating its offset. Only
  * the entry whose `server_hawbcode` is the whole number asked is read; the
- * merchant's order reference, the proof of delivery and whoever signed never
- * are. `channel_hawbcode` is the delivering network's number. A bare `null`,
- * which another tenant of the platform answers a request that names a referring
- * page, proves nothing.
+ * merchant's order reference and the proof of delivery never are.
+ * `channel_hawbcode` is the delivering network's number. A bare `null`, which
+ * another tenant of the platform answers a request that names a referring page,
+ * proves nothing.
  */
 export function parseLuluExpress(payload: unknown, raw: string): CarrierResult {
   const number = normalizeLuluExpressNumber(raw);
   if (payload === null) throw new IndeterminateError(PROVIDER, 'luluExpress answered the lookup with null');
   const { item, rows } = rtb56Entry(payload, number, PROVIDER);
   // luluExpress's own scans state +08:00, even at the destination, and USPS's their own place's offset.
-  const events = rtb56Scans(rows.map(withoutSentence), PROVIDER, luluExpressStage, { offsets: true });
+  const events = rtb56Scans(rows, PROVIDER, luluExpressStage, { offsets: true, sentences: true });
   const latest = events[0]!;
   const staged = leadingScan(events, statusMap);
   const stage = staged?.stage as Stage | undefined;
@@ -67,6 +56,7 @@ export function parseLuluExpress(payload: unknown, raw: string): CarrierResult {
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
+    ...rtb56SignedBy(item, events, stage),
     ...(partner ? { delivery_carrier: partner } : {}),
     ...(onward ? { delivery_tracking_number: onward } : {}),
     events,

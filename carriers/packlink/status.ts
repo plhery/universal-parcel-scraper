@@ -94,6 +94,15 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['shipper created a label, ups has not received the package yet.', 'registered'], // UPS: the label only.
 ]);
 
+// A run of nine or more digits, with spaces, brackets, dots or hyphens
+// between them, as phone numbers are written; a date stays.
+const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
+
+/** A label as the map reads it, without the phone numbers a carrier writes in it. */
+function unphoned(wording: string): string {
+  return wording.replace(PHONE, '').replace(/\s+/g, ' ').replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
+}
+
 function family(code: string): string | undefined {
   return FAMILIES.find((name) => code === name || code.startsWith(`${name}_`));
 }
@@ -120,7 +129,8 @@ function fallback(code: string): Stage | undefined {
  * carrier's wording under a catch-all code, else the code's family. A code
  * left without a stage on purpose gives none.
  */
-export function packlinkStage(code: string, wording: string): ClassifiedWording | null {
+export function packlinkStage(code: string, label: string): ClassifiedWording | null {
+  const wording = unphoned(label);
   const own = specific(code);
   if (own) return { stage: own, source: 'carrier_map' };
   if (own === null) return null;
@@ -133,8 +143,9 @@ export function packlinkStage(code: string, wording: string): ClassifiedWording 
 }
 
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => {
+  stage: (code, label) => {
     if (!code) return undefined;
+    const wording = unphoned(label);
     const own = specific(code);
     if (own !== undefined) return own ?? undefined;
     const known = WORDINGS.get(wording);

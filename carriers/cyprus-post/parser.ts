@@ -27,8 +27,7 @@ const OFFICE_OF_EXCHANGE = /\bO\/E\b/i;
 const MAX_FIELDS = 12;
 const MAX_ROWS = 500;
 const FIELD_NAME = /^[A-Za-z0-9_]{1,64}$/;
-// The English history's columns. Only the first four are read: the next office
-// is a plan, not a scan, and the extra information can name who signed.
+// The English history's columns. The next office is not read: it is a plan, not a scan.
 const HEADINGS = ['Time', 'Country', 'Location', 'Event', 'Next Office', 'Extra Information'];
 // The notices of the English results page.
 const NO_INFORMATION = 'There is no information for this item';
@@ -102,17 +101,27 @@ export function cyprusPostResultsUrl(location: string, number: string): string {
   throw new IndeterminateError(PROVIDER, 'Cyprus Post sent the lookup to another page');
 }
 
-/**
- * The office or facility the scan names, without anything that can locate a
- * person. A Cypriot office comes with its postcode and, after it or a dash, its
- * street or district; only its name is kept. Abroad, a facility can be an
- * office number or a postcode, so a name with a digit is not read.
- */
-function facilityOf(place: string, cyprus: boolean): string {
-  const name = cyprus ? place.replace(/(?:^|\s+)\d{4}(?:\s.*)?$/, '').replace(/\s+-.*$/, '').trim()
-    : /\d/.test(place) ? '' : place;
-  return /[A-Za-zͰ-Ͽ]/.test(name) ? name : '';
+interface Facility {
+  readonly name: string;
+  /** Its street or district. */
+  readonly area: string;
+  readonly postcode: string;
 }
+
+/**
+ * The office or facility the scan names. A Cypriot office comes with its
+ * postcode and, after it or a dash, its street or district. Abroad, a facility
+ * is a name, an office number or a postcode, kept as written.
+ */
+function facilityOf(place: string, cyprus: boolean): Facility {
+  if (!cyprus) return { name: place, area: '', postcode: '' };
+  const postcode = /(?:^|\s)(\d{4})(?=\s|$)/.exec(place)?.[1] ?? '';
+  const [name, area] = place.replace(/(?:^|\s+)\d{4}(?=\s|$)/, ' - ').split(/\s+-[\s-]*/, 2).map(part => part.trim()).filter(Boolean);
+  return /[A-Za-zͰ-Ͽ]/.test(name ?? '') ? { name: name!, area: area ?? '', postcode } : { name: '', area: '', postcode };
+}
+
+/** An office's line in the extra information: "- Scheduled for …", "Reason: …" or "Measure: …". Another line is a name. */
+const NOTE = /^(?:-\s|[A-Z][A-Za-z ]{1,30}:\s)/;
 
 /**
  * When the scan happened: its wall clock ("6/10/2026 13:12"), which carries no
@@ -136,10 +145,15 @@ function clockOf(stamp: string, zone: string | null): Pick<CarrierEvent, 'time'>
 
 interface Scan {
   readonly event: CarrierEvent;
+  /** The scan's wording without its note, which sets its stage. */
+  readonly wording: string;
   readonly facility: string;
+  /** The office as a pickup point: its name, then its street or district and postcode. */
+  readonly point: string;
+  readonly signer: string;
 }
 
-/** One history row's cells, as text: time, country, location, event, next office and extra information. */
+/** One history row's cells, as text: time, country, location, event, next office and extra information, one line each. */
 function scanOf(cells: readonly string[]): Scan {
   if (cells.length !== HEADINGS.length) throw new SchemaError(PROVIDER, 'Cyprus Post history columns changed');
   const description = clean(cells[3], 300);
@@ -148,8 +162,21 @@ function scanOf(cells: readonly string[]): Scan {
   const cyprus = country.code === 'CY';
   const facility = facilityOf(clean(cells[2], 200), cyprus);
   const zone = cyprus ? ZONE : country.code ? countryTimeZone(country.code) : null;
-  const location = facility && country.name ? `${facility}, ${country.name}` : facility || country.name;
-  return { event: { ...clockOf(clean(cells[0], 40), zone), description, ...(location ? { location } : {}) }, facility };
+  const location = [facility.name, facility.area, country.name, facility.postcode].filter(Boolean).join(', ');
+  const lines = (cells[5] ?? '').split('\n').map(line => clean(line, 160)).filter(Boolean);
+  // A delivery names who signed for the item; every other line says why and what comes next.
+  const signer = cyprusPostStage(description)?.stage === 'delivered' ? lines.find(line => !NOTE.test(line) && /\p{L}/u.test(line)) ?? '' : '';
+  const note = lines.filter(line => line !== signer).map(line => line.replace(/^-\s+/, '')).join('; ');
+  return {
+    event: { ...clockOf(clean(cells[0], 40), zone), description: note ? `${description} (${note})` : description, ...(location ? { location } : {}) },
+    wording: description, facility: facility.name, signer,
+    point: [facility.name, [facility.area, facility.postcode].filter(Boolean).join(', ')].filter(Boolean).join('\n'),
+  };
+}
+
+/** The extra information's lines, which its cell breaks with `<br>`. */
+function linesOf(html: string | null): string {
+  return (html ?? '').split(/<br\s*\/?>/i).map(line => clean(load(line).text(), 200)).join('\n');
 }
 
 /** The one item the results page answers for, bound to the whole number. */
@@ -201,15 +228,15 @@ export function parseCyprusPost(html: string, rawNumber: string): CarrierResult 
   const scans: Scan[] = [];
   const seen = new Set<string>();
   rows.each((_, row) => {
-    // The extra information is not read: it can name who signed for the item.
-    const scan = scanOf($(row).children('td').map((index, cell) => (index < 4 ? $(cell).text() : '')).get());
+    // The next office is a plan, not a scan.
+    const scan = scanOf($(row).children('td').map((index, cell) => (index === 4 ? '' : index === 5 ? linesOf($(cell).html()) : $(cell).text())).get());
     const identity = JSON.stringify(scan.event);
     if (seen.has(identity)) return;
     seen.add(identity);
     scans.push(scan);
   });
-  for (const { event, facility } of scans) {
-    const classified = cyprusPostStage(event.description!);
+  for (const { event, facility, wording } of scans) {
+    const classified = cyprusPostStage(wording);
     if (!classified) continue;
     const handedOver = classified.stage === 'accepted' && OFFICE_OF_EXCHANGE.test(facility);
     Object.assign(event, { stage: handedOver ? 'in_transit' : classified.stage, stage_source: classified.source });
@@ -228,7 +255,8 @@ export function parseCyprusPost(html: string, rawNumber: string): CarrierResult 
     : stage === 'delivered' && lastMovement(earlier.map(scan => scan.event)) === 'ready_for_pickup'
       ? earlier.find(scan => scan.event.stage === 'ready_for_pickup')
       : undefined;
-  const point = waiting?.facility ?? '';
+  const point = waiting?.point ?? '';
+  const signer = stage === 'delivered' ? scans[0]!.signer : '';
 
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -238,6 +266,7 @@ export function parseCyprusPost(html: string, rawNumber: string): CarrierResult 
     ...(latest.time ? {} : { last_update_local: latest.local_time! }),
     expected_delivery: null,
     ...(point ? { pickup_point: point } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     ...(stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     events,
   };

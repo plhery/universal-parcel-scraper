@@ -20,6 +20,9 @@ const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 // A delivery's comment naming who took the parcel: "Entregue a …", "Recibido por: …", "Signed by …".
 const TAKEN_BY = /^(?:(?:entregue|entregad[oa]|delivered)\s+(?:a|ao|à|para|to)|(?:recebid[oa]|recibid[oa]|received|signed(?:\s+for)?)\s+(?:por|by))\s*:?\s*(.+)$/i;
+// Stages whose comment tells the recipient something: who took the parcel, why it was not delivered, where it waits.
+// The other scans' comments are the hub's bag and manifest numbers, or the wording again.
+const COMMENTED = new Set<Stage>(['delivered', 'failed_attempt', 'ready_for_pickup', 'exception']);
 // Stages a delivery recorded earlier is not undone by.
 const BEFORE_DELIVERY = new Set<Stage>(['pending', 'registered', 'accepted', 'in_transit', 'customs', 'out_for_delivery',
   'failed_attempt', 'ready_for_pickup']);
@@ -73,9 +76,9 @@ function signerOf(comment: string): string {
 
 /**
  * A scan as the page lists it: its code, its wording, the partner's town or
- * else SkyPostal's station, and its clock. The comments column is read only
- * for who took the parcel; the proof of delivery and the partner's own number
- * are not kept.
+ * else SkyPostal's station, and its clock. The comment of a delivery, of a
+ * problem or of a parcel waiting follows the wording in brackets; the proof of
+ * delivery and the partner's own number are not kept.
  */
 function scanOf(row: Record<string, unknown>): Scan {
   const code = text(row, 'track_cdg', 16).toUpperCase();
@@ -86,15 +89,17 @@ function scanOf(row: Record<string, unknown>): Scan {
   const locality = text(row, 'event_locality', 120);
   const location = (/\p{Lu}/u.test(locality) ? locality : locality.toLocaleUpperCase('es')) || text(row, 'iata_code', 8).toUpperCase();
   const staged = skypostalStage(code, description);
+  const comment = text(row, 'track_obs', 200);
+  const told = staged && COMMENTED.has(staged.stage) && /\p{L}{2}/u.test(comment) && comment.toLowerCase() !== description.toLowerCase();
   const event: CarrierEvent = {
     local_time: local,
     ...(location ? { location } : {}),
-    description,
+    description: told ? `${description} (${comment})` : description,
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
   return { key: JSON.stringify([local, code, description, location]), label: text(row, 'order_label', 64).toUpperCase(), event,
-    signer: staged?.stage === 'delivered' ? signerOf(text(row, 'track_obs', 200)) : '' };
+    signer: staged?.stage === 'delivered' ? signerOf(comment) : '' };
 }
 
 /** What a lookup read: the shipment's history, its waybill, and whether the reply itself names the number asked. */

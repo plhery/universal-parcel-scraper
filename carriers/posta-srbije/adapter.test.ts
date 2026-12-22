@@ -53,26 +53,26 @@ describe('Pošta Srbije tracking adapter', () => {
     expect(transaction(1)).not.toBe(transaction(0));
   });
 
-  it('dates Serbian offices on Belgrade’s clock and a foreign post’s events on its country’s, naming only the country', () => {
+  it('dates Serbian offices on Belgrade’s clock and a foreign post’s events on its country’s, with the postcode and the signer', () => {
     const result = parsePostaSrbije(answer('abroad'), ABROAD);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-07-06T10:20:00+02:00', delivered_at: '2026-07-06T10:20:00+02:00',
-      expected_delivery: null, weight_kg: 1.25 });
+      expected_delivery: null, weight_kg: 1.25, signed_by: 'Primer Primerović' });
     expect(result.last_update_local).toBeUndefined();
     expect(rows(result)).toEqual([
       ['2026-07-06T10:20:00+02:00', 'UR', 'delivered', 'Germany'],
       ['2026-07-06T07:45:00+02:00', 'PS', 'in_transit', 'Germany'],
       ['2026-07-03T18:02:00+02:00', 'OT', 'in_transit', 'Germany'],
-      ['2026-07-02T09:12:40+02:00', 'OT', 'in_transit', 'IZMENIČNA POŠTA PRIMER'],
-      ['2026-07-02T09:01:05+02:00', 'PS', 'in_transit', 'IZMENIČNA POŠTA PRIMER'],
-      ['2026-07-01T19:40:12+02:00', 'OT', 'in_transit', 'PRIMEROVO'],
-      ['2026-07-01T14:06:55+02:00', 'PR', 'accepted', 'PRIMEROVO'],
+      ['2026-07-02T09:12:40+02:00', 'OT', 'in_transit', 'IZMENIČNA POŠTA PRIMER, 11999'],
+      ['2026-07-02T09:01:05+02:00', 'PS', 'in_transit', 'IZMENIČNA POŠTA PRIMER, 11999'],
+      ['2026-07-01T19:40:12+02:00', 'OT', 'in_transit', 'PRIMEROVO, 29999'],
+      ['2026-07-01T14:06:55+02:00', 'PR', 'accepted', 'PRIMEROVO, 29999'],
     ]);
     expect(result.events!.map(event => event.description)).toEqual(['Delivered', 'Arrived', 'Dispatch', 'Transport', 'Arrived', 'Dispatch', 'Receipt']);
     expect(result.events!.every(event => !('local_time' in event))).toBe(true);
-    // The signer, office numbers, office codes, destinations and the service's own ids stay out.
+    // Office codes, destinations and the service's own ids stay out.
     const kept = JSON.stringify(result);
-    for (const dropped of ['Primer Primerović', '29999', '29900', '11999', 'DEPRMA', 'DEPRMB', '900001', '99999', 'PC PRIMEROVO']) {
+    for (const dropped of ['29900', 'DEPRMA', 'DEPRMB', '900001', '99999', 'PC PRIMEROVO, 29900']) {
       expect(kept, dropped).not.toContain(dropped);
     }
     // Another clock: the event keeps Tokyo's offset.
@@ -81,27 +81,29 @@ describe('Pošta Srbije tracking adapter', () => {
     // A delivery at home is dated on Belgrade's clock and names its office.
     const home = parsePostaSrbije(answer('abroad', events => { events.splice(0, 3, { ...events[0]!, Mesto: '29998 PRIMERNO SELO' }); }), ABROAD);
     expect(home).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-07-06T10:20:00+02:00' });
-    expect(home.events![0]).toMatchObject({ location: 'PRIMERNO SELO' });
+    expect(home.events![0]).toMatchObject({ location: 'PRIMERNO SELO, 29998' });
   });
 
-  it('keeps the wall clock of a country with several clocks, drops its postcodes and reads a return to the sender', () => {
+  it('keeps the wall clock of a country with several clocks, keeps its postcodes and reads a return to the sender', () => {
     const result = parsePostaSrbije(answer('returned'), RETURNED);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered (to the sender)', last_update: '2026-05-15T13:30:00+02:00', weight_kg: 0.04 });
     expect(result.delivered_at).toBeUndefined();
     expect(rows(result)).toEqual([
-      ['2026-05-15T13:30:00+02:00', 'UO', 'returned', 'PRIMEROVO'],
-      ['2026-05-15T05:10:00+02:00', 'OT', 'in_transit', 'PC PRIMEROVO'],
+      ['2026-05-15T13:30:00+02:00', 'UO', 'returned', 'PRIMEROVO, 29999'],
+      ['2026-05-15T05:10:00+02:00', 'OT', 'in_transit', 'PC PRIMEROVO, 29900'],
       ['2026-05-14T11:56:19+02:00', 'OT', 'in_transit', 'Serbia'],
-      ['2026-05-14T08:01:06+02:00', 'PS', 'in_transit', 'IZMENIČNA POŠTA PRIMER'],
+      ['2026-05-14T08:01:06+02:00', 'PS', 'in_transit', 'IZMENIČNA POŠTA PRIMER, 11999'],
       ['2026-05-04T19:42:00', 'OT', 'in_transit', 'United States'],
-      ['2026-05-02T08:40:00', 'VR', 'failed_attempt', 'United States'],
-      ['2026-04-30T06:18:00', 'PS', 'in_transit', 'United States'],
-      ['2026-04-21T17:17:48+02:00', 'OT', 'in_transit', 'IZMENIČNA POŠTA PRIMER'],
-      ['2026-04-16T14:34:14+02:00', 'PR', 'accepted', 'PRIMEROVO'],
+      ['2026-05-02T08:40:00', 'VR', 'failed_attempt', '99999, United States'],
+      ['2026-04-30T06:18:00', 'PS', 'in_transit', '99999, United States'],
+      ['2026-04-21T17:17:48+02:00', 'OT', 'in_transit', 'IZMENIČNA POŠTA PRIMER, 11999'],
+      ['2026-04-16T14:34:14+02:00', 'PR', 'accepted', 'PRIMEROVO, 29999'],
     ]);
     expect(result.events![5]!.description).toBe('Neuspešan pokušaj uručenja');
-    expect(JSON.stringify(result)).not.toMatch(/Primer Primerović|99999|RSPRMA|USPRMA|29999|11999/);
+    // The sender signed for the return.
+    expect(result).not.toHaveProperty('signed_by');
+    expect(JSON.stringify(result)).not.toMatch(/Primer Primerović|RSPRMA|USPRMA/);
     // A delivery the service flags as a return is the sender's, whatever its code.
     const flagged = parsePostaSrbije(answer('returned', events => { events[0]!.ApiStatusSifra = 'UR'; }), RETURNED);
     expect(flagged.events![0]).toMatchObject({ provider_code: 'UR', stage: 'returned' });
@@ -109,10 +111,10 @@ describe('Pošta Srbije tracking adapter', () => {
     // The newest event abroad leaves only a wall clock.
     const abroad = parsePostaSrbije(answer('returned', events => { events.splice(0, 4); }), RETURNED);
     expect(abroad).toMatchObject({ current_stage: 'in_transit', last_update: null, last_update_local: '2026-05-04T19:42:00' });
-    // A place without a country or office keeps its name without a postcode, and its wall clock.
+    // A place without a country or office keeps its name and its wall clock.
     const other = parsePostaSrbije(answer('returned', events => { events[0]!.Mesto = 'PRIMER 29999 CENTAR'; events[1]!.Mesto = ''; events[2]!.Mesto = 'XX-XXPRMA'; }), RETURNED);
     expect(rows(other).slice(0, 3)).toEqual([
-      ['2026-05-15T13:30:00', 'UO', 'returned', 'PRIMER CENTAR'],
+      ['2026-05-15T13:30:00', 'UO', 'returned', 'PRIMER 29999 CENTAR'],
       ['2026-05-15T05:10:00', 'OT', 'in_transit', null],
       ['2026-05-14T11:56:19', 'OT', 'in_transit', null],
     ]);

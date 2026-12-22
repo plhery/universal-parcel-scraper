@@ -38,6 +38,8 @@ const PREFIXES: readonly (readonly [string, Stage])[] = [
   ['load to trip :', 'in_transit'],
   ['on hold :', 'exception'],
   ['shipment delivered – signed by', 'delivered'],
+  // The courier's phone number can follow.
+  ['out for delivery with courier', 'out_for_delivery'],
 ];
 
 /** Records the system keeps that show no movement, so the parcel keeps its stage. */

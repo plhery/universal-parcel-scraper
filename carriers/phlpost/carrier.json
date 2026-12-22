@@ -56,11 +56,11 @@
       "offset_timestamps",
       "delivered_at",
       "destination_country",
-      "event_details"
+      "event_details",
+      "signatory"
     ],
     "discarded": [
-      "origin_country",
-      "signatory"
+      "origin_country"
     ],
     "unavailable": [
       "eta",

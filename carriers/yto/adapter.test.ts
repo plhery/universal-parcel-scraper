@@ -11,19 +11,24 @@ import { sameInstantIdentityPolicy } from '../../app.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, YtoTracker } from './adapter.js';
 import { normalizeYtoNumber, parseYto } from './parser.js';
+import { withoutYtoContacts, ytoRelayedWording } from './wording.js';
 
 const NUMBER = 'YT0000000000001';
 const fixture = () => JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'));
 
 describe('YTO domestic parser', () => {
-  it('returns identity-bound scans in China time and excludes expanded private details', () => {
+  it('returns identity-bound scans in China time with who took the parcel, where it waited and the courier of the round', () => {
     const result = normalizeCarrierResult(parseYto(fixture(), NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', timezone: 'Asia/Shanghai',
       last_update: '2026-01-03T18:00:00+08:00', delivered_at: '2026-01-03T18:00:00+08:00' });
     expect(result.events).toHaveLength(6);
     expect(result.events?.map(event => event.stage)).toEqual(['delivered', 'ready_for_pickup', 'out_for_delivery', 'in_transit', 'in_transit', 'accepted']);
     expect(result.events?.[0]).toMatchObject({ description: 'Delivered', provider_code: '745', location: 'Example destination depot' });
-    expect(JSON.stringify(result)).not.toMatch(/13000000000|Private synthetic|Example recipient|Synthetic address|signPic|weight/);
+    expect(result).toMatchObject({ signed_by: 'Example recipient', pickup_point: 'Synthetic address', last_status_text: 'Delivered' });
+    expect(result.events?.[2]).toMatchObject({ description: 'Out for delivery (Private synthetic courier, 13000000000)',
+      original_description: '快递员 Private synthetic courier 正在派件 13000000000' });
+    expect(result.events?.map(event => event.original_description)).toEqual(fixture()[0].waybillProcessInfo.map((scan: { description: string }) => scan.description));
+    expect(JSON.stringify(result)).not.toMatch(/signPic|weight|opEmpName/);
   });
 
   it.each(['wrong', 'echo-only', 'duplicate', 'mixed-row'])('rejects %s identity evidence', mode => {
@@ -85,7 +90,37 @@ describe('YTO domestic parser', () => {
     expect(parseYto(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Return to the sender started' });
   });
 
-  it.each(['return-type', 'signature'])('recognizes explicit %s return evidence without exposing its description', mode => {
+  it('names the courier of a round and the point as its sentences word them, without the hotline', () => {
+    const hotline = '【物流问题请致电（专属热线:95000）更快解决】';
+    const value = fixture();
+    const [signed, stored, round] = value[0].waybillProcessInfo;
+    round.description = `您的快件正在派送，派件员: 示例（13000000000）${hotline}`;
+    stored.description = `您的快件已存放至【Example驿站】，请您及时取件${hotline}`;
+    signed.description = `您的快件已签收，签收人: 示例。${hotline}`;
+    const result = normalizeCarrierResult(parseYto(value, NUMBER));
+    expect(result).toMatchObject({ signed_by: '示例', pickup_point: 'Example驿站' });
+    expect(result.events?.slice(0, 3).map(event => [event.description, event.original_description])).toEqual([
+      ['Delivered', '您的快件已签收，签收人: 示例。'],
+      ['In a parcel locker or pickup station', '您的快件已存放至【Example驿站】，请您及时取件'],
+      ['Out for delivery (示例, 13000000000)', '您的快件正在派送，派件员: 示例（13000000000）'],
+    ]);
+    expect(JSON.stringify(result)).not.toMatch(/95000|热线/);
+    // A parcel still waiting there, and a round whose sentence names no courier.
+    value[0].waybillProcessInfo.shift();
+    expect(parseYto(value, NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Example驿站' });
+    round.description = '快递员正在派件，请保持电话畅通';
+    expect(parseYto(value, NUMBER).events?.[1]!.description).toBe('Out for delivery');
+  });
+
+  it("reads YTO's sentence as 17TRACK relays it, whole or without the courier", () => {
+    const sentence = '您的快件在【示例市】已揽收，揽收人: 示例（13000000000）';
+    expect(ytoRelayedWording(`${sentence}【物流问题请致电（专属热线:95000）更快解决】`)).toBe(sentence);
+    expect(ytoRelayedWording('快递员示例（13000000000）正在为您揽件')).toBe('快递员示例（13000000000）正在为您揽件');
+    expect(withoutYtoContacts(`${sentence}【物流问题请致电（专属热线:95000）更快解决】`)).toBe('您的快件在【示例市】已揽收');
+    expect(withoutYtoContacts('快递员示例（13000000000）正在为您揽件')).toBe('');
+  });
+
+  it.each(['return-type', 'signature'])('recognizes explicit %s return evidence', mode => {
     const value = fixture();
     if (mode === 'return-type') value[0].waybillProcessInfo[0].ioTypeName = '退回一次';
     else value[0].waybillProcessInfo[0].description = '您的快件已投递，收件人: 退回。Private synthetic courier 13000000000';
@@ -93,7 +128,8 @@ describe('YTO domestic parser', () => {
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(result.events?.[0]).toMatchObject({ stage: 'returned', provider_leg: 'return' });
     expect(result.delivered_at).toBeUndefined();
-    expect(JSON.stringify(result)).not.toMatch(/13000000000|Private synthetic/);
+    // Whoever took the parcel back is no recipient.
+    expect(result).not.toHaveProperty('signed_by');
   });
 
   it('does not treat arrival at a collection point or station dispatch as recipient delivery', () => {
@@ -228,9 +264,9 @@ describe('YTO domestic parser', () => {
     reply[0]!.waybillProcessInfo[0]!.description = '派送中，派件员 13000000000';
     expect(parseYto(reply, number).events?.[0]).toMatchObject({ description: '派送中' });
     expect(parseYto(reply, number).events?.[0]!.location).toBeUndefined();
-    // A description that opens with a contact gives no label, and a code of digits needs its own.
+    // A description that opens with a contact is its own label, and a code of digits needs its own.
     reply[0]!.waybillProcessInfo[0]!.description = '派件员 13000000000';
-    expect(() => parseYto(reply, number)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(parseYto(reply, number).events?.[0]).toMatchObject({ description: '派件员 13000000000' });
     reply[0]!.waybillProcessInfo[0] = { waybillNo: number, opTime: '2026-01-02 17:18:58', opCode: '999', description: 'Example depot,派送中' };
     expect(() => parseYto(reply, number)).toThrow(expect.objectContaining({ kind: 'schema' }));
     reply[0]!.waybillProcessInfo.shift();
@@ -296,7 +332,7 @@ describe('YTO domestic retrieval', () => {
     const instance = adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
     const english = await instance.track({ number: NUMBER });
     const chinese = await instance.track({ number: NUMBER, language: 'zh-CN' });
-    expect(chinese.events?.map(event => event.description)).toEqual(['PDA正常签收扫描', '入柜|入库', '派件扫描', '下车扫描', '装件入车扫描', '揽收扫描']);
+    expect(chinese.events?.map(event => event.description)).toEqual(['PDA正常签收扫描', '入柜|入库', '派件扫描 (Private synthetic courier, 13000000000)', '下车扫描', '装件入车扫描', '揽收扫描']);
     expect(chinese.last_status_text).toBe('PDA正常签收扫描');
     expect(english.events?.[0]?.description).toBe('Delivered');
     for (const language of ['en-GB', 'fr', 'ja', '']) expect(await instance.track({ number: NUMBER, language })).toEqual(english);

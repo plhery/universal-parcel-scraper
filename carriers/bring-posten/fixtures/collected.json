@@ -4,7 +4,7 @@
     "numberOfConsignmentItems": 1,
     "domain": {"isMultiParcel": false},
     "senderName": "Example Shop AS",
-    "recipientAddress": {"addressLine1": "", "postalCode": "9999", "city": "PRIVATE TOWN", "countryCode": "NO"},
+    "recipientAddress": {"addressLine1": "", "postalCode": "9999", "city": "EXAMPLE TOWN", "countryCode": "NO"},
     "packageSet": [{
       "brand": "BRING",
       "packageNumber": "370000000000000001",

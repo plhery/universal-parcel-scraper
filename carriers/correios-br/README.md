@@ -60,12 +60,12 @@ product category the portal names, such as SEDEX. A unit's place is its town and
 followed by `BR`, since a state code alone reads as a country (PR as Puerto Rico, ES as
 Spain). A receipt worded to end with its unit, "Objeto recebido em", reads "Objeto recebido"
 when the reply gives the unit no address. The unit an item waits at or was collected from is its
-pickup point, by the name and address the portal shows under that scan. The first name the portal
-shows as "Recebido por" is who signed. The limit the waiting scan gives for the collection is the
-pickup deadline. Proof images, locker codes, the recipient's documents and
-tokens are excluded, and the browser service's helper leaves them out of its reply. A scan that
-withdraws the one before it ("Favor desconsiderar a informação anterior") puts the item back at
-the stage it had before the withdrawn scan.
+pickup point, by the name, address and postcode the portal shows under that scan. The recipient's
+name is read, and the first name the portal shows as "Recebido por" is who signed. The limit the
+waiting scan gives for the collection is the pickup deadline. Proof images, locker codes, the
+recipient's documents and tokens are excluded, and the browser service's helper leaves them out of
+its reply. A scan that withdraws the one before it ("Favor desconsiderar a informação anterior")
+puts the item back at the stage it had before the withdrawn scan.
 
 Mail from abroad keeps the S10 number of the post that sent it. The portal lists that post's
 posting, office of exchange and dispatch (a transfer without a Brazilian unit, before the

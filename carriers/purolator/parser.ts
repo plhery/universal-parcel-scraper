@@ -24,6 +24,12 @@ function estimatedDay(value: unknown, stage: string | undefined, latest: Carrier
   return latestDay && day < latestDay ? null : day;
 }
 
+// A signer, name or address as text: a string with a letter in it, never a link to a picture.
+function detail(value: unknown, max: number): string {
+  const text = clean(value, max);
+  return /\p{L}/u.test(text) && !/^(?:https?:|data:)/i.test(text) && !/^n\/?a$/i.test(text) ? text : '';
+}
+
 export function parsePurolator(payload: unknown, number: string): CarrierResult {
   const requested = normalizePurolatorNumber(number);
   if (!isRecord(payload) || !Array.isArray(payload.searchResult) || payload.searchResult.length !== 1 || !isRecord(payload.searchResult[0])
@@ -79,11 +85,18 @@ export function parsePurolator(payload: unknown, number: string): CarrierResult 
   const weight = measured && typeof measured.value === 'number' && Number.isFinite(measured.value) && measured.value > 0 ? measured.value : null;
   const unit = measured ? clean(measured.unit, 8).toUpperCase() : '';
   const weightKg = weight !== null ? unit === 'LB' ? weight * 0.45359237 : unit === 'KG' ? weight : null : null;
-  const destination = isRecord(shipment.details) ? clean(shipment.details.receiverCountryCode, 8) : '';
+  const details = isRecord(shipment.details) ? shipment.details : {};
+  const destination = clean(details.receiverCountryCode, 8);
+  const receiver = detail(details.receiverName, 120);
+  const address = [detail(details.receiverAddress, 240), detail(details.postalCode, 16)].filter(Boolean).join(', ');
+  const delivery = isRecord(item.details) && isRecord(item.details.deliveryDetails) ? item.details.deliveryDetails : {};
+  const signer = mapped?.status === 'delivered' ? detail(delivery.signature, 120) : '';
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
     expected_delivery: estimatedDay(item.estimatedDeliveryDate, mapped?.stage, latest),
     ...(mapped?.status === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     ...(weightKg !== null ? { weight_kg: weightKg } : {}), events: events.slice(0, 100) };
 }

@@ -57,12 +57,12 @@
       "location",
       "delivered_at",
       "destination_country",
-      "offset_timestamps"
+      "offset_timestamps",
+      "pickup_point"
     ],
     "discarded": [
       "customer_reference",
-      "proof_of_delivery",
-      "pickup_point"
+      "proof_of_delivery"
     ],
     "unavailable": [
       "eta",

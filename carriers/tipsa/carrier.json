@@ -55,12 +55,12 @@
       "history",
       "location",
       "sender_name",
-      "weight"
-    ],
-    "discarded": [
+      "weight",
       "recipient_name",
       "recipient_address",
-      "postcodes",
+      "postcodes"
+    ],
+    "discarded": [
       "customer_reference",
       "parcel_count",
       "volume",

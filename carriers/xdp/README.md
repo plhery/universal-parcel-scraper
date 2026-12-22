@@ -38,9 +38,9 @@ still link to.
 - A consignment of several pieces repeats each scan once per piece; repeats are dropped.
 - Clocks are UK wall time without an offset. The page prints a 24-hour clock with a meridiem;
   a meridiem that disagrees with the hour is rejected.
-- The weight and service are kept, and the consignee's name and delivery postcode become
-  `receiver_name` and `receiver_address`. The company, the references, the location column's
-  depot, driver and account codes, the piece count and the delivery window are never read.
+- The weight and service are kept. The consignee's name and company become `receiver_name`, the
+  delivery postcode `receiver_address`, and the person a delivery's wording names `signed_by`. The
+  references, the location column's depot, driver and account codes, the piece count and the delivery window are never read.
 
 ## Numbers
 

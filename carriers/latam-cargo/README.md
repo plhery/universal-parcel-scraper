@@ -28,8 +28,9 @@ domestic courier and e-commerce shipments under service orders.
 - The table can list a flight's departure after the delivery it led to. A delivery at the
   destination stays the current status once its rows cover all of the shipment's pieces; until
   then delivery rows read as transit.
-- The delivery row's last column names who received the goods. It is never read. The route,
-  pieces, weight, flight plan, delivery commitment and CT-e downloads are not read either.
+- The delivery row's last column names who received the goods, kept as `signed_by` once the
+  delivery is complete. The route, pieces, weight, flight plan, delivery commitment and CT-e
+  downloads are not read.
 
 ## Limitations
 

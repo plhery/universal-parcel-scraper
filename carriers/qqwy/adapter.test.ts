@@ -110,8 +110,8 @@ describe('Global Security tracking adapter', () => {
     expect(result).toMatchObject({ delivery_carrier: 'speedx', delivery_tracking_number: SPEEDX, service_name: 'US Parcel Express Small Parcel' });
     expect(result.events!.map(({ time, local_time: local, location, description, stage, provider_code: code }) => [time ?? local, location, description, stage, code]))
       .toEqual([
-        ['2025-07-25T05:20:47', 'Bronx, NY', 'Delivered. Position: Meet customer', 'delivered', undefined],
-        ['2025-07-23T09:25:36', 'Linden, NJ', 'Processing at Designated Facility', 'in_transit', undefined],
+        ['2025-07-25T05:20:47', 'Bronx, NY, 10459', 'Delivered. Position: Meet customer', 'delivered', undefined],
+        ['2025-07-23T09:25:36', 'Linden, NJ, 07036', 'Processing at Designated Facility', 'in_transit', undefined],
         ['2025-07-23T00:56:00+08:00', 'JFK', 'Delivery to local courier', 'in_transit', undefined],
         ['2025-07-17T15:07:59+08:00', undefined, `Last mile, tracking number ${SPEEDX}`, 'in_transit', undefined],
         ['2025-07-17T11:46:08+08:00', 'DONGGUAN', 'Departed from Facility', 'in_transit', undefined],

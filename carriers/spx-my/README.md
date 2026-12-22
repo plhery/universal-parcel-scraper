@@ -33,10 +33,10 @@ networks.
   too. A pickup that collected nothing, import clearance, the arrival at the last-mile hub and
   a return's way back are kept: no row the page shows stands for them, and a return's first
   shown row comes days after the parcel turned back.
-- Scans at SPX's warehouses, forwarders, ports, hubs and sorting centres keep the place and
-  coordinates the reply gives. The line-haul end names the place the truck left, so it keeps
-  none, nor do drop-offs, pickups, deliveries and the final return, which can name the
-  seller's or the recipient's area. Facility addresses are not kept.
+- Scans keep the place the reply gives, except the line-haul end, which names the place the truck
+  left. Only scans at SPX's warehouses, forwarders, ports, hubs and sorting centres keep its
+  coordinates: a drop-off's, a pickup's or a delivery's are a person's. Facility addresses are not
+  kept.
 - Tracking codes give the stages. A delay notice worded "Exception" stages nothing, as the
   parcel moves on. Arriving at the destination port is still in transit, a trip to a
   collection point is out for delivery, every leg of a return is returned, and a stalled

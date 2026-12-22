@@ -74,7 +74,8 @@
       "service_name",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "postcodes"
     ],
     "discarded": [
       "progress_rail",
@@ -84,7 +85,6 @@
       "parcel_count",
       "sender_name",
       "sender_address",
-      "postcodes",
       "origin",
       "destination",
       "coordinates",

@@ -33,8 +33,8 @@
     "helpUrl": "https://www.deppon.com/contactDp",
     "canaryUrl": "https://www.deppon.com/orderTrack",
     "shows": ["status", "history"],
-    "scraped": ["status", "history", "provider_code"],
-    "discarded": ["recipient_name", "recipient_address", "phone_numbers"],
+    "scraped": ["status", "history", "provider_code", "recipient_name", "recipient_address", "phone_numbers", "signatory"],
+    "discarded": [],
     "unavailable": ["eta", "weight", "dimensions", "service_name", "pickup_point"]
   },
   "links": [],

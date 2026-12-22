@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { adapter, normalizeSgxpressNumber, parseSgxpressReply, sgxpressCode, sgxpressLookup, sgxpressStage, SgxpressTracker, sgxpressWording } from './adapter.js';
+import { adapter, normalizeSgxpressNumber, parseSgxpressReply, sgxpressCode, sgxpressLookup, sgxpressSentence, sgxpressStage, SgxpressTracker, sgxpressWording } from './adapter.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.html');
@@ -18,21 +18,22 @@ const page = (rows: readonly (readonly [string, string, string?])[], number = NU
 describe('SGXpress replies', () => {
   it("reads the public sample's rows newest first, the Chinese courier's on China's clock and its own as wall clocks", () => {
     const result = parseSgxpressReply(found, NUMBER, READ_AT);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', provider_code: '签收', last_status_text: '经收货人同意，此件放置在其他签收',
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', provider_code: '签收',
+      last_status_text: '经收货人同意，此件放置在其他签收(菜鸟驿站)，如有疑问可优先联系小哥00000000000，可联系部门负责人00000000000',
       last_update: '2026-07-14T11:45:55+08:00', last_update_local: '2026-07-14T11:45:55', delivered_at: '2026-07-14T11:45:55+08:00',
       destination_country: 'CN', delivery_carrier: 'deppon', delivery_tracking_number: 'DPK000000000000' });
     const events = result.events!;
     expect(events).toHaveLength(18);
     expect(events.slice(0, 3)).toEqual([
       { time: '2026-07-14T11:45:55+08:00', time_zone: 'Asia/Shanghai', time_zone_basis: 'place', local_time: '2026-07-14T11:45:55',
-        description: '经收货人同意，此件放置在其他签收', provider_code: '签收', stage: 'delivered', stage_source: 'carrier_map' },
+        description: '经收货人同意，此件放置在其他签收(菜鸟驿站)，如有疑问可优先联系小哥00000000000，可联系部门负责人00000000000', provider_code: '签收', stage: 'delivered', stage_source: 'carrier_map' },
       { time: '2026-07-14T11:27:11+08:00', time_zone: 'Asia/Shanghai', time_zone_basis: 'place', local_time: '2026-07-14T11:27:11',
-        description: '今日将为您派送', provider_code: '为您派送', stage: 'out_for_delivery', stage_source: 'carrier_map' },
+        description: '快件交给示例甲（电话:00000000000），今日将为您派送，也可联系网点（电话：0734-0000000）或网点负责人（电话:000000', provider_code: '为您派送', stage: 'out_for_delivery', stage_source: 'carrier_map' },
       { time: '2026-07-14T08:34:30+08:00', time_zone: 'Asia/Shanghai', time_zone_basis: 'place', local_time: '2026-07-14T08:34:30',
-        description: '到达衡阳雁峰区金瑞物流园经营分部', provider_code: '到达', stage: 'in_transit', stage_source: 'carrier_map' },
+        description: '到达衡阳雁峰区金瑞物流园经营分部，部门电话：0734-0000000，部门地址：示例路1号', provider_code: '到达', stage: 'in_transit', stage_source: 'carrier_map' },
     ]);
     expect(events.find((event) => event.provider_code === '离开')).toMatchObject({ description: '离开衡阳转运场，下一部门衡阳雁峰区金瑞物流园经营分部' });
-    expect(events.find((event) => event.provider_code === '收件员揽收')).toMatchObject({ description: '您的订单已被收件员揽收,【烟台开发区泰山路经营分部】库存中' });
+    expect(events.find((event) => event.provider_code === '收件员揽收')).toMatchObject({ description: '您的订单已被收件员揽收,【烟台开发区泰山路经营分部】库存中，部门电话：0535-0000000' });
     // Its own rows, from the clearance down, keep their wall clocks.
     expect(events.find((event) => event.provider_code === '包裹清关完成')).toEqual({ local_time: '2026-07-10T16:03:00',
       description: '包裹清关完成，开始派送', provider_code: '包裹清关完成', stage: 'in_transit', stage_source: 'carrier_map' });
@@ -44,10 +45,18 @@ describe('SGXpress replies', () => {
     expect(events.at(-1)).toEqual({ local_time: '2026-07-06T15:35:59', location: '日本東京', description: '包裹已攬收 東京足立倉庫',
       provider_code: '包裹已攬收', stage: 'accepted', stage_source: 'carrier_map' });
     const text = JSON.stringify(result.events);
-    for (const word of ['示例', '电话', '联系', '地址', '预计', '体验', '转运单号', '0000000']) expect(text).not.toContain(word);
+    for (const word of ['预计', '体验', '应答', '转运单号', 'DPK']) expect(text).not.toContain(word);
   });
 
-  it('takes out asides, couriers, phones, addresses, estimates, advice and courtesies', () => {
+  it('shows couriers, phones, addresses, who signed and where the parcel was left, less estimates, empty advice and courtesies', () => {
+    expect(sgxpressSentence('快件交给示例甲，正在派送途中')).toBe('快件交给示例甲，正在派送途中');
+    expect(sgxpressSentence('离开示例转运场，预计到达下一部门时间【2026年07月14日08:05:03】')).toBe('离开示例转运场');
+    const signed = parseSgxpressReply(page([['2026-12-07 12:00:00', '快递员示例甲，电话13800000000'], ['2026-12-07 10:00:00', '已签收，签收人：示例乙']]), NUMBER, READ_AT);
+    expect(signed).toMatchObject({ status: 'delivered', current_stage: 'delivered', signed_by: '示例乙' });
+    expect(signed.events!.map((event) => event.description)).toEqual(['快递员示例甲，电话13800000000', '已签收，签收人：示例乙']);
+  });
+
+  it('stages a row by its words without asides, couriers, phones, addresses, estimates, advice and courtesies', () => {
     expect(sgxpressWording('快件交给示例甲（电话:00000000000），今日将为您派送，可联系快递员将包裹放置指定地点，有事呼叫快递员，随时应答')).toBe('今日将为您派送');
     expect(sgxpressWording('快件交给示例甲，正在派送途中')).toBe('正在派送途中');
     expect(sgxpressWording('已签收，签收人：示例乙')).toBe('已签收');

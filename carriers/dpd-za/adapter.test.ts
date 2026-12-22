@@ -68,25 +68,29 @@ describe('DPD South Africa HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
     expect(result.events!.map((event) => event.description).slice(0, 5)).toEqual(['Manifest arrived', 'Mobile pod Image Scanned In',
-      'Your parcel has been delivered', 'Your parcel has been delivered', 'Your parcel is out on delivery']);
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE (?:PERSON|SUBURB)|Date:|10:29:12 |SWAD|SMPSMT|Trip|At Receiver|"SAMPLE TOWN"/);
+      'Your parcel has been delivered to SAMPLE PERSON Date: Mar 11 2026 Time: 10:29:12',
+      'Your parcel has been delivered to SAMPLE PERSON Date: Mar 11 2026 Time: 10:29:12', 'Your parcel is out on delivery']);
+    expect(result).toMatchObject({ signed_by: 'SAMPLE PERSON', receiver_address: 'SAMPLE TOWN' });
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE SUBURB|SWAD|SMPSMT|Trip|At Receiver/);
   });
 
-  it('takes the newest scan over the rail before a delivery, and leaves out the contacts and a booked day', () => {
+  it('takes the newest scan over the rail before a delivery, and leaves out the email address and a booked day', () => {
     const result = parseDpdZa(raw('in-transit'), IN_TRANSIT);
     // The rail shows the parcel on delivery; the newest staged scan is the failed round.
     expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', current_stage_source: 'carrier_map',
       last_status_text: 'Your delivery has been scheduled for May 15 2026 6:30PM', last_update_local: '2026-05-14T10:51:44' });
     expect(result.events!.map((event) => [event.provider_code, event.stage ?? null, event.description])).toEqual([
       ['48', null, 'Your delivery has been scheduled for May 15 2026 6:30PM'],
-      ['5', 'failed_attempt', "We couldn't complete your delivery."],
+      ['5', 'failed_attempt', "We couldn't complete your delivery. Please free to contact us on 000 000 0000"],
       ['3', 'out_for_delivery', 'Your parcel is out on delivery'],
       ['49', 'in_transit', 'Your parcel has been processed at our depot'],
       ['1', 'in_transit', 'We have taken receipt of your parcel at our depot'],
       ['9', 'accepted', "We have taken receipt of your parcel at the sender's location"],
       ['52', 'registered', expect.stringMatching(/^Good news, DPD has been assigned to deliver your parcel in South Africa\. .+accordingly\.$/)],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/000 000|example\.test|CONTACT NOT AVAILABLE/);
+    expect(result.receiver_address).toBe('SAMPLE CITY');
+    expect(result).not.toHaveProperty('signed_by');
+    expect(JSON.stringify(result)).not.toMatch(/example\.test|CONTACT NOT AVAILABLE/);
   });
 
   it('settles a delivery or an exception by the rail, leaves Data Received to the scans, and falls back to the rail without a staged scan', () => {
@@ -139,14 +143,15 @@ describe('DPD South Africa HTTP adapter', () => {
       body.opsStatusDate = '0001-01-01T00:00:00'; }), DELIVERED)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
   });
 
-  it('takes the recipient, the delivery time, the branch and contacts out of the wording', () => {
+  it('takes the branch and email addresses out of the wording', () => {
     expect(dpdZaWording('Your parcel has been delivered to SAMPLE PERSON <br>Date: Mar 11 2026   Time: 10:29:12  SAMPLE TOWN ZA',
-      'SAMPLE TOWN ZA')).toBe('Your parcel has been delivered');
-    expect(dpdZaWording('Your parcel has been collected by Sample Person', '')).toBe('Your parcel has been collected');
+      'SAMPLE TOWN ZA')).toBe('Your parcel has been delivered to SAMPLE PERSON Date: Mar 11 2026 Time: 10:29:12');
+    expect(dpdZaWording('Your parcel has been collected by Sample Person', '')).toBe('Your parcel has been collected by Sample Person');
     expect(dpdZaWording('Your parcel is out on delivery   SAMPLE CITY ZA', 'SAMPLE CITY ZA')).toBe('Your parcel is out on delivery');
     // A branch elsewhere in the wording stays.
     expect(dpdZaWording('Moved from SAMPLE CITY ZA to the hub', 'SAMPLE CITY ZA')).toBe('Moved from SAMPLE CITY ZA to the hub');
-    expect(dpdZaWording('We couldn\'t complete your delivery. Call +27 (0)00 000 0000. Thank you!', '')).toBe('We couldn\'t complete your delivery. Thank you!');
+    expect(dpdZaWording('We couldn\'t complete your delivery. Call +27 (0)00 000 0000. Thank you!', '')).toBe('We couldn\'t complete your delivery. Call +27 (0)00 000 0000. Thank you!');
+    expect(dpdZaWording('Contact us on 000 000 0000 or email: queries@example.test', '')).toBe('Contact us on 000 000 0000');
     expect(dpdZaWording('Sorry. Email queries@example.test for help', '')).toBe('Sorry.');
     // A date stays.
     expect(dpdZaWording('Your delivery has been scheduled for May 15 2026  6:30PM  ', '')).toBe('Your delivery has been scheduled for May 15 2026 6:30PM');

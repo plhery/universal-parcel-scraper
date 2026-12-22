@@ -6,7 +6,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { speedafWording } from '../speedaf/parser.js';
+import { speedafSigner, speedafStageWording, speedafWording } from '../speedaf/parser.js';
 import { ORDERED, temuOrderStage } from './status.js';
 
 export const PROVIDER = 'Temu';
@@ -93,10 +93,10 @@ interface Step { heading: string; wording: string; time: string; stage: Stage | 
 function step(row: unknown, zone: string): Step {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Temu returned an invalid step');
   const heading = text(row, 'track_status', 60);
-  // A relayed scan names the clerk and the courier, as Speedaf's do.
+  // A relayed scan names the clerk, the courier and who signed, as Speedaf's do; its stage is read without them.
   const wording = speedafWording(text(row, 'track_desc', 500)) || heading;
   if (!wording) throw new SchemaError(PROVIDER, 'Temu returned a step without wording');
-  const read = temuOrderStage(heading || null, wording);
+  const read = temuOrderStage(heading || null, speedafStageWording(wording));
   return { heading, wording, time: instant(text(row, 'operator_time', 60), zone), stage: read?.stage ?? null, source: read?.source ?? null };
 }
 
@@ -134,13 +134,15 @@ export function parseTemuOrder(html: string, number: string): CarrierResult {
   const provider = field(parcel, 'provider_info');
   const carrier = isRecord(provider) ? carrierIdFromName(text(provider, 'provider_name', 80)) : undefined;
   const partner = carrier && carrier !== 'unknown' && carrier !== 'temu-order' ? carrier : undefined;
-  const deliveredAt = stage === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
+  const delivery = stage === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
+  const signer = speedafSigner(delivery?.description ?? '');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.wording,
     last_update: events[0]?.time ?? null,
-    ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
+    ...(delivery?.time ? { delivered_at: delivery.time } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     // The parcel's number is the delivery carrier's own: its name says who holds it, else the number's shape may.
     ...(partner ? { delivery_carrier: partner } : { delivery_tracking_number: number }),
     events: events.slice(0, MAX_EVENTS),

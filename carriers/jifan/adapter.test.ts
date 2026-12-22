@@ -68,11 +68,10 @@ describe('Jifan HTTP adapter', () => {
       );
     }), IN_TRANSIT);
     expect(result.events!.slice(0, 3).map((event) => [event.time, event.location, event.description, event.stage])).toEqual([
-      ['2026-03-28T23:43:58+08:00', 'Sample City, Sample State', 'Accepted at logistics carrier Regional Destination Facility', 'in_transit'],
+      ['2026-03-28T23:43:58+08:00', 'Sample City, Sample State, 00000', 'Accepted at logistics carrier Regional Destination Facility', 'in_transit'],
       ['2026-03-25T20:57:51+08:00', undefined, 'Leave the Sample Port processing center', 'in_transit'],
       ['2026-03-24T03:50:50+08:00', 'Sample Port', 'Import customs clearance', 'customs'],
     ]);
-    expect(JSON.stringify(result)).not.toContain('00000');
   });
 
   it('reads only the tracker’s unknown-number answer as not found, and binds the reply to the number asked', () => {

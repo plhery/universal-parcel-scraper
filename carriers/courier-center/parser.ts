@@ -75,11 +75,13 @@ export function courierCenterWording(raw: string): string {
 
 /**
  * A scan's place: a branch or hub ("CC HUB ΑΘΗΝΑ") or, on ELTA's leg, an ELTA
- * office after its postcode, which is dropped. The web shop's booking and the
+ * office with the postcode the page writes before it. The web shop's booking and the
  * head office's system rows name no place the parcel is.
  */
 function placeOf(area: string): string {
-  const place = clean(area, 120).replace(/^\d{5}\s*-\s*/, '');
+  const [, postcode, office] = /^(\d{5})\s*-\s*(.+)$/u.exec(clean(area, 120)) ?? [];
+  const place = office ?? clean(area, 120);
+  if (postcode && /\p{L}/u.test(place)) return `${place}, ${postcode}`;
   return /^(?:WEB STATION|CC ΔΙΟΙΚΗΣΗ)$/iu.test(place) || !/\p{L}/u.test(place) ? '' : place;
 }
 

@@ -56,8 +56,8 @@ describe('Liccardi HTTP adapter', () => {
   it('merges the parcels’ scans, keeps a repeated scan once and returns each instant at Italy’s offset', () => {
     const result = parseLiccardi(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'SPEDIZIONE CONSEGNATA', last_update: '2026-03-30T13:12:54+02:00', delivered_at: '2026-03-30T13:12:54+02:00',
-      expected_delivery: null });
+      last_status_text: 'SPEDIZIONE CONSEGNATA (Firmato Sample Recipient)', last_update: '2026-03-30T13:12:54+02:00',
+      delivered_at: '2026-03-30T13:12:54+02:00', expected_delivery: null });
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage ?? null, event.location])).toEqual([
       ['2026-03-30T13:12:54+02:00', '1', 'delivered', 'SAMPLE CITY'],
       ['2026-03-30T07:37:58+02:00', '52', 'out_for_delivery', 'SAMPLE CITY'],
@@ -75,9 +75,32 @@ describe('Liccardi HTTP adapter', () => {
       ['2026-03-23T21:30:59+01:00', '50', 'registered', 'SAMPLE ORIGIN'],
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && event.description)).toBe(true);
-    // Drivers, notes, the recipient's town and postcode, references, the pickup and the proof of delivery stay out.
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE DRIVER|Sample (?:Neighbour|Recipient|Town)|SAMPLE (?:SENDER|PARCEL)|SAMPLE-REF|00000"|Ritiro|podId|101|102/);
+    // Drivers, references, the pickup and the proof of delivery stay out.
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE DRIVER|SAMPLE (?:SENDER|PARCEL)|SAMPLE-REF|Ritiro|podId|101|102/);
     expect(result).not.toHaveProperty('local_time');
+  });
+
+  it('keeps a driver’s note beside the scan, whichever parcel has it, and the recipient’s address', () => {
+    const result = parseLiccardi(fixture('delivered'), DELIVERED);
+    expect(result.events!.filter((event) => event.description!.includes('(')).map((event) => event.description))
+      .toEqual(['SPEDIZIONE CONSEGNATA (Firmato Sample Recipient)', 'ASSENTE (Avvisato Sample Neighbour 000 0000000)']);
+    expect(result).toMatchObject({ receiver_address: '00000 Sample Town, SC' });
+    expect(result).not.toHaveProperty('receiver_name');
+    expect(parseLiccardi(changed('delivered', (tracking) => { Object.assign(tracking, { rsd: 'Jane Example', indirizzoDest: 'Via Esempio 1' }); }), DELIVERED))
+      .toMatchObject({ receiver_name: 'Jane Example', receiver_address: 'Via Esempio 1, 00000 Sample Town, SC' });
+    // A repeated scan is kept once, with the note of the parcel that has one.
+    const second = parseLiccardi(changed('delivered', (tracking) => {
+      for (const parcel of tracking.colli) parcel.esiti.at(-1)!.note = '';
+      tracking.colli[1]!.esiti.at(-1)!.note = 'Lasciato in portineria';
+    }), DELIVERED);
+    expect(second.events![0]).toMatchObject({ description: 'SPEDIZIONE CONSEGNATA (Lasciato in portineria)', stage: 'delivered' });
+    // A note gives no stage to a scan without one.
+    const forecast = parseLiccardi(changed('in-transit', (tracking) => {
+      for (const row of tracking.colli[0]!.esiti) if (row.codEsito === 71) row.note = 'Consegnato al vicino';
+    }), IN_TRANSIT).events!.find((event) => event.provider_code === '71')!;
+    expect(forecast.description).not.toContain('(');
+    expect(forecast.original_description).toBe(`${forecast.description} (Consegnato al vicino)`);
+    expect(forecast).not.toHaveProperty('stage');
   });
 
   it('finds the shipment by its label’s thirteen digits as by its own number', () => {
@@ -133,8 +156,8 @@ describe('Liccardi HTTP adapter', () => {
 
   it('does not deliver a shipment while one of its parcels is still on its way', () => {
     const partial = parseLiccardi(changed('delivered', (tracking) => { tracking.colli[1]!.esiti.pop(); }), DELIVERED);
-    expect(partial).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'SPEDIZIONE CONSEGNATA',
-      expected_delivery: '2026-03-30' });
+    expect(partial).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery',
+      last_status_text: 'SPEDIZIONE CONSEGNATA (Firmato Sample Recipient)', expected_delivery: '2026-03-30' });
     expect(partial).not.toHaveProperty('delivered_at');
     const returning = parseLiccardi(changed('delivered', (tracking) => {
       Object.assign(tracking.colli[1]!.esiti.at(-1)!, { codEsito: 31, descEsito: 'RIENTRO AL MITTENTE' });
@@ -149,7 +172,7 @@ describe('Liccardi HTTP adapter', () => {
     }), IN_TRANSIT);
     expect(registered).toEqual({ status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map',
       last_status_text: 'DATI SPEDIZIONE TRASMESSI A LICCARDI', provider_code: '50', last_update: '2026-05-18T09:39:51+02:00',
-      expected_delivery: '2026-05-23', summary_only: true, events: [] });
+      expected_delivery: '2026-05-23', receiver_address: '00000 Sample Town, SC', summary_only: true, events: [] });
     expect(() => parseLiccardi(changed('in-transit', (tracking) => {
       tracking.colli = [];
       Object.assign(tracking, { codEvento: null, descEvento: null, dateTimeEv: null });

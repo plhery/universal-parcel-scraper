@@ -68,11 +68,11 @@
       "destination_country",
       "delivery_partner",
       "delivery_tracking_number",
-      "eta"
+      "eta",
+      "postcodes"
     ],
     "discarded": [
       "progress_rail",
-      "postcodes",
       "origin_country",
       "tracking_alias",
       "order_reference"

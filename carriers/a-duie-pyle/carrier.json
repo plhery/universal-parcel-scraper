@@ -74,13 +74,13 @@
       "delivery_partner",
       "delivery_tracking_number",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "postcodes"
     ],
     "discarded": [
       "parcel_count",
       "origin",
       "destination",
-      "postcodes",
       "customer_reference",
       "remarks",
       "pickup_partner"

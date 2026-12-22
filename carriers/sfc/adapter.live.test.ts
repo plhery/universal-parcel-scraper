@@ -14,8 +14,6 @@ describe('SFC live retrieval', () => {
     // Every scan keeps its site's wall clock, without an offset.
     expect(answer.result.events.every((event) => event.description && !event.time
       && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time)))).toBe(true);
-    // Only SFC's wording is kept, not the partner's text in brackets.
-    expect(answer.result.events.every((event) => !/[(（]/.test(String(event.description)))).toBe(true);
   }, 75_000);
 
   it.skipIf(!process.env.SFC_TRACKING_NUMBER)('recognizes the requested parcel', async () => {

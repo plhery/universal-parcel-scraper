@@ -66,22 +66,22 @@ describe('DYJ Express tracking adapter', () => {
     expect(result).not.toHaveProperty('canonical_tracking_number');
     const events = result.events!;
     expect(events.map((event) => [event.time ?? event.local_time, event.description, event.location, event.stage])).toEqual([
-      ['2025-11-18T10:53:00', 'Delivered, Parcel Locker', 'HOLLAND,MI', 'delivered'],
-      ['2025-11-18T06:10:00', 'Out for Delivery', 'HOLLAND,MI', 'out_for_delivery'],
-      ['2025-11-18T02:25:00', 'Arrived at Post Office', 'HOLLAND,MI', 'in_transit'],
-      ['2025-11-18T00:51:00', 'Arrived at USPS Facility', 'HOLLAND,MI', 'in_transit'],
+      ['2025-11-18T10:53:00', 'Delivered, Parcel Locker', 'HOLLAND, MI, 49424', 'delivered'],
+      ['2025-11-18T06:10:00', 'Out for Delivery', 'HOLLAND, MI, 49424', 'out_for_delivery'],
+      ['2025-11-18T02:25:00', 'Arrived at Post Office', 'HOLLAND, MI, 49423', 'in_transit'],
+      ['2025-11-18T00:51:00', 'Arrived at USPS Facility', 'HOLLAND, MI, 49423', 'in_transit'],
       ['2025-11-17T14:38:00', 'In Transit, Arriving On Time', undefined, 'in_transit'],
       ['2025-11-17T14:38:00', 'In Transit to Next Facility', undefined, 'in_transit'],
       ['2025-11-17T14:22:00', 'Departed USPS Regional Facility', 'GRAND RAPIDS MI DISTRIBUTION CENTER', 'in_transit'],
       ['2025-11-17T07:54:00', 'Arrived at USPS Regional Facility', 'GRAND RAPIDS MI DISTRIBUTION CENTER', 'in_transit'],
       ['2025-11-17T04:37:00', 'In Transit to Next Facility', undefined, 'in_transit'],
-      ['2025-11-17T02:03:00', 'Departed USPS Facility', 'INDIANAPOLIS,IN', 'in_transit'],
-      ['2025-11-16T21:59:00', 'Arrived at USPS Facility', 'INDIANAPOLIS,IN', 'in_transit'],
+      ['2025-11-17T02:03:00', 'Departed USPS Facility', 'INDIANAPOLIS, IN, 46219', 'in_transit'],
+      ['2025-11-16T21:59:00', 'Arrived at USPS Facility', 'INDIANAPOLIS, IN, 46219', 'in_transit'],
       ['2025-11-16', 'In Transit to Next Facility', undefined, 'in_transit'],
       ['2025-11-15T02:13:00', 'Departed USPS Regional Facility', 'SAN DIEGO CA DISTRIBUTION CENTER', 'in_transit'],
       ['2025-11-15T00:06:00', 'Arrived at USPS Regional Origin Facility', 'SAN DIEGO CA DISTRIBUTION CENTER', 'in_transit'],
-      ['2025-11-14T22:51:00', 'Accepted at USPS Origin Facility', 'SAN DIEGO,CA', 'in_transit'],
-      ['2025-11-11T21:36:00', 'Shipping Label Created, USPS Awaiting Item', 'SAN DIEGO,CA', 'registered'],
+      ['2025-11-14T22:51:00', 'Accepted at USPS Origin Facility', 'SAN DIEGO, CA, 92111', 'in_transit'],
+      ['2025-11-11T21:36:00', 'Shipping Label Created, USPS Awaiting Item', 'SAN DIEGO, CA, 92111', 'registered'],
       ['2025-11-03T15:26:11+08:00', 'Shipment information received', undefined, 'registered'],
     ]);
     // USPS's copies keep their wall clock without a zone, and its midnight row its day alone.
@@ -97,7 +97,7 @@ describe('DYJ Express tracking adapter', () => {
       ['2025-11-11T21:04:51+08:00', 'Shipment arrived at airport', 'in_transit'],
       ['2025-11-12T20:40:51+08:00', 'Complete customs clearance', 'in_transit'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/signperson|customer_code|49424|92111/);
+    expect(JSON.stringify(result)).not.toMatch(/signperson|customer_code/);
   });
 
   it('finds the record by USPS’s number too, and then names DYJ’s own number as the canonical one', () => {

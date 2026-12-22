@@ -1,5 +1,6 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { linhanWords } from './scan.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 interface Entry { readonly wording: string; readonly stage?: string; readonly unmapped?: boolean; readonly note?: string }
@@ -9,9 +10,9 @@ const ENTRIES: readonly Entry[] = statuses.entries;
 const TRANSPORT_TO = /^(leave the processing center and transport to) .+ (processing center)$/;
 const LEAVE = /^(leave the) (?!processing center\b).+ (processing center)$/;
 
-/** A wording as the map keys it: its `normalizeStatusWording` form, with a processing center's town as "…". */
+/** A wording as the map keys it: its `normalizeStatusWording` form without a postcode or phone number, and with a processing center's town as "…". */
 export function linhanStatusKey(wording: string): string {
-  return normalizeStatusWording(wording).replace(TRANSPORT_TO, '$1 … $2').replace(LEAVE, '$1 … $2');
+  return normalizeStatusWording(linhanWords(wording)).replace(TRANSPORT_TO, '$1 … $2').replace(LEAVE, '$1 … $2');
 }
 
 /**

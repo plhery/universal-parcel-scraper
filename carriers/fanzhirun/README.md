@@ -27,8 +27,8 @@ lookup.
 - Every scan keeps its wall clock. Some tenants of the platform state China's offset on scans abroad
   too, so this tenant's offsets are not trusted.
 - `channel_hawbcode` is given as the delivering network's number, without naming the network.
-- The merchant's reference, whoever signed and the proof of delivery are never read; postcodes are
-  taken out of places.
+- `signatory_name` is `signed_by` once the parcel is delivered. The merchant's reference and the
+  proof of delivery are never read; places keep their postcodes.
 
 ## Limitations
 

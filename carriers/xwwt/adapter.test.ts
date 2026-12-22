@@ -59,13 +59,13 @@ describe('XWWT tracking lookup', () => {
   it('reads the platform’s layout on the scans’ wall clocks, staged by the shared wording rules', () => {
     const result = parseXwwt(fixture('delivered'), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language',
-      last_status_text: 'Delivered', last_update: null, last_update_local: '2026-06-19T13:08:00',
+      last_status_text: 'Delivered, signed for by SYNSIGNER', signed_by: 'SYNSIGNER', last_update: null, last_update_local: '2026-06-19T13:08:00',
       expected_delivery: null, destination_country: 'AU', delivery_tracking_number: ONWARD });
     for (const field of ['delivery_carrier', 'canonical_tracking_number']) expect(result).not.toHaveProperty(field);
     const events = result.events!;
     expect(events.map(({ local_time: local, location, description, stage }) => [local, location, description, stage])).toEqual([
-      ['2026-06-19T13:08:00', 'SYDNEY NSW', 'Delivered', 'delivered'],
-      ['2026-06-19T06:47:00', 'SYDNEY NSW', 'Onboard for delivery', 'out_for_delivery'],
+      ['2026-06-19T13:08:00', 'SYDNEY NSW, 2000', 'Delivered, signed for by SYNSIGNER', 'delivered'],
+      ['2026-06-19T06:47:00', 'SYDNEY NSW, 2000', 'Onboard for delivery', 'out_for_delivery'],
       ['2026-06-18T18:20:00', 'SYDNEY', 'Arrived at delivery facility', 'in_transit'],
       ['2026-06-16T09:35:00', 'SYDNEY', 'Import customs cleared', 'in_transit'],
       ['2026-06-15T02:10:00', 'SYDNEY', 'Arrived at destination airport', 'in_transit'],
@@ -76,8 +76,13 @@ describe('XWWT tracking lookup', () => {
     ]);
     // Rows stating China's offset keep their wall clocks too, and codes are not read.
     expect(events.every((event) => event.local_time && !event.time && !event.provider_code)).toBe(true);
-    // The merchant's reference, whoever signed and the postcodes are never read.
-    expect(JSON.stringify(result)).not.toMatch(/SYNREF0003|SYNSIGNER|NSW 2000/);
+    // The merchant's reference is never read.
+    expect(JSON.stringify(result)).not.toMatch(/SYNREF0003/);
+  });
+
+  it('names who took a delivered parcel', () => {
+    expect(parseXwwt(changed((r) => { Object.assign(r.data[0]!, { signatory_name: 'SAMPLE RECIPIENT' }); }), NUMBER))
+      .toMatchObject({ current_stage: 'delivered', signed_by: 'SAMPLE RECIPIENT' });
   });
 
   it('reads only the entry whose waybill is the whole number asked', () => {

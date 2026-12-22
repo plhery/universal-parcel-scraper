@@ -6,6 +6,7 @@
  */
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { kingtransWording } from './contacts.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 // The forms a row with a place, a position or a date is listed under, with the ellipsis standing for it.
@@ -28,7 +29,8 @@ const TEMPLATES: ReadonlyMap<string, Stage> = new Map(statuses.entries
 
 const mapped = (wording: string): Stage | undefined => TEMPLATES.get(normalizeStatusWording(yinghuiForm(wording)));
 
-export const statusMap: CarrierStatusMap = { stage: (_code, wording) => mapped(wording), gaps: [] };
+// A row can end with a courier's or a recipient's name and phone, which its form leaves out.
+export const statusMap: CarrierStatusMap = { stage: (_code, wording) => mapped(wording) ?? mapped(kingtransWording(wording)), gaps: [] };
 
 /** A row's stage, by its form in `statuses.json`, else by the shared wording rules, or none. */
 export function yinghuiStage(description: string): ClassifiedWording | null {

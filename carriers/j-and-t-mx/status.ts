@@ -22,9 +22,12 @@ export function jAndTMxEnglishLabel(label: string): string {
   return ENGLISH.get(normalized) ?? normalized;
 }
 
-/** The stage J&T Express Mexico's labels give a scan. */
-export function jAndTMxMappedStage(label: string): Stage | undefined {
-  return LABELS.get(normalizeStatusWording(label));
+/** The label of a scan worded with its sentence after it: "Entregado (Tu envío fue entregado)". */
+export const jAndTMxLabel = (wording: string): string => wording.replace(/ \(.*$/s, '');
+
+/** The stage J&T Express Mexico's labels give a scan, whether or not its sentence follows. */
+export function jAndTMxMappedStage(wording: string): Stage | undefined {
+  return LABELS.get(normalizeStatusWording(jAndTMxLabel(wording)));
 }
 
 /** A scan's stage: its label, else the shared wording rules, else nothing. */

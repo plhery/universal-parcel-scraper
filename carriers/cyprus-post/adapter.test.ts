@@ -83,35 +83,34 @@ describe('Cyprus Post tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads an item collected at its office newest first, on Nicosia’s clock, without postcodes, districts or who signed', () => {
+  it('reads an item collected at its office newest first, on Nicosia’s clock, with its offices’ postcodes and who signed', () => {
     const result = parseCyprusPost(page('collected'), KNOWN);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Deliver item (Inb)', last_update: '2026-10-09T09:39:00+03:00', expected_delivery: null,
-      pickup_point: 'EXAMPLE B.O.7', delivered_at: '2026-10-09T09:39:00+03:00' });
+      pickup_point: 'EXAMPLE B.O.7\nEXAMPLE DISTRICT, 9911', signed_by: 'EXAMPLE SIGNER', delivered_at: '2026-10-09T09:39:00+03:00' });
     expect(result.last_update_local).toBeUndefined();
     // The repeated scan appears once; scans at the same minute keep the page's order, reversed.
     expect(rows(result)).toEqual([
-      ['2026-10-09T09:39:00+03:00', 'Deliver item (Inb)', 'EXAMPLE B.O.7, Cyprus', 'delivered'],
-      ['2026-10-08T11:23:00+03:00', 'Receive item at collection point for pick-up (Inb)', 'EXAMPLE B.O.7, Cyprus', 'ready_for_pickup'],
-      ['2026-10-06T11:57:00+03:00', 'Send items to delivery point/ collection point', 'EXAMPLE D.P.O., Cyprus', 'in_transit'],
-      ['2026-10-06T11:57:00+03:00', 'Item not delivered/ Pending delivery', 'EXAMPLE D.P.O., Cyprus', 'failed_attempt'],
-      ['2026-10-06T11:44:00+03:00', 'Handover item to delivery agent (Inb)', 'EXAMPLE D.P.O., Cyprus', 'out_for_delivery'],
-      ['2026-10-06T11:44:00+03:00', 'Receive item at location (Inb)', 'EXAMPLE D.P.O., Cyprus', 'in_transit'],
-      ['2026-10-05T14:25:00+03:00', 'Send items to delivery point/ collection point', 'EXAMPLE O/E AIR, Cyprus', 'in_transit'],
+      ['2026-10-09T09:39:00+03:00', 'Deliver item (Inb)', 'EXAMPLE B.O.7, EXAMPLE DISTRICT, Cyprus, 9911', 'delivered'],
+      ['2026-10-08T11:23:00+03:00', 'Receive item at collection point for pick-up (Inb)', 'EXAMPLE B.O.7, EXAMPLE DISTRICT, Cyprus, 9911', 'ready_for_pickup'],
+      ['2026-10-06T11:57:00+03:00', 'Send items to delivery point/ collection point', 'EXAMPLE D.P.O., Cyprus, 9901', 'in_transit'],
+      ['2026-10-06T11:57:00+03:00', 'Item not delivered/ Pending delivery (Scheduled for further action or processing on next working day)', 'EXAMPLE D.P.O., Cyprus, 9901', 'failed_attempt'],
+      ['2026-10-06T11:44:00+03:00', 'Handover item to delivery agent (Inb)', 'EXAMPLE D.P.O., Cyprus, 9901', 'out_for_delivery'],
+      ['2026-10-06T11:44:00+03:00', 'Receive item at location (Inb)', 'EXAMPLE D.P.O., Cyprus, 9901', 'in_transit'],
+      ['2026-10-05T14:25:00+03:00', 'Send items to delivery point/ collection point', 'EXAMPLE O/E AIR, Cyprus, 9961', 'in_transit'],
       // A forwarder hands the item over at the office of exchange, on its way: no posting at a counter.
-      ['2026-10-05T14:23:00+03:00', 'Receive item from customer (Otb)', 'EXAMPLE O/E AIR, Cyprus', 'in_transit'],
+      ['2026-10-05T14:23:00+03:00', 'Receive item from customer (Otb)', 'EXAMPLE O/E AIR, Cyprus, 9961', 'in_transit'],
     ]);
     expect(result.events!.at(-1)).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
-    for (const [name, number] of [['collected', KNOWN], ['abroad', KNOWN], ['inbound', INBOUND]] as const) {
-      expect(JSON.stringify(parseCyprusPost(page(name), number)), name)
-        .not.toMatch(/SIGNER|DISTRICT|AVENUE|Scheduled|Reason|Measure|\b99\d{2,4}\b|ZZ1 1ZZ/);
-    }
+    // The note after a scan's words leaves its stage as the map gives it.
+    expect(statusMap.stage(null, 'Item not delivered/ Pending delivery (Scheduled for further action or processing on next working day)')).toBe('failed_attempt');
+    expect(statusMap.stage(null, 'Unsuccessful item delivery attempt (Inb) (Reason: Addressee requested later delivery)')).toBe('failed_attempt');
   });
 
   it('names the office an item waits at, and no point for an item delivered at the door', () => {
     const delivery = /\s*<tr>\s*<td>9\/10\/2026 09:39<\/td>[\s\S]*?<\/tr>/;
     const waiting = parseCyprusPost(page('collected').replace(delivery, ''), KNOWN);
-    expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'EXAMPLE B.O.7',
+    expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'EXAMPLE B.O.7\nEXAMPLE DISTRICT, 9911',
       last_update: '2026-10-08T11:23:00+03:00' });
     expect(waiting.delivered_at).toBeUndefined();
     const door = parseCyprusPost(page('collected').replaceAll('Receive item at collection point for pick-up (Inb)',
@@ -120,20 +119,21 @@ describe('Cyprus Post tracking adapter', () => {
     expect(door.pickup_point).toBeUndefined();
   });
 
-  it('reads an item sent abroad on each post’s clock, with the country’s name and facility names without digits', () => {
+  it('reads an item sent abroad on each post’s clock, with the country’s name, the facility or postcode and who signed', () => {
     const result = parseCyprusPost(page('abroad'), KNOWN);
-    expect(result).toMatchObject({ status: 'delivered', last_update: '2026-03-07T13:50:00+00:00', delivered_at: '2026-03-07T13:50:00+00:00' });
+    expect(result).toMatchObject({ status: 'delivered', last_update: '2026-03-07T13:50:00+00:00', delivered_at: '2026-03-07T13:50:00+00:00',
+      signed_by: 'EXAMPLE SIGNER' });
     expect(result.pickup_point).toBeUndefined();
     // The page cuts the United Kingdom's ISO name at 50 characters.
     expect(rows(result)).toEqual([
-      ['2026-03-07T13:50:00+00:00', 'Deliver item (Inb)', 'United Kingdom', 'delivered'],
+      ['2026-03-07T13:50:00+00:00', 'Deliver item (Inb)', 'ZZ1 1ZZ, United Kingdom', 'delivered'],
       ['2026-03-07T09:12:00+00:00', 'Handover item to delivery agent (Inb)', 'United Kingdom', 'out_for_delivery'],
-      ['2026-03-07T08:12:00+00:00', 'Hold item at point of delivery (Inb)', 'United Kingdom', 'in_transit'],
+      ['2026-03-07T08:12:00+00:00', 'Hold item at point of delivery (Inb) (Scheduled for further action/processing today)', '999001, United Kingdom', 'in_transit'],
       ['2026-03-06T02:50:00+00:00', 'Receive item at office of exchange (Inb)', 'EXAMPLE HWDC, United Kingdom', 'in_transit'],
-      ['2026-03-03T08:10:00+02:00', 'Insert item into bag (Otb)', 'EXAMPLE O/E AIR, Cyprus', 'in_transit'],
-      ['2026-03-03T07:20:00+02:00', 'Receive item at office of exchange (Otb)', 'EXAMPLE O/E AIR, Cyprus', 'in_transit'],
-      ['2026-03-02T11:40:00+02:00', 'Send item to domestic location (Otb)', 'EXAMPLE B.O.2, Cyprus', 'in_transit'],
-      ['2026-03-02T09:15:00+02:00', 'Receive item from customer (Otb)', 'EXAMPLE B.O.2, Cyprus', 'accepted'],
+      ['2026-03-03T08:10:00+02:00', 'Insert item into bag (Otb)', 'EXAMPLE O/E AIR, Cyprus, 9961', 'in_transit'],
+      ['2026-03-03T07:20:00+02:00', 'Receive item at office of exchange (Otb)', 'EXAMPLE O/E AIR, Cyprus, 9961', 'in_transit'],
+      ['2026-03-02T11:40:00+02:00', 'Send item to domestic location (Otb)', 'EXAMPLE B.O.2, EXAMPLE AVENUE, Cyprus, 9904', 'in_transit'],
+      ['2026-03-02T09:15:00+02:00', 'Receive item from customer (Otb)', 'EXAMPLE B.O.2, EXAMPLE AVENUE, Cyprus, 9904', 'accepted'],
     ]);
     const dutch = parseCyprusPost(page('abroad').replaceAll('United Kingdom of Great Britain and Northern Irela', 'Netherlands (the)'), KNOWN);
     expect(dutch.events![3]).toMatchObject({ time: '2026-03-06T02:50:00+01:00', location: 'EXAMPLE HWDC, Netherlands' });
@@ -149,12 +149,13 @@ describe('Cyprus Post tracking adapter', () => {
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_update: '2025-10-31T09:27:00+02:00',
       pickup_point: 'PARCEL24 EXAMPLE DIST. POST OFF. AREA' });
     expect(rows(result).slice(-3)).toEqual([
-      ['2025-10-30T12:15:00+02:00', 'Receive item at office of exchange (Inb)', 'EXAMPLE O/E AIR, Cyprus', 'in_transit'],
+      ['2025-10-30T12:15:00+02:00', 'Receive item at office of exchange (Inb)', 'EXAMPLE O/E AIR, Cyprus, 9961', 'in_transit'],
       ['2025-10-08T07:39:00', 'Receive item at office of exchange (Otb)', 'EXAMPLE ISC (USPS), United States', 'in_transit'],
-      ['2025-10-07T13:18:00', 'Receive item from customer (Otb)', 'United States', 'accepted'],
+      ['2025-10-07T13:18:00', 'Receive item from customer (Otb)', '99999, United States', 'accepted'],
     ]);
     expect(result.events!.slice(-2).every(event => event.time === undefined)).toBe(true);
-    expect(rows(result)[1]).toEqual(['2025-10-31T09:27:00+02:00', 'Unsuccessful item delivery attempt (Inb)',
+    expect(rows(result)[1]).toEqual(['2025-10-31T09:27:00+02:00',
+      'Unsuccessful item delivery attempt (Inb) (Reason: Addressee requested later delivery; Measure: Item being held at addressee\'s request)',
       'PARCEL24 EXAMPLE DIST. POST OFF. AREA, Cyprus', 'failed_attempt']);
     // Nicosia's clock repeats an hour when summer time ends and skips one when it starts.
     for (const [stamp, local] of [['25/10/2026 03:30', '2026-10-25T03:30:00'], ['29/03/2026 03:30', '2026-03-29T03:30:00']] as const) {
@@ -169,9 +170,9 @@ describe('Cyprus Post tracking adapter', () => {
     expect(shared).toMatchObject({ current_stage: 'customs' });
     expect(shared.events![0]!.stage_source).toMatch(/^wording:/);
     const unknown = parseCyprusPost(page('collected').replace('>Deliver item (Inb)<', '>Weigh item (Inb)<'), KNOWN);
-    expect(unknown).toMatchObject({ status: 'unknown', last_status_text: 'Weigh item (Inb)' });
+    expect(unknown).toMatchObject({ status: 'unknown', last_status_text: 'Weigh item (Inb) (EXAMPLE SIGNER)' });
     expect(unknown.current_stage).toBeUndefined();
-    expect(unknown.events![0]).toEqual({ time: '2026-10-09T09:39:00+03:00', description: 'Weigh item (Inb)', location: 'EXAMPLE B.O.7, Cyprus' });
+    expect(unknown.events![0]).toEqual({ time: '2026-10-09T09:39:00+03:00', description: 'Weigh item (Inb) (EXAMPLE SIGNER)', location: 'EXAMPLE B.O.7, EXAMPLE DISTRICT, Cyprus, 9911' });
   });
 
   it('binds the page to the whole requested number and rejects pages it cannot read', () => {
@@ -351,7 +352,7 @@ describe('Cyprus Post status vocabulary', () => {
     }
     expect(cyprusPostScanStage('  Deliver   item  (Inb) ')).toBe('delivered');
     expect(cyprusPostScanStage('Deliver item (Domestic)')).toBe('delivered');
-    for (const wording of ['constructor', 'toString', 'Deliver', 'Deliver item (Abc)', 'Παράδοση αντικειμένου']) {
+    for (const wording of ['constructor', 'toString', 'Deliver', 'Deliver parcel (Abc)', 'Παράδοση αντικειμένου']) {
       expect(cyprusPostScanStage(wording), wording).toBeUndefined();
     }
     expect(statusMap.stage('EMI', 'deliver item (inb)')).toBeUndefined();

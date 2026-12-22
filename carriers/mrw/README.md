@@ -29,8 +29,8 @@ hour without its leading zero ("9:29") and the history with it, so hours are
 padded before they are compared.
 
 A history row whose status the map does not know reads "Actualización de
-seguimiento", without a stage, because such wording can name the recipient. The
-status map leaves that label out on purpose.
+seguimiento", without a stage, and keeps MRW's own words as its original
+description. The status map leaves that label out on purpose.
 
 Some history rows are followed by a breakdown of each parcel's own scans. Only
 the shipment's rows are read. Hub offices keep their bracketed kind, such as
@@ -57,8 +57,11 @@ unless the town's offices disagree. Rows without an office label and the
 summary, which names no office, keep wall clocks too. Node lookups date them on a deduced
 zone: the office town's, else the nearest row's ([clocks](../../places/README.md#clocks)).
 The newest row's instant is the last update, and the delivery's when it
-delivered. Only visible office labels are retained from history rows;
-PointCorner map addresses and coordinates are excluded.
+delivered.
+
+The place of a hand-over to a PointCorner links to its map. The address that
+link holds is the `pickup_point` while the parcel waits there and once it was
+collected there; the coordinates are not read.
 
 The adapter queries www.mrw.es, which words statuses in Spanish. www.mrw.pt renders
 the same history in Portuguese; the status map reads both, so relayed Portuguese

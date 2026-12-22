@@ -47,14 +47,14 @@ describe('AnserX HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered parcel on Beijing time, newest first, with towns but no postcodes or the customer’s references', () => {
+  it('reads a delivered parcel on Beijing time, newest first, with towns and postcodes but not the customer’s references', () => {
     const result = normalizeCarrierResult(parseAnserx(fixture('delivered'), DELIVERED));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Parcel has been delivered', last_update: '2026-09-21T12:40:15+08:00',
       expected_delivery: null, destination_country: 'MX' });
     expect(result.events!.map((event) => [event.local_time, event.location, event.provider_code, event.stage])).toEqual([
-      ['2026-09-21T12:40:15', 'Puebla', 'BTY_LASTMILE_DELIVERED', 'delivered'],
-      ['2026-09-21T08:02:44', 'Puebla', 'BTY_LASTMILE_DELIVERING', 'out_for_delivery'],
+      ['2026-09-21T12:40:15', 'Puebla, 72000', 'BTY_LASTMILE_DELIVERED', 'delivered'],
+      ['2026-09-21T08:02:44', 'Puebla, 72000', 'BTY_LASTMILE_DELIVERING', 'out_for_delivery'],
       ['2026-09-18T15:20:01', 'MX', 'BTY_LASTMILE_TRANSIT', 'in_transit'],
       ['2026-09-16T11:11:11', 'MX', 'BTY_LASTMILE_TRANSIT', 'in_transit'],
       ['2026-09-14T09:45:30', 'MX', 'BTY_LASTMILE_TRANSIT', 'in_transit'],
@@ -71,7 +71,7 @@ describe('AnserX HTTP adapter', () => {
     expect(result.events!.every((event) => event.time === `${event.local_time}+08:00` && event.time_zone === 'Asia/Shanghai'
       && event.time_zone_basis === 'carrier' && event.stage_source === 'carrier_map')).toBe(true);
     expect(result).not.toHaveProperty('delivery_tracking_number');
-    expect(JSON.stringify(result)).not.toMatch(/72000|C000X000|SAMPLE-ORDER|1800000000000000001/);
+    expect(JSON.stringify(result)).not.toMatch(/C000X000|SAMPLE-ORDER|1800000000000000001/);
   });
 
   it('reads a parcel with the delivery carrier and hands its delivery number on', () => {
@@ -139,7 +139,7 @@ describe('AnserX HTTP adapter', () => {
     }), IN_TRANSIT);
     expect(result.events![0]).toEqual({ local_time: '2026-10-05T10:00:00', time: '2026-10-05T10:00:00+08:00', time_zone: 'Asia/Shanghai',
       time_zone_basis: 'carrier', description: 'Synthetic note' });
-    expect(result.events![1]).toMatchObject({ location: 'Springfield', provider_code: 'BTY_SYNTHETIC_STEP', stage: 'delivered',
+    expect(result.events![1]).toMatchObject({ location: 'Springfield, 00000', provider_code: 'BTY_SYNTHETIC_STEP', stage: 'delivered',
       stage_source: expect.stringMatching(/^wording/) });
     expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: 'Synthetic note' });
   });

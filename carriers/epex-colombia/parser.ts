@@ -1,12 +1,15 @@
 import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { hasPrivateDeliveryDetails, languageStageStatus } from '../../core/status/index.js';
+import { holdsCollectionCode, languageStageStatus } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { scanStages } from './status.js';
 
 export const provider = 'epex-colombia';
+
+// Who signed, after a scan's own words: "ENTREGADO, FIRMADO POR EJEMPLO". The stage is read without it.
+const SIGNER = /[\s,;:-]*\bfirmad[oa] por\b.*$/i;
 
 function localTime(value: unknown): string | undefined {
   const time = DateTime.fromFormat(clean(value), 'd/M/yyyy H:mm:ss', { zone: 'utc' });
@@ -36,7 +39,7 @@ export function parseTracking(body: string, number: string): CarrierResult {
   if (clean(guide.NUMERO) !== number) throw new IndeterminateError(provider, 'EPEX returned a different guide');
 
   const label = clean(guide.ESTADO);
-  const currentStage = scanStages.get(label);
+  const currentStage = scanStages.get(label.replace(SIGNER, ''));
   const currentTime = localTime(guide.FECHAESTADO);
   const scans = isRecord(guide.TRACKINGS) ? guide.TRACKINGS.TRACKING : undefined;
   const events: CarrierEvent[] = [];
@@ -44,8 +47,8 @@ export function parseTracking(body: string, number: string): CarrierResult {
     if (!isRecord(scan)) continue;
     const description = clean(scan.ESTADO);
     const time = localTime(scan.FECHA);
-    if (!description || !time || hasPrivateDeliveryDetails(description)) continue;
-    const stage = scanStages.get(description);
+    if (!description || !time || holdsCollectionCode(description)) continue;
+    const stage = scanStages.get(description.replace(SIGNER, ''));
     events.push({ description, local_time: time, ...(stage && { stage, stage_source: 'carrier_map' }) });
   }
   if (!events.length && !currentStage) {
@@ -55,7 +58,7 @@ export function parseTracking(body: string, number: string): CarrierResult {
   return {
     status: currentStage ? languageStageStatus(currentStage) : 'unknown',
     ...(currentStage && { current_stage: currentStage, current_stage_source: 'carrier_map' }),
-    ...(label && !hasPrivateDeliveryDetails(label) && { last_status_text: label }),
+    ...(label && !holdsCollectionCode(label) && { last_status_text: label }),
     ...(currentTime && { last_update_local: currentTime }),
     ...(events.length ? { events } : { summary_only: true }),
   };

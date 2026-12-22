@@ -10,7 +10,7 @@
         "event": "48000",
         "eventName": "Final delivery",
         "country": "EXAMPLE COUNTRY",
-        "eventReason": "PRIVATE DETAILS",
+        "eventReason": "Example reason",
         "eventReason_id": "1",
         "mailType": 4096,
         "indexOrder": 5
@@ -21,7 +21,7 @@
   "history": {
     "from_to": {
       "city_from": "PRIVATE SENDER",
-      "city_to": "PRIVATE RECIPIENT",
+      "city_to": "Example Town",
       "lang": "en",
       "RDDDATE": "2026-03-29",
       "ISSEVERALPLACES": 0
@@ -34,7 +34,7 @@
         "gtt_event": "48000",
         "gtt_event_name": "Final delivery",
         "gtt_country": "EXAMPLE COUNTRY",
-        "gtt_eventreason": "PRIVATE DETAILS",
+        "gtt_eventreason": "Example reason",
         "gtt_eventreason_id": "1",
         "nod_barcode": null,
         "nod_regdate": null
@@ -46,7 +46,7 @@
         "gtt_event": "29500",
         "gtt_event_name": "Item out for physical delivery",
         "gtt_country": "EXAMPLE COUNTRY",
-        "gtt_eventreason": "PRIVATE DETAILS",
+        "gtt_eventreason": "Example reason",
         "gtt_eventreason_id": "1",
         "nod_barcode": null,
         "nod_regdate": null
@@ -58,7 +58,7 @@
         "gtt_event": "27900",
         "gtt_event_name": "Arrival at the delivery office",
         "gtt_country": "EXAMPLE COUNTRY",
-        "gtt_eventreason": "PRIVATE DETAILS",
+        "gtt_eventreason": "Example reason",
         "gtt_eventreason_id": "1",
         "nod_barcode": null,
         "nod_regdate": null
@@ -70,7 +70,7 @@
         "gtt_event": "10100",
         "gtt_event_name": "Registered",
         "gtt_country": "EXAMPLE COUNTRY",
-        "gtt_eventreason": "PRIVATE DETAILS",
+        "gtt_eventreason": "Example reason",
         "gtt_eventreason_id": "1",
         "nod_barcode": null,
         "nod_regdate": null

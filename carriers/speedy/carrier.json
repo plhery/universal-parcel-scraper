@@ -72,10 +72,10 @@
       "delivered_at",
       "pickup_point",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "pickup_point_address"
     ],
     "discarded": [
-      "pickup_point_address",
       "recipient_name",
       "proof_of_delivery",
       "return_number",

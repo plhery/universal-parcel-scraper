@@ -29,10 +29,10 @@ makes.
   location.
 - The page shows a run of the same line on one day once, at its last time: one line per parcel
   of the waybill. The adapter does the same.
-- A line keeps one detail after ` - `, such as a failed delivery's reason or a call's subject, in
-  words only. Delivery lines lose `RECEIVED BY` and the receiver's name. The notes call-centre
-  staff type after a call's subject, which can hold the recipient's address, and the sender's
-  reference are not kept.
+- A line keeps what follows its place: a failed delivery's reason, a call's subject, the notes
+  call-centre staff type after it, with RAM's # over digits, and `RECEIVED BY` with the receiver's
+  name, which is `signed_by` too. The stage is read from the wording and its first detail alone.
+  The sender's reference is not kept.
 - Text, e-mail and call records and the proof of delivery filed after a delivery move nothing.
 - A collection's lines name the sender and the courier, so the map reads them by their opening
   words: the request and the courier's assignment are registered, the courier's app recording the

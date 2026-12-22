@@ -48,6 +48,22 @@ function clock(value: unknown): { time: string } | { local_time: string } {
   throw new SchemaError(PROVIDER, 'Deppon returned an invalid scan clock');
 }
 
+/** A sentence without who signed, the recipient or a phone, for the wording rules that stage a scan whose code does not. */
+function stageWords(sentence: string): string {
+  return sentence.split(/签收人[：:]|收件人[：:]|联系电话[：:]/)[0]!.replace(/1[3-9]\d{9}/g, '').trim();
+}
+
+// Who signed for the parcel: "签收人：<name>", "此件已由本人签收" (the recipient in person).
+const SIGNER = [/签收人[：:]\s*([^，,。；;（()）【】]{1,60})/u, /此件已由([^，,。；;]{1,40}?)签收/u];
+const RECIPIENT = /收件人[：:]\s*([^，,。；;（()）【】]{1,60})/u;
+/** A name with a letter in it; a signature mark alone ("已签收") names nobody. */
+const named = (value: unknown): string => {
+  const name = clean(value, 120);
+  return /\p{L}/u.test(name) && !/^(?:已|正常)?签收$/u.test(name) ? name : '';
+};
+/** The recipient's name or address on the shipment, left out unless it is text. */
+const recipientField = (value: unknown, max: number): string => (typeof value === 'string' ? clean(value, max) : '');
+
 /** A queryNewTrack reply after accepted verification, for exactly the requested waybill. */
 export function parseDeppon(payload: unknown, raw: string): CarrierResult {
   const number = normalizeDepponNumber(raw);
@@ -67,10 +83,9 @@ export function parseDeppon(payload: unknown, raw: string): CarrierResult {
     // ESTIMATED_SIGNED is the tracker's forecast ("预计…前送达", delivered before a time), listed first on the
     // forecast's own clock: the parcel's estimate, not a scan.
     if (code === 'ESTIMATED_SIGNED') { forecast ??= clock(row.operateTime); return []; }
-    const description = text(row, 'contentNoLinkLabel').split(/签收人[：:]|收件人[：:]|联系电话[：:]/)[0]!
-      .replace(/1[3-9]\d{9}/g, '').trim();
+    const description = text(row, 'contentNoLinkLabel');
     if (!description) throw new SchemaError(PROVIDER, 'Deppon returned a scan without wording');
-    const classified = depponStage(code, description);
+    const classified = depponStage(code, stageWords(description));
     return [{ ...clock(row.operateTime), description, ...(code ? { provider_code: code } : {}),
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) }];
   });
@@ -78,12 +93,16 @@ export function parseDeppon(payload: unknown, raw: string): CarrierResult {
   if (!events.length) throw new NoHistoryError(PROVIDER, undefined, forecast ? { reason: 'listed' } : undefined);
   // queryNewTrack lists newest first. Its equal clocks retain the server's order.
   const newest = events[0]!;
-  const current = depponStage(String(newest.provider_code ?? ''), newest.description!);
+  const current = depponStage(String(newest.provider_code ?? ''), stageWords(newest.description!));
+  const signer = current?.stage === 'delivered' ? SIGNER.map(pattern => named(pattern.exec(newest.description!)?.[1])).find(Boolean) : undefined;
+  const receiver = recipientField(shipment.receiverName, 120) || events.map(event => named(RECIPIENT.exec(event.description!)?.[1])).find(Boolean);
+  const address = recipientField(shipment.receiverAddress, 300);
   return { status: current ? languageStageStatus(current.stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
     last_status_text: newest.description!, last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: forecast && !['delivered', 'returned'].includes(current?.stage ?? '')
       ? 'time' in forecast ? forecast.time : forecast.local_time.slice(0, 10) : null,
+    ...(signer ? { signed_by: signer } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}),
     events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };
 }

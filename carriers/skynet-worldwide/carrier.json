@@ -60,11 +60,11 @@
       "history",
       "provider_code",
       "location",
-      "destination_country"
+      "destination_country",
+      "signatory"
     ],
     "discarded": [
       "service_type",
-      "signatory",
       "customer_reference"
     ],
     "unavailable": [

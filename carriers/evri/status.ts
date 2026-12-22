@@ -37,5 +37,7 @@ export function evriStatus(wording: string): ClassifiedStatus | undefined {
   return Object.hasOwn(STATUSES, key) ? STATUSES[key] : undefined;
 }
 
-/** What the map says about one scan: Evri's labels carry no code. */
-export const statusMap: CarrierStatusMap = { stage: (_code, wording) => evriStatus(wording)?.stage, gaps: [] };
+/** What the map says about one scan: Evri's labels carry no code, and the courier's comment can follow in brackets. */
+export const statusMap: CarrierStatusMap = {
+  stage: (_code, wording) => (evriStatus(wording) ?? evriStatus(wording.replace(/ \(.*\)$/, '')))?.stage, gaps: [],
+};

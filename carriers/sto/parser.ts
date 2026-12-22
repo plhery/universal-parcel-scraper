@@ -39,6 +39,25 @@ function scanWeight(value: unknown): number | undefined {
 
 // A station or locker scan's memo gives the code that releases the parcel: "取件码：0-0-0000".
 const PICKUP_CODE = /取件码\s*[：:]\s*([0-9A-Za-z][0-9A-Za-z-]{0,31})/;
+// The same memo names the station or locker and its address: "快件已到达<station>，地址：<address>，取件码：…".
+const PICKUP_POINT = /已到达\s*([^，,。；;：:]{2,80})[，,]\s*地址\s*[：:]\s*([^，,。；;]{2,160})/u;
+
+/** The station or locker a memo names, then its address. */
+function pickupPoint(memo: string): string {
+  const match = PICKUP_POINT.exec(memo);
+  return match ? `${match[1]!.trim()}\n${match[2]!.trim()}` : '';
+}
+
+/** A memo as STO words it, without the pickup code, which `pickup_code` gives while the parcel waits. */
+function memoSentence(memo: string): string {
+  return memo.replace(/[，,]?\s*取件码\s*[：:]\s*[0-9A-Za-z][0-9A-Za-z-]{0,31}/gu, '').trim();
+}
+
+/** The courier of a round and their phone: "<name>, <phone>". */
+function courier(scan: Record<string, unknown>): string {
+  const name = clean(scan.bizEmpName, 60), phone = clean(scan.bizEmpPhone, 30);
+  return [/\p{L}/u.test(name) ? name : '', /^\+?\d[\d -]{4,}$/.test(phone) ? phone : ''].filter(Boolean).join(', ');
+}
 
 /** The getExternalTrace reply: an envelope around the requested waybill's scans, newest first. */
 export function parseSto(payload: unknown, trackingNumber: string): CarrierResult {
@@ -68,9 +87,10 @@ export function parseSto(payload: unknown, trackingNumber: string): CarrierResul
   const events: CarrierEvent[] = [];
   let returning = false;
   let weight: number | undefined;
-  // Who signed for the newest delivery, and the code of the newest station or locker scan.
+  // Who signed for the newest delivery, and the code and the point of the newest station or locker scan.
   let signer = '';
   let code = '';
+  let point = '';
   // Read oldest first, so that a return scan puts the later delivery-side scans on the way back.
   for (const scan of [...scans as Record<string, unknown>[]].reverse()) {
     const type = clean(scan.scanType, 32);
@@ -81,13 +101,19 @@ export function parseSto(payload: unknown, trackingNumber: string): CarrierResul
     if (returnScan) returning = true;
     const stage = returnScan ? 'exception' : returning && mapped?.stage === 'delivered' ? 'returned' : mapped?.stage;
     if (stage === 'delivered') signer = clean(scan.signoffPeople, 100);
-    if (stage === 'ready_for_pickup') code = PICKUP_CODE.exec(clean(scan.memo, 500))?.[1] ?? '';
-    // Only scan types, facility places, weights, the signer and the pickup code
-    // are projected. STO's memo text names couriers and stations with their phones.
+    const memo = clean(scan.memo, 500), sentence = memoSentence(memo);
+    if (stage === 'ready_for_pickup') {
+      code = PICKUP_CODE.exec(memo)?.[1] ?? '';
+      // On the way back the point holds the parcel for its sender.
+      point = returning ? '' : pickupPoint(memo);
+    }
+    // The scan type picks the wording; the memo, STO's own sentence, is kept beside it. A round
+    // out for delivery names its courier and their phone.
     const next = type === '发件' ? clean(scan.nextOrgName, 100) : '';
+    const round = type === '派件' && !returning ? courier(scan) : '';
     const description = returnScan ? STO_RETURN_STARTED
       : (returning && mapped ? STO_RETURN_LEG[mapped.stage] : undefined)
-        ?? (mapped && next ? `${mapped.wording} for ${next}` : mapped?.wording ?? type);
+        ?? (mapped && next ? `${mapped.wording} for ${next}` : mapped && round ? `${mapped.wording} (${round})` : mapped?.wording ?? type);
     const location = scanLocation(scan);
     // Scales along the network weigh the parcel; the newest reading is kept.
     weight = scanWeight(scan.weight) ?? weight;
@@ -95,13 +121,13 @@ export function parseSto(payload: unknown, trackingNumber: string): CarrierResul
     const clock = clean(scan.opTime, 64);
     const parsed = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(clock) ? zonedTime(clock, 'yyyy-MM-dd HH:mm:ss', ZONE) : null;
     events.push({ ...(parsed ? { time: parsed.iso } : clock ? { provider_time_text: clock } : {}),
-      description, provider_code: type, ...(location ? { location } : {}),
+      description, ...(sentence && sentence !== description ? { original_description: sentence } : {}), provider_code: type, ...(location ? { location } : {}),
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}), ...(returning ? { provider_leg: 'return' } : {}) });
   }
   // Back to STO's newest-first order. An exact repeat of a scan is dropped.
   const seen = new Set<string>();
   const unique = events.reverse().filter(event => {
-    const key = JSON.stringify(event);
+    const key = JSON.stringify({ ...event, original_description: undefined });
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -118,6 +144,7 @@ export function parseSto(payload: unknown, trackingNumber: string): CarrierResul
     expected_delivery: null,
     ...(latest.stage === 'delivered' && /\p{L}/u.test(signer) ? { signed_by: signer } : {}),
     ...(latest.stage === 'ready_for_pickup' && code ? { pickup_code: code } : {}),
+    ...((latest.stage === 'ready_for_pickup' || latest.stage === 'delivered') && point ? { pickup_point: point } : {}),
     ...(weight === undefined ? {} : { weight_kg: weight }),
     timezone: ZONE,
     events: unique,

@@ -46,6 +46,8 @@ const CAPTCHA = /验证码/;
 const BLOCKED = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Attention Required|Access denied)|g-recaptcha|geetest/i;
 // A run of nine or more digits, with the separators phone numbers are written with; a date stays.
 const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
+// J&T Express Germany's delivered row naming the neighbour who took the parcel: "Der Name des Nachbarn ist【SAMPLE】.".
+const NEIGHBOUR_NAME = /\bDer Name des Nachbarn ist\s*【([^】]*)/u;
 // The label a phone number followed, left at the end without it: "，当地电话：" (local phone), or "Local phone number:/".
 const PHONE_LABEL = /[\s,，;；]*(?:(?:当地|联系)?电话|(?:local\s+)?(?:tel(?:ephone)?|phone(?:\s+number)?))\s*[:：]\s*\/?\s*$/i;
 // The name after a courier's delivery clause: "signed by A SAMPLE PERSON", "Signature: SAMPLE".
@@ -98,31 +100,31 @@ export function normalizeJsExpressNumber(raw: string): string {
  * A row's wording and place. The place is the page's 【…】 label, which a
  * destination courier's wording repeats with its province, "(Sample Town,
  * ON)": the wording then loses it and the place takes it. A label without a
- * letter, such as "1", or the tracker's "Array", names no place. Every row
- * loses phone numbers and the label left before them. The wording a delivery
- * is staged by also loses a clause naming who took it, as iMile's receiver
- * type; with `receiver` the clause stays.
+ * letter, such as "1", or the tracker's "Array", names no place. The wording
+ * a row is staged by loses phone numbers with the label before them, and a
+ * delivery's the clause naming who took it, as iMile's receiver type or the
+ * neighbour J&T Express Germany names. With `whole`, the wording the reader
+ * sees, they stay; a phone's label with no phone after it goes from both.
  */
-export function jsExpressScan(status: string, address: string, { receiver = false } = {}): { description: string; location: string } {
-  // The neighbour who took a parcel is no receiver: J&T Express Germany's German delivery names them.
-  const wording = withoutJAndTGermanyNeighbour(clean(status, 300));
-  let description = clean(receiver ? wording : wording.replace(IMILE_RECEIVER, ''));
+export function jsExpressScan(status: string, address: string, { whole = false } = {}): { description: string; location: string } {
+  const wording = clean(status, 300);
+  let description = clean(whole ? wording : withoutJAndTGermanyNeighbour(wording).replace(IMILE_RECEIVER, ''));
   let location = clean(address, 120);
   const place = PLACE.exec(description);
   if (place && location && clean(place[1]).toLowerCase().startsWith(location.toLowerCase())) {
     description = description.slice(0, place.index);
     location = clean(place[1], 120);
   }
-  if (!receiver && /^delivered\b/i.test(description)) description = description.replace(RECEIVER, '');
+  if (!whole && /^delivered\b/i.test(description)) description = description.replace(RECEIVER, '');
   const site = clean(location.replace(PHONE, ''));
-  return { description: clean(description.replace(PHONE, '')).replace(PHONE_LABEL, '').replace(/[\s,，;；:：-]+$/, ''),
+  return { description: clean(whole ? description : description.replace(PHONE, '')).replace(PHONE_LABEL, '').replace(/[\s,，;；:：-]+$/, ''),
     location: /\p{L}/u.test(site) && site !== LIST_PLACE ? site : '' };
 }
 
-/** Who took a delivered parcel, as a row's whole wording names them: iMile's receiver type or a courier's clause. */
+/** Who took a delivered parcel, as a row's whole wording names them: iMile's receiver type, J&T Express Germany's neighbour or a courier's clause. */
 export function jsExpressReceiver(wording: string): string {
-  const imile = imileReceiver(wording);
-  if (imile) return imile;
+  const named = imileReceiver(wording) || clean(NEIGHBOUR_NAME.exec(wording)?.[1], 120);
+  if (named) return named;
   if (!/^delivered\b/i.test(wording)) return '';
   return clean(RECEIVER_NAME.exec(wording)?.[1]?.replace(/[\s.。]+$/, ''), 120);
 }
@@ -403,8 +405,8 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
     const local = wallClock(clean(row.date, 32));
     const { description, location } = jsExpressScan(row.status, label);
     if (!description) throw new SchemaError(PROVIDER, 'JS Express returned a scan without wording');
-    // The wording as the tracker shows it, with who took the parcel.
-    const whole = jsExpressScan(row.status, label, { receiver: true }).description;
+    // The wording as the tracker shows it, with who took the parcel and the courier's phone.
+    const whole = jsExpressScan(row.status, label, { whole: true }).description;
     const key = JSON.stringify([local, location, whole]);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -439,11 +441,15 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
     const time = stated ?? (zone ? isoTime(local, zone)?.iso
       : (placeless ? destinationInstant(local, offset, country) : null) ?? ownInstant(scan, placeless, usCouriers));
     const staged = jsExpressStage(description, code);
+    const english = jsExpressShownEnglish(description);
+    const phones = whole.match(PHONE) ?? [];
     // Nor does it place the row: the destination courier's waybill, made in China, gives it as its address.
     const event: CarrierEvent = {
       ...(time ? { time } : { local_time: local }),
       ...(placeless ? {} : { location }),
-      description: whole !== description ? whole : jsExpressShownEnglish(description) ?? description,
+      description: english ? `${english}${phones.length ? ` (${phones.join(', ')})` : ''}` : whole,
+      // The English leaves out the office China Post's scan names, and the words around a phone.
+      ...(english && (whole !== description || /【[^】]+】/.test(whole)) ? { original_description: whole } : {}),
       ...(code ? { provider_code: code } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     };

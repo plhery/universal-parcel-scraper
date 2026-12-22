@@ -4,7 +4,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { plannedEvent, type PlannedEvent } from '../../core/result/planned.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
-import { rtb56Entry, rtb56Scans, rtb56Text } from '../yypost/rtb56.js';
+import { rtb56Entry, rtb56Scans, rtb56SignedBy, rtb56Text } from '../yypost/rtb56.js';
 import { uofStage } from './status.js';
 
 export const PROVIDER = 'UOF International';
@@ -47,6 +47,7 @@ export function parseUof(payload: unknown, number: string): CarrierResult {
     last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     ...(country ? { destination_country: country } : {}),
+    ...rtb56SignedBy(item, events, stage),
     ...(appointments.length ? { planned_events: appointments } : {}),
     events,
   };

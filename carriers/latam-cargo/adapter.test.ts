@@ -49,13 +49,17 @@ describe('LATAM Cargo replies', () => {
     });
     expect(result.events!.at(-1)).toMatchObject({ local_time: '2024-07-26T18:24', description: 'Shipment Received', location: 'SJK', stage: 'accepted' });
     expect(result.events!.some((event) => event.time)).toBe(false);
-    // The delivery row's last column names who received it; it is never read.
-    expect(JSON.stringify(result)).not.toContain('RECIPIENT NAME');
+    // The delivery row's last column names who received the goods.
+    expect(result.signed_by).toBe('RECIPIENT NAME');
+    const unnamed = DELIVERED.replace('> RECIPIENT NAME</td>', '></td>');
+    expect(parseLatam(unnamed, SAMPLE)).not.toHaveProperty('signed_by');
+    expect(parseLatam(DELIVERED.replace('<th>Additional</th>', '<th>Notes</th>'), SAMPLE)).not.toHaveProperty('signed_by');
   });
 
   it('keeps a delivery of fewer pieces than the shipment in transit', () => {
     const split = DELIVERED.replace('<td id="totalPieces">1</td>', '<td id="totalPieces">2</td>');
     expect(parseLatam(split, SAMPLE)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Flight Departed' });
+    expect(parseLatam(split, SAMPLE)).not.toHaveProperty('signed_by');
   });
 
   it('requires the document asked in the reply', () => {

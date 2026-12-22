@@ -63,11 +63,11 @@
       "eta",
       "service_name",
       "weight",
-      "dimensions"
+      "dimensions",
+      "destination"
     ],
     "discarded": [
       "origin",
-      "destination",
       "payment_details",
       "signature",
       "proof_of_delivery",

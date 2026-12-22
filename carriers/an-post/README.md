@@ -81,7 +81,9 @@ guest tracking client. It is included with the maintainer's approval.
   when its reason says DELIVERED, else "We attempted to deliver your item", and staged
   accordingly; its activity may then be empty, null or missing. A negated reason ("NOT
   DELIVERED", "UNDELIVERED") stays an attempt, where the website would call it delivered.
-  The reason text is not projected.
+  The reason follows the wording in brackets, "Your item was delivered (DELIVERED TO NEIGHBOUR)",
+  as any scan's reason does, unless it says no more than the wording; the
+  [identity policy](identity.ts) lets such a scan take over the row stored without it.
 - The summary and the history are two requests, so either may be a scan ahead. The
   current scan is the one the summary names, by clock and wording, else by clock, even
   when the service lists another first, unless the first listed scan is as late: at the
@@ -92,8 +94,7 @@ guest tracking client. It is included with the maintainer's approval.
   most the first 100 scans are returned.
 - The summary's recipient name is read as `receiver_name`, and its signatory
   (`geisDeliveryName`) as `signed_by` once the item is delivered. Its delivery office
-  (`geisDeliveryOffice`), sender reference and origin country, and every scan's reason, are
-  not projected. The sender reference is read only to bind a lookup by it.
+  (`geisDeliveryOffice`), sender reference and origin country are not projected. The sender reference is read only to bind a lookup by it.
 - A refused key is a JSON 401 and the gateway firewall answers an HTML 403; both are
   challenges, as is any web page in place of JSON. API Management answers a spent call
   quota with a JSON 403 and `Retry-After`, which is a rate limit with that window. A 404 or

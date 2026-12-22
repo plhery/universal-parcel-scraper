@@ -74,6 +74,8 @@ interface Scan {
   readonly domestic: boolean;
   readonly location: string;
   readonly description: string;
+  /** The IPS columns beside the event: why it happened and what the post does next. */
+  readonly note?: string;
 }
 
 function headings($: CheerioAPI, table: Element): string[] {
@@ -88,7 +90,7 @@ function wallClock(year: string, month: string, day: string, hour: string, minut
   return `${date}T${hour}:${minute}:${second}`;
 }
 
-/** An IPS row: the post that scanned it, its office and the event's English name. */
+/** An IPS row: the post that scanned it, its office, the event's English name, its reason and the action taken. */
 function abroadScan(cells: readonly string[]): Scan | null {
   const clock = ABROAD_CLOCK.exec(cells[0]!);
   if (!clock) throw new SchemaError(PROVIDER, 'Correo Argentino returned a scan without a valid clock');
@@ -98,7 +100,8 @@ function abroadScan(cells: readonly string[]): Scan | null {
   // ISO 3166's English names, as "United States of America (the)".
   const country = clean(cells[1], 80).replace(/\s*\(the\)$/i, '');
   const location = [clean(cells[2], 120), country].filter(Boolean).join(', ');
-  return { wall: wallClock(year!, month!, day!, hour!, minute!), domestic: false, location, description };
+  const note = [clean(cells[4], 160), clean(cells[5], 160)].filter(part => /\p{L}/u.test(part)).join('; ');
+  return { wall: wallClock(year!, month!, day!, hour!, minute!), domestic: false, location, description, ...(note ? { note } : {}) };
 }
 
 /** A row of Correo Argentino's own history: its plant, the event and, for a delivery visit, how it went. */
@@ -194,7 +197,7 @@ export function parseCorreoArgentino(html: string, rawNumber: string): CarrierRe
     .sort((left, right) => (left.scan.wall < right.scan.wall ? -1 : left.scan.wall > right.scan.wall ? 1 : left.index - right.index))
     .map(({ scan }) => scan)
     .filter((scan) => {
-      const identity = JSON.stringify([scan.wall, scan.domestic, scan.location, scan.description]);
+      const identity = JSON.stringify([scan.wall, scan.domestic, scan.location, scan.description, scan.note]);
       if (seen.has(identity)) return false;
       seen.add(identity);
       return true;
@@ -208,7 +211,7 @@ export function parseCorreoArgentino(html: string, rawNumber: string): CarrierRe
     const stage = returning && classified && RETURN_LEG.has(classified.stage)
       ? { stage: 'returned' as const, source: 'carrier_map' } : classified;
     returning ||= classified?.stage === 'returned';
-    return { ...clockOf(scan), description: scan.description, ...(scan.location ? { location: scan.location } : {}),
+    return { ...clockOf(scan), description: scan.note ? `${scan.description} (${scan.note})` : scan.description, ...(scan.location ? { location: scan.location } : {}),
       ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) };
   }).reverse();
 

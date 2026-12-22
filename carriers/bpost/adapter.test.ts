@@ -20,14 +20,15 @@ describe('bpost direct history', () => {
     const result = normalizeCarrierResult(parseBpost(payload(), NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-01-04T12:00:00+01:00',
       weight_kg: 0.32, dimensions_text: '26.1 × 7.5 × 38.4 cm', expected_delivery: null,
-      delivered_at: '2026-01-04T12:00:00+01:00', destination_country: 'BE', pickup_point: POINT });
+      delivered_at: '2026-01-04T12:00:00+01:00', destination_country: 'BE', pickup_point: POINT,
+      receiver_name: 'Jane Example', receiver_address: 'Example Street 1, 1000 Example Town' });
     expect(result).not.toHaveProperty('international_tracking_number');
     expect(result).not.toHaveProperty('last_update_local');
     expect(result.events?.map((event) => event.stage)).toEqual(['delivered', 'ready_for_pickup', 'out_for_delivery', 'in_transit', 'registered']);
     expect(result.events?.map((event) => event.time)).toEqual(['2026-01-04T12:00:00+01:00', '2026-01-03T12:00:00+01:00',
       '2026-01-03T10:00:00+01:00', '2026-01-02T12:00:00+01:00', '2026-01-01T12:00:00+01:00']);
     expect(result.events?.some((event) => event.local_time)).toBe(false);
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|recipient|receiver|sender|actualDeliveryTime|activeStep/);
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|sender|actualDeliveryTime|activeStep/);
     const declared = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     const waiting = payload(); waiting.items[0].events.shift();
     waiting.items[0].latestAvailableTime = { day: '2026-01-16' };
@@ -232,7 +233,7 @@ describe('bpost direct history', () => {
     expect(parseBpost(pickup, NUMBER).pickup_deadline).toBe('2026-01-16');
     const collected = payload(); collected.items[0].latestAvailableTime = pickup.items[0].latestAvailableTime;
     expect(parseBpost(collected, NUMBER)).not.toHaveProperty('pickup_deadline');
-    // The point's code and the receiver's fields are never read.
+    // The point's code and the sender's fields are never read.
     expect(JSON.stringify(parseBpost(pickup, NUMBER))).not.toMatch(/PRIVATE/);
     const unknown = payload(); unknown.items[0].events[0].key.EN.description = 'Delivery expected';
     expect(parseBpost(unknown, NUMBER).status).toBe('unknown');

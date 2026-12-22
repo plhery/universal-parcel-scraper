@@ -11,4 +11,5 @@ export function loggiStage(wording: string): ClassifiedWording | null {
   return classified.source === 'none' ? null : classified;
 }
 
-export const statusMap: CarrierStatusMap = { stage: (_code, wording) => WORDINGS.get(wording), gaps: [] };
+/** A scan's title, without the detail and delivery notes that follow it in brackets. */
+export const statusMap: CarrierStatusMap = { stage: (_code, wording) => WORDINGS.get(wording.replace(/ \(.*\)$/, '')), gaps: [] };

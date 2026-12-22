@@ -59,10 +59,12 @@ A delivery not yet made gets the drop-off window, from its start to its end, in 
 zone. A delivered, returned or cancelled shipment, or a return booked by the retailer, gets none.
 A window in another shape is named in `unread_estimates`.
 
-## Privacy
+## Recipient
 
-The adapter never reads the recipient's town and postcode, the courier's positions, the order id,
-the delivery options or the booking changes. The retailer is the sender, except on a return the
+The recipient's town and postcode are `receiver_address`. The reason of a delivery, a missed one or a
+delayed one follows the page's label in brackets: "Delivered (unattended)", "Delivery Attempt Failed
+(unreachable customer)". The adapter never reads the courier's positions, the order id, the delivery
+options or the booking changes. The retailer is the sender, except on a return the
 retailer booked, which goes back to it.
 
 ## Limitations

@@ -38,7 +38,7 @@ describe('Memphis Courier guest adapter', () => {
 
   it('reads the scans newest first on their wall clocks, staged by their codes', () => {
     expect(parseMemphis(fixture(), NUMBER)).toEqual({ status: languageStageStatus('in_transit'), current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: 'Encomenda em transferência', expected_delivery: null, weight_kg: 0.75, last_update: null, last_update_local: '2026-03-12T09:15:00',
+      last_status_text: 'Encomenda em transferência', expected_delivery: null, weight_kg: 0.75, receiver_address: '00000-000 Cidade Exemplo, XX', last_update: null, last_update_local: '2026-03-12T09:15:00',
       events: [
         { local_time: '2026-03-12T09:15:00', description: 'Encomenda em transferência', provider_code: 'TRA', stage: 'in_transit', stage_source: 'carrier_map' },
         { local_time: '2026-03-10T07:20:11.500', description: 'Encomenda em trânsito', provider_code: 'ENO', stage: 'in_transit', stage_source: 'carrier_map' },
@@ -97,17 +97,19 @@ describe('Memphis Courier guest adapter', () => {
     expect(undone).toMatchObject({ status: 'unknown', last_update_local: '2026-03-14T09:00:00' });
     expect(undone.current_stage).toBeUndefined();
     expect(parseMemphis(changed(h => { h.events = []; }), NUMBER)).toEqual({ status: 'unknown', last_status_text: '', expected_delivery: null, weight_kg: 0.75,
-      last_update: null, summary_only: true, events: [] });
+      receiver_address: '00000-000 Cidade Exemplo, XX', last_update: null, summary_only: true, events: [] });
     // A repeated row is listed once.
     expect(parseMemphis(changed(h => { h.events.push({ ...h.events[3] }); }), NUMBER).events).toHaveLength(4);
   });
 
-  it('never reads the destination, the comments, the customs papers or the account', () => {
+  it('reads the destination and a scan\'s comments, never the customs papers or the account', () => {
     const result = parseMemphis(changed(h => {
-      h.destCep = 'PRIVATE'; h.destMunicipio = 'PRIVATE'; h.destEstado = 'PRIVATE'; h.houseCode = 'PRIVATE'; h.anvisa = 'PRIVATE';
-      h.events[0].comments = 'PRIVATE'; h.account = 'PRIVATE';
+      h.houseCode = 'PRIVATE'; h.anvisa = 'PRIVATE'; h.account = 'PRIVATE';
+      h.events.unshift(scan({ code: 'DLV', description: 'Entregue', comments: 'Recebido na portaria ' }));
     }), NUMBER);
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|Cidade Exemplo|00000-000/);
+    expect(JSON.stringify(result)).not.toContain('PRIVATE');
+    expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: 'Entregue (Recebido na portaria)', receiver_address: '00000-000 Cidade Exemplo, XX' });
+    expect(parseMemphis(changed(h => { h.destCep = null; h.destEstado = ''; }), NUMBER).receiver_address).toBe('Cidade Exemplo');
     for (const totalWeight of [0, -1, '0.75', null, Number.NaN, 20_000]) expect(parseMemphis(changed(h => { h.totalWeight = totalWeight; }), NUMBER).weight_kg).toBeUndefined();
   });
 

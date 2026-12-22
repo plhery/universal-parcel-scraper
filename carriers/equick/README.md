@@ -32,8 +32,8 @@ delivers them. Tracked through the lookup its tracking page makes.
 - Scans carry the delivering carrier's number in `destinationWBNo` once Equick has handed the
   parcel over; it becomes the delivery tracking number. The reply does not name that carrier,
   so there is no delivery carrier.
-- Scan wordings lose phone numbers. A delivery keeps who signed for the parcel, which is also
-  `signed_by`; the stage is read without it. The destination country is the scans'
+- Scan wordings keep the driver's phone and who signed for the parcel, who is also `signed_by`;
+  the stage is read without them. The destination country is the scans'
   `traceCountry`.
 
 ## Limitations

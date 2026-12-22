@@ -52,7 +52,7 @@ describe('Serpost tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered history on Lima time, with each office and its map, but not its address or WhatsApp number', () => {
+  it('reads a delivered history on Lima time, with each office, its address, its WhatsApp number and its map', () => {
     const result = parseSerpost(rows('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'ENVÍO ENTREGADO', last_update: '2026-03-12T15:41:09-05:00', delivered_at: '2026-03-12T15:41:09-05:00',
@@ -61,7 +61,8 @@ describe('Serpost tracking adapter', () => {
     expect(result.events!.map(event => [event.time, event.location ?? null, event.description, event.provider_code, event.stage])).toEqual([
       ['2026-03-12T15:41:09-05:00', null, 'ENVÍO ENTREGADO', '5', 'delivered'],
       ['2026-03-12T08:02:51-05:00', null, 'ENVÍO EN PROCESO DE DISTRIBUCIÓN', '9', 'out_for_delivery'],
-      ['2026-03-12T07:40:13-05:00', 'ADMINISTRACION POSTAL VILLA MUESTRA', 'ENVÍO LLEGÓ A LA ADMINISTRACION POSTAL VILLA MUESTRA', '3', 'in_transit'],
+      ['2026-03-12T07:40:13-05:00', 'ADMINISTRACION POSTAL VILLA MUESTRA', 'ENVÍO LLEGÓ A LA ADMINISTRACION POSTAL VILLA MUESTRA'
+        + ' Av. Ejemplo N° 100- Villa Muestra Y SI PREFIERES RECOGERLO EN ESTE LOCAL CONFÍRMANOS ESCRIBIENDO AL WHATSAPP 900000000.', '3', 'in_transit'],
       ['2026-03-11T18:20:44-05:00', null, 'ENVÍO EN PROCESAMIENTO DE DISTRIBUCIÓN EN EL DOMICILIO DE DESTINO', '2', 'in_transit'],
       ['2026-03-11T18:17:02-05:00', null, 'ENVÍO SIN OBSERVACIÓN POR LA ADUANA DEL PERÚ', '38', 'in_transit'],
       ['2026-02-27T10:15:00-05:00', 'ADMINISTRACION POSTAL PUEBLO EJEMPLO', 'ENVÍO ADMITIDO EN ADMINISTRACION POSTAL PUEBLO EJEMPLO', '012', 'accepted'],
@@ -69,7 +70,17 @@ describe('Serpost tracking adapter', () => {
     expect(result.events![2]!.point).toEqual({ latitude: -12.0654, longitude: -77.0412 });
     expect(result.events!.filter(event => event.point)).toHaveLength(1);
     expect(result.events!.every(event => event.stage_source === 'carrier_map' && !('local_time' in event))).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Ejemplo N°|900000000|WHATSAPP|google|No disponible|Tu envío/);
+    expect(JSON.stringify(result)).not.toMatch(/google|No disponible|Tu envío/);
+    expect(result).not.toHaveProperty('pickup_point');
+  });
+
+  it('names the office that holds an item for collection, with its address', () => {
+    const held = (rows: object[]) => parseSerpost(rows, DELIVERED);
+    const arrival = rows('delivered')[2]!;
+    const available = { fecha: '03/13/2026 10:00:00', evento: 'ENVÍO DISPONIBLE PARA ENTREGA O RECOJO.', codigo: '066' };
+    expect(held([available, arrival])).toMatchObject({ current_stage: 'ready_for_pickup',
+      pickup_point: 'ADMINISTRACION POSTAL VILLA MUESTRA\nAv. Ejemplo N° 100- Villa Muestra' });
+    expect(held([available])).not.toHaveProperty('pickup_point');
   });
 
   it('reads an item being sorted for delivery as in transit', async () => {

@@ -69,7 +69,7 @@ describe('POST Luxembourg tracking adapter', () => {
       last_status_text: 'Departure from outward office of exchange', last_update_local: '2026-02-17' });
   });
 
-  it('keeps the reply’s order without a display order, counts a repeated event once and reads only the text of a place', () => {
+  it('keeps the reply’s order without a display order, counts a repeated event once and reads a place as text with its postcode', () => {
     const payload = edited('in-transit', (_, events) => {
       events.unshift({ eventDate: '2026-02-18', place: 'Bureau de distribution <b>Exemple</b>, L-9999', label: 'Arrival at delivery facility',
         eventTypeCode: 'EMG', displayOrder: null, category: 4 });
@@ -78,7 +78,7 @@ describe('POST Luxembourg tracking adapter', () => {
     });
     expect(rows(parsePostLuxembourg(payload, TRANSIT))).toEqual([
       ['2026-02-18', 'EDG', 'out_for_delivery', null],
-      ['2026-02-18', 'EMG', 'in_transit', 'Bureau de distribution Exemple'],
+      ['2026-02-18', 'EMG', 'in_transit', 'Bureau de distribution Exemple, L-9999'],
       ['2026-02-17', 'EMC', 'in_transit', null],
       ['2026-02-16', 'EMA', 'accepted', 'Espace POST Exemple'],
     ]);

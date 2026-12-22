@@ -48,12 +48,11 @@
       "history",
       "estimated_delivery",
       "weight",
-      "dimensions"
-    ],
-    "discarded": [
+      "dimensions",
       "recipient",
       "signature"
     ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [

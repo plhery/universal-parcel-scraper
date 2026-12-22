@@ -43,11 +43,22 @@ describe('ZTO', () => {
       expect(recognitionCandidates(input, { phase: 'browser' }).map(row => row.carrier)).not.toContain('zto');
     }
   });
-  it('preserves epoch clocks, drops private wording and allows provider completion', () => {
+  it("keeps ZTO's sentence beside its label, who signed, where the parcel waited and the recipient", () => {
+    const told = found(); told.result.items[0]!.recipientName = 'Jane Example';
+    told.result.items[0]!.traces[0]!.traceTypeCode = 'ARRIVED'; told.result.items[0]!.traces[0]!.traceTypeDesc = '已代收';
+    told.result.items[0]!.traces[0]!.traceDescText = '快件已送达【示例驿站，电话：13800000000】，取件地址：示例路一号，请及时取件';
+    told.result.items[0]!.traces[1]!.traceDescText = '您的快件已送达，如遇问题请联系快递员【示例：13800000000】。签收人：公司前台 ，网点电话：0755-12345678';
+    const result = parseZto(told, number);
+    expect(result).toMatchObject({ current_stage: 'delivered', signed_by: '公司前台', pickup_point: '示例驿站\n示例路一号', receiver_name: 'Jane Example' });
+    expect(result.events).toMatchObject([
+      { description: 'Signed for', original_description: '您的快件已送达，如遇问题请联系快递员【示例：13800000000】。签收人：公司前台 ，网点电话：0755-12345678' },
+      { description: 'Held at a collection point for the recipient', original_description: '快件已送达【示例驿站，电话：13800000000】，取件地址：示例路一号，请及时取件' },
+    ]);
+  });
+  it('preserves epoch clocks and allows provider completion', () => {
     const result = parseZto(found(), number);
     expect(result).toMatchObject({ current_stage: 'delivered', history_truncated: true,
       last_update: '2031-04-18T12:00:00Z', events: [{ stage: 'delivered' }, { stage: 'out_for_delivery' }] });
-    expect(JSON.stringify(result)).not.toContain('PRIVATE');
     const moving = found(); moving.result.items[0]!.traces = [
       { traceTime: Date.UTC(2031, 3, 17, 8), traceTypeCode: 'TRANSITING', traceTypeDesc: '运输中', traceSiteName: 'Example hub', traceDescText: 'PRIVATE' }];
     expect(parseZto(moving, number)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',

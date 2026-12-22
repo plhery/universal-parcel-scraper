@@ -50,8 +50,9 @@ export const DPD_DE_APP_SCANS: Readonly<Record<string, Stage>> = {
   'Delivered. (Return to sender)': 'returned',
 };
 
-/** The key a scan's wording is mapped under: a booked collection's date becomes an ellipsis. */
-export const dpdDeScanKey = (wording: string) => wording.replace(/^(Pickup ordered for:) \d{1,2}\.\d{1,2}\.\d{4}$/i, '$1 …');
+/** The key a scan's wording is mapped under: a booked collection's date becomes an ellipsis, and a failed attempt goes without its reason. */
+export const dpdDeScanKey = (wording: string) => wording.replace(/^(Pickup ordered for:) \d{1,2}\.\d{1,2}\.\d{4}$/i, '$1 …')
+  .replace(/^(Unfortunately we have not been able to deliver your parcel\.|Back at parcel delivery centre after an unsuccessful delivery attempt\.) \(.+\)$/i, '$1');
 
 /**
  * The app words the first depot's scan as its hubs' scans, the way its progress rail goes from the

@@ -57,7 +57,8 @@
       "history",
       "location",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory"
     ],
     "discarded": [
       "origin",
@@ -65,7 +66,6 @@
       "parcel_count",
       "service_name",
       "delivered_at",
-      "signatory",
       "recipient_name",
       "courier_name",
       "staff_details"

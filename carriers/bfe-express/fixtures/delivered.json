@@ -30,7 +30,7 @@
     "lastTrackingDetailType": "carrier",
     "lastTrackingDetailTypeIndex": 1,
     "intervalInDay": 1,
-    "destinctPostCode": "PRIVATE-POSTCODE",
+    "destinctPostCode": "00000",
     "podFromPdf": "PRIVATE-POD",
     "attachment": null,
     "planDeliveryTimeDescription": ""

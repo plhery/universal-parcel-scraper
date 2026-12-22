@@ -101,9 +101,9 @@ Checks, before any history is read:
 
 ## Limitations
 
-- Merchant name, recipient name and contact, the `addresses` block and the proof-of-delivery
-  image are never read. From the event `location` only city, region and country are kept; it
-  also carries street and postcode.
+- `addresses` gives `receiver_name` and `receiver_address`. The merchant's name, the recipient's
+  contact and the proof-of-delivery image are never read. An event's `location` keeps its city,
+  region, country and postcode; it also carries the street.
 
 ## Testing
 

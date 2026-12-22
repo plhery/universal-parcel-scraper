@@ -60,8 +60,7 @@ function rowOf(cells: Cheerio<Element>, index: number): Row | null {
   if (!wording) return null;
   const place = PLACE.exec(wording);
   const city = text(cells.eq(2), 80);
-  // A place with a digit could be an address or a postal code.
-  const location = place ? place[2]! : /\d/.test(city) ? '' : city;
+  const location = place ? place[2]! : city;
   return { wall: wallClock(text(cells.eq(0), 40)), description: place ? place[1]! : wording, location, index };
 }
 

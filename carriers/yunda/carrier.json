@@ -46,7 +46,9 @@
       "status",
       "history",
       "location",
-      "recipient_address"
+      "recipient_address",
+      "event_details",
+      "signatory"
     ],
     "discarded": [
       "contact_details",

@@ -136,18 +136,19 @@ describe('Mainfreight tracking adapter', () => {
   it('takes the place and ZIP code out of an American scan’s wording, with Central and Pacific clocks', () => {
     const result = parseMainfreight(fixture('consignment-delivered-us'), at('MSUSS', US), US)!;
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Goods delivered',
-      last_update: '2026-01-16T10:30:00-08:00', delivered_at: '2026-01-16T10:30:00-08:00', service_name: 'LTL', destination_country: 'US' });
+      last_update: '2026-01-16T10:30:00-08:00', delivered_at: '2026-01-16T10:30:00-08:00', service_name: 'LTL', receiver_address: '00001',
+      destination_country: 'US' });
     expect(result.events!.map(event => [event.time, event.location, event.description, event.stage])).toEqual([
-      ['2026-01-16T10:30:00-08:00', 'EXAMPLE CITY, CALIFORNIA', 'Goods delivered', 'delivered'],
-      ['2026-01-16T08:00:00-08:00', 'EXAMPLE CITY, CALIFORNIA', 'On drivers vehicle en-route', 'out_for_delivery'],
+      ['2026-01-16T10:30:00-08:00', 'EXAMPLE CITY, CALIFORNIA, 00001', 'Goods delivered', 'delivered'],
+      ['2026-01-16T08:00:00-08:00', 'EXAMPLE CITY, CALIFORNIA, 00001', 'On drivers vehicle en-route', 'out_for_delivery'],
       ['2026-01-15T21:15:00-08:00', 'SAMPLE JUNCTION, CALIFORNIA', 'Arrived at Terminal', 'in_transit'],
       ['2026-01-12T14:33:00-06:00', 'SAMPLEVILLE, TEXAS', 'Departed from Terminal', 'in_transit'],
-      ['2026-01-12T08:00:00-06:00', 'SAMPLEVILLE, TEXAS', 'Goods picked up', 'accepted'],
+      ['2026-01-12T08:00:00-06:00', 'SAMPLEVILLE, TEXAS, 00000', 'Goods picked up', 'accepted'],
       ['2026-01-11T16:10:00-06:00', undefined, 'Pickup assigned to driver', 'registered'],
       ['2026-01-11T14:28:00-06:00', undefined, 'Booked', 'registered'],
     ]);
-    // Neither postcode, nor the chargeable weight without its unit.
-    expect(JSON.stringify(result)).not.toMatch(/0000[01]|1500|weight_kg/);
+    // Not the chargeable weight, which has no unit.
+    expect(JSON.stringify(result)).not.toMatch(/1500|weight_kg/);
   });
 
   it('reads a European consignment on wall clocks, with its rescheduled arrival day, service and destination', () => {
@@ -453,9 +454,9 @@ describe('Mainfreight status vocabulary', () => {
   });
 
   it('takes the place out of the wordings that name one', () => {
-    expect(placedWording('Goods delivered to SAMPLE CITY, CALIFORNIA, 00001-0002')).toEqual({ wording: 'Goods delivered', place: 'SAMPLE CITY, CALIFORNIA' });
+    expect(placedWording('Goods delivered to SAMPLE CITY, CALIFORNIA, 00001-0002')).toEqual({ wording: 'Goods delivered', place: 'SAMPLE CITY, CALIFORNIA, 00001-0002' });
     expect(placedWording('Departed from Terminal SAMPLE CITY, TEXAS')).toEqual({ wording: 'Departed from Terminal', place: 'SAMPLE CITY, TEXAS' });
-    expect(placedWording('Sample milestone at SAMPLE CITY, 00001')).toEqual({ wording: 'Sample milestone at SAMPLE CITY' });
+    expect(placedWording('Sample milestone at SAMPLE CITY, 00001')).toEqual({ wording: 'Sample milestone at SAMPLE CITY, 00001' });
     expect(placedWording('Delivered')).toEqual({ wording: 'Delivered' });
   });
 });

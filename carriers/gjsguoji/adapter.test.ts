@@ -31,23 +31,23 @@ describe('GJS Express', () => {
     expect(JSON.parse(String(init!.body))).toEqual({ packageNo: null, expressNo: PARCEL });
   });
 
-  it('reads the example newest first, on China\'s clock, without the couriers and phones', () => {
+  it('reads the example newest first, on China\'s clock, with who signed and the pickup point', () => {
     const result = parse();
     expect(result).toEqual(expect.objectContaining({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: '快件已在[南昌瑶湖]，签收', last_update: '2026-04-05T11:24:35+08:00', last_update_local: '2026-04-05T11:24:35',
+      last_status_text: '快件已在[南昌瑶湖]，签收，签收人[欢猫智柜]', signed_by: '欢猫智柜', pickup_point: '某某快递超市1号柜', last_update: '2026-04-05T11:24:35+08:00', last_update_local: '2026-04-05T11:24:35',
       expected_delivery: null, delivery_carrier: 'zto', delivery_tracking_number: '77122354037513' }));
     expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.stage])).toEqual([
-      ['2026-04-05T11:24:35', '南昌瑶湖', '快件已在[南昌瑶湖]，签收', 'delivered'],
-      ['2026-04-05T11:24:34', '南昌市', '已签收', 'delivered'],
-      ['2026-04-05T11:10:32', '南昌市', '快件已被代收', 'ready_for_pickup'],
-      ['2026-04-05T08:05:50', '南昌瑶湖', '[南昌瑶湖]的快递员正在派件', 'out_for_delivery'],
+      ['2026-04-05T11:24:35', '南昌瑶湖', '快件已在[南昌瑶湖]，签收，签收人[欢猫智柜]', 'delivered'],
+      ['2026-04-05T11:24:34', '南昌市', '已签收，签收人凭取货码签收，如有疑问请电联：13800000001/ 13800000002', 'delivered'],
+      ['2026-04-05T11:10:32', '南昌市', '快件已被【某某快递超市1号柜】代收，如有问题请电联 (13800000002)', 'ready_for_pickup'],
+      ['2026-04-05T08:05:50', '南昌瑶湖', '[南昌瑶湖]的快递员[张三]正在派件,联系电话[13800000001]请保持电话畅通,并耐心等待', 'out_for_delivery'],
       ['2026-04-05T08:05:43', '南昌瑶湖', '快件到达[南昌瑶湖]，网点到件扫描', 'in_transit'],
       ['2026-04-04T23:18:27', '南昌中转部', '快件离开[南昌中转部]发往[南昌瑶湖]，网点发件扫描', 'in_transit'],
       ['2026-04-04T20:38:20', '南昌中转部', '快件到达[南昌中转部]，网点到件扫描', 'in_transit'],
       ['2026-04-03T21:00:39', '石家庄', '快件离开[石家庄]发往[南昌中转部]，网点发件扫描', 'in_transit'],
       ['2026-04-03T20:56:59', '石家庄', '快件到达[石家庄]，网点到件扫描', 'in_transit'],
       ['2026-04-03T17:09:35', '石家庄正定县', '快件离开[石家庄正定县]发往[石家庄]，网点发件扫描', 'in_transit'],
-      ['2026-04-03T17:09:30', '石家庄正定县', '[石家庄正定县]业务员已揽收', 'in_transit'],
+      ['2026-04-03T17:09:30', '石家庄正定县', '[石家庄正定县]业务员[正定对接口][13800000000]已揽收', 'in_transit'],
       ['2026-04-03T09:11:00', '中国', '[中国]进行处理，快件已开始清关', 'customs'],
       ['2026-04-02T09:04:00', '中国国际机场', '快件转运中，请耐心等候', 'in_transit'],
       ['2026-04-01T16:05:00', '中国', '[中国]干线航班落地[中国国际机场]', 'in_transit'],
@@ -63,7 +63,7 @@ describe('GJS Express', () => {
     ]);
     expect(result.events!.every((event) => event.time_zone === 'Asia/Shanghai' && event.time_zone_basis === 'carrier'
       && event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/1[3-9]\d{9}|张三|快递超市|欢猫|签收人|电联|感谢/u);
+    expect(JSON.stringify(result)).not.toMatch(/感谢|期待/u);
   });
 
   it('answers only for the number asked, by its parcel number with or without GJS, or its domestic waybill', () => {
@@ -91,11 +91,12 @@ describe('GJS Express', () => {
     }
   });
 
-  it('keeps the place a row starts with and drops the contacts it names', () => {
+  it('keeps the place a row starts with and the people it names, and stages it by its bare step', () => {
     expect(gjsWording('Tokyo, Japan  货物到达成田机场保税仓库')).toEqual({ description: '货物到达成田机场保税仓库', location: 'Tokyo, Japan' });
-    expect(gjsWording('[上海浦东]业务员[李四][13800000000]已揽收')).toEqual({ description: '[上海浦东]业务员已揽收', location: '上海浦东' });
-    expect(gjsWording('快件已在[南昌瑶湖]，签收，签收人[本人]，感谢使用中通快递')).toEqual({ description: '快件已在[南昌瑶湖]，签收', location: '南昌瑶湖' });
-    expect(gjsWording('快件派送中，请联系 13800000000')).toEqual({ description: '快件派送中，请联系' });
+    expect(gjsWording('[上海浦东]业务员[李四][13800000000]已揽收')).toEqual({ description: '[上海浦东]业务员[李四][13800000000]已揽收', step: '[上海浦东]业务员已揽收', location: '上海浦东' });
+    expect(gjsWording('快件已在[南昌瑶湖]，签收，签收人[本人]，感谢使用中通快递')).toEqual({ description: '快件已在[南昌瑶湖]，签收，签收人[本人]',
+      step: '快件已在[南昌瑶湖]，签收', location: '南昌瑶湖', signedBy: '本人' });
+    expect(gjsWording('快件派送中，请联系 13800000000')).toEqual({ description: '快件派送中，请联系 13800000000', step: '快件派送中，请联系' });
   });
 
   it('reads the tracking page\'s links', () => {

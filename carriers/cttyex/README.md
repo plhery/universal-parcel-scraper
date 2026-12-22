@@ -37,7 +37,7 @@ cross-border e-commerce parcels from China. Tracked through the lookup its track
   processing and sorting centers. Scans print a wall clock to the second without a zone, on
   Beijing time for every row as on LinHan's tracker, so each is an instant there, abroad too.
 - A row abroad can open with the port's town or the recipient's town, state and ZIP code. The town
-  and state become the location and the ZIP code is dropped, as on LinHan's tracker; a processing
+  and state become the location, with the ZIP code after them, as on LinHan's tracker; a processing
   center's town stays in its wording. [`identity.ts`](identity.ts) lets a row take over the one an
   app stored from its wall clock with its place in the wording.
 - The tracker has no codes. [`status.ts`](status.ts) stages the scans by their wording, and a step

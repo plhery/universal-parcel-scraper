@@ -12,6 +12,7 @@ import { unescapeHtmlQuotes } from '../../core/transport/text.js';
 import { withoutGofoSupportLine } from '../gofo/support.js';
 import { isRecord } from '../../core/types.js';
 import { otherRegionZones } from '../../places/zones.js';
+import { jcexPlace, OFFSET_PLACE, shownPlace } from './place.js';
 import { jcexStage } from './status.js';
 
 export const PROVIDER = 'JCEX';
@@ -33,13 +34,10 @@ const HOME_OFFSET = '+08:00';
 // A US place as USPS writes it: "TOWN, ST 00000", or a facility naming its state before its kind.
 const US_STATE = /,\s*([A-Z]{2})\b/;
 const US_FACILITY_STATE = /\s([A-Z]{2})\s*(?:\(USPS\)|(?:(?:NETWORK|REGIONAL|INTERNATIONAL)\s+)?DISTRIBUTION\s+CENTER)$/;
-// A US place as JCEX writes the delivering partner's scans: the state and the country alone,
-// "ST, US", or the town, state and postcode with the offset of the place's clock after them,
-// "TOWN;ST;00000;-05:00", the town or postcode at times left empty.
+// A US place as JCEX writes the delivering partner's scans: the state and the country alone, "ST, US".
 const US_STATE_ALONE = /^([A-Z]{2}),\s*US$/;
 // A partner's place written state first, "ST,TOWN,00000", which reads as "ST, TOWN".
 const US_STATE_FIRST = /^([A-Z]{2}),\s*([^,]{3,})$/;
-const OFFSET_PLACE = /^([^;]{0,80});([A-Z]{2});[^;]{0,12};([+-]\d{2}:\d{2})$/;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 // Once JCEX takes a parcel in, it writes a timeline up to the delivering partner: rows on one
@@ -76,24 +74,7 @@ interface WrittenPlace {
 
 function writtenPlace(location: string): WrittenPlace | null {
   const written = OFFSET_PLACE.exec(location);
-  return written ? { state: written[2]!, offset: written[3]! } : null;
-}
-
-/**
- * A place as JCEX writes it, "TOWN,TOWN,FR,00000" or "TOWN, ST 00000", without its postcode and
- * each part once; its full-width commas ("TOWN，ST，00000") are commas. A place written with its
- * offset reads as its town, its state and the US.
- */
-function placeOf(location: string): string {
-  const written = OFFSET_PLACE.exec(location);
-  if (written) return [written[1]!.trim(), written[2], 'US'].filter(Boolean).join(', ');
-  const parts: string[] = [];
-  for (const raw of location.split(/[,\uFF0C]/u)) {
-    const part = raw.trim().replace(/\s+\d{4,6}(?:-\d{4})?$/, '');
-    if (!part || /^\d{4,6}(?:-\d{4})?$/.test(part) || part.toUpperCase() === parts.at(-1)?.toUpperCase()) continue;
-    parts.push(part);
-  }
-  return parts.join(', ');
+  return written ? { state: written[2]!, offset: written[4]! } : null;
 }
 
 /**
@@ -148,7 +129,11 @@ function placedTime(local: string, label: string, location: string, country: str
 interface Row {
   readonly index: number;
   readonly description: string;
+  /** Who signed, where the partner's field names someone. */
+  readonly signer: string;
+  /** Its place without the postcode, and as it is shown. */
   readonly location: string;
+  readonly shown: string;
   /** The state and offset written after its place, which `location` reads as a place. */
   readonly written: WrittenPlace | null;
   readonly country: string;
@@ -163,7 +148,16 @@ interface Row {
 /**
  * A partner's field JCEX leaves at the end of a delivery's wording, as it received it: "Delivered -track_signperson:OK".
  */
-const SIGNER_FIELD = /\s*-track_signperson:.*$/su;
+const SIGNER_FIELD = /\s*-track_signperson:(.*)$/su;
+// What the field holds when it names nobody.
+const NO_SIGNER = /^(?:ok|n\/?a|null|none|signed|(?:已)?签收)$/i;
+
+/** Who signed, as the partner's field after a wording names them; nothing for a mark such as "OK". */
+function signerOf(raw: string): string {
+  const signer = cleanScalar(SIGNER_FIELD.exec(raw)?.[1], 120);
+  const word = signer.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
+  return word && !NO_SIGNER.test(word) ? signer : '';
+}
 
 /**
  * A row's wording without the partner's field after it, nor GOFO's support line, which GOFO's own page leaves out:
@@ -177,7 +171,8 @@ function wordingOf(raw: string): string {
 function rowOf(row: unknown, index: number): Row | null {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'JCEX returned an invalid scan');
   // The tracker escapes quotes and ampersands for HTML in its wordings and places ("scanned &amp; bagged").
-  const description = wordingOf(unescapeHtmlQuotes(text(row, 'eventDetailEn') || text(row, 'eventDetailCn')));
+  const raw = unescapeHtmlQuotes(text(row, 'eventDetailEn') || text(row, 'eventDetailCn'));
+  const description = wordingOf(raw);
   if (!description) return null;
   const wall = WALL_CLOCK.exec(text(row, 'eventTime', 64));
   const local = wall ? `${wall[1]}T${wall[2]}` : '';
@@ -185,7 +180,8 @@ function rowOf(row: unknown, index: number): Row | null {
   // Luxon rolls 24:00:00 over to the next day; only a clock that reads back unchanged is kept.
   if (!home?.isValid || home.toFormat("yyyy-MM-dd'T'HH:mm:ss") !== local) throw new SchemaError(PROVIDER, 'JCEX returned an invalid scan time');
   const location = unescapeHtmlQuotes(text(row, 'location', 200));
-  return { index, description, location: placeOf(location), written: writtenPlace(location), country: text(row, 'countryCode', 8).toUpperCase(),
+  const shown = shownPlace(location);
+  return { index, description, signer: signerOf(raw), location: jcexPlace(shown), shown, written: writtenPlace(location), country: text(row, 'countryCode', 8).toUpperCase(),
     code: text(row, 'platformEventCode', 64), label: text(row, 'timeZone', 16), local, home: home.toMillis() };
 }
 
@@ -348,17 +344,18 @@ function stageOf(code: string, description: string): { stage: Stage; source: str
 }
 
 function projectRow(row: Row, offsets: ReadonlySet<string>, clocks: ReadonlyMap<string, string>, partner: ReadonlySet<Row>,
-  home: ReadonlySet<number>, destination: string): { at: number; order: number; index: number; event: CarrierEvent } {
+  home: ReadonlySet<number>, destination: string): { at: number; order: number; index: number; row: Row; event: CarrierEvent } {
   const { clock, at, order } = clockOf(row, offsets, clocks, partner, home, destination);
   const staged = stageOf(row.code, row.description);
   const event: CarrierEvent = {
     ...clock,
     description: row.description,
-    ...(row.location ? { location: row.location } : {}),
+    // A state's code alone is shown with its country: "CO" also names Colombia.
+    ...(row.shown ? { location: row.country === 'US' && /^[A-Z]{2}$/.test(row.shown) && usStateTimeZone(row.shown) ? `${row.shown}, US` : row.shown } : {}),
     ...(row.code ? { provider_code: row.code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { at, order, index: row.index, event };
+  return { at, order, index: row.index, row, event };
 }
 
 /**
@@ -404,9 +401,8 @@ function shipmentFor(data: unknown, number: string): Record<string, unknown> {
  * one entry per number asked, its shipment under `content` with JCEX's
  * waybill and order numbers, its status and its scans, mostly newest first.
  * An unknown number comes back without either number; a waybill JCEX has
- * printed but not scanned has them and no scans. The recipient's province,
- * city and postcode, the postcodes in the scans' places, the shipment's
- * reference and its other numbers are not read.
+ * printed but not scanned has them and no scans. The shipment's reference and
+ * its other numbers are not read.
  */
 /** The stages that show the parcel has moved. */
 const MOVED = new Set<Stage>(['accepted', 'in_transit', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered', 'returned']);
@@ -462,7 +458,9 @@ export function parseJcex(payload: unknown, raw: string, readAt = Date.now()): C
   // twice, in its short words and again with its sentence after " -> ": the fuller line stays,
   // whatever code JCEX gave each line's words.
   const sorted = projected.filter((scan) => !ahead.includes(scan)).sort((a, b) => b.order - a.order || a.index - b.index);
-  const events = withoutShortenedScans(sorted.map(({ event }) => event), ' -> ', { anyCode: true });
+  const lines = withoutShortenedScans(sorted.map((scan) => ({ ...scan.event, location: scan.row.location, scan })), ' -> ', { anyCode: true })
+    .map(({ scan }) => scan);
+  const events = lines.map(({ event }) => event);
   // The rows written ahead are named, so that a provider's copies of them are not taken for scans.
   if (!events.length) {
     throw new NoHistoryError(PROVIDER, 'JCEX has no scans for the waybill yet', ahead.length
@@ -483,6 +481,9 @@ export function parseJcex(payload: unknown, raw: string, readAt = Date.now()): C
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? lines.find(({ row, event }) => row.signer && event.stage === 'delivered')?.row.signer : undefined;
+  // The reply gives the recipient's town, province and postcode, not their name or street.
+  const receiver = [...new Set(['recipientCity', 'recipientProvince', 'recipientPostCode'].map((key) => text(shipment, key, 120)))].filter(Boolean).join(', ');
   return {
     ...(number !== normalizeTrackingNumber(raw) ? { canonical_tracking_number: number } : {}),
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -493,6 +494,8 @@ export function parseJcex(payload: unknown, raw: string, readAt = Date.now()): C
     expected_delivery: null,
     ...(stage === 'delivered' && current!.time ? { delivered_at: current!.time } : {}),
     ...(/^[A-Z]{2}$/.test(destination) && countryCode(destination) ? { destination_country: destination } : {}),
+    ...(receiver ? { receiver_address: receiver } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
     ...(ahead.length ? { written_ahead: [...new Set(ahead.map(({ event }) => event.time ?? event.local_time!))] } : {}),

@@ -69,10 +69,10 @@
       "pickup_deadline",
       "weight",
       "delivered_at",
-      "destination_country"
+      "destination_country",
+      "pickup_point_address"
     ],
     "discarded": [
-      "pickup_point_address",
       "origin_country",
       "service_name",
       "additional_services",

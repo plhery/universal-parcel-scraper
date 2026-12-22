@@ -58,12 +58,12 @@
       "eta",
       "sender_name",
       "service_name",
-      "weight"
+      "weight",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "parcel_count",
-      "recipient_name",
-      "recipient_address",
       "delivery_instructions",
       "proof_of_delivery"
     ],

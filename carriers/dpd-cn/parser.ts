@@ -19,9 +19,9 @@ const CLOCK = /^(\d{4})-(\d{2})-(\d{2})[ T]([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*(?:Just a moment|Attention Required!|Access Denied)|g-recaptcha|h-captcha|acw_sc__v2|aliyun_waf|_____tmd_____|waf\.tencent|<title>\s*(?:滑动验证|验证码|安全验证|访问受限|访问被拒绝)/i;
 const MAX_SHIPMENTS = 40;
 const MAX_ROWS = 300;
-// An e-mail address, or a phone number written with its country's prefix, in a notice's wording. An air waybill
-// ("999-12345675") has no plus sign.
-const CONTACT = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+|(?<![\w+])\+\d(?:[\s./-]?\d){7,}(?!\d)/g;
+const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+// The pickup point a scan names with its address: "Arrived at Pudo or collection point ( PUDO INFO: … )".
+const PUDO_INFO = /\(\s*PUDO INFO:\s*(.*\p{L}.*?)\s*\)\s*$/iu;
 // A town written in camel case or capitals: "ShenZhen", "SHENZHEN".
 const SHOUTED = /^(?:\p{Lu}\p{Ll}+(?:\p{Lu}\p{Ll}+)+|\p{Lu}{4,})$/u;
 
@@ -48,16 +48,16 @@ export function dpdCnPlace(value: unknown): string {
     ? `${word.charAt(0)}${word.slice(1).toLocaleLowerCase('en-US')}` : word)).join(' ');
 }
 
-/** A row's wording without an e-mail address or a phone number it may name. */
-export function withoutContacts(wording: string): string {
-  const cut = wording.replace(CONTACT, ' ');
+/** A row's wording without an e-mail address it may name. */
+export function withoutEmail(wording: string): string {
+  const cut = wording.replace(EMAIL, ' ');
   return cut === wording ? wording : clean(cut, 500).replace(/\s+([,.;:!])/g, '$1');
 }
 
 function scanOf(row: unknown): CarrierEvent {
   if (!isRecord(row)) return invalid('DPD China returned an unreadable scan');
   // The tracker shows `Url`, a link around the wording, in place of `Desc` when it has one; the link is not kept.
-  const description = withoutContacts(clean(row.Desc, 500) || textFromHtml(row.Url, 500));
+  const description = withoutEmail(clean(row.Desc, 500) || textFromHtml(row.Url, 500));
   if (!description) return invalid('DPD China returned a scan without its wording');
   const location = dpdCnPlace(row.LocationName);
   return { local_time: clockOf(row.EventTime), description, ...(location ? { location } : {}), ...stageOf(description, row.IsDelivered === true) };
@@ -120,6 +120,9 @@ export function parseDpdCn(envelope: unknown, raw: string): CarrierResult {
   // With no scan staged, the row's own status.
   const rowStage = lead ? undefined : dpdCnRowStage(clean(row.Status, 40));
   const stage = (lead?.stage ?? rowStage) as Stage | undefined;
+  // The newest pickup point named, once the parcel waits there or was handed over.
+  const point = stage === 'ready_for_pickup' || stage === 'delivered'
+    ? events.map((event) => clean(PUDO_INFO.exec(event.description!)?.[1], 300)).find(Boolean) : undefined;
   const [, to] = Array.isArray(row.FromTo) ? row.FromTo.map((name) => clean(name, 80)) : [];
   const destination = to ? countryCode(to) : null;
   return {
@@ -129,6 +132,7 @@ export function parseDpdCn(envelope: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: events[0]!.local_time!,
     expected_delivery: null,
+    ...(point ? { pickup_point: point } : {}),
     ...(destination ? { destination_country: destination } : to ? { destination_country_name: to } : {}),
     events,
   };

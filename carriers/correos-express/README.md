@@ -94,16 +94,17 @@ when it is the newest scan. Calendar estimates retain date-only precision while
 the delivery is active; estimates older than the latest scan are omitted. A
 rescheduled round does not establish dispatch.
 
-A scan's description is its recognized label and the fixed sentences the
-carrier explains each situation with. Whatever else the form writes after a
-label, such as a pickup point's name and address, a courier's note or a reason
-that names the recipient, stays in the scan's original wording, which no stage
-is read from. A failed delivery round has no label, only a note that opens with
+A scan's description is its recognized label, the fixed sentences the
+carrier explains each situation with and whatever else the form writes after
+them, such as a courier's note or a pickup point's name and address. The point
+is also the `pickup_point` while the parcel is on its way to its shelf or waits
+there. A failed delivery round has no label, only a note that opens with
 "Su envío no ha podido ser entregado" ("Não foi possivel entregar o seu envio")
-and then gives the reason; it is a failed attempt, and its description keeps
-the reason only when it is one of the fixed ones. Other scans with missing or
+and then gives the reason; it is a failed attempt. The stage is read from the
+label. Other scans with missing or
 unrecognized labels are described as neutral tracking updates, so an older
-delivery does not become current. The delivery PIN is read as the pickup code,
+delivery does not become current; their wording is their original one. The
+delivery PIN is read as the pickup code,
 and a delivered parcel's proof-of-delivery name as its signatory. The
 localizador's `nombre_cliente` is the recipient's name. Contact fields and the
 signature are not read, nor are the localizador's reference, cash-on-delivery

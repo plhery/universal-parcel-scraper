@@ -59,12 +59,12 @@
       "eta",
       "service_name",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "recipient_address"
     ],
     "discarded": [
       "sender_name",
-      "order_reference",
-      "recipient_address"
+      "order_reference"
     ],
     "unavailable": [
       "provider_code",

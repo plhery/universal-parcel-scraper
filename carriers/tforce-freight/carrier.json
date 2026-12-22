@@ -70,14 +70,14 @@
       "eta",
       "service_name",
       "destination_country",
-      "weight"
+      "weight",
+      "recipient_name",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",
       "delivered_at",
-      "signatory",
-      "recipient_name",
-      "recipient_address",
       "sender_name",
       "sender_address",
       "depot_code",

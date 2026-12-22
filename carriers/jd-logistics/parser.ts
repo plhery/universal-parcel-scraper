@@ -8,7 +8,7 @@ import { countryCode, countryTimeZone, EXPLICIT_OFFSET_PATTERN, explicitOffsetTi
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { jdLogisticsStatus } from './status.js';
-import { partnerNumber, scanWording } from './wording.js';
+import { partnerNumber, scanWording, withoutPartnerNumber } from './wording.js';
 
 const PROVIDER = 'JD Logistics';
 
@@ -129,13 +129,16 @@ export function normalizeJdNumber(raw: string): string {
  */
 const noHistory = () => new IndeterminateError(PROVIDER, 'JD Logistics returned no international history', { reason: 'portal_not_found' });
 
-/** One piece's scans as JD lists them, newest first, each with its wall clock as JD wrote it. */
-function pieceScans(nodes: readonly unknown[], partners: Set<string>): { event: CarrierEvent; wall: string }[] {
+/** One scan, with its wall clock as JD wrote it and the step it words, without the courier it names. */
+interface PieceScan { event: CarrierEvent; wall: string; words: string }
+
+/** One piece's scans as JD lists them, newest first. */
+function pieceScans(nodes: readonly unknown[], partners: Set<string>): PieceScan[] {
   const scans = nodes.flatMap(node => {
     if (!isRecord(node)) throw new SchemaError(PROVIDER);
-    // Never keep the courier's name and phone, nor the partner's number in the wording.
+    // The partner's number is the hand-off's, not the wording's.
     const text = clean(node.operatorDesc, 1000);
-    const description = scanWording(text);
+    const description = withoutPartnerNumber(text), words = scanWording(text);
     const clock = clean(node.operatorTime, 64);
     if (!text || !clock) throw new SchemaError(PROVIDER, 'JD Logistics returned an incomplete scan');
     const partner = partnerNumber(text);
@@ -155,14 +158,14 @@ function pieceScans(nodes: readonly unknown[], partners: Set<string>): { event: 
     const instant = EXPLICIT_OFFSET_PATTERN.test(iso) ? explicitOffsetTime(iso) : scanInstant(node, iso);
     const location = scanLocation(node);
     const code = clean(node.operationCode, 32);
-    const mapped = jdLogisticsStatus(code, description);
-    const classification = classifyWording(description);
+    const mapped = jdLogisticsStatus(code, words);
+    const classification = classifyWording(words);
     const local = wall.toFormat("yyyy-MM-dd'T'HH:mm:ss");
     const event: CarrierEvent = { description, ...(instant ? { time: instant.iso } : { local_time: local }),
       ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),
       ...(mapped ? { stage: mapped.stage, stage_source: 'carrier_map' }
         : classification.source !== 'none' ? { stage: classification.stage, stage_source: classification.source } : {}) };
-    return [{ event, wall: local }];
+    return [{ event, wall: local, words }];
   });
   if (!scans.length) throw new SchemaError(PROVIDER, 'JD Logistics returned an incomplete scan');
   // JD lists the newest first. Only a fully dated history is ordered by instant, ties kept.
@@ -208,9 +211,9 @@ export function parseJdLogistics(payload: unknown, raw: string): CarrierResult {
   if (lists.some(list => !list.length)) throw diverged();
   const partners = new Set<string>();
   const histories = lists.map(list => pieceScans(list, partners));
-  const step = (event: CarrierEvent) => JSON.stringify({ ...event, time: undefined, local_time: undefined });
-  const newest = step(histories[0]![0]!.event);
-  if (histories.some(history => step(history[0]!.event) !== newest)) throw diverged();
+  const step = ({ event, words }: PieceScan) => JSON.stringify({ ...event, description: words, time: undefined, local_time: undefined });
+  const newest = step(histories[0]![0]!);
+  if (histories.some(history => step(history[0]!) !== newest)) throw diverged();
   // The longest history gives the order. Another piece's own scans join it before the first scan
   // whose wall clock is not later, and a fully dated history is ordered by instant anyway.
   const [base, ...rest] = [...histories].sort((a, b) => b.length - a.length);
@@ -232,12 +235,15 @@ export function parseJdLogistics(payload: unknown, raw: string): CarrierResult {
     seen.add(key); return true;
   }).slice(0, 100);
   const latest = unique[0]!;
-  const coded = jdLogisticsStatus(latest.provider_code, latest.description!);
-  const classified = classifyWording(latest.description!);
+  const words = scanWording(latest.description!);
+  const coded = jdLogisticsStatus(latest.provider_code, words);
+  const classified = classifyWording(words);
+  const receiver = clean(item.receiverName, 120);
   return { status: coded?.status ?? (classified.source !== 'none' ? languageStageStatus(classified.stage) : 'unknown'),
     ...(latest.stage ? { current_stage: latest.stage, current_stage_source: latest.stage_source } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
     // The last-mile partner's number, when JD gives one other than its own.
     ...(partners.size === 1 && !partners.has(number) ? { delivery_tracking_number: [...partners][0]! } : {}), events: unique };
 }

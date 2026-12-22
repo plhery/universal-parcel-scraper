@@ -221,13 +221,15 @@ key alone does not clear a DataDome challenge; browser verification stays in its
   word. A slot whose `passedWindow` is set keeps its day alone. The run's `minutesAway`,
   `stopsAway` and `onTimeStatus`, and a slot or range in another shape, are named in
   `unread_estimates`, the run's three with their values in `unread_estimate_values`.
-- Delivered wording is replaced with `Delivered` so signature or safe-place text can't leak a name.
+- A delivery keeps Australia Post's words, such as "Delivered - Left in a safe place"; a name after
+  "signed by" in them is `signed_by`. The `addressee`, street and postcode of the address block become
+  `receiver_name` and `receiver_address` when the reply fills them.
 - `service_name` is the article's product (`productSubType`, such as a satchel size); its family
   (`articleType`) is not read.
 
 ## Limitations
 
-- Recipient and sender blocks, addresses other than the destination country, barcodes, access
+- The sender block, barcodes, access
   instructions, proof links, collection credentials and facility IDs are never kept. At most 100 of 500 events are kept.
 
 ## Testing

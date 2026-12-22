@@ -34,18 +34,28 @@ const PLACES = new Set(['PARCEL_MACHINE', 'POST_OFFICE', 'POST_STATION', 'PICK_U
 // The sites a recipient collects an item from.
 const PICKUP = new Set(['PARCEL_MACHINE', 'POST_OFFICE', 'POST_STATION', 'PICK_UP_POINT', 'PARTNER_PICK_UP_POINT', 'PARCEL_BOX']);
 
-interface Place { readonly name: string; readonly type: string }
+interface Place { readonly name: string; readonly type: string; readonly zip: string }
 
 // The recipient's own address, chosen for a courier delivery.
 const RECIPIENT_ADDRESS = 'CUSTOMER_DELIVERY_PREFERENCE';
+// A customer's own address at a scan: the sender's before the courier's round, the recipient's on it.
+const CLIENT = 'CLIENT';
 
-/** The street and postcode of the address a courier delivers to. */
-function recipientAddress(value: unknown): string {
-  if (!isRecord(value) || clean(value.servicePointTypeCode, 64) !== RECIPIENT_ADDRESS) return '';
+/** The street and postcode of a customer's address of this type. */
+function customerAddress(value: unknown, type: string): string {
+  if (!isRecord(value) || clean(value.servicePointTypeCode, 64) !== type) return '';
   return [clean(value.locationName, 160), clean(value.zip, 16)].filter(Boolean).join('\n');
 }
 
-/** A site's English name, else its own, as the trackers show it. Postcodes are left out. */
+/** Why a delivery failed: the reason code beside the scan, `RECIPIENT_NOT_HOME`, in plain words. */
+function failureReason(parameters: unknown): string {
+  const reason = (Array.isArray(parameters) ? parameters : []).slice(0, 20)
+    .find(parameter => isRecord(parameter) && parameter.name === 'TASK_EVENT_REASON_CODE') as Record<string, unknown> | undefined;
+  const code = clean(reason?.value, 80);
+  return /^[A-Z]+(?:_[A-Z]+)+$/.test(code) ? code.replaceAll('_', ' ').toLowerCase() : '';
+}
+
+/** A site's English name, else its own, as the trackers show it, with its postcode. */
 function placeOf(value: unknown): Place | null {
   if (!isRecord(value)) return null;
   const type = clean(value.servicePointTypeCode, 64);
@@ -53,10 +63,17 @@ function placeOf(value: unknown): Place | null {
   const english = isRecord(value.translations) && isRecord(value.translations.en) ? clean(value.translations.en.name, 160) : '';
   const name = english || clean(value.locationName, 160);
   // A sorting workstation can carry an internal code, such as IPS_GENERAL, for a name.
-  return name && !/^[A-Z0-9]+(?:_[A-Z0-9]+)+$/.test(name) ? { name, type } : null;
+  return name && !/^[A-Z0-9]+(?:_[A-Z0-9]+)+$/.test(name) ? { name, type, zip: clean(value.zip, 16) } : null;
 }
 
-interface Scan { readonly event: CarrierEvent; readonly at: number; readonly code: string; readonly place: Place | null; readonly index: number }
+/** The site an item waits at: its name, then its postcode. */
+const pointOf = (place: Place | null | undefined) => place ? [place.name, place.zip].filter(Boolean).join('\n') : '';
+
+interface Scan {
+  readonly event: CarrierEvent; readonly at: number; readonly code: string; readonly place: Place | null; readonly index: number;
+  /** The customer's address the scan was made at. */
+  readonly address: string;
+}
 
 // The UPU event Omniva writes for the sending post once a cross-border item
 // waits for collection, without a site and worded for a post office, and
@@ -91,12 +108,14 @@ export function parseOmniva(payload: unknown, rawNumber: string): CarrierResult 
     const at = explicitOffsetTime(row.eventDate);
     if (!CODE.test(code) || !at) throw new SchemaError(PROVIDER, 'Omniva returned a scan without a code or clock');
     const place = placeOf(row.location);
-    const event: CarrierEvent = { time: at.iso, description: clean(row.eventName, 300) || code, provider_code: code,
-      ...(place ? { location: place.name } : {}) };
+    const wording = clean(row.eventName, 300) || code;
+    const reason = omnivaEventStage(code) === 'failed_attempt' ? failureReason(row.eventParameters) : '';
+    const event: CarrierEvent = { time: at.iso, description: reason ? `${wording} (${reason})` : wording, provider_code: code,
+      ...(place ? { location: [place.name, place.zip].filter(Boolean).join(', ') } : {}) };
     const identity = JSON.stringify(event);
     if (seen.has(identity)) return;
     seen.add(identity);
-    read.push({ event, at: at.timestamp, code, place, index });
+    read.push({ event, at: at.timestamp, code, place, index, address: customerAddress(row.location, CLIENT) });
   });
   // Omniva's own scan of the site stands for the UPU event that repeats it.
   const scans = read.filter(scan => scan.code !== UPU_AWAITING || scan.place || !read.some(own =>
@@ -140,16 +159,18 @@ export function parseOmniva(payload: unknown, rawNumber: string): CarrierResult 
   let point = '';
   if (!returning && !returnFlag) {
     if (stage === 'ready_for_pickup') {
-      point = (decider?.place && PICKUP.has(decider.place.type) ? decider.place : deliveryPlace && PICKUP.has(deliveryPlace.type) ? deliveryPlace : null)?.name ?? '';
+      point = pointOf(decider?.place && PICKUP.has(decider.place.type) ? decider.place : deliveryPlace && PICKUP.has(deliveryPlace.type) ? deliveryPlace : null);
     } else if (stage === 'delivered' && decider) {
       const earlier = scans.slice(scans.indexOf(decider) + 1);
       const waited = lastMovement(earlier.map(scan => scan.event)) === 'ready_for_pickup'
         ? earlier.find(scan => scan.event.stage === 'ready_for_pickup' && !isOmnivaNotice(scan.code))?.place : null;
-      point = [decider.place, waited].find(place => place && PICKUP.has(place.type))?.name ?? '';
+      point = pointOf([decider.place, waited].find(place => place && PICKUP.has(place.type)));
     }
   }
   const destination = isRecord(payload.deliveryLocation) ? countryCode(payload.deliveryLocation.countryCode) : null;
-  const address = recipientAddress(payload.deliveryLocation);
+  // The address the courier delivers to, or tried to.
+  const address = customerAddress(payload.deliveryLocation, RECIPIENT_ADDRESS)
+    || (scans.find(scan => scan.address && ['delivered', 'failed_attempt', 'out_for_delivery'].includes(scan.event.stage ?? ''))?.address ?? '');
   const delivered = stage === 'delivered' && decider?.event.stage === 'delivered' ? decider.event.time : undefined;
   // An old item's history keeps only its delivery.
   const trimmed = events.length > 0 && events.every(event => event.stage === 'delivered' || event.stage === 'returned');

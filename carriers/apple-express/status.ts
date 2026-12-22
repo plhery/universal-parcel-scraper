@@ -58,14 +58,17 @@ const SUMMARY_STATES: ReadonlyMap<number, Stage> = new Map([
   [29, 'exception'], // PackageLost
 ]);
 
+/** The key of a status wording, without the note that follows it in brackets. */
+const keyOf = (wording: string): string => normalizeStatusWording(wording).replace(/ \(.*\)$/, '');
+
 /** The stage the map gives a status wording. */
 export function appleExpressMappedStage(wording: string): Stage | undefined {
-  return WORDINGS.get(normalizeStatusWording(wording));
+  return WORDINGS.get(keyOf(wording));
 }
 
 /** Whether a row records a message or a request rather than a scan. */
 export function isAppleExpressNotice(wording: string): boolean {
-  return NOTICE_KEYS.has(normalizeStatusWording(wording));
+  return NOTICE_KEYS.has(keyOf(wording));
 }
 
 /** The stage the order's state number gives on its own. */

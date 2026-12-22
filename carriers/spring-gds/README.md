@@ -49,7 +49,7 @@ it; everything user-facing says PostNL.
      start or an end; `Unknown`, without either, is no estimate. Its
      `minutesOverdue` is the time since the slot's end when PostNL answers, which the slot
      already says.
-   - The reply names the recipient, the sender and their addresses; none of that is read.
+   - The reply names the recipient and their address, which are read, and the sender, who is not.
      Errors leave out the request address, which holds the postcode.
    - An S10 number PostNL issued (ending `NL`) is on both trackers: the international one
      has the item's way to PostNL and abroad, the domestic one its handling in PostNL's
@@ -162,9 +162,8 @@ it; everything user-facing says PostNL.
 - The item's `destination_code` becomes `destination_country`. The host uses it as a hint to
   propose one national-post confirmation for S10 numbers (see
   [routing](https://github.com/plhery/delivery-tracker/blob/main/docs/ROUTING.md)).
-- The reply names no sender, recipient or address. Only the fields above are read; the
-  fixture carries a recipient, an address and a signature link so the test can assert that
-  they stay out.
+- The international tracker's reply names no sender, recipient or address. Only the fields above
+  are read; the fixture carries a signature link so the test can assert that it stays out.
 - PostNL's `3S` barcodes nearly all carry a four-letter customer code, which selects PostNL.
   Seven, eight or nine digits follow it. PostNL's barcode documentation gives a `3S` barcode
   thirteen or fifteen characters, but its tracking links also carry fourteen-character ones,

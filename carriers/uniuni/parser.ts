@@ -16,6 +16,15 @@ export function normalizeUniuniNumber(raw: string): string {
   return number;
 }
 
+/**
+ * UniUni's detailed sentence on a delivery or a failed attempt says where the parcel was left, who took it or why
+ * it was not handed over. It stands alone when it already holds the short summary, and follows it otherwise.
+ */
+function detailed(summary: string, detail: string): string {
+  if (!detail || summary.toLowerCase().includes(detail.toLowerCase())) return summary;
+  return detail.toLowerCase().includes(summary.toLowerCase()) ? detail : `${summary} (${detail})`;
+}
+
 /** Discovery only probes formats confirmed for individual parcels. */
 export function normalizeUniuniRecognitionNumber(raw: string): string {
   const number = normalizeUniuniNumber(raw);
@@ -95,6 +104,7 @@ export function parseUniuni(payload: unknown, rawNumber: string, readAt = new Da
   const statuses: (ClassifiedStatus | undefined)[] = [];
   const guesses: (ParsedTime | null)[] = [];
   const seen = new Set<string>();
+  let address = '';
   const scans: unknown[] = item.spath_list;
   // The public client displays this oldest-first list in reverse. Keep that
   // sequence when the newest clock is incomplete, including equal-time scans.
@@ -104,15 +114,18 @@ export function parseUniuni(payload: unknown, rawNumber: string, readAt = new Da
     // come without UniUni's English summary: their only wording is that
     // party's own scan text. A drop-off row has no status code either.
     const partner = scan.description_en === undefined && scan.code === undefined && typeof scan.pathInfo === 'string';
-    const description = clean(partner ? scan.pathInfo : scan.description_en, partner ? 200 : 500);
+    const summary = clean(partner ? scan.pathInfo : scan.description_en, partner ? 200 : 500);
     const state = typeof scan.state === 'number' && Number.isSafeInteger(scan.state) && scan.state >= 0 ? scan.state : undefined;
-    if (!description || (state === undefined && !(partner && scan.state === undefined))) {
+    if (!summary || (state === undefined && !(partner && scan.state === undefined))) {
       throw new SchemaError(PROVIDER, 'UniUni returned a scan without status or public wording');
     }
-    const mapped = state === undefined ? uniuniDropOffStage(description) : partner ? uniuniPartnerStatus(state, description) : uniuniStatus(state);
+    const mapped = state === undefined ? uniuniDropOffStage(summary) : partner ? uniuniPartnerStatus(state, summary) : uniuniStatus(state);
     const location = [clean(scan.city, 100), clean(scan.province, 20)].filter(Boolean).join(', ');
-    // UniUni's own detailed pathInfo, addresses, coordinates, operators and POD
-    // data can contain recipient or courier information; retain its English summary.
+    // The scan at the recipient's door carries UniUni's detailed sentence and the
+    // recipient's address. Operators, coordinates and proof pictures are not read.
+    const door = mapped?.stage === 'delivered' || mapped?.stage === 'failed_attempt';
+    const description = door && !partner && typeof scan.pathInfo === 'string' ? detailed(summary, clean(scan.pathInfo, 500)) : summary;
+    if (door && !address && typeof scan.pathAddress === 'string') address = clean(scan.pathAddress, 300);
     const read = clock(scan.dateTime);
     const event: CarrierEvent = { description, ...(state === undefined ? {} : { provider_code: String(state) }), ...read,
       ...(location ? { location } : {}), ...(mapped ? { stage: mapped.stage } : {}) };
@@ -139,5 +152,5 @@ export function parseUniuni(payload: unknown, rawNumber: string, readAt = new Da
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
     expected_delivery: null, ...(mapped?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
-    ...(country ? { destination_country: country } : {}), events: events.slice(0, 100) };
+    ...(country ? { destination_country: country } : {}), ...(address ? { receiver_address: address } : {}), events: events.slice(0, 100) };
 }

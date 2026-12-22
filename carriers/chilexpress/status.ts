@@ -82,6 +82,7 @@ export function chilexpressStage(code: string | null, wording: string): Stage | 
 }
 
 export const statusMap: CarrierStatusMap = {
-  stage: chilexpressStage,
+  // A stored scan can carry its remark in brackets.
+  stage: (code, wording) => chilexpressStage(code, wording.replace(/ \(.*\)$/, '')),
   gaps: [],
 };

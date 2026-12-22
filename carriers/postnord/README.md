@@ -56,8 +56,8 @@ Summary status comes from the selected item's current status. EN_ROUTE's heading
 item is under transportation", labels every milestone of the code, so under it the newest scan
 names the stage. A drop-off by the sender, even after the day's last collection, reads as
 accepted. Customs clearance and a hold for a booked delivery are not exceptions. The sender the portal names, usually the shop, the
-destination country and the shipment's `serviceName` are kept. Recipient names and addresses,
-sender references, delivery instructions and proof data are excluded.
+destination country, the recipient's name and address and the shipment's `serviceName` are kept.
+Sender references, delivery instructions and proof data are excluded.
 
 A parcel waiting at a service point gets that point as its pickup point: the shipment's
 `servicePoint` record, which the widget shows under a parcel ready for pickup, gives its

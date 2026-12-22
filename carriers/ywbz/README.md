@@ -34,8 +34,9 @@ own lookup for numbers of YWBZ and ten digits.
 - `channel_hawbcode` has been empty. A scan saying the warehouse changed the last-mile vendor
   names the new number, which becomes `delivery_tracking_number`. When that number is SwiftX's or
   Yanwen Express's by their own rules, the result names that network.
-- The merchant's order reference, the proof-of-delivery link and the signatory field, which holds
-  no name, are not read.
+- Who took a delivered parcel is `signed_by` when the delivery's words or the signatory field name
+  them; the field can hold a number alone, which names nobody. The merchant's order reference and
+  the proof-of-delivery link are not read.
 
 ## Limitations
 

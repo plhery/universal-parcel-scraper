@@ -60,13 +60,14 @@ describe('Hunter Express HTTP adapter', () => {
     // The out-for-delivery row's first scan, which falls on the day before in UTC.
     expect(result.events!.map((event) => [event.time, event.description, event.stage])).toEqual([
       ['2026-02-04T07:42:00+11:00', 'OnDelivery, Left Depot', 'out_for_delivery'],
-      ['2026-02-03T20:15:30Z', 'On Delivery', 'out_for_delivery'],
+      // With where the receiver lets the driver leave the parcel.
+      ['2026-02-03T20:15:30Z', 'On Delivery (Sample note for the driver)', 'out_for_delivery'],
       ['2026-02-03T07:50:00Z', 'Depot In', 'in_transit'],
       ['2026-02-03T14:05:00+11:00', 'Pickup Completed', 'accepted'],
     ]);
-    expect(result).toMatchObject({ receiver_address: 'Sampletown VIC, 0000' });
+    expect(result).toMatchObject({ receiver_name: 'Sample Name', receiver_address: 'Sampletown VIC, 0000' });
     expect(result).not.toHaveProperty('signed_by');
-    expect(JSON.stringify(result)).not.toMatch(/Sample note|Sample Name|Approx|8:03|08:03/);
+    expect(JSON.stringify(result)).not.toMatch(/Approx|8:03|08:03/);
   });
 
   it('leaves out a dated status that the history already reaches', () => {
@@ -74,7 +75,7 @@ describe('Hunter Express HTTP adapter', () => {
       const page = text('in-transit.html').replace('OnDelivery, Left Depot: 4/02/2026 7:42 AM AEDT\n</h2>', `${heading}\n</h2>`);
       const result = parseHunterExpress(page, IN_TRANSIT);
       expect(result.events, heading).toHaveLength(3);
-      expect(result, heading).toMatchObject({ last_status_text: 'On Delivery', last_update: '2026-02-03T20:15:30Z' });
+      expect(result, heading).toMatchObject({ last_status_text: 'On Delivery (Sample note for the driver)', last_update: '2026-02-03T20:15:30Z' });
     }
   });
 
@@ -232,6 +233,7 @@ describe('Hunter Express status vocabulary', () => {
     expect(hunterExpressStage('Delivery Attempted')).toEqual({ stage: 'failed_attempt', source: 'wording:language' });
     expect(hunterExpressStage('Sample Wording')).toBeNull();
     expect(statusMap.stage(null, 'depot in')).toBe('in_transit');
+    expect(statusMap.stage(null, 'on delivery (sample note)')).toBe('out_for_delivery');
     expect(statusMapAnswer({ carrier: 'hunter-express', description: 'Sample Wording' })).toEqual({ kind: 'unknown' });
   });
 });

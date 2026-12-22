@@ -1,33 +1,33 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
 import { matchesRereadLocation } from '../../core/catalog/locationIdentity.js';
-import { uspsPlaceBefore, withoutCountryCode, withoutRelayedLabel, withoutRelayedPlace, withoutRepeat, withoutZipCode } from './place.js';
+import { uspsPlaceBefore, withoutCountryCode, withoutPostcode, withoutRelayedLabel, withoutRelayedPlace, withoutRepeat, zipCodeApart } from './place.js';
 
 const wording = (description: string) => description.replace(/\s+/g, ' ').trim().toLowerCase();
 
-// A post office's town and state, whose place earlier releases dropped with its ZIP code.
-const POST_OFFICE_TOWN = /^[A-Z][A-Z .'-]{0,40}, [A-Z]{2}$/;
+// A town and state alone, as a FedEx row's own words place a scan without a place.
+const TOWN_AND_STATE = /^[A-Z][A-Z .'-]{0,40}, [A-Z]{2}$/;
 
 /**
- * One scan, by its wording and place, or a post office's town and state where the row was stored without a place.
- * Shouwu's scans have no code.
+ * One scan, by its wording and place, or a place with a digit, as a postcode, or a town and state where the row was
+ * stored without a place. Shouwu's scans have no code.
  */
 function sameScan(incoming: SameInstantScan, stored: SameInstantScan): boolean {
   const read = wording(incoming.description);
   const place = incoming.location.trim(), storedPlace = stored.location.trim();
   return read !== '' && (read === wording(stored.description) || read === wording(withoutRelayedPlace(stored.description.trim()))
     || read === wording(withoutRepeat(stored.description)) || read === wording(withoutRelayedLabel(stored.description)))
-    && (place === storedPlace || (storedPlace === '' && POST_OFFICE_TOWN.test(place)));
+    && (place === storedPlace || withoutPostcode(place) === storedPlace || (storedPlace === '' && (/\d/.test(place) || TOWN_AND_STATE.test(place))));
 }
 
 /**
  * A USPS row stored with its place before its wording: a facility's under that place, a post office's, whose ZIP
- * code dropped its place, without one. The scan shows the wording alone, under the place without the ZIP code.
+ * code dropped its place, without one. The scan shows the wording alone, under the place with the ZIP code apart.
  */
 function sameUspsScan(incoming: SameInstantScan, stored: SameInstantScan): boolean {
   const description = stored.description.trim();
   const place = uspsPlaceBefore(description);
   return place !== undefined && wording(incoming.description) === wording(description.slice(place.length + 2))
-    && incoming.location.trim() === withoutZipCode(place) && stored.location.trim() === (/\d/.test(place) ? '' : place);
+    && incoming.location.trim() === zipCodeApart(place) && stored.location.trim() === (/\d/.test(place) ? '' : place);
 }
 
 // Earlier releases read each epoch as the scan's instant. It is the scan's wall
@@ -38,11 +38,11 @@ function sameUspsScan(incoming: SameInstantScan, stored: SameInstantScan): boole
 // wording without them. A row stored with its wording said twice is taken over by
 // the wording said once, a relayed sentence stored between its country's code
 // and Shouwu's label by the sentence alone, and a USPS row stored with its place
-// before its wording by the wording alone. A row stored without the place a ZIP
-// code dropped is taken over under the post office's town and state.
+// before its wording by the wording alone. A row stored without the postcode of
+// its place, or without the place a digit dropped, is taken over by the scan with it.
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   sourceCarrierId: 'shouwu', storedSources: ['shouwu'], requireProviderCode: false, matchEachScan: true,
   matches: (incoming, stored) => sameScan(incoming, stored) || sameUspsScan(incoming, stored)
-    || matchesRereadLocation(incoming, stored, withoutCountryCode),
+    || matchesRereadLocation({ ...incoming, location: withoutPostcode(incoming.location.trim()) }, stored, withoutCountryCode),
   relabelledFrom: 'Asia/Shanghai',
 };

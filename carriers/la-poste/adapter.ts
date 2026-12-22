@@ -343,9 +343,7 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
     if (orderDifference !== 0) return orderDifference;
     return safeDate(right.date).localeCompare(safeDate(left.date));
   });
-  // Projection allowlist: nothing but status wording, time, coarse location and
-  // the provider's own codes leaves this function. Recipient blocks, addresses
-  // and proof-of-delivery fields in the payload are never read.
+
   const product = clean(shipment.product, 40).toLocaleLowerCase('en-US');
   const kept = rawEvents.slice(0, MAX_EVENTS_TO_RETURN).filter((event) => clean(event.label) || safeDate(event.date));
   const events: CarrierEvent[] = kept.map((event) => {
@@ -408,8 +406,12 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
   const context = isRecord(shipment.contextData) ? shipment.contextData : {};
   const destination = destinationCountry(context, events, latest, requested);
   const shipped = clean(shipment.idShip, 64).toLocaleUpperCase('en-US');
-  // The merchant La Poste shows on the tracking page. Recipient blocks stay unread.
+  // The merchant La Poste shows on the tracking page.
   const sender = clean(context.merchantName, 200);
+  // The delivery address, on the shipment or on the scan that states it.
+  const recipient = isRecord(shipment.recipient) ? shipment.recipient : {};
+  const receiverAddress = clean(recipient.address, 300)
+    || rawEvents.map((event) => clean(event.recipientAddress, 300)).find(Boolean) || '';
   // The post office, locker or shop holding the parcel: its name, and its id
   // on La Poste's locator, which gives its address.
   const removal = isRecord(context.removalPoint) ? context.removalPoint : {};
@@ -447,6 +449,7 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
     ...(withdrawn ? { expected_delivery_withdrawn: true as const } : {}),
     ...(latest?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(sender ? { sender_name: sender } : {}),
+    ...(receiverAddress ? { receiver_address: receiverAddress } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
     ...(deadline ? { pickup_deadline: deadline } : {}),
     ...(charged && context.customPaid === true ? { import_charges: { currency: 'EUR', paid: true } } : {}),

@@ -155,6 +155,9 @@ export const IN_PARCELBOX = 'DELIVERED_PARCELBOX';
 /** The code for a parcel its recipient took out of a Hermes Box. */
 export const TAKEN_FROM_PARCELBOX = 'HBX_COLLECTED_BY_CUSTOMER';
 
+/** The code for a parcel left at the safe place agreed with its recipient. */
+export const IN_SAFE_PLACE = 'DELIVERED_DROPOFF';
+
 /** Codes for a parcel the recipient collected at a ParcelShop or from a Hermes Box. */
 export const COLLECTED_AT_POINT: ReadonlySet<string> = new Set(['PARCELSHOP_COLLECTED_BY_CUSTOMER', 'DELIVERED_PARCELSHOP', TAKEN_FROM_PARCELBOX]);
 

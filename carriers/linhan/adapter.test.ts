@@ -9,7 +9,7 @@ import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, LINHAN_API, LINHAN_PAGE, LinhanTracker } from './adapter.js';
 import { normalizeLinhanNumber, parseLinhan } from './parser.js';
-import { linhanActivity, linhanScan, linhanSignatory } from './scan.js';
+import { linhanActivity, linhanScan, linhanSignatory, linhanWords } from './scan.js';
 import { linhanMappedStage, linhanStage, linhanStatusKey, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -55,8 +55,8 @@ describe('LinHan International HTTP adapter', () => {
     expect(result).not.toHaveProperty('last_update_local');
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.map((event) => [event.time, event.location, event.description, event.stage])).toEqual([
-      // The postcode is dropped. The rows abroad are on Beijing time too.
-      ['2026-05-14T13:42:10+08:00', 'Sample Town', 'Delivered', 'delivered'],
+      // The rows abroad are on Beijing time too.
+      ['2026-05-14T13:42:10+08:00', 'Sample Town, 00000', 'Delivered', 'delivered'],
       ['2026-05-14T07:58:31+08:00', 'Sample Town', 'package is on the way', 'in_transit'],
       ['2026-05-14T05:12:47+08:00', 'Sample City', 'Leaving the sorting center', 'in_transit'],
       ['2026-05-13T22:05:19+08:00', 'Sample City', 'Arrive at the sorting and distribution center', 'in_transit'],
@@ -74,7 +74,7 @@ describe('LinHan International HTTP adapter', () => {
       ['2026-05-08T16:30:05+08:00', undefined, 'Order information received', 'registered'],
     ]);
     expect(result.events!.every((event) => !('local_time' in event) && event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/00000|中国|德国|天/);
+    expect(JSON.stringify(result)).not.toMatch(/中国|德国|天/);
   });
 
   it('reads a parcel on its way out of China, its newest step there the last update', async () => {
@@ -108,7 +108,7 @@ describe('LinHan International HTTP adapter', () => {
     }), DELIVERED);
     expect(result).toMatchObject({ current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered, signed by A SAMPLE PERSON', signed_by: 'A SAMPLE PERSON' });
-    expect(result.events![0]).toMatchObject({ location: 'Sample Town', description: 'Delivered, signed by A SAMPLE PERSON', stage: 'delivered' });
+    expect(result.events![0]).toMatchObject({ location: 'Sample Town, 00000', description: 'Delivered, signed by A SAMPLE PERSON', stage: 'delivered' });
     expect(parseLinhan(fixture('delivered'), DELIVERED)).not.toHaveProperty('signed_by');
     expect(linhanActivity('Delivered, received by A SAMPLE PERSON')).toBe('Delivered');
     expect(linhanSignatory('Delivered, signatory: A SAMPLE PERSON')).toBe('A SAMPLE PERSON');
@@ -117,10 +117,10 @@ describe('LinHan International HTTP adapter', () => {
     expect(linhanSignatory('Accepted by the local carrier')).toBe('');
   });
 
-  it('moves a leading town into the location, drops postcodes and leaves other text whole', () => {
-    expect(linhanScan('Sample Town, 00000, Delivered')).toEqual({ description: 'Delivered', location: 'Sample Town' });
-    expect(linhanScan('Sample Town, 00-000, Delivered')).toEqual({ description: 'Delivered', location: 'Sample Town' });
-    expect(linhanScan('00000 Sample Town, Delivered')).toEqual({ description: 'Delivered', location: 'Sample Town' });
+  it('moves a leading town and its postcode into the location and leaves other text whole', () => {
+    expect(linhanScan('Sample Town, 00000, Delivered')).toEqual({ description: 'Delivered', location: 'Sample Town, 00000' });
+    expect(linhanScan('Sample Town, 00-000, Delivered')).toEqual({ description: 'Delivered', location: 'Sample Town, 00-000' });
+    expect(linhanScan('00000 Sample Town, Delivered')).toEqual({ description: 'Delivered', location: 'Sample Town, 00000' });
     expect(linhanScan('Sample-sur-Mer, package is on the way')).toEqual({ description: 'package is on the way', location: 'Sample-sur-Mer' });
     expect(linhanScan('Arrive Sample City, at the sorting and distribution center'))
       .toEqual({ description: 'Arrive at the sorting and distribution center', location: 'Sample City' });
@@ -128,20 +128,22 @@ describe('LinHan International HTTP adapter', () => {
     expect(linhanScan('Delivery failed, recipient absent')).toEqual({ description: 'Delivery failed, recipient absent', location: '' });
     expect(linhanScan('Order information received')).toEqual({ description: 'Order information received', location: '' });
     // A town and postcode alone have no wording to split off.
-    expect(linhanScan('Sample Town, 00000')).toEqual({ description: 'Sample Town', location: '' });
+    expect(linhanScan('Sample Town, 00000')).toEqual({ description: 'Sample Town, 00000', location: '' });
     expect(linhanScan('Sample Town, 00000, Delivered, signed by A SAMPLE PERSON'))
-      .toEqual({ description: 'Delivered, signed by A SAMPLE PERSON', location: 'Sample Town' });
-    expect(linhanScan('Sample Town, Delivery attempted, call +49 000 0000000')).toEqual({ description: 'Delivery attempted, call', location: 'Sample Town' });
+      .toEqual({ description: 'Delivered, signed by A SAMPLE PERSON', location: 'Sample Town, 00000' });
+    expect(linhanScan('Sample Town, Delivery attempted, call +49 000 0000000')).toEqual({ description: 'Delivery attempted, call +49 000 0000000', location: 'Sample Town' });
+    // The stage is read from the words without the phone number and the postcode.
+    expect(linhanWords('Delivery attempted, call +49 000 0000000')).toBe('Delivery attempted, call');
     expect(linhanScan('<b>Sample Town</b>, Leaving the sorting center')).toEqual({ description: 'Leaving the sorting center', location: 'Sample Town' });
     // In the United States the state comes between the town and the postcode, and the wording follows the postcode.
     expect(linhanScan('Sample Town, Sample State, 00000 Arrive at the last mile sorting and distribution center'))
-      .toEqual({ description: 'Arrive at the last mile sorting and distribution center', location: 'Sample Town, Sample State' });
+      .toEqual({ description: 'Arrive at the last mile sorting and distribution center', location: 'Sample Town, Sample State, 00000' });
     expect(linhanScan('Sample Town, Sample State, 00000-0000 Accepted at logistics carrier Regional Destination Facility'))
-      .toEqual({ description: 'Accepted at logistics carrier Regional Destination Facility', location: 'Sample Town, Sample State' });
-    expect(linhanScan('Sample Town, Sample State, 00000, Delivered')).toEqual({ description: 'Delivered', location: 'Sample Town, Sample State' });
+      .toEqual({ description: 'Accepted at logistics carrier Regional Destination Facility', location: 'Sample Town, Sample State, 00000-0000' });
+    expect(linhanScan('Sample Town, Sample State, 00000, Delivered')).toEqual({ description: 'Delivered', location: 'Sample Town, Sample State, 00000' });
     // Wording before a postcode is no state.
     expect(linhanScan('Sample Town, Delivered, 00000 Sample Street'))
-      .toEqual({ description: 'Delivered, Sample Street', location: 'Sample Town' });
+      .toEqual({ description: 'Delivered, 00000 Sample Street', location: 'Sample Town' });
     // The port's town before the import clearance; the destination agent's clearance names none.
     expect(linhanScan('Sample City Import customs clearance')).toEqual({ description: 'Import customs clearance', location: 'Sample City' });
     expect(linhanScan('local carrier Agent Import customs clearance'))

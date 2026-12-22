@@ -49,7 +49,7 @@ describe('Econt HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(2);
   });
 
-  it('reads a delivered shipment newest first in Sofia time, with its recipient and who took it, without couriers or order numbers', () => {
+  it('reads a delivered shipment newest first in Sofia time, with its recipient, its couriers and who took it, without order numbers', () => {
     const result = parseEcont(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-03-05T12:00:00+02:00', delivered_at: '2026-03-04T11:45:00+02:00',
@@ -58,17 +58,17 @@ describe('Econt HTTP adapter', () => {
     expect(result.events!.map(event => [event.time, event.provider_code, event.stage ?? null, event.description, event.location ?? null])).toEqual([
       ['2026-03-05T12:00:00+02:00', 'receipt', null, 'Return receipt: Delivered: Example Shop', null],
       ['2026-03-04T11:45:00+02:00', 'client', 'delivered', 'Delivered: Synthetic Recipient', null],
-      ['2026-03-04T09:00:00+02:00', 'courier', 'out_for_delivery', 'Submitted to courier', null],
+      ['2026-03-04T09:00:00+02:00', 'courier', 'out_for_delivery', 'Submitted to courier: Drug Kurier', null],
       ['2026-03-03T17:20:00+02:00', 'failed_delivery', 'failed_attempt', 'Failed delivery (Absent receiver)', 'Obraztsovo Iztok'],
       ['2026-03-03T10:00:00+02:00', 'instruction', null, 'Change delivery terms: change of delivery address', null],
-      ['2026-03-03T08:15:00+02:00', 'courier', 'out_for_delivery', 'Submitted to courier', null],
+      ['2026-03-03T08:15:00+02:00', 'courier', 'out_for_delivery', 'Submitted to courier: Drug Kurier', null],
       ['2026-03-03T02:40:00+02:00', 'office', 'in_transit', 'Arrival at an office', 'Obraztsovo LC'],
       ['2026-03-02T18:30:00+02:00', 'courier_direction', 'in_transit', 'Received by line-haul: Primergrad - Obraztsovo', null],
       ['2026-03-02T16:05:00+02:00', 'office', 'in_transit', 'Arrival at an office', 'Primergrad Tsentar'],
-      ['2026-03-02T15:10:00+02:00', 'courier', 'accepted', 'Submitted to courier', null],
+      ['2026-03-02T15:10:00+02:00', 'courier', 'accepted', 'Submitted to courier: Primeren Kurier', null],
     ]);
     const kept = JSON.stringify({ ...result, events: result.events!.filter(event => event.provider_code !== 'receipt') });
-    for (const dropped of ['Example Shop', 'Primeren', 'Drug Kurier', 'Куриер', '260303000001', 'Отсъствие']) {
+    for (const dropped of ['Example Shop', 'Куриер', '260303000001', 'Отсъствие']) {
       expect(kept).not.toContain(dropped);
     }
     // A delivery that names no one leaves the signatory out, and a reply without the recipient's name leaves that out.

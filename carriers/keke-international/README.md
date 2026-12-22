@@ -37,7 +37,8 @@ The webservice needs no slider, session, cookie or account, and answers plain HT
   facility dispatched the parcel, are records rather than scans and move nothing.
 - Team Global Express is named only when its own rule claims the number whole; it has none, so its
   number is kept without a carrier.
-- The merchant's reference, whoever signed and the proof of delivery are never read.
+- Who signed is `signed_by` once the parcel is delivered. The merchant's reference
+  and the proof of delivery are never read.
 
 ## Limitations
 

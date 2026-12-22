@@ -47,7 +47,7 @@ function instant(row: Record<string, unknown>, key: string): { iso: string; time
   return parsed;
 }
 
-interface Scan { event: CarrierEvent; timestamp: number; extra: string }
+interface Scan { event: CarrierEvent; timestamp: number; extra: string; signer: string }
 
 function projectRow(row: Record<string, unknown>): { key: string; scan: Scan } {
   const code = cleanScalar(row.eventCode, 16).toUpperCase();
@@ -67,7 +67,8 @@ function projectRow(row: Record<string, unknown>): { key: string; scan: Scan } {
   // `argsExtra` holds the courier's delivery window on a WK scan; on others it
   // carries payment or proof-of-delivery details, which are not read.
   const extra = code === OUT_FOR_DELIVERY && typeof row.argsExtra === 'string' ? clean(row.argsExtra, 200) : '';
-  return { key: JSON.stringify([when.timestamp, code, description, location]), scan: { event, timestamp: when.timestamp, extra } };
+  return { key: JSON.stringify([when.timestamp, code, description, location]),
+    scan: { event, timestamp: when.timestamp, extra, signer: text(row, 'signature', 120) } };
 }
 
 /** A wall clock on the scan's day in Poland, settled on its first occurrence. */
@@ -128,6 +129,7 @@ export function parseFedexPl(payload: unknown, raw: string): CarrierResult {
   const source = stage && stage !== scanned?.stage ? 'carrier_map' : scanned?.stage_source;
   const delivered = stage === 'delivered'
     ? instant(payload, 'deliveryDate')?.iso ?? events.find((event) => event.stage === 'delivered')?.time ?? null : null;
+  const signer = stage === 'delivered' ? scans.find((scan) => scan.event.stage === 'delivered' && scan.signer)?.signer : undefined;
   const window = stage === 'out_for_delivery' && newest.event.provider_code === OUT_FOR_DELIVERY ? deliveryWindow(newest) : null;
   const weight = typeof payload.weight === 'number' && Number.isFinite(payload.weight) && payload.weight > 0 ? payload.weight : null;
   return {
@@ -138,6 +140,7 @@ export function parseFedexPl(payload: unknown, raw: string): CarrierResult {
     expected_delivery: window?.expected_delivery ?? null,
     ...(window ? { expected_delivery_from: window.expected_delivery_from } : {}),
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     ...(weight ? { weight_kg: weight } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

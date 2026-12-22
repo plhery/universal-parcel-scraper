@@ -35,7 +35,7 @@ describe('J&T Brazil guest history', () => {
     expect(result.summary_only).toBeUndefined(); expect(result.history_truncated).toBeUndefined();
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|private\.invalid|remark|signature|staff/i);
   });
-  it("words each scan with the tracking page's line and its city, without the courier or the contact note", () => {
+  it("words each scan with the tracking page's line and its city, the masked courier and the contact note included", () => {
     const data = fixture();
     const lines = [
       '[EXEMPLOPOLIS] Chegada da encomenda expressa [CD EXEMPLO]',
@@ -53,15 +53,29 @@ describe('J&T Brazil guest history', () => {
     expect(parseJAndTBr(data, NUMBER).events!.map(({ description, location }) => ({ description, location }))).toEqual([
       { description: 'Chegada da encomenda expressa [CD EXEMPLO]', location: 'EXEMPLOPOLIS' },
       { description: 'Saída da encomenda expressa [CD EXEMPLO] enviada para [CD OUTRO]', location: 'EXEMPLOPOLIS' },
-      { description: '[AG. EXEMPLO] Seu entregador retirou a encomenda', location: 'EXEMPLOPOLIS' },
-      { description: '[AG EXEMPLO] Seu entregador retirou a encomenda', location: 'EXEMPLOPOLIS' },
-      { description: 'O entregador [AG EXEMPLO] está enviando a encomenda', location: 'EXEMPLOPOLIS' },
+      { description: '[AG. EXEMPLO] Seu entregador A****1 retirou a encomenda. Se tiver dúvidas, ligue para a agência: (11) 9000-0000', location: 'EXEMPLOPOLIS' },
+      { description: '[AG EXEMPLO] [B***o] Seu entregador retirou a encomenda', location: 'EXEMPLOPOLIS' },
+      { description: 'O entregador [AG EXEMPLO] B****o está enviando a encomenda', location: 'EXEMPLOPOLIS' },
       { description: 'Chegada da encomenda expressa [CD EXEMPLO]', location: undefined },
-      { description: 'Em transferencia', location: undefined },
-      { description: 'Em transferencia', location: undefined },
+      { description: 'Pedido entregue para Fulano Exemplo', location: 'EXEMPLOPOLIS' },
+      { description: 'Contato 1190000', location: 'EXEMPLOPOLIS' },
       { description: 'Em transferencia', location: undefined },
       { description: 'Em transferencia', location: undefined },
     ]);
+    // Without its code, a line stored whole still reads as the scan it words.
+    for (const [index, stage] of [[2, 'accepted'], [3, 'accepted'], [4, 'out_for_delivery']] as const) {
+      expect(statusMapAnswer({ carrier: 'j-and-t-br', providerCode: null, description: lines[index]! })).toEqual({ kind: 'mapped', stage });
+    }
+  });
+  it('names who took the parcel, from the line of its delivery', () => {
+    const data = fixture();
+    data.data[0].details[0].customerTracking = '[EXEMPLOPOLIS] Pedido entregue para Fulano Exemplo. Em caso de dúvidas, ligue para a agência: (11) 9000-0000';
+    expect(parseJAndTBr(data, NUMBER)).toMatchObject({ current_stage: 'delivered', signed_by: 'Fulano Exemplo',
+      last_status_text: 'Pedido entregue para Fulano Exemplo. Em caso de dúvidas, ligue para a agência: (11) 9000-0000' });
+    data.data[0].details[0].customerTracking = '[EXEMPLOPOLIS] Pedido entregue para Fulano Exemplo';
+    expect(parseJAndTBr(data, NUMBER).signed_by).toBe('Fulano Exemplo');
+    data.data[0].details[0].code = 90;
+    expect(parseJAndTBr(data, NUMBER).signed_by).toBeUndefined();
   });
   it('reads the problem scan 110 by the problem its line states, a failed delivery as a failed attempt', () => {
     const data = fixture();
@@ -70,22 +84,23 @@ describe('J&T Brazil guest history', () => {
     data.data[0].details.unshift(problem('2026-01-21 09:25:53', 'Pedidos.problemáticos.na.transferência.运输问题件'));
     expect(parseJAndTBr(data, NUMBER)).toMatchObject({ current_stage: 'exception', provider_code: '110',
       last_status_text: 'Pedidos problemáticos na transferência' });
-    // Its city is in full-width brackets, and the courier's phone after the first sentence is dropped.
+    // Its city is in full-width brackets, and the courier's phone follows the first sentence, which alone gives the stage.
     const contact = 'Em caso de dúvidas, entre em contato com o entregador da J&T: (11) 4000-0000';
     data.data[0].details[0] = problem('2026-01-21 09:25:53', `【Exampleville】Falha na entrega. ${contact}`);
     const failed = parseJAndTBr(data, NUMBER);
-    expect(failed).toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'Falha na entrega' });
-    expect(failed.events?.[0]).toMatchObject({ description: 'Falha na entrega', location: 'Exampleville', stage: 'failed_attempt' });
-    expect(JSON.stringify(failed)).not.toContain('4000');
-    for (const [line, words] of [[`【Exampleville】Falha na coleta. ${contact}`, 'Falha na coleta'],
+    expect(failed).toMatchObject({ current_stage: 'failed_attempt', last_status_text: `Falha na entrega. ${contact}` });
+    expect(failed.events?.[0]).toMatchObject({ description: `Falha na entrega. ${contact}`, location: 'Exampleville', stage: 'failed_attempt' });
+    expect(statusMapAnswer({ carrier: 'j-and-t-br', providerCode: '110', description: `Falha na entrega. ${contact}` }))
+      .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    for (const [line, words] of [[`【Exampleville】Falha na coleta. ${contact}`, `Falha na coleta. ${contact}`],
       ['Retorno-Pedidos.problemáticos.de.devolução.退回问题件', 'Retorno-Pedidos problemáticos de devolução'],
       ['Retorno-Pedidos.problemáticos.na.transferência.运输问题件', 'Retorno-Pedidos problemáticos na transferência']]) {
       data.data[0].details[0] = problem('2026-01-21 09:25:53', line!);
       expect(parseJAndTBr(data, NUMBER)).toMatchObject({ current_stage: 'exception', last_status_text: words });
     }
-    // A label it does not list keeps J&T's status, and a later transfer moves the parcel on while the problem stays in its history.
+    // A label it does not list keeps the code's stage, and a later transfer moves the parcel on while the problem stays in its history.
     data.data[0].details[0] = problem('2026-01-21 09:25:53', 'Pedidos.extraviados.运输问题件');
-    expect(parseJAndTBr(data, NUMBER)).toMatchObject({ current_stage: 'exception', last_status_text: 'Em transferencia' });
+    expect(parseJAndTBr(data, NUMBER)).toMatchObject({ current_stage: 'exception', last_status_text: 'Pedidos extraviados' });
     data.data[0].details[0] = problem('2026-01-21 09:25:53', 'Pedidos.problemáticos.na.transferência.运输问题件');
     data.data[0].details.unshift({ ...data.data[0].details[1], code: 90, scanTypeName: '中心到件', status: 'Em transferencia',
       customerTracking: '[Exampleville] Chegada da encomenda expressa [SP EXA]', scanTime: '2026-01-21 15:02:11' });
@@ -100,7 +115,7 @@ describe('J&T Brazil guest history', () => {
     data.data[0].details.push({ ...oldest, code: 110, scanTypeName: '问题件扫描', status: 'Em transferencia',
       customerTracking: '【Exampleville】Falha na coleta.', scanTime: '2026-01-10 09:00:00' });
     const result = parseJAndTBr(data, NUMBER);
-    expect(result.events?.at(-1)).toMatchObject({ provider_code: '110', description: 'Falha na coleta', stage: 'registered' });
+    expect(result.events?.at(-1)).toMatchObject({ provider_code: '110', description: 'Falha na coleta.', stage: 'registered' });
     // Without a collection after it, the failed collection stays a problem.
     data.data[0].details = data.data[0].details.filter((detail: { code: number }) => detail.code !== 10);
     expect(parseJAndTBr(data, NUMBER).events?.at(-1)).toMatchObject({ provider_code: '110', stage: 'exception' });

@@ -10,6 +10,7 @@ import { TrawlClient } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter } from './adapter.js';
 import { DPD_DE_APP_RAIL, DpdDeAppClient } from './app.js';
+import { dpdDeEnglish, dpdDeSentence } from './language.js';
 import { DPD_DE_APP_API, sharedDpdAppService, warmDpdSession, type DpdSession } from './service.js';
 import { DPD_DE_APP_SCANS } from './status.js';
 
@@ -25,8 +26,7 @@ const failure = (operation: string, ...codes: string[]) => `<soap:Envelope xmlns
   + `</ErrorDataList></${operation}Result></${operation}Response></soap:Body></soap:Envelope>`;
 
 /** A result without what it shows of the recipient, which the fixtures fill with private markers. */
-const withoutRecipient = (result: CarrierResult) => JSON.stringify({ ...result, receiver_name: undefined, receiver_address: undefined,
-  events: result.events?.map(event => ({ ...event, original_description: undefined })) });
+const withoutRecipient = (result: CarrierResult) => JSON.stringify({ ...result, receiver_name: undefined, receiver_address: undefined });
 
 interface Call { operation: string; body: string; headers: Headers; signal?: AbortSignal | null }
 
@@ -54,9 +54,10 @@ describe('DPD Germany app service', () => {
     const result = await track();
     expect(calls.map(call => call.operation)).toEqual(['getSessionFullState', 'getTrackingData', 'getTrackingScanList']);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'failed_attempt', current_stage_source: 'carrier_map',
-      last_status_text: 'Unfortunately we have not been able to deliver your parcel.', last_update: '2026-01-03T09:40:00+01:00', weight_kg: 2.5 });
+      last_status_text: 'Unfortunately we have not been able to deliver your parcel. (Consignee not located, notification has been left)', last_update: '2026-01-03T09:40:00+01:00', weight_kg: 2.5 });
     expect(result.events).toEqual([
-      { time: '2026-01-03T09:40:00+01:00', location: 'Musterstadt, DE', description: 'Unfortunately we have not been able to deliver your parcel.', stage: 'failed_attempt', stage_source: 'carrier_map' },
+      // DPD lists the attempt twice, its reason on one of the rows.
+      { time: '2026-01-03T09:40:00+01:00', location: 'Musterstadt, DE', description: 'Unfortunately we have not been able to deliver your parcel. (Consignee not located, notification has been left)', stage: 'failed_attempt', stage_source: 'carrier_map' },
       { time: '2026-01-03T06:10:00+01:00', location: 'Musterstadt, DE', description: 'Out for delivery.', stage: 'out_for_delivery', stage_source: 'carrier_map' },
       { time: '2026-01-03T03:55:00+01:00', location: 'Musterstadt, DE', description: 'At parcel delivery centre.', stage: 'in_transit', stage_source: 'carrier_map' },
       // The first depot's scan, before which nothing moved the parcel, is DPD taking it over.
@@ -305,17 +306,16 @@ describe('DPD Germany app service', () => {
     await expect(track()).rejects.toMatchObject({ kind });
   });
 
-  it('leaves unknown wording unstaged, describes delivery prose neutrally with its wording as the original and reads the status from the rail', async () => {
+  it('leaves unknown wording unstaged, reads no delivery in one that names who took the parcel and reads the status from the rail', async () => {
     const scans = fixture('scans').replace('Unfortunately we have not been able to deliver your parcel.', 'Delivered to PRIVATE NEIGHBOUR')
       .replace('Unfortunately we have not been able to deliver your parcel.', 'A future notice')
       .replace('<Location>Musterstadt (DE)</Location>\n            <ServiceCode>101</ServiceCode>\n            <TrackingScanAdditionalList><TrackingScanAdditionalType><AdditionalCode>999', '<Location>Elsewhere</Location>\n            <ServiceCode>101</ServiceCode>\n            <TrackingScanAdditionalList><TrackingScanAdditionalType><AdditionalCode>999');
     const { track } = service({ getTrackingScanList: [() => xml(scans)] });
     const result = await track();
     expect(result.events?.[0]).toEqual({ local_time: '2026-01-03T09:40:00', provider_time_text: '03.01.2026 09:40', description: 'A future notice' });
-    expect(result.events?.[1]).toEqual({ time: '2026-01-03T09:40:00+01:00', location: 'Musterstadt, DE', description: 'Delivery update',
-      original_description: 'Delivered to PRIVATE NEIGHBOUR' });
+    expect(result.events?.[1]).toEqual({ time: '2026-01-03T09:40:00+01:00', location: 'Musterstadt, DE', description: 'Delivered to PRIVATE NEIGHBOUR',
+      stage: 'in_transit', stage_source: 'none' });
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: null, last_update_local: '2026-01-03T09:40:00' });
-    expect(withoutRecipient(result)).not.toContain('PRIVATE');
   });
 
   it('ends a lookup with its signal, and the opening with the last lookup that asked for it', async () => {
@@ -380,9 +380,16 @@ describe('DPD Germany app projection', () => {
       ['At parcel delivery centre. (Return to sender)', 'exception'],
       ['In transit. (Return to sender)', 'exception'],
       ['Back at parcel delivery centre after an unsuccessful delivery attempt.', 'failed_attempt'],
-      ['Unfortunately we have not been able to deliver your parcel.', 'failed_attempt'],
+      ['Unfortunately we have not been able to deliver your parcel. (Consignee address not correct)', 'failed_attempt'],
     ]);
-    expect(JSON.stringify(result)).not.toContain('Consignee');
+    // The reason stays as DPD writes it for a reader of another language, and both read as one scan of the map's stage.
+    const reasoned = 'Unfortunately we have not been able to deliver your parcel. (Consignee address not correct)';
+    const german = 'Leider konnten wir Ihr Paket nicht zustellen. (Consignee address not correct)';
+    expect(dpdDeSentence(null, reasoned, 'de')).toBe(german);
+    expect(dpdDeEnglish(null, german)).toBe(reasoned);
+    for (const description of [reasoned, german]) {
+      expect(statusMapAnswer({ carrier: 'dpd-de', description })).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    }
     expect(statusMapAnswer({ carrier: 'dpd-de', description: 'in transit. (return to sender)' })).toEqual({ kind: 'mapped', stage: 'exception' });
   });
 

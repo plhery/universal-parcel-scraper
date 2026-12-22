@@ -47,12 +47,13 @@ carrier of its own on Lisbon's clock would also split the clock the GLS networks
 - The reply lists the scans newest first, but scans of one minute oldest first: the depot's
   scan above the round that leaves it, an absence above the redirect to a GLS point it led to.
   The adapter turns those newest first, so their tie order follows the parcel.
-- The weight, the estimated delivery day and the GLS point a parcel waits at are kept. The
-  point is named only when the scan that left the parcel there names it too; otherwise the
-  reply's point is the destination depot.
+- The weight, the estimated delivery day and the name and address of the GLS point a parcel
+  waits at are kept. The point is named only when the scan that left the parcel there names it
+  too; otherwise the reply's point is the destination depot.
+- A scan's reason (`reaseon`, as GLS spells it) follows its sentence in brackets.
 - The destination's address, as far as the reply gives it, who received a delivered parcel
   and the point's PIN and last day to collect are read. The sender, the receiver's identity
-  document, the point's QR code, the sender's reference and the scans' reasons are not.
+  document, the point's QR code and the sender's reference are not.
 
 ## Numbers
 

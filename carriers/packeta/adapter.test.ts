@@ -281,14 +281,15 @@ describe('Packeta response parsing', () => {
       .not.toHaveProperty('pickup_point');
   });
 
-  it('never retains recipient identity, address or signature data', () => {
-    const serialized = JSON.stringify(parsePacketaTrackingResponse({ item: packet() }, TRACKING_NUMBER));
-    for (const secret of [
-      'Example Recipient', 'Priklad 2', '+420000000000', 'Example Signature',
-      'recipientName', 'recipientAddress', 'recipientPhone', 'signature',
-    ]) {
-      expect(serialized).not.toContain(secret);
-    }
+  it('names the recipient with their address, and leaves their phone number and signature out', () => {
+    const receiver = { receiver_name: 'Example Recipient', receiver_address: 'Priklad 2, 110 00 Praha' };
+    const result = parsePacketaTrackingResponse({ item: packet() }, TRACKING_NUMBER);
+    expect(result).toMatchObject(receiver);
+    expect(parsePacketaTrackingResponse({ item: packet({ packetStatusId: '777' }) }, TRACKING_NUMBER)).toMatchObject(receiver);
+    expect(JSON.stringify(result)).not.toMatch(/\+420000000000|Example Signature/);
+    const unnamed = parsePacketaTrackingResponse({ item: packet({ recipientName: null, recipientAddress: '' }) }, TRACKING_NUMBER);
+    expect(unnamed).not.toHaveProperty('receiver_name');
+    expect(unnamed).not.toHaveProperty('receiver_address');
   });
 
   it('produces every capability carrier.json declares', () => {

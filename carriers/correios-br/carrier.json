@@ -57,7 +57,10 @@
       "location",
       "estimated_delivery",
       "service_name",
-      "pickup_deadline"
+      "pickup_deadline",
+      "recipient_name",
+      "pickup_point",
+      "pickup_point_address"
     ],
     "discarded": [],
     "unavailable": []

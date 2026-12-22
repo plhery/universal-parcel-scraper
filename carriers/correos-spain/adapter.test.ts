@@ -431,14 +431,20 @@ describe('Correos Spain response parsing', () => {
     expect(thin.dimensions_text).toBe('2 x 30 x 0.5 cm');
   });
 
-  it('never retains the customer address, phone or signature blocks', () => {
-    const serialized = JSON.stringify(parseCorreosSpainTrackingResponse([envelope()], TRACKING_NUMBER));
-    for (const secret of [
-      'Calle Ejemplo 1', '+340000000000', 'Example Signature',
-      'direccion_cliente', 'telefono_cliente', 'firma_receptor', 'desTextoAmpliado',
-    ]) {
-      expect(serialized).not.toContain(secret);
+  it('reads the delivery address and who signed, never the phone', () => {
+    const delivered = parseCorreosSpainTrackingResponse([envelope()], TRACKING_NUMBER);
+    expect(delivered).toMatchObject({ receiver_address: 'Calle Ejemplo 1, 28001 Madrid', signed_by: 'Example Signature' });
+    expect(JSON.stringify(delivered)).not.toMatch(/340000000000|telefono_cliente/);
+    // An image, a link or a bare mark is no name.
+    for (const firma of ['iVBORw0KGgo=', 'https://example.invalid/firma.png', '-', null, 1]) {
+      expect(parseCorreosSpainTrackingResponse([envelope({ firma_receptor: firma })], TRACKING_NUMBER).signed_by).toBeUndefined();
     }
+    // Nobody has signed for a parcel still on its way.
+    const moving = parseCorreosSpainTrackingResponse([envelope({
+      eventos: [event('H020000V', '29/04/2026', '08:46:00', 'En reparto')],
+    })], TRACKING_NUMBER);
+    expect(moving.signed_by).toBeUndefined();
+    expect(moving.receiver_address).toBe('Calle Ejemplo 1, 28001 Madrid');
   });
 
   it('exposes the office name only while awaiting collection', () => {

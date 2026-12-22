@@ -67,6 +67,14 @@ describe('UPS in the reader’s language', () => {
     expect(upsWorded(result, 'en')).toBe(result);
   });
 
+  it('words a delivery that names where the parcel was left, and reads it back', () => {
+    expect(upsSentence('DELIVERED (Front Door)', 'de')).toBe('ZUGESTELLT (Front Door)');
+    expect(upsEnglish('LIVRÉ (Front Door)')).toBe('DELIVERED (Front Door)');
+    expect(upsSentence('Export Scan (Front Door)', 'de')).toBe('Export Scan (Front Door)');
+    expect(upsEnglish('Export Scan (Front Door)')).toBeUndefined();
+    expect(statusMapAnswer({ carrier: 'ups', providerCode: 'KB', description: 'ZUGESTELLT (Front Door)' })).toEqual({ kind: 'mapped', stage: 'delivered' });
+  });
+
   it('gives every translation its English sentence’s stage, whatever the code, and one English sentence per translation', () => {
     const codes = [null, 'AR', 'DP', 'OT', 'OF', 'D', 'FS', 'KB', 'MP', 'XD', 'E3', '2Q', 'ZO', 'DS', 'OR', 'YP', '5R', 'RD', 'PC'];
     for (const [english, worded] of Object.entries(UPS_SENTENCES)) {
@@ -93,5 +101,19 @@ describe('UPS in the reader’s language', () => {
     expect(matches(scan('Hat Einrichtung verlassen', 'DP'), scan('Departed from Facility', 'DP'))).toBe(true);
     expect(matches(scan('Bearbeitung in UPS Einrichtung'), scan('Departed from Facility'))).toBe(false);
     expect(matches(scan('Bearbeitung in UPS Einrichtung'), scan('Processing at UPS Facility', '', 'Other Town, Germany'))).toBe(false);
+  });
+
+  it('takes a delivery that names where the parcel was left, or its postcode, for the one stored without them', () => {
+    const matches = sameInstantIdentityPolicy('ups', { supportsScanMatching: true })!.matches!;
+    const scan = (description: string, location = 'Example City, NY, United States', stage = 'delivered') => ({ stage, description, location, providerCode: '' });
+    const placed = 'Example City, NY, 00000, United States';
+    expect(matches(scan('DELIVERED (Front Door)', placed), scan('DELIVERED'))).toBe(true);
+    expect(matches(scan('ZUGESTELLT (Front Door)'), scan('DELIVERED'))).toBe(true);
+    expect(matches(scan('Departed from Facility', placed, 'in_transit'), scan('Departed from Facility', undefined, 'in_transit'))).toBe(true);
+    // Another place left at, town, postcode or stage is another scan's.
+    expect(matches(scan('DELIVERED (Front Door)'), scan('DELIVERED (Reception)'))).toBe(false);
+    expect(matches(scan('DELIVERED (Front Door)', placed), scan('DELIVERED', 'Other Town, NY, United States'))).toBe(false);
+    expect(matches(scan('DELIVERED (Front Door)', placed), scan('DELIVERED', 'Example City, NY, 00001, United States'))).toBe(false);
+    expect(matches(scan('DELIVERED (Front Door)'), scan('DELIVERED', undefined, 'out_for_delivery'))).toBe(false);
   });
 });

@@ -40,15 +40,15 @@ describe('CityMail HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a door delivery with Stockholm clocks, without the photo or the recipient’s postcode', () => {
+  it('reads a door delivery with Stockholm clocks and the recipient’s postcode and town, without the photo', () => {
     const result = parseCitymail(fixture('delivered'), DELIVERED);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Paketet är utdelat, vid dörr/finns i påse på brevlåda', last_update: '2026-10-27T15:42:00+01:00',
       expected_delivery: null, delivered_at: '2026-10-27T15:42:00+01:00', sender_name: 'Exempelbokhandeln AB', service_name: 'PRIO',
-      timezone: 'Europe/Stockholm',
+      receiver_address: '999 01 Exempelby', timezone: 'Europe/Stockholm',
       events: [
-        { time: '2026-10-27T15:42:00+01:00', location: 'Exempelby', description: 'Paketet är utdelat, vid dörr/finns i påse på brevlåda',
+        { time: '2026-10-27T15:42:00+01:00', location: 'Exempelby, 999 01', description: 'Paketet är utdelat, vid dörr/finns i påse på brevlåda',
           stage: 'delivered', stage_source: 'carrier_map' },
         { time: '2026-10-27T07:05:00+01:00', description: 'Paketet förbereds för leverans', stage: 'in_transit', stage_source: 'carrier_map' },
         { time: '2026-10-26T16:31:00+01:00', location: 'Terminal Exempelstad', description: 'Paketet har ankommit till terminal',
@@ -58,7 +58,7 @@ describe('CityMail HTTP adapter', () => {
           stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
-    expect(JSON.stringify(result)).not.toMatch(/999 01|photos\.example/);
+    expect(JSON.stringify(result)).not.toContain('photos.example');
   });
 
   it('reads a parcel on its way with its estimated delivery day', () => {

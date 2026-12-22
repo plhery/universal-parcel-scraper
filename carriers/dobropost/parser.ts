@@ -23,19 +23,16 @@ export function normalizeDobropostNumber(raw: string): string {
   return number;
 }
 
-// A run of nine or more digits, with spaces, brackets, dots or hyphens
-// between them, as phone numbers are written.
-const PHONE = /(?<![\p{L}\d])\+?\d(?:[\s().-]{0,2}\d){8,}(?![\p{L}\d])/gu;
 // The town CDEK's scans name in brackets at the end: "Вручен (Нижний Новгород)".
 const PLACE = /^(.*?\S)\s*\((\p{L}[\p{L}\s.'’-]{0,79})\)$/u;
 
 /**
  * A scan's wording, in Russian as the page shows it, and the town a relayed
  * scan names at its end. The registry scan's wording ends with a number sign
- * whose number the tracker leaves out. Phone numbers are dropped.
+ * whose number the tracker leaves out.
  */
 export function dobropostWording(russian: string, code: string): { description: string; location?: string } {
-  const text = clean(clean(russian, 600).replace(PHONE, ''), 500).replace(/\s*№$/, '');
+  const text = clean(russian, 500).replace(/\s*№$/, '');
   const place = PLACE.exec(text);
   if (place) return { description: place[1]!, location: clean(place[2], 80) };
   return { description: text || code };

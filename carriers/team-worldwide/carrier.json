@@ -60,15 +60,15 @@
       "location",
       "provider_code",
       "eta",
-      "eta_window"
+      "eta_window",
+      "postcodes",
+      "signatory"
     ],
     "discarded": [
       "terminal_eta",
       "delivered_at",
       "destination",
-      "postcodes",
       "customer_reference",
-      "signatory",
       "remarks",
       "staff_details",
       "office_contact_details"

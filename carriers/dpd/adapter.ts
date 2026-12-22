@@ -296,9 +296,9 @@ function apiDescription(value: unknown): string {
 }
 
 function apiSender(payload: JsonObject, current: JsonObject): string | null {
-  // Webshop sender only; recipient names stay out. A verified lookup sends
+  // Webshop sender only, never the recipient. A verified lookup sends
   // `sender` as an object with a company, a name, an id and a postal address:
-  // only the company, then the name, is read. The `receiver` block never is.
+  // only the company, then the name, is read.
   const sender = isRecord(payload.sender) ? payload.sender : {};
   const value = firstText(
     sender.companyName, sender.name, payload.senderName, payload.sender, current.senderName,
@@ -306,10 +306,26 @@ function apiSender(payload: JsonObject, current: JsonObject): string | null {
   return value ? value.slice(0, 200) : null;
 }
 
+/**
+ * The recipient of a verified lookup: the name with the company, and the address with its street
+ * first, what completes it (`additionalAddress`, the building) and the postcode and town. DPD's
+ * delivery postcode (`gttsZipCode`) stands in for an address without one.
+ */
+function apiRecipient(payload: JsonObject): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  const receiver = isRecord(payload.receiver) ? payload.receiver : {};
+  const address = isRecord(receiver.address) ? receiver.address : {};
+  const joined = (values: unknown[], separator: string) => [...new Set(values.map(known))].filter(Boolean).join(separator);
+  const name = joined([receiver.name, receiver.companyName], ', ') || known(payload.receiverName);
+  const place = joined([
+    joined([address.streetName, address.houseNumber], ' '), address.additionalAddress, address.additionalInformation, address.building,
+    joined([firstText(address.zipCode, payload.gttsZipCode), address.city], ' '),
+  ], '\n') || known(payload.receiverAddress);
+  return { ...(name ? { receiver_name: name.slice(0, 200) } : {}), ...(place ? { receiver_address: place.slice(0, 300) } : {}) };
+}
+
 function apiPickupPoint(payload: JsonObject, current: JsonObject, stage: string | null): string | null {
   if (stage !== 'ready_for_pickup') return null;
-  // ParcelShop collection points are operational locations, not private
-  // addresses. The receiver's name is not one: it names the recipient.
+  // The receiver's name is not a collection point's: it names the recipient.
   const value = firstText(
     ...[current.pickupPoint, current.parcelShop, payload.pickupPoint, payload.parcelShop]
       .map((candidate) => (isRecord(candidate) ? firstText(candidate.name, candidate.shopName) : candidate)),
@@ -625,9 +641,9 @@ export function parseDPDTrackingApi(
   // A notice whose day is read is a forecast, not a scan: that day is the estimate, or has
   // lapsed. One without a readable day stays, the only place its words are kept.
   const timeline = events.filter((event) => !(NOTICE_SCANS.has(event.provider_code ?? '') && DELIVERY_NOTICE.test(event.description ?? '') && noticeEstimate(event.description ?? '')));
-  // Never projected: `receiver` (name, contact, address, geoPosition), the
-  // sender's id and address, `customerReference1/2`, `gttsZipCode`, `podUrl`
-  // and `product`, which holds the recipient's delivery preference.
+  // Never projected: the recipient's e-mail address, phone, position and door
+  // codes, the sender's id and address, `customerReference1/2`, `podUrl` and
+  // `product`, DPD's name for the service.
   const result: CarrierResult = {
     status,
     ...(currentStage ? { current_stage: currentStage } : {}),
@@ -647,6 +663,7 @@ export function parseDPDTrackingApi(
     delivery_time_to: optionalText(payload.deliveryTimeTo),
     is_predictive_date: Boolean(payload.isPredictiveDate),
     ...(sender ? { sender_name: sender } : {}),
+    ...apiRecipient(payload),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),

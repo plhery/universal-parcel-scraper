@@ -138,6 +138,9 @@ describe('locatePlace', () => {
     // "VERNON, CA" beside "DENVER, CO" is in California, not Vernon in British Columbia.
     expect(at(['DENVER, CO', 'VERNON, CA'])).toEqual([['US', 'Denver'], ['US', 'CA']]);
     expect(at(['SHENZHEN', 'DENVER, CO', 'VERNON, CA'], [])).toEqual([['CN', 'Shenzhen'], ['US', 'Denver'], ['US', 'CA']]);
+    // With the postcodes after the states too.
+    expect(at(['DENVER, CO, 80202', 'VERNON, CA, 90058'])).toEqual([['US', 'Denver'], ['US', 'CA']]);
+    expect(at(['KELOWNA, BC, V1Y 0A1', 'VERNON, CA'])).toEqual([['CA', 'Kelowna'], ['CA', 'Vernon']]);
     // Not on a parcel another scan places in Canada, nor for a town of 100,000 people.
     expect(at(['KELOWNA, BC', 'VERNON, CA'])).toEqual([['CA', 'Kelowna'], ['CA', 'Vernon']]);
     expect(at(['DENVER, CO', 'TORONTO, CA'])).toEqual([['US', 'Denver'], ['CA', 'Toronto']]);

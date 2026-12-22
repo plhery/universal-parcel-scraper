@@ -6,7 +6,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
-import { isSendingNotice, isSendingReceipt, sendingPhaseStage, sendingStage } from './status.js';
+import { isSendingNotice, isSendingReceipt, sendingMappedStage, sendingPhaseStage, sendingReceiver, sendingStage } from './status.js';
 
 export const PROVIDER = 'Sending';
 // A page with a long history is under 50 kB.
@@ -51,6 +51,14 @@ function ownText(node: Cheerio<AnyNode>, drop: string, maxLength: number): strin
   const copy = node.clone();
   copy.find(drop).remove();
   return clean(copy.text(), maxLength);
+}
+
+/** The recipient's postcode and town, as the block beside the scans gives them. */
+function recipientTown($: CheerioAPI): string {
+  const heading = $('#info .content h1').filter((_, node) => clean($(node).text(), 40) === 'Destinatario');
+  if (heading.length !== 1) return '';
+  return heading.nextUntil('hr, h1').filter('h2').first().find('span').toArray()
+    .map(node => clean($(node).text(), 80)).filter(part => /[\p{L}\d]/u.test(part)).join(' ');
 }
 
 /** The rail's current phase, which the page's script sets once. */
@@ -104,19 +112,25 @@ export function parseSending(html: string, raw: string): CarrierResult {
     const description = clean(info.children('h1').text(), 200);
     if (!CLOCK.test(clock)) throw new SchemaError(PROVIDER, 'Sending returned an invalid scan time');
     if (!description) throw new SchemaError(PROVIDER, 'Sending returned a scan without wording');
-    // The receipt names whoever took the parcel, beside the delivery's own scan.
-    if (isSendingReceipt(description)) continue;
+
     // The branch's town; its number in brackets is left out.
     const location = ownText(info.children('h2'), 'em', 80);
     // Some scans carry the day alone, written as midnight.
     events.push({ local_time: clock === '00:00' ? day : `${day}T${clock}:00`, description, ...(location ? { location } : {}) });
   }
-  if (!events.length) throw new NoHistoryError(PROVIDER);
+  if (events.every(event => isSendingReceipt(event.description!))) throw new NoHistoryError(PROVIDER);
 
+  // The receipt names whoever took the parcel, beside the delivery's own scan and at its minute.
+  const deliveries = new Set(events.filter(event => sendingMappedStage(event.description!) === 'delivered').map(event => event.local_time));
+  const isDeliveryReceipt = (event: CarrierEvent) => isSendingReceipt(event.description!) && deliveries.has(event.local_time);
   // Oldest first: a notice keeps the stage of the scan before it.
   let previous: Stage | undefined;
   for (const event of [...events].reverse()) {
-    if (isSendingNotice(event.description!)) {
+    if (isDeliveryReceipt(event)) {
+      Object.assign(event, { stage: 'delivered', stage_source: 'carrier_map' });
+      continue;
+    }
+    if (isSendingNotice(event.description!) || isSendingReceipt(event.description!)) {
       Object.assign(event, { stage: previous ?? 'registered', stage_source: 'none' });
       continue;
     }
@@ -140,6 +154,9 @@ export function parseSending(html: string, raw: string): CarrierResult {
     source = 'carrier_map';
     text = clean($(`#timeline td[fase="${phase}"] span`).first().text(), 80) || phase;
   }
+  const receipt = stage === 'delivered' ? events.find(isDeliveryReceipt) : undefined;
+  const signedBy = receipt ? sendingReceiver(receipt.description!) : '';
+  const address = recipientTown($);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
@@ -148,6 +165,8 @@ export function parseSending(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: events[0]!.local_time,
     expected_delivery: null,
+    ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(address ? { receiver_address: address } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

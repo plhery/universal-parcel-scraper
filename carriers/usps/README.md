@@ -183,7 +183,9 @@ Parsing, in order:
   dates it after the lookup and UTC does not. Once both date it in the past, nothing tells them
   apart and it keeps the facility's zone; its row takes over the stored one by its wall clock.
   ParcelsApp's, 17TRACK's and Postal Ninja's copies are read the same way.
-- Delivered lines are rewritten to "Delivered" because USPS names the signatory.
+- A delivery keeps USPS's sentence, which says where the item was left ("Delivered, In/At Mailbox")
+  and can name who signed for it (`signed_by`). A delivery back to the sender reads "Returned to the
+  sender", with the sentence as its `original_description`.
 - Incoming international mail shows "Origin Post is Preparing Shipment", undated, from the
   origin post's electronic notice until USPS scans the item, past the origin post's later
   scans abroad and sometimes after the item arrives. While a scan is dated, the newest
@@ -191,7 +193,8 @@ Parsing, in order:
 - USPS rewords scans it already shows: an out-for-delivery scan's delivery window changes,
   and the newest place-less step's "In Transit, Arriving On Time" reads "In Transit to Next
   Facility" once a later step comes. The identity policy lets such a scan take over the row
-  stored in its earlier wording at its instant and place, and a place-less scan the row
+  stored in its earlier wording at its instant and place, a delivery's sentence the row that
+  says "Delivered" alone, a place with its ZIP the one without, and a place-less scan the row
   showing its wall clock under another deduced zone. A step reworded and re-zoned between
   two reads matches neither way.
 - ePost Global relays USPS's airline acceptance and departure in the event codes' words, at
@@ -277,7 +280,7 @@ anonymous default. Developer authentication is not integrated into this adapter.
   are let through after that, and one let through can be turned away again. Until the service
   holds one, universal providers answer. Webshare's
   proxies refuse tunnels to USPS.
-- The public page shows city/state/ZIP only; no recipient, signature or photo is read.
+- The public page shows city/state/ZIP only: no address, signature image or photo.
 
 ## Testing
 

@@ -4,7 +4,7 @@ BH Pošta, JP BH POŠTA d.o.o. Sarajevo, tracks its postal items and mail it rec
 
 ## Retrieval
 
-The adapter opens the ASP.NET form at bhpwebout.posta.ba and posts fresh view state with the whole S10 item code in the same anonymous cookie jar. Both the returned input and event-table heading must name the requested item. Scan clocks remain local without an invented offset. The free-text notes column is not read.
+The adapter opens the ASP.NET form at bhpwebout.posta.ba and posts fresh view state with the whole S10 item code in the same anonymous cookie jar. Both the returned input and event-table heading must name the requested item. Scan clocks remain local without an invented offset. A scan's free-text note (`Napomena`) follows its wording in brackets.
 
 An empty event table carries no explicit missing verdict, so it stays inconclusive and enabled universal providers can continue. Verification pages, rate limits, changed tables and transport failures retain their error kinds.
 

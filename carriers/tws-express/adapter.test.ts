@@ -69,8 +69,18 @@ describe('TWS Express HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.location === undefined)).toBe(true);
     expect(result.events![3]).toMatchObject({ description: 'GIACENZA: : DESTINATARIO ASSENTE', stage_source: 'carrier_map' });
-    // The signer, the sender's references, the branch codes and the note are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/Sample Signer|SAMPLE-|"XB"|XB|"note"|numColli/);
+    expect(result.signed_by).toBe('Sample Signer');
+    // The sender's references and the branch codes are not kept.
+    expect(JSON.stringify(result)).not.toMatch(/SAMPLE-|"XB"|XB|"note"|numColli/);
+  });
+
+  it('adds a scan’s note in brackets, staged without it', () => {
+    const reply = fixture('delivered') as { response: { stati_tracking: Record<string, unknown>[] }[] };
+    Object.assign(reply.response[1]!.stati_tracking.at(-1)!, { note: 'PORTINERIA', firma: '' });
+    const result = parseTws(reply, DELIVERED);
+    expect(result.events![0]).toMatchObject({ description: 'CONSEGNATA (PORTINERIA)', stage: 'delivered', stage_source: 'carrier_map' });
+    expect(result).not.toHaveProperty('signed_by');
+    expect(statusMap.stage(null, 'consegnata (portineria)')).toBe('delivered');
   });
 
   it('reads a waybill on its way with the newest leg’s estimate', () => {

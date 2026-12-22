@@ -26,11 +26,11 @@ repeats the number, and the scans. The adapter keeps a reply only when every cop
 number asked. Each scan has a status code, an English description and an instant in UTC; the
 page words a scan from its code alone, and the adapter keeps the description.
 
-The shipment carries the recipient's name and address, the shop's address, the delivery
-instructions, the order number and map positions, and the milestone of a parcel out for
-delivery the driver's position. The adapter never reads them. It does not read a scan's place
-either: the page fills that slot with the recipient's address for a delivery's steps. It keeps
-the shop's name as the sender.
+The adapter reads the recipient's name and address, the shop's name as the sender, and the
+driver's `delivery_note`, such as "Hand delivery", which follows the delivery scan's words in
+brackets. A scan's place is its location; the page fills that slot with the recipient's address
+for a delivery's steps. The shop's address, the recipient's own delivery instructions, the order
+number, the map positions and the driver's position are not read.
 
 A number the tracker holds no parcel under gets HTTP 404 with "No Parcel Found" and the code
 12001, read as not found; it does not repeat the number, and the stateless request binds it.

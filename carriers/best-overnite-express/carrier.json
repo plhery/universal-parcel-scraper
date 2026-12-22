@@ -58,12 +58,12 @@
       "offset_timestamps",
       "signatory",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "postcodes"
     ],
     "discarded": [
       "sender_name",
-      "sender_address",
-      "postcodes"
+      "sender_address"
     ],
     "unavailable": [
       "provider_code",

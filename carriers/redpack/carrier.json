@@ -65,10 +65,10 @@
       "dimensions",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "postcodes"
     ],
     "discarded": [
-      "postcodes",
       "customer_reference",
       "facility_identifiers",
       "proof_of_delivery",

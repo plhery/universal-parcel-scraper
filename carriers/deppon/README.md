@@ -22,8 +22,10 @@ expected delivery, not a scan.
 `CROSSBORDERDELIVER` is the cross-border line's row, a state label before the line's own words in
 brackets: the label stages it, so the line's "Package Picked Up" under "国内运输中" is transit, not a
 pickup from the sender.
-Clocks without offsets stay local. Recipient fields and scan contact suffixes are omitted.
-Transport diagnostics retain no verification material.
+Clocks without offsets stay local. Scans keep Deppon's whole sentence, with the courier, the phone
+and where the parcel was left; the person a signature names is `signed_by`. The shipment's
+`receiverName` and `receiverAddress` are the recipient. Transport diagnostics retain no
+verification material.
 
 The carrier-linked [Android app](https://sj.qq.com/appdetail/com.deppon.dpapp) bundles the
 same tracking gateway and slider endpoints. Recipient details, signatures and courier-location

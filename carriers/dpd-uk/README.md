@@ -68,11 +68,13 @@ on HTTP.
   pickup. Its "The parcel has been collected" after that is the recipient's
   collection, the delivery; its words alone name no one, so elsewhere it keeps
   no stage.
-- Scans leave out the driver's name a sentence gives. The round's notice gives
+- Scans keep DPD UK's sentence, with the driver or the person who took the parcel
+  when it names them; a name after "signed for by" is `signed_by`. The map and the
+  identity policy read the sentence without the names. The round's notice gives
   the hour of the delivery, then drops it once the round is over. A depot scan
   is reworded as the parcel moves on: it has arrived at the depot, then is there
   ready for delivery, then is at the depot. The parcel app's identity policy
-  keeps one row for each such scan, and for a scan stored with the driver's name.
+  keeps one row for each such scan, and for a scan stored without the names.
 - Fourteen digits is also the shape of other DPD networks and carriers.
   Detection suggests DPD UK first for numbers starting with 1550, the range
   its tracking pages show most, or 1597, the start a British retailer's courier
@@ -99,7 +101,9 @@ on HTTP.
   its wall clock.
 - History stays in the page's newest-first order. Exact repeated scans are
   collapsed, and only a nonempty history produces a successful result.
-- Parcel handles and recipient details remain outside the result and errors.
+- The detail's `consumer` becomes `receiver_name` and `receiver_address`, except on a
+  parcel its sender hands in, where it can be either side. Parcel handles and recipient
+  details remain outside errors.
 
 ## Limitations
 

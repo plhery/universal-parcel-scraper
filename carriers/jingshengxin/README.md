@@ -23,8 +23,8 @@ letters and digits.
   some rows name stands as "…" there, and the map reads it as any. Other rows take the shared wording rules, and
   a row they do not read has no stage. The rows that push the parcel's details to the Australian
   delivery service come after customs released it, so they read as in transit, not as a new booking.
-- Only the destination country is kept from the search; the postcode, FBA shipment id, references
-  and whoever signed are left out.
+- The search gives the destination country and the delivery's postcode (`receiver_address`); whoever a
+  delivery's words name is `signed_by`. The FBA shipment id and the references are left out.
 
 ## Limitations
 

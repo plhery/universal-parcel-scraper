@@ -5,7 +5,7 @@ import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
-import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56Text } from '../yypost/rtb56.js';
+import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56SignedBy, rtb56Text } from '../yypost/rtb56.js';
 import { statusMap, yituStage } from './status.js';
 
 export const PROVIDER = 'YITU';
@@ -35,8 +35,8 @@ export function normalizeYituNumber(raw: string): string {
  * The reply of YITU's `Service.ashx` lookup on the rtb56 platform: an entry
  * per number, with the scans newest first. Only the entry whose
  * `server_hawbcode` is the whole number asked is read; the merchant's order
- * reference and whoever signed never are. `channel_hawbcode` is the delivering
- * network's number once the line gives one.
+ * reference never is. `signatory_name` is who took a delivered parcel, and
+ * `channel_hawbcode` the delivering network's number once the line gives one.
  */
 export function parseYitu(payload: unknown, raw: string): CarrierResult {
   const number = normalizeYituNumber(raw);
@@ -57,6 +57,7 @@ export function parseYitu(payload: unknown, raw: string): CarrierResult {
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
+    ...rtb56SignedBy(item, events, stage),
     ...(ONWARD.test(onward) && onward !== number ? { delivery_tracking_number: onward } : {}),
     events,
   };

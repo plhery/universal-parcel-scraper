@@ -48,11 +48,10 @@
       "status",
       "history",
       "location",
-      "offset_timestamps"
-    ],
-    "discarded": [
+      "offset_timestamps",
       "postcodes"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "weight",

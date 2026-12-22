@@ -88,8 +88,11 @@ export function correoArgentinoStage(wording: string): ClassifiedWording | null 
   return worded.source === 'none' ? null : worded;
 }
 
+/** An IPS event's reason and action, in brackets after its leg. */
+const NOTE = /( \((?:otb|inb|domestic|edi-received)\)) \(.*\)$/;
+
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (code ? undefined : correoArgentinoScanStage(wording)),
+  stage: (code, wording) => (code ? undefined : correoArgentinoScanStage(wording.replace(NOTE, '$1'))),
   gaps: [
     { wording: VISIT, note: 'A delivery visit; its status column, read with it, says whether it delivered the item.' },
   ],

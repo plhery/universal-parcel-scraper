@@ -47,6 +47,7 @@ export { classifyIndiaPostEvent };
 
 interface ParsedEvent {
   event: CarrierEvent;
+  signer: string;
   classified: ClassifiedStatus;
   timestamp: number;
   index: number;
@@ -144,11 +145,7 @@ function officeAirport(office: string): string | undefined {
   return /^Office - ([A-Z]{3})\b/.exec(office)?.[1];
 }
 
-/**
- * A flight's number and route, from a remark naming the office's airport as
- * the origin. Flight remarks have a narrow format; unrelated remarks can
- * contain recipient details.
- */
+/** A flight's number and route, from a remark naming the office's airport as the origin. */
 function flightRoute(remarks: unknown, office: string): RegExpExecArray | null {
   const match = /^Flight No:\s*([A-Z0-9]{2}\d{1,4}[A-Z]?)\s*\(From ([A-Z]{3}) To ([A-Z]{3})\)$/.exec(clean(remarks, 500));
   return match && match[2] === officeAirport(office) ? match : null;
@@ -165,6 +162,23 @@ function flightDetails(providerCode: string, remarks: unknown, office: string): 
     description: `Flight ${match[1]} ${departed ? 'departed' : 'arrived'}: ${airport(match[2]!)} → ${airport(match[3]!)}`,
     airport: match[departed ? 2 : 3]!,
   };
+}
+
+/**
+ * What a row's remark adds to its wording: who took the item, or why it was not delivered. Most remarks repeat
+ * the event, as its code or its words, or give a flight, which `flightDetails` reads.
+ */
+function remarkNote(row: JsonObject): string {
+  const remark = clean(row.remarks, 300);
+  const key = (value: unknown) => clean(value, 300).toLocaleLowerCase('en-US').replace(/[^a-z0-9]+/g, '');
+  if (/^Flight No:/i.test(remark) || /^[^\s_]+(?:_[^\s_]+)+$/.test(remark) || /^(?:n\/?a|nil|none|null|ok)$/i.test(remark)
+    || !/[A-Za-z]/.test(remark)) return '';
+  return [row.event, row.event_type, indiaPostEventText(clean(row.event))].some((value) => key(value) === key(remark)) ? '' : remark;
+}
+
+/** Who a delivery's remark says took the item: "Received by Example". */
+function remarkSigner(remark: string): string {
+  return /^(?:received|signed(?: for)?|taken) by[\s:-]+(.{1,80})$/i.exec(remark)?.[1]?.trim() ?? '';
 }
 
 /**
@@ -707,8 +721,10 @@ function indiaPostResult(rows: readonly JsonObject[], { destination, service, sy
     const local = foreign && 'local' in foreign ? foreign : ahead && wall ? { local: wall, timestamp: read.timestamp } : null;
     const takeOff = providerCode === TAKE_OFF_CODE;
     const flight = flightDetails(providerCode, rawEvent.remarks, office);
-    const description = flight?.description ?? (takeOff ? 'Aircraft Departure' : indiaPostEventText(clean(rawEvent.event)));
-    if (!(time || local) || !description) return;
+    const wording = flight?.description ?? (takeOff ? 'Aircraft Departure' : indiaPostEventText(clean(rawEvent.event)));
+    if (!(time || local) || !wording) return;
+    const note = flight || takeOff ? '' : remarkNote(rawEvent);
+    const description = note ? `${wording} (${note})` : wording;
     const pincode = /^\d{6}$/.test(clean(rawEvent.pincode, 6))
       ? clean(rawEvent.pincode, 6)
       : '';
@@ -724,9 +740,6 @@ function indiaPostResult(rows: readonly JsonObject[], { destination, service, sy
       rawEvent.remarks,
     );
     parsed.push({
-      // Office plus pincode is an operational location. Recipient identity,
-      // contact numbers and address blocks travel on the row and are
-      // deliberately never retained.
       event: {
         ...(time ? { time: time.iso } : { local_time: local!.local }),
         location: airport ? `${airport.name} (${airportCode}), ${airport.country}`
@@ -736,6 +749,7 @@ function indiaPostResult(rows: readonly JsonObject[], { destination, service, sy
         ...(providerCode ? { provider_code: providerCode } : {}),
         ...(point ? { point } : {}),
       },
+      signer: classified.stage === 'delivered' ? remarkSigner(note) : '',
       classified,
       timestamp: time?.timestamp ?? local!.timestamp,
       index,
@@ -758,6 +772,7 @@ function indiaPostResult(rows: readonly JsonObject[], { destination, service, sy
   const classified = latest.classified.status === 'unknown'
     ? { status: 'in_transit' as const, stage: 'in_transit' }
     : latest.classified;
+  const signer = parsed.find((item) => item.signer)?.signer;
   return {
     status: classified.status,
     current_stage: classified.stage,
@@ -767,6 +782,7 @@ function indiaPostResult(rows: readonly JsonObject[], { destination, service, sy
     expected_delivery: null,
     timezone: INDIA_ZONE,
     ...(service ? { service_name: service } : {}),
+    ...(signer && classified.stage === 'delivered' ? { signed_by: signer } : {}),
     // When MySpeedPost last asked India Post; an old value means stale history.
     ...(syncedAt ? { source_synced_at: syncedAt.iso } : {}),
     // Only the country: a S10 item goes on to that country's post, which the

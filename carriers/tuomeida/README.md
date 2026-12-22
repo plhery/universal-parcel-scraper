@@ -23,7 +23,7 @@ CAPTCHA or browser is needed.
   (`SHIPMENT`), export clearance, the flight and import clearance, in English. [status.ts](status.ts)
   maps the warehouse rows and USPS's `No Such Number`; the rest go through the shared rules.
 - Rows keep their wall clocks: the forwarder writes rows from China and the United States alike,
-  and USPS's come on the facility's clock. Places drop ZIP codes.
+  and USPS's come on the facility's clock.
 - A row the platform scripts ahead of its clock (`CO_C_CR`) is named as written ahead.
 - The record's product name is the service name. Records name no channel or transfer number, so
   no USPS number is handed over. The tracker also finds a parcel by the shipper's reference, and

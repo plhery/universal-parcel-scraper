@@ -44,6 +44,8 @@ const EVENTS = new Map(Object.entries(PHLPOST_EVENTS).map(([wording, stage]) => 
 // Both systems give the reason after the event: "Unsuccessful delivery - REASON: Unclaimed",
 // "Unsuccessful delivery (REASON: Addressee not available)".
 const UNSUCCESSFUL = /^unsuccessful delivery\b/;
+// A delivery names who took the item: "Item delivered - Received by … (Relative)", "Item delivered (RECEIVED BY …)".
+const RECEIVED = /^(item delivered)\s*(?:-|\()\s*received by\b.*$/;
 // Customs' release with its decision in brackets, the item let in with nothing to pay: "Returned from Customs (CUSTOMS
 // STATUS: Import authorized, no taxes or duties to be paid, Amount: PhP0.00 )".
 const RELEASED_DUTY_FREE = /^(returned from customs) \(customs status: import authori[sz]ed, no taxes or duties to be paid\b[^()]*\)$/;
@@ -51,7 +53,7 @@ const RELEASED_DUTY_FREE = /^(returned from customs) \(customs status: import au
 /** The stage the map gives a scan's wording, if it knows it. */
 export function phlpostEventStage(wording: string): Stage | undefined {
   const key = normalizeStatusWording(wording);
-  return EVENTS.get(key.replace(RELEASED_DUTY_FREE, '$1')) ?? (UNSUCCESSFUL.test(key) ? 'failed_attempt' : undefined);
+  return EVENTS.get(key.replace(RELEASED_DUTY_FREE, '$1').replace(RECEIVED, '$1')) ?? (UNSUCCESSFUL.test(key) ? 'failed_attempt' : undefined);
 }
 
 /**

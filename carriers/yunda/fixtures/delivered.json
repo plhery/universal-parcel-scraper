@@ -20,7 +20,7 @@
             "status": "已揽件",
             "label": 0,
             "kdydhjc": 1,
-            "trackRecord": "【示例市】Private synthetic courier 13000000000, recipient Private synthetic recipient, address Synthetic address"
+            "trackRecord": "【示例市】Synthetic courier 13000000001, recipient Synthetic recipient, address Synthetic address"
           },
           {
             "mailNo": "0000000000001",
@@ -28,7 +28,7 @@
             "status": "运输中",
             "label": 0,
             "kdydhjc": 1,
-            "trackRecord": "【示例市】Private synthetic courier 13000000000, recipient Private synthetic recipient, address Synthetic address"
+            "trackRecord": "【示例市】Synthetic courier 13000000001, recipient Synthetic recipient, address Synthetic address"
           },
           {
             "mailNo": "0000000000001",
@@ -36,7 +36,7 @@
             "status": "派送中",
             "label": 0,
             "kdydhjc": 1,
-            "trackRecord": "【示例市】Private synthetic courier 13000000000, recipient Private synthetic recipient, address Synthetic address"
+            "trackRecord": "【示例市】Synthetic courier 13000000001, recipient Synthetic recipient, address Synthetic address"
           },
           {
             "mailNo": "0000000000001",
@@ -44,7 +44,7 @@
             "status": "待取件",
             "label": 0,
             "kdydhjc": 1,
-            "trackRecord": "【示例市】Private synthetic courier 13000000000, recipient Private synthetic recipient, address Synthetic address"
+            "trackRecord": "【示例市】Synthetic courier 13000000001, recipient Synthetic recipient, address Synthetic address"
           },
           {
             "mailNo": "0000000000001",
@@ -52,7 +52,7 @@
             "status": "已签收",
             "label": 0,
             "kdydhjc": 1,
-            "trackRecord": "【示例市】Private synthetic courier 13000000000, recipient Private synthetic recipient, address Synthetic address"
+            "trackRecord": "【示例市】Synthetic courier 13000000001, recipient Synthetic recipient, address Synthetic address"
           }
         ],
         "gj": [],

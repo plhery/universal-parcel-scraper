@@ -32,6 +32,16 @@ const PERSONAL_ZH = /(?:业务员|快递员|派件员|扫描员|取件员|签收
 const CONTACT = /@[\w.]+|\+?\d[\d\s-]{5,}\d/g;
 // Who signed for a delivered parcel, as its Chinese line names them in brackets.
 const SIGNER = /签收人(?:是)?[:：]?\s*[[【]([^\]】]{1,60})[\]】]/;
+// The station or locker that took a parcel in: "快件已被[…]代收".
+const HELD_BY = /已被[[【]([^\]】]{1,100})[\]】]代收/;
+// The courier a Chinese line sends out with a parcel, and their phone.
+const COURIER = /(?:快递员|派件员|派送员)(?:是)?\s*[[【]([^\]】]{1,40})[\]】]/;
+const COURIER_PHONE = /电话\s*[[【](\+?\d[\d\s-]{5,20}\d)[\]】]/;
+// A bag's number and a member of staff given by a number alone, which say nothing of the parcel.
+const NUMBERS = /[\s,，;；]*(?:and\s+)?the\s+(?:package number|scanner|dispatcher|picker|courier|operator)\s+is\s*[[【][\d\s]*[\]】]|[\s,，]*Bulk packaging bag No\.(?:\s+is)?\s*[[【][^\]】]*[\]】]|[\s,，]*(?:扫描员|取件员|派件员|操作员|包袋号)(?:是)?\s*[[【][\d\s]*[\]】]/gi;
+// The bracket a line opens with, its place, and the thanks a Chinese line ends on.
+const LEAD = /^\s*[[【][^\]】]*[\]】]\s*/;
+const THANKS = /[，,。]?\s*感谢使用[\s\S]*$/;
 // Bracketed words that are not a place.
 const NOT_PLACE = /已签收|已揽件|已揽收|操作员|海外|\d{4}|@/;
 
@@ -52,21 +62,35 @@ function text(row: Record<string, unknown>, key: string, maxLength = 500): strin
 
 /** Bracketed words as plain words, and no space before punctuation. */
 function unwrap(value: string): string {
-  return clean(value.replace(BRACKET, ' $1 ').replace(CONTACT, ' ')).replace(/\s+([,.，。:：])/g, '$1').replace(/[\s,，;；:：]+$/, '');
+  return clean(value.replace(BRACKET, ' $1 ')).replace(/\s+([,.，。:：])/g, '$1').replace(/[\s,，;；:：]+$/, '');
 }
 
 /**
- * The scan's own sentence without the people in it. The English line is
- * read first; a line that opens with its place in brackets loses it, since
- * the place is kept apart.
+ * The scan's own sentence without the people in it, which stages it. The
+ * English line is read first; a line that opens with its place in brackets
+ * loses it, since the place is kept apart.
+ */
+function stepOf(code: string, english: string, chinese: string): string {
+  const own = WORDING.get(code);
+  if (own) return own;
+  const fromEnglish = unwrap(english.replace(PERSONAL_EN, '').replace(LEAD, '').replace(CONTACT, ' '));
+  if (fromEnglish) return fromEnglish;
+  // Every bracket goes: those no role word introduces still name collection points and operators.
+  return unwrap(chinese.replace(PERSONAL_ZH, '').replace(BRACKET, '').replace(CONTACT, ' '));
+}
+
+/**
+ * The scan's sentence as a reader sees it, with the people and phones it
+ * names. A round whose English line names no courier gives the one of its
+ * Chinese line in brackets.
  */
 function descriptionOf(code: string, english: string, chinese: string): string {
   const own = WORDING.get(code);
   if (own) return own;
-  const fromEnglish = unwrap(english.replace(PERSONAL_EN, '').replace(/^\s*[[【][^\]】]*[\]】]\s*/, ''));
-  if (fromEnglish) return fromEnglish;
-  // Every bracket goes: those no role word introduces still name collection points and operators.
-  return unwrap(chinese.replace(PERSONAL_ZH, '').replace(BRACKET, ''));
+  const fromEnglish = unwrap(english.replace(NUMBERS, '').replace(LEAD, ''));
+  if (!fromEnglish) return unwrap(chinese.replace(NUMBERS, '').replace(LEAD, '').replace(THANKS, ''));
+  const courier = code !== '4' || PERSONAL_EN.test(english) ? [] : [COURIER, COURIER_PHONE].flatMap((pattern) => clean(pattern.exec(chinese)?.[1], 60) || []);
+  return courier.length ? `${fromEnglish.replace(/\.$/, '')} (${courier.join(', ')})` : fromEnglish;
 }
 
 /**
@@ -98,11 +122,12 @@ function projectRow(row: unknown, number: string): CarrierEvent | null {
   if (own && normalizeTrackingNumber(own) !== number) throw new IndeterminateError(PROVIDER, 'ZTO International returned a scan of another waybill');
   const chinese = text(row, 'message', 1000);
   const code = text(row, 'status', 16);
-  const description = descriptionOf(code, text(row, 'messageEng', 1000), chinese).slice(0, 300);
+  const english = text(row, 'messageEng', 1000);
+  const description = descriptionOf(code, english, chinese).slice(0, 300);
   if (!description) return null;
   const local_time = localTimeOf(row);
   const location = placeOf(chinese);
-  const staged = ztoInternationalStage(code, description);
+  const staged = ztoInternationalStage(code, stepOf(code, english, chinese).slice(0, 300));
   return {
     time: homeClock(local_time).toISO({ suppressMilliseconds: true })!,
     local_time,
@@ -151,14 +176,17 @@ export function parseZtoInternational(payload: unknown, raw: string): CarrierRes
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   let signer = '';
+  let point = '';
   for (const row of rows) {
     const event = projectRow(row, number);
     const key = event && JSON.stringify([event.local_time, event.provider_code, event.description, event.location]);
     if (!event || seen.has(key!)) continue;
     seen.add(key!);
     events.push(event);
-    // The newest delivery that names who signed for it.
-    if (!signer && event.stage === 'delivered' && isRecord(row)) signer = clean(SIGNER.exec(clean(row.message, 1000))?.[1], 60);
+    // The newest delivery that names who signed for it, and the newest station that took the parcel in.
+    const chinese = isRecord(row) ? clean(row.message, 1000) : '';
+    if (event.stage === 'delivered') signer ||= clean(SIGNER.exec(chinese)?.[1], 60);
+    point ||= clean(HELD_BY.exec(chinese)?.[1], 100);
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, 'ZTO International has no scans for the waybill yet', { reason: 'listed' });
 
@@ -173,6 +201,7 @@ export function parseZtoInternational(payload: unknown, raw: string): CarrierRes
     last_update_local: newest.local_time!,
     expected_delivery: null,
     ...(stage === 'delivered' && signer ? { signed_by: signer } : {}),
+    ...((stage === 'delivered' || stage === 'ready_for_pickup') && point ? { pickup_point: point } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

@@ -63,15 +63,15 @@
       "provider_code",
       "eta",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "origin",
       "destination",
       "parcel_count",
       "coordinates",
-      "recipient_address",
-      "signatory",
       "proof_of_delivery"
     ],
     "unavailable": [

@@ -54,10 +54,10 @@
       "provider_code",
       "delivered_at",
       "service_name",
-      "eta"
+      "eta",
+      "delivery_detail"
     ],
     "discarded": [
-      "delivery_detail",
       "proof_images",
       "personal_references",
       "recipient_verification",

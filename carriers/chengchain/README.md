@@ -34,8 +34,8 @@ The webservice needs no slider, session, cookie or account, and answers plain HT
   delivery round.
 - `channel_hawbcode` is kept as the delivering network's number once the line gives one, without
   naming the network.
-- The merchant's reference, whoever signed and the proof of delivery are never read; places lose
-  their postcodes.
+- Who signed is `signed_by` once the parcel is delivered, and places keep their postcodes. The
+  merchant's reference and the proof of delivery are never read.
 
 ## Limitations
 

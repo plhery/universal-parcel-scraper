@@ -15,13 +15,18 @@ describe('Dragonfly Netherlands response', () => {
   it('reads a delivered history by its status codes', () => {
     const result = parseDragonflyNl(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Hooray! Your package is here', delivered_at: '2026-11-03T14:29:53.027Z' });
+      last_status_text: 'Hooray! Your package is here (It was handed directly to you or someone in your household)', delivered_at: '2026-11-03T14:29:53.027Z' });
+    expect(result.events?.[0]).toMatchObject({ description: result.last_status_text,
+      original_description: 'Great news! Your parcel has been delivered today. It was handed directly to you or someone in your household. Happy unboxing!' });
     expect(result.events?.map(event => [event.provider_code, event.stage])).toEqual([
       ['601', 'delivered'], ['300', 'out_for_delivery'], ['105', 'accepted'], ['0', 'registered']]);
     expect(result.events?.every(event => event.stage_source === 'carrier_map' && event.time)).toBe(true);
     // The page names no client and the service no recipient; a delivered parcel shows no estimate.
     expect(result).not.toHaveProperty('sender_name');
     expect(result).not.toHaveProperty('receiver_name');
+    // Its scans' places are empty.
+    expect(result.events?.some(event => event.location)).toBe(false);
+    expect(result).not.toHaveProperty('receiver_address');
     expect(result).not.toHaveProperty('expected_delivery');
   });
 
@@ -36,6 +41,9 @@ describe('Dragonfly Netherlands response', () => {
     const result = parseDragonflyNl(fixture('archived-back-to-depot'), ARCHIVED);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'We’ll try again soon!' });
     expect(result.events?.map(event => event.stage)).toEqual(['failed_attempt', 'out_for_delivery', 'in_transit', 'accepted', 'registered']);
+    expect(result.events?.map(event => event.location)).toEqual(['Waddinxveen, ZH', 'Maassluis, ZH', 'Waddinxveen, ZH', 'Waddinxveen, ZH', undefined]);
+    // The town of the round is the recipient's, the others the depot's.
+    expect(result.receiver_address).toBe('Maassluis, ZH');
   });
 
   it('reads the hour window the page shows once a driver has the parcel', () => {

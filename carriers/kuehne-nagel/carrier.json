@@ -74,15 +74,15 @@
       "destination_country",
       "tracking_alias",
       "offset_timestamps",
-      "recipient_address"
+      "recipient_address",
+      "event_details"
     ],
     "discarded": [
       "eta",
       "volume",
       "sender_town",
       "destination",
-      "office_addresses",
-      "event_details"
+      "office_addresses"
     ],
     "unavailable": [
       "proof_of_delivery",

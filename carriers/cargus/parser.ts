@@ -66,10 +66,16 @@ function scanOf(row: unknown, index: number): Scan {
   };
 }
 
+/** Who signed for the parcel: "Name; PIN:0000", without the delivery PIN. */
+function signerOf(value: unknown): string {
+  const name = typeof value === 'string' ? clean(clean(value, 200).replace(/\s*;?\s*\bPIN\b\s*:?.*$/i, ''), 120) : '';
+  return /\p{L}/u.test(name) ? name : '';
+}
+
 /**
- * One parcel from the app service's ShortTrace reply. The reply also names
- * who signed for the parcel with a delivery PIN, a sender's reference, piece
- * counts and colours; none of them is read.
+ * One parcel from the app service's ShortTrace reply. The reply also holds
+ * the delivery PIN, a sender's reference, piece counts and colours; none of
+ * them is read.
  */
 export function parseCargus(payload: unknown, raw: string): CarrierResult {
   const number = normalizeCargusNumber(raw);
@@ -101,8 +107,10 @@ export function parseCargus(payload: unknown, raw: string): CarrierResult {
       last_status_text: summary, last_update: null, summary_only: true, expected_delivery: null, events: [] };
   }
   const { stage } = newest;
+  // On a return the sender signs, so only a delivery names who took the parcel.
+  const signer = stage?.stage === 'delivered' ? signerOf(payload.confirmedBy) : '';
   return { status: stage ? languageStageStatus(stage.stage) : 'unknown',
     ...(stage ? { current_stage: stage.stage, current_stage_source: stage.source } : {}),
     last_status_text: newest.event.description!, last_update: newest.event.time!,
-    expected_delivery: null, events: scans.slice(0, 100).map(({ event }) => event) };
+    ...(signer ? { signed_by: signer } : {}), expected_delivery: null, events: scans.slice(0, 100).map(({ event }) => event) };
 }

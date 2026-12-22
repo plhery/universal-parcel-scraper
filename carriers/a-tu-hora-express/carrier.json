@@ -77,15 +77,15 @@
       "history",
       "provider_code",
       "eta",
-      "weight"
+      "weight",
+      "recipient_name",
+      "destination"
     ],
     "discarded": [
       "progress_rail",
       "departure_date",
       "customer_reference",
       "sender_name",
-      "recipient_name",
-      "destination",
       "parcel_count",
       "volume",
       "remarks",

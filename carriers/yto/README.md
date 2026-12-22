@@ -25,8 +25,11 @@ so it is read first.
 Domestic scan clocks use China time. Invalid dates remain unresolved. Return dispatch
 keeps subsequent movement, collection and signature scans on the return to the sender.
 Return transit remains active; only a completed sender signature is terminal.
-Short operation labels and depot names are retained; expanded descriptions containing
-courier contacts, recipient details and collection addresses are excluded.
+A scan shows its short operation label and depot. The website's expanded description is kept
+whole beside it, without YTO's hotline, as `original_description`; it names the courier who
+collected or delivers the parcel with their phone, who signed (`signed_by`) and the station or
+locker where the parcel waits (`pickup_point`). A round's label is followed by its courier:
+"Out for delivery (<name>, <phone>)".
 The feed can send a scan with its code and description but no label or depot. Such a scan
 takes the label the website gives its code, and an arrival or departure takes the first
 place its description names unless that bracket gives a contact. City information (`123`),
@@ -42,15 +45,13 @@ An overseas centre's scan on a YTO Global waybill has a code of words, such as `
 `SIGN_01`, its delivery, no label, and a description that names the centre before the label
 ("<centre>,已收入"). The
 scan takes that label and the centre as its place. A code of words the adapter does not
-know keeps no stage; without that form, its description's clauses before a contact are its
-label. Its clock is China time: Cainiao's copy of the same scan, with its stated offset,
+know keeps no stage; without that form, its description's clauses before a contact, or the
+whole of one that opens with a contact, are its label. Its clock is China time: Cainiao's copy of the same scan, with its stated offset,
 gives the same instant to the second.
 
 Relayed Chinese labels and their ParcelsApp translations use the same vocabulary as
 direct scans. ParcelsApp's UTC-labelled China clocks are read in the catalog timezone.
-17TRACK relays the expanded description instead; its copy keeps the clauses before the
-first that names the courier, a phone or YTO's hotline, without a bracket that gives one,
-and a row that opens with a contact is left out.
+17TRACK relays the expanded description instead; its copy is read without YTO's hotline.
 
 ## Limitations
 

@@ -26,7 +26,6 @@ const WEIGHT = /^(\d{1,6}(?:\.\d{1,3})?) KG$/;
 // The delivery scan goes on with who signed for the parcel.
 const SIGNER = /\s*,?\s*\bSigned by\b[\s\S]*$/i;
 const SIGNED_BY = /\bSigned by\b\s*:?\s*([^,;]+)/i;
-const PHONE = /(?<!\d)\+?\d(?:[\s().-]{0,2}\d){7,}(?!\d)/g;
 export const SMSA_MAX_SCANS = 300;
 
 /** An SMSA airway bill: twelve digits; anything else is not one it issues. */
@@ -36,9 +35,9 @@ export function normalizeSmsaNumber(raw: string): string {
   return number;
 }
 
-/** A scan's wording without a phone number; the delivery scan keeps its signer. */
+/** A scan's wording as SMSA writes it, with the delivery scan's signer. */
 export function smsaWording(text: string): string {
-  return clean(clean(text, 300).replace(PHONE, ''), 200).replace(/[\s,;:-]+$/, '');
+  return clean(text, 300).replace(/[\s,;:-]+$/, '');
 }
 
 /** A scan's stage, read from its wording without the signer after a delivery. */

@@ -149,7 +149,7 @@ describe('Straightship HTTP adapter', () => {
     expect(policy.matches!(incoming, { ...incoming, location: 'Testville, NB' })).toBe(false);
   });
 
-  it('skips a row without wording, a repeated row, and a city with a digit; leaves unknown wording unstaged', () => {
+  it('skips a row without wording and a repeated row, keeps a City that is an address; leaves unknown wording unstaged', () => {
     const result = parseStraightship(withRows(row('2026-10-16 10:00:00', 'Synthetic note', 'Sampleton')
       + row('2026-10-16 09:00:00', 'Package will be delivered before 9:00pm', '1 Sample St')
       + row('2026-10-16 09:00:00', 'Package will be delivered before 9:00pm', '1 Sample St')
@@ -157,7 +157,7 @@ describe('Straightship HTTP adapter', () => {
     expect(result).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Synthetic note', last_update: '2026-10-16T10:00:00Z' });
     expect(result.events).toEqual([
       { time: '2026-10-16T10:00:00Z', description: 'Synthetic note', location: 'Sampleton' },
-      { time: '2026-10-16T09:00:00Z', description: 'Package will be delivered before 9:00pm', stage: 'out_for_delivery', stage_source: 'carrier_map' },
+      { time: '2026-10-16T09:00:00Z', description: 'Package will be delivered before 9:00pm', location: '1 Sample St', stage: 'out_for_delivery', stage_source: 'carrier_map' },
     ]);
     // A bracket that names no town and province stays in the wording.
     expect(parseStraightship(withRows(row('2026-10-16 10:00:00', 'Delivered (Left at door)')), IN_TRANSIT, NOW).events)

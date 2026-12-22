@@ -49,11 +49,10 @@
       "location",
       "estimated_delivery",
       "destination",
-      "weight"
-    ],
-    "discarded": [
+      "weight",
       "recipient"
     ],
+    "discarded": [],
     "unavailable": []
   },
   "links": [

@@ -24,8 +24,8 @@ const CODE = /^[A-Z0-9_]{1,16}$/;
 const MAX_ROWS = 1000;
 const MAX_EVENTS = 100;
 // Scans at SPX's warehouses, forwarders, ports, hubs and sorting centres, on
-// the way out and back. Pickups, deliveries and the return to the seller
-// name the seller's or the recipient's town, which is not kept.
+// the way out and back, whose coordinates are the facility's. Those of a pickup,
+// a delivery or the return to the seller are a person's, and are not read.
 const FACILITY = /^F(?:[2-5]\d\d|67\d|680)$/;
 // Wordings that name the centre, origin or port of their scan after a colon:
 // "Seu pedido saiu do centro logístico: Cidade Exemplo - SP", and the arrival
@@ -41,12 +41,13 @@ const PLACED = [
 const AT_AGENCY = 'F601';
 
 // A posting names the town of the point where the seller dropped the parcel off after its
-// wording ("Pedido postado Cidade Exemplo - SP"): the seller's town, which a pickup keeps none of.
-const POSTED = /^(Pedido postado)\s+\S.*\s-\s[A-Z]{2}$/i;
+// wording: "Pedido postado Cidade Exemplo - SP".
+const POSTED = /^(Pedido postado)\s+(\S.*\s-\s[A-Z]{2})$/i;
 
-/** A posting's wording without the town of its drop-off point. */
-export function spxBrPostedText(wording: string): string {
-  return wording.replace(POSTED, '$1');
+/** A posting's wording without the town of its drop-off point, and that town. */
+export function spxBrPostedText(wording: string): { description: string; location: string } {
+  const match = POSTED.exec(wording);
+  return match ? { description: match[1]!, location: match[2]! } : { description: wording, location: '' };
 }
 
 /** A number for SPX Brazil's tracker; anything else is not one it issues. */
@@ -146,18 +147,20 @@ function projectRow(row: Record<string, unknown>): Scan | null {
   if (!time) throw new SchemaError(PROVIDER, 'SPX Express Brazil returned an invalid scan time');
   const facility = FACILITY.test(code);
   // The reply's place stands; a place named only in the wording stands in for it.
-  const named = facility || code === AT_AGENCY ? spxBrPlacedText(description) : { description: spxBrPostedText(description), location: '' };
-  const place = facility && isRecord(row.current_location) ? row.current_location : null;
+  const named = facility || code === AT_AGENCY ? spxBrPlacedText(description) : spxBrPostedText(description);
+  const place = code !== AT_AGENCY && isRecord(row.current_location) ? row.current_location : null;
   const location = (place ? clean(text(place, 'location_name'), 120) : '') || clean(named.location, 120);
-  const point = place && location ? eventPoint(place.lat, place.lng) : null;
+  const point = facility && place && location ? eventPoint(place.lat, place.lng) : null;
   const staged = spxBrStage(code, spxBrStageWording(named.description));
-  const delivered = staged?.stage === 'delivered';
+  const lineSigner = staged?.stage === 'delivered' ? spxBrSigner(named.description) : '';
   // The buyer's line adds who received the parcel, which the page's own line leaves out.
-  const signer = delivered ? spxBrSigner(named.description) || spxBrSigner(clean(text(row, 'buyer_description'), 500)) : '';
+  const buyerLine = staged?.stage === 'delivered' && !lineSigner ? clean(text(row, 'buyer_description'), 500) : '';
+  const buyerSigner = spxBrSigner(buyerLine);
   // The page words every failed delivery alike; the reply gives the courier's reason in its own field.
   const worded = staged?.stage === 'failed_attempt' ? withReason(named.description, clean(text(row, 'reason_desc'), 120)) : named.description;
-  return { signer, event: {
+  return { signer: lineSigner || buyerSigner, event: {
     time, ...(location ? { location } : {}), ...(point ? { point } : {}), description: worded,
+    ...(buyerSigner ? { original_description: buyerLine } : {}),
     ...(code ? { provider_code: code } : {}),
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   } };
@@ -279,9 +282,8 @@ const FLEET_NO_HISTORY = -1217;
 const FLEET_STATUS = /^[A-Za-z0-9_]{1,64}$/;
 // The hub a fleet line opens with: "[LM Hub_RJ_Exemplo] Seu pacote foi recebido pelo centro de distribuição".
 const HUB = /^\[((?:FM|LM) ?Hub_[^\]]{1,100}|SoC_[^\]]{1,100})\]\s*/i;
-// A drop-off point's line opens with the point's name, often its keeper's: "[Nome] Seu pacote foi recebido pelo ponto de coleta".
 // A partner carrier's delivery opens with the partner's code: "[00000] Pacote foi entregue a".
-const OPENING_NAME = /^\[[^\]]{1,200}\]\s*/;
+const PARTNER_CODE = /^\[[^\]]{1,200}\]\s*/;
 // A line haul's transfer and trip, in English in every language: "[TO…] unloading at [SoC_SP_Exemplo] via Linehaul Trip [LT…]".
 const LINE_HAUL = /^\[[^\]]{1,64}\]\s*(unload(?:ing|ed)) at \[([^\]]{1,100})\]\s*via linehaul trip\s*\[[^\]]{1,64}\]$/i;
 // A line haul leaving for a hub: "Pacote [TO…] está sendo transportado para [SoC_SP_Exemplo]".
@@ -343,7 +345,7 @@ function projectFleetRow(row: Record<string, unknown>): Scan {
   // Hubs read as places, in the wording as in the place.
   const description = spxBrHubWording(haul ? haul[1]!.charAt(0).toUpperCase() + haul[1]!.slice(1).toLowerCase()
     : hub ? line.slice(hub[0].length)
-      : /^(?:DOP|3PL)_/i.test(code) ? line.replace(OPENING_NAME, '')
+      : /^3PL_/i.test(code) ? line.replace(PARTNER_CODE, '')
         : /_LHTransporting$/i.test(code) ? line.replace(TRANSFER_ID, '$1 ').replace(NEXT_HUB, '$1') : line);
   if (!description) throw new SchemaError(PROVIDER, 'SPX Express Brazil returned a scan without wording');
   const location = spxBrHubPlace(haul ? clean(haul[2], 120) : hub && /_Received$/i.test(code) ? clean(hub[1], 120) : '');
@@ -365,7 +367,7 @@ function projectFleetRow(row: Record<string, unknown>): Scan {
  * lookup does not hold the number. The feed names no missing parcel: an unknown number
  * fails like any other lookup, so only a reply naming the number asked counts. Shopee's
  * gateway answers a refused request with an action instead of a reply, and a checksum it
- * rejects with empty data. The recipient and phone fields are not read.
+ * rejects with empty data. The recipient's phone is not read.
  */
 export function parseSpxBrFleet(payload: unknown, raw: string): CarrierResult {
   const number = normalizeSpxBrNumber(raw);

@@ -38,8 +38,11 @@ recipient's postcode through the lookup behind its tracking page.
   and comes back as a summary. A rail at its last step settles a delivery the scans have not
   reached.
 - Clocks are wall clocks without a zone, read in Germany's time.
-- Each scan's free text, the weight, the sender's and recipient's towns and postcodes in the
-  header and the partners' contact details are never read.
+- The free text of a delivery, a failed attempt, an exception or an appointment follows the
+  page's sentence in brackets: it can name who took the shipment. Other scans' free text is the
+  depots' own and is not read.
+- The header's delivering end gives the recipient's postcode and town (`receiver_address`) and
+  country. The weight, the sender's town and the partners' contact details are not read.
 
 ## Numbers
 
@@ -56,7 +59,8 @@ opens one parcel from the number alone. Only the number is read from such links.
 ## Limitations
 
 - Nothing can be looked up without the postcode, and a wrong postcode reads as not found.
-- No delivery estimate, signatory or proof of delivery.
+- No delivery estimate or proof of delivery. Who took the shipment is only in the delivery scan's
+  free text.
 
 ## Testing
 

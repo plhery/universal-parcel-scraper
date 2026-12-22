@@ -15,7 +15,8 @@ describe('Blue Dart direct tracking', () => {
     const result = parseBlueDart(html, NUMBER);
     expect(result).toMatchObject({ status: 'delivered', delivered_at: '2026-01-03T14:00:00+05:30', timezone: 'Asia/Kolkata' });
     expect(result.events?.map(e => e.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit']);
-    expect(JSON.stringify(result)).not.toMatch(/Private Recipient|private-reference|no information/);
+    expect(result.signed_by).toBe('Private Recipient');
+    expect(JSON.stringify(result)).not.toMatch(/private-reference|no information/);
     expect(JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities).toEqual(['history']);
   });
   it('maps a pickup run, the pickup and a shipment back with its shipper', () => {

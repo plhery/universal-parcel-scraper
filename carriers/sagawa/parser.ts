@@ -8,8 +8,6 @@ import { sagawaState } from './status.js';
 export const PROVIDER = 'Sagawa Express';
 /** The widget's answer for a waybill it has no data for: unknown, not registered yet or past the inquiry period. */
 const NO_DATA = 'E015020';
-// The state sentence is generic. One that names a phone number keeps only its label.
-const PHONE = /[0-9０-９][0-9０-９()（）‐－ー-]{7,}[0-9０-９]|TEL|ＴＥＬ|電話/i;
 
 /** The waybill as the official app sends it: 10 or 12 digits, hyphens removed. */
 export function normalizeSagawaNumber(raw: string): string {
@@ -33,12 +31,9 @@ export function parseSagawaWidget(payload: unknown, raw: string): CarrierResult 
   if (typeof code !== 'string' || !/^\d{4}$/.test(code) || typeof message !== 'string' || message.length > 1_000 || !clean(message)) {
     throw new SchemaError(PROVIDER, 'Sagawa Express returned an invalid state');
   }
-  const text = clean(message, 300);
-  const label = /^【[^【】]{1,40}】/.exec(text)?.[0];
-  const shown = PHONE.test(message) ? label ?? null : text;
   const mapped = sagawaState(code);
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage, current_stage_source: 'carrier_map' } : {}),
-    provider_code: code, last_status_text: shown, last_update: null, expected_delivery: null,
+    provider_code: code, last_status_text: clean(message, 300), last_update: null, expected_delivery: null,
     timezone: 'Asia/Tokyo', summary_only: true, events: [] };
 }
 

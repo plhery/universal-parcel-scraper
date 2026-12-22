@@ -115,15 +115,27 @@ const SCAN_STAGES: readonly [RegExp, Stage][] = [
   [/^(?:Shipment collected from DHL (?:Parcelstation|POP|Point|BOX)\b|Przesyłka została odebrana z (?:Punktu|Automatu) DHL (?:POP|BOX)\b).{0,120}$/i, 'delivered'],
 ];
 
+// The sentence after a delivery that names who took the parcel.
+const RECEIVED_BY = /\s*(?:The (?:shipment|parcel) (?:was )?received by|Przesyłka odebrana przez)\b\s*([\s\S]*)$/i;
+
+/** One scan's words without the sentence that names who took the parcel, and that name. */
+export function dhlPolandReceiver(description: string): { words: string; signer: string } {
+  const named = RECEIVED_BY.exec(description);
+  if (!named) return { words: description, signer: '' };
+  return { words: description.slice(0, named.index).trim(), signer: named[1]!.replace(/[\s.:]+$/, '').replace(/^[\s.:]+/, '') };
+}
+
 /** Which of the map's scans a wording is, in English or Polish: one number for a scan in either language. */
 export function dhlPolandScanKind(description: string): number | undefined {
-  const index = SCAN_STAGES.findIndex(([pattern]) => pattern.test(description));
+  const { words } = dhlPolandReceiver(description);
+  const index = SCAN_STAGES.findIndex(([pattern]) => pattern.test(words));
   return index < 0 ? undefined : index;
 }
 
-/** The stage of one history scan's wording, once the recipient's acknowledgement is cut off. */
+/** The stage of one history scan's wording. Who took the parcel does not change it. */
 export function dhlPolandScanStage(description: string): Stage | undefined {
-  return SCAN_STAGES.find(([pattern]) => pattern.test(description))?.[1];
+  const kind = dhlPolandScanKind(description);
+  return kind === undefined ? undefined : SCAN_STAGES[kind]![1];
 }
 
 /**

@@ -52,13 +52,13 @@ describe('FIRST LINE HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('dates the Chinese leg on Beijing’s clock, keeps the destination’s wall clocks and places without postcodes, in the tracker’s order, each once', () => {
+  it('dates the Chinese leg on Beijing’s clock, keeps the destination’s wall clocks and postcodes, in the tracker’s order, each once', () => {
     const result = parseFirstLine(text('delivered.txt'), DELIVERED, READ_AT);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered, Parcel Locker',
       last_update: null, last_update_local: '2026-03-17T15:30:00', expected_delivery: null });
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.location, event.description, event.stage, event.stage_source])).toEqual([
-      ['2026-03-17T15:30:00', 'SAMPLE TOWN FL', 'Delivered, Parcel Locker', 'delivered', 'carrier_map'],
-      ['2026-03-17T06:10:00', 'SAMPLE TOWN FL', 'Out for Delivery, Expected Delivery by 9:00pm', 'out_for_delivery', 'wording:language'],
+      ['2026-03-17T15:30:00', 'SAMPLE TOWN FL, 00001', 'Delivered, Parcel Locker', 'delivered', 'carrier_map'],
+      ['2026-03-17T06:10:00', 'SAMPLE TOWN FL, 00001', 'Out for Delivery, Expected Delivery by 9:00pm', 'out_for_delivery', 'wording:language'],
       ['2026-03-15T21:04:00', 'EXAMPLE CITY FL DISTRIBUTION CENTER', 'Arrived at USPS Regional Facility', 'in_transit', 'wording:language'],
       ['2026-03-14T13:35:00', undefined, 'In Transit, Arriving Late', 'in_transit', 'wording:language'],
       ['2026-03-12T12:00:14', 'New York NY USA', 'Released from customs: customs cleared.', 'in_transit', 'wording:language'],
@@ -68,21 +68,21 @@ describe('FIRST LINE HTTP adapter', () => {
       ['2026-03-09T16:15:29+08:00', 'SHENZHEN', 'Packaged', 'in_transit', 'carrier_map'],
       ['2026-03-09T13:08:38+08:00', 'SHENZHEN', 'Shipment arrived', 'accepted', 'carrier_map'],
       ['2026-03-09T04:24:59', undefined, 'Parcel information received', 'registered', 'carrier_map'],
-      ['2026-03-09T01:30:00', 'SAMPLE HUB GA', 'Shipping Label Created, USPS Awaiting Item', 'registered', 'wording:language'],
+      ['2026-03-09T01:30:00', 'SAMPLE HUB GA, 00002', 'Shipping Label Created, USPS Awaiting Item', 'registered', 'wording:language'],
     ]);
     // The United States' clocks, and a row with no place that is not the shipper's order data, are not given an offset.
     expect(result.events!.filter((event) => event.local_time).map((event) => event.location ?? null))
-      .toEqual(['SAMPLE TOWN FL', 'SAMPLE TOWN FL', 'EXAMPLE CITY FL DISTRIBUTION CENTER', null, 'New York NY USA', 'New York NY USA', null, 'SAMPLE HUB GA']);
-    expect(JSON.stringify(result)).not.toMatch(/0000[12]|&nbsp;/);
+      .toEqual(['SAMPLE TOWN FL, 00001', 'SAMPLE TOWN FL, 00001', 'EXAMPLE CITY FL DISTRIBUTION CENTER', null, 'New York NY USA', 'New York NY USA', null, 'SAMPLE HUB GA, 00002']);
+    expect(JSON.stringify(result)).not.toMatch(/&nbsp;/);
   });
 
-  it('names a US partner’s town and state once where the tracker repeats them', () => {
+  it('names a US partner’s town and state once where the tracker repeats them, the postcode as its own part', () => {
     for (const [cell, place] of [
-      ['Sample Park, IL, Sample Park IL 00000', 'Sample Park, IL'], ['Sample Park, IL IL 00000', 'Sample Park, IL'],
+      ['Sample Park, IL, Sample Park IL 00000', 'Sample Park, IL, 00000'], ['Sample Park, IL IL 00000', 'Sample Park, IL, 00000'],
       ['Sample Park, IL, Sample Park IL', 'Sample Park, IL'], ['Sample Park, IL', 'Sample Park, IL'],
       ['Sample Park, IL, Other Town IL', 'Sample Park, IL, Other Town IL'], ['Sample Park, IL, Sample Park WI', 'Sample Park, IL, Sample Park WI'],
-      ['New York NY USA', 'New York NY USA'], ['SAMPLE TOWN FL 00000', 'SAMPLE TOWN FL'],
-      ['SAMPLE TOWN, MI 00000 MI', 'SAMPLE TOWN, MI'], ['SAMPLE TOWN, MI 00000-0000 MI', 'SAMPLE TOWN, MI'],
+      ['New York NY USA', 'New York NY USA'], ['SAMPLE TOWN FL 00000', 'SAMPLE TOWN FL, 00000'], ['SAMPLE TOWN FL, 00000', 'SAMPLE TOWN FL, 00000'],
+      ['SAMPLE TOWN, MI 00000 MI', 'SAMPLE TOWN, MI, 00000'], ['SAMPLE TOWN, MI 00000-0000 MI', 'SAMPLE TOWN, MI, 00000-0000'],
       ['SAMPLE TOWN, MI 00000 WI', 'SAMPLE TOWN, MI 00000 WI'],
     ] as const) expect(firstLinePlace(cell), cell).toBe(place);
     // The row stored with them said twice is taken over by the scan that names them once, and only that row.
@@ -91,6 +91,7 @@ describe('FIRST LINE HTTP adapter', () => {
     expect(policy?.matches?.(scan, { ...scan, location: 'Sample Park, IL IL' })).toBe(true);
     expect(policy?.matches?.(scan, { ...scan, location: 'Sample Park, IL, Sample Park IL' })).toBe(true);
     expect(policy?.matches?.(scan, { ...scan, location: 'Sample Park, IL 00000 IL' })).toBe(true);
+    expect(policy?.matches?.({ ...scan, location: 'Sample Park, IL, 00000' }, { ...scan, location: 'Sample Park, IL IL' })).toBe(true);
     for (const stored of [{ ...scan, location: 'Other Town, IL IL' }, { ...scan, description: 'Departed GOFO Regional Hub', location: 'Sample Park, IL IL' }, scan]) {
       expect(policy?.matches?.(scan, stored), JSON.stringify(stored)).toBe(false);
     }

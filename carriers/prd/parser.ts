@@ -4,7 +4,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
 import { jAndTGermanyCopyClock } from '../j-and-t-de/copies.js';
-import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56Text } from '../yypost/rtb56.js';
+import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56SignedBy, rtb56Text } from '../yypost/rtb56.js';
 import { prdStage } from './status.js';
 
 export const PROVIDER = 'Prime Express';
@@ -29,7 +29,7 @@ export function normalizePrdNumber(raw: string): string {
  * holds an entry per number, with the scans newest first, each a wall clock
  * without an offset, a place and English wording. Only the entry whose
  * `server_hawbcode` is the whole number asked is read. The merchant's order
- * reference, the proof of delivery and whoever signed are never read.
+ * reference and the proof of delivery are never read.
  * `channel_hawbcode` is the delivering network's number.
  */
 export function parsePrd(payload: unknown, raw: string): CarrierResult {
@@ -54,6 +54,7 @@ export function parsePrd(payload: unknown, raw: string): CarrierResult {
     last_update_local: newest.local_time ?? null,
     expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
+    ...rtb56SignedBy(item, events, stage),
     ...(partner ? { delivery_carrier: partner } : {}),
     ...(handedTo ? { delivery_tracking_number: handedTo } : {}),
     events: events.slice(0, MAX_EVENTS),

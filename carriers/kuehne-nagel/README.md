@@ -61,7 +61,7 @@ Each date has its own `offset` field when the scanning system knows the offset, 
 then keeps that offset. Some scans have only a clock, and some notices only a date. Those stay as
 local clocks or dates, because the `offsetDateTime` field beside them always says `+00:00`. Road
 exceptions, such as a failed delivery attempt, sit on their milestone; each becomes its own event
-at the date it was reported.
+at the date it was reported, with its explanation in brackets after the label.
 
 The status codes are the tracker's label keys without their family prefix, and the code alone
 decides the stage. Descriptions come from the tracker's English messages, which also give the
@@ -69,8 +69,8 @@ whole vocabulary in `statuses.json`. A booking can be confirmed or changed after
 and a customs notice can be filed after the delivery. Neither moves a shipment back.
 
 A stop's town comes from the tracker: a station, port or airport by its name, and a shipper's or
-consignee's town as the tracker writes it. A town written with digits is replaced by its
-country, since such text can hold a postcode or a street. The consignee's town, as the last
+consignee's town as the tracker writes it. A postcode beside the town becomes its own part
+("Lyon, 69003, FR"); any other text with digits can be a street and is replaced by the country. The consignee's town, as the last
 stop writes it, becomes `receiver_address`. The destination country, the weight in kilograms and
 the delivery time are read. Agent addresses, the search's own origin and
 destination, volumes, vehicles and remarks are not read.

@@ -54,11 +54,10 @@
       "location",
       "provider_code",
       "destination_country",
-      "delivery_tracking_number"
-    ],
-    "discarded": [
+      "delivery_tracking_number",
       "postcodes"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "weight",

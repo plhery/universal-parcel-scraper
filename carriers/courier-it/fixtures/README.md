@@ -1,6 +1,6 @@
 # Fixtures
 
-Answers of PostNet's tracker for its `cit` provider, Courier IT's network, kept as served.
+Answers of PostNet's tracker for its `cit` provider, Courier IT's network, kept as served but for made-up names.
 
 - `delivered.json`: the events for the review's waybill in `numbers.json`, from its handover to its proof of
   delivery.

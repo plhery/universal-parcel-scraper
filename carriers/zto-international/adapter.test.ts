@@ -61,7 +61,7 @@ describe('ZTO International HTTP adapter', () => {
       ['2026-05-20T16:12:46', '15', 'delivered', 'Delivered', '样例市'],
       // The English line says Delivered; the parcel waits at a station for its pickup code.
       ['2026-05-19T15:07:57', '16', 'ready_for_pickup', 'Received on the recipient\'s behalf', '样例市'],
-      ['2026-05-19T13:46:38', '4', 'out_for_delivery', 'Physical delivery scheduled.', '样例东区'],
+      ['2026-05-19T13:46:38', '4', 'out_for_delivery', 'Physical delivery scheduled (张样例, 13000000003)', '样例东区'],
       ['2026-05-19T13:46:32', '3', 'in_transit', 'Arrival at inward office of exchange.', '样例东区'],
       ['2026-05-19T08:29:17', '2', 'in_transit', 'Departure from inward office of exchange.', '样例中转部'],
       ['2026-05-19T08:29:17', '3', 'in_transit', 'Arrival at inward office of exchange.', '样例中转部'],
@@ -76,9 +76,9 @@ describe('ZTO International HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.time === `${event.local_time}+08:00` && event.time_zone === 'Asia/Shanghai'
       && event.time_zone_basis === 'carrier' && event.stage_source === 'carrier_map')).toBe(true);
-    // The signer is read; couriers, collection points, operators and phones stay out.
-    expect(result.signed_by).toBe('家人');
-    expect(JSON.stringify({ ...result, signed_by: null })).not.toMatch(/样例驿站|张样例|李样例|家人|yangliuser|操作员|130000/);
+    // The signer and the station are read; the warehouses' operators stay out.
+    expect(result).toMatchObject({ signed_by: '家人', pickup_point: '样例驿站0001号店' });
+    expect(JSON.stringify(result)).not.toMatch(/yangliuser|操作员|感谢/);
   });
 
   it('keeps a parcel waiting at customs, without the operator code in a line haul', () => {
@@ -92,19 +92,19 @@ describe('ZTO International HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/ZTO0000|已揽收/);
   });
 
-  it('takes people, handles, phones and bags out of the lines of ZTO’s networks abroad', () => {
+  it('keeps the people and phones in the lines of ZTO’s networks abroad, without bags and staff numbers', () => {
     const result = parseZtoInternational(fixture('outbound'), OUTBOUND);
-    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'The parcel has been scanned' });
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery',
+      last_status_text: 'The parcel has been scanned, the dispatcher is @sample_courier 0000000000, the dispatch phone number 000000000' });
     expect(result.events!.map((event) => [event.provider_code, event.description, event.location ?? null])).toEqual([
-      ['4', 'The parcel has been scanned', '样例省KK'],
-      ['3', 'The parcel has arrived at Sample Province', '样例省KK'],
+      ['4', 'The parcel has been scanned, the dispatcher is @sample_courier 0000000000, the dispatch phone number 000000000', '样例省KK'],
+      ['3', 'The parcel has arrived at Sample Province and the scanner is @sample_scanner 0000000000', '样例省KK'],
       ['2', 'The shipment is loaded at Sample Hub and is being sent to Sample Province', '样例分拨中心PP'],
       ['213', 'Package is clearing customs at the China port', null],
-      ['1', 'Receipt has been scanned', '中通国际样例仓库'],
-      // A line with no English keeps its Chinese, without its people and phone.
-      ['900', '进行处理，订单已生成', '样例仓库'],
+      ['1', 'Receipt has been scanned, the scanner is Sample Name, the picker is Sample Name', '中通国际样例仓库'],
+      // A line with no English keeps its Chinese.
+      ['900', '操作员 赵样例 进行处理，订单已生成，电话13000000005', '样例仓库'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/@|sample_|Sample Name|王样例|赵样例|0000000|130000|电话/);
     // A code the map does not know is staged only by wording the shared rules read.
     expect(result.events!.at(-1)!.stage_source).not.toBe('carrier_map');
   });

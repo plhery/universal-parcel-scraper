@@ -24,7 +24,7 @@ is needed.
   rule claims the number whole.
 - The rows the tracker copies from USPS come to the minute on the facility's clock and keep it as
   a wall clock; the forwarder's own rows come to the second on the platform's Beijing clock. USPS's
-  explanation after an arrow and the places' ZIP codes go. This is Kun Express's reading
+  explanation after an arrow goes. This is Kun Express's reading
   ([kun-express/parser.ts](../kun-express/parser.ts)).
 - The forwarder writes some rows with the country's code ahead of the wording and no place
   (`US,Customs clearance completed`); the code becomes the place.

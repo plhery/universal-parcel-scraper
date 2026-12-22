@@ -27,16 +27,16 @@ the five Southeast Asian order lookups share.
 
 - Each scan's `actual_time` is Unix seconds, so every scan is an exact instant. Indonesia
   spans three zones, so no wall clock is derived.
-- `id` is the page's own language. Its delivery line ends with who took the parcel, which is
-  dropped. Scans without a line keep their English tracking name.
+- `id` is the page's own language. Its delivery line ends with who took the parcel, who signed for
+  it. The reply names the receiver apart. Scans without a line keep their English tracking name.
+  A failed round adds the reply's reason (`reason_desc`) in brackets when its line does not give it.
 - Rows flagged hidden, which the page leaves out, are mostly SPX's bookkeeping and are left out
   too. A pickup that collected nothing, import clearance, the arrival at the last-mile hub and
   a return's way back are kept: no row the page shows stands for them, and a return's first
   shown row comes days after the parcel turned back.
-- Scans at SPX's hubs and sorting centres keep the place and coordinates the reply gives. The
-  line-haul end names the place the truck left, so it keeps none, nor do pickups, deliveries
-  and the final return, which can name the seller's or the recipient's area. Facility
-  addresses are not kept.
+- Scans keep the place the reply gives, except the line-haul end, which names the place the truck
+  left. Only scans at SPX's hubs and sorting centres keep its coordinates: a pickup's or a
+  delivery's are a person's. Facility addresses are not kept.
 - Tracking codes give the stages. Assigning a driver is still in transit, every leg of a
   return is returned, and a stalled return is an exception.
 

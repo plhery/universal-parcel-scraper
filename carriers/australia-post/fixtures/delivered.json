@@ -26,9 +26,9 @@
               "productSubType": "Parcel Post Small Satchel",
               "sender": "PRIVATE SENDER",
               "address": {
-                "addressee": "PRIVATE RECIPIENT",
-                "addressLine1": "PRIVATE STREET",
-                "postCode": "PRIVATE POSTCODE"
+                "addressee": "Jane Example",
+                "addressLine1": "1 Example Street",
+                "postCode": "9999"
               },
               "fromAddress": {
                 "email": "PRIVATE EMAIL"

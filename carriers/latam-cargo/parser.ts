@@ -60,13 +60,13 @@ function wallClock(value: string): string | null {
   return day ? `${day}T${match[4]}:${match[5]}` : null;
 }
 
-type Movement = CarrierEvent & { local_time: string; description: string; provider_code: string; staged: ClassifiedWording | null; pieces: number | null };
+type Movement = CarrierEvent & { local_time: string; description: string; provider_code: string; staged: ClassifiedWording | null; pieces: number | null; receiver: string };
 
 /**
  * The tracking tab for one document: its number and route, the shipment's origin, destination and
  * pieces, and the "Event and Milestone Details" table, newest first, each row with its Cargo-IMP
  * code, description, station, flight, pieces and the station's wall clock. The table's last
- * column names who received a delivery; it is never read. The tab must name the document asked.
+ * column names who received the goods on a delivery's row. The tab must name the document asked.
  */
 export function parseLatam(body: string, rawNumber: string): CarrierResult {
   const { label } = normalizeLatamNumber(rawNumber);
@@ -92,9 +92,12 @@ export function parseLatam(body: string, rawNumber: string): CarrierResult {
     if (!code || !description || !local) return invalid('LATAM Cargo returned an event without its code, description or time');
     const station = read('Station');
     const pieces = PIECES.exec(read('Actual P/K'));
+    // The column can be missing: only who received the goods depends on it.
+    const receiver = code === 'DLV' && column('Additional') >= 0 ? clean(read('Additional'), 120) : '';
     movements.push({
       local_time: local, description, provider_code: code, staged: latamStage(code, description),
       ...(STATION.test(station) ? { location: station } : {}), pieces: pieces ? Number(pieces[1]) : null,
+      receiver: /\p{L}/u.test(receiver) ? receiver : '',
     });
   }
   if (!movements.length) throw new NoHistoryError(PROVIDER, 'LATAM Cargo lists the document without events', { reason: 'listed' });
@@ -116,12 +119,14 @@ export function parseLatam(body: string, rawNumber: string): CarrierResult {
   // led to: a complete delivery is the current status whatever follows it.
   const current = (complete ? events.find((event) => event.stage === 'delivered') : undefined) ?? events[0]!;
   const { stage } = current;
+  const signer = complete ? deliveries.find((event) => event.receiver)?.receiver : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && current.stage_source ? { current_stage: stage, current_stage_source: current.stage_source } : {}),
     last_status_text: current.description,
     last_update: null,
     last_update_local: current.local_time,
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }

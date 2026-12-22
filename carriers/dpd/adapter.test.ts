@@ -100,14 +100,10 @@ describe('DPD guest API projection', () => {
     expect(collection.pickup_point).toBe('Pickup parcelshop Zürich Wiedikon');
   });
 
-  it('drops recipient identity, address, phone and signature', () => {
-    const serialized = JSON.stringify(parseDPDTrackingApi(READY_FOR_COLLECTION, TRACKING_NUMBER));
-
-    for (const privateValue of [
-      'Private Recipient', 'Private Street 7', '+41000000000', 'signature image',
-    ]) {
-      expect(serialized).not.toContain(privateValue);
-    }
+  it('names the recipient and the delivery address, without the phone and the signature image', () => {
+    const result = parseDPDTrackingApi(READY_FOR_COLLECTION, TRACKING_NUMBER);
+    expect(result).toMatchObject({ receiver_name: 'Private Recipient', receiver_address: 'Private Street 7, 8000 Zürich' });
+    for (const dropped of ['+41000000000', 'signature image']) expect(JSON.stringify(result)).not.toContain(dropped);
   });
 
   it('never names the recipient as the pickup point', () => {
@@ -603,16 +599,34 @@ describe('DPD verified guest payload', () => {
     ]);
   });
 
-  it('drops the receiver, sender address, references, product and proof-of-delivery link', () => {
+  it('names the recipient with the delivery address', () => {
+    const receiver = DELIVERED_VERIFIED.receiver as Record<string, unknown>;
+    const read = (changes: Record<string, unknown>) => {
+      const { receiver_name, receiver_address } = parseDPDTrackingApi({ ...DELIVERED_VERIFIED, ...changes }, TRACKING_NUMBER, true);
+      return { receiver_name, receiver_address };
+    };
+    expect(read({})).toEqual({ receiver_name: 'Private Recipient', receiver_address: 'Private Street 7\n9999 Private Town' });
+    expect(read({ receiver: { ...receiver, companyName: 'Example Company', address: { ...(receiver.address as object),
+      additionalAddress: 'c/o Jane Example', building: 'B', doorCode: '1234', interPhone: 'UNDEFINED' } } }))
+      .toEqual({ receiver_name: 'Private Recipient, Example Company', receiver_address: 'Private Street 7\nc/o Jane Example\nB\n9999 Private Town' });
+    // DPD's delivery postcode stands in for an address without one.
+    expect(read({ receiver: { ...receiver, name: null, address: { city: 'Private Town' } } }))
+      .toEqual({ receiver_name: undefined, receiver_address: '9999 Private Town' });
+    // The anonymous reply fills the block with empty values.
+    expect(parseDPDTrackingApi(DELIVERED_UNVERIFIED, TRACKING_NUMBER)).not.toHaveProperty('receiver_name');
+    expect(parseDPDTrackingApi(DELIVERED_UNVERIFIED, TRACKING_NUMBER)).not.toHaveProperty('receiver_address');
+  });
+
+  it('drops the recipient’s contacts and position, the sender address, references, product and proof-of-delivery link', () => {
     const serialized = JSON.stringify(parseDPDTrackingApi(DELIVERED_VERIFIED, TRACKING_NUMBER, true));
 
-    for (const privateValue of [
-      'Private Recipient', 'recipient@example.invalid', '+41000000000', 'Private Street', 'Private Town',
-      '9999', '46.000001', '8.000001', 'geoPosition', 'Sender Street', 'Sender City', '00000',
+    for (const dropped of [
+      'recipient@example.invalid', '+41000000000',
+      '46.000001', '8.000001', 'geoPosition', 'Sender Street', 'Sender City', '00000',
       'SENDER0000000001', 'PRIVATE-REFERENCE', 'delivery preference', 'pod.example.invalid',
       'parcelNumber', TRACKING_NUMBER, 'DPD-CH', '[object Object]',
     ]) {
-      expect(serialized).not.toContain(privateValue);
+      expect(serialized).not.toContain(dropped);
     }
   });
 });
@@ -1484,7 +1498,7 @@ describe('DPD pickup shop address', () => {
     // The lookup keeps a moment to answer without the address.
     expect(options.timeoutMs).toBeGreaterThan(0);
     expect(options.timeoutMs).toBeLessThanOrEqual(5_000);
-    expect(JSON.stringify(result)).not.toMatch(/Private|CH00001/);
+    expect(JSON.stringify(result)).not.toContain('CH00001');
 
     // A shop the reply names keeps that name.
     mockGuestApi(Response.json({ ...awaitingShop(), pickupPoint: { name: 'Pickup parcelshop Zürich Wiedikon' } }));

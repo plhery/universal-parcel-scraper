@@ -24,8 +24,8 @@ const LEGACY: Readonly<Record<string, Stage>> = {
   OnHold: 'exception', Delivered: 'delivered',
 };
 
-// Scans at SPX's own facilities, ports and service points. Seller pickups
-// carry the seller's own location, which is never projected.
+// Scans at SPX's own facilities, ports and service points, whose coordinates are
+// read. A pickup's or a delivery's are a person's.
 const FACILITY_CODES = new Set(['F098', 'F199', 'F200', 'F206', 'F230', 'F239', 'F299', 'F300', 'F339',
   'F341', 'F360', 'F430', 'F440', 'F441', 'F445', 'F450', 'F510', 'F515', 'F540', 'F541', 'F580', 'F599']);
 

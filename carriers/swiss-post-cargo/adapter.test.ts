@@ -41,6 +41,8 @@ describe('Swiss Post Cargo tracking', () => {
       expected_delivery: null,
       delivered_at: '2026-08-30T12:30:00.777+02:00',
       timezone: 'Europe/Zurich',
+      receiver_name: 'Jane Example',
+      receiver_address: 'Example Street 1, 0999 Example Town',
       events: [
         {
           time: '2026-08-30T12:30:00.777+02:00',
@@ -101,11 +103,26 @@ describe('Swiss Post Cargo tracking', () => {
     expect(result).not.toHaveProperty('delivered_at');
   });
 
-  it('never retains the consignee or the internal full description', () => {
-    const serialized = JSON.stringify(parseSwissPostCargoResponse(delivered(), '1234ABC789'));
-    for (const privateValue of ['Private recipient', 'Secret street', 'Private operational detail']) {
-      expect(serialized).not.toContain(privateValue);
-    }
+  it('reads the consignee and who signed, and leaves out the internal full description', () => {
+    const result = parseSwissPostCargoResponse(delivered(), '1234ABC789');
+    expect(result).toMatchObject({ receiver_name: 'Jane Example', receiver_address: 'Example Street 1, 0999 Example Town' });
+    expect(result).not.toHaveProperty('signed_by');
+    expect(JSON.stringify(result)).not.toContain('Private operational detail');
+    // The endpoint words the same details as `Recipient` and `Signature` for PostLogistics.
+    const recipient = { Name: 'Jane Example', Street: 'Example Street 1', City: '0999 Example Town' };
+    expect(parseSwissPostCargoResponse({ Type: 1, Data: [{ ...deliveredShipment(), Consignee: null, Recipient: recipient,
+      Signature: { Name: 'Sam Example', ImageUrl: 'https://example.invalid/1.png' } }] }, '1234ABC789')).toMatchObject({
+      receiver_name: 'Jane Example', receiver_address: 'Example Street 1\n0999 Example Town', signed_by: 'Sam Example' });
+  });
+
+  it('reads the delivery postcode and town from the rows, unless they name several', () => {
+    const row = (City: string, Status: string, TimeStamp: string) => ({
+      Status, TimeStamp, Description: 'Shipment in transit', City: 'Dintikon', GeoLocation: { City, State: 'XZ', Zip: '0999' } });
+    const read = (...History: object[]) => parseSwissPostCargoResponse(
+      { Type: 1, Data: [{ Identifier: '1234ABC789', History }] }, '1234ABC789');
+    const first = row('Example Town', 'TOV', '2026-08-29T07:15:00');
+    expect(read(first, row('Example Town', 'RFS', '2026-08-29T09:15:00'))).toMatchObject({ receiver_address: '0999 Example Town' });
+    expect(read(first, row('Other Town', 'RFS', '2026-08-29T09:15:00'))).not.toHaveProperty('receiver_address');
   });
 
   it('covers every capability declared in carrier.json', () => {
@@ -308,6 +325,8 @@ describe('Swiss Post Cargo customer references', () => {
       last_status_text: 'Delivered',
       tracking_url: 'https://apv.swisspost-cargo.com/public/trackandtrace/12345678',
     });
+    // The consignment can be somebody else's.
+    expect(result).not.toHaveProperty('receiver_address');
     // Both barcodes of the current consignment, each signature folded into its
     // delivery scan; their shared announcement once.
     expect(result.events?.map((event) => [event.provider_code, event.location])).toEqual([
@@ -316,7 +335,7 @@ describe('Swiss Post Cargo customer references', () => {
       ['TOV', ''], ['TOV', ''], ['NTF', ''],
     ]);
     const serialized = JSON.stringify(result);
-    for (const excluded of ['Olten', 'Chur', 'Sion', 'Privatdorf', '0999', 'Private operational detail']) {
+    for (const excluded of ['Olten', 'Chur', 'Sion', 'Private operational detail']) {
       expect(serialized).not.toContain(excluded);
     }
   });

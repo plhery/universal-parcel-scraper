@@ -64,13 +64,13 @@
       "history",
       "location",
       "scan_times",
-      "eta"
+      "eta",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "weight",
       "sender_address",
-      "recipient_address",
-      "recipient_name",
       "delivery_photo",
       "customer_reference"
     ],

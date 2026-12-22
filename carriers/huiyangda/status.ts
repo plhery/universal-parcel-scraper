@@ -4,7 +4,7 @@ import { CTTYEX_NOT_FOUND, cttyexMappedStage } from '../cttyex/status.js';
 
 // The tracker can write the destination's town in lower case, which the parser does not take for a place, so the town
 // stays in the wording: "Arrive <town>, at the sorting and distribution center", "<town>, package is on the way", and
-// "<town>, <postcode>, Delivered" with the postcode dropped. The map reads such a row by the system's wording after the
+// "<town>, <postcode>, Delivered". The map reads such a row by the system's wording after the
 // town; the town recorded as "…" reads the same.
 const ARRIVE_TOWN = /^(arrive) [^,]{1,80}, (at .+)$/u;
 const TOWN_FIRST = /^[\p{L}\p{M} .'’()…-]{1,80},(?: ?,)* ?(\S.*)$/u;

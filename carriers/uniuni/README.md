@@ -24,13 +24,16 @@ seconds and is not after the lookup. Other scans retain local clocks in provider
 order without advancing freshness. Impossible local dates retain their original
 text. Current status comes from
 the latest actual scan. The legacy estimate field is excluded because the
-current page uses a separate service with an explicit enabled flag. Detailed delivery prose, addresses,
-coordinates, operators and proof images are excluded.
+current page uses a separate service with an explicit enabled flag. Coordinates, operators and proof
+images are excluded.
+
+A delivery or a failed attempt shows UniUni's detailed sentence (`pathInfo`), after the short English
+summary when the sentence does not hold it, and its address (`pathAddress`) becomes `receiver_address`.
 
 A scan's place is its city and province, UniUni's only field for where it was scanned. They
 can name a gateway or a hub's region rather than the warehouse that scanned, so an arrival
 scan can sit hundreds of miles from the delivery round that starts minutes later. The other
-place fields name the destination or the recipient.
+place fields name the destination or the recipient, and never place a scan.
 
 After a handover, a partner courier's scans arrive without UniUni's English
 summary, as does a Uni Store drop-off, which also has no status code. Their own

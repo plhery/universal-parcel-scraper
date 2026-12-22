@@ -19,10 +19,13 @@ const CLOCK = /^(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):([0-5]\d):([0-5]\d)(?:\.
 // Bot checks Cloudflare, in front of the tracker, could put in place of the reply.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|challenge-platform|<title>\s*(?:Just a moment|Attention Required|Access Denied)/i;
 // Who took the parcel, with the delivery's date and time after: "delivered to SAMPLE <br>Date: …".
-const RECEIVER = /\b(delivered|collected|signed|received)\s+(?:to|by)\b[\s\S]*$/i;
+const RECEIVER = /\bdelivered\s+to\s+(.+?)\s*(?:\bDate\s*:|$)/i;
 // A run of nine or more digits, with spaces, brackets, dots or hyphens between them, as phone
-// numbers are written, or an email address.
-const CONTACT = /(?<![A-Z\d])\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])|[^\s@]+@[^\s@]+\.[a-z]{2,}/i;
+// numbers are written.
+const PHONE = /(?<![A-Z\d])\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/i;
+const EMAIL = /[^\s@]+@[^\s@]+\.[a-z]{2,}/i;
+// The email address after a phone number: "contact us on 000 000 0000 or email: …".
+const OR_EMAIL = /\s*(?:\b(?:or|and)\s+)?(?:\be-?mail\s*:?\s*)?[^\s@]+@[^\s@]+\.[a-z]{2,}/gi;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 
@@ -43,13 +46,15 @@ function text(row: Record<string, unknown>, key: string, maxLength = 200): strin
 
 /**
  * A scan's wording, the `longDescription` the page shows, without the branch
- * the reply appends, the person who took the parcel and the delivery time
- * after them, or a sentence giving a phone number or an email address.
+ * the reply appends or an email address: a sentence that gives nothing else to
+ * reach DPD by goes with it. Who took the parcel and when, and a phone number,
+ * stay.
  */
 export function dpdZaWording(description: string, branch = ''): string {
-  let line = textFromHtml(description, 600).replace(RECEIVER, '$1');
+  let line = textFromHtml(description, 600);
   if (branch && line.toUpperCase().endsWith(` ${branch.toUpperCase()}`)) line = line.slice(0, -branch.length).trimEnd();
-  return line.split(/(?<=[.!?])\s+/).filter((sentence) => !CONTACT.test(sentence)).join(' ').trim().slice(0, 400);
+  return line.split(/(?<=[.!?])\s+/).filter((sentence) => !EMAIL.test(sentence) || PHONE.test(sentence))
+    .map((sentence) => sentence.replace(OR_EMAIL, '')).join(' ').trim().slice(0, 400);
 }
 
 /**
@@ -185,6 +190,8 @@ export function parseDpdZa(body: string, raw: string): CarrierResult {
   // precise than the rail, such as a failed round the rail shows on delivery.
   const decided = rail === 'delivered' || rail === 'exception' || !scanned ? rail : undefined;
   const stage = (decided ?? scanned?.stage) as Stage | undefined;
+  const taker = text(payload, 'deliveredTo', 120) || clean(RECEIVER.exec(events.find((event) => event.stage === 'delivered')?.description ?? '')?.[1], 120);
+  const town = text(payload, 'receiverCity', 120);
   const source = decided && decided !== scanned?.stage ? 'carrier_map' : scanned?.stage_source;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -193,6 +200,8 @@ export function parseDpdZa(body: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(stage === 'delivered' && /\p{L}/u.test(taker) ? { signed_by: taker } : {}),
+    ...(town ? { receiver_address: town } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

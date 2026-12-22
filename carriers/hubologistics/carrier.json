@@ -56,12 +56,12 @@
       "service_name",
       "weight",
       "recipient_address",
-      "destination_country"
+      "destination_country",
+      "postcodes"
     ],
     "discarded": [
       "volume",
       "parcel_count",
-      "postcodes",
       "customer_reference"
     ],
     "unavailable": [

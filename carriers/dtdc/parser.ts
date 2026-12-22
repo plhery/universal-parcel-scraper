@@ -77,9 +77,13 @@ export function parseDtdc(payload: unknown, trackingNumber: string): CarrierResu
   const mapped = dtdcStatus(clean(data.status_external, 200)) ?? dtdcStatus(wording);
   const returning = data.type === 'rto';
   const returned = returning && mapped?.stage === 'delivered';
+  const destination = isRecord(data.consignment.dstAddress) ? data.consignment.dstAddress : {};
+  const recipient = clean(destination.name, 160);
+  const address = clean(destination.street, 300);
   return { status: returned ? 'exception' : mapped?.status ?? 'unknown',
     ...(mapped ? { current_stage: returned ? 'returned' : mapped.stage } : {}),
     last_status_text: wording, last_update: snapshot.time, timezone: 'Asia/Kolkata',
     ...(mapped?.stage === 'delivered' && !returning ? { delivered_at: snapshot.time } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}), ...(address ? { receiver_address: address } : {}),
     events: events.slice(0, 100) };
 }

@@ -42,13 +42,14 @@ describe('DoorDash order page', () => {
       status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map',
       provider_code: 'enroute_to_consumer_order', last_status_text: 'Heading to you',
       last_update: '2026-12-05T20:14:05.120Z', expected_delivery: '2026-12-05T22:40:00Z',
-      sender_name: 'Example Store', summary_only: true, events: [],
+      sender_name: 'Example Store', receiver_address: '1 Example Street\nSpringfield, IL 62701', summary_only: true, events: [],
     });
   });
 
-  it('leaves out the recipient\'s address and the courier', () => {
-    const text = JSON.stringify(parseDoorDash(onRound, number));
-    expect(text).not.toMatch(/Example Street|Springfield|62701|Alex|39\.80/);
+  it('reads the recipient\'s name when the page gives it, and leaves out the courier\'s position', () => {
+    const named = withOrder('"consumerDetails":{"name":"$undefined"', '"consumerDetails":{"name":"Jane Example"');
+    expect(parseDoorDash(named, number)).toMatchObject({ receiver_name: 'Jane Example' });
+    expect(JSON.stringify(parseDoorDash(onRound, number))).not.toMatch(/Alex|39\.80/);
   });
 
   it('dates a delivery by its actual time and gives no estimate after it', () => {

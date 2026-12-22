@@ -5,7 +5,7 @@ import { unreadEstimates } from '../../core/result/unread.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
-import { clean, cleanScalar, escapeRegExp } from '../../core/transport/text.js';
+import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { iflowStage, statusMap } from './status.js';
 
@@ -31,9 +31,10 @@ const MAX_SHIPPINGS = 50;
 const MAX_STEPS = 20;
 const MAX_STATES = 200;
 
-// Phone and identity numbers in a state's wording: eight digits or more, maybe grouped, and their label.
-const DIGITS = /(?<![\p{L}\d])\+?\d(?:[\s.-]?\d){7,}(?!\d)/gu;
-const LABEL = /(?:D\.?N\.?I\.?|Tel(?:[ée]fono)?\.?|Cel(?:ular)?\.?|WhatsApp)\s*(?:N[°º]\s*)?[:.]?\s*\uE000/giu;
+// Identity and tax numbers in a state's wording: a DNI or a CUIT with its label, and one without, "12.345.678",
+// "12345678" or "20-12345678-9". A phone number is written otherwise or follows its own label.
+const LABELLED = /(?<!\p{L})(?:D\.?N\.?I\.?|CUI[TL]|Documento)\s*(?:N[°º]\s*)?[:.]?\s*\d(?:[\s.-]?\d){5,}(?!\d)/giu;
+const BARE = /(?<!(?:Tel(?:[ée]fono)?|Cel(?:ular)?|WhatsApp)\s*(?:N[°º]\s*)?[:.]?\s*)(?<![\p{L}\d+]|\d[\s.-])(?:\d{2}-\d{8}-\d|\d{1,2}\.\d{3}\.\d{3}|\d{8})(?![\s.-]?\d)/giu;
 // Where a removal was, until the text around it is tidied.
 const CUT = '\uE000';
 
@@ -88,23 +89,13 @@ export function parseIflowSearch(body: string, raw: string): string {
   return tracking;
 }
 
-/** A state's wording without the names the order gives, phone or identity numbers, and their labels. */
-export function withoutPeople(wording: string, names: readonly string[]): string {
-  let cut = wording.replaceAll(CUT, '');
-  for (const name of names) {
-    if (name.length < 3 || !/\p{L}/u.test(name)) continue;
-    cut = cut.replace(new RegExp(escapeRegExp(name).replace(/ /g, '\\s+'), 'giu'), CUT);
-  }
-  cut = cut.replace(DIGITS, CUT).replace(LABEL, CUT);
+/** A state's wording without identity and tax numbers, and their labels. */
+export function withoutIdentity(wording: string): string {
+  const cut = wording.replaceAll(CUT, '').replace(LABELLED, CUT).replace(BARE, CUT);
   if (!cut.includes(CUT)) return clean(cut, 500);
   // A cut takes the spaces around it, and the separator before it when punctuation or the end follows.
   return clean(cut.replace(/\s*\uE000[\s\uE000]*/g, CUT).replace(/\s*[,;:-]?\s*\uE000(?=[,;.)]|$)/g, '')
     .replace(/^\uE000[\s,;:.-]*/, '').replaceAll(CUT, ' '), 500).replace(/\s*[-,;:]$/, '');
-}
-
-/** The reply's names: the recipient's and the seller's, kept only to take them out of the wording. */
-function namesOf(order: Record<string, unknown>): string[] {
-  return [order.receiver, order.sender].map((party) => (isRecord(party) ? clean(party.name, 120) : '')).filter(Boolean);
 }
 
 /** A `date` wall clock, or null. */
@@ -148,11 +139,11 @@ function rowsOf(value: unknown, max: number, what: string): Record<string, unkno
 interface Scan { event: CarrierEvent; at: number }
 
 /** One state as the tracker shows it: `date | details - reason`, with its internal state as the code. */
-function scanOf(state: Record<string, unknown>, names: readonly string[]): Scan {
+function scanOf(state: Record<string, unknown>): Scan {
   const code = clean(state.ifowState, 80);
   const reason = clean(state.reason, 200);
   const shown = [clean(state.details, 300) || clean(state.state, 120), reason].filter(Boolean).join(' - ');
-  const description = withoutPeople(shown, names) || code;
+  const description = withoutIdentity(shown) || code;
   if (!description) return invalid('iFLOW returned a state without wording');
   const clock = clockOf(state.dateSort, state.date);
   // A state the map does not know is read by its wording, else left without a stage.
@@ -219,8 +210,8 @@ function estimateOf(value: unknown, newest: string): Pick<CarrierResult, 'expect
  * The order of `GET /tracking/order/{tracking_id}`, for the code that the search gave that id.
  * The parcel is the shipping whose `shipment_id` is the number asked, or the one shipping of an
  * order whose `order_id`, the seller's order number, is. Its steps hold its states oldest first;
- * a step without states is still to come. The recipient's and seller's names, the seller's
- * order number, the label link and the satisfaction survey are not read.
+ * a step without states is still to come. The seller's name and order number, the label link and
+ * the satisfaction survey are not read.
  */
 export function parseIflowOrder(payload: unknown, raw: string, trackingId: string): CarrierResult {
   const number = normalizeIflowNumber(raw);
@@ -230,14 +221,14 @@ export function parseIflowOrder(payload: unknown, raw: string, trackingId: strin
   if (!own) throw new IndeterminateError(PROVIDER, 'iFLOW found the code but not its order');
   if (own !== trackingId) throw new IndeterminateError(PROVIDER, 'iFLOW answered for another order');
   const { shipping, canonical } = shippingFor(payload, number);
-  const names = namesOf(payload);
+  const receiver = isRecord(payload.receiver) ? clean(payload.receiver.name, 120) : '';
   const states = rowsOf(shipping.steps, MAX_STEPS, 'steps').flatMap((step) => rowsOf(step.states, MAX_STATES, 'states'));
   if (states.length > MAX_STATES) return invalid('iFLOW returned an oversized history');
   // The order lists the shipment, which has no state yet.
   if (!states.length) throw new NoHistoryError(PROVIDER, 'iFLOW lists the shipment without a state yet', { reason: 'listed' });
 
   // Oldest first in the reply; newest first here, a clock's states in the reverse of the reply's order.
-  const scans = states.map((state) => scanOf(state, names)).reverse().sort((a, b) => b.at - a.at);
+  const scans = states.map(scanOf).reverse().sort((a, b) => b.at - a.at);
   const events = scans.map(({ event }) => event);
   const newest = events[0]!;
   const lead = leadingScan(events, statusMap);
@@ -251,6 +242,7 @@ export function parseIflowOrder(payload: unknown, raw: string, trackingId: strin
     last_update: newest.time ?? null,
     ...(newest.time ? {} : { last_update_local: newest.local_time }),
     ...(finished ? { expected_delivery: null } : estimateOf(shipping.estimatedDeliveryDate, argentine(scans[0]!.at).slice(0, 10))),
+    ...(receiver ? { receiver_name: receiver } : {}),
     ...(canonical ? { canonical_tracking_number: canonical } : {}),
     events,
   };

@@ -67,7 +67,8 @@ describe('Xinhongda Logistics tracking lookup', () => {
     ]);
     expect(result.events!.at(-1)).toMatchObject({ description: '快件已在【H温州北白象】被揽件' });
     expect(result.events![2]).toMatchObject({ description: '快件已从【无锡分拨】出发,下一站是【H无锡堰桥】,货物正在运输中' });
-    expect(JSON.stringify(result)).not.toMatch(/某某|揽件员|签收人/);
+    expect(result.signed_by).toContain('某某');
+    expect(JSON.stringify(result.events)).not.toMatch(/某某|揽件员|签收人/);
   });
 
   it('leaves out the staff a row names, who signed and anything after a phone', () => {

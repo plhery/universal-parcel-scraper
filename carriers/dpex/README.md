@@ -48,10 +48,11 @@ trace-and-track system of its own. Tracked through both.
 - Both trackers write the same event numbers, which stage a scan. The documents prepared before
   the collection are a registration. ParcelsApp relays DPEX's scans in the same words without the
   numbers, on parcels no rule names; the providers read each by the number it is written with.
-- DPEX China's note on a delivery names who signed, and is read as the signatory; its notes on
-  other scans and its references are not kept. The GETOnline page's service type, masked
-  signatory and destination town are not read, as the GETOnline parser it shares with SkyNet
-  does not read them. The proof of delivery, behind a check of the recipient's phone number or
+- DPEX China's note on a delivery names who signed, and is read as the signatory. Its note on a
+  round, a failed attempt or a problem follows the scan's wording in brackets; its notes on the
+  first legs and its references are not kept. The GETOnline page gives the destination's town, the
+  recipient's address, and a masked signatory, which counts when DPEX China names none. Its
+  service type is not read. The proof of delivery, behind a check of the recipient's phone number or
   email, is not read.
 - The track-and-trace page's search button opens `dpexonline.com/trace-and-track/index?id=`,
   another copy of DPEX's own system, which did not know air waybills the other two track. The

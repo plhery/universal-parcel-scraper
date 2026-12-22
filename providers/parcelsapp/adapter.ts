@@ -2307,8 +2307,8 @@ function destinationOffice(name: unknown, location: string, destination: string 
 
 /**
  * Muser's copy of the delivering network's scan, placed as Muser's own tracker places it (carriers/muser): ParcelsApp
- * keeps the town and ZIP Code that follow the wording past a run of spaces, which become the place, in the ZIP Code's
- * state on a parcel to the US.
+ * keeps the town and ZIP Code that follow the wording past a run of spaces, which become the place, with the ZIP Code's
+ * state between them on a parcel to the US.
  */
 function muserPlacedRow(payload: Record<string, unknown>, raw: Record<string, unknown>, destination: string | null): Record<string, unknown> {
   const name = stateCarrierName(payload, raw);
@@ -2323,7 +2323,7 @@ function muserPlacedRow(payload: Record<string, unknown>, raw: Record<string, un
  * Muser's own row of it.
  */
 function muserTownZone(location: string, destination: string | null): string | null {
-  const town = destination === 'US' ? /^(.+), ([A-Z]{2})$/.exec(location) : null;
+  const town = destination === 'US' ? /^(.+), ([A-Z]{2})(?:, \d{5}(?:-\d{4})?)?$/.exec(location) : null;
   return town ? splitRegionTownZone('US', town[2]!, town[1]!) ?? usStateTimeZone(town[2]!) : null;
 }
 

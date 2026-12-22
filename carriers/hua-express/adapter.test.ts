@@ -51,16 +51,16 @@ describe('HUA Express tracking adapter', () => {
     });
     expect(result.events!.map(({ time, local_time, description, location, provider_code, stage, stage_source }) =>
       [time ?? local_time, description, location, provider_code, stage, stage_source])).toEqual([
-      ['2026-11-19T07:45:26', 'Parcel is out for delivery.', 'US, GA', undefined, 'out_for_delivery', 'wording:language'],
-      ['2026-11-16T16:45:57', 'Parcel received by local Facility.', 'US, GA', undefined, 'in_transit', 'wording:language'],
-      ['2026-11-15T22:16:08', 'Parcel departed from Facility.', 'US, NJ', undefined, 'in_transit', 'wording:language'],
-      ['2026-11-15T17:06:53', 'Parcel received by NJC01.', 'US, NJ', undefined, 'in_transit', 'carrier_map'],
+      ['2026-11-19T07:45:26', 'Parcel is out for delivery.', 'US, GA, 30087', undefined, 'out_for_delivery', 'wording:language'],
+      ['2026-11-16T16:45:57', 'Parcel received by local Facility.', 'US, GA, 30071', undefined, 'in_transit', 'wording:language'],
+      ['2026-11-15T22:16:08', 'Parcel departed from Facility.', 'US, NJ, 07008', undefined, 'in_transit', 'wording:language'],
+      ['2026-11-15T17:06:53', 'Parcel received by NJC01.', 'US, NJ, 07008', undefined, 'in_transit', 'carrier_map'],
       ['2026-11-15T15:45:00', 'The customs clearance of the destination country has been completed', 'New York', undefined, 'in_transit', 'wording:language'],
       ['2026-11-14T17:41:00', 'Customs clearance in progress', 'New York', undefined, 'customs', 'wording:language'],
       ['2026-11-14T12:45:00', 'Arriving at the destination airport', 'New York', undefined, 'in_transit', 'carrier_map'],
       ['2026-11-10T21:33:57', 'Goods leaving the operation center', 'SHENZHEN', 'SHIPMENT', 'in_transit', 'carrier_map'],
       ['2026-11-10T21:32:33', 'Arrived at the receiving point', 'SHENZHEN', 'ARRIVAL', 'accepted', 'carrier_map'],
-      ['2026-11-10T08:32:34', 'Shipping Order Created.', 'US, NJ', undefined, 'registered', 'wording:language'],
+      ['2026-11-10T08:32:34', 'Shipping Order Created.', 'US, NJ, 07008', undefined, 'registered', 'wording:language'],
       ['2026-11-09T11:49:33', 'Parcel Data Received', undefined, undefined, 'registered', 'carrier_map'],
     ]);
     // Rows the tracker wrote ahead of their clocks are named, not kept as scans.

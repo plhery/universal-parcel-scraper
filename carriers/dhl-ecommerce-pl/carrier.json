@@ -64,11 +64,11 @@
       "delivered_at",
       "sender_name",
       "history",
-      "location"
+      "location",
+      "signatory"
     ],
     "discarded": [
-      "tracking_alias",
-      "recipient_name"
+      "tracking_alias"
     ],
     "unavailable": []
   },

@@ -42,10 +42,16 @@ const RECEIVER = /\s*[,;:.\-–(]?\s*\b(?:received|signed) by\b[\s\S]*$/i;
 // between them, as phone numbers are written.
 const PHONE = /(?<![A-Z\d])\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
 
-/** A scan's wording, without the person a delivery names, a receiver or signer, or phone numbers. */
+/** The words that stage a scan: without the person a delivery names, a receiver or signer, or phone numbers. */
 export function gdexWording(raw: string): string {
   const own = clean(raw).replace(DELIVERED_TO, '$1').replace(RECEIVER, '').replace(PHONE, '');
   return clean(own).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
+}
+
+/** Whoever a delivery scan says received or signed for the parcel. */
+function signerOf(event: CarrierEvent | undefined): string {
+  const name = event?.stage === 'delivered' ? clean(/\b(?:received|signed) by\b\s*:?\s*(.+)$/i.exec(event.description ?? '')?.[1]?.replace(PHONE, ''), 120) : '';
+  return /\p{L}/u.test(name) ? name.replace(/[\s,;:)–-]+$/, '') : '';
 }
 
 /**
@@ -64,13 +70,13 @@ function scanTime(row: Record<string, unknown>): string {
 }
 
 function projectRow(row: Record<string, unknown>): { key: string; event: CarrierEvent } {
-  const description = gdexWording(text(row, 'description', 500));
+  const description = text(row, 'description', 500);
   if (!description) throw new SchemaError(PROVIDER, 'GDEX returned a scan without wording');
   const time = scanTime(row);
   const location = text(row, 'location', 120);
   // The app's category for the scan: "Pickup", "In Transit", "Out For Delivery", "Delivered".
   const code = text(row, 'status', 40);
-  const staged = gdexStage(code, description);
+  const staged = gdexStage(code, gdexWording(description));
   const event: CarrierEvent = {
     time,
     ...(location ? { location } : {}),
@@ -133,6 +139,7 @@ export function parseGdex(payload: unknown, raw: string): CarrierResult {
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const signer = signerOf(current);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -140,6 +147,7 @@ export function parseGdex(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time,
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: current!.time } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

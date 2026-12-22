@@ -16,7 +16,7 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { hualeiPlace, hualeiWording } from '../gzyl/text.js';
+import { hualeiPlace, hualeiShownPlace, hualeiShownWording, hualeiSignatory, hualeiWording } from '../gzyl/text.js';
 
 export const PROVIDER = 'Ruiqi Logistics';
 export const RUIQI_MAX_BYTES = 512 * 1024;
@@ -98,7 +98,10 @@ function boundWaybill(waybills: readonly Waybill[], number: string): Waybill {
   return bound[0]!;
 }
 
-/** The relay's reply for one number: the waybill's rows newest first, on their wall clocks. */
+/**
+ * The relay's reply for one number: the waybill's rows newest first, on their wall clocks. A row is staged and
+ * compared by its wording and place without the postcode and the signatory they can name, and shown with them.
+ */
 export function parseRuiqiReply(body: string, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeRuiqiNumber(raw);
   let reply: unknown;
@@ -128,7 +131,7 @@ export function parseRuiqiReply(body: string, raw: string, readAt = Date.now()):
 
   const seen = new Set<string>();
   const ahead = new Set<string>();
-  const kept: { event: CarrierEvent; index: number }[] = [];
+  const kept: { event: CarrierEvent; index: number; signer: string }[] = [];
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid row`);
     // The page skips a row without a date.
@@ -136,7 +139,8 @@ export function parseRuiqiReply(body: string, raw: string, readAt = Date.now()):
     if (!date) continue;
     const local = wallClock(date);
     const at = field(row, 'Location', 200);
-    const wording = hualeiWording(field(row, 'Record', 500), at, TEXT);
+    const record = field(row, 'Record', 500);
+    const wording = hualeiWording(record, at, TEXT);
     const place = hualeiPlace(at, TEXT);
     const description = wording || place;
     if (!description) continue;
@@ -149,7 +153,9 @@ export function parseRuiqiReply(body: string, raw: string, readAt = Date.now()):
     if (seen.has(key)) continue;
     seen.add(key);
     const worded = classifyWording(description, 'in_transit');
-    kept.push({ index: kept.length, event: { local_time: local, description, ...(location ? { location } : {}),
+    const shownPlace = hualeiShownPlace(at, TEXT);
+    kept.push({ index: kept.length, signer: hualeiSignatory(record, TEXT), event: { local_time: local,
+      description: wording ? hualeiShownWording(record, at, TEXT) : shownPlace, ...(wording && shownPlace ? { location: shownPlace } : {}),
       ...(worded.source === 'none' ? {} : { stage: worded.stage, stage_source: worded.source }) } });
   }
   const writtenAhead = [...ahead].sort();
@@ -162,6 +168,7 @@ export function parseRuiqiReply(body: string, raw: string, readAt = Date.now()):
   const latest = events[0]!;
   const lead = leadingScan(events, STATUS_MAP);
   const stage = lead?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? kept.find((row) => row.signer)?.signer : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -169,6 +176,7 @@ export function parseRuiqiReply(body: string, raw: string, readAt = Date.now()):
     last_update: null,
     last_update_local: latest.local_time!,
     expected_delivery: null,
+    ...(signer ? { signed_by: signer } : {}),
     events,
     ...(writtenAhead.length ? { written_ahead: writtenAhead } : {}),
   };

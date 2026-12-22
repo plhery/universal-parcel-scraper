@@ -50,20 +50,21 @@ describe('SPX Express Malaysia HTTP adapter', () => {
       ['F339', 'in_transit', 'Origin Port Sample'],
       ['F418', null, 'Origin Port Sample'],
       ['F300', 'in_transit', 'Origin Port Sample'],
-      // The seller's drop-off abroad keeps no place.
-      ['F096', 'accepted', null],
+      ['F096', 'accepted', 'Seller City'],
       ['F000', 'registered', null],
     ]);
     expect(result.events![9]!.description).toBe('Exception');
-    expect(JSON.stringify(result)).not.toMatch(/Seller|Jalan/);
+    expect(JSON.stringify(result)).not.toMatch(/Seller Province|Jalan/);
+    // The seller's drop-off abroad keeps its town without its coordinates.
+    expect(result.events!.at(-2)).not.toHaveProperty('point');
     expect(parseSpxMy(fixture('delivered'), DELIVERED_SLS)).toEqual(result);
   });
 
-  it('reads a failed delivery attempt with its reason, and a drop-off point without its place', () => {
+  it('reads a failed delivery attempt with its reason, and a drop-off point with its place', () => {
     const result = parseSpxMy(fixture('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt',
       last_status_text: 'Delivery attempt was unsuccessful: :Incorrect Recipient Address' });
-    expect(result.events!.at(-2)).toEqual({ time: '2026-05-17T08:40:00Z', description: 'Parcel has been received at dropoff point:Kedai Contoh',
+    expect(result.events!.at(-2)).toEqual({ time: '2026-05-17T08:40:00Z', location: 'Kedai Contoh', description: 'Parcel has been received at dropoff point:Kedai Contoh',
       provider_code: 'F098', stage: 'accepted', stage_source: 'carrier_map' });
   });
 

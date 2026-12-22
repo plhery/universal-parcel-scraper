@@ -55,8 +55,8 @@ HTML, 403 and 429 replies and malformed JSON are never read as not found.
   states depend on the return flag and unlisted states on their wording, so it does not
   answer them; the instructions are gaps on purpose.
 - The site replaces the wording of some scans with its own text for the scan's reason. The
-  adapter keeps the reply's wording and drops the reason, the next depot (`transitLocation`)
-  and the creator field.
+  adapter keeps the reply's wording with the reason (`reason`) in brackets, and drops the next depot
+  (`transitLocation`) and the creator field.
 - Pactic, a Hungarian shipping platform, books parcels on Sameday among other carriers and
   shows them on its own tracker. Its anonymous JSON, `dashboard.pactic.com/api/Meta/tracking?waybill=`,
   lists Pactic's status codes, its own hub steps among them, with dates on no stated clock, so

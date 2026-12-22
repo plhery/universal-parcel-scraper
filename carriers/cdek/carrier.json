@@ -73,12 +73,12 @@
       "delivered_at",
       "recipient_name",
       "recipient_address",
-      "pickup_deadline"
+      "pickup_deadline",
+      "pickup_point",
+      "pickup_point_address"
     ],
     "discarded": [
       "destination",
-      "pickup_point",
-      "pickup_point_address",
       "office_contact_details",
       "office_opening_hours",
       "coordinates",

@@ -159,11 +159,16 @@ describe('OnTrac direct tracking', () => {
     expect(result.events?.[0]).not.toHaveProperty('stage');
     expect(result.last_status_text).toBe('Provider request wording');
   });
-  it('drops duplicate rows and never retains recipient or proof data', () => {
+  it('drops duplicate rows and keeps the recipient, the signer and the scan postcode, without references or images', () => {
     const value = payload(); value.Packages[0].Events.push(value.Packages[0].Events[0]);
     const result = parseOntrac(value, NUMBER);
     expect(result.events).toHaveLength(3);
-    expect(JSON.stringify(result)).not.toMatch(/Private Recipient|Example Address|Private signature|secret-image|reference-secret|PostalCode/);
+    expect(result).toMatchObject({ receiver_name: 'Private Recipient', receiver_address: 'Example Address', signed_by: 'Private signature' });
+    expect(result.events?.[0]?.location).toBe('Example City, CA, 00000');
+    expect(JSON.stringify(result)).not.toMatch(/secret-image|reference-secret|PostalCode/);
+    // The proof text names a signer once the parcel is delivered.
+    value.Packages[0].Events = value.Packages[0].Events.slice(1, 3);
+    expect(parseOntrac(value, NUMBER)).not.toHaveProperty('signed_by');
   });
   it('bounds requests, forwards cancellation, reads the Not Found problem as not found and other missing resources as inconclusive', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(payload())));

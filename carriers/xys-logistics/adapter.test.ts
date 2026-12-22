@@ -100,6 +100,16 @@ describe('XYS Logistics tracking lookup', () => {
     expect(parseXys(changed((r) => { r.data[0]!.server_hawbcode = 'xys106664200cn'; }), SAMPLE)).toMatchObject({ current_stage: 'delivered' });
   });
 
+  it('names who took a delivered parcel, and nobody for one on its way', () => {
+    const signed = (words: string) => parseXys(changed((r) => {
+      Object.assign(r.data[0]!, { signatory_name: 'SAMPLE RECIPIENT' });
+      Object.assign(r.data[0]!.details[0]!, { track_description: words, track_description_en: words, track_code: '' });
+      r.data[0]!.details.length = 1;
+    }), SAMPLE);
+    expect(signed('Delivered')).toMatchObject({ current_stage: 'delivered', signed_by: 'SAMPLE RECIPIENT' });
+    expect(signed('Out for Delivery')).not.toHaveProperty('signed_by');
+  });
+
   it('reads the unknown answer as not found and anything else as a failure, never as not found', async () => {
     expect(() => parseXys(fixture('not-found'), SAMPLE)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseXys(null, SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));

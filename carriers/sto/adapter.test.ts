@@ -18,10 +18,10 @@ const fixture = () => read('delivered');
 const reply = (body: unknown = fixture()) => new Response(typeof body === 'string' ? body : JSON.stringify(body), { headers: { 'Content-Type': 'application/json' } });
 const instance = (fetcher: typeof fetch) =>
   adapter({ fetcher, env: {}, recorder: NOOP_RECORDER, trawl: null, browserExecutablePath: null, userAgent: 'SyntheticHost/1.0' });
-const PRIVATE = /1300000000|0571-|0510-|示例快递员|示例收件人|示例揽收员|示例操作员|示例驿站|示例路|取件码|000001001/;
+const STAFF = /0571-|0510-|示例操作员|取件码|0-0-0000|00000[1-3]00|"00000[1-3]"/;
 
 describe('STO trace parser', () => {
-  it('returns identity-bound scans on China time and the signer, without courier or station details', () => {
+  it('returns identity-bound scans on China time and the signer', () => {
     const result = normalizeCarrierResult(parseSto(fixture(), NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', timezone: 'Asia/Shanghai',
       last_status_text: 'Delivered', last_update: '2026-01-03T18:00:00+08:00', delivered_at: '2026-01-03T18:00:00+08:00', weight_kg: 1.25 });
@@ -32,18 +32,50 @@ describe('STO trace parser', () => {
     expect(result.events?.every(event => event.provider_leg === undefined && event.time?.endsWith('+08:00'))).toBe(true);
     expect(result.signed_by).toBe('示例收件人');
     expect(result).not.toHaveProperty('pickup_code');
-    const rest = { ...result, signed_by: undefined };
-    expect(JSON.stringify(rest)).not.toMatch(PRIVATE);
+  });
+
+  it("keeps STO's own sentence, with the courier and the station's phone, and leaves staff codes out", () => {
+    const result = normalizeCarrierResult(parseSto(fixture(), NUMBER));
+    expect(result.events?.map(event => event.original_description)).toEqual([
+      '快件已由示例收件人签收，如有疑问请电联快递员：示例快递员，电话：13000000000',
+      '快件已到达示例驿站，地址：示例路1号，电话：13000000001',
+      '快件正在派送中，派件员：示例快递员，电话：13000000000',
+      '快件已到达示例转运中心', '快件已从示例始发公司发出，下一站示例转运中心',
+      '示例始发公司的收件员示例揽收员（13000000003）已收件']);
+    expect(JSON.stringify(result)).not.toMatch(STAFF);
+    const bare = fixture();
+    for (const scan of bare.data) delete scan.memo;
+    expect(parseSto(bare, NUMBER).events?.every(event => !('original_description' in event))).toBe(true);
+  });
+
+  it('names the courier of a round and their phone', () => {
+    const value = fixture();
+    const round = (change: object) => {
+      value.data[2] = { ...fixture().data[2], ...change };
+      return parseSto(value, NUMBER).events?.[2]!.description;
+    };
+    expect(round({})).toBe('Out for delivery (示例快递员, 13000000000)');
+    expect(round({ bizEmpName: '' })).toBe('Out for delivery (13000000000)');
+    expect(round({ bizEmpPhone: '-' })).toBe('Out for delivery (示例快递员)');
+    expect(round({ bizEmpName: '-', bizEmpPhone: null })).toBe('Out for delivery');
+    expect(statusMap.stage('派件', 'out for delivery')).toBe('out_for_delivery');
+  });
+
+  it('gives the station that holds the parcel, and keeps it once collected', () => {
+    const value = fixture();
+    expect(normalizeCarrierResult(parseSto(value, NUMBER)).pickup_point).toBe('示例驿站\n示例路1号');
+    value.data[1].memo = '快件已到达示例驿站';
+    expect(parseSto(value, NUMBER)).not.toHaveProperty('pickup_point');
+    value.data = fixture().data.slice(2);
+    expect(parseSto(value, NUMBER)).not.toHaveProperty('pickup_point');
   });
 
   it('reads the pickup code of a parcel waiting at a station', () => {
     const waiting = fixture();
     waiting.data = waiting.data.slice(1);
     const result = normalizeCarrierResult(parseSto(waiting, NUMBER));
-    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_code: '0-0-0000' });
+    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_code: '0-0-0000', pickup_point: '示例驿站\n示例路1号' });
     expect(result).not.toHaveProperty('signed_by');
-    const rest = { ...result, pickup_code: undefined };
-    expect(JSON.stringify(rest)).not.toMatch(PRIVATE);
   });
 
   it('accepts current and older waybill lengths and rejects other forms', () => {
@@ -139,6 +171,7 @@ describe('STO trace parser', () => {
       ['returned', 'Returned to the sender'], ['ready_for_pickup', 'In a parcel locker or station on its way back'],
       ['out_for_delivery', 'Out for delivery back to the sender'], ['exception', 'Return to the sender started']]);
     expect(result.events?.[3]).toMatchObject({ provider_code: '退回件', stage_source: 'carrier_map' });
+    expect(result).not.toHaveProperty('pickup_point');
     expect(result.events?.slice(0, 4).every(event => event.provider_leg === 'return')).toBe(true);
     expect(result.events?.slice(4).every(event => event.provider_leg === undefined)).toBe(true);
   });

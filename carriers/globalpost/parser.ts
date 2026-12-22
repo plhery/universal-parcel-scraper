@@ -374,9 +374,9 @@ function lateAcceptance(events: CarrierEvent[]): CarrierEvent[] {
  * GlobalPost number as asked, the final-mile carrier and its number, the
  * service, then the scans. The page repeats the number it is asked, and also
  * opens a parcel by its partner's number, so only GlobalPost's own numbers are
- * asked. The recipient's and shipper's towns, read only to tell a return, the
- * shipper's country, read only for an SDC number's origin, the shipper's ZIP
- * code and the progress rail are not kept.
+ * asked. The recipient's town is their address. The shipper's town, read only
+ * to tell a return, their country, read only for an SDC number's origin, their
+ * ZIP code and the progress rail are not kept.
  */
 export function parseGlobalpost(html: string, raw: string): CarrierResult {
   const number = normalizeGlobalpostNumber(raw);
@@ -419,6 +419,7 @@ export function parseGlobalpost(html: string, raw: string): CarrierResult {
     expected_delivery: null,
     ...(service ? { service_name: service } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
+    ...(placeOfRoute(to) ? { receiver_address: to } : {}),
     ...partner,
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

@@ -70,14 +70,14 @@
       "delivery_partner",
       "delivery_tracking_number",
       "delivered_at",
-      "signatory"
+      "signatory",
+      "contact_details"
     ],
     "discarded": [
       "origin_country",
       "tracking_alias",
       "order_reference",
-      "merchant_reference",
-      "contact_details"
+      "merchant_reference"
     ],
     "unavailable": [
       "eta",

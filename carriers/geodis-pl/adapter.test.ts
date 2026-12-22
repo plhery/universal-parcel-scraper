@@ -76,7 +76,7 @@ describe('GEODIS Poland HTTP adapter', () => {
     expect(result).not.toHaveProperty('summary_only');
   });
 
-  it('drops the delivery a pseudo-scan cancels, keeps a later claim out of the status and never reads remarks', () => {
+  it('drops the delivery a pseudo-scan cancels, keeps a later claim out of the status and names who signed', () => {
     const result = parseGeodisPlHistory(history('history-delivered'), summary, LATER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered (SMS)',
       delivered_at: '2026-07-08T11:09:00+02:00', last_update: '2026-07-09T09:30:00+02:00' });
@@ -89,6 +89,15 @@ describe('GEODIS Poland HTTP adapter', () => {
     // The delivery that stands names who signed in its remarks.
     expect(result.signed_by).toBe('Synthetic Signer');
     expect(JSON.stringify(result.events)).not.toMatch(/Synthetic Signer|TS_REMARKS|Pseudoscan|"100"/);
+  });
+
+  it('writes the remarks of a scan that is no delivery after its wording', () => {
+    const rows = history('history-delivered');
+    rows.find((row) => row.TS_SCAN === '65')!.TS_REMARKS = 'Example gate closed';
+    const result = parseGeodisPlHistory(rows, summary, LATER);
+    expect(result.events!.find((event) => event.provider_code === '65')).toMatchObject({
+      description: 'Consignee Absent (Example gate closed)', stage: 'failed_attempt', stage_source: 'carrier_map' });
+    expect(result).toMatchObject({ signed_by: 'Synthetic Signer', last_status_text: 'Delivered (SMS)' });
   });
 
   it('keeps the wall clock of a terminal abroad and a code the page does not label', () => {

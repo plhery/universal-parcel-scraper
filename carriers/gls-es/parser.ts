@@ -48,7 +48,7 @@ function text(row: JsonObject, key: string, maxLength = 500): string {
   return typeof value === 'number' ? cleanScalar(value, maxLength) : clean(value, maxLength);
 }
 
-/** One scan: its state code, sentence and instant. Its reason is never read. */
+/** One scan: its state code, sentence and instant. The reason of an incidence follows its sentence in brackets. */
 function scan(row: unknown): CarrierEvent & { description: string; provider_code: string } {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'GLS Spain returned an invalid scan');
   const code = text(row, 'code', 64);
@@ -62,7 +62,10 @@ function scan(row: unknown): CarrierEvent & { description: string; provider_code
     time = at.iso;
   }
   const stage = glsSpainStage(code, description);
-  return { ...(time ? { time } : {}), description, provider_code: code,
+  // GLS spells the field so.
+  const reason = text(row, 'reaseon', 200);
+  const noted = /\p{L}/u.test(reason) && !description.toLowerCase().includes(reason.toLowerCase());
+  return { ...(time ? { time } : {}), description: noted ? `${description} (${reason})` : description, provider_code: code,
     ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) };
 }
 
@@ -76,9 +79,9 @@ function estimatedDay(state: JsonObject): string | null {
 }
 
 /**
- * The GLS point the parcel waits at or was collected from, by name, when the
- * scan that left it there names the same point. The reply's point is the
- * destination depot otherwise.
+ * The GLS point the parcel waits at or was collected from, its name then its
+ * address, when the scan that left it there names the same point. The reply's
+ * point is the destination depot otherwise.
  */
 function pickupPoint(found: JsonObject, events: readonly CarrierEvent[], stage: string | undefined): string {
   // The newest scan, or on a delivered parcel the one before its collection.
@@ -86,12 +89,13 @@ function pickupPoint(found: JsonObject, events: readonly CarrierEvent[], stage: 
     : stage === 'delivered' && events[0]?.stage === 'delivered' ? events[1] : undefined;
   if (!left || !AT_POINT.has(left.provider_code ?? '')) return '';
   const name = isRecord(found.parcelShop) ? text(found.parcelShop, 'name', 120) : '';
-  return name && left.description!.toLocaleLowerCase('es').includes(name.toLocaleLowerCase('es')) ? name : '';
+  return name && left.description!.toLocaleLowerCase('es').includes(name.toLocaleLowerCase('es'))
+    ? [name, streetAddress(found.parcelShop)].filter(Boolean).join('\n') : '';
 }
 
-/** The destination's street, then its postcode and town, as far as the reply gives them. */
-function destinationAddress(found: JsonObject): string {
-  const address = isRecord(found.destination) && isRecord(found.destination.address) ? found.destination.address : null;
+/** The street, then the postcode and town, of the destination or a point, as far as the reply gives them. */
+function streetAddress(place: unknown): string {
+  const address = isRecord(place) && isRecord(place.address) ? place.address : null;
   if (!address) return '';
   const town = [text(address, 'postalCode', 16), text(address, 'locality', 120)].filter(Boolean).join(' ');
   return [text(address, 'street', 200), town].filter(Boolean).join('\n');
@@ -101,9 +105,9 @@ function destinationAddress(found: JsonObject): string {
  * The `found` shipment of `POST /expeditions/find`. The service looked the
  * whole number up with the postcode; the reply names the shipment it
  * resolved, which may hold the number as a parcel barcode or reference it does
- * not echo. The destination's address, who received a delivered parcel and the
- * point's PIN are read; the sender, the receiver's document, the point's QR
- * code and the scans' reasons are not.
+ * not echo. The destination's address, who received a delivered parcel, the
+ * scans' reasons and the point's address and PIN are read; the sender, the
+ * receiver's document and the point's QR code are not.
  */
 export function parseGLSSpain(payload: unknown, raw: string): CarrierResult {
   const number = normalizeGLSSpainNumber(raw);
@@ -150,7 +154,7 @@ export function parseGLSSpain(payload: unknown, raw: string): CarrierResult {
   const delivered = stage === 'delivered' ? events.find((event) => event.stage === 'delivered')?.time : undefined;
   const point = pickupPoint(found, events, stage);
   const weight = isRecord(found.attributes) ? found.attributes.weight : undefined;
-  const address = destinationAddress(found);
+  const address = streetAddress(found.destination);
   const receivedBy = stage === 'delivered' ? text(state, 'receiverName', 160) : '';
   const pin = isRecord(state.parcelShop) ? text(state.parcelShop, 'pin', 32) : '';
   const lastText = newest?.description ?? stateText;

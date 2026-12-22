@@ -17,7 +17,7 @@ import statuses from './statuses.json' with { type: 'json' };
 const KEY = '00112233445566778899aabbccddeeff';
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const json = (name: string) => JSON.parse(fixture(name)) as Record<string, unknown>;
-const PRIVATE = /Synthetic Signer|PIN|SYNTHETIC-REF|Ramburs|confirmedBy|responseCode/;
+const PRIVATE = /PIN|0000|SYNTHETIC-REF|Ramburs|confirmedBy|responseCode/;
 const instance = (fetcher: typeof fetch) => adapter({
   fetcher, env: {}, trawl: null, browserExecutablePath: null, recorder: NOOP_RECORDER, userAgent: 'Host/1.0',
 });
@@ -50,11 +50,12 @@ describe('Cargus numbers', () => {
 });
 
 describe('Cargus app history', () => {
-  it('keeps newest-first clocks on UTC+3 with town and county, without who signed or the sender reference', async () => {
+  it('keeps newest-first clocks on UTC+3 with town and county, and names who signed without the PIN or the sender reference', async () => {
     const result = normalizeCarrierResult(await instance(service(() => reply(json('delivered.json')))).track({ number: '1000000001' }));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-03-03T11:45:30+03:00', expected_delivery: null });
     expect(result).not.toHaveProperty('last_update_local');
+    expect(result.signed_by).toBe('Synthetic Signer');
     expect(result.summary_only).toBeUndefined();
     expect(result.events!.map(({ local_time, description, location, stage }) => [local_time, description, location, stage])).toEqual([
       ['2026-03-03T11:45:30', 'Delivered', 'ARAD', 'delivered'],
@@ -71,6 +72,12 @@ describe('Cargus app history', () => {
     expect(result.events!.every((event) => event.time === `${event.local_time}+03:00` && event.time_zone === 'UTC+03:00'
       && event.time_zone_basis === 'carrier')).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(PRIVATE);
+  });
+
+  it('names no signer for a PIN alone, or before the delivery', () => {
+    const delivered = json('delivered.json');
+    expect(parseCargus({ ...delivered, confirmedBy: 'PIN:0000' }, '1000000001').signed_by).toBeUndefined();
+    expect(parseCargus({ ...delivered, events: (delivered.events as unknown[]).slice(0, -1) }, '1000000001').signed_by).toBeUndefined();
   });
 
   it('takes the newest scan over a summary that lags behind it', () => {

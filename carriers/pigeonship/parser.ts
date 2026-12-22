@@ -53,8 +53,8 @@ function dueBy(order: string): string | null {
 
 /**
  * PigeonShip's tracking page for one number, rendered on its server: the order's status code
- * and label, whether it is delivered and when it is due, with no scan history; or, once the
- * delivery is complete, a page that says so.
+ * and label, whether it is delivered, when it is due and who receives it, with no scan history;
+ * or, once the delivery is complete, a page that says so.
  */
 export function parsePigeonshipPage(status: number, page: string, raw: string): CarrierResult {
   const number = normalizePigeonshipNumber(raw);
@@ -78,6 +78,7 @@ export function parsePigeonshipPage(status: number, page: string, raw: string): 
   const delivered = /\bdelivered:\s*(true|false)\s*,/.exec(order)?.[1];
   const label = /\bstatusDisplay:\s*'((?:[^'\\]|\\.){0,200})'/.exec(order)?.[1];
   if (code === undefined || delivered === undefined || label === undefined) throw new SchemaError(PROVIDER, 'PigeonShip returned an order without its status');
+  const receiver = clean(scriptString(/\breceiver:\s*'((?:[^'\\]|\\.){0,200})'/.exec(order)?.[1] ?? ''), 120);
   const stage = delivered === 'true' ? 'delivered' : pigeonshipStage(code);
   const due = dueBy(order);
   return {
@@ -87,6 +88,7 @@ export function parsePigeonshipPage(status: number, page: string, raw: string): 
     provider_code: code,
     last_update: null,
     expected_delivery: stage === 'delivered' ? null : due,
+    ...(/\p{L}/u.test(receiver) ? { receiver_name: receiver } : {}),
     summary_only: true,
     events: [],
   };

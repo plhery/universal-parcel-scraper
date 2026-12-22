@@ -62,10 +62,10 @@
       "provider_code",
       "pickup_point",
       "pickup_deadline",
-      "weight"
+      "weight",
+      "postcodes"
     ],
     "discarded": [
-      "postcodes",
       "payment_details",
       "parcel_count",
       "progress_rail"

@@ -24,12 +24,11 @@ const OWN_MA = /^MA\d{19}$/;
 const SSCC = /^(?:00)?\d{18}$/;
 const DATE = /^(\d{2})\.(\d{2})\.(\d{4})$/;
 const TIME = /^(\d{2}):(\d{2})$/;
-// A town, as the tracker names the place of a scan, optionally followed by
-// the postcode of the terminal or point. Anything else is not read: it could
-// be an address.
-const TOWN = /^(\p{L}[\p{L}'-]*(?: \p{L}[\p{L}'-]*){0,2})(?: \d{5})?$/u;
-// A public pickup point: its town, its kind, its name, then its street.
-const POINT = /^(\p{L}[\p{L}'-]*(?: \p{L}[\p{L}'-]*){0,2}) (pakettipiste|pakettiautomaatti|ulkoautomaatti) ([^,]{1,100})(?:, ([^,]{1,80}))?$/u;
+// A town with the postcode of the terminal or point, as the tracker names the
+// place of a scan: "Testilä 00000".
+const TOWN = /^(\p{L}[\p{L}'-]*(?: \p{L}[\p{L}'-]*){0,2}) (\d{5})$/u;
+// A pickup point, a locker or a building's own locker: its town, its kind, its name, then its street.
+const POINT = /^(\p{L}[\p{L}'-]*(?: \p{L}[\p{L}'-]*){0,2}) (pakettipiste|pakettiautomaatti|ulkoautomaatti|kotiautomaatti) ([^,]{1,100})(?:, ([^,]{1,80}))?$/u;
 // The page leaves out a service whose name says it was paid in cash.
 const CASH = /käteinen|kontant|\bcash\b/i;
 
@@ -82,13 +81,15 @@ function wallClock(date: string, time: string): string | null {
 }
 
 interface Place {
-  /** The town the scan happened in. */
+  /** The town the scan happened in, with its postcode when given, or the place as the tracker writes it. */
   readonly location?: string;
-  /** A public pickup point: its name, then its street on the next line. */
+  /** A pickup point: its name, then its street on the next line. */
   readonly point?: string;
+  /** Whether the place is a street: neither a town nor a point, with a house number. */
+  readonly street?: boolean;
 }
 
-/** The town of a scan's place, and the point it names when it is a public pickup point. */
+/** Where a scan happened, and the point it names when it is a pickup point. */
 function placeOf(text: string): Place {
   if (!text) return {};
   const point = POINT.exec(text);
@@ -97,12 +98,13 @@ function placeOf(text: string): Place {
     return { location: town!, point: [`${town} ${kind} ${name!.trim()}`, ...(street ? [street.trim()] : [])].join('\n') };
   }
   const town = TOWN.exec(text);
-  return town ? { location: town[1]! } : {};
+  return town ? { location: `${town[1]}, ${town[2]}` } : { location: text, street: /\p{L}.*\s\d/u.test(text) };
 }
 
 interface Scan {
   readonly event: CarrierEvent;
   readonly point?: string;
+  readonly street?: boolean;
   readonly notice: boolean;
 }
 
@@ -111,9 +113,9 @@ function scanOf(row: unknown): Scan {
   const time = wallClock(clean(row.date, 16), clean(row.time, 8));
   const description = clean(row.description, 1000);
   if (!time || !description) throw new SchemaError(PROVIDER, 'Matkahuolto returned a scan without a clock or wording');
-  const { location, point } = placeOf(clean(row.place, 200));
+  const { location, point, street } = placeOf(clean(row.place, 200));
   return { event: { local_time: time, description, ...(location ? { location } : {}) },
-    ...(point ? { point } : {}), notice: isMatkahuoltoNotice(description) };
+    ...(point ? { point } : {}), ...(street ? { street } : {}), notice: isMatkahuoltoNotice(description) };
 }
 
 /**
@@ -172,6 +174,8 @@ export function parseMatkahuolto(reply: unknown, raw: string): CarrierResult {
   const waiting = stage === 'ready_for_pickup' ? decider
     : stage === 'delivered' && lastMovement(older.map(({ event }) => event)) === 'ready_for_pickup'
       ? older.find(({ event, notice }) => event.stage === 'ready_for_pickup' && !notice) : undefined;
+  // A parcel delivered at a street, not collected at a point, was delivered at the recipient's.
+  const address = stage === 'delivered' && !waiting && decider.street ? decider.event.location : undefined;
   const service = clean(reply.productCategory, 80);
 
   return {
@@ -183,6 +187,7 @@ export function parseMatkahuolto(reply: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(waiting?.point ? { pickup_point: waiting.point } : {}),
     ...collectByDay(stage, reply.storedUntil),
+    ...(address ? { receiver_address: address } : {}),
     ...(service && !CASH.test(service) ? { service_name: service } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

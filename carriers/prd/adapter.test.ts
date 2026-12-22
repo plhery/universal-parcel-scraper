@@ -85,6 +85,18 @@ describe('Prime Express HTTP adapter', () => {
     ]);
   });
 
+  it('names who took a delivered parcel, or the neighbour J&T Express Germany names', () => {
+    const delivered = (signatory: string, words: string) => parsePrd(changed((item) => {
+      item.signatory_name = signatory;
+      item.details.unshift({ ...item.details[0]!, track_occur_date: '2030-03-14 10:00:00', track_description: words, track_description_en: words });
+    }), PARCEL);
+    const german = 'Ihr Paket wurde erfolgreich zugestellt. Die Zustellart ist 【Bei Nachbarn abgegeben】Der Name des Nachbarn ist 【Sample Neighbour】';
+    expect(delivered('', german)).toMatchObject({ current_stage: 'delivered', signed_by: 'Sample Neighbour' });
+    expect(delivered('SAMPLE RECIPIENT', german)).toMatchObject({ signed_by: 'SAMPLE RECIPIENT' });
+    // Nobody took a parcel still on its way.
+    expect(parsePrd(changed((item) => { item.signatory_name = 'SAMPLE RECIPIENT'; }), PARCEL)).not.toHaveProperty('signed_by');
+  });
+
   it('names a delivering carrier only when its rules claim the number whole', () => {
     expect(parsePrd(changed((item) => { item.channel_hawbcode = 'XY12345678'; }), PARCEL))
       .toMatchObject({ delivery_tracking_number: 'XY12345678' });

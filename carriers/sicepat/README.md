@@ -20,8 +20,9 @@ browser service gets the token from its own address.
 
 The reply must echo the whole waybill. The adapter keeps the dated history and native codes,
 leaving unstated scan zones and minute precision intact. The field named `city` contains the
-whole scan sentence; bracketed facilities become locations, while named couriers are removed.
-Contact, recipient, address and proof-of-delivery fields are discarded. The current history
+whole scan sentence, kept as written with the courier or the person who took the parcel it names
+in brackets; bracketed facilities become locations, and whoever a delivery names is `signed_by`.
+The reply's separate contact, recipient, address and proof-of-delivery fields are discarded. The current history
 supplies the summary; an unused estimate or an undated account field does not replace it.
 
 The generic numeric input has no carrier detection rule or HTTP recognition. Explicit carrier

@@ -43,7 +43,7 @@ const rows = (result: ReturnType<typeof correosDeMexicoResult>) =>
   result.events!.map(event => [event.time ?? `local ${String(event.local_time)}`, event.description, event.location, event.stage]);
 const read = (name: string, number: string) => {
   const found = readCorreosDeMexicoPage(page(name), number);
-  return correosDeMexicoResult(found.scans!, number);
+  return correosDeMexicoResult(found.scans!, number, found.receivedBy);
 };
 const failure = (run: () => unknown) => {
   try { run(); }
@@ -161,8 +161,17 @@ describe('Correos de México tracking adapter', () => {
       ['local 2026-03-02T11:05:00', 'Depósito en Oficina de Correos', 'Administración Postal Playas Sintéticas, B.C.', 'accepted'],
     ]);
     for (const [name, number] of [['delivered', KNOWN], ['abroad', OTHER], ['inbound', INBOUND]] as const) {
-      expect(JSON.stringify(read(name, number)), name).not.toMatch(/DESTINATARIO|Ordinario|Consulta|Recibi/);
+      expect(JSON.stringify(read(name, number)), name).not.toMatch(/Ordinario|Consulta|Recibi/);
     }
+  });
+
+  it('names who received a delivered item, from the page the lookup reads', async () => {
+    expect(read('delivered', KNOWN).signed_by).toBe('DESTINATARIO SINTETICO');
+    await expect(carrier(site()).track({ number: KNOWN })).resolves.toMatchObject({ signed_by: 'DESTINATARIO SINTETICO' });
+    // An empty field, and an item still on its way, name nobody.
+    expect(read('abroad', OTHER)).not.toHaveProperty('signed_by');
+    const found = readCorreosDeMexicoPage(page('delivered'), KNOWN);
+    expect(correosDeMexicoResult(found.scans!.filter((scan) => scan.description !== 'Entrega'), KNOWN, found.receivedBy)).not.toHaveProperty('signed_by');
   });
 
   it('reads an item sent abroad, with the foreign post’s scans and the office of exchange on wall clocks', () => {

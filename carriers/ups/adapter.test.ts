@@ -864,7 +864,14 @@ describe('UPS structured response', () => {
       expect(serialized).not.toContain(value);
     }
     const delivered = parseUPSTrackingResponse(withScans([scan('KB', 'DELIVERED', '20260804 15:10:00')]), TRACKING_NUMBER, TODAY);
-    expect(delivered).toMatchObject({ current_stage: 'delivered', signed_by: 'PRIVATE RECIPIENT' });
+    expect(delivered).toMatchObject({ current_stage: 'delivered', signed_by: 'PRIVATE RECIPIENT', last_status_text: 'DELIVERED' });
+    // Where the courier left it closes the delivery's words, and only the delivery's.
+    const left = parseUPSTrackingResponse(withScans([scan('KB', 'DELIVERED', '20260804 15:10:00'), scan('OT', 'Out For Delivery Today', '20260804 09:12:04')],
+      { leftAt: 'Front Door' }), TRACKING_NUMBER, TODAY);
+    expect(left).toMatchObject({ current_stage: 'delivered', last_status_text: 'DELIVERED (Front Door)',
+      events: [{ description: 'DELIVERED (Front Door)', stage: 'delivered', provider_code: 'KB' }, { description: 'Out For Delivery Today' }] });
+    expect(parseUPSTrackingResponse(withScans([scan('OT', 'Out For Delivery Today', '20260804 09:12:04')], { leftAt: 'Front Door' }), TRACKING_NUMBER, TODAY)
+      .events?.[0]?.description).toBe('Out For Delivery Today');
     // A flat address with a US state, written as the page writes one.
     const flat = parseUPSTrackingResponse(withScans([scan('KB', 'DELIVERED', '20260804 15:10:00')], {
       shipToAddress: null, deliveryAddress: { streetAddress1: '1 Example Ave', streetAddress2: 'Suite 2', city: 'Example Town', state: 'NY', zipCode: '00000', country: 'US' },
@@ -1481,16 +1488,16 @@ describe('UPS rendered page', () => {
     expect(place('LOS ANGELES CA')).toBe('LOS ANGELES CA');
   });
 
-  it('never places the banner in the ship-to town', () => {
+  it('reads the ship-to town as the recipient\'s, never as the banner\'s place', () => {
     const result = parseUPSTrackingHtml(`
       <html><head><meta name="stapp-tracknum" content="${TRACKING_NUMBER}"></head>
       <body>
         <span id="stApp_nameKey">On the Way</span>
-        <p id="stApp_txtAddress">PRIVATE CITY</p><p id="stApp_txtCountry">DE</p>
+        <p id="stApp_txtAddress">EXAMPLE TOWN</p><p id="stApp_txtCountry">DE</p>
       </body></html>`, TRACKING_NUMBER);
-    expect(result).toMatchObject({ status: 'in_transit', events: [{ description: 'On the Way' }] });
+    expect(result).toMatchObject({ status: 'in_transit', receiver_address: 'EXAMPLE TOWN', destination_country: 'DE',
+      events: [{ description: 'On the Way' }] });
     expect(result.events?.[0]?.location).toBeUndefined();
-    expect(JSON.stringify(result)).not.toContain('PRIVATE');
   });
 
   it('stages the banner by the milestone it names, the one scan without an activity code', () => {

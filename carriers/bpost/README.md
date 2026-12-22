@@ -94,9 +94,9 @@ office's wall clock, as bpost's own record of the same step, naming the country
 alone, shows on Brussels time. Other scans keep their local digits, as
 does a clock the change to summer time skips, and the provider's order is kept;
 see [ROUTING.md](https://github.com/plhery/delivery-tracker/blob/main/docs/ROUTING.md) for unresolved
-history handling. Weight and dimensions have explicit units. Recipient and
-sender names and addresses, the point's code, delivery instructions and proof
-assets are excluded. The delivery time bpost lists for a delivered parcel has no
+history handling. Weight and dimensions have explicit units. The recipient's
+name and address are read when the reply gives them; the sender's, the point's
+code, delivery instructions and proof assets are not. The delivery time bpost lists for a delivered parcel has no
 offset either, and bpost's own page prints it as it comes. For a receiver in
 Belgium it is read on Brussels time as `delivered_at`; for one abroad it stays
 empty.

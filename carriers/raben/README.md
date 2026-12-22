@@ -48,8 +48,9 @@ across Central and Eastern Europe. Tracked through the lookup its myRaben tracki
   zone of the newest row. A slot that ended before the newest row belongs to a round already
   gone and is not read. Without a slot, the planned delivery day, a date without a time, is read
   as a calendar day in Warsaw. Neither is kept once the shipment is delivered.
-- The gross weight is kept. Colli, volume, the progress rail, remarks and the customer-service
-  depot with its phone numbers are not.
+- A row's remark (`CustomerInfoDescription`) follows its caption in brackets and sets no stage.
+- The gross weight is kept. Colli, volume, the progress rail and the customer-service depot with
+  its phone numbers are not.
 
 ## Limitations
 

@@ -53,8 +53,9 @@ not used. The page's second request, keyed by an internal id, returns the pickup
 recipient's details; the adapter does not send it.
 
 Rows carry their wording in Ukrainian, English and Russian. The adapter reads the English,
-then the Ukrainian, and the English city and country as the place. It never reads the detail
-messages, branch details or status notes. The page hides delivery attempts of code 1628 and the
+then the Ukrainian, and the English city and country as the place. A row's detail message follows its
+wording in brackets, unless it holds an e-mail address; the one of a parcel ready for pickup is the branch
+that holds it, its pickup point. Status notes are not read. The page hides delivery attempts of code 1628 and the
 Chinese consolidator's own registration; the adapter drops them too, and keeps once a scan two
 feeds report. Codes come from Meest Post's client API documentation and the tracker. An American
 sender's dispatch to Meest ("Shipped from New Jersey, USA") comes without a code among Meest's coded

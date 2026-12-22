@@ -4,9 +4,9 @@
     {"code": "已送达", "wording": "已送达", "english": "Delivered.", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "FedEx's delivery, with its clock's offset."},
     {"code": "派送成功", "wording": "派送成功", "english": "Delivered.", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "The delivery abroad as YFHEX's line system records it."},
     {"code": "已簽收", "wording": "已簽收", "english": "Signed for.", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "The Taiwanese courier's delivery on a Taiwan line."},
-    {"code": "已签收", "wording": "您的快件已被【…】【签收】，…", "english": "Signed for.", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "The domestic courier's delivery; the adapter leaves out the signatory, the courier and the advice that follows."},
+    {"code": "已签收", "wording": "您的快件已被【…】【签收】，…", "english": "Signed for.", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "The domestic courier's delivery, with who took the parcel and the courier."},
     {"code": "已装上 FedEx 车辆等待递送", "wording": "已装上 FedEx 车辆等待递送", "english": "On FedEx vehicle for delivery.", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "note": "FedEx's delivery round."},
-    {"code": "正在派送中", "wording": "【…】的业务员【…】正在派送中，…", "english": "Out for delivery.", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "note": "The domestic courier's round; the adapter leaves out the courier's name and phone and the advice that follows."},
+    {"code": "正在派送中", "wording": "【…】的业务员【…】正在派送中，…", "english": "Out for delivery.", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "note": "The domestic courier's round, with the courier's name and phone."},
     {"code": "【问题】扫描", "wording": "【…】已进行【问题】扫描，原因是【…】，…", "english": "Problem scan, with its reason.", "stage": "exception", "language": "zh", "confirmedBy": "live", "note": "The domestic courier's problem with the delivery, such as a request the order did not provide for."},
     {"code": "清关延误", "wording": "清关延误 - 进口", "english": "Clearance delay - Import.", "stage": "customs", "language": "zh", "confirmedBy": "live", "note": "FedEx's import clearance."},
     {"code": "国际货物放行", "wording": "国际货物放行 - 出口", "english": "International shipment release - Export or Import.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "FedEx's export and import releases."},
@@ -35,7 +35,7 @@
     {"code": "快件已到达", "wording": "快件已到达【…】", "english": "Arrived at the facility.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The domestic courier's network."},
     {"code": "车辆已到达", "wording": "车辆已到达【…】", "english": "The truck arrived at the facility.", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The domestic courier's network."},
     {"code": "已收件", "wording": "【…】的【…】已收件,扫描员是【…】", "english": "Collected by the station.", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "YFHEX's station took the parcel in; the adapter leaves out the collector's and the scanner's names."},
-    {"code": "已揽收", "wording": "快运【…】已揽收，…", "english": "Collected.", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "The domestic courier's collection; the adapter leaves out the hotline and the advice that follow."},
+    {"code": "已揽收", "wording": "快运【…】已揽收，…", "english": "Collected.", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "The domestic courier's collection, with the hotline that follows."},
     {"code": "收货扫描", "wording": "收货扫描", "english": "Receiving scan.", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "YFHEX's Shenzhen station took the parcel in."},
     {"code": "预报成功", "wording": "预报成功", "english": "Pre-advice received.", "stage": "registered", "language": "zh", "confirmedBy": "live", "note": "The shipper's order is in."}
   ]

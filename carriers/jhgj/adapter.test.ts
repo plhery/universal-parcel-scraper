@@ -77,33 +77,34 @@ describe('Jiuhao International tracking adapter', () => {
     expect(parseJhgjTrack(fixture('track'), REFERENCE, READ_AT)!.canonical_tracking_number).toBe(NUMBER);
   });
 
-  it('reads the delivery added later, keeping the recipient’s town and never the postcode, name or signatory', async () => {
+  it('reads the delivery added later, with the recipient’s town and postcode', async () => {
     const result = parseJhgjTrack(asWritten(fixture('track-delivered')), NUMBER, AFTER)!;
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update_local: '2026-03-20T11:20:00' });
     expect(result.events).toHaveLength(16);
     expect(result.events!.slice(0, 5)).toEqual([
-      { local_time: '2026-03-20T11:20:00', description: 'Delivered', location: 'Sampletown', stage: 'delivered', stage_source: 'carrier_map', written_at: '2026-03-20T11:20:00+08:00' },
-      { local_time: '2026-03-19T09:58:41', description: 'Out for Delivery', location: 'Sampletown', stage: 'out_for_delivery', stage_source: 'carrier_map', written_at: '2026-03-19T09:58:41+08:00' },
-      { local_time: '2026-03-18T13:25:19', description: 'Arrive at the mail processing center', location: 'Sampletown', stage: 'in_transit', stage_source: 'carrier_map', written_at: '2026-03-18T13:25:19+08:00' },
+      { local_time: '2026-03-20T11:20:00', description: 'Delivered', location: 'Sampletown, 00-000', stage: 'delivered', stage_source: 'carrier_map', written_at: '2026-03-20T11:20:00+08:00' },
+      { local_time: '2026-03-19T09:58:41', description: 'Out for Delivery', location: 'Sampletown, 00-000', stage: 'out_for_delivery', stage_source: 'carrier_map', written_at: '2026-03-19T09:58:41+08:00' },
+      { local_time: '2026-03-18T13:25:19', description: 'Arrive at the mail processing center', location: 'Sampletown, 00-000', stage: 'in_transit', stage_source: 'carrier_map', written_at: '2026-03-18T13:25:19+08:00' },
       { local_time: '2026-03-17T13:44:02', description: 'Customs clearance completed', stage: 'in_transit', stage_source: 'carrier_map', written_at: '2026-03-17T13:44:02+08:00' },
       { local_time: '2026-03-16T15:50:44', description: 'The import customs keep it for inspection', stage: 'customs', stage_source: 'carrier_map', written_at: '2026-03-16T15:50:44+08:00' },
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/00-000|Synthetic (?:Recipient|Shipper)|SYNTHETIC SIGNER|Example Street|SHOP-REF|JH-TEST|0\.8/);
+    expect(result).toMatchObject({ receiver_name: 'Synthetic Recipient', receiver_address: '1 Example Street, 00-000', signed_by: 'SYNTHETIC SIGNER' });
+    expect(JSON.stringify(result)).not.toMatch(/Synthetic Shipper|SHOP-REF|JH-TEST|0\.8/);
     await expect(track(vi.fn<typeof fetch>().mockResolvedValue(json(fixture('track-delivered'))))).resolves.toMatchObject({ status: 'delivered' });
   });
 
-  it('splits only a place it can read, and never keeps a postcode', () => {
+  it('splits only a place it can read, with its postcode', () => {
     expect(splitJhgjRow('航空公司接收【Hong Kong】', '')).toEqual({ content: '航空公司接收', location: 'Hong Kong' });
-    expect(splitJhgjRow('Delivered Sampletown 00-000', '')).toEqual({ content: 'Delivered', location: 'Sampletown' });
-    expect(splitJhgjRow('Out for Delivery Nowy Dwór 00-000', '')).toEqual({ content: 'Out for Delivery', location: 'Nowy Dwór' });
-    expect(splitJhgjRow('Arrive at the mail processing center Sampletown AB1 2CD', '')).toEqual({ content: 'Arrive at the mail processing center', location: 'Sampletown' });
-    expect(splitJhgjRow('Delivered 00-000', 'PL')).toEqual({ content: 'Delivered', location: 'PL' });
+    expect(splitJhgjRow('Delivered Sampletown 00-000', '')).toEqual({ content: 'Delivered', location: 'Sampletown, 00-000' });
+    expect(splitJhgjRow('Out for Delivery Nowy Dwór 00-000', '')).toEqual({ content: 'Out for Delivery', location: 'Nowy Dwór, 00-000' });
+    expect(splitJhgjRow('Arrive at the mail processing center Sampletown AB1 2CD', '')).toEqual({ content: 'Arrive at the mail processing center', location: 'Sampletown, AB1 2CD' });
+    expect(splitJhgjRow('Delivered 00-000', 'PL')).toEqual({ content: 'Delivered', location: 'PL, 00-000' });
     expect(splitJhgjRow('Arrive at Airport', '')).toEqual({ content: 'Arrive at Airport', location: '' });
-    // Text after a wording that is not a town leaves the row whole, still without a postcode.
-    expect(splitJhgjRow('Delivered to a neighbour Sampletown 00-000', '')).toEqual({ content: 'Delivered to a neighbour Sampletown', location: '' });
+    // Text after a wording that is not a town leaves the row whole.
+    expect(splitJhgjRow('Delivered to a neighbour Sampletown 00-000', '')).toEqual({ content: 'Delivered to a neighbour Sampletown 00-000', location: '' });
     expect(splitJhgjRow('Deliveredx', '')).toEqual({ content: 'Deliveredx', location: '' });
     // A wording the script did not have yet.
-    expect(splitJhgjRow('Returned to sender Sampletown 1234 AB', '')).toEqual({ content: 'Returned to sender Sampletown', location: '' });
+    expect(splitJhgjRow('Returned to sender Sampletown 1234 AB', '')).toEqual({ content: 'Returned to sender Sampletown 1234 AB', location: '' });
   });
 
   it('settles a number the interface holds no row for on the tracking page', async () => {
@@ -111,7 +112,7 @@ describe('Jiuhao International tracking adapter', () => {
     const result = await track(fetcher, 'SHOP-REF-0008');
     expect(result).toMatchObject({ status: 'pending', current_stage: 'registered', canonical_tracking_number: 'JH9900000003CN', destination_country: 'PL' });
     expect(result.events).toEqual([{ local_time: '2026-03-02T18:40:00', description: '货物电子信息已经收到', stage: 'registered', stage_source: 'carrier_map' }]);
-    expect(JSON.stringify(result)).not.toContain('Synthetic Recipient');
+    expect(result.receiver_name).toBe('Synthetic Recipient');
     expect(fetcher.mock.calls.map(([url, init]) => [String(url), init?.method])).toEqual([
       [`${JHGJ_ORIGIN}/selectTrack.htm?documentCode=SHOP-REF-0008`, 'GET'],
       [`${JHGJ_ORIGIN}/trackIndex.htm`, 'POST'],

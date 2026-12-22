@@ -34,8 +34,8 @@ describe('DTDC parser', () => {
     expect(result.delivered_at).toBe(result.last_update);
     expect(result.weight_kg).toBeUndefined();
     expect(result.sender_name).toBeUndefined();
-    expect(result.receiver_name).toBeUndefined();
-    expect(JSON.stringify(result)).not.toMatch(/Synthetic address|Example recipient|private-example|private_instruction/);
+    expect(result).toMatchObject({ receiver_name: 'Example recipient', receiver_address: 'Synthetic address' });
+    expect(JSON.stringify(result)).not.toMatch(/Example sender|private-example|private_instruction/);
   });
 
   it('accepts the verified original waybill alias and rejects mixed history', () => {

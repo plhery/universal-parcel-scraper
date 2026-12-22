@@ -31,8 +31,8 @@ session, cookie or account. It answers plain HTTP only.
 - The scans carry codes, digits alone among Canada Post's, so the map reads the wording. Canada
   Post's departure names a code after it, and USPS's round its delivery window: the map reads
   either as an ellipsis.
-- The merchant's reference, whoever signed and the proof of delivery are never read; places lose
-  their postcodes.
+- Who signed is `signed_by` once the parcel is delivered, and places keep their postcodes. The
+  merchant's reference and the proof of delivery are never read.
 
 ## Limitations
 

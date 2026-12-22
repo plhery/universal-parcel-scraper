@@ -49,10 +49,10 @@ describe('Chuanshanjia tracking lookup', () => {
       last_status_text: 'Delivered', last_update: null, last_update_local: '2026-05-14T13:42:10', expected_delivery: null,
       destination_country: 'US' });
     expect(result.events!.every((event) => event.local_time && !event.time)).toBe(true);
-    // The repeated row is read once; a town and state opening a row abroad become its location, without the ZIP code.
+    // The repeated row is read once; a town and state opening a row abroad become its location, with the ZIP code.
     expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.stage])).toEqual([
-      ['2026-05-14T13:42:10', 'Sample Town', 'Delivered', 'delivered'],
-      ['2026-05-13T05:12:47', 'Sample City, Sample State', 'Accepted at logistics carrier Regional Destination Facility', 'in_transit'],
+      ['2026-05-14T13:42:10', 'Sample Town, 00000', 'Delivered', 'delivered'],
+      ['2026-05-13T05:12:47', 'Sample City, Sample State, 00000', 'Accepted at logistics carrier Regional Destination Facility', 'in_transit'],
       ['2026-05-12T18:20:00', undefined, 'Leave the Sample Port processing center', 'in_transit'],
       ['2026-05-12T11:05:00', 'Sample Port', 'Import customs clearance', 'customs'],
       ['2026-05-11T06:45:00', undefined, 'Arrive at the destination international airport', 'in_transit'],
@@ -62,7 +62,7 @@ describe('Chuanshanjia tracking lookup', () => {
       ['2026-05-09T10:02:18', undefined, 'Arrive at the cross border receiving point', 'accepted'],
       ['2026-05-08T16:30:00', undefined, 'Order information received', 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/00000|中国|天/);
+    expect(JSON.stringify(result)).not.toMatch(/中国|天/);
   });
 
   it('reads the array encoded once more as a JSON string, as other trackers of the system send it', async () => {

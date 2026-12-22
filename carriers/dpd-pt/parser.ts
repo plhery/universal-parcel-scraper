@@ -59,6 +59,11 @@ function wallClock(shownDay: string, shownTime: string): string {
 
 interface Scan { code: string; comment: string; event: CarrierEvent }
 
+/** The comment of a failed attempt in words, such as the missing door number, not a pickup point's code or a reference. */
+function attemptNote(comment: string, wording: string): string {
+  return /\p{L}{4}/u.test(comment) && !/^\p{L}+\d+$/u.test(comment) && comment.toLowerCase() !== wording.toLowerCase() ? comment : '';
+}
+
 /**
  * The point a parcel waits at, or was collected from: the pickup point's own
  * scan names it, when the parcel's last movement made it ready for pickup.
@@ -139,10 +144,10 @@ export function parseDpdPt(html: string, raw: string): CarrierResult {
     if (!description) throw new SchemaError(PROVIDER, 'DPD Portugal returned a scan without wording');
     // Its day and time are when DPD set the expected day: as a step it would show a day the parcel was not due.
     if (code === DPD_PT_FORECAST) continue;
-    // The comment column mixes the receiver's name, delivery windows, depot
-    // and pickup point codes and references; only a pickup point's name, a
-    // window message's hours and the name a proof of delivery gives are read.
-    const comment = code === DPD_PT_POINT_RECEIPT || code === DPD_PT_WINDOW || code === DPD_PT_DELIVERY ? clean(cells.eq(4).text(), 120) : '';
+    // The comment column mixes the receiver's name, delivery windows, a failed
+    // attempt's reason, depot and pickup point codes and references: the scan's
+    // code says which one it is.
+    const comment = clean(cells.eq(4).text(), 120);
     const key = JSON.stringify([local_time, code, description]);
     // The page lists some scans twice.
     if (seen.has(key)) continue;
@@ -178,6 +183,11 @@ export function parseDpdPt(html: string, raw: string): CarrierResult {
     previous = stage;
   });
 
+  // Why the attempt failed, as the driver noted it, after the stage was read from the scan's own words.
+  for (const { comment, event } of scans) {
+    const note = event.stage === 'failed_attempt' && event.stage_source !== 'none' ? attemptNote(comment, event.description!) : '';
+    if (note) event.description = `${event.description} (${note})`;
+  }
   const events = scans.map(scan => scan.event);
   const decider = events.find(event => event.stage && event.stage_source !== 'none');
   // Once the parcel is sent back, it is a return under way, whatever the scans

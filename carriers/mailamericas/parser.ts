@@ -34,18 +34,13 @@ function text(row: Record<string, unknown>, key: string, maxLength = 300): strin
   return clean(value, maxLength);
 }
 
-// A run of nine or more digits, with spaces, brackets, dots or hyphens
-// between them, as phone numbers are written; a date stays.
-const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
 /**
  * A scan's wording: the leg the page heads it with, then its own line, as
- * "Destination customs: Released". A delivery's clause naming who took the
- * parcel stays, and every scan loses phone numbers.
+ * "Destination customs: Released".
  */
 export function mailamericasWording(group: string, detail: string): string {
-  const own = detail.replace(PHONE, '');
-  const line = clean(own.replace(/\s+([,;:.])/g, '$1')).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
-  const leg = clean(group.replace(PHONE, ''));
+  const line = clean(detail.replace(/\s+([,;:.])/g, '$1')).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
+  const leg = clean(group);
   if (!line) return leg;
   if (!leg || line.toLowerCase().startsWith(leg.toLowerCase())) return line;
   return `${leg}: ${line}`;

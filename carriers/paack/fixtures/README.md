@@ -20,5 +20,5 @@
 - `evri-international.html`: Evri International's tracker answering a Paack number, in the
   structure of a live reply: the Evri barcode in the heading and System Tracking, the Paack
   number in Carrier Tracking and the search box, "Paack 48H" as Carrier, then Evri's scans and
-  Paack's. Numbers, clocks and places are invented; sender, destination and comments are
-  `PRIVATE …` placeholders.
+  Paack's. Numbers, clocks, places and the destination are invented; the sender and the courier's
+  comment are `PRIVATE …` placeholders.

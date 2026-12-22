@@ -79,9 +79,14 @@ describe('DHL eCommerce UK parser', () => {
     expect(normalizeCarrierResult(parseDhlEcommerceUk(page, NUMBER)).last_update).toBe('2026-01-03T18:19:00+00:00');
   });
 
-  it('keeps the signatory and the sender reference out of the result', () => {
-    const output = JSON.stringify(parseDhlEcommerceUk(fixture('delivered'), NUMBER));
-    expect(output).not.toMatch(/Example|REF-EXAMPLE|Signed for/);
+  it('names who signed for the delivery, without the sender reference', () => {
+    const result = parseDhlEcommerceUk(fixture('delivered'), NUMBER);
+    expect(result.signed_by).toBe('Example');
+    const page = fixture('delivered').replace('Signed for by Example on', 'Signed for by Jane Example on');
+    expect(parseDhlEcommerceUk(page, NUMBER).signed_by).toBe('Jane Example');
+    expect(parseDhlEcommerceUk(fixture('in-transit'), NUMBER)).not.toHaveProperty('signed_by');
+    const output = JSON.stringify(result);
+    expect(output).not.toMatch(/REF-EXAMPLE|Signed for/);
     expect(output).not.toContain(NUMBER);
   });
 

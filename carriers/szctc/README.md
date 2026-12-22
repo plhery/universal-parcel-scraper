@@ -33,8 +33,8 @@ The webservice needs no slider, session, cookie or account, and answers plain HT
   reason is a failed attempt, and "Hold for Instructions Requested" an exception.
 - The air line's "Parcel Data Received", hours after CTC's facility took the parcel in, moves
   nothing.
-- The merchant's reference, whoever signed and the proof of delivery are never read; places lose
-  their postcodes.
+- Who signed is `signed_by` once the parcel is delivered, and places keep their postcodes. The
+  merchant's reference and the proof of delivery are never read.
 
 ## Limitations
 

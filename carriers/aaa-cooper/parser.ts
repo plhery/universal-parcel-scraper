@@ -116,8 +116,8 @@ function tracing($: CheerioAPI, panel: Cheerio<Element>): CarrierEvent[] {
  * numbers, the origin and destination service centers and their phones, the pickup day, the
  * delivery day and time, the status, who signed for the delivery, the payment terms, the
  * pieces and weight, and the tracing rows, each with a day, a time and a sentence naming the
- * place. Only the PRO number, the status and the rows are read; a delivery day before the
- * delivery is named as unread. A PRO number without a shipment comes back with a notice
+ * place. Only the PRO number, the status, the rows and who signed are read; a delivery day
+ * before the delivery is named as unread. A PRO number without a shipment comes back with a notice
  * instead, which names no number.
  */
 export function parseAaaCooper(html: string, rawNumber: string): CarrierResult {
@@ -146,6 +146,7 @@ export function parseAaaCooper(html: string, rawNumber: string): CarrierResult {
   const settled = headline !== null && (SETTLED.has(headline.stage) || !scanned);
   const decided = settled ? headline : scanned ? { stage: scanned.stage as Stage, source: scanned.stage_source! } : null;
   // Before the delivery, the delivery field can hold a day, perhaps the one the shipment is due. It is not read.
+  const signer = decided?.stage === 'delivered' ? clean(content.find(`#${ID}lblSignedFor`).text(), 120) : '';
   const due = decided?.stage === 'delivered' ? null : control(content, 'lblDeliveryDate', 40);
   return {
     status: decided ? languageStageStatus(decided.stage) : 'unknown',
@@ -154,6 +155,7 @@ export function parseAaaCooper(html: string, rawNumber: string): CarrierResult {
     last_update: null,
     ...(newest ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
+    ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}),
     ...unreadEstimates({ lblDeliveryDate: due }),
     events,
   };

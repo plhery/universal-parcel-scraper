@@ -52,7 +52,7 @@ describe('Paket tracking adapter', () => {
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Tu pedido fue entregado', last_update: '2026-05-15T15:41:58-04:00', last_update_local: '2026-05-15T15:41:58',
-      expected_delivery: null,
+      expected_delivery: null, receiver_name: 'N•••••••X', receiver_address: 'Comuna',
       events: [
         { time: '2026-05-15T15:41:58-04:00', local_time: '2026-05-15T15:41:58', time_zone: 'America/Santiago', time_zone_basis: 'carrier',
           description: 'Tu pedido fue entregado', provider_code: '5', stage: 'delivered', stage_source: 'carrier_map' },
@@ -71,15 +71,16 @@ describe('Paket tracking adapter', () => {
     expect(summer.events![0]).toMatchObject({ time: '2027-01-15T15:41:58-03:00', local_time: '2027-01-15T15:41:58', time_zone: 'America/Santiago' });
   });
 
-  it('never reads the recipient, the commune, the note, the map point, the photos or the shop', () => {
+  it('gives the recipient\'s name and address with the commune, but not their phone, the note, the map point, the photos or the shop', () => {
     const result = parsePaket(edited((reply) => {
-      Object.assign(reply.data.envio, { nombre: 'RECIPIENT NAME', direccion: 'RECIPIENT STREET 1', telefono: '+56900000000',
-        telefono_masked: '9XXXX0000', comuna: 'RECIPIENT TOWN', nota: 'RECIPIENT NOTE', referencia: 'SHOP-REF' });
+      Object.assign(reply.data.envio, { nombre: 'Jane Example', direccion: 'Calle Ejemplo 1', telefono: '+56900000000',
+        telefono_masked: '9XXXX0000', comuna: 'Pueblo Ejemplo', nota: 'RECIPIENT NOTE', referencia: 'SHOP-REF' });
       Object.assign(reply.data, { masked: false, firmado: true, pictures: [{ url: 'https://photos.example/recipient.jpg' }],
         ubicacion: { lat: -33.4, lng: -70.6 }, tienda: { nombre_tienda: 'SHOP NAME' }, correccion: { indicaciones: 'RECIPIENT DIRECTIONS' } });
     }), ITEM);
-    expect(JSON.stringify(result)).not.toMatch(/RECIPIENT|SHOP|\+569|9XXXX|example|-33\.4|-70\.6|Comuna|Tienda/);
-    for (const field of ['receiver_name', 'receiver_address', 'signed_by', 'sender_name', 'pickup_point']) expect(result).not.toHaveProperty(field);
+    expect(result).toMatchObject({ receiver_name: 'Jane Example', receiver_address: 'Calle Ejemplo 1, Pueblo Ejemplo' });
+    expect(JSON.stringify(result)).not.toMatch(/RECIPIENT|SHOP|\+569|9XXXX|photos|-33\.4|-70\.6|Tienda/);
+    for (const field of ['signed_by', 'sender_name', 'pickup_point']) expect(result).not.toHaveProperty(field);
   });
 
   it('reads the tracker\'s 404 for a number it does not know as not found, and binds the answer to the number asked', async () => {
@@ -119,7 +120,8 @@ describe('Paket tracking adapter', () => {
   it('stands a shipment without rows on its state code, its alert or the rail\'s step', () => {
     const bare = (change: (reply: Reply) => void) => parsePaket(edited((reply) => { reply.data.historial = []; change(reply); }), ITEM);
     expect(bare(() => undefined)).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      provider_code: '5', last_status_text: 'Tu pedido fue entregado', last_update: null, expected_delivery: null, summary_only: true, events: [] });
+      provider_code: '5', last_status_text: 'Tu pedido fue entregado', last_update: null, expected_delivery: null,
+      receiver_name: 'N•••••••X', receiver_address: 'Comuna', summary_only: true, events: [] });
     expect(bare((reply) => { reply.data.progreso.alerta = 'fallido'; })).toMatchObject({ current_stage: 'failed_attempt',
       last_status_text: 'No pudimos entregarlo', summary_only: true });
     // A state the map does not know falls to the rail: step 2 is En bodega.

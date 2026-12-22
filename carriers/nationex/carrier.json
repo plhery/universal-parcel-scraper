@@ -50,11 +50,11 @@
       "milestones",
       "estimated_delivery",
       "provider_code",
-      "destination"
+      "destination",
+      "postcodes"
     ],
     "discarded": [
       "parcel_count",
-      "postcodes",
       "coordinates"
     ],
     "unavailable": [

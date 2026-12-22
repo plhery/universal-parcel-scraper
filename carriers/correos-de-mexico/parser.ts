@@ -80,6 +80,8 @@ export interface CorreosDeMexicoPage {
   readonly form: CorreosDeMexicoForm;
   /** That year's scans, or null when the page has no information on the number for it. */
   readonly scans: readonly CorreosDeMexicoScan[] | null;
+  /** Who received the item, as the page's "Recibió" field names them, or nothing. */
+  readonly receivedBy: string;
 }
 
 /** The fields to post to look the number up for another year, as the page's search button does. */
@@ -161,10 +163,11 @@ export function readCorreosDeMexicoPage(html: string, rawNumber: string, askedYe
   }
   const olderYears = years.filter(other => other < year).sort().reverse();
 
+  const receivedBy = clean(form.find('input#PersonaRecibe').attr('value'), 120);
   const message = clean($('#lblMensaje').text(), 200);
   const table = $('table#GDDatos');
   const page = (scans: readonly CorreosDeMexicoScan[] | null): CorreosDeMexicoPage =>
-    ({ year, olderYears, form: { action: action.href, fields }, scans });
+    ({ year, olderYears, form: { action: action.href, fields }, scans, receivedBy: /\p{L}/u.test(receivedBy) ? receivedBy : '' });
   if (!table.length) {
     const missing = NO_INFORMATION.exec(message);
     // Only the notice naming the whole number is a missing item, for that year.
@@ -204,9 +207,9 @@ function clockOf(scan: CorreosDeMexicoScan, colombianRoute: boolean): Pick<Carri
  * One item's history, from the scans of every year it was found in: newest
  * first, by wall clock and then by the history's sequence. A history that does
  * not reach the item's first event, because its earlier years are no longer
- * offered, is marked truncated.
+ * offered, is marked truncated. `receivedBy` is who the pages say received it.
  */
-export function correosDeMexicoResult(scans: readonly CorreosDeMexicoScan[], rawNumber: string): CarrierResult {
+export function correosDeMexicoResult(scans: readonly CorreosDeMexicoScan[], rawNumber: string, receivedBy = ''): CarrierResult {
   normalizeCorreosDeMexicoNumber(rawNumber);
   if (!scans.length) throw new SchemaError(PROVIDER, 'Correos de México returned an empty history');
   const seen = new Set<string>();
@@ -252,6 +255,7 @@ export function correosDeMexicoResult(scans: readonly CorreosDeMexicoScan[], raw
     expected_delivery: null,
     ...(point ? { pickup_point: point } : {}),
     ...(stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
+    ...(stage === 'delivered' && receivedBy ? { signed_by: receivedBy } : {}),
     ...(firstSequence(scans) > 1 ? { history_truncated: true } : {}),
     events,
   };

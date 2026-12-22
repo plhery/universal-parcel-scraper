@@ -4,9 +4,9 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } fr
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay } from '../../core/result/pickup.js';
 import { calendarDay, countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
-import { clean, cleanScalar } from '../../core/transport/index.js';
+import { clean, cleanScalar, textFromHtml } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { bringStatus, bringWording } from './status.js';
+import { bringDescription, bringStatus, bringWording } from './status.js';
 
 /**
  * A parcel or consignment number, or an S10, Norwegian or from abroad. The
@@ -80,6 +80,17 @@ function selectParcel(consignment: Record<string, unknown>, pieces: unknown[], n
 
 function text(value: unknown, max: number): string { return typeof value === 'string' ? clean(value, max) : ''; }
 
+/** A scan's sentence without the link it can hold. */
+function sentenceOf(row: unknown): string {
+  return isRecord(row) ? textFromHtml(row.description, 500).replace(/\s+([.,;:!?])/g, '$1') : '';
+}
+
+/** The recipient's street, then their postcode and town. */
+function recipientAddress(value: unknown): string {
+  if (!isRecord(value)) return '';
+  return [text(value.addressLine1, 200), [text(value.postalCode, 12), text(value.city, 80)].filter(Boolean).join(' ')].filter(Boolean).join('\n');
+}
+
 /** The day the portal estimates, once it says the estimate is available. */
 function estimatedDay(domain: Record<string, unknown>): string | null {
   const eta = domain.eta;
@@ -134,6 +145,7 @@ export function parseBring(payload: unknown, rawNumber: string): CarrierResult {
   if (typeof simple !== 'string' || (terminal && simple !== terminal)
     || (!terminal && ['DELIVERED', 'DELIVERED_RETURN'].includes(simple))) throw new IndeterminateError('Bring', 'Inconsistent terminal summary');
   const events: CarrierEvent[] = [];
+  const labels = new Map<CarrierEvent, string>();
   // On an item from abroad, the rows below the oldest arrival in Norway, newest first, are the sending post's.
   const abroad = /^[A-Z]{2}\d{9}[A-Z]{2}$/.test(number) && !number.endsWith('NO');
   const sendingZone = abroad ? countryTimeZone(number.slice(-2)) : null;
@@ -145,19 +157,22 @@ export function parseBring(payload: unknown, rawNumber: string): CarrierResult {
       || typeof row.insignificant !== 'boolean' || (row.city != null && typeof row.city !== 'string')) throw new SchemaError('Bring', 'Invalid parcel scan');
     const cause = text(row.lmCauseCode, 8);
     const mapped = bringStatus(row.status, cause);
-    events.push({ ...rowClock(row, index), provider_code: row.status, description: bringWording(row.status, cause),
-      location: clean(row.city, 200), ...(mapped ? { stage: mapped.stage } : {}) });
+    const event: CarrierEvent = { ...rowClock(row, index), provider_code: row.status, description: bringDescription(row.status, cause, sentenceOf(row)),
+      location: clean(row.city, 200), ...(mapped ? { stage: mapped.stage } : {}) };
+    events.push(event);
+    labels.set(event, bringWording(row.status, cause));
   }
   const currentCause = text(summary.lmCauseCode, 8);
   const current = bringStatus(String(summary.status), currentCause);
-  const currentClock = rowClock(summary, parcel.eventSet.findIndex(row => isRecord(row) && SUMMARY_KEYS.every(key => summary[key] === row[key])));
+  const currentRow = parcel.eventSet.findIndex(row => isRecord(row) && SUMMARY_KEYS.every(key => summary[key] === row[key]));
+  const currentClock = rowClock(summary, currentRow);
   let returning = false;
   for (const event of [...events].reverse()) {
     if (event.provider_code === 'RETURN' || event.provider_code === 'DELIVERED_SENDER') returning = true;
     if (returning) event.provider_leg = 'return';
   }
   const seen = new Set<string>();
-  const unique = events.filter(event => { const key = JSON.stringify(event); if (seen.has(key)) return false; seen.add(key); return true; });
+  const unique = events.filter(event => { const key = JSON.stringify({ ...event, description: labels.get(event) }); if (seen.has(key)) return false; seen.add(key); return true; });
   const weight = parcel.weightInKgs;
   const dimensions = [parcel.lengthInCm, parcel.widthInCm, parcel.heightInCm];
   // The portal names the sender, usually the shop; registered letters carry none.
@@ -168,13 +183,16 @@ export function parseBring(payload: unknown, rawNumber: string): CarrierResult {
     || (current?.stage === 'delivered' && collectedAt(parcel.eventSet.filter(isRecord), parcel.expectedPickupUnitId));
   const pickup = atPickupPoint ? text(parcel.expectedPickupUnitName, 200) || text(pickupInfo.expectedPickupUnitName, 200) : '';
   const country = isRecord(consignment.recipientAddress) ? consignment.recipientAddress.countryCode : undefined;
+  const recipient = text(parcel.recipientName, 160);
+  const address = recipientAddress(consignment.recipientAddress);
   const service = text(parcel.productName, 80);
   const active = current && ['pending', 'in_transit', 'out_for_delivery'].includes(current.status) && current.stage !== 'ready_for_pickup';
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
-    last_status_text: bringWording(String(summary.status), currentCause), last_update: currentClock.time ?? null,
+    last_status_text: bringDescription(String(summary.status), currentCause, sentenceOf(parcel.eventSet[currentRow])), last_update: currentClock.time ?? null,
     last_update_local: currentClock.local_time ?? null, expected_delivery: active ? estimatedDay(parcel.domain) : null,
     ...(current?.status === 'delivered' && currentClock.time ? { delivered_at: currentClock.time } : {}),
-    ...(sender ? { sender_name: sender } : {}), ...(pickup ? { pickup_point: pickup } : {}),
+    ...(sender ? { sender_name: sender } : {}), ...(recipient ? { receiver_name: recipient } : {}),
+    ...(address ? { receiver_address: address } : {}), ...(pickup ? { pickup_point: pickup } : {}),
     ...collectByDay(current?.stage, parcel.dateOfReturnIso), ...(service ? { service_name: service } : {}),
     ...(typeof country === 'string' && /^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     ...(normalizeTrackingNumber(rawNumber) !== number ? { canonical_tracking_number: number } : {}),

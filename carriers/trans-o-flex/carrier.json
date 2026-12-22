@@ -92,12 +92,12 @@
       "status",
       "history",
       "location",
-      "eta"
+      "eta",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "sender_name",
-      "recipient_name",
-      "recipient_address",
       "temperature"
     ],
     "unavailable": []

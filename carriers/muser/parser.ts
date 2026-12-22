@@ -4,7 +4,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, usZipState } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
-import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56Text } from '../yypost/rtb56.js';
+import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56SignedBy, rtb56Text } from '../yypost/rtb56.js';
 import { muserStage } from './status.js';
 
 export const PROVIDER = 'Muser International Logistics';
@@ -16,7 +16,7 @@ const NUMBER = /^MS\d{14}YD$/;
 // ZIP Code, past a run of spaces: three or more, or two before a town that ends in a ZIP Code.
 const TRAILING_PLACE = /^(\S.*?)\s{3,}(\S.*)$/s;
 const TRAILING_TOWN_ZIP = /^(\S.*?)\s{2,}(\S.*?\S[\s,]+\d{5}(?:-\d{4})?)$/s;
-const TOWN_ZIP = /^(.*?\S)[\s,]+(\d{5})(?:-\d{4})?$/;
+const TOWN_ZIP = /^(.*?\S)[\s,]+(\d{5})(-\d{4})?$/;
 const MAX_EVENTS = 100;
 
 /** A Muser parcel number; anything else is not one its tracker is asked about. */
@@ -33,11 +33,12 @@ export function muserTrailingPlace(text: string): { wording: string; place: stri
   return split ? { wording: split[1]!, place: split[2]! } : null;
 }
 
-/** That town as the place, in the ZIP Code's state when the parcel goes to the United States, without the ZIP Code. */
+/** That town as the place, in the ZIP Code's state when the parcel goes to the United States, with the ZIP Code after it: "SAMPLE TOWN, GA, 30301". */
 export function muserTown(place: string, country: string | null): string {
-  const town = country === 'US' ? TOWN_ZIP.exec(place) : null;
-  const state = town ? usZipState(town[2]!) : null;
-  return state ? `${town![1]}, ${state}` : place;
+  const town = TOWN_ZIP.exec(place);
+  if (!town) return place;
+  const state = country === 'US' ? usZipState(town[2]!) : null;
+  return [town[1], ...(state ? [state] : []), `${town[2]}${town[3] ?? ''}`].join(', ');
 }
 
 /** A delivering network's scan with its town as the place. */
@@ -59,7 +60,8 @@ function placedScan(row: unknown, country: string | null): unknown {
  * holds an entry per number, with the scans newest first, each a wall clock,
  * an offset, a place and English wording. Only the entry whose
  * `server_hawbcode` is the whole number asked is read. The merchant's order
- * reference, the proof of delivery and the signatory are never read.
+ * reference and the proof of delivery are never read; `signatory_name` is who
+ * took a delivered parcel.
  */
 export function parseMuser(payload: unknown, raw: string): CarrierResult {
   const number = normalizeMuserNumber(raw);
@@ -79,6 +81,7 @@ export function parseMuser(payload: unknown, raw: string): CarrierResult {
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
+    ...rtb56SignedBy(item, events, stage),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

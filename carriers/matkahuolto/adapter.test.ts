@@ -61,17 +61,17 @@ describe('Matkahuolto tracking adapter', () => {
       ['2026-03-04T09:15:00', undefined, 'ready_for_pickup', 'none'],
       ['2026-03-04T09:15:00', 'Testilä', 'ready_for_pickup', 'carrier_map'],
       ['2026-03-04T08:02:00', 'Testilä', 'in_transit', 'carrier_map'],
-      ['2026-03-04T06:30:00', 'Testilä', 'out_for_delivery', 'carrier_map'],
-      ['2026-03-03T23:10:00', 'Testilä', 'in_transit', 'carrier_map'],
+      ['2026-03-04T06:30:00', 'Testilä, 00000', 'out_for_delivery', 'carrier_map'],
+      ['2026-03-03T23:10:00', 'Testilä, 00000', 'in_transit', 'carrier_map'],
       ['2026-03-03T23:05:00', 'Testilä', 'in_transit', 'carrier_map'],
-      ['2026-03-03T19:40:00', 'Malliala', 'in_transit', 'carrier_map'],
-      ['2026-03-03T19:38:00', 'Malliala', 'in_transit', 'carrier_map'],
+      ['2026-03-03T19:40:00', 'Malliala, 00000', 'in_transit', 'carrier_map'],
+      ['2026-03-03T19:38:00', 'Malliala, 00000', 'in_transit', 'carrier_map'],
       ['2026-03-03T19:20:00', 'Malliala', 'in_transit', 'carrier_map'],
       ['2026-03-01T10:05:00', undefined, 'registered', 'carrier_map'],
     ]);
     expect(result.events!.every(event => event.time === undefined && event.point === undefined)).toBe(true);
-    // References, the departure station, coordinates and postcodes are never read.
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE-|Esimerkki"|00000|60\.1|24\.9|Service point fee|2026-03-11/);
+    // References, the departure station and coordinates are never read.
+    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE-|Esimerkki"|60\.1|24\.9|Service point fee|2026-03-11/);
   });
 
   it('keeps a parcel waiting at its locker when a notice comes after it', () => {
@@ -100,7 +100,7 @@ describe('Matkahuolto tracking adapter', () => {
       .toEqual(result.events!.map(event => [event.local_time, event.description]));
   });
 
-  it('names no pickup point for a parcel taken on from its point and reads only towns and public points as places', () => {
+  it('names no pickup point for a parcel taken on from its point and keeps a place that is neither a town nor a point as written', () => {
     const movedOn = edited('collected', payload => {
       payload.trackingEvents.splice(1, 0, row('05.03.2026', '08:00', 'The consignment is on its way', 'Testilä 00000'));
     });
@@ -114,7 +114,25 @@ describe('Matkahuolto tracking adapter', () => {
     });
     const read = parseMatkahuolto(places, WAITING);
     expect(read.pickup_point).toBe('Malliala pakettiautomaatti Esimerkkikeskus');
-    expect(read.events!.slice(1, 4).map(event => event.location)).toEqual(['Malliala', undefined, undefined]);
+    expect(read.events!.slice(1, 4).map(event => event.location)).toEqual(['Malliala', 'Mallitie 3 B 4, 00000 Malliala', 'Malliala']);
+  });
+
+  it('takes the street a parcel was delivered at as the recipient’s address, not one it passed or a point', () => {
+    const delivered = (place: string, collected = false) => parseMatkahuolto(edited('collected', payload => {
+      payload.trackingEvents[0]!.place = place;
+      if (!collected) payload.trackingEvents.splice(1, 0, row('05.03.2026', '08:00', 'The consignment is on its way', 'Mallitie 9, Malliala'));
+    }), COLLECTED);
+    expect(delivered('Mallikatu 5 A 3, Testilä')).toMatchObject({ current_stage: 'delivered', receiver_address: 'Mallikatu 5 A 3, Testilä' });
+    for (const result of [delivered('Testilä 00000'), delivered('Testilä pakettipiste Esimerkki, Mallikatu 1'), delivered('Mallikatu 5, Testilä', true)]) {
+      expect(result.receiver_address).toBeUndefined();
+    }
+  });
+
+  it("names the building's own locker a parcel waits in", () => {
+    const locker = edited('waiting', payload => {
+      payload.trackingEvents[1]!.place = 'Malliala kotiautomaatti Asunto Oy Esimerkki, Mallitie 3';
+    });
+    expect(parseMatkahuolto(locker, WAITING).pickup_point).toBe('Malliala kotiautomaatti Asunto Oy Esimerkki\nMallitie 3');
   });
 
   it('stages new wording through the shared rules and keeps the rest visible without a stage', () => {

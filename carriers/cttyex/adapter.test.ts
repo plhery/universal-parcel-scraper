@@ -97,10 +97,10 @@ describe('CTTYEX HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Leaving the sorting center', last_update: '2026-03-30T23:11:10+08:00' });
     expect(result.events!.slice(0, 8).map((event) => [event.time, event.location, event.description, event.stage])).toEqual([
-      ['2026-03-30T23:11:10+08:00', 'Sample City, Sample State', 'Leaving the sorting center', 'in_transit'],
-      ['2026-03-30T06:18:28+08:00', 'Sample City, Sample State', 'Arrive at the last mile sorting and distribution center', 'in_transit'],
+      ['2026-03-30T23:11:10+08:00', 'Sample City, Sample State, 00000', 'Leaving the sorting center', 'in_transit'],
+      ['2026-03-30T06:18:28+08:00', 'Sample City, Sample State, 00000', 'Arrive at the last mile sorting and distribution center', 'in_transit'],
       // The last-mile network's first scan near the recipient, not the parcel's acceptance.
-      ['2026-03-28T23:43:58+08:00', 'Sample City, Sample State', 'Accepted at logistics carrier Regional Destination Facility', 'in_transit'],
+      ['2026-03-28T23:43:58+08:00', 'Sample City, Sample State, 00000', 'Accepted at logistics carrier Regional Destination Facility', 'in_transit'],
       ['2026-03-26T04:23:25+08:00', undefined, 'Arrived at logistics carrier Facility In Transit to Next Facility', 'in_transit'],
       // A processing center's town stays in its wording.
       ['2026-03-25T20:57:51+08:00', undefined, 'Leave the Sample Port processing center', 'in_transit'],
@@ -109,7 +109,6 @@ describe('CTTYEX HTTP adapter', () => {
       ['2026-03-21T01:10:20+08:00', undefined, 'Departure from the airport of origin domestic', 'in_transit'],
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && event.local_time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toContain('00000');
     // The receiving point's other wording is a step in China.
     const received = parseCttyex(changed('registered', (item) => {
       item.details.unshift({ create_time: '2026-04-03 11:00:50', content: 'Arrive at the receiving point' });

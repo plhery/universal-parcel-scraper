@@ -71,6 +71,17 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
   return { key: JSON.stringify([local, code, description, location]), event };
 }
 
+/** Who signed for the parcel, from the service's own record of its delivery scan. */
+function signatoryOf(response: Record<string, unknown>, delivered: CarrierEvent): string {
+  const rows: unknown[] = Array.isArray(response.ShipmentStatusDetail) ? response.ShipmentStatusDetail.slice(0, MAX_ROWS) : [];
+  for (const row of rows) {
+    if (!isRecord(row) || cleanScalar(row.StatusCode, 16) !== delivered.provider_code) continue;
+    const name = cleanScalar(row.signatory, 120);
+    if (/\p{L}/u.test(name)) return name;
+  }
+  return '';
+}
+
 /** Whether the shipment's barcodes include the number asked. */
 function barcoded(response: Record<string, unknown>, number: string): boolean {
   const list = response.BarcodeList;
@@ -85,7 +96,7 @@ function barcoded(response: Record<string, unknown>, number: string): boolean {
  * The reply of the tracking page's barcode search, `admin-ajax.php` with
  * `api-action=barcode`. It answers HTTP 200 for every number: `shipment` and
  * `steps` are what the page shows, `response` the shipment service's own
- * record. A shipment without an `id` is one HR Parcel does not know, which
+ * record, which also names who signed. A shipment without an `id` is one HR Parcel does not know, which
  * the page reports as not found; a service error comes as `InternalError`.
  * The shipment's barcodes must include the number asked.
  */
@@ -129,12 +140,14 @@ export function parseHrParcel(payload: unknown, raw: string): CarrierResult {
   const newest = newestFirst[0]!;
   const current = newestFirst.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const signer = current?.stage === 'delivered' ? signatoryOf(response, current) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: newest.description!,
     last_update: null,
     last_update_local: newest.local_time,
+    ...(signer ? { signed_by: signer } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

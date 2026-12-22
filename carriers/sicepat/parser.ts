@@ -54,8 +54,8 @@ export function parseSicepat(payload: unknown, raw: string): CarrierResult {
     if (!isRecord(scan) || typeof scan.status !== 'string' || !/^[A-Z][A-Z0-9_ -]{0,63}$/.test(scan.status)
       || typeof scan.city !== 'string' || scan.city.length > 2000) throw new SchemaError(PROVIDER, 'SiCepat returned an invalid scan');
     const code = scan.status;
-    // Despite its name, city is a complete sentence. SIGESIT brackets can name the individual courier.
-    const description = code === 'DLV' ? 'Delivered' : clean(scan.city.replace(/\[SIGESIT(?:\s*-\s*[^\]]*)?\]/gi, '[SIGESIT]'), 1000);
+    // Despite its name, city is a complete sentence. Brackets name the site, the courier ("SIGESIT") or who took the parcel.
+    const description = clean(scan.city, 1000) || (code === 'DLV' ? 'Delivered' : '');
     if (!description) throw new SchemaError(PROVIDER, 'SiCepat omitted scan wording');
     const stage = sicepatStage(code, description);
     const site = /\boleh\s+\[/i.test(description) ? undefined : /\b(?:di|dari)\s+[^[\]]+\[([^\]]+)\]/i.exec(description)?.[1];
@@ -66,7 +66,9 @@ export function parseSicepat(payload: unknown, raw: string): CarrierResult {
   }
   events.sort((a, b) => b.local_time!.localeCompare(a.local_time!));
   const newest = events[0]!, stage = sicepatStage(newest.provider_code!, newest.description!);
+  const taker = stage === 'delivered' ? clean(/\bditerima\s+oleh\s*\[([^\]]+)\]/i.exec(newest.description!)?.[1], 160) : '';
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, expected_delivery: null,
+    ...(/\p{L}/u.test(taker) ? { signed_by: taker } : {}),
     ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }

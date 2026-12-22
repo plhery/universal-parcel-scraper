@@ -3,6 +3,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { mislabeledLocalTime } from '../../core/time/index.js';
+import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { quickRabbitStage, quickRabbitWording } from './status.js';
 
@@ -52,7 +53,7 @@ function scan(row: unknown, index: number): Scan {
   const time = Number.isFinite(at) ? mislabeledLocalTime(row.date, ZONE)?.iso : undefined;
   if (!time) throw new SchemaError(PROVIDER, 'Quick Rabbit returned an invalid status time');
   const staged = quickRabbitStage(code, category);
-  // The courier's position beside a status can be the recipient's door, so it is not kept.
+  // The courier's position beside a status is not read.
   const event: CarrierEvent = {
     time,
     description: quickRabbitWording(code),
@@ -64,7 +65,7 @@ function scan(row: unknown, index: number): Scan {
 
 /**
  * The tracker's reply for one tracking code: the parcel's code, the shipper's
- * reference, its current status, and its timeline of statuses, each an
+ * reference, the town it goes to, its current status, and its timeline of statuses, each an
  * enumeration name with its category and a wall clock. A code it does not know
  * gets HTTP 404 with "Package not found", which the adapter reads before this.
  */
@@ -94,6 +95,7 @@ export function parseQuickRabbit(payload: unknown, raw: string): CarrierResult {
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const city = clean(payload.destination_city, 120);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -101,6 +103,7 @@ export function parseQuickRabbit(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time!,
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: current!.time! } : {}),
+    ...(/\p{L}/u.test(city) ? { receiver_address: city } : {}),
     ...(identity(payload.tracking_code) !== identity(code) && CODE.test(payload.tracking_code)
       ? { canonical_tracking_number: payload.tracking_code } : {}),
     events,

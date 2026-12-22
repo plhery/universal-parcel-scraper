@@ -70,11 +70,11 @@
       "dimensions",
       "delivered_at",
       "destination_country",
-      "pickup_deadline"
+      "pickup_deadline",
+      "recipient_address"
     ],
     "discarded": [
       "recipient_name",
-      "recipient_address",
       "signature",
       "delivery_instructions"
     ],

@@ -50,11 +50,10 @@
       "status",
       "history",
       "delivered_at",
-      "offset_timestamps"
-    ],
-    "discarded": [
+      "offset_timestamps",
       "detail_messages"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "location",

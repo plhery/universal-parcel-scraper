@@ -21,7 +21,7 @@ export function boundDaoRequest(request, number, page) {
   return request.method() === 'GET' && request.url() === daoApiUrl(number)
     && (!page || request.frame() === page.mainFrame());
 }
-/** No party fields, cookies, nonces or tokens leave the fresh context. Malformed data stays malformed. */
+/** The recipient as dao masks them and the pickup point leave the fresh context; the sender, cookies, nonces and tokens do not. Malformed data stays malformed. */
 export function projectDaoReply(payload) {
   const record = x => x && typeof x === 'object' && !Array.isArray(x);
   const pick = (x, keys) => record(x) ? Object.fromEntries(keys.filter(k => Object.hasOwn(x, k))
@@ -31,7 +31,8 @@ export function projectDaoReply(payload) {
   const out = { found: payload.found };
   if (Object.hasOwn(payload, 'parcel')) {
     out.parcel = record(p) ? { ...pick(p, ['barcode', 'dist_barcode', 'external_tracking']),
-      ...(Object.hasOwn(p, 'pickup') ? { pickup: pick(p.pickup, ['name']) } : {}),
+      ...(Object.hasOwn(p, 'pickup') ? { pickup: pick(p.pickup, ['name', 'address', 'postnr', 'city']) } : {}),
+      ...(record(p.recipient) ? { recipient: pick(p.recipient, ['name', 'address', 'postal']) } : {}),
       ...(Object.hasOwn(p, 'events') ? { events: Array.isArray(p.events) ? p.events.map(e => ({ raw: pick(e?.raw,
         ['tidspunkt', 'pakketype', 'haendelse', 'beskrivelse', 'sted']) })) : null } : {}) } : null;
   }

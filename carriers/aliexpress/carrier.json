@@ -59,7 +59,9 @@
       "status",
       "history",
       "location",
-      "eta"
+      "eta",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [],
     "unavailable": []

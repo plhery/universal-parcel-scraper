@@ -6,7 +6,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { normalizeDsvNumber, PROVIDER } from './parser.js';
+import { dsvPlace, normalizeDsvNumber, PROVIDER } from './parser.js';
 import { dsvStage } from './status.js';
 
 const MAX_SHIPMENTS = 100;
@@ -19,8 +19,6 @@ const LAND_ID = /^[A-Za-z]{2,30}:[A-Z0-9]{3,40}:[A-Z]{2,10}(?:,[A-Z]{2,10}){0,5}
 const STT = /^(?:[A-Z]{3}\d{7,8}|[A-Z]{5}\d{9})$/;
 const CODE = /^[A-Z0-9]{2,10}$/;
 const CLOCK = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})(?:\.\d{1,9})?(?:Z|[+-]\d{2}:?\d{2})?$/;
-// Postcodes and street numbers in a place name.
-const DIGITS = /\S*\d{3,}\S*/g;
 
 /**
  * How the former DB Schenker tracker is asked for a number: an STT straight
@@ -106,14 +104,6 @@ function clockOf(value: unknown): string | null {
   return parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss");
 }
 
-/** "Place, CC": the terminal's or the stop's town and its country, without postcodes. */
-function locationOf(value: unknown): string {
-  if (!isRecord(value)) return '';
-  const place = clean(clean(value.name, 120).replace(DIGITS, ' ')).replace(/^[\s,/-]+|[\s,/-]+$/g, '');
-  const country = clean(value.countryCode, 2).toUpperCase();
-  return [place, /^[A-Z]{2}$/.test(country) ? country : ''].filter(Boolean).join(', ');
-}
-
 /** The reasons the page prints beside a row, such as why a delivery failed. */
 function reasonsOf(value: unknown): string[] {
   if (value === null || value === undefined) return [];
@@ -189,7 +179,7 @@ export function parseDsvSchenkerShipment(payload: unknown, rawNumber: string, id
     const wording = clean(row.comment, 300) || code;
     const reasons = reasonsOf(row.reasons);
     const description = reasons.length ? `${wording}: ${reasons.join(', ')}` : wording;
-    const location = locationOf(row.location);
+    const location = isRecord(row.location) ? dsvPlace(row.location.name, row.location.countryCode) : '';
     const event: CarrierEvent = { local_time: time, description, provider_code: code, ...(location ? { location } : {}) };
     const classified = dsvStage(code, wording, reasons);
     if (classified) Object.assign(event, { stage: classified.stage, stage_source: classified.source });

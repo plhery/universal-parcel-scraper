@@ -68,11 +68,11 @@
       "delivery_partner",
       "delivery_tracking_number",
       "destination_country",
-      "offset_timestamps"
+      "offset_timestamps",
+      "destination"
     ],
     "discarded": [
       "progress_rail",
-      "destination",
       "customer_reference"
     ],
     "unavailable": [

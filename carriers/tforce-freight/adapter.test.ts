@@ -138,7 +138,7 @@ describe('TForce Freight tracking page', () => {
       .toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));
   });
 
-  it('drops a stale estimate, phone numbers in an activity and details it cannot read', () => {
+  it('drops a stale estimate and details it cannot read, and keeps the number to call in an activity', () => {
     const result = parseTforceFreight(edited('in-transit', ($) => {
       $('label#deliveredOnDate').text('10/14/2026');
       $('tbody td').eq(3).text('SHIPMENT NOT DELIVERED. CONSIGNEE CLOSED. CALL (800) 000-0000');
@@ -146,7 +146,7 @@ describe('TForce Freight tracking page', () => {
       $('label#shipTo').filter((_, label) => $(label).text() === '500 lbs').text('heavy');
     }), IN_TRANSIT);
     expect(result).toMatchObject({ expected_delivery: null, current_stage: 'failed_attempt',
-      last_status_text: 'SHIPMENT NOT DELIVERED. CONSIGNEE CLOSED. CALL' });
+      last_status_text: 'SHIPMENT NOT DELIVERED. CONSIGNEE CLOSED. CALL (800) 000-0000' });
     expect(result).not.toHaveProperty('destination_country');
     expect(result).not.toHaveProperty('weight_kg');
   });

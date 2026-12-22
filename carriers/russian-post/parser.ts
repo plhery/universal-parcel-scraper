@@ -5,7 +5,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
-import { clean } from '../../core/transport/text.js';
+import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { russianPostCity, russianPostEnglish, russianPostKeepsStage, russianPostStage } from './status.js';
 
@@ -31,12 +31,12 @@ const COPIED_OPERATION = /^33\./;
  * An export scan's second copy, rounded to the minute, that writes UTC's wall clock under the local offset: read as
  * UTC, its clock falls within two minutes of the same operation at the same place.
  */
-function utcCopy(event: CarrierEvent, events: readonly CarrierEvent[]): boolean {
+function utcCopy(event: CarrierEvent, events: readonly CarrierEvent[], places: ReadonlyMap<CarrierEvent, string>): boolean {
   const match = COPY_TIME.exec(event.time ?? '');
   if (!match || /^[+-]00:00$/.test(match[2]!) || !COPIED_OPERATION.test(event.provider_code ?? '')) return false;
   const read = Date.parse(`${match[1]}:00Z`);
   return events.some((other) => other !== event && other.provider_code === event.provider_code
-    && other.description === event.description && other.location === event.location
+    && other.description === event.description && places.get(other) === places.get(event)
     && Math.abs(Date.parse(other.time!) - read) <= 120_000);
 }
 
@@ -56,6 +56,8 @@ export function parseRussianPost(payload: unknown, raw: string): CarrierResult {
   if (!rows.length) throw new NoHistoryError(PROVIDER);
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
+  // Each scan's place without its postcode, by which its copies are told.
+  const places = new Map<CarrierEvent, string>();
   let returnLeg = false;
   // The stage of the scan before, which an operation that is no movement keeps (`russianPostKeepsStage`).
   let previous: CarrierEvent['stage'];
@@ -76,17 +78,20 @@ export function parseRussianPost(payload: unknown, raw: string): CarrierResult {
     }
     const city = row.cityName == null || row.cityName === '' ? '' : russianPostCity(text(row.cityName, 160));
     const country = row.countryName == null || row.countryName === '' ? '' : text(row.countryName, 80);
-    const location = [city, country].filter(Boolean).join(', ');
+    const place = [city, country].filter(Boolean).join(', ');
+    // The office's postcode, by which Russian Post names its offices.
+    const postcode = city && /^\d{6}$/.test(cleanScalar(row.index, 12)) ? cleanScalar(row.index, 12) : '';
+    const location = [city, postcode, country].filter(Boolean).join(', ');
     const staged = russianPostStage(code, wording, returnLeg || (row === history[0] && item.isReturned === true));
     const held = !staged && russianPostKeepsStage(code) ? previous : undefined;
     const event: CarrierEvent = { time, description, provider_code: code, ...(location ? { location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : held ? { stage: held, stage_source: 'none' as const } : {}) };
     if (event.stage) previous = event.stage;
-    const key = JSON.stringify(event);
-    if (!seen.has(key)) { seen.add(key); events.push(event); }
+    const key = JSON.stringify({ ...event, location: place });
+    if (!seen.has(key)) { seen.add(key); events.push(event); places.set(event, place); }
   }
   // The carrier supplies newest first, including its sequence for equal times.
-  const kept = events.filter((event) => !utcCopy(event, events)).reverse();
+  const kept = events.filter((event) => !utcCopy(event, events, places)).reverse();
   const newest = kept[0]!;
   // The stage comes from the newest scan that is a movement: one that keeps the stage before it decides nothing.
   // A delivery stays the stage while only sorting or transport follows it: the item was handed over, and a later
@@ -94,6 +99,7 @@ export function parseRussianPost(payload: unknown, raw: string): CarrierResult {
   const delivery = kept.findIndex((event) => event.stage === 'delivered');
   const strayAfter = delivery > 0 && kept.slice(0, delivery).every((event) => !event.stage || event.stage === 'in_transit');
   const decider = strayAfter ? kept[delivery]! : kept.find((event) => event.stage && event.stage_source !== 'none') ?? newest;
+  const recipient = clean(item.recipient, 160);
   const destination = typeof item.destinationCountryName === 'string' ? countryCode(item.destinationCountryName) : null;
   return { status: decider.stage ? languageStageStatus(decider.stage as Stage) : 'unknown',
     ...(decider.stage ? { current_stage: decider.stage, current_stage_source: decider.stage_source } : {}),
@@ -102,5 +108,6 @@ export function parseRussianPost(payload: unknown, raw: string): CarrierResult {
     ...(destination ? { destination_country: destination } : {}),
     // The last day itself; `endStorageDate` beside it is the midnight that ends it.
     ...collectByDay(decider.stage, item.lastDayInOps),
+    ...(/\p{L}/u.test(recipient) ? { receiver_name: recipient } : {}),
     ...(decider.stage === 'delivered' ? { delivered_at: decider.time } : {}) };
 }

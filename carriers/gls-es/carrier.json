@@ -95,10 +95,10 @@
       "offset_timestamps",
       "recipient_address",
       "signatory",
-      "pickup_code"
+      "pickup_code",
+      "pickup_point_address"
     ],
     "discarded": [
-      "pickup_point_address",
       "parcel_count",
       "progress_rail",
       "sender_name",

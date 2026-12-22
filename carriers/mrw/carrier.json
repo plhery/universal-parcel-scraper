@@ -40,10 +40,10 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "pickup_point_address"
     ],
     "discarded": [
-      "pickup_point_address",
       "parcel_scans"
     ],
     "unavailable": []

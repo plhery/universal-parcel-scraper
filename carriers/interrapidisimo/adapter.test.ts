@@ -69,7 +69,7 @@ describe('Inter Rapidísimo HTTP adapter', () => {
     const result = parseInterrapidisimo(fixture('delivered-summary'), fixture('delivered-milestones'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Entregamos tu envío', last_update: '2026-03-04T11:52:40-05:00', delivered_at: '2026-03-04T11:52:40-05:00',
-      expected_delivery: null });
+      expected_delivery: null, receiver_address: 'PUERTO EJEMPLO, DEPARTAMENTO DOS' });
     expect(result.events!.map((event) => [event.time, event.description, event.stage, event.location ?? null])).toEqual([
       ['2026-03-04T11:52:40-05:00', 'Entregamos tu envío', 'delivered', null],
       ['2026-03-04T08:15:09-05:00', 'En reparto', 'out_for_delivery', null],
@@ -127,7 +127,8 @@ describe('Inter Rapidísimo HTTP adapter', () => {
     const missing = fixture('milestones-not-found');
     const ahead = changed('delivered-summary', (body) => { guideOf({ resultado: body }).preenvio = true; });
     expect(parseInterrapidisimo(ahead, missing, DELIVERED)).toEqual({ status: 'pending', current_stage: 'registered',
-      current_stage_source: 'carrier_map', last_status_text: 'Por iniciar', last_update: null, expected_delivery: null, summary_only: true,
+      current_stage_source: 'carrier_map', last_status_text: 'Por iniciar', last_update: null, expected_delivery: null,
+      receiver_address: 'PUERTO EJEMPLO, DEPARTAMENTO DOS', summary_only: true,
       events: [] });
     expect(() => parseInterrapidisimo(fixture('delivered-summary'), missing, DELIVERED))
       .toThrow(expect.objectContaining({ name: 'NoHistoryError' }));

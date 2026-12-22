@@ -83,6 +83,8 @@ interface Row {
   readonly local: string;
   readonly code: string;
   readonly description: string;
+  /** What the row adds to its wording: the branch that holds the parcel, or why it waits. */
+  readonly detail: string;
   readonly location: string;
   /** The parcel's own numbers on the row: Meest's, the sender's and the label's. */
   readonly own: readonly string[];
@@ -91,6 +93,12 @@ interface Row {
   readonly hidden: boolean;
   /** A clock in UTC rather than on a wall. */
   readonly utc: boolean;
+}
+
+/** A row's detail message. One with an e-mail address holds the sender's contact details. */
+function detailOf(item: XmlNode): string {
+  const detail = wording(item, 'DetailMessages_EN', 'DetailMessages', 'DetailMessages_RU').replace(/^\*\s*/, '');
+  return /\p{L}/u.test(detail) && !detail.includes('@') ? detail : '';
 }
 
 function rowOf(item: XmlNode, index: number): Row {
@@ -107,6 +115,7 @@ function rowOf(item: XmlNode, index: number): Row {
     local,
     code,
     description,
+    detail: detailOf(item),
     location: [city, country].filter(Boolean).join(', '),
     own: ['ShipmentNumber', 'ShipmentNumberSender', 'Barcode'].map(name => returnedTrackingNumber(field(item, name))),
     transit: returnedTrackingNumber(field(item, 'ShipmentNumberTransit')),
@@ -122,7 +131,8 @@ function rowOf(item: XmlNode, index: number): Row {
 function eventOf(row: Row): CarrierEvent {
   const stage = row.code ? meestStage(row.code) : codelessStage(row.description);
   const clock = row.utc ? { time: `${row.local}Z`, time_zone: 'UTC', time_zone_basis: 'carrier' } : { local_time: row.local };
-  return { ...clock, ...(row.description ? { description: row.description } : {}),
+  const description = row.description && row.detail ? `${row.description} (${row.detail})` : row.description || row.detail;
+  return { ...clock, ...(description ? { description } : {}),
     ...(row.location ? { location: row.location } : {}), ...(row.code ? { provider_code: row.code } : {}),
     ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
 }
@@ -152,10 +162,9 @@ function destinationOf(rows: readonly Row[]): string | undefined {
  * code (000 for a lookup that ran, 100 for a backend it could not reach) and a `result_table` with every row that
  * names the number, oldest first. An empty table is a number Meest does not
  * know, or one whose history it no longer keeps. Each row carries the
- * parcel's numbers, its clock, place, code and wording in Ukrainian, English
- * and Russian, and Meest's own rows a pickup branch's details; only the clock,
- * the place, the code and the wording are read, and the destination country
- * and final-mile partner a partner feed names.
+ * parcel's numbers, its clock, place, code, wording and detail in Ukrainian, English
+ * and Russian; the detail of a parcel ready for pickup is the branch that holds
+ * it. The destination country and final-mile partner a partner feed names are read too.
  */
 export function parseMeest(xml: string, raw: string): CarrierResult {
   const number = normalizeMeestNumber(raw);
@@ -207,6 +216,7 @@ export function parseMeest(xml: string, raw: string): CarrierResult {
     last_update_local: newest.local_time ?? null,
     expected_delivery: null,
     ...(destination ? { destination_country: destination } : {}),
+    ...(stage === 'ready_for_pickup' && shown[0]!.detail ? { pickup_point: shown[0]!.detail } : {}),
     ...partnerOf(shown, number),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

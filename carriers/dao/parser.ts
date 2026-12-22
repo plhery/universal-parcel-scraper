@@ -87,6 +87,28 @@ function scanOf(row: unknown): Scan {
   };
 }
 
+/** A line of the recipient's block. DAO masks the name's letters and the whole street: a line of asterisks alone says nothing. */
+function shown(value: unknown): string {
+  const line = clean(value, 160);
+  return /[^*\s]/.test(line) ? line : '';
+}
+
+/** The recipient as DAO shows them: the masked name, and the postcode and town. */
+function recipientOf(value: unknown): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  if (!isRecord(value)) return {};
+  const name = shown(value.name);
+  const address = [shown(value.address), shown(value.postal)].filter(Boolean).join('\n');
+  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
+/** The daoSHOP the parcel goes to or waits at: its name, then its street, then its postcode and town. */
+function pointOf(value: unknown): string {
+  if (!isRecord(value)) return '';
+  const name = clean(value.name, 160);
+  if (!name) return '';
+  return [name, clean(value.address, 160), [cleanScalar(value.postnr, 16), clean(value.city, 80)].filter(Boolean).join(' ')].filter(Boolean).join('\n');
+}
+
 /** The partner and number a parcel sent abroad is tracked under, as the page links them. */
 function abroad(parcel: Record<string, unknown>, number: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
   const partnerNumber = returnedTrackingNumber(parcel.dist_barcode);
@@ -98,10 +120,10 @@ function abroad(parcel: Record<string, unknown>, number: string): Pick<CarrierRe
 /**
  * The reply of DAO's tracking page service for one number: `{"found":false}`
  * for a number it does not know, else the parcel with its number, its scans
- * newest first, the pickup point and, for a parcel sent abroad, the partner's
- * number and tracking link. The masked sender and recipient, the recipient's
- * postcode and the pickup point's address, opening hours and coordinates are
- * never read.
+ * newest first, the pickup point, the recipient's masked name with their
+ * postcode and town and, for a parcel sent abroad, the partner's number and
+ * tracking link. The masked sender and the pickup point's opening hours and
+ * coordinates are never read.
  */
 export function parseDao(payload: unknown, raw: string): CarrierResult {
   const { number, alias } = normalizeDaoNumber(raw);
@@ -131,8 +153,7 @@ export function parseDao(payload: unknown, raw: string): CarrierResult {
   const events = scans.map(({ event }) => event);
   const newest = events[0]!;
   const stage = newest.stage as Stage | undefined;
-  // The daoSHOP the parcel goes to or waits at, by its name alone.
-  const point = isRecord(parcel.pickup) ? clean(parcel.pickup.name, 160) : '';
+  const point = pointOf(parcel.pickup);
 
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -142,6 +163,7 @@ export function parseDao(payload: unknown, raw: string): CarrierResult {
     last_update_local: newest.local_time!,
     expected_delivery: null,
     ...(barcode !== number ? { canonical_tracking_number: barcode } : {}),
+    ...recipientOf(parcel.recipient),
     ...(point ? { pickup_point: point } : {}),
     ...abroad(parcel, barcode),
     events: events.slice(0, MAX_EVENTS),

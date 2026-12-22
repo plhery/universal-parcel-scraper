@@ -3,7 +3,7 @@
 // whose base URL is net.posta.hu, and later reads of the same application id
 // need no token. This helper renders the app's widget page on that origin in
 // a fresh context, answers its audio challenge with TRAWL's speech-to-text and
-// posts the one number, returning the reply without names, phone numbers or the token.
+// posts the one number, returning the reply without the sender, phone numbers or the token.
 const ORIGIN = 'https://net.posta.hu';
 /** The WebView's document, which the app loads with this base URL. */
 const PAGE = `${ORIGIN}/`;
@@ -180,7 +180,7 @@ const scalar = (value, limit) => typeof value === 'string' ? value.slice(0, limi
 const fields = (source, names, limit = 300) => Object.fromEntries(names.map(name => [name, scalar(source?.[name], limit)])
   .filter(([, value]) => value !== undefined));
 
-/** The reply's tracking fields; names, phone numbers, notes and payment details stay out. */
+/** The reply's tracking fields and addressee; the sender, phone numbers, notes and payment details stay out. */
 export function magyarPostaAppReply(text) {
   let reply;
   try { reply = JSON.parse(text); } catch { return null; }
@@ -188,7 +188,7 @@ export function magyarPostaAppReply(text) {
   const kept = fields(reply, ['message'], 200);
   if (Array.isArray(reply.data)) {
     kept.data = reply.data.slice(0, 5).filter(item => item && typeof item === 'object').map(item => ({
-      ...fields(item, ['package_id', 'current_status', 'consignment_type', 'consignment_direction', 'delivery_type_key']),
+      ...fields(item, ['package_id', 'current_status', 'consignment_type', 'consignment_direction', 'delivery_type_key', 'addressee_name']),
       package_details: fields(item.package_details, ['consignment_title', 'base_service_code']),
       delivery_info: fields(item.delivery_info, ['alias', 'text']),
       events: (Array.isArray(item.events) ? item.events.slice(0, 300) : []).filter(event => event && typeof event === 'object')

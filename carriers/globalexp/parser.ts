@@ -10,7 +10,7 @@ import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
-import { relayedZtoText } from '../zto/relayed.js';
+import { relayedZtoText, shownZtoText } from '../zto/relayed.js';
 import { globalexpStage, statusMap } from './status.js';
 
 export const PROVIDER = 'Global Express';
@@ -123,8 +123,8 @@ function ownPlace(text: string): string {
  * `/search_kuai_di/search/orderid/<number>`, which echoes the number in its search box and lists
  * the rows under it, newest first, each a wall clock without its zone. The firm writes its rows in
  * Hong Kong and at the Guangzhou border; once it hands the parcel to ZTO, it copies ZTO's rows above
- * its own, with ZTO's couriers, phones and pickup points, which are left out. Every row is dated on
- * Hong Kong's clock, which mainland China's matches.
+ * its own, with ZTO's couriers, phones and pickup points. A row is shown as ZTO words it and staged by
+ * its bare step. Every row is dated on Hong Kong's clock, which mainland China's matches.
  */
 export function parseGlobalexp(body: string, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeGlobalexpNumber(raw);
@@ -132,16 +132,20 @@ export function parseGlobalexp(body: string, raw: string, readAt = Date.now()): 
   const handoff = handoffOf(rows);
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  let signer: string | undefined, point: string | undefined;
   for (const [index, row] of rows.entries()) {
-    const { description, city } = relayedZtoText(row.raw);
+    const { description, city, signedBy, pickupPoint } = shownZtoText(row.raw);
     if (!description) continue;
+    const step = relayedZtoText(row.raw).description || description;
     const relayed = handoff !== null && index < handoff.index;
-    const location = relayed ? city : ownPlace(description);
+    const location = relayed ? city : ownPlace(step);
     const key = JSON.stringify([row.local, description]);
     if (seen.has(key)) continue;
     seen.add(key);
     const instant = firstOccurrence(DateTime.fromISO(row.local, { zone: ZONE }));
-    const staged = globalexpStage(description);
+    const staged = globalexpStage(step);
+    signer ??= signedBy;
+    point ??= pickupPoint;
     events.push({
       ...(instant.toMillis() <= readAt + CLOCK_SKEW_MS
         ? { time: instant.toISO({ suppressMilliseconds: true })!, time_zone: ZONE, time_zone_basis: 'carrier' } : {}),
@@ -164,6 +168,8 @@ export function parseGlobalexp(body: string, raw: string, readAt = Date.now()): 
     expected_delivery: null,
     ...(handoff ? { destination_country: 'CN' } : {}),
     ...handoff?.partner,
+    ...(stage === 'delivered' && signer ? { signed_by: signer } : {}),
+    ...((stage === 'delivered' || stage === 'ready_for_pickup') && point ? { pickup_point: point } : {}),
     events,
   };
 }

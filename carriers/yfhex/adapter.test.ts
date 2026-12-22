@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { adapter, normalizeYfhexNumber, parseYfhexReply, yfhexCode, yfhexLookup, yfhexStage, YfhexTracker, yfhexWording } from './adapter.js';
+import { adapter, normalizeYfhexNumber, parseYfhexReply, yfhexCode, yfhexLookup, yfhexSentence, yfhexStage, YfhexTracker, yfhexWording } from './adapter.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const fedex = fixture('fedex.json');
@@ -39,7 +39,7 @@ describe('YFHEX replies', () => {
     for (const word of ['示例', '扫描员', '中转单号', '000000', 'Timezone']) expect(text).not.toContain(word);
   });
 
-  it("reads a line's rows on the offsets they state in hours, without the postcode", () => {
+  it("reads a line's rows on the offsets they state in hours, with the postcode as a part of its own", () => {
     const result = parseYfhexReply(line, '262265267342', READ_AT);
     expect(result).toMatchObject({ status: 'delivered', provider_code: '派送成功', last_update: '2026-08-27T13:51:20+08:00',
       delivered_at: '2026-08-27T13:51:20+08:00' });
@@ -48,32 +48,46 @@ describe('YFHEX replies', () => {
     const events = result.events!;
     expect(events).toHaveLength(20);
     expect(events.slice(1, 3)).toEqual([
-      { time: '2026-08-20T16:21:00-06:00', location: 'GUADALAJARA JA MX', description: '抵达目的地机场', provider_code: '抵达目的地机场',
+      { time: '2026-08-20T16:21:00-06:00', location: 'GUADALAJARA JA MX, 00000', description: '抵达目的地机场', provider_code: '抵达目的地机场',
         stage: 'in_transit', stage_source: 'carrier_map' },
-      { time: '2026-08-20T14:26:00-05:00', location: 'MEMPHIS TN US', description: '下一站，目的地机场', provider_code: '下一站，目的地机场',
+      { time: '2026-08-20T14:26:00-05:00', location: 'MEMPHIS TN US, 00000', description: '下一站，目的地机场', provider_code: '下一站，目的地机场',
         stage: 'in_transit', stage_source: 'carrier_map' },
     ]);
-    expect(events.find((event) => event.location === 'SENNAN-SHI JP')).toMatchObject({ time: '2026-08-19T03:53:00+09:00' });
+    expect(events[0]!.location).toBe('SAN FRANCISCO DE LOS ROMO MX, 00000');
+    expect(events.filter((event) => event.location === 'TSUEN WAN HK')).toHaveLength(3);
+    expect(events.find((event) => event.location === 'SENNAN-SHI JP, 00000')).toMatchObject({ time: '2026-08-19T03:53:00+09:00' });
     expect(events.find((event) => event.provider_code === '收货扫描')).toMatchObject({ location: '深圳站点 CN', stage: 'accepted' });
     expect(events.find((event) => event.provider_code === '预报成功')).toMatchObject({ stage: 'registered' });
   });
 
-  it("reads a domestic courier's rows without the signatory, couriers, phones, hotlines, notes or advice", () => {
+  it("reads a domestic courier's rows with who took the parcel, the courier and the phones, without advertising", () => {
     const result = parseYfhexReply(freight, '8128239685', READ_AT);
-    expect(result).toMatchObject({ status: 'delivered', provider_code: '已签收', last_status_text: '您的快件已签收',
+    expect(result).toMatchObject({ status: 'delivered', provider_code: '已签收', signed_by: '示例甲',
+      last_status_text: '您的快件已被【示例甲】【签收】，如有疑问建议您优先联系业务员【示例乙】，可更直接的为您处理，如遇联系不上或问题未解决，可联系【000000000000】或官方热线00000',
       last_update: '2026-10-30T16:32:43+08:00', last_update_local: '2026-10-30T16:32:43' });
-    expect(result.events!.map((event) => event.description)).toEqual(['您的快件已签收', '【深圳布吉二部】正在派送中',
-      '【深圳布吉二部】已进行【问题】扫描，原因是【客户要求上楼,与开单不符】', '快件已到达【深圳布吉二部】',
+    expect(result.events!.map((event) => event.description)).toEqual([result.last_status_text,
+      '【深圳布吉二部】的业务员【示例乙】正在派送中，如有问题可优先联系业务员，致电【000000000000】，或官方热线00000，我们尽全力为您解决',
+      '【深圳布吉二部】已进行【问题】扫描，原因是【客户要求上楼,与开单不符】，物流问题致电（000000000000），或官方热线00000',
+      '快件已到达【深圳布吉二部】，物流问题致电（000000000000），或官方热线00000',
       '货物在【深圳分拨中心】扫描，正发往【深圳布吉二部】', '货物在深圳分拨中心装车下一站深圳布吉二部', '快件已到达【深圳分拨中心】',
       '车辆已到达【深圳分拨中心】', '货物在【东莞分拨中心】扫描，正发往【深圳分拨中心】', '货物在东莞分拨中心装车下一站深圳分拨中心',
       '快件已到达【东莞分拨中心】', '货物在大朗毛纱服装装车下一站东莞分拨中心', '快件在【黄江站】完成转运', '【黄江站】已收件',
-      '快运【大朗毛纱服装】已揽收']);
+      '快运【大朗毛纱服装】已揽收，物流问题致电（000000000000），或官方热线00000']);
     expect(result.events![2]).toMatchObject({ provider_code: '【问题】扫描', stage: 'exception', location: '深圳布吉二部' });
     const text = JSON.stringify(result);
-    for (const word of ['示例', '业务员', '热线', '致电', '微信', '备注', '感谢', '000000']) expect(text).not.toContain(word);
+    for (const word of ['示例丙', '示例丁', '微信', '备注', '感谢']) expect(text).not.toContain(word);
   });
 
-  it('takes out scanners, collectors, couriers, the signatory, the transfer number and the clauses around them', () => {
+  it('shows the courier and a note, and leaves out scanners, collectors, the transfer number and an empty note', () => {
+    expect(yfhexSentence('【示例站】的业务员 【示例乙 00000000000】正在派送中，猜您比较着急已在为您加急派送')).toBe('【示例站】的业务员【示例乙 00000000000】正在派送中');
+    expect(yfhexSentence('【示例站】已进行【问题】扫描，原因是【客户不在】，备注【放门卫】')).toBe('【示例站】已进行【问题】扫描，原因是【客户不在】，备注【放门卫】');
+    expect(yfhexSentence('【示例站】已进行【问题】扫描，备注【/】')).toBe('【示例站】已进行【问题】扫描');
+    expect(yfhexSentence('【示例站】的【示例甲】已收件,扫描员是【示例乙】')).toBe('【示例站】已收件');
+    expect(yfhexSentence('快件在【示例站】由【示例甲】已进行【装车】扫描')).toBe('快件在【示例站】已进行【装车】扫描');
+    expect(yfhexSentence('快件在【示例站】完成国际快递发货,中转单号:【870000000000】')).toBe('快件在【示例站】完成国际快递发货');
+  });
+
+  it('reads the stage from the words without scanners, collectors, couriers, the signatory, the transfer number and the clauses around them', () => {
     expect(yfhexWording('您的快件已被【示例甲】【签收】，如有疑问建议您优先联系业务员【示例乙】，可更直接的为您处理')).toBe('您的快件已签收');
     expect(yfhexWording('【示例站】的业务员 【示例乙 00000000000】正在派送中，猜您比较着急已在为您加急派送')).toBe('【示例站】正在派送中');
     expect(yfhexWording('【示例站】的【示例甲】已收件,扫描员是【示例乙】')).toBe('【示例站】已收件');
@@ -89,7 +103,7 @@ describe('YFHEX replies', () => {
       { time: '2022-05-26T18:15:54+08:00', time_zone: 'Asia/Shanghai', time_zone_basis: 'carrier', local_time: '2022-05-26T18:15:54',
         description: '已簽收', provider_code: '已簽收', stage: 'delivered', stage_source: 'carrier_map' }]);
     const ahead = parseYfhexReply(rows([['2026-12-09 09:00:00', '已送达(Timezone:+09:00)', 'BUSAN KR 00000']]), NUMBER, READ_AT);
-    expect(ahead.events).toEqual([{ local_time: '2026-12-09T09:00:00', location: 'BUSAN KR', description: '已送达', provider_code: '已送达',
+    expect(ahead.events).toEqual([{ local_time: '2026-12-09T09:00:00', location: 'BUSAN KR, 00000', description: '已送达', provider_code: '已送达',
       stage: 'delivered', stage_source: 'carrier_map' }]);
     expect(ahead).toMatchObject({ last_update: null, last_update_local: '2026-12-09T09:00:00' });
     expect(ahead.delivered_at).toBeUndefined();

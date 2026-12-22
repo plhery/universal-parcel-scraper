@@ -64,13 +64,13 @@
       "delivered_at",
       "eta",
       "offset_timestamps",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "destination",
+      "postcodes"
     ],
     "discarded": [
       "progress_rail",
       "parcel_count",
-      "destination",
-      "postcodes",
       "coordinates",
       "eta_window"
     ],

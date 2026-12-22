@@ -42,8 +42,8 @@ the adapter does not read yet, is named in `unread_estimates`.
 An empty result, or a parcel listed without scans, is a `NoHistoryError`: GOFO
 answers a label not yet scanned and one it never issued alike, so it stays
 inconclusive rather than not-found. Dutch scans carry no location. Proof images,
-recipient verification, detailed delivery prose and unrelated references are
-excluded.
+whether a delivery code was asked, the support text under a scan and unrelated
+references are excluded.
 
 ## Live test
 

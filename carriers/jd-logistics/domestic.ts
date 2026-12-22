@@ -9,7 +9,7 @@ import { clean, type TrawlClient } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { normalizeJdNumber } from './parser.js';
 import { jdLogisticsStatus } from './status.js';
-import { withoutCourierContact, withoutDeliveryPlace } from './wording.js';
+import { jdDomesticNames, jdDomesticShown, jdDomesticWording } from './wording.js';
 
 const PROVIDER = 'JD Logistics';
 export const JD_DOMESTIC_TRACK = 'https://www.jdl.com/waybill/trackNoPin';
@@ -33,35 +33,6 @@ export function jdRoute(number: string): JdRoute {
   return WAYBILL.test(number) && !INTERNATIONAL.test(number) ? 'either' : 'international';
 }
 export const jdDomesticUrl = (number: string): string => `${PAGE}?${new URLSearchParams({ waybillCodes: normalizeJdNumber(number) })}`;
-
-const COURIER_ROLE = '快递员|京东小哥|快递小哥|揽收员|配送员';
-/**
- * Status phrases that name a role, never the person, and run on past a word the contact cut stops at.
- * A scan that opens with one keeps that phrase alone, without the person's name, and nothing after it.
- */
-const ROLE_PHRASES: ReadonlyArray<readonly [RegExp, string]> = [
-  // "您的快件将由快递员<name>上门取件，联系电话：<phone>": a courier is assigned to collect the parcel.
-  [new RegExp(`^(您的快件将由)(${COURIER_ROLE})[^，,。；;：:（(）)【】\\s]{0,16}?(上门取件|上门揽收|揽收|取件)`, 'u'), '$1$2$3'],
-  // "已与收件人约定新的派送时间（<date> <time>），待再次派送，快递员电话：<phone>": a round agreed with the recipient.
-  [/^(已与收件人约定(?:新|好|了)?的派送时间)([（(]\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2}(?::\d{2})?)?(?: ?[-~至] ?\d{2}:\d{2})?[）)])?(，待再次派送)?/u, '$1$2$3'],
-];
-
-/** Drop the part naming a courier, contact or recipient; the scan's status remains. */
-export function jdDomesticWording(raw: unknown): string {
-  const text = withoutDeliveryPlace(withoutCourierContact(clean(raw, 2000)))
-    .replace(/由[^，。；;]{1,100}签收/gu, '签收')
-    .replace(/((?:已|成功)签收)[，,。；;].*$/u, '$1');
-  for (const [phrase, replacement] of ROLE_PHRASES) {
-    const match = phrase.exec(text);
-    if (match) return match[0].replace(phrase, replacement);
-  }
-  const contact = /配送员|快递员|揽收员|京东小哥|快递小哥|签收人|收件人|联系电话|联系方式|手机号码?|电话(?:号码?)?|signed(?: for)? by|recipient(?: name)?\s*:|courier(?: name| phone)?\s*:/iu.exec(text);
-  const head = (contact ? text.slice(0, contact.index) : text).replace(/[\s，,；;。:：（(【]+$/u, '').trim();
-  if (head) return head;
-  // A courier-first sentence can still contain one unambiguous status phrase.
-  // Keep that phrase, never the group's current status for an older row.
-  return /正在(?:为您)?(?:派送|配送)|派送失败|已揽收|揽收成功|已取件|取件成功|已退回|退回成功/u.exec(text)?.[0] ?? '';
-}
 
 function clock(row: Record<string, unknown>): { time?: string; local_time?: string } {
   // The official page uses createTime, otherwise trackDay + trackTime. An
@@ -106,6 +77,9 @@ export function parseJdDomestic(payload: unknown, raw: string): CarrierResult {
   }
   const events: CarrierEvent[] = [];
   let rows = 0, wordless = 0;
+  // Scans whose sentence gives only a contact or the recipient: they say nothing of the parcel's progress.
+  const contacts = new Set<CarrierEvent>();
+  const names = new Map<CarrierEvent, ReturnType<typeof jdDomesticNames>>();
   for (const group of item.traceAllVoList) {
     if (!isRecord(group) || !Array.isArray(group.traceVoList) || group.traceVoList.length > 200) {
       throw new SchemaError(PROVIDER, 'JD domestic tracking returned incomplete history');
@@ -116,32 +90,43 @@ export function parseJdDomestic(payload: unknown, raw: string): CarrierResult {
         throw new SchemaError(PROVIDER, 'JD domestic history has an incomplete scan');
       }
       const time = clock(row);
-      const description = jdDomesticWording(row.operateMessage);
-      // Contact-only or wordless rows cannot describe progress. Keep the
-      // remaining verified scans, but never present the shortened list as full.
+      // The sentence is shown whole; the step it words, without the people it names, stages it.
+      const description = jdDomesticShown(row.operateMessage);
+      const words = jdDomesticWording(row.operateMessage);
+      // Wordless rows cannot describe progress. Keep the remaining verified
+      // scans, but never present the shortened list as full.
       if (!description) { wordless++; continue; }
       const code = typeof row.state === 'string' || typeof row.state === 'number' ? clean(String(row.state), 40) : '';
-      const mapped = code ? jdLogisticsStatus(code, description) : undefined;
-      const classification = classifyWording(description);
-      events.push({ description, ...time, ...(code ? { provider_code: code } : {}),
+      const mapped = code ? jdLogisticsStatus(code, words) : undefined;
+      const classification = classifyWording(words);
+      const event: CarrierEvent = { description, ...time, ...(code ? { provider_code: code } : {}),
         ...(mapped ? { stage: mapped.stage, stage_source: 'carrier_map' }
-          : classification.source !== 'none' ? { stage: classification.stage, stage_source: classification.source } : {}) });
+          : classification.source !== 'none' ? { stage: classification.stage, stage_source: classification.source } : {}) };
+      if (!words) contacts.add(event);
+      names.set(event, jdDomesticNames(description));
+      events.push(event);
     }
   }
-  if (!events.length) throw new IndeterminateError(PROVIDER, 'JD domestic tracking returned a known shipment without scans');
+  // A contact alone tells no step: without another scan the history says nothing of the parcel.
+  if (events.every(event => contacts.has(event) && !event.stage)) throw new IndeterminateError(PROVIDER, 'JD domestic tracking returned a known shipment without scans');
   // The page lists scans oldest first. Explicit instants sort exactly; JD's domestic network keeps
   // mainland China's single clock, so wall clocks without an offset sort as they are.
   if (events.every(event => event.time)) events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
   else if (events.every(event => event.local_time)) events.sort((a, b) => b.local_time!.localeCompare(a.local_time!));
   const seen = new Set<string>();
   const unique = events.filter(event => { const key = JSON.stringify(event); if (seen.has(key)) return false; seen.add(key); return true; });
-  const kept = unique.slice(0, 100), latest = kept[0]!;
-  const coded = latest.provider_code ? jdLogisticsStatus(latest.provider_code, latest.description!) : undefined;
-  const classification = classifyWording(latest.description!);
+  const kept = unique.slice(0, 100), latest = kept.find(event => event.stage || !contacts.has(event)) ?? kept[0]!;
+  const words = jdDomesticWording(latest.description);
+  const coded = latest.provider_code ? jdLogisticsStatus(latest.provider_code, words) : undefined;
+  const classification = classifyWording(words);
+  const named = (key: 'signer' | 'receiver' | 'address') => kept.map(event => key !== 'signer' || event.stage === 'delivered' ? names.get(event)?.[key] : '').find(Boolean);
+  const signer = latest.stage === 'delivered' ? named('signer') : undefined;
+  const receiver = clean(item.receiverName, 120) || named('receiver'), address = named('address');
   return { status: coded?.status ?? (classification.source !== 'none' ? languageStageStatus(classification.stage) : 'unknown'),
     ...(latest.stage ? { current_stage: latest.stage, current_stage_source: latest.stage_source } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
+    ...(signer ? { signed_by: signer } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}),
     ...(wordless || unique.length > kept.length ? { history_truncated: true } : {}), events: kept };
 }
 

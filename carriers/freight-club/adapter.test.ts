@@ -65,3 +65,10 @@ it('uses only the public number-in-path endpoint and distinguishes a verificatio
   expect(new Headers(init?.headers).get('User-Agent')).toBe('Freight Club test agent');
   await expect(instance.track({ number: booking })).rejects.toThrow(ChallengeError);
 });
+
+it('keeps an activity that names who signed and hides the words of one that holds a PIN', () => {
+  const worded = (words: string) => parseTracking({ ...fragilepak,
+    Details: fragilepak.Details.map(row => (row.Activity === 'Delivered' ? { ...row, Activity: words } : row)) }, booking).events?.[1];
+  expect(worded('Delivered, signed by Example Person')).toMatchObject({ description: 'Delivered, signed by Example Person', stage: 'delivered' });
+  expect(worded('Delivered, PIN 1234')).not.toHaveProperty('description');
+});

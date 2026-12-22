@@ -10,7 +10,9 @@ import { isRecord } from '../../core/types.js';
 import { countryZones } from '../../places/zones.js';
 import { isShouwuFlightForecast, shouwuSendsBack, shouwuStage, shouwuStatusLabel, shouwuStatusStage } from './status.js';
 import { withoutEmail } from '../../core/result/email.js';
-import { withoutCountryCode, withoutRelayedLabel, withoutRelayedPlace, withoutRepeat, withoutUspsPlace, withoutZipCode } from './place.js';
+import {
+  withoutCountryCode, withoutRelayedLabel, withoutRelayedPlace, withoutRepeat, withoutUspsPlace, withoutZipCode, withRelayedPostcode, zipCodeApart,
+} from './place.js';
 
 export const PROVIDER = 'Shouwu International';
 // One parcel's reply is a few kilobytes.
@@ -24,7 +26,7 @@ const COUNTRY = /^[A-Z]{2}$/;
 const EPOCH = /^\d{10}(?:\d{3})?$/;
 // The zone Shouwu's back office reads every scan's wall clock in.
 const BACK_OFFICE = 'Asia/Shanghai';
-// A facility's or a town's name. Anything with a digit, as a postcode, a street number or a phone number has, is dropped.
+// A facility's or a town's name alone, without a digit, as a postcode or a street number has: the place a scan's clock is judged by.
 const PLACE = /^\p{L}[\p{L}\p{M} .,'’()&/-]{0,59}$/u;
 // A row an agent files under a country's code, or under an airport's.
 const COUNTRY_CODE = /^[A-Z]{2}$/;
@@ -171,13 +173,16 @@ function onBackOffice(seconds: number): Pick<CarrierEvent, 'time' | 'time_zone' 
 }
 
 /**
- * The facility or town a scan names, at most, from its place without the country's code: a post office's town and
- * state without its ZIP code, and anything else that could be an address dropped.
+ * The facility or town a scan's clock is judged by, from its place without the country's code: a post office's town
+ * and state without its ZIP code, and none for a place with a digit of its own, as an address has.
  */
-function place(named: string): string {
+function clockPlace(named: string): string {
   const name = withoutZipCode(named);
   return PLACE.test(name) ? name : '';
 }
+
+/** The place a scan shows: its own, with its postcode as a part of its own, and none for one without a letter. */
+const shownPlace = (named: string, wording: string): string => withRelayedPostcode(/\p{L}/u.test(named) ? zipCodeApart(named) : '', wording);
 
 interface Parcel {
   status: string;
@@ -197,20 +202,21 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'Shouwu returned a parcel with invalid scans');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Shouwu returned an oversized history');
   const seen = new Set<string>();
-  const scans: { event: CarrierEvent; timestamp: number }[] = [];
+  const scans: { event: CarrierEvent; timestamp: number; clockPlace: string }[] = [];
   const read = rows.map((row) => {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Shouwu returned an invalid scan');
     // FedEx's rows open with their town, state, country and postcode, a delivery's the recipient's, and USPS's with
-    // their own place: the place is the scan's own field, without the postcode. A wording said twice is kept once, and
+    // their own place: the place is the scan's own field, with that postcode. A wording said twice is kept once, and
     // without the recipient's e-mail address.
     const named = withoutCountryCode(text(row, 'traceLocation', 120));
-    return { row, clock: scanClock(row), location: place(named),
-      description: withoutEmail(withoutRepeat(withoutRelayedLabel(withoutRelayedPlace(withoutUspsPlace(text(row, 'traceDesc'), named))))) };
+    const wording = withoutUspsPlace(text(row, 'traceDesc'), named);
+    return { row, clock: scanClock(row), location: shownPlace(named, wording), clockPlace: clockPlace(named),
+      description: withoutEmail(withoutRepeat(withoutRelayedLabel(withoutRelayedPlace(wording)))) };
   });
   // The reply can list one scan twice, with its place and without: the copy without a place is left out.
   const placed = new Set(read.filter(({ clock, location }) => clock && location)
     .map(({ clock, description }) => JSON.stringify([clock!.seconds, description])));
-  for (const { row, clock, description, location } of read) {
+  for (const { row, clock, description, location, clockPlace } of read) {
     // A row without wording or a time places nothing.
     if (!clock || !description) continue;
     if (!location && placed.has(JSON.stringify([clock.seconds, description]))) continue;
@@ -218,10 +224,10 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
     if (seen.has(key)) continue;
     seen.add(key);
     const staged = handedToLastMile(row, description) ? { stage: 'in_transit', source: 'carrier_map' } as const : shouwuStage(description);
-    scans.push({ timestamp: clock.seconds, event: {
+    scans.push({ timestamp: clock.seconds, clockPlace, event: {
       local_time: clock.wall,
-      ...(onUtcWall(row, description, location, destination) ? onUtc(clock.wall)
-        : onEpoch(row, description, location) || writtenBeforeWallClock(row, clock, location, destination) ? onBackOffice(clock.seconds) : {}),
+      ...(onUtcWall(row, description, clockPlace, destination) ? onUtc(clock.wall)
+        : onEpoch(row, description, clockPlace) || writtenBeforeWallClock(row, clock, clockPlace, destination) ? onBackOffice(clock.seconds) : {}),
       ...(location ? { location } : {}),
       description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
@@ -257,7 +263,7 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
       bound = Date.parse(event.time) / 1000;
       continue;
     }
-    const earliest = earliestWallInstant(event.local_time!, event.location ?? '', destination);
+    const earliest = earliestWallInstant(event.local_time!, scan.clockPlace, destination);
     if (earliest !== null && earliest > bound) {
       Object.assign(event, onBackOffice(scan.timestamp));
       bound = scan.timestamp;

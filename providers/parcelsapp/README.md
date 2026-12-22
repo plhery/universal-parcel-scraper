@@ -638,7 +638,7 @@ Node alone is enough. The browser step exists for future protocol changes.
   Korea or with no place keep Seoul's.
 - Muser's copies of the delivering network's scans in the US follow the wording with the town
   and ZIP Code past a run of spaces, at the town's wall clock. As in Muser's own adapter, the
-  town becomes the place, in the state the ZIP Code is in, and the scan takes that state's clock:
+  town becomes the place, with the state the ZIP Code is in and the ZIP Code, and the scan takes that state's clock:
   on Muser's Chinese clock a delivery round went out thirteen hours before Muser's own row of it.
   Its other rows keep Beijing's.
 - Home clocks: some networks are named their own way, and their dates are their own

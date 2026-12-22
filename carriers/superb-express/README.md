@@ -28,8 +28,8 @@ show a layout, so there is no rule.
 ## Notes
 
 - Scans carry only their wording, which the shared wording rules stage; the newest staged scan leads. China
-  Post's rows name the courier and the signer, in brackets too: the clauses and brackets that name or reach a
-  person are left out as for [360 Zebra](../360zebra/README.md).
+  Post's rows name the courier and the signer, in brackets too: all are kept, a row is staged without them, as
+  for [360 Zebra](../360zebra/README.md), and the signer is `signed_by`.
 - Scan times carry no zone and are kept as wall clocks in `local_time`: the scans come from Germany and China.
 - The destination is read in English or Chinese; one the library cannot place stays as its name.
 - The parcel reply in the tests is synthetic, in the shape the page's script reads.

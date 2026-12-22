@@ -27,12 +27,25 @@ afterEach(() => vi.restoreAllMocks());
 describe('Canada Post native history', () => {
   it('reads offset clocks, the named summary, delivery scan and facility fields', () => {
     const result = normalizeCarrierResult(parse(delivered()));
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered',
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered to mailroom',
       last_update: '2026-03-14T08:00:34-05:00', delivered_at: '2026-03-14T08:00:34-05:00', expected_delivery: null });
     expect(result.events).toHaveLength(5);
     expect(result.events?.[0]).toMatchObject({ description: 'Signature available', provider_code: '20' });
     expect(result.events?.[0]).not.toHaveProperty('stage');
-    expect(result.events?.[1]).toMatchObject({ description: 'Delivered', stage: 'delivered', location: 'EXAMPLE CITY, ON', provider_code: '1466' });
+    expect(result.events?.[1]).toMatchObject({ description: 'Delivered to mailroom', stage: 'delivered', location: 'EXAMPLE CITY, ON, Z9Z 9Z9', provider_code: '1466' });
+  });
+
+  it('names who signed, the recipient and their postcode', () => {
+    expect(parse(delivered())).toMatchObject({ signed_by: 'J EXAMPLE', receiver_name: 'JANE EXAMPLE', receiver_address: 'Z9Z 9Z9' });
+    // A blank field, a dash or a link to a picture names nobody, and a word is no postcode.
+    for (const value of [null, '', '-', 'https://example.invalid/signature.png']) {
+      const p = delivered(); p.events[0].signatureNm = value; p.shipToAddr = { name: value, postCd: 'UNKNOWN' };
+      const result = parse(p);
+      for (const field of ['signed_by', 'receiver_name', 'receiver_address']) expect(result).not.toHaveProperty(field);
+    }
+    const p = delivered(); p.events[2].locationAddr.postCd = null;
+    expect(parse(p).events?.[2]?.location).toBe('EXAMPLE CITY, ON');
+    expect(parse(moving(), MOVING_NUMBER)).not.toHaveProperty('signed_by');
   });
 
   it('dates the delivery under a signature row that comes without its type', () => {
@@ -49,7 +62,7 @@ describe('Canada Post native history', () => {
       last_update: '2026-03-15T22:41:00-05:00', expected_delivery: '2026-03-20' });
   });
 
-  it('projects every declared capability without sensitive blocks', () => {
+  it('projects every declared capability without delivery options, street lines or photos', () => {
     const meta = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     expect(meta.capabilities).toEqual(['history', 'location', 'eta', 'delivered_at', 'sender_name', 'service_name']);
     const result = parse(delivered());
@@ -58,7 +71,7 @@ describe('Canada Post native history', () => {
     expect(result.delivered_at).toBeTruthy();
     expect(parse(moving(), MOVING_NUMBER).expected_delivery).toBeTruthy();
     const encoded = JSON.stringify(result);
-    for (const value of ['PRIVATE', 'signatureNm', 'shipToAddr', 'postCd', 'deliveryOptions', 'productNmEn', 'photoConfURL']) expect(encoded).not.toContain(value);
+    for (const value of ['PRIVATE', 'deliveryOptions', 'productNmEn', 'photoConfURL']) expect(encoded).not.toContain(value);
   });
 
   it('uses the official package vocabulary with corrected progress and pickup meanings', () => {
@@ -128,7 +141,7 @@ describe('Canada Post return continuity', () => {
     p.events.unshift(delivery, movement); p.status = 'Delivered'; p.actualDlvryDate = '2026-03-20';
     const result = parse(p, RETURN_NUMBER);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned to sender', expected_delivery: null });
-    expect(result.events?.[0]).toMatchObject({ stage: 'returned', provider_leg: 'return' });
+    expect(result.events?.[0]).toMatchObject({ description: 'Returned to sender', original_description: 'Delivered to mailroom', stage: 'returned', provider_leg: 'return' });
     expect(result.events?.[1]).toMatchObject({ stage: 'in_transit', provider_leg: 'return' });
     expect(result).not.toHaveProperty('delivered_at');
   });

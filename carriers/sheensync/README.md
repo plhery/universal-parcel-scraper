@@ -26,9 +26,9 @@ countries, where partners deliver them. Tracked through the lookup behind its tr
 - The forwarder's own scans carry a code (`IR`, `AF`, `DF`, `PBGJ`), mapped in
   [`statuses.json`](statuses.json); the line haul's and the delivering partner's scans come in
   English without one, and go through the shared wording rules unless the map names them.
-- `channel_hawbcode` is the line's own number for the parcel, kept as the onward number. The
-  merchant's reference and whoever signed are not kept, and the "SYSTEM" place of the label scan
-  is dropped.
+- `channel_hawbcode` is the line's own number for the parcel, kept as the onward number. Who
+  signed is `signed_by` once the parcel is delivered. The merchant's reference is not kept, and
+  the "SYSTEM" place of the label scan is dropped.
 
 ## Limitations
 

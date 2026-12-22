@@ -55,10 +55,10 @@
       "dimensions",
       "pickup_point",
       "delivered_at",
-      "recipient_name"
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
-      "recipient_address",
       "signature"
     ],
     "unavailable": [

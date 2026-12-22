@@ -29,8 +29,8 @@ Goodyear, Arizona. Its site is wcsdistribution.com.
   NuMark's and JTS Express's traces give. Its own status wordings have not been seen, so no row
   gets a stage and the status stays unknown.
 - Rows keep wall clocks in `local_time`: the page names no zone.
-- Of the parties only the consignee's town and state are kept; signers, manifest numbers and
-  references are not.
+- Who signed for a delivery is kept, and of the parties the consignee's name, town, state and ZIP
+  code; the shipper, manifest numbers and references are not.
 - The site links only the customer login of the same system; the trace answers on the same host without one.
 
 ## Limitations

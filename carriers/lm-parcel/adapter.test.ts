@@ -30,7 +30,10 @@ describe('LM Parcel guest history', () => {
     expect(result.events![arrived]!.time).toBe('2026-01-01T22:25:00-08:00');
     expect(result.events![departed]!.time).toBe('2026-01-02T03:00:00+08:00');
     expect(result.events!.map(event => Date.parse(event.time!))).toEqual(result.events!.map(event => Date.parse(event.time!)).sort((a, b) => b - a));
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|00000|operateBy|updatedTime/);
+    // The delivery's words say where the parcel was left, and a place keeps its postcode.
+    expect(result.events![0]).toMatchObject({ description: 'Delivered. Position: PRIVATE', location: 'Exampleville, CA 00000' });
+    expect(result.events!.slice(1).every(event => !JSON.stringify(event).includes('PRIVATE'))).toBe(true);
+    expect(JSON.stringify(result)).not.toMatch(/operateBy|updatedTime|zipCode/);
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(deliveryHandoff('lm-parcel', NUMBER, result)).toEqual({ carrier: 'speedx', number: PARTNER, basis: 'reference' });
   });
@@ -79,9 +82,10 @@ describe('LM Parcel guest history', () => {
     p.details.data[0].occurAddr = 'PRIVATE Street 7';
     const result = parseLmParcel(p.summary, p.details, NUMBER);
     expect(result.status).toBe('unknown'); expect(result).not.toHaveProperty('current_stage');
-    expect(result.events![0]).toMatchObject({ provider_code: '9999', local_time: '2026-01-06T15:53:15', description: 'Processing update.' });
+    expect(result.events![0]).toMatchObject({ provider_code: '9999', local_time: '2026-01-06T15:53:15', description: 'Processing update. Recipient: PRIVATE',
+      location: 'PRIVATE Street 7' });
     expect(result.events![0]).not.toHaveProperty('time'); expect(result.events![0]).not.toHaveProperty('stage');
-    expect(result.events![0]).not.toHaveProperty('location'); expect(JSON.stringify(result)).not.toContain('PRIVATE');
+
     expect(lmParcelStage('1215', 'Out for Delivery')).toBe('out_for_delivery');
     expect(lmParcelStage('1215', 'Processing at Designated Facility')).toBe('in_transit');
     expect(lmParcelStage('1215', 'Processing at Origin Facility')).toBe('in_transit');
@@ -92,6 +96,13 @@ describe('LM Parcel guest history', () => {
     expect(lmParcelStage('1150', 'Delivery to local courier')).toBe('in_transit');
     expect(lmParcelStage('9999', 'Delivered')).toBeUndefined();
     expect(statusMapAnswer({ carrier: 'lm-parcel', providerCode: '430', description: 'Last mile tracking number assigned' })).toMatchObject({ kind: 'intentional_gap' });
+  });
+
+  it('reads who signed for the parcel, and leaves out coordinates and links', () => {
+    const p = fixture(); p.details.data[0].routeContent = 'Delivered. Signed by: Jane Example. Position: 10.123456,20.654321 https://example.test/photo';
+    expect(parseLmParcel(p.summary, p.details, NUMBER)).toMatchObject({ current_stage: 'delivered', signed_by: 'Jane Example',
+      last_status_text: 'Delivered. Signed by: Jane Example.' });
+    expect(lmParcelStage('1215', 'Parcel is out for delivery. Phone: 000 000 0000')).toBe('out_for_delivery');
   });
 
   it('retains administrative assignment without guessing between multiple partner references', () => {

@@ -58,15 +58,15 @@
       "provider_code",
       "eta",
       "weight",
-      "destination_country"
+      "destination_country",
+      "pickup_point"
     ],
     "discarded": [
       "origin",
       "destination",
       "parcel_count",
       "customer_reference",
-      "sender_name",
-      "pickup_point"
+      "sender_name"
     ],
     "unavailable": [
       "location",

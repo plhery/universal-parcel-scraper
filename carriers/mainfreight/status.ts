@@ -62,12 +62,15 @@ const CONTAINER_LEG = /^(final )?(?:pending collection|pick up|picked up|deliver
 // A European line haul that names the hub it goes to: "… Loaded to hub of: distribution agent".
 const LINE_HAUL_TO_HUB = /^shipment loaded into line haul truck loaded to hub of: .{1,80}$/;
 
+// The ZIP code that can end an American scan's wording.
+const ZIP = /,\s*\d{5}(?:-\d{4})?$/;
+
 // The step the older tracker offered notifications for: expected, not done.
 const EXPECTED = 'due for delivery';
 
 /** The stage the tracker's own wording gives. */
 export function mainfreightMappedStage(wording: string): Stage | undefined {
-  const key = normalizeStatusWording(wording);
+  const key = normalizeStatusWording(wording.replace(ZIP, ''));
   const mapped = WORDINGS.get(key);
   if (mapped) return mapped;
   if (LINE_HAUL_TO_HUB.test(key)) return 'in_transit';
@@ -87,15 +90,13 @@ export function mainfreightStage(wording: string): ClassifiedWording | null {
 
 // American transport scans name the place after the wording, with its ZIP code.
 const PLACED = /^(goods picked up) from (.+)$|^(goods delivered|on drivers vehicle en-route) to (.+)$|^((?:departed from|arrived at) terminal) (.+)$/i;
-const ZIP = /,\s*\d{5}(?:-\d{4})?$/;
 
-/** A wording without the place an American scan names in it, and that place without its ZIP code. */
+/** A wording without the place an American scan names in it, and that place with its ZIP code. */
 export function placedWording(wording: string): { wording: string; place?: string } {
   const match = PLACED.exec(wording);
-  if (!match) return { wording: wording.replace(ZIP, '') };
+  if (!match) return { wording };
   const [said, place] = match[1] ? [match[1], match[2]!] : match[3] ? [match[3], match[4]!] : [match[5]!, match[6]!];
-  const town = place.replace(ZIP, '').trim();
-  return { wording: said, ...(town ? { place: town } : {}) };
+  return { wording: said, place: place.trim() };
 }
 
 /** The tracker's scans carry no code; the wording alone gives the stage. */

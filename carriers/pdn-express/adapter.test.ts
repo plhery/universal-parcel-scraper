@@ -120,7 +120,22 @@ describe('PDN Express HTTP adapter', () => {
     expect(skipped.events![0]).toMatchObject({ local_time: '2026-03-29T02:30:00' });
   });
 
-  it('keeps a scan without a code, names the status when the scan has no wording, and drops a pickup point', () => {
+  it('names the pickup point where the parcel waits, and keeps it once the parcel is collected', () => {
+    const point = scan('D845', '2026-01-15 12:40:00', 'Your package is ready for pickup.',
+      { pickupSite: true, pickupSiteId: 'SAMPLE-1', eventLocation: 'Sample Shop, Sample Street 1' });
+    const collected = scan('D860', '2026-01-16 17:02:10', 'Your package has been delivered.');
+    const waiting = parsePdnExpress(changed('in-transit', (data) => { data.events.unshift(point); }), IN_TRANSIT);
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Sample Shop, Sample Street 1' });
+    expect(waiting.events![0]).toMatchObject({ location: 'Sample Shop, Sample Street 1' });
+    expect(parsePdnExpress(changed('in-transit', (data) => { data.events.unshift(collected, point); }), IN_TRANSIT))
+      .toMatchObject({ current_stage: 'delivered', pickup_point: 'Sample Shop, Sample Street 1' });
+    // Out for delivery again, it waits at no point.
+    expect(parsePdnExpress(changed('in-transit', (data) => {
+      data.events.unshift(scan('D840', '2026-01-16 09:00:00', 'Your package is out for delivery.'), point);
+    }), IN_TRANSIT)).not.toHaveProperty('pickup_point');
+  });
+
+  it('keeps a scan without a code, names the status when the scan has no wording, and keeps a pickup point’s place', () => {
     const result = parsePdnExpress(changed('in-transit', (data) => {
       delete data.events[0]!.eventCode;
       data.events[1]!.eventDesc = '';
@@ -130,7 +145,8 @@ describe('PDN Express HTTP adapter', () => {
     expect(result.events![0]).toMatchObject({ description: 'Arrived at our facility.', stage: 'in_transit', stage_source: 'wording:language' });
     expect(result.events![0]).not.toHaveProperty('provider_code');
     expect(result.events![1]).toMatchObject({ description: 'In Transit', provider_code: 'D830' });
-    expect(result.events![2]).not.toHaveProperty('location');
+    expect(result.events![2]).toMatchObject({ location: 'Sample Shop, Sample Street 1' });
+    expect(result).not.toHaveProperty('pickup_point');
   });
 
   it('reads a history listed oldest first newest first, and a destination it cannot code by name', () => {

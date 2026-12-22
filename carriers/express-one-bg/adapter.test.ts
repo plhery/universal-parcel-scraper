@@ -103,7 +103,9 @@ describe('Express One Bulgaria HTTP adapter', () => {
 
   it('reads a shipment waiting at an office, a closed record and a wording the map does not know', () => {
     expect(parseExpressOneBg(waiting(), BILL)).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup',
-      last_status_text: 'Confirmed for delivery by PUDO', last_update_local: '2026-03-06T14:48:00' });
+      last_status_text: 'Confirmed for delivery by PUDO', last_update_local: '2026-03-06T14:48:00',
+      pickup_point: 'Примерно- Е1\nSAMPLEVILLE' });
+    expect(parseExpressOneBg(text('delivered.html'), BILL)).not.toHaveProperty('pickup_point');
     // "Finalized" moves nothing: the delivery before it stands.
     const finalized = parseExpressOneBg(above('Finalized - \n Примерно- Е1 | SAMPLEVILLE'), BILL);
     expect(finalized).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Finalized', last_update_local: '2026-03-11T17:48:00' });

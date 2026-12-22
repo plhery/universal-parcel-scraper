@@ -10,7 +10,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
 import {
-  adapter, DPD_CN_API, dpdCnPlace, dpdCnRequestBody, DpdCnTracker, normalizeDpdCnNumber, parseDpdCn, parseDpdCnReply, withoutContacts,
+  adapter, DPD_CN_API, dpdCnPlace, dpdCnRequestBody, DpdCnTracker, normalizeDpdCnNumber, parseDpdCn, parseDpdCnReply, withoutEmail,
 } from './adapter.js';
 import { statusMap } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
@@ -240,7 +240,7 @@ describe('DPD China replies', () => {
     expect(parse(only([scan('Synthetic note', '2026-11-14 10:00:00'), scan('Hub inbound')], 'Delivered'))).toMatchObject({ current_stage: 'in_transit' });
   });
 
-  it('reads the wording of a linked scan without its link, and leaves out contacts', () => {
+  it('reads the wording of a linked scan without its link, keeps a phone number and leaves out an e-mail address', () => {
     const linked = changed((row) => {
       row.ListTrackingDetails.unshift(scan('', '2026-11-13 09:00:00', { Url: '<a href="https://example.com/pod?id=1">Signature available</a>' }));
       row.ListTrackingDetails.unshift(scan('Notification has been sent to synthetic.person@example.com successfully!', '2026-11-13 10:00:00'));
@@ -248,9 +248,20 @@ describe('DPD China replies', () => {
     const result = parse(linked);
     expect(result.events!.slice(0, 2).map((event) => event.description)).toEqual(['Notification has been sent to successfully!', 'Signature available']);
     expect(JSON.stringify(result)).not.toMatch(/example\.com|synthetic\.person/);
-    expect(withoutContacts('Call +34 600 000 000 to arrange the delivery')).toBe('Call to arrange the delivery');
-    expect(withoutContacts('Add Hawb to Mawb 999-12345675')).toBe('Add Hawb to Mawb 999-12345675');
-    expect(withoutContacts('Hub sorted')).toBe('Hub sorted');
+    expect(withoutEmail('Call +34 600 000 000 to arrange the delivery')).toBe('Call +34 600 000 000 to arrange the delivery');
+    expect(withoutEmail('Hub sorted')).toBe('Hub sorted');
+  });
+
+  it('names the pickup point where the parcel waits or was collected', () => {
+    const only = (rows: unknown[]) => changed((row) => { row.ListTrackingDetails = rows; });
+    const POINT = 'RELAIS TEST 1 RUE EXEMPLE 75001 PARIS FRA';
+    const waiting = scan(`Notification sent, parcel available in Pudo or collection point ( PUDO INFO: ${POINT} )`, '2026-11-13 09:00:00');
+    expect(parse(only([waiting]))).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: POINT,
+      events: [{ description: `Notification sent, parcel available in Pudo or collection point ( PUDO INFO: ${POINT} )` }] });
+    expect(parse(only([scan('Information that the parcel is delivered successfully.', '2026-11-14 09:00:00'), waiting])))
+      .toMatchObject({ current_stage: 'delivered', pickup_point: POINT });
+    expect(parse(only([scan('Hub inbound', '2026-11-14 09:00:00'), waiting]))).not.toHaveProperty('pickup_point');
+    expect(parse(delivered())).not.toHaveProperty('pickup_point');
   });
 
   it('writes towns in plain case and reads the destination from the row', () => {

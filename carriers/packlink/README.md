@@ -37,8 +37,9 @@ Tracked through the lookup its tracking pages make.
 - The reply names the carrier's number but not the carrier, so `delivery_tracking_number` is
   the shipment's number, else its only parcel's, and the number's own detection decides any
   hand-off.
-- Places are not kept: one shipment can carry the same town on every scan. Phone numbers and
-  e-mail addresses are removed from the labels. The page's public tracking id is not kept.
+- Places are not kept: one shipment can carry the same town on every scan. Labels keep the phone
+  numbers a carrier writes in them, which the stage does not read, and lose e-mail addresses. The
+  page's public tracking id is not kept.
 
 ## Limitations
 

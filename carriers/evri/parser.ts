@@ -43,13 +43,23 @@ export function normalizeEvriNumber(raw: string): string {
 // A row's comment can state the delivery estimate, month first: "Estimated delivery date is: 10-30-2026".
 const ESTIMATE = /\bestimated delivery date is:?\s*(?:(\d{1,2})-(\d{1,2})-(\d{4})|(\d{4})-(\d{2})-(\d{2}))\b/i;
 
-/** The delivery estimate a comment states, as a calendar day. Nothing else in a comment is read. */
+/** The delivery estimate a comment states, as a calendar day. */
 function commentEstimate(comment: string): string | null {
   const match = ESTIMATE.exec(comment);
   if (!match) return null;
   const [month, day, year] = match[1] ? [match[1], match[2], match[3]] : [match[5], match[6], match[4]];
   const date = DateTime.fromObject({ year: Number(year), month: Number(month), day: Number(day) }, { zone: 'UTC' });
   return date.isValid ? date.toISODate() : null;
+}
+
+// Scans at the recipient's door or their collection point, whose comment is the courier's.
+const COMMENTED = new Set(['delivered', 'failed_attempt', 'ready_for_pickup', 'exception']);
+const letters = (text: string): string => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+
+/** The courier's comment on a delivery, a missed one or a parcel to collect, unless it only repeats the event or states an estimate. */
+function courierComment(comment: string, description: string, stage: string | undefined): string {
+  if (!stage || !COMMENTED.has(stage) || ESTIMATE.test(comment) || !/\p{L}/u.test(comment)) return '';
+  return letters(description).includes(letters(comment)) ? '' : comment;
 }
 
 function wallTime(raw: string): string {
@@ -68,6 +78,8 @@ export interface EvriInternationalShipment {
   carrierTracking: string;
   /** The Carrier field as printed. */
   carrierLabel: string;
+  /** The recipient's town and country as the Destination field gives them, or '' for a bare country code. */
+  destination: string;
   result: CarrierResult;
 }
 
@@ -133,12 +145,14 @@ export function parseEvriInternational(html: string, requested: string): EvriInt
     const location = clean(cells.eq(2).text(), 200);
     if (!description) throw new SchemaError(PROVIDER, 'Evri returned an empty event');
     // Rows come newest first: the newest estimate stands.
-    estimate ??= commentEstimate(clean(cells.eq(3).text(), 500));
+    const comment = clean(cells.eq(3).text(), 500);
+    estimate ??= commentEstimate(comment);
     const key = JSON.stringify([time, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
     const status = evriStatus(description);
-    events.push({ local_time: time, description, ...(location ? { location } : {}), ...(status ? { stage: status.stage } : {}) });
+    const note = courierComment(comment, description, status?.stage);
+    events.push({ local_time: time, description: note ? `${description} (${note})` : description, ...(location ? { location } : {}), ...(status ? { stage: status.stage } : {}) });
   }
   // Already newest-first on the portal. Do not sort local clocks across legs.
   const latest = events[0]!;
@@ -149,7 +163,8 @@ export function parseEvriInternational(html: string, requested: string): EvriInt
   const finished = ['delivered', 'returned'].includes(status?.stage ?? '') || ['delivered', 'returned'].includes(latest.stage ?? '');
   const weightKg = weight ? Number(weight[1]) : NaN;
   const carrierLabel = fields.get('Carrier:') ?? '';
-  const destination = destinationCountry(fields.get('Destination:') ?? '');
+  const receiver = fields.get('Destination:') ?? '';
+  const destination = destinationCountry(receiver);
   const result: CarrierResult = {
     status: status?.status ?? 'unknown', ...(status ? { current_stage: status.stage } : {}),
     last_status_text: description, last_update: null, last_update_local: latest.local_time,
@@ -159,12 +174,12 @@ export function parseEvriInternational(html: string, requested: string): EvriInt
     events,
   };
   const dated = evriPartner(carrierLabel) === 'paack' ? paackLegInstants(result) : result;
-  return { system, carrierTracking, carrierLabel, result: { ...dated, events: dated.events!.slice(0, 100) } };
+  return { system, carrierTracking, carrierLabel, destination: /\p{L}{3}/u.test(receiver) ? receiver : '', result: { ...dated, events: dated.events!.slice(0, 100) } };
 }
 
 /**
  * The country the Destination field ends with, by its two-letter code after the
- * recipient's town ("Town, GB"). The town is never read.
+ * recipient's town ("Town, GB").
  */
 function destinationCountry(field: string): string | null {
   const code = /,\s*([A-Z]{2})$/.exec(field)?.[1];
@@ -214,6 +229,7 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
   const partner = deliveryPartner(shipment);
   return {
     ...shipment.result,
+    ...(shipment.destination ? { receiver_address: shipment.destination } : {}),
     ...(partner ? { delivery_carrier: partner.carrier, delivery_tracking_number: partner.number } : {}),
   };
 }

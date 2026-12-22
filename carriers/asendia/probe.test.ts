@@ -122,6 +122,7 @@ describe('Asendia response normalization', () => {
       time: '2026-08-29T11:42:00+02:00',
       location: 'Zurich, CH',
       description: 'Delivered',
+      original_description: 'Delivered to Private Recipient',
       stage: 'delivered',
       provider_code: 'DELIVERED',
     }, {
@@ -134,11 +135,11 @@ describe('Asendia response normalization', () => {
       time: '2026-08-25T16:03:00+02:00',
       location: 'Paris, FR',
       description: 'Information received',
+      original_description: 'Shipment information received',
       stage: 'registered',
       provider_code: 'INFO_RECEIVED',
     }]);
-    const serialized = JSON.stringify(result.events);
-    for (const privateValue of ['Private Recipient', 'Private Street']) expect(serialized).not.toContain(privateValue);
+    expect(JSON.stringify(result.events)).not.toContain('Private Street');
     for (const privateValue of ['private-order-reference', 'private@example.test']) expect(JSON.stringify(result)).not.toContain(privateValue);
   });
 

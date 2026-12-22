@@ -4,7 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, HYWL_API, HywlTracker } from './adapter.js';
-import { hywlEnglishHalf, hywlPlace, normalizeHywlNumber, parseHywl } from './parser.js';
+import { hywlEnglishHalf, hywlTown, normalizeHywlNumber, parseHywl } from './parser.js';
 import { hywlStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -77,7 +77,7 @@ describe('Huiyi Logistics HTTP adapter', () => {
       receiver_address: 'Villefixe, 00000' });
     expect(result.events).toHaveLength(12);
     expect(result.events!.map((event) => [event.stage, event.location])).toEqual([
-      ['in_transit', 'Villefixe'], ['in_transit', 'Villefixe'],
+      ['in_transit', 'Villefixe, 00000'], ['in_transit', 'Villefixe, 00000'],
       ['in_transit', 'FR'], ['in_transit', 'FR'], ['in_transit', '惠州'], ['in_transit', '惠州'], ['in_transit', '惠州'], ['in_transit', '惠州'],
       ['in_transit', '东莞'], ['in_transit', '东莞'], ['in_transit', '东莞'], ['accepted', '东莞市'],
     ]);
@@ -94,8 +94,8 @@ describe('Huiyi Logistics HTTP adapter', () => {
     const result = parseHywl(fixture('delivered'), DELIVERED, LATER);
     expect(result).toMatchObject({ current_stage: 'in_transit', written_ahead: ['2026-01-29T14:17:09', '2026-01-28T09:17:09'] });
     expect(result.planned_events).toEqual([
-      { local_time: '2026-01-28T09:17:09', description: 'Dispatching [Villefixe, 00000]', location: 'Villefixe', stage: 'out_for_delivery' },
-      { local_time: '2026-01-29T14:17:09', description: 'Delivered [Villefixe, 00000]', location: 'Villefixe', stage: 'delivered' },
+      { local_time: '2026-01-28T09:17:09', description: 'Dispatching [Villefixe, 00000]', location: 'Villefixe, 00000', stage: 'out_for_delivery' },
+      { local_time: '2026-01-29T14:17:09', description: 'Delivered [Villefixe, 00000]', location: 'Villefixe, 00000', stage: 'delivered' },
     ]);
     expect(result.events!.map((event) => event.stage)).not.toContain('delivered');
     expect(result).not.toHaveProperty('delivered_at');
@@ -106,9 +106,13 @@ describe('Huiyi Logistics HTTP adapter', () => {
       writtenAhead: ['2026-01-29T14:17:09', '2026-01-28T09:17:09'] }));
   });
 
-  it('takes a place apart from its postcode', () => {
+  it('takes a town apart from its postcode', () => {
     expect(['Villefixe, 00000', '00000 Villefixe', 'Sampletown 00000017', '样本市00000011', 'Exampleton, AB1 2CD', 'Sample Hub', 'FR', '']
-      .map(hywlPlace)).toEqual(['Villefixe', '', 'Sampletown', '样本市', 'Exampleton', 'Sample Hub', 'FR', '']);
+      .map(hywlTown)).toEqual(['Villefixe', '', 'Sampletown', '样本市', 'Exampleton', 'Sample Hub', 'FR', '']);
+    const placed = (location: string) => parseHywl(changed('delivered', (body) => {
+      Object.assign([...body.events].reverse().find((row) => row.status_code === 'In Transit') ?? {}, { location });
+    }), DELIVERED, LATER);
+    expect(placed('Sampletown ZZ9 9ZZ')).toMatchObject({ events: expect.arrayContaining([expect.objectContaining({ location: 'Sampletown, ZZ9 9ZZ' })]) });
   });
 
   it('keeps the English half of a bilingual row only when the Chinese half adds no place or Latin text', () => {

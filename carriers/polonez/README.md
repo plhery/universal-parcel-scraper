@@ -26,8 +26,10 @@ UPS delivery to the origin warehouse and arrival at the EU distribution center
 remain transit. Recipient delivery needs the Polish leg; final-mile pre-advice and
 a delivery expectation establish no new stage. The explicit GLS label note gives
 the Polish delivery partner and its reference only when the shipment also
-establishes a consistent Polish destination. Unknown wording stays a generic
-update; the scan is still there, so the history is not marked cut short. Contacts, detail messages, internal references and proof links are omitted.
+establishes a consistent Polish destination. Unknown wording is a
+`Tracking update` with the portal's own words after it in brackets, such as who
+signed, and has no stage. E-mail addresses, detail messages, internal references
+and proof links are omitted.
 
 Clocks retain their wall digits and source precision without an offset. Relayed
 scans span countries and do not share a proven zone. Date-only rows stay dates;

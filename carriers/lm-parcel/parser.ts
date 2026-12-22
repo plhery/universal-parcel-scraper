@@ -93,15 +93,20 @@ function wording(row: JsonObject, references: Set<string>): string {
     references.add(normalizeTrackingNumber(match[1]!));
     return 'Last mile tracking number assigned';
   }
-  const value = raw.split(/https?:\/\/|\b(?:position|recipient|consignee|signed\s+by|received\s+by|phone)\s*[:：]|签收人|收件人|电话/i, 1)[0]!.trim();
-  if (!value || /[<>@]|\+\d[\d ()-]{6,}|\d{8,}/.test(value)) throw new SchemaError(PROVIDER, 'LM Parcel returned no logistics description');
+  // Neither a link nor the coordinates where the courier stood.
+  const value = raw.split(/https?:\/\//i, 1)[0]!.replace(COORDINATES, '').trim();
+  if (!value || /[<>]/.test(value)) throw new SchemaError(PROVIDER, 'LM Parcel returned no logistics description');
   return value;
 }
 
+const COORDINATES = /\s*\bposition\s*[:：]\s*-?\d{1,3}\.\d+\s*[,;]\s*-?\d{1,3}\.\d+/gi;
+// Who took the parcel, as a delivery's words can say.
+const SIGNER = /(?:\b(?:signed|received)\s+by\s*[:：]?|签收人\s*[:：]?)\s*([^,.;，。；]+)/i;
+
 function location(row: JsonObject): string {
   if (empty(row.occurAddr)) return '';
-  const value = text(row.occurAddr, 250).replace(/\b\d{5}(?:-\d{4})?\b/g, '').replace(/[ ,]+$/, '').trim();
-  return /[<>@]|https?:|\d{7,}|\b(?:recipient|phone|street|road|avenue|apartment|address)\b|收件人|电话|地址/i.test(value) ? '' : value;
+  const value = text(row.occurAddr, 250).replace(/[ ,]+$/, '').trim();
+  return /[<>@]|https?:/i.test(value) ? '' : value;
 }
 
 // The search can write the newest scan's clock to the millisecond while the history keeps it to the second.
@@ -137,9 +142,11 @@ export function parseLmParcel(summaryPayload: unknown, detailsPayload: unknown, 
   const destination = countryCode(empty(summary.targetCountry) ? '' : text(summary.targetCountry, 100));
   references.delete(number);
   const partner = references.size === 1 ? [...references][0] : undefined;
+  const signer = stage === 'delivered' ? clean(SIGNER.exec(newest.description!)?.[1], 120) : '';
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     provider_code: newest.provider_code, last_status_text: newest.description, last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}), expected_delivery: null,
     ...(origin ? { origin_country: origin } : {}), ...(destination ? { destination_country: destination } : {}),
+    ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}),
     ...(partner ? { delivery_tracking_number: partner } : {}), ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }

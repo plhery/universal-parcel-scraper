@@ -20,7 +20,8 @@
  * The parcel payload carries the order reference and the recipient's name,
  * address and e-mail. `parseAsendiaTrackingResponse()` reads the recipient's
  * name and address, and rebuilds every event from an explicit allowlist (time,
- * harmonized wording, scanning location, harmonized code).
+ * harmonized wording with the partner's own beside it, scanning location,
+ * harmonized code).
  */
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { createHash } from 'node:crypto';
@@ -238,6 +239,7 @@ function parseEvents(parcel: JsonObject): ParsedEvent[] {
       || plainText(raw.eventDesc)
       || plainText(raw.description);
     if (!time || !description) return;
+    const partnerWording = plainText(raw.eventDesc);
     const location = plainText(raw.scanningLocation ?? raw.scanning_location, 200);
     const code = safeEventCode(raw.harmonizedCode ?? raw.eventId ?? raw.event_id);
     const identity = JSON.stringify([time.iso, location, description, code]);
@@ -252,6 +254,7 @@ function parseEvents(parcel: JsonObject): ParsedEvent[] {
         time: time.iso,
         location,
         description,
+        ...(partnerWording && partnerWording !== description ? { original_description: partnerWording } : {}),
         stage: classified.stage,
         ...(code ? { provider_code: code } : {}),
       },

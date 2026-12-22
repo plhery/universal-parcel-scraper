@@ -108,9 +108,9 @@ function currentStage(summary: ClassifiedWording | null, scanned: CarrierEvent |
 
 /**
  * The page Transaher's tracker renders for one number, as HTML. The summary's
- * status, expedition number and sender sit over a grid of the situations the
- * shipment went through, oldest first, each with a day and a wall clock. The
- * recipient, the sender's reference, the shipping day, the progress rail and
+ * status, recipient, expedition number and sender sit over a grid of the
+ * situations the shipment went through, oldest first, each with a day and a
+ * wall clock. The sender's reference, the shipping day, the progress rail and
  * the proof of delivery are not read.
  */
 export function parseTransaher(html: string, raw: string): CarrierResult {
@@ -147,6 +147,7 @@ export function parseTransaher(html: string, raw: string): CarrierResult {
   // The grid pages a long history, oldest first, so a pager hides the newest scans.
   const paged = table.closest('.rz-data-grid').find('[class*="rz-paginator"], [class*="rz-pager"]').length > 0;
   const sender = summaryField($, 'REMITENTE');
+  const receiver = summaryField($, 'DESTINATARIO');
   return {
     status: current ? languageStageStatus(current.stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
@@ -155,6 +156,7 @@ export function parseTransaher(html: string, raw: string): CarrierResult {
     ...(newest ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
     ...(sender && !sender.includes('*') ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
     ...(!newest ? { summary_only: true } : {}),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(paged || newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),

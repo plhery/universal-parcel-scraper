@@ -27,6 +27,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
+import { eosRecipient, eosSigner } from '../swiss-post-cargo/recipient.js';
 import { referenceConsignment } from '../swiss-post-cargo/reference.js';
 import { postlogisticsIdentifier } from './number.js';
 import { POSTLOGISTICS_IMAGE_CODE, postlogisticsStage, postlogisticsStatus } from './status.js';
@@ -67,14 +68,6 @@ function scans(history: JsonObject[]): JsonObject[] {
 }
 
 /** Projects one track-and-trace payload. Pure: the offline tests target this. */
-/** The recipient block of the first shipment that has one: the name, and the street above the postcode and town. */
-function recipientOf(shipments: readonly JsonObject[]): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
-  const block = shipments.map((shipment) => record(shipment.Recipient)).find((recipient) => Object.keys(recipient).length) ?? {};
-  const name = text(block.Name).trim().slice(0, 120);
-  const address = [text(block.Street), text(block.City)].map((line) => line.trim()).filter(Boolean).join('\n').slice(0, 300);
-  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
-}
-
 export function parsePostlogisticsTrackingResponse(value: unknown, trackingNumber: string, now = Date.now()): CarrierResult {
   const payload = record(value);
   if (payload.Data === null) throw new NotFoundError(PROVIDER);
@@ -140,8 +133,9 @@ export function parsePostlogisticsTrackingResponse(value: unknown, trackingNumbe
     .map((drive) => text(drive.PlannedDeliveryDate) || text(drive.EstimatedArrival))
     .find(Boolean) ?? '';
   const status = postlogisticsStatus(latestStatus);
-  const signer = status === 'delivered'
-    ? shipments.map((shipment) => text(record(shipment.Signature).Name).trim()).find(Boolean)?.slice(0, 120) : undefined;
+  // A reference is not unique, so the consignment it finds can be somebody else's: only a barcode's names people.
+  const named = responseType === 1 ? shipments : [];
+  const signer = status === 'delivered' ? eosSigner(named) : undefined;
   return {
     status,
     current_stage: postlogisticsStage(latestStatus),
@@ -149,7 +143,7 @@ export function parsePostlogisticsTrackingResponse(value: unknown, trackingNumbe
     last_update: text(latest.TimeStamp) || null,
     expected_delivery: eta ? eta.slice(0, 10) : null,
     ...(status === 'delivered' && text(latest.TimeStamp) ? { delivered_at: text(latest.TimeStamp) } : {}),
-    ...recipientOf(shipments),
+    ...eosRecipient(named),
     ...(signer ? { signed_by: signer } : {}),
     events,
   };

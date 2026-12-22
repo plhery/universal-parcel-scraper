@@ -48,12 +48,12 @@ function clockOf(text: string): string {
   return parsed.hour === 0 && parsed.minute === 0 && parsed.second === 0 ? parsed.toFormat('yyyy-MM-dd') : parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss");
 }
 
-/** A scan's place without a postcode or a street: the delivery scan gives the recipient's address. */
+/** A scan's place, a part given twice kept once. The delivery scan's is the recipient's address, with its street and postcode. */
 function placeOf(location: string): string {
   const parts: string[] = [];
   for (const raw of location.split(',')) {
     const part = raw.trim();
-    if (part && !/\d/.test(part) && !parts.some((kept) => kept.toUpperCase() === part.toUpperCase())) parts.push(part);
+    if (part && !parts.some((kept) => kept.toUpperCase() === part.toUpperCase())) parts.push(part);
   }
   return parts.join(', ');
 }
@@ -113,6 +113,8 @@ export function parseVdtrack(html: string, raw: string): CarrierResult {
   const newest = events.find((event) => event.stage);
   const fromState = Boolean(ended && ended !== newest?.stage) || (!newest && shownStage !== undefined);
   const stage = (fromState ? shownStage : newest?.stage) as Stage | undefined;
+  // The delivery scan's place is the recipient's address when it holds a street or a postcode.
+  const address = events.find((event) => event.stage === 'delivered' && /\d/.test(event.location ?? ''))?.location;
   if (!events.length) {
     if (!stage) throw new SchemaError(PROVIDER, 'VDtrack returned an unknown shipment state');
     return { status: languageStageStatus(stage), current_stage: stage, current_stage_source: 'carrier_map',
@@ -126,6 +128,7 @@ export function parseVdtrack(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: events[0]!.local_time!,
     expected_delivery: null,
+    ...(address ? { receiver_address: address } : {}),
     events,
   };
 }

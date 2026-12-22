@@ -29,10 +29,11 @@ service its tracking page calls.
   shared wording rules. A message to the recipient about the arrival keeps the stage of the
   scan before it.
 - Times are Finnish wall clocks without an offset and are kept as local times.
-- A scan's place is kept when it is a town, without its postcode, or a pickup point, parcel
-  locker or outdoor locker with its name and street. Anything else could be an address. The
-  point named by the scan that made the parcel ready for pickup is the pickup point while it
-  waits there and once it is collected there.
+- A scan's place is a town, with its postcode as its own part when the tracker gives one, or
+  whatever else the tracker writes there. When it names a pickup point, parcel locker, outdoor
+  locker or a building's own locker, the scan keeps the town, and the point of the scan that
+  made the parcel ready for pickup is the pickup point, with its street, while it waits there
+  and once it is collected there. The street a parcel is delivered at is `receiver_address`.
 - The product category is the service name, unless it says the parcel was paid in cash.
 - The last day for pickup is given while the parcel waits at its point.
 - Sender and receiver references, the departure station, scan coordinates and extra services are

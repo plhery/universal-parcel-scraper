@@ -56,7 +56,8 @@
       "history",
       "location",
       "delivery_partner",
-      "destination_country"
+      "destination_country",
+      "recipient_address"
     ],
     "discarded": [
       "order_references",

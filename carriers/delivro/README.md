@@ -60,16 +60,17 @@ drop-off window, from its start to its end. An estimate in another shape is name
 `unread_estimates`. A delivered or cancelled order gets none. The delivery's instant becomes
 `delivered_at`.
 
-## Privacy
+## Delivery details
 
-The adapter never reads the pickup and drop-off towns, the drop-off and driver positions the page
-can show on a map, the signature flags, the notes under a checkpoint, which are free text the
-dispatcher writes, or the support line beside a hold. It never asks the signature route.
+The drop-off town is the recipient's (`receiver_address`). The notes under a checkpoint, free text the
+dispatcher writes such as a hold's reason, follow its wording in brackets, and the map stages the
+wording without them. The adapter does not read the pickup town, the drop-off and driver positions the
+page can show on a map, the signature flags or the support line beside a hold, and never asks the
+signature route.
 
 ## Limitations
 
 - Checkpoints carry no place, and the reply names no service, weight, sender or delivery partner.
-- A hold's reason, in the checkpoint's note, is not read.
 - The map holds the wordings seen with the sample, in English and French; others are staged by
   the shared rules where they can be.
 - Délivro's site also links its own tracker at `operations.delivro.ca/suivi`, whose open

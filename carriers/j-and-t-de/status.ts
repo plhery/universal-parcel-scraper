@@ -4,7 +4,7 @@ import { jAndTDeEnglish } from './language.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 /** A wording as the map keys it: normalized, without the delivery type the delivered scan names or a closing full stop. */
-const key = (wording: string) => normalizeStatusWording(wording).replace(/\s*the delivery type is [^.]*\.?$/u, '').replace(/[\s.。]+$/u, '');
+const key = (wording: string) => normalizeStatusWording(wording).replace(/\s*the delivery type is .*$/u, '').replace(/[\s.。]+$/u, '');
 
 /**
  * The adapter reads the tracker's English sentences. Those seen in replies are

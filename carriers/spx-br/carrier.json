@@ -52,11 +52,11 @@
       "location",
       "provider_code",
       "delivered_at",
-      "offset_timestamps"
+      "offset_timestamps",
+      "recipient_name"
     ],
     "discarded": [
       "progress_rail",
-      "recipient_name",
       "seller_location",
       "office_addresses"
     ],

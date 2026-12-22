@@ -53,8 +53,10 @@ collection points such as newsagencies. Tracked through the lookup its tracking 
 - The estimate is the details' `Delivery ETA` until the parcel is delivered or returned. While
   the sender's details are the only row, the page shows it as still to be confirmed, so there
   is none.
-- The weight, the volume, the sender's references, the receiver's name or authority to leave,
-  `Delivered at` and the driver it names are not kept.
+- The details' `POD` holds the receiver's name, which becomes `signed_by`, or the authority to
+  leave, which follows the delivery's wording in brackets when it does not say so itself. The
+  weight, the volume, the sender's references, `Delivered at` and the driver's number it names
+  are not kept.
 
 ## Limitations
 

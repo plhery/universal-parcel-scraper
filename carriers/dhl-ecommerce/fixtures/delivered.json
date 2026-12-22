@@ -4,7 +4,7 @@
       "id": "customer-confirmation-alias",
       "service": "ecommerce",
       "status": {
-        "description": "DELIVERED - Signed by PRIVATE NAME",
+        "description": "DELIVERED - Signed by J EXAMPLE",
         "statusCode": "delivered",
         "timestamp": "2026-09-13T10:05:00",
         "location": {
@@ -21,12 +21,12 @@
       },
       "destination": {
         "address": {
-          "streetAddress": "PRIVATE ADDRESS"
+          "streetAddress": "1 Example Street"
         }
       },
       "events": [
         {
-          "description": "DELIVERED - Signed by PRIVATE NAME",
+          "description": "DELIVERED - Signed by J EXAMPLE",
           "statusCode": "delivered",
           "timestamp": "2026-09-13T10:05:00",
           "location": {

@@ -1,6 +1,6 @@
 import { IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { hasPrivateDeliveryDetails, languageStageStatus } from '../../core/status/index.js';
+import { holdsCollectionCode, languageStageStatus } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
@@ -14,7 +14,7 @@ function parseScan(row: unknown) {
   const stage = stageForCode(code);
   const detail = clean(row.description);
   const status = clean(row.status);
-  const description = detail && !/^[A-Z]{2,4}$/.test(detail) && !hasPrivateDeliveryDetails(detail)
+  const description = detail && !/^[A-Z]{2,4}$/.test(detail) && !holdsCollectionCode(detail)
     ? detail
     : status;
   const clock = explicitOffsetTime(row.occurredAt);

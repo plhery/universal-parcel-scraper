@@ -60,11 +60,11 @@
       "status",
       "history",
       "recipient_name",
-      "pickup_code"
+      "pickup_code",
+      "recipient_address"
     ],
     "discarded": [
       "sender_name",
-      "recipient_address",
       "delivery_instructions"
     ],
     "unavailable": []

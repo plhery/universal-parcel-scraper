@@ -5,11 +5,12 @@
     "numberOfConsignmentItems": 1,
     "domain": {"isMultiParcel": false},
     "senderName": "Example Shop AS",
-    "recipientAddress": {"addressLine1": "PRIVATE address", "countryCode": "NO"},
+    "recipientAddress": {"addressLine1": "1 Example Street", "postalCode": "9999", "city": "EXAMPLE CITY", "countryCode": "NO"},
     "packageSet": [{
       "brand": "POSTEN",
       "productName": "Home Delivery Parcel",
       "packageNumber": "RR000000005NO",
+      "recipientName": "Jane Example",
       "weightInKgs": 0.5,
       "lengthInCm": 20,
       "widthInCm": 15,
@@ -22,9 +23,9 @@
         "eta": {"status": "NOT_AVAILABLE"}
       },
       "eventSet": [
-        {"status": "DELIVERED", "description": "PRIVATE signature", "dateIso": "2026-01-06T12:00:00+01:00", "insignificant": false, "lmEventCode": "I9", "city": "Example City"},
-        {"status": "TRANSPORT_TO_RECIPIENT", "description": "PRIVATE driver", "dateIso": "2026-01-06T10:00:00+01:00", "insignificant": false, "lmEventCode": "D", "city": "Example City"},
-        {"status": "READY_FOR_PICKUP", "description": "PRIVATE pickup code", "dateIso": "2026-01-05T12:00:00+01:00", "insignificant": false, "lmEventCode": "H", "city": "Example City"},
+        {"status": "DELIVERED", "description": "The parcel was handed to Sam Sample.", "dateIso": "2026-01-06T12:00:00+01:00", "insignificant": false, "lmEventCode": "I9", "city": "Example City"},
+        {"status": "TRANSPORT_TO_RECIPIENT", "description": "The parcel is on its way with our driver.", "dateIso": "2026-01-06T10:00:00+01:00", "insignificant": false, "lmEventCode": "D", "city": "Example City"},
+        {"status": "READY_FOR_PICKUP", "description": "The parcel is ready. Your pickup code is PRIVATE.", "dateIso": "2026-01-05T12:00:00+01:00", "insignificant": false, "lmEventCode": "H", "city": "Example City"},
         {"status": "HANDED_IN", "description": "PRIVATE sender", "dateIso": "2026-01-04T12:00:00+01:00", "insignificant": false, "lmEventCode": "P", "city": "Example City"},
         {"status": "PRE_NOTIFIED", "description": "Shipment information received", "dateIso": "2026-01-03T12:00:00+01:00", "insignificant": false, "lmEventCode": "T", "city": ""}
       ]

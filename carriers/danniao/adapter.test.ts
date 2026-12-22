@@ -28,12 +28,12 @@ describe('Danniao Express', () => {
     }
   });
 
-  it('reads the scans newest first as China times, once each, without people, phones or courtesies, staged by action or the shared wording rules', () => {
+  it("reads the scans newest first as China times, once each, with the courier and the station's phone and without thanks, staged by action or the shared wording rules", () => {
     const result = parseDanniaoReply(found, ' dn2026030200001 ');
     expect(result.events!.map(({ time, description, location, provider_code, stage }) => [time, description, location, provider_code, stage])).toEqual([
       ['2026-03-14T18:20:11+08:00', '[菜鸟驿站]您已在杭州文三路店完成取件', '杭州市', 'STA_SIGN', 'delivered'],
-      ['2026-03-14T10:05:32+08:00', '[菜鸟驿站]您的快件已暂存至杭州文三路店菜鸟驿站，请凭取货码及时领取', '杭州市', 'STA_INBOUND', 'ready_for_pickup'],
-      ['2026-03-14T08:12:40+08:00', '杭州文三路营业部 的派件员正在为您派件', '杭州市', 'SENT_SCAN', 'out_for_delivery'],
+      ['2026-03-14T10:05:32+08:00', '[菜鸟驿站]您的快件已暂存至杭州文三路店菜鸟驿站，请凭取货码及时领取。如有疑问请联系13800000000', '杭州市', 'STA_INBOUND', 'ready_for_pickup'],
+      ['2026-03-14T08:12:40+08:00', '杭州文三路营业部 的派件员【测试员,13800000000】正在为您派件，如有疑问请联系', '杭州市', 'SENT_SCAN', 'out_for_delivery'],
       ['2026-03-13T22:10:00+08:00', '快件已到达【杭州转运中心】', '杭州市', 'ARRIVAL', 'in_transit'],
       ['2026-03-12T23:41:05+08:00', '快件已从【广州转运中心】发出，下一站【杭州转运中心】', '广州市', 'DEPARTURE', 'in_transit'],
       ['2026-03-12T16:02:18+08:00', '广州白云营业部 已揽收', '广州市', 'GOT', 'accepted'],
@@ -41,13 +41,15 @@ describe('Danniao Express', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: '[菜鸟驿站]您已在杭州文三路店完成取件', last_update: '2026-03-14T18:20:11+08:00',
       delivered_at: '2026-03-14T18:20:11+08:00', expected_delivery: null, timezone: 'Asia/Shanghai' });
-    expect(JSON.stringify(result)).not.toMatch(/13800000000|测试员|感谢|如有疑问/);
+    expect(result).toMatchObject({ pickup_point: '杭州文三路店菜鸟驿站' });
+    expect(result).not.toHaveProperty('signed_by');
+    expect(JSON.stringify(result)).not.toMatch(/感谢/);
     const waiting = parseDanniaoReply(withRow({ logisticsStatus: 'DELIVERING', fullTraceDetail: row.fullTraceDetail.slice(1) }), 'DN2026030200001');
-    expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup' });
+    expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: '杭州文三路店菜鸟驿站' });
     expect(waiting).not.toHaveProperty('delivered_at');
   });
 
-  it("stages the shop's warehouse steps as registered, Danniao's collection as accepted and its line's moves as in transit, without the trunk driver", () => {
+  it("stages the shop's warehouse steps as registered, Danniao's collection as accepted and its line's moves as in transit, with the trunk driver its sentence names", () => {
     // Synthetic rows in the layout of a live reply, newest first.
     const scans = [
       ['您的包裹已到达【样例操作场】', 'TMS_AC_IN', 'in_transit'], ['解封', 'TRUNK_SIGN', 'in_transit'],
@@ -61,7 +63,7 @@ describe('Danniao Express', () => {
     const result = parseDanniaoReply(withRow({ logisticsStatus: 'TRANSPORT', fullTraceDetail: scans.map(([desc, action], index) =>
       ({ desc, action, city: '', time: `2026-03-10 ${String(23 - index).padStart(2, '0')}:00:00` })) }), 'DN2026030200001');
     expect(result.events!.map(({ provider_code, stage }) => [provider_code, stage])).toEqual(scans.map(([, action, stage]) => [action, stage]));
-    expect(result.events!.find((event) => event.provider_code === 'TRUNK_ACCEPT')!.description).toBe('干线已揽收');
+    expect(result.events!.find((event) => event.provider_code === 'TRUNK_ACCEPT')!.description).toBe('干线已揽收：干线司机【测试员】');
     expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
   });
 
@@ -74,7 +76,7 @@ describe('Danniao Express', () => {
       ({ desc, action, city: '样例市', time: `2026-03-10 ${String(23 - index).padStart(2, '0')}:00:00` })) }), 'DN2026030200001');
     expect(result.events!.map(({ provider_code, stage, stage_source }) => [provider_code, stage, stage_source]))
       .toEqual(scans.map(([, action, stage]) => [action, stage, 'carrier_map']));
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-03-10T23:00:00+08:00' });
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-03-10T23:00:00+08:00', signed_by: '家人/朋友' });
   });
 
   it('reads both unknown answers as not found, an empty list as no history and another answer as inconclusive', () => {

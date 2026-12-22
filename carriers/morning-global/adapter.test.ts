@@ -143,11 +143,11 @@ describe('Morning Global HTTP adapter', () => {
     expect(result.events!.at(-1)).toMatchObject({ description: 'Order Created' });
   });
 
-  it('adds a description that says more than the status, with its signatory and without phone numbers', () => {
+  it('adds a description that says more than the status, with its signatory and phone numbers', () => {
     expect(morningGlobalWording('Delivered', 'Delivered, signed by Sample Person')).toBe('Delivered, signed by Sample Person');
     expect(morningGlobalWording('Delivered', 'Received by Sample Person')).toBe('Delivered: Received by Sample Person');
     expect(morningGlobalWording('Handed Over for Delivery', 'Call +00 (0) 000 000 0000 for help'))
-      .toBe('Handed Over for Delivery: Call for help');
+      .toBe('Handed Over for Delivery: Call +00 (0) 000 000 0000 for help');
     expect(morningGlobalWording('Arrive Hub', 'arrive hub')).toBe('Arrive Hub');
     expect(morningGlobalWording('', 'Arrive Hub')).toBe('Arrive Hub');
     const result = parseMorningGlobal(changed('delivered', (shipment) => {

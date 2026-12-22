@@ -17,8 +17,6 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const CODE = /^[A-Z0-9_]{1,16}$/;
 // The service's word for a number it holds no item under.
 const NOT_FOUND = 'item.not.found';
-// A Luxembourg postcode, which an office's name could carry.
-const POSTCODE = /,?\s*\bL-\d{4}\b/g;
 
 /** POST Luxembourg tracks UPU S10 items, its own and those it delivers for other posts. */
 export function normalizePostLuxembourgNumber(raw: string): string {
@@ -66,7 +64,7 @@ export function parsePostLuxembourg(payload: unknown, rawNumber: string): Carrie
     const code = cleanScalar(row.eventTypeCode, 16);
     const date = day(row.eventDate);
     if (!CODE.test(code) || !date) throw new SchemaError(PROVIDER, 'POST Luxembourg returned an event without a code or day');
-    const location = textFromHtml(row.place, 200).replace(POSTCODE, '').trim();
+    const location = textFromHtml(row.place, 200).replace(/ ,/g, ',');
     const event: CarrierEvent = { local_time: date, description: textFromHtml(row.label, 300) || code, provider_code: code,
       ...(location ? { location } : {}) };
     const identity = JSON.stringify(event);

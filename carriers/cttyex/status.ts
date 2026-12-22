@@ -1,5 +1,6 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { linhanWords } from '../linhan/scan.js';
 import { linhanMappedStage } from '../linhan/status.js';
 
 /**
@@ -47,7 +48,7 @@ export const CTTYEX_NOT_FOUND: readonly string[] = ['查询不到', 'Not Found']
 
 /** The stage CTTYEX's wording gives a scan or the summary. */
 export function cttyexMappedStage(wording: string): Stage | undefined {
-  const key = normalizeStatusWording(wording);
+  const key = normalizeStatusWording(linhanWords(wording));
   return SCANS.get(key) ?? SUMMARIES.get(key) ?? ABROAD.find(([pattern]) => pattern.test(key))?.[1] ?? linhanMappedStage(wording);
 }
 

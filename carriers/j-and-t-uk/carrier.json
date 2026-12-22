@@ -44,7 +44,8 @@
       "status",
       "history",
       "offset_timestamps",
-      "delivered_at"
+      "delivered_at",
+      "signatory"
     ],
     "discarded": [
       "proof_of_delivery"

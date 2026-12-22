@@ -28,8 +28,9 @@ site, global-express168.com, a FastAdmin site whose tracking plugin Quick Fort a
 - The row 转国内中通快递，单号：… hands the parcel to ZTO. ZTO and that number become the delivery carrier and
   number when ZTO's rules take it; 中通快运 would name ZTO Freight. The destination is then China.
 - The rows above that one are ZTO's sentences, copied with the courier's name and mobile, the branch's and
-  complaint lines and the pickup point. The shared [`../zto/relayed.ts`](../zto/relayed.ts) keeps the sentence
-  and takes the city it opens with as the place. The firm's own rows keep the place their brackets name.
+  complaint lines and the pickup point. The shared [`../zto/relayed.ts`](../zto/relayed.ts) shows the sentence
+  without its courtesy and takes the city it opens with as the place, the station or locker as `pickup_point`
+  and who signed as `signed_by`. The firm's own rows keep the place their brackets name.
 - `statuses.json` writes the place in a sentence as `…`.
 
 ## Limitations

@@ -66,17 +66,17 @@
       "eta",
       "provider_code",
       "service_name",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "signatory",
+      "pickup_point",
+      "pickup_point_address"
     ],
     "discarded": [
       "progress_rail",
       "delivery_instructions",
       "customer_reference",
-      "signatory",
       "signature",
       "proof_of_delivery",
-      "pickup_point",
-      "pickup_point_address",
       "office_opening_hours",
       "coordinates",
       "pickup_code"

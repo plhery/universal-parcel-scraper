@@ -70,6 +70,22 @@ function estimatedDay(value: unknown, stage: string | undefined, latest: Carrier
   return typeof clock === 'string' && iso < clock.slice(0, 10) ? null : iso;
 }
 
+/** Stages whose comment says where the parcel was left, why it was not delivered or where it waits. */
+const COMMENTED = ['delivered', 'failed_attempt', 'exception', 'ready_for_pickup', 'returned'];
+
+interface Place { name: string; address: string }
+
+/** The name and address a scan carries: the recipient's at the door, the shop's where a parcel waits. */
+function placeOf(address: Record<string, unknown> | null): Place {
+  const street = clean(address?.street1, 160);
+  return { name: clean(address?.name, 160), address: street ? [street, clean(address?.city, 100), clean(address?.province, 20), postcode(address)].filter(Boolean).join(', ') : '' };
+}
+
+function postcode(address: Record<string, unknown> | null): string {
+  const code = clean(address?.postal_code, 12);
+  return /\d/.test(code) ? code : '';
+}
+
 export function parseCanpar(payload: unknown, rawNumber: string): CarrierResult {
   const asked = canparNumber(rawNumber);
   if (!isRecord(payload)) throw new SchemaError('Canpar');
@@ -100,29 +116,38 @@ export function parseCanpar(payload: unknown, rawNumber: string): CarrierResult 
   if (!item.events.length) throw new IndeterminateError('Canpar', 'Canpar returned no parcel history', { reason: 'portal_not_found' });
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
+  const places = new Map<CarrierEvent, Place>();
   // The official widget displays this newest-first sequence without sorting.
   // Preserve equal-clock positions and cross-region local clocks.
   for (const row of item.events) {
     if (!isRecord(row)) throw new SchemaError('Canpar', 'Canpar returned an incomplete scan');
     const code = clean(row.code, 16);
-    const description = clean(row.code_description_en, 500);
-    if (!code || !description) throw new SchemaError('Canpar', 'Canpar returned a scan without status or wording');
+    const wording = clean(row.code_description_en, 500);
+    if (!code || !wording) throw new SchemaError('Canpar', 'Canpar returned a scan without status or wording');
     const mapped = canparStatus(code);
     const address = isRecord(row.address) ? row.address : null;
-    const location = address ? [clean(address.city, 100), clean(address.province, 20)].filter(Boolean).join(', ') : '';
+    const location = address ? [clean(address.city, 100), clean(address.province, 20), postcode(address)].filter(Boolean).join(', ') : '';
+    const comment = mapped && COMMENTED.includes(mapped.stage) ? clean(row.comment, 300) : '';
+    const description = /\p{L}/u.test(comment) ? `${wording} (${comment})` : wording;
     const event: CarrierEvent = { description, provider_code: code, ...clock(row.local_date_time),
       ...(location ? { location } : {}), ...(mapped ? { stage: mapped.stage } : {}) };
     const key = JSON.stringify(event);
-    if (!seen.has(key)) { seen.add(key); events.push(event); }
+    if (!seen.has(key)) { seen.add(key); events.push(event); places.set(event, placeOf(address)); }
   }
   const latest = events[0]!;
   const mapped = canparStatus(latest.provider_code!);
   const service = clean(item.service_description_en, 80);
+  const place = places.get(latest)!;
+  const signer = clean(item.signed_by, 160);
+  const shop = [place.name, place.address].filter(Boolean).join('\n');
   // RTN describes a completed return scan, not an instruction to relabel
   // every later scan. Native histories can resume movement and delivery.
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: latest.description, last_update: null, last_update_local: latest.local_time ?? null,
     expected_delivery: estimatedDay(item.estimated_delivery_date, mapped?.stage, latest),
     ...(service ? { service_name: service } : {}), ...(barcode !== asked.number ? { canonical_tracking_number: barcode } : {}),
+    ...(mapped?.stage === 'delivered' ? { ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}),
+      ...(/\p{L}/u.test(place.name) ? { receiver_name: place.name } : {}), ...(place.address ? { receiver_address: place.address } : {}) } : {}),
+    ...(mapped?.stage === 'ready_for_pickup' && shop ? { pickup_point: shop } : {}),
     events: events.slice(0, 100) };
 }

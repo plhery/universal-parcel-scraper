@@ -185,7 +185,7 @@ describe('iMile HTTP adapter', () => {
     expect(alone.events![0]).toMatchObject({ stage: 'failed_attempt', stage_source: 'carrier_map' });
   });
 
-  it('keeps the delivery and who took it, without the driver’s phone, its proof or the repeated scan', () => {
+  it('keeps the delivery, who took it and the driver’s phone, without its proof or the repeated scan', () => {
     const result = parseImile(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Your order has been delivered successfully, Receiver Type: Self.', last_update: '2026-05-20T15:42:10+03:00',
@@ -193,13 +193,13 @@ describe('iMile HTTP adapter', () => {
     expect(result.events).toHaveLength(15);
     expect(result.events!.slice(0, 8).map((event) => [event.provider_code, event.stage ?? null, event.description])).toEqual([
       ['2060', 'delivered', 'Your order has been delivered successfully, Receiver Type: Self.'],
-      ['1003', 'out_for_delivery', 'Our delivery associate is out for delivery.'],
+      ['1003', 'out_for_delivery', 'Our delivery associate is out for delivery. You can contact him by clicking +000 500000000.'],
       // A delivery day booked moves nothing.
       ['1003', null, 'Shipment is scheduled to [2026-05-20].'],
       // The attempt's end after the driver's reason is the same attempt.
       ['1003', 'failed_attempt', 'Delivery attempt finished,return to Local logistics company warehouse.'],
       ['1003', 'failed_attempt', 'User not at home'],
-      ['1003', 'out_for_delivery', 'Our delivery associate is out for delivery.'],
+      ['1003', 'out_for_delivery', 'Our delivery associate is out for delivery. You can contact him by clicking +000 0500000001.'],
       ['1003', 'in_transit', 'Your order has assigned delivery drvier.'],
       ['1003', 'in_transit', 'Your order has arrived at SMP DS01'],
     ]);
@@ -215,7 +215,7 @@ describe('iMile HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/Flight Schedule/);
     expect(result.events!.find((event) => event.description === 'Clearance Processing')).toMatchObject({ stage: 'customs' });
     expect(result.events!.find((event) => event.description === 'Clearance Processing')).not.toHaveProperty('provider_code');
-    expect(JSON.stringify(result)).not.toMatch(/viewPic|example\.invalid|contact him|\+000|0500000001/);
+    expect(JSON.stringify(result)).not.toMatch(/viewPic|example\.invalid/);
     // The delivery's station is the depot the courier set out from; the delivery run keeps it.
     expect(result.events![0]).not.toHaveProperty('location');
     expect(result.events![1]).toMatchObject({ location: 'SMP DS01' });
@@ -382,7 +382,7 @@ describe('iMile HTTP adapter', () => {
     expect(home.events!.every((event) => event.time === undefined)).toBe(true);
   });
 
-  it('takes phones, proof links, support contacts and hub operators out of the wording and keeps who took the parcel', () => {
+  it('takes proof links, support contacts and hub operators out of the wording and keeps who took the parcel and the driver’s phone', () => {
     expect(imileWording('【DS SMP】Your package was received by 【Sample Person】. If you have any questions, please contact us so we can assist you.'
       + '📞 WhatsApp: +00 00 0000-0000📧 Email: support@example.invalid🌐 Official website: https://example.invalid/'))
       .toBe('【DS SMP】Your package was received by 【Sample Person】.');
@@ -392,15 +392,21 @@ describe('iMile HTTP adapter', () => {
     expect(imileReceiver('Your order has been delivered successfully, Receiver Type:【Family】.')).toBe('Family');
     expect(imileReceiver('【Sample01】Delivered, receiver type:【Self or Family】.')).toBe('Self or Family');
     // A receiver type naming where the parcel was left is not who took it.
-    for (const place of ['Mail box', 'Parcel locker', 'Reception']) {
+    for (const place of ['Mail box', 'Parcel locker']) {
       expect(imileWording(`Your order has been delivered successfully, Receiver Type:【${place}】.`))
         .toBe(`Your order has been delivered successfully, Receiver Type:【${place}】.`);
       expect(imileReceiver(`Your order has been delivered successfully, Receiver Type:【${place}】.`)).toBe('');
     }
     expect(imileReceiver('Your package was received by 【Mail box】.')).toBe('');
+    expect(imileReceiver('Your order has been delivered successfully, Receiver Type:【Reception】.')).toBe('Reception');
     expect(imileReceiver('【DS SMP】Your order has arrived at 【DS SMP】')).toBe('');
     expect(imileWording('Our delivery associate is out for delivery.You can contact him by clicking +000 0500000000.'))
-      .toBe('Our delivery associate is out for delivery.');
+      .toBe('Our delivery associate is out for delivery. You can contact him by clicking +000 0500000000.');
+    // The map reads the round without the phone, and the scan with it takes over the row stored without it.
+    const driven = { stage: 'out_for_delivery', description: 'Our delivery associate is out for delivery.', location: 'Sample DS', providerCode: '1003' };
+    const phoned = { ...driven, description: `${driven.description} You can contact him by clicking +000 0500000000.` };
+    expect(statusMapAnswer({ carrier: 'imile', providerCode: '1003', description: phoned.description })).toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+    expect(sameInstantIdentityPolicy('imile', { supportsScanMatching: true })?.matches?.(phoned, driven)).toBe(true);
     expect(imileWording('Our delivery associate is out for delivery. Customer service hotline: 0000000000'))
       .toBe('Our delivery associate is out for delivery.');
     // The round with iMile's customer service, phone and hours in brackets: read as the round, and a row stored with
@@ -420,7 +426,7 @@ describe('iMile HTTP adapter', () => {
       .toBe('Offloading finished, Trunk UUID FM-EXAMPLE1-A1B2C3D4E5.');
     expect(imileWording('Your order has been delivered successfully.<div class="viewPic" data-pic="https://example.invalid/a.jpg">View</div>'))
       .toBe('Your order has been delivered successfully.');
-    expect(imileWording('Driver called 000 000 0000 , no answer')).toBe('Driver called, no answer');
+    expect(imileWording('Driver called 000 000 0000 , no answer')).toBe('Driver called 000 000 0000, no answer');
     // Dates, flight clocks and centre names stay.
     expect(imileWording('Shipment is scheduled to [2026-05-20] .')).toBe('Shipment is scheduled to [2026-05-20].');
     expect(imileWording('Flight Schedule ETD【<HKG>】<2026-05-17 11:40:00>, ETA【<SMP>】<2026-05-17 16:15:00>.'))
@@ -1150,11 +1156,12 @@ describe('iMile in the reader\u2019s language', () => {
     const spanish = await carrier(fetcher).track({ number: DELIVERED, language: 'es-ES' });
     expect(descriptions(spanish)).toEqual([
       'Su paquete ha sido entregado con éxito.',
-      'Nuestro mensajero está entregando y nos pondremos en contacto con usted pronto.',
+      // The driver's phone follows the sentence in brackets.
+      'Nuestro mensajero está entregando y nos pondremos en contacto con usted pronto. (+000 500000000)',
       'Fecha de entrega programada en [2026-05-20].',
       'Su paquete ha sido devuelto al depósito de despacho',
       'El usuario no está en casa',
-      'Nuestro mensajero está entregando y nos pondremos en contacto con usted pronto.',
+      'Nuestro mensajero está entregando y nos pondremos en contacto con usted pronto. (+000 0500000001)',
       'Mensajero de entrega asignado.',
       'Su paquete ha llegado a SMP DS01',
       'Su paquete ha sido enviado desde Sample Distribution Center.',
@@ -1174,7 +1181,7 @@ describe('iMile in the reader\u2019s language', () => {
 
     const italian = descriptions(await carrier(answering(fixture('delivered'))).track({ number: DELIVERED, language: 'it' }));
     // Italian's driver assigned says a delivery day was set: it keeps its English.
-    expect(italian.slice(5, 8)).toEqual(['Il nostro addetto alle consegne è fuori per la consegna e ti raggiungerà a breve.',
+    expect(italian.slice(5, 8)).toEqual(['Il nostro addetto alle consegne è fuori per la consegna e ti raggiungerà a breve. (+000 0500000001)',
       'Your order has assigned delivery drvier.', 'Il tuo ordine è arrivato a SMP DS01']);
     const portuguese = descriptions(await carrier(answering(fixture('in-transit'))).track({ number: IN_TRANSIT, language: 'pt-BR' }));
     // The Spanish and Italian clearance start read as a settlement and an eviction; Portuguese has none.
@@ -1236,6 +1243,10 @@ describe('iMile in the reader\u2019s language', () => {
     expect(imileSentence('Your order has arrived at DS Sample dispatch facility.', 'DS Sample', 'pt')).toBe('Seu pedido chegou ao armazém DS Sample dispatch facility.');
     expect(imileSentence('Synthetic note', 'Sample Station', 'es')).toBe('Synthetic note');
     expect(imileEnglish('Synthetic note')).toBeUndefined();
+    // A sentence with the driver's phone reads back as the sentence, and so its stage.
+    const phoned = 'Nuestro mensajero está entregando y nos pondremos en contacto con usted pronto. (+000 500000000)';
+    expect(imileEnglish(phoned)).toBe('Our delivery associate is out for delivery.');
+    expect(policy.matches!(scan(phoned), scan('Our delivery associate is out for delivery. You can contact him by clicking +000 500000000.'))).toBe(true);
     expect(imileEnglish('Your order has been received.')).toBeUndefined();
   });
 

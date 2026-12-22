@@ -49,7 +49,7 @@ describe('BestFulfill Packet tracking', () => {
     expect(fetcher.mock.calls[0]![1]).toMatchObject({ method: 'GET' });
   });
 
-  it('reads the scans newest first, with their offsets, places without the ZIP code and the last-mile number', async () => {
+  it('reads the scans newest first, with their offsets, places with their ZIP code and the last-mile number', async () => {
     const result = await carrier(replying(() => json(fixture()))).track({ number: NUMBER });
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
@@ -57,7 +57,7 @@ describe('BestFulfill Packet tracking', () => {
     });
     const events = result.events ?? [];
     expect(events).toHaveLength(11);
-    expect(events[0]).toEqual({ time: '2026-01-12T13:03:18-05:00', description: 'Delivered', location: 'SAMPLE TOWN, NY',
+    expect(events[0]).toEqual({ time: '2026-01-12T13:03:18-05:00', description: 'Delivered', location: 'SAMPLE TOWN, NY, 00000',
       provider_code: 'Delivered_Other', stage: 'delivered', stage_source: 'carrier_map' });
     // Scans of one instant show the later source milestone first.
     expect(events.slice(1, 3).map((event) => event.description)).toEqual(['Out for Delivery', 'Out for Delivery, Expected Delivery Between 11:15am and 1:15pm']);

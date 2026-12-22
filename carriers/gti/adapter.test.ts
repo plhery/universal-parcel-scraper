@@ -45,16 +45,16 @@ describe('GTI tracking adapter', () => {
     expect(result).not.toHaveProperty('delivery_tracking_number');
     expect(result.events!.map(({ time, local_time, description, location, provider_code, stage, stage_source }) =>
       [time ?? local_time, description, location, provider_code, stage, stage_source])).toEqual([
-      ['2025-03-03T08:38:00', 'Delivered, PO Box', 'LAWRENCE, MA', undefined, 'delivered', 'wording:language'],
-      ['2025-03-03T06:10:00', 'Out for Delivery', 'NORTH ANDOVER, MA', undefined, 'out_for_delivery', 'wording:language'],
-      ['2025-03-03T06:10:00', 'Out for Delivery, Expected Delivery by 5:35pm', 'NORTH ANDOVER, MA', undefined, 'out_for_delivery', 'wording:language'],
-      ['2025-03-03T04:47:00', 'Arrived at Post Office', 'LAWRENCE, MA', undefined, 'in_transit', 'wording:language'],
+      ['2025-03-03T08:38:00', 'Delivered, PO Box', 'LAWRENCE, MA, 01840', undefined, 'delivered', 'wording:language'],
+      ['2025-03-03T06:10:00', 'Out for Delivery', 'NORTH ANDOVER, MA, 01845', undefined, 'out_for_delivery', 'wording:language'],
+      ['2025-03-03T06:10:00', 'Out for Delivery, Expected Delivery by 5:35pm', 'NORTH ANDOVER, MA, 01845', undefined, 'out_for_delivery', 'wording:language'],
+      ['2025-03-03T04:47:00', 'Arrived at Post Office', 'LAWRENCE, MA, 01840', undefined, 'in_transit', 'wording:language'],
       ['2025-03-02T23:10:00', 'Arrived at USPS Regional Destination Facility', 'MIDDLESEX-ESSEX MA DISTRIBUTION CENTER', undefined, 'in_transit', 'wording:language'],
       ['2025-03-02T20:34:00', 'Arrived at USPS Regional Destination Facility', 'BOSTON MA DISTRIBUTION CENTER', undefined, 'in_transit', 'wording:language'],
       ['2025-02-15T10:39:32+08:00', '货物离开操作中心', '莆田', 'SHIPMENT', 'in_transit', 'carrier_map'],
-      ['2025-02-15T04:19:00', 'Departed Shipping Partner Facility', 'JAMAICA, NY', undefined, 'in_transit', 'wording:language'],
-      ['2025-02-15T02:19:00', 'Arrived Shipping Partner Facility', 'JAMAICA, NY', undefined, 'in_transit', 'wording:language'],
-      ['2025-02-15T00:19:00', 'Picked Up By Shipping Partner', 'JAMAICA, NY', undefined, 'accepted', 'wording:language'],
+      ['2025-02-15T04:19:00', 'Departed Shipping Partner Facility', 'JAMAICA, NY, 11434', undefined, 'in_transit', 'wording:language'],
+      ['2025-02-15T02:19:00', 'Arrived Shipping Partner Facility', 'JAMAICA, NY, 11434', undefined, 'in_transit', 'wording:language'],
+      ['2025-02-15T00:19:00', 'Picked Up By Shipping Partner', 'JAMAICA, NY, 11434', undefined, 'accepted', 'wording:language'],
       ['2025-02-14T22:11:38+08:00', '到达收货点', '莆田', 'ARRIVAL', 'accepted', 'carrier_map'],
     ]);
     // The platform's scripted rows from the airport to customs are named, not kept as scans.
@@ -64,12 +64,12 @@ describe('GTI tracking adapter', () => {
     ]);
     expect(result.planned_events!.every((event) => event.stage === 'in_transit')).toBe(true);
     const text = JSON.stringify(result);
-    for (const value of ['01840', '11434', '?', '->', 'Your item', 'SAMPLE', REFERENCE]) expect(text, value).not.toContain(value);
+    for (const value of ['?', '->', 'Your item', 'SAMPLE', REFERENCE]) expect(text, value).not.toContain(value);
   });
 
   it('gives back the spaces a copied row lost and drops a row with only its place', () => {
     expect(splitGtiRow('JAMAICA,?NY?11434, Arrived Shipping Partner Facility,', 'JAMAICA,?NY?11434'))
-      .toEqual({ content: 'Arrived Shipping Partner Facility', location: 'JAMAICA, NY' });
+      .toEqual({ content: 'Arrived Shipping Partner Facility', location: 'JAMAICA, NY 11434' });
     expect(splitGtiRow('JAMAICA,?NY?11434, ,', 'JAMAICA,?NY?11434')).toEqual({ content: '', location: '' });
   });
 

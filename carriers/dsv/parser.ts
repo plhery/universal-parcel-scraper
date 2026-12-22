@@ -21,8 +21,8 @@ const NUMBER = /^(?=.*\d)[A-Z0-9]{5,40}$/;
 const KEY = /^[A-Za-z0-9-]{8,80}$/;
 const CODE = /^[A-Za-z][A-Za-z0-9_]{0,39}$/;
 const CLOCK = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(?::(\d{2})(?:\.\d{1,9})?)?$/;
-// Postcodes and street numbers in a place name.
-const DIGITS = /\S*\d{3,}\S*/g;
+// A postcode written after a place's town: "Sendertown 11111", "Town 123 45", "Town 1234 AB".
+const POSTCODE = /(?:^|[\s,/-]+)(\d{3} \d{2}|\S*\d{3,}\S*(?: [A-Z]{2})?)$/;
 
 /** myDSV takes letters and digits; dashes, spaces and dots are already gone. */
 export function normalizeDsvNumber(raw: string): string {
@@ -50,6 +50,8 @@ export interface DsvShipment {
   readonly own: boolean;
   /** The consignee's name and address, as the search gives them. */
   readonly recipient?: Pick<CarrierResult, 'receiver_name' | 'receiver_address'>;
+  /** Who signed for the shipment, when its details were asked and name them. */
+  readonly signatory?: string;
 }
 
 /** The consignee's name, and its address: the street lines, then the postcode and town. */
@@ -98,12 +100,15 @@ export function pickDsvShipment(payload: unknown, rawNumber: string): DsvShipmen
  * The shipment's details, asked only when the search matched it by something
  * other than its ids. A house bill number is DSV's own; a customer, order or
  * partner reference, or the airline's master bill, does not bind the shipment
- * to the number. Nothing else in the details is read.
+ * to the number. Of the rest of the details, only who signed is read.
  */
-export function confirmDsvShipment(payload: unknown, rawNumber: string): void {
+export function confirmDsvShipment(payload: unknown, rawNumber: string): Pick<DsvShipment, 'signatory'> {
   const number = normalizeDsvNumber(rawNumber);
   if (!isRecord(payload)) throw new SchemaError(PROVIDER, 'myDSV did not return the shipment');
-  if (ownIds(payload).has(number) || returnedTrackingNumber(payload.houseBillNumber, true) === number) return;
+  if (ownIds(payload).has(number) || returnedTrackingNumber(payload.houseBillNumber, true) === number) {
+    const signatory = clean(payload.signedBy, 120);
+    return signatory ? { signatory } : {};
+  }
   throw new IndeterminateError(PROVIDER, 'The number matched only a reference of a DSV shipment', { reason: 'reference_only' });
 }
 
@@ -119,13 +124,13 @@ function clockOf(value: unknown): string | null {
   return parsed.toFormat('HH:mm:ss') === '00:00:00' ? parsed.toFormat('yyyy-MM-dd') : parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss");
 }
 
-/** "Place, CC": the town or port and its country, without postcodes. */
-function locationOf(value: unknown): string {
-  if (!isRecord(value)) return '';
-  const raw = clean(value.place, 120);
-  const place = raw === '-' ? '' : clean(raw.replace(DIGITS, ' ')).replace(/^[\s,/-]+|[\s,/-]+$/g, '');
-  const country = clean(value.countryCode, 2).toUpperCase();
-  return [place, /^[A-Z]{2}$/.test(country) ? country : ''].filter(Boolean).join(', ');
+/** "Place, 11111, CC": the town, port or terminal, the postcode DSV writes after it and the country. */
+export function dsvPlace(name: unknown, countryCode: unknown): string {
+  const raw = clean(name, 120);
+  const postcode = POSTCODE.exec(raw)?.[1] ?? '';
+  const place = raw.slice(0, raw.length - postcode.length).replace(/^[\s,/-]+|[\s,/-]+$/g, '');
+  const country = clean(countryCode, 2).toUpperCase();
+  return [place, postcode, /^[A-Z]{2}$/.test(country) ? country : ''].filter(Boolean).join(', ');
 }
 
 interface Row {
@@ -223,7 +228,7 @@ export function parseDsvStatuses(payload: unknown, shipment: DsvShipment): Carri
       }
       return;
     }
-    const location = locationOf(row.location);
+    const location = isRecord(row.location) ? dsvPlace(row.location.place, row.location.countryCode) : '';
     const event: CarrierEvent = { local_time: time, description, provider_code: row.code, ...(location ? { location } : {}) };
     const classified = dsvStage(row.code, description);
     if (classified) Object.assign(event, { stage: classified.stage, stage_source: classified.source });
@@ -254,6 +259,7 @@ export function parseDsvStatuses(payload: unknown, shipment: DsvShipment): Carri
     expected_delivery: pending ? expected.to : null,
     ...(pending && expected.from !== expected.to ? { expected_delivery_from: expected.from } : {}),
     ...shipment.recipient,
+    ...(shipment.signatory ? { signed_by: shipment.signatory } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

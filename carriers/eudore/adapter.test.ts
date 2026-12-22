@@ -44,10 +44,11 @@ describe('Eudore on the T6 platform', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'eudore', step: 'direct', outcome: 'ok' }));
   });
 
-  it("reads the sample's timeline on its places' clocks, without the milestone strip, postcode or FBA shipment", () => {
+  it("reads the sample's timeline on its places' clocks, with the delivery's postcode, without the milestone strip or FBA shipment", () => {
     const result = parse();
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: '签收单（POD）已回传', last_update: '2025-02-13T10:07:05-05:00', expected_delivery: null, destination_country: 'US' });
+      last_status_text: '签收单（POD）已回传', last_update: '2025-02-13T10:07:05-05:00', expected_delivery: null, destination_country: 'US', receiver_address: '08873' });
+    expect(result).not.toHaveProperty('signed_by');
     expect(result).not.toHaveProperty('last_update_local');
     expect(result.events).toHaveLength(16);
     expect(result.events![0]).toEqual({ local_time: '2025-02-13T10:07:05', time: '2025-02-13T10:07:05-05:00', time_zone: 'America/New_York',
@@ -62,7 +63,7 @@ describe('Eudore on the T6 platform', () => {
     expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
     // The strip's own times, such as the arrival entered on 5 February, are not rows.
     expect(result.events!.some((event) => event.local_time === '2025-02-05T11:27:58')).toBe(false);
-    expect(JSON.stringify(result)).not.toMatch(/08873|FBA18MN1SKV5|TB241214000593/);
+    expect(JSON.stringify(result)).not.toMatch(/FBA18MN1SKV5|TB241214000593/);
   });
 
   it('dates a row without a place on the platform clock, and keeps a wall clock no zone settles', () => {
@@ -87,15 +88,23 @@ describe('Eudore on the T6 platform', () => {
     expect(parse(list(), page)).toMatchObject({ last_update: null, last_update_local: '2026-11-27T21:30:00' });
   });
 
-  it('keeps the postcode, FBA shipment and signatory out of the rows', () => {
+  it('names who took a delivery and keeps the postcodes, without the FBA shipment', () => {
     const page = timeline([
-      { date: '2025-02-13 10:07:05', location: '【SOMERSET,NJ,08873,US】', info: '已送达FBA仓（FBA18MN1SKV5），签收人：J. SAMPLE' },
-      { date: '2025-02-12 10:07:05', location: '【NEW YORK,NY,US】', info: '派送至 08873 的卡车已出仓 FBA19ZZZZZZZ' },
+      { date: '2025-02-13 10:07:05', location: '【SOMERSET,NJ,08873,US】', info: '已签收（FBA18MN1SKV5），签收人：J. SAMPLE' },
+      { date: '2025-02-13 10:07:05', location: '【SOMERSET,NJ,US】', info: '已签收' },
+      { date: '2025-02-12 10:07:05', location: '【NEW YORK NY 10001,US】', info: '派送至 08873 的卡车已出仓 FBA19ZZZZZZZ' },
     ]);
-    const events = parse(list(), page).events!;
-    expect(events[0]).toMatchObject({ location: 'SOMERSET, NJ, US', description: '已送达FBA仓', time_zone: 'America/New_York' });
-    expect(events[1]).toMatchObject({ description: '派送至 的卡车已出仓' });
-    expect(JSON.stringify(events)).not.toMatch(/08873|FBA1|SAMPLE/);
+    const result = parse(list(), page);
+    expect(result).toMatchObject({ current_stage: 'delivered', last_status_text: '已签收，签收人：J. SAMPLE', signed_by: 'J. SAMPLE', receiver_address: '08873' });
+    // The row repeated without them is the same one.
+    expect(result.events).toHaveLength(2);
+    expect(result.events![0]).toMatchObject({ location: 'SOMERSET, NJ, 08873, US', description: '已签收，签收人：J. SAMPLE', time_zone: 'America/New_York' });
+    expect(result.events![1]).toMatchObject({ location: 'NEW YORK NY, 10001, US', description: '派送至 08873 的卡车已出仓', time_zone: 'America/New_York' });
+    expect(JSON.stringify(result)).not.toMatch(/FBA1/);
+    const signed = (info: string) => parse(list(), timeline([{ date: '2025-02-13 10:07:05', location: '【NEW YORK,NY,US】', info }])).signed_by;
+    expect(signed('Delivered, signed for by JANE EXAMPLE.')).toBe('JANE EXAMPLE');
+    expect(signed('Delivered, signed by: SIGNED')).toBeUndefined();
+    expect(signed('已签收')).toBeUndefined();
   });
 
   it('reads the search for an unknown number as not found, and nothing else', async () => {

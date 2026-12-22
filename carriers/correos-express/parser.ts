@@ -9,8 +9,8 @@ import { calendarDay, firstOccurrence, regionHasTown } from '../../core/time/ind
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import {
-  FAILED_ROUND, FAILED_ROUND_PT, classifyCorreosExpressStatus, correosExpressCodeLabel, correosExpressSituationKey, isCorreosExpressCode,
-  isCorreosExpressFailedRound, type CorreosExpressLanguage,
+  FAILED_ROUND, FAILED_ROUND_PT, classifyCorreosExpressStatus, correosExpressCodeLabel, correosExpressDescriptionLabel, correosExpressSituationKey,
+  isCorreosExpressCode, isCorreosExpressFailedRound, type CorreosExpressLanguage,
 } from './status.js';
 
 const PROVIDER = 'Correos Express';
@@ -51,10 +51,10 @@ const PORTUGAL: ReadonlySet<string> = new Set([
 
 /**
  * The sentences that explain a situation, the same for every shipment, as the
- * form and the localizador write them in Spanish and in Portuguese. A scan's
- * description keeps its label and these sentences; whatever else the form
- * writes after a label, such as a pickup point's name and address, a reason
- * that names the recipient or a courier's note, stays in its original wording.
+ * form and the localizador write them in Spanish and in Portuguese. Whatever
+ * else the form writes after a label, such as a pickup point's name and
+ * address, the reason of a failed round or a courier's note, follows them in
+ * the scan's description.
  */
 const EXPLANATIONS: readonly string[] = [
   'Ya hemos recibido la información de su envío, en breve dispondremos de su mercancía',
@@ -123,16 +123,11 @@ const EXPLANATIONS: readonly string[] = [
 ].map((sentence) => sentence.normalize('NFC')).sort((left, right) => right.length - left.length);
 
 /**
- * The fixed sentences a text opens with, each ended by a period; empty when it
- * opens with anything else. The Portuguese form can leave the period out
- * before the next text, which then opens with a capital.
+ * The fixed sentences a text opens with, each ended by a period, and what it
+ * goes on with after them. The Portuguese form can leave the period out before
+ * the next text, which then opens with a capital.
  */
-export function fixedExplanation(text: string): string {
-  return explained(text).sentences;
-}
-
-/** The fixed sentences a text opens with, and what it goes on with after them. */
-function explained(text: string): { sentences: string; rest: string } {
+export function explained(text: string): { sentences: string; rest: string } {
   let rest = text.normalize('NFC').replace(/­/g, '').replace(/\s+/g, ' ').replace(/^[.\s]+/, '');
   const kept: string[] = [];
   while (rest) {
@@ -143,6 +138,16 @@ function explained(text: string): { sentences: string; rest: string } {
     rest = rest.slice(sentence.length).replace(/^[.\s]+/, '');
   }
   return { sentences: kept.join(' '), rest };
+}
+
+/** The fixed sentences that end where the form names the pickup point. */
+const AT_POINT = /(?:recogerlo|punto indicado|poder ser recogido|retirá-la|para retirada)\.$/;
+
+/** The pickup point the form writes after them: its name, then its address on a line of its own. */
+function namedPoint({ explanation, note = '' }: Scan): string | undefined {
+  if (!note || !AT_POINT.test(explanation)) return undefined;
+  const [name, ...address] = note.replace(/[.\s]+$/, '').split(/\.\s+/);
+  return [name, address.join('. ')].filter(Boolean).join('\n');
 }
 
 export function normalizeCorreosExpressNumber(raw: string): string {
@@ -182,11 +187,12 @@ function scanClock(raw: string): { local_time?: string; provider_time_text?: str
   return text ? { provider_time_text: text } : {};
 }
 
-/** One scan of the localizador: its clock to the second, its situation code when it has one, and its fixed explanation. */
+/** One scan of the localizador: its clock to the second, its situation code when it has one, its fixed explanation and what follows it. */
 export interface CorreosExpressFeedScan {
   local_time: string;
   code?: string;
   explanation: string;
+  note?: string;
 }
 
 /** The localizador's history of a shipment, oldest first, the shipment it names and the recipient's name it gives. */
@@ -229,7 +235,8 @@ export function parseCorreosExpressFeed(payload: unknown, raw: string): CorreosE
     const clock = /^\d{2}\/\d{2}\/\d{4}$/.test(date) && /^\d{2}:\d{2}:\d{2}$/.test(time) ? localTime(`${date} ${time}`, 'dd/MM/yyyy HH:mm:ss') : undefined;
     const code = cleanScalar(event.codEvento, 32).toUpperCase();
     if (!clock || (code && !/^[A-Z0-9]{2,16}$/.test(code))) throw new SchemaError(PROVIDER, 'The Correos localizador returned an invalid scan');
-    return { local_time: clock, ...(code ? { code } : {}), explanation: fixedExplanation(clean(event.desTextoAmpliado, 500)) };
+    const { sentences, rest } = explained(clean(event.desTextoAmpliado, 500));
+    return { local_time: clock, ...(code ? { code } : {}), explanation: sentences, ...(rest ? { note: rest } : {}) };
   });
   const recipient = clean(envelope.nombre_cliente, 120);
   return { shipment, scans, ...(recipient ? { recipient } : {}) };
@@ -237,26 +244,31 @@ export function parseCorreosExpressFeed(payload: unknown, raw: string): CorreosE
 
 /**
  * A scan before its description is written: the label it shows, the fixed
- * explanation that goes with it and, for a form row, the row's own wording.
+ * explanation that goes with it, what the form row says after them and, for a
+ * row whose label is unknown, the row's own wording.
  */
 interface Scan {
   event: CarrierEvent;
   label: string;
   explanation: string;
   mapped: ClassifiedStatus | undefined;
+  note?: string;
   wording?: string;
 }
 
 /**
- * The description a scan keeps: its label and fixed explanation, or a neutral
- * wording when the label is unknown. A form row that says more keeps its
- * wording as its original one, which no stage is read from.
+ * The description a scan keeps: its label, its fixed explanation and the note
+ * the form writes after them, or a neutral wording when the label is unknown.
+ * Such a row keeps its wording as its original one, which no stage is read
+ * from.
  */
-function described({ event, label, explanation, mapped, wording }: Scan): CarrierEvent {
-  const description = !mapped ? 'Tracking update'
-    // A failed round's explanation opens with the label.
-    : isCorreosExpressFailedRound(label) ? explanation || label : explanation ? `${label}. ${explanation}` : label;
-  return { description, ...(wording ? { original_description: wording } : {}), ...event };
+function described({ event, label, explanation, mapped, note, wording }: Scan): CarrierEvent {
+  if (!mapped) return { description: 'Tracking update', ...(wording ? { original_description: wording } : {}), ...event };
+  const said = [explanation, note].filter(Boolean).join(' ');
+  // A failed round's reason opens with the label, the carrier's fixed one and the form's own alike: the form's own stands.
+  const reason = isCorreosExpressFailedRound(label)
+    && [note, said].find((text) => text && isCorreosExpressFailedRound(correosExpressDescriptionLabel(text)));
+  return { description: reason || (said ? `${label}. ${said}` : label), ...event };
 }
 
 const minute = (scan: Scan | CorreosExpressFeedScan) => {
@@ -295,6 +307,7 @@ function enrich(scans: Scan[], feed: CorreosExpressFeed, language: CorreosExpres
       used.add(match!);
       if (coded) scan!.event.provider_code = match!.code!;
       scan!.explanation ||= match!.explanation;
+      scan!.note ||= match!.note;
     }
   };
   const situation = (scan: CorreosExpressFeedScan) => (scan.code ? correosExpressCodeLabel(scan.code) : undefined);
@@ -318,7 +331,7 @@ function enrich(scans: Scan[], feed: CorreosExpressFeed, language: CorreosExpres
 function feedScan(scan: CorreosExpressFeedScan, language: CorreosExpressLanguage): Scan {
   const label = (scan.code && correosExpressCodeLabel(scan.code, language)) ?? '';
   const mapped = label ? classifyCorreosExpressStatus(label) : undefined;
-  return { label, explanation: mapped ? scan.explanation : '', mapped,
+  return { label, explanation: mapped ? scan.explanation : '', mapped, ...(mapped && scan.note ? { note: scan.note } : {}),
     event: { ...(mapped ? { provider_status: label, stage: mapped.stage } : {}), local_time: scan.local_time,
       ...(scan.code ? { provider_code: scan.code } : {}) } };
 }
@@ -461,14 +474,12 @@ export function readCorreosExpress(html: string, raw: string, feed?: CorreosExpr
     const rawStatus = clean(cells.eq(2).text(), 500);
     if (!rawStatus) throw new SchemaError(PROVIDER, 'Correos Express returned an empty scan');
     // The carrier sometimes leaves the label blank and puts a free-form
-    // incident note after the first period. The description keeps known
-    // labels and the fixed explanations; the row's whole wording is its
-    // original one. A failed round's note opens with a fixed phrase and then
-    // gives the reason, which can name the recipient; the description keeps
-    // only a fixed reason.
+    // incident note after the first period. A failed round's note opens with a
+    // fixed phrase and then gives the reason. A row whose label is unknown
+    // keeps its whole wording as its original one.
     const failed = FAILED_NOTE.test(rawStatus);
     const label = failed ? (language === 'pt' ? FAILED_ROUND_PT : FAILED_ROUND) : rawStatus.split('.')[0]!.trim();
-    const { sentences: explanation, rest } = explained(failed ? rawStatus : rawStatus.slice(rawStatus.indexOf('.') + 1 || rawStatus.length));
+    const { sentences: explanation, rest: note } = explained(failed ? rawStatus : rawStatus.slice(rawStatus.indexOf('.') + 1 || rawStatus.length));
     const clock = scanClock(cells.eq(0).text());
     const location = clean(cells.eq(1).text(), 200);
     const mapped = classifyCorreosExpressStatus(label);
@@ -476,7 +487,8 @@ export function readCorreosExpress(html: string, raw: string, feed?: CorreosExpr
     if (seen.has(key)) continue;
     seen.add(key);
     unread ||= !mapped && label !== '';
-    scans.push({ label, explanation: mapped ? explanation : '', mapped, ...(!mapped || rest ? { wording: rawStatus } : {}),
+    scans.push({ label, explanation: mapped ? explanation : '', mapped,
+      ...(mapped ? { note: failed && note.replace(FAILED_NOTE, '').replace(/[.\s]/g, '') === '' ? '' : note } : { wording: rawStatus }),
       event: { ...(mapped ? { provider_status: label, stage: mapped.stage } : {}), ...clock, ...(location ? { location } : {}) } });
   }
   // The localizador names a label's shipment; the form may name it too, and then both must agree.
@@ -495,9 +507,12 @@ export function readCorreosExpress(html: string, raw: string, feed?: CorreosExpr
   // The proof of delivery names who took the parcel; the delivery PIN releases it to the recipient.
   const signatory = mapped?.status === 'delivered' ? clean($('#podNombre').val(), 120) : '';
   const pin = clean($('#pinModal .modal-body span').first().text(), 40);
+  // The point named by the parcel's drop there, while the newest scan is that drop or the wait after it.
+  const dropped = scans.findIndex((scan) => namedPoint(scan));
+  const point = dropped >= 0 && scans.slice(0, dropped).every((scan) => scan.mapped?.stage === 'ready_for_pickup') ? namedPoint(scans[dropped]!) : undefined;
   return { unread, result: project(events, { expected_delivery: active && day && latestDay && day >= latestDay ? day : null,
     ...(shipment ? { canonical_tracking_number: shipment } : {}), ...(bound && feed.recipient ? { receiver_name: feed.recipient } : {}),
-    ...(signatory ? { signed_by: signatory } : {}), ...(pin ? { pickup_code: pin } : {}) }) };
+    ...(signatory ? { signed_by: signatory } : {}), ...(pin ? { pickup_code: pin } : {}), ...(point ? { pickup_point: point } : {}) }) };
 }
 
 /**

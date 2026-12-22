@@ -73,11 +73,11 @@
       "weight",
       "service_name",
       "destination_country",
-      "canonical_tracking_number"
+      "canonical_tracking_number",
+      "postcodes"
     ],
     "discarded": [
       "contacts",
-      "postcodes",
       "customer_reference",
       "documents"
     ],

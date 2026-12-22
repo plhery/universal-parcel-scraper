@@ -40,19 +40,20 @@ post. Tracked through the lookup its tracker page makes.
 - Codes are APC's own and mean the same for every partner. The map reads the code; the wording
   is APC's. A scan that comes without its code is read by that wording, when the catalog files it
   under one stage whatever the code.
-- Places are kept when they hold no digit, which a street or postcode would. The label's place
-  can be the sender's, and a delivery, an attempt or a return can happen at the recipient's
-  address, so their places are never kept, nor those of unknown codes worded that way.
+- Places are kept as the tracker gives them, a street or a postcode included, except the label's,
+  which can be the sender's.
+- The partner's free text on a scan (`carrierMetaDescription`) is its `original_description`. On a
+  delivery, an attempt or a return it also follows APC's wording in brackets.
 - The estimate window is kept as calendar days in UTC, as the page shows it, until the parcel
   arrives.
 - The reply's recipient address ends with a country code, read as the destination country;
-  what comes before it, the postcode, is `receiver_address`. The merchant's reference, the partner's free
-  text on scans, the links and the service code are not kept.
+  what comes before it, the postcode, is `receiver_address`. The merchant's reference, the links and the
+  service code are not kept.
 
 ## Limitations
 
 - No delivery time: partner deliveries have no instant.
-- No weight, sender, recipient name or signer.
+- No weight or sender. Who took the parcel is only in the partner's words.
 
 ## Numbers
 

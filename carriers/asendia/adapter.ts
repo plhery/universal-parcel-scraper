@@ -32,9 +32,9 @@
  * not-found for this adapter only; routing then tries the universal providers
  * in the same check.
  *
- * Privacy: events keep their time, wording, code and city, province and
- * country. Address lines and postal codes in `eventLocationDetails` are never
- * read, and nothing else from the summary is copied except the destination
+ * Events keep their time, wording, code, city, province, country and postal
+ * code. The address of a delivery is the recipient's; a facility's street is
+ * never read. Nothing else from the summary is copied except the destination
  * country, weight and the declared last-mile reference.
  */
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
@@ -173,13 +173,31 @@ function responseCode(payload: JsonObject): number | null {
   return typeof code === 'number' && Number.isInteger(code) ? code : null;
 }
 
-function eventLocation(value: unknown): string {
+function eventTown(value: unknown): string {
   const location = record(value);
-  // Address lines and postal codes are deliberately not read.
   return [location.city, location.province, location.countryIso2]
     .map((part) => clean(part, 80))
     .filter(Boolean)
     .join(', ');
+}
+
+// A town and its country, which a partner's scan can give in the address line in place of the city.
+const TOWN_LINE = /^\p{L}[\p{L} .'-]*, [A-Z]{2}$/u;
+
+/** A scan's place: its town, province and country, then its postal code. */
+function eventLocation(value: unknown): string {
+  const location = record(value);
+  const line = clean(location.addressLine1, 120);
+  return [eventTown(value) || (TOWN_LINE.test(line) ? line : ''), clean(location.postalCode, 20)].filter(Boolean).join(', ');
+}
+
+/** The delivery address a delivery scan gives: the street, then the postal code and town. */
+function deliveryAddress(value: unknown): string {
+  const location = record(value);
+  const street = clean(location.addressLine1, 200);
+  const postcode = clean(location.postalCode, 20);
+  if (!postcode && (!street || TOWN_LINE.test(street))) return '';
+  return [street, [postcode, clean(location.city, 80)].filter(Boolean).join(' ')].filter(Boolean).join('\n');
 }
 
 function eventCode(value: unknown): string {
@@ -199,6 +217,8 @@ interface ParsedEvent {
   classified: ClassifiedAsendiaStatus | null;
   timestamp: number;
   sourceIndex: number;
+  /** The recipient's address, on a delivery. */
+  address: string;
 }
 
 /**
@@ -211,7 +231,7 @@ function eventClock(raw: JsonObject, labelled: ParsedTime, source: string, code:
   if (comparableText(source) !== DAI_SOURCE || !labelled.iso.endsWith('Z')) return { time: labelled.iso };
   const details = record(raw.eventLocationDetails);
   const country = clean(details.countryIso2, 2).toUpperCase();
-  const zone = daiPostScanZone(code, /^[A-Z]{2}$/.test(country) ? country : '', eventLocation(details));
+  const zone = daiPostScanZone(code, /^[A-Z]{2}$/.test(country) ? country : '', eventTown(details));
   const zoned = zone ? mislabeledLocalTime(raw.eventOn, zone) : null;
   if (zoned) return { time: zoned.iso };
   const wall = mislabeledWallTime(raw.eventOn)?.replace(/\.\d+$/, '');
@@ -241,6 +261,7 @@ function parseEvents(details: JsonObject[]): ParsedEvent[] {
     parsed.push({
       sourceIndex,
       classified,
+      address: classified?.stage === 'delivered' ? deliveryAddress(raw.eventLocationDetails) : '',
       // Events sort on A1's labels, as A1 orders them, so a relayed local
       // clock keeps its place.
       timestamp: labelled.timestamp,
@@ -300,6 +321,7 @@ export function parseAsendiaA1TrackingResponse(payload: unknown, rawTrackingNumb
   const handoff = handoffNumber(link, partner) || vendor;
   const destination = clean(summary.destinationCountryIso2, 2).toUpperCase();
   const weight = weightKg(summary.weight);
+  const address = parsed.find((event) => event.address)?.address;
   return {
     status,
     ...(explicit ? { current_stage: explicit.stage } : {}),
@@ -309,6 +331,7 @@ export function parseAsendiaA1TrackingResponse(payload: unknown, rawTrackingNumb
     expected_delivery: null,
     ...(weight !== null ? { weight_kg: weight } : {}),
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),
+    ...(address ? { receiver_address: address } : {}),
     ...(partner && partner !== 'asendia' ? { delivery_carrier: partner } : {}),
     ...(handoff && handoff !== requested && /^[A-Z0-9]{4,40}$/.test(handoff) ? { delivery_tracking_number: handoff } : {}),
     events,

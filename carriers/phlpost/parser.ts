@@ -21,11 +21,6 @@ const IPS_CLOCK = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{1,2}):(\d{2}):(\d{2}) ([ap]m)$
 const DOMESTIC_CLOCK = /^([A-Z][a-z]{2}) (\d{1,2}) (\d{4}) (\d{1,2}):(\d{2})([AP]M)$/;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const CODE = /^\d{1,4}$/;
-// A delivery names who signed for it: "Item delivered - Received by … (Relative)",
-// "Item delivered (RECEIVED BY …)". Only the delivery itself is kept.
-const RECEIVER = /^(item delivered)\s*(?:-\s*|\(\s*)received by\b[\s\S]*$/i;
-// A run of seven or more digits, as phone numbers are written.
-const PHONE = /\+?\d(?:[\s().-]{0,2}\d){6,}/g;
 
 /**
  * PHLPost's tracker looks up UPU S10 item codes: its own, ending PH, and those
@@ -78,9 +73,14 @@ function place(row: Record<string, unknown>): string {
   return text(row, 'Location', 120).replace(/\s*\(the\)$/i, '');
 }
 
-/** A row's wording without the name of whoever signed for a delivery, or phone numbers. */
-export function phlpostWording(event: string): string {
-  return clean(clean(event, 300).replace(RECEIVER, '$1').replace(PHONE, ''));
+/**
+ * Who a delivery's wording says took the item, and how they relate to the addressee:
+ * "Item delivered - Received by … (Relative)", "Item delivered (RECEIVED BY …)".
+ */
+function takerOf(wording: string): string {
+  const [, dashed, bracketed] = /^item delivered\s*(?:-\s*received by:?\s+(.+)|\(\s*received by:?\s+(.+)\))$/i.exec(wording) ?? [];
+  const taker = clean(dashed ?? bracketed, 160);
+  return /\p{L}/u.test(taker) ? taker : '';
 }
 
 interface Scan { event: CarrierEvent; local: string; country: string | null; domestic: boolean; index: number }
@@ -94,7 +94,7 @@ interface Scan { event: CarrierEvent; local: string; country: string | null; dom
 function scanOf(row: Record<string, unknown>, index: number): Scan {
   const code = cleanScalar(row.StatusCode, 8);
   if (!CODE.test(code)) throw new SchemaError(PROVIDER, 'PHLPost returned a scan without a status code');
-  const description = phlpostWording(text(row, 'Event', 300));
+  const description = text(row, 'Event', 300);
   if (!description) throw new SchemaError(PROVIDER, 'PHLPost returned a scan without wording');
   const { local, domestic } = rowClock(text(row, 'StatusDateStrings', 40));
   const location = place(row);
@@ -173,6 +173,7 @@ export function parsePhlpost(payload: unknown, rawNumber: string): CarrierResult
   const stage = current?.stage as Stage | undefined;
   const delivered = stage === 'delivered' ? current!.time ?? null : null;
   const country = destination(scans);
+  const taker = stage === 'delivered' ? events.map(event => takerOf(event.description!)).find(Boolean) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
@@ -181,6 +182,7 @@ export function parsePhlpost(payload: unknown, rawNumber: string): CarrierResult
     ...(latest.time ? {} : { last_update_local: latest.local_time }),
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
+    ...(taker ? { signed_by: taker } : {}),
     ...(country ? { destination_country: country } : {}),
     events,
   };

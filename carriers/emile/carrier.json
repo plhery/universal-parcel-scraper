@@ -47,13 +47,13 @@
       "status",
       "history",
       "location",
-      "delivered_at"
+      "delivered_at",
+      "remarks",
+      "event_details",
+      "postcodes"
     ],
     "discarded": [
       "upstream_reference",
-      "remarks",
-      "event_details",
-      "postcodes",
       "phone_numbers",
       "proof_images"
     ],

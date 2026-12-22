@@ -17,8 +17,8 @@
     }
   ],
   "shipToAddr": {
-    "name": "PRIVATE RECIPIENT",
-    "postCd": "PRIVATE POSTCODE"
+    "name": "JANE EXAMPLE",
+    "postCd": "Z9Z 9Z9"
   },
   "photoConfURL": "PRIVATE PHOTO",
   "events": [
@@ -33,12 +33,12 @@
       "locationAddr": {
         "city": "EXAMPLE CITY",
         "regionCd": "ON",
-        "postCd": "PRIVATE POSTCODE",
+        "postCd": "Z9Z 9Z9",
         "addressLine1": "PRIVATE ADDRESS"
       },
       "descEn": "Signature available",
       "type": "Signature",
-      "signatureNm": "PRIVATE SIGNATORY"
+      "signatureNm": "J EXAMPLE"
     },
     {
       "cd": "1466",
@@ -51,7 +51,7 @@
       "locationAddr": {
         "city": "EXAMPLE CITY",
         "regionCd": "ON",
-        "postCd": "PRIVATE POSTCODE",
+        "postCd": "Z9Z 9Z9",
         "addressLine1": "PRIVATE ADDRESS"
       },
       "descEn": "Delivered to mailroom",
@@ -68,7 +68,7 @@
       "locationAddr": {
         "city": "EXAMPLE CITY",
         "regionCd": "ON",
-        "postCd": "PRIVATE POSTCODE",
+        "postCd": "Z9Z 9Z9",
         "addressLine1": "PRIVATE ADDRESS"
       },
       "descEn": "Out for delivery",
@@ -85,7 +85,7 @@
       "locationAddr": {
         "city": "EXAMPLE CITY",
         "regionCd": "ON",
-        "postCd": "PRIVATE POSTCODE",
+        "postCd": "Z9Z 9Z9",
         "addressLine1": "PRIVATE ADDRESS"
       },
       "descEn": "Item processed",
@@ -102,7 +102,7 @@
       "locationAddr": {
         "city": "EXAMPLE CITY",
         "regionCd": "ON",
-        "postCd": "PRIVATE POSTCODE",
+        "postCd": "Z9Z 9Z9",
         "addressLine1": "PRIVATE ADDRESS"
       },
       "descEn": "Item accepted at the Post Office",

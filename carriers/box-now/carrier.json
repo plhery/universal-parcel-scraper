@@ -70,14 +70,14 @@
       "delivered_at",
       "pickup_point",
       "pickup_deadline",
-      "destination_country"
+      "destination_country",
+      "pickup_point_address",
+      "postcodes"
     ],
     "discarded": [
-      "pickup_point_address",
       "coordinates",
       "sender_name",
       "payment_details",
-      "postcodes",
       "size_class",
       "delivery_partner_reference"
     ],

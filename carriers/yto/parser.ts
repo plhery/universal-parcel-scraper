@@ -6,7 +6,7 @@ import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { isYtoOverseasCode, YTO_RETURNED, ytoCodeLabel, ytoScan, ytoStatus } from './status.js';
-import { ytoDescribedPlace, ytoOverseasLabel } from './wording.js';
+import { ytoCourier, ytoDescribedPlace, ytoOverseasLabel, ytoOverseasPair, ytoPickupPoint, ytoRelayedWording, ytoSigner } from './wording.js';
 
 const PROVIDER = 'YTO Express';
 // The domestic client's /ec/apollo/checkWaybillNo rules. Keep them local so a
@@ -43,6 +43,7 @@ export function parseYto(payload: unknown, trackingNumber: string, chinese = fal
   const events: CarrierEvent[] = [];
   const history: unknown[] = item.waybillProcessInfo;
   let returning = false;
+  let signer = '', pickup = '';
   // The official client uses the first row as current. Read oldest first to
   // preserve a return leg when later scans use ordinary movement/signature codes.
   for (const raw of [...history].reverse()) {
@@ -61,6 +62,8 @@ export function parseYto(payload: unknown, trackingNumber: string, chinese = fal
       || /(?:收件人|签收人)\s*[:：]\s*退回(?:[，。,]|$)/.test(details)) returning = true;
     const mapped = ytoStatus(code, ext.signType);
     const stage = returning && mapped?.stage === 'delivered' ? 'returned' : mapped?.stage;
+    if (stage === 'delivered') signer = ytoSigner(details) || signer;
+    if (stage === 'ready_for_pickup' && !returning) pickup = ytoPickupPoint(details) || pickup;
     const wording = chinese ? label : ytoScan(label)?.wording ?? label;
     const description = returning && mapped?.stage === 'delivered' ? YTO_RETURNED
       : returning && mapped?.stage === 'out_for_delivery' ? 'Out for delivery back to the sender'
@@ -69,9 +72,12 @@ export function parseYto(payload: unknown, trackingNumber: string, chinese = fal
     const parsed = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(clock)
       ? zonedTime(clock, 'yyyy-MM-dd HH:mm:ss', ZONE) : null;
     const location = clean(raw.opOrgName, 200) || ytoDescribedPlace(details, overseas);
-    // opName is the short operation label. The website's expanded description
-    // includes courier names/phones, collection addresses and recipient details.
-    const event: CarrierEvent = { description, provider_code: code,
+    // opName is the short operation label, shown with the courier of a round. The website's expanded
+    // description, which also names who signed and where the parcel waits, is kept whole beside it.
+    const courier = stage === 'out_for_delivery' ? ytoCourier(details) : '';
+    const whole = overseas && ytoOverseasPair(details) ? '' : ytoRelayedWording(details);
+    const event: CarrierEvent = { description: courier ? `${description} (${courier})` : description, provider_code: code,
+      ...(whole && whole !== description ? { original_description: whole } : {}),
       ...(parsed ? { time: parsed.iso } : clock ? { provider_time_text: clock } : {}),
       ...(location ? { location } : {}), ...(stage ? { stage } : {}),
       ...(returning ? { provider_leg: 'return' } : {}) };
@@ -82,7 +88,7 @@ export function parseYto(payload: unknown, trackingNumber: string, chinese = fal
   // the current scan behind a different status, especially with unresolved clocks.
   const seen = new Set<string>();
   const unique = events.filter(event => {
-    const key = JSON.stringify(event);
+    const key = JSON.stringify({ ...event, original_description: undefined });
     if (seen.has(key)) return false;
     seen.add(key); return true;
   });
@@ -94,5 +100,7 @@ export function parseYto(payload: unknown, trackingNumber: string, chinese = fal
     ...(latest.stage ? { current_stage: latest.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, timezone: ZONE,
     ...(mapped?.stage === 'delivered' && !returned && latest.time ? { delivered_at: latest.time } : {}),
+    ...(signer && latest.stage === 'delivered' ? { signed_by: signer } : {}),
+    ...(pickup && (latest.stage === 'ready_for_pickup' || latest.stage === 'delivered') ? { pickup_point: pickup } : {}),
     events: unique.slice(0, 100), ...(history.length === GUEST_SCANS ? { history_truncated: true } : {}) };
 }

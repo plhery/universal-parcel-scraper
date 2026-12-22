@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { statusMapAnswer } from '../../app.js';
 import { adapter, BringTracker } from './adapter.js';
 import { normalizeBringNumber, parseBring } from './parser.js';
 import { decodePageStream } from './page.js';
@@ -41,15 +42,16 @@ const pageOf = (value: ReturnType<typeof payload>) => new Response(bringConsignm
 const notFound = () => new Response(PAGE_NOT_FOUND, { status: 404, headers: { 'Content-Type': 'text/x-script; charset=utf-8' } });
 
 describe('Bring consumer parcel projection', () => {
-  it('binds both consignment and S10 queries, preserves units and excludes personal fields', () => {
+  it('binds both consignment and S10 queries, preserves units, and reads the recipient', () => {
     const result = normalizeCarrierResult(parseBring(payload(), NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-01-06T12:00:00+01:00',
       delivered_at: '2026-01-06T12:00:00+01:00', expected_delivery: null, weight_kg: 0.5, dimensions_text: '20 × 15 × 4 cm',
-      sender_name: 'Example Shop AS', destination_country: 'NO', service_name: 'Home Delivery Parcel' });
+      sender_name: 'Example Shop AS', destination_country: 'NO', service_name: 'Home Delivery Parcel',
+      receiver_name: 'Jane Example', receiver_address: '1 Example Street\n9999 EXAMPLE CITY' });
     expect(result).not.toHaveProperty('pickup_point'); expect(result).not.toHaveProperty('canonical_tracking_number');
     expect(result.events?.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'ready_for_pickup', 'accepted', 'registered']);
     expect(normalizeCarrierResult(parseBring(payload(), 'RR000000005NO')).events).toEqual(result.events);
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|description.*signature|Address|recipient|pickup.code/);
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|pickup.code/);
     const declared = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     const evidence: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.[0]?.location),
       delivered_at: Boolean(result.delivered_at), weight: Boolean(result.weight_kg), dimensions: Boolean(result.dimensions_text),
@@ -160,8 +162,10 @@ describe('Bring fields, pieces and causes', () => {
     const rows = (value: ReturnType<typeof collected>) => parcel(value).eventSet as Record<string, unknown>[];
     const result = parseBring(collected(), '370000000000000001');
     expect(result).toMatchObject({ status: 'delivered', pickup_point: 'Example Parcel Locker' });
-    // The scans themselves are unchanged.
-    expect(result.events?.slice(0, 2)).toMatchObject([{ description: 'Delivered', location: '' }, { description: 'Ready for pickup', location: 'EXAMPLE TOWN' }]);
+    expect(result.events?.slice(0, 2)).toMatchObject([{ description: 'The shipment has been delivered from a parcel box.', location: '' },
+      { description: 'The parcel has arrived at Example Parcel Locker.', location: 'EXAMPLE TOWN' }]);
+    expect(result).toMatchObject({ receiver_address: '9999 EXAMPLE TOWN' });
+    expect(result).not.toHaveProperty('receiver_name');
     const numeric = collected(); parcel(numeric).expectedPickupUnitId = 100001;
     expect(parseBring(numeric, '370000000000000001').pickup_point).toBe('Example Parcel Locker');
     const noticed = collected(); rows(noticed).splice(1, 0, { ...rows(noticed)[2], status: 'NOTIFICATION_SENT', unitId: '' });
@@ -176,6 +180,25 @@ describe('Bring fields, pieces and causes', () => {
     }
     // Nor does the fixture parcel, delivered to the door after it was ready for pickup.
     expect(parseBring(payload(), NUMBER)).not.toHaveProperty('pickup_point');
+  });
+
+  it('shows Bring\'s sentence where it says who, where or why, and the label elsewhere', () => {
+    const result = parseBring(payload(), NUMBER);
+    expect(result.last_status_text).toBe('The parcel was handed to Sam Sample.');
+    // The sentence that gives a pickup code and those of the earlier scans are not shown.
+    expect(result.events?.map(event => event.description)).toEqual(['The parcel was handed to Sam Sample.',
+      'The parcel is on its way with our driver.', 'Ready for pickup', 'Handed in', 'Shipment information received']);
+    const failed = payload(); parcel(failed).domain.currentStatus = 'EN_ROUTE';
+    latest(failed, { status: 'ATTEMPTED_DELIVERY' }); parcel(failed).eventSet[0].description = 'Nobody was home.';
+    expect(parseBring(failed, NUMBER)).toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'Nobody was home.' });
+    // A deviation keeps the label that tells its cause.
+    latest(failed, { status: 'DEVIATION', lmCauseCode: '28' }); parcel(failed).eventSet[0].description = 'The parcel came in after the deadline.';
+    expect(parseBring(failed, NUMBER).events?.[0]).toMatchObject({ stage: 'accepted',
+      description: 'Handed in after the deadline (The parcel came in after the deadline)' });
+    expect(statusMapAnswer({ carrier: 'bring-posten', providerCode: 'DEVIATION', description: 'Handed in after the deadline (The parcel came in after the deadline)' }))
+      .toEqual({ kind: 'mapped', stage: 'accepted' });
+    delete parcel(failed).eventSet[0].description;
+    expect(parseBring(failed, NUMBER).last_status_text).toBe('Handed in after the deadline');
   });
 
   it('leaves out a sender or country the portal does not give', () => {
@@ -209,22 +232,22 @@ describe('Bring fields, pieces and causes', () => {
   });
 
   it('matches the summary past a newer delivery change notice, which takes no stage', () => {
-    const value = payload(); parcel(value).eventSet.unshift({ status: 'DELIVERY_CHANGED', description: 'PRIVATE choice',
+    const value = payload(); parcel(value).eventSet.unshift({ status: 'DELIVERY_CHANGED', description: 'Leave it at the front door',
       dateIso: '2026-01-07T12:00:00+01:00', insignificant: false, lmEventCode: 'YG', city: '' });
     const result = parseBring(value, NUMBER);
     expect(result).toMatchObject({ status: 'delivered', last_update: '2026-01-06T12:00:00+01:00' });
-    expect(result.events?.[0]).toMatchObject({ provider_code: 'DELIVERY_CHANGED', description: 'Delivery details changed' });
+    expect(result.events?.[0]).toMatchObject({ provider_code: 'DELIVERY_CHANGED', description: 'Leave it at the front door' });
     expect(result.events?.[0]).not.toHaveProperty('stage');
   });
 
   it('reads deviation causes, customs and missed deliveries', () => {
     const value = payload(); parcel(value).domain.currentStatus = 'EN_ROUTE';
     latest(value, { status: 'DEVIATION', lmCauseCode: '28' });
-    expect(parseBring(value, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'accepted', last_status_text: 'Handed in after the deadline' });
+    expect(parseBring(value, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'accepted', last_status_text: 'Handed in after the deadline (The parcel was handed to Sam Sample)' });
     latest(value, { status: 'DEVIATION', lmCauseCode: '41' });
-    expect(parseBring(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Delayed' });
+    expect(parseBring(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Delayed (The parcel was handed to Sam Sample)' });
     latest(value, { status: 'DEVIATION', lmCauseCode: '99' });
-    expect(parseBring(value, NUMBER)).toMatchObject({ current_stage: 'exception', last_status_text: 'Delivery exception' });
+    expect(parseBring(value, NUMBER)).toMatchObject({ current_stage: 'exception', last_status_text: 'Delivery exception (The parcel was handed to Sam Sample)' });
     latest(value, { status: 'CUSTOMS', lmCauseCode: '' });
     expect(parseBring(value, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'customs' });
     latest(value, { status: 'ATTEMPTED_DELIVERY' });

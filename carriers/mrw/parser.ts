@@ -119,6 +119,13 @@ function officeZone(location: string, points: ReadonlySet<string>, townZones: Re
   return province === 52 ? 'Europe/Gibraltar' : province === 60 ? 'Europe/Andorra' : null;
 }
 
+/** The address of the pickup point a row's place links to: the text its map link opens the map with. */
+function pointAddress(link: string | undefined): string {
+  const args = /openMap\(([^()]*(?:\([^()]*\)[^()]*)*)\)/.exec(link ?? '')?.[1] ?? '';
+  return [...args.matchAll(/'((?:[^'\\]|\\.)*)'/g)].map(([, text]) => clean(text!.replace(/\\(.)/g, '$1'), 200))
+    .filter((text) => /\p{L}{2}/u.test(text)).join('\n');
+}
+
 /** A wall clock's instant in the zone; none for a clock the zone skips when its clocks go forward. */
 function instant(wall: string, zone: string): string | null {
   const placed = firstOccurrence(DateTime.fromISO(wall, { zone }));
@@ -182,6 +189,9 @@ export function parseMrwHistory(html: string, raw: string, summary: MrwSummary):
   }
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
+  // The point the parcel waits at, or was collected from: its hand-over there, with only the collection above it.
+  let pickup = '';
+  let atPoint = true;
   // MRW renders the current row first. Do not promote an older dated row when
   // the current scan has an unresolved clock or unrecognized status.
   for (const row of rows.toArray()) {
@@ -191,16 +201,18 @@ export function parseMrwHistory(html: string, raw: string, summary: MrwSummary):
     const hour = paddedDate(clean(cells.eq(1).text(), 16));
     const rawStatus = clean(cells.eq(2).text(), 500);
     if (!rawStatus || rawStatus.length > 160) throw new SchemaError('MRW', 'History row lacks a bounded status');
-    // Read visible text only. The PointCorner link embeds a full store address
-    // and map arguments in onclick; they must never enter the result.
+    // A pickup point's place shows its town; its map link holds its address and coordinates.
     const location = officeLabel(cells.eq(3).text());
     const clock = rowClock(date, hour, location, points, townZones);
     const key = JSON.stringify([date, hour, rawStatus, location]);
     if (seen.has(key)) continue;
     seen.add(key);
     const mapped = classifyMrwStatus(rawStatus);
+    if (atPoint && mapped?.stage === 'ready_for_pickup') {
+      pickup ||= pointAddress(cells.eq(3).find('a[onclick*="openMap"]').attr('onclick'));
+    } else if (events.length || mapped?.stage !== 'delivered' || !points.has(location.slice(0, 5))) atPoint = false;
     events.push({ description: mapped ? rawStatus : MRW_NEUTRAL_STATUS,
-      ...(mapped ? { provider_status: rawStatus, stage: mapped.stage } : {}),
+      ...(mapped ? { provider_status: rawStatus, stage: mapped.stage } : { original_description: rawStatus }),
       ...clock, ...(location ? { location: mrwShownPlace(location) } : {}) });
   }
   const latest = events[0]!;
@@ -222,5 +234,6 @@ export function parseMrwHistory(html: string, raw: string, summary: MrwSummary):
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(latest.time ? {} : { last_update_local: latest.local_time ?? null }),
     ...(mapped?.status === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
+    ...(pickup ? { pickup_point: pickup } : {}),
     expected_delivery: null, events: events.slice(0, 100) };
 }

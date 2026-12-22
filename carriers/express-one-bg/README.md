@@ -37,7 +37,8 @@ carrier.
 - The page lists statuses newest first and sometimes repeats a row; a repeat is kept once.
 - Times are wall clocks to the minute without a zone, so they stay `local_time`.
 - "Finalized" closes the record after a delivery and moves nothing.
-- The office a parcel waits at is a link to the office's page, which is not followed.
+- The office or partner point a parcel waits at is its pickup point, by the name and town the
+  status gives. Its link to the office's page is not followed.
 
 ## Numbers
 

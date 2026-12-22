@@ -36,7 +36,8 @@ describe('Geis direct tracking', () => {
   it('reads the history newest first, keeping an offset only where the row\'s country keeps it', () => {
     const result = normalizeCarrierResult(parseGeis(html, NUMBER));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: null, last_update_local: '2026-01-15T10:42:00', expected_delivery: null, weight_kg: 37.5 });
+      last_status_text: 'Delivered', last_update: null, last_update_local: '2026-01-15T10:42:00', expected_delivery: null, weight_kg: 37.5,
+      signed_by: 'Petra Example' });
     // The delivery row names no country, so its clock stays a wall clock.
     expect(result.delivered_at).toBeUndefined();
     expect(result.events?.map(event => [event.time ?? event.local_time, event.provider_code, event.description, event.location, event.stage])).toEqual([
@@ -52,8 +53,8 @@ describe('Geis direct tracking', () => {
       ['2026-01-08T15:33:52+01:00', '10', 'Shipment collected', 'Vzorovice, CZ', 'accepted'],
     ]);
     expect(result.events?.every(event => Boolean(event.time) !== Boolean(event.local_time))).toBe(true);
-    // The recipient, the references, the category and the progress rail stay out.
-    expect(JSON.stringify(result)).not.toMatch(/Petra|EXAMPLE-REF|Home Delivery|Pick up of shipment|gportal/);
+    // The references, the category and the progress rail stay out.
+    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE-REF|Home Delivery|Pick up of shipment|gportal/);
   });
 
   it('dates a delivery that names its country, and reads a summer history on the summer offset', () => {
@@ -63,6 +64,7 @@ describe('Geis direct tracking', () => {
     const result = parseGeis(transit, SLOVAK);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Arrival to gateway',
       last_update_local: '2026-05-29T19:25:00', weight_kg: 40 });
+    expect(result).not.toHaveProperty('signed_by');
     expect(result.events?.map(event => [event.time ?? event.local_time, event.provider_code, event.location])).toEqual([
       ['2026-05-29T19:25:00', '40', undefined],
       ['2026-05-28T08:00:00+02:00', '120', 'Vzorová, SK'],

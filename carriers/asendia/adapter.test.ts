@@ -116,7 +116,7 @@ describe('Asendia A1 tracking numbers and links', () => {
 });
 
 describe('Asendia A1 reply projection', () => {
-  it('projects the history newest first with explicit offsets and coarse locations', () => {
+  it('projects the history newest first with explicit offsets and each scan\'s place', () => {
     const result = parseAsendiaA1TrackingResponse(delivered(), NUMBER);
     expect(result).toMatchObject({
       status: 'delivered',
@@ -126,12 +126,13 @@ describe('Asendia A1 reply projection', () => {
       expected_delivery: null,
       weight_kg: 7.67,
       destination_country: 'CA',
+      receiver_address: '1 Private Street\nT0T 0T0 Calgary',
       delivery_tracking_number: VENDOR_REFERENCE,
     });
     expect(result.delivery_carrier).toBe('intelcom');
     expect(result.events).toHaveLength(13);
     expect(result.events?.slice(0, 2)).toEqual([
-      { time: '2026-04-05T00:11:21Z', location: 'Calgary, AB, CA', description: 'Delivered', stage: 'delivered', provider_code: 'B13' },
+      { time: '2026-04-05T00:11:21Z', location: 'Calgary, AB, CA, T0T 0T0', description: 'Delivered', stage: 'delivered', provider_code: 'B13' },
       { time: '2026-04-04T18:54:18Z', location: 'Calgary, AB, CA', description: 'Out for delivery', stage: 'out_for_delivery', provider_code: 'B12' },
     ]);
     expect(result.events?.slice(-4).map((event) => [event.time, event.provider_code, event.stage, event.location])).toEqual([
@@ -153,9 +154,9 @@ describe('Asendia A1 reply projection', () => {
     expect(classifyAsendiaA1Event('Broadreach', 'B10', 'Synthetic partner scan')).toBeNull();
   });
 
-  it('keeps address lines, postal codes and the order reference out of the result', () => {
+  it('keeps the order reference and the service out of the result', () => {
     const serialized = JSON.stringify(parseAsendiaA1TrackingResponse(delivered(), NUMBER));
-    for (const privateValue of ['Private Street', 'T0T 0T0', CUSTOMER_REFERENCE, 'e-PAQ']) {
+    for (const privateValue of [CUSTOMER_REFERENCE, 'e-PAQ']) {
       expect(serialized).not.toContain(privateValue);
     }
   });
@@ -245,9 +246,9 @@ describe('Asendia A1 reply projection', () => {
       ['1', 'registered'],
     ]);
     // Trailing spaces in provider locations are trimmed.
-    expect(result.events?.find((event) => event.provider_code === 'IMPCUSTIN')?.location).toBe('KAWASAKI, KANAGAWA, JP');
+    expect(result.events?.find((event) => event.provider_code === 'IMPCUSTIN')?.location).toBe('KAWASAKI, KANAGAWA, JP, 000-0000');
     const serialized = JSON.stringify(result);
-    for (const privateValue of ['Private Facility Road', '000-0000']) expect(serialized).not.toContain(privateValue);
+    expect(serialized).not.toContain('Private Facility Road');
   });
 
   it('reads partner codes only through wording and names the declared last-mile post', () => {
@@ -292,7 +293,9 @@ describe('Asendia A1 reply projection', () => {
       ['2', '2026-06-29T21:47:30.118Z'],
       ['1', '2026-06-27T14:09:41.520Z'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/Private Facility Road|A0A 0A0|Exampleford, NZ/);
+    // A town in the address line is the scan's place; a facility's street is not read.
+    expect(result.events?.find((event) => event.provider_code === 'OP07')?.location).toBe('Exampleford, NZ');
+    expect(JSON.stringify(result)).not.toMatch(/Private Facility Road|A0A 0A0/);
   });
 
   it('keeps a newest local DAI Post clock as the local update, and a DAI Post offset other than UTC as sent', () => {

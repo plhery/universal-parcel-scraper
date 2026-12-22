@@ -7,7 +7,7 @@ import { languageStageStatus, type ClassifiedWording, type Stage } from '../../c
 import { countryCode, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { linhanScan } from '../linhan/scan.js';
+import { linhanScan, linhanWords } from '../linhan/scan.js';
 import { CTTYEX_NOT_FOUND, cttyexMappedStage, cttyexStage } from './status.js';
 
 export const PROVIDER = 'CTTYEX';
@@ -90,7 +90,7 @@ function projectRow(carrier: TrackingByNosCarrier, row: Record<string, unknown>)
   const { description, location } = linhanScan(row.content);
   if (!description) throw new SchemaError(provider, `${provider} returned a scan without wording`);
   const clock = text(provider, row, 'create_time', 32);
-  const staged = carrier.stage(description);
+  const staged = carrier.stage(linhanWords(description));
   const event: CarrierEvent = {
     ...scanClock(carrier, clock),
     ...(location ? { location } : {}),

@@ -59,17 +59,17 @@
       "status",
       "history",
       "location",
-      "progress_rail"
+      "progress_rail",
+      "destination",
+      "postcodes",
+      "signatory"
     ],
     "discarded": [
       "customer_reference",
       "eta_window",
       "origin",
-      "destination",
-      "postcodes",
       "delivery_office",
       "depot_code",
-      "signatory",
       "delivery_options"
     ],
     "unavailable": [

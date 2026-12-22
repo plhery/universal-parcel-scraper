@@ -17,7 +17,8 @@ adapter signs each request the same way. A missing or refused signature (`VERIFY
 
 The reply lists the waybill's scans, newest first. Every scan must name the requested
 waybill, or the reply is rejected. The scan type picks the stage and the stored English
-wording; a departure names the next facility when STO gives it. The location is the STO
+wording; a departure names the next facility when STO gives it, and a round out for delivery
+its courier and their phone. The location is the STO
 facility that scanned the parcel, followed by its province and city. Scan types STO adds later
 stay unmapped under their own label. `statusMap` in [status.ts](status.ts) answers the app's
 review queue by scan type and the stored wording, on the way out and back.
@@ -28,10 +29,11 @@ parcel's weight in kilograms.
 ## Non-obvious choices
 
 The scan's `memo` text, the page's own description, names couriers and station keepers with
-their phones, and gives collection addresses, pickup codes and delivery places. Only the pickup
-code of the newest station or locker scan is read from it, while the parcel waits there. The
-signer field of a delivery is read too. The courier, operator, facility phone and facility code
-fields are not. The description is built from the scan type and facility names alone.
+their phones, and gives collection addresses, pickup codes and delivery places. It is each
+scan's original wording, beside the English one, without the pickup code. The newest station
+or locker scan gives the pickup point with its address and, while the parcel waits there, the
+pickup code. A delivery's signer field is `signed_by`. The operator, facility phone and code
+fields are not read.
 
 Facility names abbreviate the province and city ("广东广州转运中心"), which the places lookup
 cannot read, so the location adds the province and city fields STO sends with each scan.

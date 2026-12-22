@@ -1,6 +1,6 @@
 import { IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { hasPrivateDeliveryDetails, languageStageStatus } from '../../core/status/index.js';
+import { holdsCollectionCode, languageStageStatus } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -9,16 +9,19 @@ import { eventStage, summaryFor } from './status.js';
 export const provider = 'freight-club';
 export const referencePattern = /^[A-Za-z0-9_-]{3,80}$/;
 
+// Who signed, after a scan's own words: "Delivered, signed by Sample Person". The stage is read without it.
+const SIGNER = /[\s,;:–-]*\bsigned (?:for )?by\b.*$/i;
+
 function parseEvent(row: unknown) {
   if (!isRecord(row)) throw new SchemaError(provider, 'Invalid Freight Club activity');
   const wording = clean(row.Activity);
   const clock = explicitOffsetTime(row.Date);
   if (!wording || !clock) throw new SchemaError(provider, 'Freight Club activity has no wording or offset timestamp');
-  const stage = eventStage(wording);
+  const stage = eventStage(wording.replace(SIGNER, ''));
   const location = [clean(row.City), clean(row.ProvinceState)].filter(part => part && part !== '-').join(', ');
   const event: CarrierEvent = {
     time: clock.iso,
-    ...(!hasPrivateDeliveryDetails(wording) ? { description: wording } : {}),
+    ...(!holdsCollectionCode(wording) ? { description: wording } : {}),
     ...(location ? { location } : {}),
     ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
   };

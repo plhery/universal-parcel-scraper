@@ -87,12 +87,12 @@
       "location",
       "eta",
       "provider_code",
-      "delivered_at"
+      "delivered_at",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
       "sender_name",
-      "recipient_name",
-      "recipient_address",
       "signature",
       "delivery_photo"
     ],

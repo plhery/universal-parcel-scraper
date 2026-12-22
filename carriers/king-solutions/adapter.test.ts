@@ -12,15 +12,34 @@ describe('King Solutions public tracking reply', () => {
     expect(result.current_stage).toBe('delivered');
   });
 
-  it('leaves out only a note naming who signed, and marks the history incomplete', () => {
+  const noted = (comments: string) => {
     const reply = JSON.parse(found);
     const notes = reply.trackResults[0].externalNotes;
-    notes.unshift({ ...notes[0], comments: 'Delivered, signed by A Neighbour', traceDate: notes[0].traceDate + 60_000 });
-    const result = parseReply(JSON.stringify(reply), number);
+    notes.unshift({ ...notes[0], comments, traceDate: notes[0].traceDate + 60_000 });
+    return parseReply(JSON.stringify(reply), number);
+  };
+
+  it('keeps who signed for a delivery, not for a pickup', () => {
+    const result = noted('Delivered, signed by A Neighbour');
+    expect(result).toMatchObject({ current_stage: 'delivered', signed_by: 'A Neighbour' });
+    expect(result.events).toHaveLength(6);
+    expect(result.events![0]).toMatchObject({ description: 'Delivered, signed by A Neighbour' });
+    expect(result).not.toHaveProperty('history_truncated');
+    expect(noted('Picked up, signed by A Shipper')).not.toHaveProperty('signed_by');
+  });
+
+  it('leaves out only a note holding a code, and marks the history incomplete', () => {
+    const result = noted('Gate access code 1234');
     expect(result).toMatchObject({ current_stage: 'delivered', history_truncated: true });
     expect(result.events).toHaveLength(5);
-    expect(JSON.stringify(result)).not.toContain('Neighbour');
+    expect(JSON.stringify(result)).not.toContain('1234');
     expect(parseReply(found, number)).not.toHaveProperty('history_truncated');
+  });
+
+  it('gives the consignee and its town, state and ZIP code, never the pickup side', () => {
+    const result = parseReply(found, number);
+    expect(result).toMatchObject({ receiver_name: '1916 Boren Life Science Bldg', receiver_address: 'Seattle, WA 98101' });
+    expect(JSON.stringify(result)).not.toContain('55428');
   });
 
   it('rejects a reply for another number and an unexpected page', () => {

@@ -144,24 +144,27 @@ function eventOf(row: unknown): CarrierEvent {
   };
 }
 
-/** The service level the page names, such as Room of Choice, and the order's weight in kilograms. */
-function details(html: string): { service_name?: string; weight_kg?: number } {
+/** The service level the page names, such as Room of Choice, the order's weight in kilograms and its destination, a town with its state and ZIP code. */
+function details(html: string): Pick<CarrierResult, 'service_name' | 'weight_kg' | 'receiver_address'> {
   const $ = load(html);
   const heading = $('.print_heading').filter((_, node) => clean($(node).text(), 40) === 'Service Type');
   const service = heading.length === 1 ? clean(heading.next('div').children('span').first().text(), 80) : '';
   const labels = $('label').filter((_, node) => clean($(node).text(), 40) === 'Weight:');
   const pounds = labels.length === 1 ? POUNDS.exec(clean(labels.next('span').text(), 40))?.[1] : undefined;
   const kilograms = pounds === undefined ? 0 : Math.round(Number(pounds) * POUNDS_TO_KG * 1000) / 1000;
-  return { ...(service ? { service_name: service } : {}), ...(kilograms > 0 ? { weight_kg: kilograms } : {}) };
+  const destinations = $('span').filter((_, node) => clean($(node).text(), 40) === 'Destination:');
+  const destination = destinations.length === 1 ? clean(destinations.next('span').text(), 160) : '';
+  return { ...(service ? { service_name: service } : {}), ...(kilograms > 0 ? { weight_kg: kilograms } : {}),
+    ...(destination ? { receiver_address: destination } : {}) };
 }
 
 /**
  * The order's page, `GetWixOrderTrackingDetails`. Its script holds the
  * history, `historyTrans`, newest first, and the number the page shows,
  * which must be the whole number asked. Every clock is a wall clock without
- * an offset. The page also names the destination town and postcode, the
- * order's references, the delivering carrier's PRO number, the number of
- * items and their volume; none of them is read.
+ * an offset. The page also names the order's references, the delivering
+ * carrier's PRO number, the number of items and their volume; none of them
+ * is read.
  */
 export function parseMetropolitanWarehouse(html: string, raw: string): CarrierResult {
   const number = normalizeMetropolitanWarehouseNumber(raw);

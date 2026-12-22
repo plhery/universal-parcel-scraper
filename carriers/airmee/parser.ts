@@ -7,7 +7,7 @@ import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { airmeeLabel, airmeeStage, statusMap, type AirmeeShipment } from './status.js';
+import { airmeeLabel, airmeeStage, airmeeWording, statusMap, type AirmeeShipment } from './status.js';
 
 export const PROVIDER = 'Airmee';
 export const CARRIER = 'airmee';
@@ -121,11 +121,13 @@ function rowsOf(raws: readonly RawRow[], shipment: AirmeeShipment): Row[] {
   let previous = '';
   for (const { raw, index } of oldestFirst) {
     if (raw.leg) returnLeg = raw.leg === 'return';
-    const description = airmeeLabel(raw.code, { returnLeg, reason: raw.reason, locker: raw.locker }, shipment);
+    const label = airmeeLabel(raw.code, { returnLeg, reason: raw.reason, locker: raw.locker }, shipment);
+    const description = airmeeWording(raw.code, label, raw.reason);
     const same = `${raw.code}\n${description}\n${raw.location}`;
     if (same === previous) continue;
     previous = same;
-    const stage = airmeeStage(raw.code, description);
+    // The label alone decides the stage; the courier's reason follows it.
+    const stage = airmeeStage(raw.code, label);
     rows.push({
       code: raw.code, timestamp: raw.time.timestamp, index,
       event: {
@@ -184,12 +186,11 @@ export function airmeeShipment(payload: unknown): Record<string, unknown> {
 
 /**
  * Airmee's shipment as its tracking page reads it. It repeats the shipment id and names the retailer, the
- * destination country, the shipment's courier status, whether it became a return, the drop-off window, and the
+ * recipient's town, postcode and country, the shipment's courier status, whether it became a return, the drop-off window, and the
  * timeline newest first: each row a courier status code, an instant with its offset, the warehouse of a scan and
  * the leg, reason and service the page words it by. Instants keep the offset the reply states.
  *
- * The recipient's town and postcode, the courier's positions, the order id, the delivery options and the
- * booking changes are never read.
+ * The courier's positions, the order id, the delivery options and the booking changes are never read.
  */
 export function parseAirmee(payload: unknown, raw: string): CarrierResult {
   const number = normalizeAirmeeNumber(raw);
@@ -214,9 +215,10 @@ export function parseAirmee(payload: unknown, raw: string): CarrierResult {
   const store = text(shipment.store_name, 120);
   const oldestLeg = raws.map((row) => row.leg).filter(Boolean).at(-1);
   const sender = store && oldestLeg !== 'return' ? { sender_name: store } : {};
-  const country = isRecord(shipment.receiver_details) && typeof shipment.receiver_details.country === 'string'
-    ? shipment.receiver_details.country.trim().toUpperCase() : '';
-  const destination = COUNTRY.test(country) ? { destination_country: country } : {};
+  const receiver = isRecord(shipment.receiver_details) ? shipment.receiver_details : {};
+  const country = typeof receiver.country === 'string' ? receiver.country.trim().toUpperCase() : '';
+  const address = [clean(receiver.zip_code, 20), clean(receiver.city, 120)].filter(Boolean).join(' ');
+  const destination = { ...(COUNTRY.test(country) ? { destination_country: country } : {}), ...(address ? { receiver_address: address } : {}) };
   const open = !CLOSED.has(courier) && !context.returnOrder;
 
   const newest = events[0];

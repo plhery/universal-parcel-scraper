@@ -4,7 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, MICRO_EXPRESS_API, MicroExpressTracker } from './adapter.js';
-import { microExpressWording, normalizeMicroExpressNumber, parseMicroExpress } from './parser.js';
+import { microExpressShop, normalizeMicroExpressNumber, parseMicroExpress } from './parser.js';
 import { microExpressStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -84,27 +84,31 @@ describe('Micro Express HTTP adapter', () => {
     expect(result.events![0]).toMatchObject({ time: '2026-07-15T07:10:11.939+10:00' });
   });
 
-  it('keeps a collection shop’s delivery without the shop’s details, and its handover as the delivery', () => {
+  it('keeps a collection shop’s delivery with the shop as the pickup point, and its handover as the delivery', () => {
     const shop = (data: Data) => {
       data.tracking_log.unshift({ ...data.tracking_log[0]!, timestamp: 1784080000000, event_code: 'DOWN', location: '',
         description: 'Delivered by STORE(Sample Shop. address:1 Example Street, Testford VIC 3999. phone:0400 000 000)' });
     };
     const left = parseMicroExpress(changed('in-transit', shop), IN_TRANSIT);
     expect(left).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered by STORE' });
+      last_status_text: 'Delivered by STORE(Sample Shop. address:1 Example Street, Testford VIC 3999. phone:0400 000 000)',
+      pickup_point: 'Sample Shop\n1 Example Street, Testford VIC 3999' });
     expect(left).not.toHaveProperty('delivered_at');
     const collected = parseMicroExpress(changed('in-transit', (data) => {
       shop(data);
       data.tracking_log.unshift({ ...data.tracking_log[0]!, timestamp: 1784090000000, event_code: 'SELF-PICK', description: '' });
     }), IN_TRANSIT);
     expect(collected).toMatchObject({ current_stage: 'delivered', last_status_text: 'SELF-PICK', delivered_at: '2026-07-15T14:33:20+10:00' });
-    expect(JSON.stringify([left, collected])).not.toMatch(/Sample Shop|Example Street|3999|0400/);
-    expect(microExpressWording('Delivered-Left at safe place, call 0400 000 000')).toBe('Delivered-Left at safe place, call');
+    expect(collected.pickup_point).toBe(left.pickup_point);
+    expect(microExpressShop('Delivered by STORE')).toBe('');
+    expect(microExpressShop('Delivered by STORE(Sample Shop. address:1 Example Street)')).toBe('Sample Shop\n1 Example Street');
+    expect(statusMapAnswer({ carrier: 'micro-express', providerCode: 'DOWN', description: left.last_status_text! })).toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
   });
 
-  it('keeps a place only when it holds no digit', () => {
-    const result = parseMicroExpress(changed('in-transit', (data) => { data.tracking_log[0]!.location = '1 Sample Street, Testford(VIC)'; }), IN_TRANSIT);
-    expect(result.events![0]).not.toHaveProperty('location');
+  it('keeps a safe place with the number to call, and an address as the place', () => {
+    const result = parseMicroExpress(changed('in-transit', (data) => { Object.assign(data.tracking_log[0]!, { location: '1 Sample Street, Testford(VIC)', description: 'Delivered-Left at safe place, call 0400 000 000' }); }), IN_TRANSIT);
+    expect(result.events![0]).toMatchObject({ location: '1 Sample Street, Testford(VIC)', description: 'Delivered-Left at safe place, call 0400 000 000' });
+    expect(result).not.toHaveProperty('pickup_point');
   });
 
   it('reads an empty history as not found and a refused lookup as inconclusive', () => {

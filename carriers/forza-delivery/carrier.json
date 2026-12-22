@@ -60,7 +60,8 @@
       "history",
       "provider_code",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "signatory"
     ],
     "discarded": [
       "progress_rail",
@@ -68,7 +69,6 @@
       "destination",
       "parcel_count",
       "item_category",
-      "signatory",
       "sender_name",
       "proof_of_delivery",
       "coordinates",

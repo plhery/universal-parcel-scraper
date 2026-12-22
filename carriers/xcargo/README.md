@@ -36,7 +36,8 @@ station's later receipt stays in transit. Assignment to a route stays in transit
 the operator's actual dispatch establishes out for delivery. A return to the
 delivery station is not a return to sender. All source rows are validated before
 deduplication and the output cap. Unmapped scans keep their carrier codes.
-Notes, recipient/proof fields, employees, contact details and GPS are omitted.
+A scan's `notes` follow its wording in brackets, and the order's `customer_municipality` and
+`customer_state` are the recipient's town. Proof, employees, contact details and GPS are omitted.
 
 Scan clocks retain their stated GMT offsets, including offsets on Colombian
 records that differ from the catalog's Bogota zone. The country does not justify

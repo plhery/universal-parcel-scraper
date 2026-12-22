@@ -38,22 +38,23 @@ failure, and a network failure gets one retry.
 
 ## Notes
 
-- A scan's description is its sentence (`customerTracking`) in one of the forms the tracker
-  writes ([wording.ts](wording.ts)), rebuilt from the form's own words and the hubs and sites it
-  names in 【】. The first of these is the scan's location. Couriers, signers, recipients,
-  pickup stations with their addresses, phones and service lines stay out because the rebuilt
-  words never include them: some are written bare, such as a courier's name before `已取件`,
-  which stripping would miss. A sentence in no known form, or with a phone where a hub goes,
-  gives way to the status.
+- A scan's description is its sentence (`customerTracking`), with the courier, the signer, the
+  pickup station and the phones it names, without the line that sends to customer service
+  (`物流问题…`) and the courtesy ([wording.ts](wording.ts)). A scan without a sentence shows its
+  status. The first hub or site a sentence in one of the tracker's known forms names in 【】 is
+  the scan's location.
 - The status the page heads a scan with, such as `运送中`, is its code and stages it through
-  `statuses.json`. A scan without one has its sentence in a known form, or else the sentence
-  without the people, phones and bracketed text it names.
-- The reply also has delivery pictures and the courier's details; neither is read.
+  `statuses.json`. A scan without one is staged by the words of its sentence's form, or else by
+  the sentence without the people, phones and bracketed text it names.
+- A delivery's `签收人：…` gives `signed_by`, `收件人是…` gives `receiver_name`, and the answer's
+  `receiverCityName` gives `receiver_address`. The station that keeps the parcel, with its
+  `取件地址`, is `pickup_point`.
+- The delivery pictures are not read.
 - Scan times are Beijing time, without an offset, and read as instants at `+08:00`.
 
 ## Limitations
 
-- No ETA or weight. A pickup station's name and address are left out.
+- No ETA or weight.
 - A lookup needs the phone digits; without them the history comes from universal providers.
 - A history longer than 100 scans keeps the newest 100.
 

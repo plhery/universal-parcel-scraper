@@ -60,9 +60,13 @@ const WORDINGS: ReadonlyMap<string, Stage | null> = statuses.entries.reduce((sta
   return stages.set(key, known === undefined || known === stage ? stage as Stage : null);
 }, new Map<string, Stage | null>());
 
-/** The stage of one of APC's own wordings given without its code, or nothing for another wording. */
+/**
+ * The stage of one of APC's own wordings given without its code, or nothing for
+ * another wording. The partner's note that can follow it in brackets says nothing here.
+ */
 export function apcWordingStage(wording: string): Stage | undefined {
-  return WORDINGS.get(normalizeStatusWording(wording)) ?? undefined;
+  const key = normalizeStatusWording(wording);
+  return (WORDINGS.has(key) ? WORDINGS.get(key) : WORDINGS.get(key.replace(/ \(.*\)$/, ''))) ?? undefined;
 }
 
 /** Whether a code is one of APC's own facility scans. */

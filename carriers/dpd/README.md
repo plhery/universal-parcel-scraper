@@ -140,8 +140,9 @@ signal.
   lookup waits for it within its budget, keeping five seconds to answer
   without the address, and the opening continues for the next lookup. Without
   the record the pickup point keeps the reply's name, or stays empty.
-- `receiverName` and the `receiver` object are never read as the pickup
-  point: they can name the recipient.
+- A verified reply's `receiver` gives the recipient's name and the delivery address
+  (`receiver_name`, `receiver_address`); DPD's delivery postcode, `gttsZipCode`, stands in
+  for an address without one. Neither is ever read as the pickup point.
 - Public, app-restricted Firebase identifiers are part of the anonymous app
   protocol and are included in the adapter.
 
@@ -150,8 +151,9 @@ signal.
 The group-wide API's identity echo alone does not establish Swiss activity.
 Recognition uses only the guest tier; an outage remains a failure instead of
 classifying the number as unknown. Without a postcode, places, verified scans
-and the pickup shop's address are unavailable. Recipient details, addresses,
-delivery-proof URLs and preference links are discarded.
+the pickup shop's address and the recipient are unavailable. The recipient's
+e-mail address, phone and position, the sender's address, references,
+delivery-proof URLs and preference links are not kept.
 
 The guest API has no shop lookup by PUDO id. DPD Switzerland's website lists
 shops near a coordinate, with ids and addresses, from

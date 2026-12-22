@@ -207,8 +207,8 @@ describe('Landmark Global history', () => {
     const wording = 'Delivered - Delivery / deposit with non-recurring authority';
     $('tbody tr:first-child td').first().text(wording); $('.current-status h3').text(wording);
     const result = parseLandmark($.html(), NUMBER);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: '2026-01-04T12:00:00-06:00' });
-    expect(result.events?.[0]).toMatchObject({ description: 'Delivered', stage: 'delivered', time: '2026-01-04T12:00:00-06:00' });
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: wording, last_update: '2026-01-04T12:00:00-06:00' });
+    expect(result.events?.[0]).toMatchObject({ description: wording, stage: 'delivered', time: '2026-01-04T12:00:00-06:00' });
     expect(result).not.toHaveProperty('delivered_at');
     expect(landmarkStatus('One-time recipient permission for deposit')).toBeUndefined();
   });
@@ -236,7 +236,7 @@ describe('Landmark Global history', () => {
     back('.current-status h2').text('Complete');
     expect(parseLandmark(back.html(), NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
   });
-  it('reads the delivery partner\'s link and the destination country, never the ship-to town', () => {
+  it('reads the delivery partner\'s link and the ship-to town and country', () => {
     const page = (name: string, action: string, number: string) => {
       const $ = load(fixture());
       $('.delivery-details-col h6').first().next('div').html(`${name} <form class="d-inline" method="GET" action="${action}"><span class="script_allowed"><a href="javascript:;" class="track"> ${number} </a></span><noscript><input type="submit" value="${number}"></noscript></form>`);
@@ -245,7 +245,7 @@ describe('Landmark Global history', () => {
     };
     const hermes = parseLandmark(page('Hermes Parcel', 'https://www.myhermes.de/empfangen/sendungsverfolgung/sendungsinformation/#H0000000000000000001', 'H0000000000000000001'), NUMBER);
     expect(hermes).toMatchObject({ delivery_carrier: 'hermes-de', delivery_tracking_number: 'H0000000000000000001', destination_country: 'DE' });
-    expect(JSON.stringify(hermes)).not.toContain('Exampletown');
+    expect(hermes).toMatchObject({ destination_country: 'DE', receiver_address: 'Exampletown, DE' });
     const postal = parseLandmark(page('Postal Carrier', 'https://track.bpost.cloud/btr/web/#/lmg/search?lang=en&itemCodes=AA000000005BE', 'AA000000005BE'), NUMBER);
     expect(postal).toMatchObject({ delivery_tracking_number: 'AA000000005BE' }); expect(postal).not.toHaveProperty('delivery_carrier');
     const own = parseLandmark(page('Final Mile Carrier', 'https://www.example.eu/index.php', 'LTN00000001N1_1234567'), NUMBER);

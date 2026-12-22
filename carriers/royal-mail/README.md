@@ -91,8 +91,9 @@ answers are not retried. An unavailable browser fails fast.
   destination country becomes `destination_country`.
 - An estimate whose start and end clocks fall on its day becomes that window;
   otherwise it is the day.
-- Scan places lose the postcode Royal Mail appends to a Post Office branch,
-  and a place given only as a postcode is dropped.
+- The postcode Royal Mail appends to a Post Office branch in brackets is a part of the
+  scan's place of its own. A partner abroad can place a scan by its postcode alone, which is
+  then followed by the destination country.
 - A scan abroad names its country as, or after, the place. A European partner's
   scans carry a clock twice the UK's offset ahead of UTC under the UK's offset,
   whatever the country's own clock: Central European time in summer and UTC in

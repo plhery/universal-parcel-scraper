@@ -8,9 +8,9 @@
  * the warehouse is in Tokyo and the line system writes Chinese, so they keep their wall clocks. The
  * Chinese courier's rows it relays after the clearance row are on China's clock.
  *
- * The reader keeps each row's place and sentence, less asides in parentheses, and the clauses that name
- * or reach a courier, give a phone, an address or an estimate, or court the recipient. It reads the
- * courier the parcel was handed to from the clearance row's number.
+ * The reader keeps each row's place and sentence, with its couriers, phones, depot addresses, signer and
+ * where the parcel was left, less estimates, one-time codes, and advice or courtesies without a phone.
+ * It reads the courier the parcel was handed to from the clearance row's number.
  */
 import { DateTime } from 'luxon';
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
@@ -40,6 +40,12 @@ const PLACE = /^[【[]([^【】[\]]{1,30})[】\]]\s*/u;
 const CONTACT = /电话|电联|手机|热线|投诉|联系|呼叫|应答|地址|负责人|交给|签收人|代收人|收件人|取件码|转运单号|预计|快递员|小哥|派件员|派送员|派送人|配送员|收派员|业务员|司机|(?<!\d)\d{5,}|\d{3}\*{2,}\d{2,}/u;
 // A clause that only courts the recipient.
 const COURTESY = /体验|倾听|改进|信任|支持|放心|稍等|期待|守护|不负|感谢|满意|评价|诉求|全力|解决/u;
+// Advice, and what makes it worth showing: a phone.
+const ADVICE = /^(?:如|请|可|也可|有事|随时)/u;
+const PHONE = /(?<!\d)\d{5,}|\d{3,4}-\d{6,}|\d{3}\*{2,}\d{2,}/u;
+// The domestic courier's number, given on its own, a one-time code and an estimated arrival.
+const UNSHOWN = /转运单号|取件码|预计/u;
+const TAKER = /(?:签收人|代收人)\s*[:：]\s*([^，,。；;【】]{1,40})/u;
 const ONWARD = /转运单号\s*[:：]\s*([A-Z0-9]{8,30})/u;
 
 /** An SGXpress number, without spaces or hyphens. */
@@ -49,9 +55,27 @@ export function normalizeSgxpressNumber(raw: string): string {
   return number;
 }
 
+const tidy = (value: string, max: number): string =>
+  clean(value, max).replace(/\s*【/gu, '【').replace(/】\s+/gu, '】').replace(/^[\s,，;；:：。！!、]+|[\s,，;；:：。！!、]+$/gu, '');
+
+/** Advice or a courtesy that gives no phone. */
+const idle = (words: string): boolean => (ADVICE.test(words) || COURTESY.test(words)) && !PHONE.test(words);
+
+/**
+ * A row's sentence as a reader sees it: with its couriers, phones and depot address, who signed and where
+ * the parcel was left, less an estimate, a one-time code, and advice or courtesies without a phone.
+ */
+export function sgxpressSentence(value: string): string {
+  const text = value.replace(/[(（]([^()（）]{0,300})[)）]/gu, (aside, words: string) => (idle(words.trim()) ? '' : aside));
+  // A comma inside brackets or parentheses, or before the phone of whoever it names, ends no clause.
+  const kept = text.split(/(?<=[，,；;。！!])(?!\s*(?:联系|聯繫)?(?:电话|電話|手机|手機)\s*[:：])(?![^【】]*】)(?![^()（）]*[)）])/u).map((clause) => clause.trim())
+    .filter((words) => words && !UNSHOWN.test(words) && !idle(words));
+  return tidy(kept.join(''), 500);
+}
+
 /**
  * A row's sentence without asides in parentheses and the clauses that name or reach a courier, give a
- * phone, an address or an estimate, begin with advice or court the recipient.
+ * phone, an address or an estimate, begin with advice or court the recipient: the words that stage it.
  */
 export function sgxpressWording(value: string): string {
   let text = value;
@@ -63,7 +87,7 @@ export function sgxpressWording(value: string): string {
     if (!words || /^[,，;；。！!]+$/u.test(words) || /^(?:如|请|可|也可|有事)/u.test(words) || CONTACT.test(words) || COURTESY.test(words)) continue;
     kept.push(words);
   }
-  return clean(kept.join(''), 300).replace(/\s*【/gu, '【').replace(/】\s+/gu, '】').replace(/^[\s,，;；:：。！!、]+|[\s,，;；:：。！!、]+$/gu, '');
+  return tidy(kept.join(''), 300);
 }
 
 /** The courier a cleared parcel was handed to, by the number its clearance row gives. */
@@ -96,6 +120,8 @@ export function parseSgxpressReply(html: string, raw: string, readAt = Date.now(
   const handoff = cleared >= 0 ? handoffOf(notes[cleared]!, number) : null;
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  // A row that only names a courier or a phone leaves the parcel where the row before it put it.
+  const moving: CarrierEvent[] = [];
   rows.forEach(([, stamp, body], index) => {
     const clock = CLOCK.exec(textFromHtml(stamp!, 40));
     const date = clock && calendarDay(+clock[1]!, +clock[2]!, +clock[3]!);
@@ -104,10 +130,12 @@ export function parseSgxpressReply(html: string, raw: string, readAt = Date.now(
     const placed = PLACE.exec(sentence);
     const note = notes[index]!;
     const place = placed ? clean(placed[1]!.replace(/-/gu, ''), 30) : !ONWARD.test(note) && note ? clean(note, 60) : undefined;
-    const description = sgxpressWording(placed ? sentence.slice(placed[0].length) : sentence);
+    const text = placed ? sentence.slice(placed[0].length) : sentence;
+    const description = sgxpressSentence(text);
     if (!description) return;
-    const code = sgxpressCode(description.replace(/【[^】]*】/gu, ''));
-    const staged = sgxpressStage(code, description);
+    const words = sgxpressWording(text);
+    const code = sgxpressCode(words.replace(/【[^】]*】/gu, ''));
+    const staged = sgxpressStage(code, words);
     const wall = `${date}T${clock[4]}`;
     const courier = cleared > 0 && index < cleared;
     const instant = courier ? firstOccurrence(DateTime.fromISO(wall, { zone: CHINA })) : null;
@@ -121,12 +149,14 @@ export function parseSgxpressReply(html: string, raw: string, readAt = Date.now(
     if (seen.has(key)) return;
     seen.add(key);
     events.push(event);
+    if (words) moving.push(event);
   });
   if (!events.length) throw new SchemaError(PROVIDER, `${PROVIDER} returned rows without wording`);
 
   const latest = events[0]!;
-  const lead = leadingScan(events, statusMap);
+  const lead = leadingScan(moving, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? TAKER.exec(lead?.description ?? '')?.[1]?.trim() : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -136,6 +166,7 @@ export function parseSgxpressReply(html: string, raw: string, readAt = Date.now(
     last_update_local: latest.local_time!,
     expected_delivery: null,
     ...(stage === 'delivered' && lead?.time ? { delivered_at: lead.time } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     ...(handoff ? { destination_country: 'CN', delivery_carrier: handoff.carrier, delivery_tracking_number: handoff.number } : {}),
     events,
   };

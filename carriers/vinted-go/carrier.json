@@ -69,7 +69,8 @@
       "pickup_point",
       "pickup_deadline",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "pickup_point_address"
     ],
     "discarded": [
       "office_opening_hours",

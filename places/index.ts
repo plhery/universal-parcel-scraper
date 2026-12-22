@@ -1281,8 +1281,9 @@ function statedRegion(data: Gazetteer, stated: readonly string[], country: strin
   return found ? { country: found, code: last! } : null;
 }
 
-/** The code after the last comma of a place, "EXAMPLE TOWN, CA": a state's, a province's or a country's. */
-const commaCode = (location: string | null | undefined): string | undefined => /,\s*([A-Z]{2})$/.exec(location?.trim() ?? '')?.[1];
+/** The code after a place's town, "EXAMPLE TOWN, CA" or, before a postcode, "EXAMPLE TOWN, CA, 90001": a state's, a province's or a country's. */
+const commaCode = (location: string | null | undefined): string | undefined => (
+  /,\s*([A-Z]{2})(?:,\s*(?:\d{4,6}(?:-\d{4})?|[A-Z]\d[A-Z] ?\d[A-Z]\d))?$/.exec(location?.trim() ?? '')?.[1]);
 
 /**
  * Whether a scan's place writes its town's state or province after it: "DENVER, CO" or
@@ -1785,7 +1786,7 @@ export function placesForEvents(
     const code = codes[index];
     if (code && found?.place.region === code && found.place.country === destinationCountry
       && [index - 1, index + 1].every(at => read[at]?.place.precision === 'city'
-        && read[at]?.place.country === destinationCountry && /(?:,|\s)\s*([A-Z]{2})$/.exec(locations[at]?.trim() ?? '')?.[1] === code)) return found;
+        && read[at]?.place.country === destinationCountry && /(?:,|\s)\s*([A-Z]{2})(?:,?\s*\d{5}(?:-\d{4})?)?$/.exec(locations[at]?.trim() ?? '')?.[1] === code)) return found;
     return countryCoded && code && found?.place.region && found.place.country !== code && !codes.includes(found.place.country)
       ? countryPlace(gazetteer(), code, true) ?? found : found;
   };

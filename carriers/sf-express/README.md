@@ -80,6 +80,8 @@ Budget: 45 s by default (max 60 s), including a 15 s TRAWL transport allowance.
   service point's brackets can hold its street address after its name; both stay in the remark,
   and the scan's place is read without them. A delivery worded "Delivered (，<name>)", its first
   part in brackets left empty, reads "Delivered", and the name is who signed for the parcel.
+  The Hive Box locker or SF CVS store a remark names is the `pickup_point` while the parcel waits
+  there and once it is delivered.
 - The English remarks name some sites in Chinese with their English name in brackets,
   `【<Chinese>（<English>）】`; the remark keeps the English name. The stage still reads the whole
   remark. A few remarks come in Chinese whatever the language asked, one template each: the

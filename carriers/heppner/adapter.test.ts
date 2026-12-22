@@ -129,7 +129,7 @@ describe('Heppner status vocabulary', () => {
 });
 
 describe('Heppner response normalization', () => {
-  it('parses a provider-shaped timeline with the recipient and the pickup code, without the other parties', () => {
+  it('parses a provider-shaped timeline with the recipient, the delivery address and the pickup code, without the other parties', () => {
     const result = parseHeppnerTrackingResponse(trackingPayload(), TEST_TRACKING_NUMBER);
 
     expect(result).toMatchObject({
@@ -138,6 +138,7 @@ describe('Heppner response normalization', () => {
       last_update: '2026-07-01T13:21:00Z',
       expected_delivery: null,
       receiver_name: 'PRIVATE RECIPIENT',
+      receiver_address: 'PRIVATE ADDRESS',
       pickup_code: 'PRIVATE PICKUP CODE',
       timezone: 'Europe/Paris',
     });
@@ -177,9 +178,19 @@ describe('Heppner response normalization', () => {
       'PRIVATE SENDER',
       'PRIVATE ORDER REFERENCE',
       'PRIVATE MERCHANDISE',
-      'PRIVATE ADDRESS',
       'PRIVATE APPOINTMENT TOKEN',
     ]) expect(serialized).not.toContain(privateValue);
+  });
+
+  it('takes the delivery address of the newest scan that repeats it', () => {
+    const payload = trackingPayload() as { events: Record<string, unknown>[] }[];
+    const [closing, , round] = payload[0]!.events;
+    round!.agency_location = '1 rue de l’Exemple 00000 EXEMPLEVILLE';
+    expect(parseHeppnerTrackingResponse(payload, TEST_TRACKING_NUMBER).receiver_address).toBe('PRIVATE ADDRESS');
+    delete closing!.agency_location;
+    expect(parseHeppnerTrackingResponse(payload, TEST_TRACKING_NUMBER).receiver_address).toBe('1 rue de l’Exemple 00000 EXEMPLEVILLE');
+    delete round!.agency_location;
+    expect(parseHeppnerTrackingResponse(payload, TEST_TRACKING_NUMBER)).not.toHaveProperty('receiver_address');
   });
 
   it('produces every capability carrier.json declares', () => {

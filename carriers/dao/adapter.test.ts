@@ -73,10 +73,10 @@ describe('DAO tracking adapter', () => {
     expect(result.events!.every(event => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
   });
 
-  it('follows a failed home delivery to the daoSHOP it waits at, named alone', () => {
+  it('follows a failed home delivery to the daoSHOP it waits at, with its address', () => {
     const result = parseDao(JSON.parse(text('shop')), SHOP);
-    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', pickup_point: 'Eksempel Kiosk',
-      last_status_text: 'Ready for pickup', last_update_local: '2026-03-13T09:05:12' });
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup',
+      pickup_point: 'Eksempel Kiosk\nPrøvevej 1\n0000 Eksempelby', last_status_text: 'Ready for pickup', last_update_local: '2026-03-13T09:05:12' });
     expect(rows(result)).toEqual([
       ['2026-03-13T09:05:12', 'Shop/32', 'ready_for_pickup', null, 'Ready for pickup'],
       ['2026-03-13T06:48:04', 'Shop/23', 'in_transit', null, 'On the way to daoSHOP'],
@@ -90,14 +90,23 @@ describe('DAO tracking adapter', () => {
     ]);
     // A reminder that the parcel still waits there keeps it ready for pickup.
     const reminded = parseDao(edited('shop', parcel => { parcel.events.unshift(scan('2026-03-15 11:41:00', '34', 'Pickup reminder sent', 'Shop')); }), SHOP);
-    expect(reminded).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map', pickup_point: 'Eksempel Kiosk' });
+    expect(reminded).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map', pickup_point: expect.stringContaining('Eksempel Kiosk') });
     const collected = parseDao(edited('shop', parcel => { parcel.events.unshift(scan('2026-03-14 15:02:41', '51', 'Parcel delivered', 'Shop')); }), SHOP);
-    expect(collected).toMatchObject({ status: 'delivered', current_stage: 'delivered', pickup_point: 'Eksempel Kiosk' });
+    expect(collected).toMatchObject({ status: 'delivered', current_stage: 'delivered', pickup_point: expect.stringContaining('Eksempel Kiosk') });
   });
 
-  it('never reads the masked names, the postcode or the pickup point’s address, hours and coordinates', () => {
+  it('gives the recipient as dao masks them, with their postcode and town', () => {
+    expect(parseDao(JSON.parse(text('shop')), SHOP)).toMatchObject({ receiver_name: 'C**** D*****', receiver_address: '0000 Eksempelby' });
+    // The browser service's reply can hold a point by its name alone and no recipient.
+    const bare = parseDao(edited('shop', (parcel) => { Object.assign(parcel, { recipient: undefined, pickup: { name: 'Eksempel Kiosk' } }); }), SHOP);
+    expect(bare.pickup_point).toBe('Eksempel Kiosk');
+    expect(bare).not.toHaveProperty('receiver_name');
+    expect(bare).not.toHaveProperty('receiver_address');
+  });
+
+  it('never reads the masked sender or the pickup point’s hours and coordinates', () => {
     const kept = JSON.stringify(parseDao(JSON.parse(text('shop')), SHOP));
-    for (const dropped of ['Prøvevej', '0000', '9999', '08-20', '55.0000', '10.0000', '**', 'opening', 'latitude']) {
+    for (const dropped of ['S******', '9999', '08-20', '55.0000', '10.0000', '**********', 'opening', 'latitude']) {
       expect(kept, dropped).not.toContain(dropped);
     }
   });

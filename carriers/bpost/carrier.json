@@ -59,12 +59,12 @@
       "dimensions",
       "pickup_point",
       "pickup_deadline",
-      "delivered_at"
+      "delivered_at",
+      "recipient_name",
+      "recipient_address"
     ],
     "discarded": [
-      "recipient",
       "sender",
-      "recipient_address",
       "contact_details",
       "delivery_preferences",
       "proof_of_delivery"

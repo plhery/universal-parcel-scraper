@@ -107,6 +107,34 @@ function pickupPoint(payload: JsonObject): string | null {
   return street && town ? `${name}\n${street}\n${town}` : name;
 }
 
+/** What GLS writes above the recipient's name on a parcel sent to a locker: "the parcel is collected by:". */
+const COLLECTED_BY = /^Pakket wordt opgehaald door:?$/i;
+
+/**
+ * The recipient: their own street above the postcode and town, wherever the
+ * parcel goes, and the name on the driver's delivery list. For a ParcelShop or
+ * a locker the list names that place, and a locker's address the recipient.
+ */
+function recipient(payload: JsonObject): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+  const info = isRecord(payload.addressInfo) ? payload.addressInfo : {};
+  const home = isRecord(info.recipient) ? info.recipient : {};
+  const to = isRecord(info.to) ? info.to : {};
+  const list = isRecord(payload.deliveryListInfo) ? payload.deliveryListInfo : {};
+  const listed = isRecord(list.address) ? list.address : {};
+  const atPoint = list.isAPL === true || list.isParcelShop === true || Boolean(text(listed.parcelShopCustNo, 20));
+  const name = text(home.name, 120) || (atPoint ? '' : text(listed.name, 120))
+    || (COLLECTED_BY.test(text(to.name2, 80)) ? text(to.name3, 120) : '');
+  const street = [text(home.street, 120), text(home.houseNo, 12), text(home.houseNoAdd, 12)].filter(Boolean).join(' ');
+  const town = [text(home.zipcode, 12), text(home.city, 80)].filter(Boolean).join(' ');
+  const address = [street, town].filter(Boolean).join('\n');
+  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+}
+
+/** Who signed for the parcel, once it is delivered. */
+function signatory(payload: JsonObject): string {
+  return isRecord(payload.deliveryScanInfo) ? text(payload.deliveryScanInfo.signedBy, 120) : '';
+}
+
 /** The delivery window GLS shows: its earliest and latest times, or the day alone when it gives one time at midnight. */
 function estimate(payload: JsonObject): Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from'> {
   const status = isRecord(payload.deliveryStatus) ? payload.deliveryStatus : {};
@@ -167,6 +195,7 @@ export function parseGlsNl(payload: unknown, rawNumber: string, readAt = Date.no
   const ended = stage ? ENDED.has(stage) : false;
   const kilos = weight(payload);
   const point = pickupPoint(payload);
+  const signer = stage === 'delivered' ? signatory(payload) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -175,6 +204,8 @@ export function parseGlsNl(payload: unknown, rawNumber: string, readAt = Date.no
     ...(ended || stage === 'ready_for_pickup' ? { expected_delivery: null } : estimate(payload)),
     ...(stage === 'delivered' ? { delivered_at: staged!.time } : {}),
     ...(point && (stage === 'ready_for_pickup' || stage === 'delivered') ? { pickup_point: point } : {}),
+    ...recipient(payload),
+    ...(signer ? { signed_by: signer } : {}),
     ...collectBy(stage, lastDay(payload, readAt)),
     ...(kilos !== null ? { weight_kg: kilos } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),

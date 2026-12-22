@@ -6,6 +6,7 @@ import { listsNewestFirst } from '../../core/result/order.js';
 import { explicitOffsetTime, isoTime, zonedTime, type ParsedTime } from '../../core/time/index.js';
 import { cleanScalar, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { eosRecipient, eosSigner } from './recipient.js';
 import { referenceConsignment } from './reference.js';
 import { statusFor } from './status.js';
 
@@ -172,6 +173,9 @@ export function parseSwissPostCargoResponse(
     throw new SchemaError(PROVIDER, 'Swiss Post Cargo returned no usable tracking events');
   }
   const latest = events[0]!;
+  // A reference is not unique, so the consignment it finds can be somebody else's: only a barcode's names people.
+  const named = responseType === 1 ? shipments : [];
+  const signer = latest.status === 'delivered' ? eosSigner(named) : undefined;
   return {
     status: latest.status,
     current_stage: latest.event.stage,
@@ -179,6 +183,8 @@ export function parseSwissPostCargoResponse(
     last_update: latest.event.time,
     expected_delivery: null,
     ...(latest.status === 'delivered' && latest.event.time ? { delivered_at: latest.event.time } : {}),
+    ...eosRecipient(named),
+    ...(signer ? { signed_by: signer } : {}),
     timezone: ZONE,
     events: events.map(({ event }) => event),
     tracking_url: swissPostCargoTrackingUrl(trackingNumber),

@@ -48,14 +48,14 @@
       "status",
       "history",
       "location",
-      "destination_country"
+      "destination_country",
+      "postcodes"
     ],
     "discarded": [
       "progress_rail",
       "related_tracking_numbers",
       "customer_reference",
       "parcel_count",
-      "postcodes",
       "proof_of_delivery"
     ],
     "unavailable": [

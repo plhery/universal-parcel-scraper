@@ -106,14 +106,14 @@ describe('WCXEX tracking lookup', () => {
       expected_delivery: null, destination_country: 'US', delivery_carrier: 'speedx', delivery_tracking_number: SPEEDX });
     expect(rows(result)).toEqual([
       // SpeedX's copies state their place's offset without a sign, which is no offset.
-      ['2026-09-12T11:27:25', 'Christiana, TN', 'Delivered. Position: Front door', 'delivered'],
-      ['2026-09-12T06:16:23', 'Christiana, TN', 'Out for Delivery', 'out_for_delivery'],
-      ['2026-09-12T04:32:17', 'Nashville, TN', 'Arrival at Destination Facility', 'in_transit'],
-      ['2026-09-11T23:19:13', 'Norcross, GA', 'In transit to destination facility', 'in_transit'],
-      ['2026-09-11T22:04:15', 'Norcross, GA', 'Processing at Designated Facility', 'in_transit'],
-      ['2026-09-11T16:02:54', 'Norcross, GA', 'Arrival at Destination Facility', 'in_transit'],
-      ['2026-09-10T23:41:48', 'Linden, NJ', 'In transit to destination facility', 'in_transit'],
-      ['2026-09-10T10:47:17', 'Linden, NJ', 'Processing at Transit Facility', 'in_transit'],
+      ['2026-09-12T11:27:25', 'Christiana, TN, 37037', 'Delivered. Position: Front door', 'delivered'],
+      ['2026-09-12T06:16:23', 'Christiana, TN, 37037', 'Out for Delivery', 'out_for_delivery'],
+      ['2026-09-12T04:32:17', 'Nashville, TN, 37204', 'Arrival at Destination Facility', 'in_transit'],
+      ['2026-09-11T23:19:13', 'Norcross, GA, 30093', 'In transit to destination facility', 'in_transit'],
+      ['2026-09-11T22:04:15', 'Norcross, GA, 30093', 'Processing at Designated Facility', 'in_transit'],
+      ['2026-09-11T16:02:54', 'Norcross, GA, 30093', 'Arrival at Destination Facility', 'in_transit'],
+      ['2026-09-10T23:41:48', 'Linden, NJ, 07036', 'In transit to destination facility', 'in_transit'],
+      ['2026-09-10T10:47:17', 'Linden, NJ, 07036', 'Processing at Transit Facility', 'in_transit'],
       ['2026-09-09T11:38:00+08:00', 'JFK', 'Shipment arrived at destination facility', 'in_transit'],
       ['2026-09-09T08:53:00+08:00', 'JFK', 'Transition Domestic Supplier', 'in_transit'],
       ['2026-09-08T20:38:00+08:00', 'JFK', 'Flight Arrived', 'in_transit'],
@@ -124,11 +124,11 @@ describe('WCXEX tracking lookup', () => {
       ['2026-09-04T10:58:12+08:00', 'PVG', 'Process at Location', 'in_transit'],
       ['2026-09-03T11:09:56+08:00', 'PVG', 'Scan packing', 'in_transit'],
       ['2026-09-03T10:25:42+08:00', 'PVG', 'Shipment departed from facility', 'in_transit'],
-      ['2026-09-02T22:11:31', 'Linden, NJ', 'Shipping Label Created', undefined],
+      ['2026-09-02T22:11:31', 'Linden, NJ, 07036', 'Shipping Label Created', undefined],
       ['2026-09-02T18:12:03+08:00', 'PVG', 'Shipment arrived at facility', 'accepted'],
       ['2026-08-31T13:06:32+08:00', undefined, 'Shipment information received', 'registered'],
     ]);
-    expect(JSON.stringify(result)).not.toMatch(/000000000000|37037/);
+    expect(JSON.stringify(result)).not.toMatch(/000000000000/);
   });
 
   it('keeps the delivering network’s number, naming SpeedX only when its rule claims the number whole', () => {
@@ -160,6 +160,16 @@ describe('WCXEX tracking lookup', () => {
     expect(() => parseWcxex(fixture('delivered-speedx'), SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseWcxex(changed((r) => { r.data.push(r.data[0]!); }), SAMPLE)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(parseWcxex(changed((r) => { r.data[0]!.server_hawbcode = SAMPLE.toLowerCase(); }), SAMPLE)).toMatchObject({ current_stage: 'delivered' });
+  });
+
+  it('names who took a delivered parcel, and nobody for one on its way', () => {
+    const signed = (words: string) => parseWcxex(changed((r) => {
+      Object.assign(r.data[0]!, { signatory_name: 'SAMPLE RECIPIENT' });
+      Object.assign(r.data[0]!.details[0]!, { track_description: words, track_description_en: words, track_code: '' });
+      r.data[0]!.details.length = 1;
+    }), SAMPLE);
+    expect(signed('Delivered')).toMatchObject({ current_stage: 'delivered', signed_by: 'SAMPLE RECIPIENT' });
+    expect(signed('Out for Delivery')).not.toHaveProperty('signed_by');
   });
 
   it('reads the unknown answer as not found and anything else as a failure, never as not found', async () => {

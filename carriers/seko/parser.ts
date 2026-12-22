@@ -31,6 +31,8 @@ const HISTORY = /<table class="[^"]*">([\s\S]*?)<\/table>/;
 const ROW = /<tr>([\s\S]*?)<\/tr>/g;
 const CELL = /<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g;
 const TWELVE_HOUR = /^(?:0?[1-9]|1[0-2]):[0-5]\d [AP]M$/;
+// What the signer's field can say in place of a name.
+const NOBODY = /^(?:\W*|n\/?a|none|signed)$/i;
 const ENTITIES: Readonly<Record<string, string>> = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ' };
 
 /** A number for SEKO's tracker, in capitals; anything else is not one it issues. */
@@ -158,7 +160,10 @@ export function parseSekoPage(page: string, raw: string): CarrierResult {
   const stage = current?.stage as Stage | undefined;
   const finished = stage === 'delivered' || stage === 'returned';
   const service = fields.get('service') ?? '';
-  const destination = countryCode(/\b([A-Z]{2})$/.exec(fields.get('destination') ?? '')?.[1]);
+  // "SAMPLE TOWN, ZZ 00001 US": the recipient's town, state, postcode and country.
+  const address = fields.get('destination') ?? '';
+  const destination = countryCode(/\b([A-Z]{2})$/.exec(address)?.[1]);
+  const signer = stage === 'delivered' ? fields.get('signed for by') ?? '' : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
@@ -169,6 +174,8 @@ export function parseSekoPage(page: string, raw: string): CarrierResult {
     ...(finished ? {} : estimate(shipment)),
     ...(service ? { service_name: service } : {}),
     ...(destination ? { destination_country: destination } : {}),
+    ...(address ? { receiver_address: address } : {}),
+    ...(NOBODY.test(signer) ? {} : { signed_by: signer }),
     events: newestFirst.slice(0, MAX_EVENTS),
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

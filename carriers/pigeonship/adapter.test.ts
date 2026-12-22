@@ -33,14 +33,16 @@ describe('PigeonShip tracking page adapter', () => {
     expect(pigeonshipUrl('AB/12')).toBe('https://admin.pigeonship.com/shipping/tracking/package/AB%2F12/');
   });
 
-  it('reads the order\'s status and due time as a summary without scans', () => {
+  it('reads the order\'s status, due time and recipient as a summary without scans', () => {
     expect(parsePigeonshipPage(200, assigned(), NUMBER)).toEqual({
       status: languageStageStatus('in_transit'), current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Assigned', provider_code: '16', last_update: null,
-      expected_delivery: '2026-03-05T03:00:00Z', summary_only: true, events: [] });
+      expected_delivery: '2026-03-05T03:00:00Z', receiver_name: 'SAMPLE RECIPIENT', summary_only: true, events: [] });
     expect(parsePigeonshipPage(200, page('delivered'), DELIVERED)).toEqual({
       status: languageStageStatus('delivered'), current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', provider_code: '64', last_update: null, expected_delivery: null, summary_only: true, events: [] });
+      last_status_text: 'Delivered', provider_code: '64', last_update: null, expected_delivery: null, receiver_name: 'SAMPLE RECIPIENT',
+      summary_only: true, events: [] });
+    expect(parsePigeonshipPage(200, assigned(html => html.replace("receiver: 'SAMPLE RECIPIENT'", "receiver: ''")), NUMBER)).not.toHaveProperty('receiver_name');
   });
 
   it('reads the page that replaces the tracking page once the delivery is complete as a delivery', async () => {
@@ -83,9 +85,9 @@ describe('PigeonShip tracking page adapter', () => {
     }
   });
 
-  it('never reads the recipient, the map, the other stops or the delivery picture', () => {
+  it('never reads the map, the other stops or the delivery picture', () => {
     const result = parsePigeonshipPage(200, page('delivered'), DELIVERED);
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE RECIPIENT|40\.0|111\.0|example\.com|2026-03-04/);
+    expect(JSON.stringify(result)).not.toMatch(/40\.0|111\.0|example\.com|2026-03-04/);
   });
 
   it('tells an unknown number from another page, another number and a changed page', () => {

@@ -68,14 +68,14 @@
       "provider_code",
       "pickup_point",
       "delivery_partner",
-      "delivery_tracking_number"
-    ],
-    "discarded": [
-      "sender_name",
+      "delivery_tracking_number",
       "recipient_name",
       "recipient_address",
       "postcodes",
-      "pickup_point_address",
+      "pickup_point_address"
+    ],
+    "discarded": [
+      "sender_name",
       "office_opening_hours",
       "coordinates"
     ],

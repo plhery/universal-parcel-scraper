@@ -3,6 +3,7 @@ import { DELIVERY_POSTCODE, deliveryPostcodeText } from '../../core/catalog/post
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InputRequiredError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -82,7 +83,17 @@ function placeOf(row: Record<string, unknown>): string {
   return [town, PROVINCES[province.toUpperCase()] ?? province].filter(Boolean).join(', ');
 }
 
-interface Scan { at: number; index: number; key: string; event: CarrierEvent }
+/** Where a parcel waits: the point's description, then its address, from the scan that says it is available for pickup. */
+function pickupPointOf(row: Record<string, unknown>): string {
+  const point = row.pickup_information;
+  if (!isRecord(point)) return '';
+  const province = text(point, 'shipping_state', 60);
+  const address = [text(point, 'shipping_street', 160), text(point, 'shipping_city', 80), PROVINCES[province.toUpperCase()] ?? province,
+    text(point, 'shipping_postal_code', 20)].filter(Boolean).join(', ');
+  return [text(point, 'description', 200), address].filter(Boolean).join('\n');
+}
+
+interface Scan { at: number; index: number; key: string; event: CarrierEvent; point: string }
 
 /** A scan, or null when it has no message in either language: the page shows "N/A" for it. */
 function projectRow(row: unknown, index: number): Scan | null {
@@ -98,7 +109,7 @@ function projectRow(row: unknown, index: number): Scan | null {
     description,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { at, index, key: JSON.stringify([at, description, location]), event };
+  return { at, index, key: JSON.stringify([at, description, location]), event, point: pickupPointOf(row) };
 }
 
 /** The expected delivery day, which the page shows as it is given. */
@@ -113,8 +124,8 @@ function expectedDay(payload: Record<string, unknown>): string | null {
  * message in English and French. A number and postal code it holds nothing
  * under get `missing_error`, the page's "we don't have information for the
  * package": a wrong number, a wrong postal code, or a parcel the sender has
- * not announced yet. The parcel's order date, its record ids and the pickup
- * point's address and description are never read.
+ * not announced yet. The parcel's order date and its record ids are never
+ * read.
  */
 export function parsePostmedia(payload: unknown, raw: string): CarrierResult {
   const number = normalizePostmediaNumber(raw);
@@ -148,6 +159,8 @@ export function parsePostmedia(payload: unknown, raw: string): CarrierResult {
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
+  const collected = stage === 'delivered' && lastMovement(events) === 'ready_for_pickup';
+  const point = stage === 'ready_for_pickup' || collected ? scans.find((scan) => scan.point)?.point : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -155,6 +168,7 @@ export function parsePostmedia(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time!,
     expected_delivery: stage === 'delivered' ? null : expectedDay(payload),
     ...(stage === 'delivered' ? { delivered_at: current!.time! } : {}),
+    ...(point ? { pickup_point: point } : {}),
     events,
   };
 }

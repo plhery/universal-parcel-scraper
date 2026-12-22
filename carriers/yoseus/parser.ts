@@ -14,7 +14,7 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { zebraWording } from '../360zebra/parser.js';
+import { zebraSentence, zebraSigner, zebraWording } from '../360zebra/parser.js';
 
 export const PROVIDER = 'Yousheng International Express';
 export const YOSEUS_MAX_BYTES = 512 * 1024;
@@ -86,14 +86,15 @@ export function parseYoseusReply(body: string, raw: string): CarrierResult {
     if (!isRecord(scan)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid scan`);
     const status = text(scan.status, 300);
     const placed = PLACE.exec(status);
-    const description = zebraWording(placed ? status.slice(placed[0].length) : status);
+    const sentence = placed ? status.slice(placed[0].length) : status;
+    const description = zebraSentence(sentence);
     if (!description) continue;
     const when = readClock(scan.time);
     if (!when) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid scan time`);
     const key = JSON.stringify([when, description]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const worded = classifyWording(description, 'in_transit');
+    const worded = classifyWording(zebraWording(sentence), 'in_transit');
     events.push({ ...when, ...(placed?.[1]?.trim() ? { location: placed[1].trim() } : {}), description, ...(worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) });
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
@@ -102,8 +103,10 @@ export function parseYoseusReply(body: string, raw: string): CarrierResult {
   const sortKey = (event: CarrierEvent) => event.time ?? event.local_time!;
   events.sort((a, b) => (sortKey(a) < sortKey(b) ? 1 : sortKey(a) > sortKey(b) ? -1 : 0));
   const latest = events[0]!;
-  const lead = leadingScan(events, statusMap);
+  // A row that only names a person or a phone moves nothing.
+  const lead = leadingScan(events.filter((event) => zebraWording(event.description!)), statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? zebraSigner(lead!.description!) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -111,6 +114,7 @@ export function parseYoseusReply(body: string, raw: string): CarrierResult {
     last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     expected_delivery: null,
+    ...(signer ? { signed_by: signer } : {}),
     events,
   };
 }

@@ -85,6 +85,15 @@ describe('Stone3PL', () => {
     expect(parseStone3pl(value, NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup' });
   });
 
+  it('keeps a row that only names who signed, and leaves the stage to the scans beside it', () => {
+    const value = changed(row => { row.track_last = [{ t_time: '2030-01-22 10:05:00', text: 'Signed by: Jane Example', status: 3 },
+      { t_time: '2030-01-22 10:00:00', text: 'Delivered', status: 3 }]; row.front_status = 3; });
+    const result = parseStone3pl(value, NUMBER);
+    expect(result).toMatchObject({ current_stage: 'delivered', signed_by: 'Jane Example' });
+    expect(result.events![0]).toMatchObject({ description: 'Signed by: Jane Example' });
+    expect(result.events![0]).not.toHaveProperty('stage');
+  });
+
   it('does not turn destination milestone objects into scans or discard the origin history', () => {
     const value = changed(row => { row.track_last = { '-1': { t_time: '2030-01-21 04:54:49' }, '0': { t_time: '' } }; });
     expect(parseStone3pl(value, NUMBER)).toMatchObject({ events: expect.any(Array), last_update_local: '2030-01-20T07:36:46' });
@@ -124,7 +133,8 @@ describe('Stone3PL', () => {
     expect(stone3plWording('Delivered, signed by Synthetic Recipient')).toBe('Delivered, signed by Synthetic Recipient');
     expect(stone3plSigner('Delivered, signed by: Synthetic Recipient, front door')).toBe('Synthetic Recipient');
     expect(stone3plSigner('Delivered, signed by 0000')).toBe('');
-    expect(stone3plWording('Call +61 400 000 000')).not.toContain('400');
+    expect(stone3plWording('Delivered, call +61 400 000 000')).toBe('Delivered, call +61 400 000 000');
+    expect(statusMapAnswer({ carrier: 'stone3pl', providerCode: '1', description: 'Pickup Scan +61 400 000 000' })).toMatchObject({ kind: 'mapped', stage: 'accepted' });
     expect(statusMapAnswer({ carrier: 'stone3pl', providerCode: '1', description: 'Pickup Scan' })).toMatchObject({ kind: 'mapped', stage: 'accepted' });
   });
 

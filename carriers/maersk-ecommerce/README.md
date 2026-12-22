@@ -36,12 +36,12 @@ carrier, asks for the delivery country and postcode beside the number. Maersk's 
   `delivery_tracking_number`.
 - The expected delivery is the day of the tracker's estimate, which names no zone. It is dropped
   once the parcel is delivered.
-- The client's order number and code, the destination's town and postcode, and the partner's
-  tracking link are not read.
+- The destination's town and state become `receiver_address`. The client's order number and code
+  and the partner's tracking link are not read.
 
 ## Limitations
 
-- No sender, recipient, signature, weight or proof of delivery.
+- No sender, recipient's name, signature, weight or proof of delivery.
 - The numbers Maersk gives Cainiao's parcels, `1MCAINIXX` and ten digits, are tracked under
   [AliExpress](../aliexpress/README.md): Cainiao's tracker holds the journey from China as well.
 - TrackYourParcel's own numbers, `TYP`, four letters and eight digits, and the shop order numbers

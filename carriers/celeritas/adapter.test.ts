@@ -36,12 +36,12 @@ describe('Celeritas tracking adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads an open shipment newest first, as wall clocks, with its weight and nothing about the shop, places or partner', () => {
+  it('reads an open shipment newest first, as wall clocks, with its weight and destination town and nothing about the shop, origin or partner', () => {
     const result = parseCeleritas(page('transit'), TRANSIT);
     expect(result).toEqual({
       status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'carrier_map',
       last_status_text: 'Envío en reparto', last_update: null, last_update_local: '2026-03-04T07:52:00',
-      expected_delivery: null, weight_kg: 0.7,
+      expected_delivery: null, weight_kg: 0.7, receiver_address: 'Pueblo Inventado',
       events: [
         { local_time: '2026-03-04T07:52:00', description: 'Envío en reparto', stage: 'out_for_delivery', stage_source: 'carrier_map' },
         { local_time: '2026-03-04T07:52:00', description: 'Recibido en plataforma local', stage: 'in_transit', stage_source: 'carrier_map' },
@@ -52,12 +52,20 @@ describe('Celeritas tracking adapter', () => {
       ],
     });
     const text = JSON.stringify(result);
-    for (const kept of ['TIENDA DE EJEMPLO', '4400012345', 'CORREOS', 'Villaprueba', 'Pueblo Inventado', 'domiciliaria', 'SMS']) {
+    for (const kept of ['TIENDA DE EJEMPLO', '4400012345', 'CORREOS', 'Villaprueba', 'domiciliaria', 'SMS']) {
       expect(text, kept).not.toContain(kept);
     }
   });
 
-  it('takes a returned heading over a later transit scan, keeps each scan once and never names the point', () => {
+  it('names the Celeritas Point a parcel waits at, and none for one held at the agency', () => {
+    const waiting = (wording: string) => page('transit').replace('>Envío en reparto<', `>${wording}<`)
+      .replace('Entrega domiciliaria', '<a href="https://example.com/pup">PAPELERÍA DE PRUEBA (+ info aquí)</a>');
+    expect(parseCeleritas(waiting('Pedido disponible en Punto Celeritas'), TRANSIT))
+      .toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'PAPELERÍA DE PRUEBA' });
+    expect(parseCeleritas(waiting('Disponible para recoger en agencia de transporte'), TRANSIT)).not.toHaveProperty('pickup_point');
+  });
+
+  it('takes a returned heading over a later transit scan, keeps each scan once and names neither the point nor the town', () => {
     const result = parseCeleritas(page('returned'), RETURNED);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map',
       last_status_text: 'ENVIO DEVUELTO', last_update_local: '2026-05-21T21:40:00', weight_kg: 2.35 });

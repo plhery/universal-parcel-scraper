@@ -50,14 +50,14 @@
       "status",
       "history",
       "location",
-      "destination_country"
+      "destination_country",
+      "signatory",
+      "postcodes"
     ],
     "discarded": [
       "provider_code",
       "offset_timestamps",
-      "customer_reference",
-      "postcodes",
-      "signatory"
+      "customer_reference"
     ],
     "unavailable": [
       "eta",

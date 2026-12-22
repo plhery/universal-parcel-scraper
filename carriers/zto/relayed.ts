@@ -2,7 +2,8 @@
  * ZTO's scan sentences as a forwarder's tracker copies them once it has handed a parcel to ZTO: the
  * city in brackets first, then ZTO's sentence, which names the courier with a mobile, the branch's and
  * the complaint line's numbers and the pickup point, and ends on a courtesy. ZTO's own adapter reads
- * its codes instead; this serves the forwarders that relay the text.
+ * its codes instead; this serves the forwarders that relay the text. `shownZtoText` gives the sentence a
+ * reader sees, `relayedZtoText` its bare step, which stages a scan.
  */
 import { clean } from '../../core/transport/text.js';
 
@@ -55,4 +56,40 @@ export function relayedZtoText(raw: string): RelayedZtoText {
   }
   const description = clean(kept.join(''), 300).replace(/[，,。；;：:！!？?\s]+$/u, '');
   return { description, ...(city ? { city: city[1]! } : {}) };
+}
+
+/** A relayed sentence as a reader sees it, with the people and the point it names. */
+export interface ShownZtoText extends RelayedZtoText {
+  /** Who took the parcel: "签收人：公司前台". */
+  readonly signedBy?: string;
+  /** The station or locker that holds the parcel, then its address when the sentence gives another. */
+  readonly pickupPoint?: string;
+}
+
+// The network's own help line, "（如遇问题无需找商家/平台，请致电【客服热线：…】更快解决）" or "，如遇问题请致电【客服热线：95311】",
+// the invitation to follow its account, and the thanks a sentence ends on.
+const HELP_LINE = /[（(][^（）()]*客服热线[^（）()]*[)）]|[，,]?\s*(?:如有|如遇)[^，,。；;【】]{0,20}?致电\s*【[^【】]*客服热线[^【】]*】(?:更快解决)?/gu;
+const FOLLOW = /[，,。；;]?\s*或?关注[“"]?中通快递[”"]?[^，,。！!；;（）()]*公众号[^。！!；;（）()]*(?=[。！!；;（）()]|$)/gu;
+const THANKS = /[，,]?\s*感谢(?:您)?使用[^，,。！!；;]*(?:[，,]\s*期待[^。！!；;]*)?[。！!]?/gu;
+const SIGNED_BY = /签收人\s*[:：](?!\s*(?:已|正常)?签收)\s*([^，,。；;！!【】（）()]{1,40})/u;
+// "快件已在 丰巢 的【<locker>】暂放", "快件已送达【<station>，电话：…】，取件地址：<address>", "您的快件已暂存至<station>，请凭取货码…".
+const HELD_AT = [/已在[^，,。；;【】]{0,20}【([^【】，,]{1,100})[^【】]*】\s*暂放/u, /已(?:送达|存放|暂存)[至在于]?\s*【([^【】，,]{1,100})[^【】]*】(?=.*(?:取件|领取))/u,
+  /已暂存[至在于]\s*([^，,。；;【】]{1,100})/u];
+const HELD_ADDRESS = /取件地址\s*[:：]\s*([^，,。；;【】]{2,120})/u;
+
+/**
+ * A relayed ZTO sentence as ZTO words it, with the courier, the phones, the signatory and the pickup point it
+ * names, without the network's help line and thanks, and with the city its brackets open with apart.
+ */
+export function shownZtoText(raw: string): ShownZtoText {
+  let text = clean(raw, 2000);
+  const city = CITY.exec(text);
+  if (city) text = text.slice(city[0].length);
+  text = text.replace(HELP_LINE, '').replace(FOLLOW, '').replace(THANKS, '');
+  const description = clean(text, 1000).replace(/[，,。；;：:！!？?\s]+$/u, '');
+  const signedBy = SIGNED_BY.exec(text)?.[1]!.trim();
+  const point = HELD_AT.map((pattern) => pattern.exec(text)?.[1]!.trim()).find(Boolean);
+  const address = HELD_ADDRESS.exec(text)?.[1]!.trim();
+  return { description, ...(city ? { city: city[1]! } : {}), ...(signedBy ? { signedBy } : {}),
+    ...(point ? { pickupPoint: address && address !== point ? `${point}\n${address}` : point } : {}) };
 }

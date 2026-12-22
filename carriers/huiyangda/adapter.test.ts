@@ -45,7 +45,7 @@ describe('Huiyangda International Logistics', () => {
       ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map']]);
     expect(result).toMatchObject({ current_stage: 'delivered', current_stage_source: 'carrier_map' });
     for (const [description, stage] of [['Arrive sample town, at the sorting and distribution center', 'in_transit'],
-      ['sample town, package is on the way', 'in_transit'], ['sample town, , Delivered', 'delivered']] as const) {
+      ['sample town, package is on the way', 'in_transit'], ['sample town, , Delivered', 'delivered'], ['sample town, 00000, Delivered', 'delivered']] as const) {
       expect(statusMap.stage(null, normalizeStatusWording(description)), description).toBe(stage);
     }
     for (const entry of statuses.entries) expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);

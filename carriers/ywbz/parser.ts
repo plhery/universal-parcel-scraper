@@ -4,7 +4,7 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
-import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56Text } from '../yypost/rtb56.js';
+import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56SignedBy, rtb56Text } from '../yypost/rtb56.js';
 import { ywbzStage } from './status.js';
 
 export const PROVIDER = 'YWBZ Express';
@@ -42,8 +42,7 @@ function ownWording(row: unknown): unknown {
  * holds an entry per number, with the scans newest first, each a wall clock,
  * an offset when the line states one, a place and English wording. Only the
  * entry whose `server_hawbcode` is the whole number asked is read. The
- * merchant's order reference and the proof of delivery are never read, nor the
- * signatory field, which holds no name.
+ * merchant's order reference and the proof of delivery are never read.
  */
 export function parseYwbz(payload: unknown, raw: string): CarrierResult {
   const number = normalizeYwbzNumber(raw);
@@ -67,6 +66,7 @@ export function parseYwbz(payload: unknown, raw: string): CarrierResult {
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
     ...(country ? { destination_country: country } : {}),
+    ...rtb56SignedBy(item, events, stage),
     ...(partner ? { delivery_carrier: partner } : {}),
     ...(handedTo ? { delivery_tracking_number: handedTo } : {}),
     events: events.slice(0, MAX_EVENTS),

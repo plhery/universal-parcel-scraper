@@ -60,11 +60,11 @@
       "provider_code",
       "delivered_at",
       "pickup_point",
-      "destination_country"
+      "destination_country",
+      "postcodes",
+      "pickup_point_address"
     ],
     "discarded": [
-      "pickup_point_address",
-      "postcodes",
       "progress_rail"
     ],
     "unavailable": [

@@ -25,8 +25,10 @@ under Now Couriers' name, with the group's tracker and parser
   carrier's, such as Post Haste, that carrier becomes the delivery carrier.
 - Scan times are UTC instants, kept as they are. Scan types share New Zealand Couriers' status
   map.
-- Signatures with the signatory's name, delivery photos, the authority-to-leave tag, the
-  barcode, postcodes, branches, drivers and runs are not kept.
+- Whoever signed for a delivery is `signed_by`, and a scan's place ends with its postcode. A delivery
+  scanned on the recipient's authority-to-leave tag (`locationTag` with `locationIdType`) reads
+  `Delivered (Authority to leave)`. The tag's code, the signature, delivery photos, the barcode,
+  branches, drivers and runs are not kept.
 
 ## Limitations
 

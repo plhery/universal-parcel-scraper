@@ -17,8 +17,10 @@ export const POSTA_SLOVENIJE_MAX_BYTES = 512_000;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 const CODE = /^[A-Z0-9]{1,20}$/;
-// The unit type of a post office; a parcel locker is 8.
+// The unit types of a post office and a parcel locker.
 const POST_OFFICE = 99;
+const LOCKER = 8;
+const ENGLISH_REGIONS = new Intl.DisplayNames(['en'], { type: 'region' });
 const HOME = 'SI';
 const ZONE = 'Europe/Ljubljana';
 // An office of exchange's UPU code: its country's two letters, three for its
@@ -52,10 +54,14 @@ interface Scan {
   readonly event: CarrierEvent;
   readonly at: number;
   readonly code: string;
-  readonly postOffice: boolean;
+  /** The scan's words without the reason in brackets. */
+  readonly wording: string;
+  /** The post office or parcel locker the scan names, with its address on the next line. */
+  readonly point: string;
   readonly index: number;
   /** Who signed for a delivery, else who the scan says received it. */
   readonly signer: string;
+  readonly recipient: string;
 }
 
 /** The scan's English heading, its detail line and the next step after a failed delivery, as the tracker lists them. */
@@ -66,6 +72,19 @@ function wordingOf(row: Record<string, unknown>): string {
   return [...new Set(parts)].join('. ');
 }
 
+/** Why a delivery failed, in brackets after the scan's words. The service often gives the reason in Slovenian alone. */
+function reasonOf(row: Record<string, unknown>): string {
+  const reason = clean(row.nondeliveryReasonEN, 300) || clean(row.nondeliveryReasonSI, 300);
+  return reason && ` (${reason.replace(/[.\s]+$/, '')})`;
+}
+
+/** The post office or parcel locker a scan names, for one that waits there. A locker's address starts with its name. */
+function pointOf(row: Record<string, unknown>): string {
+  const address = clean(row.pickupAddress, 300).replace(/\s+,/g, ',');
+  if (row.unitType === LOCKER) return address.replace(/,\s*/, '\n');
+  return row.unitType === POST_OFFICE ? [clean(row.postalName, 120), address].filter(Boolean).join('\n') : '';
+}
+
 /** The country an office of exchange's code names, when a scan's place is one. */
 function exchangeCountry(postalId: unknown): string | null {
   const match = EXCHANGE.exec(clean(postalId, 20).toUpperCase());
@@ -73,15 +92,18 @@ function exchangeCountry(postalId: unknown): string | null {
 }
 
 /**
- * Where a scan happened: the post office's name, without its number, a
- * postcode. A foreign office of exchange comes without a name. In a country
+ * Where a scan happened: the post office's name and its number, a postcode.
+ * An office abroad named only by its postcode is placed in its country. A
+ * foreign office of exchange comes without a name. In a country
  * of several clocks its code stays, for its town's airport to tell which
  * clock it keeps: USJFKA is by New York's JFK.
  */
 function placeOf(row: Record<string, unknown>, country: string | null): string {
   const name = clean(row.postalName, 120);
   const office = clean(row.postalId, 20).toUpperCase();
-  return name || (country && country !== HOME && hasSeveralClocks(country) && exchangeCountry(office) === country ? office : '');
+  if (name) return country === HOME && /^\d{4}$/.test(office) ? `${name}, ${office}` : name;
+  if (country && country !== HOME && /^\d{3,6}$/.test(office)) return `${office}, ${ENGLISH_REGIONS.of(country) ?? country}`;
+  return (country && country !== HOME && hasSeveralClocks(country) && exchangeCountry(office) === country ? office : '');
 }
 
 /**
@@ -130,8 +152,8 @@ function clockOf(labeled: ParsedTime, country: string | null): Pick<CarrierEvent
  * The guest lookup's reply for one number: the parcel and its scans, oldest
  * first, each with a code, wording in Slovenian and English, a clock labelled
  * UTC and the post office it happened at, and on a delivery its signatory
- * and recipient. The scan's note, the sender, pickup codes and addresses are
- * left out.
+ * and recipient. The scan's note, a code of Pošta Slovenije's own, the sender
+ * and pickup codes are left out.
  */
 export function parsePostaSlovenije(payload: unknown, rawNumber: string): CarrierResult {
   const number = normalizePostaSlovenijeNumber(rawNumber);
@@ -153,13 +175,14 @@ export function parsePostaSlovenije(payload: unknown, rawNumber: string): Carrie
     const at = explicitOffsetTime(row.statusDateTime);
     if (!CODE.test(code) || !at) throw new SchemaError(PROVIDER, 'Pošta Slovenije returned a scan without a code or clock');
     const place = placeOf(row, countries[index]!);
-    const event: CarrierEvent = { ...clockOf(at, countries[index]!), description: wordingOf(row) || code, provider_code: code,
+    const wording = wordingOf(row) || code;
+    const event: CarrierEvent = { ...clockOf(at, countries[index]!), description: wording + reasonOf(row), provider_code: code,
       ...(place ? { location: place } : {}) };
     const identity = JSON.stringify(event);
     if (seen.has(identity)) return;
     seen.add(identity);
-    const signer = clean(row.signatory, 120) || clean(row.recipient, 120);
-    scans.push({ event, at: at.timestamp, code, postOffice: row.unitType === POST_OFFICE, index, signer });
+    const recipient = clean(row.recipient, 120);
+    scans.push({ event, at: at.timestamp, code, wording, point: pointOf(row), index, signer: clean(row.signatory, 120) || recipient, recipient });
   });
   // Newest first, by the clock the service labels each scan with, as its
   // tracker orders them; scans at the same clock follow the reply's order, reversed.
@@ -170,7 +193,7 @@ export function parsePostaSlovenije(payload: unknown, rawNumber: string): Carrie
   let returning = false;
   let previous: Stage | undefined;
   for (const scan of [...scans].reverse()) {
-    const description = scan.event.description!;
+    const description = scan.wording;
     if (isPostaSlovenijeNotice(scan.code)) {
       if (previous) Object.assign(scan.event, { stage: previous, stage_source: 'none' });
       continue;
@@ -189,15 +212,16 @@ export function parsePostaSlovenije(payload: unknown, rawNumber: string): Carrie
   const decider = scans.find(scan => !isPostaSlovenijeNotice(scan.code)) ?? scans[0]!;
   const stage = decider.event.stage as Stage | undefined;
 
-  // The post office an item waits at is its pickup point. A delivered item
+  // The post office or locker an item waits at is its pickup point. A delivered item
   // was collected there when it waited there last before the delivery.
   const earlier = scans.slice(1);
   const waiting = stage === 'ready_for_pickup' ? decider
     : stage === 'delivered' && lastMovement(earlier.map(scan => scan.event)) === 'ready_for_pickup'
       ? earlier.find(scan => scan.event.stage === 'ready_for_pickup') : undefined;
-  const point = waiting?.postOffice ? waiting.event.location ?? '' : '';
+  const point = waiting?.point ?? '';
   // Who signed for a delivery to the addressee; a delivery back to the sender is not theirs.
   const signer = stage === 'delivered' ? decider.signer : '';
+  const recipient = stage === 'delivered' ? decider.recipient : '';
 
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -209,6 +233,7 @@ export function parsePostaSlovenije(payload: unknown, rawNumber: string): Carrie
     ...(stage === 'delivered' && decider.event.time ? { delivered_at: decider.event.time } : {}),
     ...(point ? { pickup_point: point } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...(recipient ? { receiver_name: recipient } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

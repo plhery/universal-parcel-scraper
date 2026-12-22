@@ -30,8 +30,8 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const CLOCK = /^\d{2}:\d{2}(?::\d{2})?$/;
 // A run of nine or more digits, with spaces, brackets, dots or hyphens between them, as phone numbers are written.
 const PHONE = /(?<![A-Z\d])\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
-// Who signed for or received the parcel, after a delivery's wording. It stays in the wording, and
-// the scan is staged without it.
+// Who signed for or received the parcel, after a delivery's wording. It stays in the wording, as a
+// phone number does, and the scan is staged without either.
 const SIGNATORY = /\s*[,;:.\-–(]?\s*\b(?:signed|received)\s+by\b[\s\S]*$/i;
 const ARRIVAL = 'arrive destination';
 const MAX_ROWS = 300;
@@ -71,11 +71,11 @@ function text(row: Record<string, unknown>, key: string, maxLength = 200): strin
 }
 
 /**
- * A scan's wording: its status, then its description when that says more,
- * without phone numbers. A description that opens with the status stands alone.
+ * A scan's wording: its status, then its description when that says more.
+ * A description that opens with the status stands alone.
  */
 export function morningGlobalWording(status: string, description: string): string {
-  const tidy = (value: string) => clean(value.replace(PHONE, ''), 200).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
+  const tidy = (value: string) => clean(value, 200).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
   const title = tidy(status);
   const line = tidy(description);
   if (!line || line.toLowerCase() === title.toLowerCase()) return title;
@@ -118,7 +118,7 @@ function projectRow(row: unknown): { key: string; event: CarrierEvent; country: 
   const country = place ? countryCode(place.code) : null;
   const location = place ? place.code : label;
   const clock = scanClock(row, place && country ? place : null);
-  const staged = morningGlobalStage(status || description.replace(SIGNATORY, ''));
+  const staged = morningGlobalStage(status || description.replace(SIGNATORY, '').replace(PHONE, ''));
   const event: CarrierEvent = {
     ...clock,
     ...(location ? { location } : {}),

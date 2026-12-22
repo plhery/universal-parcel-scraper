@@ -9,12 +9,19 @@ describe('ShipGlobal US history', () => {
   it('binds its own waybill and retains all distinct checkpoints, including repeated delivery labels', () => {
     const result = parseShipglobalUs(fixture(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', provider_code: 'Delivered',
-      last_update: null, last_update_local: '2026-07-04T10:20:30' });
+      last_update: null, last_update_local: '2026-07-04T10:20:30', receiver_address: 'NSW Australia' });
     expect(result.events).toHaveLength(4);
     expect(result.events!.map(event => event.stage)).toEqual(['delivered', 'in_transit', 'delivered', 'in_transit']);
     expect(result.events!.every(event => !event.time && !event.location)).toBe(true);
     expect(JSON.stringify(result)).not.toContain('private-proof');
     expect(result).not.toHaveProperty('delivery_carrier'); expect(result).not.toHaveProperty('timezone');
+  });
+
+  it('keeps the recipient a checkpoint names in its words, without its links', () => {
+    const data = fixture();
+    data.data[0]['0'].description = 'Delivered https://example.invalid/private-proof Recipient: Jane Example Phone: 000 000 0000';
+    const result = parseShipglobalUs(data, NUMBER);
+    expect(result.events![0]).toMatchObject({ description: 'Delivered Recipient: Jane Example Phone: 000 000 0000', stage: 'delivered' });
   });
 
   it('reads the shipment data before the pickup, whose summary gives the wording instead of the code', () => {

@@ -11,6 +11,8 @@ const ZONE = 'Europe/London';
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 const PANEL = '#MainContent_psTrackMyParcel_';
+// "Signed for by A N Other on Friday 03rd April 2026 at 18:19", under a delivered shipment's headline.
+const SIGNED = /^Signed for by (.{1,120}?) on (?:[A-Z][a-z]+ )?\d{1,2}(?:st|nd|rd|th) [A-Z][a-z]+ \d{4}\b/;
 const NOT_FOUND = 'We are unable to find a match for the shipment number you have entered.';
 
 /** A fourteen-digit shipment number, or the nine-digit return number that starts with 9. */
@@ -89,7 +91,9 @@ export function parseDhlEcommerceUk(html: string, rawNumber: string): CarrierRes
   // A refused shipment goes back through the depot, and only the headline says
   // it is returning to the sender.
   const stage = /\bhas now been returned to the sender\b/i.test(headline) ? 'returned' : latest.stage;
-  const due = /^Your shipment is due to be delivered (?:to your ServicePoint )?on (.+)$/.exec(clean($(`${PANEL}LO_02_pnlSecondaryDesc`).text(), 200))?.[1];
+  const secondary = clean($(`${PANEL}LO_02_pnlSecondaryDesc`).text(), 200);
+  const due = /^Your shipment is due to be delivered (?:to your ServicePoint )?on (.+)$/.exec(secondary)?.[1];
+  const signer = stage === 'delivered' ? SIGNED.exec(secondary)?.[1] : undefined;
   const planned = due ? day(due) : undefined;
   return {
     status: stage ? statusForStage(stage) : 'unknown',
@@ -99,6 +103,7 @@ export function parseDhlEcommerceUk(html: string, rawNumber: string): CarrierRes
     // The page keeps a planned day after it has passed, and for a returning shipment.
     expected_delivery: planned && stage !== 'delivered' && stage !== 'returned' && (!latest.time || planned >= latest.time.slice(0, 10)) ? planned : null,
     ...(stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
+    ...(signer ? { signed_by: signer } : {}),
     events: events.slice(0, MAX_EVENTS),
   };
 }

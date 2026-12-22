@@ -61,7 +61,9 @@ describe('DPD Poland direct tracking', () => {
     expect(result.events?.[7]).toEqual({ local_time: '2026-03-03T18:47:30', provider_time_text: '2026-03-03 18:47:30',
       description: 'Parcel collected by courier', stage: 'accepted', stage_source: 'carrier_map' });
     expect(result.events?.every(event => event.location === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE_SYNTHETIC|PL99001|9999000000002U/);
+    // The delivery's second line names who took the parcel, and the pickup point is the one the parcel was collected from.
+    expect(result).toMatchObject({ signed_by: 'JANE EXAMPLE', pickup_point: 'Example Shop\nExample Street 1, 00-000 Example Town' });
+    expect(JSON.stringify(result)).not.toMatch(/PL99001|9999000000002U/);
   });
 
   it('binds the reply to the requested package, including a second package of the parcel', () => {
@@ -241,13 +243,14 @@ describe('DPD Poland direct tracking', () => {
   });
 
   it('keeps new wording unstaged and never derives an older delivery or a foreign clock', () => {
-    const unknown = parseDpdPl(history(['2026-07-03', '09:00:00', 'Parcel teleported<br>Recipient: PRIVATE_SYNTHETIC_NAME', 'ZZZ'],
-      ['2026-07-03', '08:00:00', 'Recipient: PRIVATE_SYNTHETIC_NAME', 'ZZZ'], ['2026-07-02', '09:00:00', 'Parcel delivered', 'ZZZ']), NUMBER);
+    const unknown = parseDpdPl(history(['2026-07-03', '09:00:00', 'Parcel teleported<br>Recipient: JANE EXAMPLE', 'ZZZ'],
+      ['2026-07-03', '08:00:00', 'Recipient: JANE EXAMPLE', 'ZZZ'], ['2026-07-02', '09:00:00', 'Parcel delivered', 'ZZZ']), NUMBER);
     expect(unknown).toMatchObject({ status: 'unknown', last_status_text: 'Parcel teleported' });
     expect(unknown.current_stage).toBeUndefined();
     expect(unknown.delivered_at).toBeUndefined();
-    expect(unknown.events?.slice(0, 2).map(event => [event.description, event.stage])).toEqual([['Parcel teleported', undefined], ['Recipient', undefined]]);
-    expect(JSON.stringify(unknown)).not.toContain('PRIVATE_SYNTHETIC');
+    expect(unknown.events?.slice(0, 2).map(event => [event.description, event.stage])).toEqual([['Parcel teleported', undefined], ['Recipient: JANE EXAMPLE', undefined]]);
+    // Only the delivery's line says who took the parcel.
+    expect(unknown.signed_by).toBeUndefined();
     for (const depot of ['', '0176', 'zz1', 'ZZZ/XX99001']) {
       const abroad = parseDpdPl(history(['2026-07-02', '09:00:00', 'Parcel delivered', depot]), NUMBER);
       expect(abroad).toMatchObject({ status: 'delivered', last_update: null, last_update_local: '2026-07-02T09:00:00' });
@@ -429,7 +432,7 @@ describe('DPD Poland in Polish', () => {
   // A parcel's scans worded on each page, newest first, where both are seen.
   const ROWS: [string, string, string, string, string][] = [
     ['2026-07-06', '10:00:00', 'Mail notification', 'Powiadomienie mail', 'XX1'],
-    ['2026-07-06', '09:55:00', 'Parcel delivered<br>Recipient: PRIVATE_SYNTHETIC_NAME', 'Przesyłka doręczona <br>Odbiorca:&nbsp;PRIVATE_SYNTHETIC_NAME', 'ZZ1'],
+    ['2026-07-06', '09:55:00', 'Parcel delivered<br>Recipient: JANE EXAMPLE', 'Przesyłka doręczona <br>Odbiorca:&nbsp;JANE EXAMPLE', 'ZZ1'],
     ['2026-07-06', '08:00:00', 'Parcel dispatched to be delivered', 'Wydanie do doręczenia za granicą', ''],
     ['2026-07-06', '07:00:00', 'Parcel received by DPD depot', 'Przyjęcie przesyłki w oddziale doręczenia za granicą', ''],
     ['2026-07-05', '16:00:00', 'Parcel received by DPD depot', 'Przeładunek w sortowni za granicą', ''],
@@ -457,7 +460,7 @@ describe('DPD Poland in Polish', () => {
     expect(unworded(fromPolish)).toEqual(unworded(fromEnglish));
     expect(fromEnglish).toMatchObject({ status: 'delivered', last_status_text: 'Parcel delivered' });
     expect(fromPolish).toMatchObject({ status: 'delivered', last_status_text: 'Przesyłka doręczona', delivered_at: '2026-07-06T09:55:00+02:00' });
-    expect(JSON.stringify(fromPolish)).not.toContain('PRIVATE_SYNTHETIC');
+    expect(fromPolish.signed_by).toBe('JANE EXAMPLE');
     // Every Polish wording reads as its English twin, whatever scans surround it.
     for (const [wording, twin] of Object.entries(DPD_PL_POLISH)) {
       expect(dpdPlScanStage(wording), wording).toBe(dpdPlScanStage(twin));

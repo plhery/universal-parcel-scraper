@@ -153,7 +153,7 @@ describe('Latvijas Pasts tracking adapter', () => {
     expect(parseLatvijasPasts(attempt, COLLECTED)).toMatchObject({ current_stage: 'failed_attempt' });
   });
 
-  it('stages new codes through the shared wording rules, keeps the rest visible and drops office postcodes', () => {
+  it('stages new codes through the shared wording rules, keeps the rest visible and ends the place with an office’s postcode', () => {
     const returned = edited('abroad', payload => { payload.data!.unshift({ ...payload.data![0]!, event_code: '9999', event: 'Item returned to sender' }); });
     expect(parseLatvijasPasts(returned, ABROAD)).toMatchObject({ status: 'exception', current_stage: 'returned',
       current_stage_source: 'wording:language', last_status_text: 'Item returned to sender' });
@@ -165,7 +165,7 @@ describe('Latvijas Pasts tracking adapter', () => {
     expect(result).toMatchObject({ status: 'unknown', last_status_text: 'Item weighed at counter' });
     expect(result.current_stage).toBeUndefined();
     expect(result.events![0]).toEqual({ time: '2026-02-21T08:00:00+02:00', description: 'Item weighed at counter', provider_code: '9998',
-      location: 'Post office: Example 9' });
+      location: 'Post office: Example 9, LV-9009' });
     // A foreign post's event names a country, never a pickup point.
     const abroad = edited('abroad', payload => {
       payload.data!.splice(1, 0, { ...payload.data![1]!, event_timestamp: '2026-02-20 12:00:00', event_code: '9997', event: 'Item ready for collection' });

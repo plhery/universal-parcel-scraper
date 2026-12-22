@@ -44,9 +44,9 @@ those prefixes and recognition asks it first when the number is looked up from T
 - The planned delivery day is the estimate while the parcel moves and the day is not behind its
   latest scan.
 - The recipient's name and, once delivered, who took the parcel (`Teslim Alan`) are read as the
-  summary shows them, masked. The unmasked copy the page hides, the sender's name, the delivery
-  code, the identity check, invoice and payment details, every free-text note and the SMS tab
-  are never read.
+  summary shows them, masked. The courier's note on a failed delivery follows its reason in
+  brackets. The unmasked copy the page hides, the sender's name, the delivery code, the identity
+  check, invoice and payment details and the SMS tab are never read.
 - Recognition runs the whole lookup.
 
 ## Links

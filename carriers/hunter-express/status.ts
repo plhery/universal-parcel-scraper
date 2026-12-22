@@ -21,9 +21,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   [normalizeStatusWording('Delivered'), 'delivered'],
 ]);
 
-/** The stage Hunter Express's map gives a wording in `normalizeStatusWording` form. */
+/** The stage Hunter Express's map gives a wording in `normalizeStatusWording` form, without a delivery note in brackets. */
 export function hunterExpressMappedStage(wording: string): Stage | undefined {
-  return WORDINGS.get(wording);
+  return WORDINGS.get(wording.replace(/ \(.*\)$/, ''));
 }
 
 // The recipient's requests after a card was left, and the redelivery booked for them: they move nothing.

@@ -12,7 +12,7 @@ import { firstOccurrence } from '../../core/time/index.js';
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import {
-  COLLECTED_AT_POINT, DELIVERED_ABROAD, hermesGermanyMilestone, hermesGermanyRowMilestone, IGNORED_BOOKING_STATUS, IN_PARCELBOX, LINE_HANDOVER, type Milestone,
+  COLLECTED_AT_POINT, DELIVERED_ABROAD, hermesGermanyMilestone, hermesGermanyRowMilestone, IGNORED_BOOKING_STATUS, IN_PARCELBOX, IN_SAFE_PLACE, LINE_HANDOVER, type Milestone,
   NOT_COLLECTED_ABROAD, ON_ITS_WAY, RETURN_HANDOVER, RETURN_LEG, SENT_BACK, TAKEN_FROM_PARCELBOX, TAKEOVER,
 } from './status.js';
 
@@ -100,8 +100,7 @@ const POINT_ADDRESSES: ReadonlySet<unknown> = new Set(['PARCELSHOP', 'PARCELBOX'
 /**
  * The ParcelShop or Hermes Box holding the parcel, or the one it was collected
  * from: its name, street and town, as the tracking page puts them together.
- * Any other address type is the recipient's or a neighbour's and is never
- * touched.
+ * Any other address type is the recipient's or a neighbour's (`addressee`).
  */
 function pickupPointOf(parcel: Record<string, unknown>, latest: { metadata?: Milestone; event: CarrierEvent }): string | null {
   const address = isRecord(parcel.address) ? parcel.address : {};
@@ -114,6 +113,24 @@ function pickupPointOf(parcel: Record<string, unknown>, latest: { metadata?: Mil
   const name = address.addressType === 'PARCELBOX' ? line(address.firstName, address.lastName) : line(address.lastName);
   if (!name) return null;
   return [name, line(address.street, address.houseNumber), line(address.zipCode, address.city)].filter(Boolean).join('\n');
+}
+
+/**
+ * Whom the reply's address block names when it is not a ParcelShop's: the neighbour who took the
+ * parcel, with the address to fetch it from, else the recipient and their address. What the block
+ * names for a parcel left at the agreed safe place is not known to be a person, so it gives the address alone.
+ */
+function addressee(parcel: Record<string, unknown>, latest: { event: CarrierEvent }): Pick<CarrierResult, 'receiver_name' | 'receiver_address' | 'signed_by'> {
+  const address = isRecord(parcel.address) ? parcel.address : {};
+  const type = clean(address.addressType, 40);
+  if (type === 'PARCELSHOP') return {};
+  const name = clean(address.lastName, 120) || clean(address.name, 120);
+  const lines = [clean(address.street, 120), [clean(address.zipCode, 16), clean(address.city, 80)].filter(Boolean).join(' ')].filter(Boolean);
+  if (type === 'NEIGHBOUR') return name && latest.event.stage === 'delivered' ? { signed_by: [name, ...lines].join(', ') } : {};
+  return {
+    ...(name && type !== 'DROPOFF' && latest.event.provider_code !== IN_SAFE_PLACE ? { receiver_name: name } : {}),
+    ...(lines.length ? { receiver_address: lines.join('\n') } : {}),
+  };
 }
 
 // Rows carry no location field, but their wording, in English or German,
@@ -275,6 +292,7 @@ export function parseHermesGermanyResponse(payload: unknown, trackingNumber: str
   // been taken out.
   const view = isRecord(parcel.viewParameters) ? parcel.viewParameters : {};
   const partner = internationalPartner(view);
+  const named = addressee(parcel, latest);
   const boxReady = view.readyForParcelBoxCollection;
   const latestCode = latest.event.provider_code;
   const readsDelivered = !latest.metadata || latest.metadata.stage === 'delivered';
@@ -299,6 +317,7 @@ export function parseHermesGermanyResponse(payload: unknown, trackingNumber: str
       timezone: 'Europe/Berlin',
       ...(sender ? { sender_name: sender } : {}),
       ...(reference ? { canonical_tracking_number: barcode } : {}),
+      ...named,
       ...partner,
       events: events.slice(0, 100).map(({ event }) => event),
     };
@@ -318,6 +337,7 @@ export function parseHermesGermanyResponse(payload: unknown, trackingNumber: str
     ...(deliveredAt && status === 'delivered' ? { delivered_at: deliveredAt } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
     ...(reference ? { canonical_tracking_number: barcode } : {}),
+    ...named,
     ...partner,
     events: events.slice(0, 100).map(({ event }) => event),
   };

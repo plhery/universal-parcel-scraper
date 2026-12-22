@@ -45,6 +45,6 @@ export const isKoreaPostNotice = (description: string): boolean => NOTICES.has(d
 
 const STAGE_BY_WORDING = new Map<string, Stage>([...WORDING].map(([label, status]) => [normalizeStatusWording(label), status.stage]));
 
-/** What the map says about one scan: its exact label, as the adapter reads it. */
-export const statusMap: CarrierStatusMap = { stage: (_code, wording) => STAGE_BY_WORDING.get(wording),
+/** What the map says about one scan: its label, as the adapter reads it, without what the page writes after it in brackets. */
+export const statusMap: CarrierStatusMap = { stage: (_code, wording) => STAGE_BY_WORDING.get(wording) ?? STAGE_BY_WORDING.get(wording.replace(/\s*\(.*$/, '')),
   gaps: [...NOTICES].map((label) => ({ wording: normalizeStatusWording(label), note: NOTICE_NOTE })) };

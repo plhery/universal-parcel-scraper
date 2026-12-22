@@ -53,15 +53,15 @@ describe('Komon Express HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads its scans with their codes, the delivering network’s on their wall clocks and wording without its place or sentence, the signatory and none of the merchant’s details', () => {
+  it('reads its scans with their codes, the delivering network’s on their wall clocks, its status as the wording and its sentence beside it, the signatory and none of the merchant’s details', () => {
     const result = parseKomon(fixture('delivered'), PARCEL);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered, In/At Mailbox', last_update: null, last_update_local: '2026-06-24T10:50:00', expected_delivery: null,
       destination_country: 'US', delivery_tracking_number: 'SAMPLE0000000000000001', signed_by: 'SAMPLE RECIPIENT' });
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.location, event.description, event.provider_code, event.stage])).toEqual([
-      // The postcode in the place is dropped, and the wording no longer repeats either.
-      ['2026-06-24T10:50:00', 'SAMPLE CITY, NY', 'Delivered, In/At Mailbox', 'KM12', 'delivered'],
-      ['2026-06-24T09:14:00', 'SAMPLE CITY, NY', 'Out for Delivery', 'KM08', 'out_for_delivery'],
+      // The wording does not repeat the place.
+      ['2026-06-24T10:50:00', 'SAMPLE CITY, NY, 09999', 'Delivered, In/At Mailbox', 'KM12', 'delivered'],
+      ['2026-06-24T09:14:00', 'SAMPLE CITY, NY, 09999', 'Out for Delivery', 'KM08', 'out_for_delivery'],
       // The tracker's clock is China's, so its offset holds at the destination's airport too.
       ['2026-06-10T14:33:25+08:00', 'JFK', 'Arrival at Customs in', 'KM07', 'customs'],
       ['2026-06-10T09:31:23+08:00', 'JFK', 'Item arrived at destination.', 'KM06', 'in_transit'],
@@ -73,8 +73,10 @@ describe('Komon Express HTTP adapter', () => {
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map' && !('time_zone_basis' in event))).toBe(true);
     expect(result.events!.slice(0, 2).every((event) => !('time' in event))).toBe(true);
+    expect(result.events!.map((event) => event.original_description)).toEqual(['Delivered, In/At Mailbox -> Your item was delivered in or at the mailbox at 10:50 am on June 24, 2026 in SAMPLE CITY, NY 09999.',
+      ...Array(8).fill(undefined)]);
     const json = JSON.stringify(result);
-    for (const excluded of ['SAMPLEORDER0001', '09999', '900001', '800000', '美国', '->']) expect(json).not.toContain(excluded);
+    for (const excluded of ['SAMPLEORDER0001', '900001', '800000', '美国']) expect(json).not.toContain(excluded);
     expect(JSON.stringify(result.events)).not.toContain('SAMPLE RECIPIENT');
   });
 
@@ -113,7 +115,7 @@ describe('Komon Express HTTP adapter', () => {
     expect(events[2]?.description).toBe('离开【示例中心】');
   });
 
-  it('stages an unmapped code by its wording, and drops who took a delivery', () => {
+  it('stages an unmapped code by its wording, and names who took a delivery', () => {
     const scan = (date: string, description: string, code: string) => ({ track_occur_date: date, track_location: 'SAMPLE TOWN',
       track_description: description, track_description_en: description, track_code: code, track_status: '', gmt_offset: '' });
     const worded = parseKomon(changed((item) => {
@@ -122,7 +124,7 @@ describe('Komon Express HTTP adapter', () => {
         scan('2026-07-07 07:00:00', 'Sample Status Note', 'KM98'), scan('2026-07-06 07:00:00', 'Sample Status Note', '')];
     }), PARCEL);
     expect(worded.events!.map((event) => [event.description, event.provider_code, event.stage, event.stage_source])).toEqual([
-      ['Delivered', 'KM99', 'delivered', 'wording:language'], ['Sample Status Note', 'KM98', undefined, undefined],
+      ['Delivered, signed by SAMPLE RECIPIENT', 'KM99', 'delivered', 'wording:language'], ['Sample Status Note', 'KM98', undefined, undefined],
       ['Sample Status Note', undefined, undefined, undefined]]);
     expect(worded).not.toHaveProperty('delivery_tracking_number');
     const unstaged = parseKomon(changed((item) => { item.details = [scan('2026-07-07 07:00:00', 'Sample Status Note', 'KM98')]; }), PARCEL);

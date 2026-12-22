@@ -21,7 +21,7 @@ const UNKNOWN_ITEM = 'Not Valid Tracking Number Format';
 // An inward scan, in the country the item was sent to.
 const INWARD = /\(inb\)\s*$/i;
 // A run of four or more digits, as an office's postcode is written.
-const DIGITS = /(?:^|\s)\d{4,}(?=\s|$)/g;
+const DIGITS = /(?:^|\s)(\d{4,})(?=\s|$)/g;
 // The reason IPS gives for an item not delivered, and what happens next:
 // "Reason : Addressee not availableMeasure : Scheduled for further action/processing today".
 const REASON = /^Reason\s*:\s*(.+?)\s*(?:Measure\s*:\s*(.+))?$/i;
@@ -53,10 +53,16 @@ function wallClock(value: string): string {
   return value;
 }
 
-/** The reason an item was not delivered, and what happens next; any other detail is dropped. */
+/** The reason an item was not delivered, and what happens next. */
 function reasonOf(detail: string): string {
   const match = REASON.exec(detail);
   return match ? [match[1], match[2]].filter(Boolean).map(part => clean(part, 120)).join('; ') : '';
+}
+
+/** Any other detail, such as who took the item, without the long numbers of a phone or a document. */
+function noteOf(detail: string): string {
+  const note = clean(detail.replace(/[\s,;:]*\+?\d{5,}/g, ''), 200).replace(/[\s,;:]+$/, '');
+  return /\p{L}/u.test(note) ? note : '';
 }
 
 interface Scan { event: CarrierEvent; wording: string; country: string | null }
@@ -76,14 +82,20 @@ function scanOf(row: unknown): Scan {
   const local = wallClock(text(row, 'eventDate', 40));
   const countryName = text(row, 'country', 80).replace(/\s*\(the\)$/i, '');
   const country = countryName ? countryCode(countryName) : null;
-  const office = text(row, 'location', 120).replace(DIGITS, ' ').replace(/\s+/g, ' ').trim();
-  // The office, then its country, which a scan abroad can name alone.
-  const location = office.toLowerCase() === countryName.toLowerCase() ? countryName : [office, countryName].filter(Boolean).join(', ');
-  const reason = reasonOf(text(row, 'extraInformation', 300));
-  const description = reason ? `${wording}: ${reason}` : wording;
+  const written = text(row, 'location', 120);
+  const postcode = [...written.matchAll(DIGITS)][0]?.[1] ?? '';
+  const office = written.replace(DIGITS, ' ').replace(/\s+/g, ' ').trim();
+  // The office, its country and its postcode; a postcode alone, as a scan abroad can give, stands for the office.
+  const named = office.toLowerCase() === countryName.toLowerCase() ? '' : office;
+  const location = (named ? [named, countryName, postcode] : [postcode, countryName]).filter(Boolean).join(', ');
+  const detail = text(row, 'extraInformation', 300);
+  const reason = reasonOf(detail);
+  const note = reason ? '' : noteOf(detail);
+  const staging = reason ? `${wording}: ${reason}` : wording;
+  const description = note ? `${wording}: ${note}` : staging;
   const time = country === 'AM' || haypostEdiReceived(wording)
     ? firstOccurrence(DateTime.fromISO(local, { zone: HAYPOST_ZONE })).toISO({ suppressMilliseconds: true })! : null;
-  const staged = haypostStage(description);
+  const staged = haypostStage(staging);
   const event: CarrierEvent = {
     ...(time ? { time } : { local_time: local }),
     ...(location ? { location } : {}),

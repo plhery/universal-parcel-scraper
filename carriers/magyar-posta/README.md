@@ -89,7 +89,10 @@ opening a browser.
 - The app's copies of the origin post's scans carry that post's instants to the minute. They stay:
   an app tracking the origin post too can pair them with its rows.
 - A parcel's details name its service. The post office, PostaPont or locker an item waited at is
-  its pickup point. The line naming who received an item is dropped.
+  its pickup point. The tracker writes who took the item under a delivery's wording, often only
+  "Címzett" (the addressee): that is who signed for it. Under any other scan's wording, the line
+  stands in brackets after it. The app names the addressee, who is the receiver; the sender's name
+  is not read.
 - The tracker's notice for the number is not found. The app answers a number it does not add,
   as an unknown one, with HTTP 502 and "Unsuccessful Action!", which stays indeterminate; it is
   not asked to add that number again for half an hour. A block page or a 401/403 is a challenge,

@@ -27,13 +27,20 @@ it('keeps the scan order the carrier displayed across local clocks', () => {
   expect(result.events?.slice(-3).map(event => event.description)).toEqual(['Delayed on', 'Collected on', 'Booked date']);
 });
 
-it('handles a numeric job and drops signature wording and unitless weight', () => {
+it('handles a numeric job, keeps who signed and drops a unitless weight', () => {
   const withSignature = numeric.replace('18:53 EDT</p>', '18:53 EDT signed by Example Recipient</p>');
   const result = parseTracking(withSignature, '12847572');
-  expect(result).toMatchObject({ status: 'delivered', last_status_text: 'Delivered', last_update_local: '2022-11-04T18:53:00' });
+  expect(result).toMatchObject({ status: 'delivered', last_status_text: 'Delivered (signed by Example Recipient)',
+    signed_by: 'Example Recipient', provider_code: 'Delivered', last_update_local: '2022-11-04T18:53:00' });
   expect(result.events?.find(event => event.description === 'Pickup Package')).toMatchObject({ stage: 'registered' });
   expect(result).not.toHaveProperty('weight_kg');
-  expect(JSON.stringify(result)).not.toContain('Example Recipient');
+});
+
+it('keeps a scan that names who signed and leaves out one that holds a PIN', () => {
+  const worded = (words: string) => parseTracking(numeric.replace('<span class="block">Pickup Package</span>', `<span class="block">${words}</span>`), '12847572');
+  expect(worded('Pickup Package, signed by Example Person').events?.find(event => event.provider_code === 'Pickup Package'))
+    .toMatchObject({ description: 'Pickup Package, signed by Example Person', stage: 'registered' });
+  expect(JSON.stringify(worded('Pickup Package, PIN 1234'))).not.toContain('1234');
 });
 
 it('does not attribute a response to a different shipment and recognizes explicit absence', () => {

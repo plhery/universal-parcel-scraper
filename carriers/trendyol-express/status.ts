@@ -12,4 +12,9 @@ export function trendyolStage(wording: string): ClassifiedWording | null {
   return classified.source === 'none' ? null : classified;
 }
 
-export const statusMap: CarrierStatusMap = { stage: (code, wording) => (code ? CODES.get(code) : undefined) ?? STAGES.get(wording), gaps: [] };
+// The scan's detail in brackets follows its label.
+const NOTE = /\s*\(.+\)$/;
+
+export const statusMap: CarrierStatusMap = {
+  stage: (code, wording) => (code ? CODES.get(code) : undefined) ?? STAGES.get(wording) ?? STAGES.get(wording.replace(NOTE, '')), gaps: [],
+};

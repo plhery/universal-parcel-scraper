@@ -43,6 +43,17 @@ export function cjPacketCurrentStage(summary: CjPacketSummary | undefined, scann
   return summary.stage;
 }
 
+// A clause that sends the reader to someone's support, with whatever follows it.
+const CONTACT = /\s*[,，;；]\s*(?=[^,，;；]*\b(?:contact|support|customer service|hotline)\b)[\s\S]*$/i;
+// A run of nine or more digits, with spaces, brackets, dots or hyphens
+// between them, as phone numbers are written; a date stays.
+const PHONE = /(?<![A-Z\d])(?!\d{4}-\d{2}-\d{2}(?!\d))\+?\d(?:[\s().-]{0,2}\d){8,}(?![A-Z\d])/gi;
+
+/** The words a scan is staged by: its wording without the support contact a courier appends to it, nor phone numbers. */
+export function cjPacketStageWording(wording: string): string {
+  return wording.replace(CONTACT, '').replace(PHONE, '').replace(/\s+([,，;；.。])/g, '$1').replace(/[\s,，;；:\-–]+$/, '');
+}
+
 interface Entry { readonly code?: string; readonly wording: string; readonly stage?: string | null; readonly note?: string }
 const ENTRIES: readonly Entry[] = statuses.entries;
 
@@ -50,7 +61,7 @@ const ENTRIES: readonly Entry[] = statuses.entries;
 // "【Example Point,Example City,Example Province,CN】Shipment loaded, prepare to send to next station.".
 // The map keys the row with an ellipsis for it.
 const STATION = /^【[^【】]{1,120}】\s*/;
-const scanKey = (wording: string): string => normalizeStatusWording(wording).replace(STATION, '【…】');
+const scanKey = (wording: string): string => normalizeStatusWording(cjPacketStageWording(wording)).replace(STATION, '【…】');
 
 /**
  * Scans carry wording only: CJ's own label line, then the lines of the
@@ -75,7 +86,7 @@ export function cjPacketStage(wording: string): ClassifiedWording | null {
   const mapped = cjPacketMappedStage(wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   if (NOTICE_WORDINGS.has(scanKey(wording))) return null;
-  const worded = classifyWording(wording, 'in_transit');
+  const worded = classifyWording(cjPacketStageWording(wording), 'in_transit');
   return worded.source === 'none' ? null : worded;
 }
 

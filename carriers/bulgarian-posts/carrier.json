@@ -52,11 +52,10 @@
       "history",
       "location",
       "event_details",
-      "delivered_at"
-    ],
-    "discarded": [
+      "delivered_at",
       "postcodes"
     ],
+    "discarded": [],
     "unavailable": [
       "eta",
       "weight",
