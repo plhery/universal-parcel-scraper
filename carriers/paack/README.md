@@ -100,9 +100,10 @@ them, so that shape only suggests Paack as well.
   attempt." beside the failure it relays. `driverAssigned` reads "Courier
   assigned", once per run. `inProgress`, "being processed by Paack", is in transit.
 - Paack lists a delivery day moved (`appointmentRescheduled`, `appointmentBroughtForward`,
-  `appointmentScheduled`) as its registration, so it is read by its place. From the first courier
-  run or failed attempt on, the run brought no delivery: it reads "Delivery rescheduled", a failed
-  attempt, as the new attempt does. Before any run it repeats the registration.
+  `appointmentScheduled`, `integrationError`) as its registration, so it is read by its place.
+  From the first courier run or failed attempt on, the run brought no delivery: it reads
+  "Delivery rescheduled", a failed attempt, as the new attempt does. Before any run it repeats
+  the registration.
 - Paack can assign a courier to a parcel it has already delivered, collected at a PaackGo Point
   for instance, while its banner stays on "Delivered" and no run follows. Such a step reads
   "Shipment update" with its code and moves nothing. `SI014`, `SP016`, `SP031` (beside the first
@@ -112,7 +113,11 @@ them, so that shape only suggests Paack as well.
   timeline. It stays on "Out for delivery" after a failed attempt, so a newer failed attempt,
   courier run, drop-off, delivery or return in the history replaces it. Scheduling notes and
   corrections do not. The history keeps its own per-event stages.
-- Event descriptions are our own English wording. Unknown identifiers read "Shipment update" with no stage, so they are no step, and
+- Event descriptions are our own English wording. A failed step adds the reason its label
+  stands for, in the words of the page's translations
+  (`paack.co/shipments/locales/en/tracking.json`): "Delivery issue (Customer absent)". An address
+  that seems wrong and cash on delivery not paid are failed attempts, since the page promises
+  another. `integrationError` is a delivery slot Paack corrected, not a failure. Unknown identifiers read "Shipment update" with no stage, so they are no step, and
   keep the identifier as the provider code so the next one can be mapped.
 - Aggregators relay the page's English labels instead of identifiers, or ParcelsApp's French
   ones for a French lookup. `paackScan` maps those exact labels, accents dropped, and stores

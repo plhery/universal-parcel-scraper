@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
-import { statusGapNote } from '../../core/status/statusMap.js';
+import { normalizeStatusWording, statusGapNote } from '../../core/status/statusMap.js';
 import { NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { carrierScan } from '../../providers/shared/scans.js';
@@ -16,6 +16,7 @@ import {
   parsePaackTrackingResponse,
 } from './adapter.js';
 import { PAACK_EVRI_NUMBER, parsePaackEvriReply } from './evri.js';
+import { sameInstantIdentityPolicy } from './identity.js';
 import { classifyPaackEvent, paackScan, statusKey, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -154,7 +155,10 @@ describe('Paack status vocabulary', () => {
 
   it('files every recorded status under its stage', () => {
     for (const entry of statuses.entries) {
-      if (entry.wording !== undefined) expect(paackScan(entry.wording)?.stage, entry.wording).toBe(entry.stage);
+      if (entry.wording !== undefined) {
+        // An aggregator's label, or the adapter's own wording.
+        expect(paackScan(entry.wording)?.stage ?? statusMap.stage('', normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);
+      }
       else if (entry.stage === null) {
         // A gap: no stage, and the map says why.
         expect(classifyPaackEvent({ id: entry.code }).status, entry.code).toBe('unknown');
@@ -176,7 +180,7 @@ describe('Paack status vocabulary', () => {
     // A failed attempt comes without a label.
     expect(classifyPaackEvent({ id: 'SA014' }))
       .toEqual({ status: 'exception', stage: 'failed_attempt', description: 'Delivery attempt failed' });
-    expect(classifyPaackEvent({ id: 'SA014', label: 'absent' })).toMatchObject({ description: 'Delivery issue' });
+    expect(classifyPaackEvent({ id: 'SA014', label: 'absent' })).toMatchObject({ description: 'Delivery issue (Customer absent)' });
     expect(classifyPaackEvent({ id: 'SA013' }))
       .toEqual({ status: 'exception', stage: 'failed_attempt', description: 'Delivery attempt failed' });
     // A round that ended with no outcome, which the page labels as a logistic issue opened.
@@ -199,6 +203,31 @@ describe('Paack status vocabulary', () => {
     expect(classifyPaackEvent({ id: 'SA016', label: 'driverAssigned' }))
       .toEqual({ status: 'out_for_delivery', stage: 'out_for_delivery', description: 'Courier assigned' });
     expect(classifyPaackEvent({ id: 'SA017', label: 'inProgress' })).toMatchObject({ stage: 'in_transit' });
+  });
+
+  it.each([
+    ['absent', 'failed_attempt', 'Delivery issue (Customer absent)'],
+    ['incorrectAddress', 'failed_attempt', 'Delivery issue (Incorrect address)'],
+    ['codNotAccepted', 'failed_attempt', 'Delivery issue (Missing cash on delivery)'],
+    ['attemptedOther', 'failed_attempt', 'Delivery issue'],
+    ['returnAbsent', 'failed_attempt', 'Delivery issue (Customer absent, return in progress)'],
+    ['returnOther', 'failed_attempt', 'Delivery issue (Return in progress)'],
+    ['pudoFull', 'failed_attempt', 'Delivery issue (PaackGo Point full)'],
+    ['rejected', 'exception', 'Shipment exception (Rejected by customer)'],
+    ['logisticIssueClosed', 'exception', 'Shipment exception (Logistic issue)'],
+    ['inPudoToReturnExpired', 'returned', 'Returning to sender (Expired at PaackGo Point)'],
+  ] as const)('tells why the step %s failed, in the words of the page', (label, stage, description) => {
+    expect(classifyPaackEvent({ id: 'SA001', label })).toEqual({ status: 'exception', stage, description });
+    expect(statusMap.stage('', normalizeStatusWording(description))).toBe(stage);
+    // A row stored without the reason is the same step.
+    const scan = (words: string) => ({ stage, description: words, providerCode: '', location: '' });
+    expect(sameInstantIdentityPolicy.matches?.(scan(description), scan(description.replace(/ \(.*/, '')))).toBe(true);
+    expect(sameInstantIdentityPolicy.matches?.(scan(description), scan('Courier assigned'))).toBe(false);
+  });
+
+  it('reads a delivery slot Paack corrected as a delivery day moved, no exception', () => {
+    expect(classifyPaackEvent({ id: 'SM004', label: 'integrationError' }))
+      .toEqual({ status: 'pending', stage: 'registered', description: 'Shipment registered' });
   });
 
   it.each([
@@ -236,6 +265,8 @@ describe('Paack status vocabulary', () => {
     expect(paackScan('Conducteur assigne')).toEqual(paackScan('Conducteur assigné'));
     expect(paackScan('En cours')).toEqual({ stage: 'in_transit', wording: 'In transit' });
     expect(paackScan('En cours de livraison')).toEqual({ stage: 'out_for_delivery', wording: 'Out for delivery' });
+    expect(paackScan('Customer absent')).toEqual({ stage: 'failed_attempt', wording: 'Delivery issue (Customer absent)' });
+    expect(paackScan('Refusé par le client')).toEqual({ stage: 'exception', wording: 'Shipment exception (Rejected by customer)' });
     expect(paackScan('Livré')).toEqual({ stage: 'delivered', wording: 'Delivered' });
     expect(paackScan('A été reprogrammé')).toEqual({ stage: 'failed_attempt', wording: 'Delivery issue' });
     expect(paackScan('Livraison reprogrammée')).toEqual({ stage: 'registered', wording: 'Shipment registered' });
@@ -274,8 +305,8 @@ describe('Paack response normalization', () => {
       },
       {
         time: '2024-07-27T16:30:00.000Z',
-        description: 'Shipment exception',
-        stage: 'exception',
+        description: 'Delivery issue (Incorrect address)',
+        stage: 'failed_attempt',
       },
     ]);
     const serialized = JSON.stringify(result);
@@ -458,7 +489,7 @@ describe('Paack response normalization', () => {
     ['appointmentBroughtForward', 'pending', 'registered'],
     ['appointmentRescheduled', 'pending', 'registered'],
     ['pudoAssignedHeader', 'in_transit', 'in_transit'],
-    ['integrationError', 'exception', 'exception'],
+    ['integrationError', 'pending', 'registered'],
   ] as const)('maps the official active label %s', (label, status, stage) => {
     const result = parsePaackTrackingResponse(successRoute({
       eventList: [{
@@ -803,7 +834,7 @@ describe('Paack PaackGo Point', () => {
     expect(at('pudoAssigned').pickup_point).toBeUndefined();
     expect(at('collectedByCustomer')).toMatchObject({ status: 'delivered', current_stage: 'delivered', expected_delivery: null });
     expect(at('collectedByCustomer').pickup_point).toBeUndefined();
-    expect(at('inPudoToReturnExpired')).toMatchObject({ current_stage: 'returned', last_status_text: 'Returning to sender' });
+    expect(at('inPudoToReturnExpired')).toMatchObject({ current_stage: 'returned', last_status_text: 'Returning to sender (Expired at PaackGo Point)' });
     expect(at('inPudoToReturnExpired').pickup_point).toBeUndefined();
   });
 });

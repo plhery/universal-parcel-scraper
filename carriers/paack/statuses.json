@@ -100,10 +100,10 @@
     {
       "code": "incorrectaddress",
       "language": "en",
-      "stage": "exception",
-      "confirmedBy": "fixture",
+      "stage": "failed_attempt",
+      "confirmedBy": "bundle",
       "firstSeen": "2026-09-12",
-      "note": "Exercised by the delivered-order fixture's earlier attempt row. Reclassified to exception 2026-09-12."
+      "note": "Page label incorrectAddress: an attempt at an address that seems wrong, and another to come, by its text."
     },
     {
       "code": "sa014",
@@ -228,10 +228,10 @@
     {
       "code": "notaccepted",
       "language": "en",
-      "stage": "exception",
-      "confirmedBy": "prior-art",
+      "stage": "failed_attempt",
+      "confirmedBy": "bundle",
       "firstSeen": "2026-09-12",
-      "note": "Identifier substring inherited from the pre-package adapter; source not recorded. Reclassified to exception 2026-09-12."
+      "note": "Reached through codNotAccepted, cash on delivery not paid at an attempt, and another to come, by the page text."
     },
     {
       "code": "rejected",
@@ -282,12 +282,20 @@
       "note": "Page label lostByPudo, \"Logistic issue\". Reached through lost."
     },
     {
-      "code": "integrationerror",
+      "code": "logisticissueclosed",
       "language": "en",
       "stage": "exception",
-      "confirmedBy": "fixture",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-22",
+      "note": "Page label logisticIssueClosed, \"Logistic issue\": the order can no longer be delivered."
+    },
+    {
+      "code": "integrationerror",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
       "firstSeen": "2026-09-12",
-      "note": "Exercised by the offline active-label table. Reclassified to exception 2026-09-12."
+      "note": "Paack corrected the delivery slot after an error in the order data, by its page text: a delivery day moved, no exception."
     },
     {
       "code": "cancelled",
@@ -625,6 +633,124 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "A history step the page gives no label or status: it keeps the stage of the scan before it."
+    },
+    {
+      "wording": "Customer absent",
+      "language": "en",
+      "stage": "failed_attempt",
+      "template": "recipient_absent",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Paack's label for absent, as aggregators relay it; stored as \"Delivery issue (Customer absent)\"."
+    },
+    {
+      "wording": "Delivery issue (Customer absent)",
+      "language": "en",
+      "stage": "failed_attempt",
+      "template": "recipient_absent",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The adapter's wording for absent."
+    },
+    {
+      "wording": "Client non trouvé",
+      "language": "fr",
+      "stage": "failed_attempt",
+      "template": "recipient_absent",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-22",
+      "note": "Paack's French label for absent."
+    },
+    {
+      "wording": "Incorrect address",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-22",
+      "note": "Paack's label for incorrectAddress.",
+      "template": "wrong_address"
+    },
+    {
+      "wording": "Delivery issue (Incorrect address)",
+      "language": "en",
+      "stage": "failed_attempt",
+      "template": "wrong_address",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-22",
+      "note": "The adapter's wording for incorrectAddress."
+    },
+    {
+      "wording": "Adresse incorrecte",
+      "language": "fr",
+      "stage": "failed_attempt",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-22",
+      "note": "Paack's label for incorrectAddress, in French.",
+      "template": "wrong_address"
+    },
+    {
+      "wording": "Missing cash on delivery",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-22",
+      "note": "Paack's label for codNotAccepted."
+    },
+    {
+      "wording": "Rejected by customer",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-22",
+      "note": "Paack's label for rejected."
+    },
+    {
+      "wording": "Refusé par le client",
+      "language": "fr",
+      "stage": "exception",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-22",
+      "note": "Paack's label for rejected, in French."
+    },
+    {
+      "wording": "Logistic issue",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-22",
+      "note": "Paack's label for logisticIssueClosed: the order can no longer be delivered."
+    },
+    {
+      "wording": "Expired at PaackGo Point",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-22",
+      "note": "Paack's label for inPudoToReturnExpired: not collected in time, on its way back to the retailer."
+    },
+    {
+      "wording": "Failed delivery attempt",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-22",
+      "note": "Paack's label for attemptedOther."
+    },
+    {
+      "wording": "Has been rescheduled",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-22",
+      "note": "Paack's label for logisticIssueOpen and for a PaackGo Point closed, full or refusing the parcel."
+    },
+    {
+      "wording": "At PaackGo Point",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "bundle",
+      "firstSeen": "2026-12-22",
+      "note": "Paack's label for droppedInPudo."
     }
   ]
 }

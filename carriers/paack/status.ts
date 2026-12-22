@@ -20,8 +20,9 @@
  * `logisticIssueOpen`, so those codes are matched whole, and by the code alone
  * when a label the map does not know comes with it. `SI014`, `SP016`, `SP031`, `SP036` and `SP043` come with no
  * label either, and the page shows nothing for them: they are gaps.
- * The provider's own wording is never returned; each mapped entry supplies the
- * English description we display.
+ * Each mapped entry supplies the English description we display. A step whose
+ * label says why it failed adds the reason in brackets, in the words of Paack's
+ * own page (`REASONS`).
  *
  * Aggregators relay the English text of Paack's timeline instead of its
  * identifiers, or its French text for a French lookup. `paackScan` maps those
@@ -73,8 +74,39 @@ const COURIER_ASSIGNED: ClassifiedPaackStatus = { ...OUT_FOR_DELIVERY, descripti
 export const PAACK_COURIER_ASSIGNED = COURIER_ASSIGNED.description;
 const IN_TRANSIT: ClassifiedPaackStatus = { status: 'in_transit', stage: 'in_transit', description: 'In transit' };
 const RESCHEDULED: ClassifiedPaackStatus = { status: 'exception', stage: 'failed_attempt', description: 'Delivery rescheduled' };
-/** The steps that move the delivery day, which Paack lists as its registration. */
-const RESCHEDULES = ['appointmentrescheduled', 'appointmentbroughtforward', 'appointmentscheduled'];
+/**
+ * The steps that move the delivery day, which Paack lists as its registration. `integrationError` is one: "Following
+ * an error in receiving the data for your order, Paack has corrected your delivery slot."
+ */
+const RESCHEDULES = ['appointmentrescheduled', 'appointmentbroughtforward', 'appointmentscheduled', 'integrationerror'];
+/**
+ * Why a step failed, by the label the page keys its words on: the page's short status ("Customer absent"), or what its
+ * text adds. `attemptedOther`, `returnOther` and `logisticIssueOpen` give none.
+ */
+const REASONS = new Map<string, string>([
+  ['absent', 'Customer absent'],
+  ['incorrectaddress', 'Incorrect address'],
+  ['codnotaccepted', 'Missing cash on delivery'],
+  ['rejected', 'Rejected by customer'],
+  ['cancelled', 'Cancelled'],
+  ['logisticissueclosed', 'Logistic issue'],
+  ['returnabsent', 'Customer absent, return in progress'],
+  ['incorrectaddressreturn', 'Incorrect address, return in progress'],
+  ['returncodnotaccepted', 'Missing cash on delivery, return in progress'],
+  ['returnother', 'Return in progress'],
+  ['pudoclosed', 'PaackGo Point closed'],
+  ['pudofull', 'PaackGo Point full'],
+  ['rejectedbypudo', 'Rejected by PaackGo Point'],
+  ['inpudotoreturnexpired', 'Expired at PaackGo Point'],
+  ['inpudotoreturnrejected', 'Rejected by customer'],
+  ['inpudotoreturncodnotaccepted', 'Missing cash on delivery'],
+  ['inpudotoreturndamaged', 'Logistic issue'],
+  ['lostbypudo', 'Logistic issue'],
+]);
+
+function withReason(read: ClassifiedPaackStatus, reason: string | undefined): ClassifiedPaackStatus {
+  return { ...read, ...(reason ? { description: `${read.description} (${reason})` } : {}) };
+}
 
 /** History codes that come without a label, matched whole. */
 const CODES = new Map<string, ClassifiedPaackStatus>([
@@ -97,6 +129,16 @@ const RELAYED = new Map<string, ClassifiedPaackStatus>([
   ['inprogress', IN_TRANSIT],
   // ParcelsApp's words for additionalDeliveryAttemptScheduled.
   ['wescheduledanewdeliveryattempt', NEW_ATTEMPT],
+  // The failures, and the PaackGo Point's steps.
+  ['customerabsent', withReason(DELIVERY_ISSUE, REASONS.get('absent'))],
+  ['incorrectaddress', withReason(DELIVERY_ISSUE, REASONS.get('incorrectaddress'))],
+  ['missingcashondelivery', withReason(DELIVERY_ISSUE, REASONS.get('codnotaccepted'))],
+  ['rejectedbycustomer', withReason(EXCEPTION, REASONS.get('rejected'))],
+  ['logisticissue', withReason(EXCEPTION, REASONS.get('logisticissueclosed'))],
+  ['expiredatpaackgopoint', withReason(RETURNING, REASONS.get('inpudotoreturnexpired'))],
+  ['faileddeliveryattempt', DELIVERY_ISSUE], // attemptedOther
+  ['hasbeenrescheduled', DELIVERY_ISSUE], // logisticIssueOpen
+  ['atpaackgopoint', READY_FOR_PICKUP], // droppedInPudo
   // The French labels ParcelsApp relays for a French lookup, accents dropped.
   ['detailsdelacommanderecus', REGISTERED], // manifested
   ['danslecentrededistributiondepaack', ACCEPTED], // scannedAtOrigin
@@ -106,6 +148,9 @@ const RELAYED = new Map<string, ClassifiedPaackStatus>([
   ['encours', IN_TRANSIT], // inProgress
   // Paack's label for logisticIssueOpen and for a PaackGo Point that was closed, full or refused the parcel.
   ['aetereprogramme', DELIVERY_ISSUE],
+  ['clientnontrouve', withReason(DELIVERY_ISSUE, REASONS.get('absent'))],
+  ['adresseincorrecte', withReason(DELIVERY_ISSUE, REASONS.get('incorrectaddress'))],
+  ['refuseparleclient', withReason(EXCEPTION, REASONS.get('rejected'))],
   // A delivery day rescheduled or brought forward (appointmentRescheduled, appointmentBroughtForward), registrations
   // as the direct lookup reads them before a run: a relayed label has no place in Paack's history (`classifyPaackStep`).
   ['livraisonreprogrammee', REGISTERED],
@@ -127,7 +172,12 @@ export function paackScan(label: string): { stage: Stage; wording: string; partO
   return entry && { stage: entry.stage, wording: entry.description, ...(entry === NEW_ATTEMPT ? { partOf: entry.stage } : {}) };
 }
 
+/** The stage of a step, and its wording with the reason its label gives. */
 export function classifyPaackEvent(value: JsonObject): ClassifiedPaackStatus {
+  return withReason(classify(value), REASONS.get(statusKey(value.label)));
+}
+
+function classify(value: JsonObject): ClassifiedPaackStatus {
   const key = `${statusKey(value.label)} ${statusKey(value.id)}`;
   const code = CODES.get(key.trim());
   if (code) return { ...code };
@@ -151,13 +201,11 @@ export function classifyPaackEvent(value: JsonObject): ClassifiedPaackStatus {
     return { ...DELIVERY_ISSUE };
   }
   if (includesAny(key, [
-    'incorrectaddress',
-    'notaccepted',
     'rejected',
     'damaged',
     'lost',
     'nondeliverable',
-    'integrationerror',
+    'logisticissueclosed',
     'cancelled',
     'canceled',
   ])) return { ...EXCEPTION };
@@ -166,6 +214,9 @@ export function classifyPaackEvent(value: JsonObject): ClassifiedPaackStatus {
     'returnabsent',
     'returnother',
     'absent',
+    // "We tried to deliver your order", "there will be another attempt", as for an absence.
+    'incorrectaddress',
+    'notaccepted',
     'attempted',
     'deliveryfailed',
     'failedattempt',
@@ -186,6 +237,7 @@ export function classifyPaackEvent(value: JsonObject): ClassifiedPaackStatus {
     'appointmentbroughtforward',
     'appointmentrescheduled',
     'appointmentscheduled',
+    'integrationerror',
   ])) return { ...REGISTERED };
   if (includesAny(key, ['scannedatorigin'])) return { ...ACCEPTED };
   if (includesAny(key, [
@@ -208,7 +260,7 @@ export function classifyPaackEvent(value: JsonObject): ClassifiedPaackStatus {
 
 /**
  * A step read by its place in the history. Paack lists a delivery day moved (`appointmentRescheduled`,
- * `appointmentBroughtForward`, `appointmentScheduled`) as its registration: after a delivery run has
+ * `appointmentBroughtForward`, `appointmentScheduled`, `integrationError`) as its registration: after a delivery run has
  * started (`afterRun`), the run brought no delivery and the day moved, so it is a failed attempt, as
  * the new attempt Paack schedules is; before any run it repeats the registration.
  */
@@ -223,13 +275,18 @@ const DESCRIBED = new Map<string, Stage>([
   EXCEPTION, READY_FOR_PICKUP, NEW_ATTEMPT, COURIER_ASSIGNED, IN_TRANSIT, RESCHEDULED,
 ].map(({ description, stage }) => [normalizeStatusWording(description), stage]));
 
+/** The stage of a description the adapter writes, with or without the reason after it. */
+function describedStage(wording: string): Stage | undefined {
+  return DESCRIBED.get(wording.replace(/ \([^()]*\)$/, ''));
+}
+
 /**
  * What the map says about one scan: the description the adapter writes for it, or a label of
  * Paack's an aggregator relays. A parcel Evri International hands over keeps Evri's scans, which
  * Evri's map reads.
  */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => DESCRIBED.get(wording) ?? paackScan(wording)?.stage
+  stage: (code, wording) => describedStage(wording) ?? paackScan(wording)?.stage
     // A history code stored beside "Shipment update" by a release that did not know it.
     ?? (wording === 'shipment update' ? CODES.get(statusKey(code))?.stage : undefined)
     ?? evriStatusMap.stage(code, wording),
