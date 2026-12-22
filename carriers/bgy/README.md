@@ -30,6 +30,7 @@ lines to the US, Canada and Europe. Its site's tracking page answers a form, whi
 
 ## Limitations
 
+- The tracking server, www.bgygyl.com, does not answer, so no parcel can be read.
 - No delivery estimate, weight or sender.
 
 ## Numbers

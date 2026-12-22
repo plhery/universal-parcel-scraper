@@ -35,6 +35,7 @@ site, global-express168.com, a FastAdmin site whose tracking plugin Quick Fort a
 
 ## Limitations
 
+- The tracking host, www.global-express168.com, no longer resolves, so no parcel can be read.
 - No delivery estimate, weight, service name, sender or recipient.
 
 ## Numbers

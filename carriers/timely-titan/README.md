@@ -37,6 +37,7 @@ post delivers them. Tracked through its tracking page.
 
 ## Limitations
 
+- The carrier's domain is parked: every page answers the registrar's placeholder, so no parcel can be read.
 - No instants, scan codes, destination, expected delivery or proof of delivery.
 - Statuses are in Chinese only.
 

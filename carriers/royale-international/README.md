@@ -21,6 +21,11 @@ before a link, a recipient or a phone number. The shipper, reference, signature 
 cells are not read. Only explicit facility scans provide locations; a facility the parcel is
 travelling toward does not.
 
+## Limitations
+
+The tracking page asks every visitor for an AWS WAF picture check (HTTP 405), which the adapter does
+not solve: such an answer is a challenge, and an enabled universal provider takes the lookup over.
+
 ## Testing
 
 Supply `ROYALE_INTERNATIONAL_TRACKING_NUMBER` and `ROYALE_INTERNATIONAL_UNKNOWN_NUMBER` privately:

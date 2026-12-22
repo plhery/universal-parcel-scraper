@@ -20,6 +20,9 @@ collectors and phone numbers are removed, as are the lines asking the recipient 
 
 ## Limitations
 
+The tracking server opens its empty form but leaves a lookup without an answer, so no parcel can be
+read until it does.
+
 Waybills are fourteen digits, a shape other Chinese carriers share, so the carrier is never
 detected and needs explicit selection. A transfer warehouse that relabels a parcel for another
 network ends Wanjia's history.

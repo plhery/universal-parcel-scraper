@@ -30,6 +30,8 @@ moved route.
 
 ## Limitations
 
+The tracking server refuses connections, so no parcel can be read.
+
 No location, weight, piece count or proof of delivery: the rows hold a clock and a wording alone. The tracking
 page takes no number in its address, so there is no tracking link.
 

@@ -32,6 +32,8 @@ takes any waybill of letters and digits, as the tracking page does.
 
 ## Limitations
 
+The API host, api.fastgoexp.com, does not answer, so no parcel can be read.
+
 A waybill the list leaves out is not found; any code but `0000`, or a reply that is not JSON, is a failure. The
 reply's `issign`, `deliverystatus` and each scan's `flag`, which the page does not show, are not read. The
 scans name no place.

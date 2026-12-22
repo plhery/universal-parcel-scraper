@@ -33,6 +33,8 @@ through the data its tracking page loads.
 
 ## Limitations
 
+- The tracking host, pullmancargo.cl, no longer resolves and no other tracker is known, so no parcel can
+  be read.
 - No estimate, weight, service or proof of delivery.
 - The tracker lists milestones: the sorting and dispatch scans the former tracker showed are
   left out. No scan says that a parcel is ready to collect at its agency.

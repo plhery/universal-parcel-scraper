@@ -44,6 +44,8 @@ order's status and dates rather than a scan history.
 
 ## Limitations
 
+- The API answers HTTP 403 to every address tried, Russian ones included: a parcel is read only where
+  it answers.
 - No scan history, places or offsets.
 - A status between the creation and the issue has no date of its own.
 
