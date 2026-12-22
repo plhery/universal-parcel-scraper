@@ -232,6 +232,22 @@ function datedByDay(scans: readonly { time: string; description: string }[]): bo
 }
 
 /**
+ * The return starts DHL dates by the day alone, at midnight, among scans that keep their clock, as a partner abroad
+ * reports a refusal, and the instant each comes at: right after that day's last round or failed attempt, which it ends.
+ */
+function dayReturns<Scan extends { time: string; stage?: string }>(scans: readonly Scan[]): Map<Scan, number> {
+  const starts = new Map<Scan, number>();
+  for (const scan of scans) {
+    const day = scan.stage === 'returned' ? midnightDay(scan.time) : null;
+    if (!day) continue;
+    const rounds = scans.filter(({ time, stage }) => (stage === 'out_for_delivery' || stage === 'failed_attempt')
+      && DateTime.fromMillis(millis(time), { zone: TIMEZONE }).toISODate() === day).map(({ time }) => millis(time));
+    starts.set(scan, rounds.length ? Math.max(...rounds) + 1 : millis(scan.time));
+  }
+  return starts;
+}
+
+/**
  * The country of each scan's clock, newest first: the one its place names. DHL can list a scan
  * abroad again without its place, at the same wall clock, as it did a parcel's arrival at its
  * parcel center of origin in Latvia. A scan without a place takes the foreign country of the
@@ -380,8 +396,10 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   // A pre-advice dated after a scan that moved the parcel is a notice, not movement: it is left
   // out, so the stage cannot move back. One dated first, or with the first move, stays registered.
   const firstMove = Math.min(...scans.filter((scan) => scan.time && movedParcel(scan.description)).map((scan) => millis(scan.time)));
+  const byDayAlone = dayReturns(scans);
+  const instant = (scan: (typeof scans)[number]) => byDayAlone.get(scan) ?? millis(scan.time);
   const kept = scans.filter((scan) => !(scan.time && preAdvice(scan.description) && millis(scan.time) > firstMove))
-    .sort((left, right) => millis(right.time) - millis(left.time)).slice(0, 100);
+    .sort((left, right) => instant(right) - instant(left)).slice(0, 100);
   // The recipient's order for the delivery names the address's country, but DHL logs it in Germany (`RECIPIENT_ORDER`).
   const ordered = kept.map((scan) => RECIPIENT_ORDER.test(scan.description));
   const countries = clockCountries(kept.map((scan, index) => (ordered[index] ? '' : scan.location)), destination(details).destination_country);
@@ -391,7 +409,7 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   const originZone = originPostZone(trackingNumber);
   const arrived = Math.min(...kept.filter((scan) => ARRIVED.test(scan.description)).map((scan) => millis(scan.time)));
   const events: CarrierEvent[] = kept.map(({ time, ...event }, index) => {
-    const day = byDay ? midnightDay(time) : null;
+    const day = byDay || byDayAlone.has(kept[index]!) ? midnightDay(time) : null;
     const origin = originZone && !day && !event.location && ORIGIN_STEP.test(event.description) && millis(time) < arrived
       ? originClock(time, originZone) : null;
     return { ...event, ...(day ? { local_time: day } : origin ?? clock(time, ordered[index] ? null : countries[index], readAt)) };
@@ -467,7 +485,7 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   const relayed = newest?.time_zone && stated && DateTime.fromISO(stated, { setZone: true }).toFormat("yyyy-MM-dd'T'HH:mm:ss") === newest.local_time
     ? newest.time : undefined;
   const local = !relayed && newest?.local_time && (!stated || clock(stated, countries[0], readAt).local_time === newest.local_time
-    || (byDay && midnightDay(stated) === newest.local_time))
+    || midnightDay(stated) === newest.local_time)
     ? newest.local_time : undefined;
   return {
     status: statusForStage(stage), current_stage: stage,

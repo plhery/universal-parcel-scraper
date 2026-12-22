@@ -202,7 +202,8 @@ how a consumer learns that DHL holds one behind a postcode.
   the return start is the delivery to the sender and stays returned, as that delivery does,
   and so do the moves between the return start and that delivery. A parcel left uncollected past its
   storage period ("Lagerfrist überschritten") goes back without a scan that says so, so under that
-  flag its return starts there.
+  flag its return starts there. A partner abroad can report a refusal by its day alone, at midnight, beside scans
+  with clocks: it ends that day's round, so it comes after it and keeps its day alone.
 - `fortschritt` is only the fallback for unmapped wording (`<= 1` means the
   parcel is still announced); the wording explains progress better.
 - Timestamps carry an offset and are kept verbatim, except on scans DHL places

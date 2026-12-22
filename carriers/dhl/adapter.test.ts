@@ -273,6 +273,30 @@ describe('DHL public tracking normalization', () => {
     expect(attempt.events?.slice(0, 2).map((event) => event.stage)).toEqual(['failed_attempt', 'in_transit']);
   });
 
+  it('reads a refusal a partner abroad dates by the day alone after that day\'s round, and the moves after it as the way back', () => {
+    const refused = 'The recipient refused acceptance of the shipment. The shipment is being returned to sender.';
+    const stored = 'Delivery not possible - shipment is being stored.';
+    const scans = [
+      { datum: '2026-08-13T00:00:00+02:00', status: refused },
+      { datum: '2026-08-13T09:04:00+02:00', status: 'The shipment has been loaded onto the delivery vehicle. Delivery is expected to take place today.' },
+      { datum: '2026-08-13T11:04:00+02:00', status: 'The recipient could not be found at the address on the shipment.' },
+      { datum: '2026-08-13T18:20:00+02:00', status: 'The shipment has arrived at the parcel center.' },
+    ];
+    const read = (events: { datum: string; status: string }[]) => {
+      const timeline = shipment().sendungen[0]!.sendungsdetails.sendungsverlauf;
+      return parseDHLTrackingResponse(shipment({ sendungsverlauf: { ...timeline, status: stored,
+        datumAktuellerStatus: events.at(-1)!.datum, events: [...timeline.events, ...events] } }), NUMBER);
+    };
+    const back = read(scans);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: stored, expected_delivery: null });
+    expect(back.events?.slice(0, 4).map((event) => event.stage)).toEqual(['returned', 'returned', 'failed_attempt', 'out_for_delivery']);
+    expect(back.events?.[1]).toMatchObject({ description: refused, local_time: '2026-08-13' });
+    expect(back.events?.[1]).not.toHaveProperty('time');
+    // A round of a later day goes to the recipient again.
+    const again = read([...scans, { datum: '2026-08-14T08:58:00+02:00', status: scans[1]!.status }]);
+    expect(again.events?.slice(0, 3).map((event) => event.stage)).toEqual(['out_for_delivery', 'in_transit', 'returned']);
+  });
+
   it('reads the round after the return start of a shipment DHL flags as sent back as the way back to the sender', () => {
     const read = (ruecksendung: boolean, delivered = false) => {
       const timeline = shipment().sendungen[0]!.sendungsdetails.sendungsverlauf;
