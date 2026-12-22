@@ -34,8 +34,11 @@ and delivers from its own branches across Japan. Tracked through its tracking pa
 - The summary's state is the carrier's current one and decides the stage. The newest milestone
   decides only a state the map does not know. The tracker has no codes; [`status.ts`](status.ts)
   stages the milestones and the states by their wording.
-- The parcel count, the branches' phone numbers and addresses, the delivery day line and the
-  links to the waybill images are not kept. The delivery time comes from the delivery row.
+- The summary's delivery day line (お届け予定日/配達完了日) is the expected delivery until the parcel
+  arrives. A part of the day beside it, as 午前中 for the morning, has no clock and is left out. The
+  delivery time comes from the delivery row.
+- The parcel count, the branches' phone numbers and addresses and the links to the waybill images
+  are not kept.
 - Numbers come round again: an archived lookup and the tracker's answer today for the same
   number can be different parcels.
 - Fukuyama's app tracks through `POST https://corp.fukutsu.co.jp/sp_state/state` with the
@@ -45,7 +48,6 @@ and delivers from its own branches across Japan. Tracked through its tracking pa
 
 ## Limitations
 
-- No delivery estimate.
 - Preflight does not ask Fukuyama about a number, because no detection rule offers it (see
   Numbers). A number filed under Fukuyama is tracked directly.
 

@@ -91,13 +91,23 @@ describe('Fukuyama Transporting tracking page', () => {
   it('reads a ten-digit number’s page, which pads the number, and leaves out the milestones not reached', () => {
     const result = parseFukuyama(page('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: '輸送中です', last_update: null, last_update_local: '2026-03-19', expected_delivery: null });
+      last_status_text: '輸送中です', last_update: null, last_update_local: '2026-03-19', expected_delivery: '2026-03-21' });
     expect(result).not.toHaveProperty('delivered_at');
     // The page prints no weight as 0 kg.
     expect(result).not.toHaveProperty('weight_kg');
     expect(result.events!.map((event) => [event.time ?? event.local_time, event.description])).toEqual([
       ['2026-03-19', '発送'], ['2026-03-19T11:20:00+09:00', '受付']]);
     expect(parseFukuyama(page('in-transit'), `0${IN_TRANSIT}`)).toMatchObject({ current_stage: 'in_transit' });
+  });
+
+  it('keeps the summary’s planned day only while the delivery is ahead', () => {
+    const line = (text: string) => ($: CheerioAPI) => { $('.p-recieve_detail_table_td p.u-bold').last().text(text); };
+    const expected = (text: string) => parseFukuyama(edited('in-transit', line(text)), IN_TRANSIT).expected_delivery;
+    expect(expected('2026/03/22')).toBe('2026-03-22');
+    expect(expected('2026/03/22 14:05 配達完了')).toBeNull();
+    expect(expected('2026/02/30 午前中')).toBeNull();
+    expect(expected('')).toBeNull();
+    expect(parseFukuyama(edited('in-transit', ($) => { $('p.u-red').text('配達完了です'); }), IN_TRANSIT).expected_delivery).toBeNull();
   });
 
   it('takes the summary’s state over the milestones, and the newest milestone’s when the map does not know the state', () => {

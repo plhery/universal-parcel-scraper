@@ -22,6 +22,8 @@ const REFUSED = 'お問い合わせ番号は半角数字で入力してくださ
 const HISTORY_HEADINGS = ['', '年月日', '支店名', '支店電話番号'];
 // A history row's day, with the minute it happened except on the dispatch row.
 const CLOCK = /^(\d{4})\/(\d{2})\/(\d{2})(?: (\d{2}):(\d{2}))?$/;
+// The delivery day the summary plans, "2026/03/21 午前中" (in the morning), whose cell says when the parcel was delivered afterwards.
+const PLANNED = /^(\d{4})\/(\d{2})\/(\d{2})(?!.*配達完了)/;
 const WEIGHT = /^(\d{1,6}(?:\.\d{1,3})?) ?kg$/i;
 const MAX_ROWS = 50;
 
@@ -114,6 +116,12 @@ function weightOf(cell: Selection | undefined): number | null {
   return Number.isFinite(kilograms) && kilograms > 0 ? kilograms : null;
 }
 
+/** The day the summary plans the delivery for; none once its cell gives the delivery itself. */
+function plannedDay(cell: Selection | undefined): string | null {
+  const match = PLANNED.exec(clean(cell?.text(), 80));
+  return match ? calendarDay(Number(match[1]), Number(match[2]), Number(match[3])) : null;
+}
+
 /** The search form the tracker answers a number it refuses with, echoing that number. */
 function refusal($: CheerioAPI, main: Selection, number: string): never {
   const warned = main.find('.c-form_warning_text').toArray().some((line) => clean($(line).text(), 100) === REFUSED);
@@ -129,8 +137,8 @@ function refusal($: CheerioAPI, main: Selection, number: string): never {
  * it names. The page prints the number as eleven digits in groups, padding a
  * ten-digit one with a leading zero, and it must be the number asked. A number
  * it does not know gets "該当データはありません。" in place of the state. The
- * parcel count, the branches' phone numbers and addresses, the delivery
- * estimate and the links to the waybill images are not kept.
+ * parcel count, the branches' phone numbers and addresses and the links to the
+ * waybill images are not kept.
  */
 export function parseFukuyama(html: string, raw: string): CarrierResult {
   const number = normalizeFukuyamaNumber(raw);
@@ -172,7 +180,7 @@ export function parseFukuyama(html: string, raw: string): CarrierResult {
     last_status_text: summary,
     last_update: typeof newest?.time === 'string' ? newest.time : null,
     last_update_local: typeof newest?.local_time === 'string' ? newest.local_time : null,
-    expected_delivery: null,
+    expected_delivery: stage === 'delivered' || stage === 'returned' ? null : plannedDay(fields.get('お届け予定日/配達完了日')),
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(weight ? { weight_kg: weight } : {}),
     timezone: FUKUYAMA_ZONE,
