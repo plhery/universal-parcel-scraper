@@ -27,8 +27,8 @@ the maintainer's approval. A rejected key is a challenge.
 - The search asks for English wording. Every scan carries an event code, and the code alone
   decides the stage: several codes share one wording. Cash-on-delivery payment steps move
   nothing and are intentional gaps in the `statusMap`; unknown codes keep the stage before them.
-- From a return scan on, the parcel travels back to its sender, so a later delivery leaves it
-  returned.
+- From a return scan on, the parcel travels back to its sender: its movements are an exception and a
+  later delivery leaves it returned.
 - The pickup point is given only while the parcel waits there, or once it was collected there:
   its name, address and PPL's note on how to find it. Its country is the parcel's destination; the
   reply's other country is the sender's. The reply's hours and position are not kept.

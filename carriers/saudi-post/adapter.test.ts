@@ -110,6 +110,13 @@ describe('Saudi Post HTTP adapter', () => {
     }), DELIVERED);
     expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null,
       last_status_text: 'Your shipment was returnd to origin Other - None' });
+    // The scans after it are the way back, which ends with the sender.
+    const after = (Status: number, EventDescription: string) => parseSaudiPost(changed('delivered', (shipment) => {
+      const last = shipment.TrackingInfoItemList.at(-1)!;
+      shipment.TrackingInfoItemList.splice(-1, 1, { ...last, Status: 9, EventDescription: 'Shipment in return cycle' }, { ...last, Status, EventDescription });
+    }), DELIVERED);
+    expect(after(2, 'Synthetic movement')).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(after(5, 'Shipment Delivered')).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null });
   });
 
   it('takes the step’s headline when a scan has no description, and leaves a scan nothing stages without a stage', () => {

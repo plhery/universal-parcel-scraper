@@ -106,6 +106,15 @@ describe('Cargus app history', () => {
     expect(() => parseCargus({ awbBarcode: '1000000001', events: {} }, '1000000001')).toThrowError(expect.objectContaining({ kind: 'schema' }));
   });
 
+  it('reads the scans after a return to the consignor as the way back, and its delivery as the sender’s', () => {
+    const payload = json('delivered.json') as { events: { date: string; event: string }[] };
+    payload.events.splice(6, 0, { date: '2026-03-03T07:00:00', event: 'Return to consignor: Consignee request' });
+    const result = parseCargus(payload, '1000000001');
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Delivered' });
+    expect(result).not.toHaveProperty('signed_by');
+    expect(result.events!.slice(0, 4).map((event) => event.stage)).toEqual(['returned', 'exception', 'returned', 'in_transit']);
+  });
+
   it('stages wording the map has not seen by the shared rules, or leaves it unstaged', () => {
     expect(cargusScanStage('Synthetic wording')).toBeUndefined();
     expect(cargusSummaryStage('Synthetic wording')).toBeUndefined();

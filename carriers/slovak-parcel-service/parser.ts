@@ -4,6 +4,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } fro
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -217,9 +218,10 @@ export function parseSpsShipment(payload: unknown, raw: string, rows?: readonly 
       expected_delivery: null, summary_only: true, ...weightKg, ...recipient, events: [] };
   }
   // Cash and notice steps move nothing: the newest milestone stays current.
-  // From a return to the sender on, a later delivery hands the parcel back.
+  // From a return to the sender on, the scans are the way back and a later delivery hands the parcel back.
   const staged = scans.filter(scan => scan.stage);
   const stage: Stage | undefined = staged.some(scan => scan.stage === 'returned') ? 'returned' : staged[0]?.stage;
+  readReturnLeg(scans.map(scan => scan.event), event => event.stage === 'returned');
   const taker = stage === 'delivered' ? staged[0]!.taker : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',

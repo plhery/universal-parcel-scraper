@@ -39,6 +39,7 @@ out of the country. Tracked through the lookup its tracking page makes.
 - The reply's origin and destination are not kept. The destination is often the delivery town,
   and an EMS item delivered abroad showed Saudi Arabia. The customer messages and links under a
   scan and the office coordinates are not kept either.
+- After the return step (9) the scans are the way back, an exception, and a delivery is the sender's.
 - The delivery estimate is a calendar day, dropped once the parcel is delivered or returned.
 - The page accepts several numbers joined with `~` and sends them in one lookup. The adapter
   asks for one.

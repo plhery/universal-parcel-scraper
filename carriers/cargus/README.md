@@ -39,7 +39,7 @@ maintainer's approval. A missing or wrong key gets a bare HTTP 400, which is a c
 - Stages: scans carry no code, so `status.ts` maps the wording. The summary status keeps
   "New" after the first scan, so it stages only a parcel without scans, which is then
   summary-only. Wording the map does not know takes its stage from the shared wording
-  rules.
+  rules. After "Return to consignor" the scans are the way back, and a delivery is the sender's.
 - Who signed for a delivered parcel is read from `confirmedBy`, without the delivery PIN written
   after the name. The sender's cash-on-delivery or return reference and the piece counts are
   not read.

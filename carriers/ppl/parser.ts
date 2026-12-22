@@ -3,6 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
@@ -108,8 +109,9 @@ export function parsePpl(payload: unknown, rawNumber: string): CarrierResult {
   const staged = scans.filter(item => item.stage);
   const newest = staged[0]?.stage;
   // From a return scan on, the parcel travels back and cannot be delivered
-  // again: a later delivery hands it to its sender.
+  // again: its scans are the way back, and a later delivery hands it to its sender.
   const stage: Stage | undefined = newest && staged.some(item => item.stage === 'returned') ? 'returned' : newest;
+  readReturnLeg(events, event => event.stage === 'returned');
   const delivery = stage === 'delivered' ? staged.findIndex(item => item.stage === 'delivered') : -1;
   // A ParcelShop or ParcelBox holds the parcel, or held it until the delivery
   // that followed: the recipient collected it there.

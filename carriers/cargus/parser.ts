@@ -1,7 +1,8 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { languageStageStatus } from '../../core/status/index.js';
+import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -106,11 +107,14 @@ export function parseCargus(payload: unknown, raw: string): CarrierResult {
       ...(stage ? { current_stage: stage.stage, current_stage_source: stage.source } : {}),
       last_status_text: summary, last_update: null, summary_only: true, expected_delivery: null, events: [] };
   }
-  const { stage } = newest;
+  const events = scans.map(({ event }) => event);
+  // The scans after a return to the consignor are the way back, which ends with the sender.
+  readReturnLeg(events, (event) => event.stage === 'returned');
+  const stage = newest.event.stage as Stage | undefined;
   // On a return the sender signs, so only a delivery names who took the parcel.
-  const signer = stage?.stage === 'delivered' ? signerOf(payload.confirmedBy) : '';
-  return { status: stage ? languageStageStatus(stage.stage) : 'unknown',
-    ...(stage ? { current_stage: stage.stage, current_stage_source: stage.source } : {}),
+  const signer = stage === 'delivered' ? signerOf(payload.confirmedBy) : '';
+  return { status: stage ? languageStageStatus(stage) : 'unknown',
+    ...(stage ? { current_stage: stage, current_stage_source: newest.event.stage_source } : {}),
     last_status_text: newest.event.description!, last_update: newest.event.time!,
-    ...(signer ? { signed_by: signer } : {}), expected_delivery: null, events: scans.slice(0, 100).map(({ event }) => event) };
+    ...(signer ? { signed_by: signer } : {}), expected_delivery: null, events: events.slice(0, 100) };
 }

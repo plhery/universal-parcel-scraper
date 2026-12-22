@@ -104,7 +104,8 @@ describe('Slovak Parcel Service HTTP adapter', () => {
     ]);
     const back = fixture('returned');
     rows(back).unshift({ ...rows(back)[0], date: '2026-09-22', time: '10:00:00.000', statusCodeX: 40, status: 'Doručenie' });
-    expect(parseSpsShipment(back, RETURNED)).toMatchObject({ current_stage: 'returned', last_status_text: 'Doručenie' });
+    expect(parseSpsShipment(back, RETURNED)).toMatchObject({ current_stage: 'returned', last_status_text: 'Doručenie',
+      events: expect.arrayContaining([expect.objectContaining({ provider_code: '40', stage: 'returned' })]) });
   });
 
   it('orders scans of one second by their fraction and keeps the carrier’s order for equal clocks', () => {
