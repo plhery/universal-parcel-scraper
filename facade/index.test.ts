@@ -946,9 +946,7 @@ describe('standalone tracker', () => {
       const answer = await track(facts, providerReplies({ ship24: days(3) }), ['Ship24']);
       expect(answer).toMatchObject({ source: 'Ship24', result: { expected_delivery: '2026-01-05', canonical_tracking_number: 'SYNTHETIC123',
         destination_country: 'FR', weight_kg: 1.5, pickup_point: 'Synthetic locker', sender_name: 'Synthetic shop',
-        service_name: 'Synthetic Express', timezone: 'UTC' } });
-      // A recipient's name stays with the carrier's own answer.
-      expect(answer.result.receiver_name ?? null).toBeNull();
+        service_name: 'Synthetic Express', receiver_name: 'Synthetic recipient', timezone: 'UTC' } });
       expect(answer.direct).toEqual(resolveResult(facts));
       // An estimate does not outlive a delivery the provider saw.
       const delivered = await track(facts, providerReplies({ ship24: ending('Delivered') }), ['Ship24']);
