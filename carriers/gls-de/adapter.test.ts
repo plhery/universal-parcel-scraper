@@ -259,14 +259,14 @@ describe('GLS Germany', () => {
   });
 
   it.each([
-    ['another GLS code', JSON.stringify({ lastError: 'E206' })],
-    ['no GLS code', JSON.stringify({ message: 'Not Found' })],
-    ['a page instead of GLS\'s reply', '<html><body>Not Found</body></html>'],
-  ])('keeps a detail 404 with %s inconclusive', async (_case, body) => {
+    ['another GLS code', JSON.stringify({ lastError: 'E206' }), /not-found reply \(E206\)$/],
+    ['no GLS code', JSON.stringify({ message: 'Not Found' }), /not-found reply$/],
+    ['a page instead of GLS\'s reply', '<html><body>Not Found</body></html>', /not-found reply$/],
+  ])('keeps a detail 404 with %s inconclusive, naming the code', async (_case, body, message) => {
     const fetcher = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(Response.json({ tuStatus: [parcel()] }))
       .mockResolvedValueOnce(new Response(body, { status: 404 }));
-    await expect(new GLSGermanyTracker({ fetcher }).fetch(NUMBER, '8001')).rejects.toMatchObject({ kind: 'indeterminate', status: 404 });
+    await expect(new GLSGermanyTracker({ fetcher }).fetch(NUMBER, '8001')).rejects.toMatchObject({ kind: 'indeterminate', status: 404, message: expect.stringMatching(message) });
   });
 
   it('reads the overview\'s 404 for a number GLS does not know as not found', async () => {

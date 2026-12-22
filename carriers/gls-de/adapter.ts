@@ -153,9 +153,12 @@ export class GLSGermanyTracker {
     // inconclusive, since an HTTP error with that status would read as not found; other statuses
     // stay upstream errors.
     if (response.status === 404) {
-      if ((detail ? GLS_DETAIL_NOT_FOUND : GLS_OVERVIEW_NOT_FOUND).includes(glsLastError(bytes))) throw new GLSGermanyTrackingError();
-      if (detail && GLS_POSTCODE_MISMATCH.includes(glsLastError(bytes))) throw glsPostcodeMismatch(CARRIER);
-      throw new IndeterminateError(PROVIDER, 'GLS returned HTTP 404 without its own not-found reply', { status: 404 });
+      const code = glsLastError(bytes);
+      if ((detail ? GLS_DETAIL_NOT_FOUND : GLS_OVERVIEW_NOT_FOUND).includes(code)) throw new GLSGermanyTrackingError();
+      if (detail && GLS_POSTCODE_MISMATCH.includes(code)) throw glsPostcodeMismatch(CARRIER);
+      // GLS's code, when it gives one, says which of its errors this was.
+      const named = /^E\d{3}$/.test(code) ? ` (${code})` : '';
+      throw new IndeterminateError(PROVIDER, `GLS returned HTTP 404 without its own not-found reply${named}`, { status: 404 });
     }
     if (!response.ok) throw new UpstreamHttpError(PROVIDER, response.status);
     return parseJsonBytes(bytes, PROVIDER);
