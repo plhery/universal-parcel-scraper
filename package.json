@@ -99,6 +99,7 @@
   },
   "overrides": {
     "css-what": "^8.1.0",
+    "domutils": "$domutils",
     "parse5": "8.1.1"
   },
   "peerDependencies": {
@@ -128,6 +129,7 @@
     "@types/node": "^26.6.5",
     "@types/luxon": "^3.7.6",
     "ajv": "^8.20.0",
+    "domutils": "file:vendor/domutils",
     "eslint": "^10.13.0",
     "@eslint/js": "^10.0.1",
     "typescript-eslint": "^8.72.0",

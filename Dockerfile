@@ -1,6 +1,7 @@
 FROM node:26.12.1-trixie-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
+COPY vendor ./vendor
 RUN npm ci --ignore-scripts
 COPY . .
 RUN npm run build
@@ -12,6 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends chromium ca-cer
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY package.json package-lock.json ./
+COPY vendor ./vendor
 # The optional transports are devDependencies of the package: without --save-prod, --omit=dev skips them.
 RUN npm ci --ignore-scripts --omit=dev \
     && npm install --ignore-scripts --omit=dev --no-save --save-prod playwright-core@1.63.0 sharp@0.35.5 onnxruntime-web@1.30.0 \
