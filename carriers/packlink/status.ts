@@ -94,6 +94,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['shipper created a label, ups has not received the package yet.', 'registered'], // UPS: the label only.
   ['prerregistrado', 'registered'], // Correos: the label, before the parcel is handed in.
   ['pickup scan', 'accepted'], // UPS collected the parcel.
+  ['ritirata', 'accepted'], // BRT collected the parcel, under Packlink's ready-for-collection code.
   ['en reparto internacional', 'out_for_delivery'], // SEUR: the round abroad, hours before its outcome.
   // Correos Express's delivery partner: a round's outcome, and the parcel back at its depot. Packlink reads neither.
   ['prov/reparto fallido', 'failed_attempt'],
@@ -103,9 +104,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['documentation for personal belongings is required from the receiver. once received, ups will submit for clearance.', 'customs'],
 ]);
 
-// The return to the sender, under Packlink's transit or delivery-incident code: UPS's, and SEUR's order to send the
-// parcel back, cut short on an international one.
-const RETURNING = /^(?:ups is in the process of returning this package to the sender|the package will be returned to the sender)\b|^(?:internacional )?devolver a orige/;
+// The return to the sender, under Packlink's transit or delivery-incident code: UPS's, SEUR's order to send the
+// parcel back, cut short on an international one, and BRT's.
+const RETURNING = /^(?:ups is in the process of returning this package to the sender|the package will be returned to the sender)\b|^(?:internacional )?devolver a orige|^reso mittente$/;
 
 /** Whether a label says the parcel goes back to its sender: the scans after it are the way back. */
 export const startsReturn = (label: string): boolean => RETURNING.test(normalizeStatusWording(label));
