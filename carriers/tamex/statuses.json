@@ -26,6 +26,18 @@
       "confirmedBy": "live"
     },
     {
+      "wording": "فشل بالتوصيل",
+      "language": "ar",
+      "stage": "failed_attempt",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "في المستودع لمحاولة توصيل اخرى",
+      "language": "ar",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
       "wording": "تم تسليم الشحنة للعميل بنجاح",
       "language": "ar",
       "stage": "delivered",

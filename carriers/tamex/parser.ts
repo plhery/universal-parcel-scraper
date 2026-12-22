@@ -6,6 +6,8 @@ import { languageStageStatus } from '../../core/status/index.js';
 import { scanStage } from './status.js';
 
 const provider = 'tamex';
+// "Reasons for the failure :", before the reason itself.
+const REASON = /^اسباب الفشل\s*:\s*/;
 
 export function parseTracking(html: string, number: string, httpStatus: number): CarrierResult {
   if (/cf-chl|_Incapsula_Resource|<title>\s*(?:Just a moment|Access Denied)/i.test(html)) {
@@ -25,14 +27,15 @@ export function parseTracking(html: string, number: string, httpStatus: number):
   let moved = false;
   const events = rows.toArray().map(card => {
     const date = $(card).children('h5.card-title');
-    const wording = $(card).children('p.card-text');
+    // A failed delivery has a second line, its reason.
+    const [wording = '', reason = '', ...more] = $(card).children('p.card-text').toArray().map(line => $(line).text().trim());
     const local_time = date.text().trim();
-    const description = wording.text().trim();
-    if (date.length !== 1 || wording.length !== 1 || !description
+    const description = reason ? `${wording}: ${reason.replace(REASON, '')}` : wording;
+    if (date.length !== 1 || !wording || more.length
         || !/^\d{4}-\d{2}-\d{2}$/.test(local_time) || !DateTime.fromISO(local_time, { zone: 'utc' }).isValid) {
       throw new SchemaError(provider, 'Invalid Tamex history row');
     }
-    const read = scanStage(description);
+    const read = scanStage(wording);
     const stage = read?.stage === 'accepted' && moved ? { ...read, stage: 'in_transit' as const } : read;
     if (stage && stage.stage !== 'registered' && stage.stage !== 'accepted') moved = true;
     return { local_time, description, ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) };

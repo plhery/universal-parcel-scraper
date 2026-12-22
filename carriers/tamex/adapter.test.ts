@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseTracking } from './parser.js';
+import { statusMap } from './status.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 
@@ -13,6 +14,19 @@ describe('Tamex tracking', () => {
     // The second warehouse receipt, after the sorting, is the destination's.
     expect(result.events!.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'in_transit',
       'accepted', 'registered']);
+  });
+
+  it('reads a failed delivery with the reason on its second line, and the parcel kept for another round', () => {
+    const result = parseTracking(fixture('failed-attempt'), '35212641415477', 200);
+    expect(result).toMatchObject({ current_stage: 'delivered', last_update_local: '2026-03-19' });
+    expect(result.events!.slice(0, 5).map(event => [event.local_time, event.stage, event.description])).toEqual([
+      ['2026-03-19', 'delivered', 'تم تسليم الشحنة للعميل بنجاح'],
+      ['2026-03-18', 'out_for_delivery', 'الشحنة مع المندوب للتوصيل'],
+      ['2026-03-18', 'in_transit', 'في المستودع لمحاولة توصيل اخرى'],
+      ['2026-03-17', 'failed_attempt', 'فشل بالتوصيل: Delay التاجيل'],
+      ['2026-03-16', 'out_for_delivery', 'الشحنة مع المندوب للتوصيل'],
+    ]);
+    expect(statusMap.stage(null, 'فشل بالتوصيل: delay التاجيل')).toBe('failed_attempt');
   });
 
   it('rejects a result for another shipment', () => {
