@@ -117,8 +117,10 @@ export function parseTakesend(xml: string, raw: string, readAt = Date.now()): Ca
     deliveryCarrier: partner.delivery_carrier ?? undefined, deliveryTrackingNumber: partner.delivery_tracking_number ?? undefined });
   // The delivering network's scans carry no place, in English, once the parcel is abroad ("Arrived processing center"
   // after the hand-over in Paris): read on Beijing's clock they came seven hours before the same scans with their offset.
-  // They keep the wall clock, for the facade to date by the scan before them.
-  const landed = items.toArray().map((element) => $(element)).filter((item) => abroad(attribute(item, 'place', 200)))
+  // They keep the wall clock, for the facade to date by the scan before them. A record of the shipment's data placed abroad
+  // is not the parcel there.
+  const landed = items.toArray().map((element) => $(element)).filter((item) => abroad(attribute(item, 'place', 200))
+    && takesendStage(attribute(item, 'intro') || attribute(item, 'statusnameus') || attribute(item, 'statusname'))?.stage !== 'registered')
     .map((item) => clock(attribute(item, 'sdate', 32))).sort()[0];
   const rows: CarrierEvent[] = items.toArray().map((element) => {
     const item = $(element);

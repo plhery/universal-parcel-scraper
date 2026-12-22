@@ -101,6 +101,10 @@ describe('Take Send HTTP adapter', () => {
       ['2026-12-09T11:10:36+01:00', 'neighbour'], ['2026-12-09T03:07:27+08:00', 'carrier'], ['2026-12-08T20:20:32+01:00', 'neighbour'],
       ['2026-12-08T18:43:00+01:00', 'place'], ['2026-12-07T12:55:00+08:00', 'place'], ['2026-12-05T18:35:00+08:00', 'carrier'],
     ]);
+    // The partner's record of the shipment's data, placed abroad before the parcel leaves, moves no row in China.
+    const advised = abroad.replace('</track>', row('f', '2026-12-04 10:00:00', 'FR', 'The item is pre-advised.') + row('g', '2026-12-05 09:00:00', '', 'Parcel outbound from transit facility') + '</track>');
+    const early = dateLocalClocks('takesend', parseTakesend(advised, NUMBER)).events!.find((event) => event.description === 'Parcel outbound from transit facility');
+    expect(early!.time).toBe('2026-12-05T09:00:00+08:00');
   });
 
   it('has its rows in the United States dated on the destination’s clock', () => {
