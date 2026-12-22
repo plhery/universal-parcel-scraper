@@ -123,9 +123,18 @@ describe('DHL eCommerce UK parser', () => {
       .toThrow(expect.objectContaining({ kind: 'schema', message: 'DHL eCommerce UK returned a different shipment' }));
     const mixed = fixture('delivered').replace(`Your shipment ${NUMBER} is out for delivery`, 'Your shipment 99990000000001 is out for delivery');
     expect(() => parseDhlEcommerceUk(mixed, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    const reworded = fixture('delivered').replace(`<h3>Your shipment ${NUMBER} `, `<h3>Shipment ${NUMBER} `);
-    expect(() => parseDhlEcommerceUk(reworded, NUMBER))
-      .toThrow(expect.objectContaining({ kind: 'schema', message: 'DHL eCommerce UK returned a headline that does not name the shipment' }));
+    const unnamed = fixture('delivered').replaceAll(`our shipment ${NUMBER} `, 'our shipment ');
+    expect(() => parseDhlEcommerceUk(unnamed, NUMBER))
+      .toThrow(expect.objectContaining({ kind: 'schema', message: 'DHL eCommerce UK named the shipment neither in its headline nor in a scan' }));
+  });
+
+  it('reads a headline that names no shipment, or an empty one, where the scans name it', () => {
+    const row = (clock: string, text: string) => `<tr><td>03rd April 2026</td><td>${clock}</td><td>${text}</td></tr>`;
+    const page = (headline: string, ...rows: string[]) => fixture('in-transit').replace(/<h3>[^<]*<\/h3>/, `<h3>${headline}</h3>`)
+      .replace('<tr><td nowrap="nowrap">03rd April 2026', `${rows.join('')}<tr><td nowrap="nowrap">03rd April 2026`);
+    expect(parseDhlEcommerceUk(page('Your ServicePoint was closed', row('16:34', 'Your ServicePoint was closed')), NUMBER))
+      .toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'Your ServicePoint was closed' });
+    expect(parseDhlEcommerceUk(page('', row('12:12', `Your shipment ${NUMBER} is part delivered`)), NUMBER)).toMatchObject({ current_stage: 'in_transit' });
   });
 
   it('reads a missed delivery the headline apologises for, a ServicePoint day and a dated row with no message', () => {

@@ -56,11 +56,6 @@ export function parseDhlEcommerceUk(html: string, rawNumber: string): CarrierRes
   // Each refusal says which test failed, without the page's words, so a host's log tells them apart.
   if (status.length !== 1) throw new SchemaError(PROVIDER, `DHL eCommerce UK returned ${status.length} status panels`);
   if (namesAnother(headline, number)) throw new SchemaError(PROVIDER, 'DHL eCommerce UK returned a different shipment');
-  // The headline names the shipment, at its start or after an apology ("We're sorry but we
-  // haven't been able to deliver your shipment … as our driver …").
-  if (!headline.toLowerCase().includes(`your shipment ${number} `)) {
-    throw new SchemaError(PROVIDER, 'DHL eCommerce UK returned a headline that does not name the shipment');
-  }
   // The photo panel reuses the journey's layout; only the block under this heading is the history.
   const journey = $('div.parcel-journey').filter((_, node) => clean($(node).find('h4').first().text(), 60) === "Your parcel's journey");
   if (journey.length !== 1) throw new SchemaError(PROVIDER, 'DHL eCommerce UK returned no parcel journey');
@@ -68,6 +63,11 @@ export function parseDhlEcommerceUk(html: string, rawNumber: string): CarrierRes
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'DHL eCommerce UK returned too many scans');
   const header = rows.first().children('td, th').map((_, node) => clean($(node).text(), 20)).get();
   if (header.join('|') !== 'Date|Time|Message') throw new SchemaError(PROVIDER, 'DHL eCommerce UK tracking columns changed');
+  // The headline names the shipment, at its start or after an apology ("We're sorry but we haven't been able to deliver
+  // your shipment … as our driver …"). It can also be a sentence naming none ("Your ServicePoint was closed") or empty,
+  // on a shipment part delivered: a scan then has to name it.
+  const names = (text: string) => text.toLowerCase().includes(`your shipment ${number} `);
+  let named = names(headline);
   const events: (CarrierEvent & { stage?: Stage })[] = [];
   for (const row of rows.slice(1).toArray()) {
     const cells = $(row).children('td');
@@ -77,6 +77,7 @@ export function parseDhlEcommerceUk(html: string, rawNumber: string): CarrierRes
     if (!message) continue;
     const description = sentence(message, number);
     if (!description) throw new SchemaError(PROVIDER, 'DHL eCommerce UK returned an invalid scan');
+    named ||= names(message);
     const date = day(clean(cells.eq(0).text(), 40));
     const clock = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(clean(cells.eq(1).text(), 10));
     // The network runs in one zone, so a row's clock is a British one.
@@ -85,6 +86,7 @@ export function parseDhlEcommerceUk(html: string, rawNumber: string): CarrierRes
     events.push({ description, ...(time ? { time } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) });
   }
   if (!events.length) throw new IndeterminateError(PROVIDER, 'DHL eCommerce UK returned no parcel history');
+  if (!named) throw new SchemaError(PROVIDER, 'DHL eCommerce UK named the shipment neither in its headline nor in a scan');
   // Rows are newest first. A depot scan can follow a delivery scan, and the
   // page then shows the parcel at the depot again, so the newest row decides.
   const latest = events[0]!;
