@@ -149,6 +149,9 @@ function weight(track: Record<string, unknown>): number | undefined {
   return Number.isFinite(value) && value > 0 && value < 1000 ? value : undefined;
 }
 
+/** The tracker's envelope without an answer, which it sends after about four seconds of looking. */
+export class UnfinishedLookupError extends IndeterminateError {}
+
 /**
  * The reply of the tracker's `/order/track` for one waybill. A number it does
  * not know comes back with no scans and no destination, which the page shows
@@ -158,7 +161,7 @@ function weight(track: Record<string, unknown>): number | undefined {
 export function parseTopyou(payload: unknown, raw: string): CarrierResult {
   const number = normalizeTopyouNumber(raw);
   if (!isRecord(payload) || !isRecord(payload.data)) throw new SchemaError(PROVIDER, 'TopYou returned an invalid envelope');
-  if (payload.success !== true || payload.data.success !== 'true') throw new IndeterminateError(PROVIDER, 'TopYou did not complete the lookup');
+  if (payload.success !== true || payload.data.success !== 'true') throw new UnfinishedLookupError(PROVIDER, 'TopYou did not complete the lookup');
   const tracks = payload.data.tracks;
   if (!Array.isArray(tracks) || !tracks.length || !tracks.every(isRecord)) throw new SchemaError(PROVIDER, 'TopYou returned invalid tracks');
   const track = tracks.find((entry) => text(entry, 'trackNumber', 64).toUpperCase() === number);

@@ -27,7 +27,8 @@ it case for case, and reads the entry that echoes it.
 
 When the direct connection fails or returns a browser check, configured TRAWL repeats that
 POST through its HTTP tier. It launches no browser and uses the same identity and scan parser.
-Answered lookups, rate limits and changed schemas are not repeated. HTTP recognition always
+A reply that says the lookup was not completed, which the tracker sends after about four seconds, is
+asked for once more by the `retry` step. Other answers, rate limits and changed schemas are not repeated. HTTP recognition always
 uses the direct connection. A missing API route is a transport failure, not a missing parcel.
 
 TopYou's own scans carry `+08:00`. The delivery carrier's scans it relays, USPS's in the United

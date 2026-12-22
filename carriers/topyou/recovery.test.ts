@@ -39,6 +39,20 @@ describe('TopYou TRAWL HTTP recovery', () => {
     expect(recorder.step.mock.calls[1]![0]).toMatchObject({ fallbackFrom: 'direct', fallbackReason: failure === 'network' ? 'transport' : 'challenge' });
   });
 
+  it('asks once more for a lookup the tracker gave up, and no third time', async () => {
+    const unfinished = { success: true, data: { error: { errorCode: null, errorInfo: null, solution: null }, success: 'false', tracks: null } };
+    const answer = (body: unknown) => new Response(typeof body === 'string' ? body : JSON.stringify(body));
+    const recorder = { step: vi.fn(), lookup: vi.fn() };
+    const answered = vi.fn<typeof fetch>().mockResolvedValueOnce(answer({ ...unfinished, success: false })).mockResolvedValueOnce(answer(delivered));
+    await expect(setup(answered, recorder).track({ number: NUMBER })).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(answered.mock.calls.map(([url]) => String(url))).toEqual([TOPYOU_API, TOPYOU_API]);
+    expect(recorder.step.mock.calls.map(([event]) => [event.step, event.outcome])).toEqual([['direct', 'indeterminate'], ['retry', 'ok']]);
+
+    const silent = vi.fn<typeof fetch>().mockImplementation(async () => answer(unfinished));
+    await expect(setup(silent).track({ number: NUMBER })).rejects.toMatchObject({ kind: 'indeterminate' });
+    expect(silent).toHaveBeenCalledTimes(2);
+  });
+
   it('reads the service’s serialized HTTP response bytes', async () => {
     const fetcher = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('fetch failed'))
       .mockResolvedValueOnce(remote('', { body: { type: 'Buffer', data: [...new TextEncoder().encode(delivered)] } }));

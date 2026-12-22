@@ -6,7 +6,7 @@ import { isNetworkFailure } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { TRAWL_TRANSPORT_ALLOWANCE_MS, trawlBody, type TrawlClient } from '../../core/transport/trawl.js';
-import { normalizeTopyouNumber, parseTopyou, PROVIDER, TOPYOU_MAX_BYTES } from './parser.js';
+import { normalizeTopyouNumber, parseTopyou, PROVIDER, TOPYOU_MAX_BYTES, UnfinishedLookupError } from './parser.js';
 
 /** The lookup TopYou's tracker at track.szty56.com makes for the numbers typed in. */
 export const TOPYOU_API = 'https://track.szty56.com/order/track';
@@ -41,6 +41,9 @@ export class TopyouTracker {
     return runSteps({ carrier: 'topyou', budgetMs: context.budgetMs ?? (this.options.trawl ? 45_000 : 15_000), signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
       { id: 'direct', run: ({ signal, remainingMs }) => read(signal, Math.min(15_000, remainingMs)) },
+      // The tracker gives a slow lookup up, and often answers the same waybill at once when asked again.
+      { id: 'retry', recovers: error => error instanceof UnfinishedLookupError,
+        run: ({ signal, remainingMs }) => read(signal, Math.min(15_000, remainingMs)) },
       { id: 'trawl', enabled: Boolean(this.options.trawl),
         recovers: error => isNetworkFailure(error) || carrierErrorKind(error) === 'challenge',
         run: async ({ signal, remainingMs }) => {
@@ -74,7 +77,7 @@ export const adapter: AdapterFactory = (environment) => {
   const tracker = new TopyouTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent, trawl: environment.trawl });
   const http = new TopyouTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
   return {
-    id: 'topyou', recordsSteps: true, steps: ['direct', 'trawl'],
+    id: 'topyou', recordsSteps: true, steps: ['direct', 'retry', 'trawl'],
     track: (input, context) => tracker.fetch(input.number, context),
     recognize: (number, context) => recognizeFromLookup(() => http.fetch(number, context),
       () => accepted(() => normalizeTopyouNumber(number))),
