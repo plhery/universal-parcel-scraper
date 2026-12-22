@@ -36,7 +36,10 @@ function browser(html = page()) {
   const scrape = vi.fn().mockResolvedValue({ html });
   return { trawl: { scrape } as unknown as TrawlClient, scrape };
 }
-const environment = (trawl: TrawlClient) => ({ recorder: NOOP_RECORDER, trawl, browserExecutablePath: null, env: {} });
+// The firewall's answer outside the UAE, which leaves the lookup to the browser.
+const refused = () => vi.fn<typeof fetch>(async () => new Response('<h1>Oops</h1>', { status: 403 }));
+const environment = (trawl: TrawlClient | null, fetcher: typeof fetch = refused()) =>
+  ({ recorder: NOOP_RECORDER, trawl, fetcher, browserExecutablePath: null, env: {} });
 
 describe('Emirates Post page projection', () => {
   it('keeps whole S10 and domestic identifiers separate from format ownership', () => {
@@ -140,7 +143,7 @@ describe('Emirates Post page projection', () => {
   });
 });
 
-describe('Emirates Post browser adapter', () => {
+describe('Emirates Post adapter', () => {
   it('routes an explicit carrier through the registered adapter with providers disabled', async () => {
     const { trawl } = browser();
     const registry = new AdapterRegistry(REGISTRY, environment(trawl));
@@ -150,15 +153,33 @@ describe('Emirates Post browser adapter', () => {
     expect(response.result.events).toHaveLength(3);
   });
 
-  it('uses the supplied transport and records one bounded browser step', async () => {
-    const { trawl, scrape } = browser(); const fetcher = vi.fn<typeof fetch>();
+  it('reads the page itself where the site lets the visitor in, and leaves a refused or failed request to the browser', async () => {
+    const answer = (body: string) => vi.fn<typeof fetch>(async () => new Response(body, { headers: { 'content-type': 'text/html' } }));
+    const { trawl, scrape } = browser();
+    const found = answer(page());
+    await expect(new EmiratesPostTracker({ trawl, fetcher: found, userAgent: 'SyntheticHost/1.0' }).fetch(NUMBER))
+      .resolves.toMatchObject({ current_stage: 'delivered', events: expect.any(Array) });
+    expect(found).toHaveBeenCalledExactlyOnceWith(emiratesPostUrl(NUMBER), expect.objectContaining({ method: 'GET', redirect: 'manual',
+      headers: { Accept: 'text/html', 'User-Agent': 'SyntheticHost/1.0' } }));
+    await expect(new EmiratesPostTracker({ trawl, fetcher: answer(missing()) }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'not_found' });
+    await expect(new EmiratesPostTracker({ trawl, fetcher: answer(page(document({ ...item(), events: [] }))) }).fetch(NUMBER))
+      .rejects.toMatchObject({ kind: 'indeterminate' });
+    expect(scrape).not.toHaveBeenCalled();
+    for (const fetcher of [refused(), answer('<title>Just a moment...</title>'), vi.fn<typeof fetch>().mockRejectedValue(new TypeError('fetch failed'))]) {
+      await expect(new EmiratesPostTracker({ trawl, fetcher }).fetch(NUMBER)).resolves.toMatchObject({ current_stage: 'delivered' });
+    }
+    expect(scrape).toHaveBeenCalledTimes(3);
+  });
+
+  it('uses the supplied transport and records a refused request and one bounded browser step', async () => {
+    const { trawl, scrape } = browser(); const fetcher = refused();
     const recorder = { step: vi.fn(), lookup: vi.fn() };
     await new EmiratesPostTracker({ trawl, fetcher, recorder }).fetch(NUMBER, { budgetMs: 24_000 });
     const [request, options] = scrape.mock.calls[0]!;
     expect(request).toMatchObject({ url: emiratesPostUrl(NUMBER), skipHttp: true, maxTier: 3, solveEmbeddedCaptchas: false });
     expect(request.maxTimeout).toBeGreaterThan(0); expect(request.maxTimeout).toBeLessThanOrEqual(22_000);
     expect(options).toMatchObject({ fetcher, signal: expect.any(AbortSignal), timeoutMs: request.maxTimeout });
-    expect(recorder.step).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ carrier: 'emirates-post', step: 'trawl', outcome: 'ok' }));
+    expect(recorder.step.mock.calls.map(([step]) => [step.step, step.outcome])).toEqual([['direct', 'challenge'], ['trawl', 'ok']]);
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
@@ -177,10 +198,10 @@ describe('Emirates Post browser adapter', () => {
 
   it('starts no request for cancellation or an exhausted budget and requires the optional service', async () => {
     const { trawl, scrape } = browser(); const stopped = new AbortController(); stopped.abort(new Error('cancelled'));
-    await expect(new EmiratesPostTracker({ trawl }).fetch(NUMBER, { signal: stopped.signal })).rejects.toThrow('cancelled');
-    await expect(new EmiratesPostTracker({ trawl }).fetch(NUMBER, { budgetMs: 1000 })).rejects.toMatchObject({ kind: 'budget' });
+    await expect(new EmiratesPostTracker({ trawl, fetcher: refused() }).fetch(NUMBER, { signal: stopped.signal })).rejects.toThrow('cancelled');
+    await expect(new EmiratesPostTracker({ trawl, fetcher: refused() }).fetch(NUMBER, { budgetMs: 1000 })).rejects.toMatchObject({ kind: 'budget' });
     expect(scrape).not.toHaveBeenCalled();
-    await expect(new EmiratesPostTracker().fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(new EmiratesPostTracker({ fetcher: refused() }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge', status: 403 });
   });
 
   it('preserves challenge, rate-limit and service failure kinds without retaining browser diagnostics', async () => {
@@ -193,7 +214,7 @@ describe('Emirates Post browser adapter', () => {
         status_text: 'Internal Server Error', request_ids: {}, body_read: 'complete', bytes_inspected: 100, body_signals: [],
         body_excerpt: JSON.stringify({ error: 'Max tier reached without success', timings: [last], private: 'PRIVATE_COOKIE' }),
       }));
-      const error = await new EmiratesPostTracker({ trawl }).fetch(NUMBER).catch((error: unknown) => error);
+      const error = await new EmiratesPostTracker({ trawl, fetcher: refused() }).fetch(NUMBER).catch((error: unknown) => error);
       expect(error).toMatchObject({ kind });
       if (kind === 'rate_limited') expect(error).toMatchObject({ retryAfterMs: 60_000 });
       expect(JSON.stringify(error)).not.toContain('PRIVATE_COOKIE');
@@ -203,10 +224,10 @@ describe('Emirates Post browser adapter', () => {
     scrape.mockRejectedValue(new UpstreamNetworkError('TRAWL', new Error('connection closed'), {
       url: 'https://example.invalid/PRIVATE_URL', method: 'POST', headers: {}, timeout_ms: 100,
     }));
-    const error = await new EmiratesPostTracker({ trawl }).fetch(NUMBER).catch((error: unknown) => error);
+    const error = await new EmiratesPostTracker({ trawl, fetcher: refused() }).fetch(NUMBER).catch((error: unknown) => error);
     expect(error).toMatchObject({ kind: 'transport' });
     expect(JSON.stringify(error)).not.toContain('PRIVATE_URL');
     scrape.mockRejectedValue(new UpstreamHttpError('TRAWL', 404));
-    await expect(new EmiratesPostTracker({ trawl }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'transport', status: 404 });
+    await expect(new EmiratesPostTracker({ trawl, fetcher: refused() }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'transport', status: 404 });
   });
 });

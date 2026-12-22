@@ -1,14 +1,17 @@
 import { accepted, recognizeFromBrowserLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
-import { BudgetExceededError, ChallengeError, RateLimitedError, TransportError, UpstreamHttpError, UpstreamNetworkError, type CarrierError } from '../../core/errors/index.js';
+import { BudgetExceededError, carrierErrorKind, ChallengeError, RateLimitedError, TransportError, UpstreamHttpError, UpstreamNetworkError, type CarrierError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
+import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient } from '../../core/transport/trawl.js';
 import { isRecord } from '../../core/types.js';
 import { EMIRATES_POST_MAX_BYTES, emiratesPostUrl, normalizeEmiratesPostNumber, parseEmiratesPost, PROVIDER } from './parser.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 
 const SERVICE_MS = 30_000;
+// The page answers in a second or two where its firewall lets a visitor in.
+const DIRECT_MS = 10_000;
 
 function browserFailure(error: unknown): CarrierError | null {
   if (!(error instanceof UpstreamHttpError) || error.status !== 500) return null;
@@ -26,15 +29,23 @@ function browserFailure(error: unknown): CarrierError | null {
 }
 
 export class EmiratesPostTracker {
-  constructor(private readonly options: { trawl?: TrawlClient | null; fetcher?: typeof fetch; recorder?: StepRecorder } = {}) {}
+  constructor(private readonly options: { trawl?: TrawlClient | null; fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const number = normalizeEmiratesPostNumber(raw);
-    return runSteps({ carrier: 'emirates-post', budgetMs: context.budgetMs ?? SERVICE_MS + TRAWL_TRANSPORT_ALLOWANCE_MS,
-      signal: context.signal, recorder: this.options.recorder ?? NOOP_RECORDER }, [
-      { id: 'trawl', run: async ({ signal, remainingMs }) => {
-        const trawl = this.options.trawl;
-        if (!trawl) throw new ChallengeError(PROVIDER, 'Emirates Post requires the browser tracking service');
+    const budgetMs = context.budgetMs ?? DIRECT_MS + (this.options.trawl ? SERVICE_MS + TRAWL_TRANSPORT_ALLOWANCE_MS : 0);
+    return runSteps({ carrier: 'emirates-post', budgetMs, signal: context.signal, recorder: this.options.recorder ?? NOOP_RECORDER }, [
+      { id: 'direct', run: async ({ signal, remainingMs }) => {
+        // Outside the UAE the firewall answers HTTP 403, a challenge, which leaves the lookup to the browser.
+        const { bytes } = await fetchBounded(emiratesPostUrl(number), { method: 'GET', signal, headers: {
+          Accept: 'text/html', 'User-Agent': userAgentOf(this.options.userAgent),
+        } }, { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(Math.min(DIRECT_MS, remainingMs))), maxBytes: EMIRATES_POST_MAX_BYTES,
+          redirect: 'manual', fetcher: this.options.fetcher });
+        return parseEmiratesPost(decodeText(bytes), number);
+      } },
+      // Only a refused or failed request: an answer without a history would be the same in the browser.
+      { id: 'trawl', enabled: Boolean(this.options.trawl), recovers: error => ['challenge', 'transport'].includes(carrierErrorKind(error) ?? ''), run: async ({ signal, remainingMs }) => {
+        const trawl = this.options.trawl!;
         const timeoutMs = Math.floor(Math.min(SERVICE_MS, remainingMs - 2000));
         if (timeoutMs < 1) throw new BudgetExceededError(PROVIDER, remainingMs);
         try {
@@ -63,8 +74,8 @@ export class EmiratesPostTracker {
 }
 
 export const adapter: AdapterFactory = environment => {
-  const tracker = new EmiratesPostTracker({ trawl: environment.trawl, fetcher: environment.fetcher, recorder: environment.recorder });
-  return { id: 'emirates-post', recordsSteps: true, steps: ['trawl'], track: (input, context) => tracker.fetch(input.number, context),
+  const tracker = new EmiratesPostTracker({ trawl: environment.trawl, fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
+  return { id: 'emirates-post', recordsSteps: true, steps: ['direct', 'trawl'], track: (input, context) => tracker.fetch(input.number, context),
     recognizeWithBrowser: (number, context) => accepted(() => normalizeEmiratesPostNumber(number))
       ? recognizeFromBrowserLookup(() => tracker.fetch(number, context)) : Promise.resolve({ known: false, lastActivityAt: null }) };
 };

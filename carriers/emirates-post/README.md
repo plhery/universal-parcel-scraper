@@ -5,14 +5,18 @@ the official public tracker. An identifier is confirmed only by a matching track
 
 ## How it works
 
-1. `trawl`: opens the single-item `all-services/track-a-package/step-two?q=` page. The browser
-   clears Cloudflare's managed challenge; the page's server-rendered Next.js data carries the
-   history. Both the page query and its one result must name the whole requested identifier.
+1. `direct`: one GET of the single-item page `all-services/track-a-package/step-two?q=`, whose
+   server-rendered Next.js data carries the history. The site answers visitors in the UAE. Anywhere
+   else its firewall answers HTTP 403 with "We are experiencing heavy traffic", a real browser
+   included, so a host abroad needs a UAE exit for `www.emiratespost.ae`. A page is about 25 KB
+   compressed.
+2. `trawl`: the same page in the optional TRAWL browser, when the request is refused or fails. It
+   clears Cloudflare's check when the site shows one, and does not get past the country refusal.
    The reCAPTCHA on the page's search form is left alone: the history does not wait on it.
 
-Requires the optional TRAWL service. Recognition through this path is browser-only and opt-in.
-Verification and rate limits stay distinct from the page's explicit not-found response. Enabled
-universal providers remain available.
+Both the page query and its one result must name the whole requested identifier. Verification and
+rate limits stay distinct from the page's explicit not-found response. Recognition is browser-only
+and opt-in. Enabled universal providers remain available.
 
 ## Numbers
 
@@ -41,6 +45,6 @@ tracking API requires customer credentials.
 
 ## Testing
 
-Set `FLARESOLVERR_URL`, `EMIRATES_POST_TRACKING_NUMBER` and optionally
-`EMIRATES_POST_UNKNOWN_NUMBER`, then run
+Set `EMIRATES_POST_TRACKING_NUMBER` and optionally `EMIRATES_POST_UNKNOWN_NUMBER` and
+`FLARESOLVERR_URL`, then, from a UAE address, run
 `npm run test:carriers:live -- carriers/emirates-post`.
