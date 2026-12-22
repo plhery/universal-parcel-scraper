@@ -24,6 +24,8 @@ parcel. Another forwarder's shipment on the same host gets that failure too.
   goods in or sending them on, the shipment leaving) are staged by their wording; the rows the
   forwarder's staff type are staged by the shared wording rules, and a row they do not read has no
   stage.
+- The reply names the delivery carrier by its code, with that carrier's number. They hand the parcel over
+  when the number is one of the carrier's; one that fits several networks of a brand goes alone.
 - The weekly canary probes the shared trace page, as its site is served over plain HTTP.
 
 ## Limitations
@@ -31,8 +33,6 @@ parcel. Another forwarder's shipment on the same host gets that failure too.
 - No Jiameixing E-commerce Supply Chain parcel has been seen found, and its own wordings have not been seen: the found reply is
   read in the layout another forwarder's page on the shared tracker gives in a public archived reply.
   The live check covers the lookup and the generic failure.
-- The result names no delivery carrier, and the destination is not read: the platform gives the
-  country's Chinese name.
 
 ## Numbers
 

@@ -32,7 +32,10 @@
   "capabilities": [
     "history",
     "location",
-    "canonical_tracking_number"
+    "destination_country",
+    "canonical_tracking_number",
+    "delivery_partner",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://tracking.nextsls.com/trace?app=686f63bc81cc2241b447ab39&numbers={trackingNumber}",
@@ -44,6 +47,7 @@
       "location",
       "canonical_tracking_number",
       "customer_reference",
+      "delivery_partner",
       "delivery_tracking_number",
       "destination_country"
     ],
@@ -51,12 +55,13 @@
       "status",
       "history",
       "location",
-      "canonical_tracking_number"
-    ],
-    "discarded": [
-      "customer_reference",
+      "canonical_tracking_number",
+      "delivery_partner",
       "delivery_tracking_number",
       "destination_country"
+    ],
+    "discarded": [
+      "customer_reference"
     ],
     "unavailable": [
       "eta",

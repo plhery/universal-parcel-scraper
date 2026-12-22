@@ -5391,6 +5391,12 @@
     "reason": "Two ParcelPanel samples show XingYunYi numbers as XYYEX, ten digits and YQ. No rule offers XingYunYi for the shape yet."
   },
   {
+    "carrier": "xinyuanfa",
+    "pattern": "^XYF\\d{5}$",
+    "kind": "collision",
+    "reason": "One public Xinyuanfa number is known, XYF and five digits, and GLS's parcel codes are eight letters and digits that can read the same, so no rule offers Xinyuanfa."
+  },
+  {
     "carrier": "xpress-courier-link",
     "pattern": "^\\d{7}$",
     "kind": "by_design",

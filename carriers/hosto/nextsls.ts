@@ -8,6 +8,8 @@
  * ("抱歉！操作失败，请重新操作。"), which is also its answer when the lookup fails. That failure is
  * inconclusive, never a missing parcel.
  */
+import { brandCarrierIds, carrierIdFromName } from '../../core/catalog/hints.js';
+import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
@@ -15,6 +17,7 @@ import { languageStageStatus, type ClassifiedWording, type Stage } from '../../c
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { clean } from '../../core/transport/text.js';
+import { chineseCountryCode } from '../linhan/countries.js';
 import { NEXTSLS_NUMBER } from './number.js';
 
 export interface NextSlsTenant {
@@ -96,13 +99,29 @@ function row(value: unknown): { description: string; location: string } {
 }
 
 /**
+ * The delivery carrier the reply names by its code and that carrier's number ("UPS" and
+ * "1ZH870646813349738"), when the number is one of the carrier's, or of a network of its brand. A
+ * number that several networks of the brand could have issued goes without a carrier.
+ */
+function deliveryPartner(code: string, value: string, asked: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
+  const number = normalizeTrackingNumber(value);
+  if (!code || number === normalizeTrackingNumber(asked) || !/^(?=.*\d)[A-Z0-9]{8,40}$/.test(number)) return {};
+  const detected = detectCarrierMatch(number);
+  const named = carrierIdFromName(code);
+  const fits = (named ? [named] : brandCarrierIds(code)).filter((id) => (detected.candidates as string[]).includes(id));
+  const [carrier, ...others] = fits.length > 1 ? fits.filter((id) => (detected.preferred as string[]).includes(id)) : fits;
+  if (!fits.length) return {};
+  return { ...(carrier && !others.length ? { delivery_carrier: carrier } : {}), delivery_tracking_number: number };
+}
+
+/**
  * The reply for one number. `data.shipment` names the shipment (`shipment_id`, the client's
  * `client_reference`, `ext_number` and the last-mile carrier's `outer_carrier_tracking_number`),
  * its `status` and its `traces`, newest first, each a wall clock (`time`) and its words and place
  * (`info`). The platform's own rows are staged by their wording, the others by the tenant's. The
  * rows keep their wall clocks, China's for those written there; a row dated at 00:00:00 keeps its
- * day alone. The destination's postcode, the country's Chinese name and the parcel count are never
- * read.
+ * day alone. The destination is its country alone, which the reply names in Chinese; its postcode
+ * and the parcel count are never read.
  */
 export function parseNextSlsReply(body: string, raw: string, tenant: NextSlsTenant): CarrierResult {
   const { provider } = tenant;
@@ -151,6 +170,7 @@ export function parseNextSlsReply(body: string, raw: string, tenant: NextSlsTena
   const lead = leadingScan(events, tenant.statusMap);
   const stage = lead?.stage as Stage | undefined;
   const id = numbers[0]!;
+  const destination = chineseCountryCode(text(shipment.country, 80));
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
@@ -159,6 +179,8 @@ export function parseNextSlsReply(body: string, raw: string, tenant: NextSlsTena
     last_update_local: latest.local_time!,
     expected_delivery: null,
     ...(id && id !== number && NEXTSLS_NUMBER.test(id) ? { canonical_tracking_number: id } : {}),
+    ...(destination ? { destination_country: destination } : {}),
+    ...deliveryPartner(code, delivery, number),
     events,
   };
 }

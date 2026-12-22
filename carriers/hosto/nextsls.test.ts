@@ -40,6 +40,8 @@ describe('NextSLS tracker', () => {
       canonical_tracking_number: 'XT10009908' });
     expect(result.events?.every((event) => event.time === undefined)).toBe(true);
     expect(JSON.stringify(result)).not.toContain('67120');
+    expect(result).toMatchObject({ destination_country: 'FR' });
+    expect(result).not.toHaveProperty('delivery_tracking_number');
     expect(parseNextSlsReply(found, 'XT10009908', tenant).canonical_tracking_number).toBeUndefined();
   });
 
@@ -72,6 +74,26 @@ describe('NextSLS tracker', () => {
       'https://tracking.nextsls.com/rest/trace/tracking/lists?app=642e7f7573f04222943d090e&number=1ZH870646813349738',
       'https://tracking.nextsls.com/trace?app=642e7f7573f04222943d090e',
     ]]);
+  });
+
+  it('hands the parcel to the delivery carrier the reply names, when the number is one of its own', () => {
+    const handed = (code: string, outer: string, country = '法国') => {
+      const body = JSON.parse(traced) as { data: { shipment: Record<string, unknown> } };
+      Object.assign(body.data.shipment, { outer_carrier_code: code, outer_carrier_tracking_number: outer, country });
+      const { delivery_carrier, delivery_tracking_number, destination_country } = parseNextSlsReply(JSON.stringify(body), '2806414450', tenant);
+      return [delivery_carrier, delivery_tracking_number, destination_country];
+    };
+    expect(parseNextSlsReply(traced, '2806414450', tenant)).toMatchObject({ destination_country: 'FR',
+      delivery_carrier: 'ups', delivery_tracking_number: '1ZH870646813349738' });
+    // Asked by the delivery carrier's number, the reply has no second one to give.
+    expect(parseNextSlsReply(traced, '1ZH870646813349738', tenant)).not.toHaveProperty('delivery_tracking_number');
+    expect(handed('DHL', 'DHL 0000000000', '澳大利亚')).toEqual(['dhl-express', '0000000000', 'AU']);
+    // One of DPD's networks, which the digits do not tell: the number goes alone.
+    expect(handed('DPD', 'DPD 05300000000001')).toEqual([undefined, '05300000000001', 'FR']);
+    // A code the catalog does not know, a number the carrier does not issue, and none.
+    expect(handed('SAMPLE', 'SAMPLE 1ZH870646813349738')).toEqual([undefined, undefined, 'FR']);
+    expect(handed('UPS', 'UPS 12345678')).toEqual([undefined, undefined, 'FR']);
+    expect(handed('', '', '未知')).toEqual([undefined, undefined, undefined]);
   });
 
   it('leaves the platform\'s generic failure and an answer about another shipment inconclusive', () => {

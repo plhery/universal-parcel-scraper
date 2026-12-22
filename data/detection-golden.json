@@ -11571,6 +11571,39 @@
     ]
   },
   {
+    "input": "05258931579598",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dpd",
+      "dpd-fr",
+      "mondial-relay",
+      "chronopost",
+      "ciblex",
+      "seur",
+      "brt",
+      "dhl-ecommerce-uk",
+      "dpd-at",
+      "dpd-be",
+      "dpd-de",
+      "dpd-group",
+      "dpd-hu",
+      "dpd-nl",
+      "dpd-pl",
+      "dpd-pt",
+      "dpd-uk",
+      "gls-nl",
+      "jadlog"
+    ],
+    "asked": [
+      "dpd-be",
+      "dpd",
+      "dpd-nl",
+      "dpd-de",
+      "chronopost"
+    ]
+  },
+  {
     "input": "053000437192",
     "carrier": "unknown",
     "confidence": "low",
@@ -19375,6 +19408,40 @@
       "ciblex",
       "seur",
       "brt",
+      "dhl-ecommerce-uk",
+      "dpd-at",
+      "dpd-be",
+      "dpd-de",
+      "dpd-group",
+      "dpd-hu",
+      "dpd-nl",
+      "dpd-pl",
+      "dpd-pt",
+      "dpd-uk",
+      "gls-nl",
+      "jadlog",
+      "xpressbees"
+    ],
+    "preferred": [
+      "dpd-fr"
+    ],
+    "asked": [
+      "dpd-fr",
+      "seur",
+      "brt"
+    ]
+  },
+  {
+    "input": "10974002958764",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dpd-fr",
+      "dpd",
+      "ciblex",
+      "seur",
+      "brt",
+      "delhivery",
       "dhl-ecommerce-uk",
       "dpd-at",
       "dpd-be",
@@ -39355,6 +39422,37 @@
     "confidence": "low",
     "candidates": [
       "seur"
+    ]
+  },
+  {
+    "input": "23755047974709",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dpd",
+      "chronopost",
+      "ciblex",
+      "seur",
+      "brt",
+      "dhl-ecommerce-uk",
+      "dpd-at",
+      "dpd-be",
+      "dpd-de",
+      "dpd-group",
+      "dpd-hu",
+      "dpd-nl",
+      "dpd-pl",
+      "dpd-pt",
+      "dpd-uk",
+      "gls-nl",
+      "jadlog"
+    ],
+    "asked": [
+      "dpd-be",
+      "dpd",
+      "dpd-nl",
+      "dpd-de",
+      "chronopost"
     ]
   },
   {
@@ -106626,6 +106724,14 @@
     ]
   },
   {
+    "input": "ECR6371385723122423",
+    "carrier": "ecourier",
+    "confidence": "high",
+    "candidates": [
+      "ecourier"
+    ]
+  },
+  {
     "input": "ECSA9999990",
     "carrier": "unknown",
     "confidence": "low",
@@ -141090,6 +141196,22 @@
     "confidence": "high",
     "candidates": [
       "chronopost"
+    ]
+  },
+  {
+    "input": "XYF86513",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "gls-de",
+      "gls-ch",
+      "gls-fr",
+      "gls-nl"
+    ],
+    "asked": [
+      "gls-fr",
+      "gls-de",
+      "gls-ch"
     ]
   },
   {

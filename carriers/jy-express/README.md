@@ -24,6 +24,8 @@ as a lookup that fails, so that answer is inconclusive, never a missing parcel.
   goods in or sending them on, the shipment leaving) are staged by their wording; the rows the
   forwarder's staff type are staged by the shared wording rules, and a row they do not read has no
   stage.
+- The reply names the delivery carrier by its code, with that carrier's number. They hand the parcel over
+  when the number is one of the carrier's; one that fits several networks of a brand goes alone.
 - The weekly canary probes the tracker page.
 - The tracking page on jy-express.cn says its tracking interface is not set up.
 
@@ -32,8 +34,6 @@ as a lookup that fails, so that answer is inconclusive, never a missing parcel.
 - No JY Express parcel has been seen found, and its own wordings have not been seen: the found reply is
   read in the layout another tenant of the platform gives in a public archived reply. The live check
   covers the lookup and the generic failure.
-- The result names no delivery carrier, and the destination is not read: the platform gives the
-  country's Chinese name.
 
 ## Numbers
 

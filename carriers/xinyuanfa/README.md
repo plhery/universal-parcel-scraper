@@ -24,20 +24,19 @@ parcel. Another forwarder's shipment on the same host gets that failure too.
   goods in or sending them on, the shipment leaving) are staged by their wording; the rows the
   forwarder's staff type are staged by the shared wording rules, and a row they do not read has no
   stage.
+- The reply names the delivery carrier by its code, with that carrier's number. They hand the parcel over
+  when the number is one of the carrier's; one that fits several networks of a brand goes alone.
 - The weekly canary probes its site.
 
 ## Limitations
 
-- No Xinyuanfa International Logistics parcel has been seen found, and its own wordings have not been seen: the
-  found reply is read in the layout another forwarder's page on the platform gives in a public archived reply. The
-  live check covers the lookup and the generic failure.
-- The result names no delivery carrier, and the destination is not read: the platform gives the
-  country's Chinese name.
+- Its known shipment holds the platform's own rows and scans copied from DHL Express. Rows its staff type have not
+  been seen.
 
 ## Numbers
 
-Its tracking page offers demonstration numbers of three letters and five digits, but no page shows them to be real
-waybills, so there is no rule: detection never offers the carrier, and parcels reach it by an explicit carrier or a
+The example in its tracking page's search field, XYF and five digits, is a real shipment. GLS's parcel codes can read
+the same, so there is no rule: detection never offers the carrier, and parcels reach it by an explicit carrier or a
 universal provider's carrier name.
 
 ## Links

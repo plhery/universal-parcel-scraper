@@ -12,8 +12,8 @@ export const ORIGIN = 'https://tracking.nextsls.com';
 export const APP = '65112be873f0423ff313ef1f';
 
 /**
- * No Xinyuanfa International Logistics row has been seen, so the carrier has no wordings of its own: a row is staged by the
- * shared wording rules, and one they do not read has no stage.
+ * No row Xinyuanfa's staff typed has been seen, so the carrier has no wordings of its own: a row is staged by the shared
+ * wording rules, and one they do not read has no stage.
  */
 const statusMap: CarrierStatusMap = { stage: () => undefined, gaps: [] };
 function stage(description: string): ClassifiedWording | null {

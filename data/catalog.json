@@ -65499,7 +65499,8 @@
     "timezone": "Australia/Sydney",
     "tracking": {
       "mode": "automatic",
-      "adapter": "homexpress"
+      "adapter": "homexpress",
+      "localClocks": true
     },
     "canaryUrl": "https://www.homexpress.com.au/",
     "trackingSearchUrl": "https://www.homexpress.com.au/",

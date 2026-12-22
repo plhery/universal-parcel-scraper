@@ -28,7 +28,10 @@
   "capabilities": [
     "history",
     "location",
-    "canonical_tracking_number"
+    "destination_country",
+    "canonical_tracking_number",
+    "delivery_partner",
+    "delivery_tracking_number"
   ],
   "portal": {
     "searchUrl": "https://ytytwl.nextsls.com/tracking/app#/tracking",
@@ -39,6 +42,7 @@
       "location",
       "canonical_tracking_number",
       "customer_reference",
+      "delivery_partner",
       "delivery_tracking_number",
       "destination_country"
     ],
@@ -46,12 +50,13 @@
       "status",
       "history",
       "location",
-      "canonical_tracking_number"
-    ],
-    "discarded": [
-      "customer_reference",
+      "canonical_tracking_number",
+      "delivery_partner",
       "delivery_tracking_number",
       "destination_country"
+    ],
+    "discarded": [
+      "customer_reference"
     ],
     "unavailable": [
       "eta",

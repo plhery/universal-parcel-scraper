@@ -1,0 +1,87 @@
+{
+  "status": 1,
+  "info": "",
+  "action": "",
+  "show_time": 1,
+  "data": {
+    "shipment": {
+      "shipment_id": "XYF86513",
+      "client_reference": "",
+      "ext_number": "",
+      "outer_carrier_code": "DHL",
+      "outer_carrier_tracking_number": "DHL 7006362171",
+      "status": "delivered",
+      "country": "澳大利亚",
+      "postcode": "1111",
+      "traces": [
+        {
+          "time": "2026-10-27 12:49:00",
+          "info": "Delivered[Nowra-AU] , Nowra-AU"
+        },
+        {
+          "time": "2026-10-27 07:29:00",
+          "info": "Forwarded to a third party agent[Homebush-AU] , Homebush-AU"
+        },
+        {
+          "time": "2026-10-24 19:46:12",
+          "info": "Forwarded to a third party agent[Mascot-AU] , Mascot-AU"
+        },
+        {
+          "time": "2026-10-24 19:32:27",
+          "info": "Clearance processing complete at SYDNEY-AUSTRALIA[Sydney-AU] , Sydney-AU"
+        },
+        {
+          "time": "2026-10-24 18:43:31",
+          "info": "Arrived at DHL Sort Facility  SYDNEY-AUSTRALIA[Sydney-AU] , Sydney-AU"
+        },
+        {
+          "time": "2026-10-24 04:26:07",
+          "info": "Customs clearance status updated. Note - The Customs clearance process may start while the shipment is in transit to the destination.[Sydney-AU] , Sydney-AU"
+        },
+        {
+          "time": "2026-10-24 01:22:05",
+          "info": "Customs clearance status updated. Note - The Customs clearance process may start while the shipment is in transit to the destination.[Sydney-AU] , Sydney-AU"
+        },
+        {
+          "time": "2026-10-23 22:53:58",
+          "info": "Shipment has departed from a DHL facility HONG KONG-HONG KONG SAR, CHINA[Hong Kong-HK] , Hong Kong-HK"
+        },
+        {
+          "time": "2026-10-23 22:06:47",
+          "info": "Processed at HONG KONG-HONG KONG SAR, CHINA[Hong Kong-HK] , Hong Kong-HK"
+        },
+        {
+          "time": "2026-10-23 07:37:49",
+          "info": "Scheduled to depart on the next planned movement[Hong Kong-HK] , Hong Kong-HK"
+        },
+        {
+          "time": "2026-10-23 06:06:02",
+          "info": "Processed at HONG KONG-HONG KONG SAR, CHINA[Hong Kong-HK] , Hong Kong-HK"
+        },
+        {
+          "time": "2026-10-23 05:01:21",
+          "info": "深圳集散中心 已收货 , *,CN"
+        },
+        {
+          "time": "2026-10-23 04:23:46",
+          "info": "Arrived at DHL Sort Facility  HONG KONG-HONG KONG SAR, CHINA[Hong Kong-HK] , Hong Kong-HK"
+        },
+        {
+          "time": "2026-10-23 03:38:58",
+          "info": "Shipment has departed from a DHL facility HONG KONG-HONG KONG SAR, CHINA[Hong Kong-HK] , Hong Kong-HK"
+        },
+        {
+          "time": "2026-10-21 16:13:59",
+          "info": "已下单"
+        }
+      ],
+      "parcel_count": 3,
+      "self_reference": "",
+      "to_address_name": false,
+      "pod": false
+    }
+  },
+  "cost_time": 0.196332,
+  "grid_view_reload": 0,
+  "request_time": "2026-12-22 14:29:27"
+}
