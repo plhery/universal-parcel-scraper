@@ -5,7 +5,8 @@
       "wording": "Parcel Infomation Received",
       "language": "en",
       "stage": "registered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Picked Up by Courier",
@@ -41,7 +42,8 @@
       "wording": "Shipment Processed",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "processing_at_facility"
     },
     {
       "wording": "Sorting failed []",
@@ -66,19 +68,22 @@
       "wording": "Departure Scan",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_facility"
     },
     {
       "wording": "Depart From Local Facility",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_facility"
     },
     {
       "wording": "Arrived Export Airport",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_origin_airport"
     },
     {
       "wording": "Despatched and en route to Inpost",
@@ -92,13 +97,15 @@
       "wording": "Released From Export Customs",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "export_customs_cleared"
     },
     {
       "wording": "Shipment Departed From Original Country",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_origin_country"
     },
     {
       "wording": "Arrived At Transit Airport",
@@ -116,7 +123,8 @@
       "wording": "Arrived at Import Airport",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_destination_airport"
     },
     {
       "wording": "Arrived at Destinated Airport",

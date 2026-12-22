@@ -1,7 +1,7 @@
 {
   "carrier": "first-line",
   "entries": [
-    {"wording": "Forecast has been received", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The shipper's order data, before the warehouse has the parcel; the row names no place."},
+    {"wording": "Forecast has been received", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The shipper's order data, before the warehouse has the parcel; the row names no place.", "template": "shipment_info_received"},
     {"wording": "Data Received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-09", "note": "The parcel's data after the shipper's forecast, hours before the Shenzhen warehouse's first scan; the row names no place."},
     {"wording": "Parcel information received", "language": "en", "stage": "registered", "confirmedBy": "live"},
     {"wording": "Successfully collected the large package", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The collection from the sender, in Guangzhou, hours before the Shenzhen warehouse's first scan."},

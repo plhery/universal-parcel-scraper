@@ -31,17 +31,21 @@
     },
     {
       "code": "54",
+      "language": "en",
       "stage": "accepted",
       "confirmedBy": "bundle",
       "firstSeen": "2026-09-26",
-      "note": "Official Taiwan public route event / baseBillItem operation-code group."
+      "note": "Official Taiwan public route event / baseBillItem operation-code group.",
+      "template": "picked_up"
     },
     {
       "code": "950",
+      "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-09-26",
-      "note": "Official Taiwan public route event / baseBillItem operation-code group."
+      "note": "Official Taiwan public route event / baseBillItem operation-code group.",
+      "template": "picked_up"
     },
     {
       "code": "44",
@@ -195,38 +199,48 @@
     },
     {
       "code": "30",
+      "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-26",
-      "note": "Official Taiwan public route event / baseBillItem operation-code group."
+      "note": "Official Taiwan public route event / baseBillItem operation-code group.",
+      "template": "loaded_on_vehicle"
     },
     {
       "code": "31",
+      "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-26",
-      "note": "Official Taiwan public route event / baseBillItem operation-code group."
+      "note": "Official Taiwan public route event / baseBillItem operation-code group.",
+      "template": "arrived_facility"
     },
     {
       "code": "36",
+      "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-26",
-      "note": "Official Taiwan public route event / baseBillItem operation-code group."
+      "note": "Official Taiwan public route event / baseBillItem operation-code group.",
+      "template": "departed_facility"
     },
     {
       "code": "105",
+      "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-26",
-      "note": "Official Taiwan public route event / baseBillItem operation-code group."
+      "note": "Official Taiwan public route event / baseBillItem operation-code group.",
+      "template": "flight_departed"
     },
     {
       "code": "106",
+      "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-26",
-      "note": "Official Taiwan public route event / baseBillItem operation-code group."
+      "note": "Official Taiwan public route event / baseBillItem operation-code group.",
+      "template": "arrived_facility"
     },
     {
       "code": "88",
@@ -300,10 +314,12 @@
     },
     {
       "code": "208",
+      "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-20",
-      "note": "Official Taiwan routes opCode; the remark reads \"In transit\"."
+      "note": "Official Taiwan routes opCode; the remark reads \"In transit\".",
+      "template": "on_the_way"
     },
     {
       "code": "649",
@@ -314,17 +330,21 @@
     },
     {
       "code": "310",
+      "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-20",
-      "note": "Official Taiwan routes opCode; the remark says the truck is on a long-distance run near a named city, with the distance to the next station."
+      "note": "Official Taiwan routes opCode; the remark says the truck is on a long-distance run near a named city, with the distance to the next station.",
+      "template": "on_the_way"
     },
     {
       "code": "115",
+      "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-20",
-      "note": "Official Taiwan routes opCode; the remark says the shipment is on the flight between two named places."
+      "note": "Official Taiwan routes opCode; the remark says the shipment is on the flight between two named places.",
+      "template": "flight_departed"
     },
     {
       "code": "116",
@@ -694,6 +714,42 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-27",
       "note": "Official routes opCode 72 with this remark, after the flight landed in Belgium and before the partner there took the parcel in: it waits for the airline's allocation of space, on its way. Also worded \"the reference transit time\". Other remarks of the code stay unclassified."
+    },
+    {
+      "code": "605",
+      "wording": "Under customs clearance, please wait patiently.",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "in_customs"
+    },
+    {
+      "code": "14",
+      "wording": "Customs clearance completed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "customs_cleared"
+    },
+    {
+      "code": "80",
+      "wording": "Your express has been delivered",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "delivered"
+    },
+    {
+      "code": "950",
+      "wording": "The shipment has been collected by SF Express",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "picked_up"
     }
   ]
 }

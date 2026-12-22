@@ -17,7 +17,8 @@
       "language": "pl",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "The older wording of the same code, seen on another parcel."
+      "note": "The older wording of the same code, seen on another parcel.",
+      "template": "sender_preparing"
     },
     {
       "code": "210",
@@ -26,7 +27,8 @@
       "language": "pl",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Short category: Paczka nadana. The sender dropped the parcel off at a point."
+      "note": "Short category: Paczka nadana. The sender dropped the parcel off at a point.",
+      "template": "dropped_off_shop"
     },
     {
       "code": "240",
@@ -53,7 +55,8 @@
       "language": "pl",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "The older wording of the same code; it names no town."
+      "note": "The older wording of the same code; it names no town.",
+      "template": "arrived_sorting_center"
     },
     {
       "code": "300",
@@ -62,7 +65,8 @@
       "language": "pl",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Short category: Paczka w sortowni centralnej."
+      "note": "Short category: Paczka w sortowni centralnej.",
+      "template": "at_sorting_center"
     },
     {
       "code": "653",
@@ -144,6 +148,15 @@
       "confirmedBy": "official-doc",
       "firstSeen": "2026-11-27",
       "note": "Collected return parcel: ORLEN's API documentation (https://www.orlenpaczka.pl/wp-content/uploads/2026/08/API_ORLENPaczka_v_1_26_004_ENG.pdf, section 7) gives code 1200 only to a return parcel to the sender's warehouse (attribute ZWROT), while a recipient's collection is 1000. It ends a customer's return at the merchant."
+    },
+    {
+      "code": "300",
+      "wording": "Paczka przyjęta w sortowni centralnej",
+      "language": "pl",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_sorting_center"
     }
   ]
 }

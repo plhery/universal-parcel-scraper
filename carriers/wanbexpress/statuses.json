@@ -25,7 +25,8 @@
       "wording": "Shipping Order Created.",
       "language": "en",
       "stage": "registered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "shipment_info_received"
     },
     {
       "code": "OriginalWarehouseProcess",
@@ -81,7 +82,8 @@
       "wording": "Parcel arrives at Airport, Parcel Arrival",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_destination_airport"
     },
     {
       "code": "CustomsCleared",
@@ -1376,6 +1378,77 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22"
+    },
+    {
+      "code": "OriginalWarehouseDeparture",
+      "wording": "Parcel departure in Yiwu Sorting Centre.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "departed_sorting_center"
+    },
+    {
+      "code": "OriginalWarehouseProcess",
+      "wording": "Parcel processed at Yiwu Sorting Centre.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "OriginalWarehouseReceive",
+      "wording": "Parcel received at Yiwu Sorting Centre.",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "SupplierDataReceived",
+      "wording": "Order Submited.",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "shipment_info_received"
+    },
+    {
+      "wording": "Dispatch task assigned to DA.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "driver_assigned"
+    },
+    {
+      "code": "OriginalWarehouseReceive",
+      "wording": "Parcel received at Guangzhou Sorting Centre.",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "received_by_carrier"
+    },
+    {
+      "code": "OriginalWarehouseProcess",
+      "wording": "Parcel processed at Guangzhou Sorting Centre.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "SupplierDataReceived",
+      "wording": "Manifestado,Ya tenemos todos los detalles de tu envío.",
+      "language": "es",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "shipment_info_received"
     }
   ]
 }

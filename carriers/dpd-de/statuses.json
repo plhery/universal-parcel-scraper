@@ -44,7 +44,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-10-05",
-      "note": "A retry, not a terminal state: the result status stays in_transit."
+      "note": "A retry, not a terminal state: the result status stays in_transit.",
+      "template": "delivery_failed"
     },
     {
       "wording": "Order information has been transmitted to DPD.",
@@ -95,7 +96,28 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-11-10",
-      "note": "The sender's drop-off at a Pickup point in DPD's newer English, recorded without a code after the data exchange and before the depot's first scan."
+      "note": "The sender's drop-off at a Pickup point in DPD's newer English, recorded without a code after the data exchange and before the depot's first scan.",
+      "template": "dropped_off_shop"
+    },
+    {
+      "wording": "Ihre Abgabe wurde an unserem Pickup parcelshop angenommen",
+      "language": "de",
+      "english": "Your parcel has been dropped off in the retrieval point",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The German, for a reader of German.",
+      "template": "dropped_off_shop"
+    },
+    {
+      "wording": "Le colis que vous avez déposé est en cours de traitement dans notre réseau Pickup",
+      "language": "fr",
+      "english": "Your parcel has been dropped off in the retrieval point",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The French, for a reader of French.",
+      "template": "dropped_off_shop"
     },
     {
       "wording": "Non Conveyable Scan",
@@ -235,7 +257,18 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-10-07",
-      "note": "Seen in the German app's scan list, which carries wording only. Matches the guest API's UNSUCCESSFUL_DELIVERY_ATTEMPT at the same minute."
+      "note": "Seen in the German app's scan list, which carries wording only. Matches the guest API's UNSUCCESSFUL_DELIVERY_ATTEMPT at the same minute.",
+      "template": "delivery_failed"
+    },
+    {
+      "wording": "Leider konnten wir Ihr Paket nicht zustellen.",
+      "language": "de",
+      "english": "Unfortunately we have not been able to deliver your parcel.",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The German, for a reader of German.",
+      "template": "delivery_failed"
     },
     {
       "wording": "We're sorry but your parcel couldn't be delivered as arranged.",
@@ -251,7 +284,18 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-10-07",
-      "note": "Seen in the German app's scan list, which carries wording only. Mapped whole because the shared classifier reads it as a delivery."
+      "note": "Seen in the German app's scan list, which carries wording only. Mapped whole because the shared classifier reads it as a delivery.",
+      "template": "ready_for_pickup"
+    },
+    {
+      "wording": "Übergabe durch Zusteller an DPD Pickup Paketshop/ Station.",
+      "language": "de",
+      "english": "Delivered by driver to DPD Pickup parcelshop/ station.",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The German, for a reader of German.",
+      "template": "ready_for_pickup"
     },
     {
       "wording": "Picked up from DPD Pickup station by consignee.",
@@ -476,6 +520,241 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "Seen in the German app's scan list, which carries wording only. The return's own round, back to the sender: nonterminal like the return's other scans."
+    },
+    {
+      "code": "DLI",
+      "wording": "Your parcel arrived at our delivery depot",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "DLI",
+      "wording": "Ihr Paket ist in unserem Paketzustellzentrum angekommen",
+      "language": "de",
+      "english": "Your parcel arrived at our delivery depot",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The German, for a reader of German.",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "DLI",
+      "wording": "Votre colis est arrivé dans notre agence de livraison",
+      "language": "fr",
+      "english": "Your parcel arrived at our delivery depot",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The French, for a reader of French.",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "DEY",
+      "wording": "Your parcel has been delivered successfully",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "delivered"
+    },
+    {
+      "code": "DEY",
+      "wording": "Ihr Paket wurde erfolgreich geliefert",
+      "language": "de",
+      "english": "Your parcel has been delivered successfully",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The German, for a reader of German.",
+      "template": "delivered"
+    },
+    {
+      "code": "DEY",
+      "wording": "Votre colis a été livré",
+      "language": "fr",
+      "english": "Your parcel has been delivered successfully",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The French, for a reader of French.",
+      "template": "delivered"
+    },
+    {
+      "code": "DODEI",
+      "wording": "Your parcel is available at the retrieval point",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "ready_for_pickup"
+    },
+    {
+      "code": "DODEI",
+      "wording": "Ihr Paket befindet sich am Abholort",
+      "language": "de",
+      "english": "Your parcel is available at the retrieval point",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The German, for a reader of German.",
+      "template": "ready_for_pickup"
+    },
+    {
+      "code": "DODEI",
+      "wording": "Votre colis est disponible dans votre point de retrait.",
+      "language": "fr",
+      "english": "Your parcel is available at the retrieval point",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The French, for a reader of French.",
+      "template": "ready_for_pickup"
+    },
+    {
+      "code": "DEHDY",
+      "wording": "Your parcel has been delivered to the retrieval point",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "ready_for_pickup"
+    },
+    {
+      "code": "DEHDY",
+      "wording": "Ihr Paket ist am Abholort eingetroffen",
+      "language": "de",
+      "english": "Your parcel has been delivered to the retrieval point",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The German, for a reader of German.",
+      "template": "ready_for_pickup"
+    },
+    {
+      "code": "DEHDY",
+      "wording": "Votre colis est arrivé au point de retrait.",
+      "language": "fr",
+      "english": "Your parcel has been delivered to the retrieval point",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The French, for a reader of French.",
+      "template": "ready_for_pickup"
+    },
+    {
+      "code": "PKY",
+      "wording": "We have collected your parcel",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "picked_up"
+    },
+    {
+      "code": "PKY",
+      "wording": "Ihr Paket befindet sich bei uns und ist auf dem Weg zu unserem Paketzustellzentrum",
+      "language": "de",
+      "english": "We have collected your parcel",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The German, for a reader of German.",
+      "template": "picked_up"
+    },
+    {
+      "code": "PKY",
+      "wording": "Nous avons votre colis. Il est en cours d'acheminement vers notre agence",
+      "language": "fr",
+      "english": "We have collected your parcel",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The French, for a reader of French.",
+      "template": "picked_up"
+    },
+    {
+      "code": "PARCEL_OUT_FOR_DELIVERY",
+      "wording": "Parcel out for delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "out_for_delivery"
+    },
+    {
+      "code": "ORDER_CREATED",
+      "wording": "Order created",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "shipment_info_received"
+    },
+    {
+      "code": "DODEY",
+      "wording": "You have collected your parcel",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "collected_by_recipient"
+    },
+    {
+      "code": "DODEY",
+      "wording": "Sie haben Ihr Paket abgeholt",
+      "language": "de",
+      "english": "You have collected your parcel",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The German, for a reader of German.",
+      "template": "collected_by_recipient"
+    },
+    {
+      "code": "DODEY",
+      "wording": "Vous avez enlevé votre colis",
+      "language": "fr",
+      "english": "You have collected your parcel",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The French, for a reader of French.",
+      "template": "collected_by_recipient"
+    },
+    {
+      "code": "HUS",
+      "wording": "Your parcel is ready to be transported to our next premises",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "ready_for_transport"
+    },
+    {
+      "code": "HUS",
+      "wording": "Ihre Pakete wurden sortiert und konsolidiert, um zu unserem nächsten Hub transportiert zu werden",
+      "language": "de",
+      "english": "Your parcel is ready to be transported to our next premises",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The German, for a reader of German.",
+      "template": "ready_for_transport"
+    },
+    {
+      "code": "HUS",
+      "wording": "Vos colis ont été triés et regroupés pour être transportés vers notre prochain centre",
+      "language": "fr",
+      "english": "Your parcel is ready to be transported to our next premises",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The French, for a reader of French.",
+      "template": "ready_for_transport"
     }
   ]
 }

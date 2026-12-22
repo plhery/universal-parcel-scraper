@@ -7,7 +7,8 @@
       "stage": "registered",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The order's data, before 360Lion has the parcel."
+      "note": "The order's data, before 360Lion has the parcel.",
+      "template": "shipment_info_received"
     },
     {
       "code": "IR01",
@@ -40,7 +41,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-14",
-      "note": "The flight's take-off from China, at the airport's code."
+      "note": "The flight's take-off from China, at the airport's code.",
+      "template": "flight_departed"
     },
     {
       "code": "CD001",
@@ -67,7 +69,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-14",
-      "note": "The flight's landing in the destination country, at the airport's code."
+      "note": "The flight's landing in the destination country, at the airport's code.",
+      "template": "arrived_destination_airport"
     },
     {
       "code": "WSD02",
@@ -76,7 +79,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-14",
-      "note": "The hand-over to the destination country's last-mile carrier, whose own wording the scan keeps."
+      "note": "The hand-over to the destination country's last-mile carrier, whose own wording the scan keeps.",
+      "template": "handed_to_local_carrier"
     },
     {
       "code": "WSD051",
@@ -85,7 +89,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-14",
-      "note": "The last-mile carrier's sorting centre, a second after the hand-over."
+      "note": "The last-mile carrier's sorting centre, a second after the hand-over.",
+      "template": "arrived_sorting_center"
     },
     {
       "code": "WSD050",
@@ -94,7 +99,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-14",
-      "note": "The last-mile carrier's transfer from its sorting centre to the delivery office."
+      "note": "The last-mile carrier's transfer from its sorting centre to the delivery office.",
+      "template": "to_next_facility"
     },
     {
       "code": "WSD05",
@@ -102,7 +108,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The last-mile carrier's delivery office receiving the parcel after the transfer from its sorting centre."
+      "note": "The last-mile carrier's delivery office receiving the parcel after the transfer from its sorting centre.",
+      "template": "arrived_facility"
     },
     {
       "code": "WSD06",
@@ -110,7 +117,8 @@
       "stage": "out_for_delivery",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The last-mile courier taking the parcel out from the delivery office: the reply's own status then reads Out for delivery, and the page files the parcel under no group."
+      "note": "The last-mile courier taking the parcel out from the delivery office: the reply's own status then reads Out for delivery, and the page files the parcel under no group.",
+      "template": "out_for_delivery"
     },
     {
       "code": "WSD022",

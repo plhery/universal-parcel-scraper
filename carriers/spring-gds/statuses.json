@@ -134,7 +134,8 @@
       "language": "en",
       "stage": "out_for_delivery",
       "confirmedBy": "live",
-      "note": "Exact English description refines the overloaded Processing category."
+      "note": "Exact English description refines the overloaded Processing category.",
+      "template": "out_for_delivery"
     },
     {
       "wording": "The item is released by customs",
@@ -158,7 +159,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-04",
-      "note": "The Processing category also covers handling after acceptance."
+      "note": "The Processing category also covers handling after acceptance.",
+      "template": "at_sorting_center"
     },
     {
       "wording": "The item is on transport to the local sorting centre",
@@ -182,7 +184,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "The Transit category also covers PostNL's acceptance scans; status 173 reads as acceptance whatever its wording."
+      "note": "The Transit category also covers PostNL's acceptance scans; status 173 reads as acceptance whatever its wording.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "The item is received by PostNL",
@@ -197,14 +200,16 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "Status 8 in the Transit category, a minute or less after PostNL receives the item; a universal provider relays it without the category."
+      "note": "Status 8 in the Transit category, a minute or less after PostNL receives the item; a universal provider relays it without the category.",
+      "template": "at_sorting_center"
     },
     {
       "wording": "The item is processed at the PostNL sorting center",
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "Status 101 in the Transit category, with the sorting centre's arrival; a universal provider relays it without the category."
+      "note": "Status 101 in the Transit category, with the sorting centre's arrival; a universal provider relays it without the category.",
+      "template": "processed_sorting_center"
     },
     {
       "wording": "Pre-declaration of the item has been received by customs",
@@ -228,7 +233,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-19",
-      "note": "Status 134 in the Arrived category: the item in its destination country, before the post there receives it; a universal provider relays it without the category."
+      "note": "Status 134 in the Arrived category: the item in its destination country, before the post there receives it; a universal provider relays it without the category.",
+      "template": "arrived_destination_country"
     },
     {
       "wording": "The shipment is handed over in bulk final acceptance of the item to be confirmed",
@@ -268,7 +274,8 @@
       "stage": "registered",
       "confirmedBy": "source",
       "firstSeen": "2026-10-24",
-      "note": "A label of PostNL's domestic tracker; the shared wording rules read it as in transit."
+      "note": "A label of PostNL's domestic tracker; the shared wording rules read it as in transit.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "PIOS notice",
@@ -336,7 +343,8 @@
       "stage": "accepted",
       "confirmedBy": "source",
       "firstSeen": "2026-10-24",
-      "note": "A label of PostNL's domestic tracker; the shared wording rules read it as in transit. A receipt after an earlier acceptance, or after an international scan that moved the item, reads in transit in the adapter: PostNL received the parcel again or took it in from a flight."
+      "note": "A label of PostNL's domestic tracker; the shared wording rules read it as in transit. A receipt after an earlier acceptance, or after an international scan that moved the item, reads in transit in the adapter: PostNL received the parcel again or took it in from a flight.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "Shipment checked. Additional payment completed",
@@ -367,7 +375,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-27",
-      "note": "A label of PostNL's domestic tracker, with observation code J06: the parcel sorted at a sorting centre."
+      "note": "A label of PostNL's domestic tracker, with observation code J06: the parcel sorted at a sorting centre.",
+      "template": "processed_sorting_center"
     },
     {
       "wording": "Shipment has been sorted",
@@ -390,7 +399,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "A label of PostNL's domestic tracker, with observation code X01: sorted for export after PostNL received the parcel."
+      "note": "A label of PostNL's domestic tracker, with observation code X01: sorted for export after PostNL received the parcel.",
+      "template": "ready_for_transport"
     },
     {
       "wording": "Parcel linked to packaging tool",
@@ -431,7 +441,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-01",
-      "note": "A label of PostNL's domestic tracker, with observation code X02, on a parcel it delivers abroad: in its destination country, before the sorting centre there."
+      "note": "A label of PostNL's domestic tracker, with observation code X02, on a parcel it delivers abroad: in its destination country, before the sorting centre there.",
+      "template": "arrived_destination_country"
     },
     {
       "wording": "Arrived in destination country, customs clearance in progress",
@@ -481,7 +492,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-11-10",
-      "note": "A label of PostNL's domestic tracker, with observation code Y05, on a parcel it delivers abroad: the morning round, followed hours later by a missed delivery and the next morning by another round."
+      "note": "A label of PostNL's domestic tracker, with observation code Y05, on a parcel it delivers abroad: the morning round, followed hours later by a missed delivery and the next morning by another round.",
+      "template": "out_for_delivery"
     },
     {
       "wording": "We missed you; we’ll try again",
@@ -691,6 +703,69 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "PostNL moving the delivery to another day."
+    },
+    {
+      "code": "1233/pre-advised",
+      "wording": "The item is pre-advised to PostNL",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "shipment_info_received"
+    },
+    {
+      "code": "301/transit",
+      "wording": "The item is on transport to the country of destination",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "to_destination_country"
+    },
+    {
+      "code": "2001/pre-advised",
+      "wording": "The shipping label has been created",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "label_created"
+    },
+    {
+      "code": "135/arrived",
+      "wording": "The consignment has arrived in the country of destination",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_destination_country"
+    },
+    {
+      "code": "37/delivered",
+      "wording": "The item has been delivered successfully",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "delivered"
+    },
+    {
+      "code": "6060/transit",
+      "wording": "Item is cleared by customs",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "customs_cleared"
+    },
+    {
+      "code": "30/arrived",
+      "wording": "The item has been processed in the country of destination",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "processing_at_facility"
     }
   ]
 }

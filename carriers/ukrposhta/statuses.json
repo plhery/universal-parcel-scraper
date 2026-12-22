@@ -63,7 +63,8 @@
       "wording": "Departed from the Branch",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_facility"
     },
     {
       "code": "10100",
@@ -129,14 +130,16 @@
       "wording": "Released from customs for further delivery",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "import_customs_cleared"
     },
     {
       "code": "89000",
       "wording": "Item presented to customs",
       "language": "en",
       "stage": "customs",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "in_customs"
     },
     {
       "code": "24300",
@@ -150,7 +153,8 @@
       "wording": "Arrival at inward office of exchange",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_destination_country"
     },
     {
       "code": "2201",
@@ -214,7 +218,8 @@
       "wording": "Item presented to customs",
       "language": "en",
       "stage": "customs",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "in_customs"
     },
     {
       "code": "87500",
@@ -261,7 +266,8 @@
       "wording": "Acceptance",
       "language": "en",
       "stage": "accepted",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "received_by_carrier"
     },
     {
       "code": "27200",
@@ -275,21 +281,24 @@
       "wording": "Departure from outward office of exchange",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_origin_country"
     },
     {
       "code": "60700",
       "wording": "Arrival at inward office of exchange",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_destination_country"
     },
     {
       "code": "80700",
       "wording": "Transmission for customs control",
       "language": "en",
       "stage": "customs",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "in_customs"
     },
     {
       "code": "80800",
@@ -427,6 +436,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "The container the item travels in processed at the destination airport, ten minutes before its arrival there (4021)."
+    },
+    {
+      "code": "41000",
+      "wording": "Delivered to Recipient",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "delivered"
     }
   ]
 }

@@ -41,14 +41,16 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-28",
-      "note": "Processing at a logistics centre, which the adapter reads as in transit; filed under BAU."
+      "note": "Processing at a logistics centre, which the adapter reads as in transit; filed under BAU.",
+      "template": "processing_at_facility"
     },
     {
       "wording": "Sendung in Zustellung",
       "language": "de",
       "stage": "out_for_delivery",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "out_for_delivery"
     },
     {
       "wording": "Empfänger nicht angetroffen - brieflich benachrichtigt",
@@ -80,7 +82,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-19",
-      "note": "The partner abroad reports the parcel's arrival in the destination country; the page files it under distribution."
+      "note": "The partner abroad reports the parcel's arrival in the destination country; the page files it under distribution.",
+      "template": "arrived_destination_country"
     },
     {
       "wording": "Sendung wurde zugestellt",

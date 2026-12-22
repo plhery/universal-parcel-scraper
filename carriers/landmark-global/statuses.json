@@ -37,7 +37,8 @@
       "wording": "Shipment Data Uploaded",
       "language": "en",
       "stage": "registered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Transmitted customs information",
@@ -85,7 +86,8 @@
       "wording": "Processed",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "processing_at_facility"
     },
     {
       "wording": "Shipment received at originating postal facility",

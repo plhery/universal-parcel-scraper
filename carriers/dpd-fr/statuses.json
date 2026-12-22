@@ -595,7 +595,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The English, for a reader of English."
+      "note": "The English, for a reader of English.",
+      "template": "sender_preparing"
     },
     {
       "wording": "Your parcel has been handed over to our network",
@@ -603,7 +604,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The English, for a reader of English."
+      "note": "The English, for a reader of English.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "The consignee is informed by SMS of the arrival of his parcel in our network",
@@ -625,7 +627,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The English, for a reader of English."
+      "note": "The English, for a reader of English.",
+      "template": "on_the_way"
     },
     {
       "wording": "Your parcel is being delivered",
@@ -633,7 +636,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
-      "note": "The English, for a reader of English."
+      "note": "The English, for a reader of English.",
+      "template": "out_for_delivery"
     },
     {
       "wording": "The consignee is informed by SMS of the delivery of his parcel today",
@@ -698,6 +702,46 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
       "note": "The English, for a reader of English."
+    },
+    {
+      "wording": "Votre colis est en transit dans notre réseau",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "on_the_way"
+    },
+    {
+      "wording": "Votre colis est en cours de livraison",
+      "language": "fr",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "out_for_delivery"
+    },
+    {
+      "wording": "Votre colis est prêt à être transporté vers la prochaine agence",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "ready_for_transport"
+    },
+    {
+      "wording": "Votre colis est en préparation chez l'expéditeur",
+      "language": "fr",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "sender_preparing"
+    },
+    {
+      "wording": "Votre colis a été pris en charge dans notre réseau",
+      "language": "fr",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "received_by_carrier"
     }
   ]
 }

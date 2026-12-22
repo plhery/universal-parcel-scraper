@@ -37,7 +37,8 @@
       "wording": "Recibido por estafeta",
       "language": "es",
       "stage": "accepted",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "received_by_carrier"
     },
     {
       "wording": "Envio recibido en oficina …",

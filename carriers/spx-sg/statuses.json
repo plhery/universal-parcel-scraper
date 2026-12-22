@@ -22,6 +22,7 @@
     {"code": "F600", "wording": "[SPX Express] Parcel is out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
     {"code": "F399", "wording": "Parcel has cleared import customs", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"code": "F419", "wording": "Parcel has been picked up by our local logistics partner for further sorting. You will be notified when the parcel is ready for delivery.", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"code": "F980", "wording": "Parcel has been delivered", "stage": "delivered", "language": "en", "confirmedBy": "live"}
+    {"code": "F980", "wording": "Parcel has been delivered", "stage": "delivered", "language": "en", "confirmedBy": "live"},
+    {"code": "F510", "wording": "[<town>] Parcel has arrived at sorting facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_sorting_center"}
   ]
 }

@@ -267,7 +267,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Observed public shipment-gateway event code."
+      "note": "Observed public shipment-gateway event code.",
+      "template": "processed_sorting_center"
     },
     {
       "code": "NSS-ER46",
@@ -582,6 +583,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
       "note": "Article summary of an item that has left Australia."
+    },
+    {
+      "code": "INT-2170",
+      "wording": "Item has been handed over to the air carrier",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "handed_to_airline"
     }
   ]
 }

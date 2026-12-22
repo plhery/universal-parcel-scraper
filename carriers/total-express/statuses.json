@@ -1,7 +1,7 @@
 {
   "carrier": "total-express",
   "entries": [
-    {"code": "1", "wording": "ENTREGA REALIZADA", "language": "pt", "stage": "delivered", "confirmedBy": "live"},
+    {"code": "1", "wording": "ENTREGA REALIZADA", "language": "pt", "stage": "delivered", "confirmedBy": "live", "template": "delivered"},
     {"code": "6", "wording": "ENDERECO DESTINATARIO NAO LOCALIZADO", "language": "pt", "stage": "failed_attempt", "confirmedBy": "bundle"},
     {"code": "8", "wording": "DUAS OU MAIS VEZES AUSENTE/FECHADO", "language": "pt", "stage": "failed_attempt", "confirmedBy": "bundle"},
     {"code": "9", "wording": "RECUSADA - MERCADORIA EM DESACORDO", "language": "pt", "stage": "failed_attempt", "confirmedBy": "bundle"},
@@ -76,7 +76,7 @@
     {"code": "101", "wording": "RECEBIDA E PROCESSADA NO CD", "language": "pt", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "102", "wording": "TRANSFERENCIA PARA", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "note": "Followed by the code of the base it goes to, which can be missing."},
     {"code": "103", "wording": "RECEBIDO CD DE", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "note": "Followed by the code of the base it came from, or HUB/MATRIZ."},
-    {"code": "104", "wording": "PROCESSO DE ENTREGA", "language": "pt", "stage": "out_for_delivery", "confirmedBy": "live", "note": "The page words it as the parcel being with the driver."},
+    {"code": "104", "wording": "PROCESSO DE ENTREGA", "language": "pt", "stage": "out_for_delivery", "confirmedBy": "live", "note": "The page words it as the parcel being with the driver.", "template": "out_for_delivery"},
     {"code": "105", "wording": "EM ROTA", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "note": "Put on a delivery round at the delivery base. The page words it as the parcel reaching the base, and PROCESSO DE ENTREGA follows, up to a day later, when the driver takes it."},
     {"code": "106", "wording": "REDESPACHO TRANSPORTADORA", "language": "pt", "stage": "in_transit", "confirmedBy": "bundle"},
     {"code": "107", "wording": "REDESPACHO POR CONTA DO CLIENTE", "language": "pt", "stage": "in_transit", "confirmedBy": "bundle"},

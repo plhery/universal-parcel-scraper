@@ -39,6 +39,9 @@
     { "wording": "rendez-vous est confirmé", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "The row ends with the appointment day, read as the delivery estimate." },
     { "wording": "arrivé chez le partenaire d'expédition", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-12", "note": "\"Votre colis est arrivé chez le partenaire d'expédition.\" A shipping partner has the parcel and carries it to Colis Privé: transit, as \"pris en charge\" is." },
     { "wording": "en transit vers", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-12", "note": "\"Votre colis est en transit vers Colis Privé\": the partner carries it there, a day after it took the parcel." },
-    { "wording": "va être livré dans un autre relais", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "\"Votre colis va être livré dans un autre relais. Vous serez informé de l'adresse et horaires par mail.\" After missed deliveries the parcel goes on to another relay point." }
+    { "wording": "va être livré dans un autre relais", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "\"Votre colis va être livré dans un autre relais. Vous serez informé de l'adresse et horaires par mail.\" After missed deliveries the parcel goes on to another relay point." },
+    { "wording": "Votre colis est arrivé sur notre agence régionale de distribution.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_delivery_depot" },
+    { "wording": "Votre colis est en cours de préparation par l'expéditeur. Il nous sera confié prochainement.", "language": "fr", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "sender_preparing" },
+    { "wording": "Votre colis est en cours de distribution par le livreur", "language": "fr", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "out_for_delivery" }
   ]
 }

@@ -14,7 +14,8 @@
       "wording": "Pedido em preparação",
       "language": "pt",
       "stage": "registered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "sender_preparing"
     },
     {
       "code": "F000",
@@ -69,7 +70,8 @@
       "wording": "Seu pedido foi coletado",
       "language": "pt",
       "stage": "accepted",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "picked_up"
     },
     {
       "code": "F200",
@@ -237,7 +239,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "Released by customs. Seen without a Portuguese line."
+      "note": "Released by customs. Seen without a Portuguese line.",
+      "template": "import_customs_cleared"
     },
     {
       "code": "F969",
@@ -373,7 +376,8 @@
       "wording": "Pedido em rota de entrega para seu endereço, aguarde pelas próximas horas.",
       "language": "pt",
       "stage": "out_for_delivery",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "out_for_delivery"
     },
     {
       "code": "F601",
@@ -688,6 +692,33 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-16",
       "note": "A progress notice: customs passed, the parcel goes on to the next logistics centre. Seen among the import pre-clearance rows (F370) before the flight; the parcel went on."
+    },
+    {
+      "code": "F540",
+      "wording": "Seu pedido saiu do centro logístico",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "departed_facility"
+    },
+    {
+      "code": "F341",
+      "wording": "Pedido saiu da origem",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "departed_origin_country"
+    },
+    {
+      "code": "F599",
+      "wording": "Seu pedido chegou ao último centro logístico",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_delivery_depot"
     }
   ]
 }

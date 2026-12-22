@@ -3,7 +3,7 @@
   "entries": [
     {"code": "ACCEPTED", "wording": "Gönderi Alındı", "stage": "accepted", "language": "tr", "confirmedBy": "live", "note": "The parcel was taken in, at a branch or from the sender."},
     {"code": "AT_TRANSFER_CENTER", "wording": "Transfer Merkezinde", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "At a branch, sorting centre or main hub, which the scan names."},
-    {"code": "ON_JOURNEY_TO_TRANSFER_CENTER", "wording": "Gönderi Yolda", "stage": "in_transit", "language": "tr", "confirmedBy": "live"},
+    {"code": "ON_JOURNEY_TO_TRANSFER_CENTER", "wording": "Gönderi Yolda", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "template": "on_the_way"},
     {"code": "ON_JOURNEY_TO_XDOCK", "wording": "Gönderi Yolda", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "On the way to the delivery branch."},
     {"code": "AT_XDOCK", "wording": "Teslimat Şubesinde", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "At the delivery branch."},
     {"code": "ON_COURIER", "wording": "Taşıyıcı Dağıtıma Çıktı", "stage": "out_for_delivery", "language": "tr", "confirmedBy": "live"},

@@ -103,14 +103,16 @@
       "wording": "Item out for delivery",
       "language": "en",
       "stage": "out_for_delivery",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "out_for_delivery"
     },
     {
       "code": "0170",
       "wording": "Item processed",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "processed_sorting_center"
     },
     {
       "code": "1301",
@@ -146,14 +148,16 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "Arrival at a facility between departures, after acceptance; the scans that accept an item are 1301, 1302 and 2300."
+      "note": "Arrival at a facility between departures, after acceptance; the scans that accept an item are 1301, 1302 and 2300.",
+      "template": "arrived_facility"
     },
     {
       "code": "0175",
       "wording": "Item in transit",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "on_the_way"
     },
     {
       "code": "0100",
@@ -182,7 +186,8 @@
       "wording": "Electronic information submitted by shipper",
       "language": "en",
       "stage": "registered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "shipment_info_received"
     },
     {
       "code": "2300",
@@ -217,7 +222,8 @@
       "wording": "Item departed",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_facility"
     },
     {
       "code": "1479",
@@ -336,7 +342,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "A customs release, as 0910."
+      "note": "A customs release, as 0910.",
+      "template": "customs_cleared"
     },
     {
       "code": "0910",
@@ -344,7 +351,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "A customs release moves the item on."
+      "note": "A customs release moves the item on.",
+      "template": "customs_cleared"
     },
     {
       "code": "8901",
@@ -464,7 +472,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": ""
+      "note": "",
+      "template": "on_the_way"
     },
     {
       "code": "1300",
@@ -537,6 +546,15 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "official-doc",
       "note": "Listed on Canada Post's tracking statuses page (https://www.canadapost-postescanada.ca/cpc/en/support/kb/tracking/tracking-statuses.page). The package arrived at a post office and is ready to be picked up."
+    },
+    {
+      "code": "2300",
+      "wording": "Shipment picked up by Canada Post",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "picked_up"
     }
   ]
 }

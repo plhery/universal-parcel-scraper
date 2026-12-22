@@ -1,7 +1,7 @@
 {
   "carrier": "geodis-pl",
   "entries": [
-    {"code": "10", "wording": "Received from the sender", "language": "en", "stage": "accepted", "confirmedBy": "live"},
+    {"code": "10", "wording": "Received from the sender", "language": "en", "stage": "accepted", "confirmedBy": "live", "template": "received_by_carrier"},
     {"code": "15", "wording": "Collected (SMS)", "language": "en", "stage": "accepted", "confirmedBy": "portal", "note": "The collection from the sender, confirmed by text message."},
     {"code": "14", "wording": "Failed collection (SMS)", "language": "en", "stage": "exception", "confirmedBy": "portal", "note": "The driver could not collect the shipment from the sender."},
     {"code": "20", "wording": "Inbound Scan From Driver to Terminal", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "A terminal received the shipment from a driver: the collecting one after the collection, or the delivery terminal after a round that brought it back undelivered. Without an attempt code (65, 68) the round made no attempt: the shipment waits for another round."},

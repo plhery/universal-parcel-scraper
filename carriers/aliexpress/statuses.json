@@ -224,7 +224,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-21",
-      "note": ""
+      "note": "",
+      "template": "arrived_facility"
     },
     {
       "code": "CW_OUTBOUND",
@@ -589,7 +590,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "Cainiao's own wording; its standard wording is the placeholder \"Carrier update\"."
+      "note": "Cainiao's own wording; its standard wording is the placeholder \"Carrier update\".",
+      "template": "arrived_sorting_center"
     },
     {
       "code": "SC_TRANS_OUTBOUND_SUCCESS",
@@ -598,7 +600,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "Cainiao's own wording; its standard wording is the placeholder \"Carrier update\"."
+      "note": "Cainiao's own wording; its standard wording is the placeholder \"Carrier update\".",
+      "template": "departed_sorting_center"
     },
     {
       "code": "CC_EX_START",
@@ -682,7 +685,41 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
-      "note": ""
+      "note": "",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "LH_HO_IN_SUCCESS",
+      "wording": "Ankunft am abgehenden Verkehrsknotenpunkt",
+      "language": "de",
+      "english": "Arrived at departure transport hub",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The German, for a reader of German.",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "LH_HO_IN_SUCCESS",
+      "wording": "El paquete ha llegado al centro de transporte de salida",
+      "language": "es",
+      "english": "Arrived at departure transport hub",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "LH_HO_IN_SUCCESS",
+      "wording": "Arrivato all'hub dei trasporti di partenza",
+      "language": "it",
+      "english": "Arrived at departure transport hub",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "arrived_facility"
     },
     {
       "code": "LH_HO_AIRLINE",
@@ -893,7 +930,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
-      "note": ""
+      "note": "",
+      "template": "on_the_way"
     },
     {
       "code": "TD_TRANS_DEPART",
@@ -1362,7 +1400,52 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-09-12",
-      "note": ""
+      "note": "",
+      "template": "customs_cleared"
+    },
+    {
+      "code": "CC_HO_OUT_SUCCESS",
+      "wording": "A quitté la douane",
+      "language": "fr",
+      "english": "Departed from customs",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The French, for a reader of French.",
+      "template": "customs_cleared"
+    },
+    {
+      "code": "CC_HO_OUT_SUCCESS",
+      "wording": "Zoll wurde verlassen",
+      "language": "de",
+      "english": "Departed from customs",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The German, for a reader of German.",
+      "template": "customs_cleared"
+    },
+    {
+      "code": "CC_HO_OUT_SUCCESS",
+      "wording": "Saliendo de la aduana",
+      "language": "es",
+      "english": "Departed from customs",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "customs_cleared"
+    },
+    {
+      "code": "CC_HO_OUT_SUCCESS",
+      "wording": "Partito dalla dogana",
+      "language": "it",
+      "english": "Departed from customs",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "customs_cleared"
     },
     {
       "code": "CC_IM_FAILURE",
@@ -1825,7 +1908,63 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": ""
+      "note": "",
+      "template": "arrived_delivery_depot"
+    },
+    {
+      "code": "GTMS_DO_ARRIVE",
+      "wording": "Arrivé au centre de livraison local",
+      "language": "fr",
+      "english": "Arrived at local delivery center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The French, for a reader of French.",
+      "template": "arrived_delivery_depot"
+    },
+    {
+      "code": "GTMS_DO_ARRIVE",
+      "wording": "Ankunft im lokalen Zustellzentrum",
+      "language": "de",
+      "english": "Arrived at local delivery center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The German, for a reader of German.",
+      "template": "arrived_delivery_depot"
+    },
+    {
+      "code": "GTMS_DO_ARRIVE",
+      "wording": "El paquete ha llegado al centro local de reparto",
+      "language": "es",
+      "english": "Arrived at local delivery center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "arrived_delivery_depot"
+    },
+    {
+      "code": "GTMS_DO_ARRIVE",
+      "wording": "Arrivato al centro di consegna locale",
+      "language": "it",
+      "english": "Arrived at local delivery center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "arrived_delivery_depot"
+    },
+    {
+      "code": "GTMS_DO_ARRIVE",
+      "wording": "Pacote no centro de distribuição local",
+      "language": "pt",
+      "english": "Arrived at local delivery center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The Portuguese, for a reader of Portuguese.",
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "GTMS_STATION_OUT",
@@ -2132,7 +2271,52 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "note": "The last-mile gateway's failed round; the courier went out again. Its longer wording gives the reason, such as the recipient not at home."
+      "note": "The last-mile gateway's failed round; the courier went out again. Its longer wording gives the reason, such as the recipient not at home.",
+      "template": "delivery_failed"
+    },
+    {
+      "code": "LM_DELIVERY_FAILURE",
+      "wording": "Échec de la livraison",
+      "language": "fr",
+      "english": "Delivery Failed",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The French, for a reader of French.",
+      "template": "delivery_failed"
+    },
+    {
+      "code": "LM_DELIVERY_FAILURE",
+      "wording": "Zustellung ist fehlgeschlagen",
+      "language": "de",
+      "english": "Delivery Failed",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The German, for a reader of German.",
+      "template": "delivery_failed"
+    },
+    {
+      "code": "LM_DELIVERY_FAILURE",
+      "wording": "Entrega fallida",
+      "language": "es",
+      "english": "Delivery Failed",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "delivery_failed"
+    },
+    {
+      "code": "LM_DELIVERY_FAILURE",
+      "wording": "Consegna non riuscita",
+      "language": "it",
+      "english": "Delivery Failed",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "delivery_failed"
     },
     {
       "code": "CREATE_ORDER_CES",
@@ -2250,7 +2434,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": ""
+      "note": "",
+      "template": "departed_sorting_center"
     },
     {
       "code": "SC_INBOUND_FAILURE",
@@ -2384,7 +2569,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": ""
+      "note": "",
+      "template": "processed_sorting_center"
     },
     {
       "code": "SL_ACCEPT",
@@ -2471,6 +2657,33 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "The round."
+    },
+    {
+      "code": "LH_HO_IN_SUCCESS",
+      "wording": "Recebido no centro de transporte de partida",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "CC_HO_OUT_SUCCESS",
+      "wording": "Saindo da alfândega",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "customs_cleared"
+    },
+    {
+      "code": "LH_HO_IN_SUCCESS",
+      "wording": "Arrivé au centre de transport de départ",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_facility"
     }
   ]
 }

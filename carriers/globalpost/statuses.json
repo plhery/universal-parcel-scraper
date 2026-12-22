@@ -3,8 +3,8 @@
   "entries": [
     {"wording": "Label Created", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "The shipper created the label; first row of the history."},
     {"wording": "Data Received", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "GlobalPost received the shipment data from the shipper."},
-    {"wording": "Arrived at Partner Facility", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "A partner network, such as USPS on the way in or the final-mile post abroad, scanned the parcel."},
-    {"wording": "Departed Partner Facility", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
+    {"wording": "Arrived at Partner Facility", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "A partner network, such as USPS on the way in or the final-mile post abroad, scanned the parcel.", "template": "arrived_facility"},
+    {"wording": "Departed Partner Facility", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "template": "departed_facility"},
     {"wording": "Arrived at GlobalPost Facility", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "The parcel reached one of GlobalPost's own consolidation facilities; inbound partner scans can come before it."},
     {"wording": "Departed GlobalPost Facility", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
     {"wording": "In Transit", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},

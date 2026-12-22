@@ -1,7 +1,7 @@
 {
   "carrier": "speedx",
   "entries": [
-    { "code": "50001", "wording": "Shipping Label Created", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "Category PICKUP. The shipper's label, before SpeedX holds the parcel." },
+    { "code": "50001", "wording": "Shipping Label Created", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "Category PICKUP. The shipper's label, before SpeedX holds the parcel.", "template": "label_created" },
     { "code": "51001", "wording": "Pickup Requested", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The shipper booked SpeedX's pickup after its label; SpeedX does not hold the parcel yet." },
     { "code": "51101", "wording": "Pickup Failure:Customer Not Available", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "After the label: the driver found nobody at the shipper's, SpeedX's customer, and collected nothing. SpeedX does not hold the parcel yet; it is no delivery attempt." },
     { "code": "51102", "wording": "Pickup Failure:Closed Business Hours", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-11-10", "note": "After Pickup Requested: the driver found the shipper closed and collected nothing. SpeedX does not hold the parcel yet." },
@@ -10,11 +10,11 @@
     { "code": "50002", "wording": "Shipment in transit to SpeedX", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The parcel on its way from the shipper to SpeedX's origin facility, between the label and Arrived at Origin Facility." },
     { "code": "52001", "wording": "Arrived at Origin Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-20", "note": "Category ORIGIN_HANDLING. Hours after Parcel Picked Up, minutes before Processing at Origin Facility." },
     { "code": "52002", "wording": "Processing at Origin Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
-    { "code": "57112", "wording": "In transit to destination facility", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
+    { "code": "57112", "wording": "In transit to destination facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "to_next_facility" },
     { "code": "57113", "wording": "Processing at Transit Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
-    { "code": "57101", "wording": "Arrival at Destination Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
-    { "code": "57102", "wording": "Processing at Designated Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
-    { "code": "57104", "wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live" },
+    { "code": "57101", "wording": "Arrival at Destination Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_facility" },
+    { "code": "57102", "wording": "Processing at Designated Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "processing_at_facility" },
+    { "code": "57104", "wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "template": "out_for_delivery" },
     { "code": "57607", "wording": "Attempted Delivery:Building Closed/Weekend/Holiday", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "Followed by whether the parcel goes back to the facility or out again." },
     { "code": "57614", "wording": "Attempted Delivery: No access", "language": "en", "stage": "failed_attempt", "confirmedBy": "live" },
     { "code": "57409", "wording": "Delay in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Written at 23:59 on a day the parcel was not delivered, after a round out for delivery or with the parcel still at the facility. The next morning the facility processes it and sends it out again: a delay, not an exception." },
@@ -27,6 +27,7 @@
     { "code": "57114", "wording": "Delivery instruction added or address updated", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "Hours after the arrival at the destination facility: the recipient's instruction for the round or a corrected address, filed like 57401. Not a hold." },
     { "code": "57413", "wording": "Parcel Void", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "Category LAST_MILE_INTERCEPT." },
     { "code": "57504", "wording": "Exception- Parcel not found at the sort facility", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "Category LAST_MILE_UNDELIVERED." },
-    { "code": "59116", "wording": "Parcel Disposal", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "Category LAST_MILE_UNDELIVERED." }
+    { "code": "59116", "wording": "Parcel Disposal", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "Category LAST_MILE_UNDELIVERED." },
+    { "code": "57201", "wording": "Delivered. Position: Front door", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivered_door" }
   ]
 }

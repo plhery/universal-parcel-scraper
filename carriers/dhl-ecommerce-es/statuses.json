@@ -1,7 +1,7 @@
 {
   "carrier": "dhl-ecommerce-es",
   "entries": [
-    {"code": "DOC", "wording": "Shipment data received", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The row has no Code; DOC is its SolutionCode."},
+    {"code": "DOC", "wording": "Shipment data received", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The row has no Code; DOC is its SolutionCode.", "template": "shipment_info_received"},
     {"wording": "Shipment received at DHL Depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-10-28", "note": "The row has no Code. Seen at the delivering depot between an arrival there and the round; no town is appended."},
     {"wording": "Your shipment will be delivered by our logistics partner CTT. You can check the delivery status here:", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-09", "note": "The row has no Code and links to CTT Express's tracker: DHL hands the parcel to CTT Express for delivery after its arrival at the destination depot."},
     {"code": "BS", "wording": "Parcel dropped off at DHL ServicePoint", "language": "en", "stage": "accepted", "confirmedBy": "live"},

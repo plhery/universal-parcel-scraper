@@ -9,7 +9,7 @@
     {"wording": "到达收货点", "language": "zh", "english": "Arrived at the receiving point", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-13", "note": "Arrived at the receiving point: the first scan at the forwarder."},
     {"wording": "Parcel picked up", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-11-13", "note": "The line’s first scan."},
     {"wording": "货物离开操作中心", "language": "zh", "english": "Goods leave the operation center", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-13", "note": "The parcel leaves the forwarder’s operation centre."},
-    {"wording": "Parcel received at Shenzhen Sorting Centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-13", "note": "The line’s sorting centre, its city in the wording."},
+    {"wording": "Parcel received at Shenzhen Sorting Centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-13", "note": "The line’s sorting centre, its city in the wording.", "template": "arrived_sorting_center"},
     {"wording": "Parcel processed at Shenzhen Sorting Centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-13", "note": "The line’s sorting centre, its city in the wording."},
     {"wording": "Preparing for customer collection", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "Between the scans at the line's sorting centre in China and its departure, days before the flight: the parcel is on its way, not waiting at a pickup point."},
     {"wording": "Parcel departure in Shenzhen Sorting Centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-13", "note": "The line’s sorting centre, its city in the wording."},
@@ -25,7 +25,7 @@
     {"wording": "International flight has departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-16", "note": "The flight out of China, after the export clearance."},
     {"wording": "Shipment in transit to DHL", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-23", "note": "On the way to DHL, which carries the last mile."},
     {"wording": "The shipment is in transit to DHL.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "DHL's record of the parcel on its way to it, copied in DHL's sentence between the sort in China and the export declaration: on the way."},
-    {"wording": "Arrived at origin facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-16", "note": "The line's facility in China, before its sort facility."},
+    {"wording": "Arrived at origin facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-16", "note": "The line's facility in China, before its sort facility.", "template": "arrived_facility"},
     {"wording": "Departed from sort facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-16", "note": "Leaving the line's sort facility in China."},
     {"wording": "Arrived at the origin international airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-16", "note": "At the airport of departure, before the flight."},
     {"wording": "Arrive at international airport to abroad", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-11-18", "note": "At the airport for the flight abroad, after the departure from origin and before the export release."},
@@ -261,6 +261,7 @@
     {"wording": "Delivered, In/At Mailbox", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-11-26", "note": "USPS's delivery in the recipient's mailbox."},
     {"wording": "The package has been delivered to your mailbox.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Early Bird's delivery in Sweden, in the mailbox."},
     {"wording": "Parcel delivered, recipient: …", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "DPD Poland's delivery, with the recipient's name masked."},
-    {"wording": "Time at which your consignment was mailed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Swiss Post's notice of the posting, days after SXW took the parcel and before its flight: no new acceptance."}
+    {"wording": "Time at which your consignment was mailed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Swiss Post's notice of the posting, days after SXW took the parcel and before its flight: no new acceptance."},
+    {"code": "ARRIVAL", "wording": "Arrived at the receiving point", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "received_by_carrier"}
   ]
 }

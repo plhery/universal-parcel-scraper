@@ -7,7 +7,8 @@
       "wording": "Registered and being prepared",
       "stage": "registered",
       "confirmedBy": "live",
-      "note": "Status code in the current public movement feed."
+      "note": "Status code in the current public movement feed.",
+      "template": "sender_preparing"
     },
     {
       "code": "4",
@@ -118,7 +119,8 @@
       "wording": "Customs clearance in progress",
       "stage": "customs",
       "confirmedBy": "live",
-      "note": "Status code in the current public movement feed."
+      "note": "Status code in the current public movement feed.",
+      "template": "in_customs"
     },
     {
       "code": "120",
@@ -156,6 +158,78 @@
       "stage": "customs",
       "confirmedBy": "live",
       "note": "Status code in the current public movement feed."
+    },
+    {
+      "code": "5",
+      "wording": "Left the sorting center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "departed_sorting_center"
+    },
+    {
+      "code": "5",
+      "wording": "Arrived at the sorting center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "5",
+      "wording": "Left the depot",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "departed_facility"
+    },
+    {
+      "code": "6",
+      "wording": "Arrived at the depot",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "5",
+      "wording": "Left the branch",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "departed_facility"
+    },
+    {
+      "code": "115",
+      "wording": "Placed at the customs terminal",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "customs_warehouse"
+    },
+    {
+      "code": "120",
+      "wording": "Customs clearance completed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "customs_cleared"
+    },
+    {
+      "code": "199",
+      "wording": "Shipment requires customs clearance",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "in_customs"
     }
   ]
 }

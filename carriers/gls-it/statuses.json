@@ -7,7 +7,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "The sender booked the shipment and has not handed it over. The first scan."
+      "note": "The sender booked the shipment and has not handed it over. The first scan.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Shipped from sending Depot. In transit.",
@@ -15,7 +16,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "The sending depot dispatched the shipment, its first physical scan."
+      "note": "The sending depot dispatched the shipment, its first physical scan.",
+      "template": "departed_facility"
     },
     {
       "wording": "Shipment in transit.",
@@ -31,7 +33,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "At the receiving depot, before the delivery round."
+      "note": "At the receiving depot, before the delivery round.",
+      "template": "arrived_facility"
     },
     {
       "wording": "The shipment has not yet arrived at the receiving GLS Depot.",
@@ -55,7 +58,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "The morning scan of the delivery round; the delivery or a failed attempt follows the same day. The rail's step is In delivery."
+      "note": "The morning scan of the delivery round; the delivery or a failed attempt follows the same day. The rail's step is In delivery.",
+      "template": "out_for_delivery_today"
     },
     {
       "wording": "Delivery expected today",
@@ -87,7 +91,8 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Delivered, at the door or collected from a GLS Point. The reply adds the masked name of who took it, which is not read."
+      "note": "Delivered, at the door or collected from a GLS Point. The reply adds the masked name of who took it, which is not read.",
+      "template": "delivered"
     },
     {
       "wording": "Your parcel was delivered with an electric vehicle.",

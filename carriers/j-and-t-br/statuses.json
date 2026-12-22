@@ -55,21 +55,24 @@
       "wording": "Coletado",
       "stage": "accepted",
       "language": "pt",
-      "confirmedBy": "portal"
+      "confirmedBy": "portal",
+      "template": "picked_up"
     },
     {
       "code": "50",
       "wording": "Em transferencia",
       "stage": "in_transit",
       "language": "pt",
-      "confirmedBy": "portal"
+      "confirmedBy": "portal",
+      "template": "on_the_way"
     },
     {
       "code": "90",
       "wording": "Em transferencia",
       "stage": "in_transit",
       "language": "pt",
-      "confirmedBy": "portal"
+      "confirmedBy": "portal",
+      "template": "on_the_way"
     },
     {
       "code": "92",
@@ -94,7 +97,8 @@
       "language": "pt",
       "confirmedBy": "live",
       "firstSeen": "2026-12-18",
-      "note": "A failed delivery, after the round (94); the courier's phone that follows is dropped."
+      "note": "A failed delivery, after the round (94); the courier's phone that follows is dropped.",
+      "template": "delivery_failed"
     },
     {
       "code": "110",
@@ -189,14 +193,16 @@
       "wording": "Em Rota de Entrega",
       "stage": "out_for_delivery",
       "language": "pt",
-      "confirmedBy": "portal"
+      "confirmedBy": "portal",
+      "template": "out_for_delivery"
     },
     {
       "code": "100",
       "wording": "Pedido Entregue",
       "stage": "delivered",
       "language": "pt",
-      "confirmedBy": "portal"
+      "confirmedBy": "portal",
+      "template": "delivered"
     },
     {
       "code": "680",
@@ -215,6 +221,42 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "The same transfer under another code."
+    },
+    {
+      "code": "90",
+      "wording": "Chegada da encomenda expressa [<unidade>]",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "50",
+      "wording": "Saída da encomenda expressa [<unidade>] enviada para [<unidade>]",
+      "language": "pt",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "departed_facility"
+    },
+    {
+      "code": "10",
+      "wording": "[<unidade>] Seu entregador retirou a encomenda",
+      "language": "pt",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "picked_up"
+    },
+    {
+      "code": "10",
+      "wording": "[<unidade>] Seu entregador <courier> retirou a encomenda. Se você tiver qualquer problema ou reclamação, ligue para o número da filial: <phone>",
+      "language": "pt",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "picked_up"
     }
   ]
 }

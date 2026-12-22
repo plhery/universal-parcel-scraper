@@ -78,7 +78,8 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "note": "Carries the notification-left state: a notice was left and the item goes to the office."
+      "note": "Carries the notification-left state: a notice was left and the item goes to the office.",
+      "template": "delivery_failed"
     },
     {
       "code": "P_KWD",
@@ -153,7 +154,8 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "official-doc",
-      "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as a notice left for another delivery round (Awizo - do ponownego doręczenia)."
+      "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as a notice left for another delivery round (Awizo - do ponownego doręczenia).",
+      "template": "delivery_failed"
     },
     {
       "code": "P_APP",
@@ -161,7 +163,8 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "official-doc",
-      "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as an item notified for another delivery round (Przesyłka awizowana do ponownego doręczenia)."
+      "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as an item notified for another delivery round (Przesyłka awizowana do ponownego doręczenia).",
+      "template": "delivery_failed"
     },
     {
       "code": "P_NDD",
@@ -282,6 +285,24 @@
       "stage": "customs",
       "confirmedBy": "official-doc",
       "note": "Listed in Poczta Polska's events list for its tracking system (poczta-polska.pl/wp-content/uploads/2025/02/PPSA_events_lists.pdf) as customs handling (Obsługa celna)."
+    },
+    {
+      "code": "P_WYPL",
+      "wording": "Wysłano z Polski",
+      "language": "pl",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "departed_origin_country"
+    },
+    {
+      "code": "P_A",
+      "wording": "Awizowana",
+      "language": "pl",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "delivery_failed"
     }
   ]
 }

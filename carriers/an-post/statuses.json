@@ -7,7 +7,8 @@
       "language": "en",
       "stage": "registered",
       "confirmedBy": "live",
-      "note": "The website calls it the customer pre-advice."
+      "note": "The website calls it the customer pre-advice.",
+      "template": "shipment_info_received"
     },
     {
       "code": "15",
@@ -22,7 +23,8 @@
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "note": "The website counts it among the codes of an item accepted into the network. After the post office's hand-in (15) or another scan that moved the item, the adapter reads it as the mail centre taking the item in on its way, in transit."
+      "note": "The website counts it among the codes of an item accepted into the network. After the post office's hand-in (15) or another scan that moved the item, the adapter reads it as the mail centre taking the item in on its way, in transit.",
+      "template": "received_by_carrier"
     },
     {
       "code": "93",
@@ -53,7 +55,8 @@
       "wording": "Your item is out for delivery",
       "language": "en",
       "stage": "out_for_delivery",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "out_for_delivery"
     },
     {
       "code": "14",
@@ -176,7 +179,8 @@
       "language": "en",
       "stage": "accepted",
       "confirmedBy": "live",
-      "note": "The website counts it among the codes of an item accepted into the network; code 48 has the same wording. Like 48, it is in transit after a scan that moved the item, such as 48 itself. On an item another post sent to Ireland, it follows An Post's receipt of the item (6), and the adapter reads it in transit."
+      "note": "The website counts it among the codes of an item accepted into the network; code 48 has the same wording. Like 48, it is in transit after a scan that moved the item, such as 48 itself. On an item another post sent to Ireland, it follows An Post's receipt of the item (6), and the adapter reads it in transit.",
+      "template": "received_by_carrier"
     },
     {
       "code": "6",

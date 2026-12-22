@@ -21,7 +21,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "firstSeen": "2026-11-22"
+      "firstSeen": "2026-11-22",
+      "template": "arrived_facility"
     },
     {
       "wording": "Shipment transferred to the carrier.",
@@ -70,14 +71,16 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "firstSeen": "2026-11-22"
+      "firstSeen": "2026-11-22",
+      "template": "flight_departed"
     },
     {
       "wording": "Shipment handed over to the air carrier at the departure airport.",
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "firstSeen": "2026-11-22"
+      "firstSeen": "2026-11-22",
+      "template": "handed_to_airline"
     },
     {
       "wording": "Shipment arrived at the departure airport cargo facility.",
@@ -118,11 +121,12 @@
       "note": "The same notice naming the partner, between the facility's arrival and its processing."
     },
     {
-      "wording": "[Example Hub] The order information has been sent",
+      "wording": "[<town>] The order information has been sent",
       "stage": "registered",
       "language": "en",
       "confirmedBy": "live",
-      "note": "Another line's first row: the order's data, hours before the hub's first scan."
+      "note": "Another line's first row: the order's data, hours before the hub's first scan.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Example Town,EX,00000,USA,THE ORDER INFORMATION HAS BEEN SENT",
@@ -132,48 +136,55 @@
       "note": "A line within the United States: the order's data after the town, state, postcode and country, its first row, before the facility's processing scan."
     },
     {
-      "wording": "[Example Hub] Consignment received at transit point",
+      "wording": "[<town>] Consignment received at transit point",
       "stage": "accepted",
       "language": "en",
       "confirmedBy": "live",
-      "note": "That line's first scan, at the origin hub the brackets name, after the order's data."
+      "note": "That line's first scan, at the origin hub the brackets name, after the order's data.",
+      "template": "received_by_carrier"
     },
     {
-      "wording": "Example processing center has received it [Example]",
-      "stage": "in_transit",
-      "language": "en",
-      "confirmedBy": "live"
-    },
-    {
-      "wording": "Package has been sorted and is ready to be sent [Example]",
-      "stage": "in_transit",
-      "language": "en",
-      "confirmedBy": "live"
-    },
-    {
-      "wording": "Package leaves processing center [Example]",
-      "stage": "in_transit",
-      "language": "en",
-      "confirmedBy": "live"
-    },
-    {
-      "wording": "Export customs/release [Example]",
+      "wording": "<hub> processing center has received it [<town>]",
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The export's clearance at the origin, not the destination's customs."
+      "template": "arrived_facility"
     },
     {
-      "wording": "Express delivery arrives at the international processing center [Example]",
+      "wording": "Package has been sorted and is ready to be sent [<town>]",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "processed_sorting_center"
     },
     {
-      "wording": "The shipment leaves the international processing center [Example]",
+      "wording": "Package leaves processing center [<town>]",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_facility"
+    },
+    {
+      "wording": "Export customs/release [<town>]",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The export's clearance at the origin, not the destination's customs.",
+      "template": "export_customs_cleared"
+    },
+    {
+      "wording": "Express delivery arrives at the international processing center [<town>]",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "template": "arrived_facility"
+    },
+    {
+      "wording": "The shipment leaves the international processing center [<town>]",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "template": "departed_facility"
     },
     {
       "wording": "Handed over to the carrier for transportation [Example]",
@@ -185,20 +196,23 @@
       "wording": "Departure international airport",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "flight_departed"
     },
     {
       "wording": "In air transportation",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "on_the_way"
     },
     {
-      "wording": "Arrive at airport [Example]",
+      "wording": "Arrive at airport [<country>]",
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The destination's airport, its country in brackets."
+      "note": "The destination's airport, its country in brackets.",
+      "template": "arrived_destination_airport"
     },
     {
       "wording": "During the panel removal process",
@@ -218,7 +232,8 @@
       "wording": "Customs clearance is in progress",
       "stage": "customs",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "in_customs"
     },
     {
       "wording": "Inspection documents are being submitted",
@@ -231,14 +246,16 @@
       "stage": "customs",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The import's clearance under way, a day after its documents."
+      "note": "The import's clearance under way, a day after its documents.",
+      "template": "in_customs"
     },
     {
       "wording": "Clearance in the destination country has been completed",
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "The import cleared."
+      "note": "The import cleared.",
+      "template": "import_customs_cleared"
     },
     {
       "wording": "Import clearance failed: insufficient documentation submitted.",

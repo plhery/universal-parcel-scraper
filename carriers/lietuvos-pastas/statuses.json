@@ -1,11 +1,11 @@
 {
   "carrier": "lietuvos-pastas",
   "entries": [
-    {"code": "LABEL_CREATED", "wording": "The label for the parcel has been created", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The sender's label, before Lietuvos paštas has the parcel."},
+    {"code": "LABEL_CREATED", "wording": "The label for the parcel has been created", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The sender's label, before Lietuvos paštas has the parcel.", "template": "label_created"},
     {"code": "ACCEPTED", "wording": "Parcel received", "stage": "accepted", "language": "en", "confirmedBy": "live"},
-    {"code": "RECEIVED_LC", "wording": "The parcel is at the distribution center", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "RECEIVED_LC", "wording": "The parcel is at the distribution center", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "at_sorting_center"},
     {"code": "DELIVERY_TRANSFER", "wording": "The parcel is transported to another distribution center", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
-    {"code": "DELIVERY_EXPORTED", "wording": "The parcel has been sent abroad", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "DELIVERY_EXPORTED", "wording": "The parcel has been sent abroad", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "departed_origin_country"},
     {"code": "RECEIVED_RECEIVER_LC", "wording": "The parcel was received at the distribution center of the recipient's (or transit) country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A row from abroad: its clock is that country's wall clock."},
     {"code": "DEPARTED_RECEIVER_LC", "wording": "The parcel is sent from the distribution center of the recipient's (or transit) country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A row from abroad: its clock is that country's wall clock."},
     {"code": "TRANSFERRED_FOR_DELIVERY_COURIER", "wording": "The parcel has been forwarded for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "Also before a courier takes the parcel to a parcel locker."},

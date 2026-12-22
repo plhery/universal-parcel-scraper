@@ -7,7 +7,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-09-26",
-      "note": "Exact GlobalEco international event label."
+      "note": "Exact GlobalEco international event label.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Received at Evri",
@@ -23,7 +24,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-09-26",
-      "note": "Exact GlobalEco international event label."
+      "note": "Exact GlobalEco international event label.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "Consolidated",

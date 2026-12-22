@@ -26,7 +26,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "At the delivering depot; it can repeat."
+      "note": "At the delivering depot; it can repeat.",
+      "template": "arrived_delivery_depot"
     },
     {
       "code": "onDelivery",

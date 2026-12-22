@@ -3,13 +3,16 @@
   "entries": [
     {"code": "PACKED", "wording": "已取件", "language": "zh", "stage": "accepted", "confirmedBy": "bundle", "note": "The courier collecting the parcel, shown as \"Collected\"."},
     {"code": "RECEIVED", "wording": "已收件", "language": "zh", "stage": "accepted", "confirmedBy": "live", "note": "The branch receiving the parcel, shown as \"Received\"."},
-    {"code": "TRANSITING", "wording": "运输中", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "note": "Shown as \"In transit\"."},
-    {"code": "DISPATCHING", "wording": "派件中", "language": "zh", "stage": "out_for_delivery", "confirmedBy": "live", "note": "Shown as \"Out for delivery\"."},
+    {"code": "TRANSITING", "wording": "运输中", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "note": "Shown as \"In transit\".", "template": "on_the_way"},
+    {"code": "DISPATCHING", "wording": "派件中", "language": "zh", "stage": "out_for_delivery", "confirmedBy": "live", "note": "Shown as \"Out for delivery\".", "template": "out_for_delivery"},
     {"code": "ARRIVED", "wording": "已代收", "language": "zh", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "A collection point holding the parcel for the recipient, shown as \"Held at a collection point for the recipient\"."},
-    {"code": "SIGNED", "wording": "已签收", "language": "zh", "stage": "delivered", "confirmedBy": "live", "note": "Shown as \"Signed for\"."},
+    {"code": "SIGNED", "wording": "已签收", "language": "zh", "stage": "delivered", "confirmedBy": "live", "note": "Shown as \"Signed for\".", "template": "delivered"},
     {"code": "ABNORMAL", "wording": "异常通知", "language": "zh", "stage": "exception", "confirmedBy": "live", "note": "Shown as \"Exception notice\"."},
     {"code": "EXCEPTION", "wording": "异常通知", "language": "zh", "stage": "exception", "confirmedBy": "bundle", "note": "The client's other code for the same label, shown as \"Exception notice\"."},
     {"code": "RETURNED", "wording": "已退回", "language": "zh", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "A transfer centre sending the parcel back, followed by an in-transit trace from the same centre; the client's map draws it on the move. The return under way, not its end. Shown as \"Being returned to the sender\"."},
-    {"code": "TERMINATED", "wording": "配送终止", "language": "zh", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "Delivery stopped, a day after the branch received the parcel, with no scan after it: the parcel will not be delivered as it stands. Shown as \"Delivery stopped\"."}
+    {"code": "TERMINATED", "wording": "配送终止", "language": "zh", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "Delivery stopped, a day after the branch received the parcel, with no scan after it: the parcel will not be delivered as it stands. Shown as \"Delivery stopped\"."},
+    {"code": "SIGNED", "wording": "Signed for", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivered"},
+    {"code": "ARRIVED", "wording": "Held at a collection point for the recipient", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "ready_at_shop"},
+    {"code": "RECEIVED", "wording": "Received", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "received_by_carrier"}
   ]
 }

@@ -141,7 +141,8 @@
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "GOFO's first physical scan after the label; the same code names later hubs on the way."
+      "note": "GOFO's first physical scan after the label; the same code names later hubs on the way.",
+      "template": "received_by_carrier"
     },
     {
       "code": "200",
@@ -224,6 +225,15 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "template": "delivered"
+    },
+    {
+      "code": "205",
+      "wording": "Delivered, Door/Yard.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "delivered_door"
     }
   ]
 }

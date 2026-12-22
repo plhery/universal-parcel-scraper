@@ -28,6 +28,17 @@
     {"code": "In Transit", "wording": "干线中转", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Line-haul transfer, appended to the in-transit text."},
     {"code": "Out for Delivery", "wording": "Dispatching", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "The description adds the place and 出门投递."},
     {"code": "Out for Delivery", "wording": "出门投递", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "note": "The description adds the place before it and in 【】 after it."},
-    {"code": "Delivered", "wording": "已妥投", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "The description starts Delivered and adds the place."}
+    {"code": "Delivered", "wording": "已妥投", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "The description starts Delivered and adds the place."},
+    {"code": "In Transit", "wording": "Departure from International Hub [<hub>]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_facility"},
+    {"code": "In Transit", "wording": "Departure from [<town>]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_facility"},
+    {"code": "In Transit", "wording": "Departed Pickup Point [<town>]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_facility"},
+    {"code": "In Transit", "wording": "Departure from Origin Processing Center [<town>]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_facility"},
+    {"code": "In Transit", "wording": "In Transit [<town>]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "on_the_way"},
+    {"code": "In Transit", "wording": "Arrival at Transit Hub [<hub>]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility"},
+    {"code": "In Transit", "wording": "Arrival at Origin Processing Center [<town>]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility"},
+    {"code": "In Transit", "wording": "Arrival at Processing Center [<town>]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility"},
+    {"code": "In Transit", "wording": "Arrival at Destination Gateway [<town>]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility"},
+    {"code": "Customs", "wording": "Customs Clearance Completed [<town>]", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "export_customs_cleared"},
+    {"code": "Picked Up", "wording": "Shipment accepted [<town>], received by SZHYWL", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "received_by_carrier"}
   ]
 }

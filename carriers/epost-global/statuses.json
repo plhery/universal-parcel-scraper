@@ -1,9 +1,9 @@
 {
   "carrier": "epost-global",
   "entries": [
-    {"code": "11", "wording": "Data Received", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The shipper's data, without a place."},
+    {"code": "11", "wording": "Data Received", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The shipper's data, without a place.", "template": "shipment_info_received"},
     {"code": "EPGS01", "wording": "Shipment in Transit to the ePost Global Processing Center", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Stamped a minute after the data on every parcel that has it: the label, not a scan."},
-    {"code": "30", "wording": "Parcel Received and Processing", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "A processing center's receipt, with its town and state; on the center's own clock."},
+    {"code": "30", "wording": "Parcel Received and Processing", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "A processing center's receipt, with its town and state; on the center's own clock.", "template": "received_by_carrier"},
     {"code": "32", "wording": "Parcel Shipped", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The parcel left the processing center, on the center's clock."},
     {"code": "41", "wording": "In transit to … tracking #: …", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The handover a minute after shipping, naming the partner's service and number; also worded \"In transit via …\" and with \"tracking#:\"."},
     {"code": "41", "wording": "In transit", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The same handover without the partner's service and number."},

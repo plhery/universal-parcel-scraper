@@ -296,6 +296,42 @@
       "language": "de",
       "confirmedBy": "portal",
       "note": "A step of the group tracker's progress bar, not a scan."
+    },
+    {
+      "code": "ON_THE_WAY",
+      "wording": "Parcel on the way",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "on_the_way"
+    },
+    {
+      "code": "IN_DELIVERY",
+      "wording": "In delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "out_for_delivery"
+    },
+    {
+      "code": "IN_DEPOT",
+      "wording": "In parcel delivery center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_delivery_depot"
+    },
+    {
+      "code": "ORDER_DATA",
+      "wording": "Order data transmitted",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "shipment_info_received"
     }
   ]
 }

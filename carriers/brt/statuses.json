@@ -27,7 +27,8 @@
       "wording": "ARRIVED AT DEPOT",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "wording": "FOR DELIVERY",
@@ -73,7 +74,8 @@
       "language": "en",
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
-      "note": "The partner abroad that delivers the parcel has left it at its parcel shop."
+      "note": "The partner abroad that delivers the parcel has left it at its parcel shop.",
+      "template": "ready_for_pickup"
     },
     {
       "wording": "TO BE DELIVERED",
@@ -101,7 +103,8 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "note": "The courier found no one in and left a notice."
+      "note": "The courier found no one in and left a notice.",
+      "template": "delivery_failed"
     },
     {
       "wording": "CONSIGNEE CLOSED",
@@ -152,28 +155,32 @@
       "language": "it",
       "stage": "registered",
       "confirmedBy": "live",
-      "note": "The Italian page's label for SHIPPING INFO SENT TO BRT."
+      "note": "The Italian page's label for SHIPPING INFO SENT TO BRT.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "RITIRATA",
       "language": "it",
       "stage": "accepted",
       "confirmedBy": "live",
-      "note": "The Italian page's label for COLLECTED."
+      "note": "The Italian page's label for COLLECTED.",
+      "template": "picked_up"
     },
     {
       "wording": "PARTITA",
       "language": "it",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "The Italian page's label for DEPARTED."
+      "note": "The Italian page's label for DEPARTED.",
+      "template": "departed_facility"
     },
     {
       "wording": "ARRIVATA IN FILIALE",
       "language": "it",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "note": "The Italian page's label for ARRIVED AT DEPOT."
+      "note": "The Italian page's label for ARRIVED AT DEPOT.",
+      "template": "arrived_facility"
     },
     {
       "wording": "IN CONSEGNA",

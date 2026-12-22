@@ -34,7 +34,8 @@
       "wording": "Aangekomen in uw regio",
       "language": "nl",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "code": "200",
@@ -55,14 +56,16 @@
       "wording": "Vertrokken uit het sorteercentrum",
       "language": "nl",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_sorting_center"
     },
     {
       "code": "202",
       "wording": "Aangekomen in het sorteercentrum",
       "language": "nl",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_sorting_center"
     },
     {
       "code": "200",
@@ -84,7 +87,8 @@
       "language": "nl",
       "stage": "registered",
       "confirmedBy": "live",
-      "note": "Announced by the sender; GOFO has not received the parcel yet."
+      "note": "Announced by the sender; GOFO has not received the parcel yet.",
+      "template": "shipment_info_received"
     },
     {
       "code": "204",
@@ -133,6 +137,15 @@
       "stage": "exception",
       "confirmedBy": "bundle",
       "note": "The official tracking client maps this operation code to its national status category."
+    },
+    {
+      "code": "205",
+      "wording": "Bezorgd",
+      "language": "nl",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "delivered"
     }
   ]
 }

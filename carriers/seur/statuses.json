@@ -6,7 +6,8 @@
       "wording": "EL ENVÍO HA SIDO REGISTRADO.",
       "language": "es",
       "stage": "registered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "shipment_info_received"
     },
     {
       "code": "SC999",
@@ -110,7 +111,8 @@
       "wording": "EL ENVÍO ESTÁ EN TRÁNSITO. PRÓXIMAMENTE LLEGARÁ A LAS INSTALACIONES DE DESTINO.",
       "language": "es",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "to_next_facility"
     },
     {
       "code": "LO001",
@@ -135,7 +137,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-22",
-      "note": "The international leg in the EN TRÁNSITO group, after SW189."
+      "note": "The international leg in the EN TRÁNSITO group, after SW189.",
+      "template": "on_the_way"
     },
     {
       "code": "LS857",
@@ -295,7 +298,8 @@
       "wording": "EL ENVÍO ESTÁ EN REPARTO.",
       "language": "es",
       "stage": "out_for_delivery",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "out_for_delivery"
     },
     {
       "code": "LC001",
@@ -304,7 +308,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-10-22",
-      "note": "Its group is the one a provider relayed with the scan."
+      "note": "Its group is the one a provider relayed with the scan.",
+      "template": "out_for_delivery"
     },
     {
       "code": "LC006",
@@ -313,7 +318,8 @@
       "stage": "out_for_delivery",
       "confirmedBy": "live",
       "firstSeen": "2026-11-17",
-      "note": "Group EN REPARTO: LC001's and LC003's delivery round under another code."
+      "note": "Group EN REPARTO: LC001's and LC003's delivery round under another code.",
+      "template": "out_for_delivery"
     },
     {
       "code": "LC009",

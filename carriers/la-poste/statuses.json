@@ -306,6 +306,207 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
       "note": "Event code: proof of posting or content issued to the sender (groups EDRPOC and COUREC); it does not move the parcel."
+    },
+    {
+      "code": "ACHNAT/ET1",
+      "wording": "Votre colis est en transit sur nos plateformes logistiques.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "on_the_way"
+    },
+    {
+      "code": "ACHNAT/ET1",
+      "wording": "Your parcel is transiting through our logistics platforms.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The English, for a reader of English.",
+      "template": "on_the_way"
+    },
+    {
+      "code": "ACHNAT/ET1",
+      "wording": "Ihr Paket durchläuft unsere Logistikplattformen.",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The German, for a reader of German.",
+      "template": "on_the_way"
+    },
+    {
+      "code": "ACHNAT/ET1",
+      "wording": "Votre envoi est en transit sur nos plateformes logistiques.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "on_the_way"
+    },
+    {
+      "code": "ACHNAT/ET1",
+      "wording": "Your item is transiting through our logistics platforms to be delivered to you as quickly as possible.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The English, for a reader of English.",
+      "template": "on_the_way"
+    },
+    {
+      "code": "ACHNAT/ET1",
+      "wording": "Ihre Sendung durchläuft unsere Logistikplattformen und wird Ihnen schnellstmöglich zugestellt.",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The German, for a reader of German.",
+      "template": "on_the_way"
+    },
+    {
+      "code": "DISARR/EP1",
+      "wording": "Votre Colissimo est en cours de traitement sur le site de tri local.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "at_sorting_center"
+    },
+    {
+      "code": "DISARR/EP1",
+      "wording": "Your Colissimo is being processed at the local sorting site.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The English, for a reader of English.",
+      "template": "at_sorting_center"
+    },
+    {
+      "code": "DISARR/EP1",
+      "wording": "Ihr Colissimo wird in der lokalen Sortieranlage verarbeitet.",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The German, for a reader of German.",
+      "template": "at_sorting_center"
+    },
+    {
+      "code": "EXPANN/DR1",
+      "wording": "Votre Colissimo va bientôt nous être confié ! Il est en cours de préparation chez votre expéditeur.",
+      "language": "fr",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "sender_preparing"
+    },
+    {
+      "code": "EXPANN/DR1",
+      "wording": "Your parcel will soon be handed over to us! It is being prepared by the sender.",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The English, for a reader of English.",
+      "template": "sender_preparing"
+    },
+    {
+      "code": "EXPANN/DR1",
+      "wording": "Ihr Paket wird uns in Kürze übergeben! Ihr Absender ist dabei, es vorzubereiten.",
+      "language": "de",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The German, for a reader of German.",
+      "template": "sender_preparing"
+    },
+    {
+      "code": "DESLIVD/DI1",
+      "wording": "Votre colis est livré.",
+      "language": "fr",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "delivered"
+    },
+    {
+      "code": "DESLIVD/DI1",
+      "wording": "Your parcel has been delivered.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The English, for a reader of English.",
+      "template": "delivered"
+    },
+    {
+      "code": "DESBAL/DI1",
+      "wording": "Votre colis est livré dans votre boite aux lettres.",
+      "language": "fr",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "delivered_mailbox"
+    },
+    {
+      "code": "DESBAL/DI1",
+      "wording": "Your parcel has been delivered in your letter box.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The English, for a reader of English.",
+      "template": "delivered_mailbox"
+    },
+    {
+      "code": "ACHNAT/ET1",
+      "wording": "Votre colis est en cours d'acheminement vers la plate-forme logistique.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "to_next_facility"
+    },
+    {
+      "wording": "Your item was delivered in the letterbox.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The English, for a reader of English.",
+      "template": "delivered_mailbox"
+    },
+    {
+      "wording": "Ihre Sendung liegt in Ihrem Briefkasten.",
+      "language": "de",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The German, for a reader of German.",
+      "template": "delivered_mailbox"
+    },
+    {
+      "code": "ACHNAT/ET1",
+      "wording": "Your parcel is on its way to its first logistics platform.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The English, for a reader of English.",
+      "template": "to_next_facility"
+    },
+    {
+      "code": "ACHNAT/ET1",
+      "wording": "Ihr Paket befindet sich auf dem Weg zu seiner ersten Logistikplattform.",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The German, for a reader of German.",
+      "template": "to_next_facility"
     }
   ]
 }

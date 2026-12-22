@@ -38,6 +38,11 @@
     {"wording": "…, In Transit to Next Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "GOFO's line haul between its hub and the delivering station, the place first."},
     {"wording": "…, Processing at Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "GOFO's hub processing the parcel, the place or the country first."},
     {"wording": "…, Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "GOFO's round, the place first."},
-    {"wording": "…, Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "GOFO's delivery, the town and postcode first."}
+    {"wording": "…, Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "GOFO's delivery, the town and postcode first."},
+    {"wording": "Fallo en la entrega: Destinatario no disponible", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "recipient_absent"},
+    {"wording": "Fallo en la entrega", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivery_failed"},
+    {"wording": "Transport to next facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "to_next_facility"},
+    {"wording": "Turned over to last mile facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "handed_to_local_carrier"},
+    {"wording": "En transporte", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "on_the_way"}
   ]
 }

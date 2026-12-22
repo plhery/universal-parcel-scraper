@@ -2,19 +2,27 @@
   "carrier": "ctt",
   "entries": [
     { "code": "1", "language": "pt", "wording": "Aguarda entrada nos CTT", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-09-10", "note": "Shipment announced, not yet accepted." },
-    { "code": "2", "language": "pt", "wording": "Aceite", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-09-10", "note": "CTT accepted the item and started the shipment." },
+    { "code": "2", "language": "pt", "wording": "Aceite", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-09-10", "note": "CTT accepted the item and started the shipment.", "template": "received_by_carrier" },
     { "code": "3", "language": "pt", "wording": "Importação cancelada.", "stage": null, "confirmedBy": "live", "firstSeen": "2026-11-06", "note": "State Cancelado with UPU event EDX, a second after an arrival scan (EMD) at a second office in Portugal: the voided arrival. It moves nothing." },
     { "code": "4", "language": "pt", "wording": "Os dados de envio foram alterados.", "stage": null, "confirmedBy": "live", "firstSeen": "2026-11-21", "note": "The shipment's details changed, such as its delivery moved to a locker, minutes before the round that takes it there. It moves nothing." },
     { "code": "3", "language": "pt", "wording": "A exportação do envio não foi autorizada.", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "State Cancelado on an item for abroad whose export was refused, hours after it was sent on to the international centre; the return follows two days later under state 6." },
     { "code": "5", "language": "pt", "wording": "Devolvido", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-09-10", "note": "Handed back to the sender." },
     { "code": "6", "language": "pt", "wording": "O envio está em devolução.", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The return to the sender under way, after a refused export." },
-    { "code": "7", "language": "pt", "wording": "Em entrega", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-09-10", "note": "" },
+    { "code": "7", "language": "pt", "wording": "Em entrega", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-09-10", "note": "", "template": "out_for_delivery" },
     { "code": "8", "language": "pt", "stage": "in_transit", "confirmedBy": "prior-art", "firstSeen": "2026-09-10", "note": "" },
     { "code": "10", "language": "pt", "wording": "O envio foi selecionado para apresentação à Alfândega.", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-09-10", "note": "Mail from abroad selected for presentation to customs." },
     { "code": "10", "language": "pt", "wording": "Foi enviada notificação ao destinatário. O envio está em desalfandegamento.", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-10-16", "note": "The recipient was notified while the item clears customs." },
-    { "code": "11", "language": "pt", "wording": "Em trânsito", "stage": "in_transit", "confirmedBy": "prior-art", "firstSeen": "2026-09-10", "note": "" },
+    { "code": "11", "language": "pt", "wording": "Em trânsito", "stage": "in_transit", "confirmedBy": "prior-art", "firstSeen": "2026-09-10", "note": "", "template": "on_the_way" },
     { "code": "12", "language": "pt", "wording": "Entregue", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-09-10", "note": "Delivered; seen on the delivered parcel checked live." },
     { "code": "13", "language": "pt", "wording": "Não entregue", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-09-10", "note": "" },
-    { "code": "14", "language": "pt", "wording": "No ponto de entrega", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-09-10", "note": "" }
+    { "code": "14", "language": "pt", "wording": "No ponto de entrega", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-09-10", "note": "" },
+    { "code": "1", "wording": "A informação sobre o envio foi recebida.", "language": "pt", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "shipment_info_received" },
+    { "code": "11", "wording": "Chegou ao centro operacional", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility" },
+    { "code": "2", "wording": "O envio foi aceite. O processo de envio foi iniciado.", "language": "pt", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "received_by_carrier" },
+    { "code": "7", "wording": "O envio saiu para entrega. Será entregue durante o dia.", "language": "pt", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "out_for_delivery_today" },
+    { "code": "12", "wording": "O envio foi entregue. O processo de envio terminou.", "language": "pt", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivered" },
+    { "code": "11", "wording": "Saiu do centro operacional.", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_facility" },
+    { "code": "11", "wording": "O envio foi encaminhado para o país de destino.", "language": "pt", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "to_destination_country" },
+    { "code": "13", "wording": "A entrega do envio não foi conseguida.", "language": "pt", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivery_failed" }
   ]
 }

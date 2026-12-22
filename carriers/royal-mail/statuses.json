@@ -47,7 +47,8 @@
       "stage": "accepted",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-20",
-      "note": "Adapter result status: in_transit."
+      "note": "Adapter result status: in_transit.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "Sender preparing item",
@@ -55,7 +56,8 @@
       "stage": "registered",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-20",
-      "note": "Adapter result status: pending."
+      "note": "Adapter result status: pending.",
+      "template": "sender_preparing"
     },
     {
       "wording": "Customs charges raised",
@@ -177,7 +179,8 @@
       "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-11",
-      "note": "The same notice for a parcel. Written over a minute after a shop accepted the parcel, it is in transit, as every registration dated after the parcel moved."
+      "note": "The same notice for a parcel. Written over a minute after a shop accepted the parcel, it is in transit, as every registration dated after the parcel moved.",
+      "template": "sender_preparing"
     },
     {
       "code": "ECCSB",
@@ -257,7 +260,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "departed_origin_country"
     },
     {
       "code": "EVIIS",
@@ -328,7 +332,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-12",
-      "note": "Departure from the destination country's office of exchange."
+      "note": "Departure from the destination country's office of exchange.",
+      "template": "departed_facility"
     },
     {
       "code": "EVJIC",
@@ -337,7 +342,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-09-25",
-      "note": "Presented to the destination country's customs: the destination post's own tracker shows \"Item sent to Customs\" in the same minute, and \"Released from Customs\" (EVJIA) follows."
+      "note": "Presented to the destination country's customs: the destination post's own tracker shows \"Item sent to Customs\" in the same minute, and \"Released from Customs\" (EVJIA) follows.",
+      "template": "in_customs"
     },
     {
       "code": "EVJBA",
@@ -346,7 +352,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-10-20",
-      "note": "Seen in the same minute as EVJIC, under the same wording, before the release; the destination post's own tracker shows one presentation to customs there."
+      "note": "Seen in the same minute as EVJIC, under the same wording, before the release; the destination post's own tracker shows one presentation to customs there.",
+      "template": "in_customs"
     },
     {
       "code": "EVJIN",
@@ -355,7 +362,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-11-05",
-      "note": "Seen at the same clock as EVJIC, under the same wording, at the same office without its country: the parser keeps the copy that names the country."
+      "note": "Seen at the same clock as EVJIC, under the same wording, at the same office without its country: the parser keeps the copy that names the country.",
+      "template": "in_customs"
     },
     {
       "code": "EVJIA",
@@ -364,7 +372,8 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-21",
-      "note": "The release ends the customs stage, as the summary category of the same name does; the shared customs term alone would keep it in customs."
+      "note": "The release ends the customs stage, as the summary category of the same name does; the shared customs term alone would keep it in customs.",
+      "template": "customs_cleared"
     },
     {
       "code": "EVNAR",
@@ -549,12 +558,15 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-03",
-      "note": "The same departure as EVHOE, named by the country rather than the office of exchange, minutes before it."
+      "note": "The same departure as EVHOE, named by the country rather than the office of exchange, minutes before it.",
+      "template": "departed_origin_country"
     },
     {"code": "AORXS", "wording": "Item due for Redelivery", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-05", "note": "A redelivery booked after a failed attempt: a notice, not a scan of the parcel."},
     {"code": "ANRXS", "wording": "Item due for Redelivery to neighbour", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-12", "note": "A redelivery to a neighbour booked during the delivery round, hours after the item was due for delivery that day: a notice, not a scan of the parcel."},
     {"wording": "Departure for domestic network of destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The origin post's word, as a universal provider relays it under Royal Mail, that an item it sent has reached the UK and gone on into Royal Mail's network, half an hour after its arrival in the country."},
     {"wording": "Due to be delivered today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The round without its event code, in the minute of the item out for delivery, as EVKPD and EVGPD read the same wording."},
-    {"code": "ECCRA", "wording": "Collection request for item amended", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A booked collection changed, after a collection the courier could not make: the item is not yet with Royal Mail."}
+    {"code": "ECCRA", "wording": "Collection request for item amended", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A booked collection changed, after a collection the courier could not make: the item is not yet with Royal Mail."},
+    {"code": "EVGPD", "wording": "Due for delivery today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "out_for_delivery_today"},
+    {"code": "EVKNA", "wording": "Delivery Attempted - No Answer", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "recipient_absent"}
   ]
 }

@@ -203,7 +203,8 @@
       "language": "en",
       "stage": "registered",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Waybill Generated",

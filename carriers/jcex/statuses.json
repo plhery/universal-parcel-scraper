@@ -96,6 +96,10 @@
     {"wording": "拆板作业中，等待取货通知【Under destuffing, waiting for pickup instructions.】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The flight's pallets broken down at the destination, before the pickup notice and the import clearance; the English repeats the Chinese in 【】."},
     {"wording": "Container received", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The container at the port, before the clearance."},
     {"wording": "service provider", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The hand-over to the delivering partner, named without a verb."},
-    {"wording": "Estimated … flights", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The flight planned for the cargo: it waits for it, on its way."}
+    {"wording": "Estimated … flights", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The flight planned for the cargo: it waits for it, on its way."},
+    {"code": "InTransit_Other", "wording": "<town>, 邮件离开处理中心【<town>】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_facility"},
+    {"code": "InTransit_Other", "wording": "<town> , 邮件离开【<station>】，正在发往【<station>】", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_facility"},
+    {"code": "InTransit_Other", "wording": "<town> , 邮件已在【<station>】完成分拣，准备发出", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "processed_sorting_center"},
+    {"code": "InTransit_PickedUp", "wording": "<town>, 邮件到达处理中心【<town>】", "language": "zh", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "received_by_carrier"}
   ]
 }

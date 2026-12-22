@@ -27,7 +27,8 @@
       "wording": "Arrivato alla struttura di destinazione regionale GOFO",
       "language": "it",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "code": "206",
@@ -41,7 +42,8 @@
       "wording": "Il pacco ha lasciato il centro di smistamento",
       "language": "it",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_sorting_center"
     },
     {
       "code": "204",
@@ -72,7 +74,8 @@
       "wording": "Registrato presso il centro di trasferimento",
       "language": "it",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "code": "100",

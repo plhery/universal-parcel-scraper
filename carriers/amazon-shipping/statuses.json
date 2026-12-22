@@ -21,6 +21,11 @@
     { "code": "TRACKING_ID_NOT_FOUND / INVALID_TRACKING_ID", "confirmedBy": "fixture", "firstSeen": "2026-09-10", "note": "Error code, not a stage: HTTP 200 body meaning the id is unknown. Reported as not found." },
     { "code": "SHIPMENT_OLDER_THAN_SUPPORTED_AGE", "confirmedBy": "fixture", "firstSeen": "2026-09-10", "note": "Error code, not a stage: the shipment exists but its history is past the retention limit. The accompanying IN_TRANSIT summary is a placeholder and is deliberately not mapped." },
     { "code": "any other status", "confirmedBy": "prior-art", "firstSeen": "2026-09-10", "note": "Left unmapped: the shipment falls back to the newest event that does classify, and is reported as unknown if none does." },
-    { "code": "CustomerUpdate", "wording": "Updated by the customer", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A customer's change to the shipment (swa_rex_detail_updated_by_customer), not a movement: the adapter gives its row the stage of the scan before it." }
+    { "code": "CustomerUpdate", "wording": "Updated by the customer", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A customer's change to the shipment (swa_rex_detail_updated_by_customer), not a movement: the adapter gives its row the stage of the scan before it." },
+    { "code": "Departed", "wording": "Departed facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_facility" },
+    { "code": "Received", "wording": "Arrived at sorting center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_sorting_center" },
+    { "code": "Received", "wording": "Arrived at delivery center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility" },
+    { "code": "CreationConfirmed", "wording": "Shipment information received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "shipment_info_received" },
+    { "code": "PickupDone", "wording": "Shipment picked up", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "picked_up" }
   ]
 }

@@ -65,9 +65,11 @@
     },
     {
       "code": "Dispatch",
+      "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-10"
+      "firstSeen": "2026-10-10",
+      "template": "departed_facility"
     },
     {
       "code": "InTransit",
@@ -214,6 +216,42 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "A regional centre's departure."
+    },
+    {
+      "code": "DestinationAirPortArrival",
+      "wording": "Arrived At Destination Country Airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_destination_airport"
+    },
+    {
+      "code": "ClearanceProcess",
+      "wording": "Customs Clearance In Process",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "in_customs"
+    },
+    {
+      "code": "ClearanceSuccessed",
+      "wording": "Customs Clearance Completed Successfully",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "import_customs_cleared"
+    },
+    {
+      "code": "HandoverLastMile",
+      "wording": "Hand Over To Last Mile",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "handed_to_local_carrier"
     }
   ]
 }

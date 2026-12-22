@@ -46,7 +46,8 @@
       "wording": "Sorting",
       "stage": "in_transit",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "at_sorting_center"
     },
     {
       "code": "8.83",
@@ -70,7 +71,8 @@
       "wording": "Available for pickup at the Post Office",
       "stage": "ready_for_pickup",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "ready_for_pickup"
     },
     {
       "code": "8.3",
@@ -117,7 +119,8 @@
       "stage": "customs",
       "language": "en",
       "confirmedBy": "live",
-      "note": "Arrived at the place of international exchange, where customs clears the item; the page names the country."
+      "note": "Arrived at the place of international exchange, where customs clears the item; the page names the country.",
+      "template": "in_customs"
     },
     {
       "code": "8.6",
@@ -215,7 +218,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "note": "International processing: handed to the carrier that takes it abroad; the page names the country it leaves."
+      "note": "International processing: handed to the carrier that takes it abroad; the page names the country it leaves.",
+      "template": "departed_origin_country"
     },
     {
       "code": "33.2",
@@ -306,7 +310,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-04",
-      "note": "Operation type 12, \"Неудачная попытка вручения\" (unsuccessful delivery), attribute 10, \"Нет адресата\" (addressee absent), in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php). The page sends a notice beside it."
+      "note": "Operation type 12, \"Неудачная попытка вручения\" (unsuccessful delivery), attribute 10, \"Нет адресата\" (addressee absent), in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php). The page sends a notice beside it.",
+      "template": "delivery_failed"
     },
     {
       "code": "8.17",
@@ -368,6 +373,7 @@
     {"code": "8.24", "wording": "Delivery receipt is sent", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Attribute 24 of type 8, \"Направлено извещение\", in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php): the notice to the addressee sent, seen at the office holding the item for collection minutes before the hand-over. It moves nothing."},
     {"code": "8.25", "wording": "Delivery receipt is handed", "language": "en", "stage": null, "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "Attribute 25 of type 8, \"Доставлено извещение\", in the same list: the notice to the addressee delivered, after it was sent (8.24) and before the hand-over. It moves nothing."},
     {"code": "4.3", "wording": "Forwarded to the correct address", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "Operation type 4, \"Досылка почты\" (forwarding), attribute 3, \"Засылка\" (mis-sent), in the open-source lapaygroup/RussianPost client's operation list (src/StatusList.php): an item that reached the wrong office, sent on to the addressee's own. Seen after the item was available for collection there, before it left again: on its way."},
-    {"code": "2.34", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "Delivery (operation type 2) under attribute 34, which the open-source operation list does not name yet, worded as the delivery: seen the day after the item went to the courier (8.15). Completes a return when the preceding operation or shipment flag identifies the return leg."}
+    {"code": "2.34", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "Delivery (operation type 2) under attribute 34, which the open-source operation list does not name yet, worded as the delivery: seen the day after the item went to the courier (8.15). Completes a return when the preceding operation or shipment flag identifies the return leg."},
+    {"code": "11.0", "wording": "Handed over to the customs", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "in_customs"}
   ]
 }

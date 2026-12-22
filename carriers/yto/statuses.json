@@ -282,6 +282,33 @@
       "firstSeen": "2026-12-16",
       "note": "The same centre sending the vehicle out, minutes after the loading; stored under its label.",
       "code": "WHSM"
+    },
+    {
+      "code": "171",
+      "wording": "Unloaded at a sorting centre",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "131",
+      "wording": "Loaded for transport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "loaded_on_vehicle"
+    },
+    {
+      "code": "310",
+      "wording": "Picked up",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "picked_up"
     }
   ]
 }

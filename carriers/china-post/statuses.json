@@ -59,17 +59,21 @@
     },
     {
       "code": "457",
+      "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Scan code (operationCode). 航空公司启运 (departed with the airline)."
+      "note": "Scan code (operationCode). 航空公司启运 (departed with the airline).",
+      "template": "flight_departed"
     },
     {
       "code": "505",
+      "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Scan code (operationCode). 飞机进港 (flight arrived)."
+      "note": "Scan code (operationCode). 飞机进港 (flight arrived).",
+      "template": "flight_landed"
     },
     {
       "code": "516",
@@ -101,10 +105,12 @@
     },
     {
       "code": "486",
+      "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-10-26",
-      "note": "Scan code (operationCode). 送交境外进口海关 (presented to import customs abroad), which holds the item until its release."
+      "note": "Scan code (operationCode). 送交境外进口海关 (presented to import customs abroad), which holds the item until its release.",
+      "template": "in_customs"
     },
     {
       "code": "493",
@@ -136,10 +142,12 @@
     },
     {
       "code": "459",
+      "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-09",
-      "note": "Scan code (operationCode). 到达寄达地处理中心 (arrived at the destination processing centre); the destination post can upload it after the delivery."
+      "note": "Scan code (operationCode). 到达寄达地处理中心 (arrived at the destination processing centre); the destination post can upload it after the delivery.",
+      "template": "arrived_sorting_center"
     },
     {
       "code": "911",
@@ -157,10 +165,12 @@
     },
     {
       "code": "460",
+      "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Scan code (operationCode). 离开【country】处理中心 (left the destination processing centre)."
+      "note": "Scan code (operationCode). 离开【country】处理中心 (left the destination processing centre).",
+      "template": "departed_sorting_center"
     },
     {
       "code": "461",
@@ -213,10 +223,12 @@
     },
     {
       "code": "542",
+      "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Scan code (operationCode). 已试投/投递失败(...) (delivery attempted); its state label still reads 运送中."
+      "note": "Scan code (operationCode). 已试投/投递失败(...) (delivery attempted); its state label still reads 运送中.",
+      "template": "delivery_failed"
     },
     {
       "code": "711",
@@ -258,7 +270,8 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "State label (stateDesc); consulted only for scan codes without a mapping. The English is a plain rendering."
+      "note": "State label (stateDesc); consulted only for scan codes without a mapping. The English is a plain rendering.",
+      "template": "in_customs"
     },
     {
       "wording": "到达境外目的地",
@@ -303,7 +316,8 @@
       "stage": "accepted",
       "confirmedBy": "bundle",
       "firstSeen": "2026-10-08",
-      "note": "State label from the app's own state table; consulted only for scan codes without a mapping. The English is a plain rendering."
+      "note": "State label from the app's own state table; consulted only for scan codes without a mapping. The English is a plain rendering.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "已揽件",
@@ -312,7 +326,8 @@
       "stage": "accepted",
       "confirmedBy": "bundle",
       "firstSeen": "2026-10-08",
-      "note": "State label from the app's own state table; consulted only for scan codes without a mapping. The English is a plain rendering."
+      "note": "State label from the app's own state table; consulted only for scan codes without a mapping. The English is a plain rendering.",
+      "template": "received_by_carrier"
     },
     {
       "wording": "到达目的地",

@@ -144,7 +144,8 @@
       "wording": "Shipment has left Cainiao Express's partner facility",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_facility"
     },
     {
       "code": "create",
@@ -159,7 +160,8 @@
       "wording": "Shipment data information received",
       "language": "en",
       "stage": "registered",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "shipment_info_received"
     },
     {
       "code": "LM_SIGN_SUCCESS",
@@ -314,14 +316,16 @@
       "wording": "Your shipment has arrived at the transit destination",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "arrived_facility"
     },
     {
       "code": "TRANSFER_DEPART",
       "wording": "Your shipment has departed from the transit origin",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "departed_facility"
     },
     {
       "code": "SC_OUTBOUND",
@@ -389,7 +393,8 @@
       "wording": "Shipment picked up by carrier",
       "language": "en",
       "stage": "accepted",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "picked_up"
     },
     {
       "code": "CREATE_ORDER_CES",
@@ -442,7 +447,8 @@
       "wording": "Your shipment delivery attempt failed [Recipient not at home]",
       "language": "en",
       "stage": "failed_attempt",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "recipient_absent"
     },
     {
       "code": "GTMS_DEL_FAILURE",
@@ -480,7 +486,8 @@
       "wording": "Your shipment delivery attempt failed [Recipient not at home]",
       "language": "en",
       "stage": "failed_attempt",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "recipient_absent"
     },
     {
       "code": "LM_DELIVERY_FAILURE",

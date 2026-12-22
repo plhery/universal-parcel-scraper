@@ -14,7 +14,7 @@
     { "code": "IN_PROGRESS", "wording": "В пути", "language": "ru", "stage": "in_transit", "confirmedBy": "live", "note": "The milestone that holds the scans between acceptance and the last leg." },
     { "code": "ACCEPTED_AT_RUSSIA", "wording": "Принят СДЭК на территории РФ", "language": "ru", "stage": "in_transit", "confirmedBy": "live", "note": "An order from abroad entered CDEK's Russian network." },
     { "code": "SENT_TO_SORTING_CENTER", "wording": "Отправлен в сортировочный центр", "language": "ru", "stage": "in_transit", "confirmedBy": "live" },
-    { "code": "ACCEPTED_AT_SORTING_CENTER", "wording": "Прибыл в сортировочный центр", "language": "ru", "stage": "in_transit", "confirmedBy": "live" },
+    { "code": "ACCEPTED_AT_SORTING_CENTER", "wording": "Прибыл в сортировочный центр", "language": "ru", "stage": "in_transit", "confirmedBy": "live", "template": "arrived_sorting_center" },
     { "code": "SENT_TO_NEXT_CITY", "wording": "Отправлено в г. [city]", "language": "ru", "stage": "in_transit", "confirmedBy": "live", "note": "Names the city the order leaves for." },
     { "code": "SENT_TO_COURIER_POINT", "wording": "Отправлен в пункт доставки", "language": "ru", "stage": "in_transit", "confirmedBy": "live", "note": "The courier point is the depot couriers deliver from." },
     { "code": "ACCEPTED_AT_COURIER_POINT", "wording": "Прибыл в пункт доставки", "language": "ru", "stage": "in_transit", "confirmedBy": "live" },

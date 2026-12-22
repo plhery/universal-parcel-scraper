@@ -6,7 +6,8 @@
       "language": "en",
       "stage": "delivered",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "delivered"
     },
     {
       "wording": "Item available at Pick-up point",
@@ -108,7 +109,8 @@
       "language": "en",
       "stage": "out_for_delivery",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "out_for_delivery"
     },
     {
       "wording": "Delivery interrupted due to unforeseen circumstances",
@@ -138,7 +140,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "processed_sorting_center"
     },
     {
       "wording": "Not sorted, reason unknown",
@@ -153,7 +156,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "ready_for_transport"
     },
     {
       "wording": "Shipment ready for transport",
@@ -167,14 +171,16 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "to_destination_country"
     },
     {
       "wording": "Arrival at international depot",
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "arrived_facility"
     },
     {
       "wording": "Arrival at facilities",
@@ -242,7 +248,8 @@
       "language": "en",
       "stage": "registered",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "shipment_info_received"
     },
     {
       "wording": "Item is announced / Landmark Global (bpost) received the information",

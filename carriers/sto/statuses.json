@@ -4,10 +4,12 @@
     {
       "wording": "收件",
       "language": "zh",
+      "english": "Picked up",
       "stage": "accepted",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Scan type of the getExternalTrace reply; stored as \"Picked up\"."
+      "note": "Scan type of the getExternalTrace reply; stored as \"Picked up\".",
+      "template": "picked_up"
     },
     {
       "wording": "发件",
@@ -20,10 +22,12 @@
     {
       "wording": "到件",
       "language": "zh",
+      "english": "Arrived",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08",
-      "note": "Scan type of the getExternalTrace reply; stored as \"Arrived\"."
+      "note": "Scan type of the getExternalTrace reply; stored as \"Arrived\".",
+      "template": "arrived_facility"
     },
     {
       "wording": "派件",

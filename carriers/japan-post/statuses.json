@@ -37,7 +37,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-26"
+      "firstSeen": "2026-09-26",
+      "template": "arrived_destination_country"
     },
     {
       "wording": "Item presented to export Customs",
@@ -76,14 +77,16 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-26"
+      "firstSeen": "2026-09-26",
+      "template": "import_customs_started"
     },
     {
       "wording": "In Customs",
       "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-26"
+      "firstSeen": "2026-09-26",
+      "template": "in_customs"
     },
     {
       "wording": "Item held at inward Office of Exchange",
@@ -104,7 +107,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-26"
+      "firstSeen": "2026-09-26",
+      "template": "departed_facility"
     },
     {
       "wording": "Item out of sorting centre",
@@ -127,7 +131,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-26"
+      "firstSeen": "2026-09-26",
+      "template": "processing_at_facility"
     },
     {
       "wording": "Item out for physical delivery",
@@ -141,7 +146,8 @@
       "language": "en",
       "stage": "delivered",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-26"
+      "firstSeen": "2026-09-26",
+      "template": "delivered"
     },
     {
       "wording": "Item arrival at collection point for pick-up",

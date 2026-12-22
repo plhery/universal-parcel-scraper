@@ -43,6 +43,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "The status label of a scan Yunda's network flags as abnormal, written after days without a scan at one hub: the parcel is held up. Its detail, which can name people and phones, is not kept."
+    },
+    {
+      "code": "待取件",
+      "wording": "Ready for pickup",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "ready_for_pickup"
     }
   ]
 }

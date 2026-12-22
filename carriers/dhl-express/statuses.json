@@ -44,7 +44,38 @@
       "language": "en",
       "stage": "out_for_delivery",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-05"
+      "firstSeen": "2026-10-05",
+      "template": "out_for_delivery"
+    },
+    {
+      "wording": "L'envoi a été confié à un service de courrier pour la livraison.",
+      "language": "fr",
+      "english": "Shipment is out with courier for delivery",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The French, for a reader of French.",
+      "template": "out_for_delivery"
+    },
+    {
+      "wording": "Envío en ruta de entrega",
+      "language": "es",
+      "english": "Shipment is out with courier for delivery",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "out_for_delivery"
+    },
+    {
+      "wording": "La spedizione è in fase di consegna",
+      "language": "it",
+      "english": "Shipment is out with courier for delivery",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "out_for_delivery"
     },
     {
       "wording": "Partial delivery of one or more pieces of a multi-piece shipment",
@@ -66,7 +97,8 @@
       "language": "en",
       "stage": "failed_attempt",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-05"
+      "firstSeen": "2026-10-05",
+      "template": "recipient_absent"
     },
     {
       "wording": "Shipment picked up",
@@ -121,14 +153,26 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-05"
+      "firstSeen": "2026-10-05",
+      "template": "on_the_way"
+    },
+    {
+      "wording": "L'envoi est en transit vers la destination",
+      "language": "fr",
+      "english": "Shipment is in transit to destination",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The French, for a reader of French.",
+      "template": "on_the_way"
     },
     {
       "wording": "Shipment information received",
       "language": "en",
       "stage": "registered",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-05"
+      "firstSeen": "2026-10-05",
+      "template": "shipment_info_received"
     },
     {
       "code": "EM",
@@ -235,7 +279,8 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
-      "note": "A clearance step without its outcome; the parcel is still in customs. The unified feed codes it CD, which stages it in any wording."
+      "note": "A clearance step without its outcome; the parcel is still in customs. The unified feed codes it CD, which stages it in any wording.",
+      "template": "in_customs"
     },
     {
       "wording": "On hold awaiting for payment of shipment related fees",
@@ -277,7 +322,8 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-10-20",
-      "note": "Held at a DHL facility for the consignee to collect; matched on its start. The unified feed codes it CC, which stages it in any wording."
+      "note": "Held at a DHL facility for the consignee to collect; matched on its start. The unified feed codes it CC, which stages it in any wording.",
+      "template": "ready_for_pickup"
     },
     {
       "code": "ND",
@@ -286,7 +332,8 @@
       "stage": "failed_attempt",
       "confirmedBy": "live",
       "firstSeen": "2026-10-20",
-      "note": "Matched on its start. The unified feed codes it ND, which stages it in any wording."
+      "note": "Matched on its start. The unified feed codes it ND, which stages it in any wording.",
+      "template": "delivery_failed"
     },
     {
       "code": "RT",
@@ -314,6 +361,192 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-16",
       "note": "The missed delivery cycle, at the delivery facility minutes after the parcel arrived there and before any round: its delivery put off to a later one, with no attempt at the door. The unified feed codes it MD, which stages it in any wording."
+    },
+    {
+      "code": "PL",
+      "wording": "Processed at <place>",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "PL",
+      "wording": "Envío procesado en <place>",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "PL",
+      "wording": "Spedizione in transito - <place>",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "DF",
+      "wording": "Shipment has departed from a DHL facility <place>",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "departed_facility"
+    },
+    {
+      "code": "DF",
+      "wording": "Salida de un centro de tránsito de DHL <place>",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "departed_facility"
+    },
+    {
+      "code": "AF",
+      "wording": "Arrived at DHL Sort Facility <place>",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "AF",
+      "wording": "Llegada al centro de tránsito de <place>",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "AR",
+      "wording": "Arrived at DHL Delivery Facility <place>",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "AR",
+      "wording": "Llegada al terminal de destino de <place>",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The Spanish, for a reader of Spanish.",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "AR",
+      "wording": "Spedizione arrivata presso la filiale di consegna DHL. <place>",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The Italian, for a reader of Italian.",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "PL",
+      "wording": "Traitée à l'agence DHL de <lieu>",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "AF",
+      "wording": "Arrivé au centre de tri DHL <lieu>",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "AR",
+      "wording": "Arrivé au centre de livraison DHL <lieu>",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "DF",
+      "wording": "L'envoi a quitté un site DHL. <lieu>",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "departed_facility"
+    },
+    {
+      "code": "PL",
+      "wording": "Sendung sortiert <Ort>",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "DF",
+      "wording": "Die Sendung hat eine DHL-Einrichtung verlassen <Ort>",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "departed_facility"
+    },
+    {
+      "code": "AF",
+      "wording": "In der DHL-Sortieranlage eingetroffen <Ort>",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "AR",
+      "wording": "In der DHL-Zustellbasis eingetroffen <Ort>",
+      "language": "de",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_facility"
+    },
+    {
+      "code": "AF",
+      "wording": "Spedizione arrivata presso il centro di smistamento DHL <luogo>",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_sorting_center"
+    },
+    {
+      "code": "DF",
+      "wording": "La spedizione è partita da una sede DHL <luogo>",
+      "language": "it",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "departed_facility"
     }
   ]
 }

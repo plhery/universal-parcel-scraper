@@ -4,7 +4,7 @@
     {"code": "PU", "wording": "Shipment Picked up from the shipper.", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-15"},
     {"code": "RTOPS", "wording": "Collected from Retail", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The morning after the pickup, before the departure from the origin facility: SMSA collecting the parcel from one of its retail centres, on its way to its first facility."},
     {"code": "SOP", "wording": "Shipment Departed SMSA Origin Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-15"},
-    {"code": "HIP", "wording": "Shipment Received at SMSA Sorting Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-15"},
+    {"code": "HIP", "wording": "Shipment Received at SMSA Sorting Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-15", "template": "arrived_sorting_center"},
     {"code": "HOP", "wording": "Shipment Departed SMSA Sorting Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-15"},
     {"code": "AF", "wording": "Arrived Delivery Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-15"},
     {"code": "ST77", "wording": "Shipment Departed Origin Country", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-15", "note": "Left the origin country, from its hub or across a land border."},

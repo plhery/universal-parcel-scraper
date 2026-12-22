@@ -102,7 +102,8 @@
       "confirmedBy": "live",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The courier takes over a parcel dropped at a pickup point, right after the point hands it over. After the parcel has moved, the same scan is the parcel going on (in_transit).",
       "wording": "Colis pris en charge par le transporteur",
-      "language": "fr"
+      "language": "fr",
+      "template": "picked_up"
     },
     {
       "code": "SC",
@@ -177,7 +178,8 @@
       "firstSeen": "2026-11-24",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The courier's take-over under another code than PC, at the second of La Poste's PC1 for the same parcel.",
       "wording": "Colis pris en charge par le transporteur",
-      "language": "fr"
+      "language": "fr",
+      "template": "picked_up"
     },
     {
       "code": "TS",
@@ -362,7 +364,18 @@
       "firstSeen": "2026-10-08",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The delivery depot's sort, ahead of its round.",
       "wording": "Tri effectué dans l'agence de distribution",
-      "language": "fr"
+      "language": "fr",
+      "template": "processed_sorting_center"
+    },
+    {
+      "code": "SD",
+      "wording": "Sorted at delivery location",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The English, for a reader of English.",
+      "template": "processed_sorting_center"
     },
     {
       "code": "ED",
@@ -489,7 +502,18 @@
       "firstSeen": "2026-10-08",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The courier's round.",
       "wording": "Colis en cours de livraison par le livreur",
-      "language": "fr"
+      "language": "fr",
+      "template": "out_for_delivery"
+    },
+    {
+      "code": "TA",
+      "wording": "Shipment in delivery to the consignee",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The English, for a reader of English.",
+      "template": "out_for_delivery"
     },
     {
       "code": "P",
@@ -497,7 +521,18 @@
       "confirmedBy": "live",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording.",
       "wording": "Echec de livraison suite à l'absence du destinataire.",
-      "language": "fr"
+      "language": "fr",
+      "template": "recipient_absent"
+    },
+    {
+      "code": "P",
+      "wording": "Delivery failed due to the absence of the recipient",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The English, for a reader of English.",
+      "template": "recipient_absent"
     },
     {
       "code": "RC",
@@ -617,7 +652,18 @@
       "firstSeen": "2026-10-08",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. Seen with the delivering partner's own pickup-point arrival scan, and staged like La Poste's AG1.",
       "wording": "Colis mis à disposition au point de retrait",
-      "language": "fr"
+      "language": "fr",
+      "template": "ready_at_shop"
+    },
+    {
+      "code": "AB",
+      "wording": "Available at retrieval point",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The English, for a reader of English.",
+      "template": "ready_at_shop"
     },
     {
       "code": "AB",
@@ -644,7 +690,8 @@
       "firstSeen": "2026-10-26",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The arrival at the pickup point AB also announces, under the delivery depot's code.",
       "wording": "Colis mis à disposition au point de retrait",
-      "language": "fr"
+      "language": "fr",
+      "template": "ready_at_shop"
     },
     {
       "code": "MD",
@@ -653,7 +700,8 @@
       "firstSeen": "2026-10-26",
       "note": "Chronopost trackSkybillV2; code mapping requires matching wording. The arrival at the pickup point AB also announces, written a minute after the same scan under SD.",
       "wording": "Colis mis à disposition au point de retrait",
-      "language": "fr"
+      "language": "fr",
+      "template": "ready_at_shop"
     },
     {
       "code": "D",

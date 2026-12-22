@@ -1,14 +1,14 @@
 {
   "carrier": "gls-fr",
   "entries": [
-    { "code": "CON", "stage": "registered", "confirmedBy": "fixture", "firstSeen": "2026-09-12", "note": "Shipment information received; the parcel is announced but not yet handed over." },
-    { "code": "REC", "stage": "accepted", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "Parcel received at a GLS depot." },
-    { "code": "EXP", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "" },
+    { "code": "CON", "language": "en", "stage": "registered", "confirmedBy": "fixture", "firstSeen": "2026-09-12", "note": "Shipment information received; the parcel is announced but not yet handed over.", "template": "shipment_info_received" },
+    { "code": "REC", "language": "en", "stage": "accepted", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "Parcel received at a GLS depot.", "template": "received_by_carrier" },
+    { "code": "EXP", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "", "template": "on_the_way" },
     { "code": "PBC", "stage": "in_transit", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "" },
     { "code": "DOU", "stage": "customs", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "" },
-    { "code": "TRV", "stage": "out_for_delivery", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "" },
+    { "code": "TRV", "language": "en", "stage": "out_for_delivery", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "", "template": "out_for_delivery" },
     { "code": "LIV", "stage": "delivered", "confirmedBy": "fixture", "firstSeen": "2026-09-12", "note": "Also read as typeEvenement: DEL plus typeEvenement LIV is a failed attempt, not a delivery." },
-    { "code": "LTV", "stage": "delivered", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "" },
+    { "code": "LTV", "language": "en", "stage": "delivered", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "", "template": "delivered" },
     { "code": "LTL", "stage": "delivered", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "" },
     { "code": "LIL", "stage": "delivered", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "" },
     { "code": "LIT", "stage": "delivered", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "" },
@@ -31,7 +31,7 @@
     { "code": "DEL", "stage": "in_transit", "confirmedBy": "fixture", "firstSeen": "2026-09-12", "note": "Rescheduled delay. The same code becomes failed_attempt when the event's typeEvenement is LIV, which is how the official frontend reads it." },
     { "code": "LIR", "stage": "returned", "confirmedBy": "official-doc", "firstSeen": "2026-09-12", "note": "Returned to sender." },
     { "code": "CCO", "stage": "registered", "confirmedBy": "official-doc", "note": "Parcel prepared by the sender for collection, in the official tracking frontend: GLS does not have it yet." },
-    { "code": "TRA", "stage": "in_transit", "confirmedBy": "official-doc", "note": "Parcel in transit, in the official tracking frontend." },
+    { "code": "TRA", "language": "en", "stage": "in_transit", "confirmedBy": "official-doc", "note": "Parcel in transit, in the official tracking frontend.", "template": "on_the_way" },
     { "code": "MRP", "stage": "ready_for_pickup", "confirmedBy": "official-doc", "note": "Parcel handled by the Relais GLS, worded as LIP in the official tracking frontend." }
   ]
 }
