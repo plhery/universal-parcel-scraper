@@ -81,13 +81,13 @@ function partnerNumber(raw: string): string {
 
 /**
  * Whether the number has the partner's shape: one of the partner's detection
- * rules offers it or, for a partner whose rules claim no shape at all, such as
- * HepsiJET, which tracks its merchants' own codes, the partner's own tracking
- * link in the reply opens that number.
+ * rules offers it or, for a partner without a rule that is sure of a shape,
+ * such as HepsiJET, which tracks its merchants' own codes and has a suggestion
+ * for two of them, the partner's own tracking link in the reply opens that number.
  */
 function partnerShape(partner: string, reference: string, link: string): boolean {
   if ((detectCarrierMatch(reference).candidates as string[]).includes(partner)) return true;
-  if (CARRIER_DEFINITIONS[partner as CarrierId]?.detectionRules.length !== 0) return false;
+  if (CARRIER_DEFINITIONS[partner as CarrierId]?.detectionRules.some(rule => rule.confidence !== 'low') !== false) return false;
   const linked = parseTrackingInput(link);
   return linked.source === 'link' && linked.carrier === partner && linked.trackingNumber === reference;
 }
