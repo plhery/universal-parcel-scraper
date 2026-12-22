@@ -2276,6 +2276,16 @@
     },
     {
       "code": "LM_DELIVERY_FAILURE",
+      "wording": "Delivery Failed: Recipient not at home",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The same failed round with the reason its longer wording gives, \"Your shipment delivery attempt failed [Recipient not at home]\", as the adapter words it.",
+      "template": "recipient_absent"
+    },
+    {
+      "code": "LM_DELIVERY_FAILURE",
       "wording": "Échec de la livraison",
       "language": "fr",
       "english": "Delivery Failed",

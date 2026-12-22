@@ -250,12 +250,21 @@ function carrierNames(trackingModule: JsonObject, scans: readonly JsonObject[]):
  * Cainiao's standard wording, or the scan's own where the standard one is the
  * placeholder Cainiao gives some steps, its transit sorting centers' scans and
  * its last-mile forecast among them: "Carrier update" says nothing their own
- * wording does not.
+ * wording does not. A failed round whose standard sentence gives no reason takes
+ * the one its own wording gives.
  */
 function scanWording(scan: JsonObject): string {
   const standard = text(scan.standerdDesc);
-  return (/^carrier update$/i.test(standard) && text(scan.desc)) || standard || text(scan.desc);
+  const own = text(scan.desc);
+  const reason = FAILED_ROUND.test(standard) ? ROUND_REASON.exec(own) : null;
+  if (reason) return `${standard}: ${(reason[1] ?? reason[2]!).trim()}`;
+  return (/^carrier update$/i.test(standard) && own) || standard || own;
 }
+
+// A failed round's standard sentence with no reason, and the scan's own wording that gives it: the last-mile
+// gateway's "Your shipment delivery attempt failed [Recipient not at home]", or the courier's note alone, "<No doorbell>".
+const FAILED_ROUND = /^(?:\[[^[\]]*\]\s*)?(?:Delivery Failed|Delivery attempt unsuccessful)$/i;
+const ROUND_REASON = /^(?:Your shipment delivery attempt failed \[([^[\]]{2,200})\]|<([^<>]{2,200})>)$/i;
 
 /**
  * A scan's wording as shown: a notice Cainiao words only by the placeholder takes the

@@ -528,6 +528,33 @@ describe('Cainiao projection', () => {
       .toBe('Departed from sorting center');
   });
 
+  it('words a failed round with the reason its own wording gives', () => {
+    const scan = (actionCode: string, standerdDesc: string, desc: string) => parseCainiaoTrackingResponse({ module: [{
+      mailNo: 'LP00000000000001', latestTrace: { actionCode, standerdDesc, desc }, detailList: [{ actionCode, standerdDesc, desc }],
+    }] }, 'LP00000000000001');
+    expect(scan('LM_DELIVERY_FAILURE', 'Delivery Failed', 'Your shipment delivery attempt failed [Recipient not at home]')).toMatchObject({
+      last_status_text: 'Delivery Failed: Recipient not at home', current_stage: 'failed_attempt',
+      events: [{ description: 'Delivery Failed: Recipient not at home', stage: 'failed_attempt' }],
+    });
+    // The courier's note alone, with the town in front of the standard sentence.
+    expect(scan('GTMS_DEL_FAILURE', '[Example City] Delivery attempt unsuccessful', "<No doorbell and doesn't answer the phone>").events?.[0])
+      .toMatchObject({ location: 'Example City', description: "Delivery attempt unsuccessful: No doorbell and doesn't answer the phone" });
+    // A standard sentence that gives its reason, an own wording that gives none and another step stay as they came.
+    for (const [code, standard, own] of [
+      ['GTMS_DEL_FAILURE', 'Delivery attempt unsuccessful.Recipient not at home', '<Nobody home>'],
+      ['GTMS_SIGN_FAILURE', 'Delivery failed', 'Delivery failed'],
+      ['GTMS_DEL_FAILURE', 'Delivery attempt unsuccessful', '[Example City]'],
+      ['GTMS_SIGNED', 'Package delivered', '<Left at the door>'],
+    ] as const) expect(scan(code, standard, own).events?.[0]?.description, own).toBe(standard);
+    // A row stored without the reason is the same scan, at its place only.
+    const matches = sameInstantIdentityPolicy('aliexpress', { supportsScanMatching: true })!.matches!;
+    const stored = { stage: 'failed_attempt', description: 'Delivery Failed', location: '', providerCode: 'LM_DELIVERY_FAILURE' };
+    const worded = { ...stored, description: 'Delivery Failed: Recipient not at home' };
+    expect(matches(worded, stored)).toBe(true);
+    expect(matches({ ...worded, location: 'Example City' }, stored)).toBe(false);
+    expect(matches({ ...stored, description: 'Delivery Failed: Address incomplete' }, worded)).toBe(false);
+  });
+
   it('reads each scan at its own GMT offset and ignores the Beijing-based epoch', () => {
     // The fixture's epoch `time` values read timeStr as GMT+8, as the live API does.
     expect(delivered.events?.map((event) => event.time)).toEqual([

@@ -217,6 +217,9 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
 - Some steps, the transit sorting centers' scans and the last-mile notice among them, have the
   placeholder "Carrier update" as their standard wording. Their own wording (`desc`) is shown
   instead when they have one.
+- The last-mile gateway's failed round, and some couriers', have a standard wording without a
+  reason ("Delivery Failed") while their own wording gives it, in brackets after a sentence or as
+  the courier's note alone: the scan is worded with both.
 - The return leaving the consolidation warehouse comes worded as an unfilled template key and
   the return's number. It is shown in Cainiao's wording for the same return leaving the warehouse.
 - Standard steps are worded in the reader's language for a reader of French, German, Spanish,
@@ -229,8 +232,8 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
   another step, such as the export clearance worded as any clearance or an inspection, and the
   handover from the linehaul office worded as a delivery. The identity policy reads a worded step
   as its English, so a scan read in two languages keeps one row.
-- The app scan-identity policy reconciles extracted towns, a placeholder's replacement and
-  corrected milestones at the same instant. A replacement requires the same action code and place,
+- The app scan-identity policy reconciles extracted towns, a placeholder's replacement, a failed
+  round's added reason and corrected milestones at the same instant. A replacement requires the same action code and place,
   whatever the stage, and stage corrections a matching action code, wording and place. The
   consumer requires unique matches to update the stored scan.
 

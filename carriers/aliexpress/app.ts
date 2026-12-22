@@ -29,12 +29,22 @@ function otherLanguage(incoming: SameInstantScan, stored: SameInstantScan): bool
     && normalized(incoming.location) === normalized(stored.location);
 }
 
+/** A failed round stored without its reason, and now worded with it: "Delivery Failed: Recipient not at home". */
+function givesReason(incoming: SameInstantScan, stored: SameInstantScan): boolean {
+  const code = cainiaoActionCode(incoming.providerCode);
+  return code !== '' && code === cainiaoActionCode(stored.providerCode)
+    && ['delivery failed', 'delivery attempt unsuccessful'].includes(normalized(stored.description))
+    && normalized(incoming.description).startsWith(`${normalized(stored.description)}: `)
+    && normalized(incoming.location) === normalized(stored.location);
+}
+
 // A scan stored while its town was still part of the wording, "[Bordeaux] Out for
 // delivery" or "[USA,Example City] Arrived" without a location, is the same scan as
 // "Out for delivery" in Bordeaux or "Arrived" at "Example City, USA". One stored with
 // the town left unfilled, "[{}] Arrived", is "Arrived" with no place, and one stored
 // with the placeholder is the same scan worded as its step. One worded for a reader of
-// another language is the same step (`otherLanguage`).
+// another language is the same step (`otherLanguage`), and a failed round stored without
+// its reason is the one now worded with it (`givesReason`).
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   sourceCarrierId: 'aliexpress', storedSources: ['aliexpress'], requireProviderCode: false,
   matchEachScan: true,
@@ -48,7 +58,7 @@ export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
       : Boolean(moved.original) && !moved.location && normalized(moved.description) === wording);
     if (replacesCainiaoPlaceholder(incoming, stored)) return true;
     if (!wording || ['', 'unknown'].includes(incoming.stage)) return false;
-    if (otherLanguage(incoming, stored)) return true;
+    if (otherLanguage(incoming, stored) || givesReason(incoming, stored)) return true;
     if (incoming.stage === stored.stage) return movedLocation;
 
     // Correct only the old adapter's coarse stages, with the same action,
