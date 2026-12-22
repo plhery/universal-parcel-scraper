@@ -132,6 +132,7 @@
     {"code": "1003", "wording": "The company/store is closed", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The driver's reason: the business was closed when the round reached it."},
     {"code": "1003", "wording": "WA-Incorrect Street Name", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "wrong_address", "note": "A driver's wrong-address reason: the street name is wrong."},
     {"code": "1003", "wording": "DA Lack of capacity", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The round put off for want of drivers, with no attempt at the door."},
-    {"code": "1003", "wording": "Your parcel's self-pickup failed. The driver has retrieved the parcel.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The recipient did not collect the parcel, and the driver took it back from the pickup point."}
+    {"code": "1003", "wording": "Your parcel's self-pickup failed. The driver has retrieved the parcel.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The recipient did not collect the parcel, and the driver took it back from the pickup point."},
+    {"wording": "【VIE05】Return parcel already been abandoned .", "language": "en", "stage": "exception", "confirmedBy": "portal", "firstSeen": "2026-12-22", "note": "A returning parcel given up at a centre in Austria or Germany, weeks after its delivery failed, as JS Express relays it: neither its recipient nor its sender gets it."}
   ]
 }

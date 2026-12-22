@@ -1123,6 +1123,8 @@ describe('iMile status vocabulary', () => {
     expect(statusMap.stage(null, '【sample rdc】shipment received.')).toBe('exception');
     expect(statusMap.stage('2004', '【sample rdc】shipment received.')).toBe('in_transit');
     expect(imileRelayedStage('Shipment received.')).toBeUndefined();
+    // A return its sender gave up: not back with the sender.
+    expect(imileRelayedStage('【Sample Town】Return parcel already been abandoned .')).toBe('exception');
     // The booked day moves nothing; the review learns why.
     for (const providerCode of ['1003', '1002', null]) {
       expect(statusMapAnswer({ carrier: 'imile', providerCode, description: 'Shipment is scheduled to [2026-05-20].' }))

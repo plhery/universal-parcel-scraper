@@ -66,6 +66,8 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
   `statuses.json` records it with; a redirect or a delay notice stays without a stage there,
   since it takes the stage before it. Adding the code changes no stored scan's identity, which
   the app keys on its time, place and wording.
+- Forwarders on the line into Poland copy ShipX's statuses in English, title then sentence. `relayed.ts` reads
+  them for the forwarders' maps, by the sentence: one title, "In delivery.", heads a round and a round that found nobody.
 - Timestamps are kept exactly as sent with their offset. An offset-less value is dropped,
   not stamped with `Europe/Warsaw`, because four countries share this endpoint.
 - The hub also knows Mondial Relay's parcels by their label's first twelve digits, and

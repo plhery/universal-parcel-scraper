@@ -607,6 +607,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // InPost's lines on a UK parcel, as universal providers relay them without their codes: the parcel on its way to
   // InPost, before InPost or the sender's first carrier has it, then the parcel in InPost's hands.
   if (/^your parcel is on its way to inpost\. please check back for updates$/.test(text)) return 'registered';
+  // Its Polish network's receipt at a branch on the way, "The parcel has been delivered to an InPost branch, from where it will soon set off…".
+  if (/\bdelivered to an inpost branch, from where\b/.test(text)) return 'in_transit';
   if (/^we have your parcel(?:\. please check back for updates)?$/.test(text)) return 'accepted';
   // The sender's data before the hand-over, as providers relay it for a parcel not filed under its carrier: GLS Italy's
   // "La spedizione e' stata creata dal mittente, attendiamo che ci venga affidata per l'invio a destinazione." and

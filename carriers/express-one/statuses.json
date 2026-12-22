@@ -154,6 +154,47 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "Left without a stage: a planned day."
+    },
+    {
+      "code": "E01",
+      "wording": "Consignee unknown",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The round found no such recipient at the address. Customer service corrected the address three days later, and the next round delivered."
+    },
+    {
+      "code": "I49",
+      "wording": "Depositable shipment",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Left without a stage: the parcel may be left without a signature, recorded at the minute its round failed."
+    },
+    {
+      "code": "E63",
+      "wording": "Delivery-failed status withdrawn by customer service",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Left without a stage: customer service withdraws the failed delivery as it corrects the address; no courier tried."
+    },
+    {
+      "code": "E93",
+      "wording": "Consignee's address updated by customer service",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Left without a stage: it moves nothing."
+    },
+    {
+      "code": "C03",
+      "wording": "Consignee's email address updated by customer service",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Left without a stage: it moves nothing."
     }
   ]
 }

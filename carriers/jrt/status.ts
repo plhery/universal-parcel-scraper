@@ -5,6 +5,7 @@ import { countryCode } from '../../core/time/index.js';
 import { isHualeiUpsRow } from '../gzyl/gofo-rows.js';
 import { isJtMexicoRow, jtMexicoKey } from '../gzyl/jt-mexico-rows.js';
 import { imileLabelledStage } from '../imile/status.js';
+import { INPOST_NOTICE, inpostRelayedStage } from '../inpost/relayed.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const WORDINGS = statusWordings(statuses.entries);
@@ -136,12 +137,13 @@ for (const entry of statuses.entries) {
 
 /**
  * The stage JRT's map gives a row, by its whole `normalizeStatusWording` wording:
- * JRT's own, the English the adapter shows for it, or iMile's sentence relayed after iMile's step label on the
- * line into Italy ("Received, 【…】Your order has been received."), as iMile's own map reads it.
+ * JRT's own, the English the adapter shows for it, iMile's sentence relayed after iMile's step label on the
+ * line into Italy ("Received, 【…】Your order has been received."), as iMile's own map reads it, or InPost's
+ * after its status on the line into Poland.
  * A row's kind code, when it has one, groups many wordings and decides nothing.
  */
 export function jrtStage(_code: string | null, wording: string): Stage | undefined {
-  return listedStage(wording) ?? HALVES.get(halfKey(wording)) ?? halfStage(wording) ?? imileLabelledStage(wording) ?? undefined;
+  return listedStage(wording) ?? HALVES.get(halfKey(wording)) ?? halfStage(wording) ?? imileLabelledStage(wording) ?? inpostRelayedStage(wording) ?? undefined;
 }
 
 const listedStage = (wording: string): Stage | undefined => {
@@ -225,12 +227,12 @@ export const isJrtDhlGermanRow = (wording: string): boolean => DHL_GERMAN_ROW.te
  * the scan before it.
  */
 export const isJrtFlightNotice = (wording: string): boolean => WORDINGS.unstaged(jrtScanKey(wording))
-  || (WORDINGS.stage(jrtScanKey(wording)) === undefined && HALVES.get(halfKey(wording)) === null);
+  || (WORDINGS.stage(jrtScanKey(wording)) === undefined && (HALVES.get(halfKey(wording)) === null || inpostRelayedStage(wording) === null));
 
 const FLIGHT_NOTE = 'A flight booked, expected or delayed, before it flies, or a new delivery date: a forecast, so the parcel keeps the stage of the scan before it.';
 
 export const statusMap: CarrierStatusMap = { stage: jrtStage, gaps: [],
-  gapNote: (_code, wording) => (isJrtFlightNotice(wording) ? FLIGHT_NOTE : undefined) };
+  gapNote: (_code, wording) => (!isJrtFlightNotice(wording) ? undefined : inpostRelayedStage(wording) === null ? INPOST_NOTICE : FLIGHT_NOTE) };
 
 /** A country's code the tracker writes in lower case beside DHL's rows ("de"), as other places name a country: "DE". */
 export const jrtCountryPlace = (location: string): string =>

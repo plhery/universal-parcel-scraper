@@ -2,6 +2,7 @@ import type { Stage } from '../../core/status/index.js';
 import { countryCode, usStateTimeZone } from '../../core/time/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { jtMexicoKey } from '../gzyl/jt-mexico-rows.js';
+import { INPOST_NOTICE, inpostRelayedStage } from '../inpost/relayed.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 /** A row the map lists: one without a stage is a notice, and its note says why. */
@@ -51,14 +52,14 @@ const NOTICES = new Map<string, string>(ENTRIES.flatMap((entry) => (entry.stage 
  * Whether a row, by its `normalizeStatusWording` wording, is a notice the map lists without a stage, such as a
  * line's record of the delivering carrier's reference: it moves nothing, so it keeps the stage of the scan before it.
  */
-export const isHuayaNotice = (wording: string): boolean => NOTICES.has(huayaScanKey(wording));
+export const isHuayaNotice = (wording: string): boolean => NOTICES.has(huayaScanKey(wording)) || inpostRelayedStage(wording) === null;
 
 /**
- * The stage Huaya Express's map gives a row, by its `normalizeStatusWording` wording.
+ * The stage Huaya Express's map gives a row, by its `normalizeStatusWording` wording, or InPost's for a row copied from InPost.
  * A row's kind code, when it has one, groups many wordings and decides nothing.
  */
 export function huayaStage(_code: string | null, wording: string): Stage | undefined {
-  return WORDINGS.get(huayaScanKey(wording));
+  return WORDINGS.get(huayaScanKey(wording)) ?? inpostRelayedStage(wording) ?? undefined;
 }
 
 // DHL's sentences the tracker copies on the line into Germany, on DHL's wall clock where it scanned the parcel.
@@ -143,4 +144,4 @@ const ANNOUNCEMENTS = new Set(['shipment created, awaiting registration']);
 /** Whether a row is a delivering carrier's announcement of the parcel, which names no place the parcel has been. */
 export const isHuayaAnnouncement = (content: string): boolean => ANNOUNCEMENTS.has(normalizeStatusWording(content));
 
-export const statusMap: CarrierStatusMap = { stage: huayaStage, gaps: [], gapNote: (_code, wording) => NOTICES.get(huayaScanKey(wording)) };
+export const statusMap: CarrierStatusMap = { stage: huayaStage, gaps: [], gapNote: (_code, wording) => NOTICES.get(huayaScanKey(wording)) ?? (inpostRelayedStage(wording) === null ? INPOST_NOTICE : undefined) };

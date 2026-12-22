@@ -2,6 +2,7 @@ import type { Stage } from '../../core/status/index.js';
 import { statusWordings } from '../../core/status/english.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { jtMexicoKey } from '../gzyl/jt-mexico-rows.js';
+import { INPOST_NOTICE, inpostRelayedStage } from '../inpost/relayed.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const WORDINGS = statusWordings(statuses.entries);
@@ -9,13 +10,14 @@ const WORDINGS = statusWordings(statuses.entries);
 /**
  * The stage SXW Express's map gives a row, by its `normalizeStatusWording` wording: the carrier's
  * own, or the English the adapter shows for it. A row's kind code decides nothing. A row copied from J&T
- * Express Mexico is found with its towns, sites, courier and phone as ellipses.
+ * Express Mexico is found with its towns, sites, courier and phone as ellipses, and one copied from InPost in
+ * Poland takes InPost's stage.
  */
 export function sxwStage(_code: string | null, wording: string): Stage | undefined {
   const placed = PLACED.find(([pattern]) => pattern.test(wording));
   return WORDINGS.stage(wording) ?? WORDINGS.stage(jtMexicoKey(wording)) ?? WORDINGS.stage(wording.replace(SITE, '【…】'))
     ?? (placed ? WORDINGS.stage(placed[1]) : undefined) ?? WORDINGS.stage(wording.replace(WAREHOUSES, '[…] '))
-    ?? (ARRIVAL_NOTICE.test(wording) || DEPOTS.test(wording) ? 'in_transit' : undefined);
+    ?? (ARRIVAL_NOTICE.test(wording) || DEPOTS.test(wording) ? 'in_transit' : inpostRelayedStage(wording) ?? undefined);
 }
 
 // Rows that name a depot, a branch or a reference, each found by the entry that holds them as an ellipsis or without
@@ -90,5 +92,5 @@ const GAPS = statuses.entries.flatMap((entry) => (entry.stage ? [] : [{ wording:
 export const statusMap: CarrierStatusMap = {
   stage: sxwStage, gaps: GAPS,
   gapNote: (_code, wording) => (WORDLESS.test(wording) || PLACE_ONLY.test(wording)
-    ? 'A row without words: the parcel keeps the stage it had.' : undefined),
+    ? 'A row without words: the parcel keeps the stage it had.' : inpostRelayedStage(wording) === null ? INPOST_NOTICE : undefined),
 };

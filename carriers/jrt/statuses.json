@@ -2263,6 +2263,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "The flight delayed, in Chinese alone and without its new day, which its own rows give. A notice, not a movement, so the parcel keeps the stage of the scan before it."
+    },
+    {
+      "wording": "It's waiting to be collected at the Parcel Service Point., Please collect your parcel from the InPost Point within 3 days.",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Copied from InPost on the line into Poland: the parcel at its pickup point, waiting for the recipient."
     }
   ]
 }

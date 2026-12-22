@@ -6,7 +6,7 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
  * recipient. The page words them in English or Hungarian and has reworded
  * several over time ("Hub inbound", then "Arrived at central hub"), so the map
  * reads the code. E05, a delivery tour stopped by the weather, counts as a
- * delivery attempt on the page. V14 is the last failed attempt before the
+ * delivery attempt on the page. E01 is a round that found no such recipient. V14 is the last failed attempt before the
  * parcel goes back; the return leg that follows has a history of its own.
  */
 const STAGES = new Map<string, Stage>([
@@ -17,14 +17,15 @@ const STAGES = new Map<string, Stage>([
   ['DEP', 'in_transit'],
   ['OFD', 'out_for_delivery'],
   ['D00', 'delivered'],
+  ['E01', 'failed_attempt'],
   ['E05', 'failed_attempt'],
   ['E12', 'failed_attempt'],
   ['V14', 'failed_attempt'],
 ]);
 
 /**
- * Scans that move nothing: a delivery day planned again or a pickup point chosen, by
- * Express One or at the recipient's request. They name no milestone, so the parcel keeps the
+ * Scans that move nothing: a delivery day planned again, a pickup point chosen or the
+ * recipient's details corrected, by Express One or at the recipient's request. They name no milestone, so the parcel keeps the
  * stage of the scan before them.
  */
 const QUIET = new Map<string, string>([
@@ -34,6 +35,10 @@ const QUIET = new Map<string, string>([
   ['E17', 'The delivery day moved because the tour ran out of time; no courier tried.'],
   ['E40', 'A delivery moved to a later time; the page does not say why.'],
   ['E82', 'The delivery schedule was updated; it moves nothing.'],
+  ['I49', 'The parcel may be left without a signature, recorded at the minute its round failed; it moves nothing.'],
+  ['E63', 'Customer service withdrew the failed delivery, as it corrected the address; the next round follows.'],
+  ['E93', "Customer service corrected the recipient's address; it moves nothing."],
+  ['C03', "Customer service corrected the recipient's e-mail address; it moves nothing."],
   ['E92', 'The recipient chose another delivery day through Flexdel; it moves nothing.'],
 ]);
 

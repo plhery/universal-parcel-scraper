@@ -147,6 +147,8 @@ const PHRASES: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['we failed to deliver your order', 'failed_attempt'],
   // The delivery order closed without a delivery, as the return starts (`1008`), also as Shouwu relays it.
   ['order closed', 'exception'],
+  // The returning parcel given up at a return centre: neither its recipient nor its sender gets it.
+  ['return parcel already been abandoned', 'exception'],
   ['shipment returned to origin', 'returned'],
   ['return signature', 'returned'],
   ['package was returned to the sender', 'returned'],

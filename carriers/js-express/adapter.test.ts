@@ -412,6 +412,8 @@ describe('JS Express tracking adapter', () => {
       expect(stages(scan('2026-05-08 23:27:00', 'SAMPLE HUB', 'Departed from facility', 'OIT'), scan('2026-05-07 16:05:00', '', wording, code)), wording)
         .toEqual([['exception', 'return'], ['exception', undefined]]);
     }
+    // A return its sender gave up is not back with the sender.
+    expect(stages(scan('2026-05-08 23:27:00', '', '【Sample Town】Return parcel already been abandoned .', 'DRS'))[0]?.[0]).toBe('exception');
     // The courier goes out again where it had been: JS Express's note between two rounds started no return.
     const [first, note] = [scan('2026-05-04 09:10:00', 'Sample Town', 'Out for Delivery', 'DIG'), scan('2026-05-05 02:27:00', '', 'Return to Sender', 'DRS')];
     expect(stages(scan('2026-05-08 10:30:00', 'Sample Town', 'Out for Delivery', 'DIG'), note, first))
