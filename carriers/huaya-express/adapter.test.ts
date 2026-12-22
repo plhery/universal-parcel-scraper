@@ -457,6 +457,11 @@ describe('Huaya Express tracking adapter', () => {
       ['Pre-Shipment Info Sent To Norway', 'registered', 'carrier_map'],
       ['到达收货点', 'accepted', 'carrier_map'],
     ]);
+    // The delivering carrier's pickup and delivery name no place and are on Norway's clock.
+    record.trackDetails.unshift(...[row('2026-12-18 12:41:00', 'Delivered'), row('2026-12-18 10:42:00', 'Ready For Pickup'),
+      row('2026-12-18 06:57:00', 'Hand Over To Last Mile')].map((scan) => ({ ...scan, track_createdate: '2026-12-19 08:36:12' })));
+    expect(parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-21T00:00:00Z'))!.events!.slice(0, 3).map(({ time, stage }) => [time, stage])).toEqual([
+      ['2026-12-18T12:41:00+01:00', 'delivered'], ['2026-12-18T10:42:00+01:00', 'ready_for_pickup'], ['2026-12-18T06:57:00+08:00', 'in_transit']]);
     // The pre-advice after the receipt is no step back.
     expect(readLateRegistrations(result).events![3]).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
     for (const [description, stage] of [['Pre-Shipment Info Sent To Example Country', 'registered'], ['Acceptance, Sent To Example Country', 'in_transit'],

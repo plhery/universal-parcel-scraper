@@ -87,6 +87,14 @@ export const isHuayaDestinationRow = (content: string, place: string): boolean =
   return country !== undefined && country !== 'CN' && countryCode(country) === country && !HAN.test(content);
 };
 
+// The last mile's pickup and delivery on the line into Norway, which name no place.
+const LAST_MILE_END = /^\s*(?:ready for pickup|delivered)\s*$/i;
+/**
+ * Whether a row is the delivering carrier's pickup or delivery without a place, on the destination's clock: on Beijing's,
+ * a parcel would be ready in Norway before four in the morning and collected before six.
+ */
+export const isHuayaLastMileEnd = (content: string, place: string): boolean => !place.trim() && LAST_MILE_END.test(content);
+
 // The Italian last mile's rows the tracker copies under the town and its province's code, as Poste Italiane writes
 // them: "ROMA (RM)", "BENTIVOGLIO (BO)".
 const PROVINCE_PLACE = /^\s*[A-Z][A-Z' .-]{0,60}\(([A-Z]{2})\)\s*$/;

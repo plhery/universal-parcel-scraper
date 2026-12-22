@@ -5,7 +5,7 @@ import { parseHualeiPage, parseHualeiTrack, type HualeiTenant } from '../gzyl/hu
 import { dateWallClocks } from '../gzyl/gofo-rows.js';
 import { dateJtMexicoRows, isJtMexicoRow } from '../gzyl/jt-mexico-rows.js';
 import { huayaStage, isHuayaAnnouncement, isHuayaDestinationRow, isHuayaDhlGermanRow, isHuayaDhlRow, isHuayaGofoRow, isHuayaItalianRow,
-  isHuayaNotice, isHuayaUkRow, isHuayaUsRow } from './status.js';
+  isHuayaLastMileEnd, isHuayaNotice, isHuayaUkRow, isHuayaUsRow } from './status.js';
 
 export const PROVIDER = 'Huaya Express';
 export const HUAYA_ORIGIN = 'http://193.112.176.17:8082';
@@ -16,7 +16,7 @@ export const HUAYA: HualeiTenant = {
   split: (content, location) => ({ content, location: isHuayaAnnouncement(content) ? '' : location }),
   clock: ({ content, location }) => (isHuayaDhlRow(content) || isHuayaUsRow(location) || isJtMexicoRow(content)
     || isHuayaDestinationRow(content, location) || isHuayaItalianRow(content, location) || isHuayaUkRow(content, location)
-    || isHuayaGofoRow(content, location) ? 'wall' : 'platform'),
+    || isHuayaGofoRow(content, location) || isHuayaLastMileEnd(content, location) ? 'wall' : 'platform'),
 };
 
 // The Italian last mile writes its rows on Italy's clock: each was written at the platform's next 4-hourly
@@ -44,19 +44,20 @@ const dateGofoRows = (result: CarrierResult): CarrierResult => {
     : dateWallClocks(result, (event) => (isHuayaGofoRow(event.description ?? '', event.location ?? '') ? { zone, basis: 'place' } : null));
 };
 
-// The delivering carrier's announcement keeps that carrier's clock, the destination's, though it names no place.
-const dateAnnouncements = (result: CarrierResult): CarrierResult => {
+// The delivering carrier's announcement, pickup and delivery keep that carrier's clock, the destination's, though they name no place.
+const datePlacelessRows = (result: CarrierResult): CarrierResult => {
   const zone = result.destination_country ? countryTimeZone(result.destination_country) : null;
-  return !zone ? result : dateWallClocks(result, (event) => (isHuayaAnnouncement(event.description ?? '') ? { zone, basis: 'carrier' } : null));
+  return !zone ? result : dateWallClocks(result, ({ description = '', location = '' }) => (isHuayaAnnouncement(description ?? '')
+    || isHuayaLastMileEnd(description ?? '', location ?? '') ? { zone, basis: 'carrier' } : null));
 };
 
 /**
  * The result with the rows the tracker copies from DHL dated, each keeping its wall clock, J&T Express Mexico's on
  * J&T's clock in Mexico, the Italian last mile's on Italy's, the British last mile's on the UK's, and GOFO's and the
- * delivering carrier's announcement on the destination's.
+ * delivering carrier's announcement, pickup and delivery without a place on the destination's.
  */
 export const dateHuayaPartnerRows = (result: CarrierResult): CarrierResult =>
-  dateAnnouncements(dateGofoRows(dateUkRows(dateItalianRows(dateJtMexicoRows(dateDhlRows(result, { isRow: isHuayaDhlRow,
+  datePlacelessRows(dateGofoRows(dateUkRows(dateItalianRows(dateJtMexicoRows(dateDhlRows(result, { isRow: isHuayaDhlRow,
     isGermanRow: isHuayaDhlGermanRow }))))));
 
 /** The track interface's reply, or null when it holds no row for the number. */

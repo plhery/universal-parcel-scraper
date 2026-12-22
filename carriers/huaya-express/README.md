@@ -58,6 +58,9 @@ browser is needed.
   platform's next 4-hourly poll after its local time, where Beijing time would put a letterbox
   delivery in the night. They keep their wall clocks, which the country dates. The tracker's own
   steps abroad under such a code are in Chinese and stay on Beijing's clock.
+- On the line into Norway the delivering carrier's pickup and delivery name no place. They are dated
+  on the destination's clock: Beijing time would have a parcel collected there before six in the
+  morning.
 - On the line into Italy the last mile's rows name the town and its province's code ("ROMA (RM)"),
   the depot that delivers ("dalla sede operativa di …") or a postal centre, in Italian, and come on Italy's clock: each is written at the platform's next 4-hourly poll after
   its Italian time, where Beijing time would put it seven hours early. On a parcel to Italy they are
