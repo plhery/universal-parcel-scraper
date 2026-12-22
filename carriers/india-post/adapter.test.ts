@@ -297,6 +297,25 @@ describe('India Post response normalization', () => {
     expect(parse('Example BO', '384320')).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
   });
 
+  it('takes an office the item passed on its way as the way back, and starts a return written twice at the row that stands', () => {
+    const row = (tracked_at: string, event_type: string, event: string, office: string, pincode: string) =>
+      ({ tracked_at, event_type, event, office, pincode, remarks: '' });
+    const parse = (...rows: Record<string, unknown>[]) => parseIndiaPostTrackingHtml(trackingHistoryHtml(SAMPLE_NUMBER, [
+      row('2026-09-01T02:34:51.000000Z', 'ItemBooked', 'Item Booked', 'Dadar BPC', '400014'),
+      row('2026-09-02T02:34:51.000000Z', 'BagReceived', 'Bag Received', 'Example NSH', '380004'),
+      row('2026-09-03T11:20:00.000000Z', 'ItemReturned', 'Item Return', 'Example SO', '384315'), ...rows]), SAMPLE_NUMBER);
+    const delivered = (office: string, pincode: string) => row('2026-09-07T06:00:00.000000Z', 'ItemDelivered', 'Item Delivery', office, pincode);
+    // The sender lives outside the district that booked the item: the hub it came through shows the way back.
+    expect(parse(row('2026-09-05T06:00:00.000000Z', 'BagReceived', 'Bag Received', 'Example NSH', '380004'), delivered('Sender SO', '382001')))
+      .toMatchObject({ status: 'exception', current_stage: 'returned' });
+    // A hub it had not passed can be the next round's.
+    expect(parse(row('2026-09-05T06:00:00.000000Z', 'BagReceived', 'Bag Received', 'Other NSH', '390001'), delivered('Example BO', '384320')))
+      .toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    // The words "Returned to Sender" after a bare return stand by themselves, whatever office comes next.
+    expect(parse(row('2026-09-04T05:27:00.000000Z', 'ItemReturned', 'Item Returned to Sender', 'Example SO', '384315'), delivered('Sender SO', '382001')))
+      .toMatchObject({ status: 'exception', current_stage: 'returned' });
+  });
+
   it('gives an item its office takes out again after "Item Returned to Sender" to its recipient', () => {
     const row = (tracked_at: string, event_type: string, event: string) => ({ tracked_at, event_type, event, office: 'Maker SO', pincode: '', remarks: '' });
     const result = parseIndiaPostTrackingHtml(trackingHistoryHtml(SAMPLE_NUMBER, [

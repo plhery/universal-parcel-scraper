@@ -67,7 +67,8 @@ Outcomes:
   "Item Delivered (Returned to Sender)", which is returned. An office that takes the item out again gives it
   to its recipient after all. Worded "Item Return" alone, it can also be the postman bringing the item back
   for another round, there or at a branch office, so it starts the way back only once a later row is at the
-  booking office or in its sorting district (the PIN's first three digits).
+  booking office, in its sorting district (the PIN's first three digits), or at an office of another district
+  the item passed before.
 - `CUSTOM_RECEIVE` is customs. `CUSTOM_RETURN`, "Out of Export Customs" and "released by export Customs" mean customs handed
   the item back: in transit, not returned to sender. "Sent to Export Customs" is the export clearance on the way
   abroad, in transit too.

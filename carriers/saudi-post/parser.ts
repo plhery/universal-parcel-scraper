@@ -139,9 +139,9 @@ export function parseSaudiPost(payload: unknown, raw: string): CarrierResult {
   // The reply lists the scans oldest first and the page shows them the other way round.
   const newestFirst = events.reverse();
   // The scans after a return step are the way back, which ends with the sender, unless the town that wrote the step
-  // takes the parcel out again first. An office's name ends with its town.
+  // takes the parcel out again first. An office's name ends with its town, and so does the office a scan sends it to.
   readAnnouncedReturn(newestFirst, { starts: (event) => event.stage === 'returned',
-    place: (event) => (event.location ?? '').split(' - ').at(-1)!.toUpperCase() });
+    place: (event) => (event.location ?? BOUND.exec(event.description ?? '')?.[1] ?? '').split(' - ').at(-1)!.toUpperCase() });
 
   const newest = newestFirst[0]!;
   const staged = newestFirst.find((event) => event.stage);

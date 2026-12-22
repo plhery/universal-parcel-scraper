@@ -40,9 +40,9 @@ maintainer's approval. A missing or wrong key gets a bare HTTP 400, which is a c
   "New" after the first scan, so it stages only a parcel without scans, which is then
   summary-only. Wording the map does not know takes its stage from the shared wording
   rules. After "Return to consignor" the scans are the way back, and a delivery is the sender's, unless the
-  same town takes the parcel out again.
+  same town takes the parcel out again or it is redirected to a pickup point.
 - Who signed for a delivered parcel is read from `confirmedBy`, without the delivery PIN written
-  after the name. The sender's cash-on-delivery or return reference and the piece counts are
+  after the name, unless the history holds a return: the sender may have signed. The sender's cash-on-delivery or return reference and the piece counts are
   not read.
 - A 404 or 410 is a moved route, not an unknown AWB; a web page in place of JSON is a
   challenge.

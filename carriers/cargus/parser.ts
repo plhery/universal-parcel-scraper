@@ -109,11 +109,14 @@ export function parseCargus(payload: unknown, raw: string): CarrierResult {
   }
   const events = scans.map(({ event }) => event);
   // The scans after a return to the consignor are the way back, which ends with the sender, unless the recipient's
-  // town sees another round or wait first: a refusal withdrawn, or a redirection to a pickup point.
-  readAnnouncedReturn(events, { starts: (event) => event.stage === 'returned' });
+  // town sees another round or wait first, a refusal withdrawn, or the parcel is redirected to a pickup point.
+  const sentBack = events.some((event) => event.stage === 'returned');
+  readAnnouncedReturn(events, { starts: (event) => event.stage === 'returned',
+    toRecipient: (event) => /^redirected to\b/i.test(event.description ?? '') });
   const stage = newest.event.stage as Stage | undefined;
-  // On a return the sender signs, so only a delivery names who took the parcel.
-  const signer = stage === 'delivered' ? signerOf(payload.confirmedBy) : '';
+  // On a return the sender signs, and one within a town reads like a round to the recipient, so only the delivery of a
+  // parcel never sent back names who took it.
+  const signer = stage === 'delivered' && !sentBack ? signerOf(payload.confirmedBy) : '';
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: newest.event.stage_source } : {}),
     last_status_text: newest.event.description!, last_update: newest.event.time!,

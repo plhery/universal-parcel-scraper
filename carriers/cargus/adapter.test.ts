@@ -118,8 +118,16 @@ describe('Cargus app history', () => {
     expect(result.events!.slice(0, 4).map((event) => event.stage)).toEqual(['returned', 'exception', 'returned', 'in_transit']);
     // The town that wrote the return takes the parcel out again: the recipient gets it.
     const kept = back('Arad', 'ARAD');
-    expect(kept).toMatchObject({ status: 'delivered', current_stage: 'delivered', signed_by: 'Synthetic Signer' });
+    expect(kept).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     expect(kept.events!.slice(0, 3).map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery', 'returned']);
+    // A round to a sender in that town reads the same, so it names no one.
+    expect(kept).not.toHaveProperty('signed_by');
+    // So does a pickup point the parcel is redirected to, in another town too.
+    const payload = json('delivered.json') as { events: { date: string; event: string; countyName?: string; localityName?: string }[] };
+    payload.events.splice(6, 2, { date: '2026-03-03T07:00:00', event: 'Return to consignor: Consignee request', countyName: 'Arad', localityName: 'ARAD' },
+      { date: '2026-03-03T09:00:00', event: 'Redirected to Ship & Go', countyName: 'Timis', localityName: 'TIMISOARA' },
+      { date: '2026-03-03T11:00:00', event: 'Delivered', countyName: 'Timis', localityName: 'TIMISOARA' });
+    expect(parseCargus(payload, '1000000001')).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
   });
 
   it('stages wording the map has not seen by the shared rules, or leaves it unstaged', () => {

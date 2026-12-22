@@ -34,29 +34,30 @@ interface AnnouncedReturn<Scan> {
   place?: (scan: Scan) => string;
   /** Whether a scan, the announcement included, shows the parcel on its way to the sender. A scan at another place unless given. */
   shows?: (scan: Scan, start: Scan) => boolean;
-  /** Whether a scan hands the parcel to its recipient wherever it is. */
-  toRecipient?: (scan: Scan) => boolean;
+  /** Whether a scan hands the parcel to its recipient wherever it is. `shown` says whether a scan before it showed the way back. */
+  toRecipient?: (scan: Scan, shown: boolean) => boolean;
 }
 
 /**
  * Finds the way back in a history where a return can be announced and then given up. A round, a wait or a delivery
- * before any scan shows the parcel on its way to the sender ends it: the recipient gets the parcel after all. Takes the
- * staged scans newest first and returns the index of the announcement whose return stands, and whether a scan showed it,
- * or null.
+ * before any scan shows the parcel on its way to the sender ends it: the recipient gets the parcel after all. An
+ * announcement without a place was made at the last place before it. Takes the staged scans newest first and returns the
+ * index of the announcement whose return stands, and whether a scan showed it, or null.
  */
 export function announcedReturn<Scan extends { stage?: string; location?: string }>(
   newestFirst: readonly Scan[],
   { starts, place = (scan) => scan.location ?? '', shows, toRecipient }: AnnouncedReturn<Scan>,
 ): { start: number; shown: boolean } | null {
-  const elsewhere = (scan: Scan, start: Scan) => Boolean(place(scan) && place(start) && place(scan) !== place(start));
-  const showsReturn = shows ?? elsewhere;
+  let last = '';
+  const showsReturn = shows ?? ((scan: Scan) => Boolean(place(scan) && last && place(scan) !== last));
   let leg: { start: number; shown: boolean } | null = null;
   for (let index = newestFirst.length - 1; index >= 0; index--) {
     const scan = newestFirst[index]!;
-    if (leg && !toRecipient?.(scan)) {
+    if (leg && !toRecipient?.(scan, leg.shown)) {
       leg.shown ||= showsReturn(scan, newestFirst[leg.start]!);
       if (leg.shown || !AT_RECIPIENT.has(scan.stage ?? '')) continue;
     }
+    last = place(scan) || last;
     leg = starts(scan) ? { start: index, shown: showsReturn(scan, scan) } : null;
   }
   return leg;

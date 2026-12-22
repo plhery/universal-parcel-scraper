@@ -120,6 +120,17 @@ describe('Saudi Post HTTP adapter', () => {
     expect(after(5, 'Shipment Delivered', 'SAMPLE TOWN')).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     expect(after(2, 'Synthetic movement')).toMatchObject({ status: 'exception', current_stage: 'exception' });
     expect(after(5, 'Shipment Delivered')).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null });
+    // A step written without a town was made where the scan before it was, or on the way to where that one sent the parcel.
+    const placeless = (...scans: { Status: number; EventDescription: string; Office: string }[]) => parseSaudiPost(changed('delivered', (shipment) => {
+      const last = shipment.TrackingInfoItemList.at(-1)!;
+      shipment.TrackingInfoItemList.splice(-2, 2, ...scans.map((scan) => ({ ...last, ...scan })));
+    }), DELIVERED);
+    const cycle = { Status: 9, EventDescription: 'Shipment in return cycle', Office: 'SAUDI ARABIA - 200001' };
+    expect(placeless(cycle, { Status: 5, EventDescription: 'Shipment Delivered', Office: 'Central post office - SAMPLE CITY' }))
+      .toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(placeless(cycle, { Status: 5, EventDescription: 'Shipment Delivered', Office: 'SAMPLE TOWN' })).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(placeless({ Status: 2, EventDescription: 'Your shipment is on its way to', Office: 'Dist. Center - SAMPLE TOWN' }, cycle,
+      { Status: 5, EventDescription: 'Shipment Delivered', Office: 'SAMPLE TOWN' })).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
   });
 
   it('takes the step’s headline when a scan has no description, and leaves a scan nothing stages without a stage', () => {

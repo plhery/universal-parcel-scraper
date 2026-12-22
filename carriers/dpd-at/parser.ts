@@ -166,9 +166,9 @@ export function readDpdAt(payload: unknown, raw: string): DpdAtReading {
   }
   const newestFirst = events.reverse();
   // A parcel sent back is delivered to its sender, unless the depot that announced it takes the parcel out again, or it
-  // waits at a Pickup point after all.
+  // waits at a Pickup point before another depot scans it. Later such a point is the sender's.
   readAnnouncedReturn(newestFirst, { starts: (event) => startsDpdAtReturn(event.provider_code, event.stage),
-    toRecipient: (event) => isDpdAtPickup(event.provider_code) });
+    toRecipient: (event, shown) => !shown && isDpdAtPickup(event.provider_code) });
   const newest = newestFirst[0]!;
   const scanned = newestFirst.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;

@@ -130,6 +130,8 @@ describe('DPD Austria HTTP adapter', () => {
     expect(after('NOT_PICKED_UP', 'RETURN_TO_SENDER', 'IN_DELIVERY', 'DELIVERED')).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     expect(after('DRIVER_PICKUP/SHOP', 'elsewhere:HANDOVER/BOX')).toMatchObject({ current_stage: 'ready_for_pickup' });
     expect(after('DRIVER_PICKUP/SHOP', 'elsewhere:HANDOVER/BOX', 'elsewhere:RECEIVER_PICKUP')).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    // A Pickup point it reaches after another depot is its sender's.
+    expect(after('NOT_PICKED_UP', 'RETURN_TO_SENDER', 'elsewhere:ON_THE_WAY', 'elsewhere:HANDOVER/BOX')).toMatchObject({ status: 'exception', current_stage: 'exception' });
   });
 
   it('keeps a wall clock local where the country’s clock differs from Vienna’s or is not known', () => {

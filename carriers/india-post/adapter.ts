@@ -650,31 +650,36 @@ const BARE_RETURN = /^Item Return(?: \(|$)/;
 
 /**
  * The place, newest first, of the row that starts the item's way back to its sender, or -1. "Item Returned to Sender"
- * starts it unless the same office takes the item out again. A bare "Item Return" does once a later row is at the
- * office that booked the item or in its sorting district, the PIN's first three digits: another office alone can be
- * the branch office that tries next. A receipt that names the sender settles both.
+ * starts it unless the same office takes the item out again. A bare "Item Return" does once a later row is where the
+ * item came from: at the office that booked it, in its sorting district (the PIN's first three digits), or at another
+ * office it passed in another district than the return's. Another office alone can be the branch office that tries
+ * next. A receipt that names the sender settles both.
  */
 function indiaPostReturn(events: readonly CarrierEvent[]): number {
   const booked = [...events].reverse().find((event) => event.location)?.location ?? '';
   const district = (location = '') => /\b([1-8]\d{2})\d{3}$/.exec(location)?.[1];
   const bare = (event: CarrierEvent) => BARE_RETURN.test(event.description ?? '');
-  const starts = (event: CarrierEvent) => event.provider_code === RETURN_START && (event.stage === 'exception' || bare(event));
-  const leg = announcedReturn(events, {
-    starts,
-    shows: (event, start) => {
-      if (event === start) {
-        const next = events.slice(0, events.indexOf(start)).reverse().find((later) => later.stage === 'returned' || later.stage === 'delivered' || starts(later));
-        return next?.stage === 'returned';
-      }
-      if (!event.location || !start.location || event.location === start.location) return false;
-      if (!bare(start)) return true;
-      const home = district(booked);
-      return start.location !== booked && (event.location === booked
-        || Boolean(home && district(start.location) && district(start.location) !== home && district(event.location) === home));
-    },
-    toRecipient: (event) => event.stage === 'delivered' && /addressee/i.test(event.description ?? ''),
+  const announced = (event: CarrierEvent) => event.provider_code === RETURN_START && (event.stage === 'exception' || bare(event));
+  const toRecipient = (event: CarrierEvent) => event.stage === 'delivered' && /addressee/i.test(event.description ?? '');
+  const receivedBySender = (start: CarrierEvent) => events.slice(0, events.indexOf(start)).reverse()
+    .find((later) => later.stage === 'returned' || later.stage === 'delivered' || announced(later))?.stage === 'returned';
+  const worded = announcedReturn(events, {
+    starts: (event) => announced(event) && !bare(event),
+    shows: (event, start) => (event === start ? receivedBySender(start) : Boolean(event.location && start.location && event.location !== start.location)),
+    toRecipient,
   });
-  return leg && (leg.shown || !bare(events[leg.start]!)) ? leg.start : -1;
+  const cameFrom = (start: CarrierEvent, location: string) => {
+    const [here, there, home] = [district(start.location), district(location), district(booked)];
+    if (start.location === booked) return false;
+    return location === booked || Boolean(here && there && here !== there
+      && (there === home || events.slice(events.indexOf(start) + 1).some((earlier) => earlier.location === location)));
+  };
+  const unworded = announcedReturn(events, {
+    starts: (event) => announced(event) && bare(event),
+    shows: (event, start) => (event === start ? receivedBySender(start) : Boolean(event.location && start.location && cameFrom(start, event.location))),
+    toRecipient,
+  });
+  return Math.max(worded?.start ?? -1, unworded?.shown ? unworded.start : -1);
 }
 
 interface RowContext {
