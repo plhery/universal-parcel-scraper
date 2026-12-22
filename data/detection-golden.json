@@ -96695,6 +96695,14 @@
     ]
   },
   {
+    "input": "AEMYA000777470",
+    "carrier": "ninja-van",
+    "confidence": "high",
+    "candidates": [
+      "ninja-van"
+    ]
+  },
+  {
     "input": "AENM9999999980",
     "carrier": "unknown",
     "confidence": "low",
@@ -120417,6 +120425,14 @@
     ]
   },
   {
+    "input": "LWMY1584499174874963968",
+    "carrier": "ninja-van",
+    "confidence": "high",
+    "candidates": [
+      "ninja-van"
+    ]
+  },
+  {
     "input": "LWPBJB0110600409YQ",
     "carrier": "cj-packet",
     "confidence": "high",
@@ -123843,6 +123859,17 @@
   },
   {
     "input": "NVMYNINJA002255132",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "ninja-van"
+    ],
+    "asked": [
+      "ninja-van"
+    ]
+  },
+  {
+    "input": "NVMYVSI0N000005913",
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [

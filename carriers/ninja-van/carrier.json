@@ -94,7 +94,7 @@
     },
     {
       "id": "ninja-van-4",
-      "pattern": "^(?:NJV|SED)MY\\d{19}$",
+      "pattern": "^(?:(?:LW|NJV|SED)MY\\d{19}|AEMYA\\d{9})$",
       "confidence": "high"
     }
   ]

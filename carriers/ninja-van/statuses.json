@@ -6,6 +6,7 @@
     { "code": "HUB_INBOUND_SCAN", "wording": "HUB_INBOUND_SCAN", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
     { "code": "ADDED_TO_SHIPMENT", "wording": "ADDED_TO_SHIPMENT", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
     { "code": "PARCEL_ROUTING_SCAN", "wording": "PARCEL_ROUTING_SCAN", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
+    { "code": "TRANSFERRED_TO_THIRD_PARTY", "wording": "TRANSFERRED_TO_THIRD_PARTY", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Handed to another company, after Ninja Van's own sorting centres; the order's status then reads \"Transferred to 3PL\"." },
     { "code": "DRIVER_INBOUND_SCAN", "wording": "DRIVER_INBOUND_SCAN", "language": "en", "stage": "in_transit", "confirmedBy": "live" }
   ]
 }

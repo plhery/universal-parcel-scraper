@@ -14,6 +14,8 @@ const STATES: Record<string, ClassifiedStatus> = {
   ARRIVED_AT_TRANSIT_HUB: { status: 'in_transit', stage: 'in_transit' },
   ARRIVED_AT_DESTINATION_HUB: { status: 'in_transit', stage: 'in_transit' },
   ROUTE_INBOUND_SCAN: { status: 'in_transit', stage: 'in_transit' },
+  // Handed to another company for the delivery, after Ninja Van's own hubs.
+  TRANSFERRED_TO_THIRD_PARTY: { status: 'in_transit', stage: 'in_transit' },
   FROM_SHIPPER_TO_DP: { status: 'in_transit', stage: 'in_transit' },
   FROM_DRIVER_TO_DP: { status: 'in_transit', stage: 'in_transit' },
   FROM_DP_TO_CUSTOMER: { status: 'in_transit', stage: 'in_transit' },

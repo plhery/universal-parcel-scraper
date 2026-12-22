@@ -2,6 +2,66 @@
   "carrier": "ninja-van",
   "records": [
     {
+      "number": "LWMY1584499174874963968",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/ninjavan-my/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "ninja-van",
+        "confidence": "high"
+      },
+      "note": "Offered as a sample to try on ParcelWILL's Ninja Van Malaysia page; Ninja Van's tracker knows the order, waiting for its pickup, without a scan yet."
+    },
+    {
+      "number": "NVMYVSI0N000005913",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/ninjavan-my/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "ninja-van"
+        ]
+      },
+      "note": "Offered as a sample to try on ParcelWILL's Ninja Van Malaysia page; Ninja Van's own tracking shows it handed to another company."
+    },
+    {
+      "number": "AEMYA000777470",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/ninjavan-my/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ninja-van",
+        "confidence": "high"
+      },
+      "note": "Offered as a sample to try on ParcelWILL's Ninja Van Malaysia page; Ninja Van's own tracking shows it delivered."
+    },
+    {
       "number": "DX149431",
       "role": "shipment",
       "evidence": "official_documentation_example",

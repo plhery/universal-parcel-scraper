@@ -15,8 +15,8 @@ that order. HTTP recognition uses the same lookup and checks.
 A 404 establishes absence only when its structured error echoes that ID as
 not found. Retained orders whose details are unavailable, empty histories and
 other tracking errors remain inconclusive. A Malaysian marketplace parcel's ID is
-the shipper's prefix, the country and nineteen digits (`NJVMY…`, `SEDMY…`), and
-the Malaysian route takes it. Custom shipper IDs without a known country and
+the shipper's prefix, the country and nineteen digits (`LWMY…`, `NJVMY…`,
+`SEDMY…`), or `AEMYA` and nine digits, and the Malaysian route takes it. Custom shipper IDs without a known country and
 stamp IDs require a different route or identity binding.
 
 The regional routes share the public page's request and response handling.
