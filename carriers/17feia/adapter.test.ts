@@ -352,10 +352,13 @@ describe('17FEIA HTTP adapter', () => {
     expect(handoff(null, null)).toEqual([null, null]);
   });
 
-  it('names a destination it does not map by its name', () => {
-    const result = parseSeventeenFeia(changed('dpd-at-warehouse', (order) => { order.destination = '奥地利'; }), WAREHOUSE, LATER);
-    expect(result.destination_country).toBeUndefined();
-    expect(result.destination_country_name).toBe('奥地利');
+  it('reads the country the order names in Chinese, and keeps a name that is no country', () => {
+    const destination = (name: string) => {
+      const result = parseSeventeenFeia(changed('dpd-at-warehouse', (order) => { order.destination = name; }), WAREHOUSE, LATER);
+      return [result.destination_country, result.destination_country_name];
+    };
+    for (const [name, code] of [['英国', 'GB'], ['罗马尼亚', 'RO'], ['意大利', 'IT'], ['奥地利', 'AT']]) expect(destination(name!)).toEqual([code, undefined]);
+    expect(destination('欧洲')).toEqual([undefined, '欧洲']);
   });
 
   it('counts an order only when its own number is the one asked', () => {

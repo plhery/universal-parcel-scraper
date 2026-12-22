@@ -74,6 +74,8 @@ Tracked through the lookup its tracking page makes.
   DPD number is passed as the fourteen digits DPD's tracking takes, without a label's check
   character. Other names give no hand-off; plain `DPD` does not say which national network
   delivers.
+- The order names its destination country in Chinese, read with the country names
+  the [LinHan](../linhan) adapter keeps; a name that is no country is kept as written.
 - A US row's state is read only for its clock. A row's postcode is a part of its place, before the
   country. The order id and the weight are never read.
 

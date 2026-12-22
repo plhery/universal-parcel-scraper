@@ -7,6 +7,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryTimeZone, firstOccurrence, usStateTimeZone, type ParsedTime } from '../../core/time/index.js';
 import { cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { chineseCountryCode } from '../linhan/countries.js';
 import { SEVENTEENFEIA_HOME_ZONE } from './clock.js';
 import { BROKER_LABEL, CLEARED_LABEL, DELAY_LABEL, ESTIMATE_LABELS, seventeenFeiaStage } from './status.js';
 
@@ -56,11 +57,6 @@ export const SEVENTEENFEIA_PARTNERS: Readonly<Record<string, string>> = {
   'NL-FEDEX': 'fedex-international-connect',
   ROYALMAIL: 'royal-mail',
   UPS: 'ups',
-};
-
-// The destination as the reply names it, in Chinese.
-const DESTINATIONS: Readonly<Record<string, string>> = {
-  德国: 'DE', 法国: 'FR', 荷兰: 'NL', 波兰: 'PL', 西班牙: 'ES', 美国: 'US',
 };
 
 /** A 17FEIA order number; anything else is a number its tracker is not asked for. */
@@ -218,7 +214,7 @@ export function parseSeventeenFeia(payload: unknown, raw: string, readAt = Date.
   const current = events.find((event) => event.stage && event.provider_code !== DELAY_LABEL);
   const stage = current?.stage as Stage | undefined;
   const destination = text(order, 'destination', 64);
-  const country = Object.hasOwn(DESTINATIONS, destination) ? DESTINATIONS[destination] : undefined;
+  const country = chineseCountryCode(destination);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
