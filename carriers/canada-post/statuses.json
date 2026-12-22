@@ -314,6 +314,30 @@
       "note": "Arrival before the customs review."
     },
     {
+      "code": "0800",
+      "wording": "Item has been presented to Canada Border Services Agency for customs review.",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "note": "The item handed to customs."
+    },
+    {
+      "code": "0802",
+      "wording": "Item has been presented to Canada Border Services Agency for customs review.",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "note": "The item handed to customs, as 0800."
+    },
+    {
+      "code": "0909",
+      "wording": "Item was released by Customs and is now with Canada Post for processing",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "A customs release, as 0910."
+    },
+    {
       "code": "0910",
       "wording": "Item was released by Customs and is now with Canada Post for processing",
       "language": "en",
@@ -429,8 +453,33 @@
       "code": "0162",
       "wording": "Delivery may be delayed due to transportation delay",
       "language": "en",
-      "stage": "exception",
-      "confirmedBy": "live"
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Canada Post's own delay in transport: processing goes on after it, minutes later on some parcels, and the parcel is delivered."
+    },
+    {
+      "code": "0804",
+      "wording": "Item in transit",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": ""
+    },
+    {
+      "code": "1300",
+      "wording": "Item accepted",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "note": "Before any movement the acceptance; after one, movement too."
+    },
+    {
+      "code": "4500",
+      "wording": "International item is in transit to the delivery office.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": ""
     },
     {
       "wording": "In transit",

@@ -3,7 +3,8 @@ import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import type { Stage } from '../../core/status/index.js';
-import { canadaProvinceTimeZone, countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
+import { collectByDay } from '../../core/result/pickup.js';
+import { canadaProvinceTimeZone, countryCode, countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { canadaPostPackageStage, canadaPostScanStage, canadaPostStage, isKnownCanadaPostScan, RETURNED_TO_SENDER, SIGNATURE_CODE, statusForStage } from './status.js';
@@ -163,8 +164,39 @@ function eventClock(value: unknown, relayed: { zone: string | null } | null = nu
   return raw ? { provider_time_text: raw } : {};
 }
 
+/** The scan of an item leaving Canada: "International item being forwarded to destination country". */
+const FORWARDED_ABROAD = '8901';
+
+/**
+ * The country an item goes to. The reply's destination ends with a province in Canada ("EXAMPLE, NL") and with a
+ * country abroad ("EXAMPLE, AU", "EXAMPLE, MT, US"), and `canadianDest` tells the two apart. A letter abroad can come
+ * with a flag that says Canada, so the scan that sent it abroad outweighs the flag.
+ */
+function destinationCountry(payload: JsonObject, rows: readonly Row[]): string | null {
+  const place = clean(payload.addtnlDestInfo, 200).toUpperCase();
+  const country = countryCode(/(?:^|, ?)([A-Z]{2})$/.exec(place)?.[1] ?? '');
+  if (payload.canadianDest === false && country) return country;
+  if (rows.some(row => row.event.provider_code === FORWARDED_ABROAD)) {
+    return countryCode(rows.find(row => row.country && row.country !== 'CA')?.country ?? '') ?? (/^[A-Z]{2}$/.test(place) ? country : null);
+  }
+  return payload.canadianDest === true ? 'CA' : null;
+}
+
+/** The post office a scan says the parcel waits at, then its place. */
+function postOffice(row: Row | undefined): string | null {
+  return row?.office ? [row.office, row.event.location].filter(Boolean).join('\n') : null;
+}
+
+/** "Final Notice; Item will be returned to sender if not collected within 10 days": the last of those days. */
+function lastDay(row: Row | undefined): string | null {
+  const days = /\bif not collected within (\d{1,2}) days\b/i.exec(row?.event.description ?? '')?.[1];
+  return days && row?.sourceDate ? DateTime.fromISO(row.sourceDate, { zone: 'UTC' }).plus({ days: Number(days) }).toISODate() : null;
+}
+
 interface Row {
   event: CarrierEvent;
+  sourceDate: string | null;
+  office: string;
   region: string;
   country: string;
 }
@@ -232,7 +264,7 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
     const clock = eventClock(raw.datetime, relayed, relayed || (country && country !== 'CA') ? '' : region.toUpperCase());
     const event: CarrierEvent = { ...clock, description: stage === 'delivered' && PLAIN_DELIVERY.test(description) ? 'Delivered' : description,
       provider_code: code, ...(stage ? { stage } : {}), ...(location ? { location } : {}) };
-    return { event, type, signature, region, country, sourceDate: isRecord(raw.datetime) ? calendarDate(raw.datetime.date) : null,
+    return { event, type, signature, region, country, office: clean(raw.retailNmEn, 120), sourceDate: isRecord(raw.datetime) ? calendarDate(raw.datetime.date) : null,
       returnCue: returnStarted(description) || type === 'RtsLabelProc', guessed: relayed?.zone === null && 'time' in clock };
   });
   // Native detail history is newest first. Compare instants only when every
@@ -291,7 +323,7 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
   const actualEventDay = delivery?.event.time?.slice(0, 10);
   const deliveredAt = current === 'delivered' && matchingDelivery && (!actualDay || actualDay === actualEventDay) ? matchingDelivery.event.time : null;
   const candidate = isRecord(estimate) && clean(estimate.revisedDate, 64) ? revised : standard;
-  const expected = !currentReturn && current !== 'delivered' && current !== 'returned' && current !== 'exception' && current !== 'failed_attempt'
+  const expected = !currentReturn && current !== 'delivered' && current !== 'returned' && current !== 'exception' && current !== 'failed_attempt' && current !== 'ready_for_pickup'
     && summary !== 'FullProgressAlert' && summary !== 'InTransitAlert' && isKnownCanadaPostScan(latest.event.provider_code!)
     && candidate && latest.sourceDate && candidate >= latest.sourceDate ? candidate : null;
   // The tracking page shows a window only while the parcel is accepted, moving or out for delivery.
@@ -306,6 +338,10 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
   const signer = current === 'delivered' || current === 'returned'
     ? payload.events.filter(isRecord).map(raw => person(raw.signatureNm)).find(Boolean) : undefined;
   const shipTo = isRecord(payload.shipToAddr) ? payload.shipToAddr : {};
+  const destination = destinationCountry(payload, rows);
+  const waiting = rows.find(row => row.event.stage === 'ready_for_pickup');
+  const office = current === 'ready_for_pickup' || current === 'delivered'
+    ? postOffice(rows.find(row => row.event.stage === 'ready_for_pickup' && row.office)) : null;
   const receiver = person(shipTo.name), receiverPostcode = postcode(shipTo.postCd);
   return { status: current ? statusForStage(current) : 'unknown', ...(current ? { current_stage: current } : {}),
     last_status_text: snapshot === 'return' ? 'Return to sender' : current === 'delivered' ? (snapshot ? 'Delivered' : delivery?.event.description ?? 'Delivered')
@@ -314,7 +350,8 @@ export function parseCanadaPostTrackingResponse(payload: unknown, trackingNumber
     ...(!snapshot && latest.event.local_time ? { last_update_local: latest.event.local_time } : {}),
     expected_delivery: window?.expected_delivery ?? expected,
     ...(window ? { expected_delivery_from: window.expected_delivery_from } : {}), ...(deliveredAt ? { delivered_at: deliveredAt } : {}), ...(sender ? { sender_name: sender } : {}),
-    ...(service ? { service_name: service } : {}),
+    ...(service ? { service_name: service } : {}), ...(destination ? { destination_country: destination } : {}),
+    ...(office ? { pickup_point: office } : {}), ...collectByDay(current ?? undefined, lastDay(waiting)),
     ...(receiver ? { receiver_name: receiver } : {}), ...(receiverPostcode ? { receiver_address: receiverPostcode } : {}),
     ...(signer ? { signed_by: signer } : {}), events: events.slice(0, 100) };
 }

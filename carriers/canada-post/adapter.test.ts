@@ -64,7 +64,8 @@ describe('Canada Post native history', () => {
 
   it('projects every declared capability without delivery options, street lines or photos', () => {
     const meta = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
-    expect(meta.capabilities).toEqual(['history', 'location', 'eta', 'delivered_at', 'sender_name', 'service_name']);
+    expect(meta.capabilities).toEqual(['history', 'location', 'eta', 'delivered_at', 'sender_name', 'service_name',
+      'destination_country', 'pickup_point', 'pickup_deadline']);
     const result = parse(delivered());
     expect(result.events?.some(event => event.location)).toBe(true);
     expect(result.service_name).toBe('Expedited Parcels');
@@ -604,6 +605,52 @@ describe('Canada Post scan vocabulary', () => {
     p.events.unshift({ cd: '1200', descEn: 'Expected delivery date updated', type: 'Info', datetime: { date: '2026-12-22', time: '00:01:00', zoneOffset: '-07:00' },
       locationAddr: { city: 'SAMPLE TOWN', regionCd: 'BC', countryCd: 'CA' } });
     expect(parse(p, MOVING_NUMBER).events?.[0]).toMatchObject({ time: '2026-12-22T00:01:00-05:00', location: 'SAMPLE TOWN, BC' });
+  });
+
+  it('names the country an item goes to, never a province as one', () => {
+    const to = (place: string | undefined, canadian: boolean | undefined, scans: object[] = []) => {
+      const p = moving(); p.events.unshift(...scans); p.addtnlDestInfo = place; p.canadianDest = canadian;
+      return parse(p, MOVING_NUMBER).destination_country;
+    };
+    expect(to('EXAMPLE SOUTH, AU', false)).toBe('AU');
+    expect(to('EXAMPLE, MT, US', false)).toBe('US');
+    expect(to('EXAMPLE, NL', false)).toBe('NL');
+    expect(to('EXAMPLE, NL', true)).toBe('CA');
+    expect(to('EXAMPLE QC', true)).toBe('CA');
+    // Live shape: a letter to Italy marked as going to Canada, before and after its first scan there.
+    const forwarded = scan('8901', 'International item being forwarded to destination country', '2026-03-16', 'InfoTId');
+    const arrived = { ...scan('4311', 'Item has arrived in foreign country', '2026-03-17', 'InfoTId'), locationAddr: { city: 'ITEXAA', regionCd: '', countryCd: 'IT' } };
+    expect(to('IT', true, [forwarded])).toBe('IT');
+    expect(to(undefined, true, [arrived, forwarded])).toBe('IT');
+    expect(to('EXAMPLE, NL', true, [forwarded])).toBeUndefined();
+    expect(to(undefined, undefined)).toBeUndefined();
+  });
+
+  it('names the post office a parcel waits at, drops its estimate, and reads the last day a final notice counts', () => {
+    const p = moving(); p.status = 'ReadyPickup'; p.expectedDlvryDateTime.revisedDate = '2026-03-21';
+    p.events.unshift({ ...scan('1701', 'Item available for pickup at Post Office', '2026-03-16', 'ToRetail'),
+      retailNmEn: 'EXAMPLE PHARMACY', retailLocationId: '000000', locationAddr: { city: 'EXAMPLE CITY', regionCd: 'ON', postCd: 'a'.repeat(32), countryCd: 'CA' } });
+    const waiting = normalizeCarrierResult(parse(p, MOVING_NUMBER));
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'EXAMPLE PHARMACY\nEXAMPLE CITY, ON', expected_delivery: null });
+    expect(waiting.pickup_deadline ?? null).toBeNull();
+    p.events.unshift(scan('0156', 'Final Notice; Item will be returned to sender if not collected within 10 days', '2026-03-23'));
+    expect(parse(p, MOVING_NUMBER)).toMatchObject({ pickup_point: 'EXAMPLE PHARMACY\nEXAMPLE CITY, ON', pickup_deadline: '2026-04-02' });
+    // Collected there.
+    p.status = 'Delivered'; p.events.unshift(scan('1498', 'Delivered', '2026-03-24', 'Delivered'));
+    const collected = normalizeCarrierResult(parse(p, MOVING_NUMBER));
+    expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: 'EXAMPLE PHARMACY\nEXAMPLE CITY, ON' });
+    expect(collected.pickup_deadline ?? null).toBeNull();
+  });
+
+  it('keeps the estimate after a customs release and a delay in transport, which are movement', () => {
+    for (const [code, text] of [['0909', 'Item was released by Customs and is now with Canada Post for processing'],
+      ['0162', 'Delivery may be delayed due to transportation delay']] as const) {
+      const p = moving(); p.expectedDlvryDateTime.revisedDate = '2026-03-21'; p.events.unshift(scan(code, text, '2026-03-16'));
+      expect(parse(p, MOVING_NUMBER), code).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', expected_delivery: '2026-03-21' });
+      // The reply's own alert still withdraws it.
+      p.status = 'InTransitAlert';
+      expect(parse(p, MOVING_NUMBER).expected_delivery, code).toBeNull();
+    }
   });
 
   it('names the sender the tracking page shows, and nothing masked', () => {

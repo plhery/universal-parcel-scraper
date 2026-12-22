@@ -34,10 +34,13 @@ const SCAN_STAGE: Readonly<Record<string, Stage>> = {
   '1410': 'in_transit',
   // Canada Post putting the delivery off to the next business day, before any round: its own delay, not a problem.
   '0621': 'in_transit',
+  // "Delivery may be delayed due to transportation delay": ordinary processing follows it.
+  '0162': 'in_transit',
   '1434': 'delivered', '1441': 'delivered', '1442': 'delivered', '1462': 'delivered', '1496': 'delivered', '1498': 'delivered',
-  '4700': 'in_transit',
+  '4700': 'in_transit', '0804': 'in_transit', '1300': 'accepted',
   // International legs. A customs release moves the item on rather than holding it.
-  '4000': 'accepted', '4100': 'in_transit', '4202': 'in_transit', '0700': 'customs', '0910': 'in_transit',
+  '4000': 'accepted', '4100': 'in_transit', '4202': 'in_transit', '0700': 'customs', '0800': 'customs', '0802': 'customs',
+  '0909': 'in_transit', '0910': 'in_transit', '4500': 'in_transit',
   '8901': 'in_transit', '4310': 'in_transit', '4311': 'in_transit', '4330': 'customs', '4400': 'customs',
   '4450': 'in_transit', '4600': 'in_transit',
 };
