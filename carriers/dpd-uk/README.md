@@ -63,11 +63,14 @@ on HTTP.
   parcel keeps the stage of the newest scan before them. The requested day is
   the expected delivery until a round, a collection, a return or a cancellation
   overtakes it; the hour the notice can add is left out.
-- The parcel's estimate stands only in its scans' words. A round says the parcel
+- The parcel's estimate stands in its scans' words. A round says the parcel
   comes "today between 10:14 and 11:14": the slot, on the scan's day, is the
   expected delivery, then the day alone once the notice drops the hour. A missed
   round names the day of the next one, without its year. A later notice of a
   delay, of another day it does not name or of a Pickup shop ends the estimate.
+  Where the scans give no day, `estimatedDeliveryDate` does: DPD's page shows it
+  with a delay in the area. The page can give a number of days instead, which
+  names no day and is only reported as an unread estimate.
 - A partner network abroad, as DPD France, words its own rows. Its Pickup point
   having the parcel, and the messages that it is ready there, read as ready for
   pickup. Its "The parcel has been collected" after that is the recipient's

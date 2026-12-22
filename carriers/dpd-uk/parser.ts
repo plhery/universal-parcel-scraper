@@ -4,6 +4,7 @@ import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { unreadEstimates } from '../../core/result/unread.js';
 import { windowEstimate } from '../../core/result/window.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { explicitOffsetTime, isoTime } from '../../core/time/index.js';
@@ -137,6 +138,13 @@ function statedEstimate(events: readonly CarrierEvent[]): string | null {
   return null;
 }
 
+/** The day the reply itself holds, which DPD's page shows with a delay in the area: from the newest scan's day on. */
+function namedDay(value: unknown, newest: CarrierEvent): string | null {
+  const day = typeof value === 'string' ? /^\d{4}-\d{2}-\d{2}(?=T|$)/.exec(value.trim())?.[0] : undefined;
+  const scanned = (newest.local_time ?? newest.time ?? '').slice(0, 10);
+  return day && dayOfScan(day).isValid && day >= scanned ? day : null;
+}
+
 /**
  * DPD's group tracking service gives the scans of DPD's own network with
  * London's offset, at the wall clocks this feed shows. The sender's data
@@ -255,7 +263,10 @@ export function parseDpdUkHistory(detailPayload: unknown, historyPayload: unknow
   const kept = staged ? { stage: staged.stage as Stage, source: staged.stage_source ?? 'carrier_map' } : null;
   const current = summary && !ahead && !(kept && summaryClassification.source === 'none' && isDpdUkNotice(summary)) ? summaryClassification
     : latest.stage ? { stage: latest.stage as Stage, source: latest.stage_source ?? 'carrier_map' } : kept ?? classifyDpdUkWording(latest.description!);
-  const estimate = current.source !== 'none' && PAST_ESTIMATE.has(current.stage) ? null : statedEstimate(retained);
+  const past = current.source !== 'none' && PAST_ESTIMATE.has(current.stage);
+  const named = past ? null : namedDay(detail.estimatedDeliveryDate, latest);
+  const estimate = past ? null : statedEstimate(retained) ?? named;
+  const issue = isRecord(detail.issueDetails) ? detail.issueDetails : {};
   const signer = current.stage !== 'delivered' ? '' : clean(signerIn(retained.find(event => event.stage === 'delivered')?.description ?? '') || signerIn(summary), 120);
   // On a parcel its sender hands in, a return among them, the reply does not say which side its consumer is.
   const consumer = isRecord(detail.consumer) && !handedIn ? detail.consumer : {};
@@ -268,5 +279,6 @@ export function parseDpdUkHistory(detailPayload: unknown, historyPayload: unknow
     ...(handedIn ? { sender_name: null } : sender ? { sender_name: sender } : {}),
     ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}), ...(signer ? { signed_by: signer } : {}),
     ...(estimate ? { expected_delivery: estimate } : {}),
+    ...(past ? {} : unreadEstimates({ estimatedDeliveryDate: named ? null : detail.estimatedDeliveryDate, 'issueDetails.issueDelayDays': issue.issueDelayDays })),
     ...(current.stage === 'delivered' && latest.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}), events: retained };
 }

@@ -354,6 +354,35 @@ describe('DPD UK public history projection', () => {
     }
   });
 
+  it('expects the parcel on the day the reply holds when its scans name none', () => {
+    const payload = fixture();
+    const depot = { eventDate: '2026-07-07 03:40:00', eventLocation: 'DPD', eventText: 'Your parcel is at our depot' };
+    const round = { eventDate: '2026-07-07 08:12:00', eventLocation: 'DPD', eventText: 'Your parcel will be with you today between 9:14 and 10:14' };
+    const detail = payload.detail.data as Record<string, unknown>;
+    payload.history.data = [depot];
+    detail.trackingStatusCurrent = depot.eventText;
+    detail.estimatedDeliveryDate = '2026-07-09';
+    detail.issueDetails = { issueCode: 'SNOW', issueName: 'snow', issueDelayDays: null };
+    expect(project(payload)).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-07-09' });
+    expect(project(payload)).not.toHaveProperty('unread_estimates');
+    payload.history.data = [round, depot];
+    detail.trackingStatusCurrent = round.eventText;
+    expect(project(payload)).toMatchObject({ expected_delivery: '2026-07-07 09:14–10:14' });
+    // A day before the newest scan, no day at all, and a parcel that waits at a shop.
+    payload.history.data = [depot];
+    detail.trackingStatusCurrent = depot.eventText;
+    for (const day of ['2026-07-06', '2026-07-32', '']) {
+      detail.estimatedDeliveryDate = day;
+      expect(project(payload), day).not.toHaveProperty('expected_delivery');
+    }
+    detail.estimatedDeliveryDate = null;
+    detail.issueDetails = { issueCode: 'SNOW', issueName: 'snow', issueDelayDays: 2 };
+    expect(project(payload)).toMatchObject({ unread_estimates: ['issueDetails.issueDelayDays'], unread_estimate_values: { 'issueDetails.issueDelayDays': 2 } });
+    detail.estimatedDeliveryDate = '2026-07-09';
+    detail.trackingStatusCurrent = 'Your parcel is ready for you to collect at your DPD Pickup Shop';
+    expect(project(payload)).not.toHaveProperty('expected_delivery');
+  });
+
   it('leaves a delivery wording that names a day without a request open', () => {
     expect(statusMapAnswer({ carrier: 'dpd-uk', providerCode: null, description: 'Your parcel will now be delivered on Mon 2 November 2026' }).kind)
       .toBe('unknown');
