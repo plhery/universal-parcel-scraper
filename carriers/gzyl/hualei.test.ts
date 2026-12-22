@@ -7,7 +7,7 @@ import {
 } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import {
-  HualeiTracker, hualeiPartner, hualeiScanText, normalizeHualeiNumber, parseHualeiPage, parseHualeiTrack, type HualeiRow,
+  HualeiTracker, hualeiPartner, hualeiScanText, normalizeHualeiNumber, parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant,
 } from './hualei.js';
 import { hualeiPlace, hualeiShownPlace, hualeiShownWording, hualeiSignatory, hualeiWording } from './text.js';
 import { XINGHE_FREIGHT } from '../xinghe-freight/parser.js';
@@ -346,6 +346,25 @@ describe('Hualei track interface', () => {
     expect(parseHualeiTrack(rows, NUMBER, GZYL, READ_AT)?.events?.map(({ time, description }) => [time, description])).toEqual([
       ['2026-03-05T00:00:00+08:00', 'Moving'], ['2026-03-04T21:07:00+08:00', 'Group, Arrived'], ['2026-03-04T21:07:00+08:00', 'Arrived'],
       ['2026-03-04T21:07:00+08:00', 'Group, Arrived'], ['2026-03-03T10:15:42+08:00', 'Departed']]);
+  });
+
+  it("reads the last mile's rows in capitals under GB, and those it adds after them, on British time, and lists rows by instant", () => {
+    const read = (tenant: HualeiTenant, ...rows: [string, string, string][]) => parseHualeiTrack(edited((record) => {
+      record.trackDetails = rows.map(([clock, content, place]) => row(clock, content, place));
+    }), NUMBER, tenant, Date.parse('2026-03-10T00:00:00Z'))!.events!.map(({ time, local_time, description }) => [time ?? local_time, description]);
+    expect(read(GZYL, ['2026-03-06 13:19:21', 'Parcel has been delivered successfully', 'GB'], ['2026-03-06 07:22:33', 'OUT FOR DELIVERY', 'GB'],
+      ['2026-03-05 17:11:37', 'DELIVERY ATTEMPTED: NO ONE HOME', 'GB SAMPLE DO'], ['2026-03-05 09:10:59', 'SHIPMENT RECEIVED IN DEPOT', 'GB'],
+      ['2026-03-05 14:00:00', 'Released by customs', 'GB'], ['2026-03-04 08:00:00', 'Handed to the airline', 'GB'])).toEqual([
+      ['2026-03-06T13:19:21+00:00', 'Parcel has been delivered successfully'], ['2026-03-06T07:22:33+00:00', 'OUT FOR DELIVERY'],
+      ['2026-03-05T17:11:37+00:00', 'DELIVERY ATTEMPTED: NO ONE HOME'], ['2026-03-05T09:10:59+00:00', 'SHIPMENT RECEIVED IN DEPOT'],
+      ['2026-03-05T14:00:00+08:00', 'Released by customs'], ['2026-03-04T08:00:00+08:00', 'Handed to the airline'],
+    ]);
+    // A row whose clock nothing names, and a delivery left on Beijing's, stay in the place their digits have beside a zoned row.
+    const unplaced: HualeiTenant = { ...GZYL, clock: ({ location }) => (location ? 'platform' : 'wall') };
+    expect(read(unplaced, ['2026-03-06 09:40:00', 'DELIVERY ATTEMPTED', ''], ['2026-03-06 07:22:33', 'OUT FOR DELIVERY', 'GB'],
+      ['2026-03-06 06:10:00', 'At the depot', '']).map(([time]) => time)).toEqual(['2026-03-06T09:40:00', '2026-03-06T07:22:33+00:00', '2026-03-06T06:10:00']);
+    expect(read(GZYL, ['2026-03-06 12:10:00', 'Delivered', 'Sampleford'], ['2026-03-06 07:22:33', 'OUT FOR DELIVERY', 'GB']).map(([, wording]) => wording))
+      .toEqual(['Delivered', 'OUT FOR DELIVERY']);
   });
 
   it('keeps no place where the tracker prints a word for none', () => {

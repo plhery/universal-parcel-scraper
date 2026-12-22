@@ -27,6 +27,7 @@ import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transpo
 import { repairMisreadUtf8 } from '../../core/transport/text.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import type { CarrierId } from '../../generated/catalog.js';
+import { hualeiLastMileClock } from './europe-rows.js';
 import { HualeiOcr } from './ocr.js';
 import { hualeiServiceName } from './service.js';
 import { hualeiPlace, hualeiScanText, hualeiShownPlace, hualeiShownWording, hualeiSignatory, hualeiSigner, hualeiWording } from './text.js';
@@ -442,6 +443,27 @@ function stageOf(tenant: HualeiTenant, code: string, description: string): { sta
   return worded.source === 'none' ? undefined : { stage: worded.stage, source: worded.source };
 }
 
+/** A row kept as a scan. `clock` is its clock as rows are compared, `zone` the one the tenant knows it is on, and `placed` whether it is on the platform's or states its offset. */
+interface KeptRow {
+  readonly clock: string; readonly zone?: string; readonly placed: boolean; readonly index: number; readonly event: CarrierEvent;
+  readonly english?: string; readonly notice: boolean; readonly signer: string;
+}
+
+/**
+ * Where a row stands in the list, on the platform's clock: a row on a known zone at its instant there, and one on the
+ * platform's clock at its digits. A row whose clock nothing names is read on the zone of the zoned row next to it, the
+ * one before it first. So is a delivery left on the platform's clock whose digits follow a zoned scan's: it came after it.
+ */
+function listedAt(row: KeptRow, rows: readonly KeptRow[]): string {
+  const zoned = row.zone || (row.placed && row.event.stage !== 'delivered') ? [] : rows.filter((other) => other.zone);
+  const nearest = (side: readonly KeptRow[], newest: boolean) => side.reduce<KeptRow | undefined>((near, other) =>
+    (!near || (newest ? other.clock > near.clock : other.clock < near.clock) ? other : near), undefined)?.zone;
+  const zone = row.zone ?? nearest(zoned.filter((other) => other.clock <= row.clock), true)
+    ?? (row.placed ? undefined : nearest(zoned.filter((other) => other.clock > row.clock), false));
+  const instant = zone ? isoTime(row.clock, zone)?.timestamp : undefined;
+  return instant === undefined ? row.clock : DateTime.fromMillis(instant, { zone: HUALEI_ZONE }).toFormat("yyyy-MM-dd'T'HH:mm:ss");
+}
+
 /**
  * The rows as scans, newest first. Tenants write whole timelines ahead, from
  * the collection to the delivery: a row written well before its own clock is
@@ -463,7 +485,7 @@ function scans(rows: readonly HualeiRow[], tenant: HualeiTenant, readAt: number,
   const seen = new Set<string>();
   const ahead = new Set<string>();
   const held: { clock: string; index: number; step: PlannedEvent }[] = [];
-  const kept: { clock: string; index: number; event: CarrierEvent; english?: string; notice: boolean; signer: string }[] = [];
+  const kept: KeptRow[] = [];
   const clocks = rows.map((row) => wallClock(row.clock, tenant.provider));
   const read = rows.map((row) => {
     const parts = tenant.split?.(row.content, row.location) ?? row;
@@ -484,7 +506,8 @@ function scans(rows: readonly HualeiRow[], tenant: HualeiTenant, readAt: number,
   rows.forEach((row, index) => {
     const local = clocks[index]!;
     const placed = isoTime(local, HUALEI_ZONE)!;
-    const asked = tenant.clock?.(row, rows) ?? (tenant.wallClocks ? 'wall' : 'platform');
+    const own = tenant.clock?.(row, rows) ?? (tenant.wallClocks ? 'wall' : 'platform');
+    const asked = own === 'platform' ? hualeiLastMileClock(row, rows) ?? own : own;
     // An offset that does not read the wall clock back leaves the row on the platform's clock.
     const stated = isOffsetClock(asked) ? offsetTime(local, asked.offset) : undefined;
     const reading = isOffsetClock(asked) && !stated ? 'platform' : asked;
@@ -492,8 +515,8 @@ function scans(rows: readonly HualeiRow[], tenant: HualeiTenant, readAt: number,
     // A misread clock stands for an instant: the row is named and listed by it, as a row under an offset is.
     const instant = stated?.iso ?? (reading === 'platform' ? placed.iso
       : typeof reading === 'object' && !isOffsetClock(reading) && reading.misread ? zoned?.iso : undefined);
-    // Rows are ordered on the platform's clock: a row under an offset by its instant there.
-    const order = stated ? DateTime.fromMillis(stated.timestamp, { zone: HUALEI_ZONE }).toFormat("yyyy-MM-dd'T'HH:mm:ss") : local;
+    // Rows are compared on the platform's clock: a row under an offset by its instant there.
+    const compared = stated ? DateTime.fromMillis(stated.timestamp, { zone: HUALEI_ZONE }).toFormat("yyyy-MM-dd'T'HH:mm:ss") : local;
     const { wording, description, location, staged, notice, shown } = read[index]!;
     const english = wording ? tenant.english?.(row.code || null, normalizeStatusWording(wording), wording) : undefined;
     // A row held back is named by its clock as the tenant reads it, and listed as a step at that same clock,
@@ -503,7 +526,7 @@ function scans(rows: readonly HualeiRow[], tenant: HualeiTenant, readAt: number,
       ahead.add(clock);
       const step = plannedEvent({ ...(instant ? { time: clock } : { local_time: clock }), description: english ?? shown.description,
         ...(shown.location ? { location: shown.location } : {}), ...(staged ? { stage: staged.stage } : {}) });
-      if (step) held.push({ clock: order, index, step });
+      if (step) held.push({ clock: compared, index, step });
     };
     if (row.code === CUSTOM_TRACK || forecast[index]) {
       hold();
@@ -519,7 +542,8 @@ function scans(rows: readonly HualeiRow[], tenant: HualeiTenant, readAt: number,
       return;
     }
     const written = writtenAt(row);
-    kept.push({ clock: order, index, notice, signer: row.signer || hualeiSignatory(row.content, tenant), ...(english ? { english } : {}), event: {
+    kept.push({ clock: compared, index, notice, ...(typeof reading === 'object' && !isOffsetClock(reading) && !reading.misread && zoned ? { zone: reading.zone } : {}),
+      placed: stated !== undefined || reading === 'platform', signer: row.signer || hualeiSignatory(row.content, tenant), ...(english ? { english } : {}), event: {
       ...(stated && isOffsetClock(reading) ? reading.zone
         ? { local_time: local, time: stated.iso, time_zone: reading.zone, time_zone_basis: 'neighbour' } : { time: stated.iso }
         : reading === 'platform' ? { time: placed.iso } : { local_time: reading === 'day' ? local.slice(0, 10) : zoned?.wall ?? local }),
@@ -549,7 +573,8 @@ function scans(rows: readonly HualeiRow[], tenant: HualeiTenant, readAt: number,
   const unique = tenant.departure ? copies.filter(({ clock, event }) => event.provider_code !== tenant.departure
     || !deliveries.some((at) => Date.parse(`${clock}Z`) - at >= 86_400_000)) : copies;
   // Rows come newest first; rows on one clock keep the reply's order.
-  unique.sort((a, b) => (a.clock === b.clock ? a.index - b.index : a.clock < b.clock ? 1 : -1));
+  const order = new Map(unique.map((row) => [row, listedAt(row, unique)]));
+  unique.sort((a, b) => (order.get(a) === order.get(b) ? a.index - b.index : order.get(a)! < order.get(b)! ? 1 : -1));
   const returns = returnStages(unique.map(({ event }) => event));
   const events: CarrierEvent[] = unique.map(({ event, english, index: row }, index) => {
     const { shown } = read[row]!;

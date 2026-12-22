@@ -84,3 +84,31 @@ export function dateHualeiDpdRows(result: CarrierResult): CarrierResult {
   const clock = country ? { zone: country, basis: 'destination' as const } : { zone: DPD_ZONE, basis: 'carrier' as const };
   return dateWallClocks(result, (event: CarrierEvent) => (event.location || event.local_time! < handed ? null : clock));
 }
+
+// The last mile's rows that lines into the United Kingdom and Spain copy in capitals, under the country's code alone:
+// "SHIPMENT RECEIVED IN DEPOT", "OUT FOR DELIVERY", "DELIVERED TO SAFE PLACE". The same feed's steps at the airport and
+// through customs are the forwarder's, on the platform's clock.
+const LAST_MILE_ZONES: Readonly<Record<string, string>> = { ES: 'Europe/Madrid', GB: 'Europe/London' };
+const LAST_MILE_ROW = /^[A-Z][A-Z ,.'()-]{4,}$/;
+const LAST_MILE_PLACE = /^(ES|GB)(?: \p{L}.*)?$/u;
+const FORWARDER_STEP = /\b(?:airport|flight|customs|clearance)\b/i;
+
+const capitalsZone = ({ content, location }: HualeiRow): string | undefined => {
+  const country = location.trim();
+  return Object.hasOwn(LAST_MILE_ZONES, country) && LAST_MILE_ROW.test(content.trim()) && !FORWARDER_STEP.test(content) ? LAST_MILE_ZONES[country] : undefined;
+};
+
+/**
+ * The last mile's clock for a row copied from it in capitals under a country's code, and for the rows it adds after that
+ * one in other words ("Parcel has been delivered successfully") or at an office; null for another row. In Spain CTT
+ * Express's own sentence for the same scan comes on Beijing time seven hours later; in the United Kingdom Beijing time
+ * would put the round on the evening before and the delivery at three in the morning.
+ */
+export function hualeiLastMileClock(row: HualeiRow, rows: readonly HualeiRow[]): HualeiZoneClock | null {
+  const country = LAST_MILE_PLACE.exec(row.location.trim())?.[1];
+  if (!country) return null;
+  const zone = LAST_MILE_ZONES[country]!;
+  const after = () => !CHINESE.test(row.content) && !FORWARDER_STEP.test(row.content) && rows.some((other) => other.clock < row.clock
+    && (hualeiBritishClock(other)?.zone === zone || capitalsZone(other) === zone));
+  return capitalsZone(row) || after() ? { zone, basis: 'destination' } : null;
+}

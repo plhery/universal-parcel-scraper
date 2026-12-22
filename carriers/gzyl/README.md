@@ -116,6 +116,12 @@ which takes HTTPS only, lists the carrier instead of probing it.
   are on the facility's clock. Each scan keeps the platform's clock when its row was written as
   `written_at`, from the track interface: a row written as it happens is written minutes after
   its clock, so stored rows show which clock a destination's rows are on.
+- One feed of the last mile's scans is off that clock on any tenant that has not judged the row: the rows in
+  capitals under `GB` or `ES` alone ("OUT FOR DELIVERY") are on that country's clock, as CTT Express's own rows for
+  the same scans show ([europe-rows.ts](europe-rows.ts)), and so are the rows under that code after them, whatever
+  their words. The feed's airport and customs steps stay on Beijing time.
+- Rows are listed by instant: a row on a zone the tenant knows is placed by its time there, not by its digits, and a
+  row whose clock nothing names is placed on the zone of the row beside it.
 - The platform can write a partner's row again. A copy written after a European clock change
   reads the partner's clock an hour off: Meso Global's DHL rows written in summer time came again,
   written after the change, an hour later. Of two rows alike but for clocks an hour apart, the one

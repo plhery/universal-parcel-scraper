@@ -213,6 +213,20 @@ describe('Lingdong International tracking adapter', () => {
     expect(read('FR', ['your parcel is transiting through our logistics platforms.', 'fr', '2026-03-05 22:48:00'])).toEqual([
       ['2026-03-05T22:48:00+01:00', 'Europe/Paris', 'carrier']]);
     expect(read('CH', ['Parcel handed to DPD', '', '2026-03-06 11:54:28'])).toEqual([['2026-03-06T11:54:28+01:00', 'Europe/Zurich', 'destination']]);
+    // The last mile's rows in capitals under Spain's code are on Spanish time, where CTT Express's own sentence for the
+    // same scan is on Beijing's, both at one instant.
+    expect(read('ES', ['OUT FOR DELIVERY', 'ES', '2026-03-06 07:54:59'], ['En reparto, Tu envío se entregará hoy', '', '2026-03-06 14:54:59'],
+      ['THE PARCEL HAS ARRIVED AT TRANSIT FACILITY', 'ES', '2026-03-05 09:42:06'])).toEqual([
+      ['2026-03-06T07:54:59+01:00', 'Europe/Madrid', 'destination'], ['2026-03-06T14:54:59+08:00', undefined, undefined],
+      ['2026-03-05T09:42:06+01:00', 'Europe/Madrid', 'destination'],
+    ]);
+    // The same feed's airport steps are the forwarder's, and so are rows in small letters.
+    expect(read('GB', ['COLLECTED FROM AIRPORT TERMINAL', 'GB', '2026-03-06 21:49:00'], ['Released by the line', 'GB', '2026-03-06 08:00:00'])).toEqual([
+      ['2026-03-06T21:49:00+08:00', undefined, undefined], ['2026-03-06T08:00:00+08:00', undefined, undefined],
+    ]);
+    // A row on Beijing's clock whose digits read later than the last mile's scan, but which came before it.
+    expect(read('GB', ['OUT FOR DELIVERY', 'GB', '2026-03-06 07:22:33'], ['Delivery to last mile operator', '', '2026-03-06 14:20:00']).map(([time]) => time))
+      .toEqual(['2026-03-06T07:22:33+00:00', '2026-03-06T14:20:00+08:00']);
   });
 
   it('keeps each UPS scan once, in UPS’s English, and a scan copied in Chinese alone on UPS’s wall clock at its town', () => {
