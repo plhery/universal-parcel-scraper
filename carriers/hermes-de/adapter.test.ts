@@ -182,6 +182,19 @@ describe('Hermes Germany', () => {
     expect(forecast('2026-11-05T12:00:00Z', '2026-11-05T09:00:00Z').expected_delivery).toBeNull();
   });
 
+  it('expects the round Hermes repeats on the next working day, unless its forecast names a later one', () => {
+    const missed = (parcelStatus: string, timestamp: string, extra: Record<string, unknown> = {}) => parseHermesGermanyResponse([{ barcode: NUMBER, ...extra,
+      parcelProgress: [{ parcelStatus: 'DELIVERY_TOUR_STARTED', timestamp: '2026-10-29T07:00:00Z' }, { parcelStatus, timestamp }] }], NUMBER).expected_delivery;
+    const forecast = (day: string) => ({ forecast: { deliveryTimeFromUTC: `${day}T09:00:00Z`, deliveryTimeToUTC: `${day}T12:59:59.999Z` } });
+    expect(missed('DELIVERY_FAILED_NOT_MET_1X', '2026-10-30T14:00:00Z')).toBe('2026-10-31');
+    // Saturday's round is repeated on Monday; midnight is Berlin's.
+    expect(missed('DELIVERY_FAILED_NOT_MET_2X', '2026-10-31T14:00:00Z')).toBe('2026-11-02');
+    expect(missed('DELIVERY_ABORTED_LACK_OF_TIME', '2026-11-02T23:30:00Z')).toBe('2026-11-04');
+    expect(missed('DELIVERY_FAILED_NOT_MET_1X', '2026-10-30T14:00:00Z', forecast('2026-10-30'))).toBe('2026-10-31');
+    expect(missed('DELIVERY_FAILED_NOT_MET_1X', '2026-10-30T14:00:00Z', forecast('2026-11-03'))).toBe('2026-11-03T14:00:00+01:00');
+    expect(missed('DELIVERY_FAILED_NOT_MET_3X', '2026-10-30T14:00:00Z')).toBeNull();
+  });
+
   it('keeps scans of one instant in the carrier\'s order', () => {
     const payload = [{ barcode: NUMBER, parcelProgress: [{ parcelStatus: 'SORTED', timestamp: '2026-09-02T09:00:00Z' },
       { parcelStatus: 'HANDED_OVER', timestamp: '2026-09-03T07:00:00Z' }, { parcelStatus: 'DELIVERY_TOUR_STARTED', timestamp: '2026-09-03T07:00:00Z' }] }];
@@ -206,6 +219,9 @@ describe('Hermes Germany', () => {
       expect(parseHermesGermanyResponse(progress('HANDED_OVER', 'SORTED', code, 'SORTED', 'SORTED'), NUMBER).events!.map((event) => event.stage))
         .toEqual(['exception', 'exception', code === 'RETURN_TO_SENDER' ? 'exception' : 'failed_attempt', 'in_transit', 'accepted']);
     }
+    // Hermes takes the parcel out again after the fourth round: what follows is no return.
+    expect(parseHermesGermanyResponse(progress('HANDED_OVER', 'DELIVERY_FAILED_NOT_MET_4X', 'DELIVERY_TOUR_STARTED', 'DELIVERY_FAILED_MISROUTED'), NUMBER))
+      .toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
     // After a third round the recipient can still book a delivery.
     expect(parseHermesGermanyResponse(progress('HANDED_OVER', 'DELIVERY_FAILED_NOT_MET_3X', 'SORTED'), NUMBER).current_stage).toBe('in_transit');
   });

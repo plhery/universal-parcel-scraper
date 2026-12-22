@@ -87,7 +87,7 @@ export const STATUSES: Record<string, Milestone> = {
   DELIVERY_FAILED_NOT_MET_1X: milestone('failed_attempt', 'exception', 'Recipient not met; another attempt follows'),
   DELIVERY_FAILED_NOT_MET_2X: milestone('failed_attempt', 'exception', 'Recipient not met a second time; another attempt follows'),
   DELIVERY_FAILED_NOT_MET_3X: milestone('failed_attempt', 'exception', 'Recipient not met three times; book a delivery within 10 days or the parcel goes back'),
-  // The last round: the parcel goes back to the sender, whose return scan follows.
+  // The parcel goes back to the sender, whose return scan follows, unless Hermes takes it out again.
   DELIVERY_FAILED_NOT_MET_4X: milestone('failed_attempt', 'exception', 'Recipient not met; the parcel goes back to the sender'),
   INTERNATIONAL_DELIVERY_FAILED: milestone('failed_attempt', 'exception', 'Delivery attempt unsuccessful'),
   INTERNATIONAL_DELIVERY_FAILED_ADDRESS: milestone('failed_attempt', 'exception', 'Delivery address not found'),
@@ -134,6 +134,8 @@ export const LINE_HANDOVER = milestone('in_transit', 'in_transit', 'Shipment tak
 /** A return parcel's sorting and delivery round, and the stages that make it a parcel sent back rather than a customer's own return. */
 export const RETURN_LEG: ReadonlySet<string> = new Set(['RETOURE_SORTED', 'RETOURE_IN_DELIVERY']);
 export const SENT_BACK: ReadonlySet<string> = new Set<Stage>(['failed_attempt', 'exception', 'returned']);
+/** Codes whose wording announces another round on the next working day. */
+export const NEXT_WORKING_DAY: ReadonlySet<string> = new Set(['DELIVERY_FAILED_NOT_MET_1X', 'DELIVERY_FAILED_NOT_MET_2X', 'DELIVERY_ABORTED_LACK_OF_TIME']);
 /** Codes that say the parcel goes back to its sender: the hubs that prepare it afterwards are on the way back. */
 export const GOING_BACK: ReadonlySet<string> = new Set(['DELIVERY_FAILED_NOT_MET_4X', 'RETURN_TO_SENDER', 'RETURN']);
 

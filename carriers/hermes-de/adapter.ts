@@ -13,7 +13,7 @@ import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/tra
 import { isRecord } from '../../core/types.js';
 import {
   COLLECTED_AT_POINT, DELIVERED_ABROAD, GOING_BACK, hermesGermanyMilestone, hermesGermanyRowMilestone, IGNORED_BOOKING_STATUS, IN_PARCELBOX, IN_SAFE_PLACE, LINE_HANDOVER, type Milestone,
-  NOT_COLLECTED_ABROAD, ON_ITS_WAY, RETURN_HANDOVER, RETURN_LEG, SENT_BACK, TAKEN_FROM_PARCELBOX, TAKEOVER,
+  NEXT_WORKING_DAY, NOT_COLLECTED_ABROAD, ON_ITS_WAY, RETURN_HANDOVER, RETURN_LEG, SENT_BACK, TAKEN_FROM_PARCELBOX, TAKEOVER,
 } from './status.js';
 
 // Public recipient protocol inspected 2026-09-08:
@@ -51,6 +51,12 @@ function etaDate(value: unknown): string | null {
 }
 
 type Estimate = Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from'>;
+
+/** The first working day after a scan's, on Berlin's clock: Hermes delivers from Monday to Saturday. Public holidays are not known. */
+function nextWorkingDay(timestamp: number): string {
+  const day = DateTime.fromMillis(timestamp, { zone: 'Europe/Berlin' }).plus({ days: 1 });
+  return (day.weekday === 7 ? day.plus({ days: 1 }) : day).toISODate()!;
+}
 
 /**
  * The delivery Hermes forecasts, between `forecast`'s two UTC instants. Ends that span a whole
@@ -277,7 +283,9 @@ export function parseHermesGermanyResponse(payload: unknown, trackingNumber: str
       entry.event.stage = RETURN_HANDOVER.stage;
     }
     sentBack ||= SENT_BACK.has(entry.metadata?.stage ?? '');
-    goingBack ||= GOING_BACK.has(String(code));
+    // The fourth missed round announces the return, yet Hermes can take the parcel out to its recipient again.
+    if (code === 'DELIVERY_TOUR_STARTED') goingBack = false;
+    else goingBack ||= GOING_BACK.has(String(code));
   }
   const latest = events[0];
   if (!latest) throw new HermesGermanyTrackingError();
@@ -287,7 +295,10 @@ export function parseHermesGermanyResponse(payload: unknown, trackingNumber: str
   const sender = clean(atg.companyName) || null;
   // `parcelAttributes.deliveredTimestamp` records a delivery that happened, never an estimate.
   const day = etaDate(parcel.eta ?? parcel.deliveryForecast);
-  const eta = forecastEstimate(parcel.forecast) ?? (day ? { expected_delivery: day } : null);
+  const forecast = forecastEstimate(parcel.forecast) ?? (day ? { expected_delivery: day } : null);
+  // A round that missed the recipient or ran out of time is repeated on the next working day, unless Hermes forecasts a later one.
+  const repeated = NEXT_WORKING_DAY.has(String(latest.event.provider_code)) ? nextWorkingDay(latest.timestamp) : null;
+  const eta = repeated && !(forecast?.expected_delivery && forecast.expected_delivery.slice(0, 10) >= repeated) ? { expected_delivery: repeated } : forecast;
   // The tracking page offers the Hermes Box pickup code while
   // `readyForParcelBoxCollection` is true: the parcel waits in the locker,
   // even when the newest row or the delivered flag reads as a delivery.

@@ -134,6 +134,10 @@ tracking page shows them in the visitor's zone like Hermes's own.
   narrower slot within one day `expected_delivery_from` and `expected_delivery`
   on Berlin's clock, and ends on two days those days. A delivered or returned
   parcel has none.
+- After a first or second round without the recipient, or one that ran out of time, Hermes writes
+  that the next follows on the next working day: that day, Monday to Saturday, is the estimate
+  unless the forecast names it or a later one. The fourth round's "is sent back to the sender" is not
+  always the end: further rounds to the recipient can follow.
 - Display text is `historyText`, with the mapped milestone description as
   fallback. The row's `status` field only holds generic buckets
   (`HAPPY`/`FINISHED`).
