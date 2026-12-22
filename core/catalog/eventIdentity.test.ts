@@ -61,6 +61,7 @@ describe('same-instant identity policies', () => {
     ['la-poste', 'Europe/Paris', {}],
     ['correios-br', 'America/Sao_Paulo', { matchWallClock: true }],
     ['posta-slovenije', 'Europe/Ljubljana', { matchWallClock: true }],
+    ['nova-poshta', 'Europe/Kyiv', {}],
   ])('requires %s scans to retain their provider code, and lets a scan take its own offset', (source, zone, extra) => {
     expect(sameInstantIdentityPolicy(source)).toEqual({
       sourceCarrierId: source, storedSources: [source], requireProviderCode: true, relabelledFrom: zone, ...extra,
@@ -91,6 +92,12 @@ describe('same-instant identity policies', () => {
     const wall = (time: string, zone?: string) =>
       DateTime.fromISO(time, zone ? { zone } : { setZone: true }).toFormat("yyyy-MM-dd'T'HH:mm:ss");
     expect(wall(stored, policy?.relabelledFrom)).toBe(wall(current));
+  });
+
+  it("lets a Nova Poshta scan abroad take over the row stored from Kyiv's wall clock on the place's zone", () => {
+    const policy = sameInstantIdentityPolicy('nova-poshta', { supportsScanMatching: true });
+    const kyiv = DateTime.fromISO('2026-12-01T11:43:17Z', { zone: policy?.relabelledFrom }).toFormat("yyyy-MM-dd'T'HH:mm:ss");
+    expect(kyiv).toBe(DateTime.fromISO('2026-12-01T13:43:17+01:00', { setZone: true }).toFormat("yyyy-MM-dd'T'HH:mm:ss"));
   });
 
   it('requires Amazon Shipping scans to retain their event code', () => {
@@ -794,8 +801,16 @@ describe('same-instant identity policies', () => {
     ]) expect(policy?.matches?.(incoming, different)).toBe(false);
     expect(policy?.matches?.({ ...incoming, providerCode: 'A1' }, { ...stored, providerCode: 'B2' })).toBe(false);
     expect(policy?.matches?.({ ...incoming, description: '' }, { ...stored, description: '' })).toBe(false);
-    // A carrier whose scans carry their own offsets matches no wall clock.
-    expect(sameInstantIdentityPolicy('dhl-ecommerce-nl', { supportsScanMatching: true })?.matchWallClock).toBeUndefined();
+  });
+
+  it('lets any carrier\'s scan a release reads on another clock take over the row showing its wall clock, and nothing else at its instant', () => {
+    for (const source of ['dhl-ecommerce-nl', 'freightways-global', 'chuanshanjia', 'juxi-express', 'gzyl']) {
+      const policy = sameInstantIdentityPolicy(source, { supportsScanMatching: true });
+      expect(policy, source).toMatchObject({ sourceCarrierId: source, storedSources: [source], matchEachScan: true, matchWallClock: true });
+      const scan = { stage: 'in_transit', description: 'Departed facility', location: 'Sample City', providerCode: '' };
+      expect(policy?.matches?.(scan, { ...scan, description: 'Arrived at facility' }), source).toBe(false);
+      expect(sameInstantIdentityPolicy(source), source).toBeUndefined();
+    }
   });
 
   it('lets a 4PX row its facility\'s offset re-dates take over the row stored under the partner\'s, by wall clock', () => {
@@ -1106,8 +1121,7 @@ describe('same-instant identity policies', () => {
     const policy = sameInstantIdentityPolicy(source, { supportsScanMatching: true });
     expect(policy).toEqual({
       sourceCarrierId: source, storedSources: [source], requireProviderCode: false, matchEachScan: true, matches: expect.any(Function),
-      // YTO, China Post, JRT, JS Express, Mayi Yinfu and Lingdong date local clocks, which adds the wall-clock pass.
-      ...(['yto', 'china-post', 'jrt', 'js-express', 'mayiyinfu', 'lingdong'].includes(source) ? { matchWallClock: true } : {}),
+      matchWallClock: true,
       // JS Express relays China Post's scans from a feed that keeps minutes and one that keeps seconds.
       ...(source === 'js-express' ? { matchWithinMinute: true } : {}),
       // SXW Express once read its rows abroad on Beijing's clock.

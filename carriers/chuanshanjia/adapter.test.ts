@@ -43,24 +43,25 @@ describe('Chuanshanjia tracking lookup', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads the system\'s layout newest first on wall clocks, staged by the system\'s wording', () => {
+  it('reads the system\'s layout newest first on Beijing time, abroad too, staged by the system\'s wording', () => {
     const result = parseChuanshanjia(fixture('delivered'), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: null, last_update_local: '2026-05-14T13:42:10', expected_delivery: null,
+      last_status_text: 'Delivered', last_update: '2026-05-14T13:42:10+08:00', expected_delivery: null,
       destination_country: 'US' });
-    expect(result.events!.every((event) => event.local_time && !event.time)).toBe(true);
+    expect(result.events!.every((event) => event.time && !event.local_time)).toBe(true);
+    expect(result).not.toHaveProperty('last_update_local');
     // The repeated row is read once; a town and state opening a row abroad become its location, with the ZIP code.
-    expect(result.events!.map((event) => [event.local_time, event.location, event.description, event.stage])).toEqual([
-      ['2026-05-14T13:42:10', 'Sample Town, 00000', 'Delivered', 'delivered'],
-      ['2026-05-13T05:12:47', 'Sample City, Sample State, 00000', 'Accepted at logistics carrier Regional Destination Facility', 'in_transit'],
-      ['2026-05-12T18:20:00', undefined, 'Leave the Sample Port processing center', 'in_transit'],
-      ['2026-05-12T11:05:00', 'Sample Port', 'Import customs clearance', 'customs'],
-      ['2026-05-11T06:45:00', undefined, 'Arrive at the destination international airport', 'in_transit'],
-      ['2026-05-10T23:30:00', undefined, 'Departure from the airport of origin domestic', 'in_transit'],
-      ['2026-05-10T15:10:00', undefined, 'Arrival at domestic internationality airport', 'in_transit'],
-      ['2026-05-09T20:15:42', undefined, 'Goods leave the operation center', 'in_transit'],
-      ['2026-05-09T10:02:18', undefined, 'Arrive at the cross border receiving point', 'accepted'],
-      ['2026-05-08T16:30:00', undefined, 'Order information received', 'registered'],
+    expect(result.events!.map((event) => [event.time, event.location, event.description, event.stage])).toEqual([
+      ['2026-05-14T13:42:10+08:00', 'Sample Town, 00000', 'Delivered', 'delivered'],
+      ['2026-05-13T05:12:47+08:00', 'Sample City, Sample State, 00000', 'Accepted at logistics carrier Regional Destination Facility', 'in_transit'],
+      ['2026-05-12T18:20:00+08:00', undefined, 'Leave the Sample Port processing center', 'in_transit'],
+      ['2026-05-12T11:05:00+08:00', 'Sample Port', 'Import customs clearance', 'customs'],
+      ['2026-05-11T06:45:00+08:00', undefined, 'Arrive at the destination international airport', 'in_transit'],
+      ['2026-05-10T23:30:00+08:00', undefined, 'Departure from the airport of origin domestic', 'in_transit'],
+      ['2026-05-10T15:10:00+08:00', undefined, 'Arrival at domestic internationality airport', 'in_transit'],
+      ['2026-05-09T20:15:42+08:00', undefined, 'Goods leave the operation center', 'in_transit'],
+      ['2026-05-09T10:02:18+08:00', undefined, 'Arrive at the cross border receiving point', 'accepted'],
+      ['2026-05-08T16:30:00+08:00', undefined, 'Order information received', 'registered'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(/中国|天/);
   });

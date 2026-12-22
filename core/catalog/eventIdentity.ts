@@ -67,6 +67,7 @@ import { sameInstantIdentityPolicy as memphisCourier } from '../../carriers/memp
 import { sameInstantIdentityPolicy as mondialRelay } from '../../carriers/mondial-relay/identity.js';
 import { sameInstantIdentityPolicy as mrw } from '../../carriers/mrw/identity.js';
 import { sameInstantIdentityPolicy as nacex } from '../../carriers/nacex/identity.js';
+import { sameInstantIdentityPolicy as novaPoshta } from '../../carriers/nova-poshta/identity.js';
 import { sameInstantIdentityPolicy as nzPost } from '../../carriers/nz-post/identity.js';
 import { sameInstantIdentityPolicy as packeta } from '../../carriers/packeta/identity.js';
 import { sameInstantIdentityPolicy as pdu } from '../../carriers/pdu/identity.js';
@@ -141,7 +142,7 @@ export interface SameInstantIdentityPolicy {
   readonly relabelledFrom?: string;
   /**
    * The source's feeds can show one scan's wall clock under different
-   * offsets. A scan showing a stored row's date and time, to the second,
+   * offsets, and so can two releases of its adapter. A scan showing a stored row's date and time, to the second,
    * under another offset takes over that row when the trimmed location
    * agrees, the wording agrees apart from case and spacing and is not empty,
    * the provider code agrees when both carry one, no event of the batch
@@ -166,7 +167,7 @@ export interface SameInstantIdentityPolicy {
 }
 
 const policies: ReadonlyMap<string, SameInstantIdentityPolicy> = new Map(
-  [seventeenFeia, aliexpress, allegroOne, amazonShipping, anPost, australiaPost, austrianPost, azulCargo, bfeExpress, bpost, brt, byt, canadaPost, chinaPost, chronopost, ciblex, correiosBr, correosExpress, correosSpain, ctt, cttExpress, cttyex, delhivery, dhl, dhlEcommerce, dhlEcommercePl, dhlExpress, dhlink, dpd, guestApiIdentityPolicy('dpd-nl'), guestApiIdentityPolicy('dpd-be'), guestApiIdentityPolicy('dpd-group'), dpdGermany, dpdFrance, dpdPoland, dpdRomania, dpdUk, edPost, farInternational, fedex, firstLine, glsIdentityPolicy('gls-ch'), glsIdentityPolicy('gls-de'), glsIdentityPolicy('gls-at'), glsIdentityPolicy('gls-pl'), glsItaly, gofoFrance, gofoItaly, gofoNetherlands, gofoSpain, gzyl, hermesGermany, huahan, huayaExpress, imile, indiaPost, inpost, jadlog, jAndTAu, jAndTDe, jAndTMx, jcex, jdLogistics, jetspeed, jrt, jsExpress, laPoste, lbcExpress, linhan, lingdong, mayiyinfu, memphisCourier, mondialRelay, mrw, nacex, nzPost, packeta, parcelforce, pdu, pengyou, pitneyBowes, pocztaPolska, posMalaysia, postlogistics, postnord, postaSlovenije, posteItaliane, posti, postnetZa, pwb, qlgj, royalMail, russianPost, sfExpress, shengao, shouwu, speedpak, speedy, sptexp, spxBr, straightship, sunYou, sxwExpress, thhy, topyou, totalExpress, ups, usps, swissPost, vintedGo, wanbExpress, yanwen, yilongLogistics, yto, yunExpress, zto, ztoInternational, universal].map((policy) => [policy.sourceCarrierId, policy]),
+  [seventeenFeia, aliexpress, allegroOne, amazonShipping, anPost, australiaPost, austrianPost, azulCargo, bfeExpress, bpost, brt, byt, canadaPost, chinaPost, chronopost, ciblex, correiosBr, correosExpress, correosSpain, ctt, cttExpress, cttyex, delhivery, dhl, dhlEcommerce, dhlEcommercePl, dhlExpress, dhlink, dpd, guestApiIdentityPolicy('dpd-nl'), guestApiIdentityPolicy('dpd-be'), guestApiIdentityPolicy('dpd-group'), dpdGermany, dpdFrance, dpdPoland, dpdRomania, dpdUk, edPost, farInternational, fedex, firstLine, glsIdentityPolicy('gls-ch'), glsIdentityPolicy('gls-de'), glsIdentityPolicy('gls-at'), glsIdentityPolicy('gls-pl'), glsItaly, gofoFrance, gofoItaly, gofoNetherlands, gofoSpain, gzyl, hermesGermany, huahan, huayaExpress, imile, indiaPost, inpost, jadlog, jAndTAu, jAndTDe, jAndTMx, jcex, jdLogistics, jetspeed, jrt, jsExpress, laPoste, lbcExpress, linhan, lingdong, mayiyinfu, memphisCourier, mondialRelay, mrw, nacex, novaPoshta, nzPost, packeta, parcelforce, pdu, pengyou, pitneyBowes, pocztaPolska, posMalaysia, postlogistics, postnord, postaSlovenije, posteItaliane, posti, postnetZa, pwb, qlgj, royalMail, russianPost, sfExpress, shengao, shouwu, speedpak, speedy, sptexp, spxBr, straightship, sunYou, sxwExpress, thhy, topyou, totalExpress, ups, usps, swissPost, vintedGo, wanbExpress, yanwen, yilongLogistics, yto, yunExpress, zto, ztoInternational, universal].map((policy) => [policy.sourceCarrierId, policy]),
 );
 
 const wording = (scan: SameInstantScan) => scan.description.replace(/\s+/g, ' ').trim().toLowerCase();
@@ -179,17 +180,21 @@ function sameScan(incoming: SameInstantScan, stored: SameInstantScan): boolean {
 }
 
 /**
- * A carrier that gives wall clocks in no stated zone has them dated on a
- * deduced one (`dateLocalClocks`). When a release deduces a better zone, such
- * as the airport a scan names, the scan shows its stored row's wall clock
- * under another offset and takes that row over.
+ * A release can read a carrier's clock better than the one before it: a better zone deduced for a
+ * wall clock without one (`dateLocalClocks`), or a zone the adapter learned. The scan then shows its
+ * stored row's wall clock under another offset and takes that row over, whichever carrier it is. A
+ * carrier flagged `localClocks` with no policy of its own also matches a scan by its words and place
+ * at the same instant. A policy without a comparison serves older apps too and stays as it is.
  */
-function localClockPolicy(sourceCarrierId: string, policy: SameInstantIdentityPolicy | undefined): SameInstantIdentityPolicy | undefined {
+function wallClockPolicy(sourceCarrierId: string, policy: SameInstantIdentityPolicy | undefined): SameInstantIdentityPolicy | undefined {
   const definition = Object.hasOwn(CARRIER_DEFINITIONS, sourceCarrierId)
     ? (CARRIER_DEFINITIONS as Record<string, CarrierDefinition>)[sourceCarrierId] : undefined;
-  if (!definition?.tracking.localClocks || policy?.matchWallClock) return policy;
-  return policy ? { ...policy, matchWallClock: true } : {
-    sourceCarrierId, storedSources: [sourceCarrierId], requireProviderCode: false, matchEachScan: true, matches: sameScan, matchWallClock: true,
+  if (!definition || policy?.matchWallClock) return policy;
+  const localClocks = definition.tracking.localClocks === true;
+  if (policy) return policy.matches || localClocks ? { ...policy, matchWallClock: true } : policy;
+  return {
+    sourceCarrierId, storedSources: [sourceCarrierId], requireProviderCode: false, matchEachScan: true,
+    matches: localClocks ? sameScan : () => false, matchWallClock: true,
   };
 }
 
@@ -207,12 +212,11 @@ function asResultsRead(scan: SameInstantScan): SameInstantScan | undefined {
  * takes over the row an earlier release stored with one when it has the row's wording and place
  * without it, or as its source's policy would match the row without it.
  */
-function resultPolicy(sourceCarrierId: string, policy: SameInstantIdentityPolicy | undefined): SameInstantIdentityPolicy | undefined {
-  if (policy && !policy.matches) return policy;
-  if (!policy && !Object.hasOwn(CARRIER_DEFINITIONS, sourceCarrierId)) return undefined;
-  const matches = policy?.matches ?? (() => false);
+function resultPolicy(policy: SameInstantIdentityPolicy | undefined): SameInstantIdentityPolicy | undefined {
+  const matches = policy?.matches;
+  if (!policy || !matches) return policy;
   return {
-    ...(policy ?? { sourceCarrierId, storedSources: [sourceCarrierId], requireProviderCode: false, matchEachScan: true }),
+    ...policy,
     matches: (incoming, stored) => {
       if (matches(incoming, stored)) return true;
       const read = asResultsRead(stored);
@@ -226,7 +230,7 @@ export function sameInstantIdentityPolicy(
   sourceCarrierId: string,
   options: { supportsScanMatching?: boolean } = {},
 ): SameInstantIdentityPolicy | undefined {
-  const policy = resultPolicy(sourceCarrierId, localClockPolicy(sourceCarrierId, policies.get(sourceCarrierId)));
+  const policy = resultPolicy(wallClockPolicy(sourceCarrierId, policies.get(sourceCarrierId)));
   // Older app versions only check the clock and provider code.
   return policy?.matches && !options.supportsScanMatching ? undefined : policy;
 }

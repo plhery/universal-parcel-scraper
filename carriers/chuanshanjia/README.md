@@ -24,9 +24,10 @@ its tracking page makes.
 
 ## Notes
 
-- Rows keep their wall clocks with no instant. CTTYEX's and LinHan's trackers print Beijing time,
-  but no Chuanshanjia reply with scans has shown which clock its rows use. A consumer dates them by
-  their place.
+- Every row is on Beijing time, abroad too, as on CTTYEX's and LinHan's trackers, so each is an
+  instant there: read on Georgia's clock, an acceptance at Norcross would come nine hours after the
+  tracker first listed it, and 17TRACK gives the rows in Los Angeles at the instants Beijing's clock
+  makes of them.
 - Rows are staged by the system's wording, as CTTYEX's map reads it, else by the shared wording
   rules; a row neither reads has no stage. The summary's status counts only when no scan has one.
 - A row abroad can open with a town, state and ZIP code: they become the location, the ZIP code

@@ -893,12 +893,12 @@ policy's `relabelledFrom` names the zone a source once put on every wall clock: 
 whose wall clock now carries another offset takes over the row stored under the old label,
 by provider code and location. A policy's `matchWallClock` serves a source whose feeds put
 different offsets on one scan's wall clock: a scan takes over the row showing its wall clock
-under another offset, by location and wording. Every carrier flagged `tracking.localClocks`
-has it, so a scan a release dates on a better deduced zone takes over its stored row; one
-with no policy of its own gets one that matches only that way or by the same wording and
-location at the same instant. A scan takes over the row an earlier release stored with an e-mail address
-as its source's policy would match the row without it; any carrier's scan does, by the same
-wording and location without it, when its source has no policy. A policy's `matchWithinMinute` serves a source whose feeds
+under another offset, by location and wording. Every carrier's policy that compares scan evidence
+has it, and a carrier with no policy of its own gets one that matches only that way, so a scan a
+release reads on a better clock takes over its stored row; for a carrier flagged
+`tracking.localClocks` it also matches the same wording and location at the same instant. A scan takes over the row an earlier release stored with an e-mail address
+as its source's policy would match the row without it, and by the same wording and location
+without it. A policy's `matchWithinMinute` serves a source whose feeds
 date one scan apart, one to the minute and one to the second, in their own wording: a scan
 takes over a row less than a minute away that the policy's comparison accepts, as DPD
 Germany's app service and guest API do, or Chronopost's service and the La Poste feed

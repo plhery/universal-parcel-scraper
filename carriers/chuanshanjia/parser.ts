@@ -14,13 +14,14 @@ export function normalizeChuanshanjiaNumber(raw: string): string {
 }
 
 /**
- * Chuanshanjia's tracker, CTTYEX's system on Chuanshanjia's host. No Chuanshanjia reply with scans
- * has been seen: its rows keep their wall clocks, and its array is read whether it comes as it is
- * or encoded once more, as the system's trackers send it.
+ * Chuanshanjia's tracker, CTTYEX's system on Chuanshanjia's host, on Beijing time for the rows
+ * abroad too: read on Georgia's clock, its import centre's acceptance at Norcross would come nine
+ * hours after the tracker first listed it. Its array is read whether it comes as it is or encoded
+ * once more, as the system's trackers send it.
  */
 export const CHUANSHANJIA: TrackingByNosTenant = { carrier: CARRIER, provider: PROVIDER, api: CHUANSHANJIA_API,
   normalize: normalizeChuanshanjiaNumber, stage: chuanshanjiaStage, summaryStage: chuanshanjiaMappedStage,
-  notFound: CHUANSHANJIA_NOT_FOUND, wallClocks: true, encodedTwice: true };
+  notFound: CHUANSHANJIA_NOT_FOUND, encodedTwice: true };
 
 /** Chuanshanjia's reply for one number, in the system's form. */
 export const parseChuanshanjia = (payload: unknown, raw: string): CarrierResult => parseTrackingByNos(payload, raw, CHUANSHANJIA);

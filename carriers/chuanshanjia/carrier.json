@@ -27,8 +27,7 @@
     ],
     "recognition": {
       "rank": 295
-    },
-    "localClocks": true
+    }
   },
   "capabilities": [
     "history",

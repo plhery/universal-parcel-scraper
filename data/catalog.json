@@ -30010,8 +30010,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "chuanshanjia",
-      "recognitionRank": 295,
-      "localClocks": true
+      "recognitionRank": 295
     },
     "canaryUrl": "https://api.szcsjwl.cn/index/tracknumber/track",
     "trackingUrlTemplate": "https://api.szcsjwl.cn/index/tracknumber/track?nos={trackingNumber}",
