@@ -360,6 +360,20 @@ describe('DPD verified guest payload', () => {
     ]);
   });
 
+  it('reads a parcel left at a pickup point as waiting there while the status still names the round', () => {
+    const scan = (time: string, eventType: string, translation: string) => ({
+      date: '2026-07-16', time, city: 'Example', country: 'BE', translation, eventType,
+    });
+    const track = (...rows: ReturnType<typeof scan>[]) => parseDPDTrackingApi({
+      parcelNumber: TRACKING_NUMBER, status: { description: 'PARCEL_OUT_FOR_DELIVERY' }, parcelHistory: [],
+      parcelEvents: [scan('09:54:00', 'DLO', 'Your parcel is out for delivery'), ...rows],
+    }, TRACKING_NUMBER, true);
+    const left = track(scan('09:56:00', 'DEHD', 'Your parcel has been delivered to the retrieval point, it will soon be available for collection'),
+      scan('10:02:00', 'DEHDY', 'Your parcel has been delivered to the retrieval point'));
+    expect(left).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_status_text: 'Your parcel has been delivered to the retrieval point' });
+    expect(track()).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+  });
+
   it('reads the parcel taken back to the depot after a missed round as that round, not another attempt', () => {
     const scan = (time: string, eventType: string, translation: string) => ({
       date: '2026-07-16', time, city: 'Example', country: 'CH', translation, eventType,

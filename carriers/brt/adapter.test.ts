@@ -260,6 +260,19 @@ describe('BRT direct tracking', () => {
     expect(before.events!.map(event => event.description)).not.toContain('FOR DELIVERY');
   });
 
+  it('gives the last day to collect a parcel waiting at a BRT-fermopoint', () => {
+    const page = (label: string, note = 'Collection available at BRT-fermopoint untill 31.12.2026') => changed(parcelPage, $ => {
+      const rows = $('.table_stato_dati').first().find('tr');
+      rows.eq(1).children('td').last().text(label);
+      $('table.table_dati_spedizione').first().after(`<table class="table_dati_spedizione"><tbody><tr><td>ARRIVED AT BRT-fermopoint</td><td>
+        ${note} </td></tr></tbody></table>`);
+    });
+    expect(parseBrt(page('ARRIVED AT BRT-fermopoint'), SHIPMENT)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_deadline: '2026-12-31' });
+    // Once collected, or without a readable day, there is none.
+    expect(parseBrt(page('COLLECTED AT BRT-fermopoint'), SHIPMENT)).not.toHaveProperty('pickup_deadline');
+    expect(parseBrt(page('ARRIVED AT BRT-fermopoint', 'Collection available at BRT-fermopoint'), SHIPMENT)).not.toHaveProperty('pickup_deadline');
+  });
+
   it('holds back a collection or departure BRT dates at the end of its round, after the lookup, until it is due', () => {
     expect(adapter(environment(vi.fn<typeof fetch>())).plannedScans).toBe(true);
     // Collected and sent on the 1st: BRT entered both scans before the hours that end their rounds, 18:00 and 21:00 in Rome.

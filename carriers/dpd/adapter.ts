@@ -579,7 +579,7 @@ export function parseDPDTrackingApi(
   }
   const current = isRecord(payload.status) ? payload.status : {};
   const currentDescription = current.description;
-  const stage = apiStage(currentDescription);
+  const declared = apiStage(currentDescription);
   // The proof-of-delivery scan follows the delivery scan by minutes, with no
   // place. Next to it the paperwork adds nothing, and as the newest event its
   // wording, which no rule maps, would become the summary and the apps'
@@ -590,7 +590,7 @@ export function parseDPDTrackingApi(
   ));
   const events = newestFirst(scans.flatMap((event) => {
     if (!PROOF_OF_DELIVERY_SCANS.has(event.provider_code ?? '')) return [event];
-    return deliveryScanned || stage !== 'delivered' ? [] : [{ ...event, stage: 'delivered' }];
+    return deliveryScanned || declared !== 'delivered' ? [] : [{ ...event, stage: 'delivered' }];
   }));
   // Oldest first, a notice keeps the stage of the scan before it, read as the sync reads
   // that scan. It never becomes the summary. The origin depot's inbound scan, before anything
@@ -619,6 +619,8 @@ export function parseDPDTrackingApi(
     previousScan = event.provider_code ?? '';
   }
   const summary = events.find((event) => !NOTICE_SCANS.has(event.provider_code ?? ''));
+  // The enumeration can stay on the round after its driver left the parcel at a pickup point, where it then waits.
+  const stage = declared === 'out_for_delivery' && summary?.stage === 'ready_for_pickup' ? 'ready_for_pickup' : declared;
   // Without a stage from the enumeration, the summary's own stage is the parcel's: its wording alone
   // can read otherwise, a hand-off between units as acceptance, a hand-in at a pickup point as transit.
   const currentStage = stage ?? (summary?.stage as Stage | undefined) ?? null;

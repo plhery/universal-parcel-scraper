@@ -100,6 +100,8 @@ signal.
 - When DPD's unit in another country takes the parcel, the group's history
   dates `PARCEL_HANDED` anew, after the parcel's later milestones. Dated after
   one of them, it is that hand-off between units and reads as in transit.
+- The enumeration can stay out for delivery for days after the driver left the
+  parcel at a pickup point; the newest scan then tells the parcel waits there.
 - When the enumeration gives no stage, the parcel's current stage is that of its
   newest scan, as the codes read it. A label alone can read otherwise: the
   hand-off between units as acceptance, the sender's hand-in at a pickup point

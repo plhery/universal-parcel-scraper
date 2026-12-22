@@ -5,6 +5,7 @@ import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
 import { brandCarrierIds } from '../../core/catalog/hints.js';
 import { isBrtCustomerParcelId, isBrtTrackingNumber } from '../../core/detection/brt.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { collectByDay } from '../../core/result/pickup.js';
 import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { languageStageStatus, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierId } from '../../generated/catalog.js';
@@ -53,6 +54,16 @@ function shipmentTables($: CheerioAPI) {
  */
 function scanTables($: CheerioAPI) {
   return $('table.table_stato_dati').filter((_, table) => $(table).find('tr').first().children('td, th').length === 4);
+}
+
+/**
+ * The last day to collect a parcel waiting at a BRT-fermopoint or locker, as DD.MM.YYYY, or ''. BRT writes it at the end
+ * of a sentence, in a table of its own under the shipment's.
+ */
+function collectionEnd($: CheerioAPI): string {
+  const days = $('table.table_dati_spedizione td').toArray()
+    .map((cell) => /\bBRT[- ](?:fermopoint|locker)\b[^\d]{1,40}(\d{2}\.\d{2}\.\d{4})$/i.exec(clean($(cell).text(), 200))?.[1] ?? '').filter(Boolean);
+  return new Set(days).size === 1 ? days[0]! : '';
 }
 
 // BRT's reply for a shipment number it has not found, which also answers a
@@ -390,6 +401,7 @@ export function readBrt(html: string, raw: string, parcelList?: string, readAt =
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(mapped?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
+    ...collectByDay(mapped?.stage, collectionEnd($)),
     ...(Number.isFinite(weight) && weight > 0 && weight <= 100_000 ? { weight_kg: weight } : {}),
     ...(partner ? { delivery_carrier: partner, delivery_tracking_number: dpdNumber } : {}),
     ...(upcoming.length ? { planned_events: upcoming } : {}),
