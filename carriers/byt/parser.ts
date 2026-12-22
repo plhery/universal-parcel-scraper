@@ -16,8 +16,9 @@ export const BYT_ORIGIN = 'https://tms.byt56.com.cn';
 const CHINESE_COPY = /^([\s\S]*?)\s*[(（]中文[:：]([\s\S]*?)[)）]\s*$/;
 // Or the same wording again in parentheses: "Arrived at airport,waitting for departure(Arrived at airport,waitting for departure)".
 const REPEATED = /^([\s\S]+?)\s*[(（]\1[)）]\s*$/;
-// The last-mile carrier's number, after the warehouse changes it: "…, the new tracking number is GFUS…".
-const HAND_OFF = /\bthe new tracking number is ([A-Z0-9]{6,40})(?![A-Za-z0-9])/i;
+// The last-mile carrier's number, after the warehouse changes it: "…, the new tracking number is GFUS…"; or as Sunyou
+// sends the parcel on: "Departed Sunyou Facility, Carrier Tracking Number: NG…".
+const HAND_OFF = /\b(?:the new tracking number is|departed sunyou facility, carrier tracking number:) ?([A-Z0-9]{6,40})(?![A-Za-z0-9])/i;
 // Or the number alone as a row's whole wording, written when the warehouse labels the parcel for the last mile.
 const WAYBILL_ROW = /^\s*([A-Z]{2,4}\d{10,30})\s*$/;
 // The state USPS's sentence names after a town: "Available for Pickup -> Your item arrived at the TOWN, ST post office…".
@@ -108,7 +109,7 @@ function bytClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | Hual
 
 /**
  * The number a row hands the parcel on under: the one the warehouse says is the new tracking
- * number, or a row that is a waybill alone when a partner's own high-confidence rule claims it,
+ * number, the one Sunyou's departure names, or a row that is a waybill alone when a partner's own high-confidence rule claims it,
  * since nothing else in such a row says whose number it is.
  */
 function handOff(content: string): string | undefined {

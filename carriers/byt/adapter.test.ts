@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { DateTime } from 'luxon';
 import { describe, expect, it, vi } from 'vitest';
 import { sameInstantIdentityPolicy } from '../../app.js';
+import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
@@ -157,6 +158,12 @@ describe('BYT tracking adapter', () => {
     }), NUMBER, READ_AT)!;
     expect(unclaimed).toMatchObject({ delivery_tracking_number: 'ZZ0000000001' });
     expect(unclaimed).not.toHaveProperty('delivery_carrier');
+    // Sunyou's departure names the last mile's number: Speedaf's, in Nigeria.
+    const sunyou = parseBytTrack(track((record) => {
+      record.consigneeCountry = 'NG';
+      record.trackDetails[3].track_content = 'Departed Sunyou Facility, Carrier Tracking Number: NG120000000001';
+    }), NUMBER, READ_AT)!;
+    expect(deliveryHandoff('byt', NUMBER, sunyou)).toEqual({ carrier: 'speedaf', number: 'NG120000000001', basis: 'reference' });
     // A record with its own transfer number holds the delivery carrier's: no row's number replaces it.
     const transferred = parseBytTrack(track((record) => { record.business_channeltransfercode = 'ZZ0000000002'; }), NUMBER, READ_AT)!;
     expect(transferred.delivery_carrier ?? transferred.delivery_tracking_number).toBeUndefined();
