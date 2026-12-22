@@ -12,13 +12,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "emirates-post",
         "confidence": "high"
       },
-      "note": "A UAE seller on the eBay community forum gives it as a registered letter to the United States whose Emirates Post tracking shows the import terminated."
+      "note": "A UAE seller on the eBay community forum gives it as a registered letter to the United States whose Emirates Post tracking shows the import terminated. The tracker answers it with 8 scans to its delivery in the US."
     },
     {
       "number": "CP410098760AE",
@@ -31,13 +31,13 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "emirates-post",
         "confidence": "high"
       },
-      "note": "Looked up on Emirates Post's own tracker, as an archived address shows; the opened capture shows the page without the shipment, whose results load later."
+      "note": "Looked up on Emirates Post's own tracker, as an archived address shows. The tracker answers it with 11 scans to its delivery in India."
     },
     {
       "number": "EG616814097AE",
@@ -50,13 +50,13 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "emirates-post",
         "confidence": "high"
       },
-      "note": "Looked up on Emirates Post's own tracker, as an archived address shows; the archive stored the site's refusal, not the result."
+      "note": "Looked up on Emirates Post's own tracker, as an archived address shows. The tracker answers it with 9 scans to its delivery in Qatar."
     },
     {
       "number": "LA000351483AE",
@@ -69,13 +69,13 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "emirates-post",
         "confidence": "high"
       },
-      "note": "Looked up on Emirates Post's own tracker, as an archived address shows; the archive stored the site's refusal, not the result."
+      "note": "Looked up on Emirates Post's own tracker, as an archived address shows. The tracker answers it with 11 scans to its delivery in the US."
     },
     {
       "number": "RR000137661AE",
@@ -107,7 +107,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -124,7 +124,7 @@
           "paquetexpress"
         ]
       },
-      "note": "Looked up on Emirates Post's own tracker, as an archived address shows; the opened capture shows the page without the shipment, whose results load later. Thirteen digits is Emirates Post's domestic layout."
+      "note": "Looked up on Emirates Post's own tracker, as an archived address shows. Thirteen digits is Emirates Post's domestic layout. The tracker answers it with 5 scans to its delivery."
     },
     {
       "number": "1000017524936",
@@ -137,7 +137,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -153,7 +153,7 @@
           "paquetexpress"
         ]
       },
-      "note": "Looked up on Emirates Post's earlier tracker, as an archived address shows; the capture was not opened. Thirteen digits is Emirates Post's domestic layout."
+      "note": "Looked up on Emirates Post's earlier tracker, as an archived address shows. Thirteen digits is Emirates Post's domestic layout. The tracker answers it with 3 scans to its dispatch abroad."
     }
   ]
 }

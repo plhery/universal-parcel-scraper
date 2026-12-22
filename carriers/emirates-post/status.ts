@@ -5,13 +5,15 @@ const CODES = new Map<string, Stage>([
   ['P-58', 'accepted'], ['P-1', 'in_transit'], ['P-61', 'in_transit'],
   ['P-139', 'customs'], ['P-141', 'in_transit'], ['P-9', 'in_transit'],
   ['P-145', 'exception'], ['P-175', 'in_transit'], ['P-8', 'in_transit'],
-  ['P-51', 'ready_for_pickup'], ['P-14', 'out_for_delivery'],
+  ['P-51', 'ready_for_pickup'], ['P-14', 'out_for_delivery'], ['P-177', 'out_for_delivery'],
   ['P-53', 'delivered'], ['CLC12', 'delivered'],
   // A delivery attempt that failed.
   ['CLC14', 'failed_attempt'],
   // An item announced before the counter takes it, then the inbound leg at the destination: arrival
   // in its country, import customs, the onward dispatch and the delivery depot holding it.
   ['CLC0', 'registered'], ['CLC55', 'in_transit'],
+  // The booking for a courier, before Emirates Post has the item, and the item sent abroad.
+  ['At Dispatcher', 'registered'], ['CLC4', 'in_transit'],
   ['P-10', 'in_transit'], ['P-78', 'customs'], ['P-65', 'in_transit'], ['P-143', 'in_transit'],
   // The destination's delivery hub taking the item in, after its dispatch abroad: no round yet.
   ['P-62', 'in_transit'],

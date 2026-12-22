@@ -34,7 +34,8 @@ function statusOf(value: unknown): { code: string; description: string } {
   if (!isRecord(value)) throw new SchemaError(PROVIDER, 'Emirates Post returned an unreadable status');
   const code = clean(value.code, 32);
   const description = clean(value.descriptionEn, 500) || clean(value.descriptionAr, 500);
-  if (!/^[A-Za-z][A-Za-z0-9_-]{0,31}$/.test(code) || !description) throw new SchemaError(PROVIDER, 'Emirates Post returned an unreadable status');
+  // A courier's booking has words for its code: "At Dispatcher".
+  if (!/^[A-Za-z][A-Za-z0-9 _-]{0,31}$/.test(code) || !description) throw new SchemaError(PROVIDER, 'Emirates Post returned an unreadable status');
   return { code, description };
 }
 

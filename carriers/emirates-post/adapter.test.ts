@@ -94,6 +94,20 @@ describe('Emirates Post page projection', () => {
     expect(result.events![1]).not.toHaveProperty('time');
   });
 
+  it('reads a booking whose code is two words', () => {
+    const booked = item(DOMESTIC);
+    booked.lastStatus = status('CLC4', 'International Dispatch');
+    booked.events = [
+      scan('05/04/2026 09:05:00 PM', 'CLC4', 'International Dispatch', 'Dubai'),
+      scan('05/04/2026 05:01:00 PM', 'CLC55', 'Received - shipment under processing', 'Dubai'),
+      scan('05/04/2026 10:59:00 AM', 'At Dispatcher', 'At Dispatcher-Booking Created Successfully', ''),
+    ];
+    const result = parseEmiratesPost(page(document(booked, DOMESTIC)), DOMESTIC);
+    expect(result.current_stage).toBe('in_transit');
+    expect(result.events?.map(event => [event.provider_code, event.stage])).toEqual([
+      ['CLC4', 'in_transit'], ['CLC55', 'in_transit'], ['At Dispatcher', 'registered']]);
+  });
+
   it('leaves a history no office places on UAE time, not UTC', () => {
     const data = item(DOMESTIC); data.lastStatus = status('CLC12');
     data.events = [scan('05/04/2026 09:00:00 AM', 'CLC12', 'Delivered', 'Synthetic office')];
