@@ -35,6 +35,11 @@ it('rejects absent or mismatching guide rows and mismatching details', () => {
   expect(() => parseTracking(fixture('detail.txt'), '16692486')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
 });
 
+it('reads a detail reply that names its callback before the result', () => {
+  const named = fixture('detail.txt').replace("({'result'", "({'id':0,'result'");
+  expect(parseTracking(named, number)).toEqual(parseTracking(fixture('detail.txt'), number));
+});
+
 it('keeps a movement that names who signed and leaves out one that holds a PIN', () => {
   const worded = (words: string) => parseTracking(fixture('detail.txt').replace('<td>CREACION GUIA</td>', `<td>${words}</td>`), number);
   expect(worded('CREACION GUIA, FIRMADO POR PERSONA EJEMPLO').events)

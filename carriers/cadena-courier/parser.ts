@@ -48,7 +48,7 @@ export function verifySearch(body: string, number: string): void {
 
 function callbackHtml(body: string): string {
   checkChallenge(body);
-  const text = body.match(/\/\*DX\*\/\s*\(\{\s*'result'\s*:\s*'((?:\\[\s\S]|[^'\\])*)'/)?.[1];
+  const text = body.match(/\/\*DX\*\/\s*\(\{\s*(?:'id'\s*:\s*\d+\s*,\s*)?'result'\s*:\s*'((?:\\[\s\S]|[^'\\])*)'/)?.[1];
   if (!text) throw new SchemaError(provider, 'Cadena Courier omitted the guest detail HTML');
   const escaped = text.replace(/\\(?:x[0-9a-fA-F]{2}|[\s\S])|"/g, part => {
     if (part === '"') return '\\"';
