@@ -9,12 +9,13 @@
  */
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import { leadingScan } from '../../core/result/unstaged.js';
-import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { janaPostStage, statusMap } from './status.js';
 
 export const PROVIDER = 'Jańa Post';
 export const JANA_POST_MAX_BYTES = 512 * 1024;
@@ -26,9 +27,8 @@ const DAY_FIRST = /^(\d{2})\.(\d{2})\.(\d{4}) (\d{2}):(\d{2})(?::(\d{2}))?$/;
 // Milliseconds since 1970 between 2000 and 2100.
 const EPOCH_MS = [946_684_800_000, 4_102_444_800_000] as const;
 const ON_THE_WAY = new Set(['IN_PROCESS', 'PDD_NOT_ARRIVED']);
-
-/** Jańa Post's rows carry wording without codes. The shared rules stage it. */
-export const statusMap: CarrierStatusMap = { stage: () => undefined, gaps: [] };
+// The row of a parcel on a branch's shelf names the branch, which can be its address again.
+const ON_THE_SHELF = /^Your package has arrived at the 【([^】]+)】 pickup point\b.*\baddress: 【([^】]+)】$/u;
 
 const text = (value: unknown, max: number) => (typeof value === 'string' ? clean(value, max) : '');
 
@@ -63,6 +63,14 @@ function readClock(value: unknown): { when: Pick<CarrierEvent, 'time' | 'local_t
   }
   const dayFirst = DAY_FIRST.exec(raw);
   return dayFirst ? wallClock(dayFirst[3]!, dayFirst[2]!, dayFirst[1]!, dayFirst[4]!, dayFirst[5]!, dayFirst[6]) : null;
+}
+
+/** The branch whose shelf the parcel waits on, or was collected from: its name, then its address. */
+function pickupPoint(events: readonly CarrierEvent[], stage: Stage | undefined): string {
+  const delivery = events.findIndex((event) => event.stage === 'delivered');
+  const waited = stage === 'ready_for_pickup' || (stage === 'delivered' && lastMovement(events.slice(delivery + 1)) === 'ready_for_pickup');
+  const shelf = waited ? events.map((event) => ON_THE_SHELF.exec(event.description ?? '')).find(Boolean) : null;
+  return shelf ? [...new Set([shelf[1]!.trim(), shelf[2]!.trim()])].join('\n') : '';
 }
 
 /** The order's history, newest first, staged by its wording. */
@@ -100,9 +108,9 @@ export function parseJanaPostReply(body: string, raw: string): CarrierResult {
     const key = JSON.stringify([clock.when, description]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const worded = classifyWording(description, 'in_transit');
+    const staged = janaPostStage(description);
     const event: CarrierEvent = { ...clock.when, description,
-      ...(worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) };
+      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
     order.set(event, clock.order);
     events.push(event);
   }
@@ -118,6 +126,7 @@ export function parseJanaPostReply(body: string, raw: string): CarrierResult {
   const latest = events[0]!;
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
+  const point = pickupPoint(events, stage);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'wording:language' } : {}),
@@ -126,6 +135,7 @@ export function parseJanaPostReply(body: string, raw: string): CarrierResult {
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(stage === 'delivered' && lead?.time ? { delivered_at: lead.time } : {}),
     expected_delivery: null,
+    ...(point ? { pickup_point: point } : {}),
     events,
   };
 }

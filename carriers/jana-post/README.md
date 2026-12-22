@@ -5,8 +5,9 @@ across Central Asia.
 
 ## Numbers
 
-Its tracker takes the order's track code. No public page shows a Jańa Post code, so there is no
-rule.
+A Jańa Post code is `JPP` and ten digits. [MyPoint's tracker](https://mypoint.kz/tracking), another
+Kazakh pickup network, says a `JPP` code is Jańa Post's, and Jańa Post's own tracker holds them. That
+tracker also takes other track codes, which get no rule.
 
 ## Retrieval
 
@@ -15,13 +16,14 @@ tracking page does, without a session. The reply's order status says `NOT_FOUND`
 not hold, which the adapter reads as not found. An order still on its way to the warehouse has no
 history, and the page shows none for it. A tracked order's rows carry a message and a time.
 
-The adapter keeps each row's message and time and drops the rest of the row. The shared wording
-rules stage the messages. A time without an offset is kept as a wall clock.
+The adapter keeps each row's message and time and drops the rest of the row. A time without an offset
+is kept as a wall clock. `Delivered to branch` is a branch receiving the parcel, which it still has to
+sort: only the row that puts it on the shelf makes it ready, and names the pickup point. The status map
+lists the messages without the names they carry in 【】, and the shared wording rules stage the others.
 
 ## Limitations
 
-No public code has shown a tracked order's reply, so the found layout follows the page's script and
-the fixture is synthetic.
+No public page shows a Jańa Post code, so the found fixture is synthetic.
 
 ## Links
 

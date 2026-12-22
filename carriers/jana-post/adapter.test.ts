@@ -6,24 +6,41 @@ import { JANA_POST_LOOKUP, janaPostPage, janaPostRequest, JanaPostTracker, norma
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
 const missing = fixture('not-found.json');
-const CODE = 'YT0000000000001';
+const CODE = 'JPP9900000017';
 const reply = (orderStatus: unknown, rows: unknown[] = [], resultCode = 0) =>
   JSON.stringify({ result_code: resultCode, result_msg: 'OK', data: { recordcount: rows.length, customInfo: { transporttime: '', orderStatus }, rows } });
 
 describe('Jańa Post replies', () => {
-  it('reads a tracked order\'s rows newest first, once each, without people', () => {
+  it('reads a collected parcel\'s rows newest first, once each, with the branch it waited at', () => {
     const result = parseJanaPostReply(found, CODE.toLowerCase());
-    expect(result.events!.map(({ local_time, description, stage }) => [local_time, description, stage])).toEqual([
-      ['2026-03-12T16:40:00', 'Delivered to the recipient', 'delivered'],
-      ['2026-03-11T10:05:00', 'Arrived at the pick-up point', expect.any(String)],
-      ['2026-03-08T09:00:00', 'Customs clearance', expect.any(String)],
-      ['2026-03-04T22:15:00', 'Departed from the warehouse in China', 'in_transit'],
-      ['2026-03-03T14:30:00', 'Arrived at the warehouse in China', expect.any(String)],
+    expect(result.events!.map(({ local_time, description, stage }) => [local_time, description!.replace(/ 【.*/, ''), stage])).toEqual([
+      ['2026-03-12T16:40:00', 'Delivered', 'delivered'],
+      ['2026-03-11T14:25:00', 'Your package has arrived at the', 'ready_for_pickup'],
+      ['2026-03-11T10:05:00', 'Branch', 'in_transit'],
+      ['2026-03-11T10:05:00', 'Delivered to branch', 'in_transit'],
+      ['2026-03-11T03:30:00', 'Departed to branch', 'in_transit'],
+      ['2026-03-05T14:30:00', 'Arrived at sorting center', 'in_transit'],
     ]);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered to the recipient',
-      last_update: null, last_update_local: '2026-03-12T16:40:00', expected_delivery: null });
-    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE|\+7 700/);
-    // A time can state its offset or come day first.
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered 【EXAMPLE】',
+      last_update: null, last_update_local: '2026-03-12T16:40:00', expected_delivery: null,
+      pickup_point: 'Exampletown, 1/2 (Example Street)' });
+    expect(JSON.stringify(result)).not.toMatch(/EXAMPLE CREATOR|EX000000/);
+  });
+
+  it('says a parcel is ready only once it is on the branch\'s shelf', () => {
+    const { data } = JSON.parse(found) as { data: { rows: Record<string, unknown>[] } };
+    const from = (index: number) => parseJanaPostReply(reply('TRACKED', data.rows.slice(index)), CODE);
+    expect(from(1)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Exampletown, 1/2 (Example Street)' });
+    for (const index of [2, 3, 5, 7]) {
+      expect(from(index), String(index)).toMatchObject({ current_stage: 'in_transit' });
+      expect(from(index)).not.toHaveProperty('pickup_point');
+    }
+    const shelf = (address: string) => ({ operationtime: '11.03.2026 14:25', message: 'Your package has arrived at the 【Example branch】 pickup point '
+      + `and has been placed on the shelf. Manager: 【Example】, phone: 【77000000000】, address: 【${address}】` });
+    expect(parseJanaPostReply(reply('TRACKED', [shelf('Example Street 1')]), CODE).pickup_point).toBe('Example branch\nExample Street 1');
+  });
+
+  it('reads times that state an offset or come day first', () => {
     expect(parseJanaPostReply(reply('TRACKED', [{ message: 'Delivered', operationtime: '2026-03-12T16:40:00+05:00' }]), CODE).events)
       .toEqual([{ time: '2026-03-12T16:40:00+05:00', description: 'Delivered', stage: 'delivered', stage_source: expect.any(String) }]);
     expect(parseJanaPostReply(reply(null, [{ message: 'Delivered', operationtime: '12.03.2026 16:40' }]), CODE).events)
@@ -44,7 +61,7 @@ describe('Jańa Post replies', () => {
 
   it('takes 6 to 40 letters, digits and dashes with a digit, upper-cased', () => {
     expect(normalizeJanaPostNumber(` ${CODE.toLowerCase()} `)).toBe(CODE);
-    for (const other of ['YT123', 'JANAPOST', 'YT 0000000001', `${CODE}/..`, '1'.repeat(41)]) {
+    for (const other of ['JPP12', 'JANAPOST', 'JPP 000000001', `${CODE}/..`, '1'.repeat(41)]) {
       expect(() => normalizeJanaPostNumber(other), other).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
     }
   });

@@ -117188,6 +117188,14 @@
     "candidates": []
   },
   {
+    "input": "JPP9900000017",
+    "carrier": "jana-post",
+    "confidence": "high",
+    "candidates": [
+      "jana-post"
+    ]
+  },
+  {
     "input": "JQ0004224658",
     "carrier": "unknown",
     "confidence": "low",

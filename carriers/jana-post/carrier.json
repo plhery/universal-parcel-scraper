@@ -28,7 +28,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://janapost.kz/en/track-order?code={trackingNumber}",
@@ -37,12 +38,14 @@
     "shows": [
       "status",
       "history",
-      "scan_times"
+      "scan_times",
+      "pickup_point"
     ],
     "scraped": [
       "status",
       "history",
-      "scan_times"
+      "scan_times",
+      "pickup_point"
     ],
     "discarded": [],
     "unavailable": []
@@ -59,5 +62,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "jana-post-1",
+      "pattern": "^JPP\\d{10}$",
+      "confidence": "high"
+    }
+  ]
 }

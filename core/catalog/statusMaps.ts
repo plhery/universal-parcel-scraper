@@ -1795,7 +1795,7 @@ import { statusMap as hubDelivery } from '../../carriers/hub-delivery/parser.js'
 import { statusMap as icsCouriersUa } from '../../carriers/ics-couriers-ua/parser.js';
 import { statusMap as infotecServizi } from '../../carriers/infotec-servizi/parser.js';
 import { statusMap as jakeluyhtioSuomi } from '../../carriers/jakeluyhtio-suomi/parser.js';
-import { statusMap as janaPost } from '../../carriers/jana-post/parser.js';
+import { statusMap as janaPost } from '../../carriers/jana-post/status.js';
 import { statusMap as jetpak } from '../../carriers/jetpak/parser.js';
 import { statusMap as laNuovaPosta } from '../../carriers/la-nuova-posta/parser.js';
 import { statusMap as mixpakk } from '../../carriers/mixpakk/parser.js';

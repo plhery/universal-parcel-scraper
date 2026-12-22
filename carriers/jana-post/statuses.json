@@ -1,4 +1,53 @@
 {
   "carrier": "jana-post",
-  "entries": []
+  "entries": [
+    {
+      "wording": "Arrived at sorting center 【…】",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Jańa Post's sorting centre, which the row names in 【】."
+    },
+    {
+      "wording": "Departed to branch 【…】",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Sent on to the branch that hands the parcel out."
+    },
+    {
+      "wording": "Delivered to branch 【…】",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Brought to the branch, not to the recipient: the branch still sorts it, and says when it is on the shelf."
+    },
+    {
+      "wording": "Branch 【…】 has received the package. Sorting is in progress. You can pick it up once it is placed on the shelf.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "At the branch and not ready yet: the row says it can be collected once it is on the shelf."
+    },
+    {
+      "wording": "Your package has arrived at the 【…】 pickup point and has been placed on the shelf. Manager: 【…】, phone: 【…】, address: 【…】",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "On the branch's shelf: the recipient can collect it."
+    },
+    {
+      "wording": "Delivered 【…】",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Handed over at the branch, the last row of a collected parcel."
+    }
+  ]
 }

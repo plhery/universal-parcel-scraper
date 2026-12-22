@@ -74185,7 +74185,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^JPP\\d{10}$",
+        "confidence": "high"
+      }
+    ]
   },
   "janak-logistics": {
     "displayName": "Janak Logistics",

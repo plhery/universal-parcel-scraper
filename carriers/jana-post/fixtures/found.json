@@ -1,9 +1,10 @@
-{"result_code":0,"result_msg":"OK","data":{"recordcount":7,"customInfo":{"transporttime":"12","orderStatus":"TRACKED"},"rows":[
-{"tracecode":"YT0000000000001","message":"Delivered to the recipient","operationtime":"2026-03-12 16:40:00","receiver":"EXAMPLE PERSON","phone":"+7 700 000 00 00"},
-{"tracecode":"YT0000000000001","message":"Arrived at the pick-up point","operationtime":"2026-03-11 10:05:00","address":"EXAMPLE STREET 1"},
-{"tracecode":"YT0000000000001","message":"Arrived at the pick-up point","operationtime":"2026-03-11 10:05:00","address":"EXAMPLE STREET 1"},
-{"tracecode":"YT0000000000001","message":"Customs clearance","operationtime":"2026-03-08 09:00:00"},
-{"tracecode":"YT0000000000001","message":"Departed from the warehouse in China","operationtime":"2026-03-04 22:15:00"},
-{"tracecode":"YT0000000000001","message":"","operationtime":"2026-03-04 21:00:00"},
-{"tracecode":"YT0000000000001","message":"Arrived at the warehouse in China","operationtime":"2026-03-03 14:30:00"}
+{"result_code":0,"result_msg":"OK","data":{"recordcount":8,"customInfo":{"transporttime":"","orderStatus":"TRACKED"},"rows":[
+{"tracecode":"JPP9900000017","creator":"EXAMPLE CREATOR","message":"Delivered 【EXAMPLE】","operationtime":"12.03.2026 16:40","operatorid":"EX0000001","signername":null},
+{"tracecode":"JPP9900000017","creator":"EXAMPLE CREATOR","message":"Your package has arrived at the 【Exampletown, 1/2 (Example Street)】 pickup point and has been placed on the shelf. Manager: 【Example】, phone: 【77000000000】, address: 【Exampletown, 1/2 (Example Street)】","operationtime":"11.03.2026 14:25","operatorid":"EX0000001"},
+{"tracecode":"JPP9900000017","creator":"EXAMPLE CREATOR","message":"Branch 【Exampletown, 1/2 (Example Street)】 has received the package. Sorting is in progress. You can pick it up once it is placed on the shelf.","operationtime":"11.03.2026 10:05","operatorid":"EX0000001"},
+{"tracecode":"JPP9900000017","creator":"EXAMPLE CREATOR","message":"Delivered to branch 【Exampletown, 1/2 (Example Street)】","operationtime":"11.03.2026 10:05","operatorid":"EX0000001"},
+{"tracecode":"JPP9900000017","creator":"EXAMPLE CREATOR","message":"Delivered to branch 【Exampletown, 1/2 (Example Street)】","operationtime":"11.03.2026 10:05","operatorid":"EX0000001"},
+{"tracecode":"JPP9900000017","creator":"EXAMPLE CREATOR","message":"Departed to branch 【Exampletown, 1/2 (Example Street)】","operationtime":"11.03.2026 03:30","operatorid":"EX0000002"},
+{"tracecode":"JPP9900000017","creator":"EXAMPLE CREATOR","message":"","operationtime":"10.03.2026 21:00","operatorid":"EX0000002"},
+{"tracecode":"JPP9900000017","creator":"EXAMPLE CREATOR","message":"Arrived at sorting center 【EXAMPLE】","operationtime":"05.03.2026 14:30","operatorid":"EX0000002"}
 ]}}
