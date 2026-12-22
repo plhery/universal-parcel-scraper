@@ -50,12 +50,13 @@ The tracker answers plain HTTP only. No account, key, CAPTCHA or browser is need
 
 The tracker names no delivery partner, last-mile number or destination country. A place's
 postcode is a part of its own after the town ("SAMPLE TOWN FL, 00000"); GOFO's town and state said
-again after its hub's, and the state USPS's offices repeat after their ZIP, are dropped. It does not know every 1ST waybill: it answers 1ST04, 1ST06 and 1ST09 waybills
-but few 1ST18 ones, which the providers that relay 1ST's rows track from the order data to the
-delivery, in the English of another forwarder's system. No public tracker of the
-group answers those: the group's own query at `1st56.com/group/tracking/` is gone (HTTP 404),
-摆渡一下's tracker at ferryboatlogistics.com, the same software as FIRST LINE's without the
-signature, does not know them, and 一代国际's at 1st168.com needs an account. FIRST LINE's
+again after its hub's, and the state USPS's offices repeat after their ZIP, are dropped.
+
+It does not know every 1ST waybill: it answers 1ST04, 1ST06 and 1ST09 waybills but few 1ST18 ones,
+which are [3PE Express](../3pe-express/README.md)'s and which 3PE's tracker answers. No other public
+tracker of the group helps: the group's own query at `1st56.com/group/tracking/` is gone (HTTP 404),
+摆渡一下's at ferryboatlogistics.com is the same software as FIRST LINE's without the signature,
+and 一代国际's at 1st168.com needs an account. FIRST LINE's
 API page names its ITDIDA platform: `GET f1.itdida.com/itdida-api/queryTracks?no=` answers
 the waybills that tenant holds, as `1st.itdida.com` does the group's, without a key, but
 neither knows every waybill the tracker answers, so the adapter keeps the tracker.
@@ -63,9 +64,10 @@ neither knows every waybill the tracker answers, so the adapter keeps the tracke
 ## Numbers
 
 The group's waybills are 1ST and eleven digits. The prefix is the group's name, so the rule has
-high confidence. A number the tracker does not know may belong to another of the group's
-forwarders, or to [Weixu International Logistics](../weixu-international/README.md) or
-[3PE Express](../3pe-express/README.md), whose own trackers answer waybills of the same layout.
+high confidence, except for 1ST18, which is 3PE Express's series and where FIRST LINE is a low
+candidate. A number the tracker does not know may belong to another of the group's forwarders, or to
+[Weixu International Logistics](../weixu-international/README.md), whose own tracker answers
+waybills of the same layout.
 
 ## Links
 

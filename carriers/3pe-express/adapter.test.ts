@@ -46,6 +46,59 @@ describe('3PE Express', () => {
     expect(parseThreePeReply(JSON.stringify(other), '1ST18901316934')).not.toHaveProperty('delivery_carrier');
   });
 
+  it('reads the scans by wording, then by the ERP’s code, and shows UPS’s in English', () => {
+    const scan = (localCode: string, description: string) => ({ trackTime: '2026-03-06 16:05:00', timezone: 8, localCode, location: 'SZ', description });
+    const stage = (localCode: string, description: string) => {
+      const { current_stage, events } = parseThreePeReply(withRow({ trackDetailList: [scan(localCode, description)] }), '3PE0100000000017');
+      return [current_stage, events![0]!.provider_code, events![0]!.description, events![0]!.original_description];
+    };
+    expect(stage('OK', '已递送')).toEqual(['delivered', 'OK', 'Delivered', '已递送']);
+    expect(stage('OT', '准备今天递送')).toEqual(['out_for_delivery', 'OT', 'Out For Delivery Today', '准备今天递送']);
+    // A truck between two facilities is loaded under the words of a van.
+    expect(stage('LD', 'Loaded on Delivery Vehicle')).toEqual(['in_transit', 'LD', 'Loaded on Delivery Vehicle', undefined]);
+    // An agent's remark, "at the destination, the airline is still sorting the cargo".
+    expect(stage('AD', '已抵达目的地，等待航司理好货物')).toEqual(['in_transit', 'AD', '已抵达目的地，等待航司理好货物', undefined]);
+    // The last mile's round comes under the code of a movement.
+    expect(stage('IT', 'Out for Delivery')[0]).toBe('out_for_delivery');
+    expect(stage('XX', '示例')[0]).toBeUndefined();
+  });
+
+  it('keeps the stage and the headline under a notice', () => {
+    const scans = [{ trackTime: '2026-03-12 19:21:30', localCode: 'TF', description: 'Tariff Feedback' },
+      { trackTime: '2026-03-12 19:21:00', localCode: 'OK', description: 'Delivered' },
+      { trackTime: '2026-03-04 10:00:00', timezone: 8, localCode: 'FE', location: 'SZ', description: 'Airline Handover Exception' }];
+    const read = (trackDetailList: unknown[]) => parseThreePeReply(withRow({ trackDetailList }), '3PE0100000000017');
+    expect(read(scans)).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update_local: '2026-03-12T19:21:00' });
+    expect(read(scans).events!.map(({ stage }) => stage)).toEqual([undefined, 'delivered', undefined]);
+  });
+
+  it('reads a failed round on its town’s clock, whatever offset it states, and orders wall clocks beside the scans around them', () => {
+    const result = parseThreePeReply(withRow({ detail: { guoJia: 'US' }, trackDetailList: [
+      { trackTime: '2026-03-13 01:35:00', timezone: -5, description: 'Processing at Designated Facility', location: 'Example City, NJ 00000' },
+      { trackTime: '2026-03-12 14:57:00', timezone: 8, description: 'Delivery Failed', location: 'Example City' },
+      { trackTime: '2026-03-12 10:27:00', timezone: -5, description: 'Attempted Delivery: No access', location: 'Example City, NC 00000' },
+      { trackTime: '2026-03-12 06:39:00', timezone: -5, description: 'Out for Delivery', location: 'Example City, NC 00000' }] }), '3PE0100000000017');
+    expect(result.events!.map(({ time, local_time, stage }) => [time ?? local_time, stage])).toEqual([
+      ['2026-03-13T06:35:00.000Z', 'in_transit'], ['2026-03-12T14:57:00', 'failed_attempt'],
+      ['2026-03-12T15:27:00.000Z', 'failed_attempt'], ['2026-03-12T11:39:00.000Z', 'out_for_delivery']]);
+    expect(result.destination_country).toBe('US');
+    expect(parseThreePeReply(withRow({ detail: { guoJia: 'nowhere' } }), '3PE0100000000017')).not.toHaveProperty('destination_country');
+  });
+
+  it('writes a place’s end once', () => {
+    const place = (location: string) => parseThreePeReply(withRow({ trackDetailList: [{ trackTime: '2026-03-06 16:05:00', description: 'Import Scan', location }] }), '3PE0100000000017').events![0]!.location;
+    expect(['BUD BUD', 'Example City, NJ 00000 NJ 00000', 'EXAMPLE CITY,TX,US EXAMPLE CITY,TX,US', 'JAMAICA United States ', 'New York NY 00000'].map(place))
+      .toEqual(['BUD', 'Example City, NJ 00000', 'EXAMPLE CITY,TX,US', 'JAMAICA United States', 'New York NY 00000']);
+  });
+
+  it('names the last mile by its number when the row names 3PE’s group or an agent', () => {
+    const partner = (carrier: string, carrierNo: string) => parseThreePeReply(withRow({ carrier, carrierNo }), '3PE0100000000017').delivery_carrier;
+    for (const agent of ['壹号专线', '快联运', '万国优联']) {
+      expect([partner(agent, 'GFUS01089823117568'), partner(agent, 'SPXNYC000000000012'), partner(agent, 'ZS00000000001')], agent).toEqual(['gofo', 'speedx', undefined]);
+    }
+    expect(partner('SPEEDX', 'GFUS01089823117568')).toBeUndefined();
+  });
+
   it('keeps a wall clock without an offset, reads the full list when the shown one is missing, and names no carrier it cannot confirm', () => {
     const scans = [{ trackTime: '2026-03-06 16:05:00', location: '深圳', description: 'Arrived at processing facility' }];
     const result = parseThreePeReply(withRow({ trackDetailList: null, trackAllDetailList: scans, carrier: 'Example Post', carrierNo: 'EX123' }), '3PE0100000000017');

@@ -1,4 +1,31 @@
 {
   "carrier": "3pe-express",
-  "entries": []
+  "entries": [
+    {"code": "SD", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Shipment information received\", the order's data, the first row."},
+    {"code": "PU", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Shipment Pickup\", 3PE's collection in China."},
+    {"code": "PL", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Processing at Sort Facility\"."},
+    {"code": "AF", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Arrived at Facility\", 3PE's own or the last mile's."},
+    {"code": "DF", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Departed from Facility\", 3PE's own or the last mile's."},
+    {"code": "AO", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Arrived at Origin Airport\". Remarks in Chinese on the flight booked come under it too."},
+    {"code": "ES", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Export Scan\"."},
+    {"code": "DO", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Departed from Origin Airport\"."},
+    {"code": "AD", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Arrived at Destination Airport\". Remarks in Chinese that the airline is still unloading come under it too."},
+    {"code": "IS", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Import Scan\", after customs."},
+    {"code": "DD", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Departed from Destination Facility\", on the way to the last mile."},
+    {"code": "CL", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"United States, in transit via … tracking number…\", the last mile's number."},
+    {"code": "AL", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Arrived at Destination Facility\"."},
+    {"code": "IT", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"In transit\". The last mile's other scans come under it too, a round among them, so the wording is read first."},
+    {"code": "OT", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Out For Delivery Today\"."},
+    {"code": "OK", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Delivered\"."},
+    {"code": "EB", "wording": "Export Clearance Begin", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22"},
+    {"code": "IB", "wording": "Import Clearance Begin", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22"},
+    {"code": "LD", "wording": "Loaded on Delivery Vehicle", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The last mile loads a van or, between two of its facilities, a truck under the same words. The round has a row of its own, \"Out For Delivery Today\"."},
+    {"code": "LD", "wording": "已装上递送车辆", "english": "Loaded on Delivery Vehicle", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The same row, which an agent's system copies from UPS in Chinese."},
+    {"code": "AF", "wording": "抵达设施", "english": "Arrived at Facility", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "UPS's scan in Chinese."},
+    {"code": "DF", "wording": "离开设施", "english": "Departed from Facility", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "UPS's scan in Chinese."},
+    {"code": "OT", "wording": "准备今天递送", "english": "Out For Delivery Today", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "UPS's scan in Chinese."},
+    {"code": "OK", "wording": "已递送", "english": "Delivered", "stage": "delivered", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "UPS's scan in Chinese."},
+    {"code": "TF", "wording": "Tariff Feedback", "stage": null, "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A record of the duty, seconds after the delivery: not a scan, so the parcel keeps the stage it had."},
+    {"code": "FE", "wording": "Airline Handover Exception", "stage": null, "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A hand-over to the airline that did not go through, before the origin airport took the parcel in: no step was taken, so the parcel keeps the stage it had."}
+  ]
 }

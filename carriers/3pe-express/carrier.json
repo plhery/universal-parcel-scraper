@@ -51,12 +51,12 @@
       "history",
       "location",
       "scan_times",
+      "destination_country",
       "delivery_partner",
       "delivery_tracking_number"
     ],
     "discarded": [
-      "origin",
-      "destination_country"
+      "origin"
     ],
     "unavailable": []
   },
@@ -65,6 +65,11 @@
     {
       "id": "3pe-express-1",
       "pattern": "^3PE\\d{13}$",
+      "confidence": "high"
+    },
+    {
+      "id": "3pe-express-2",
+      "pattern": "^1ST18\\d{9}$",
       "confidence": "high"
     }
   ]

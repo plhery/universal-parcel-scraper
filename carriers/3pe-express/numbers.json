@@ -35,7 +35,7 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "first-line",
+        "carrier": "3pe-express",
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. 3PE Express's own tracker answers it with 10 scans, from Zhengzhou to New York, and hands it to GOFO. FIRST LINE's tracker does not know it."
@@ -77,6 +77,25 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. 3PE Express's own tracker answers it with 12 scans on its way."
+    },
+    {
+      "number": "1ST18386987903",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261007121218/https://parcelsapp.com/en/tracking/1ST18386987903",
+        "date": "2026-10-07",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "3pe-express",
+        "confidence": "high"
+      },
+      "note": "An archived tracking page. 3PE Express's own tracker answers it with 18 scans, from Shenzhen through Hong Kong to Melbourne and its delivery. FIRST LINE's tracker does not know it."
     }
   ]
 }

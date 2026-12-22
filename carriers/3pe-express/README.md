@@ -5,9 +5,10 @@ delivery. Its site is 3peex.com.
 
 ## Numbers
 
-3PE's own waybills are `3PE` and thirteen digits. It also holds parcels under the 1ST group's
-`1ST` waybills that the group's own trackers miss; those stay with FIRST LINE in detection, whose
-tracker answers most of them. The adapter takes 6 to 40 letters and digits with a digit.
+3PE's waybills are `3PE` and thirteen digits, or `1ST18` and nine digits in the 1ST group's series.
+Its tracker answers both. The group's other `1ST` waybills are not 3PE's: they stay with
+[FIRST LINE](../first-line/README.md), whose tracker knows a few of the `1ST18` ones too. The
+adapter takes 6 to 40 letters and digits with a digit.
 
 ## How it works
 
@@ -28,12 +29,20 @@ separate English fields; those come from the tracking page's script.
 - Scans are read as the page reads them: the time, the place and the text, in English where the
   reply gives it. Scans the ERP marks hidden are left out.
 - 3PE's ERP keeps a scan's zone as an hour offset; a scan with one is an instant, one without keeps
-  its wall clock in `local_time`.
-- Scans are free text in Chinese or English, staged by the shared wording rules; the page's own
-  delivered wording counts as a delivery.
-- The row names the US carrier and its number. The result names them when the catalog knows the
+  its wall clock in `local_time`. The ERP stamps "Delivery Failed" with its own +8 beside the last
+  mile's rows in their town's offset, which would put it before the round, so that row keeps its
+  wall clock too. Wall clocks are put in order on the offset of the nearest scan that states one.
+- Scans are free text in Chinese or English with the ERP's code. The wording decides, by
+  [statuses.json](statuses.json) and then the shared wording rules, because the last mile's rounds
+  can come under the code of a movement; the code stages a wording neither knows, such as an agent's
+  remark in Chinese. UPS's scans in Chinese are shown in the English other parcels have for them.
+- "Loaded on Delivery Vehicle" is a movement: GOFO writes it for a truck between two facilities, and
+  the round has a row of its own.
+- The row names the last mile and its number. The result names them when the catalog knows the
   carrier and the number fits one of its formats. A brand with several networks, as GOFO, is the
-  network the number belongs to.
+  network the number belongs to. Many rows name the 1ST group's line or an agent instead of the last
+  mile; there the number alone names the carrier, when only one carrier's format takes it.
+- The order's `detail` gives the destination country; its other fields come empty.
 
 ## Testing
 

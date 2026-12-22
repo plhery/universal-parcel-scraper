@@ -11673,5 +11673,13 @@
       "manzhouli-yuanhao"
     ],
     "reason": "Manzhouli Yuanhao numbers its parcels so and CSE delivers them in Russia under the same number. Each answers for its part of the journey."
+  },
+  {
+    "shape": "1ST18 and nine digits",
+    "carriers": [
+      "3pe-express",
+      "first-line"
+    ],
+    "reason": "3PE Express, a line of the 1ST group, numbers its parcels so, and its tracker answers them. FIRST LINE's tracker holds a few of them too."
   }
 ]

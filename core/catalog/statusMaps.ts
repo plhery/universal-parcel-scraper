@@ -1763,7 +1763,7 @@ import { statusMap as dpdGroup } from '../../carriers/dpd-group/status.js';
 import { statusMap as doordash } from '../../carriers/doordash/status.js';
 import { statusMap as ysdPost } from '../../carriers/ysd-post/status.js';
 import { statusMap as universal } from '../../providers/status.js';
-import { statusMap as peExpress3 } from '../../carriers/3pe-express/parser.js';
+import { statusMap as peExpress3 } from '../../carriers/3pe-express/status.js';
 import { statusMap as adexAl } from '../../carriers/adex-al/parser.js';
 import { statusMap as adsIntl } from '../../carriers/ads-intl/parser.js';
 import { statusMap as albatomi } from '../../carriers/albatomi/parser.js';

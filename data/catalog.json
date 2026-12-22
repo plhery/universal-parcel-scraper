@@ -7137,6 +7137,10 @@
       {
         "pattern": "^3PE\\d{13}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^1ST18\\d{9}$",
+        "confidence": "high"
       }
     ]
   },
@@ -52895,8 +52899,12 @@
     "linkRules": [],
     "detectionRules": [
       {
-        "pattern": "^1ST\\d{11}$",
+        "pattern": "^1ST(?!18)\\d{11}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^1ST18\\d{9}$",
+        "confidence": "low"
       }
     ]
   },

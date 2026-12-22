@@ -75,8 +75,13 @@
   "detection": [
     {
       "id": "first-line-1",
-      "pattern": "^1ST\\d{11}$",
+      "pattern": "^1ST(?!18)\\d{11}$",
       "confidence": "high"
+    },
+    {
+      "id": "first-line-2",
+      "pattern": "^1ST18\\d{9}$",
+      "confidence": "low"
     }
   ]
 }
