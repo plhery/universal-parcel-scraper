@@ -25,7 +25,8 @@ Starlinks. Tracked through its tracking page.
 ## Notes
 
 - Each event has a title from a short list and a text beside it. The text is kept, or the title
-  when the text is empty, and the title decides the stage before the text.
+  when the text is empty, and the title decides the stage before the text. The scans after the
+  title `Return to sender` are the way back to the sender.
 - A text can end with `at` the place and its country, or the country alone. The place and its
   country become the location; a country alone names none. A place that ends with its own country
   before the code the text appends keeps its own country, unless that code is a state's.

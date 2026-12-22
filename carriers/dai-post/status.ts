@@ -34,6 +34,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['FD10', 'failed_attempt'],
   // Back at the depot after a round, until somebody says what to do with it.
   ['FE10', 'exception'],
+  // At the returns facility after a failed round, until somebody says what to do with it.
+  ['WR10', 'exception'],
   // The tracker links the scan's place to a map: the point holding the parcel.
   ['FD21', 'ready_for_pickup'],
   ['FD01', 'delivered'],

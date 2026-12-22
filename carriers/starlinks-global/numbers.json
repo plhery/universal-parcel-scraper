@@ -240,6 +240,52 @@
         ]
       },
       "note": "An archived copy of Starlinks Global's own tracking page for this number shows the parcel's history."
+    },
+    {
+      "number": "BIB0010GB00080902001",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261127201741/https://starlinks.app/track/BIB0010GB00080902001",
+        "date": "2026-11-27",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "fedex-international-connect",
+          "starlinks-global"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Starlinks Global's own tracker shows the parcel on its way back to the sender after a stay at customs."
+    },
+    {
+      "number": "IFG0011GB00005517001",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261207172441/https://starlinks.app/track/IFG0011GB00005517001",
+        "date": "2026-12-07",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "fedex-international-connect",
+          "starlinks-global"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Starlinks Global's own tracker shows the parcel as delivered after a stay at customs."
     }
   ]
 }

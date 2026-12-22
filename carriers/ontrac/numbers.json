@@ -702,6 +702,44 @@
         "confidence": "high"
       },
       "note": "The Internet Archive holds the tracker's link with this number. OnTrac's own tracker shows the parcel as delivered."
+    },
+    {
+      "number": "1LSCYM1006B63TF",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260905201825/https://webtrack.ontrac.com/PackageServices/tracking/1LSCYM1006B63TF",
+        "date": "2026-09-05",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ontrac",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. OnTrac's own tracker shows the parcel as delivered."
+    },
+    {
+      "number": "1LSD0VW001I7M9I",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261105185952/https://webtrack.ontrac.com/PackageServices/tracking/1LSD0VW001I7M9I",
+        "date": "2026-11-05",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ontrac",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. OnTrac's own tracker shows the parcel as delivered."
     }
   ]
 }

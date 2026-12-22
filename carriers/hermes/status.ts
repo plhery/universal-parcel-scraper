@@ -15,6 +15,8 @@ import statuses from './statuses.json' with { type: 'json' };
 export const HERMES_STATUS = new Map<number, CarrierStatus>([
   [40, 'pending'],
   [100, 'in_transit'],
+  [110, 'exception'],
+  [120, 'exception'],
   [190, 'in_transit'],
   [300, 'in_transit'],
   [307, 'in_transit'],
@@ -29,7 +31,9 @@ export const HERMES_STATUS = new Map<number, CarrierStatus>([
   [701, 'delivered'],
   [702, 'delivered'],
   [700, 'delivered'],
+  [704, 'exception'],
   [708, 'exception'],
+  [712, 'exception'],
   [720, 'delivered'],
   [721, 'delivered'],
   [722, 'delivered'],
@@ -66,10 +70,13 @@ export function hermesStatus(rawStatusId: unknown, rawDescription: unknown = '')
 /** An order cancelled, or a parcel on its way back: nobody was missed at the door. */
 const NO_ROUND = /storniert|retour|zuruck/;
 
+/** A refused or returned delivery is back in Hermes's returns warehouse, the last its customer hears of it. */
+const BACK = 110;
+
 /** The event-level stage that follows from the row's status. */
 export function hermesEventStage(rawStatusId: unknown, rawDescription: unknown): Stage {
   const status = hermesStatus(rawStatusId, rawDescription);
-  if (status === 'exception') return NO_ROUND.test(normalizedText(rawDescription)) ? 'exception' : 'failed_attempt';
+  if (status === 'exception') return Number(rawStatusId) === BACK ? 'returned' : NO_ROUND.test(normalizedText(rawDescription)) ? 'exception' : 'failed_attempt';
   if (status === 'pending') return 'registered';
   return status as Stage;
 }

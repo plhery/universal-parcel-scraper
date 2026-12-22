@@ -5,6 +5,7 @@
     { "code": "in_transit", "wording": "Received by Chit Chats", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The drop-off at a Chit Chats location, filed under in transit." },
     { "code": "in_transit", "wording": "Arrived at Chit Chats facility", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
     { "code": "in_transit", "wording": "Departed from Chit Chats facility", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
+    { "wording": "Shipment Cleared - Border Crossing Pending", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Customs has cleared it; it waits for the truck across the border." },
     { "code": "in_transit", "wording": "In transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The hand-over to the partner carrier." },
     { "code": "pre_transit", "wording": "In transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The hand-over to a partner that has not scanned the parcel yet; Chit Chats no longer has it." },
     { "code": "in_transit", "wording": "Received from Chit Chats", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Canada Post's acceptance of the hand-over." },

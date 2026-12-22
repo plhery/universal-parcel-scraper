@@ -142,6 +142,20 @@ describe('Hermes no-data response', () => {
     expect(resolveResult(result)).toMatchObject({ status: 'exception', current_stage: 'exception' });
   });
 
+  it('reads a refused parcel as a failed round, its way back as an exception and its return as the end', () => {
+    const rows = [
+      { sendungsstatusId: 704, sendungsstatus: 'Deine Sendung wurde aufgrund einer Annahmeverweigerung nicht zugestellt.', sendungsstatusBuchungszeitpunkt: '2026-10-13 10:28' },
+      { sendungsstatusId: 120, sendungsstatus: 'Deine Sendung wird an das Warenverteilzentrum retourniert.', sendungsstatusBuchungszeitpunkt: '2026-10-14 13:19' },
+      { sendungsstatusId: 110, sendungsstatus: 'Deine retournierte Ware ist im Retourenlager eingegangen.', sendungsstatusBuchungszeitpunkt: '2026-10-20 09:52' },
+    ];
+    const upTo = (count: number) => {
+      const payload = onTour({});
+      ((bodyOf(payload).auftragsdaten as Order).statusjourneyDto as Order).auftragstatusdaten = rows.slice(0, count);
+      return resolveResult(parseHermesTrackingResponse(payload, DELIVERED_NUMBER)).current_stage;
+    };
+    expect([1, 2, 3].map(upTo)).toEqual(['failed_attempt', 'exception', 'returned']);
+  });
+
   it('lets the later of two rows Hermes books in one minute lead, as it lists them oldest first', () => {
     const rows = [
       { sendungsstatusId: 9997, sendungsstatus: 'Deine Sendung ist im Verteilzentrum eingetroffen.', sendungsstatusBuchungszeitpunkt: '2026-10-11 09:00' },

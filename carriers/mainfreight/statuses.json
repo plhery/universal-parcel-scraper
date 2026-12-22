@@ -19,6 +19,7 @@
     {"wording": "Cargo Delivered", "stage": "delivered", "language": "en", "confirmedBy": "portal"},
     {"wording": "Received", "stage": "accepted", "language": "en", "confirmedBy": "portal", "note": "First step of the progress bar for air and ocean jobs."},
     {"wording": "Delivered!", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "Older tracker's wording for a delivered consignment."},
+    {"wording": "Delivery Allocated to Driver", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "On Delivery Vehicle", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
     {"wording": "Due for Delivery", "language": "en", "confirmedBy": "portal", "note": "Step offered for notifications on the older tracker; an expected step, not a scan."},
     {"wording": "Full Container Delivered", "stage": "delivered", "language": "en", "confirmedBy": "official-doc", "note": "Seen in the tracking webhook documentation's example."},

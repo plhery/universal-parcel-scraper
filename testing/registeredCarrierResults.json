@@ -653,6 +653,7 @@
         {
           "description": "依頼受付（再配達）",
           "provider_time_text": "01月01日 14:44",
+          "stage": "in_transit",
           "time": "2026-01-01T05:44:00Z"
         },
         {

@@ -65,6 +65,40 @@
         ]
       },
       "note": "Archived overview of GLS Slovakia's tracking service (national owner SK01) for a national parcel number, which the group path answers as unknown."
+    },
+    {
+      "number": "1928119500",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260811051250/https://gls-group.com/SK/sk/sledovanie-zasielok?match=1928119500&postalCode=97101",
+        "date": "2026-08-11",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "cargus",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk",
+          "gls-es",
+          "gls-sk"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. GLS Slovakia's own tracker shows the parcel as delivered after a wait at a pickup point."
     }
   ]
 }

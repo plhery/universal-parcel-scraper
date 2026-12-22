@@ -8,6 +8,8 @@ const OWN: Readonly<Record<string, Stage>> = {
   'received by chit chats': 'accepted',
   'arrived at chit chats facility': 'in_transit',
   'departed from chit chats facility': 'in_transit',
+  // Customs has cleared it; it waits for the truck across the border.
+  'shipment cleared - border crossing pending': 'in_transit',
   'in transit': 'in_transit',
 };
 

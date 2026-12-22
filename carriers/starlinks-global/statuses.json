@@ -27,6 +27,7 @@
     {"wording": "Delivery Attempted", "stage": "failed_attempt", "language": "en", "confirmedBy": "portal", "note": "Event title and text: the courier could not deliver; the text can name the country."},
     {"wording": "Delivery awaiting collection", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "portal", "note": "Event title: the parcel waits at a pick-up point."},
     {"wording": "Item Available at Pick-up Point", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "note": "Text: the parcel waits at a pick-up point."},
+    {"wording": "Return to sender", "stage": "exception", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Event title: the delivery courier sends the parcel back. The scans after it are its way to the sender."},
     {"wording": "Returned to Origin", "stage": "returned", "language": "en", "confirmedBy": "portal", "note": "Event title: the parcel went back to the shipper's country."},
     {"wording": "Shipment Returned to Origin", "stage": "returned", "language": "en", "confirmedBy": "portal", "note": "Text beside \"Returned to Origin\"."},
     {"wording": "Arrived at sorting hub", "stage": "in_transit", "language": "en", "confirmedBy": "live"},

@@ -86,6 +86,22 @@ describe('Starlinks Global HTTP adapter', () => {
     expect(JSON.stringify(rest)).not.toMatch(/Sampleville|Example Shop|Example Regional/);
   });
 
+  it('reads the scans after the turn as the way back to the sender', () => {
+    const scan = (date: string, title: string, description: string) => ({ date, title, description });
+    const result = (...newer: ReturnType<typeof scan>[]) => parseStarlinksGlobal(edited((parcel) => {
+      parcel.events = [...newer, scan('2026-03-13 08:37:25', 'Return to sender', 'Return to sender'), ...parcel.events.slice(1)]
+        .map((event) => ({ ...parcel.events[0], ...event }));
+    }), PARCEL);
+    const under = result(
+      scan('2026-03-16 20:53:58', 'Return to sender', 'Returned to carrier facility at SAMPLEVILLE, US'),
+      scan('2026-03-14 13:57:42', 'In transit', 'In Transit, with delivery partner'),
+    );
+    expect(under).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
+    expect(under.events?.slice(0, 3).map((event) => [event.stage, event.provider_leg])).toEqual([['exception', 'return'], ['exception', 'return'], ['exception', undefined]]);
+    expect(result(scan('2026-03-18 09:00:00', 'Delivered', 'Delivered at US'))).toMatchObject({ current_stage: 'returned' });
+    expect(result(scan('2026-03-18 09:00:00', 'Return to sender', 'Returned to sender'))).toMatchObject({ current_stage: 'returned' });
+  });
+
   it('reads a parcel on its way, and one no courier has yet', () => {
     expect(parseStarlinksGlobal(onDelivery(), PARCEL)).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery',
       last_status_text: 'Out for Delivery', last_update_local: '2026-03-12T07:05:03', delivery_carrier: 'gofo' });

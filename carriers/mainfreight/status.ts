@@ -13,6 +13,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['picked up', 'accepted'],
   ['in transit', 'in_transit'],
   ['at delivery depot', 'in_transit'],
+  // Up to a day before the delivery vehicle is loaded.
+  ['delivery allocated to driver', 'in_transit'],
   ['on delivery vehicle', 'out_for_delivery'],
   ['delivered', 'delivered'],
   // The older tracker's delivery.

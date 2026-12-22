@@ -39,6 +39,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Delivery awaiting collection', 'ready_for_pickup'],
   ['Item Available at Pick-up Point', 'ready_for_pickup'],
   ['Delivered', 'delivered'],
+  // The delivery courier sends the parcel back; the text beside it says how far it is.
+  ['Return to sender', 'exception'],
   ['Returned to Origin', 'returned'],
   ['Shipment Returned to Origin', 'returned'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
@@ -71,9 +73,15 @@ export function starlinksGlobalMappedStage(wording: string): Stage | undefined {
   return WORDINGS.get(normalizeStatusWording(wording)) ?? WORDINGS.get(normalizeStatusWording(PLACED_WORDING.exec(wording)?.[1] ?? wording));
 }
 
+/** Whether an event's title sends the parcel back: the scans after it are its way to the sender. */
+export const startsReturn = (title: string): boolean => normalizeStatusWording(title) === 'return to sender';
+
 /** An event's stage: its title's, else its text's, else the shared wording rules', else nothing. */
 export function starlinksGlobalStage(title: string, description: string): ClassifiedWording | null {
   const mapped = starlinksGlobalMappedStage(title) ?? starlinksGlobalMappedStage(description);
+  if (mapped && startsReturn(title)) {
+    return classifyWording(description, 'in_transit').stage === 'returned' ? { stage: 'returned', source: 'wording:language' } : { stage: mapped, source: 'carrier_map' };
+  }
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   const worded = classifyWording(description, 'in_transit');
   return worded.source === 'none' ? null : worded;

@@ -60,6 +60,28 @@
         ]
       },
       "note": "The Wayback Machine archived the Dutch tracking service's reply, a parcel brought back to the depot after a day out for delivery. The service has since dropped it and answers not_found."
+    },
+    {
+      "number": "AMZNL000010412865",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261207094414/https://dragonflyshipping.nl/en/track-your-package/?tracking-id=AMZNL000010412865",
+        "date": "2026-12-07",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dragonfly-nl"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Dragonfly Netherlands's own tracker shows the parcel as delivered."
     }
   ]
 }

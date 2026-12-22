@@ -5,7 +5,8 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { starlinksGlobalPlace, starlinksGlobalStage } from './status.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
+import { startsReturn, starlinksGlobalPlace, starlinksGlobalStage } from './status.js';
 
 export const PROVIDER = 'Starlinks Global';
 export const CARRIER = 'starlinks-global';
@@ -139,11 +140,14 @@ export function parseStarlinksGlobal(html: string, raw: string): CarrierResult {
       ...(location ? { location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     };
-    return { local, index, event };
+    return { local, index, turn: startsReturn(title), event };
   });
   // Newest first; of equal clocks, the event higher on the page is the newer.
   statuses.sort((left, right) => right.local.localeCompare(left.local) || left.index - right.index);
-  const events = statuses.map(({ event }) => event);
+  // The scans above the first "Return to sender" are the parcel's way back.
+  const turned = statuses.map(({ turn }) => turn).lastIndexOf(true);
+  const events = statuses.map(({ event }, index) => (index >= turned ? event
+    : { ...event, provider_leg: 'return', ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}) }));
 
   const newest = events[0]!;
   const latest = events.find((event) => event.stage);
