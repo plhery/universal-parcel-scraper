@@ -15,6 +15,16 @@ const NUMBER = 'EE000000005KR';
 const DOMESTIC = '6000000000000';
 const fixture = (name = 'delivered') => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 
+/** The fixture's history with the country its posting states, and the office a second scan names. */
+const posted = (country: string, office = '') => {
+  const $ = load(fixture());
+  const rows = $('table').last().find('tbody tr');
+  rows.eq(0).find('td').eq(3).html(`<p>Posting office zip code : 00000</p><p>Transit or Destination country : ${country} </p>`);
+  if (office) { rows.eq(1).find('td').eq(1).text('Arrival at inward office of exchange'); rows.eq(1).find('td').eq(2).text(office); }
+  const { destination_country, destination_country_name } = parse($.html(), NUMBER);
+  return { destination_country, destination_country_name };
+};
+
 describe('Korea Post international history', () => {
   it('binds the requested table, reverses portal order and retains the destination post’s wall clocks', () => {
     const result = normalizeCarrierResult(parse(fixture(), NUMBER));
@@ -151,14 +161,6 @@ describe('Korea Post international history', () => {
   });
 
   it('names the country the posting states until an inward office of exchange names it', () => {
-    const posted = (country: string, office = '') => {
-      const $ = load(fixture());
-      const rows = $('table').last().find('tbody tr');
-      rows.eq(0).find('td').eq(3).html(`<p>Posting office zip code : 00000</p><p>Transit or Destination country : ${country} </p>`);
-      if (office) { rows.eq(1).find('td').eq(1).text('Arrival at inward office of exchange'); rows.eq(1).find('td').eq(2).text(office); }
-      const { destination_country, destination_country_name } = parse($.html(), NUMBER);
-      return { destination_country, destination_country_name };
-    };
     expect(posted('JAPAN')).toEqual({ destination_country: 'JP' });
     expect(posted('U.S.A')).toEqual({ destination_country: 'US' });
     expect(posted('CHINA(PEOPLES REP)')).toEqual({ destination_country: 'CN' });
@@ -189,7 +191,8 @@ describe('Korea Post international history', () => {
     const result = parse(fixture(), NUMBER);
     const domestic = parse(fixture('domestic'), DOMESTIC);
     const checks: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some((event) => event.location)),
-      delivered_at: domestic.delivered_at === '2026-09-30T01:08:00Z' };
+      delivered_at: domestic.delivered_at === '2026-09-30T01:08:00Z',
+      destination_country: posted('JAPAN').destination_country === 'JP' };
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     for (const capability of metadata.capabilities) expect(checks[capability], capability).toBe(true);
   });

@@ -29,7 +29,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "destination_country"
   ],
   "portal": {
     "canaryUrl": "https://postserv.post.gov.tw/pstmail/main_mail.html",
@@ -37,13 +38,15 @@
       "status",
       "history",
       "location",
-      "remarks"
+      "remarks",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
       "location",
-      "provider_code"
+      "provider_code",
+      "destination_country"
     ],
     "discarded": [
       "remarks"

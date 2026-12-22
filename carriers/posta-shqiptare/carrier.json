@@ -31,7 +31,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country"
   ],
   "portal": {
     "url": "https://eposta.postashqiptare.al/tracking/{trackingNumber}",
@@ -41,12 +42,14 @@
     "shows": [
       "status",
       "history",
-      "location"
+      "location",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "destination_country"
     ],
     "discarded": [],
     "unavailable": [

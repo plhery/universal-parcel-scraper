@@ -27,7 +27,8 @@
     "history",
     "location",
     "delivered_at",
-    "provider_code"
+    "provider_code",
+    "destination_country"
   ],
   "portal": {
     "url": "https://track.thailandpost.co.th/?trackNumber={trackingNumber}",
@@ -41,7 +42,8 @@
       "recipient_name",
       "signature",
       "driver_name",
-      "contact_details"
+      "contact_details",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -50,7 +52,8 @@
       "provider_code",
       "recipient_name",
       "driver_name",
-      "contact_details"
+      "contact_details",
+      "destination_country"
     ],
     "discarded": [
       "signature"

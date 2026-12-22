@@ -43,7 +43,9 @@
     "provider_code",
     "delivered_at",
     "canonical_tracking_number",
-    "pickup_deadline"
+    "pickup_deadline",
+    "destination_country",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://my.cdek.ru/lkfl/order/{trackingNumber}",
@@ -63,7 +65,8 @@
       "office_opening_hours",
       "coordinates",
       "pickup_deadline",
-      "payment_details"
+      "payment_details",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -75,7 +78,8 @@
       "recipient_address",
       "pickup_deadline",
       "pickup_point",
-      "pickup_point_address"
+      "pickup_point_address",
+      "destination_country"
     ],
     "discarded": [
       "destination",

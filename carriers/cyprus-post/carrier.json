@@ -32,7 +32,8 @@
     "history",
     "location",
     "pickup_point",
-    "delivered_at"
+    "delivered_at",
+    "destination_country"
   ],
   "portal": {
     "searchUrl": "https://www.cypruspost.post/en/track-n-trace-results",
@@ -47,7 +48,8 @@
       "next_office",
       "item_category",
       "event_details",
-      "signatory"
+      "signatory",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -56,7 +58,8 @@
       "pickup_point",
       "delivered_at",
       "signatory",
-      "postcodes"
+      "postcodes",
+      "destination_country"
     ],
     "discarded": [
       "office_addresses",

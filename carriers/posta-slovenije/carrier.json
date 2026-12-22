@@ -34,7 +34,8 @@
     "location",
     "provider_code",
     "delivered_at",
-    "pickup_point"
+    "pickup_point",
+    "destination_country"
   ],
   "portal": {
     "url": "https://moja.posta.si/tracking?trackingNumber={trackingNumber}",
@@ -46,7 +47,8 @@
       "history",
       "location",
       "postcodes",
-      "signatory"
+      "signatory",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -57,7 +59,8 @@
       "pickup_point",
       "signatory",
       "pickup_point_address",
-      "postcodes"
+      "postcodes",
+      "destination_country"
     ],
     "discarded": [
       "pickup_code"

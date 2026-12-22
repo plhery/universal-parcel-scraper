@@ -33,7 +33,9 @@
   "capabilities": [
     "history",
     "location",
-    "delivered_at"
+    "delivered_at",
+    "destination_country",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://www.bgpost.bg/postal-services/track-package?itemid={trackingNumber}",
@@ -45,7 +47,9 @@
       "history",
       "location",
       "postcodes",
-      "event_details"
+      "event_details",
+      "destination_country",
+      "pickup_point"
     ],
     "scraped": [
       "status",
@@ -53,7 +57,9 @@
       "location",
       "event_details",
       "delivered_at",
-      "postcodes"
+      "postcodes",
+      "destination_country",
+      "pickup_point"
     ],
     "discarded": [],
     "unavailable": [
@@ -61,7 +67,6 @@
       "weight",
       "service_name",
       "origin_country",
-      "destination_country",
       "offset_timestamps",
       "recipient_name",
       "sender_name",

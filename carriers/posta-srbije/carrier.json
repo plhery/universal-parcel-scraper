@@ -35,7 +35,9 @@
     "location",
     "provider_code",
     "weight",
-    "delivered_at"
+    "delivered_at",
+    "destination_country",
+    "pickup_point"
   ],
   "portal": {
     "searchUrl": "https://www.posta.rs/cir/alati/pracenje-posiljke.aspx",
@@ -48,7 +50,9 @@
       "weight",
       "signatory",
       "postcodes",
-      "payment_details"
+      "payment_details",
+      "destination_country",
+      "pickup_point"
     ],
     "scraped": [
       "status",
@@ -58,7 +62,9 @@
       "weight",
       "delivered_at",
       "signatory",
-      "postcodes"
+      "postcodes",
+      "destination_country",
+      "pickup_point"
     ],
     "discarded": [
       "payment_details"
@@ -66,8 +72,7 @@
     "unavailable": [
       "eta",
       "offset_timestamps",
-      "service_name",
-      "pickup_point"
+      "service_name"
     ]
   },
   "links": [

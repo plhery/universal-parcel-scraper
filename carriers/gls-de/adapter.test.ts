@@ -55,6 +55,7 @@ describe('GLS Germany', () => {
   it('covers every capability declared in carrier.json', async () => {
     expect(capabilities).toEqual([
       'history', 'location', 'eta', 'pickup_point', 'weight', 'service_name', 'delivered_at', 'provider_code',
+      'destination_country',
     ]);
     vi.spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(new Response(JSON.stringify({ tuStatus: [parcel()] })))
@@ -64,7 +65,7 @@ describe('GLS Germany', () => {
     expect(result.events?.some((event) => event.location)).toBe(true);
     expect(result.delivered_at).toBe('2026-09-08T09:00:00+02:00');
     // The remaining declared capabilities (eta, pickup_point, weight,
-    // provider_code) come from the shared parser and are covered by the
+    // provider_code, destination_country) come from the shared parser and are covered by the
     // fixture-driven capability test in ../gls-ch/adapter.test.ts.
   });
 

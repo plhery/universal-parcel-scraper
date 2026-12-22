@@ -35,7 +35,8 @@
     "provider_code",
     "pickup_point",
     "pickup_deadline",
-    "weight"
+    "weight",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.postaonline.cz/trackandtrace/-/zasilka/{trackingNumber}",
@@ -53,7 +54,8 @@
       "service_name",
       "payment_details",
       "parcel_count",
-      "progress_rail"
+      "progress_rail",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -63,7 +65,8 @@
       "pickup_point",
       "pickup_deadline",
       "weight",
-      "postcodes"
+      "postcodes",
+      "destination_country"
     ],
     "discarded": [
       "payment_details",

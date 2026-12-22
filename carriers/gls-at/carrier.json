@@ -52,7 +52,8 @@
     "pickup_point",
     "weight",
     "service_name",
-    "delivered_at"
+    "delivered_at",
+    "destination_country"
   ],
   "portal": {
     "url": "https://gls-group.com/AT/de/paket-verfolgen/?match={trackingNumber}",
@@ -71,7 +72,8 @@
       "recipient_address",
       "recipient_contact",
       "signature",
-      "customer_reference"
+      "customer_reference",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -84,7 +86,8 @@
       "delivered_at",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "destination_country"
     ],
     "discarded": [
       "recipient_contact",

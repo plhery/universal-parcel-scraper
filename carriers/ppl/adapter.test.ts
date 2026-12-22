@@ -67,7 +67,8 @@ describe('PPL tracking through its tracking page’s service', () => {
     Object.assign(ahead, { showDeliveryDate: true, expectedDeliveryDate: '2026-01-07T00:00:00+01:00' });
     const evidence: Record<string, boolean> = { history: Boolean(result.events?.length), provider_code: Boolean(result.events?.[0]?.provider_code),
       weight: result.weight_kg === 1.25, delivered_at: Boolean(result.delivered_at), pickup_point: Boolean(result.pickup_point),
-      eta: parsePpl(ahead, NUMBER).expected_delivery === '2026-01-07' };
+      eta: parsePpl(ahead, NUMBER).expected_delivery === '2026-01-07',
+      destination_country: result.destination_country === 'CZ' };
     for (const capability of declared.capabilities) expect(evidence[capability], capability).toBe(true);
   });
 

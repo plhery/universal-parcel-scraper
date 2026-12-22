@@ -34,7 +34,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "destination_country"
   ],
   "portal": {
     "url": "https://gls-group.com/HU/hu/csomagkovetes/?match={trackingNumber}",
@@ -46,12 +47,14 @@
       "history",
       "location",
       "eta",
-      "pickup_point"
+      "pickup_point",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "destination_country"
     ],
     "discarded": [],
     "unavailable": []

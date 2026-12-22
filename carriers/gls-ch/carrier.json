@@ -52,7 +52,8 @@
     "weight",
     "service_name",
     "delivered_at",
-    "provider_code"
+    "provider_code",
+    "destination_country"
   ],
   "portal": {
     "url": "https://gls-group.eu/GROUP/en/parcel-tracking?match={trackingNumber}",
@@ -70,7 +71,8 @@
       "recipient_address",
       "recipient_contact",
       "signature",
-      "customer_reference"
+      "customer_reference",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -84,7 +86,8 @@
       "provider_code",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "destination_country"
     ],
     "discarded": [
       "recipient_contact",

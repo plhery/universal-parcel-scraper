@@ -35,7 +35,8 @@
     "location",
     "eta",
     "weight",
-    "destination_country"
+    "destination_country",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://www.smsaexpress.com/sa/trackingdetails?tracknumbers={trackingNumber}",
@@ -55,7 +56,8 @@
       "progress_rail",
       "signatory",
       "sender_name",
-      "recipient_name"
+      "recipient_name",
+      "pickup_point"
     ],
     "scraped": [
       "status",
@@ -67,7 +69,8 @@
       "provider_code",
       "offset_timestamps",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "pickup_point"
     ],
     "discarded": [
       "origin",

@@ -34,7 +34,8 @@
     "history",
     "location",
     "weight",
-    "pickup_point"
+    "pickup_point",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.ptt.gov.tr/",
@@ -47,7 +48,8 @@
       "location",
       "weight",
       "sender_name",
-      "recipient_name"
+      "recipient_name",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -56,7 +58,8 @@
       "weight",
       "pickup_point",
       "recipient_name",
-      "signatory"
+      "signatory",
+      "destination_country"
     ],
     "discarded": [
       "sender_name",

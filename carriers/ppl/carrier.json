@@ -32,7 +32,8 @@
     "eta",
     "weight",
     "delivered_at",
-    "pickup_point"
+    "pickup_point",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.ppl.cz/?form=track-and-trace&shipmentId={trackingNumber}",
@@ -52,7 +53,8 @@
       "delivery_partner",
       "delivery_partner_reference",
       "payment_details",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -62,7 +64,8 @@
       "weight",
       "delivered_at",
       "pickup_point",
-      "pickup_point_address"
+      "pickup_point_address",
+      "destination_country"
     ],
     "discarded": [
       "eta_window",

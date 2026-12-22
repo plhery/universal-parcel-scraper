@@ -36,7 +36,8 @@
     "history",
     "location",
     "weight",
-    "pickup_point"
+    "pickup_point",
+    "destination_country"
   ],
   "portal": {
     "url": "https://posiljka.posta.hr/hr/tracking/trackingdata?barcode={trackingNumber}",
@@ -49,7 +50,8 @@
       "location",
       "weight",
       "postcodes",
-      "delivery_unit_logo"
+      "delivery_unit_logo",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -57,7 +59,8 @@
       "location",
       "weight",
       "pickup_point",
-      "postcodes"
+      "postcodes",
+      "destination_country"
     ],
     "discarded": [
       "delivery_unit_logo"

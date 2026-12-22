@@ -199,6 +199,7 @@ describe('GLS Switzerland response normalization', () => {
   it('covers every capability declared in carrier.json', () => {
     expect(capabilities).toEqual([
       'history', 'location', 'eta', 'pickup_point', 'weight', 'service_name', 'delivered_at', 'provider_code',
+      'destination_country',
     ]);
     const delivered = parseGLSSwitzerlandTrackingResponse(detailedFixture(), OFFICIAL_TEST_PARCEL_NUMBER);
     expect(delivered.events?.length).toBeGreaterThan(0);
@@ -218,6 +219,8 @@ describe('GLS Switzerland response normalization', () => {
     // At the shop, the arrival field holds the day the parcel came there; on its way, the day it is expected.
     expect(parseGLSSwitzerlandTrackingResponse(movingFixture('20-Jun-2026'), OFFICIAL_TEST_PARCEL_NUMBER))
       .toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-06-20' });
+    const owned = { ...movingFixture('20-Jun-2026'), owners: [{ type: 'DELIVERY', code: 'CHNU' }] };
+    expect(parseGLSSwitzerlandTrackingResponse(owned, OFFICIAL_TEST_PARCEL_NUMBER).destination_country).toBe('CH');
     expect(waiting).toMatchObject({ receiver_name: 'Jane Example', receiver_address: 'Example Street 1' });
     expect(waiting.signed_by).toBeUndefined();
     expect(JSON.stringify(waiting)).not.toMatch(/2760000000|07:00/);
