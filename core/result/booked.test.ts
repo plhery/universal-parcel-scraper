@@ -8,12 +8,15 @@ const BOOKING = scan('2030-01-03T18:40:00+01:00', 'Scheduled to <2030-01-05> .')
 const MISSED = scan('2030-01-03T14:10:00+01:00', 'User not at home', 'failed_attempt');
 
 describe('a delivery day a courier books in its words', () => {
-  it('is read from iMile\'s, SpeedX\'s and a sea line\'s sentences, and from no flight or other plan', () => {
+  it('is read from iMile\'s, SpeedX\'s, JD\'s, DPD\'s, DHL\'s, FedEx\'s and a sea line\'s sentences, and from no flight or other plan', () => {
     for (const wording of ['Shipment is scheduled to [2030-01-05].', 'Scheduled to <2030-01-05> .', 'Scheduled to 2030-01-05 .', 'SAMPLE CENTRE: Shipment is scheduled to [2030-01-05].',
       'NDR re-delivery audit confirmed,appointment date [2030-01-05]', 'Ndr re-delivery audit confirmed,appointment date [2030-01-05],',
       'Attempted Delivery: No access. The package is undeliverable and schedule to redelivery. Redelivery is Scheduled on January 5, 2030',
-      '预计派送时间为：2030-01-05，具体以实际派送时间为准。']) expect(bookedDeliveryDay(wording), wording).toBe('2030-01-05');
+      '预计派送时间为：2030-01-05，具体以实际派送时间为准。', '已与收件人约定新的派送时间（2030-01-05 20:00），待再次派送，快递员电话：10000000000',
+      'Your parcel is estimated to be delivered on: Saturday, 05.01.2030', 'The preferred day delivery on 05.01.2030 was ordered by Recipient..',
+      'Delivery option requested, Appointment Date Jan 5, 2030 and Time 04:00 PM Set']) expect(bookedDeliveryDay(wording), wording).toBe('2030-01-05');
     for (const wording of ['Scheduled to depart on the next planned movement', 'Scheduled flight on January 5st', 'Shipment is scheduled to [2030-02-31].', 'Redelivery is Scheduled on Someday 5, 2030',
+      'First Offered Appointment Date: 01/05/2030', '寄件人已修改寄件信息，预计取件时间是：2030-01-05 09:00:00', 'Your parcel is estimated to be delivered on: Saturday, 31.02.2030',
       'Origin port warehouse receive，Flight Schedule ETD【HKG】2030-01-05 04:05:13']) expect(bookedDeliveryDay(wording), wording).toBeNull();
   });
 

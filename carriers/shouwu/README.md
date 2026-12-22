@@ -154,8 +154,9 @@ numbers `shouwu-1` offers.
 
 ## Limitations
 
-- No estimate, weight, service or last-mile number: the page shows none. It names the last mile only
-  in the notices Colis Privé's line relays.
+- No weight, service or last-mile number: the page shows none. It names the last mile only
+  in the notices Colis Privé's line relays. It gives no estimate either; the expected delivery is
+  only a day that a relayed scan books, such as the one a recipient asked DHL for.
 - No delivery instant: scans give wall clocks in no stated zone.
 
 ## Links

@@ -1663,6 +1663,8 @@ describe('classifyWording', () => {
       ['已签收；返还寄件人', 'returned'], ['已簽收。退回賣家', 'returned'], ['退回原寄局', 'returned'],
       // Stopped at the sender's request, on its way back and not there yet.
       ['您的快件已拦截成功，正在退回寄件人', 'exception'],
+      // A new round agreed with the recipient, before it goes out.
+      ['已与收件人约定新的派送时间（2030-01-05 20:00），待再次派送，快递员电话：***********', 'in_transit'],
       // A return only offered after the sign-off leaves the delivery.
       ['已签收，如需退回请联系商家', 'delivered'],
       // A Traditional Chinese pickup notice after the delivery to the point.

@@ -74,7 +74,8 @@ picked") and the hand-over to the local carrier are in transit. The departure fr
 ends with the last-mile partner's number ("Tracking no …"), which becomes the delivery tracking
 number and leaves the wording; a row stored with it keeps its row. The number names no partner,
 and JD already relays the partner's steps, so it hands nothing off.
-The newest scan decides the status. The out-for-delivery wording names the courier with their phone, and the
+The newest scan decides the status. A new round JD agrees with the recipient ("已与收件人约定新的派送时间")
+gives its day as the expected delivery until a later scan ends it. The out-for-delivery wording names the courier with their phone, and the
 waybill's `receiverName` is `receiver_name`; the signature's picture (`podUrl`) is not read.
 
 A scan's location is its city and its country in English. JD names the country in Chinese in

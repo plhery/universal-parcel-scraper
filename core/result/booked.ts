@@ -8,19 +8,27 @@ import { clocks } from './registration.js';
 
 // iMile's day for the next round, "Shipment is scheduled to [2026-05-20].", also relayed as "Scheduled to <2026-05-20> ."
 // or bare, and its new day after a missed delivery, "NDR re-delivery audit confirmed,appointment date [2026-05-20]"; JS
-// Express's sea line's day for the delivery, "预计派送时间为：2026-05-20，具体以实际派送时间为准。".
-const BOOKED = /^(?:[^:]{1,120}: )?(?:shipment is )?scheduled to ?[[<]?(\d{4})-(\d{2})-(\d{2})[\]>]? ?\.?$|\bre-?delivery audit confirmed ?, ?appointment date \[(\d{4})-(\d{2})-(\d{2})\],?$|^预计派送时间为 ?[：:] ?(\d{4})-(\d{2})-(\d{2})(?!\d)/iu;
-// SpeedX's, at the end of the attempt it follows: "… Redelivery is Scheduled on May 20, 2026".
-const REDELIVERY = /\bredelivery is scheduled on ([a-z]{3})[a-z]* (\d{1,2}), (\d{4})\.?$/i;
+// Express's sea line's day for the delivery, "预计派送时间为：2026-05-20，具体以实际派送时间为准。"; JD's new round agreed with the
+// recipient, "已与收件人约定新的派送时间（2026-05-20 20:00），待再次派送".
+const BOOKED = /^(?:[^:]{1,120}: )?(?:shipment is )?scheduled to ?[[<]?(\d{4})-(\d{2})-(\d{2})[\]>]? ?\.?$|\bre-?delivery audit confirmed ?, ?appointment date \[(\d{4})-(\d{2})-(\d{2})\],?$|^预计派送时间为 ?[：:] ?(\d{4})-(\d{2})-(\d{2})(?!\d)|^已与收件人约定(?:新|好|了)?的派送时间 ?[（(](\d{4})-(\d{2})-(\d{2})(?!\d)/iu;
+// Day first: DPD's estimate, "Your parcel is estimated to be delivered on: Wednesday, 20.05.2026", and the day a recipient
+// asked DHL for, "The preferred day delivery on 20.05.2026 was ordered by Recipient..".
+const DAY_FIRST = /^your parcel is estimated to be delivered on: ?(?:[a-z]+, ?)?(\d{2})\.(\d{2})\.(\d{4})\.?$|\bpreferred day delivery on (\d{2})\.(\d{2})\.(\d{4}) was ordered by\b/i;
+// SpeedX's, at the end of the attempt it follows: "… Redelivery is Scheduled on May 20, 2026"; FedEx's, "Delivery option
+// requested, Appointment Date May 20, 2026 and Time 04:00 PM Set".
+const NAMED_MONTH = /\bredelivery is scheduled on ([a-z]{3})[a-z]* (\d{1,2}), (\d{4})\.?$|\bappointment date ([a-z]{3})[a-z]* (\d{1,2}), (\d{4}) and time \d{1,2}:\d{2} ?[ap]m set$/i;
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
 /** The delivery day a scan's words book, or null. */
 export function bookedDeliveryDay(description: string): string | null {
   const words = description.trim().replace(/\s+/g, ' ');
-  const [year, month, day] = (BOOKED.exec(words) ?? []).slice(1).filter(Boolean);
+  const found = (pattern: RegExp) => (pattern.exec(words) ?? []).slice(1).filter(Boolean);
+  const [year, month, day] = found(BOOKED);
   if (year) return calendarDay(Number(year), Number(month), Number(day));
-  const named = REDELIVERY.exec(words);
-  return named ? calendarDay(Number(named[3]), MONTHS.indexOf(named[1]!.toLowerCase()) + 1, Number(named[2])) : null;
+  const [date, inMonth, ofYear] = found(DAY_FIRST);
+  if (date) return calendarDay(Number(ofYear), Number(inMonth), Number(date));
+  const [name, on, inYear] = found(NAMED_MONTH);
+  return name ? calendarDay(Number(inYear), MONTHS.indexOf(name.toLowerCase()) + 1, Number(on)) : null;
 }
 
 /** Scans after which a booked day no longer stands: a failed attempt, a problem, the pickup point, the end. */

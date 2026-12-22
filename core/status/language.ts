@@ -470,6 +470,9 @@ const ZH_FINAL: ReadonlyArray<readonly [RegExp, Stage]> = [
   [new RegExp(String.raw`${ZH_LEAD}(?:(?:派送|投[递遞]|配送)失[败敗] ?[:：，,]? ?)?由自提[点點]退件${ZH_END}`), 'returned'],
   // Stopped on its way at the sender's request and going back, as ParcelsApp relays JD's "您的快件已拦截成功，正在退回寄件人".
   [new RegExp(String.raw`${ZH_LEAD}已?[拦攔]截成功[，,] ?正在退回${ZH_RETURN_TARGET}${ZH_END}`), 'exception'],
+  // JD's new round agreed with the recipient after a missed one or before the first ("已与收件人约定新的派送时间（…），待再次派送"),
+  // as JD's own map reads it: the parcel is no longer out.
+  [/^已与收件人约定(?:新|好|了)?的派送时间(?: ?[（(]|[，,。]|$)/, 'in_transit'],
   // Not delivered after a try: "未妥投", "投递失败", China Post's "已试投/投递失败" and "快件派送未成功，待再次派送", and the
   // round that found no full address ("收件人详细地址待确认，待…与收件人再次联系"), which its English calls "Addressee not
   // available - Will attempt delivery on next working day".
