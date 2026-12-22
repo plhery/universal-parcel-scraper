@@ -40,6 +40,25 @@ function utcCopy(event: CarrierEvent, events: readonly CarrierEvent[], places: R
     && Math.abs(Date.parse(other.time!) - read) <= 120_000);
 }
 
+// The form of state after a country's name, "Moldova (Republic of)"; other words there can name another country, as
+// "Congo (Democratic Republic of the)".
+const STATE_FORM = /\s*\((?:(?:(?:Islamic|Bolivarian|United) )?Republic of|Kingdom of the|Plurinational State of|Federated States of)\)\s*$/i;
+
+// Where an item's expected delivery is over: it was handed over, waits at the office or goes back.
+const PAST_ESTIMATE: ReadonlySet<string> = new Set(['delivered', 'ready_for_pickup', 'returned']);
+
+/**
+ * The day Russian Post expects to deliver, while the reply says the date can be shown. It counts days from the
+ * acceptance and keeps the acceptance's time of day, so only its day says something.
+ */
+function estimatedDay(item: Record<string, unknown>, stage: string | undefined, newest: string): string | null {
+  if (item.isReturned === true) return null;
+  const trip = isRecord(item.shipmentTripInfo) ? item.shipmentTripInfo : {};
+  if (trip.expectedDeliveryDateAvailable !== true || PAST_ESTIMATE.has(stage ?? '') || !explicitOffsetTime(trip.expectedDeliveryDate)) return null;
+  const day = String(trip.expectedDeliveryDate).slice(0, 10);
+  return day >= newest.slice(0, 10) ? day : null;
+}
+
 /** The anonymous detailed read returns one whole trackingItem and its real scan history. */
 export function parseRussianPost(payload: unknown, raw: string): CarrierResult {
   const number = russianPostNumber(raw);
@@ -95,16 +114,20 @@ export function parseRussianPost(payload: unknown, raw: string): CarrierResult {
   const newest = kept[0]!;
   // The stage comes from the newest scan that is a movement: one that keeps the stage before it decides nothing.
   // A delivery stays the stage while only sorting or transport follows it: the item was handed over, and a later
-  // sorting scan is a stray one.
+  // sorting scan is a stray one. A post abroad can log an attempted delivery in the minute of the delivery itself.
   const delivery = kept.findIndex((event) => event.stage === 'delivered');
-  const strayAfter = delivery > 0 && kept.slice(0, delivery).every((event) => !event.stage || event.stage === 'in_transit');
+  const strayAfter = delivery > 0 && kept.slice(0, delivery).every((event) => !event.stage || event.stage === 'in_transit'
+    || (event.stage === 'failed_attempt' && Date.parse(event.time!) === Date.parse(kept[delivery]!.time!)));
   const decider = strayAfter ? kept[delivery]! : kept.find((event) => event.stage && event.stage_source !== 'none') ?? newest;
   const recipient = clean(item.recipient, 160);
-  const destination = typeof item.destinationCountryName === 'string' ? countryCode(item.destinationCountryName) : null;
+  const destination = typeof item.destinationCountryName === 'string'
+    ? countryCode(item.destinationCountryName) ?? countryCode(item.destinationCountryName.replace(STATE_FORM, '')) : null;
+  const weight = typeof item.weight === 'number' && Number.isFinite(item.weight) && item.weight > 0 ? item.weight / 1000 : null;
   return { status: decider.stage ? languageStageStatus(decider.stage as Stage) : 'unknown',
     ...(decider.stage ? { current_stage: decider.stage, current_stage_source: decider.stage_source } : {}),
-    last_status_text: (strayAfter ? decider : newest).description!, last_update: newest.time, expected_delivery: null, events: kept.slice(0, 100),
+    last_status_text: (strayAfter ? decider : newest).description!, last_update: newest.time, expected_delivery: returnLeg ? null : estimatedDay(item, decider.stage, newest.time!), events: kept.slice(0, 100),
     ...(kept.length > 100 || (Array.isArray(item.hiddenHistoryList) && item.hiddenHistoryList.length > 0) ? { history_truncated: true } : {}),
+    ...(weight === null ? {} : { weight_kg: weight }),
     ...(destination ? { destination_country: destination } : {}),
     // The last day itself; `endStorageDate` beside it is the midnight that ends it.
     ...collectByDay(decider.stage, item.lastDayInOps),

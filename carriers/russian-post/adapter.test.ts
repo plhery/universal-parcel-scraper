@@ -236,6 +236,40 @@ describe('Russian Post anonymous tracking', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
+  it('reads the weight, the destination country and the day it expects to deliver while the reply lets it show', () => {
+    const body = (trip: object, rows = [row(8, 4, 'Departed from local distribution center', '2026-12-22T07:19:36.001+03:00')], name = 'Russia') => {
+      const payload = fixture();
+      Object.assign(payload[0]!.trackingItem, { globalStatus: 'IN_PROGRESS', weight: 1992, destinationCountryName: name, trackingHistoryItemList: rows, shipmentTripInfo: trip });
+      return parseRussianPost(payload, NUMBER);
+    };
+    // The date is the acceptance's moment and a count of days, so only its day is kept.
+    const trip = { expectedDeliveryDays: 13, startDeliveryDate: '2026-12-16T14:56:46.000+03:00', expectedDeliveryDate: '2026-12-29T14:56:46.000+03:00', expectedDeliveryDateAvailable: true };
+    expect(body(trip)).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-12-29', weight_kg: 1.992, destination_country: 'RU' });
+    expect(body({ ...trip, expectedDeliveryDateAvailable: false }).expected_delivery).toBeNull();
+    expect(body({ ...trip, expectedDeliveryDate: '2026-12-20T14:56:46.000+03:00' }).expected_delivery).toBeNull();
+    expect(body({ ...trip, expectedDeliveryDate: null }).expected_delivery).toBeNull();
+    expect(body(trip, [row()]).expected_delivery).toBeNull();
+    // The postal union's name of a country.
+    expect(body(trip, undefined, 'Moldova (Republic of)')).toMatchObject({ destination_country: 'MD' });
+    for (const name of ['Congo (Democratic Republic of the)', 'China (Taiwan)', 'China (Hong Kong)']) {
+      expect(['CG', 'CN']).not.toContain(body(trip, undefined, name).destination_country);
+    }
+    // On its way back, the day it was expected is over.
+    expect(body(trip, [row(8, 4, 'Departed from local distribution center', '2026-12-22T07:19:36.001+03:00'),
+      row(3, 1, 'Return to sender', '2026-12-21T07:19:36.001+03:00')]).expected_delivery).toBeNull();
+  });
+
+  it('keeps a delivery abroad beside an attempt logged in the same minute, and not one before a later attempt', () => {
+    // Live shape: China's post logged both at once, and the reply marks the item as handed over.
+    const read = (attempt: string) => {
+      const body = fixture();
+      Object.assign(body[0]!.trackingItem, { trackingHistoryItemList: [row(12, 10, 'Attempted Delivery', attempt), row(2, 0, 'Delivered', '2026-12-08T11:29:00.000+08:00')] });
+      return parseRussianPost(body, NUMBER);
+    };
+    expect(read('2026-12-08T11:29:00.000+08:00')).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered' });
+    expect(read('2026-12-08T12:29:00.000+08:00')).toMatchObject({ current_stage: 'failed_attempt' });
+  });
+
   it('honors cancellation before any request starts', async () => {
     const fetcher = vi.fn<typeof fetch>();
     await expect(new RussianPostTracker({ fetcher }).fetch(NUMBER, { signal: AbortSignal.abort() })).rejects.toThrow();

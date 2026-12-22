@@ -15,7 +15,9 @@ block, and an unavailable API route is a transport failure.
 
 Only real tracking-history operations are read, each placed at its city, office postcode and
 country. The recipient's name is read; planned events, the sender, payment information and
-account fields are not. Scan timestamps retain the
+account fields are not. The item's weight and destination country come with it, and the day Russian
+Post expects to deliver while the reply says the date can be shown (`expectedDeliveryDateAvailable`)
+and the item is on its way. Scan timestamps retain the
 offset the source states. The summary's clock does not replace those scan clocks. An export scan
 can come twice: the second copy is rounded to the minute and writes UTC's wall clock under the
 local offset, so it lands hours before the scans that preceded it. An export copy whose clock,
@@ -36,7 +38,8 @@ client, which names each operation in Russian.
 
 A delivery to the addressee stays the stage, and heads the status, while only sorting or transport
 scans follow it: a sorting office can scan an item days after it was handed over. Any other scan
-after the delivery, such as an arrival at a post office or a return, is the stage again.
+after the delivery, such as an arrival at a post office or a return, is the stage again, except an
+attempted delivery a post abroad logs in the delivery's own minute.
 
 The English feed gives some acceptance attributes, the simplified pre-filled and prepaid ones,
 in Russian. Their entries in `statuses.json` give the English the adapter shows instead, and a row

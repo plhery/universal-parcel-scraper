@@ -33,7 +33,9 @@
     "delivered_at",
     "provider_code",
     "destination_country",
-    "pickup_deadline"
+    "pickup_deadline",
+    "expected_delivery",
+    "weight"
   ],
   "portal": {
     "helpUrl": "https://info.pochta.ru/support/popular-questions/tracking/products-location",
