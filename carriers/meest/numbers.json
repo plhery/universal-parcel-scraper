@@ -664,6 +664,29 @@
         "confidence": "high"
       },
       "note": "A comment on vidhuk.ua's Meest page gives this number. Meest's own tracker shows the parcel leaving its hub in New Jersey."
+    },
+    {
+      "number": "IHB5568927930",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6acca8765068c8a7084c43ed",
+        "date": "2026-10-12",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "hr-parcel",
+          "meest"
+        ]
+      },
+      "note": "A customer review gives this number. Meest's own tracker shows the parcel on its way back to the sender after a failed delivery and a wait at a pickup point."
     }
   ]
 }

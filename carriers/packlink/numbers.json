@@ -188,6 +188,25 @@
         "confidence": "high"
       },
       "note": "A customer review gives this number. Packlink's own tracker shows the parcel under way after a failed delivery."
+    },
+    {
+      "number": "IT2026COM0000539346",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ae8c54a2db9bebf3494ffb7",
+        "date": "2026-11-02",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "packlink",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Packlink's own tracker shows the parcel returned to its sender."
     }
   ]
 }

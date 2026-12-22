@@ -206,6 +206,30 @@
         "confidence": "high"
       },
       "note": "Made-up number that follows the published format."
+    },
+    {
+      "number": "897570071899587",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b257c33be69abc356964b0e",
+        "date": "2026-12-18",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "brt",
+          "yunda",
+          "ozon-logistics"
+        ]
+      },
+      "note": "A customer review gives this number. Planzer's own tracker shows the parcel as delivered after a failed delivery."
     }
   ]
 }

@@ -544,6 +544,25 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. China Post's own tracker answers it with 4 scans to customs."
+    },
+    {
+      "number": "LI004293106CN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/696946071fe6658050da6133",
+        "date": "2026-01-15",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "china-post",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. China Post's own tracker shows the parcel returned to its sender."
     }
   ]
 }

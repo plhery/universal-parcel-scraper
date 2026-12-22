@@ -4,7 +4,8 @@ GFS Express delivers online orders and collects cash on delivery in the Gulf, Sa
 and the United Arab Emirates among them, mostly for Chinese brands. Its tracker runs on the
 gateway of Fordeal's group. It also delivers marketplace orders in South Africa, on the same
 tracker, under GE and thirteen digits. Detection only suggests GFS for those, since a number of
-that shape has also been unknown to GFS and to every provider.
+that shape has also been unknown to GFS and to every provider. `DGFS` and twelve digits is only
+suggested as well.
 
 ## How it works
 

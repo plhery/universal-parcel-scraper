@@ -622,6 +622,44 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Yanwen's own tracker answers it with 11 scans on its way."
+    },
+    {
+      "number": "UK830472694YP",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69b70dc9f9873c4a41d8f0a1",
+        "date": "2026-03-15",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "yanwen",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Yanwen's own tracker shows a failed delivery."
+    },
+    {
+      "number": "VR841381393YP",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/698b2b5c09c0a4be23ebba5c",
+        "date": "2026-02-10",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "yanwen",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Yanwen's own tracker shows the parcel as delivered after a stay at customs."
     }
   ]
 }

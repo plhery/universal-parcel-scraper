@@ -839,6 +839,25 @@
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Canada Post's own tracker answers it and holds only its label."
+    },
+    {
+      "number": "LM223996006CA",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b1bc174bde5b170be866125",
+        "date": "2026-12-11",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "canada-post",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Canada Post's own tracker shows the parcel under way after a stay at customs."
     }
   ]
 }

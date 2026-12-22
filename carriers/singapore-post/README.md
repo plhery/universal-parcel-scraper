@@ -29,8 +29,8 @@ scan's time is the result's `delivered_at`.
 Detection names Singapore Post for the UPU S10 form ending in SG when its check digit passes.
 Parcels from China that Singapore Post delivers can also carry `CNSGS` and ten digits, which its
 tracker answers. No public sample shows that layout, so a low-confidence rule offers Singapore
-Post for it. Its next-day deliveries carry `SPNDD` and eight digits, offered the same way on one
-public sample. The adapter has no recognition step, so recognition does not ask it. The samples
+Post for it. Its next-day deliveries carry `SPNDD` and eight digits, and Speedpost Saver
+parcels `SPQSHK` and nine digits, each offered the same way. The adapter has no recognition step, so recognition does not ask it. The samples
 and their sources are in [`numbers.json`](numbers.json).
 
 Run `npm run test:carriers:live -- carriers/singapore-post`.

@@ -389,6 +389,25 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. SunYou's own tracker answers it and holds only its label."
+    },
+    {
+      "number": "SYNL009802016",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a844c39bb467783dde4aaa9",
+        "date": "2026-08-18",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "sunyou",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. SunYou's own tracker shows the parcel as delivered after a stay at customs."
     }
   ]
 }

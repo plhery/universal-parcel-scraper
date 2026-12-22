@@ -75,6 +75,11 @@
       "id": "singapore-post-3",
       "pattern": "^SPNDD\\d{8}$",
       "confidence": "low"
+    },
+    {
+      "id": "singapore-post-4",
+      "pattern": "^SPQSHK\\d{9}$",
+      "confidence": "low"
     }
   ]
 }

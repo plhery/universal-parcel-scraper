@@ -12,6 +12,25 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of the tracking number SHENGAO's own tracker gives a parcel: SA, ten digits and GJ. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "SA6881705113GJ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b1ea9d9aa4eb049e9a681a5",
+        "date": "2026-12-13",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shengao",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. SHENGAO's own tracker shows the parcel under way."
     }
   ]
 }

@@ -1458,6 +1458,63 @@
         ]
       },
       "note": "Made-up number in the layout of numbers readers added that Cainiao's tracker followed from China through import customs to delivery, while 17TRACK and ParcelsApp had no history for them: ZB, three digits, LGG and ten digits. Its digits are not theirs."
+    },
+    {
+      "number": "AP00100158556036",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b1a877b00cf34952a5372ad",
+        "date": "2026-12-10",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "aliexpress",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. AliExpress / Cainiao's own tracker shows a failed delivery after a stay at customs."
+    },
+    {
+      "number": "AECA00000001015643",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a73ab06025679d83096bec7",
+        "date": "2026-08-05",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "aliexpress",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. AliExpress / Cainiao's own tracker shows a failed delivery after a stay at customs."
+    },
+    {
+      "number": "CNG00100147676306",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6aff818830c2a1621d83e7f4",
+        "date": "2026-11-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "aliexpress",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. AliExpress / Cainiao's own tracker shows the parcel stopped by a problem."
     }
   ]
 }

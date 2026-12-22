@@ -19,6 +19,25 @@
         "confidence": "high"
       },
       "note": "A JustAnswer question a search engine indexed asks where this parcel is and names Linhan. LinHan International's tracker no longer finds it."
+    },
+    {
+      "number": "LHGJ32257509CD",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a60dd0e8ea43d59d021437c",
+        "date": "2026-07-22",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "linhan",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. LinHan International's own tracker shows the parcel as delivered after a stay at customs."
     }
   ]
 }

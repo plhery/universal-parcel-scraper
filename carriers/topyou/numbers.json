@@ -34,6 +34,25 @@
         ]
       },
       "note": "Made-up number in the shape of a parcel the app tracked, which a universal provider filed under TopYou: TYZ, two letters other than TYZR's, ten digits and YQ."
+    },
+    {
+      "number": "TYZRB0017962136YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6affe5590b4b9d834014e115",
+        "date": "2026-11-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "topyou",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. TopYou's own tracker shows the parcel as delivered after a stay at customs."
     }
   ]
 }

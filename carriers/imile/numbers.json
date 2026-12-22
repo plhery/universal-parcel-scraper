@@ -548,6 +548,106 @@
         ]
       },
       "note": "Made-up number in the shape of a sender's reference for parcels to Spain the app tracked: SE, two letters, ten digits and YQ, which iMile's tracker answered with its own thirteen-digit waybill and its scans. Other senders end their references in YQ too, so iMile is only a suggestion. No public page shows a whole number in this shape. Its letters and serial sit beyond the range in use."
+    },
+    {
+      "number": "6041626393572",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a299c3d658e8b2d178c59fd",
+        "date": "2026-06-10",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "imile",
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "korea-post",
+          "aras-kargo",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "A customer review gives this number. iMile's own tracker shows a customer's return, collected at the door and brought back to the shop."
+    },
+    {
+      "number": "49761966963869",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b24cacac0c048d485d0612c",
+        "date": "2026-12-18",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "imile",
+          "dpd",
+          "mondial-relay",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog"
+        ]
+      },
+      "note": "A customer review gives this number. iMile's own tracker shows the parcel as delivered after a stay at customs and a failed delivery."
+    },
+    {
+      "number": "6050426160590",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69fe07522893363a5cc5f8e0",
+        "date": "2026-05-08",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "imile",
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "korea-post",
+          "aras-kargo",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "A customer review gives this number. iMile's own tracker shows the parcel as delivered after a stay at customs."
     }
   ]
 }

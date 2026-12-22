@@ -51,6 +51,28 @@
         ]
       },
       "note": "Made-up number in the shape of a GFS Express parcel bound for South Africa: GE and thirteen digits. GFS's own tracker holds such a parcel with its scans; another number of the shape was unknown to it and to every provider, so detection only suggests GFS. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "DGFS261029790233",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6af46904673f266ff9610743",
+        "date": "2026-11-11",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gfs-express"
+        ]
+      },
+      "note": "A customer review gives this number. GFS Express's own tracker shows the parcel as delivered."
     }
   ]
 }

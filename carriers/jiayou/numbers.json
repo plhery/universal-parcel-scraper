@@ -149,6 +149,25 @@
         ]
       },
       "note": "Made-up number in the shape of JiaYou's second layout, two digits after CA and then A, which JiaYou's own tracker follows. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "JY26CAA0U057466653",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a80d22f6034d65cd5bc7b0d",
+        "date": "2026-08-15",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "jiayou",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. JiaYou Express's own tracker shows the parcel as delivered after a failed delivery."
     }
   ]
 }

@@ -15,6 +15,28 @@
         ]
       },
       "note": "Made-up number in the shape of the waybills Jiuhao International's own tracker answers, which a Hualei number rule makes. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "JH6381528842CN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ace851ea4000219fbf3f27c",
+        "date": "2026-10-13",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "jhgj"
+        ]
+      },
+      "note": "A customer review gives this number. Jiuhao International's own tracker shows the parcel as delivered."
     }
   ]
 }

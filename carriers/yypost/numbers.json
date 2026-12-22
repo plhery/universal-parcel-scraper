@@ -69,6 +69,25 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. YYpost's own tracker answers it with 8 scans on its way, past customs."
+    },
+    {
+      "number": "YY218926722CN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69610f0058808e137455c1b3",
+        "date": "2026-01-09",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "yypost",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. YYpost's own tracker shows the parcel returned to its sender after a stay at customs and a failed delivery."
     }
   ]
 }

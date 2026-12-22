@@ -605,6 +605,40 @@
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Team Global Express's own tracker answers it and holds only its label."
+    },
+    {
+      "number": "310104218160",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b24c3fa1abf3c4458ff91a8",
+        "date": "2026-12-18",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "A customer review gives this number. Team Global Express's own tracker shows the parcel under way after a failed delivery, a wait at a pickup point and a reported problem."
     }
   ]
 }

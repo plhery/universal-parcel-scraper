@@ -725,6 +725,63 @@
         "confidence": "high"
       },
       "note": "A customer review gives this number. PostNL's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
+    },
+    {
+      "number": "EI009955552NL",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a57146f7bc584e35da8116a",
+        "date": "2026-07-15",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "spring-gds",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. PostNL's own tracker shows a failed delivery after a stay at customs."
+    },
+    {
+      "number": "CI020428748NL",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6aedd9f78a03c324e5281849",
+        "date": "2026-11-06",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "spring-gds",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. PostNL's own tracker shows the parcel stopped by a problem."
+    },
+    {
+      "number": "LR685594516NL",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a3522201e56809106019c96",
+        "date": "2026-06-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "spring-gds",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. PostNL's own tracker shows the parcel held at customs."
     }
   ]
 }

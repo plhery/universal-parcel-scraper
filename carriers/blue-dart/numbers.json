@@ -512,6 +512,41 @@
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Blue Dart's own tracker shows the parcel returned to its sender after a failed delivery and a reported problem."
+    },
+    {
+      "number": "36525080314",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6af333806107f52285cc4dfe",
+        "date": "2026-11-10",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "blue-dart",
+          "japan-post",
+          "aramex",
+          "coordinadora",
+          "fukuyama",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex",
+          "ppl"
+        ]
+      },
+      "note": "A customer review gives this number. Blue Dart's own tracker shows the parcel returned to its sender after a failed delivery."
     }
   ]
 }

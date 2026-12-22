@@ -315,6 +315,40 @@
         ]
       },
       "note": "A customer review gives this number. Shiprocket's own tracker shows the parcel given back to the merchant, over many rounds."
+    },
+    {
+      "number": "375834350974",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b1e3e0f6d4943ee6d56400f",
+        "date": "2026-12-13",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "A customer review gives this number. Shiprocket's own tracker shows the parcel as delivered."
     }
   ]
 }

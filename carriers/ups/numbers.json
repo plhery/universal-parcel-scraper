@@ -1150,6 +1150,158 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. UPS's own tracker shows the parcel looked for and not found, then a claim issued for it."
+    },
+    {
+      "number": "1ZT526T70394600252",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b2929ea48480e6cce0e4dc1",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ups",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. UPS's own tracker shows the parcel returned to its sender after a reported problem."
+    },
+    {
+      "number": "1Z7E524X6884121577",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b11da64ba98220347e837bc",
+        "date": "2026-12-03",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ups",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. UPS's own tracker shows the parcel returned to its sender, and reported damaged weeks after it."
+    },
+    {
+      "number": "1Z7E524X6894916440",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b11da64ba98220347e837bc",
+        "date": "2026-12-03",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ups",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. UPS's own tracker shows the parcel on its way back to the sender, its goods not described well enough."
+    },
+    {
+      "number": "1ZHF12013542692987",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b149a919b7970e7d70bc304",
+        "date": "2026-12-06",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ups",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. UPS's own tracker shows the parcel as delivered after a failed delivery and a reported problem."
+    },
+    {
+      "number": "1Z97W1636812619434",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b17f402717e6362aa122a45",
+        "date": "2026-12-08",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ups",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. UPS's own tracker shows the parcel as delivered after a wait at a pickup point."
+    },
+    {
+      "number": "1Z59V8550494774816",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b005123e8e9d93d3b8e2f72",
+        "date": "2026-11-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ups",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. UPS's own tracker shows the parcel as delivered after a wait at a pickup point."
+    },
+    {
+      "number": "1Z247H89FC20016013",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a843e7e84b27da731ff1131",
+        "date": "2026-08-18",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ups",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. UPS's own tracker shows the parcel as delivered after a stay at customs."
+    },
+    {
+      "number": "1Z00T0KW6814370841",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ad38fcf0be3563b4343c59d",
+        "date": "2026-10-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ups",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. UPS's own tracker shows the parcel as delivered."
     }
   ]
 }

@@ -385,6 +385,28 @@
         ]
       },
       "note": "Packeta's public tracker names it as the last-mile number of its own parcel, whose public link is the source. Sameday's own tracker shows the parcel stopped by a problem."
+    },
+    {
+      "number": "1TMU24450701267",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6967ca1167cd320f779175b7",
+        "date": "2026-01-14",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "sameday"
+        ]
+      },
+      "note": "A customer review gives this number. Sameday's own tracker shows the parcel returned to its sender after a failed delivery and a reported problem."
     }
   ]
 }

@@ -285,6 +285,28 @@
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Singapore Post's own tracker answers it and holds only its label."
+    },
+    {
+      "number": "SPQSHK000217034",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/singapore-post/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "singapore-post"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Singapore Post's own tracker shows the parcel under way."
     }
   ]
 }

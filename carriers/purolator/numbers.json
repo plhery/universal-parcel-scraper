@@ -703,6 +703,29 @@
         ]
       },
       "note": "A customer review gives this number. Purolator's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
+    },
+    {
+      "number": "ETR000650949",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/696a5d381454e069ebe4d6a7",
+        "date": "2026-01-16",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "purolator",
+          "tnt-au"
+        ]
+      },
+      "note": "A customer review gives this number. Purolator's own tracker shows the parcel waiting at a pickup point after a failed delivery."
     }
   ]
 }

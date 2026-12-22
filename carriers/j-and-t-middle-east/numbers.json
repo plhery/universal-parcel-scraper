@@ -83,6 +83,25 @@
         "confidence": "high"
       },
       "note": "A Trustpilot review of Temu gives this number. J&T Express Middle East's tracker shows the parcel out for delivery."
+    },
+    {
+      "number": "JTE200050848823",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b2a4a5e7a468454d7b21fd0",
+        "date": "2026-12-22",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "j-and-t-middle-east",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. J&T Express Middle East's own tracker shows the parcel stopped by a problem."
     }
   ]
 }

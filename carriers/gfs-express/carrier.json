@@ -81,6 +81,11 @@
       "id": "gfs-express-4",
       "pattern": "^GE\\d{13}$",
       "confidence": "low"
+    },
+    {
+      "id": "gfs-express-5",
+      "pattern": "^DGFS\\d{12}$",
+      "confidence": "low"
     }
   ]
 }

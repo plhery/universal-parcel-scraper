@@ -172,6 +172,44 @@
         "confidence": "high"
       },
       "note": "Publicly reported shipment number; carrier attribution was not independently verified."
+    },
+    {
+      "number": "SPXBNA013662609240007207",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ac9271362fc00220c39f56d",
+        "date": "2026-10-09",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "speedx",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. SpeedX's own tracker shows the parcel stopped by a problem."
+    },
+    {
+      "number": "SPXMCO132000232763",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b136e1027a8e2c4799dc63d",
+        "date": "2026-12-05",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "speedx",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. SpeedX's own tracker shows the parcel as delivered after a failed delivery."
     }
   ]
 }

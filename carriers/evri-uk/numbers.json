@@ -668,6 +668,29 @@
         ]
       },
       "note": "A customer review gives this number. Evri UK's own tracker shows the parcel waiting at a pickup point."
+    },
+    {
+      "number": "T08HLA0001828175",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b253212d5c5a30127ca362e",
+        "date": "2026-12-18",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "evri-uk",
+          "evri"
+        ]
+      },
+      "note": "A customer review gives this number. Evri UK's own tracker shows the parcel returned to its sender."
     }
   ]
 }

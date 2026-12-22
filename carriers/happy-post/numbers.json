@@ -326,6 +326,54 @@
         "confidence": "high"
       },
       "note": "Happy-Post's Trustpilot reply gives it as the international tracking number of a parcel to England, to track with the national operators: a bpost number, the onward label, not a Happy-Post number."
+    },
+    {
+      "number": "28567443",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a5b234dc16b085c618905b9",
+        "date": "2026-07-18",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colisweb",
+          "heppner"
+        ]
+      },
+      "note": "A customer review gives this number. Happy-Post's own tracker shows the parcel on its way back to the sender."
+    },
+    {
+      "number": "29590007",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6aff5444108f1039adae770e",
+        "date": "2026-11-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colisweb",
+          "heppner"
+        ]
+      },
+      "note": "A customer review gives this number. Happy-Post's own tracker shows a failed delivery."
     }
   ]
 }

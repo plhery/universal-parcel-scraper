@@ -740,6 +740,28 @@
         ]
       },
       "note": "The Internet Archive holds the tracker's link with this number. Colis Privé's own tracker shows the parcel as delivered."
+    },
+    {
+      "number": "QK560011422895100",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6acca8765068c8a7084c43ed",
+        "date": "2026-10-12",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive"
+        ]
+      },
+      "note": "Meest's public tracker names it as the last-mile number of its own parcel, whose public link is the source. Colis Privé's own tracker shows the parcel stopped by a problem after a failed delivery and a wait at a pickup point."
     }
   ]
 }

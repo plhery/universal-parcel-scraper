@@ -252,6 +252,44 @@
         "confidence": "high"
       },
       "note": "The Internet Archive holds the tracker's link with this number. Omniva's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "RL782845748EE",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ad627fe735c8fa8c357f852",
+        "date": "2026-10-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "omniva",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Omniva's own tracker shows the parcel as delivered after a stay at customs and a wait at a pickup point."
+    },
+    {
+      "number": "CO105848842EE",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b22856de1f4ba6c50bcac40",
+        "date": "2026-12-16",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "omniva",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Omniva's own tracker shows the parcel as delivered after a wait at a pickup point."
     }
   ]
 }

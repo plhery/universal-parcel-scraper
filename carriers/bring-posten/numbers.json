@@ -755,6 +755,84 @@
         ]
       },
       "note": "A customer review gives this number. Bring's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
+    },
+    {
+      "number": "00373400014568147979",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a2ec36b8a6da95b404962d2",
+        "date": "2026-06-14",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "swiss-post-cargo",
+          "postnord",
+          "usps",
+          "nz-post",
+          "bring-posten",
+          "dsv",
+          "matkahuolto"
+        ]
+      },
+      "note": "A customer review gives this number. Bring's own tracker shows the parcel on its way back to the sender after a wait at a pickup point."
+    },
+    {
+      "number": "70722152634968503",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a444d98f6e64a1033e6b5d3",
+        "date": "2026-07-01",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "bring-posten",
+          "dhl-ecommerce",
+          "colis-prive",
+          "postnord"
+        ]
+      },
+      "note": "A customer review gives this number. Bring's own tracker shows the parcel stopped by a problem after a wait at a pickup point."
+    },
+    {
+      "number": "370733748728888757",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b20719097d15d6ac96a64ae",
+        "date": "2026-12-15",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "bring-posten",
+          "bpost",
+          "ecoscooting",
+          "gls-es"
+        ]
+      },
+      "note": "A customer review gives this number. Bring's own tracker shows the parcel stopped by a problem."
     }
   ]
 }

@@ -796,6 +796,25 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. La Poste / Colissimo's own tracker answers it and holds only its label."
+    },
+    {
+      "number": "6M22784401187",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b098b0ae0666c073997c815",
+        "date": "2026-11-27",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "la-poste",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. La Poste / Colissimo's own tracker shows the parcel as delivered after a failed delivery, a wait at a pickup point and a reported problem."
     }
   ]
 }

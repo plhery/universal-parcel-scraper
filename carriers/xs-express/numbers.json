@@ -38,6 +38,25 @@
         "confidence": "high"
       },
       "note": "A Trustpilot review of 17TRACK gives this number. Xinshu Logistics's tracker shows the parcel in transit."
+    },
+    {
+      "number": "XSECN2600878736YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a356c4fe1288351b3787d8e",
+        "date": "2026-06-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "xs-express",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Xinshu Logistics's own tracker shows the parcel as delivered after a stay at customs."
     }
   ]
 }

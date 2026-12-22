@@ -430,6 +430,36 @@
         ]
       },
       "note": "A customer review gives this number. FAN Courier's own tracker shows the parcel as delivered after a wait at a pickup point."
+    },
+    {
+      "number": "4164600013923",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a2fe21bae6eb408dc6e3b26",
+        "date": "2026-06-15",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "korea-post",
+          "direct-freight-express",
+          "econt",
+          "fan-courier",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "A customer review gives this number. FAN Courier's own tracker shows the parcel stopped by a problem."
     }
   ]
 }

@@ -8451,6 +8451,12 @@
     "reason": "Shiprocket ships Delhivery's parcels under Delhivery's own fourteen-digit waybills, a shape shared with many carriers."
   },
   {
+    "carrier": "shiprocket",
+    "pattern": "^\\d{12}$",
+    "kind": "by_design",
+    "reason": "Shiprocket ships other couriers' parcels under the courier's own waybill, and twelve digits are the shape of many carriers' waybills, so the shape cannot name Shiprocket."
+  },
+  {
     "carrier": "skynet-in",
     "pattern": "^\\d{12}$",
     "kind": "by_design",
