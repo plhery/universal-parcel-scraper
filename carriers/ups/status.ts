@@ -147,10 +147,11 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // receiver pays them, the importer's identification number awaited for clearance, a government agency's hold
   // pending its release (ER, and RP and 05 in other words), and the sender's commodity classification
   // awaited for the international documents (XV), a delay for a government agency's hold (E4), and the import licence
-  // awaited from the customer for clearance (BJ). Under any of them, the agency's release or the hold resolved
+  // awaited from the customer for clearance (BJ), as are the information or documents an agency asks for (R4) and the
+  // receiver's documentation for personal belongings (SN). Under any of them, the agency's release or the hold resolved
   // moves the parcel on.
   ['Z1', 'customs'], ['7F', 'customs'], ['OQ', 'customs'], ['B5', 'customs'], ['ER', 'customs'], ['XV', 'customs'], ['E4', 'customs'],
-  ['BJ', 'customs'], ['RP', 'customs'], ['05', 'customs'],
+  ['BJ', 'customs'], ['RP', 'customs'], ['05', 'customs'], ['R4', 'customs'], ['SN', 'customs'],
   // The import charges collected from the receiver at the door instead, seconds after 7F: the parcel
   // goes on, and nothing is asked of the receiver before it moves. Those charges paid or billed: the parcel goes on.
   ['1C', 'in_transit'], ['1D', 'in_transit'],
@@ -201,6 +202,7 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
  */
 const ACTION_CODES: ReadonlyMap<string, RecipientAction> = new Map<string, RecipientAction>([
   ['7F', 'duties'], ['OQ', 'duties'], ['B5', 'tax_id'], ['BJ', 'documents'],
+  ['R4', 'documents'], ['SN', 'documents'],
 ]);
 
 /** What a scan's `actCode` asks the receiver to do, whatever the wording beside it, unless that says the hold is over. */
@@ -209,6 +211,7 @@ export function upsRecipientAction(code: string, description = ''): RecipientAct
 }
 
 // The receiver's delivery change that sends the parcel back, as UPS words it under ZC: a return set up, not yet made.
+// DL says it of a parcel customs holds, between two scans of UF.
 const RETURN_REQUESTED = /\bthe package will be returned to the sender\b/i;
 // The final attempt that failed and starts the return, as UPS words it under 49: the return under way, not another attempt.
 // UPS words the return it starts after the sender's request under JA the same way, contracted ("We're returning …").
@@ -216,13 +219,16 @@ const RETURN_STARTED = /\bwe(?: are|(?:['’]|&#39;)re) returning this package t
 // The sender's request to have the parcel back, as UPS words it under 78: a return set up, as the receiver's under ZC.
 const SENDER_RETURN_REQUESTED = /\bwe(?:['’]|&#39;)?ve received a request from the sender to return the package\b/i;
 
+// The return under way, as UPS words it under UF, days after a clearance that asked for documents.
+const RETURN_UNDER_WAY = /\bin the process of returning this package to the sender\b/i;
+
 /**
  * Whether a scan starts the parcel's way back to the sender: the receiver's change under ZC, the sender's request under
- * 78, which UPS first lists without a code, the final attempt under 49 or the return under JA.
+ * 78, which UPS first lists without a code, the final attempt under 49, the return under JA or UF, or DL's notice of it.
  */
 export function isUpsReturnStart(code: string | undefined, description = ''): boolean {
   const normalized = (code ?? '').trim().toUpperCase();
-  return (normalized === 'ZC' && RETURN_REQUESTED.test(description)) || ((normalized === '49' || normalized === 'JA') && RETURN_STARTED.test(description))
+  return ((normalized === 'ZC' || normalized === 'DL') && RETURN_REQUESTED.test(description)) || (normalized === 'UF' && RETURN_UNDER_WAY.test(description)) || ((normalized === '49' || normalized === 'JA') && RETURN_STARTED.test(description))
     || ((normalized === '78' || !normalized) && SENDER_RETURN_REQUESTED.test(description));
 }
 

@@ -155,6 +155,20 @@ describe('DPD guest API projection', () => {
       parseDPDTrackingApi(READY_FOR_COLLECTION, TRACKING_NUMBER).events?.map((event) => event.description),
     );
   });
+
+  it("reads the round and the delivery after a return as the sender's, not the recipient's", () => {
+    const row = (description: string, eventDateAndTime: string) => ({ description, eventDateAndTime, eventDateAndTimeZoneId: '+01:00' });
+    const result = parseDPDTrackingApi({ parcelNumber: TRACKING_NUMBER, status: { description: 'RETURN_TO_SENDER' }, parcelHistory: [
+      row('PARCEL_HANDED', '2026-12-03T12:03:41'), row('IN_TRANSIT', '2026-12-03T20:29:15'), row('RETURN_TO_SENDER', '2026-12-04T03:39:39'),
+      row('AT_DELIVERY_CENTER', '2026-12-04T05:10:00'),
+      row('PARCEL_OUT_FOR_DELIVERY', '2026-12-04T08:00:00'), row('DELIVERED', '2026-12-04T13:50:42'),
+    ] }, TRACKING_NUMBER);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(result.delivered_at).toBeUndefined();
+    expect(result.events?.slice(0, 4).map((event) => [event.description, event.stage, event.provider_leg])).toEqual([
+      ['Delivered', 'returned', 'return'], ['Parcel out for delivery', 'exception', 'return'],
+      ['At delivery center', 'exception', 'return'], ['Return to sender', 'returned', undefined]]);
+  });
 });
 
 /** A one-scan history-only payload, for the time and zone rules. */

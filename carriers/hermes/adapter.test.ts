@@ -130,6 +130,18 @@ describe('Hermes no-data response', () => {
     ]);
   });
 
+  it('reads an order cancelled after two rounds as an exception, not as another failed round', () => {
+    const payload = onTour({});
+    ((bodyOf(payload).auftragsdaten as Order).statusjourneyDto as Order).auftragstatusdaten = [
+      { sendungsstatusId: 319, sendungsstatus: 'Du wurdest zum angekündigten Termin am 13.10.2026 nicht angetroffen. Bitte setze dich mit dem zuständigen Auslieferdepot in Verbindung.', sendungsstatusBuchungszeitpunkt: '2026-10-13 13:08' },
+      { sendungsstatusId: 330, sendungsstatus: 'Der geplante Liefertermin wurde verschoben. Die aktuelle Planung deiner voraussichtlichen Lieferung: Ab 16.10.2026. Eine endgültige Terminbestätigung erfolgt über die Avisierung wenige Tage vor dem Liefertermin.', sendungsstatusBuchungszeitpunkt: '2026-10-14 15:56' },
+      { sendungsstatusId: 708, sendungsstatus: 'Deine Sendung wurde storniert. Bitte wende dich an deinen Auftraggeber.', sendungsstatusBuchungszeitpunkt: '2026-10-22 09:05' },
+    ];
+    const result = parseHermesTrackingResponse(payload, DELIVERED_NUMBER);
+    expect(result.events?.map((event) => event.stage)).toEqual(['exception', 'in_transit', 'failed_attempt']);
+    expect(resolveResult(result)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+  });
+
   it('lets the later of two rows Hermes books in one minute lead, as it lists them oldest first', () => {
     const rows = [
       { sendungsstatusId: 9997, sendungsstatus: 'Deine Sendung ist im Verteilzentrum eingetroffen.', sendungsstatusBuchungszeitpunkt: '2026-10-11 09:00' },

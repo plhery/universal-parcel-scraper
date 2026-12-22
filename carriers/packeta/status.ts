@@ -64,12 +64,16 @@ const EVENT_TEXT_STAGES: Array<[substring: string, stage: Stage]> = [
   ['aware of your parcel and are waiting for the sender', 'registered'],
   ['assigned a tracking number', 'registered'],
   ['awaiting consignment by the sender', 'registered'],
+  // A parcel a buyer sends back to the shop, or one the sender cancels: Packeta does not have it yet.
+  ['once we receive it, we will be returning it to the sender', 'registered'],
   // Packeta taking the parcel in, at the point the sender dropped it at or at the depot a courier brought it to.
   ['successfully received the parcel for transport', 'accepted'],
   ['on its way to the depot', 'in_transit'],
   ['arrived at the depot', 'in_transit'],
   ['arrived at the micro-depot', 'in_transit'],
   ['has been handed over to the carrier', 'in_transit'],
+  // The point a parcel reached without waiting there for its recipient, such as the sender's on the way back.
+  ['package has arrived at', 'in_transit'],
   // The depot preparing the received parcel for its trip to the pickup point or Z-BOX the sentence names.
   ['we are now preparing your parcel for the journey to', 'in_transit'],
   // The Z-BOX the parcel was going to is full, so Packeta sends it to another one it names.
@@ -82,6 +86,10 @@ const EVENT_TEXT_STAGES: Array<[substring: string, stage: Stage]> = [
   ['delivery attempt was made', 'failed_attempt'],
   ['the parcel is with you', 'delivered'],
   ['investigating the status of the parcel', 'failed_attempt'],
+  ['we were unable to deliver the parcel to your z-box', 'failed_attempt'],
+  ['delivery attempt was made', 'failed_attempt'],
+  ['you did not collect the parcel within the storage period', 'exception'],
+  ['delivery has been cancelled', 'exception'],
   ['returned the parcel back to the sender', 'returned'],
 ];
 
@@ -90,6 +98,15 @@ const EVENT_TEXT_STAGES: Array<[substring: string, stage: Stage]> = [
  * instant as "We are aware of your parcel and are waiting for the sender…": one registration in two lines.
  */
 export const restatesRegistration = (description?: string): boolean => /^awaiting consignment by the sender\.?$/i.test(description?.trim() ?? '');
+
+/** Whether a sentence says an uncollected parcel goes back to its sender: the scans after it are the way back. */
+export const startsReturn = (description?: string): boolean => /^you did not collect the parcel\b[^.]*\breturn it to the sender\b/i.test(description ?? '');
+
+/** Notices that move nothing. The partner's number comes again with its hand-over. */
+const NOTICES: ReadonlyArray<readonly [pattern: RegExp, note: string]> = [
+  [/^carrier tracking code added: /, "The delivery partner's number, before the hand-over that names it again; the parcel has not moved."],
+  [/^customer was informed about the actual parcel status/, "Packeta's own message to the recipient about a claim; the parcel has not moved."],
+];
 
 /** The stage and status for a `packetStatusId`, or undefined when unmapped. */
 export function classifyPacketaStatus(code: string): ClassifiedStatus | undefined {
@@ -109,4 +126,8 @@ export function packetaEventStage(rawDescription: string): Stage | null {
  * What the map says about one scan: its sentence, the only key a scan has. The
  * parcel's `packetStatusId` stages the parcel, never a scan.
  */
-export const statusMap: CarrierStatusMap = { stage: (_code, wording) => packetaEventStage(wording) ?? undefined, gaps: [] };
+export const statusMap: CarrierStatusMap = {
+  stage: (_code, wording) => packetaEventStage(wording) ?? undefined,
+  gaps: [],
+  gapNote: (_code, wording) => NOTICES.find(([pattern]) => pattern.test(wording))?.[1],
+};

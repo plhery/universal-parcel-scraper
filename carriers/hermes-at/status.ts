@@ -27,6 +27,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Empfänger benachrichtigt / Sendung wurde hinterlegt', 'failed_attempt'],
   ['Sendung in Post-Geschäftsstelle abholbereit', 'ready_for_pickup'],
   ['Sendung am Postamt hinterlegt', 'ready_for_pickup'],
+  ['Sendung in Post-Geschäftsstelle (postlagernd)', 'ready_for_pickup'],
+  // Hermes Germany left it at the PaketShop, where the recipient collects it.
+  ['Sendung am PaketShop zugestellt', 'ready_for_pickup'],
   // Put in an Austrian Post receiving box, which the recipient opens to take it out:
   // Austrian Post's tracker gives the same scan as ready for collection.
   ['Sendung in Postempfangsbox zugestellt', 'ready_for_pickup'],
@@ -36,6 +39,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Sendung an Angestellten/Kollegen des Empfängers übergeben', 'delivered'],
   ['Sendung im Rückversand', 'returned'],
   ['Rücksendung - Sendung beschädigt', 'exception'],
+  ['Rücksendung - Zustellversuch erfolglos', 'exception'],
+  // Nobody collected it in time: it goes back.
+  ['Sendung wurde vom PaketShop nicht abgeholt', 'exception'],
   // Handed to a substitute drop-off place, such as a neighbour.
   ['Sendung an Ersatzabgabestelle zugestellt', 'delivered'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));

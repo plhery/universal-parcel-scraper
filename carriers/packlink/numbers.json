@@ -93,6 +93,101 @@
         "confidence": "high"
       },
       "note": "A public complaint against Zeleris gives it as the shipment: a Packlink reference for a parcel Zeleris carried."
+    },
+    {
+      "number": "UN2026COM0000131317",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b196368c3cb0df6cc8a3013",
+        "date": "2026-12-09",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "packlink",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Packlink's own tracker shows the parcel on its way back to the sender after a stay at customs."
+    },
+    {
+      "number": "ES2026COM0000454570",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6aee127e6e49cf76ec470806",
+        "date": "2026-11-06",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "packlink",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Packlink's own tracker shows the parcel on its way back to the sender after a failed delivery."
+    },
+    {
+      "number": "ES2026COM0000436408",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6adf4a9ff24e41ec932c69d6",
+        "date": "2026-10-26",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "packlink",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Packlink's own tracker shows the parcel on its way back to the sender after a stay at customs."
+    },
+    {
+      "number": "ES2026PRO0003471879",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b1aad0b7a008accdb5ad7d4",
+        "date": "2026-12-10",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "packlink",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Packlink's own tracker shows the parcel as delivered after a wait at a pickup point."
+    },
+    {
+      "number": "ES2026EBAY0000997095",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6adb332a88b26ab9732a0394",
+        "date": "2026-10-23",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "packlink",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Packlink's own tracker shows the parcel under way after a failed delivery."
     }
   ]
 }

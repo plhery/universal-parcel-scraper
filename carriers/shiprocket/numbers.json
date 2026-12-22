@@ -254,6 +254,67 @@
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Shiprocket's own tracker answers it with 20 scans on its way."
+    },
+    {
+      "number": "SRSC7059758246",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a9c33e5b4ea95f4e452567b",
+        "date": "2026-09-05",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ekart",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Shiprocket's own tracker shows the return to the merchant, its rounds and the parcel destroyed."
+    },
+    {
+      "number": "19041933870452",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a9c33e5b4ea95f4e452567b",
+        "date": "2026-09-05",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "dpd-fr",
+          "mondial-relay",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "delhivery",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog",
+          "xpressbees"
+        ]
+      },
+      "note": "A customer review gives this number. Shiprocket's own tracker shows the parcel given back to the merchant, over many rounds."
     }
   ]
 }

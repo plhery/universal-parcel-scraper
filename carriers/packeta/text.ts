@@ -26,13 +26,16 @@ const PLACED = [
   /^(Your parcel has arrived at the depot) (\S.*)(\. We[’']re now preparing it for delivery\.)$/,
 ];
 
+// This one reads on only with the point it names.
+const ARRIVED = /^Package has arrived at (\S.*?)\.?$/;
+
 /** A sentence's wording and the depot or point it names, which is the scan's place. */
 export function packetaPlacedText(sentence: string): { description: string; location: string } {
   for (const pattern of PLACED) {
     const match = pattern.exec(sentence);
     if (match) return { description: match[1]! + (match[3] ?? ''), location: match[2]! };
   }
-  return { description: sentence, location: '' };
+  return { description: sentence, location: ARRIVED.exec(sentence)?.[1] ?? '' };
 }
 
 /** The links a sentence holds, in order. */

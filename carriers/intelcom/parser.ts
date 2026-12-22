@@ -17,8 +17,8 @@ export interface DragonflyService {
   provider: string;
   /** The name error messages use. */
   name: string;
-  /** The stage of a status code the service is known to send. */
-  codeStage: (code: string) => Stage | undefined;
+  /** The stage of a status code the service is known to send, with the English label beside it. */
+  codeStage: (code: string, label: string) => Stage | undefined;
   /** Clients the service's tracking page names, by client code. */
   clients: Readonly<Record<string, string>>;
 }
@@ -79,7 +79,7 @@ function scan(raw: unknown, service: DragonflyService, latest: unknown = raw): C
   if (!description) throw new SchemaError(service.provider, `${service.name} returned no English milestone label`);
   const code = cleanScalar(raw.statusCode) || cleanScalar(raw.status);
   // The delivered flag also marks a return collected from the customer.
-  const stage = service.codeStage(code) ?? (raw.isDelivered === true && raw.task_type !== 'last_mile_pickup' ? 'delivered' : undefined);
+  const stage = service.codeStage(code, description) ?? (raw.isDelivered === true && raw.task_type !== 'last_mile_pickup' ? 'delivered' : undefined);
   const mapped = stage ? { stage, source: 'carrier_map' } : classifyWording(description, 'pending');
   const time = scanTime(raw.timestamp);
   const same = isRecord(latest) && latest.timestamp === raw.timestamp && latest.status === raw.status ? latest : raw;

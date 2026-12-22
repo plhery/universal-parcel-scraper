@@ -13,7 +13,7 @@ import {
   parsePacketaTrackingResponse,
   PacketaTracker,
 } from './adapter.js';
-import { classifyPacketaStatus, packetaEventStage } from './status.js';
+import { classifyPacketaStatus, packetaEventStage, statusMap } from './status.js';
 
 // All identifiers, timestamps and names below are synthetic. Event sentences use
 // the real canned English wording confirmed live by the prior-art client, so
@@ -280,6 +280,33 @@ describe('Packeta response parsing', () => {
     // On its way back, the branch is the point it no longer waits at.
     expect(parsePacketaTrackingResponse({ item: packet({ packetStatusId: '21', packetStatus: 'Return (on the way back)' }) }, TRACKING_NUMBER))
       .not.toHaveProperty('pickup_point');
+  });
+
+  it('reads the scans after an uncollected parcel\'s storage period as the way back to its sender', () => {
+    const result = parsePacketaTrackingResponse({ item: packet({
+      packetStatusId: '5',
+      packetStatus: 'Returned to sender',
+      trackingDetails: [
+        { text: 'The parcel is ready for pickup. Example Z-BOX 3', time: '2026-07-24 09:00:00' },
+        { text: 'You did not collect the parcel within the storage period and we will return it to the sender.', time: '2026-07-28 09:00:00' },
+        { text: 'Your parcel has arrived at the depot Example Depot. We\'re now preparing it for delivery.', time: '2026-07-29 02:00:00' },
+        { text: 'Package has arrived at Example Shop, Example Street 1.', time: '2026-07-30 11:00:00' },
+        { text: 'We have returned the parcel back to the sender.', time: '2026-07-31 12:00:00' },
+      ],
+    }) }, TRACKING_NUMBER);
+    expect(result.events?.map(({ stage, provider_leg }) => [stage, provider_leg])).toEqual([
+      ['returned', 'return'], ['exception', 'return'], ['exception', 'return'], ['exception', 'return'], ['ready_for_pickup', undefined],
+    ]);
+    expect(result.events?.[1]).toMatchObject({ location: 'Example Shop, Example Street 1' });
+  });
+
+  it('reads a delivery that failed or was called off, and leaves Packeta\'s notices unstaged', () => {
+    expect(packetaEventStage('We were unable to deliver the parcel to your Z-BOX. We will try again.')).toBe('failed_attempt');
+    expect(packetaEventStage('A delivery attempt was made')).toBe('failed_attempt');
+    expect(packetaEventStage('The delivery has been cancelled')).toBe('exception');
+    expect(packetaEventStage('We are waiting for the package. Once we receive it, we will be returning it to the sender.')).toBe('registered');
+    expect(packetaEventStage('Carrier tracking code added: 0000000000')).toBeNull();
+    expect(statusMap.gapNote?.(null, 'carrier tracking code added: 0000000000')).toMatch(/has not moved/);
   });
 
   it('names the recipient with their address, and leaves their phone number and signature out', () => {

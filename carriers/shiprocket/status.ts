@@ -14,13 +14,18 @@ const PATTERNS: readonly (readonly [RegExp, Stage])[] = [
   [/^rescheduled for tomorrow due to\b/, 'failed_attempt'],
 ];
 
-/**
- * The stage the map gives a row's wording, if it knows it. Wording that starts
- * with RTO, return to origin, is the parcel on its way back to the merchant.
- */
+/** RTO, return to origin: the parcel on its way back to the merchant. */
+const RTO = /^rto\b|\bfor rto$|\border rto\b/;
+
+/** Whether a row says the parcel goes back to the merchant, so that the rows after it are the return's. */
+export function shiprocketReturning(wording: string): boolean {
+  return RTO.test(normalizeStatusWording(wording));
+}
+
+/** The stage the map gives a row's wording, if it knows it. A return under way is an exception, a completed one is returned. */
 export function shiprocketScanStage(wording: string): Stage | undefined {
   const normalized = normalizeStatusWording(wording);
-  return ROWS.get(normalized) ?? (/^rto\b/.test(normalized) ? 'returned' : PATTERNS.find(([pattern]) => pattern.test(normalized))?.[1]);
+  return ROWS.get(normalized) ?? (RTO.test(normalized) ? 'exception' : PATTERNS.find(([pattern]) => pattern.test(normalized))?.[1]);
 }
 
 /**

@@ -6,13 +6,14 @@ import { detectCarrierMatch } from '../../core/detection/detect.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
-import type { ClassifiedStatus } from '../../core/status/index.js';
+import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { collectByDay, lastMovement } from '../../core/result/pickup.js';
 import { countryCode, zonedTime } from '../../core/time/index.js';
 import { clean, cleanScalar, fetchBounded, parseJsonBytes, UpstreamHttpError, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import type { CarrierId } from '../../generated/catalog.js';
-import { classifyPacketaStatus, packetaEventStage, restatesRegistration } from './status.js';
+import { classifyPacketaStatus, packetaEventStage, restatesRegistration, startsReturn } from './status.js';
 import { packetaEventLinks, packetaEventText, packetaPlacedText, type PacketaEventLink } from './text.js';
 
 // Protocol provenance:
@@ -163,9 +164,13 @@ export function parsePacketaTrackingResponse(payload: unknown, trackingNumber: s
   // Only the first receipt accepts the parcel: one after it, or after a courier set the parcel on its way
   // to the depot, is a step on the way.
   let moved = false;
+  let returning = false;
   for (const { event } of [...parsed].reverse()) {
     if (moved && event.stage === 'accepted') event.stage = 'in_transit';
     moved ||= event.stage !== undefined && !['registered', 'pending'].includes(event.stage);
+    // An uncollected parcel's scans after its storage period are the way back to its sender.
+    returning ||= startsReturn(event.description);
+    if (returning) Object.assign(event, { provider_leg: 'return', ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}) });
   }
   const events = parsed.slice(0, MAX_EVENTS_TO_RETURN).map(({ event }) => event);
   // The summary turns to ON_THE_WAY as soon as Packeta has received the parcel and keeps it until the point holds it:

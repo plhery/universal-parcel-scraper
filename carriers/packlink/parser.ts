@@ -3,9 +3,10 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { packlinkStage, packlinkWording } from './status.js';
+import { packlinkStage, packlinkWording, startsReturn } from './status.js';
 
 export const PROVIDER = 'Packlink';
 // A delivered shipment of two parcels is under four kilobytes.
@@ -65,10 +66,16 @@ function instant(value: string): DateTime {
 const wallClock = (time: DateTime) => time.setZone(ZONE).toFormat("yyyy-MM-dd'T'HH:mm:ss");
 
 const EMAIL = /[^\s@]+@[^\s@]+\.[a-z]{2,}/gi;
+// A Spanish identity number and its check letter, which some couriers write before the name of who signed.
+const IDENTITY = /(?<![A-Z\d])([XYZ]\d{7}|\d{8})([A-Z])(?![A-Z\d])\s*/gi;
+const CHECK_LETTERS = 'TRWAGMYFPDXBNJZSQVHLCKE';
 
-/** The collecting carrier's own label for a scan, without e-mail addresses. */
+const withoutIdentity = (value: string): string => value.replace(IDENTITY, (match, digits: string, letter: string) =>
+  (CHECK_LETTERS[Number(digits.replace(/[XYZ]/i, (first) => String('XYZ'.indexOf(first.toUpperCase())))) % 23] === letter.toUpperCase() ? '' : match));
+
+/** The collecting carrier's own label for a scan, without e-mail addresses and the signer's identity number. */
 export function carrierWording(value: string): string {
-  return clean(value.replace(EMAIL, '')).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
+  return clean(withoutIdentity(value.replace(EMAIL, ''))).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
 }
 
 interface Scan { at: number; event: CarrierEvent }
@@ -162,11 +169,18 @@ export function parsePacklink(payload: unknown, raw: string): CarrierResult {
   const events = scans.map((scan, index) => ({ ...scan, index }))
     .sort((left, right) => right.at - left.at || right.index - left.index).map((scan) => scan.event);
 
+  // The scans after the one that sends the parcel back are its way to the sender.
+  let returning = false;
+  for (const event of [...events].reverse()) {
+    if (returning) Object.assign(event, { provider_leg: 'return', ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}) });
+    returning ||= startsReturn(event.description ?? '');
+  }
+
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
   const handoff = deliveryNumber(payload, parcels, reference);
-  const expected = stage === 'delivered' || stage === 'returned' ? null : estimate(payload, parcels);
+  const expected = returning || stage === 'delivered' || stage === 'returned' ? null : estimate(payload, parcels);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source ?? 'carrier_map' } : {}),

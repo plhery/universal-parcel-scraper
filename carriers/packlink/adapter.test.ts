@@ -127,6 +127,31 @@ describe('Packlink HTTP adapter', () => {
     expect(carrierWording('ENTREGA PREVISTA 2026-05-20')).toBe('ENTREGA PREVISTA 2026-05-20');
   });
 
+  it('takes the signer’s identity number out of a label and keeps the name', () => {
+    expect(carrierWording('INFORMACION DE ENTREGADA - TRM: X0000000T Sample Signer')).toBe('INFORMACION DE ENTREGADA - TRM: Sample Signer');
+    expect(carrierWording('ENTREGADO - 00000000T Sample Signer')).toBe('ENTREGADO - Sample Signer');
+    // Eight digits and a letter that is not their check letter are no identity number.
+    expect(carrierWording('EXPEDICION 00000000A')).toBe('EXPEDICION 00000000A');
+  });
+
+  it('reads a return and a customs hold from the carrier’s label under Packlink’s transit code', () => {
+    const labels = ['UPS is in the process of returning this package to the sender. / The package will be returned to the sender.',
+      'Warehouse Scan', 'The package will be returned to the sender.',
+      'A Government Agency requires additional information or documents. Awaiting information from the customer.'];
+    const scans = (values: string[], last = 'IN_TRANSIT') => parsePacklink(changed('in-transit', (body) => {
+      const [first] = body.parcels[0]!.checkpoints;
+      body.parcels[0]!.checkpoints = [...values].reverse().map((description, index) => ({ ...structuredClone(first!),
+        status: index === values.length - 1 ? last : 'IN_TRANSIT', occurred_at: `2026-05-2${index + 1}T10:00:00+02:00`, raw_carrier_status: { code: 'IT', description } }));
+    }), IN_TRANSIT);
+    const result = scans(labels);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map', expected_delivery: null });
+    expect(result.events!.map((event) => [event.stage, event.provider_leg])).toEqual([
+      ['exception', 'return'], ['exception', 'return'], ['exception', undefined], ['customs', undefined]]);
+    expect(scans(['ENTREGADO', 'DEVOLVER A ORIGEN', 'EN REPARTO INTERNACIONAL'], 'DELIVERED').events!.map((event) => event.stage))
+      .toEqual(['returned', 'exception', 'out_for_delivery']);
+    expect(statusMap.stage('IN_TRANSIT', labels[0]!.toLowerCase())).toBe('exception');
+  });
+
   it('reads an unknown reference as not found and counts a shipment only when it names the reference asked', () => {
     expect(() => parsePacklink(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parsePacklink(fixture('in-transit'), DELIVERED))
@@ -237,7 +262,7 @@ describe('Packlink references', () => {
 
 describe('Packlink status vocabulary', () => {
   it('records every code and wording the map knows with the stage it gives', () => {
-    for (const entry of statuses.entries as { code: string; wording: string; language?: string; stage?: string; unmapped?: boolean }[]) {
+    for (const entry of statuses.entries as { code: string; wording: string; language?: string; stage?: string; unmapped?: boolean; confirmedBy?: string }[]) {
       const staged = packlinkStage(entry.code, entry.wording);
       if (entry.unmapped) {
         expect(staged, entry.code).toBeNull();
@@ -249,8 +274,8 @@ describe('Packlink status vocabulary', () => {
       // The map answers what it stages itself; the shared wording rules answer the rest.
       expect(statusMap.stage(entry.code, entry.wording.toLowerCase()), `${entry.code} ${entry.wording}`)
         .toBe(staged?.source === 'carrier_map' ? entry.stage : undefined);
-      // UPS's sentence comes under Packlink's own code.
-      if (entry.language === 'en' && !entry.wording.includes('UPS')) expect(packlinkWording(entry.code), entry.code).toBe(entry.wording);
+      // A carrier's own English sentence comes under Packlink's code too.
+      if (entry.language === 'en' && entry.confirmedBy === 'bundle') expect(packlinkWording(entry.code), entry.code).toBe(entry.wording);
     }
     expect(statusMapAnswer({ carrier: 'packlink', providerCode: 'OUT_FOR_DELIVERY_INCIDENT', description: 'TU ENVÍO ESTÁ PENDIENTE DE LLEGAR A DESTINO' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });

@@ -8,12 +8,16 @@
     { "code": "105", "wording": "Intelcom has your package!", "language": "en", "stage": "accepted", "confirmedBy": "live" },
     { "code": "106", "wording": "Your package is on the move!", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
     { "code": "108", "wording": "Your package is being prepared for delivery!", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
-    { "code": "155", "wording": "Your package is being prepared for delivery!", "language": "en", "stage": "in_transit", "confirmedBy": "portal", "note": "Seen in archived replies of the tracking service, with the same label as 108." },
+    { "code": "155", "wording": "Your package is being prepared for delivery!", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Seen in archived replies of the tracking service, with the same label as 108." },
     { "code": "300", "wording": "On our way to you!", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live" },
+    { "code": "590", "wording": "We’ll try again soon!", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "Hours after a round that did not deliver the parcel; another round follows." },
+    { "code": "610", "wording": "We’ll try again soon!", "language": "en", "stage": "failed_attempt", "confirmedBy": "portal", "note": "The parcel back at the depot undelivered, as the Dutch and Australian services code it." },
     { "code": "200", "wording": "We're on our way!", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "A return pickup: the driver is on the way to collect it from the customer." },
     { "code": "601", "wording": "Hooray! Your package is here", "language": "en", "stage": "delivered", "confirmedBy": "live" },
     { "code": "602", "wording": "We got it!", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "A return collected from the customer. The service also flags it delivered, which the adapter ignores for pickups." },
     { "code": "860", "wording": "Uh-oh! We're unable to locate your package", "language": "en", "stage": "exception", "confirmedBy": "live" },
-    { "code": "850", "wording": "Mission accomplished!", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "A collected return sent on towards the merchant, where Intelcom's part ends." }
+    { "code": "850", "wording": "Mission accomplished!", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "A collected return sent on towards the merchant, where Intelcom's part ends." },
+    { "code": "825", "wording": "Your package couldn't be delivered", "stage": "exception", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Not delivered: the parcel is to go back to the merchant." },
+    { "code": "850", "wording": "Your package is on its way back to the merchant", "stage": "returned", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A parcel that could not be delivered, sent back. The code also marks a collected return sent on, with another label." }
   ]
 }

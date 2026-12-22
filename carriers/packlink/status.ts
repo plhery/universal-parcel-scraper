@@ -85,14 +85,35 @@ const FAMILIES = ['READY_FOR_COLLECTION_INCIDENT', 'READY_FOR_COLLECTION', 'IN_T
   'OUT_FOR_DELIVERY_INCIDENT', 'OUT_FOR_DELIVERY', 'RETURNED_TO_SENDER', 'DELIVERED', 'EXCEPTION'];
 
 /**
- * Collecting carriers' wordings, seen live under a catch-all code, that say
- * more than the code: in normalized form.
+ * Collecting carriers' wordings, seen live under a family's code, that say
+ * more than the code or contradict it: in normalized form.
  */
 const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['recibido en origen', 'accepted'], // SEUR's origin depot received the parcel.
   ['tu envío está pendiente de llegar a destino', 'in_transit'], // SEUR: not yet at the destination depot.
   ['shipper created a label, ups has not received the package yet.', 'registered'], // UPS: the label only.
+  ['prerregistrado', 'registered'], // Correos: the label, before the parcel is handed in.
+  ['pickup scan', 'accepted'], // UPS collected the parcel.
+  ['en reparto internacional', 'out_for_delivery'], // SEUR: the round abroad, hours before its outcome.
+  // Correos Express's delivery partner: a round's outcome, and the parcel back at its depot. Packlink reads neither.
+  ['prov/reparto fallido', 'failed_attempt'],
+  ['prov/centro origen', 'in_transit'],
+  // UPS: customs waits for the customer.
+  ['a government agency requires additional information or documents. awaiting information from the customer.', 'customs'],
+  ['documentation for personal belongings is required from the receiver. once received, ups will submit for clearance.', 'customs'],
 ]);
+
+// The return to the sender, under Packlink's transit or delivery-incident code: UPS's, and SEUR's order to send the
+// parcel back, cut short on an international one.
+const RETURNING = /^(?:ups is in the process of returning this package to the sender|the package will be returned to the sender)\b|^(?:internacional )?devolver a orige/;
+
+/** Whether a label says the parcel goes back to its sender: the scans after it are the way back. */
+export const startsReturn = (label: string): boolean => RETURNING.test(normalizeStatusWording(label));
+
+function worded(label: string): Stage | undefined {
+  const wording = normalizeStatusWording(label);
+  return RETURNING.test(wording) ? 'exception' : WORDINGS.get(wording);
+}
 
 // A run of nine or more digits, with spaces, brackets, dots or hyphens
 // between them, as phone numbers are written; a date stays.
@@ -125,19 +146,20 @@ function fallback(code: string): Stage | undefined {
 }
 
 /**
- * A scan's stage: a code of Packlink's that names one milestone, else the
- * carrier's wording under a catch-all code, else the code's family. A code
- * left without a stage on purpose gives none.
+ * A scan's stage: a carrier's wording the map knows, else a code of Packlink's
+ * that names one milestone, else the carrier's wording under a catch-all code
+ * by the shared rules, else the code's family. A code left without a stage on
+ * purpose gives none.
  */
 export function packlinkStage(code: string, label: string): ClassifiedWording | null {
   const wording = unphoned(label);
+  const known = worded(wording);
+  if (known) return { stage: known, source: 'carrier_map' };
   const own = specific(code);
   if (own) return { stage: own, source: 'carrier_map' };
   if (own === null) return null;
-  const known = WORDINGS.get(normalizeStatusWording(wording));
-  if (known) return { stage: known, source: 'carrier_map' };
-  const worded = wording ? classifyWording(wording, 'in_transit') : null;
-  if (worded && worded.source !== 'none') return worded;
+  const shared = wording ? classifyWording(wording, 'in_transit') : null;
+  if (shared && shared.source !== 'none') return shared;
   const stage = fallback(code);
   return stage ? { stage, source: 'carrier_map' } : null;
 }
@@ -146,10 +168,10 @@ export const statusMap: CarrierStatusMap = {
   stage: (code, label) => {
     if (!code) return undefined;
     const wording = unphoned(label);
+    const known = worded(wording);
+    if (known) return known;
     const own = specific(code);
     if (own !== undefined) return own ?? undefined;
-    const known = WORDINGS.get(wording);
-    if (known) return known;
     // The shared wording rules stage this one, not the map.
     if (wording && classifyWording(wording, 'in_transit').source !== 'none') return undefined;
     return fallback(code);

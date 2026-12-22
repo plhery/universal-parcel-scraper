@@ -154,6 +154,28 @@
         ]
       },
       "note": "A piece's SSCC looked up on myhes.de and listed in the Wayback Machine's capture index. myhes.de returned the delivered order the piece belongs to, under a different delivery-note number."
+    },
+    {
+      "number": "6282205974000007641",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6acf46de4ad24b3e023c804e",
+        "date": "2026-10-14",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "hermes"
+        ]
+      },
+      "note": "A customer review gives this number. Hermes's own tracker shows two failed deliveries, then the order cancelled."
     }
   ]
 }

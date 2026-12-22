@@ -46,6 +46,21 @@
     {"wording": "OFD with DE … (…)", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The delivery executive's round. The row names the executive and their phone."},
     {"wording": "Assigned to DE … (…)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The parcel given to a delivery executive, before the round."},
     {"wording": "RCH_RDC by user : …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The parcel's arrival at a hub (RDC)."},
-    {"wording": "Rescheduled for tomorrow due to Operational Constraint", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The round over without a delivery; the next day has another."}
+    {"wording": "Rescheduled for tomorrow due to Operational Constraint", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The round over without a delivery; the next day has another."},
+    {"wording": "Pending - Added to Bag", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22"},
+    {"wording": "Pending - Not Attempted", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The day ended before the courier reached the address."},
+    {"wording": "Pending - Unexpected scan", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22"},
+    {"wording": "Pending - Re-attempt at RCN", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Another round of the return is planned."},
+    {"wording": "REACHED AT DESTINATION HUB", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22"},
+    {"wording": "OFD", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Out for delivery."},
+    {"wording": "Out_For_Delivery_Update", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22"},
+    {"wording": "CUSTOMER_REJECT", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The receiver refuses the parcel."},
+    {"wording": "Rejected", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The receiver refuses the parcel."},
+    {"wording": "Pending - Incomplete address & contact details", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-22"},
+    {"wording": "Dispatched - Dispatched for RTO", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The parcel leaves for the merchant."},
+    {"wording": "RTO IN TRANSIT", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A hub on the way back to the merchant."},
+    {"wording": "RTO OFD", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The round that brings the parcel back to the merchant."},
+    {"wording": "MU - ORDER RTO DELIVERED MIS", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The merchant has the parcel back."},
+    {"wording": "MU - ORDER DISPOSED OFF", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The parcel is destroyed after the return found nobody."}
   ]
 }

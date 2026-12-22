@@ -260,6 +260,23 @@ describe('Shiprocket tracking page', () => {
     expect(result.events!.filter((event) => !event.time).map((event) => event.local_time)).toEqual(['2026-02-02']);
   });
 
+  it('reads the rows after the first one of a return as the way back to the merchant', () => {
+    const rows = [['14 10:00', 'MU - ORDER RTO DELIVERED MIS'], ['14 09:00', 'MU - ORDER DISPOSED OFF'], ['13 18:00', 'Pending - Incomplete address & contact details'],
+      ['13 11:35', 'Dispatched - Dispatched for RTO'], ['13 11:00', 'IN TRANSIT'], ['13 10:00', 'RTO IN TRANSIT'], ['12 18:00', 'CUSTOMER_REJECT'], ['12 11:00', 'OFD']];
+    const read = (from: number) => parseShiprocket(reshape((data) => {
+      data.tracking_data.shipment_track[0]!.courier_name = 'Ekart Logistics Surface';
+      data.tracking_data.shipment_track_activities.unshift(...rows.slice(from).map(([time, activity]) => ({ date: `2026-02-${time}:00`, activity, location: 'Sampleganj_DEL' })));
+    }), '8320000000005', Date.parse('2026-02-15T00:00:00Z')).result;
+    const result = read(0);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(result).not.toHaveProperty('delivered_at');
+    expect(result.events!.slice(0, 8).map((event) => [event.stage, event.provider_leg])).toEqual([
+      ['returned', 'return'], ['exception', 'return'], ['exception', 'return'], ['exception', 'return'], ['exception', 'return'], ['exception', 'return'],
+      ['exception', undefined], ['out_for_delivery', undefined],
+    ]);
+    expect(read(4)).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'IN TRANSIT' });
+  });
+
   it('counts the page’s data only for its one shipment, the AWB asked', () => {
     const number = '8320000000005';
     const other = '8320000000006';
@@ -418,6 +435,6 @@ describe('Shiprocket status vocabulary', () => {
       expect(statusMap.stage(null, normalizeStatusWording(wording!)), wording).toBe(stage);
     }
     // RTO, return to origin, is the way back to the merchant.
-    expect(statusMap.stage(null, normalizeStatusWording('RTO In Transit'))).toBe('returned');
+    expect(statusMap.stage(null, normalizeStatusWording('RTO Shipment Inscan'))).toBe('exception');
   });
 });

@@ -123,6 +123,15 @@ describe('Hermes Austria HTTP adapter', () => {
       .toMatchObject({ current_stage: 'delivered' });
   });
 
+  it('reads a parcel nobody collected at its PaketShop, and the movements on the way back', () => {
+    const result = parseHermesAt(newest('delivered',
+      row('20.01.2026  07:01:00', 'Sendung in Sortierung'), row('19.01.2026  12:31:00', 'Sendung wurde vom PaketShop nicht abgeholt'),
+      row('13.01.2026  11:46:00', 'Sendung am PaketShop zugestellt'), row('13.01.2026  11:08:00', 'Sendung in Post-Geschäftsstelle (postlagernd)')), DELIVERED);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Sendung in Sortierung' });
+    expect(result.events!.slice(0, 5).map((event) => [event.stage, event.provider_leg])).toEqual([
+      ['exception', 'return'], ['exception', undefined], ['ready_for_pickup', undefined], ['ready_for_pickup', undefined], ['delivered', undefined]]);
+  });
+
   it('stages a wording it does not know through the shared rules, or leaves it unstaged', () => {
     const worded = parseHermesAt(newest('cross-border', row('05.06.2026  08:00:00', 'Sendung zugestellt beim Nachbarn')), CROSS_BORDER);
     expect(worded.events![0]).toMatchObject({ stage: 'delivered', stage_source: expect.not.stringMatching(/^carrier_map$/) });
@@ -245,7 +254,7 @@ describe('Hermes Austria status vocabulary', () => {
   it('records every scan wording the map knows with the stage it gives', () => {
     // The progress rail's steps are recorded too, but are no scans.
     const scans = (statuses.entries as { wording: string; stage: string; note?: string }[]).filter((entry) => !/progress bar/.test(entry.note ?? ''));
-    expect(scans).toHaveLength(22);
+    expect(scans).toHaveLength(26);
     for (const entry of scans) {
       expect(statusMap.stage(null, entry.wording.toLowerCase()), entry.wording).toBe(entry.stage);
       expect(hermesAtStage(entry.wording), entry.wording).toEqual({ stage: entry.stage, source: 'carrier_map' });

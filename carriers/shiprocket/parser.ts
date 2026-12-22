@@ -4,11 +4,12 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { calendarDay, firstOccurrence, townKey } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { placedInIndia } from './clock.js';
-import { shiprocketStage } from './status.js';
+import { shiprocketReturning, shiprocketStage } from './status.js';
 
 export const PROVIDER = 'Shiprocket';
 export const SHIPROCKET_ORIGIN = 'https://shiprocket.co';
@@ -182,6 +183,12 @@ function historyOf(scans: readonly Scan[], service: string, readAt: number, reci
     events.push(eventOf(scan, domestic));
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);
+  // From the first row of the return on, the courier's rounds and hubs are those of the way back to the merchant.
+  const back = events.map((event) => shiprocketReturning(event.description ?? '')).lastIndexOf(true);
+  for (const event of events.slice(0, back + 1)) {
+    if (event.stage) event.stage = returnLegStage(event.stage as Stage);
+    event.provider_leg = 'return';
+  }
 
   const newest = events[0]!;
   const current = events.find((event) => event.stage);

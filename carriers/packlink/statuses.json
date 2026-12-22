@@ -74,6 +74,17 @@
     {"code": "EXCEPTION_10", "wording": "Pending, there is no information available on the carrier’s page or the tracking number has not yet been activated", "language": "en", "confirmedBy": "bundle", "unmapped": true, "note": "Packlink found nothing on the carrier’s page yet; it says nothing about the parcel."},
     {"code": "EXCEPTION_11", "wording": "Problems with multiple packages when only one or more packages are delivered", "language": "en", "stage": "exception", "confirmedBy": "bundle"},
     {"code": "UNKNOWN", "wording": "Current status could not be found", "language": "en", "confirmedBy": "bundle", "unmapped": true, "note": "Packlink could not read the carrier’s status."},
-    {"code": "READY_FOR_COLLECTION", "wording": "Shipper created a label, UPS has not received the package yet.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "UPS's label, before it has the parcel."}
+    {"code": "READY_FOR_COLLECTION", "wording": "Shipper created a label, UPS has not received the package yet.", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "UPS's label, before it has the parcel."},
+    {"code": "READY_FOR_COLLECTION", "wording": "Prerregistrado", "language": "es", "stage": "registered", "confirmedBy": "live", "note": "Correos's label, before the parcel is handed in."},
+    {"code": "READY_FOR_COLLECTION", "wording": "Pickup Scan", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "UPS collected the parcel, which Packlink still files as waiting for collection."},
+    {"code": "IN_TRANSIT", "wording": "EN REPARTO INTERNACIONAL", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live", "note": "SEUR's round abroad, hours before its outcome, which Packlink files as transit."},
+    {"code": "UNKNOWN", "wording": "PROV/REPARTO FALLIDO", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "note": "A round of Correos Express's delivery partner, which Packlink does not read."},
+    {"code": "UNKNOWN", "wording": "PROV/CENTRO ORIGEN", "language": "es", "stage": "in_transit", "confirmedBy": "live", "note": "The parcel back at that partner's depot after the round."},
+    {"code": "IN_TRANSIT", "wording": "A Government Agency requires additional information or documents. Awaiting information from the customer.", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "UPS's hold, which Packlink files as transit."},
+    {"code": "IN_TRANSIT", "wording": "Documentation for personal belongings is required from the receiver. Once received, UPS will submit for clearance.", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "UPS's hold, which Packlink files as transit."},
+    {"code": "IN_TRANSIT", "wording": "UPS is in the process of returning this package to the sender.", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "UPS's return under way, which Packlink files as transit; the scans after it are the way back. UPS repeats it with another sentence added."},
+    {"code": "IN_TRANSIT", "wording": "The package will be returned to the sender.", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "UPS's notice of the same return."},
+    {"code": "OUT_FOR_DELIVERY_INCIDENT", "wording": "DEVOLVER A ORIGEN", "language": "es", "stage": "exception", "confirmedBy": "live", "note": "SEUR's order to send the parcel back; the scans after it are the way back."},
+    {"code": "OUT_FOR_DELIVERY_INCIDENT", "wording": "INTERNACIONAL DEVOLVER A ORIGE", "language": "es", "stage": "exception", "confirmedBy": "live", "note": "The same order for a parcel abroad, cut short by SEUR."}
   ]
 }

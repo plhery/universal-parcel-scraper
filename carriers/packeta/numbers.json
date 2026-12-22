@@ -233,6 +233,246 @@
         "confidence": "high"
       },
       "note": "Spaced shipment number from a cash-on-delivery complaint. Packeta's tracking returns its history."
+    },
+    {
+      "number": "2728954823",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://urlscan.io/result/01a259e8-51c2-751c-a02c-089fb575c8fe/",
+        "date": "2026-12-09",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk"
+        ]
+      },
+      "note": "urlscan.io holds a capture of the tracker's link with this number. Packeta's own tracker shows the parcel returned to its sender after a wait at a pickup point."
+    },
+    {
+      "number": "Z2226341695",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260818092505/https://tracking.packeta.com/en/Z2226341695?e=04783958fe57e9f1d63e67ea8182e8db:d26615d21cf91df8ac04f56264fd0d96e2830fcb008da7d55f2c7dcb198b907dd3622d5279fb889306b96434a3c6260c4ac862fc3609f3dcc26f374269219f7b7f0188164d9c229f7c9c6c41b025174a",
+        "date": "2026-08-18",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "packeta",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Packeta's own tracker shows the parcel returned to its sender after a wait at a pickup point."
+    },
+    {
+      "number": "Z2261866545",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261117093221/https://tracking.packeta.com/en/Z2261866545",
+        "date": "2026-11-17",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "packeta",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Packeta's own tracker shows the parcel returned to its sender after a wait at a pickup point."
+    },
+    {
+      "number": "Z4086962701",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261002071024/https://tracking.packeta.com/cs/Z4086962701",
+        "date": "2026-10-02",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "packeta",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Packeta's own tracker shows the parcel stopped by a problem."
+    },
+    {
+      "number": "4775826854",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260819120127/https://tracking.packeta.com/sv/4775826854",
+        "date": "2026-08-19",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Packeta's own tracker shows the parcel stopped by a problem."
+    },
+    {
+      "number": "1137145921",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260910171547/https://tracking.packeta.com/cs/1137145921",
+        "date": "2026-09-10",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "cargus",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk",
+          "gls-es"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Packeta's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
+    },
+    {
+      "number": "3418884888",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260818075231/https://tracking.packeta.com/en/3418884888",
+        "date": "2026-08-18",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk",
+          "gls-hu"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Packeta's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
+    },
+    {
+      "number": "Z3573275636",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261006174008/https://tracking.packeta.com/en/Z3573275636",
+        "date": "2026-10-06",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "packeta",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Packeta's own tracker shows the parcel returned to its sender after a wait at a pickup point."
+    },
+    {
+      "number": "3109950432",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261201194347/https://tracking.packeta.com/sk/3109950432",
+        "date": "2026-12-01",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-express",
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "aramex",
+          "acs-courier",
+          "blue-express",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk",
+          "fukuyama",
+          "geniki-taxydromiki"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Packeta's own tracker shows the parcel returned to its sender after a wait at a pickup point."
     }
   ]
 }

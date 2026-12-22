@@ -134,6 +134,22 @@ describe('CNE response projection', () => {
     expect(parseCne(payload, HANDOFF_NUMBER).events?.[0]).toMatchObject({ stage: 'failed_attempt', stage_source: 'carrier_map' });
   });
 
+  it('reads DHL’s rows after it sent the parcel back as the way back, and its delivery there as the return', () => {
+    const payload = handoffFixture();
+    payload.Response_Info.status = '2';
+    const row = (day: string, details: string, state: string) => ({ date: `2026-02-${day}T08:00:00+01:00`, details, place: '', state });
+    payload.trackingEventList.push(row('11', 'The shipment has been loaded onto the delivery vehicle.', '2'),
+      row('12', 'The recipient could not be found at the address on the shipment.', '9'),
+      row('13', 'Unfortunately delivery of the shipment was not possible. The shipment is returned to the sender.', '8'),
+      row('14', 'The shipment has been processed in the parcel center of origin.', '2'),
+      row('15', 'The shipment has been loaded onto the delivery vehicle.', '2'), row('16', 'Delivery successful', '3'));
+    const result = parseCne(payload, HANDOFF_NUMBER);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(result).not.toHaveProperty('delivered_at');
+    expect(result.events?.slice(0, 6).map((event) => [event.stage, event.provider_leg])).toEqual([['returned', 'return'], ['exception', 'return'],
+      ['exception', 'return'], ['returned', undefined], ['failed_attempt', undefined], ['out_for_delivery', undefined]]);
+  });
+
   it('reads its labels for the destination network’s arrival and hand-over on Beijing time, and leaves its other rows abroad on wall clocks', () => {
     const payload = handoffFixture();
     payload.Response_Info.status = '2'; payload.Response_Info.Destination = 'CH';

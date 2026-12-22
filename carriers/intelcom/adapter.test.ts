@@ -24,6 +24,17 @@ describe('Canadian Intelcom / Dragonfly response', () => {
     payload.data.result.last_status.labels.shortLabel.en = "Uh-oh! We're unable to locate your package";
     expect(parseIntelcom(payload, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception' });
     expect(parseIntelcom(payload, NUMBER).delivered_at).toBeUndefined();
+    // A round that did not deliver the parcel.
+    payload.data.result.last_status.status = 590; payload.data.result.last_status.statusCode = 590;
+    payload.data.result.last_status.labels.shortLabel.en = 'We’ll try again soon!';
+    expect(parseIntelcom(payload, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
+    // A parcel given up, then sent back: code 850 with the label of a delivery that failed, not of a collected return.
+    for (const [code, label, stage] of [[825, "Your package couldn't be delivered", 'exception'],
+      [850, 'Your package is on its way back to the merchant', 'returned']] as const) {
+      Object.assign(payload.data.result.last_status, { status: code, statusCode: code });
+      payload.data.result.last_status.labels.shortLabel.en = label;
+      expect(parseIntelcom(payload, NUMBER)).toMatchObject({ status: 'exception', current_stage: stage });
+    }
   });
 
   it('uses the explicit delivered flag for an unmapped code and leaves other new codes unmapped', () => {

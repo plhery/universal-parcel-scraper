@@ -514,6 +514,62 @@
         ]
       },
       "note": "Looked up on Early Bird's own tracker, as an archived address shows; the capture was not opened."
+    },
+    {
+      "number": "00373402216258752014",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b23fcef238832079307e1ae",
+        "date": "2026-12-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "early-bird",
+          "swiss-post-cargo",
+          "postnord",
+          "usps",
+          "nz-post",
+          "dsv",
+          "matkahuolto"
+        ]
+      },
+      "note": "A customer review gives this number. Early Bird's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "00373402216242446646",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b23865fbf53e58b3da6d11f",
+        "date": "2026-12-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "early-bird",
+          "swiss-post-cargo",
+          "postnord",
+          "usps",
+          "nz-post",
+          "dsv",
+          "matkahuolto"
+        ]
+      },
+      "note": "A customer review gives this number. Early Bird's own tracker shows the parcel returned to its sender."
     }
   ]
 }

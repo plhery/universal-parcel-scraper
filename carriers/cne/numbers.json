@@ -203,6 +203,25 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. CNE Express's own tracker answers it with 11 scans on its way."
+    },
+    {
+      "number": "3A5V913911623",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261212101706/https://www.cne.com/en/track?no=3A5V913911623",
+        "date": "2026-12-12",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "cne",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. CNE Express's own tracker shows the parcel returned to its sender after a failed delivery."
     }
   ]
 }

@@ -3,6 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
@@ -44,6 +45,12 @@ const WORDING: Readonly<Record<string, Stage>> = {
   'The shipment has been processed in the mail center.': 'in_transit',
   // DHL's round in Germany as CNE relays it, coded 2 (Shipping): the parcel loaded onto the delivery vehicle.
   'The shipment has been loaded onto the delivery vehicle.': 'out_for_delivery',
+  // Its courier found no one by that name at the address: a failed round, as DHL's own map reads it. A round DHL put off
+  // for its own reasons is a delay there, not an attempt at the door.
+  'The recipient could not be found at the address on the shipment.': 'failed_attempt',
+  'Your shipment could unfortunately not be delivered today due to unexpected circumstances such as illness, accident, or overtime. A new delivery attempt will be made on the next business day.': 'in_transit',
+  // The return, once DHL's own rows end: CNE's centre abroad has the parcel.
+  'This item has been returned to an overseas return processing center. For details, please check the issue ticket or contact customer service.': 'returned',
   // DHL's notice that the recipient redirected the parcel to a Packstation, as CNE relays it: the parcel travels on.
   'A Packstation was selected as the new delivery address.': 'in_transit',
   // YWE's depot sending the parcel on after receiving it, as CNE relays it under its shipping code and YWE's own map
@@ -148,6 +155,18 @@ function scan(raw: unknown, portugal: boolean): CarrierEvent {
     ...(code ? { provider_code: code } : {}) };
 }
 
+// DHL's row that starts the way back: "Unfortunately delivery of the shipment was not possible. The shipment is returned to
+// the sender." Its later rows carry the parcel to the return address, and "Delivery successful" there is the return's.
+const RETURN_STARTS = /\bthe shipment is returned to the sender\.?$/i;
+
+/** The rows after the return started, read as the way back. The rows come newest first. */
+function markReturnLeg(events: CarrierEvent[]): void {
+  const start = events.findIndex((event) => RETURN_STARTS.test(event.description ?? ''));
+  for (const event of events.slice(0, Math.max(start, 0))) {
+    if (event.stage) Object.assign(event, { stage: returnLegStage(event.stage as Stage), provider_leg: 'return' });
+  }
+}
+
 export function parseCne(payload: unknown, raw: string): CarrierResult {
   const number = normalizeCneNumber(raw);
   if (!isRecord(payload) || typeof payload.ReturnValue !== 'number') throw new SchemaError(PROVIDER, 'CNE returned an invalid envelope');
@@ -175,6 +194,7 @@ export function parseCne(payload: unknown, raw: string): CarrierResult {
   const twin = (clock: string, description: string) => JSON.stringify([clock.slice(0, 19), description.toLowerCase()]);
   const placed = new Set(listed.flatMap((event) => (event.time ? [twin(event.time, event.description!)] : [])));
   const events = listed.filter((event) => !(event.local_time && placed.has(twin(event.local_time, event.description!))));
+  markReturnLeg(events);
   const latest = events[0]!;
   // A terminal or blocking summary outranks the latest row, which can stop at
   // the hand-off to the last-mile partner. Shipping defers to the rows.

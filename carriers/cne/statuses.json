@@ -438,6 +438,27 @@
       "note": "La Poste's platforms."
     },
     {
+      "wording": "The recipient could not be found at the address on the shipment.",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "note": "DHL's reason for a failed round in Germany, as its own map reads it."
+    },
+    {
+      "wording": "Your shipment could unfortunately not be delivered today due to unexpected circumstances such as illness, accident, or overtime. A new delivery attempt will be made on the next business day.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "A round DHL put off for its own reasons: a delay, not an attempt at the door."
+    },
+    {
+      "wording": "This item has been returned to an overseas return processing center. For details, please check the issue ticket or contact customer service.",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "note": "CNE's centre abroad has the parcel back, after DHL's return ended."
+    },
+    {
       "code": "3",
       "wording": "Votre colis a été livré",
       "language": "fr",

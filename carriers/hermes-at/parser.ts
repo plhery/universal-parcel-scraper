@@ -5,6 +5,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, MaintenanceError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, countryCode, countryTimeZone, sharedClockZone, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -28,8 +29,8 @@ const MAINTENANCE = /<title>\s*Service nicht verf(?:ü|&uuml;)gbar/i;
 const NOT_FOUND = /keine Sendung finden/i;
 // The banner that offers to redirect the parcel on Austrian Post's site, with Austrian Post's number for it.
 const POST_REDIRECT = /^https:\/\/www\.post\.at\/sendungsverfolgung\.php\/interaktion\?/;
-// Scans that send the parcel back: a handover after one of them is to its sender.
-const RETURNING = /^(?:Rücksendung\b|Sendung im Rückversand\b)/;
+// Scans that send the parcel back: what comes after one of them happens on the way to its sender.
+const RETURNING = /^(?:Rücksendung\b|Sendung im Rückversand\b|Sendung wurde vom PaketShop nicht abgeholt\b)/;
 
 /** A number for the myHermes.at tracker; anything else is not one Hermes Austria's parcels carry. */
 export function normalizeHermesAtNumber(raw: string): string {
@@ -170,8 +171,10 @@ export function parseHermesAt(html: string, rawNumber: string): CarrierResult {
   // Newest first, as the page lists them; the page's clocks are one wall clock.
   scans.sort((a, b) => (a.wall < b.wall ? 1 : a.wall > b.wall ? -1 : 0));
   const events = scans.map(({ event }) => event);
-  for (const [index, event] of events.entries()) {
-    if (event.stage === 'delivered' && events.slice(index + 1).some((older) => RETURNING.test(older.description ?? ''))) event.stage = 'returned';
+  const turned = events.map((event) => RETURNING.test(event.description ?? '')).lastIndexOf(true);
+  for (const event of events.slice(0, Math.max(turned, 0))) {
+    if (event.stage) event.stage = returnLegStage(event.stage as Stage);
+    event.provider_leg = 'return';
   }
   const newest = events[0];
   if (!newest) throw new NoHistoryError(PROVIDER);

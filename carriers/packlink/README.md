@@ -32,14 +32,17 @@ Tracked through the lookup its tracking pages make.
   a depot's receipt under `READY_FOR_COLLECTION` or a notice that the parcel has yet to reach
   the destination depot under `OUT_FOR_DELIVERY_INCIDENT`. Under those codes the label stages
   the scan, then the family. `DELIVERED_02` is a parcel waiting at a pickup point.
+- `IN_TRANSIT` also hides what the label says: a customs hold, a round abroad, or a parcel on its
+  way back to the sender. Those labels stage the scan whatever its code, and the scans after a
+  return starts are the way back.
 - Notices that Packlink stopped following the carrier or found nothing yet have no stage.
 - Parcels of one shipment usually repeat the same scans, which are kept once.
 - The reply names the carrier's number but not the carrier, so `delivery_tracking_number` is
   the shipment's number, else its only parcel's, and the number's own detection decides any
   hand-off.
 - Places are not kept: one shipment can carry the same town on every scan. Labels keep the phone
-  numbers a carrier writes in them, which the stage does not read, and lose e-mail addresses. The
-  page's public tracking id is not kept.
+  numbers a carrier writes in them, which the stage does not read, and lose e-mail addresses and the
+  signer's identity number. The page's public tracking id is not kept.
 
 ## Limitations
 

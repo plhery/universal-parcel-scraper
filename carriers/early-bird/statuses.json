@@ -189,6 +189,22 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "note": "The earlier system, in Swedish whatever the language asked for."
+    },
+    {
+      "wording": "Unfortunately, we were unable to deliver the package as planned, and it is now being returned to the e-commerce store",
+      "stage": "returned",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Not delivered, and on its way back to the shop."
+    },
+    {
+      "wording": "Your package has arrived at the terminal in Malmö and will now be returned.",
+      "stage": "returned",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "A terminal on the way back to the shop."
     }
   ]
 }

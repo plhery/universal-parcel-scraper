@@ -22,12 +22,14 @@ export const HERMES_STATUS = new Map<number, CarrierStatus>([
   [319, 'exception'],
   [320, 'exception'],
   [321, 'exception'],
+  [330, 'in_transit'],
   [314, 'in_transit'],
   [315, 'in_transit'],
   [500, 'in_transit'],
   [701, 'delivered'],
   [702, 'delivered'],
   [700, 'delivered'],
+  [708, 'exception'],
   [720, 'delivered'],
   [721, 'delivered'],
   [722, 'delivered'],
@@ -61,10 +63,13 @@ export function hermesStatus(rawStatusId: unknown, rawDescription: unknown = '')
   return 'pending';
 }
 
+/** An order cancelled, or a parcel on its way back: nobody was missed at the door. */
+const NO_ROUND = /storniert|retour|zuruck/;
+
 /** The event-level stage that follows from the row's status. */
 export function hermesEventStage(rawStatusId: unknown, rawDescription: unknown): Stage {
   const status = hermesStatus(rawStatusId, rawDescription);
-  if (status === 'exception') return 'failed_attempt';
+  if (status === 'exception') return NO_ROUND.test(normalizedText(rawDescription)) ? 'exception' : 'failed_attempt';
   if (status === 'pending') return 'registered';
   return status as Stage;
 }

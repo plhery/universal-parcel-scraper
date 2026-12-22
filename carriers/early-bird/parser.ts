@@ -20,7 +20,7 @@ const NUMBER = /^[A-Z0-9]{8,30}$/;
 const WALL_CLOCK = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,7})?$/;
 // The place an arrival names, after "the terminal in" or "sorteringsterminal".
 // A name with a digit is a route or a dock, so only names of letters are kept.
-const ARRIVAL = /^(?:Your package has arrived at the terminal in|Ditt paket har kommit till terminalen i|Paketet har ankommit till sorteringsterminal) ([\p{L} '-]{2,60}?)\.?$/u;
+const ARRIVAL = /^(?:Your package has arrived at the terminal in|Ditt paket har kommit till terminalen i|Paketet har ankommit till sorteringsterminal) ([\p{L} '-]{2,60}?)(?: and will now be returned)?\.?$/u;
 // The partners a parcel can be handed over to, by the origin of the page's link.
 const PARTNERS: ReadonlyMap<string, string> = new Map([
   ['https://www.postnord.se', 'PostNord'],

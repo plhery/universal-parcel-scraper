@@ -330,6 +330,18 @@ describe('UPS structured response', () => {
     expect(back).toMatchObject({ current_stage: 'returned' });
     expect(back.events?.map((event) => [event.stage, event.provider_leg])).toEqual([
       ['returned', 'return'], ['exception', 'return'], ['exception', 'return'], ['exception', 'return'], ['exception', undefined], ['failed_attempt', undefined]]);
+    // A clearance that waited for the receiver's documents, then the return UPS says is under way.
+    const uncleared = parseUPSTrackingResponse(withScans([
+      scan('UF', 'UPS is in the process of returning this package to the sender. / The package will be returned to the sender.', '20260909 20:45:00'),
+      scan('DL', 'The package will be returned to the sender.', '20260908 20:12:00'),
+      scan('UF', 'UPS is in the process of returning this package to the sender.', '20260907 15:34:00'),
+      scan('R4', 'A Government Agency requires additional information or documents. Awaiting information from the customer.', '20260906 15:34:00'),
+      scan('SN', 'Documentation for personal belongings is required from the receiver. Once received, UPS will submit for clearance.', '20260905 15:09:00'),
+    ], { progressBarType: 'Exception' }), TRACKING_NUMBER, TODAY);
+    expect(uncleared).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
+    expect(uncleared.events?.map((event) => [event.provider_code, event.stage, event.provider_leg ?? null, event.recipient_action ?? null])).toEqual([
+      ['UF', 'exception', 'return', null], ['DL', 'exception', 'return', null], ['UF', 'exception', null, null],
+      ['R4', 'customs', null, 'documents'], ['SN', 'customs', null, 'documents']]);
     // The sender's request to have the parcel back, and its hold, after the round out for delivery: a return set up,
     // which UPS starts five hours later under JA.
     expect(parseUPSTrackingResponse(withScans([

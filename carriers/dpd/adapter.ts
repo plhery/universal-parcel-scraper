@@ -11,6 +11,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { runSteps } from '../../core/runner/index.js';
 import { classifyWording, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, countryCode, isoTime, explicitOffsetTime, zonedTime, type ParsedTime } from '../../core/time/index.js';
@@ -617,6 +618,14 @@ export function parseDPDTrackingApi(
       previous = (event.stage as Stage | undefined) ?? classifyWording(event.description ?? '').stage;
     }
     previousScan = event.provider_code ?? '';
+  }
+  // DPD's status says the parcel goes back: the depot, the round and the delivery after the scan that says so are its
+  // sender's, not a parcel its recipient has.
+  if (declared === 'returned') {
+    for (const event of events.slice(0, Math.max(0, events.map((scan) => scan.stage).lastIndexOf('returned')))) {
+      if (event.stage_source === 'none') continue;
+      Object.assign(event, { stage: returnLegStage((event.stage as Stage | undefined) ?? classifyWording(event.description ?? '').stage), provider_leg: 'return' });
+    }
   }
   const summary = events.find((event) => !NOTICE_SCANS.has(event.provider_code ?? ''));
   // The enumeration can stay on the round after its driver left the parcel at a pickup point, where it then waits.
