@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { detectSfExpressGap } from './sf-express-gap.mjs';
+import { keptFiles } from './kept-files.mjs';
 
 const ORIGIN = 'https://htm.sf-express.com';
 const PAGE = '/tw/en/dynamic_function/waybill/';
@@ -8,6 +9,9 @@ const MAX_RESPONSE = 2_000_000;
 const MAX_PNG = 262_144;
 // A visitor asks for another puzzle when one is hard to read; so does the solver.
 const MAX_REFRESHES = 2;
+// The page's scripts, styles and its two dictionaries, which it reads one after the other before it
+// opens the puzzle. SF's edge does not keep them: each dictionary takes over a second.
+const kept = keptFiles({ match: /^https:\/\/htm\.sf-express\.com\/resource\/[\w./-]{1,200}\.(?:js|css|json)(?:\?[\w.=&-]{1,60})?$/, maxBytes: 1_000_000, maxFiles: 40 });
 
 export function sfExpressSessionNumber(url, capture = {}) {
   let page;
@@ -227,6 +231,7 @@ export class SfExpressSessions {
       if (disposed || controller.signal.aborted) { await close(); throw new Error('SF Express setup ended late'); }
       const page = await abortable(context.newPage(), controller.signal);
       await abortable(installPolicy?.(page), controller.signal);
+      await abortable(kept.install(page), controller.signal);
       controller.signal.throwIfAborted();
       const result = await this.#lookup({ page, url, number, signal: controller.signal, remaining });
       return { tier, status: 'success', statusCode: 200, effectiveUrl: url, durationMs: Date.now() - started,

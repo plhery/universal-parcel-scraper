@@ -17,6 +17,8 @@ const body = number => JSON.stringify({ code: 0, result: [{ id: number, routes: 
 
 function fixture(options = {}) {
   const page = new EventEmitter(), contexts = [], replacements = [];
+  const routes = [];
+  page.route = async pattern => { routes.push(pattern); };
   let policies = 0, navigations = 0, solves = 0;
   page.goto = async () => { navigations++; await options.navigation; return { status: () => options.navigationStatus ?? 200 }; };
   page.content = async () => '<html>Official tracking page</html>';
@@ -37,7 +39,9 @@ function fixture(options = {}) {
   const run = (extra = {}) => sessions.run({ url: pageUrl(NUMBER), handle: { browser,
     requestBrowserReplacement: reason => replacements.push(reason) }, tier: 3, maxTimeout: 200,
     capture, installPolicy: async () => { policies++; }, ...extra });
-  return { run, emit, contexts, context, page, replacements, counts: () => ({ policies, navigations, solves }) };
+  // The listener that keeps the page's own files comes with its route and stays with the closed page.
+  const listening = () => page.listenerCount('response') - routes.length;
+  return { run, emit, contexts, context, page, routes, listening, replacements, counts: () => ({ policies, navigations, solves }) };
 }
 
 test('opt-in binds one number to exact public page and capture target', () => {
@@ -60,7 +64,10 @@ test('preserves exact route response after applying outbound policy and closes i
   assert.deepEqual(result.cookies, []);
   assert.deepEqual(f.counts(), { policies: 1, navigations: 1, solves: 1 });
   assert.equal(f.context.closeCount, 1);
-  assert.equal(f.page.listenerCount('response'), 0);
+  assert.equal(f.listening(), 0);
+  assert.equal(f.routes.length, 1);
+  assert.equal(f.routes[0].test('https://htm.sf-express.com/resource/i18n/i18n_tw.json?lang=en&region=tw&translate='), true);
+  assert.equal(f.routes[0].test(requestUrl(NUMBER)), false);
 });
 
 test('an automatically arriving route response cancels widget waiting without aborting body reading', async () => {
@@ -114,7 +121,7 @@ test('widget completion without actual route response exhausts budget and cleans
   const result = await running;
   assert.equal(result.status, 'error');
   assert.equal(result.durationMs, 40);
-  assert.equal(f.context.closeCount, 1); assert.equal(f.page.listenerCount('response'), 0);
+  assert.equal(f.context.closeCount, 1); assert.equal(f.listening(), 0);
 });
 
 test('network, malformed JSON and oversized replies fail without retries', async () => {
@@ -132,7 +139,7 @@ test('caller cancellation interrupts a hanging image/solver operation and closes
   const controller = new AbortController();const running = f.run({ signal: controller.signal });
   await new Promise(resolve => setImmediate(resolve));controller.abort();
   assert.equal((await running).status, 'error');assert.equal(observed.aborted, true);
-  assert.equal(f.context.closeCount, 1);assert.equal(f.page.listenerCount('response'), 0);
+  assert.equal(f.context.closeCount, 1);assert.equal(f.listening(), 0);
 });
 
 test('body reads and cleanup cannot extend the total lookup indefinitely', async () => {
@@ -201,6 +208,7 @@ function puzzleWidget(n, store = 'picture') {
 
 function solverFixture(readable, store) {
   const page = new EventEmitter(), clicks = [], drags = [], read = [];
+  page.route = async () => {};
   let puzzle = 1, pointer;
   const reply = () => {
     const req = { url: () => requestUrl(NUMBER), method: () => 'GET' };

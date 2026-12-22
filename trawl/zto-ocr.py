@@ -36,6 +36,8 @@ WORKERS = 4
 # stands when it leads the next by this much per character.
 QUICK_TURNS = (0, 30, 60, 90)
 QUICK_MARGIN = 0.5
+# The most turns a caller that knows its puzzles may name for its only read.
+MAX_TURNS = 8
 
 
 def solve(data):
@@ -54,6 +56,10 @@ def solve(data):
     x, y, w, h = [float(region[key]) for key in ("x", "y", "width", "height")]
     if not (0 <= x < x + w <= image.width + 1 and 0 <= y < y + h <= image.height + 1):
         return {"failure": "region"}
+    turns = data.get("turns")
+    if turns is not None and not (isinstance(turns, list) and 0 < len(turns) <= MAX_TURNS
+                                  and all(type(turn) is int and -180 <= turn <= 180 for turn in turns)):
+        return {"failure": "turns"}
     detector = ddddocr.DdddOcr(det=True, ocr=False, show_ad=False)
     boxes = [b for b in detector.detection(image_bytes)
              if x <= b[0] < b[2] <= x + w and y <= b[1] < b[3] <= y + h]
@@ -96,14 +102,20 @@ def solve(data):
                 "boxes": len(boxes), "confidence": round(float(np.exp(best / len(targets))), 3),
                 "margin": round(float((best - runner_up) / len(targets)), 3)}
 
-    # Solid glyphs turned at most a quarter turn are settled by one reader on the plain crop,
-    # and turns they never take only add false matches. A caller whose puzzles are drawn that
-    # way asks for this read first; an order that does not clearly lead gets the full read.
-    if data.get("quick") is True:
+    def plain_answer(turns):
         all_scores = [{c: 0 for c in targets} for _ in boxes]
         for box, scores in zip(boxes, all_scores):
-            read(crop(box), QUICK_TURNS, scores)
-        quick = answer(all_scores)
+            read(crop(box), turns, scores)
+        return answer(all_scores)
+
+    # Solid glyphs are settled by one reader on the plain crop, and turns they never take only
+    # add false matches. A caller that names the turns its puzzles take gets that read alone,
+    # with its confidence. One whose glyphs turn up to a quarter turn asks for a quick read
+    # first; an order that does not clearly lead gets the full read.
+    if turns:
+        return plain_answer(turns)
+    if data.get("quick") is True:
+        quick = plain_answer(QUICK_TURNS)
         if quick["margin"] >= QUICK_MARGIN:
             return quick
 

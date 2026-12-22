@@ -56,7 +56,7 @@ test('HuaHan clicks a confident reading, then posts the waybill in the same sess
   const { asked, fetcher } = huahan({ ...opened, 'check.php': () => 'ok', 'CargoTrackActionPlus.php': () => reply });
   let input;
   const result = await run(fetcher, { solve: async (value, signal, timeoutMs) => { input = value; assert.ok(timeoutMs > 0); return sure(); } });
-  assert.deepEqual(input, { targets: '华翰', image: 'UklGRg==', region: { x: 0, y: 0, width: 240, height: 150 } });
+  assert.deepEqual(input, { targets: '华翰', image: 'UklGRg==', region: { x: 0, y: 0, width: 240, height: 150 }, turns: [-24, -12, 0, 12, 24] });
   const check = asked.find(entry => entry.path === 'check.php');
   assert.equal(check.query.get('clicks'), '169,51;77,21');
   assert.equal(check.query.get('token'), 'token-1-abcdef');
@@ -103,7 +103,7 @@ test('HuaHan reads a third picture after two unsure ones, and opens none it has 
 
   const short = huahan(opened);
   const reports = [];
-  const ended = await run(short.fetcher, { maxTimeout: 11_000, solve: async () => unsure, onReport: fields => reports.push(fields) });
+  const ended = await run(short.fetcher, { maxTimeout: 7_000, solve: async () => unsure, onReport: fields => reports.push(fields) });
   assert.equal(short.asked.filter(entry => entry.path === 'init.php').length, 1);
   assert.deepEqual(ended.capturedResponses, []);
   assert.equal(reports[0].outcome, 'unpassed');

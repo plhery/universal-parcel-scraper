@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 const WORKERS = 2;
 // What the worker itself reports it could not read.
-const READ_FAILURES = new Set(['targets', 'image', 'region', 'boxes', 'charset', 'exception']);
+const READ_FAILURES = new Set(['targets', 'image', 'region', 'turns', 'boxes', 'charset', 'exception']);
 const waiting = [];
 let active = 0;
 

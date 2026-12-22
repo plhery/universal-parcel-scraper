@@ -17,10 +17,11 @@ function fixture() {
   const page = { on: (name, fn) => { handlers[name] = fn; }, off: name => { delete handlers[name]; },
     goto: async () => { state.navigated++; handlers.response(response()); return { status: () => 200 }; }, evaluate: async () => null,
     route: async (pattern, handler) => {
-      assert.equal(pattern.test('https://hm.baidu.com/hm.js'), true);
-      assert.equal(pattern.test('https://dlswbr.baidu.com/heicha/script.js'), true);
-      assert.equal(pattern.test('https://api.map.baidu.com/api'), false);
       assert.equal(pattern.test('https://cap-8.dingxiang-inc.com/api/a'), false);
+      assert.equal(pattern.test(url), false);
+      // The second route serves the tracker's own bundle again.
+      if (pattern.test('https://www.zto.com/_nuxt/Example-_1.js')) { state.kept = pattern; return; }
+      for (const blocked of ['https://hm.baidu.com/hm.js', 'https://dlswbr.baidu.com/heicha/script.js', 'https://api.map.baidu.com/api']) assert.equal(pattern.test(blocked), true);
       let refused = false; await handler({ abort: async () => { refused = true; } }); assert.equal(refused, true);
     } };
   const context = { newPage: async () => page, close: async () => { state.closed++; } };
@@ -50,6 +51,7 @@ test('observes before navigation and retains challenge then tracking with cleanu
   assert.equal(result.capturedResponses[1].trackingNumberSubmitted, number);
   assert.equal(JSON.stringify(result).includes('PRIVATE'), false);
   assert.equal(f.state.closed, 1); assert.equal(f.state.counted, 1); assert.deepEqual(f.handlers, {});
+  assert.equal(f.state.kept.test('https://www.zto.com/_nuxt/entry.A-b_1.css'), true); assert.equal(f.state.kept.test(api), false);
 });
 test('ignores another identifier, method, origin and ambiguous batch', async () => {
   const f = fixture();

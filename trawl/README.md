@@ -397,10 +397,11 @@ warning gives each lookup's final phase, puzzle count, OCR time and the times it
 form, first puzzle and tracking reply arrived. Its two-scan guest window stays marked
 incomplete; the helper enters no phone digits and signs into no account.
 HuaHan's helper opens no browser: it makes the guest form's own requests and reads the
-ordered-character picture with the same worker. Through a request's proxy those requests
+ordered-character picture with the same worker, whose only read is one reader over the few turns
+its solid characters take. Through a request's proxy those requests
 leave from a fresh context's request client there, with the helper's own cookies. A reading below its confidence floor is
 not submitted; each of at most three pictures opens its own verification session, which
-HuaHan counts per address, and a later one opens only while 12 s are left. The widget's refusal returns in the reply's shape, and a
+HuaHan counts per address, and a later one opens only while 8 s are left. The widget's refusal returns in the reply's shape, and a
 `huahan.verification` warning gives counts and an outcome label, without images or tokens.
 JD's domestic single-icon helper matches the prompt's foreground colour pattern,
 then independently segments each candidate region to check its shape in the same
@@ -524,11 +525,12 @@ The pool's browsers move the cursor along a human path at human speed: each mous
 takes most of a second, however short. Helpers give a gesture the page checks one move, and
 otherwise use a key or the element's own click handler.
 
-Track123, Correios and China Post load many static files from far away. Their helpers keep them
-with `kept-files.mjs` and serve them again in later lookups' fresh contexts, as a browser cache
-would. The lifetime comes from the file's cache headers, or a tenth of the time since it changed when they
-state none, and is one day at most. Files marked private or uncacheable stay on the network, as do
-files that vary by cookie or by a header their request sent.
+Track123, Correios, China Post, ZTO and SF Express wait for static files from far away.
+Their helpers keep them with `kept-files.mjs` and serve them again in later lookups' fresh contexts, as
+a browser cache would. The lifetime comes from the file's cache headers, or a tenth of the time since it
+changed when they state none, and is one day at most. Files marked private or uncacheable stay on the
+network, as do files that vary by cookie; one that varies by another header, such as the browser's name,
+is served again only to requests that send the same.
 
 The image sets `LOG_LEVEL=warn`. TRAWL's request log includes the page path, where some
 carriers put the parcel number; `LOG_LEVEL=info` turns that log on. Each tier that fails, is

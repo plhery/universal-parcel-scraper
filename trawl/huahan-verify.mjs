@@ -19,12 +19,15 @@ const MAX_BODY = 1_000_000;
 // Each picture opens a verification session, and HuaHan caps those per address and hour. The worker
 // is unsure of about two pictures in five, so two unsure pictures in a row ended about one lookup in six.
 const MAX_PICTURES = 3;
-// A later picture opens only with this much time left: one read, checked and answered took about 11 s.
-const PICTURE_MS = 12_000;
+// A later picture opens only with this much time left: one opened, read, checked and answered takes about 6 s.
+const PICTURE_MS = 8_000;
 // The worker's own score: pictures it read at 0.99 and better passed, one it read at 0.12 did not.
 const MIN_CONFIDENCE = 0.5;
 // The picture is 240 by 150 pixels; the clicks are offsets in it.
 const REGION = { x: 0, y: 0, width: 240, height: 150 };
+// Its solid characters lean at most about 30 degrees either way. Reading them at these turns alone takes
+// a third of the full read's time or less, and is sure of more pictures than it.
+const TURNS = [-24, -12, 0, 12, 24];
 const reportVerification = fields => console.warn(JSON.stringify({ level: 'warn', event: 'huahan.verification', host: 'www.hh-exp.cn', ...fields }));
 
 /** The one complete waybill the adapter asks for, bound to the tracking reply alone. */
@@ -200,7 +203,7 @@ export async function runHuahanVerify({ url, capture, tier, maxTimeout, signal, 
         const read = huahanPicture(challenge);
         if (!read) { entry({ error: 'HuaHan presented an unsupported verification mode' }); return; }
         tally.pictures++;
-        const solved = await solve({ ...read, region: REGION }, combined, Math.floor(Math.min(20000, left() - 3000)));
+        const solved = await solve({ ...read, region: REGION, turns: TURNS }, combined, Math.floor(Math.min(20000, left() - 3000)));
         const points = Array.isArray(solved?.points) ? solved.points : [];
         if (points.length !== read.targets.length || !(solved.confidence >= MIN_CONFIDENCE)
           || points.some(point => !(point?.x >= 0 && point.x < REGION.width && point?.y >= 0 && point.y < REGION.height))) {

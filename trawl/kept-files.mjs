@@ -1,10 +1,11 @@
 // Static files a helper serves again from memory in a later lookup's fresh context, as a browser
 // that had made the lookup before would have them in its cache. Each is kept for as long as its own
-// cache headers allow and a day at most. Pages, replies, other methods and anything the server marks
-// private, uncacheable or varying by request stay on the network.
+// cache headers allow and a day at most, and answers only requests that send the headers it varies by
+// as the first did. Pages, replies, other methods and anything the server marks private, uncacheable
+// or varying by cookie stay on the network.
 const DAY_MS = 24 * 3600_000;
 const HEADERS = ['content-type', 'access-control-allow-origin'];
-// Request headers a file may vary by and still be reused, and the ones that make it personal.
+// Request headers a file may vary by and still be reused by any request, and the ones that make it personal.
 const SHARED = new Set(['accept-encoding', 'origin']);
 const PERSONAL = new Set(['*', 'cookie', 'authorization']);
 
@@ -34,38 +35,36 @@ export function keptFiles({ match, maxBytes = 2_000_000, maxFiles = 16 }) {
     if (file && file.until <= now) kept.delete(url);
     return kept.get(url) ?? null;
   };
-  /** Keeps a file the browser read whole, when its reply says for how long it may be reused. */
-  const keep = async (response, now = Date.now()) => {
-    const url = response.url();
-    const request = response.request();
-    if (!match.test(url) || request.method() !== 'GET' || response.status() !== 200 || get(url, now)) return;
-    const headers = response.headers();
-    const ms = lifetime(headers, now);
-    if (ms <= 0) return;
-    // A file that varies by a request header is reused only by requests that, like the one that
-    // read it, do not send that header.
-    const varies = (headers.vary ?? '').split(',').map(name => name.trim().toLowerCase())
-      .filter(name => name && !SHARED.has(name));
-    if (varies.some(name => PERSONAL.has(name))) return;
-    if (varies.length) {
-      let sent;
-      try { sent = await request.allHeaders(); } catch { return; }
-      if (varies.some(name => name in sent)) return;
-    }
-    let body;
-    try { body = await response.body(); } catch { return; }
-    if (!body.length || body.length > maxBytes || get(url, now)) return;
-    kept.set(url, { until: now + ms, body, varies,
-      headers: Object.fromEntries(HEADERS.filter(name => headers[name]).map(name => [name, headers[name]])) });
-    while (kept.size > maxFiles) kept.delete(kept.keys().next().value);
-  };
-  /** Whether a request may be answered with a kept file. */
+  /** Whether a request may be answered with a kept file: it sends what the file varies by as the one that read it did. */
   const serves = async (request, file) => {
     if (!file.varies.length) return true;
     try {
       const sent = await request.allHeaders();
-      return !file.varies.some(name => name in sent);
+      return file.varies.every(([name, value]) => sent[name] === value);
     } catch { return false; }
+  };
+  /** Keeps a file the browser read whole, when its reply says for how long it may be reused. */
+  const keep = async (response, now = Date.now()) => {
+    const url = response.url();
+    const request = response.request();
+    if (!match.test(url) || request.method() !== 'GET' || response.status() !== 200) return;
+    const before = get(url, now);
+    if (before && await serves(request, before)) return;
+    const headers = response.headers();
+    const ms = lifetime(headers, now);
+    if (ms <= 0) return;
+    const names = (headers.vary ?? '').split(',').map(name => name.trim().toLowerCase())
+      .filter(name => name && !SHARED.has(name));
+    if (names.some(name => PERSONAL.has(name))) return;
+    let sent = {};
+    if (names.length) try { sent = await request.allHeaders(); } catch { return; }
+    const varies = names.map(name => [name, sent[name]]);
+    let body;
+    try { body = await response.body(); } catch { return; }
+    if (!body.length || body.length > maxBytes) return;
+    kept.set(url, { until: now + ms, body, varies,
+      headers: Object.fromEntries(HEADERS.filter(name => headers[name]).map(name => [name, headers[name]])) });
+    while (kept.size > maxFiles) kept.delete(kept.keys().next().value);
   };
   /** Serves kept files to the page and keeps the ones it reads. */
   const install = async page => {

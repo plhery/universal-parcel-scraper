@@ -1,9 +1,12 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { solveSlider } from './zto-slider.mjs';
 import { solveZtoCharacters } from './zto-ocr.mjs';
+import { keptFiles } from './kept-files.mjs';
 
 const API = 'https://hdgateway.zto.com/batchGetTrace';
 const MAX_BODY = 1_000_000;
+// The tracker's own hashed bundle, some fifty files of up to 0.5 MB each fetched from China.
+const kept = keptFiles({ match: /^https:\/\/www\.zto\.com\/_nuxt\/[\w.-]{1,100}\.(?:js|css)$/, maxBytes: 1_000_000, maxFiles: 120 });
 // Puzzles answered, and those swapped unanswered for another.
 const MAX_ANSWERS = 4, MAX_REPLACEMENTS = 2;
 // What the OCR worker could not read, as opposed to a worker that failed.
@@ -154,9 +157,10 @@ export async function runZtoBrowser({ url, handle, tier, maxTimeout, capture, in
       combined.throwIfAborted();
       await installPolicy?.(page);
       combined.throwIfAborted();
-      // Synchronous Baidu telemetry can hold the document parser in <head>,
-      // before the tracking client starts. Keep this filter local to ZTO.
-      await page.route(/^https:\/\/(?:hm|dlswbr)\.baidu\.com\//, route => route.abort('blockedbyclient'));
+      // Synchronous Baidu telemetry and its map, which the tracker does not draw, hold the document
+      // parser in <head>, before the tracking client starts. Keep this filter local to ZTO.
+      await page.route(/^https:\/\/(?:hm|dlswbr|api\.map)\.baidu\.com\//, route => route.abort('blockedbyclient'));
+      await kept.install(page);
       onRequest = request => {
         if (!accepting || request.method() !== 'POST') return;
         const type = verificationType(request.url());

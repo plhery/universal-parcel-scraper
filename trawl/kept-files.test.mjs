@@ -16,7 +16,7 @@ test('a file with two lifetimes is kept for the shorter one', async () => {
 
 test('a file that varies by request, or that its server does not let a cache reuse, stays on the network', async () => {
   const files = keptFiles({ match: /^https:\/\/static\.example\.test\// });
-  const cases = [['a.js', { 'cache-control': 'max-age=600', vary: 'Cookie' }], ['b.js', { 'cache-control': 'max-age=600', vary: 'Accept-Encoding, User-Agent' }],
+  const cases = [['a.js', { 'cache-control': 'max-age=600', vary: 'Cookie' }], ['b.js', { 'cache-control': 'max-age=600', vary: 'Accept-Encoding, Authorization' }],
     ['c.js', { 'cache-control': 'max-age=600, no-cache' }], ['d.js', {}]];
   for (const [name, headers] of cases) await files.keep(reply(`https://static.example.test/${name}`, headers), 1000);
   await files.keep(reply('https://static.example.test/e.js', { 'cache-control': 'max-age=600', vary: 'Accept-Encoding, Origin' }), 1000);
@@ -39,7 +39,7 @@ test('without a stated lifetime a file is kept for a tenth of the time since it 
   assert.equal(files.get('https://static.example.test/expired.js', served + 1), null);
 });
 
-test('a file that varies by a header its request did not send is served only to requests without it', async () => {
+test('a file that varies by a header is served only to requests that send it as its own request did', async () => {
   const files = keptFiles({ match: /^https:\/\/static\.example\.test\// });
   let handler;
   const page = { route: async (match, handle) => { handler = handle; }, on: () => {} };
@@ -48,15 +48,21 @@ test('a file that varies by a header its request did not send is served only to 
   await files.keep(reply('https://static.example.test/a.js', { 'cache-control': 'max-age=600', vary: 'X-Fit' }), now);
   await files.keep(reply('https://static.example.test/b.js', { 'cache-control': 'max-age=600', vary: 'X-Fit' }, 'synthetic', { sent: { ...SENT, 'x-fit': '1' } }), now);
   await files.keep(reply('https://static.example.test/c.js', { 'cache-control': 'max-age=600', vary: 'Cookie' }), now);
-  assert.deepEqual(['a', 'b', 'c'].map(name => Boolean(files.get(`https://static.example.test/${name}.js`, now + 1))), [true, false, false]);
-  const ask = async sent => {
+  assert.deepEqual(['a', 'b', 'c'].map(name => Boolean(files.get(`https://static.example.test/${name}.js`, now + 1))), [true, true, false]);
+  const ask = async (sent, name = 'a') => {
     let answer;
-    await handler({ request: () => ({ method: () => 'GET', url: () => 'https://static.example.test/a.js', allHeaders: async () => sent }),
+    await handler({ request: () => ({ method: () => 'GET', url: () => `https://static.example.test/${name}.js`, allHeaders: async () => sent }),
       fulfill: async reply => { answer = reply.body.toString(); }, fallback: async () => { answer = 'network'; } });
     return answer;
   };
   assert.equal(await ask(SENT), 'synthetic');
   assert.equal(await ask({ ...SENT, 'x-fit': '1' }), 'network');
+  assert.equal(await ask({ ...SENT, 'x-fit': '1' }, 'b'), 'synthetic');
+  assert.equal(await ask({ ...SENT, 'x-fit': '2' }, 'b'), 'network');
+  assert.equal(await ask(SENT, 'b'), 'network');
+  // The copy another request read takes the place of the one it could not use.
+  await files.keep(reply('https://static.example.test/b.js', { 'cache-control': 'max-age=600', vary: 'X-Fit' }, 'other', { sent: { ...SENT, 'x-fit': '2' } }), now);
+  assert.equal(await ask({ ...SENT, 'x-fit': '2' }, 'b'), 'other');
 });
 
 test('each helper\'s files are its own', async () => {
