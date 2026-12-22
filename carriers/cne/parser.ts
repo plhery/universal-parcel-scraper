@@ -58,6 +58,8 @@ const WORDING: Readonly<Record<string, Stage>> = {
   // CTT Express and the other forwarders read it, the despatch, the delivery round and the delivery.
   'Pendiente de recepción en CTT Express': 'registered', Enviado: 'in_transit', 'En reparto': 'out_for_delivery',
   Entregado: 'delivered',
+  // The French last mile's delivery.
+  'Votre colis a été livré': 'delivered',
   // CTT Express's incident on its round, read whole as its explanation says which: the recipient could not be reached.
   // Its label alone is left to the shared rules, as other explanations give other incidents.
   'Incidencia en el reparto,Lo sentimos.No hemos podido realizar la entrega de tu envío.No pudimos contactar contigo': 'failed_attempt',

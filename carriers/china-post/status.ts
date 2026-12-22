@@ -219,6 +219,15 @@ export function chinaPostLabel(wording: string): string {
 }
 
 const ENGLISH: ReadonlyMap<string, string> = new Map(LABELS);
+// The notice that the weather, or another cause, may delay the item, whatever it asks the reader after that.
+const DELAY_MESSAGE = /^受([^，,。]{1,30})影响[，,]\s*(?:邮件(?:投递)?|快件)时限可能(?:有所)?延长/u;
+const DELAY_ENGLISH = 'Delivery may take longer than usual';
+const WEATHER_DELAY_ENGLISH = 'Delivery may take longer because of bad weather';
+const delayMessage = (label: string): string | undefined => {
+  const cause = DELAY_MESSAGE.exec(label)?.[1];
+  return cause && (cause.includes('天气') ? WEATHER_DELAY_ENGLISH : DELAY_ENGLISH);
+};
+const DELAY_MESSAGES: ReadonlySet<string> = new Set([DELAY_ENGLISH, WEATHER_DELAY_ENGLISH].map(normalizeStatusWording));
 // The acceptance a forwarder's feed relays with the office out of its 【】: "示例处理中心已收寄".
 const OFFICE_ACCEPTED = /^\p{Script=Han}{2,30}(?:中心|局|部|站|所|厅)已收寄$/u;
 // The estimate of the next arrival, "预计【10月16日】到达【…】，两地距离…km，将在【…】更新邮件状态，请您放心。".
@@ -239,7 +248,7 @@ export function chinaPostEnglish(wording: string): string | undefined {
   const bare = label.replace(/…$/, '');
   return estimate(wording) ?? ENGLISH.get(label) ?? ENGLISH.get(bare) ?? ENGLISH.get(`${label}…`)
     ?? WORDINGS.english(normalizeStatusWording(label)) ?? WORDINGS.english(normalizeStatusWording(bare))
-    ?? (OFFICE_ACCEPTED.test(bare) ? 'Accepted' : undefined);
+    ?? (OFFICE_ACCEPTED.test(bare) ? 'Accepted' : delayMessage(label));
 }
 
 // China Post's domestic scans as a forwarder or a provider relays them in Chinese: an arrival at an
@@ -424,6 +433,8 @@ const DELIVERY_DAY = /^邮件于(?:\d{4}年)?\d{1,2}月\d{1,2}日投递$/u;
 const DELIVERY_DAY_NOTE = 'A notice of the day the item is to be delivered (705), logged before that delivery: it moves nothing, '
   + 'so the parcel keeps the stage of the scan before it.';
 
+const DELAY_NOTE = 'A notice that the weather or another cause may delay the item: it moves nothing, so the parcel keeps the stage of the scan before it.';
+
 // A scan 17TRACK relays under a code of its own keeps the English shown for its label ("Received by airline"): the
 // label's stage, unless two labels with the same English differ.
 const RELAYED_ENGLISH: ReadonlyMap<string, Stage | undefined> = LABELS.reduce((stages, [label, english]) => {
@@ -442,7 +453,8 @@ const RELAYED_ENGLISH: ReadonlyMap<string, Stage | undefined> = LABELS.reduce((s
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => chinaPostCodeStatus(code ?? '')?.stage ?? WORDINGS.stage(wording) ?? RELAYED_ENGLISH.get(wording),
   gaps: [],
-  gapNote: (code, wording) => (code === DELIVERY_DAY_CODE && DELIVERY_DAY.test(wording) ? DELIVERY_DAY_NOTE : undefined),
+  gapNote: (code, wording) => (code === DELIVERY_DAY_CODE && DELIVERY_DAY.test(wording) ? DELIVERY_DAY_NOTE
+    : DELAY_MESSAGE.test(wording) || DELAY_MESSAGES.has(wording) ? DELAY_NOTE : undefined),
 };
 
 const CHINESE_REGIONS = new Intl.DisplayNames(['zh-Hans'], { type: 'region' });

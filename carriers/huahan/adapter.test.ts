@@ -510,6 +510,11 @@ describe('HuaHan status map', () => {
     // The Mexican last mile's round, relayed without a code.
     expect(statusMapAnswer({ carrier: 'huahan', providerCode: null, description: 'Shipment is out with courier for delivery' }))
       .toEqual({ kind: 'mapped', stage: 'out_for_delivery' });
+    // PostNord's shop keeps the parcel; its terminal, the country and an office worded "the" do not.
+    expect(statusMapAnswer({ carrier: 'huahan', providerCode: null, description: 'The parcel has arrived at SAMPLE MARKET EXAMPLE.' }))
+      .toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
+    expect(statusMapAnswer({ carrier: 'huahan', providerCode: null, description: 'The parcel has arrived at the example hall.' }))
+      .not.toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
     // The destination carrier's address change, relayed without a code after the hand-off.
     expect(statusMapAnswer({ carrier: 'huahan', providerCode: null, description: 'Change of delivery address' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
     // Its transfer warehouse collecting the parcel after the departure from the origin facility and shipping it out.

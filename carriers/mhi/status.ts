@@ -39,6 +39,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Item was released by Customs and is now with Canada Post for processing', 'in_transit'],
   ['Item processed', 'in_transit'],
   ['Item departed', 'in_transit'],
+  ['Item arrived', 'in_transit'],
   ['Shipment picked up by Canada Post', 'in_transit'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 

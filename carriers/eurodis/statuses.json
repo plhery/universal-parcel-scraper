@@ -13,6 +13,7 @@
     {"wording": "delivered by deposit agreement", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "Left where the recipient agreed it may be left. Seen in archived pages of the tracker."},
     {"wording": "delivery problem", "stage": "exception", "language": "en", "confirmedBy": "portal", "note": "A problem the delivering member reported; deliveries could follow. Seen in archived pages of the tracker."},
     {"wording": "special delivery agreement", "language": "en", "confirmedBy": "portal", "note": "Left without a stage: an arrangement for the delivery, seen after a delivery round and before a return. Seen in archived pages of the tracker."},
-    {"wording": "returned to consignor", "stage": "returned", "language": "en", "confirmedBy": "portal", "note": "Seen in archived pages of the tracker."}
+    {"wording": "returned to consignor", "stage": "returned", "language": "en", "confirmedBy": "portal", "note": "Seen in archived pages of the tracker."},
+    {"wording": "delivery delay", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Left without a stage: a delay noted at the depot that delivers, the evening before the round left it on time."}
   ]
 }

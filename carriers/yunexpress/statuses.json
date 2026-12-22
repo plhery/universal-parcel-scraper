@@ -1625,6 +1625,12 @@
     {"wording": "Delivery tour scan", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "out_for_delivery", "note": "Express One Hungary's round."},
     {"wording": "Shipment rerouted to pick up point/parcel locker for the given day via FlexDel surface", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The recipient chose a pickup point on the page of the delivery notice: the parcel goes there with the round."},
     {"wording": "EXOshop took from the driver", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The pickup shop taking the parcel from the courier, minutes before its hand-over row."},
-    {"wording": "Handover to EXOshop", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "ready_at_shop", "note": "The parcel left at the pickup shop, before the recipient collects it."}
+    {"wording": "Handover to EXOshop", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "ready_at_shop", "note": "The parcel left at the pickup shop, before the recipient collects it."},
+    {"wording": "Outward RDC - Handheld Acceptance", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Royal Mail's scan at its regional distribution centre on the outward leg."},
+    {"wording": "Inward MC - Handheld Acceptance", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Royal Mail's scan at its inward mail centre."},
+    {"wording": "ご不在", "language": "ja", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "recipient_absent", "note": "Sagawa Express in Japan, relayed in its own words: its driver found nobody in."},
+    {"wording": "持戻り", "language": "ja", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sagawa Express in Japan, relayed in its own words: the round's parcel brought back to the office undelivered."},
+    {"wording": "保管中", "language": "ja", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sagawa Express in Japan, relayed in its own words: its office keeping the parcel after a round that missed the recipient, until the next one: not a collection."},
+    {"wording": "再配達受付", "language": "ja", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sagawa Express in Japan, relayed in its own words: the recipient's request for another delivery taken, an hour before the parcel is kept for it and the next round."}
   ]
 }

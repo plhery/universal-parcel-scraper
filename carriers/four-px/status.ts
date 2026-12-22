@@ -61,6 +61,8 @@ const CODES = new Map<string, ClassifiedStatus>([
   // The delivering partner's facility in the destination, the minute that partner picked the parcel up.
   ['FPX_D_TRAA', { status: 'in_transit', stage: 'in_transit' }],
   ['FPX_O_RR', { status: 'in_transit', stage: 'in_transit' }],
+  // GOFO's facility having the parcel back after a round that did not deliver it, for another try, as GOFO's code 209.
+  ['FPX_D_HWTJ', { status: 'in_transit', stage: 'in_transit' }],
   ['FPX_M_IT', { status: 'in_transit', stage: 'in_transit' }],
   ['FPX_O_DW', { status: 'in_transit', stage: 'in_transit' }], // Left the origin sorting centre.
   ['FPX_O_RC', { status: 'in_transit', stage: 'in_transit' }], // At the hub the line haul leaves from.

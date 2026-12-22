@@ -318,6 +318,22 @@ describe('China Post adapter', () => {
     expect(statusMapAnswer({ carrier: 'china-post', providerCode: null, description: '邮件于3月8日投递' })).toEqual({ kind: 'unknown' });
   });
 
+  it('shows the notice of a delay by the weather or another cause in English, without a stage', () => {
+    for (const [description, shown] of [
+      ['受异常天气影响，快件时限可能有所延长，请您耐心等待', 'Delivery may take longer because of bad weather'],
+      ['受台风天气影响，邮件时限可能有所延长。', 'Delivery may take longer because of bad weather'],
+      ['受交通管制影响，邮件投递时限可能延长。', 'Delivery may take longer than usual'],
+    ] as const) {
+      const english = chinaPostEnglish(description);
+      expect(english, description).toBe(shown);
+      for (const wording of [description, english!]) {
+        expect(statusMapAnswer({ carrier: 'china-post', providerCode: null, description: wording }), wording)
+          .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the scan before it/) });
+      }
+    }
+    expect(statusMapAnswer({ carrier: 'china-post', providerCode: null, description: '受异常天气影响，邮件投递失败' })).toEqual({ kind: 'unknown' });
+  });
+
   it('shows every state label in English, which its map answers with the same stage', () => {
     for (const entry of statuses.entries as { wording?: string; english?: string; stage: string }[]) {
       if (!entry.wording) continue;

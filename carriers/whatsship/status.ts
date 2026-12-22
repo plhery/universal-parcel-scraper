@@ -166,7 +166,8 @@ export function whatsShipStage(code: string | null, wording: string): Stage | un
   const text = wording.trim();
   if (code === 'OTHER') return OTHER_WORDINGS.get(normalizeStatusWording(text));
   if (code === 'DELIVERY_ATTEMPT') {
-    if (/^(?:your (?:shipment|parcel|package) is )?out for delivery[.!]?$/i.test(text)) return 'out_for_delivery';
+    // GLS words its round as the day the parcel is expected.
+    if (/^(?:(?:your (?:shipment|parcel|package) is )?out for delivery|the parcel is expected to be delivered during the day)[.!]?$/i.test(text)) return 'out_for_delivery';
     if (/^(?:delivery attempt (?:failed|unsuccessful)|delivery failed)(?:[,:.]|$)/i.test(text)) return 'failed_attempt';
     return undefined;
   }

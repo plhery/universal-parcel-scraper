@@ -533,6 +533,7 @@ describe('4PX result projection', () => {
     expect(statusMap.stage(null, 'your shipment has arrived at the transit destination')).toBe('in_transit');
     expect(statusMap.stage('FPX_NEW', 'your shipment has arrived at the transit destination')).toBeUndefined();
     expect(statusMap.stage('FPX_S_OK', 'delivered, in/at mailbox')).toBe('delivered');
+    expect(statusMap.stage('FPX_D_HWTJ', 'package returned to gofo facility')).toBe('in_transit');
     expect(statusMap.stage('FPX_O_IR', 'waybill generated')).toBe('registered');
     expect(statusMap.stage('FPX_O_IR', 'waybill generated for em000000000001ca')).toBe('registered');
     expect(statusMap.stage('FPX_O_IR', 'waybill generated for the sender, picked up')).toBeUndefined();

@@ -271,6 +271,7 @@ describe('WhatsShip public order-reference parser', () => {
     expect(handoff.delivered_at).toBeUndefined();
     expect(whatsShipStatus('DELIVERY_ATTEMPT', 'Out for Delivery')).toEqual({ status: 'out_for_delivery', stage: 'out_for_delivery' });
     expect(whatsShipStatus('DELIVERY_ATTEMPT', 'Your shipment is out for delivery')).toEqual({ status: 'out_for_delivery', stage: 'out_for_delivery' });
+    expect(whatsShipStatus('DELIVERY_ATTEMPT', 'The parcel is expected to be delivered during the day.')).toEqual({ status: 'out_for_delivery', stage: 'out_for_delivery' });
     expect(whatsShipStatus('DELIVERY_ATTEMPT', 'Delivery attempt failed, recipient unavailable')).toEqual({ status: 'exception', stage: 'failed_attempt' });
     expect(whatsShipStatus('DELIVERY_ATTEMPT', 'Delivery attempt')).toBeUndefined();
     expect(whatsShipStatus('DELIVERY_ATTEMPT', 'Delivery attempt scheduled')).toBeUndefined();

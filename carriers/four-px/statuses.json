@@ -655,6 +655,7 @@
     {"wording": "Pod anotado en dst", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "GLS Spain's proof of delivery filed at the destination agency: the parcel keeps the stage of the scan before it."},
     {"code": "FPX_D_STPP", "wording": "In transit, cargo is handed over to delivery network.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "handed_to_local_carrier"},
     {"code": "FPX_D_AOPC", "wording": "Arrive at overseas processing center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility"},
-    {"code": "FPX_D_DDRH", "wording": "User not at home", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "recipient_absent"}
+    {"code": "FPX_D_DDRH", "wording": "User not at home", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "recipient_absent"},
+    {"code": "FPX_D_HWTJ", "wording": "Package returned to gofo facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "GOFO's facility having the parcel back after a round that did not deliver it, for another try, as GOFO's own code 209 reads."}
   ]
 }

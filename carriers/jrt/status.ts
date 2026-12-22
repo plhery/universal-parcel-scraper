@@ -35,6 +35,8 @@ const BOOKED_FLIGHT = /^\d{1,2}\/\d{1,2}(号航班)$/;
 // or as month.day, "预计11.11号航班飞", also without its last character, "预计12.1号航班".
 const PORT_FLIGHT_DAY = /^货物到达口岸[，,] ?预计(?:\d{4}\/)?\d{1,2}\/\d{1,2}号航班起飞$/;
 const EXPECTED_FLIGHT_DAY = /^(预计)\d{1,2}[./]\d{1,2}(号航班)飞?$/;
+// The flight's day as the airline's site last gave it: "航司官网更新预计12.21航班".
+const AIRLINE_FLIGHT_DAY = /^(航司官网更新预计)\d{1,2}[./]\d{1,2}(号?航班)$/;
 
 // The English rows of a booked flight name its departure and arrival days: "Estimated departure is October 23th".
 const ESTIMATED_DAY = /^(estimated (?:departure|arrival date) is )[a-z]+ \d{1,2}(?:st|nd|rd|th)$/;
@@ -93,7 +95,7 @@ export const isJrtJtMexicoRow = isJtMexicoRow;
 export const jrtScanKey = (wording: string): string => jtMexicoKey(wording).replace(FLIGHT_DAY, '$1…$2…').replace(AWAITED_FLIGHT_DAY, '$1…$2…')
   .replace(CLEARED_FLIGHT_DAY, '$1…$2…').replace(TAKE_OFF_DAY, '$1…')
   .replace(FLIGHT_DATES, '$1…$2…').replace(DEPARTURE_DATE, '$1…').replace(SCHEDULED_DEPARTURE, '$1…').replace(LANDING_DATE, '$1…$2').replace(BOOKED_FLIGHT, '…$1').replace(ESTIMATED_DAY, '$1…')
-  .replace(PORT_FLIGHT_DAY, '货物到达口岸，预计…号航班起飞').replace(EXPECTED_FLIGHT_DAY, '$1…$2飞')
+  .replace(PORT_FLIGHT_DAY, '货物到达口岸，预计…号航班起飞').replace(EXPECTED_FLIGHT_DAY, '$1…$2飞').replace(AIRLINE_FLIGHT_DAY, '$1…$2')
   .replace(SCHEDULED_FLIGHT, '$1…$2…').replace(LOADED_FLIGHT, '$1…月…日,$2…').replace(EXPECTED_FLIGHT, '$1…').replace(HANDED_TO_COURIER, '$1…').replace(NEW_ADDRESS, '$1…').replace(DELIVERY_WINDOW, '$1…').replace(SPANISH_FLIGHT, '$1…$2…').replace(FLIGHT_EN_ROUTE, '$1…')
   .replace(TRANSPORTED_TO, '$1…').replace(SENT_TO, '$1…').replace(ENTERED_EU, '已入欧盟，…').replace(KAZAKH_TOWN, '$1…').replace(STATION_ARRIVAL, '$1…$2').replace(DELAYED_FLIGHT, '$1…$2…').replace(CANCELLED_FLIGHT, '$1…$2…$3')
   .replace(ETD_FLIGHT, '预计配载…航班（estimated flight departure time (etd:…)').replace(ETD_ENGLISH, '$1…$2').replace(RELEASED_HANDOVER_DAY, '已清关放行，预计…号交仓')

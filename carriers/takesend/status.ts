@@ -11,8 +11,9 @@ const ENTRIES: readonly Entry[] = statuses.entries;
  */
 const CODES: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => entry.code && entry.stage)
   .map((entry) => [entry.code!, entry.stage as Stage]));
-// A sea-freight line's rows give the sailing's and the arrival's days as month/day: the map keys them with an ellipsis.
-const LINE_DAY = /\d{1,2}\/\d{1,2}/g;
+// A sea-freight line's rows give the sailing's and the arrival's days as month/day, and an air line's its flight's as
+// month.day before 航班: the map keys them with an ellipsis.
+const LINE_DAY = /\d{1,2}\/\d{1,2}|\d{1,2}\.\d{1,2}(?=号?航班)/g;
 // An air line's rows name the airport by its code: "shipment in transit to HK airport", "shipment arrived in LHR（航班已落地）".
 const AIRPORT = /^(shipment in transit to |shipment arrived in )[a-z]{2,4}(?= airport$|（航班已落地）$)/;
 // The partner's processing centre before the flight, its place in brackets or after the step: "Parcel received in

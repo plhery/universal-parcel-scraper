@@ -492,6 +492,15 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Shipment rerouted to pick up point/parcel locker for the given day via FlexDel surface', { status: 'in_transit', stage: 'in_transit' }],
   ['EXOshop took from the driver', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   ['Handover to EXOshop', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
+  // Royal Mail's scans at its distribution centre on the outward leg and at its inward mail centre, by hand.
+  ['Outward RDC - Handheld Acceptance', { status: 'in_transit', stage: 'in_transit' }],
+  ['Inward MC - Handheld Acceptance', { status: 'in_transit', stage: 'in_transit' }],
+  // Sagawa Express's rows in Japan: its driver found nobody in, the parcel brought back to the office and kept there, and
+  // the recipient's request for another delivery, which the next round follows.
+  ['ご不在', FAILED_ATTEMPT],
+  ['持戻り', FAILED_ATTEMPT],
+  ['保管中', { status: 'in_transit', stage: 'in_transit' }],
+  ['再配達受付', { status: 'in_transit', stage: 'in_transit' }],
 ];
 
 /**

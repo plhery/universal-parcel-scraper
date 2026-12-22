@@ -262,6 +262,11 @@
     {"wording": "The package has been delivered to your mailbox.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Early Bird's delivery in Sweden, in the mailbox."},
     {"wording": "Parcel delivered, recipient: …", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "DPD Poland's delivery, with the recipient's name masked."},
     {"wording": "Time at which your consignment was mailed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Swiss Post's notice of the posting, days after SXW took the parcel and before its flight: no new acceptance."},
-    {"code": "ARRIVAL", "wording": "Arrived at the receiving point", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "received_by_carrier"}
+    {"code": "ARRIVAL", "wording": "Arrived at the receiving point", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "received_by_carrier"},
+    {"wording": "Shipment received", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A last mile in Germany taking the parcel in at its hub, in the minute the hub processed it: a hand-over on the way."},
+    {"wording": "Processed at hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "processing_at_facility", "note": "The same hub's processing."},
+    {"wording": "Departed from depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_facility", "note": "The hub sending the parcel to the depot that delivers it."},
+    {"wording": "Received at local depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_delivery_depot", "note": "The depot the round leaves from."},
+    {"wording": "Shipment delivered: with signature", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivered", "note": "The delivery, signed for."}
   ]
 }

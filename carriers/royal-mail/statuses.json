@@ -567,6 +567,7 @@
     {"wording": "Due to be delivered today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The round without its event code, in the minute of the item out for delivery, as EVKPD and EVGPD read the same wording."},
     {"code": "ECCRA", "wording": "Collection request for item amended", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A booked collection changed, after a collection the courier could not make: the item is not yet with Royal Mail."},
     {"code": "EVGPD", "wording": "Due for delivery today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "out_for_delivery_today"},
-    {"code": "EVKNA", "wording": "Delivery Attempted - No Answer", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "recipient_absent"}
+    {"code": "EVKNA", "wording": "Delivery Attempted - No Answer", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "recipient_absent"},
+    {"code": "ASRXS", "wording": "Item due for Redelivery", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Hours after the round left with the item and before it was delivered that day: the round had missed its recipient, as EVNAR's wording says of the next working day."}
   ]
 }

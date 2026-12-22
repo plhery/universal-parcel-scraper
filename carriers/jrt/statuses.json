@@ -2222,6 +2222,47 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "template": "arrived_destination_airport"
+    },
+    {
+      "wording": "Handed over for delivery., The shipment will reach the Recipient on the next working day at the latest. InPost delivery men deliver parcels even late in the evening, so it is worth having your phone on.",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Copied from InPost: handed to its courier, whose round delivers it that day or the next, as InPost's own code for the row says (LMD.1001)."
+    },
+    {
+      "wording": "Placed in the (collection) parcel machine., It’s done! The parcel will wait for the collection in the Parcel Machine. The Receiver gets a notification in the application, a text message and an e-mail with the collection code. If the parcel is not collected within this time, it will be returned to the Sender, which will be notified to the Receiver in a separate communication.",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "ready_at_locker",
+      "note": "Copied from InPost: the parcel in its parcel machine, waiting for the recipient."
+    },
+    {
+      "wording": "已到港",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Arrived at the port of departure, before the flight's day is given."
+    },
+    {
+      "wording": "航司官网更新预计…航班",
+      "language": "zh",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The flight's new day as the airline's site gives it, month.day (\"12.21\"), read as an ellipsis. A forecast, not a movement, so the parcel keeps the stage of the scan before it."
+    },
+    {
+      "wording": "航班延误",
+      "language": "zh",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The flight delayed, in Chinese alone and without its new day, which its own rows give. A notice, not a movement, so the parcel keeps the stage of the scan before it."
     }
   ]
 }

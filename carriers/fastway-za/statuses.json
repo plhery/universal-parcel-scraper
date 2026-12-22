@@ -79,6 +79,16 @@
       "language": "en",
       "confirmedBy": "live",
       "note": "With the explicit delivered wording. The carrier says a regional signature alone may be an on-forwarder handoff."
+    },
+    {
+      "code": "O01",
+      "wording": "Your parcel has been received in the … depot.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_facility",
+      "note": "The depot that delivers taking the parcel in, before its round."
     }
   ]
 }

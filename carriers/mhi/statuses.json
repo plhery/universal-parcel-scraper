@@ -31,6 +31,7 @@
     {"wording": "Item was released by Customs and is now with Canada Post for processing", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Item processed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A Canada Post depot scan."},
     {"wording": "Item departed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "A Canada Post depot scan."},
-    {"wording": "Shipment picked up by Canada Post", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Canada Post's scan at the depot near the recipient, days after it processed the item; the wording alone reads as the sender's hand-over."}
+    {"wording": "Shipment picked up by Canada Post", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Canada Post's scan at the depot near the recipient, days after it processed the item; the wording alone reads as the sender's hand-over."},
+    {"wording": "Item arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility", "note": "Canada Post's scan at its next facility."}
   ]
 }

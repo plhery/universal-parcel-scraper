@@ -22,8 +22,8 @@ const WORDINGS: Readonly<Record<string, Stage>> = {
   'returned to consignor': 'returned',
 };
 
-// An arrangement for the delivery, which moves nothing by itself.
-const QUIET = new Set(['special delivery agreement']);
+// An arrangement for the delivery, and a delay noted at the depot that delivers, which move nothing by themselves.
+const QUIET = new Set(['special delivery agreement', 'delivery delay']);
 
 /** The stage the map gives a wording, if it knows it. */
 export function eurodisWordingStage(wording: string): Stage | undefined {
@@ -50,6 +50,7 @@ export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code ? undefined : eurodisWordingStage(wording)),
   gaps: [
     { wording: 'special delivery agreement', note: 'An arrangement for the delivery, such as another day or place; it moves nothing by itself.' },
+    { wording: 'delivery delay', note: 'A delay noted at the depot that delivers, the evening before the round: it moves nothing by itself.' },
   ],
   // EURODIS's wordings are read whole, so Postal Ninja's relay of EURODIS's scans reads by this map.
   wholeWording: true,

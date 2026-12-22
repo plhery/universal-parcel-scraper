@@ -745,6 +745,7 @@ describe('JRT tracking adapter', () => {
       }
     }
     expect(answer('货物已交机场,预计18号的航班 Goods delivered to airport, scheduled on flight of the 18th')).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(answer('航司官网更新预计1.5航班')).toEqual(notice);
     expect(answer('Flight is expected to take off on September 11')).toEqual(notice);
     expect(answer('Flight is expected to take off on November?3')).toEqual(notice);
     expect(answer('Flight is expected to depart on May 3')).toEqual(notice);
