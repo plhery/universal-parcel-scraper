@@ -203,8 +203,13 @@ Parsing, in order:
 - The reminder to book a redelivery, days after a missed delivery, is a notice: it keeps the
   stage of the scan before it with no source of its own.
 - "Available for Pickup" and a hold at the post office are stage `ready_for_pickup` but result
-  status `out_for_delivery`. "Arrived at Post Office" is the delivering office's arrival before
-  the delivery round, so it stays `in_transit`.
+  status `out_for_delivery`. "Available for Pickup" writes the office's name, address and
+  opening hours where other scans write a town: the name and address become the
+  `pickup_point`, the scan gets the town, and the hours are not kept. An office with another
+  name than its town keeps its street in the scan's place, as nothing parts the two. A delivery
+  that says the item was left elsewhere, as in a mailbox, has no `pickup_point`.
+  "Arrived at Post Office" is the delivering office's arrival before the delivery round, so it
+  stays `in_transit`.
 - A parcel a shipping partner collects and moves reaches USPS with an acceptance scan such as
   "USPS in possession of item". After the partner's transit scans that handoff is
   `in_transit`, as is the parcel's stage; only an acceptance before any transit stays one.

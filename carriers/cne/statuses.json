@@ -413,6 +413,15 @@
     },
     {
       "code": "2",
+      "wording": "The shipment has been processed in the destination parcel center.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "DHL's sort in the recipient's region, at the second of DHL's own row, hours before its delivery round."
+    },
+    {
+      "code": "2",
       "wording": "Your parcel is transiting through our logistics platforms.",
       "language": "en",
       "stage": "in_transit",

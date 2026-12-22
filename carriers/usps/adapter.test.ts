@@ -151,6 +151,11 @@ describe('USPS stored scans', () => {
     expect(matches(scan('Delivered, In/At Mailbox'), scan('Delivered', 'OTHER CITY, CA 00000'))).toBe(false);
     expect(matches(scan('Delivered, In/At Mailbox'), scan('Delivered', 'EXAMPLE CITY, CA 00001'))).toBe(false);
     expect(matches(scan('Out for Delivery', undefined, 'out_for_delivery'), scan('Delivered'))).toBe(false);
+    // The post office's address and hours were once kept as the place.
+    const waits = (location: string) => scan('Available for Pickup', location, 'ready_for_pickup');
+    const office = waits('EXAMPLE CITY 12 E EXAMPLE ST EXAMPLE CITY CA 90001-9998 Mon-Fri 9:00 AM-4:30 PMSat 10:00 AM-11:30 AM');
+    expect(matches(waits('EXAMPLE CITY, CA 90001'), office)).toBe(true);
+    expect(matches(waits('OTHER CITY, CA 90001'), office)).toBe(false);
   });
 });
 
@@ -186,6 +191,37 @@ describe('USPS rendered page', () => {
     const alone = parseUSPSTrackingHtml(page.replace(scan('Departed Shipping Partner Facility', 'March 12, 2025 12:24 PM'), ''), DELIVERED_NUMBER);
     expect(alone.current_stage).toBe('accepted');
     expect(alone.events?.map(event => event.stage)).toEqual(['accepted', 'accepted']);
+  });
+
+  it('reads the post office an item waits at as its pickup point, and its scan at the office’s town', () => {
+    const office = (name: string, town = name) => `${name}\n 12 E EXAMPLE ST\n${town} CA 90001-9998\n Mon-Fri 9:00 AM-4:30 PMSat 10:00 AM-11:30 AM`;
+    const step = (detail: string, place: string, date: string) => `<div class="tb-step"><p class="tb-status-detail">${detail}</p>`
+      + `<p class="tb-location">${place}</p><p class="tb-date">${date}</p></div>`;
+    const steps = TIMELINE_PAGE.slice(TIMELINE_PAGE.indexOf('<div class="tb-step current-step">'), TIMELINE_PAGE.indexOf('<div class="tb-step"><p'));
+    const read = (banner: string, ...rows: string[]) => parseUSPSTrackingHtml(TIMELINE_PAGE
+      .replace('<div class="banner-header">Delivered</div>', `<div class="banner-header">${banner}</div>`)
+      .replace(steps, rows.join('').replace('"tb-step"', '"tb-step current-step"')), DELIVERED_NUMBER);
+    const waits = step('Available for Pickup', office('SAMPLE CITY'), 'March 13, 2025 9:58 AM');
+    const point = 'SAMPLE CITY Post Office\n12 E EXAMPLE ST\nSAMPLE CITY, CA 90001';
+    const waiting = read('Available for Pickup', waits);
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: point });
+    expect(waiting.events![0]).toEqual({ time: '2025-03-13T09:58:00-07:00', location: 'SAMPLE CITY, CA 90001',
+      description: 'Available for Pickup', stage: 'ready_for_pickup' });
+    // An office that is not named after its town keeps its street, which nothing parts from the town.
+    const station = read('Available for Pickup', step('Available for Pickup', office('EXAMPLE STATION', 'SAMPLE CITY'), 'March 13, 2025 9:58 AM'));
+    expect(station.pickup_point).toBe('EXAMPLE STATION Post Office\n12 E EXAMPLE ST SAMPLE CITY, CA 90001');
+    expect(station.events![0]!.location).toBe('12 E EXAMPLE ST SAMPLE CITY, CA 90001');
+    // The item is collected there, unless its delivery says it was left elsewhere or it goes back.
+    const after = (banner: string, detail: string) => read(banner, step(detail, 'SAMPLE CITY, CA 90001', 'March 14, 2025 10:02 AM'), waits).pickup_point;
+    expect(after('Delivered', 'Delivered')).toBe(point);
+    expect(after('Delivered', 'Delivered, Individual Picked Up at Post Office')).toBe(point);
+    expect(after('Delivered', 'Delivered, In/At Mailbox')).toBeUndefined();
+    expect(after('In Transit', 'Unclaimed/Being Returned to Sender')).toBeUndefined();
+    expect(after('In Transit', 'Departed USPS Facility')).toBeUndefined();
+    // Any other place is left as USPS writes it.
+    for (const place of ['SAMPLE CITY, CA 90001', 'LOS ANGELES CA DISTRIBUTION CENTER', 'NETHERLANDS', 'SAMPLE CITY 90001']) {
+      expect(read('In Transit', step('Arrived at Facility', place, 'March 13, 2025 9:58 AM')).events![0]!.location).toBe(place);
+    }
   });
 
   it('reads the scans after a return started as the trip back to the sender', () => {

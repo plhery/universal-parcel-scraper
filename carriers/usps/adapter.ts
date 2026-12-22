@@ -16,6 +16,7 @@ import { DailyShare } from '../../core/transport/dailyShare.js';
 import { clean, TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient } from '../../core/transport/index.js';
 import { readUspsPage, USPS_OUTAGE_URL } from './browser.js';
 import { STATE_PATTERN, uspsRowZone, uspsScanZone } from './clock.js';
+import { uspsPostOffice } from './postOffice.js';
 import { isUspsRedeliveryReminder, uspsStage, uspsStatus } from './status.js';
 
 /**
@@ -488,13 +489,17 @@ export function parseUSPSTrackingHtml(page: string, trackingNumber: string, read
   // timeline: a scan's date is no estimate.
   const estimateArea = detail || clean(wrapper.clone().find('.tb-step').remove().end().text(), 5_000);
   const timeline: CarrierEvent[] = [];
+  let pickup: string | undefined;
   $('.current-tracking-status-wrapper .tb-step').each((_, row) => {
+    const place = clean($(row).find('.tb-location').first().text(), 250);
+    const office = uspsPostOffice(place);
     const parsed = parseTimelineRow(
       clean($(row).find('.tb-status-detail').first().text(), 500),
       clean($(row).find('.tb-date').first().text(), 100),
-      clean($(row).find('.tb-location').first().text(), 250),
+      office?.location ?? place,
       readAt,
     );
+    if (office && parsed?.stage === 'ready_for_pickup') pickup ??= office.point;
     if (parsed) timeline.push(parsed);
   });
   const rows: ParsedRow[] = [];
@@ -523,6 +528,8 @@ export function parseUSPSTrackingHtml(page: string, trackingNumber: string, read
   // The delivery's own sentence says where the item was left: "Delivered, In/At Mailbox".
   const delivery = delivered ? events.find((event) => event.stage === 'delivered')?.description : undefined;
   const signer = signerOf(delivery ?? '');
+  // A delivery's sentence that says where the item was left, as in a mailbox, names no post office it was collected at.
+  const collected = stage === 'ready_for_pickup' || (delivered && /^delivered$|\bpicked up\b/i.test((delivery ?? '').trim()));
   return {
     status,
     ...(stage ? { current_stage: stage } : {}),
@@ -530,6 +537,7 @@ export function parseUSPSTrackingHtml(page: string, trackingNumber: string, read
     last_update: events[0]?.time || null,
     ...(events[0]?.local_time ? { last_update_local: events[0].local_time } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...(pickup && collected ? { pickup_point: pickup } : {}),
     expected_delivery: delivered ? null : estimateOf(expectedDelivery(`${estimateArea} ${banner}`)
       ?? (BETWEEN_SCANS.test(statusText) ? null : bannerEstimate(estimate)), roundEstimate(events[0])),
     events,

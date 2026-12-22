@@ -100,6 +100,7 @@ describe('CNE response projection', () => {
       'Your shipment is in process at sorting center', 'Handled by local carrier',
       'Your shipment has been processed at sorting center and ready for shipping', 'Your shipment has departed from the transit origin',
       'Your shipment has arrived at the transit destination', 'The shipment has been processed in the parcel center of origin.',
+      'The shipment has been processed in the destination parcel center.',
       'Parcel departed from Facility.', 'A Packstation was selected as the new delivery address.',
       'The shipment has been processed in the mail center.', 'Despatched and en route to Inpost']) {
       const payload = handoffFixture();

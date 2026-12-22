@@ -978,10 +978,11 @@ describe('same-instant identity policies', () => {
     expect(policy?.matches?.({ ...read, description: 'Your order has been received.' }, delivered)).toBe(false);
     // Only a delivery drops its station.
     expect(policy?.matches?.({ ...bracketed, description: 'Arrived.', location: '' }, bracketed)).toBe(false);
-    // A hub's handling scan stored with its operator's name keeps its row once worded without it.
+    // A hub's handling scan stored with its operator's name and its bag's and trunk run's numbers keeps its row once worded without them.
     const handled = { stage: 'in_transit', description: 'Bag/Pallet[B0000001]is offloaded.Trunk UUID 1-0000000001.The Operator is Sample Person', location: 'DC-EX1', providerCode: '1002' };
     expect(policy?.matches?.({ ...handled, description: 'Bag/Pallet[B0000001]is offloaded.Trunk UUID 1-0000000001.' }, handled)).toBe(true);
-    expect(policy?.matches?.({ ...handled, description: 'Bag/Pallet[B0000002]is offloaded.Trunk UUID 1-0000000001.' }, handled)).toBe(false);
+    expect(policy?.matches?.({ ...handled, description: 'Bag/Pallet is offloaded.' }, handled)).toBe(true);
+    expect(policy?.matches?.({ ...handled, description: 'Bag/Pallet is loaded.' }, handled)).toBe(false);
   });
 
   it('lets a DHLink node stored with its row’s clock in its wording keep its row once worded without it', () => {
