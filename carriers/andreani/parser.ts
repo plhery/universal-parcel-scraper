@@ -3,7 +3,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { collectByDay } from '../../core/result/pickup.js';
+import { collectByDay, lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -76,9 +76,9 @@ function branch(value: unknown): string {
   return clean(name, 120);
 }
 
-/** The branch that holds the parcel, with the street it gives in brackets, and until when it does: from the newest line that says so. */
+/** The branch that holds the parcel, or that it was collected from, with the street it gives in brackets, and until when it does: from the newest line that says so. */
 function heldAt(events: readonly CarrierEvent[], stage: string | undefined): Pick<CarrierResult, 'pickup_point' | 'pickup_deadline'> {
-  if (stage !== 'ready_for_pickup' && stage !== 'delivered') return {};
+  if (stage !== 'ready_for_pickup' && !(stage === 'delivered' && lastMovement(events) === 'ready_for_pickup')) return {};
   const held = events.map(({ description }) => HELD_AT.exec(description ?? '')).find(Boolean);
   return held ? { pickup_point: `Sucursal ${held[1]!}`, ...collectByDay(stage, held[2]) } : {};
 }

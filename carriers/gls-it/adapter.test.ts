@@ -145,7 +145,8 @@ describe('GLS Italy direct tracking', () => {
     const point = 'Bar Example - VIA ESEMPIO 1 - 99100 - SAMPLE VILLAGE - (YY)';
     expect(held(point, delivered)).toMatchObject({ current_stage: 'delivered', pickup_point: expect.stringContaining('Bar Example') });
     // Sent on from there, the parcel waits nowhere.
-    expect(held(point, { ...delivered, evtDscr: 'Shipment in transit.' })).not.toHaveProperty('pickup_point');
+    const onward = { ...delivered, time: '08:05:00', evtDscr: 'Shipment in transit.' };
+    for (const newer of [[onward], [delivered, onward]]) expect(held(point, ...newer)).not.toHaveProperty('pickup_point');
   });
 
   it('keeps the weight only when the page prints one', () => {

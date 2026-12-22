@@ -4,6 +4,7 @@ import { glsItalyLabelShipment } from '../../core/detection/gls.js';
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type ClassifiedWording } from '../../core/status/index.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean, textFromHtml } from '../../core/transport/index.js';
@@ -219,7 +220,7 @@ export function parseGLSItaly(payload: unknown, raw: string, locale: GLSItalyLoc
     ...(kilograms !== null ? { weight_kg: kilograms } : {}),
     ...(town ? { receiver_address: town } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
-    ...(point && (current?.stage === 'ready_for_pickup' || current?.stage === 'delivered') ? { pickup_point: point } : {}),
+    ...(point && (current?.stage === 'ready_for_pickup' || (current?.stage === 'delivered' && lastMovement(events) === 'ready_for_pickup')) ? { pickup_point: point } : {}),
     ...(labelled ? { canonical_tracking_number: number } : {}),
     events: events.slice(0, MAX_EVENTS),
   };

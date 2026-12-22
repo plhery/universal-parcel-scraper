@@ -173,6 +173,12 @@ describe('Andreani HTTP adapter', () => {
     }), DELIVERED);
     expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: 'Sucursal Destino (calle 1)' });
     expect(collected).not.toHaveProperty('pickup_deadline');
+    // A round after the wait took it to the door.
+    const rounds = parseAndreani(changed('delivered', (body) => {
+      body.timelines.flatMap(({ traducciones }) => traducciones).find(({ traduccion }) => /en camino a la sucursal/.test(String(traduccion)))!.traduccion = line;
+    }), DELIVERED);
+    expect(rounds.events!.map(({ stage }) => stage)).toContain('ready_for_pickup');
+    expect(rounds).not.toHaveProperty('pickup_point');
     expect(parseAndreani(fixture('delivered'), DELIVERED)).not.toHaveProperty('pickup_point');
   });
 

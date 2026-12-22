@@ -68,7 +68,8 @@ describe('Estafeta bound history', () => {
     const full = parseEstafetaHistory(historyHtml(), parseEstafetaLookup(lookupHtml(), GUIDE)); expect(full).not.toHaveProperty('canonical_tracking_number');
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
     const evidence: Record<string, boolean> = { history: !!result.events?.length, location: !!result.events?.some(event => event.location), service_name: result.service_name === 'Terrestre',
-      pickup_point: !!parseEstafetaHistory(historyHtml(), { ...lookup(), office: 'Estafeta Ejemplo\nCalle Ejemplo 1' }).pickup_point };
+      pickup_point: !!parseEstafetaHistory(historyHtml().replace('En proceso de entrega a domicilio', 'Disponible en Oficina'),
+        { ...lookup(), office: 'Estafeta Ejemplo\nCalle Ejemplo 1' }).pickup_point };
     for (const capability of metadata.capabilities) expect(evidence[capability], capability).toBe(true);
   });
   it('rejects wrong or duplicate structured identities and history targets', () => {
@@ -234,6 +235,12 @@ describe('Estafeta bound history', () => {
       + '<div class="row"><div class="officeInfoLabel"><span> Horario: </span></div><div class="officeInfoValue"><span> Lunes a Viernes 09:00 a 18:00 </span></div></div></div>');
     const named = parseEstafetaLookup($.html(), NUMBER);
     expect(parseEstafetaHistory(history.html(), named).pickup_point).toBe('Estafeta Ejemplo\nCalle Ejemplo 1, Colonia Ejemplo 00000, Example City');
+    // Delivered from there, or after a further leg.
+    for (const [before, point] of [['Disponible en Oficina', named.office], ['En proceso de entrega a domicilio', undefined]] as const) {
+      const delivered = load(historyHtml());
+      delivered('.eventInfo').eq(1).children().last().text(before);
+      expect(parseEstafetaHistory(delivered.html(), { ...lookup(), office: named.office! }).pickup_point, before).toBe(point);
+    }
     $('.stateDescription a').remove();
     expect(parseEstafetaLookup($.html(), NUMBER)).not.toHaveProperty('office');
     // A summary before the newest scan, naming a step the history lists, a delivery no scan shows or an unknown step stays inconclusive.

@@ -3,6 +3,7 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean } from '../../core/transport/index.js';
 import { estafetaNotice, estafetaStatus, estafetaWording, estafetaRoundNotice } from './status.js';
@@ -219,6 +220,6 @@ export function parseEstafetaHistory(html: string, lookup: EstafetaLookup): Carr
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
     last_status_text: latest.description, last_update: null, last_update_local: latest.local_time ?? null, expected_delivery: scheduled,
     ...(lookup.service ? { service_name: lookup.service } : {}), ...(lookup.receiver && current?.stage === 'delivered' ? { signed_by: lookup.receiver } : {}),
-    ...(lookup.office && (current?.stage === 'ready_for_pickup' || current?.stage === 'delivered') ? { pickup_point: lookup.office } : {}),
+    ...(lookup.office && (current?.stage === 'ready_for_pickup' || (current?.stage === 'delivered' && lastMovement(events) === 'ready_for_pickup')) ? { pickup_point: lookup.office } : {}),
     ...(lookup.number !== lookup.guide ? { canonical_tracking_number: lookup.guide } : {}), events: events.slice(0, 100) };
 }
