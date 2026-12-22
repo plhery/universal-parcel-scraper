@@ -66,8 +66,21 @@ describe('Wochi International Logistics', () => {
       track_date: '2026-03-07 13:56:18', track_createdate: '2026-03-07 14:00:00' });
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(JSON.stringify(payload)));
     const result = dateLocalClocks('wochi-international', await adapter(environment(fetcher)).track({ number: 'GZYL-TEST000001' }));
-    expect(result.events?.find((event) => event.local_time === '2026-03-07T13:56:18'))
-      .toMatchObject({ location: 'Shenzhen', time: '2026-03-07T13:56:18+08:00', time_zone: 'Asia/Shanghai' });
+    expect(result.events?.find((event) => event.time === '2026-03-07T13:56:18+08:00')).toMatchObject({ location: 'Shenzhen' });
+  });
+
+  it('reads the GOFO scans it relays in the United States on the platform’s clock', async () => {
+    const payload = JSON.parse(shared('track.json'));
+    const record = payload[0].data[0];
+    const scan = (track_content: string, track_location: string, track_date: string, track_createdate: string) =>
+      ({ ...record.trackDetails[0], track_content, track_location, track_date, track_createdate });
+    record.trackDetails.unshift(scan('Delivered, Door/Yard.', 'Sampletown, FL', '2026-03-21 03:32:29', '2026-03-21 19:02:45'),
+      scan('Loaded on Vehicle', 'Miami, FL', '2026-03-19 13:08:27', '2026-03-19 17:12:34'));
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply(JSON.stringify(payload)));
+    const result = dateLocalClocks('wochi-international', await adapter(environment(fetcher)).track({ number: 'GZYL-TEST000001' }));
+    expect(result.events!.slice(0, 2).map(({ time, location }) => [time, location])).toEqual([
+      ['2026-03-21T03:32:29+08:00', 'Sampletown, FL'], ['2026-03-19T13:08:27+08:00', 'Miami, FL'],
+    ]);
   });
 
   it('sends nothing for a number the tracker cannot be asked for', async () => {

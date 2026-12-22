@@ -24,9 +24,10 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
   record relays GOFO's scans after the hand-over, its delivery with the support line GOFO appends,
   which the map reads without.
 - The record writes Shenzhen, where the flight takes off, as "SZ", Eswatini's country code, so the
-  adapter names that place Shenzhen and the shared places date it on Beijing's clock.
-- Rows a partner abroad writes can come on its clock, which the record does not name, so every row
-  keeps its wall clock.
+  adapter names that place Shenzhen.
+- Every row is read on the platform's Beijing clock, the GOFO scans in the United States too: the
+  tracker has written some down hours before a clock there reached them, and on such a clock a round
+  would leave in the evening and deliver before dawn.
 - The tracker serves no HTTPS, so its links use plain HTTP and the weekly canary lists the carrier
   instead of probing it.
 
