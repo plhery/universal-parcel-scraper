@@ -6,8 +6,8 @@ import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/ind
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
-import { adapter, NINETYNINE_API, NinetynineTracker } from './adapter.js';
-import { normalizeNinetynineNumber, parseNinetynine, parseNinetynineSummary, readConcern } from './parser.js';
+import { adapter, ninetynineLookupUrl, NinetynineTracker } from './adapter.js';
+import { normalizeNinetynineNumber, parseNinetynine, parseNinetynineSummary, readNinetynineReply } from './parser.js';
 import { ninetynineIncident, ninetynineStage, ninetynineWording, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -18,50 +18,47 @@ const ABSENT = '9999999999';
 // A parsed fixture that tests change in place.
 type Reply = ReturnType<typeof JSON.parse>;
 const fixture = (name: string): Reply => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
-const concern = (number: string, status: string, trackingId: number | null = status === 'success' ? Number(number) : null) =>
-  [{ status, eta: null, requested_tracking: number, tracking_id: trackingId, internal_key: null }];
-const reply = (body: unknown, status = 200) => new Response(typeof body === 'string' ? body : JSON.stringify(body),
-  { status, headers: { 'Content-Type': 'application/json' } });
+/** A value as React Router's turbo-stream writes it: a table whose objects and arrays hold their members' places. */
+function stream(value: unknown): string {
+  const table: unknown[] = [];
+  const place = (member: unknown): number => {
+    if (member === undefined) return -7;
+    if (member === null) return -5;
+    const index = table.push(null) - 1;
+    table[index] = Array.isArray(member) ? member.map(place)
+      : typeof member === 'object' ? Object.fromEntries(Object.entries(member).map(([key, inner]) => [`_${place(key)}`, place(inner)])) : member;
+    return index;
+  };
+  place(value);
+  return `${JSON.stringify(table)}\n`;
+}
+/** The tracker's answer of a kind, with its fields. */
+const answer = (kind: string, fields: Reply = {}) => stream({ data: { kind, ...fields } });
+const detail = (order: Reply = fixture('delivered-track'), history: Reply = fixture('delivered-detail'), fields: Reply = {}) =>
+  answer('detail', { detail: { selectedGuide: String(order?.tracking_id), remoteOrder: order, remoteHistory: history, remoteEta: null, ...fields } });
+const reply = (body: string, status = 200) => new Response(body, { status, headers: { 'Content-Type': 'text/x-script' } });
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 const carrier = (fetcher: typeof fetch) => adapter(environment(fetcher));
-/** A service that answers the search, the summary and the history with these replies. */
-const service = (search: () => Response, track: () => Response = () => reply(fixture('delivered-track')),
-  detail: () => Response = () => reply(fixture('delivered-detail'))) => vi.fn<typeof fetch>().mockImplementation(async (url) => {
-  const path = String(url).slice(NINETYNINE_API.length);
-  return path === 'concerns' ? search() : path.endsWith('/track') ? track() : detail();
-});
-const found = (number: string, track: () => Response = () => reply(fixture('delivered-track')),
-  detail: () => Response = () => reply(fixture('delivered-detail'))) => service(() => reply(concern(number, 'success')), track, detail);
+/** A tracker that answers every search with this reply. */
+const site = (body: () => Response = () => reply(detail())) => vi.fn<typeof fetch>().mockImplementation(async () => body());
 const summary = (name: string, number: string, fields: Reply = {}) => parseNinetynineSummary({ ...fixture(name), ...fields }, number);
 const rows = (result: ReturnType<typeof parseNinetynine>) => result.events!.map((event) => [event.time, event.provider_code, event.stage]);
 
 describe('99minutos tracking adapter', () => {
-  it('asks the search, the summary and the history in turn through the supplied transport, as the tracker does', async () => {
-    const fetcher = found(DELIVERED);
+  it('searches the guía once through the supplied transport, as the tracker’s form does', async () => {
+    const fetcher = site();
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
     await expect(new NinetynineTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' }).fetch(' 9000 000 001 ', { budgetMs: 1000.5 }))
       .resolves.toMatchObject({ status: 'delivered' });
-    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([
-      'https://tracking-prd.hub.99min.io/api/v1/tracking/concerns',
-      `https://tracking-prd.hub.99min.io/api/v1/tracking/${DELIVERED}/track`,
-      `https://tracking-prd.hub.99min.io/api/v1/tracking/${DELIVERED}/detail`,
-    ]);
-    const [search, track, detail] = fetcher.mock.calls.map(([, init]) => init!);
-    expect(search).toMatchObject({ method: 'POST', redirect: 'manual', signal: expect.any(AbortSignal), headers: {
-      Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': 'SyntheticHost/1.0',
-      Origin: 'https://tracking.99minutos.com', 'x-action': 'search' } });
-    expect(JSON.parse(String(search!.body))).toEqual({ concerns: [DELIVERED], token: 'secure' });
-    for (const init of [track!, detail!]) {
-      expect(init).toMatchObject({ method: 'POST', redirect: 'manual', headers: { Accept: 'application/json', 'User-Agent': 'SyntheticHost/1.0' } });
-      // The service refuses a JSON type without a body.
-      expect(init.body).toBeUndefined();
-      expect(new Headers(init.headers).has('content-type')).toBe(false);
-    }
-    for (const init of [search!, track!, detail!]) {
-      const headers = new Headers(init.headers);
-      expect(headers.has('cookie')).toBe(false);
-      expect(headers.has('authorization')).toBe(false);
-    }
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    const [url, init] = fetcher.mock.calls[0]!;
+    expect(String(url)).toBe(`https://tracking.99minutos.com/search/${DELIVERED}.data`);
+    expect(init).toMatchObject({ method: 'POST', redirect: 'manual', signal: expect.any(AbortSignal), headers: {
+      'User-Agent': 'SyntheticHost/1.0', Origin: 'https://tracking.99minutos.com' } });
+    expect([...(init!.body as URLSearchParams)]).toEqual([['intent', 'search'], ['guides', DELIVERED]]);
+    const headers = new Headers(init!.headers);
+    expect(headers.has('cookie')).toBe(false);
+    expect(headers.has('authorization')).toBe(false);
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: '99minutos', step: 'direct', outcome: 'ok' }));
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
@@ -70,17 +67,17 @@ describe('99minutos tracking adapter', () => {
     const result = parseNinetynine(summary('delivered-track', DELIVERED), fixture('delivered-detail'), DELIVERED);
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Tu pedido fue entregado exitosamente.', last_update: '2031-04-02T19:57:33Z',
+      last_status_text: 'El pedido fue entregado correctamente.', last_update: '2031-04-02T19:57:33Z',
       expected_delivery: null, delivered_at: '2031-04-02T19:57:33Z',
       events: [
-        { time: '2031-04-02T19:57:33Z', description: 'Tu pedido fue entregado exitosamente.', provider_code: 'Delivery', stage: 'delivered', stage_source: 'carrier_map' },
-        { time: '2031-04-02T14:10:19Z', description: 'Tu pedido está en camino hacia tu domicilio', provider_code: 'ToDelivery', stage: 'out_for_delivery', stage_source: 'carrier_map' },
-        { time: '2031-04-02T09:31:02Z', description: 'Tu pedido está en nuestro almacén, estamos preparándonos para entregarlo.', provider_code: 'Warehouse', stage: 'in_transit', stage_source: 'carrier_map' },
-        { time: '2031-04-02T02:05:44Z', description: 'Tu pedido va en camino hacia la ciudad de destino', provider_code: 'Linehaul', stage: 'in_transit', stage_source: 'carrier_map' },
-        { time: '2031-04-01T23:48:09Z', description: 'Tu pedido está en nuestro almacén, estamos preparándonos para entregarlo.', provider_code: 'Warehouse', stage: 'in_transit', stage_source: 'carrier_map' },
-        { time: '2031-04-01T18:15:27Z', description: 'Ya hemos recogido tu pedido en el negocio.', provider_code: 'Collected', stage: 'accepted', stage_source: 'carrier_map' },
-        { time: '2031-04-01T16:40:00Z', description: 'Vamos en camino al negocio a recoger tu pedido.', provider_code: 'Collecting', stage: 'registered', stage_source: 'carrier_map' },
-        { time: '2031-04-01T15:02:11Z', description: 'Orden creada: Tu pedido está siendo preparado por el negocio.', provider_code: 'Created', stage: 'registered', stage_source: 'carrier_map' },
+        { time: '2031-04-02T19:57:33Z', description: 'El pedido fue entregado correctamente.', provider_code: 'Delivery', stage: 'delivered', stage_source: 'carrier_map' },
+        { time: '2031-04-02T14:10:19Z', description: 'El pedido salió de la bodega para su entrega.', provider_code: 'ToDelivery', stage: 'out_for_delivery', stage_source: 'carrier_map' },
+        { time: '2031-04-02T09:31:02Z', description: 'El pedido se encuentra en la bodega.', provider_code: 'Warehouse', stage: 'in_transit', stage_source: 'carrier_map' },
+        { time: '2031-04-02T02:05:44Z', description: 'El pedido se encuentra en camino hacia el destino.', provider_code: 'Linehaul', stage: 'in_transit', stage_source: 'carrier_map' },
+        { time: '2031-04-01T23:48:09Z', description: 'El pedido se encuentra en la bodega.', provider_code: 'Warehouse', stage: 'in_transit', stage_source: 'carrier_map' },
+        { time: '2031-04-01T18:15:27Z', description: 'El pedido fue retirado en origen.', provider_code: 'Collected', stage: 'accepted', stage_source: 'carrier_map' },
+        { time: '2031-04-01T16:40:00Z', description: 'Vamos en camino a recolectar el pedido.', provider_code: 'Collecting', stage: 'registered', stage_source: 'carrier_map' },
+        { time: '2031-04-01T15:02:11Z', description: 'Se está empacando el pedido para su envío.', provider_code: 'Created', stage: 'registered', stage_source: 'carrier_map' },
       ],
     });
     // Remarks, evidence, the shop's key, addresses and stations stay behind.
@@ -102,23 +99,23 @@ describe('99minutos tracking adapter', () => {
       ['2031-01-10T09:00:00-06:00', 'Collected', 'accepted'],
     ]);
     // The summary's status decides, whatever the newest row says.
-    expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Tu pedido está en nuestro almacén, estamos preparándonos para entregarlo.' });
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'El pedido se encuentra en la bodega.' });
   });
 
-  it('lists only the milestones Colombia’s tracker shows and gives the estimate its day in Bogotá', () => {
+  it('lists a failed attempt in Colombia and gives the estimate its day in Bogotá', () => {
     const result = parseNinetynine(summary('colombia-track', COLOMBIA), fixture('colombia-detail'), COLOMBIA);
     expect(result).toMatchObject({
-      status: 'exception', current_stage: 'failed_attempt', last_status_text: 'No pudimos entregar tu pedido',
-      last_update: '2031-07-08T13:30:00Z', expected_delivery: '2031-07-08',
+      status: 'exception', current_stage: 'failed_attempt', last_status_text: 'No fue posible entregar el pedido en el intento más reciente.',
+      last_update: '2031-07-08T21:02:33Z', expected_delivery: '2031-07-08',
     });
-    expect(rows(result).map(([, code]) => code)).toEqual(['ToDelivery', 'Linehaul', 'Collected', 'Created']);
+    expect(rows(result).map(([, code]) => code)).toEqual(['UnsuccessfulDelivery', 'ToDelivery', 'Linehaul', 'Warehouse', 'Collected', 'Created']);
     expect(result).not.toHaveProperty('delivered_at');
     expect(JSON.stringify(result)).not.toContain('Cliente ausente');
   });
 
-  it('shows an estimate only while the tracker does, never older than the newest row', () => {
-    const detail = fixture('colombia-detail');
-    const day = (fields: Reply, history: unknown = detail) => parseNinetynine(summary('colombia-track', COLOMBIA, fields), history, COLOMBIA).expected_delivery;
+  it('gives an estimate only on the way to the recipient, never older than the newest row', () => {
+    const history = fixture('colombia-detail');
+    const day = (fields: Reply, listed: unknown = history) => parseNinetynine(summary('colombia-track', COLOMBIA, fields), listed, COLOMBIA).expected_delivery;
     expect(day({ status_web: 'Linehaul', status: 3004 })).toBe('2031-07-08');
     expect(day({ status_web: 'ToDelivery', status: 4001 })).toBe('2031-07-08');
     expect(day({ status_web: 'Linehaul', status: 3004 }, [])).toBe('2031-07-08');
@@ -136,16 +133,16 @@ describe('99minutos tracking adapter', () => {
   it('reads a summary without history, an incident code and a status name the map does not know', () => {
     expect(parseNinetynine(summary('delivered-track', DELIVERED, { status_web: 'Linehaul', status: 3004 }), [], DELIVERED)).toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: 'Tu pedido va en camino hacia la ciudad de destino', provider_code: 'Linehaul', summary_only: true,
+      last_status_text: 'El pedido se encuentra en camino hacia el destino.', provider_code: 'Linehaul', summary_only: true,
       last_update: null, expected_delivery: '2031-04-02', events: [],
     });
     const incident = parseNinetynine(summary('delivered-track', DELIVERED, { status_web: 'Warehouse', status: 8006 }), fixture('delivered-detail').slice(0, 4), DELIVERED);
     expect(incident).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null,
-      last_status_text: expect.stringMatching(/^Tu pedido presenta una incidencia/) });
+      last_status_text: 'Estamos dando seguimiento a una incidencia con el pedido.' });
     expect(parseNinetynine(summary('delivered-track', DELIVERED, { status_web: 'NotShowIncidence', status: 7101 }), [
       { id: 'd1', status: 'NotShowIncidence', created_at: '2031-04-01T15:00:00Z' }], DELIVERED)).toMatchObject({
-      current_stage: 'exception', last_status_text: 'Hubo un incidente con tu pedido, por favor contacta a Atención al Cliente',
-      events: [{ provider_code: 'NotShowIncidence', stage: 'exception', description: 'Hubo un incidente con tu pedido, por favor contacta a Atención al Cliente' }] });
+      current_stage: 'exception', last_status_text: 'Estamos dando seguimiento a una incidencia con el pedido.',
+      events: [{ provider_code: 'NotShowIncidence', stage: 'exception', description: 'Estamos dando seguimiento a una incidencia con el pedido.' }] });
     // A new name keeps its own word and the newest known row's stage.
     const unknown = parseNinetynine(summary('delivered-track', DELIVERED, { status_web: 'SyntheticStatus', status: 9999 }), [
       { id: 'e1', status: 'Collected', created_at: '2031-04-01T15:00:00Z' }, { id: 'e2', status: 'SyntheticStatus', created_at: '2031-04-01T16:00:00Z' }], DELIVERED);
@@ -155,14 +152,12 @@ describe('99minutos tracking adapter', () => {
       .toMatchObject({ status: 'unknown', provider_code: 'SyntheticStatus', summary_only: true });
   });
 
-  it('hands an international shipment to UPS by its own number, without asking for the history', async () => {
-    const fetcher = found(ABROAD, () => reply(fixture('international-track')));
-    await expect(carrier(fetcher).track({ number: ABROAD })).resolves.toEqual({
+  it('hands an international shipment to UPS by its own number', async () => {
+    await expect(carrier(site(() => reply(detail(fixture('international-track'), null)))).track({ number: ABROAD })).resolves.toEqual({
       status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: 'Tu pedido va en camino hacia la ciudad de destino', provider_code: 'Linehaul', summary_only: true,
+      last_status_text: 'El pedido se encuentra en camino hacia el destino.', provider_code: 'Linehaul', summary_only: true,
       last_update: null, expected_delivery: null, delivery_carrier: 'ups', delivery_tracking_number: '1Z999AA10123456784', events: [],
     });
-    expect(fetcher).toHaveBeenCalledTimes(2);
     // A key that is no UPS number hands nothing over; a domestic shipment's key is never read.
     for (const fields of [{ internal_key: '1Z999AA10123456785' }, { internal_key: 'EXA-000-003' }, { delivery_type: 'NXD', internal_key: '1Z999AA10123456784' }]) {
       const result = parseNinetynine(summary('international-track', ABROAD, fields), [], ABROAD);
@@ -172,13 +167,17 @@ describe('99minutos tracking adapter', () => {
   });
 
   it('binds every reply to the whole guía and rejects replies it cannot read', async () => {
-    expect(() => readConcern(concern(DELIVERED, 'success'), DELIVERED)).not.toThrow();
-    expect(() => readConcern([{ ...concern(DELIVERED, 'success')[0], tracking_id: String(DELIVERED) }], DELIVERED)).not.toThrow();
-    for (const payload of [concern(ABSENT, 'success'), concern(DELIVERED, 'success', 9000000004), concern(DELIVERED, 'success', null), [], [...concern(DELIVERED, 'success'), ...concern(DELIVERED, 'success')]]) {
-      expect(() => readConcern(payload, DELIVERED), JSON.stringify(payload)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
-    }
-    for (const payload of [{}, null, [null], concern(DELIVERED, 'pending')]) {
-      expect(() => readConcern(payload, DELIVERED), JSON.stringify(payload)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(readNinetynineReply(detail(), DELIVERED).order).toMatchObject({ tracking_id: Number(DELIVERED) });
+    // The page falls back on the record's own id, which the record is checked by.
+    expect(() => readNinetynineReply(detail(undefined, undefined, { selectedGuide: null }), DELIVERED)).not.toThrow();
+    const kindOf = (body: string) => {
+      try { readNinetynineReply(body, DELIVERED); } catch (error) { return (error as { kind?: string }).kind; }
+      return 'read';
+    };
+    for (const body of [detail(undefined, undefined, { selectedGuide: '9000000004' }), detail(undefined, undefined, { remoteOrder: null }),
+      answer('error', { message: 'Synthetic failure' }), answer('multiple', { results: [] })]) expect(kindOf(body), body).toBe('indeterminate');
+    for (const body of [answer('synthetic'), answer('detail'), answer('detail', { detail: null }), stream({ error: 'Synthetic failure' }), stream(null), '[]', '[1]']) {
+      expect(kindOf(body), body).toBe('schema');
     }
     for (const fields of [{ tracking_id: 9000000004 }, { tracking_id: null }, { tracking_id: 90000000010 }]) {
       expect(() => summary('delivered-track', DELIVERED, fields), JSON.stringify(fields)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
@@ -187,13 +186,11 @@ describe('99minutos tracking adapter', () => {
       expect(() => summary('delivered-track', DELIVERED, fields), JSON.stringify(fields)).toThrow(expect.objectContaining({ kind: 'schema' }));
     }
     const parsed = summary('delivered-track', DELIVERED);
-    for (const detail of [{}, [null], [{ status: 'Created' }], [{ status: 'Created', created_at: '2031-04-01 15:02:11' }], [{ created_at: '2031-04-01T15:02:11Z' }],
+    for (const history of [{}, null, [null], [{ status: 'Created' }], [{ status: 'Created', created_at: '2031-04-01 15:02:11' }], [{ created_at: '2031-04-01T15:02:11Z' }],
       Array.from({ length: 501 }, () => ({ status: 'Created', created_at: '2031-04-01T15:02:11Z' }))]) {
-      expect(() => parseNinetynine(parsed, detail, DELIVERED)).toThrow(expect.objectContaining({ kind: 'schema' }));
+      expect(() => parseNinetynine(parsed, history, DELIVERED)).toThrow(expect.objectContaining({ kind: 'schema' }));
     }
-    const other = service(() => reply(concern(ABSENT, 'success')));
-    await expect(carrier(other).track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'indeterminate' });
-    const swapped = found(DELIVERED, () => reply(fixture('colombia-track')));
+    const swapped = site(() => reply(detail(fixture('colombia-track'), fixture('colombia-detail'), { selectedGuide: DELIVERED })));
     await expect(carrier(swapped).recognize!(DELIVERED)).rejects.toMatchObject({ kind: 'indeterminate' });
   });
 
@@ -208,61 +205,44 @@ describe('99minutos tracking adapter', () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it('reads the search’s own error as unknown and recognizes a known guía, from plain HTTP', async () => {
-    const absent = service(() => reply(concern(ABSENT, 'error')));
+  it('reads the search’s own answer as unknown and recognizes a known guía, from plain HTTP', async () => {
+    const absent = site(() => reply(answer('not-found')));
     await expect(carrier(absent).track({ number: ABSENT })).rejects.toMatchObject({ kind: 'not_found' });
     await expect(carrier(absent).recognize!(ABSENT)).resolves.toEqual({ known: false });
     expect(absent).toHaveBeenCalledTimes(2);
-    await expect(carrier(found(DELIVERED)).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: '2031-04-02T19:57:33.000Z', finished: true });
+    await expect(carrier(site()).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: '2031-04-02T19:57:33.000Z', finished: true });
   });
 
-  it('asks for the recipient’s details where the tracker does, and keeps a failed summary or history open', async () => {
-    const validate = service(() => reply(concern(DELIVERED, 'validate')));
+  it('asks for the recipient’s details where the tracker does', async () => {
+    const validate = site(() => reply(answer('validate', { concern: DELIVERED })));
     await expect(carrier(validate).track({ number: DELIVERED })).rejects.toMatchObject({ kind: 'input_required', field: 'recipient verification' });
     expect(validate).toHaveBeenCalledTimes(1);
-    await expect(carrier(found(DELIVERED, () => reply({ message: 'Unauthorized' }, 401))).track({ number: DELIVERED }))
-      .rejects.toMatchObject({ kind: 'input_required' });
-    await expect(carrier(found(DELIVERED, undefined, () => reply({ message: 'Unauthorized' }, 401))).track({ number: DELIVERED }))
-      .rejects.toMatchObject({ kind: 'input_required' });
-    // The summary's bare 404 relays a failed lookup; the history's 500 is the service failing to read events.
-    await expect(carrier(found(DELIVERED, () => reply({ message: 'Request failed with status code 404' }, 404))).track({ number: DELIVERED }))
-      .rejects.toMatchObject({ kind: 'indeterminate' });
-    await expect(carrier(found(DELIVERED, undefined, () => reply({ message: '2 UNKNOWN: failed to retrieve events' }, 500))).track({ number: DELIVERED }))
-      .rejects.toMatchObject({ kind: 'indeterminate' });
-    await expect(carrier(found(DELIVERED, undefined, () => reply('', 404))).recognize!(DELIVERED)).rejects.toMatchObject({ kind: 'indeterminate' });
   });
 
-  it.each([[403, 'challenge'], [429, 'rate_limited'], [400, 'transport'], [500, 'indeterminate'], [503, 'maintenance'], [404, 'transport'], [401, 'transport'], [302, 'transport']] as const)(
+  it.each([[403, 'challenge'], [429, 'rate_limited'], [400, 'transport'], [500, 'indeterminate'], [503, 'maintenance'], [404, 'transport'], [401, 'challenge'], [302, 'transport']] as const)(
     'keeps a search answered with HTTP %s as %s during retrieval and recognition, without a retry', async (status, kind) => {
-      const fetcher = service(() => status === 302 ? new Response(null, { status, headers: { Location: '/' } }) : reply('', status));
+      const fetcher = site(() => status === 302 ? new Response(null, { status, headers: { Location: '/' } }) : reply('', status));
       await expect(carrier(fetcher).track({ number: ABSENT })).rejects.toMatchObject({ kind });
       await expect(carrier(fetcher).recognize!(ABSENT)).rejects.toMatchObject({ kind });
       expect(fetcher).toHaveBeenCalledTimes(2);
     });
 
   it('keeps challenges, pages and oversized replies apart from missing shipments', async () => {
-    const challenge = service(() => reply('<!DOCTYPE html><html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={}</script></body></html>'));
+    const challenge = site(() => reply('<!DOCTYPE html><html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={}</script></body></html>'));
     await expect(carrier(challenge).track({ number: ABSENT })).rejects.toMatchObject({ kind: 'challenge' });
     for (const body of ['', '<html><head><title>99minutos - Rastreo</title></head><body><div id="root"></div></body></html>', '[{"status":']) {
-      await expect(carrier(service(() => reply(body))).track({ number: ABSENT }), body).rejects.toMatchObject({ kind: 'schema' });
-      await expect(carrier(found(DELIVERED, () => reply(body))).track({ number: DELIVERED }), body).rejects.toMatchObject({ kind: 'schema' });
+      await expect(carrier(site(() => reply(body))).track({ number: ABSENT }), body).rejects.toMatchObject({ kind: 'schema' });
     }
-    const large = found(DELIVERED, undefined, () => new Response(new Uint8Array(1_100_000)));
+    const large = site(() => new Response(new Uint8Array(1_100_000)));
     await expect(carrier(large).track({ number: DELIVERED })).rejects.toThrow('unexpectedly large');
   });
 
   it('tries once more after a failed connection, inside the caller’s budget', async () => {
-    const replies = [() => reply(concern(DELIVERED, 'success')), () => reply(fixture('delivered-track')), () => reply(fixture('delivered-detail'))];
-    let calls = 0;
-    const flaky = vi.fn<typeof fetch>().mockImplementation(async (url) => {
-      calls += 1;
-      if (calls === 2) throw new TypeError('fetch failed');
-      const path = String(url).slice(NINETYNINE_API.length);
-      return (path === 'concerns' ? replies[0]! : path.endsWith('/track') ? replies[1]! : replies[2]!)();
-    });
+    const flaky = site();
+    flaky.mockRejectedValueOnce(new TypeError('fetch failed'));
     await expect(carrier(flaky).track({ number: DELIVERED })).resolves.toMatchObject({ status: 'delivered' });
-    expect(flaky).toHaveBeenCalledTimes(5);
-    const immediate = found(DELIVERED);
+    expect(flaky).toHaveBeenCalledTimes(2);
+    const immediate = site();
     await expect(carrier(immediate).track({ number: DELIVERED }, { signal: AbortSignal.abort(new Error('cancelled')) }))
       .rejects.toThrow('cancelled');
     await expect(carrier(immediate).track({ number: DELIVERED }, { budgetMs: 0 })).rejects.toMatchObject({ kind: 'budget' });
@@ -284,10 +264,10 @@ describe('99minutos tracking adapter', () => {
     for (const link of [`https://tracking.99minutos.com/search/${DELIVERED}`, `https://rastreo.99minutos.com/search/${DELIVERED}/`, `https://99minutos.com/tracking/${DELIVERED}`]) {
       expect(parseTrackingInput(link), link).toMatchObject({ trackingNumber: DELIVERED, carrier: '99minutos', source: 'link' });
     }
-    const fetcher = found(DELIVERED);
-    const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: DELIVERED, carrier: '99minutos' }, { budgetMs: 3000 });
-    expect(answer).toMatchObject({ carrier: '99minutos', source: '99minutos', result: { current_stage: 'delivered' } });
-    expect(fetcher.mock.calls.every(([url]) => String(url).startsWith(NINETYNINE_API))).toBe(true);
+    const fetcher = site();
+    const tracked = await createTracker({ fetcher, providers: [], env: {} }).track({ number: DELIVERED, carrier: '99minutos' }, { budgetMs: 3000 });
+    expect(tracked).toMatchObject({ carrier: '99minutos', source: '99minutos', result: { current_stage: 'delivered' } });
+    expect(fetcher.mock.calls.every(([url]) => String(url) === ninetynineLookupUrl(DELIVERED))).toBe(true);
   });
 });
 
@@ -302,7 +282,8 @@ describe('99minutos status vocabulary', () => {
       expect(statusMapAnswer({ carrier: '99minutos', providerCode: entry.code, description: wording }), entry.code)
         .toEqual({ kind: 'mapped', stage: entry.stage });
     }
-    for (const code of ['Draft', 'Created', 'Collecting', 'UnsuccessfulCollect', 'Collected', 'Warehouse', 'Linehaul', 'ToDelivery', 'Delivery',
+    for (const code of ['CustomClearanceConfirmed', 'CustomClearanceInProgress', 'CustomClearanceReleased', 'CustomClearanceHandedOver',
+      'CustomClearanceException', 'FulfillmentConfirmed', 'FulfillmentInProgress', 'FulfillmentReleased', 'FulfillmentException', 'Draft', 'Created', 'Collecting', 'UnsuccessfulCollect', 'Collected', 'Warehouse', 'Linehaul', 'ToDelivery', 'Delivery',
       'ToReturn', 'Return', 'UnsuccessfulDelivery', 'ToP99', 'P99', 'Cancelled', 'TheftOrLoss', 'Damaged', 'NotShowIncidence']) {
       expect(recorded.has(code), code).toBe(true);
     }
@@ -312,6 +293,6 @@ describe('99minutos status vocabulary', () => {
     }
     expect([8001, 8002, 8003, 8004, 8006].every(ninetynineIncident)).toBe(true);
     expect([8005, 4002, '8001', null].some(ninetynineIncident)).toBe(false);
-    expect(statusMapAnswer({ carrier: '99minutos', providerCode: null, description: 'tu pedido fue entregado exitosamente.' })).toEqual({ kind: 'unknown' });
+    expect(statusMapAnswer({ carrier: '99minutos', providerCode: null, description: 'el pedido fue entregado correctamente.' })).toEqual({ kind: 'unknown' });
   });
 });

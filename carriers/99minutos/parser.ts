@@ -5,15 +5,13 @@ import { IndeterminateError, InputRequiredError, InvalidInputError, NotFoundErro
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
+import { decodeTurboStream } from '../../core/transport/turboStream.js';
 import { isRecord } from '../../core/types.js';
-import { INCIDENT_ROW, ninetynineIncident, ninetynineStage, ninetynineWording } from './status.js';
+import { ninetynineIncident, ninetynineStage, ninetynineWording } from './status.js';
 
 export const PROVIDER = '99minutos';
-// The search answers about a hundred bytes per number and the summary a few
-// hundred; a history is a list of short rows.
-export const CONCERNS_MAX_BYTES = 64_000;
-export const TRACK_MAX_BYTES = 256_000;
-export const DETAIL_MAX_BYTES = 1_000_000;
+// The reply holds one shipment's record and its history, a list of short rows.
+export const NINETYNINE_MAX_BYTES = 1_000_000;
 // A guía is the shipment's tracking id: nine or ten digits in every known
 // sample. The search also resolves shops' order references, which are never
 // taken here: they can name another shop's parcel.
@@ -21,16 +19,10 @@ const NUMBER = /^[1-9]\d{6,9}$/;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 const RECIPIENT_CHECK = '99minutos asks for the recipient’s email, phone or name before it shows this shipment';
-// What the tracker shows for a summary whose code is an incident.
-const INCIDENT_NOTICE = 'Tu pedido presenta una incidencia. Te recomendamos contactar a nuestro equipo de atención a cliente para obtener más detalles.';
-// Colombia's tracker lists only these milestones.
-const COLOMBIA_ROWS: ReadonlySet<string> = new Set(['Created', 'Collected', 'Linehaul', 'ToDelivery', 'Delivery']);
-// Statuses whose estimated day the tracker shows, from a station on; the way
-// back to the shop is no delivery estimate, and the tracker hides the estimate
-// in Chile and Peru.
+// Statuses on the way from a station on, whose estimate is a delivery day; on the way back to the shop it is none.
 const ESTIMATED: ReadonlySet<string> = new Set(['Warehouse', 'Linehaul', 'P99', 'ToP99', 'ToDelivery', 'UnsuccessfulDelivery']);
-// The zone that gives an estimate its day. The tracker uses the viewer's own;
-// Mexico's is the carrier's home zone.
+// The zone that gives an estimate its day, for the countries whose estimates were seen. The tracker uses the
+// viewer's own; Mexico's is the carrier's home zone.
 const ESTIMATE_ZONES: Readonly<Record<string, string>> = {
   MEX: 'America/Mexico_City', COL: 'America/Bogota', ARG: 'America/Argentina/Buenos_Aires',
 };
@@ -65,53 +57,54 @@ function instant(value: string): { time: string; timestamp: number } | null {
   return { time: second.toISO({ suppressMilliseconds: true }), timestamp: second.toMillis() };
 }
 
+/** The guía's record and history in the tracker's reply. */
+export interface NinetynineDetail { readonly order: unknown; readonly history: unknown }
+
 /**
- * The search's answer for the requested guía: `POST /api/v1/tracking/concerns`
- * lists one entry per number asked. `success` names the tracking id it found,
- * which must be the guía itself; `error` is the tracker's "El número de
- * seguimiento no es válido" for a number it does not know; `validate` asks
- * for the recipient's email, phone or name first.
+ * What the tracker answers a search for the requested guía with: a React Router stream whose `kind` is
+ * `detail` with the shipment, `not-found`, `validate` when the recipient must be identified first, `multiple`
+ * for a list of shipments, or `error` for a lookup that failed. The shipment must be the guía's own: the search
+ * also finds shops' order references, which can name another shop's parcel.
  */
-export function readConcern(payload: unknown, raw: string): void {
+export function readNinetynineReply(stream: string, raw: string): NinetynineDetail {
   const number = normalizeNinetynineNumber(raw);
-  if (!Array.isArray(payload)) throw new SchemaError(PROVIDER, '99minutos returned an unexpected search reply');
-  if (payload.length !== 1) throw new IndeterminateError(PROVIDER, '99minutos answered the search with no single entry');
-  const [entry] = payload as unknown[];
-  if (!isRecord(entry)) throw new SchemaError(PROVIDER, '99minutos returned an invalid search entry');
-  const requested = typeof entry.requested_tracking === 'string' ? entry.requested_tracking
-    : trackingId(entry.requested_tracking);
-  if (requested !== number) throw new IndeterminateError(PROVIDER, '99minutos answered the search for another number');
-  if (entry.status === 'error') throw new NotFoundError(PROVIDER);
-  if (entry.status === 'validate') throw new InputRequiredError(PROVIDER, 'recipient verification', RECIPIENT_CHECK);
-  if (entry.status !== 'success') throw new SchemaError(PROVIDER, '99minutos returned an unknown search status');
-  // A reference of a shop's that matched another shipment says nothing about this guía.
-  if (trackingId(entry.tracking_id) !== number) {
+  const decoded = decodeTurboStream(stream, PROVIDER);
+  const data = isRecord(decoded) ? decoded.data : undefined;
+  if (!isRecord(data)) throw new SchemaError(PROVIDER, '99minutos returned a reply without its answer');
+  switch (data.kind) {
+    case 'not-found': throw new NotFoundError(PROVIDER);
+    case 'validate': throw new InputRequiredError(PROVIDER, 'recipient verification', RECIPIENT_CHECK);
+    case 'error': throw new IndeterminateError(PROVIDER, '99minutos did not complete the lookup');
+    case 'multiple': throw new IndeterminateError(PROVIDER, '99minutos found more than one shipment');
+    case 'detail': break;
+    default: throw new SchemaError(PROVIDER, '99minutos returned an answer it did not give before');
+  }
+  const { detail } = data;
+  if (!isRecord(detail)) throw new SchemaError(PROVIDER, '99minutos returned a shipment without its record');
+  // The page shows a shipment whose record did not come as one it could not open.
+  if (detail.remoteOrder === null || detail.remoteOrder === undefined) {
+    throw new IndeterminateError(PROVIDER, '99minutos did not open the shipment its search found');
+  }
+  if (detail.selectedGuide !== null && detail.selectedGuide !== undefined && trackingId(detail.selectedGuide) !== number) {
     throw new IndeterminateError(PROVIDER, '99minutos matched the number to another shipment');
   }
+  return { order: detail.remoteOrder, history: detail.remoteHistory ?? [] };
 }
 
-/** A refusal of the summary or history for want of the recipient's details. */
-export function recipientCheckRequired(): InputRequiredError {
-  return new InputRequiredError(PROVIDER, 'recipient verification', RECIPIENT_CHECK);
-}
-
-/** The parts of the summary the adapter reads. */
+/** The parts of the shipment's record the adapter reads. */
 export interface NinetynineSummary {
   readonly status: string;
   readonly code: number | null;
   readonly country: string;
   readonly eta: number | null;
-  /** UPS carries the parcel abroad, and the tracker sends the visitor there. */
-  readonly ups: boolean;
+  /** UPS's number of a parcel UPS carries abroad. */
   readonly handoff: string | null;
 }
 
 /**
- * The summary `POST /api/v1/tracking/{id}/track` gives: the tracking id, the
- * status name and code, the country, the estimate and the delivery type. Its
- * tracking id must be the guía. The shop's internal key is read only on an
- * international shipment, whose UPS number it is; origin and destination
- * addresses and stations are never read.
+ * The shipment's record: the tracking id, the status name and code, the country, the estimate and the delivery
+ * type. Its tracking id must be the guía. The shop's internal key is read only on an international shipment,
+ * whose UPS number it is; origin and destination addresses and stations are never read.
  */
 export function parseNinetynineSummary(payload: unknown, raw: string): NinetynineSummary {
   const number = normalizeNinetynineNumber(raw);
@@ -130,7 +123,7 @@ export function parseNinetynineSummary(payload: unknown, raw: string): Ninetynin
   const key = ups ? normalizeTrackingNumber(text(payload, 'internal_key', 64)) : '';
   return {
     status, code: (code as number | null | undefined) ?? null, country: text(payload, 'country', 8).toUpperCase(),
-    eta: estimate?.timestamp ?? null, ups, handoff: key && isValidUpsTrackingNumber(key) ? key : null,
+    eta: estimate?.timestamp ?? null, handoff: key && isValidUpsTrackingNumber(key) ? key : null,
   };
 }
 
@@ -160,7 +153,7 @@ function rowOf(value: unknown, index: number): Row {
   };
 }
 
-/** The estimate's day, while the tracker shows one and it is not older than the newest row. */
+/** The estimate's day, on the way to the recipient and not older than the newest row. */
 function estimatedDay(summary: NinetynineSummary, newest: Row | undefined): string | null {
   if (summary.eta === null || !ESTIMATED.has(summary.status) || ninetynineIncident(summary.code)) return null;
   const zone = ESTIMATE_ZONES[summary.country];
@@ -171,41 +164,34 @@ function estimatedDay(summary: NinetynineSummary, newest: Row | undefined): stri
 }
 
 /**
- * A shipment from its summary and, unless UPS carries it, the history
- * `POST /api/v1/tracking/{id}/detail` gives oldest first. Rows are listed
- * newest first, once each, and in Colombia only the milestones its tracker
- * shows. The summary's status decides the stage, and a code the tracker shows
- * as an incident makes it a problem.
+ * A shipment from its record and its history, which the tracker gives oldest first. Rows are listed newest
+ * first, once each. The record's status decides the stage, and an incident's code makes it a problem.
  */
-export function parseNinetynine(summary: NinetynineSummary, detail: unknown, raw: string): CarrierResult {
+export function parseNinetynine(summary: NinetynineSummary, history: unknown, raw: string): CarrierResult {
   normalizeNinetynineNumber(raw);
-  let rows: Row[] = [];
-  if (detail !== null) {
-    if (!Array.isArray(detail) || detail.length > MAX_ROWS) throw new SchemaError(PROVIDER, '99minutos returned an invalid history');
-    const seen = new Set<string>();
-    rows = (detail as unknown[]).map(rowOf)
-      .filter((row) => summary.country !== 'COL' || COLOMBIA_ROWS.has(row.event.provider_code))
-      .filter((row) => {
-        const key = `${row.event.time}|${row.event.provider_code}`;
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      })
-      // Newest first; of two rows on one clock, the later in the reply is newer.
-      .sort((left, right) => right.timestamp - left.timestamp || right.index - left.index);
-  }
+  if (!Array.isArray(history) || history.length > MAX_ROWS) throw new SchemaError(PROVIDER, '99minutos returned an invalid history');
+  const seen = new Set<string>();
+  const rows = (history as unknown[]).map(rowOf)
+    .filter((row) => {
+      const key = `${row.event.time}|${row.event.provider_code}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    // Newest first; of two rows on one clock, the later in the reply is newer.
+    .sort((left, right) => right.timestamp - left.timestamp || right.index - left.index);
   const events = rows.map((row) => row.event);
   const newest = rows[0];
   const incident = ninetynineIncident(summary.code);
   const named = ninetynineStage(summary.status);
   const staged = rows.find((row) => row.event.stage)?.event.stage as Stage | undefined;
   const stage: Stage | undefined = incident ? 'exception' : named ?? staged;
-  const wording = summary.status === 'NotShowIncidence' ? INCIDENT_ROW : ninetynineWording(summary.status);
+  const wording = ninetynineWording(incident ? 'NotShowIncidence' : summary.status);
   const delivered = stage === 'delivered' ? rows.find((row) => row.event.provider_code === 'Delivery') : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: incident ? INCIDENT_NOTICE : wording ?? newest?.event.description ?? summary.status,
+    last_status_text: wording ?? newest?.event.description ?? summary.status,
     ...(events.length ? {} : { provider_code: summary.status, summary_only: true }),
     last_update: newest?.event.time ?? null,
     expected_delivery: estimatedDay(summary, newest),

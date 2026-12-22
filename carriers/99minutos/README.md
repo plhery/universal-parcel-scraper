@@ -1,24 +1,22 @@
 # 99minutos
 
-Tracks 99minutos parcels in Mexico, Chile, Peru, Colombia and Argentina through the service
-behind 99minutos's own tracker.
+Tracks 99minutos parcels in Mexico, Chile, Peru, Colombia and Argentina through 99minutos's own
+tracker.
 
 ## How it works
 
-The tracker at `tracking.99minutos.com` is a single-page app that asks
-`tracking-prd.hub.99min.io/api/v1/tracking/` for everything, and so does the adapter, in the
-same three POSTs: the search (`concerns`, with the number, the fixed token `secure` every visitor
-sends and the `search` action header), then the shipment's summary (`{id}/track`) and its
-history (`{id}/detail`), which go without a body or a content type, as the service refuses an
-empty JSON body. No account, cookie, key, CAPTCHA or browser is needed. Redirects are not
-followed. A request that fails to reach 99minutos is sent once more within the budget.
+One POST of the search form, `intent=search` and `guides={number}`, to
+`tracking.99minutos.com/search/{number}.data`, the data address of the page the form opens. It
+names the site as its `Origin` and needs no account, cookie, key, CAPTCHA or browser. Redirects
+are not followed. A request that fails to reach 99minutos is sent once more within the budget.
 
-The search answers each number with a status. `error`, the tracker's "El número de seguimiento
-no es válido", is the only missing shipment. `validate` and a summary or history refused with
-HTTP 401 mean the tracker wants the recipient's email, phone or name first, which the adapter
-reports as required input. The summary's bare 404 and the history's 500 relay a failed lookup
-and stay inconclusive, as does a reply about another shipment. A browser challenge, rate limits
-and other HTTP errors keep their own failure kinds. Recognition uses the same lookup.
+The answer is a React Router stream, read by
+[`decodeTurboStream`](../../core/transport/turboStream.ts), whose `kind` says what the search
+found. `not-found` is the only missing shipment. `validate` means the tracker wants the
+recipient's email, phone or name first, which the adapter reports as required input. `error`,
+`multiple`, a shipment without its record and a reply about another shipment stay inconclusive.
+`detail` holds the shipment's record and its history. A browser challenge, rate limits and other
+HTTP errors keep their own failure kinds. Recognition uses the same lookup.
 
 ## Numbers
 
@@ -33,28 +31,24 @@ recognition is not asked for them; 99minutos tracking runs when the caller names
 ## Notes
 
 - Each row's provider code is the tracker's status name, such as `ToDelivery`, the key of its own
-  wording table; the summary carries the same names. The map is in [status.ts](status.ts).
-- The summary's status decides the stage, as on the tracker's progress rail. A summary code the
+  wording table; the record carries the same names. The map is in [status.ts](status.ts).
+- The record's status decides the stage, as on the tracker's progress rail. A record's code the
   tracker shows as an incident makes it a problem whatever the name.
-- Rows are listed newest first, once each. Colombia's tracker lists only the order, the
-  collection, the linehaul, the departure for delivery and the delivery, and so does the adapter.
+- Rows are listed newest first, once each.
 - Clocks are instants with their offset; the tracker shows them in the viewer's own zone.
-- The estimate is a day, as on the tracker, which shows it with a fixed window from a station on
-  and hides it in Chile and Peru. Its day is taken in the country's main zone, and an estimate
-  older than the newest row is dropped.
+- The estimate is a day, read from a station on until the delivery, in the country's main zone;
+  one older than the newest row is dropped. Chile's and Peru's are left out: none was ever seen.
 - For an international shipment the tracker sends the visitor to UPS with the shop's internal
   key, and the adapter hands the parcel over to UPS when that key is a valid UPS number.
-- The summary also carries the origin and destination addresses and stations, and the history
+- The record also carries the origin and destination addresses and stations, and the history
   the drivers' and stations' remarks, which name people, and the delivery evidence. None of them
   is read, nor is the map.
 
 ## Limitations
 
-The tracker now looks a guía up on its own server and that service's search is gone, so a direct lookup
-reports it unavailable. The page posts `intent=search` and `guides={number}` as a form to
-`tracking.99minutos.com/search/{number}.data`, which needs no key, cookie or CAPTCHA and answers with the
-React Router stream of a `kind`: `not-found`, `detail`, `multiple`, `validate` (the recipient's check) or
-`error`. A guía it still holds is needed to read its `detail`.
+The tracker keeps a guía for a limited time, and no public one still opens. The `detail` layout
+follows the page's own script, which reads the same record and rows as the service the tracker
+used before.
 
 ## Links
 
