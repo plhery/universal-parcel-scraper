@@ -269,7 +269,7 @@ describe('Cainiao Express home-delivery numbers', () => {
     expect(new Headers(init?.headers).get('Referer')).toBe('https://track.cainiao.com/orderTrack');
     expect(result).toMatchObject({
       status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Transfer Departure',
-      last_update: '2026-04-08T15:20:00+02:00', destination_country_name: 'France',
+      last_update: '2026-04-08T15:20:00+02:00', destination_country: 'FR', destination_country_name: 'France',
     });
     expect(result.delivery_tracking_number).toBeUndefined();
     // Its `location` field gives the town; a country code alone is no place.
@@ -1028,11 +1028,13 @@ describe('Cainiao projection', () => {
       const result = parseCainiaoTrackingResponse({ module: [{
         mailNo: 'LP00000000000001', destCountry, latestTrace: { actionCode: 'LH_ARRIVE' }, detailList: [],
       }] }, 'LP00000000000001');
-      return [result.destination_country_name, result.receiver_address];
+      return [result.destination_country, result.destination_country_name, result.receiver_address];
     };
-    expect(destination('France,Sampletown')).toEqual(['France', 'Sampletown']);
-    expect(destination(' Germany ')).toEqual(['Germany', undefined]);
-    expect(destination(',Sampletown')).toEqual([undefined, 'Sampletown']);
+    expect(destination('France,Sampletown')).toEqual(['FR', 'France', 'Sampletown']);
+    expect(destination(' Germany ')).toEqual(['DE', 'Germany', undefined]);
+    expect(destination('英国')).toEqual(['GB', '英国', undefined]);
+    expect(destination('Examplestan')).toEqual([undefined, 'Examplestan', undefined]);
+    expect(destination(',Sampletown')).toEqual([undefined, undefined, 'Sampletown']);
   });
 });
 
@@ -1040,6 +1042,7 @@ describe('Cainiao declared capabilities and privacy', () => {
   const results: CarrierResult[] = [
     parseCainiaoTrackingResponse(fixture('delivered.json'), 'LP00000000000001'),
     parseCainiaoTrackingResponse(fixture('in-transit.json'), 'LP00000000000002'),
+    parseCainiaoTrackingResponse(fixture('express-in-transit.json'), 'DOFR0000000000003HD'),
   ];
   const checks: Record<string, (result: CarrierResult) => boolean> = {
     history: (result) => (result.events?.length ?? 0) > 0,
@@ -1051,6 +1054,7 @@ describe('Cainiao declared capabilities and privacy', () => {
     weight: (result) => result.weight_kg != null,
     dimensions: (result) => Boolean(result.dimensions_text),
     delivered_at: (result) => Boolean(result.delivered_at),
+    destination_country: (result) => Boolean(result.destination_country),
     provider_code: (result) => (result.events ?? []).some((event) => Boolean(event.provider_code)),
   };
 

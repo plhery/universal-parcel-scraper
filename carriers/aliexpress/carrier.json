@@ -42,7 +42,8 @@
     "location",
     "eta",
     "eta_window",
-    "delivered_at"
+    "delivered_at",
+    "destination_country"
   ],
   "portal": {
     "url": "https://global.cainiao.com/detail.htm?mailNoList={trackingNumber}",
@@ -53,7 +54,8 @@
       "status",
       "history",
       "location",
-      "eta"
+      "eta",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -61,7 +63,8 @@
       "location",
       "eta",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "destination_country"
     ],
     "discarded": [],
     "unavailable": []

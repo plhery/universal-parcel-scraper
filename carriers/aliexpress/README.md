@@ -94,7 +94,7 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
 
 - The partner number comes from `copyRealMailNo`; only when that is missing or malformed is it
   extracted from the display prose in `realMailNo`. It is returned as `delivery_tracking_number`,
-  with `destCountry` as `destination_country_name`. A reference equal to the queried number
+  with `destCountry` as `destination_country_name` and, when it names a country, `destination_country`. A reference equal to the queried number
   is omitted so it cannot create a handoff back to the same identifier, and so is one of
   Cainiao's own numbers, such as the `CNG` number it gives beside an Ecoscooting `CNPRT`
   reference: it names no partner, and would hide Ecoscooting's hand-off. Cainiao can follow the

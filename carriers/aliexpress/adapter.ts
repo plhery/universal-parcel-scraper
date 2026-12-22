@@ -31,7 +31,7 @@ import { ChallengeError, IndeterminateError, NotFoundError, RateLimitedError, Sc
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { paused } from '../../core/runner/pause.js';
-import { countryCode, countryTimeZone, explicitOffsetTime, zonedTime } from '../../core/time/index.js';
+import { countryTimeZone, explicitOffsetTime, zonedTime } from '../../core/time/index.js';
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { transportOf } from '../../core/transport/transportOf.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
@@ -45,6 +45,7 @@ import {
   cainiaoActionStage,
   cainiaoStageByStatus,
 } from './status.js';
+import { chineseCountryCode } from '../linhan/countries.js';
 import { CAINIAO_LANGUAGES, cainiaoWorded } from './language.js';
 import { placedWording, placeName } from './place.js';
 
@@ -117,7 +118,7 @@ function cainiaoOwnNumber(number: string): boolean {
  */
 function namedDeliverer(trackingModule: JsonObject, number: string, destination: string): string | undefined {
   const carrier = carrierIdFromName(text(record(trackingModule.destCpInfo).cpName).trim());
-  const country = countryCode(destination);
+  const country = chineseCountryCode(destination);
   if (!carrier || carrier === 'aliexpress' || !country) return undefined;
   if (!(CARRIER_DEFINITIONS[carrier as keyof typeof CARRIER_DEFINITIONS]?.countries ?? []).includes(country)) return undefined;
   const detected = detectCarrierMatch(number);
@@ -401,9 +402,10 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
   // Cainiao can follow the country with the recipient's town, "France,Town".
   const [destinationName = '', ...town] = text(trackingModule.destCountry).split(',').map((part) => part.trim().slice(0, 80));
   const destination = destinationName;
+  const destinationCountry = chineseCountryCode(destination);
   const receiver = text(trackingModule.receiverName).trim().slice(0, 160);
   const address = text(trackingModule.receiverAddress).trim().slice(0, 300) || town.filter(Boolean).join(', ');
-  const destinationZone = destination ? countryTimeZone(countryCode(destination)) : null;
+  const destinationZone = destination ? countryTimeZone(destinationCountry) : null;
   const localClocks = destinationZone ? deliveringCarrierClocks([latest, ...details]) : [];
   const rows = details.slice(0, MAX_EVENTS_TO_RETURN).map((event): CarrierEvent => {
     const code = cainiaoActionCode(event.actionCode);
@@ -456,6 +458,7 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(partner ? { delivery_tracking_number: partner } : {}),
     ...(deliverer ? { delivery_carrier: deliverer } : {}),
+    ...(destinationCountry ? { destination_country: destinationCountry } : {}),
     ...(destination ? { destination_country_name: destination } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
