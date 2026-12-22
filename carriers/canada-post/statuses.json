@@ -80,8 +80,9 @@
       "code": "0172",
       "wording": "Item re-routed due to processing error; Possible delay",
       "language": "en",
-      "stage": "exception",
-      "confirmedBy": "live"
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Sorted to the wrong depot and sent on its way again."
     },
     {
       "code": "1701",

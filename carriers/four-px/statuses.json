@@ -567,6 +567,14 @@
       "note": "Relayed without a code: GOFO's departure from its regional hub, beside GOFO's coded copy (411) of the same scan."
     },
     {
+      "wording": "In transit to next facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Relayed without a code: GOFO's record of the parcel on its way to its facility, beside GOFO's coded copy (810) of the same scan."
+    },
+    {
       "code": "FPX_O_IRI",
       "wording": "Label created",
       "language": "en",

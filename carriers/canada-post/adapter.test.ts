@@ -289,7 +289,7 @@ describe('Canada Post clock and estimate boundaries', () => {
     expect(parse(p, MOVING_NUMBER).expected_delivery).toBeNull();
     p.expectedDlvryDateTime.revisedDate = '2026-02-30';
     expect(parse(p, MOVING_NUMBER).expected_delivery).toBeNull();
-    p.expectedDlvryDateTime.revisedDate = '2026-03-20'; p.events[0].cd = '0172'; p.events[0].descEn = 'Item delayed';
+    p.expectedDlvryDateTime.revisedDate = '2026-03-20'; p.events[0].cd = '1481'; p.events[0].descEn = 'Recipient not located at address provided. Item being returned to sender.';
     expect(parse(p, MOVING_NUMBER).expected_delivery).toBeNull();
     p.events[0].cd = 'NEW_CODE'; p.events[0].descEn = 'Item in transit';
     expect(parse(p, MOVING_NUMBER).expected_delivery).toBeNull();
@@ -565,6 +565,13 @@ describe('Canada Post scan vocabulary', () => {
     expect(parse(p, MOVING_NUMBER)).toMatchObject({ status: 'exception', current_stage: 'failed_attempt',
       last_status_text: 'Item rescheduled for delivery next business day.', expected_delivery: null });
     expect(statusMap.stage('1414', 'item rescheduled for delivery next business day.')).toBe('failed_attempt');
+  });
+
+  it('reads an item sorted to the wrong depot and sent on as movement', () => {
+    const p = moving(); p.expectedDlvryDateTime.revisedDate = '2026-03-21';
+    p.events.unshift(scan('0172', 'Item re-routed due to processing error; Possible delay', '2026-03-16'));
+    expect(parse(p, MOVING_NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', expected_delivery: '2026-03-21' });
+    expect(canadaPostStage('Item re-routed due to processing error; Possible delay')).toBe('in_transit');
   });
 
   it('reads a hold the recipient asked for as movement, or as ready for pickup where a post office is named', () => {

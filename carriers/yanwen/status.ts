@@ -452,7 +452,7 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['A notification of shipment arrival has been sent', { status: 'in_transit', stage: 'in_transit' }],
   ['Scheduled for delivery', { status: 'in_transit', stage: 'in_transit' }],
   // Canada Post putting a missorted item back on its way, as its own map reads it, and another courier's round.
-  ['Item re-routed due to processing error; possible delay', { status: 'exception', stage: 'exception' }],
+  ['Item re-routed due to processing error; possible delay', { status: 'in_transit', stage: 'in_transit' }],
   ['Out for delivery with our courier', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Item has been presented to Canada Border Services Agency for customs review', { status: 'in_transit', stage: 'customs' }],
   ['Detained by local customs for inspection', { status: 'in_transit', stage: 'customs' }],

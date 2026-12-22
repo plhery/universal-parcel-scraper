@@ -190,6 +190,8 @@ const UNCODED: ReadonlyMap<string, Stage> = new Map([
   // (612, 411) of the same scans.
   ['arrived at sorting center', 'in_transit'],
   ['departed gofo regional hub', 'in_transit'],
+  // GOFO's record of the parcel on its way to its own facility.
+  ['in transit to next facility', 'in_transit'],
   // DHL's record of the sender's data for the last leg and of the parcel on its way to DHL, as DHL's own map reads them.
   ['the instruction data for this shipment have been provided by the sender to dhl electronically.', 'registered'],
   ['the instruction data for this shipment have been provided by the sender to dhl electronically', 'registered'],

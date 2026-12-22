@@ -16,7 +16,7 @@ export function canadaPostPackageStage(code: string): Stage | null {
 }
 
 const SCAN_STAGE: Readonly<Record<string, Stage>> = {
-  '2600': 'in_transit', '1481': 'exception', '0156': 'ready_for_pickup', '0172': 'exception',
+  '2600': 'in_transit', '1481': 'exception', '0156': 'ready_for_pickup', '0172': 'in_transit',
   '1701': 'ready_for_pickup', '1703': 'in_transit', '0174': 'out_for_delivery', '0170': 'in_transit',
   '1301': 'accepted', '1466': 'delivered', '0500': 'out_for_delivery', '2407': 'ready_for_pickup',
   '0175': 'in_transit', '0100': 'in_transit', '1302': 'accepted',
@@ -99,7 +99,9 @@ export function canadaPostStage(text: string): Stage | null {
   if (/out for delivery/.test(value)) return 'out_for_delivery';
   // A completed release moves the item on; the shared rules tell it from a clearance still pending.
   if (/customs|clearance/.test(value)) return trackingLanguageStage(text) === 'in_transit' ? 'in_transit' : 'customs';
-  if (/exception|alert|delay|damaged|lost|seized|held|re-routed due to processing error/.test(value)) return 'exception';
+  // Sorted to the wrong depot and sent on its way again: a detour, not a problem to solve.
+  if (/re-routed due to processing error/.test(value)) return 'in_transit';
+  if (/exception|alert|delay|damaged|lost|seized|held/.test(value)) return 'exception';
   if (/manifest|label created|information (?:received|submitted)|order received|pre-shipment|waiting for item/.test(value)) return 'registered';
   if (/accepted|picked up|received by canada post|item arrived|arrived at/.test(value)) return 'accepted';
   if (/in transit|on its way|departed|processed|processing|distribution cent(?:re|er)|sorting/.test(value)) return 'in_transit';
