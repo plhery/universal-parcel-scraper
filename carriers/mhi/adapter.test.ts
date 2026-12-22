@@ -45,6 +45,7 @@ describe('MHI HTTP adapter', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'mhi', step: 'direct', outcome: 'ok' }));
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
     expect(mhiTrackingUrl(POSTED)).toBe(`${MHI_TRACKER}?Tracking=MHI-999-P000000017&command=Track`);
+    expect(mhiTrackingUrl('MHI999SHP000000017')).toBe(`${MHI_TRACKER}?Tracking=MHI-999-SHP000000017&command=Track`);
     expect(mhiTrackingUrl('MHI999WBB000000017')).toBe(`${MHI_TRACKER}?Tracking=MHI999WBB000000017&command=Track`);
     expect(mhiTrackingUrl('MHI999000000000017')).toBe(`${MHI_TRACKER}?Tracking=MHI999000000000017&command=Track`);
   });
@@ -67,7 +68,7 @@ describe('MHI HTTP adapter', () => {
     expect(parseMhi(newest((row) => late(row) + unplaced(row)), PARCEL).events).toHaveLength(19);
   });
 
-  it('keeps the events as wall clocks with their places, newest first, without the courier’s link', () => {
+  it('keeps the events as wall clocks with their places, newest first, and the courier its link names without the link', () => {
     const result = parseMhi(text('delivered.html'), PARCEL);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Successfully delivered', last_update: null, last_update_local: '2026-04-07T08:36:00', expected_delivery: null,
@@ -87,11 +88,16 @@ describe('MHI HTTP adapter', () => {
     // Of two events on one minute, the row higher on the page is the newer.
     expect(result.events!.filter((event) => event.local_time === '2026-03-26T10:50:00').map((event) => event.description))
       .toEqual(['Dispatched from sorting center', 'Arrived at sorting center']);
-    // The catalog knows no courier at the link's address, so the link is not kept; the recipient's postcode in it is their address.
-    expect(result).not.toHaveProperty('delivery_carrier');
-    expect(result).not.toHaveProperty('delivery_tracking_number');
-    expect(result).toMatchObject({ receiver_address: '00-000' });
-    expect(JSON.stringify(result)).not.toMatch(/gls-info|zipcode|GLSX/);
+    // GLS Netherlands' share link names it and its number; the link is not kept, and the recipient's postcode in it is their address.
+    expect(result).toMatchObject({ delivery_carrier: 'gls-nl', delivery_tracking_number: COURIER, receiver_address: '00-000' });
+    expect(JSON.stringify(result)).not.toMatch(/gls-info|zipcode/);
+  });
+
+  it('reads an item at the courier\'s shop as ready to collect', () => {
+    const waiting = parseMhi(newest((row) => row.replace('Successfully delivered', 'Arrived at Parcel Shop')
+      .replace('<div class="itemdetail">Delivery</div>', '<div class="itemdetail">Out for delivery</div>')), 'MHI999W000000000017');
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'Arrived at Parcel Shop' });
+    expect(waiting.events![0]).toMatchObject({ stage: 'ready_for_pickup', stage_source: 'carrier_map' });
   });
 
   it('hands off only to a courier its link names, for the number beside it', () => {

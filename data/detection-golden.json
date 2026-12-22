@@ -121667,6 +121667,14 @@
     ]
   },
   {
+    "input": "MHI999SHP999999980",
+    "carrier": "mhi",
+    "confidence": "high",
+    "candidates": [
+      "mhi"
+    ]
+  },
+  {
     "input": "MILCN1HMD011302",
     "carrier": "unknown",
     "confidence": "none",

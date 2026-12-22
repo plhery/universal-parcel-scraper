@@ -31,7 +31,7 @@ const HOUR_MS = 3_600_000;
 export function normalizeMhiNumber(raw: string): string {
   const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw).toUpperCase() : '';
   if (!MHI_LAYOUT.test(number)) {
-    throw new InvalidInputError(PROVIDER, 'MHI numbers are MHI, three digits and a W, WBB or P series number or twelve digits');
+    throw new InvalidInputError(PROVIDER, 'MHI numbers are MHI, three digits and a W, WBB, P or SHP series number or twelve digits');
   }
   return number;
 }

@@ -70,8 +70,11 @@ sources are in [`numbers.json`](numbers.json).
 
 ## Links
 
-gls-info.nl's tracking page and its `ttlink` take the number as `parcelNo` or `NDOC`. Archived
-links carry the postcode as `zipCode`; only the number is read from them.
+gls-info.nl's tracking page and its `ttlink` take the number as `parcelNo`, `NDOC` or `trackid`;
+the page's own share link puts `trackid` on the home page, and partners such as MHI use it.
+Links carry the postcode as `zipCode`; only the number is read from them. The page opens a parcel
+when its address has both, and shows an empty form for the number alone, so the tracking link
+names the parcel only when its postcode is known.
 
 ## Testing
 

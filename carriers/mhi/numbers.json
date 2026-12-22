@@ -80,6 +80,18 @@
         "confidence": "high"
       },
       "note": "An archived address of MHI's own tracking page carries this number, and the page shows the item's history."
+    },
+    {
+      "number": "MHI999SHP999999980",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-22",
+      "expect": {
+        "carrier": "mhi",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of MHI's SHP series, which its tracker finds with dashes after MHI and the three digits. Its serial sits far beyond the range in use."
     }
   ]
 }

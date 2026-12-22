@@ -46,9 +46,10 @@ through its tracking page.
 ## Numbers
 
 An MHI number is MHI, three digits naming the shipper's account, and a series number: W and
-twelve digits, WBB and nine digits, P and nine digits, or twelve digits. Labels of the P series
-print dashes after MHI and after the three digits, and the tracker finds those only with them,
-so the adapter and links ask for the printed form. Older labels with two-digit accounts or eight
+twelve digits, WBB and nine digits, P and nine digits, SHP and nine digits, or twelve digits.
+Labels of the P series print dashes after MHI and after the three digits, and the tracker finds
+those only with them, so the adapter and links ask for the printed form. The SHP series is asked
+with the dashes too. Older labels with two-digit accounts or eight
 digits are not asked.
 
 ## Links

@@ -81,7 +81,7 @@
   "detection": [
     {
       "id": "mhi-1",
-      "pattern": "^MHI\\d{3}(?:W\\d{12}|WBB\\d{9}|P\\d{9}|\\d{12})$",
+      "pattern": "^MHI\\d{3}(?:W\\d{12}|WBB\\d{9}|(?:SH)?P\\d{9}|\\d{12})$",
       "confidence": "high"
     }
   ]

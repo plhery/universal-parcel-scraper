@@ -20,6 +20,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Delivery scheduled in the final delivery depot', 'out_for_delivery'],
   ['Delivery attempted', 'failed_attempt'],
   ['Arrived at Pick-up Point', 'ready_for_pickup'],
+  ['Arrived at Parcel Shop', 'ready_for_pickup'],
   ['Successfully delivered', 'delivered'],
   ['Shipment en route', 'in_transit'],
   ['Arrival in destination country', 'in_transit'],

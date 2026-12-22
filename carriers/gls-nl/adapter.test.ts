@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierDefinition, carrierRequirements, requirementSatisfied } from '../../core/catalog/index.js';
+import { carrierIdFromPartner } from '../../core/catalog/hints.js';
+import { parcelTrackingLinks } from '../../core/catalog/parcel.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { InputRequiredError, InvalidInputError } from '../../core/errors/index.js';
@@ -281,6 +283,17 @@ describe('GLS Netherlands numbers, postcode and vocabulary', () => {
     const [requirement] = carrierRequirements('gls-nl', '00000000000000');
     expect(requirement).toMatchObject({ field: 'postcode', validator: 'internationalPostcode', optional: true, autoComplete: 'postal-code' });
     for (const value of ['', '1012 AB', '1012ab', '10115', '2000']) expect(requirementSatisfied(requirement!, value), value).toBe(true);
+  });
+
+  it('opens the parcel from the page\'s share link, and links it once the postcode is known', () => {
+    for (const link of ['https://www.gls-info.nl/?trackid=GLSX0001&zipcode=1012AB', 'https://www.gls-info.nl/tracking?trackid=GLSX0001&zipcode=1012AB']) {
+      expect(parseTrackingInput(link), link).toMatchObject({ trackingNumber: 'GLSX0001', carrier: 'gls-nl', confidence: 'high' });
+      expect(carrierIdFromPartner('', link), link).toBe('gls-nl');
+    }
+    expect(carrierIdFromPartner('', 'https://www.gls-info.nl/news?trackid=GLSX0001')).toBeUndefined();
+    const linked = (dpdPostcode?: string) => parcelTrackingLinks({ carrier: 'gls-nl', trackingNumber: 'GLSX0001', dpdPostcode })[0]?.url;
+    expect(linked('1012 AB')).toBe('https://www.gls-info.nl/tracking?trackid=GLSX0001&zipcode=1012%20AB');
+    expect(linked()).toBe('https://www.gls-info.nl/tracking');
   });
 
   it('records every code seen with the stage the map gives it, and leaves notices and the ParcelShop arrival without one', () => {

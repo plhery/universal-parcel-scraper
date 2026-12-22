@@ -58,6 +58,7 @@
   ],
   "portal": {
     "url": "https://www.gls-info.nl/tracking",
+    "postcodeUrl": "https://www.gls-info.nl/tracking?trackid={trackingNumber}&zipcode={postcode}",
     "searchUrl": "https://www.gls-info.nl/tracking",
     "helpUrl": "https://gls-group.com/NL/nl/veelgestelde-vragen/",
     "canaryUrl": "https://www.gls-info.nl/tracking",
@@ -106,10 +107,11 @@
       "domains": [
         "gls-info.nl"
       ],
-      "pathPattern": "^/tracking(?:/ttlink)?/?$",
+      "pathPattern": "^/(?:tracking(?:/ttlink)?/?)?$",
       "params": [
         "parcelNo",
-        "NDOC"
+        "NDOC",
+        "trackid"
       ]
     }
   ],
