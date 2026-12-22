@@ -24,7 +24,10 @@ not ask.
   recipient's stay as it shows them; a masked sender is skipped.
 - Once the parcel is delivered, the page's delivery data names who took it (`Receptor`,
   `signed_by`), and its note (`Observaciones`) follows `ENTREGADO` in brackets.
-- The shop reference, contact person, piece count, volume and destination agency are not read.
+- The page names the destination agency with its street, postcode and town: the `pickup_point` of a
+  parcel that waits there or was collected there. Its postcode and the recipient's have the same
+  label, so each is read under its own heading.
+- The shop reference, contact person, piece count and volume are not read.
 - Each history cell repeats its text in a tooltip span; only the visible span is read.
   ParcelsApp reads both, which is why it relays `ENTREGADOENTREGADO`.
 - Times: the history keeps Madrid time for every agency, Portuguese ones included, and

@@ -68,8 +68,8 @@ describe('TIPSA shipment page', () => {
       ['2026-03-26T22:24:00+01:00', 'TRANSITO', undefined, 'in_transit'],
       ['2026-03-26T17:50:00+01:00', 'PENDIENTE DE ENTREGAR A TIPSA', undefined, 'registered'],
     ]);
-    // The reference, the contact person and the agency's address stay out.
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE_SYNTHETIC|Receptor|Observaciones|0\.01/);
+    // The reference and the contact person stay out, and the agency's address on a parcel brought to the door.
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE_SYNTHETIC|Receptor|Observaciones|0\.01|AGENCIA 1/);
     for (const entry of statuses.entries) expect(tipsaStatus(entry.wording)?.stage).toBe(entry.stage);
   });
 
@@ -164,9 +164,15 @@ describe('TIPSA shipment page', () => {
     expect(collected).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     expect(collected.events?.slice(0, 4).map(({ stage, stage_source }) => [stage, stage_source])).toEqual([
       ['delivered', undefined], ['ready_for_pickup', 'none'], ['ready_for_pickup', 'none'], ['ready_for_pickup', undefined]]);
+    // The destination agency is the pickup point, while the parcel waits there and once it was collected.
+    const agency = 'TIPSA EJEMPLO 01\nCALLE AGENCIA 1\n99998 VILLA AGENCIA';
+    expect(collected.pickup_point).toBe(agency);
+    expect(parseTipsaDetail(page(waiting), NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: agency,
+      receiver_address: 'CALLE EJ*****\n99999 VILLA EJEMPLO' });
     // A round that delivers hours later is a round.
     const round = parseTipsaDetail(page(row('18:56', 'ENTREGADO'), row('15:55', 'REPARTO'), waiting), NUMBER);
     expect(round.events?.[1]).toMatchObject({ description: 'REPARTO', stage: 'out_for_delivery' });
+    expect(round).not.toHaveProperty('pickup_point');
   });
 
   it('reads a delivery asked for at another address as the parcel rerouted', () => {

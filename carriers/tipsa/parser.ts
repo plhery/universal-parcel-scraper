@@ -1,6 +1,7 @@
 import { load } from 'cheerio';
 import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -20,6 +21,9 @@ const CENTRAL_TOWN = 'SAN FERNANDO DE HENARES';
 const HUB_TOWNS = new Map([['BARBERA', 'BARBERA DEL VALLES']]);
 // The day of an instant on TIPSA's clock, which dates a round and the agency's reads during it.
 const MADRID_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: TIPSA_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' });
+
+// The headings the page's label and value pairs stand under. The recipient's postcode and the agency's share one label.
+const SECTIONS = ['DATOS GENERALES', 'AGENCIA DESTINO', 'DETALLES DEL ENVÍO', 'DATOS DE LA ENTREGA'];
 
 /**
  * A row's place: its POBLACIÓN, the town of the agency that recorded it. Reads
@@ -78,8 +82,9 @@ function handedOut(events: readonly (CarrierEvent & { time: string })[], row: Ca
 /**
  * The history table of TIPSA's shipment page, with the sender, recipient and
  * weight of its general data, and who took the parcel and the note of its
- * delivery data. Its clock is Madrid's for every agency, Portuguese ones
- * included. The reference and agency blocks are not read.
+ * delivery data. The destination agency is where a parcel waits for its
+ * recipient. The clock is Madrid's for every agency, Portuguese ones included.
+ * The references are not read.
  */
 export function parseTipsaDetail(html: string, raw: string): CarrierResult {
   const number = normalizeTipsaNumber(raw);
@@ -120,18 +125,26 @@ export function parseTipsaDetail(html: string, raw: string): CarrierResult {
     events.push({ time: time.iso, description, ...(location ? { location } : {}), ...(stage ? { stage } : {}) });
   });
   if (!events.length) throw new IndeterminateError(PROVIDER, 'TIPSA shipment history is empty');
-  // The page's data comes in label and value pairs. Names and streets are often
-  // masked with asterisks, and stay as the page shows them.
-  const general = (label: string) => {
-    const cells = $('div.color-accent').filter((_, cell) => clean($(cell).text(), 40) === label);
-    const text = cells.length === 1 ? clean(cells.first().next('div:not(.color-accent)').text(), 160) : '';
-    return /[\p{L}\d]/u.test(text) ? text : '';
+  // The page's data comes in label and value pairs under headings. Names and streets are
+  // often masked with asterisks, and stay as the page shows them.
+  const pairs = new Map<string, string[]>();
+  let section = '';
+  $('span, div.color-accent').each((_, cell) => {
+    const text = clean($(cell).text(), 40);
+    if (cell.tagName === 'span') section = SECTIONS.includes(text) ? text : section;
+    else pairs.set(`${section}|${text}`, [...pairs.get(`${section}|${text}`) ?? [], clean($(cell).next('div:not(.color-accent)').text(), 160)]);
+  });
+  const field = (heading: string, label: string) => {
+    const values = pairs.get(`${heading}|${label}`) ?? [];
+    return values.length === 1 && /[\p{L}\d]/u.test(values[0]!) ? values[0]! : '';
   };
+  const general = (label: string) => field('DATOS GENERALES', label);
+  const agency = (label: string) => field('AGENCIA DESTINO', label);
+  const lines = (street: string, postcode: string, town: string) => [street, [postcode, town].filter(Boolean).join(' ')].filter(Boolean).join('\n');
   const sender = general('Remitente');
   const kilos = general('Kilos');
   const receiver = general('Destinatario');
-  const address = [general('Dirección Destino'), [general('Código postal'), general('Población Destino')].filter(Boolean).join(' ')]
-    .filter(Boolean).join('\n');
+  const address = lines(general('Dirección Destino'), general('Código postal'), general('Población Destino'));
   const weight = /^\d{1,6}(?:[.,]\d{1,3})?$/.test(kilos) ? Number(kilos.replace(',', '.')) : 0;
   // Newest first, as the page lists them; rows of one minute keep the page's order.
   events.sort((left, right) => Date.parse(right.time) - Date.parse(left.time));
@@ -164,9 +177,14 @@ export function parseTipsaDetail(html: string, raw: string): CarrierResult {
   const current = tipsaStatus(loading.has(newest) ? 'REPARTO' : newest.description!);
   // The delivery data is the newest delivery's: who took the parcel, and the note it was recorded with.
   const delivery = current?.stage === 'delivered' ? events.find((event) => comparable(event.description!) === 'ENTREGADO') : undefined;
-  const signedBy = delivery ? general('Receptor') : '';
-  const note = delivery ? general('Observaciones') : '';
+  const signedBy = delivery ? field('DATOS DE LA ENTREGA', 'Receptor') : '';
+  const note = delivery ? field('DATOS DE LA ENTREGA', 'Observaciones') : '';
   if (delivery && /\p{L}/u.test(note) && comparable(note) !== 'ENTREGADO') delivery.description = `${delivery.description} (${note})`;
+  // The destination agency holds a parcel its recipient collects. TIPSA names it by its number in the town, "EJEMPLO 01".
+  const held = current?.stage === 'ready_for_pickup' || (current?.stage === 'delivered' && lastMovement(events) === 'ready_for_pickup');
+  const name = held ? agency('Nombre') : '';
+  const point = name ? [/\bTIPSA\b/i.test(name) ? name : `TIPSA ${name}`,
+    lines(agency('Dirección'), agency('Código postal'), agency('Población'))].filter(Boolean).join('\n') : '';
   return {
     status: current?.status ?? 'unknown',
     ...(current ? { current_stage: current.stage } : {}),
@@ -178,6 +196,7 @@ export function parseTipsaDetail(html: string, raw: string): CarrierResult {
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(point ? { pickup_point: point } : {}),
     ...(weight > 0 && weight <= 100_000 ? { weight_kg: weight } : {}),
     events,
   };

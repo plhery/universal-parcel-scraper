@@ -29,7 +29,8 @@
     "history",
     "location",
     "sender_name",
-    "weight"
+    "weight",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://www.tip-sa.com/cliente/datos_env.php?id={trackingNumber}",
@@ -48,7 +49,8 @@
       "parcel_count",
       "weight",
       "volume",
-      "proof_of_delivery"
+      "proof_of_delivery",
+      "pickup_point"
     ],
     "scraped": [
       "status",
@@ -58,7 +60,8 @@
       "weight",
       "recipient_name",
       "recipient_address",
-      "postcodes"
+      "postcodes",
+      "pickup_point"
     ],
     "discarded": [
       "customer_reference",
