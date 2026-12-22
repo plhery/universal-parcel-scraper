@@ -214,6 +214,8 @@ export const statusMap: CarrierStatusMap = {
     { code: '1800', note: 'A delay notice, not a movement: the shipment summary decides the stage.' },
     { code: '1700', note: 'A misrouting notice, not a movement: the item is sent on, and the shipment summary decides the stage.' },
     { code: '9224', note: "The recipient's order to forward the shipment, not a movement: the shipment summary decides the stage." },
+    { code: '9299', note: 'The recipient called off an order of theirs for the shipment, not a movement: the shipment summary decides the stage.' },
+    { code: '9310', note: "The sender's order to have the item collected at home, before any scan of it: the shipment summary decides the stage." },
     { code: '811', note: "The destination country's import process cancelled: no source says whether the item goes on or its import failed, so the shipment summary decides the stage." },
     { code: '911', note: "The destination post's own report of 811, with its wording: the shipment summary decides the stage." },
     { code: '620', note: "The foreign sender's data, often received after the posting abroad: a notice that keeps the stage of the scan before it." },

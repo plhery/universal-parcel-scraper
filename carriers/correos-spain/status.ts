@@ -206,6 +206,8 @@ export const statusMap: CarrierStatusMap = {
   gaps: [
     { code: 'M01E330V', note: 'The sender\'s instructions for a held parcel received ("Recibidas instrucciones"): no movement, so the '
       + 'parcel keeps the stage of the hold before it until the scan that lifts it.' },
+    { code: 'R010752V', note: 'The delivery changed at the request of the sender or the addressee, to another address ("Delivery modified"): an '
+      + 'instruction between two scans, so the parcel keeps the stage of the one before it.' },
     { code: 'A1234568', note: 'A row whose only text is its placeholder-like code, written beside the scans of an item from abroad and '
       + 'again before its round: no scan wording and no step, so the parcel keeps the stage of the scan before it.' },
   ],

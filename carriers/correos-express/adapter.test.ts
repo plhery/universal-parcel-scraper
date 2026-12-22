@@ -115,7 +115,7 @@ describe('Correos Express direct tracking', () => {
         expect(statusMap.stage(null, wording), row.wording).toBe(row.stage);
       }
     }
-    for (const situation of ['01', '02', '04', '06', '08', '09', '10', '11', '12', '13', '14', '17', '38', '39']) {
+    for (const situation of ['01', '02', '04', '05', '06', '08', '09', '10', '11', '12', '13', '14', '17', '38', '39']) {
       expect(classifyCorreosExpressStatus(correosExpressCodeLabel(`X${situation}0000V`)!), situation).toBeDefined();
     }
     expect(correosExpressCodeLabel('X070000V')).toBeUndefined();
@@ -159,7 +159,7 @@ describe('Correos Express direct tracking', () => {
 
   it('reads an incident in customer service and the end of the pickup period', () => {
     const ended = 'EL PERIODO DE RECOGIDA DEL ENVÍO EN EL PUNTO DE CONVENIENCIA SELECCIONADO HA FINALIZADO Y SE PROCEDERÁ A SU DEVOLUCIÓN A ORIGEN';
-    for (const [label, status, stage] of [['EN GESTIÓN', 'exception', 'exception'], [ended, 'exception', 'returned']] as const) {
+    for (const [label, status, stage] of [['EN GESTIÓN', 'exception', 'exception'], [ended, 'exception', 'exception']] as const) {
       const result = parseCorreosExpress(edit($ => $('tbody tr').first().find('td').last().text(`${label}. Llamar al portal 2`)), NUMBER);
       expect(result).toMatchObject({ status, current_stage: stage, last_status_text: `${label}. Llamar al portal 2`, expected_delivery: null });
       expect(shared(result)).not.toContain('PRIVATE_SYNTHETIC');
@@ -816,7 +816,7 @@ describe('Correos Express in Portuguese', () => {
     expect(shared(result)).not.toContain('PRIVATE_SYNTHETIC');
     for (const [label, status, stage] of [['A SER GERENCIADO', 'exception', 'exception'], ['DEVOLVIDO', 'exception', 'returned'],
       ['EM ARMAZÉM', 'exception', 'exception'], ['EM REDISTRIBUIÇÃO', 'in_transit', 'in_transit'],
-      ['O PRAZO PARA RETIRADA DA REMESSA NO PONTO DE CONVENIÊNCIA SELECIONADO TERMINOU E ELA SERÁ DEVOLVIDA À SUA ORIGEM', 'exception', 'returned']] as const) {
+      ['O PRAZO PARA RETIRADA DA REMESSA NO PONTO DE CONVENIÊNCIA SELECIONADO TERMINOU E ELA SERÁ DEVOLVIDA À SUA ORIGEM', 'exception', 'exception']] as const) {
       const newest = parseCorreosExpress(edit($ => $('tbody tr').first().find('td').last().text(`${label}. Llamar al portal 2`), portuguese), NUMBER);
       expect(newest, label).toMatchObject({ status, current_stage: stage, last_status_text: `${label}. Llamar al portal 2` });
     }
@@ -826,7 +826,7 @@ describe('Correos Express in Portuguese', () => {
   });
 
   it('labels the Portuguese localizador\'s scans as the Portuguese page does', () => {
-    for (const situation of ['01', '02', '04', '06', '08', '09', '10', '11', '12', '13', '14', '17', '38', '39']) {
+    for (const situation of ['01', '02', '04', '05', '06', '08', '09', '10', '11', '12', '13', '14', '17', '38', '39']) {
       const label = correosExpressCodeLabel(`X${situation}0000V`, 'pt')!;
       expect(classifyCorreosExpressStatus(label), situation).toEqual(classifyCorreosExpressStatus(correosExpressCodeLabel(`X${situation}0000V`)!));
     }

@@ -29,9 +29,9 @@ const labels: Record<string, ClassifiedStatus> = {
   'EN ALMACEN': { status: 'exception', stage: 'exception' },
   // Customer service is handling an incident on the shipment.
   'EN GESTION': { status: 'exception', stage: 'exception' },
-  // The pickup point's holding period ended and the parcel goes back.
+  // The pickup point's holding period ended and the parcel is to go back: DEVUELTO tells the return.
   'EL PERIODO DE RECOGIDA DEL ENVIO EN EL PUNTO DE CONVENIENCIA SELECCIONADO HA FINALIZADO Y SE PROCEDERA A SU DEVOLUCION A ORIGEN':
-    { status: 'exception', stage: 'returned' },
+    { status: 'exception', stage: 'exception' },
   // Parked at the delivery depot once a round ended without a delivery, as its explanation says; the localizador's
   // Estacionado (X09) is the same failed round, and a new round or a pickup point follows.
   ESTACIONADO: { status: 'exception', stage: 'failed_attempt' },
@@ -40,6 +40,8 @@ const labels: Record<string, ClassifiedStatus> = {
   'NUEVO REPARTO': { status: 'in_transit', stage: 'in_transit' },
   // The sender asked for delivery to another address; the parcel moves on.
   'CAMBIO DE DESTINO': { status: 'in_transit', stage: 'in_transit' },
+  // Sorted to the wrong place by mistake and already on its way to the right one, as its explanation says.
+  REDIRIGIDO: { status: 'in_transit', stage: 'in_transit' },
 };
 
 /**
@@ -51,6 +53,7 @@ const SITUATIONS: Record<string, string> = {
   X01: 'INFORMADO',
   X02: 'EN RUTA A LOCALIDAD DE DESTINO',
   X04: 'EN RUTA A LOCALIDAD DE DESTINO',
+  X05: 'REDIRIGIDO',
   X06: 'EN DESTINO',
   X08: 'EN REPARTO',
   // Estacionado in the localizador; the form shows only the failed round's note.

@@ -813,6 +813,22 @@
       "note": "A misrouting notice, not a movement: the item is sent on, so it is left without a stage and the shipment summary decides."
     },
     {
+      "code": "9299",
+      "wording": "The recipient has canceled an order",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The recipient called off an order of theirs for the shipment, such as another delivery day: a notice, before the item is even posted or days before its sorting."
+    },
+    {
+      "code": "9310",
+      "wording": "Order pick@home",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The sender's order to have the item collected at home, minutes after its data: the item is still with the sender, so the shipment summary decides."
+    },
+    {
       "code": "9224",
       "wording": "Order triggered by recipient: Forward",
       "language": "en",
