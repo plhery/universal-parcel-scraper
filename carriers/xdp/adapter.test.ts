@@ -56,6 +56,21 @@ describe('XDP direct tracking', () => {
     expect(JSON.stringify({ ...result, receiver_name: null, receiver_address: null })).not.toMatch(/Alex Example|Sam Sender|ZZ99|EXAMPLE000001|9001|9Z999Z|\b90[123]\b|alert sent|Manifested|notification/);
   });
 
+  it('reads the window of the round a consignment is out on as its expected delivery', () => {
+    const scan = (day: string, clock: string, type: string, data: string): Scan => [at(day, clock), 'All Barcodes', type, data];
+    const round = (day: string, clock: string, window: string) => scan(day, clock, 'DELIVERY', `Spirit Status: "Scheduled for Delivery - Route 07 - ETA: ${window}"`);
+    const out = [scan('5 Mar 2026', '14:31PM', 'NEXT STOP', 'Late by 4 minutes'), round('5 Mar 2026', '08:05AM', '11:25am to 1:25pm'),
+      scan('5 Mar 2026', '05:12AM', 'DELIVERY', 'At Delivery Depot'), scan('4 Mar 2026', '18:20PM', 'EXCEPTION', 'Carded'),
+      round('4 Mar 2026', '09:10AM', '12:05pm to 2:05pm')];
+    expect(parseXdp(history(...out), NUMBER)).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-03-05 11:25–13:25' });
+    // A round that ended with the parcel back at the depot or a card left promises nothing more, nor does one without its window.
+    expect(parseXdp(history(...out.slice(2)), NUMBER)).toMatchObject({ current_stage: 'in_transit', expected_delivery: null });
+    expect(parseXdp(history(...out.slice(3)), NUMBER)).toMatchObject({ current_stage: 'exception', expected_delivery: null });
+    expect(parseXdp(history(scan('6 Mar 2026', '09:00AM', 'DELIVERY', 'Out for Delivery'), ...out), NUMBER))
+      .toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: null });
+    expect(parseXdp(history(round('5 Mar 2026', '08:05AM', '13:25pm to 15:25pm')), NUMBER)).toMatchObject({ expected_delivery: null });
+  });
+
   it('files the return leg as returned and counts each scan once for several pieces', () => {
     const result = parseXdp(returned, RETURNED);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'At Collection Depot',

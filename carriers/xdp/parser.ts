@@ -7,6 +7,7 @@ import {
   IndeterminateError, InputRequiredError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError,
 } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean, escapeRegExp } from '../../core/transport/index.js';
 import { isXdpMessage, xdpStage } from './status.js';
@@ -30,6 +31,8 @@ const SYSTEM_STATUS = /^(?:Spirit|DriverX|ScanX) Status: "([^"]{1,200})"$/;
 // Wording that goes on to name a person; the scan is staged and told apart without the name.
 const PERSON = /\s+(?:sent to|signed by|signed for by|received by)\b.*$/i;
 const SIGNER = /\s(?:signed by|signed for by|received by)\b\s*:?\s*(.*\p{L}.*)$/iu;
+// The window of the day's round: "Scheduled for Delivery - Route 07 - ETA: 11:25am to 1:25pm".
+const ROUND_WINDOW = /\bETA: (\d{1,2}):(\d{2})(am|pm) to (\d{1,2}):(\d{2})(am|pm)$/i;
 const LABELS = new Map([['CREATE', 'Order received'], ['PRINT', 'Label printed']]);
 const WEIGHT = /^(\d{1,5}(?:\.\d{1,3})?)\s*KG$/i;
 const SERVICE = /^[A-Z0-9][A-Z0-9 /&+-]{0,39}$/i;
@@ -65,6 +68,22 @@ function wallClock(text: string): string | null {
   const parsed = DateTime.fromFormat(`${match[1]} ${match[2]} ${match[3]} ${match[4]}:${match[5]}`, 'd MMM yyyy HH:mm',
     { zone: 'UTC', locale: 'en-US' });
   return parsed.isValid ? parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss") : null;
+}
+
+/** A 12-hour clock as "HH:MM", or null. */
+function clock24(hour: string, minute: string, half: string): string | null {
+  if (Number(hour) < 1 || Number(hour) > 12 || Number(minute) > 59) return null;
+  return `${String((Number(hour) % 12) + (half.toLowerCase() === 'pm' ? 12 : 0)).padStart(2, '0')}:${minute}`;
+}
+
+/** The delivery window the newest round of a consignment out for delivery gives, on that round's day. */
+function roundWindow(events: readonly CarrierEvent[]): WindowEstimate {
+  const round = events.find((event) => event.provider_code === 'DELIVERY' && event.stage === 'out_for_delivery');
+  const match = ROUND_WINDOW.exec(round?.description ?? '');
+  if (!match) return { expected_delivery: null };
+  const [from, to] = [clock24(match[1]!, match[2]!, match[3]!), clock24(match[4]!, match[5]!, match[6]!)];
+  const day = round!.local_time!.slice(0, 10);
+  return from && to ? windowEstimate(`${day} ${from}`, `${day} ${to}`) : { expected_delivery: null };
 }
 
 /** The text after one of the consignment block's labels, up to the next one. */
@@ -188,7 +207,7 @@ export function parseXdp(html: string, raw: string): CarrierResult {
     last_status_text: newest.description!,
     last_update: null,
     last_update_local: newest.local_time!,
-    expected_delivery: null,
+    ...(current === 'out_for_delivery' ? roundWindow(events) : { expected_delivery: null }),
     ...(kilograms > 0 ? { weight_kg: kilograms } : {}),
     ...(SERVICE.test(service) && service.toUpperCase() !== 'N/A' ? { service_name: service } : {}),
     ...(consignee ? { receiver_name: consignee } : {}),

@@ -31,6 +31,8 @@ still link to.
 - Stages come from the status type. `DELIVERY` covers the delivery depot's work, so its
   wording decides: XDP's newer page counts a parcel out for delivery from the scheduled round,
   and the depot scan and the van allocation before it as being prepared.
+- The scheduled round's wording gives its two-hour window ("ETA: 11:25am to 1:25pm"). While the parcel is out for
+  delivery, the newest round's window on its own day is the expected delivery.
 - After a return label, every later scan is staged `returned`.
 - Notification rows (emails, text messages, a failed service's email and the delivery confirmation message) are dropped:
   they move nothing. Wording that goes on to name a person keeps the name and is staged without
@@ -40,7 +42,7 @@ still link to.
   a meridiem that disagrees with the hour is rejected.
 - The weight and service are kept. The consignee's name and company become `receiver_name`, the
   delivery postcode `receiver_address`, and the person a delivery's wording names `signed_by`. The
-  references, the location column's depot, driver and account codes, the piece count and the delivery window are never read.
+  references, the location column's depot, driver and account codes and the piece count are never read.
 
 ## Numbers
 
@@ -59,7 +61,7 @@ for the postcode. Archived links put the consignment in the path of `xdp.co.uk/t
 ## Limitations
 
 - No tracking without the postcode.
-- No scan location or delivery estimate.
+- No scan location, and no delivery estimate before the day's round.
 
 ## Testing
 
