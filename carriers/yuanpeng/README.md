@@ -29,7 +29,8 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   second, on the post's own clock, which NZ Post's tracking of the same parcel confirms: they are
   dated in London and Auckland, not Beijing.
 - A row names the USPS number as `Last Mile Tracking Number …`; the result gives it with USPS as
-  the delivery carrier, as USPS's own rule claims it.
+  the delivery carrier, as USPS's own rule claims it. The row itself moves nothing and keeps the
+  stage of the scan before it.
 - The record's product name is the service name. The tracker also finds a parcel by the
   shipper's reference, and then names the YP number.
 

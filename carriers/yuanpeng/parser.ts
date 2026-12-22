@@ -1,7 +1,7 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
 import { kunExpressClock, repeatsKunExpressRow, splitKunExpressRow } from '../kun-express/parser.js';
-import { yuanpengStage } from './status.js';
+import { isYuanpengNotice, yuanpengStage } from './status.js';
 
 export const PROVIDER = 'Yuanpeng';
 export const YUANPENG_ORIGIN = 'http://www.yuanpeng56.com:8082';
@@ -35,6 +35,7 @@ function yuanpengPostClock(row: HualeiRow, rows: readonly HualeiRow[]): HualeiZo
  */
 export const YUANPENG: HualeiTenant = {
   carrier: 'yuanpeng', provider: PROVIDER, origin: YUANPENG_ORIGIN, stage: yuanpengStage,
+  notice: (_code, wording) => isYuanpengNotice(wording),
   split: splitKunExpressRow, clock: (row, rows) => yuanpengPostClock(row, rows) ?? kunExpressClock(row), repeats: repeatsKunExpressRow,
   handOff: (content) => HAND_OFF.exec(content)?.[1], unlabelledPartners: ['usps'],
 };

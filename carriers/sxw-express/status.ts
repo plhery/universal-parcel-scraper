@@ -53,6 +53,8 @@ const PLACED: readonly (readonly [RegExp, string])[] = [
     'your parcel is out for delivery. if you have any questions, please call customer service: …, thank you for your patience.'],
   [/^your parcel has been delivered\. ?if you have any questions, ?please call customer service: ?(?:\d[\d -]*\d)?\. ?we look forward to serving you again\.?$/,
     'your parcel has been delivered.if you have any questions,please call customer service:…. we look forward to serving you again.'],
+  // PostNord's parcel box in Denmark, by its name: "The parcel has arrived at Pakkeboks Example.".
+  [/^the parcel has arrived at pakkeboks \S.{0,80}$/, 'the parcel has arrived at pakkeboks ….'],
   // Early Bird's terminal in Sweden taking the parcel in, by its name: "Your package has arrived at the terminal in Early Bird Example.".
   [/^your package has arrived at the terminal in .{1,80}?\.?$/, 'your package has arrived at the terminal in ….'],
 ];

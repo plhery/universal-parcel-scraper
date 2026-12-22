@@ -495,17 +495,21 @@ describe('SXW Express tracking adapter', () => {
     expect(result.events?.[0]).toMatchObject({ local_time: '2026-11-20T13:45:45', time_zone_basis: 'carrier', stage: 'delivered' });
   });
 
-  it("dates Swiss Post's notice of the posting on Switzerland's clock, before the line's flight", () => {
-    // A synthetic record shaped like a parcel to Switzerland: SXW copies the notice at the wall clock Swiss Post gives it.
+  it("dates Swiss Post's rows without a place on Switzerland's clock, its notice of the posting before the line's flight", () => {
+    // A synthetic record shaped like a parcel to Switzerland: SXW copies the rows at the wall clock Swiss Post gives them.
     const payload = JSON.parse(own('track.json'));
     const row = (date: string, content: string, location: string) =>
-      ({ ...payload[0].data[0].trackDetails[0], track_date: date, track_createdate: '2026-12-15 08:00:00', track_content: content, track_location: location });
+      ({ ...payload[0].data[0].trackDetails[0], track_date: date, track_createdate: '2026-12-16 08:00:00', track_content: content, track_location: location });
     Object.assign(payload[0].data[0], { consigneeCountry: 'CH', trackDetails: [
+      row('2026-12-15 16:40:00', 'Sorting - forwarding', ''),
+      row('2026-12-15 15:12:00', 'Completion of customs clearance process', ''),
+      row('2026-12-15 11:05:00', 'Arrival in destination country', ''),
       row('2026-12-14 23:18:00', 'Shipment Departed From Original Country', 'Hongkong International Airport - China'),
       row('2026-12-13 05:53:00', 'Time at which your consignment was mailed', ''),
       row('2026-12-12 17:08:00', 'Released From Export Customs', 'Hongkong International Airport - China'),
     ] });
-    expect(parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-12-15T08:00:00Z'))!.events?.map((event) => [event.time, event.stage])).toEqual([
+    expect(parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-12-16T08:00:00Z'))!.events?.map((event) => [event.time, event.stage])).toEqual([
+      ['2026-12-15T16:40:00+01:00', 'in_transit'], ['2026-12-15T15:12:00+01:00', 'in_transit'], ['2026-12-15T11:05:00+01:00', 'in_transit'],
       ['2026-12-14T23:18:00+08:00', 'in_transit'], ['2026-12-13T05:53:00+01:00', 'in_transit'], ['2026-12-12T17:08:00+08:00', 'in_transit'],
     ]);
   });
