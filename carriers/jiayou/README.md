@@ -26,8 +26,11 @@ No account, cookie or browser is needed.
 - Rows carry wall clocks without a zone, each on the clock of where it was written. Rows naming China or the
   warehouse's town are on China's clock, and Hong Kong's on Hong Kong's. The partners' rows name a town and its
   province and are on that province's clock, and the airport rows naming Toronto on Toronto's. Rows naming only
-  Canada are written on either clock (a flight's booking from China on China's), and the partners' data rows name no
-  place: those keep their wall clock alone.
+  Canada are written on either clock (a flight's booking from China on China's) and keep their wall clock alone.
+- Data rows name no place. JiaYou's own ("Parcel data received") is on China's clock. A partner's notice comes seconds
+  after a row of JiaYou's, so the clock that puts it there is its own: China's, UTC or a Canadian province's. Away from
+  such a row, a notice in UniUni's or Neighbour Express's own wording is on UTC, the instant UniUni's tracker gives it;
+  a copy in lower case, or a notice written on two clocks, keeps its wall clock alone.
 - The partner whose own newest row names it (UniUni, NB for Neighbour Express, or Canada Post) is reported as the
   delivery carrier, else Canada Post when JiaYou assigns the parcel a number of sixteen digits, else the one whose
   notice says it expects the parcel. UniUni and Neighbour Express track the parcel under JiaYou's number; Canada Post

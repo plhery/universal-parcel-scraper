@@ -27,6 +27,14 @@ const CHINESE_PLACE = /^(?:China|Dongguan|Guangzhou|Shanghai|Shenzhen|Yiwu)$/i;
 const NO_PLACE = /data center/i;
 // The partners' notices that they expect the parcel, written before either has it.
 const PRE_ALERT = /^shipping information received\b|\bgenerated in NB system$/i;
+// JiaYou's own system files this row, on China's clock, without a place.
+const OWN_DATA = /^Parcel data received\b/i;
+const NB_DATA = /\bgenerated in NB system$/;
+// UniUni's and Neighbour Express's own wordings. A notice in lower case is a copy on the clock of a Canadian province.
+const PARTNER_SYSTEM = /^Shipping information received\. Your parcel\b|\bgenerated in NB system$/;
+// The clocks a notice without a place is written on: China's, UTC, and those of Canada's provinces by their offset.
+const NOTICE_CLOCKS = [CHINA, 'UTC', 'Etc/GMT+5', 'Etc/GMT+4', 'Etc/GMT+6', 'Etc/GMT+7', 'Etc/GMT+8', 'Etc/GMT+3'];
+const NOTICE_LAG_MS = 60_000;
 const MAX_ROWS = 300;
 
 /** A number for JiaYou's tracker, upper case, without spaces. */
@@ -65,9 +73,16 @@ export function jiayouCodeRefused(body: string): boolean {
  * The clock a row is written on, by its place. JiaYou's rows in China name the country or the warehouse's town and
  * are on China's clock; Hong Kong's on Hong Kong's. The partners' rows in Canada name a town and its province and are
  * on that province's clock, and the rows at Toronto's airport name Toronto. A row that names only Canada is on either
- * clock (a flight booked from China is written so on China's), and the partners' data rows name no place: those keep
- * their wall clock alone.
+ * clock (a flight booked from China is written so on China's) and keeps its wall clock alone. JiaYou's data row names no
+ * place and is on China's clock, and Neighbour Express's names its own depot and is on Toronto's.
  */
+function clockOf(location: string, description: string): { zone: string; basis: string } | null {
+  if (!location) return OWN_DATA.test(description) ? { zone: CHINA, basis: 'carrier' } : null;
+  if (NB_DATA.test(description)) return { zone: 'America/Toronto', basis: 'carrier' };
+  const zone = zoneOf(location);
+  return zone ? { zone, basis: 'place' } : null;
+}
+
 function zoneOf(location: string): string | null {
   if (CHINESE_PLACE.test(location)) return CHINA;
   if (/^Hong Kong$/i.test(location)) return 'Asia/Hong_Kong';
@@ -85,6 +100,29 @@ function wallClock(value: unknown): string {
   return local;
 }
 
+/**
+ * Dates the partners' notices without a place. A partner is told of the parcel seconds after JiaYou writes a row of its
+ * own, so the clock that puts a notice beside such a row is the notice's. Without one, a notice in the partner's own
+ * wording is on UTC, as UniUni's tracker dates it; the same notice on two clocks says nothing of which is which.
+ */
+function settleNotices(events: readonly CarrierEvent[], readAt: number): void {
+  const own = events.filter((event) => event.time_zone === CHINA).map((event) => Date.parse(event.time!));
+  const notices = events.filter((event) => !event.time && !event.location && PRE_ALERT.test(event.description!));
+  const readings = notices.map((notice) => NOTICE_CLOCKS.find((zone) => {
+    const at = isoTime(notice.local_time, zone)!.timestamp;
+    return own.some((written) => Math.abs(at - written) <= NOTICE_LAG_MS);
+  }));
+  notices.forEach((notice, index) => {
+    const beside = readings[index];
+    const minute = notice.local_time!.slice(-5);
+    const twice = notices.some((other, at) => at !== index && !readings[at] && other.local_time!.endsWith(minute));
+    const zone = beside ?? (!twice && PARTNER_SYSTEM.test(notice.description!) ? 'UTC' : undefined);
+    const instant = zone ? isoTime(notice.local_time, zone)! : null;
+    if (!instant || instant.timestamp > readAt + CLOCK_SKEW_MS) return;
+    Object.assign(notice, { time: instant.iso, time_zone: zone, time_zone_basis: beside ? 'neighbour' : 'carrier' });
+  });
+}
+
 function eventsOf(rows: readonly unknown[], readAt: number): CarrierEvent[] {
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, `${PROVIDER} returned an oversized history`);
   const seen = new Set<string>();
@@ -99,19 +137,20 @@ function eventsOf(rows: readonly unknown[], readAt: number): CarrierEvent[] {
     const key = JSON.stringify([local, location, description]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const zone = location ? zoneOf(location) : null;
+    const clock = clockOf(location, description);
     // A row dated after the lookup on every clock of the line, China's being the earliest, is left out.
-    const instant = isoTime(local, zone ?? CHINA)!;
+    const instant = isoTime(local, clock?.zone ?? CHINA)!;
     if (instant.timestamp > readAt + CLOCK_SKEW_MS) continue;
     const staged = jiayouStage(description);
     events.push({
-      ...(zone ? { time: instant.iso, time_zone: zone, time_zone_basis: 'place' } : {}),
+      ...(clock ? { time: instant.iso, time_zone: clock.zone, time_zone_basis: clock.basis } : {}),
       local_time: local,
       ...(location ? { location } : {}),
       description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
     });
   }
+  settleNotices(events, readAt);
   // Newest first: the reply lists the rows oldest first, the partners' copied rows where they were written.
   return events.reverse();
 }

@@ -84,12 +84,32 @@ describe('JiaYou Express', () => {
     expect(at('2026-08-26T04:35:50')).toMatchObject({ time: '2026-08-26T04:35:50+08:00', time_zone: 'Asia/Shanghai', location: 'Dongguan' });
     expect(at('2026-08-28T10:06:00')).toEqual({ local_time: '2026-08-28T10:06:00', location: 'Canada',
       description: 'Your parcel has arrived at the destination airport', stage: 'in_transit', stage_source: 'carrier_map' });
-    // UniUni's notices name its data center, not a place, and move nothing; so does a booked flight.
+    // UniUni's notices name its data center, not a place, and move nothing; so does a booked flight. One is filed with
+    // the warehouse's scan, on its clock; the other is UniUni's own, which its tracker dates at this very instant.
     const notices = result.events!.filter((event) => /^Shipping information received/.test(event.description!));
     expect(notices).toHaveLength(2);
-    expect(notices.every((event) => !event.location && !event.time && !event.stage)).toBe(true);
+    expect(notices.every((event) => !event.location && !event.stage)).toBe(true);
+    expect(notices.map((event) => event.time)).toEqual(['2026-08-27T06:35:13Z', '2026-08-25T18:39:13+08:00']);
     expect(result.events!.find((event) => event.description!.startsWith('Your parcel has expected to take off'))!.stage).toBeUndefined();
-    expect(result.events!.at(-1)).toMatchObject({ description: 'Parcel data received', stage: 'registered' });
+    expect(result.events!.at(-1)).toMatchObject({ description: 'Parcel data received', stage: 'registered',
+      time: '2026-08-24T23:51:53+08:00', time_zone: 'Asia/Shanghai', time_zone_basis: 'carrier' });
+  });
+
+  it("reads a partner's notice on the clock that puts it beside JiaYou's own row, else its own wording on UTC", () => {
+    const own = 'Shipping information received. Your parcel is on its way to UniUni for delivery to you';
+    const copy = own.toLowerCase();
+    const nb = 'shipment data generated in NB system';
+    const times = (...rows: ReturnType<typeof row>[]) => parseJiayouReply(reply([row('2026-11-09 02:06:13', '', 'Parcel data received'), ...rows]),
+      UNKNOWN, READ_AT).events!.slice(0, -1).reverse().map((event) => event.time);
+    // Seconds after JiaYou's row: on Toronto's clock, a western province's and UTC. Another copy of it is on China's.
+    expect(times(row('2026-11-08 13:06:27', '', copy), row('2026-11-08 11:06:20', '', copy), row('2026-11-09 02:06:13', '', copy), row('2026-11-08 18:06:12', '', nb)))
+      .toEqual(['2026-11-08T13:06:27-05:00', '2026-11-08T11:06:20-07:00', '2026-11-09T02:06:13+08:00', '2026-11-08T18:06:12Z']);
+    // Away from any row of JiaYou's, only the partner's own wording says its clock; Neighbour Express's depot is on Toronto's.
+    expect(times(row('2026-11-09 03:40:19', '', own), row('2026-11-09 05:41:00', '', copy), row('2026-11-09 04:16:21', 'Canada/BC/Burnaby', nb)))
+      .toEqual(['2026-11-09T03:40:19Z', undefined, '2026-11-09T04:16:21-05:00']);
+    // One notice on two clocks, and one that UTC would put after the lookup.
+    expect(times(row('2026-11-12 00:31:29', '', own), row('2026-11-12 08:31:29', '', own))).toEqual([undefined, undefined]);
+    expect(times(row('2026-12-01 07:00:00', '', own))).toEqual([undefined]);
   });
 
   it('reads a parcel UniUni returned, and one Neighbour Express delivered', () => {
