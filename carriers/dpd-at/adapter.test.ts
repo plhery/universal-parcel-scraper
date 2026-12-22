@@ -108,6 +108,23 @@ describe('DPD Austria HTTP adapter', () => {
     }), IN_TRANSIT)).toMatchObject({ current_stage: 'accepted', current_stage_source: 'carrier_map' });
   });
 
+  it('reads the scans after a parcel is sent back as the way back, and its delivery as the sender’s', () => {
+    const after = (...names: string[]) => parseDpdAt(changed('in-transit', (parcel) => {
+      const last = parcel.lifecycle.entries.at(-1)!;
+      names.forEach((name, index) => {
+        const datetime = `2026061${index}090000`;
+        parcel.lifecycle.entries.push({ ...last, datetime, state: { ...last.state, datetime, name, additionalInfo: null, text: `Synthetic ${name}`, textShort: '' } });
+      });
+    }), IN_TRANSIT);
+    expect(after('NOT_PICKED_UP', 'RETURN_TO_SENDER', 'ON_THE_WAY', 'IN_DELIVERY')).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    const back = after('NOT_PICKED_UP', 'RETURN_TO_SENDER', 'ON_THE_WAY', 'IN_DELIVERY', 'DELIVERED');
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(back).not.toHaveProperty('delivered_at');
+    expect(back.events!.slice(0, 6).map((event) => event.stage)).toEqual(['returned', 'exception', 'exception', 'exception', 'exception', 'ready_for_pickup']);
+    // Without the return the delivery is the recipient's.
+    expect(after('IN_DELIVERY', 'DELIVERED')).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+  });
+
   it('keeps a wall clock local where the country’s clock differs from Vienna’s or is not known', () => {
     const reading = readDpdAt(changed('in-transit', (parcel) => {
       const entries = parcel.lifecycle.entries;

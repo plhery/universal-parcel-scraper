@@ -57,6 +57,11 @@ export function dpdAtShopCollectionStage(waited: boolean, previous: Stage | unde
   return waited ? 'exception' : previous && previous !== 'registered' ? 'in_transit' : 'accepted';
 }
 
+/** Whether a scan starts the way back to the sender: its state says so, or a driver collects a parcel its recipient left uncollected. */
+export function startsDpdAtReturn(code: string | undefined, stage: string | undefined): boolean {
+  return code === 'RETURN_TO_SENDER' || (code === DPD_AT_SHOP_COLLECTION && stage === 'exception');
+}
+
 export const statusMap: CarrierStatusMap = {
   stage: (code) => (code ? dpdAtMappedStage(code) : undefined),
   gaps: [{ code: DPD_AT_SHOP_COLLECTION, note: 'Its stage depends on the scans before it: the sender\'s drop-off collected, or after the parcel waited at a Pickup point for its recipient, the start of its way back.' }],

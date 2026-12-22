@@ -4,10 +4,11 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { countryTimeZone, sharedClockZone, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { DPD_AT_SHOP_COLLECTION, dpdAtShopCollectionStage, dpdAtStage } from './status.js';
+import { DPD_AT_SHOP_COLLECTION, dpdAtShopCollectionStage, dpdAtStage, startsDpdAtReturn } from './status.js';
 
 export const PROVIDER = 'DPD Austria';
 // A long history is under ten kilobytes.
@@ -161,6 +162,8 @@ export function readDpdAt(payload: unknown, raw: string): DpdAtReading {
     });
   }
   const newestFirst = events.reverse();
+  // A parcel sent back is delivered to its sender.
+  readReturnLeg(newestFirst, (event) => startsDpdAtReturn(event.provider_code, event.stage));
   const newest = newestFirst[0]!;
   const scanned = newestFirst.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
