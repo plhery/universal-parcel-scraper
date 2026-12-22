@@ -662,6 +662,8 @@ describe('Hualei tracker', () => {
     expect(pictureInit).toMatchObject({ method: 'GET', headers: { Cookie: 'JSESSIONID=SESSION1' } });
     expect(fetcher.mock.calls[3]![1]).toMatchObject({ method: 'POST', headers: { Cookie: 'JSESSIONID=SESSION1' } });
     expect(String(fetcher.mock.calls[3]![1]!.body)).toBe('documentCode=NOTFOUND000001%0D%0A&verifyCode=AB12');
+    // A picture can show a sum, whose result is one or two digits.
+    await expect(checked(site('7'), async () => '7')).rejects.toBeInstanceOf(NotFoundError);
     // Refused or unread pictures, and a check that sends no picture, leave the answer to the challenge.
     await expect(checked(site(null), async () => 'AB12')).rejects.toMatchObject({ kind: 'challenge', message: expect.stringContaining('3 refused, 0 unread') });
     const unread = site('AB12');

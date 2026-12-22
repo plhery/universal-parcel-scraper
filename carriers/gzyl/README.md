@@ -34,10 +34,11 @@ status maps.
    platform's own row for an order without scans, which some tenants' interfaces leave out.
    Some tenants answer the posted number with a picture check (`请完成安全验证`) in place of the
    page: a form that keeps the number and asks for the four capitals and digits of a picture drawn
-   for the session at `imageServlet.sv`. The adapter fetches the picture with the session's cookie,
-   reads it with the shared text model (`ocr.ts`) and posts the number with the characters; a
-   refused or unread picture takes another, up to three within the budget, and a check left
-   unsolved is a challenge. GZYL's own tenant asks for none.
+   for the session at `imageServlet.sv`, or for the result of the sum it shows, such as `12-11=?`.
+   The adapter fetches the picture with the session's cookie, reads it with the shared text model
+   (`ocr.ts`) and posts the number with the answer; a refused or unread picture takes another, up to
+   three within the budget, and a check left unsolved is a challenge. The model drops most minus signs,
+   so digits before the equals sign without a plus are a subtraction. GZYL's own tenant asks for none.
 2. `retry`: the same read once more after a request fails to reach the tracker or hangs. The
    first attempt gets half of the budget.
 

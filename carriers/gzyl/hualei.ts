@@ -243,10 +243,11 @@ const GONE = [404, 410];
 // Bot checks a firewall or cloud host could put in place of the reply.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|aliyun_waf|_____tmd_____|waf\.tencent|The requested URL was rejected|<title>\s*(?:请完成)?(?:滑动验证|验证码|安全验证|访问受限)/i;
 // The platform's picture check, which some tenants put before their tracking page: a form that
-// keeps the number and asks for the four characters of a picture drawn for the session.
+// keeps the number and asks for the four characters of a picture drawn for the session, or for
+// the result of the sum it shows.
 const PICTURE_CHECK = /name="verifyCode"/;
 const PICTURE_PATH = '/imageServlet.sv';
-const PICTURE_ANSWER = /^[A-Z0-9]{4}$/;
+const PICTURE_ANSWER = /^(?:[A-Z0-9]{4}|\d{1,2})$/;
 const PICTURES = 3;
 const PICTURE_MS = 1_500;
 const PICTURE_MAX_BYTES = 50_000;
@@ -1184,7 +1185,7 @@ export class HualeiTracker {
       if (response.status !== 200 || !/^image\//i.test(response.headers.get('content-type') ?? '')) {
         throw new ChallengeError(provider, `${provider} picture check sent no picture`);
       }
-      // A reading that is not four characters is not sent: a new picture costs less than a refused search.
+      // A reading that is neither four characters nor a sum's result is not sent: a new picture costs less than a refused search.
       const code = await this.solveCaptcha(bytes, signal);
       if (!PICTURE_ANSWER.test(code)) { unread++; continue; }
       html = await page(code);

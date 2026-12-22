@@ -15,9 +15,9 @@ const profiles = {
   padtf: { width: 70, height: 25, format: 'png', keepAspect: true },
   'yuxin-logistics': { width: 70, height: 26, format: 'jpeg', keepAspect: true },
   'hainan-airlines-cargo': { width: 58, height: 25, format: 'jpeg', keepAspect: true },
-  // The Hualei platform's picture check before a tenant's tracking page: four capitals and digits on a
-  // small JPEG, crossed by thin lines, read best kept to its proportions.
-  hualei: { width: 80, height: 26, format: 'jpeg', keepAspect: true },
+  // The Hualei platform's picture check before a tenant's tracking page: four capitals and digits, or a sum to
+  // work out, on a small JPEG crossed by thin lines, read best kept to its proportions. The model has the equals sign too.
+  hualei: { width: 80, height: 26, format: 'jpeg', keepAspect: true, characters: { ...characters, ...arithmeticCharacters, 5260: '=' } },
   // Rongtong's small GIF reads best kept to its proportions, without the grey frame drawn round it.
   chinaqingguan: { width: 50, height: 24, format: 'gif', crop: { left: 1, top: 1, width: 48, height: 22 }, keepAspect: true },
   'professional-couriers': { width: 160, height: 44, format: 'png' },
