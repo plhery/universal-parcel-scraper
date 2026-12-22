@@ -1701,12 +1701,16 @@ function brandNetworkZones(payload: Record<string, unknown>, name: string, numbe
  * ("AR", "EZE", "PVG"), as ParcelsApp copies it: read on China's clock, its
  * Argentine scans came eleven hours early. Its airport code takes the
  * airport's clock.
+ * Suhu's tracker gives the digits ParcelsApp has at the scan's place, an
+ * airport code ("AMS") among them: read on China's clock, its hand-over at
+ * Amsterdam came seven hours early. Its scans without a place keep their wall
+ * clock for the clock of their neighbours, as Suhu's own adapter's do.
  */
-const PLACE_CLOCK_LINES = new Set(['js-express', 'ecms-express', 'ktd', '360lion', 'anjun']);
+const PLACE_CLOCK_LINES = new Set(['js-express', 'ecms-express', 'ktd', '360lion', 'anjun', 'suhu']);
 function placeClockLine(carrier: string, status: string, location: string, date: unknown): string | null {
   const china = carrier === 'js-express' ? jsExpressChinaClock(status, location) : undefined;
   if (china !== undefined) return china;
-  if (carrier === '360lion' && /^[A-Z]{3}$/.test(location)) return airportTimeZone(location);
+  if ((carrier === '360lion' || carrier === 'suhu') && /^[A-Z]{3}$/.test(location)) return airportTimeZone(location);
   if (inChina(location)) return 'Asia/Shanghai';
   const region = regionClock(location);
   if (region?.certain) return region.zone;

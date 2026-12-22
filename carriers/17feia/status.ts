@@ -53,11 +53,15 @@ const LABELS: ReadonlyMap<string, Stage> = new Map([
   ['航班抵达清关港', 'in_transit'],
   // The ship carrying the order, loaded after the export declaration.
   ['已装船', 'in_transit'],
+  // The ship at the destination port, before it unloads.
+  ['抵达目的港，待卸船中', 'in_transit'],
   ['飞机落地', 'in_transit'],
   // The broker takes the shipment to its warehouse for clearance; the shared
   // rules would read "delivered to warehouse" as a delivery.
   [BROKER_LABEL, 'customs'],
   ['清关中', 'customs'],
+  // The declaration filed and the clearance begun, days before the ship reaches the port.
+  ['资料已提交，开始清关', 'customs'],
   // Customs inspect the shipment and have not released it, or have not given the inspection's result yet.
   ['海关查验，暂未放行', 'customs'],
   ['海关查验中，等待海关通知查验结果', 'customs'],

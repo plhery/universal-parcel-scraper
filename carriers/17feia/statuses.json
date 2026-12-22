@@ -55,6 +55,8 @@
     {"code": "国内退回", "wording": "包裹已做国内退回处理", "stage": "returned", "language": "zh", "confirmedBy": "live", "note": "A domestic return: after the warehouse confirmed the order, the parcel goes back to the sender in China instead of leaving the country."},
     {"code": "查验已放行", "wording": "Inspection completed and released.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The customs inspection done and the shipment released, before the export release and the truck leaving the country."},
     {"code": "IN_TRANSIT", "wording": "Delivered.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The delivery, filed under a code for transit."},
-    {"code": "IN_TRANSIT", "wording": "Delivered. ID check.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The same delivery, with the recipient's identity checked."}
+    {"code": "IN_TRANSIT", "wording": "Delivered. ID check.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The same delivery, with the recipient's identity checked."},
+    {"code": "抵达目的港，待卸船中", "wording": "Arrived at destination port, pending unloading.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The ship at the destination port, before it unloads."},
+    {"code": "资料已提交，开始清关", "wording": "Documents submitted, customs clearance initiated.", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The declaration filed and the clearance begun, days before the ship reaches the port."}
   ]
 }

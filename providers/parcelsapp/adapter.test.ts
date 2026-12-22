@@ -2354,6 +2354,24 @@ describe('ParcelsApp result parsing', () => {
     ]);
   });
 
+  it("reads Suhu's scans on their place's clock, by country or airport code", () => {
+    // Suhu's own tracker gives these digits at Amsterdam; China's clock put them seven hours early. A scan without
+    // a place keeps its wall clock, which the scans beside it date.
+    const result = parseParcelsAppResponse({ carriers: ['Suhu'], originCode: 'CN', destinationCode: 'DE', states: [
+      { date: '2026-11-14T21:22:35Z', status: 'PROCESSED AT HUB', carrier: 0 },
+      { date: '2026-11-14T14:59:00Z', status: 'Delivery to local courier', carrier: 0, location: 'AMS' },
+      { date: '2026-11-11T12:18:51Z', status: 'Shipment data received.', carrier: 0, location: 'CN' },
+    ] }, number, identity(), 'Asia/Shanghai');
+    expect(result.events!.map((scan) => [scan.description, scan.time ?? `local ${scan.local_time}`])).toEqual([
+      ['PROCESSED AT HUB', 'local 2026-11-14T21:22:35.000'],
+      ['Delivery to local courier', '2026-11-14T13:59:00.000Z'],
+      ['Shipment data received.', '2026-11-11T04:18:51.000Z'],
+    ]);
+    expect(dateLocalClocks('suhu', result, Date.parse('2026-11-16T00:00:00Z')).events!.map((scan) => scan.time)).toEqual([
+      '2026-11-14T21:22:35+01:00', '2026-11-14T13:59:00.000Z', '2026-11-11T04:18:51.000Z',
+    ]);
+  });
+
   it("reads Anjun's scans in China on Beijing's clock and keeps the wall clock of those in Brazil", () => {
     // Anjun's own tracker gives the Brazilian scan these digits, which the host dates on its state's
     // clock; read on Beijing's, ParcelsApp's copy came twelve hours before Anjun's own row.
