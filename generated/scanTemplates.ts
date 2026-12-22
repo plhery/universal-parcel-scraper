@@ -1473,6 +1473,14 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "en tránsito": ["on_the_way","es"],
     },
   },
+  "next-level-delivery": {
+    wordings: {
+      "departed from hub": ["departed_facility","en"],
+      "received in hub": ["arrived_facility","en"],
+      "the parcel has reached the parcel center.": ["arrived_facility","en"],
+      "the parcel is expected to be delivered during the day.": ["out_for_delivery","en"],
+    },
+  },
   "nova-poshta": {
     wordings: {
       "arrived at the depot": ["arrived_facility","en"],
@@ -2464,6 +2472,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "departed from destination country/region sorting center": ["departed_sorting_center","en"],
   "departed from export airport": ["flight_departed","en"],
   "departed from facility": ["departed_facility","en"],
+  "departed from hub": ["departed_facility","en"],
   "departed from local distribution center": ["departed_facility","en"],
   "departed from origin facility": ["departed_facility","en"],
   "departed from origin transportation center": ["departed_facility","en"],
@@ -2974,6 +2983,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "received by last mile provider": ["handed_to_local_carrier","en"],
   "received by local delivery company": ["handed_to_local_carrier","en"],
   "received from the sender": ["received_by_carrier","en"],
+  "received in hub": ["arrived_facility","en"],
   "received on the recipient's behalf": ["received_for_recipient","en"],
   "receptacle received in us transport facility": ["received_by_carrier","en"],
   "recibido por estafeta": ["received_by_carrier","es"],
@@ -3147,11 +3157,9 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "the parcel has been sent abroad": ["departed_origin_country","en"],
   "the parcel has been successfully delivered to the recipient": ["delivered","en"],
   "the parcel has left the parcel center": ["departed_sorting_center","en"],
-  "the parcel has reached the parcel center": ["arrived_sorting_center","en"],
   "the parcel has reached the parcel center and was sorted manually": ["processed_sorting_center","en"],
   "the parcel is at the distribution center": ["at_sorting_center","en"],
   "the parcel is dispatched from the transit center to the next destination": ["to_next_facility","en"],
-  "the parcel is expected to be delivered during the day": ["out_for_delivery_today","en"],
   "the parcel is now on its way to the delivery address": ["out_for_delivery","en"],
   "the postman's delivery round for your item has started": ["out_for_delivery","en"],
   "the recipient has picked up the shipment from the retail outlet": ["collected_by_recipient","en"],

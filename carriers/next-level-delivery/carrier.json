@@ -2,7 +2,8 @@
   "id": "next-level-delivery",
   "displayName": "Next Level",
   "aliases": [
-    "NextLevel"
+    "NextLevel",
+    "NextLevel Delivery"
   ],
   "region": {
     "countries": [
@@ -30,14 +31,20 @@
       "direct",
       "retry"
     ],
-    "localClocks": true
+    "localClocks": true,
+    "recognition": {
+      "rank": 292,
+      "pattern": "^1000\\d{9}$",
+      "servedCountriesOnly": true
+    }
   },
   "capabilities": [
     "history",
     "location",
     "provider_code",
     "delivered_at",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "delivery_partner"
   ],
   "portal": {
     "url": "https://nextlevel.delivery/track?awb={trackingNumber}",
@@ -50,7 +57,8 @@
       "location",
       "postcodes",
       "remarks",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "delivery_partner"
     ],
     "scraped": [
       "status",
@@ -58,7 +66,8 @@
       "location",
       "provider_code",
       "delivered_at",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "delivery_partner"
     ],
     "discarded": [
       "postcodes",
@@ -71,7 +80,6 @@
       "recipient_name",
       "proof_of_delivery",
       "signatory",
-      "delivery_partner",
       "offset_timestamps"
     ]
   },
@@ -86,5 +94,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "next-level-delivery-1",
+      "pattern": "^1000\\d{9}$",
+      "confidence": "low"
+    }
+  ]
 }

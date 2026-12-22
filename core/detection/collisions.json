@@ -5933,6 +5933,21 @@
     "reason": "13-digit numbers starting with 1 or 250 add DPD France and Korea Post's registered letters to the four carriers sharing that length; the number stays a suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation."
   },
   {
+    "shape": "9{13} starting with 1000 that fails the Ukrposhta check",
+    "carriers": [
+      "correos-chile",
+      "delhivery",
+      "dpd-fr",
+      "korea-post",
+      "yunda",
+      "econt",
+      "paquetexpress",
+      "ozon-logistics",
+      "next-level-delivery"
+    ],
+    "reason": "13-digit numbers starting with 1 or 250 add DPD France and Korea Post's registered letters to the four carriers sharing that length; the number stays a suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Next Level's waybills open with 1000, so it joins for those."
+  },
+  {
     "shape": "9{13} starting with 1 or 250 that fails the Ukrposhta check, ending 7, 8 or 9",
     "carriers": [
       "correos-chile",
@@ -5944,6 +5959,20 @@
       "ozon-logistics"
     ],
     "reason": "13-digit numbers starting with 1 or 250 add DPD France and Korea Post's registered letters to the three carriers sharing that length; the number stays a suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation."
+  },
+  {
+    "shape": "9{13} starting with 1000 that fails the Ukrposhta check, ending 7, 8 or 9",
+    "carriers": [
+      "correos-chile",
+      "dpd-fr",
+      "korea-post",
+      "yunda",
+      "econt",
+      "paquetexpress",
+      "ozon-logistics",
+      "next-level-delivery"
+    ],
+    "reason": "13-digit numbers starting with 1 or 250 add DPD France and Korea Post's registered letters to the three carriers sharing that length; the number stays a suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Next Level's waybills open with 1000, so it joins for those."
   },
   {
     "shape": "9{13} starting with 1 or 250 that fails the Ukrposhta check, ending 7, 8 or 9",

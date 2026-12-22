@@ -9,6 +9,9 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 const CODES: ReadonlyMap<string, Stage> = new Map([
   ['1', 'registered'], // In sender: the waybill exists, the parcel is still with the sender.
   ['2', 'accepted'], // Received by a courier.
+  ['3', 'in_transit'], // Received in Next Level's hub, before the line abroad.
+  ['4', 'in_transit'], // Departed from that hub.
+  ['18', 'in_transit'], // In the subcontractor's hub, which took the parcel over from Next Level.
   ['6', 'in_transit'], // In an office, including the subcontractor's, or loaded on a line haul.
   ['5', 'out_for_delivery'], // With the delivering courier.
   ['11', 'delivered'],
@@ -19,6 +22,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
 /** Movements without an id, read by their whole description. */
 const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['приета от подизпълнител', 'in_transit'], // Accepted by the subcontractor that delivers abroad.
+  // GLS's record of the parcel's data, before it has the parcel.
+  ['the parcel data was entered into the gls it system; the parcel was not yet handed over to gls.', 'registered'],
 ]);
 
 /** A status id as the map keys it. */

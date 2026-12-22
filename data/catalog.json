@@ -99482,7 +99482,8 @@
     "displayName": "Next Level",
     "color": "#eba121",
     "aliases": [
-      "NextLevel"
+      "NextLevel",
+      "NextLevel Delivery"
     ],
     "countries": [
       "BG",
@@ -99501,6 +99502,9 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "next-level-delivery",
+      "recognitionRank": 292,
+      "recognitionPattern": "^1000\\d{9}$",
+      "recognitionServedCountriesOnly": true,
       "localClocks": true
     },
     "canaryUrl": "https://nextlevel.delivery/",
@@ -99518,7 +99522,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^1000\\d{9}$",
+        "confidence": "low"
+      }
+    ]
   },
   "next-smart-ship": {
     "displayName": "NextSmartShip",

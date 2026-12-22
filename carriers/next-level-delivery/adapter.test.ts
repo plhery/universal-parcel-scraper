@@ -110,6 +110,35 @@ describe('Next Level HTTP adapter', () => {
     expect(result.events!.every((event) => !('time' in event && 'local_time' in event))).toBe(true);
   });
 
+  it('places the subcontractor’s scans in the country they name, keeps their clocks, and names the subcontractor their wording does', () => {
+    const waybill = '1000000000005';
+    const row = (status_id: number | null, date: string, place: string, description: string, comment: string): Row =>
+      ({ status_id, parcel: waybill, courier_awb: '000000000099', status: 'Synthetic label', place, description, comment, date });
+    const partner = (country: string) => [[
+      row(null, '2026-03-02 10:05:00', 'Musterstadt-Hafen', 'The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS.', country),
+      row(3, '2026-03-02 18:30:00', 'Sofia (1000)', 'Received in HUB', 'Received in HUB'),
+      row(4, '2026-03-02 21:00:00', 'Sofia (1000)', 'Departed from HUB', 'Departed from HUB'),
+      row(18, '2026-03-04 05:10:00', 'Musterstadt-Hafen', 'The parcel was handed over to GLS.', country),
+      row(6, '2026-03-05 04:20:00', 'Beispielhausen', 'The parcel has reached the parcel center.', country),
+      row(5, '2026-03-05 08:15:00', 'Beispielhausen', 'The parcel is expected to be delivered during the day.', country),
+    ]];
+    const result = parseNextLevel(partner('DE'), waybill);
+    expect(result).toMatchObject({ current_stage: 'out_for_delivery', last_update: null, last_update_local: '2026-03-05T08:15:00',
+      delivery_tracking_number: '000000000099', delivery_carrier: 'gls-de' });
+    expect(rows(result)).toEqual([
+      ['2026-03-05T08:15:00', 'The parcel is expected to be delivered during the day.', 'Beispielhausen, DE', '5', 'out_for_delivery'],
+      ['2026-03-05T04:20:00', 'The parcel has reached the parcel center.', 'Beispielhausen, DE', '6', 'in_transit'],
+      ['2026-03-04T05:10:00', 'The parcel was handed over to GLS.', 'Musterstadt-Hafen, DE', '18', 'in_transit'],
+      // Next Level's own scans between the subcontractor's stay on Sofia time.
+      ['2026-03-02T21:00:00+02:00', 'Departed from HUB', 'Sofia', '4', 'in_transit'],
+      ['2026-03-02T18:30:00+02:00', 'Received in HUB', 'Sofia', '3', 'in_transit'],
+      ['2026-03-02T10:05:00', 'The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS.', 'Musterstadt-Hafen, DE', null, 'registered'],
+    ]);
+    // GLS's network there, not another; a comment that is no country says nothing.
+    expect(parseNextLevel(partner('HU'), waybill)).toMatchObject({ delivery_carrier: 'gls-hu' });
+    expect(parseNextLevel(partner('ZZ'), waybill)).not.toHaveProperty('delivery_carrier');
+  });
+
   it('reads a return shipment picked up for the return and delivered back to its sender as returned', () => {
     const result = parseNextLevel(movements('returned'), RETURNED);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Delivered to sender',
@@ -261,19 +290,25 @@ describe('Next Level HTTP adapter', () => {
       .toMatchObject({ trackingNumber: DELIVERED, carrier: 'next-level-delivery' });
   });
 
-  it('declares no recognition: no rule claims thirteen or eight digits', () => {
-    expect(carrier(vi.fn<typeof fetch>())).not.toHaveProperty('recognize');
+  it('is asked whether a waybill that opens as its own do is its parcel', async () => {
+    const waybill = '1000000000005';
+    const known = changed('delivered', (rows) => { for (const row of rows) Object.assign(row, { parcel: waybill, courier_awb: waybill }); });
+    await expect(carrier(answering(() => reply(JSON.stringify(known)))).recognize!(waybill, {})).resolves.toEqual({ known: true, lastActivityAt: '2026-03-03T11:47:21.000Z', finished: true });
+    await expect(carrier(answering(() => reply(fixture('not-found')))).recognize!(waybill, {})).resolves.toEqual({ known: false });
+    const fetcher = vi.fn<typeof fetch>();
+    await expect(carrier(fetcher).recognize!('000000000001', {})).resolves.toEqual({ known: false });
+    expect(fetcher).not.toHaveBeenCalled();
   });
 });
 
 describe('Next Level numbers', () => {
-  it('accepts every number the tracker confirms, and leaves them to detection’s other candidates', () => {
+  it('accepts every number the tracker confirms, and is a candidate for the waybills that open with 1000 only', () => {
     const confirmed = numbers.records.filter((record) => record.context.assessment === 'confirmed');
     expect(confirmed.length).toBeGreaterThan(0);
     for (const record of confirmed) {
       expect(normalizeNextLevelNumber(record.number), record.number).toBe(record.number);
       expect(detectCarrierMatch(record.number).carrier, record.number).not.toBe('next-level-delivery');
-      expect(recognitionCandidates(record.number), record.number).not.toContain('next-level-delivery');
+      expect(recognitionCandidates(record.number, { countryHint: 'BG' }).some((candidate) => candidate.carrier === 'next-level-delivery'), record.number).toBe(/^1000\d{9}$/.test(record.number));
       expect(parseTrackingInput(`https://nextlevel.delivery/track?awb=${record.number}`), record.number)
         .toMatchObject({ trackingNumber: record.number, carrier: 'next-level-delivery' });
     }
@@ -282,7 +317,7 @@ describe('Next Level numbers', () => {
 
 describe('Next Level status vocabulary', () => {
   it('records every status id and wording with the stage the map gives it', () => {
-    expect(statuses.entries.filter((entry) => entry.confirmedBy === 'live')).toHaveLength(8);
+    expect(statuses.entries.filter((entry) => entry.confirmedBy === 'live')).toHaveLength(14);
     for (const entry of statuses.entries) {
       const code = 'code' in entry ? entry.code : null;
       expect(nextLevelStage(code ?? null, entry.wording), `${code} ${entry.wording}`).toBe(entry.stage);

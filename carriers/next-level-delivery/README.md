@@ -24,34 +24,38 @@ its tracker page makes.
 - Each movement names the subcontractor's waybill too, and repeats the waybill while no
   subcontractor is involved. The tracker also finds a shipment by the subcontractor's waybill.
   Such a reply is the subcontractor's shipment and stays inconclusive here.
-- A subcontractor's waybill is reported as the delivery tracking number. The reply does not name
-  the subcontractor, so no delivery carrier is reported.
+- A subcontractor's waybill is reported as the delivery tracking number. No field names the
+  subcontractor. A subcontractor's scan has only its country's code as its comment, so it is placed
+  in that country, and when its description names GLS, GLS's network there is the delivery carrier.
 - The map reads the status id: the tracker labels each id in Bulgarian, and gives the pickup for a
   return the label of a courier's collection. The subcontractor's acceptance has no id and is read
   by its description. A movement's description is its wording.
 - Clocks are written `YYYY-MM-DD HH:mm:ss`. Next Level's own movements are read on Sofia time, and
   stay `local_time` in the hour the autumn change repeats or the spring change skips. From the
-  subcontractor's acceptance on, the clocks can be another country's, so they stay `local_time`,
-  and the reply's order stands.
+  subcontractor's acceptance on, and in a scan that names its country, the clocks can be another
+  country's, so they stay `local_time`, and the reply's order stands.
 - Places are offices and towns. The postcode after a town is dropped, and so is a place holding
   another digit, which a street would carry. A movement still at the sender can name the sender's
   site, and a delivery, an attempt or a return can happen at an address, so their places are not
   kept.
 - The reply names the person who scanned each movement, which the page does not show, and the
   page adds free-text comments. Neither is kept, nor a return shipment's original waybill.
+- The subcontractor's record of the parcel's data can come before Next Level has the parcel, so it
+  reads as registered.
 
 ## Limitations
 
-- No delivery estimate, weight, sender, recipient or subcontractor name.
+- No delivery estimate, weight, sender or recipient. A subcontractor other than GLS stays unnamed.
 - No instants for the subcontractor's movements.
 
 ## Numbers
 
 Next Level's API reference shows thirteen-digit shipment numbers and an eight-digit number for a
-return shipment, and the tracker answers both. No rule claims them: thirteen and eight digits are
-plain digit runs other carriers print too, so recognition does not ask Next Level. The adapter
-sends thirteen or eight digits and refuses anything else without a request. The samples and their
-sources are in [`numbers.json`](numbers.json).
+return shipment, and the tracker answers both. Its waybills open with 1000, so detection offers
+Next Level for thirteen digits that do, with low confidence, and recognition asks it. Any other
+thirteen digits, and the eight of a return, are plain digit runs other carriers print too: the
+adapter sends them when Next Level is named and refuses anything else without a request. The
+samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

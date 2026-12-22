@@ -3223,12 +3223,6 @@
   },
   {
     "carrier": "next-level-delivery",
-    "pattern": "^\\d{13}$",
-    "kind": "by_design",
-    "reason": "Thirteen digits are shared by many carriers and nothing in the number points to Next Level."
-  },
-  {
-    "carrier": "next-level-delivery",
     "pattern": "^\\d{8}$",
     "kind": "by_design",
     "reason": "Eight digits are shared by many carriers and nothing in the number points to Next Level."

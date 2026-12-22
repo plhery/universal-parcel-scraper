@@ -1,9 +1,10 @@
 import { DateTime } from 'luxon';
+import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
-import { zonedTime } from '../../core/time/index.js';
+import { countryCode, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { nextLevelStage } from './status.js';
@@ -25,6 +26,10 @@ const POSTCODE = /\s*\([^()]*\d[^()]*\)$/;
 const PLACE = /^\p{L}[\p{L}\p{M} .,'’&/-]{0,79}$/u;
 // The movement that hands the parcel to the subcontractor delivering it.
 const SUBCONTRACTOR = /подизпълнител|subcontractor/i;
+// A subcontractor's own scan names the country it was made in as its comment, by its code.
+const COUNTRY = /^[A-Z]{2}$/;
+// The subcontractor, as its own scans name it ("The parcel was handed over to GLS.").
+const NAMED_SUBCONTRACTOR = /\bGLS\b/;
 // Movements that can happen at the recipient's or the sender's address.
 const AT_ADDRESS: readonly Stage[] = ['delivered', 'failed_attempt', 'returned'];
 const MAX_ROWS = 500;
@@ -93,7 +98,8 @@ function place(value: unknown, code: string, stage: Stage | undefined): string {
  * subcontractor is involved. The tracker also finds a shipment by the
  * subcontractor's waybill; such a reply is the subcontractor's shipment. The
  * person who scanned (`worker`), free-text comments and the return shipment's
- * original waybill are never read.
+ * original waybill are never read; a comment that is only a country's code places
+ * the subcontractor's scan.
  */
 export function parseNextLevel(payload: unknown, raw: string): CarrierResult {
   const number = normalizeNextLevelNumber(raw);
@@ -115,8 +121,9 @@ export function parseNextLevel(payload: unknown, raw: string): CarrierResult {
   const handedOver = [...new Set(partners.filter((partner) => partner && partner !== number))];
   const delivery = handedOver.length === 1 && PARTNER_NUMBER.test(handedOver[0]!) ? handedOver[0] : undefined;
 
-  // From the subcontractor's acceptance on, movements are the subcontractor's.
+  // From the subcontractor's acceptance on, movements are the subcontractor's, and so is each one that names its country.
   let abroad = false;
+  let subcontractor: string | undefined;
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   for (const row of records) {
@@ -127,9 +134,13 @@ export function parseNextLevel(payload: unknown, raw: string): CarrierResult {
     abroad ||= SUBCONTRACTOR.test(description) || SUBCONTRACTOR.test(status);
     const stage = nextLevelStage(code || null, description);
     // An unknown id's wording still decides whether its place can be an address.
-    const location = place(row.place, code, stage ?? classifyWording(description).stage);
+    const town = place(row.place, code, stage ?? classifyWording(description).stage);
+    const country = typeof row.comment === 'string' && COUNTRY.test(row.comment.trim()) ? countryCode(row.comment.trim()) : null;
+    const location = country ? [town, country].filter(Boolean).join(', ') : town;
+    const name = country ? NAMED_SUBCONTRACTOR.exec(description)?.[0] : undefined;
+    subcontractor ??= name && carrierIdFromName(`${name} (${country})`);
     const event: CarrierEvent = {
-      ...scanClock(row.date, abroad),
+      ...scanClock(row.date, abroad || country !== null),
       description,
       ...(location ? { location } : {}),
       ...(code ? { provider_code: code } : {}),
@@ -152,7 +163,7 @@ export function parseNextLevel(payload: unknown, raw: string): CarrierResult {
     last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     ...(delivered?.time ? { delivered_at: delivered.time } : {}),
-    ...(delivery ? { delivery_tracking_number: delivery } : {}),
+    ...(delivery ? { delivery_tracking_number: delivery, ...(subcontractor ? { delivery_carrier: subcontractor } : {}) } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

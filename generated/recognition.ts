@@ -417,6 +417,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "nationex": 125,
   "neighbour-express": 661,
   "nepal-post": 779,
+  "next-level-delivery": 292,
   "nim-express": 631,
   "ninja-van": 720,
   "nipost": 908,
