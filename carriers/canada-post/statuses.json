@@ -504,10 +504,11 @@
       "note": "Listed on Canada Post's tracking statuses page (https://www.canadapost-postescanada.ca/cpc/en/support/kb/tracking/tracking-statuses.page). An attempt that did not succeed: the package went back to the depot, cannot be collected from a post office yet, and the next attempt is normally the next business day."
     },
     {
+      "code": "4700",
       "wording": "Verifying recipient's address; Possible delay",
       "language": "en",
       "stage": "exception",
-      "confirmedBy": "official-doc",
+      "confirmedBy": "live",
       "note": "Listed on Canada Post's tracking statuses page (https://www.canadapost-postescanada.ca/cpc/en/support/kb/tracking/tracking-statuses.page). An addressing error the delivery agent is checking, before or after a delivery attempt."
     },
     {

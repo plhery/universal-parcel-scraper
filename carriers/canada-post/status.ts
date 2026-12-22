@@ -48,6 +48,8 @@ const SCAN_STAGE: Readonly<Record<string, Stage>> = {
 export function canadaPostScanStage(code: string, description = ''): Stage | null {
   // A hold that names a post office or pickup point waits there for collection.
   if (code === '1410' && /post office|postal outlet|pick[ -]?up/i.test(description)) return 'ready_for_pickup';
+  // The code of an item redirected to a new address also comes with the check of an address in doubt.
+  if (code === '4700' && /^verifying recipient/i.test(description)) return 'exception';
   return Object.hasOwn(SCAN_STAGE, code) ? SCAN_STAGE[code]! : null;
 }
 
