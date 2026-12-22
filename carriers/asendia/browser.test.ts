@@ -35,6 +35,8 @@ describe('Asendia global portal', () => {
       delivery_tracking_number: 'H9999999999999999901' });
     expect(deliveryHandoff('asendia', reference, named)).toEqual({ carrier: 'hermes-de', number: 'H9999999999999999901', basis: 'reference' });
     expect(parseAsendiaGlobalResponse({ context_code: 1000, data: [{ ...parcel(), tracking_id: reference }] }, reference).delivery_tracking_number).toBeUndefined();
+    expect(parseAsendiaGlobalResponse({ context_code: 1000, data: [{ tracking_id: 'H9999999999999999901', status: 'Delivered' }] }, 'BOOM999999901'))
+      .toMatchObject({ status: 'delivered', delivery_tracking_number: 'H9999999999999999901' });
     for (const data of [[{ tracking_id: 'H9999999999999999901', status: 'Delivered' }, { tracking_id: 'H9999999999999999902', status: 'Delivered' }],
       [{ tracking_id: 'H-1', status: 'Delivered' }], [{ status: 'Delivered' }]]) {
       expect(() => parseAsendiaGlobalResponse({ context_code: 1000, data }, reference)).toThrowError(expect.objectContaining({ kind: 'schema' }));

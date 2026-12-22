@@ -1424,6 +1424,17 @@
     "reason": "A passing GS1 check digit adds FedEx to BRT and Yunda, which accept any fifteen digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation."
   },
   {
+    "shape": "Fifteen digits from 8926 that pass the GS1 check",
+    "carriers": [
+      "brt",
+      "fedex",
+      "yunda",
+      "ozon-logistics",
+      "dhl-ecommerce"
+    ],
+    "reason": "A passing GS1 check digit adds FedEx to BRT and Yunda, which accept any fifteen digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. DHL eCommerce's Webtrack answered a shipper's package ID of 8926 and eleven digits whose check digit happened to pass, so it is asked about them too."
+  },
+  {
     "shape": "Fifteen digits from 61 that pass the GS1 check",
     "carriers": [
       "brt",

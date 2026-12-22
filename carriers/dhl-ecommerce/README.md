@@ -103,6 +103,8 @@ calls the `GM` value a package ID the customer provides, and Webtrack answers su
 a digit and ten to thirty-seven letters and digits with a letter among them is a low suggestion.
 So is `GM`, a letter and seventeen to thirty-six letters and digits with a digit among them: a
 package ID of twenty characters can start with a letter, while shorter codes that do are left out.
+A shipper's package ID of `8926` and eleven digits is a low suggestion: Webtrack answered one
+from the United States to Canada, which FedEx's fifteen-digit rule had also fitted.
 eBay International Shipping's `EEUS` numbers, with nine digits, the destination's country
 code and a digit, are a low suggestion shared with [Asendia](../asendia/README.md): Webtrack
 answers some and Asendia's tracker others. eBay's `ESUS` numbers are

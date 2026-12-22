@@ -939,6 +939,10 @@
         "confidence": "low"
       },
       {
+        "pattern": "^8926\\d{11}$",
+        "confidence": "low"
+      },
+      {
         "pattern": "^(?:420\\d{5}(?:\\d{4})?)?9[23]61\\d{18}$",
         "confidence": "low"
       },
