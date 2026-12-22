@@ -428,6 +428,9 @@ wherever the history is shown. It also gives a USPS scan that a line or a provid
 sentence USPS writes after it ("Departed USPS Facility -> Your item departed our USPS facility in …
 on … at …") as its label, at the place the sentence names when the scan has none: the sentence
 repeats the scan's place and clock. A sentence that says more, such as where a parcel waits, stays.
+A USPS round that such a copy lists with each delivery USPS promised and without any ("Out for
+Delivery, Expected Delivery by 9:00pm") is one scan, with the first promise listed, and gives
+the estimate while the parcel is still on it ([round.ts](core/result/round.ts)).
 
 A result's `pickup_point` is the point the parcel waits at for collection: its name, then its
 address on the following lines. On a delivered parcel it is the point the recipient collected

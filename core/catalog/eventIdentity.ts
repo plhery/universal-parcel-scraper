@@ -112,6 +112,7 @@ import { sameInstantIdentityPolicy as ztoInternational } from '../../carriers/zt
 import { sameInstantIdentityPolicy as universal } from '../../providers/shared/app.js';
 import { namesEmail, withoutEmail } from '../result/email.js';
 import { namesNoPlace } from '../result/noPlace.js';
+import { sameUspsRound } from '../result/round.js';
 import { uspsLabelled } from '../result/uspsSentence.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
 import type { CarrierDefinition } from './types.js';
@@ -213,7 +214,8 @@ function asResultsRead(scan: SameInstantScan): SameInstantScan | undefined {
 /**
  * Results drop the e-mail addresses scan words and places name, a place such as "null", and the sentence
  * after a copied USPS scan's label. A scan takes over the row an earlier release stored with one when it
- * has the row's wording and place without it, or as its source's policy would match the row without it.
+ * has the row's wording and place without it, or as its source's policy would match the row without it. A copied
+ * USPS round takes over the row stored with another delivery promised, or with none.
  */
 function resultPolicy(policy: SameInstantIdentityPolicy | undefined): SameInstantIdentityPolicy | undefined {
   const matches = policy?.matches;
@@ -221,9 +223,9 @@ function resultPolicy(policy: SameInstantIdentityPolicy | undefined): SameInstan
   return {
     ...policy,
     matches: (incoming, stored) => {
-      if (matches(incoming, stored)) return true;
+      if (matches(incoming, stored) || sameUspsRound(incoming, stored)) return true;
       const read = asResultsRead(stored);
-      return read !== undefined && (sameScan(incoming, read) || matches(incoming, read));
+      return read !== undefined && (sameScan(incoming, read) || sameUspsRound(incoming, read) || matches(incoming, read));
     },
   };
 }
