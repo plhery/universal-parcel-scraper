@@ -31,6 +31,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['506', 'failed_attempt'], // The recipient was not in.
   ['508', 'failed_attempt'], // The recipient was closed for holidays.
   ['510', 'failed_attempt'], // Not delivered on the round for a reason of DPD's own, back at the depot to go out again.
+  ['515', 'failed_attempt'], // The same words with a breakdown or damage ("AVARIA") as the reason.
   ['521', 'failed_attempt'], // The locker or pickup point was full.
   // Nobody collected the parcel in time, and a return to the sender ordered:
   // delivery stops, and the parcel has not reached the sender yet.
@@ -42,6 +43,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['413', 'exception'],
   ['419', 'exception'],
   ['420', 'exception'],
+  ['401', 'exception'], // Held at the depot: the address, as its postcode, is wrong. The recipient's correction (743) follows.
   ['412', 'exception'], // Found damaged at the depot, which holds it (410).
   // Back with the sender, unless later scans still move the parcel: the parser
   // then reads the return under way.

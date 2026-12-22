@@ -33,11 +33,12 @@ those prefixes and recognition asks it first when the number is looked up from T
   grid, did not get the shipment from the session and is inconclusive, as is any lookup page
   other than the not-found notice for that number.
 - Wording is mapped in [status.ts](status.ts). The current status settles a delivery.
-  Otherwise a failed delivery after the last movement is the current stage, though the status
-  still has the parcel at the delivery branch.
+  Otherwise a failed delivery, or a parcel the recipient collects from the branch, is the current
+  stage after the last movement, though the status still has the parcel at the delivery branch.
 - A redirection moves the parcel to another branch, unless its reason is a return (`İADE`, as in
-  `ALICI KAYNAKLI İADE`, one the recipient caused): the parcel then goes back to its sender, and
-  stays returned until the status says delivered. The status calls both `YÖNLENDİRİLDİ`.
+  `ALICI KAYNAKLI İADE`, one the recipient caused): the parcel then goes back to its sender under
+  the same number, an exception until the status says delivered, which is the sender's delivery and
+  reads returned. The status calls both redirections `YÖNLENDİRİLDİ`.
 - The movement list comes sorted as text, so the adapter sorts it by clock. Failed deliveries
   and redirections carry only a day; within a day they follow the movements, a return follows the
   failed deliveries, and the delivery comes last.

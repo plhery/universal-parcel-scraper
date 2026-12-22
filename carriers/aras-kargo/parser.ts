@@ -5,8 +5,9 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { clean } from '../../core/transport/index.js';
-import { arasStage } from './status.js';
+import { arasReturns, arasStage } from './status.js';
 
 export const PROVIDER = 'Aras Kargo';
 
@@ -166,7 +167,7 @@ export function parseAras(waybillHtml: string, movementsHtml: string, raw: strin
     if (!day || !state) throw new SchemaError(PROVIDER, 'Aras Kargo returned an invalid redirection');
     const reason = cause!.replace(/[()]/g, '').trim();
     const description = reason ? `${state} (${reason})` : state;
-    add(day, description, from!, arasStage(description) === 'returned' ? 2 : 1);
+    add(day, description, from!, arasReturns(description) ? 2 : 1);
   }
   // The third cell is the courier's free-text note, which follows the reason in brackets.
   for (const [date, reason, note] of grid(summary, 'notDeliveredDataGrid', NON_DELIVERY_HEADER, 'failed deliveries')) {
@@ -191,15 +192,19 @@ export function parseAras(waybillHtml: string, movementsHtml: string, raw: strin
   const newestDay = scans[0] ? day(scans[0]) : null;
   if (!status && !newest) throw new NoHistoryError(PROVIDER);
 
-  // The current status settles a delivery. Otherwise a failed delivery after
-  // the last movement is the parcel's news, though the status still has it
-  // at the delivery branch.
+  // Sent back to its sender, the parcel stays on its way back, whatever movement or visit follows, until it is delivered.
+  const sentBack = events.reduce((found, event, index) => arasReturns(event.description!) ? index : found, -1);
+  for (const event of events.slice(0, sentBack + 1)) {
+    Object.assign(event, { ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}), provider_leg: 'return' });
+  }
+  const returning = sentBack >= 0;
+
+  // The current status settles a delivery. Otherwise a failed delivery, or a parcel the recipient collects from the
+  // branch, is the parcel's news after the last movement, though the status still has it at the delivery branch.
   const current = status ? arasStage(status) : newest!.stage as Stage | undefined;
-  const failed = current !== 'delivered' && newest?.stage === 'failed_attempt';
-  // Sent back to its sender, the parcel stays on its way back, whatever movement or visit follows.
-  const returning = current !== 'delivered' && events.some((event) => event.stage === 'returned');
-  const stage = returning ? 'returned' : failed ? 'failed_attempt' : current;
-  const text = failed || newest?.stage === 'returned' && returning ? newest.description! : status || newest!.description!;
+  const news = current !== 'delivered' && (newest?.stage === 'failed_attempt' || newest?.stage === 'ready_for_pickup') ? newest : undefined;
+  const stage = !returning ? news ? news.stage as Stage : current : current === 'delivered' ? 'returned' : 'exception';
+  const text = news || newest && current !== 'delivered' && arasReturns(newest.description!) ? newest!.description! : status || newest!.description!;
 
   // The planned day is an estimate: it goes once the parcel stops moving or the day is behind its news.
   const planned = wallClock(plannedText, 'day');

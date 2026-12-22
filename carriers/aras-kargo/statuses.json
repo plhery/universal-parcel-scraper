@@ -148,10 +148,50 @@
     {
       "wording": "YÖNLENDİRİLDİ (ALICI KAYNAKLI İADE)",
       "language": "tr",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
-      "note": "A redirection from the delivery branch back to the sender's depot, for a return the recipient caused, after five visits. The status beside it says only YÖNLENDİRİLDİ. Dated by day only."
+      "note": "A redirection from the delivery branch back to the sender's depot, for a return the recipient caused, after the visits that failed. The status beside it says only YÖNLENDİRİLDİ until the sender has the parcel, then TESLİM EDİLDİ. Dated by day only."
+    },
+    {
+      "wording": "YÖNLENDİRİLDİ (GÖNDERİCİ KABULU İLE İADE)",
+      "language": "tr",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "A return with the sender's agreement, after visits that failed. Dated by day only."
+    },
+    {
+      "wording": "ALICI KARGOYU KABUL ETMİYOR",
+      "language": "tr",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The recipient refused the parcel; three days in a row before it went back. Dated by day only."
+    },
+    {
+      "wording": "MOBİL DAĞITIM GÜNÜNDE TESLİMATA ÇIKARILACAK",
+      "language": "tr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Goes out on the day the area is served. Listed with the days a delivery was not made, before that round. Dated by day only."
+    },
+    {
+      "wording": "TERCİHLİ TESLİMAT",
+      "language": "tr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "A delivery the recipient chose, listed on the day the parcel reached the branch. Dated by day only."
+    },
+    {
+      "wording": "MÜŞTERİ KARGOSUNU ŞUBEDEN ALACAK",
+      "language": "tr",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The recipient collects the parcel from the branch; it was handed over the next day. Dated by day only."
     }
   ]
 }

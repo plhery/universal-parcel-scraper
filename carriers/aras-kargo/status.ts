@@ -39,6 +39,12 @@ export const ARAS_NON_DELIVERIES: Readonly<Record<string, Stage>> = {
   'ADRES YANLIŞ/YETERSİZ': 'failed_attempt',
   // The recipient takes neither the freight charge nor the parcel: that day's round, which another can follow.
   'ALICI TAŞIMA ÜCRETİNİ / KARGOYU KABUL ETMİYOR': 'failed_attempt',
+  'ALICI KARGOYU KABUL ETMİYOR': 'failed_attempt',
+  // No visit that day: the branch keeps the parcel for the area's next round, or for the delivery the recipient chose.
+  'MOBİL DAĞITIM GÜNÜNDE TESLİMATA ÇIKARILACAK': 'in_transit',
+  'TERCİHLİ TESLİMAT': 'in_transit',
+  // The recipient collects it from the branch, where it is.
+  'MÜŞTERİ KARGOSUNU ŞUBEDEN ALACAK': 'ready_for_pickup',
 };
 
 /**
@@ -51,9 +57,12 @@ export const ARAS_REDIRECTIONS: Readonly<Record<string, Stage>> = {
 
 /** A redirection's reason or a failed delivery's note, which the parser adds in brackets. */
 const REASON = /\s*\([^()]*\)$/;
-const NON_DELIVERIES = Object.keys(ARAS_NON_DELIVERIES).map((wording) => normalizeStatusWording(wording));
+const NON_DELIVERIES = Object.entries(ARAS_NON_DELIVERIES).map(([wording, stage]) => [normalizeStatusWording(wording), stage] as const);
 
-/** A reason that sends the parcel back, such as `ALICI KAYNAKLI İADE`, a return the recipient caused: `iade` is a return. */
+/**
+ * A reason that sends the parcel back, such as `ALICI KAYNAKLI İADE`, a return the recipient caused: `iade` is a
+ * return. The parcel is then on its way back, and returned once delivered.
+ */
 const RETURN = `${normalizeStatusWording('İADE')})`;
 
 const WORDINGS = new Map(Object.entries({ ...ARAS_STATUSES, ...ARAS_MOVEMENTS, ...ARAS_NON_DELIVERIES })
@@ -62,13 +71,19 @@ const REDIRECTIONS = new Map(Object.entries(ARAS_REDIRECTIONS).map(([wording, st
 
 function stageOf(wording: string): Stage | undefined {
   const redirected = WORDINGS.has(wording) ? undefined : REDIRECTIONS.get(wording.replace(REASON, ''));
-  return WORDINGS.get(wording) ?? (NON_DELIVERIES.some((reason) => wording.startsWith(`${reason} (`)) ? 'failed_attempt' : undefined)
-    ?? (redirected && wording.endsWith(RETURN) ? 'returned' : redirected);
+  return WORDINGS.get(wording) ?? NON_DELIVERIES.find(([reason]) => wording.startsWith(`${reason} (`))?.[1]
+    ?? (redirected && wording.endsWith(RETURN) ? 'exception' : redirected);
 }
 
 /** The stage the tracker's wording gives a status or a scan, if any. */
 export function arasStage(wording: string): Stage | undefined {
   return stageOf(normalizeStatusWording(wording));
+}
+
+/** Whether a redirection sends the parcel back to its sender. */
+export function arasReturns(wording: string): boolean {
+  const normalized = normalizeStatusWording(wording);
+  return REDIRECTIONS.has(normalized.replace(REASON, '')) && normalized.endsWith(RETURN);
 }
 
 /** The tracker's scans carry wording and no code. */

@@ -202,6 +202,10 @@ describe('DPD Portugal tracking adapter', () => {
       ['HUB', '21-10-2026', '02:00', 'PASSAGEM POR HUB', 'ZZ'], ['COL', '20-10-2026', '09:00', 'ENCOMENDA RECOLHIDA']);
     expect(stages(moved)).toEqual([['PEC', 'in_transit'], ['420', 'exception'], ['HUB', 'in_transit'], ['COL', 'accepted']]);
     expect(parseDpdPt(moved, DELIVERED)).toMatchObject({ current_stage: 'in_transit' });
+    // A round that a breakdown or damage ends, then the depot that keeps the parcel for its wrong postcode.
+    const kept = history(['743', '17-12-2026', '13:00', 'PEDIDO DE ALTERAÇÃO DE MORADA'], ['401', '16-12-2026', '10:00', 'PROBLEMA NO ENDEREÇO PARA ENTREGA', 'CP ERRADO'],
+      ['402', '15-12-2026', '19:00', 'RETORNO ARMAZÉM PARA ENTREGA'], ['515', '15-12-2026', '16:00', 'ANOMALIA OPERACIONAL', 'AVARIA'], ['OFD', '15-12-2026', '08:00', 'EM DISTRIBUIÇÃO']);
+    expect(stages(kept)).toEqual([['743', 'exception'], ['401', 'exception'], ['402', 'in_transit'], ['515', 'failed_attempt'], ['OFD', 'out_for_delivery']]);
   });
 
   it('reads a proof of delivery later scans take back as no step, and a parcel sent back as a return under way', () => {

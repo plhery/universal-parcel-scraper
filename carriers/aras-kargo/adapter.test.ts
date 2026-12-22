@@ -168,15 +168,33 @@ describe('Aras Kargo direct tracking', () => {
     const back = (day: string) => edit(movements, $ => $('#redirectionDataGrid').append(
       row(day, 'NORMAL', 'YÖNLENDİRİLDİ', 'ÖRNEK', 'TESTİL TRANSFER', 'ALICI KAYNAKLI İADE')));
     const result = parseAras(status('YÖNLENDİRİLDİ'), back('11.01.2026'), NUMBER);
-    expect(result).toMatchObject({ current_stage: 'returned', current_stage_source: 'carrier_map', last_status_text: 'YÖNLENDİRİLDİ (ALICI KAYNAKLI İADE)',
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map', last_status_text: 'YÖNLENDİRİLDİ (ALICI KAYNAKLI İADE)',
       last_update_local: '2026-01-11', expected_delivery: null });
-    expect(result.events?.slice(0, 2).map(event => event.stage)).toEqual(['returned', 'failed_attempt']);
+    expect(result.events?.slice(0, 2).map(event => [event.stage, event.provider_leg])).toEqual([['exception', 'return'], ['failed_attempt', undefined]]);
     // A movement or a visit after it is still the way back.
-    expect(parseAras(status('YOLDA'), back('10.01.2026'), NUMBER)).toMatchObject({ current_stage: 'returned' });
-    expect(parseAras(summary, back('10.01.2026'), NUMBER)).toMatchObject({ current_stage: 'delivered' });
+    const moving = parseAras(status('YOLDA'), back('10.01.2026'), NUMBER);
+    expect(moving).toMatchObject({ current_stage: 'exception' });
+    expect(moving.events?.find(event => event.stage === 'in_transit' && event.provider_leg)).toBeUndefined();
+    // The delivery after it is the sender's.
+    const handedBack = parseAras(summary, back('10.01.2026'), NUMBER);
+    expect(handedBack).toMatchObject({ current_stage: 'returned', last_status_text: 'TESLİM EDİLDİ' });
+    expect(handedBack.events?.[0]).toMatchObject({ description: 'TESLİM EDİLDİ', stage: 'returned', provider_leg: 'return' });
+    expect(handedBack).not.toHaveProperty('signed_by');
     // The status alone says only that the parcel was redirected.
     expect(arasStage('YÖNLENDİRİLDİ')).toBe('in_transit');
     expect(arasStage('YÖNLENDİRİLDİ (ULAŞMAYAN KARGO)')).toBe('in_transit');
+  });
+
+  it('reads the days without a visit: the next round, a refusal and a parcel the recipient collects from the branch', () => {
+    const noted = (reason: string) => parseAras(edit(status('TESLİMAT ŞUBESİNDE'), $ => {
+      $('#notDeliveredDataGrid tr').slice(1).remove();
+      $('#notDeliveredDataGrid').append(row('12.01.2026', reason, ''));
+    }), movements, NUMBER);
+    expect(noted('MOBİL DAĞITIM GÜNÜNDE TESLİMATA ÇIKARILACAK')).toMatchObject({ current_stage: 'in_transit', last_status_text: 'TESLİMAT ŞUBESİNDE' });
+    expect(noted('TERCİHLİ TESLİMAT')).toMatchObject({ current_stage: 'in_transit' });
+    expect(noted('ALICI KARGOYU KABUL ETMİYOR')).toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'ALICI KARGOYU KABUL ETMİYOR' });
+    expect(noted('MÜŞTERİ KARGOSUNU ŞUBEDEN ALACAK')).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'MÜŞTERİ KARGOSUNU ŞUBEDEN ALACAK' });
+    expect(arasStage('MÜŞTERİ KARGOSUNU ŞUBEDEN ALACAK (NOT)')).toBe('ready_for_pickup');
   });
 
   it('answers with the status alone before the first movement, and rejects malformed rows', () => {
