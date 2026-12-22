@@ -4,12 +4,14 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, trackingLanguageStage, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
-import { calendarDay, countryCode, explicitOffsetTime } from '../../core/time/index.js';
+import { calendarDay, countryCode, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { locatePlace, placeTimeZone } from '../../places/index.js';
 import { whatsShipStatus } from './status.js';
 
 export const PROVIDER = 'WhatsShip';
+const CHINA = 'Asia/Shanghai';
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(Z|[+-]\d{2}:\d{2})?$/;
@@ -91,21 +93,32 @@ function scan(row: Record<string, unknown>, index: number): Scan {
 const LEAVING: ReadonlySet<string> = new Set(['ARRIVE_ORIN_CUSTOMS', 'ARRIVE_CONFIRM_OC', 'EXPORT CUSTOMS COMPLETE', 'MAIN_LINE_DEPART']);
 /** The nodes of the country the flight reaches. */
 const LANDED: ReadonlySet<string> = new Set(['MAIN_LINE_ARRIVE', 'CUSTOMS_PROCESSING', 'CUSTOMS_COMPLETE', 'INBOUND_CCA', 'PICKUP_CARGO_TERMINAL']);
-/** No two places' clocks are further apart. */
-const CLOCKS_APART_MS = 26 * 3_600_000;
+/** When a landing's node was made, by the clock of the place it names; null for one that names none. */
+function landedAt({ event }: Scan): number | null {
+  const place = LANDED.has(event.provider_code ?? '') ? locatePlace(event.location) : null;
+  const zone = place && placeTimeZone(place);
+  return zone ? isoTime(event.local_time!, zone)?.timestamp ?? null : null;
+}
 
 /**
  * On wall clocks alone, a landing in the United States comes before the export clearance and the take-off in Asia, whose
- * digits are most of a day ahead. The nodes of the airport the parcel left go before the landing's, where the clock of
- * the place they were made at reaches those that name none. Scans newest first.
+ * digits are most of a day ahead. The nodes of the airport the parcel left go before the oldest landing's node that was
+ * made after them on its place's clock; the clock of the place they were made at then reaches those that name none. A
+ * later flight, or a take-off after customs began ahead of the landing, stays where its digits put it. Scans newest first.
  */
 function flightBeforeLanding(scans: Scan[]): Scan[] {
-  const first = scans.filter(({ event }) => LANDED.has(event.provider_code ?? '')).at(-1);
-  if (!first) return scans;
-  const landing = scans.indexOf(first);
-  const left = new Set(scans.slice(0, landing)
-    .filter(({ event, at }) => LEAVING.has(event.provider_code ?? '') && at - first.at <= CLOCKS_APART_MS));
-  return [...scans.slice(0, landing + 1).filter((scan) => !left.has(scan)), ...left, ...scans.slice(landing + 1)];
+  const landings = scans.map(landedAt);
+  if (landings.every((at) => at === null)) return scans;
+  const before = new Map<number, Scan[]>();
+  const rest: [Scan, number][] = [];
+  scans.forEach((scan, at) => {
+    const left = LEAVING.has(scan.event.provider_code ?? '') ? isoTime(scan.event.local_time!, CHINA)?.timestamp : undefined;
+    const landing = left === undefined ? undefined
+      : landings.flatMap((landed, other) => (other > at && landed !== null && landed > left ? [other] : [])).at(-1);
+    if (landing === undefined) rest.push([scan, at]);
+    else before.set(landing, [...before.get(landing) ?? [], scan]);
+  });
+  return rest.flatMap(([scan, at]) => [scan, ...before.get(at) ?? []]);
 }
 
 /** Keep source order for ties; its observed list runs from oldest to newest. */

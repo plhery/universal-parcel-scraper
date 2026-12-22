@@ -168,6 +168,17 @@ describe('WhatsShip public order-reference parser', () => {
       local('2026-01-18T01:00:00', 'MAIN_LINE_DEPART', 'International flight has departed'),
     ]), NUMBER);
     expect(onward.provider_code).toBe('MAIN_LINE_DEPART');
+    // Customs in Europe that began before the take-off, and a second flight the same day after a stop in Hong Kong, too.
+    const codes = (...rows: ReturnType<typeof local>[]) => parseWhatsShip(reply(rows), NUMBER).events!.map(event => event.provider_code);
+    expect(codes(
+      local('2026-01-15T10:00:00', 'CUSTOMS_PROCESSING', 'Start Customs Clearence', 'FRANKFURT', 'DE'),
+      local('2026-01-15T23:30:00', 'MAIN_LINE_DEPART', 'International flight has departed'),
+    )).toEqual(['MAIN_LINE_DEPART', 'CUSTOMS_PROCESSING']);
+    expect(codes(
+      local('2026-01-15T03:00:00', 'MAIN_LINE_DEPART', 'International flight has departed'),
+      local('2026-01-15T06:00:00', 'MAIN_LINE_ARRIVE', 'International flight has arrived', 'HONG KONG', 'HK'),
+      local('2026-01-15T22:00:00', 'MAIN_LINE_DEPART', 'International flight has departed'),
+    )).toEqual(['MAIN_LINE_DEPART', 'MAIN_LINE_ARRIVE', 'MAIN_LINE_DEPART']);
   });
 
   it('reads the step from the wording of a partner feed that names no scan code', () => {
