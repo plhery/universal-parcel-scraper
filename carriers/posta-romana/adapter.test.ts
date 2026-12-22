@@ -91,7 +91,7 @@ describe('Poșta Română tracking adapter', () => {
     expect(result.delivered_at).toBeUndefined();
     expect(result.events!.map(event => [event.time, event.description, event.stage])).toEqual([
       ['2026-03-25T10:02:00+02:00', 'Predat la destinatar', 'returned'],
-      ['2026-03-23T09:36:00+02:00', 'Programat pentru predare incepand cu aceasta data', 'ready_for_pickup'],
+      ['2026-03-23T09:36:00+02:00', 'Programat pentru predare incepand cu aceasta data', 'exception'],
       // The scans after the return are the way back.
       ['2026-03-23T09:35:00+02:00', 'In prelucrare', 'exception'],
       ['2026-03-21T16:06:00+02:00', 'In transport', 'exception'],

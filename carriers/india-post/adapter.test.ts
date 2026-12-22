@@ -265,7 +265,7 @@ describe('India Post response normalization', () => {
   it('starts the return at a bare "Item Return" once the item has left that office', () => {
     const row = (tracked_at: string, event_type: string, event: string, office: string) =>
       ({ tracked_at, event_type, event, office, pincode: '', remarks: '' });
-    const parse = (...rows: unknown[]) => parseIndiaPostTrackingHtml(trackingHistoryHtml(SAMPLE_NUMBER, [
+    const parse = (...rows: Record<string, unknown>[]) => parseIndiaPostTrackingHtml(trackingHistoryHtml(SAMPLE_NUMBER, [
       row('2026-09-01T02:34:51.000000Z', 'ItemBooked', 'Item Booked', 'Dadar BPC'),
       row('2026-09-03T05:20:00.000000Z', 'ItemInvoiced', 'Item Invoice', 'Maker SO'),
       row('2026-09-03T11:20:00.000000Z', 'ItemReturned', 'Item Return', 'Maker SO'), ...rows]), SAMPLE_NUMBER);
