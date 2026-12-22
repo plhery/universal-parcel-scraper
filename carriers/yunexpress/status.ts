@@ -470,6 +470,14 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['Out for delivery with our courier', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Onboard for delivery, Your parcel is onboard with your local courier and will be delivered to you within the next 24 hours.', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['DELIVERY EXCEPTION', { status: 'exception', stage: 'exception' }],
+  // Aramex New Zealand's longer copies of its own rows, beside its "Cleared by customs", "Arrived in destination country",
+  // "Onboard for delivery" and "Delivered": the release, its intake after the flight, which is not the parcel's
+  // acceptance, the round and the delivery.
+  ['Your parcel has cleared customs.', { status: 'in_transit', stage: 'in_transit' }],
+  ['International inbound accepted', { status: 'in_transit', stage: 'in_transit' }],
+  ['On Board - The parcel is on board the courier vehicle', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  ['We have delivered your item and left in your letterbox, please contact your local Regional Franchisee for any enquiries', { status: 'delivered', stage: 'delivered' }],
+  ['We have delivered your item and left at your front door, please contact your local Regional Franchisee for any enquiries', { status: 'delivered', stage: 'delivered' }],
 ];
 
 /**
@@ -481,6 +489,9 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
  * and its delivery round, and a last mile's hub sorting the parcel to the depot it names.
  */
 const PATTERNS: ReadonlyArray<readonly [RegExp, ClassifiedStatus]> = [
+  // Aramex New Zealand's line haul between two of its depots, named by town or code, and its delivery with the courier's depot.
+  [/^your parcel is currently in transit between our \S[^.]{0,60} and \S[^.]{0,60} depots\.?$/, { status: 'in_transit', stage: 'in_transit' }],
+  [/^your parcel has been delivered by your local courier driver based at \S[^.]{0,60} depot\. any questions\? please contact us\.?$/, { status: 'delivered', stage: 'delivered' }],
   // In transit with a count or a partner's reference in brackets, such as four letters and fourteen digits.
   [/^in transit \([a-z0-9-]{1,24}\)$/, { status: 'in_transit', stage: 'in_transit' }],
   // A partner's line naming where the parcel goes next, such as the last-mile carrier it is handed to.

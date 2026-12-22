@@ -29,7 +29,8 @@ Tracked through the lookup its tracking page makes.
 - Every row carries 17FEIA's label in Chinese whatever the reply's language. The map reads the
   label; rows relayed from the partner share one label, so their stage comes from the partner's
   wording: the map's own for the wordings of DHL and UPS it records, such as UPS's milestone
-  before its scan ("We have your Package, Arrived at Facility"), else the shared rules. The
+  before its scan ("We have your Package, Arrived at Facility"), FedEx International Connect's own
+  map for a row that starts with its event code ("[222] DEPARTED SITE"), else the shared rules. The
   broker's "delivered to warehouse" is customs, or transit once customs have released the
   shipment, and the row written before the warehouse has the parcel is a registration. A domestic
   return (`国内退回`) sends the parcel back to the sender from the warehouse in China: a return, on

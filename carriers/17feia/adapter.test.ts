@@ -483,6 +483,13 @@ describe('17FEIA status vocabulary', () => {
     expect(seventeenFeiaStage('运输途中', 'Shipment received in depot')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     // And DPD's bare transit, which the language rule would otherwise read.
     expect(seventeenFeiaStage('运输途中', 'In transit.')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    // FedEx International Connect's rows start with its event code and read as its own map reads them, but for its
+    // receipt, which follows 17FEIA's flight.
+    for (const [wording, stage] of [['[222] DEPARTED SITE', 'in_transit'], ['[200] SHIPMENT MANIFESTED FOR DEPARTURE', 'in_transit'],
+      ['[340] OUT FOR DELIVERY', 'out_for_delivery'], ['[432] RECEIVED INTO CUSTOMS', 'customs'],
+      ['[198] ACCEPTED AT FEDEX PROCESSING CENTRE', 'in_transit']] as const) {
+      expect(seventeenFeiaStage('运输途中', wording), wording).toEqual({ stage, source: 'carrier_map' });
+    }
     // A relayed row whose wording no rule reads is the partner carrying the parcel on.
     expect(statusMapAnswer({ carrier: '17feia', providerCode: '运输途中', description: 'Synthetic partner note' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });

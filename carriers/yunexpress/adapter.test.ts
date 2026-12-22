@@ -913,6 +913,10 @@ describe('YunExpress captured response projection', () => {
       .toEqual({ status: 'in_transit', stage: 'in_transit' });
     expect(yunExpressStatus('Your parcel is out for delivery. If you have any questions, please call customer service:130000, thank you for your patience.'))
       .toEqual({ status: 'out_for_delivery', stage: 'out_for_delivery' });
+    // Aramex New Zealand's intake after the flight is not the parcel's acceptance, and its line haul names two depots.
+    for (const description of ['International inbound accepted', 'Your parcel is currently in transit between our Example and EXA depots.']) {
+      expect(yunExpressStatus(description), description).toEqual({ status: 'in_transit', stage: 'in_transit' });
+    }
     // A British last mile's national hub, named in brackets.
     expect(yunExpressStatus('At national hub (Example Hub)')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     // The last mile's processing and its hub abroad, and Czech Post's intake after the hand-over and its entry for
