@@ -32,7 +32,10 @@ describe('Post Aruba IPS history', () => {
       const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(body, { headers: { 'Content-Type': 'text/html' } }));
       return { fetcher, aruba: adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null }) };
     };
-    await expect(carrier(found).aruba.recognize!('RR927248745AW')).resolves.toMatchObject({ known: true });
+    const asked = carrier(found);
+    await expect(asked.aruba.recognize!('RR927248745AW')).resolves.toMatchObject({ known: true });
+    // The host's fetcher reads the site through a dispatcher that trusts its expired certificate.
+    expect((asked.fetcher.mock.calls[0]![1] as { dispatcher?: unknown }).dispatcher).toBeDefined();
     await expect(carrier(missing).aruba.recognize!('RR123456785AW')).resolves.toEqual({ known: false });
     const unasked = carrier(found);
     await expect(unasked.aruba.recognize!('1Z999AA10123456784')).resolves.toEqual({ known: false });
