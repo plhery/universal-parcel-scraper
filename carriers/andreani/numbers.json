@@ -2,6 +2,31 @@
   "carrier": "andreani",
   "records": [
     {
+      "number": "360002706234040",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ship24.com/couriers/andreani-tracking",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "andreani",
+          "brt",
+          "yunda",
+          "ozon-logistics"
+        ]
+      },
+      "note": "Ship24's Andreani page prints it as an example; Andreani's own tracking shows it never collected from the branch."
+    },
+    {
       "number": "360000850548940",
       "role": "shipment",
       "evidence": "public_shipment_report",

@@ -7,7 +7,8 @@ import { withoutContacts } from './wording.js';
 
 /**
  * iMile's `trackStage` codes, by the label the reply gives them. Delivered
- * and returned decide the stage whatever the wording says.
+ * and returned decide the stage whatever the wording says, but for a delivery
+ * back to the sender, which iMile files under Delivered in Brazil.
  */
 const DECISIVE: ReadonlyMap<string, Stage> = new Map([
   ['2060', 'delivered'], // Delivered.
@@ -140,6 +141,7 @@ const PHRASES: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['order closed', 'exception'],
   ['shipment returned to origin', 'returned'],
   ['return signature', 'returned'],
+  ['package was returned to the sender', 'returned'],
 ]);
 
 /** The delivery day booked at the local warehouse, a date after the opening. */
@@ -293,7 +295,8 @@ export function readImileStationReturns(events: readonly CarrierEvent[]): void {
 export function imileMappedStage(code: string, wording: string): Stage | null | undefined {
   const phrase = phraseStage(code, wording);
   if (phrase === null) return null;
-  if (code === RETURNING) return phrase === 'returned' ? phrase : 'exception';
+  if (phrase === 'returned') return phrase;
+  if (code === RETURNING) return 'exception';
   // Delivered (`2060`) closes iMile's part here: the last mile's carrier still has the parcel to deliver.
   if (imileVendor(wording)) return phrase;
   return DECISIVE.get(code) ?? phrase ?? CODES.get(code);

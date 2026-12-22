@@ -2,6 +2,63 @@
   "carrier": "sunyou",
   "records": [
     {
+      "number": "SYRM162810286",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ship24.com/couriers/sunyou-tracking",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "sunyou",
+        "confidence": "high"
+      },
+      "note": "Ship24's SunYou page prints it as an example; SunYou's own tracking shows it delivered in South Korea as a China Post item."
+    },
+    {
+      "number": "SYPL004846218",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ship24.com/couriers/sunyou-tracking",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "sunyou",
+        "confidence": "high"
+      },
+      "note": "Ship24's SunYou page prints it as an example; SunYou's own tracking shows it delivered in Poland by InPost."
+    },
+    {
+      "number": "SYUS016825135",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ship24.com/couriers/sunyou-tracking",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "sunyou",
+        "confidence": "high"
+      },
+      "note": "Ship24's SunYou page prints it as an example; SunYou's own tracking shows it delivered in the United States under a USPS number."
+    },
+    {
       "number": "SY99999999980",
       "role": "shipment",
       "evidence": "synthetic",

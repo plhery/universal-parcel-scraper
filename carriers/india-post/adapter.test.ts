@@ -262,6 +262,22 @@ describe('India Post response normalization', () => {
     expect(classifyIndiaPostEvent('ItemDelivered', 'Item Delivered (Returned to Sender)')).toEqual({ status: 'exception', stage: 'returned' });
   });
 
+  it('ends an unclaimed item with its sender after rounds that found the door locked', () => {
+    const row = (tracked_at: string, event_type: string, event: string, remarks = '') =>
+      ({ tracked_at, event_type, event, office: 'Maker SO', pincode: '', remarks });
+    const result = parseIndiaPostTrackingHtml(trackingHistoryHtml(SAMPLE_NUMBER, [
+      row('2026-09-02T05:20:00.000000Z', 'OutForDelivery', 'Taken out for delivery'),
+      row('2026-09-02T08:30:00.000000Z', 'ItemOnHold', 'Item Kept on Hold', 'Door Locked'),
+      row('2026-09-04T08:00:00.000000Z', 'ItemReturned', 'Item Returned to Sender', 'Unclaimed'),
+      row('2026-09-05T05:00:00.000000Z', 'OutForDelivery', 'Taken out for delivery'),
+      row('2026-09-05T09:00:00.000000Z', 'ItemDeliveredToSender', 'Item Delivered(Sender)', 'Delivered'),
+    ]), SAMPLE_NUMBER);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(result).not.toHaveProperty('signed_by');
+    expect(result.events?.map((event) => event.stage)).toEqual(['returned', 'exception', 'exception', 'failed_attempt', 'out_for_delivery']);
+    expect(classifyIndiaPostEvent('ItemDelivered', 'Item Delivered(Addressee)')).toEqual({ status: 'delivered', stage: 'delivered' });
+  });
+
   it('keeps an office point only from a verified entry for the same office', () => {
     const events = parseIndiaPostTrackingHtml(trackingHistoryHtml(), SAMPLE_NUMBER).events ?? [];
     const byOffice = Object.fromEntries(events.map((event) => [event.location, event.point]));

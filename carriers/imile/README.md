@@ -107,15 +107,16 @@ makes, with the China leg Cainiao's global tracker holds under the same number.
   opening a scan is its centre, which the location shows, or else heads the sentence ("BOG:
   Clearance start."); the other names, and the reasons and dates in <>, keep their words. The
   `trackStage` code stages it: Delivered (`2060`) and Returned to Client (`2065`) decide whatever
-  the sentence says, but for a hand-over to another carrier for the last mile ("Loading completed.LM vendor:安骏快递"):
-  iMile files it under `2060` as its own part ends, and the parcel goes on, in transit. The carrier it names is the
+  the sentence says, but for two sentences iMile files under `2060` in Brazil. "Package was returned to the sender" ends
+  a return, whose round to the sender belongs to the way back. A hand-over to another carrier for the last mile
+  ("Loading completed.LM vendor:安骏快递") ends iMile's own part, and the parcel goes on, in transit. The carrier it names is the
   `delivery_carrier`, followed under the number asked when that is one of its own, as a Brazilian `KW` reference is at
   Anjun Express. Return Handling Process (`1008`) is the way back, centres and drivers'
   reasons included, so it reads as a problem until a sentence says the sender has the parcel. The
   code after a third failed attempt (`2084`) gives that attempt, then the return starting with its
   reason in brackets, which reads as a problem too. Receipts and departures after either start,
   under their ordinary codes, are the way back as well: they read as the problem and carry the
-  return leg, until a delivery run takes the parcel out again. In Transit (`1002`) and Delivery
+  return leg, until a delivery run takes the parcel out to the recipient again. In Transit (`1002`) and Delivery
   (`1003`) cover flights, clearance, centres, delivery runs and drivers' reasons, which the
   sentence tells apart. A receipt at a centre (`2004`) is the acceptance when only the order
   record comes before it and Cainiao's leg shows no earlier movement; after a flight it is the

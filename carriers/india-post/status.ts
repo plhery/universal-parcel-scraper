@@ -48,7 +48,10 @@ export function classifyIndiaPostEvent(...values: unknown[]): ClassifiedStatus {
   if (includesAny(key, ['returnedtosender'])) {
     return includesAny(key, ['itemdelivered']) ? { status: 'exception', stage: 'returned' } : { status: 'exception', stage: 'exception' };
   }
+  // `ItemDeliveredToSender` "Item Delivered(Sender)" is that same end, where `ItemDelivered` says "(Addressee)".
   if (includesAny(key, [
+    'itemdeliveredtosender',
+    'itemdeliveredsender',
     'returntosender',
     'returnedtocustomer',
     'returnedtobookingoffice',
@@ -65,6 +68,8 @@ export function classifyIndiaPostEvent(...values: unknown[]): ClassifiedStatus {
     'deliveryfailed',
     'notdelivered',
     'undelivered',
+    // `ItemOnHold` "Item Kept on Hold (Door Locked)", the end of a round that found nobody.
+    'doorlocked',
   ])) return { status: 'exception', stage: 'failed_attempt' };
   // track91 words the destination post's delivery "Delivered" alone, as both code and wording.
   if (includesAny(key, [

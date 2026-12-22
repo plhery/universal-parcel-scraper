@@ -2,6 +2,44 @@
   "carrier": "india-post",
   "records": [
     {
+      "number": "CP162610693IN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ship24.com/couriers/india-post-tracking/india-post-tracking-number",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "india-post",
+        "confidence": "high"
+      },
+      "note": "Ship24's India Post page prints it as an example; India Post's tracking follows it to its destination office."
+    },
+    {
+      "number": "EM015187942IN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ship24.com/couriers/india-post-tracking/india-post-tracking-number",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "india-post",
+        "confidence": "high"
+      },
+      "note": "Ship24's India Post page prints it as an example; India Post's tracking shows it unclaimed and delivered back to its sender."
+    },
+    {
       "number": "ED415656540IN",
       "role": "shipment",
       "evidence": "open_source_example",

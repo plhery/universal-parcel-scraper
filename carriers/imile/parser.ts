@@ -182,16 +182,25 @@ const DELIVERY_RUN: ReadonlySet<string> = new Set(['out_for_delivery', 'failed_a
  * Puts the scans from a return's start on the way back to the sender, a history newest first.
  * iMile may move the parcel back under its ordinary codes, receipts and departures from its
  * centres: they read as the problem the return is, as Return Handling Process (`1008`) does,
- * until a delivery run takes it out to the recipient again.
+ * until a delivery run takes it out to the recipient again. The run that ends with the sender
+ * having it back is the return's own.
  */
 function markReturnLeg(events: CarrierEvent[], starts: ReadonlySet<CarrierEvent>): void {
+  const toSender = new Set<CarrierEvent>();
+  let sentBack = false;
+  for (const event of events) {
+    if (event.stage === 'returned') sentBack = true;
+    else if (starts.has(event)) sentBack = false;
+    else if (sentBack) toSender.add(event);
+  }
   let returning = false;
   for (const event of [...events].reverse()) {
+    const run = event.stage !== undefined && DELIVERY_RUN.has(event.stage);
     if (starts.has(event)) returning = true;
-    else if (event.stage && DELIVERY_RUN.has(event.stage)) returning = false;
+    else if (run && !toSender.has(event)) returning = false;
     if (!returning) continue;
     event.provider_leg = 'return';
-    if (event.stage === 'in_transit' || event.stage === 'accepted') event.stage = 'exception';
+    if (event.stage === 'in_transit' || event.stage === 'accepted' || (run && !starts.has(event) && event.stage !== 'delivered')) event.stage = 'exception';
   }
 }
 

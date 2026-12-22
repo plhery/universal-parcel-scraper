@@ -288,6 +288,15 @@ describe('iMile HTTP adapter', () => {
     expect(resumed.events!.slice(0, 4).map((event) => [event.stage, event.provider_leg])).toEqual([
       ['in_transit', undefined], ['out_for_delivery', undefined], ['exception', 'return'], ['exception', 'return']]);
     expect(resumed.current_stage).toBe('in_transit');
+    // The round that ends with the sender having the parcel back is the return's own, though iMile files its end under Delivered.
+    const ended = parseImile(changed('delivered', (shipment) => {
+      shipment.trackInfos.splice(0, 3, row('2026-05-24 09:46:25', 2060, 'Package was returned to the sender'),
+        row('2026-05-24 07:23:38', 1003, 'Our delivery associate is out for delivery.'), row('2026-05-24 06:32:00', 1003, 'Your order has arrived at Sample DS'), ...back);
+    }), DELIVERED);
+    expect(ended).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(ended).not.toHaveProperty('signed_by');
+    expect(ended.events!.slice(0, 5).map((event) => [event.stage, event.provider_leg])).toEqual([
+      ['returned', 'return'], ['exception', 'return'], ['exception', 'return'], ['exception', 'return'], ['exception', 'return']]);
   });
 
   it('reads a pickup point notice, its names in 【】 as the page writes them, as waiting there', () => {
