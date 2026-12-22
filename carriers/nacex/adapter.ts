@@ -2,10 +2,12 @@ import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContex
 import { BudgetExceededError, IndeterminateError, SchemaError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
-import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { normalizeNacexNumber, parseNacex, validateNacexBootstrap } from './parser.js';
+import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
+import { nacexPoint, nacexPointCode, normalizeNacexNumber, parseNacex, validateNacexBootstrap } from './parser.js';
 
 const ORIGIN = 'https://www.nacex.es';
+/** The point's record is optional: its request gets a short bound and never the parcel's whole budget. */
+const POINT_TIMEOUT_MS = 4_000;
 const DETAIL_KEYS = new Set(['agencia_origen', 'numero_albaran', 'estado', 'internacional', 'externo', 'usr', 'pas']);
 
 function sessionCookie(response: Response, previous?: string): string {
@@ -79,7 +81,22 @@ export class NacexTracker {
       cookie = sessionCookie(submitted.response, cookie);
       const detail = await read(url, { headers: { Cookie: cookie } });
       if (detail.response.status !== 200) throw new IndeterminateError('NACEX', 'NACEX shipment detail is unavailable');
-      return parseNacex(htmlText(detail.response, detail.bytes), number);
+      const page = htmlText(detail.response, detail.bytes);
+      const result = parseNacex(page, number);
+      const code = result.current_stage === 'ready_for_pickup' ? nacexPointCode(page) : '';
+      const timeoutMs = Math.min(POINT_TIMEOUT_MS, Math.floor((deadline - performance.now()) / 2));
+      if (!code || timeoutMs < 100) return result;
+      // The page's own lookup of the point its link opens. The parcel is found without it: only a cancellation ends the lookup.
+      try {
+        const { response, bytes } = await fetchBounded(`${ORIGIN}/irDatosNacexShop.do?IDENTIFICADOR=${code}&tipo=JSON`, { method: 'POST',
+          headers: { Cookie: cookie, 'User-Agent': userAgentOf(this.options.userAgent) }, signal }, {
+          provider: 'NACEX', timeoutMs, maxBytes: 100_000, redirect: 'manual', fetcher: this.options.fetcher });
+        const point = nacexPoint(parseJsonBytes(new TextEncoder().encode(htmlText(response, bytes)), 'NACEX'), code);
+        return point ? { ...result, pickup_point: point } : result;
+      } catch {
+        signal.throwIfAborted();
+        return result;
+      }
     } }]);
   }
 }

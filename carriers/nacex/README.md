@@ -11,6 +11,13 @@ fields, then follows one identity-checked redirect to the detailed scan table.
 The returned shipment label and agency/shipment details must match. The legacy
 external link shows a reduced view; it is used for public links, not retrieval.
 
+While a parcel waits at a NACEX point, the scan that left it there links the point
+by its code. One more request, the page's own
+`POST /irDatosNacexShop.do?IDENTIFICADOR={code}&tipo=JSON`, gives the point's name
+and address, the `pickup_point`. It gets four seconds at most, and the parcel is
+answered without it when it fails. The record's tax number, contact person,
+telephone and e-mail address are never read.
+
 ## Notes
 
 Public scans sit under calendar headings without a clock or zone. Each scan keeps

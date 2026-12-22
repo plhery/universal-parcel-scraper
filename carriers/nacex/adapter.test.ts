@@ -329,6 +329,35 @@ describe('NACEX direct tracking', () => {
     expect(fetcher).toHaveBeenCalledTimes(3);
   });
 
+  it("asks for the record of the point a parcel waits at, and answers without it when it fails", async () => {
+    const waiting = edit($ => {
+      $('#tabla_estado tr').eq(1).children('td').last().text('Disponible en punto NACEX');
+      $('.sg_hist_desc').slice(0, 2).parent().remove();
+      $('.sg_hist_desc').first().html("<font class='fuente_titulo_green'>Disponible en punto NACEX</font><a onClick='datoshop(9001)' id='shopshop'> 9901-02</a><br>9901 - TEST LOCALITY");
+    });
+    const record = { codigo: 9001, alias: '9901-02', nombre: 'LIBRERÍA EJEMPLO', direccion: 'CL EJEMPLO, 1', codigoPostal: '99001', poblacion: 'TEST TOWN',
+      nif: 'PRIVATE_SYNTHETIC_NIF', contacto: 'PRIVATE_SYNTHETIC_CONTACT', email: 'private@example.test' };
+    const track = async (point: () => Response, page = waiting) => {
+      const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(freshSession()).mockResolvedValueOnce(redirect()).mockResolvedValueOnce(response(page))
+        .mockImplementation(async () => point());
+      return { result: await adapter(environment(fetcher)).track({ number: NUMBER }), fetcher };
+    };
+    const { result, fetcher } = await track(() => response(JSON.stringify({ data: record })));
+    expect(result).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'LIBRERÍA EJEMPLO\nCL EJEMPLO, 1\n99001 TEST TOWN' });
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE_SYNTHETIC|private@/);
+    expect(String(fetcher.mock.calls[3]![0])).toBe('https://www.nacex.es/irDatosNacexShop.do?IDENTIFICADOR=9001&tipo=JSON');
+    expect(fetcher.mock.calls[3]![1]).toMatchObject({ method: 'POST' });
+    // An agency's own counter shows no company name.
+    expect((await track(() => response(JSON.stringify({ data: { ...record, alias: '9901-00' } })))).result.pickup_point).toMatch(/^FRANQUICIA NACEX\n/);
+    for (const failure of [() => response(''), () => new Response('', { status: 500 }), () => response(JSON.stringify({ data: { ...record, codigo: 9002 } }))]) {
+      const answered = (await track(failure)).result;
+      expect(answered).toMatchObject({ current_stage: 'ready_for_pickup' });
+      expect(answered).not.toHaveProperty('pickup_point');
+    }
+    // A delivered parcel, and a scan without the link, ask for nothing.
+    for (const page of [html, waiting.replace(/<a [^>]*datoshop[^>]*>/i, '<a href="#">')]) expect((await track(() => response(''), page)).fetcher).toHaveBeenCalledTimes(3);
+  });
+
   it('recognizes matching history without ranking calendar days and reports only proven negatives as absent', async () => {
     const positive = vi.fn().mockResolvedValueOnce(freshSession()).mockResolvedValueOnce(redirect()).mockResolvedValueOnce(response());
     const instance = adapter(environment(positive));

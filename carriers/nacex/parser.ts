@@ -3,6 +3,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } fro
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
+import { isRecord } from '../../core/types.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { nacexPlace } from './identity.js';
 import { classifyNacexStatus, isNacexMovement, isNacexNotice } from './status.js';
@@ -213,4 +214,30 @@ export function parseNacex(html: string, raw: string): CarrierResult {
     last_status_text: shown === events[0]!.provider_status ? events[0]!.description : mapped?.status === 'delivered' ? 'Delivered' : shown,
     last_update: null, ...(events[0]!.local_time ? { last_update_local: events[0]!.local_time } : {}),
     ...(estimate && estimate >= newestDay! ? { expected_delivery: estimate } : {}), ...(signer ? { signed_by: signer } : {}), events: events.slice(0, 100) };
+}
+
+/**
+ * The code of the NACEX point a parcel waits at, from the link beside the newest scan that leaves it at one. The page opens
+ * that point's record with it; the text of the link is only the point's number.
+ */
+export function nacexPointCode(html: string): string {
+  const $ = load(html);
+  for (const node of $('#table_historico td.sg_hist_desc').toArray()) {
+    if (classifyNacexStatus(clean($(node).children('b, font.fuente_titulo_green').text(), 160).replace(AGENCY_CODE, ''))?.stage !== 'ready_for_pickup') continue;
+    return /^\s*datoshop\(\s*'?(\d{1,8})'?\s*\)/.exec($(node).children('a[onclick]').first().attr('onclick') ?? '')?.[1] ?? '';
+  }
+  return '';
+}
+
+/**
+ * The point's name, street and postcode with its town, from the record of the code asked. An agency's own counter, whose
+ * number ends in 00, has the name of the company that runs it: the page shows "FRANQUICIA NACEX" instead.
+ */
+export function nacexPoint(record: unknown, code: string): string {
+  const point = isRecord(record) && isRecord(record.data) ? record.data : {};
+  if (String(point.codigo) !== code) return '';
+  const field = (key: string) => typeof point[key] === 'string' ? clean(point[key], 160) : '';
+  const name = /-00$/.test(field('alias')) ? 'FRANQUICIA NACEX' : field('nombre');
+  const street = field('direccion');
+  return name && street ? [name, street, [field('codigoPostal'), field('poblacion')].filter(Boolean).join(' ')].filter(Boolean).join('\n') : '';
 }
