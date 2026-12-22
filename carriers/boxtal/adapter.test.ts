@@ -247,6 +247,23 @@ describe('Boxtal HTTP adapter', () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it('reads the scans after a return’s start as the way back to the sender', () => {
+    const reply = edited((parcel) => {
+      const scan = (trackingDate: string, boxtalState: string, message: string) => ({ ...parcel.lines[0]!, trackingDate, boxtalState, message });
+      parcel.lines = [
+        scan('2026-03-23T12:08:14', 'F', 'Livraison effectuée'), scan('2026-03-22T17:16:51', 'G', 'Colis mis à disposition au point de retrait'),
+        scan('2026-03-22T16:56:06', 'E', "Echec de livraison suite à l'absence du destinataire."), scan('2026-03-22T08:53:15', 'C', 'Colis en cours de livraison par le livreur'),
+        scan('2026-03-21T15:46:55', 'R', 'Colis en retour expéditeur'), scan('2026-03-20T20:37:31', 'D', 'Colis bloqué : facture incorrecte')];
+    });
+    const result = parseBoxtal(reply, REFERENCE);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Livraison effectuée' });
+    expect(result.events!.map(({ stage, provider_leg }) => [stage, provider_leg])).toEqual([
+      ['returned', 'return'], ['exception', 'return'], ['failed_attempt', 'return'], ['exception', 'return'], ['exception', undefined], ['exception', undefined]]);
+    // The scans of several parcels are one list, which does not tell whose return it is.
+    const several = { ...reply, packageTrackings: [reply.packageTrackings[0]!, delivered().packageTrackings[0]!] };
+    expect(parseBoxtal(several, REFERENCE)).toMatchObject({ current_stage: 'delivered' });
+  });
+
   it('routes a reference filed under Boxtal to the adapter', async () => {
     const fetcher = replying(() => json(text('delivered.json')));
     const tracker = createTracker({ fetcher, providers: [], env: {} });
@@ -258,8 +275,8 @@ describe('Boxtal HTTP adapter', () => {
 
 describe('Boxtal status vocabulary', () => {
   it('records every state letter the map stages with the page’s label and stage', () => {
-    for (const entry of statuses.entries as { code: string; wording: string; stage: string }[]) {
-      expect(boxtalMappedStage(entry.code), entry.code).toBe(entry.stage);
+    for (const entry of statuses.entries as { code: string; wording: string; stage: string; confirmedBy: string }[]) {
+      if (entry.confirmedBy === 'bundle') expect(boxtalMappedStage(entry.code), entry.code).toBe(entry.stage);
       expect(statusMapAnswer({ carrier: 'boxtal', providerCode: entry.code, description: entry.wording }), entry.code)
         .toEqual({ kind: 'mapped', stage: entry.stage });
     }

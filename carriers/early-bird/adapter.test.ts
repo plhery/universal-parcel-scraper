@@ -96,7 +96,7 @@ describe('Early Bird tracking adapter', () => {
       last_status_text: 'We have scheduled a new attempt to deliver your package.', last_update: '2031-05-06T12:00:00Z' });
   });
 
-  it('reads a parcel sent back to the shop, with the town its terminal names', () => {
+  it('reads a parcel on its way back to the shop, with the town its terminal names', () => {
     const result = parseEarlyBird(edited('door', payload => {
       payload.events = [
         { text: 'Your package has arrived at the terminal in Early Bird Malmö and will now be returned.', occurredAt: '2031-03-15T21:11:10.693Z' },
@@ -104,10 +104,10 @@ describe('Early Bird tracking adapter', () => {
         { text: 'Your delivery is booked with Early Bird.', occurredAt: '2031-03-12T09:15:00Z' }];
       payload.status = payload.events[0]!;
     }), DOOR);
-    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception' });
     expect(rows(result)).toEqual([
-      ['2031-03-15T21:11:10.693Z', 'returned', 'carrier_map', 'Malmö'],
-      ['2031-03-15T21:11:10.506Z', 'returned', 'carrier_map', null],
+      ['2031-03-15T21:11:10.693Z', 'exception', 'carrier_map', 'Malmö'],
+      ['2031-03-15T21:11:10.506Z', 'exception', 'carrier_map', null],
       ['2031-03-12T09:15:00Z', 'registered', 'carrier_map', null],
     ]);
   });

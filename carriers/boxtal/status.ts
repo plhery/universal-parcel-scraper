@@ -32,14 +32,18 @@ export function boxtalMappedStage(state: string | null): Stage | undefined {
  */
 const SUBSTITUTE_RELAY = 'relais de substitution';
 
+/** Chronopost's scan that starts the way back ("Colis en retour expéditeur"), which Boxtal files under R, returned. */
+const ON_ITS_WAY_BACK = 'en retour expediteur';
+
 /**
  * A scan's stage: its state letter's, else the shared wording rules', else nothing. Letter C, in transit, also
  * covers the delivery round, which the carrier's text names ("Mise en tournée"): that text gives it. Boxtal files
  * the choice of a substitute relay under C and its forcing under D, exception; both read as in transit, as Mondial
- * Relay's own tracking reads them.
+ * Relay's own tracking reads them. A return that has only started, filed under R, is an exception.
  */
 export function boxtalStage(state: string | null, description: string): ClassifiedWording | null {
   if (state === 'D' && comparableText(description).includes(SUBSTITUTE_RELAY)) return { stage: 'in_transit', source: 'carrier_map' };
+  if (state === 'R' && comparableText(description).includes(ON_ITS_WAY_BACK)) return { stage: 'exception', source: 'carrier_map' };
   const mapped = boxtalMappedStage(state);
   const worded = classifyWording(description, 'in_transit');
   if (mapped === 'in_transit' && worded.source !== 'none' && worded.stage === 'out_for_delivery') return worded;
@@ -48,8 +52,8 @@ export function boxtalStage(state: string | null, description: string): Classifi
 }
 
 /**
- * What the map says about one scan: its letter's stage, the delivery round its text names under letter C and a
- * substitute relay under letter D included.
+ * What the map says about one scan: its letter's stage, the delivery round its text names under letter C, a
+ * substitute relay under letter D and a return's start under letter R included.
  */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (boxtalMappedStage(code) ? boxtalStage(code, wording)!.stage : undefined),

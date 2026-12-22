@@ -16,12 +16,12 @@ const STAGES: Readonly<Record<string, Stage>> = {
   '825': 'exception',
 };
 
-// The other parcel of code 850: one that could not be delivered, sent back to the merchant.
+// The other parcel of code 850: one that could not be delivered, on its way back to the merchant.
 const SENT_BACK = /\bon its way back to the merchant\b/i;
 
 /** The stage of a status code the tracking service is known to send, with the label beside it. */
 export function intelcomCodeStage(code: string, label = ''): Stage | undefined {
-  if (code === '850' && SENT_BACK.test(label)) return 'returned';
+  if (code === '850' && SENT_BACK.test(label)) return 'exception';
   return Object.hasOwn(STAGES, code) ? STAGES[code] : undefined;
 }
 

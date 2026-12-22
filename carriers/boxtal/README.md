@@ -28,6 +28,9 @@ deliver them under their own numbers. Its booking reference is tracked through i
   that stage, in the result and in the status map alike. Boxtal files Mondial Relay's choice of
   a substitute relay under C but its forcing under D, exception; the parcel goes on to that relay,
   as Mondial Relay's own tracking has it, so both read as in transit.
+- Letter R, returned, also marks the start of a return ("Colis en retour expéditeur"), which reads as an
+  exception. In a booking of one parcel, the scans after a return's are the way back: a delivery there is
+  the parcel returned to its sender.
 - Scan clocks stay `local_time`, on French time for the French carriers Boxtal books.
 - For a booking of one parcel, the carrier its tracking link points to becomes the delivery
   carrier, with the number beside the link when the link names it. The link carries the shipper's

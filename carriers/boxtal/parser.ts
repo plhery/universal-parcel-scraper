@@ -4,6 +4,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { boxtalStage } from './status.js';
@@ -129,6 +130,13 @@ export function parseBoxtal(payload: unknown, raw: string): CarrierResult {
       seen.add(key);
       return true;
     });
+  // After a return's scan, the rounds, the wait at a relay point and the delivery are the way back to the sender. The
+  // scans of several parcels are one list, so only a booking of one parcel tells which scans follow.
+  const turned = parcels.length === 1 ? events.map((event) => event.provider_code).lastIndexOf('R') : -1;
+  for (const event of events.slice(0, Math.max(turned, 0))) {
+    if (event.stage) event.stage = returnLegStage(event.stage as Stage);
+    event.provider_leg = 'return';
+  }
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;

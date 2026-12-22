@@ -20,7 +20,7 @@
     {"wording": "Sendung an Angestellten/Kollegen des Empfängers übergeben", "stage": "delivered", "language": "de", "confirmedBy": "portal", "note": "Handed to an employee or colleague of the recipient."},
     {"wording": "Sendung in Postempfangsbox zugestellt", "stage": "ready_for_pickup", "language": "de", "confirmedBy": "live", "note": "Left in a parcel locker for the recipient to collect: Austrian Post's tracker records the same scan as ready for collection, and a later scan records the recipient taking it out."},
     {"wording": "Sendung aus Postempfangsbox entnommen", "stage": "delivered", "language": "de", "confirmedBy": "portal", "note": "The recipient took the parcel out of the parcel locker."},
-    {"wording": "Sendung im Rückversand", "stage": "returned", "language": "de", "confirmedBy": "portal", "note": "On its way back to the sender; a handover after it is to the sender."},
+    {"wording": "Sendung im Rückversand", "stage": "exception", "language": "de", "confirmedBy": "portal", "note": "On its way back to the sender; a handover after it is to the sender."},
     {"wording": "Rücksendung - Sendung beschädigt", "stage": "exception", "language": "de", "confirmedBy": "portal", "note": "Sent back because the parcel was damaged; a handover after it is to the sender."},
     {"wording": "Abgabe / Abholung", "stage": "accepted", "language": "de", "confirmedBy": "portal", "note": "A step of the tracker's progress bar, not a scan."},
     {"wording": "Transport zum Logistikzentrum", "stage": "in_transit", "language": "de", "confirmedBy": "portal", "note": "A step of the tracker's progress bar, not a scan."},

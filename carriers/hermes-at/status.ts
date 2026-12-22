@@ -37,7 +37,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Sendung zugestellt', 'delivered'],
   ['Sendung an Empfänger übergeben', 'delivered'],
   ['Sendung an Angestellten/Kollegen des Empfängers übergeben', 'delivered'],
-  ['Sendung im Rückversand', 'returned'],
+  ['Sendung im Rückversand', 'exception'],
   ['Rücksendung - Sendung beschädigt', 'exception'],
   ['Rücksendung - Zustellversuch erfolglos', 'exception'],
   // Nobody collected it in time: it goes back.

@@ -9,6 +9,7 @@
     {"code": "F", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The page's label for state F, Boxtal's \"Livré\"."},
     {"code": "G", "wording": "At relay point", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle", "note": "The page's label for state G; the parcel waits at the recipient's relay point."},
     {"code": "H", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle", "note": "The page's label for state H, the second of its two delivered states."},
-    {"code": "R", "wording": "Returned", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "The page's label for state R."}
+    {"code": "R", "wording": "Returned", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "The page's label for state R."},
+    {"code": "R", "wording": "Colis en retour expéditeur", "stage": "exception", "language": "fr", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Chronopost's scan that starts the way back, days before the parcel reaches its sender."}
   ]
 }

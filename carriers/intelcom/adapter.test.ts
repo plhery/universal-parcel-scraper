@@ -30,7 +30,7 @@ describe('Canadian Intelcom / Dragonfly response', () => {
     expect(parseIntelcom(payload, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
     // A parcel given up, then sent back: code 850 with the label of a delivery that failed, not of a collected return.
     for (const [code, label, stage] of [[825, "Your package couldn't be delivered", 'exception'],
-      [850, 'Your package is on its way back to the merchant', 'returned']] as const) {
+      [850, 'Your package is on its way back to the merchant', 'exception']] as const) {
       Object.assign(payload.data.result.last_status, { status: code, statusCode: code });
       payload.data.result.last_status.labels.shortLabel.en = label;
       expect(parseIntelcom(payload, NUMBER)).toMatchObject({ status: 'exception', current_stage: stage });

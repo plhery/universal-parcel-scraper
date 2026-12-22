@@ -15,9 +15,9 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^leveransen till dig är bokad av e-handlaren\./, 'registered'],
   [/^early bird has received your package\.$/, 'accepted'],
   [/^early bird har tagit emot ditt paket\.$/, 'accepted'],
-  // Not delivered and on its way back to the shop, whose terminal scans say so too.
-  [/^unfortunately, we were unable to deliver the package as planned, and it is now being returned to the e-commerce store\.?$/, 'returned'],
-  [/^your package has arrived at the terminal in .{1,80} and will now be returned\.$/, 'returned'],
+  // Not delivered and on its way back to the shop, as the terminal's scan says too: not back yet.
+  [/^unfortunately, we were unable to deliver the package as planned, and it is now being returned to the e-commerce store\.?$/, 'exception'],
+  [/^your package has arrived at the terminal in .{1,80} and will now be returned\.$/, 'exception'],
   // Early Bird's own terminals and the local delivery terminals and routes.
   [/^your package has arrived at the terminal in .{1,80}\.$/, 'in_transit'],
   [/^ditt paket har kommit till terminalen i .{1,80}\.$/, 'in_transit'],
