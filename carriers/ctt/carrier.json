@@ -29,7 +29,10 @@
     "provider_code",
     "receiver_name",
     "receiver_address",
-    "signed_by"
+    "signed_by",
+    "destination_country",
+    "pickup_point",
+    "pickup_deadline"
   ],
   "portal": {
     "url": "https://www.ctt.pt/feapl_2/app/open/objectSearch/objectSearch.jspx?objects={trackingNumber}",

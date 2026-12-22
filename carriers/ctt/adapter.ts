@@ -2,9 +2,10 @@
 import { lookupBudget, type AdapterFactory, type LookupBudget, type TrackingContext } from '../../core/adapter/index.js';
 import { IndeterminateError, InvalidInputError, MaintenanceError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { collectByDay } from '../../core/result/pickup.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { isValidS10TrackingNumber } from '../../core/detection/index.js';
-import { countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
+import { countryCode, countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import {
   clean,
   decodeText,
@@ -12,7 +13,7 @@ import {
   fetchBounded,
   parseJsonBytes,
 } from '../../core/transport/index.js';
-import { isRecord } from '../../core/types.js';
+import { isRecord, type JsonObject } from '../../core/types.js';
 import { agencyIntake, cttSiteZone, agencyZone, officeCountry, portugalZone } from './clock.js';
 import { withoutSiteNumber } from './place.js';
 import { classifyCttStatus } from './status.js';
@@ -158,6 +159,30 @@ function addressOf(value: unknown): string {
   return /^\d{4}-\d{3}\s/.test(town) && address.slice(0, comma).trim() ? `${address.slice(0, comma).trim()}\n${town}` : address;
 }
 
+/** Why a scan went as it did, "O destinatário não atendeu.", which the tracker shows instead of the place. */
+function reasonOf(rawEvent: JsonObject): string {
+  return [rawEvent.Reason, rawEvent.Situation].map((part) => clean(part, 200)).filter(Boolean).join(' ');
+}
+
+/** The state "Cancelado", which the map reads by its wording alone. */
+const CANCELLED = 3;
+
+/** The scans of state 14 whose place is the shop or the locker the parcel waits at. */
+const AT_POINT = /disponível para levantamento|cacifo/i;
+
+const HEADED_TO_POINT: ClassifiedStatus = { status: 'in_transit', stage: 'in_transit' };
+
+/**
+ * Whether a scan of state 14 is at one of CTT's operations centres: "Chegou ao ponto de entrega." there, after a missed
+ * delivery, is the parcel leaving for the shop, which receives it up to a day later.
+ */
+function headedToPoint(stateId: number, description: string, location: string): boolean {
+  return stateId === 14 && /^chegou ao ponto de entrega\b/i.test(description) && /\bcentro operacional\b|\(CO\)|\bC\.O\.(?!\S)/i.test(location);
+}
+
+/** The last day CTT keeps a parcel at its point, or nothing for the platform's empty date, 1900-01-01. */
+const withdrawalDay = (value: unknown) => /^20\d{2}-/.test(clean(value, 32)) ? value : undefined;
+
 export function parseCttTrackingResponse(payload: unknown, trackingNumber: string): CarrierResult {
   const requested = normalizeCttTrackingNumber(trackingNumber);
   if (!isRecord(payload)) throw new SchemaError('CTT', 'CTT returned an invalid tracking response');
@@ -173,12 +198,15 @@ export function parseCttTrackingResponse(payload: unknown, trackingNumber: strin
   if (eventsList === null) throw new SchemaError('CTT', 'CTT returned invalid tracking history');
   // The parcel's countries are read: the recipient's, to tell a parcel bound
   // abroad, and the origin's on mail from abroad, the sender's country or else
-  // the one whose post issued the number. The recipient's name and address are
-  // read as the record gives them; the sender's identity and contacts are not.
-  const name = clean(record.Recipient, 120), address = addressOf(record.RecipientAddress);
-  const addressee = { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
-  const recipient = clean(record.RecipientCountryCode, 8).toUpperCase();
-  const abroad = /^[A-Z]{2}$/.test(recipient) && recipient !== 'PT' ? recipient : null;
+  // the one whose post issued the number. The recipient's name and address, or
+  // the town alone, are read as the record gives them; the sender's identity
+  // and contacts are not.
+  const name = clean(record.Recipient, 120), address = addressOf(record.RecipientAddress) || clean(record.RecipientPostalCodeAndTown, 120);
+  const recipient = countryCode(record.RecipientCountryCode);
+  const destination = recipient && recipient !== 'ZZ' ? recipient : null;
+  const abroad = destination !== 'PT' ? destination : null;
+  const addressee = { ...(destination ? { destination_country: destination } : {}), ...(name ? { receiver_name: name } : {}),
+    ...(address ? { receiver_address: address } : {}) };
   const sender = clean(record.SenderCountryCode, 8).toUpperCase();
   const origin = requested.endsWith('PT') ? null : /^[A-Z]{2}$/.test(sender) && sender !== 'PT' ? sender : requested.slice(-2);
   const rows = eventsList.filter(isRecord).slice(0, 500);
@@ -186,7 +214,7 @@ export function parseCttTrackingResponse(payload: unknown, trackingNumber: strin
   // towns, and the acceptance CTT records with no place as the parcel reaches
   // one, are on Spain's clock (clock.ts).
   const agencyScans = rows.map(row => ({ at: wallMillis(row.DateTime), zone: agencyZone(clean(row.Local, 160), [abroad, origin]) }));
-  const parsed: Array<{ event: CarrierEvent; classified: ClassifiedStatus | undefined; timestamp: number; index: number; back: boolean }> = [];
+  const parsed: Array<{ event: CarrierEvent; classified: ClassifiedStatus | undefined; timestamp: number; index: number; back: boolean; row: JsonObject }> = [];
   const seen = new Set<string>();
   rows.forEach((rawEvent, index) => {
     const stateId = typeof rawEvent.StateId === 'number' ? rawEvent.StateId : Number.NaN;
@@ -201,7 +229,8 @@ export function parseCttTrackingResponse(payload: unknown, trackingNumber: strin
     const identity = `${clock.time ?? clock.local_time}\u0000${description}\u0000${Number.isSafeInteger(stateId) ? stateId : ''}`;
     if (seen.has(identity)) return;
     seen.add(identity);
-    const classified = classifyCttStatus(stateId, description);
+    const classified = headedToPoint(stateId, description, location) ? HEADED_TO_POINT : classifyCttStatus(stateId, description);
+    const reason = classified && stateId !== CANCELLED ? reasonOf(rawEvent) : '';
     parsed.push({
       // Local mixes depot codes and point names (operational locations, kept
       // coarse), a site's number and kind before its name left out. A bare
@@ -212,13 +241,14 @@ export function parseCttTrackingResponse(payload: unknown, trackingNumber: strin
       event: {
         ...(clock.time ? { time: clock.time } : { local_time: clock.local_time }),
         location: /^\d+$/.test(location) ? '' : withoutSiteNumber(location),
-        description,
+        description: [description, reason].filter(Boolean).join(' '),
         ...(classified ? { stage: classified.stage } : {}),
         ...(Number.isSafeInteger(stateId) ? { provider_code: String(stateId) } : {}),
       },
       classified: classified ?? undefined,
       timestamp: clock.timestamp,
       index,
+      row: rawEvent,
       // Mail from abroad arriving at an office of exchange of the country it
       // came from is a return back at its origin.
       back: Boolean(origin && !abroad && DESTINATION_EVENT.test(code) && officeCountry(location) === origin),
@@ -246,8 +276,11 @@ export function parseCttTrackingResponse(payload: unknown, trackingNumber: strin
       events,
     };
   }
-  // Who received a delivered parcel.
-  const receptor = latest.classified!.status === 'delivered' ? clean(record.ReceptorName, 120) : '';
+  // Who received a delivered parcel, on its delivery scan.
+  const receptor = latest.classified!.status === 'delivered' ? clean(latest.row.ReceptorName, 120) : '';
+  // Where a parcel waits and until when, on the scan that says so: the tracker reads "Local até 5 Janeiro".
+  const stage = latest.classified!.stage;
+  const point = stage === 'ready_for_pickup' && AT_POINT.test(clean(latest.row.Event, 500)) ? latest.event.location : '';
   return {
     status: latest.classified!.status,
     current_stage: latest.classified!.stage,
@@ -257,6 +290,8 @@ export function parseCttTrackingResponse(payload: unknown, trackingNumber: strin
     expected_delivery: null,
     ...addressee,
     ...(receptor ? { signed_by: receptor } : {}),
+    ...(point ? { pickup_point: point } : {}),
+    ...collectByDay(stage, withdrawalDay(latest.row.WithdrawalDate)),
     events,
   };
 }

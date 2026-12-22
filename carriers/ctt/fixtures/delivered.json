@@ -7,7 +7,8 @@
   "SenderEmail": "sender@example.invalid",
   "Recipient": "Secret Recipient",
   "RecipientAddress": "1 Example Street, 1000-001 Lisboa",
-  "ReceptorName": "Secret Receptor",
+  "RecipientPostalCodeAndTown": "LISBOA",
+  "RecipientCountryCode": "PT",
   "Events": {
     "List": [
       {
@@ -24,7 +25,9 @@
         "StateId": 12,
         "Event": "Delivered parcel",
         "EventCode": "EMI",
-        "Local": "Test Depot"
+        "Local": "Test Depot",
+        "ReceptorName": "Secret Receptor",
+        "WithdrawalDate": "1900-01-01"
       }
     ]
   }

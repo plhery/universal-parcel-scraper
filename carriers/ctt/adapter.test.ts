@@ -8,7 +8,7 @@ import {
   CttTracker,
   CttMaintenanceError,
 } from './adapter.js';
-import { classifyCttStatus } from './status.js';
+import { classifyCttStatus, statusMap } from './status.js';
 
 // All identifiers and timestamps below are synthetic. Portuguese status labels
 // reuse the vendor's fixed texts observed live on a delivered parcel, so
@@ -383,12 +383,49 @@ describe('CTT response parsing', () => {
       Events: { List: [{ DateTime: '2026-01-01T08:00:00+00:00', State: 'Aceite', StateId: 2, Event: 'Shipment accepted', EventCode: 'EMA', Local: 'Test Depot' }] } }) } },
     TRACKING_NUMBER);
     expect(moving.current_stage).toBe('accepted');
-    for (const field of ['receiver_name', 'receiver_address', 'signed_by']) expect(moving).not.toHaveProperty(field);
+    for (const field of ['receiver_name', 'signed_by']) expect(moving).not.toHaveProperty(field);
+    // The town stands in for an address the record leaves empty.
+    expect(moving.receiver_address).toBe('LISBOA');
+  });
+
+  it("names the destination, where the parcel waits and until when, and why a delivery failed", () => {
+    const scan = (DateTime: string, StateId: number, Event: string, Local: string, extra: Record<string, unknown> = {}) => ({
+      DateTime, State: 'x', StateId, Event, EventCode: 'EMA', Local, Reason: '', Situation: '', WithdrawalDate: '1900-01-01', ...extra });
+    const failed = scan('2026-12-09T12:49:19Z', 13, 'A entrega do envio não foi conseguida.', '9999999 - (CO) C.O. EXAMPLE', { Reason: 'O destinatário não atendeu.' });
+    const leaving = scan('2026-12-09T17:55:52Z', 14, 'Chegou ao ponto de entrega.', '9999999 - (CO) C.O. EXAMPLE');
+    const waiting = scan('2026-12-10T14:01:03Z', 14, 'O envio está disponível para levantamento no Ponto de Entrega.', 'Loja CTT Example (Setúbal)',
+      { WithdrawalDate: '2026-12-18' });
+    const parse = (List: unknown[], extra: Record<string, unknown> = {}) => parseCttTrackingResponse(
+      { data: { ObjectEventsFromQuery: record({ Events: { List }, ...extra }) } }, TRACKING_NUMBER);
+    const held = parse([failed, leaving, waiting]);
+    expect(held).toMatchObject({ destination_country: 'PT', current_stage: 'ready_for_pickup',
+      pickup_point: 'Loja CTT Example (Setúbal)', pickup_deadline: '2026-12-18' });
+    // The centre sending it to the shop is not the shop.
+    const underway = parse([failed, leaving]);
+    expect(underway).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(underway.events?.[1]).toMatchObject({ stage: 'failed_attempt',
+      description: 'A entrega do envio não foi conseguida. O destinatário não atendeu.' });
+    for (const field of ['pickup_point', 'pickup_deadline']) expect(underway).not.toHaveProperty(field);
+    // Said to be ready there, the parcel waits, whatever names the place.
+    expect(parse([failed, { ...waiting, Local: '9999999 - (CO) C.O. EXAMPLE' }]).current_stage).toBe('ready_for_pickup');
+    // The platform's empty date is no deadline, and a collected parcel has neither.
+    expect(parse([{ ...waiting, WithdrawalDate: '1900-01-01' }])).not.toHaveProperty('pickup_deadline');
+    const collected = parse([waiting, scan('2026-12-11T09:31:52Z', 12, 'O envio foi entregue. O processo de envio terminou.', 'Loja CTT Example (Setúbal)')]);
+    for (const field of ['pickup_point', 'pickup_deadline']) expect(collected).not.toHaveProperty(field);
+    // A post abroad's collection point is known by its office code alone, and a country code can be missing.
+    const abroad = parse([scan('2026-11-03T10:59:00Z', 14, 'Chegou ao ponto de entrega.', 'MXMEX3', { EventCode: 'EDH' })], { RecipientCountryCode: 'MX' });
+    expect(abroad).toMatchObject({ destination_country: 'MX', current_stage: 'ready_for_pickup' });
+    expect(abroad).not.toHaveProperty('pickup_point');
+    expect(parse([failed], { RecipientCountryCode: '' })).not.toHaveProperty('destination_country');
+    // Collected by CTT, the parcel is no longer only announced.
+    expect(parse([scan('2026-12-09T17:37:22Z', 1, 'O envio foi recolhido.', 'C.O. EXAMPLE')]).current_stage).toBe('accepted');
+    expect(statusMap.stage('1', 'o envio foi recolhido. exemplo de motivo')).toBe('accepted');
   });
 
   it('produces every capability carrier.json declares', () => {
     const result = parseCttTrackingResponse({ data: { ObjectEventsFromQuery: record() } }, TRACKING_NUMBER);
-    expect(CAPABILITIES).toEqual(['history', 'location', 'provider_code', 'receiver_name', 'receiver_address', 'signed_by']);
+    expect(CAPABILITIES).toEqual(['history', 'location', 'provider_code', 'receiver_name', 'receiver_address', 'signed_by',
+      'destination_country', 'pickup_point', 'pickup_deadline']);
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.receiver_name && result.receiver_address && result.signed_by).toBeTruthy();
     expect(result.events?.some((event) => event.location)).toBe(true);

@@ -34,12 +34,16 @@ const EVENT_STATUS: Record<number, ClassifiedStatus> = {
 // State 3 ("Cancelado") on an item for abroad whose export was refused: the return follows days later under state 6.
 const EXPORT_REFUSED = normalizeStatusWording('A exportação do envio não foi autorizada.');
 
+// State 1 ("Aguarda entrada nos CTT") once CTT has picked the parcel up.
+const COLLECTED = normalizeStatusWording('O envio foi recolhido.');
+
 /**
  * The stage and status for a CTT `StateId`, or undefined when the id is not mapped. State 3 is read by its
- * wording: only the refused export is mapped.
+ * wording, only the refused export being mapped, and so is a parcel collected under state 1.
  */
 export function classifyCttStatus(stateId: unknown, wording = ''): ClassifiedStatus | undefined {
   if (stateId === 3 && normalizeStatusWording(wording) === EXPORT_REFUSED) return { status: 'exception', stage: 'exception' };
+  if (stateId === 1 && normalizeStatusWording(wording).startsWith(COLLECTED)) return { status: 'in_transit', stage: 'accepted' };
   return typeof stateId === 'number' && Number.isSafeInteger(stateId) ? EVENT_STATUS[stateId] : undefined;
 }
 

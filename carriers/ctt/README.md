@@ -91,10 +91,19 @@ carrier.
   (`009999 - (PL) `, `9999999 - (CO) `) go, in providers' copies too; an office of exchange
   keeps its code. A bare number, such as the Spanish post office code on the acceptance CTT
   relays from Correos, is no place and is dropped.
-- The recipient's name (`Recipient`) and address (`RecipientAddress`) are read, and on a
-  delivered parcel who received it (`ReceptorName`). A Portuguese postcode and town after the
+- The recipient's name (`Recipient`) and address (`RecipientAddress`, else the town of
+  `RecipientPostalCodeAndTown`) are read, and on a delivered parcel who received it
+  (`ReceptorName`, on the delivery's scan). A Portuguese postcode and town after the
   address's last comma go on a line of their own. The sender's name and contacts are not read.
-  The recipient's country is read for the clocks above.
+  The recipient's country (`RecipientCountryCode`) is the destination, and sets the clocks above.
+- A parcel waits at the place of the scan that makes it available ("disponível para
+  levantamento", or its arrival in a locker), until that scan's `WithdrawalDate`, as the
+  tracker shows it ("Local até 5 Janeiro"); `1900-01-01` is an empty date. "Chegou ao ponto de
+  entrega." at one of CTT's own centres is the parcel leaving for the shop, which receives it up
+  to a day later: it is in transit.
+- A scan's `Reason` and `Situation`, why a delivery failed, follow its wording as on the
+  tracker's page. State 3, read by its wording, goes without. "O envio foi recolhido." under
+  state 1 is CTT taking the parcel, `accepted`.
 - At most 20 events are returned, newest first.
 - The user-facing link is the legacy `objectSearch.jspx?objects=` page: CTT links it from
   its own site and it survives `appserver` host changes.
@@ -108,7 +117,7 @@ carrier.
 
 ## Limitations
 
-- No delivery estimate.
+- No delivery estimate: the reply's fields for one, a time slot and a last day, come empty.
 - Detection offers CTT only its own `PT` numbers. Mail from abroad reaches CTT when a caller
   names it, a provider names CTT, or a result gives Portugal as the destination of an S10
   item.
