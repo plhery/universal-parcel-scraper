@@ -25,6 +25,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const WEIGHT = /^(\d{1,6}(?:\.\d{1,3})?) KG$/;
 // The delivery scan goes on with who signed for the parcel.
 const SIGNER = /\s*,?\s*\bSigned by\b[\s\S]*$/i;
+const BRANCH = /\bfor collection and sms sent at\s+(.+?)(?:\s+https?:\/\/\S+)?$/i;
 const SIGNED_BY = /\bSigned by\b\s*:?\s*([^,;]+)/i;
 export const SMSA_MAX_SCANS = 300;
 
@@ -64,6 +65,15 @@ export function smsaSignedBy(events: readonly CarrierEvent[], stage: Stage | und
   if (stage !== 'delivered') return '';
   const delivery = events.find((event) => event.stage === 'delivered');
   return delivery ? smsaSigner(delivery.description ?? '') : '';
+}
+
+/**
+ * The branch that waits for the recipient, or that handed the parcel over, from the scan that says a text message was
+ * sent to them: "Awaiting Consignee for Collection and SMS sent at {district}, {street} {map link}".
+ */
+export function smsaBranch(events: readonly CarrierEvent[]): string {
+  const moved = events.find((event) => event.stage && event.stage !== 'delivered');
+  return moved?.stage === 'ready_for_pickup' ? clean(BRANCH.exec(moved.description ?? '')?.[1] ?? '', 240) : '';
 }
 
 /** The date in a `05-Oct-2026` heading, as `2026-10-05`, or null. */
@@ -181,6 +191,7 @@ export function parseSmsa(html: string, raw: string): CarrierResult {
   const kilograms = weight(labelled($, details, 'Shipment Weight'));
   const country = destination(labelled($, details, 'To'));
   const signer = smsaSignedBy(events, stage);
+  const branch = smsaBranch(events);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source } : {}),
@@ -191,6 +202,7 @@ export function parseSmsa(html: string, raw: string): CarrierResult {
     ...(kilograms ? { weight_kg: kilograms } : {}),
     ...(country ? { destination_country: country } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...(branch ? { pickup_point: branch } : {}),
     events,
   };
 }

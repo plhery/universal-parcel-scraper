@@ -5,7 +5,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { xmlDocument, type XmlNode } from '../../core/transport/xml.js';
-import { normalizeSmsaNumber, PROVIDER, SMSA_BLOCKED, SMSA_MAX_SCANS, smsaEstimate, smsaScanStageOf, smsaSignedBy, smsaWording } from './parser.js';
+import { normalizeSmsaNumber, PROVIDER, SMSA_BLOCKED, SMSA_MAX_SCANS, smsaBranch, smsaEstimate, smsaScanStageOf, smsaSignedBy, smsaWording } from './parser.js';
 
 /** The tracking service of SMSA's Android app, which answers plain HTTP only. */
 export const SMSA_APP_ENDPOINT = 'http://strack.cloudapp.net/trackSMSA.svc';
@@ -133,6 +133,7 @@ export function parseSmsaApp(xml: string, raw: string): CarrierResult {
   const country = countryCode(text(details, 'ShipmentDestCountry', TRACK, 20));
   const recipient = text(details, 'RecepientName', TRACK, 100);
   const signer = smsaSignedBy(events, stage);
+  const branch = smsaBranch(events);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source } : {}),
@@ -145,6 +146,7 @@ export function parseSmsaApp(xml: string, raw: string): CarrierResult {
     ...(country ? { destination_country: country } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...(branch ? { pickup_point: branch } : {}),
     events,
   };
 }

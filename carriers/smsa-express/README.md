@@ -39,6 +39,8 @@ its tracking page as a fallback.
   shipper, reference and delivery code are not kept, nor the scans' comments, which can hold a
   phone number, nor each scan's country code, which reads `SA` for scans abroad too. The delivery
   code is checked at the door, not at a pickup point.
+- The branch a parcel waits at is named only in the wording of that scan, by its district and street
+  after "SMS sent at". That is the pickup point, while it waits there or once it was collected there.
 - The estimate is `03-Oct-2026` on the page and `10/3/2026`, month first, in the service's reply.
   Both give the weight in kilograms. The parcel count and the origin are not kept.
 - An estimate for a day before the newest scan's is dropped: SMSA keeps the first one after a rerouting to a new

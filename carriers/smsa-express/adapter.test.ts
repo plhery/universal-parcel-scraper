@@ -4,12 +4,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
+import type { CarrierEvent } from '../../core/result/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, SMSA_ENDPOINT, SmsaTracker } from './adapter.js';
 import { parseSmsaApp, SMSA_APP_ENDPOINT } from './app.js';
-import { parseSmsa, smsaScanStageOf, smsaSigner, smsaWording } from './parser.js';
+import { parseSmsa, smsaBranch, smsaScanStageOf, smsaSigner, smsaWording } from './parser.js';
 import { smsaScanStage, smsaStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -136,6 +137,18 @@ describe('SMSA Express app service', () => {
     const shared = parseSmsaApp(app('in-transit').replace('<a:EventDesc>Attempted Delivery - Consignee No Response</a:EventDesc>',
       '<a:EventDesc>Shipment returned to shipper</a:EventDesc>'), TRANSIT);
     expect(shared.events![0]!.stage_source).toMatch(/^wording:/);
+  });
+
+  it('names the branch a parcel waits at, or was collected from, by the address in the wording', () => {
+    const waiting = 'Awaiting Consignee for Collection and SMS sent at Example District, Example Street (9th)';
+    const at = (description: string) => parseSmsaApp(app('in-transit').replace('<a:EventDesc>Attempted Delivery - Consignee No Response', `<a:EventDesc>${description}`), TRANSIT);
+    expect(at(`${waiting} https://maps.example.invalid/a1`)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Example District, Example Street (9th)' });
+    expect(at(waiting).pickup_point).toBe('Example District, Example Street (9th)');
+    expect(at('Awaiting Consignee for Collection')).not.toHaveProperty('pickup_point');
+    expect(parseSmsaApp(app('in-transit'), TRANSIT)).not.toHaveProperty('pickup_point');
+    const scans = (...rows: [string, string | undefined][]) => rows.map(([description, stage]) => ({ time: '2026-10-12T13:15:22Z', description, ...(stage ? { stage } : {}) }) as CarrierEvent);
+    expect(smsaBranch(scans(['Delivered', 'delivered'], ['SMS sent to consignee', undefined], [waiting, 'ready_for_pickup']))).toBe('Example District, Example Street (9th)');
+    expect(smsaBranch(scans(['Delivered', 'delivered'], ['Out for Delivery', 'out_for_delivery'], [waiting, 'ready_for_pickup']))).toBe('');
   });
 
   it('binds the reply to the requested airway bill and rejects replies it cannot read', () => {
