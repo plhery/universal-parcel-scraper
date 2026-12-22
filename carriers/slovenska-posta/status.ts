@@ -1,4 +1,5 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 
 // Slovenská pošta names each event with a code. Its own network's codes are
@@ -14,7 +15,6 @@ const CODES: Readonly<Record<string, Stage>> = {
   VDOIO: 'in_transit',
   VSTUP: 'in_transit',
   VYSTP: 'in_transit',
-  VYSVR: 'in_transit',
   VYZCP: 'in_transit',
   DOP: 'in_transit',
   'P-DOP': 'in_transit',
@@ -43,7 +43,6 @@ const CODES: Readonly<Record<string, Stage>> = {
   NACOL: 'customs',
   VDOOK: 'out_for_delivery',
   OPDK: 'out_for_delivery',
-  VDOVR: 'out_for_delivery',
   // The addressee was not reached.
   ANZ: 'failed_attempt',
   'B-ANZ': 'failed_attempt',
@@ -135,9 +134,12 @@ const CODES: Readonly<Record<string, Stage>> = {
   'P-ANZ2': 'exception',
   'P-NOL': 'exception',
   'P-VRZP': 'exception',
+  // Leaving the country, or on the courier's round, back to the sender.
+  VYSVR: 'exception',
+  VDOVR: 'exception',
 };
 
-/** Events that send the item back, or carry it on the way back: a delivery after one reaches the sender. */
+/** Events that send the item back, or carry it on the way back: what follows one is the way to the sender. */
 export const RETURN_STARTS: ReadonlySet<string> = new Set(['STDOD', 'STPOD', 'P-OD', 'P-ANZ2', 'P-NOL', 'P-VRZP', 'VDOVR', 'VYSVR']);
 
 // UPU events by their letters.
@@ -198,13 +200,13 @@ export function isSlovenskaPostaNotice(code: string): boolean {
   return NOTICES.has(code);
 }
 
-/** The stage the code alone gives: a UPU delivery on the way back is the sender's. */
+/** The stage the code alone gives: a UPU event on the way back is the return's. */
 export function slovenskaPostaCodeStage(code: string): Stage | undefined {
   if (Object.hasOwn(CODES, code)) return CODES[code];
   const upu = UPU_EVENT.exec(code);
   if (!upu || UNSTAGED.has(`IPS_${upu[1]}`) || !Object.hasOwn(UPU, upu[1]!)) return undefined;
   const stage = UPU[upu[1]!]!;
-  return stage === 'delivered' && upu[2] === 'BACK' ? 'returned' : stage;
+  return upu[2] === 'BACK' ? returnLegStage(stage) : stage;
 }
 
 function unstaged(code: string): boolean {
@@ -229,7 +231,7 @@ const STATES: Readonly<Record<string, Stage>> = {
   accepted: 'accepted',
   received: 'accepted',
   transit_there: 'in_transit',
-  transit_back: 'in_transit',
+  transit_back: 'exception',
   customs: 'customs',
   delivering: 'out_for_delivery',
   retained: 'ready_for_pickup',

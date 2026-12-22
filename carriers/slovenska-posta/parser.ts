@@ -3,6 +3,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } fro
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectBy, lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { countryCode, countryTimeZone, mislabeledLocalTime, mislabeledWallTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -216,10 +217,11 @@ export function parseSlovenskaPosta(payload: unknown, rawNumber: string): Carrie
     };
   }
 
-  // Oldest first: a notice keeps the stage of the event before it, and a
-  // delivery after the item was sent back reaches the sender, as does one the
-  // state places on the way back.
-  let returning = stateName === 'transit_back' || stateName === 'returned';
+  // Oldest first: a notice keeps the stage of the event before it, and the
+  // events after the item was sent back are its way back to the sender. A state
+  // that places it on the way back tells it of a delivery alone.
+  const sentBack = stateName === 'transit_back' || stateName === 'returned';
+  let returning = false;
   let previous: Stage | undefined;
   for (const { event, code } of [...scans].reverse()) {
     if (isReturnEvent(code)) returning = true;
@@ -228,8 +230,8 @@ export function parseSlovenskaPosta(payload: unknown, rawNumber: string): Carrie
       continue;
     }
     const classified = slovenskaPostaStage(code, event.description!);
-    const stage = classified?.stage === 'delivered' && returning ? 'returned' : classified?.stage;
-    if (stage) Object.assign(event, { stage, stage_source: classified!.source });
+    const stage = classified && (returning || (sentBack && classified.stage === 'delivered') ? returnLegStage(classified.stage) : classified.stage);
+    if (stage) Object.assign(event, { stage, stage_source: classified.source });
     previous = stage;
   }
 
@@ -242,7 +244,7 @@ export function parseSlovenskaPosta(payload: unknown, rawNumber: string): Carrie
   // The office or box an item waits at is its pickup point; a delivered item
   // was collected there when it waited there last. A return's is the sender's.
   let point = '';
-  if (!returning) {
+  if (!returning && !sentBack) {
     if (stage === 'ready_for_pickup') point = retainedAt || (eventStage === 'ready_for_pickup' ? decider.point : '');
     else if (stage === 'delivered' && eventStage === 'delivered') {
       const earlier = scans.slice(scans.indexOf(decider) + 1);
@@ -263,7 +265,7 @@ export function parseSlovenskaPosta(payload: unknown, rawNumber: string): Carrie
     ...(newest.time ? {} : { last_update_local: newest.local_time! }),
     expected_delivery: null,
     ...(point ? { pickup_point: point } : {}),
-    ...(returning ? {} : collectBy(stage, deadline)),
+    ...(returning || sentBack ? {} : collectBy(stage, deadline)),
     ...(delivered ? { delivered_at: delivered } : {}),
     ...extras,
     events: events.slice(0, MAX_EVENTS),

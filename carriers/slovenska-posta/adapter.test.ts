@@ -104,8 +104,8 @@ describe('Slovenská pošta tracking adapter', () => {
     expect(result.destination_country).toBeUndefined();
     expect(rows(result)).toEqual([
       ['2026-05-15T13:30:00', 'IPS_EMI_BACK', 'returned', 'United States'],
-      ['2026-05-04T09:10:00+02:00', 'IPS_EMC_BACK', 'in_transit', null],
-      ['2026-05-03T12:00:00+02:00', 'VYSVR', 'in_transit', null],
+      ['2026-05-04T09:10:00+02:00', 'IPS_EMC_BACK', 'exception', null],
+      ['2026-05-03T12:00:00+02:00', 'VYSVR', 'exception', null],
       ['2026-05-02T08:01:00+02:00', 'P-NOL', 'exception', 'Pošta Príkladná Ves 2, 99999'],
       ['2026-04-17T10:30:00+02:00', 'ZNP1AN', 'ready_for_pickup', 'Pošta Príkladná Ves 2, 99999'],
       ['2026-04-17T07:55:00+02:00', 'VDOOK', 'out_for_delivery', 'Pošta Príkladná Ves 2, 99999'],

@@ -123,10 +123,13 @@ describe('Omniva tracking adapter', () => {
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_update: '2026-02-12T16:00:00.600Z' });
     expect(result.delivered_at).toBeUndefined();
     expect(result.pickup_point).toBeUndefined();
-    expect(rows(result).map(row => row[2])).toEqual(['returned', 'ready_for_pickup', 'in_transit', 'exception', 'ready_for_pickup', 'registered']);
+    expect(rows(result).map(row => row[2])).toEqual(['returned', 'exception', 'exception', 'exception', 'ready_for_pickup', 'registered']);
     // The flag stands in for a return scan an old history no longer holds.
     const trimmed = parseOmniva(edited('returned', payload => { payload.events = payload.events.slice(-1); }), RETURNED);
     expect(trimmed).toMatchObject({ current_stage: 'returned', history_truncated: true });
+    // The flag alone does not say which other scans are the way back.
+    const flagged = parseOmniva(edited('returned', payload => { payload.events = payload.events.filter(row => row.eventCode !== 'TRT_SHIPMENT_RETURN'); }), RETURNED);
+    expect(rows(flagged).map(row => row[2])).toEqual(['returned', 'ready_for_pickup', 'in_transit', 'ready_for_pickup', 'registered']);
     // A cancelled return goes on to the recipient.
     const resumed = parseOmniva(edited('returned', payload => {
       payload.returningShipment = false;

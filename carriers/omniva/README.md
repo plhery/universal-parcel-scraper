@@ -35,8 +35,9 @@ low-confidence rule makes preflight ask Omniva about them. No rule claims the `Z
 
 Each scan carries an event code from the trackers' dictionary and its English wording. The adapter
 maps the codes, cross-border items' UPU events among them, and keeps the code. A message to the
-recipient keeps the stage of the scan before it, and a delivery after a return started reaches
-the sender, so it reads as returned. The reply lists scans in no set order; they are sorted by
+recipient keeps the stage of the scan before it. After a return started, a delivery reaches the
+sender and reads as returned, and a movement or a wait at a parcel machine is the return under way,
+an exception, until Omniva cancels the return. The reply lists scans in no set order; they are sorted by
 clock. Clocks are UTC instants, which the trackers show in Tallinn time.
 
 Once a cross-border item waits at a parcel machine, Omniva also writes the UPU event for the

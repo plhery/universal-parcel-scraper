@@ -3,6 +3,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } fro
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -123,11 +124,13 @@ export function parseOmniva(payload: unknown, rawNumber: string): CarrierResult 
   // Newest first; scans at the same instant follow the reply's order, reversed.
   scans.sort((left, right) => right.at - left.at || right.index - left.index);
 
-  // Oldest first: a notice keeps the stage of the scan before it, and a
-  // delivery on a return reaches the sender. The reply flags a return even
-  // when its history no longer holds the scan that started it.
+  // Oldest first: a notice keeps the stage of the scan before it, and the
+  // scans after a return started are the way back to the sender. The reply
+  // flags a return even when its history no longer holds the scan that started
+  // it: a delivery is the sender's then, and no other scan is known to be.
   const returnFlag = payload.returningShipment === true;
-  let returning = returnFlag && !scans.some(scan => RETURN_STARTS.has(scan.code));
+  const flagOnly = returnFlag && !scans.some(scan => RETURN_STARTS.has(scan.code));
+  let returning = false;
   let previous: Stage | undefined;
   for (const scan of [...scans].reverse()) {
     if (RETURN_STARTS.has(scan.code)) returning = true;
@@ -137,7 +140,7 @@ export function parseOmniva(payload: unknown, rawNumber: string): CarrierResult 
       continue;
     }
     const mapped = omnivaEventStage(scan.code);
-    const stage = mapped === 'delivered' && returning ? 'returned' : mapped;
+    const stage = mapped && (returning || (flagOnly && mapped === 'delivered') ? returnLegStage(mapped) : mapped);
     if (stage) Object.assign(scan.event, { stage, stage_source: 'carrier_map' });
     previous = stage;
   }

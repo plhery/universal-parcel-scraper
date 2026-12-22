@@ -44,7 +44,8 @@ country. The adapter maps the codes: Slovenská pošta's own, and cross-border i
 sent as `IPS_` and the UPU letters with `THERE` or `BACK` for the direction. A code the map does
 not know goes to the shared wording rules. A change of delivery day or collection period keeps
 the stage of the event before it. After an event that sends the item back, a delivery is the
-sender's and reads as returned. Events keep the service's order, newest first.
+sender's and reads as returned, and a movement, a round or a wait at an office is the return under
+way, an exception. Events keep the service's order, newest first.
 
 The service sends each event's local wall clock as if it were UTC: the tracking page reads it with
 UTC getters and notes that its times are local, the documented API sends the same digits as a
