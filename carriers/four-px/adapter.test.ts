@@ -242,6 +242,58 @@ describe('4PX result projection', () => {
     expect(orders()).toEqual(['2026-03-08T06:30:04+11:00']);
   });
 
+  describe('a fixed summer offset kept in winter', () => {
+    const read = (country: string, rows: Array<[code: string, description: string, clock: string, zone: string, location?: string]>) => {
+      const payload = fixture();
+      const [track] = payload.data[0].tracks;
+      Object.assign(payload.data[0], { ctEndCode: country, tracks: rows.map(([tkCode, tkDesc, tkDateStr, tkTimezone, tkLocation = '']) => ({
+        ...track, tkCode, tkDesc, tkDateStr, tkTimezone: `UTC${tkTimezone}`, tkLocation })) });
+      return parse(payload, NUMBER).events!.map((event) => event.time);
+    };
+
+    it("gives Canada Post's rows their town's clock, and its notices Ottawa's", () => {
+      expect(read('CA', [
+        ['FPX_S_OK', 'Delivered', '2026-12-07 09:14:39', '-04:00', 'NOWHERE IN THE GAZETTEER,CA'],
+        ['FPX_O_RR', 'Item processed', '2026-12-04 19:40:16', '-04:00', 'MONTRÉAL,CA'],
+        ['FPX_O_RR', 'Item processed', '2026-12-04 16:16:50', '-04:00', 'BURNABY,CA'],
+        ['FPX_O_RR', 'Item arrived', '2026-12-03 16:16:50', '-04:00', 'HALIFAX,CA'],
+        ['FPX_O_RR', 'Item in transit', '2026-12-03 10:00:50', '-07:00', 'BURNABY,CA'],
+        ['FPX_O_IR', 'Electronic information submitted by shipper', '2026-12-02 02:21:15', '-04:00', 'BURNABY,CA'],
+        ['FPX_O_RR', 'Item processed', '2026-07-02 02:21:15', '-04:00', 'MONTRÉAL,CA'],
+      ])).toEqual(['2026-12-07T09:14:39-05:00', '2026-12-04T19:40:16-05:00', expect.stringMatching(/^2026-12-04T16:16:50-0[78]:00$/),
+        '2026-12-03T16:16:50-04:00', '2026-12-03T10:00:50-07:00', '2026-12-02T02:21:15-05:00', '2026-07-02T02:21:15-04:00']);
+      // In summer the label is Montréal's own clock, and a row without a known town takes it rather than a farther one's.
+      expect(read('CA', [
+        ['FPX_S_OK', 'Delivered', '2026-07-07 09:14:39', '-04:00', 'NOWHERE IN THE GAZETTEER,CA'],
+        ['FPX_O_RR', 'Item processed', '2026-07-04 19:40:16', '-04:00', 'MONTRÉAL,CA'],
+        ['FPX_O_RR', 'Item processed', '2026-07-03 16:16:50', '-04:00', 'BURNABY,CA'],
+      ])).toEqual(['2026-07-07T09:14:39-04:00', '2026-07-04T19:40:16-04:00', '2026-07-03T16:16:50-07:00']);
+    });
+
+    it("gives a European partner's rows and the arrival airport's the winter clock there", () => {
+      expect(read('GB', [
+        ['FPX_S_OK', 'This parcel has been delivered to the customers letterbox', '2026-11-27 12:35:28', '+01:00'],
+        ['FPX_D_AOPC', 'Arrive at overseas processing center', '2026-11-24 04:09:53', '+01:00', 'LGG'],
+        // A hub in Belgium names no place either.
+        ['FPX_M_ATA', 'Arrival to the destination airport', '2026-11-23 12:54:00', '+01:00'],
+      ])).toEqual(['2026-11-27T12:35:28+00:00', '2026-11-24T04:09:53+01:00', '2026-11-23T12:54:00+01:00']);
+      expect(read('FR', [
+        ['FPX_O_MSCAN', 'The shipment is in transit to dhl', '2026-12-09 23:14:50', '+02:00'],
+        ['FPX_D_STPP', 'In transit, cargo is handed over to delivery network.', '2026-12-07 14:59:04', '+02:00'],
+        ['FPX_D_AOPC', 'Arrive at overseas processing center', '2026-12-07 14:27:19', '+02:00', 'CDG'],
+        ['FPX_D_AOPC', 'Arrive at overseas processing center', '2026-07-07 14:27:19', '+02:00', 'CDG'],
+      ])).toEqual(['2026-12-09T23:14:50+01:00', '2026-12-07T14:59:04+01:00', '2026-12-07T14:27:19+01:00', '2026-07-07T14:27:19+02:00']);
+    });
+  });
+
+  it("keeps a partner's label made at its own office on that place's clock, unlike the wait at 4PX's facility", () => {
+    const payload = fixture();
+    const [track, ...rest] = payload.data[0].tracks;
+    const row = (tkDesc: string, tkLocation: string) => ({ ...track, tkCode: 'FPX_O_NM', tkDesc, tkLocation, tkDateStr: '2026-03-12 11:03:00', tkTimezone: 'UTC-05:00' });
+    payload.data[0].tracks = [row('Shipping label created', 'CHICAGO, IL 60007'), row('Waiting for pick up', ''), ...rest];
+    expect(parse(payload, NUMBER).events!.slice(0, 2).map((event) => event.time)).toEqual(['2026-03-12T11:03:00-05:00', '2026-03-12T11:03:00+08:00']);
+  });
+
   it('reads a scan whose zone is named rather than offset', () => {
     const payload = fixture();
     payload.data[0].tracks[0].tkTimezone = 'UTCAmerica/Vancouver';

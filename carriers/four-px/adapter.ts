@@ -8,9 +8,10 @@ import { isValidS10TrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
-import { firstOccurrence } from '../../core/time/index.js';
+import { countryCode, countryTimeZone, firstOccurrence, isoTime } from '../../core/time/index.js';
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { airportTimeZone, locatePlace, placeTimeZone } from '../../places/index.js';
 import { PRE_ADVICE_WORDING, PRE_ADVICE_ZONE } from '../swiss-post/clock.js';
 import { fourPxStatus } from './status.js';
 
@@ -68,8 +69,10 @@ function numberOwner(number: string, serverCode: string, origin: string): string
 // after the +08:00 measurement, labelled +02:00.
 const TRANSMITTED = /^order information has been transmitted to /i;
 // So is its wait at the origin facility for the line haul ("Waiting for pick up"): labelled with the
-// destination's zone, it came seconds after the facility's measurement on the facility's clock.
+// destination's zone, it came seconds after the facility's measurement on the facility's clock. USPS's label comes
+// under the code too, at its office and on that office's clock.
 const WAITING_AT_ORIGIN = 'FPX_O_NM';
+const LABEL = /\blabel\b/i;
 // Swiss Post's notice that a letter will shortly be handed over, which 4PX relays under Swiss Post's zone,
 // carries the sending system's Beijing wall clock, as Swiss Post's own reply does (see its clock.ts): on a
 // letter to Switzerland both listed it at 02:19:25, Swiss Post's under +01:00, 4PX's relay too.
@@ -148,6 +151,63 @@ function utcCopies(tracks: unknown[]): Set<string> {
 function facilityZone(tracks: unknown[]): string | undefined {
   return tracks.map((raw) => (isRecord(raw) && clean(raw.tkCode, 64).startsWith('FPX_C_') ? clean(raw.tkTimezone, 64) : ''))
     .find((zone) => /^UTC[+-]\d{2}:\d{2}$/.test(zone));
+}
+
+// 4PX labels some partners' rows, and its own at the airport of arrival, with a fixed offset: the country's summer one,
+// kept all winter. Evri's rows came under +01:00, DHL's and those at Paris's airport under +02:00, and Canada Post's
+// under -04:00 from Montréal to Burnaby, each with the digits of the partner's own tracker on the place's clock.
+const CANADA_LABEL = -4 * 60;
+// Canada Post dates the shipper's announcement and a new delivery date on Ottawa's clock, whatever place it names.
+const CANADA_POST_NOTICE = /^(?:electronic information submitted by shipper|expected delivery date updated)\.?$/i;
+const NOTICE_ZONE = 'America/Toronto';
+// Codes 4PX files a delivering partner's rows under. A row of 4PX's own without a place can come from a hub in a
+// neighbour country whose winter clock is the destination's summer one.
+const PARTNER_ROW = /^FPX_(?:O_|S_|M_IT$|D_(?:SD|FD|HQ)$)/;
+const CENTRAL_EUROPE = 60;
+
+/** The zone's offset at the wall clock, and its summer one that year, in minutes. */
+function zoneOffsets(wall: string, zone: string): { now: number; summer: number } | null {
+  const local = isoTime(wall, zone);
+  if (!local) return null;
+  const at = DateTime.fromMillis(local.timestamp, { zone });
+  return { now: at.offset, summer: Math.max(at.set({ month: 1, day: 1 }).offset, at.set({ month: 7, day: 1 }).offset) };
+}
+
+/** The clock of the scan's place: an airport's, or a town's of the destination country. */
+function placeZone(location: string, country: string): string | null {
+  if (!location) return null;
+  const airport = airportTimeZone(location);
+  if (airport || !/^[A-Z]{2}$/.test(country)) return airport;
+  const place = locatePlace(location.replace(new RegExp(`,\\s*${country}$`), ''), { countries: [country] });
+  return place?.precision === 'city' && place.country === country ? placeTimeZone(place) : null;
+}
+
+/** Scans under such a label keep their wall clock on the place's own, or the destination's when they name none. */
+function onOwnWinterClock(events: CarrierEvent[], country: string): CarrierEvent[] {
+  const home = countryTimeZone(country);
+  const read = events.map((event) => {
+    const shown = event.time ? DateTime.fromISO(event.time, { setZone: true }) : null;
+    const wall = shown?.toISO({ includeOffset: false, suppressMilliseconds: true });
+    if (!shown || !wall) return { event };
+    const canada = country === 'CA' && shown.offset === CANADA_LABEL;
+    const location = countryCode(event.location) === country ? '' : event.location ?? '';
+    // The clock of the row's own place, which a row near it without a known town borrows; a notice's says nothing of the place.
+    const town = placeZone(location, country) ?? undefined;
+    const placed = canada && CANADA_POST_NOTICE.test(event.description ?? '') ? NOTICE_ZONE : town;
+    const zone = placed ?? (location ? null : home);
+    if (!zone) return { event, wall, canada };
+    const offsets = zoneOffsets(wall, zone);
+    if (!offsets || shown.offset === offsets.now) return { event, zone: town };
+    const known = placed || PARTNER_ROW.test(event.provider_code ?? '') || offsets.now === CENTRAL_EUROPE;
+    const summerLabel = shown.offset === offsets.summer && known;
+    return { event: summerLabel || (canada && placed) ? { ...event, time: isoTime(wall, zone)!.iso } : event, zone: town };
+  });
+  // A Canada Post row without a town the gazetteer knows is on the clock of the row nearest to it, the older one first.
+  return read.map(({ event, wall, canada }, index) => {
+    if (!wall || !canada) return event;
+    const near = [...read.slice(index + 1), ...read.slice(0, index).reverse()].find((other) => other.zone)?.zone;
+    return near ? { ...event, time: isoTime(wall, near)?.iso ?? event.time } : event;
+  });
 }
 
 // A partner's qualifier left on its wording, as DPD's `NABN` or `SHOP`
@@ -233,7 +293,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     const code = clean(raw.tkCode, 64);
     const stampedMilestone = Boolean(stamped) && clean(raw.tkTimezone, 64) === stamped && code.startsWith('FPX_')
       && clean(raw.tkDateStr, 64).endsWith(':00');
-    const facilityClock = TRANSMITTED.test(description) || code === WAITING_AT_ORIGIN || (code === BACK_FROM_ABROAD && !clean(raw.tkTimezone, 64))
+    const facilityClock = TRANSMITTED.test(description) || (code === WAITING_AT_ORIGIN && !LABEL.test(description)) || (code === BACK_FROM_ABROAD && !clean(raw.tkTimezone, 64))
       || stampedMilestone;
     const time = eventTime(PRE_ADVICE_WORDING.test(description) ? { ...raw, tkTimezone: `UTC${PRE_ADVICE_ZONE}` }
       : facility && facilityClock ? { ...raw, tkTimezone: facility }
@@ -245,7 +305,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     events.push({ ...time, description, location, ...(code ? { provider_code: code } : {}),
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) });
   }
-  const scans = collectedByPartner(events);
+  const scans = collectedByPartner(onOwnWinterClock(events, country));
   const latest = scans[0];
   if (!latest) throw new IndeterminateError('4PX', '4PX returned no parcel scans');
   const classified = latest.provider_code === PICKED_UP && latest.stage === 'in_transit'

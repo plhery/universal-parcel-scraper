@@ -28,7 +28,8 @@ invented instant. Four exceptions take the offset of 4PX's own facility scans.
 "Order information has been transmitted to …": 4PX sends the partner the order
 data when its facility measures the parcel and keeps the facility's clock for
 it, but labels it with the partner's zone. So does its wait at the origin facility
-for the line haul ("Waiting for pick up", `FPX_O_NM`), seconds after the measurement. "Returned from overseas", 4PX's
+for the line haul ("Waiting for pick up", `FPX_O_NM`), seconds after the measurement; USPS's label
+under the same code keeps its office's zone. "Returned from overseas", 4PX's
 record that a returned parcel is back in the country it left, comes without a
 zone; on the destination's clock it would read hours after the reply listing it. On some lines 4PX
 writes its own milestones, to the minute, on the facility's clock under the destination's zone,
@@ -51,6 +52,12 @@ two hours before the measurement, at the same seconds. They are read as UTC.
 Swiss Post's notice that a letter will shortly be handed over comes with the sending
 system's Beijing wall clock under Swiss Post's offset, and 4PX relays it with the same digits
 and offset; it is read on Beijing's clock, as the [Swiss Post adapter](../swiss-post/README.md) reads it.
+Some rows carry a fixed offset, the country's summer one, all winter: Canada Post's -04:00 from
+Montréal to Burnaby, Evri's +01:00, DHL's and the arrival airport's +02:00, with the digits those
+partners' own trackers give on the place's clock. A row under such an offset in winter keeps its
+digits on its town's or airport's clock, or on the destination's when it names no place, and Canada
+Post's notices on Ottawa's. 4PX's own row without a place on the way to Britain, Ireland or Portugal
+keeps +01:00, the winter offset of its hubs in Belgium and Italy.
 4PX can list a partner's scan twice, on the partner's clock and with UTC digits under
 the same offset, the offset earlier at the same seconds: a partner's order made as the
 facility measures the parcel reads one second after the measurement in the first, and
