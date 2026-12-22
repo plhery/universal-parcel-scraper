@@ -189,6 +189,10 @@ describe('carrier names reported by universal providers', () => {
     expect(universalCarrierHints(['GLS Spain'], '20001234567890').discovered_carrier).toBe('gls-es');
     expect(universalCarrierHints(['GLS Netherlands'], '20001234567890').discovered_carrier).toBe('gls-nl');
     expect(universalCarrierHints(['GLS'], '20001234567890').discovered_carrier).toBe('gls-nl');
+    // It finds one by the sender's reference too, which can look like a GLS Italy shipment number.
+    expect(universalCarrierHints(['GLS Spain (National)'], 'ZZ90000001').discovered_carrier).toBe('gls-es');
+    expect(universalCarrierHints(['GLS Italy'], 'ZZ90000001').discovered_carrier).toBe('gls-it');
+    expect(universalCarrierHints(['GLS'], 'ZZ90000001').discovered_carrier).toBe('gls-it');
     // GLS Italy finds a shipment by the number its label's barcode starts with, a shape no rule
     // takes: its name stands, beside the bare brand too, which alone names no network.
     expect(universalCarrierHints(['GLS', 'GLS Italy'], 'ZZ999999998010ZZ').discovered_carrier).toBe('gls-it');

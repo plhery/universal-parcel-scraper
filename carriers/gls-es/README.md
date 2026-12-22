@@ -67,7 +67,9 @@ lengths are shared with several carriers. Low rules suggest GLS Spain for ten di
 which GLS Spain's tracker has answered for a parcel barcode the app tracked. The user picks
 it, since recognition cannot ask without the postcode. A sender can track its own barcodes,
 as [4PX](../four-px/README.md) does. The same counter numbers GLS Portugal's shipments. A
-universal provider that names GLS Spain for any fourteen digits names it.
+universal provider that names GLS Spain for any fourteen digits names it, and so does one that
+names it for two letters and eight digits, a sender's reference shaped like GLS Italy's
+shipment numbers.
 
 ## Links
 
