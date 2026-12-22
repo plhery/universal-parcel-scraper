@@ -44,7 +44,7 @@
             "status": "待取件",
             "label": 0,
             "kdydhjc": 1,
-            "trackRecord": "【示例市】Synthetic courier 13000000001, recipient Synthetic recipient, address Synthetic address"
+            "trackRecord": "【代收点】您的快件已暂存至示例驿站，地址：示例路1号，请及时领取签收，如有取件码问题或找不到包裹等问题，请电联站点：13000000002，快递员：示例员(13000000001)，如您未收到此快递，网点电话：010-00000000，投诉电话：13000000003"
           },
           {
             "mailNo": "0000000000001",

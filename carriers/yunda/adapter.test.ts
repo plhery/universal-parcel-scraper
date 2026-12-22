@@ -31,7 +31,8 @@ describe('Yunda domestic history', () => {
     expect(result.events?.[0]?.original_description).toBe('【示例市】Synthetic courier 13000000001, recipient Synthetic recipient, address Synthetic address');
     expect(JSON.stringify(result)).not.toMatch(/Private synthetic|13000000000|weight|qianshou/);
     const declared = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities as string[];
-    const evidence: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some(event => event.location)) };
+    const evidence: Record<string, boolean> = { history: Boolean(result.events?.length), location: Boolean(result.events?.some(event => event.location)),
+      pickup_point: Boolean(result.pickup_point) };
     for (const capability of declared) expect(evidence[capability], capability).toBe(true);
   });
 
@@ -46,6 +47,30 @@ describe('Yunda domestic history', () => {
       rows(value).at(-1).trackRecord = mark;
       expect(parseYunda(value, NUMBER), mark).not.toHaveProperty('signed_by');
     }
+  });
+
+  it('names the station or locker the parcel waits at, and the one it was collected from', () => {
+    const value = fixture();
+    const last = () => rows(value).at(-1);
+    const point = () => normalizeCarrierResult(parseYunda(value, NUMBER)).pickup_point;
+    // The wait's own station, for a delivery that names none.
+    expect(point()).toBe('示例驿站\n示例路1号');
+    last().trackRecord = '【代收点】您的快件已投递，收件人凭取件码在【另一驿站(示例路2号)】领取，如有疑问请电联代收点：13000000002，快递员：示例员(13000000001)';
+    expect(point()).toBe('另一驿站\n示例路2号');
+    // While it waits; a locker whose address is its name again is named once.
+    rows(value).pop();
+    expect(point()).toBe('示例驿站\n示例路1号');
+    last().trackRecord = '【代收点】您的快件已暂存至示例花园1号柜，地址：示例花园1号柜，请及时领取签收';
+    expect(point()).toBe('示例花园1号柜');
+    // The courier takes it out again: it waits nowhere, and a delivery to the door names no point.
+    rows(value).push({ ...last(), scanTm: '2026-01-04 09:00:00', status: '派送中', trackRecord: '【代收点】快递员取出，提货点：示例花园1号柜(示例花园1号柜)' });
+    expect(point()).toBeUndefined();
+    rows(value).push({ ...last(), scanTm: '2026-01-04 11:00:00', status: '已签收', trackRecord: '【示例市】您的快件已签收，签收人：示例人' });
+    expect(point()).toBeUndefined();
+    // On the way back it waits for the sender.
+    const back = fixture();
+    rows(back).at(-3).trackRecord = '【示例市】快件已退回寄件网点';
+    expect(parseYunda(back, NUMBER)).not.toHaveProperty('pickup_point');
   });
 
   it('reads the recipient city alone, or the address alone when it names the city', () => {

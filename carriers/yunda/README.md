@@ -32,9 +32,11 @@ state. Return movement remains active until a sender delivery is confirmed.
 
 A scan shows its short status wording, placed at the bracketed city. Its sentence, which can
 name the courier and their phone, who signed and where the parcel waits, is kept whole in
-`original_description`, without a pickup code. The person a delivery's sentence names after
-签收人 is `signed_by`, and the order's recipient address and city are `receiver_address`. The
-sender, the recipient's phone, signature images and unlabelled weights are not read.
+`original_description`, without a pickup code. The station or locker that sentence names, with its
+address, is `pickup_point` while the parcel waits there and once it is collected; a courier taking
+the parcel out again ends the wait. The person a delivery's sentence names after 签收人 is
+`signed_by`, and the order's recipient address and city are `receiver_address`. The sender, the
+recipient's phone, signature images and unlabelled weights are not read.
 
 ## Limitations
 
