@@ -106,6 +106,12 @@
       "pattern": "^0037072476\\d{10}$",
       "confidence": "high",
       "checksum": "sscc"
+    },
+    {
+      "id": "helthjem-3",
+      "pattern": "^7072476\\d{10}$",
+      "confidence": "high",
+      "checksum": "gs1"
     }
   ]
 }

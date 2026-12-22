@@ -297,14 +297,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "bring-posten",
-          "dhl-ecommerce",
-          "colis-prive",
-          "postnord"
-        ]
+        "carrier": "helthjem",
+        "confidence": "high"
       },
       "note": "A customer review gives this number. Helthjem's own tracker answers it under the parcel's new label and shows it as delivered."
     }

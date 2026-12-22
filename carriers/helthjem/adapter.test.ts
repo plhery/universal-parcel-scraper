@@ -340,12 +340,12 @@ describe('Helthjem tracking adapter', () => {
     expect(fetcher.mock.calls.every(([url]) => String(url) === HELTHJEM_ENDPOINT)).toBe(true);
   });
 
-  it('selects Helthjem for SSCCs under its own GS1 prefix whose check digit holds', () => {
+  it('selects Helthjem for SSCCs and shipment numbers under its own GS1 prefix whose check digit holds', () => {
     const wrongKey = `${DELIVERED.slice(0, -1)}${(Number(DELIVERED.at(-1)) + 1) % 10}`;
-    for (const number of [DELIVERED, `00${DELIVERED}`]) {
+    for (const number of [DELIVERED, `00${DELIVERED}`, PICKUP]) {
       expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'helthjem', confidence: 'high' });
     }
-    for (const number of [wrongKey, `00${wrongKey}`]) {
+    for (const number of [wrongKey, `00${wrongKey}`, `${PICKUP.slice(0, -1)}0`]) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('helthjem');
     }
     expect(recognitionAskedCarriers('370724769990000015')).not.toContain('helthjem');

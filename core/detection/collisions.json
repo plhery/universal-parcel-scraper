@@ -7318,6 +7318,17 @@
     "reason": "Bring consignment numbers carry a Norwegian GS1 prefix and check digit within the 17-digit space DHL eCommerce and Colis Privé match broadly; Bring's rule lists it first and the number stays a suggestion. PostNord carries consignments booked under a Nordic GS1 prefix too, so its GS1-checked rule offers it after Bring."
   },
   {
+    "shape": "9{17} starting with 7072476 that passes the GS1 check",
+    "carriers": [
+      "bring-posten",
+      "colis-prive",
+      "dhl-ecommerce",
+      "postnord",
+      "helthjem"
+    ],
+    "reason": "Helthjem's own shipment numbers carry its GS1 company prefix and check digit within Bring's and PostNord's 17-digit consignment rules and the 17-digit space DHL eCommerce and Colis Privé match broadly. Helthjem issues every number under its prefix, so the prefix selects Helthjem."
+  },
+  {
     "shape": "9{20} starting with 00370 or 00373 that passes the SSCC check",
     "carriers": [
       "bring-posten",
