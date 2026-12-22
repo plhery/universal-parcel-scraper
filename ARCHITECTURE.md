@@ -589,7 +589,7 @@ named stays unnamed.
 A shop's own tracking page, run by a platform such as parcelLab
 (`<shop>.delivery-status.com`, `versand-status.de`, or the shop's own page with parcelLab's
 plugin, known by the keys its query gives it), Narvar, AfterShip, Sendcloud, ParcelPanel, Manhattan Active
-Omni's self-service page, Shipup, Karla or Track123, is no carrier's link. `shopTrackingLinks` finds such links in a text or an HTML email and
+Omni's self-service page, Shipup, Karla, Track123 or ShipStation, is no carrier's link. `shopTrackingLinks` finds such links in a text or an HTML email and
 `resolveShopTrackingLink` reads each parcel's number and carrier from the link, or, for a
 parcelLab link that carries only an order and its hash, from parcelLab's anonymous API, with
 the shop's account read from its page or from a script the page loads from its own host. The
@@ -597,7 +597,7 @@ courier's own tracking link names the carrier when the catalog reads the same nu
 then the platform's courier code unless the number is surely another carrier's, then the
 number. Narvar's email links write the numbers into their signed token (`t=`), and AfterShip's
 order links beside the order's token (`c_token=…&tracking-number=…`): both are read with no
-request. A link that names no parcel says why: not found or expired, no number yet, refused,
+request, as ShipStation's `trackshipment.shipstation.com/?carrier_code=…&tracking_number=…` is. A link that names no parcel says why: not found or expired, no number yet, refused,
 rate-limited, unavailable or unsupported, as the other platforms' order links are: they need
 the buyer's e-mail or postcode. Amazon's short links (`a.co/d/…`, `amzn.eu/d/…`, `amzn.asia/d/…`,
 `amzn.in/d/…`), which the Amazon app's Share tracking button hands out, are asked once with no
@@ -620,7 +620,8 @@ Karla's links carry the order and its trackpage token, which is the API's authen
 `app.gokarla.io/track/<slug>`; the shop's slug is read once per host from its page, which loads Karla's script with
 it. Track123's page on a Shopify shop, `/apps/track123`, writes the numbers searched (`nums`), read with no request,
 or the order and the buyer's email in base64, which its anonymous order query takes with the shop's myshopify domain,
-read once per host from the page. Each reply names the parcels' numbers, the platform's carrier code and the
+read once per host from the page. ParcelPanel's page, `/apps/parcelpanel`, works alike: its emails sign the link or
+write the order beside the buyer's email spelled backwards (`order`, `token`). Each reply names the parcels' numbers, the platform's carrier code and the
 carrier's link; returns are left out, and an order with no shipment yet is `no_tracking_yet`. Each also says where the
 shop places the order and its shipments, which the resolution gives as `order` and each parcel's `stage`: the
 platform's status codes map to six stages, from ordered to delivered or cancelled, and a code none fits, as a

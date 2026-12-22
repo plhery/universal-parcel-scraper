@@ -5,25 +5,20 @@
  * `?order=` alone where the shop lets its buyers search by order number. The script asks an order of
  * `shp.track123.com/shopify/api/order/anonymous-query` with the shop's myshopify domain, which the page names as
  * `Shopify.shop`; the reply's packages name each one's number and courier, with the courier's tracking link, and the
- * status the page shows for it (`transit_display_status`); the order gives its name and whether it was cancelled. A
- * shop's domain is kept by its page's host.
+ * status the page shows for it (`transit_display_status`); the order gives its name and whether it was cancelled.
  */
 import { normalizeTrackingNumber } from '../detection/normalize.js';
 import { orderStage, shopOrder, stageCodes } from './order.js';
 import { carrierFromName, courierParcel, linkParcel } from './parcel.js';
-import { HostCache, boundedText, deadlineSignal, requestHeaders, statusFailure, textMatch } from './request.js';
+import { boundedText, deadlineSignal, requestHeaders, statusFailure } from './request.js';
+import { appPath, storeDomain, storeName } from './storefront.js';
 import type { ShopLinkFailure, ShopLinkParcel, ShopLinkResolution, ShopLinkResolveOptions, ShopOrder, ShopTrackingLink } from './types.js';
 
 const QUERY = 'https://shp.track123.com/shopify/api/order/anonymous-query';
-const PAGE_PATH = /^(?:\/[a-z]{2,3}(?:-[a-z\d]{2,4})?)?\/apps\/track123\/?$/i;
-const SHOP_DOMAIN = /Shopify\.shop\s*=\s*(["'])([a-z\d][a-z\d-]{0,62}\.myshopify\.com)\1/i;
+const PAGE_PATH = appPath('track123');
 /** The most numbers one link lists. */
 const MOST_NUMBERS = 10;
-/** A shop's page is a few hundred kilobytes, and names its domain in its head. */
-const MOST_PAGE = 3 * 1024 * 1024;
 const MOST_REPLY = 1024 * 1024;
-
-const DOMAINS = new HostCache();
 
 /** A query value as the page's script reads it, decoded with its `+` kept, as base64 writes it. */
 function rawParam(url: URL, name: string): string | undefined {
@@ -53,7 +48,7 @@ function email(id: string | undefined): string | undefined {
 /** A Track123 tracking page's link, read without fetching it. */
 export function track123Link(url: URL): ShopTrackingLink | undefined {
   if ((url.protocol !== 'https:' && url.protocol !== 'http:') || !PAGE_PATH.test(url.pathname)) return undefined;
-  return { platform: 'track123', url: url.href, shop: url.hostname.toLowerCase().replace(/^www\./, '').replace(/\.myshopify\.com$/, '') };
+  return { platform: 'track123', url: url.href, shop: storeName(url) };
 }
 
 /** The parcels a page's `nums` names, each once. */
@@ -135,25 +130,6 @@ export function track123ReplyOrder(reply: unknown, asked?: string): ShopOrder | 
   const name = typeof order.order_name === 'string' && order.order_name.trim() ? order.order_name : asked;
   const cancelled = typeof order.status === 'string' && /^cancel+ed$/i.test(order.status.trim());
   return shopOrder({ number: name, ...(cancelled ? { stage: 'cancelled' as const } : orderStage(packages.map(packageStage))) });
-}
-
-/** The shop's myshopify domain: its host when that is one, else the cache, else the page, which names it. */
-async function storeDomain(url: URL, fetcher: typeof fetch, signal: () => AbortSignal, options: ShopLinkResolveOptions): Promise<{ domain: string } | { reason: ShopLinkFailure }> {
-  const host = url.hostname.toLowerCase();
-  if (host.endsWith('.myshopify.com')) return { domain: host };
-  const cached = DOMAINS.get(host);
-  if (cached) return { domain: cached };
-  const response = await fetcher(`${url.origin}${url.pathname}`, {
-    headers: requestHeaders(options, 'text/html'), signal: signal(), credentials: 'omit', referrerPolicy: 'no-referrer',
-  });
-  if (!response.ok) {
-    await response.body?.cancel().catch(() => undefined);
-    return { reason: statusFailure(response.status) };
-  }
-  const domain = (await textMatch(response, SHOP_DOMAIN, MOST_PAGE))?.[2]?.toLowerCase();
-  if (!domain) return { reason: 'unsupported' };
-  DOMAINS.set(host, domain);
-  return { domain };
 }
 
 export async function resolveTrack123Link(link: ShopTrackingLink, options: ShopLinkResolveOptions = {}): Promise<ShopLinkResolution> {

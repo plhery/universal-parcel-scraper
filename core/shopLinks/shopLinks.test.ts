@@ -317,6 +317,30 @@ describe('shop tracking-page links', () => {
     }
   });
 
+  it('reads the parcel ShipStation\'s tracking page names, with no request', async () => {
+    // Its shipping emails' button, with made-up values.
+    const page = (query: string) => `https://trackshipment.shipstation.com/?branding_id=00000000-0000-4000-8000-000000000000&${query}&locale=en-US&order_number=1001&postal_code=10001`;
+    const { urls, fetcher } = recording({});
+    const resolve = (query: string) => resolveShopTrackingLink(page(query), { fetcher });
+    expect(shopTrackingLink(page(`tracking_number=${UPS}`))).toEqual({ platform: 'shipstation', url: page(`tracking_number=${UPS}`) });
+    for (const [code, number, carrier] of [
+      ['stamps_com', '9400100000000000000000', 'usps'], ['dhl_express', '1234567890', 'dhl-express'], ['asendia', 'ASE12345678', 'asendia'],
+      ['canada_post', '1000000000000000', 'canada-post'], ['landmark_global', 'LTN100000000N1', 'landmark-global'],
+    ] as const) {
+      await expect(resolve(`carrier_code=${code}&tracking_number=${number}`), code).resolves.toEqual({
+        platform: 'shipstation', status: 'resolved', parcels: [{ trackingNumber: number, carrier, confidence: 'high', courierCode: code }],
+      });
+    }
+    // A number surely another carrier's keeps it, and a code of no carrier here leaves it to the number.
+    for (const code of ['fedex', 'quantium', 'constructor']) {
+      await expect(resolve(`carrier_code=${code}&tracking_number=${UPS}`), code).resolves.toMatchObject({ status: 'resolved', parcels: [{ trackingNumber: UPS, carrier: 'ups' }] });
+    }
+    // The order's number and postcode are the shop's, never the parcel's.
+    await expect(resolve('carrier_code=ups')).resolves.toEqual({ platform: 'shipstation', status: 'unresolved', reason: 'unsupported' });
+    expect(urls).toEqual([]);
+    expect(shopTrackingLink(`https://ship.shipstation.com/?tracking_number=${UPS}`)).toBeUndefined();
+  });
+
   it('leaves links that name an order, not a parcel, unresolved', async () => {
     for (const [link, platform] of [
       ['https://acme.narvar.com/acme/tracking?order_number=1001', 'narvar'],
@@ -325,7 +349,7 @@ describe('shop tracking-page links', () => {
       ['https://acme.myshopify.com/en-ca/apps/aftership/order-status?order-number=1001&email=buyer%40example.org', 'aftership'],
       [`https://tracking.narvar.com/acme/tracking/ups?t=${narvarToken({ order_number: 'WEB1001' })}`, 'narvar'],
       ['https://tracking.narvar.com/acme/tracking/ups?t=not-a-token', 'narvar'],
-      ['https://acme.myshopify.com/apps/parcelpanel?order=1001&token=gro.elpmaxe_-_reyub', 'parcelpanel'],
+      ['https://acme.myshopify.com/apps/parcelpanel?order=1001', 'parcelpanel'],
       ['https://tracking.sendcloud.sc/forward?carrier=postnl', 'sendcloud'],
     ] as const) {
       await expect(resolveShopTrackingLink(link), link).resolves.toEqual({

@@ -1,10 +1,10 @@
 /**
- * Shop tracking pages whose link carries the parcel: Narvar, AfterShip, Sendcloud, ParcelPanel and Manhattan Active
- * Omni's self-service page. The number, and the courier where the link names it, are read from the link alone, with no
+ * Shop tracking pages whose link carries the parcel: Narvar, AfterShip, Sendcloud, Manhattan Active Omni's self-service
+ * page and ShipStation. The number, and the courier where the link names it, are read from the link alone, with no
  * request: Narvar's emails write the numbers into the link's signed token (`t=`), AfterShip's order links beside the
  * order's own token (`c_token=…&tracking-number=…`). Their links that name only an order (Narvar's `order_number`,
- * AfterShip's `order-status` without a number, ParcelPanel's `order` and `token`) need the buyer's e-mail or postcode
- * on the platform's page, or a challenge solved there, and stay unresolved.
+ * AfterShip's `order-status` without a number) need the buyer's e-mail or postcode on the platform's page, or a
+ * challenge solved there, and stay unresolved.
  */
 import type { CarrierId } from '../../generated/catalog.js';
 import { normalizeTrackingNumber } from '../detection/normalize.js';
@@ -53,6 +53,23 @@ const SENDCLOUD: Record<string, CarrierId> = {
  * are mapped, and the rest, DHL's among them, left to the number.
  */
 const MANHATTAN: Record<string, CarrierId> = { ontrac: 'ontrac', ups: 'ups', usps: 'usps', fedex: 'fedex' };
+
+/**
+ * ShipStation's carrier codes (`carrier_code` in its emails' links), as its API's tracking reference lists them. A code
+ * that is no catalog carrier's (`quantium`, `imex`), or a service's name several carriers share, is left to the number.
+ */
+const SHIPSTATION: Record<string, CarrierId> = {
+  usps: 'usps', stamps_com: 'usps', ups: 'ups', fedex: 'fedex', dhl_express: 'dhl-express', dhl_global_mail: 'dhl-ecommerce',
+  ontrac: 'ontrac', firstmile: 'firstmile', apc: 'apc-postal-logistics', asendia: 'asendia', canada_post: 'canada-post',
+  canpar: 'canpar', purolator_ca: 'purolator', nobordist: 'nobordist', wizmo: 'wizmo', evri_international: 'evri',
+  seven_senders: 'seven-senders', landmark_global: 'landmark-global', landmark_global_au: 'landmark-global',
+  landmark_global_uk: 'landmark-global', seko: 'seko', seko_uk: 'seko', australia_post: 'australia-post',
+  australia_post_mypost_business: 'australia-post', sendle: 'sendle', couriers_please: 'couriersplease', dai: 'dai-post',
+  direct_freight: 'direct-freight-express', fastway_au: 'aramex-au', fastway_nz: 'aramex-nz', star_track: 'australia-post',
+  tnt_australia: 'tnt-au', toll_ipec: 'team-global-express', toll_priority: 'team-global-express', courierpost: 'nz-post',
+  new_zealand_post_international: 'nz-post', new_zealand_couriers: 'nz-couriers', post_haste: 'post-haste',
+  now_couriers: 'now-couriers', castle_parcels: 'castle-parcels',
+};
 
 const lower = (value: string | null | undefined) => value?.trim().toLowerCase() || undefined;
 const under = (host: string, domain: string) => host === domain || host.endsWith(`.${domain}`);
@@ -165,19 +182,6 @@ const SENDCLOUD_PLATFORM: Platform = {
   },
 };
 
-const PARCELPANEL_PLATFORM: Platform = {
-  platform: 'parcelpanel',
-  // A Shopify shop's own address: `<shop>/apps/parcelpanel?nums=…`, under the language a shop selling abroad puts first
-  // (`<shop>/en-us/apps/parcelpanel?nums=…`).
-  shop: (url) => /^(?:\/[a-z]{2,3}(?:-[a-z\d]{2,4})?)?\/apps\/parcelpanel\/?$/i.test(url.pathname)
-    ? url.hostname.toLowerCase().replace(/^www\./, '').replace(/\.myshopify\.com$/, '')
-    : undefined,
-  read(url) {
-    const number = param(url, 'nums');
-    return number ? { numbers: [number], carriers: {} } : undefined;
-  },
-};
-
 const MANHATTAN_PLATFORM: Platform = {
   platform: 'manhattan',
   // A retailer's self-service tracking page, `<org>.omni.manh.com/selfservice/ui/app/tracking?orderId=…&trackingId=…
@@ -192,9 +196,20 @@ const MANHATTAN_PLATFORM: Platform = {
   },
 };
 
-const PLATFORMS = [NARVAR_PLATFORM, AFTERSHIP_PLATFORM, SENDCLOUD_PLATFORM, PARCELPANEL_PLATFORM, MANHATTAN_PLATFORM];
+const SHIPSTATION_PLATFORM: Platform = {
+  platform: 'shipstation',
+  // `trackshipment.shipstation.com/?tracking_number=…&carrier_code=stamps_com&…`, the page its shipping emails' button
+  // opens. Its address names the shop by a number only.
+  shop: (url) => url.hostname.toLowerCase() === 'trackshipment.shipstation.com' ? '' : undefined,
+  read(url) {
+    const number = param(url, 'tracking_number');
+    return number ? { numbers: [number], courier: lower(param(url, 'carrier_code')), carriers: SHIPSTATION } : undefined;
+  },
+};
 
-/** A link to a Narvar, AfterShip, Sendcloud, ParcelPanel or Manhattan Active Omni tracking page, read without fetching it. */
+const PLATFORMS = [NARVAR_PLATFORM, AFTERSHIP_PLATFORM, SENDCLOUD_PLATFORM, MANHATTAN_PLATFORM, SHIPSTATION_PLATFORM];
+
+/** A link to a Narvar, AfterShip, Sendcloud, Manhattan Active Omni or ShipStation tracking page, read without fetching it. */
 export function platformLink(url: URL): ShopTrackingLink | undefined {
   for (const { platform, shop } of PLATFORMS) {
     const named = shop(url);
