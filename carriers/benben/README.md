@@ -25,7 +25,10 @@ reads as [GZYL's README](../gzyl/README.md) describes.
   the line's own rows up to the destination airport, the row naming the last-mile number as a
   notice that moves nothing, and the rows it copies from SwiftX, from its first hub to the
   delivery. Other delivering carriers' rows go through the shared rules.
-- Rows keep their wall clocks: they come from the warehouse, the airports and the destination.
+- The forwarder's rows are on the platform's Beijing clock, in the United States too, where they name
+  the country alone: it has written the landing within the hour of its clock. SwiftX's scans, under its
+  site's town, keep that town's wall clock. Its label, which the tracker lists before the warehouse's
+  receipt, is made as the warehouse takes the parcel in and is on -07:00, in winter too.
 - Rows written well before their own clocks, such as the flight's, are named as written ahead
   rather than kept as scans.
 - The record's product name is the service name. Records name no channel or transfer number. A

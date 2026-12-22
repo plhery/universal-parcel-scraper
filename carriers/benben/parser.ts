@@ -8,12 +8,16 @@ export const BENBEN_ORIGIN = 'http://119.29.253.160:8082';
 // A row of the US line naming the number the delivering carrier tracks.
 const HAND_OFF = /^Last Mile Tracking Number:\s*([A-Z0-9]{6,40})$/i;
 
+// SwiftX's label, made as the warehouse takes the parcel in: its clock reads fifteen hours before the receipt's, in winter too.
+const LABEL = /^Shipping Label Created$/i;
+
 /**
- * Rows keep their wall clocks: the forwarder's own come from China and the destination, and the
- * delivering carrier's are copied on its facility's clock. The US line names SwiftX's number in a
- * row of its own, without naming SwiftX.
+ * The forwarder's rows are on the platform's Beijing clock, abroad too, where they name the country alone ("US"): it has written
+ * the landing within the hour of its clock. SwiftX's scans name its site ("US, SAMPLETOWN, ORD HUB") and are on that
+ * site's clock, and its label is on -07:00. The US line names SwiftX's number in a row of its own, without naming SwiftX.
  */
-export const BENBEN: HualeiTenant = { carrier: 'benben', provider: PROVIDER, origin: BENBEN_ORIGIN, stage: benbenStage, wallClocks: true,
+export const BENBEN: HualeiTenant = { carrier: 'benben', provider: PROVIDER, origin: BENBEN_ORIGIN, stage: benbenStage,
+  clock: ({ content, location }) => (LABEL.test(content.trim()) ? { offset: '-07:00' } : location.includes(',') ? 'wall' : 'platform'),
   handOff: (content) => HAND_OFF.exec(content.trim())?.[1], unlabelledPartners: ['swiftx'],
   notice: (_code, wording) => isBenbenNotice(wording) };
 

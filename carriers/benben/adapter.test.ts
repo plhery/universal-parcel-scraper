@@ -35,27 +35,40 @@ describe('Benben tracking adapter', () => {
     expect(adapter(environment(fetcher))).toMatchObject({ id: 'benben', recordsSteps: true, steps: ['direct', 'retry'] });
   });
 
-  it('reads every row on its wall clock, without the shipper’s details', () => {
+  it('reads the line’s rows on the platform’s clock, without the shipper’s details', () => {
     const result = parseBenbenTrack(fixture('track'), NUMBER, READ_AT)!;
     expect(result).toMatchObject({
-      status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: 'Item in transit', last_update: null, last_update_local: '2026-11-18T16:10:21', service_name: '犇犇美国经济专线 - 普货', destination_country: 'US',
+      status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: 'Item in transit', last_update: '2026-11-18T16:10:21+08:00', service_name: '犇犇美国经济专线 - 普货', destination_country: 'US',
     });
-    expect(result.events!.map(({ time, local_time, description, location, provider_code, stage, stage_source }) =>
-      [time ?? local_time, description, location, provider_code, stage, stage_source])).toEqual([
-      ['2026-11-18T16:10:21', 'Item in transit', 'US', undefined, 'in_transit', 'carrier_map'],
-      ['2026-11-16T11:07:46', 'Custom clearance completed', 'US', undefined, 'in_transit', 'carrier_map'],
-      ['2026-11-15T15:27:38', 'The package is being submitted for customs clearance', 'US', undefined, 'customs', 'carrier_map'],
-      ['2026-11-13T19:20:46', 'Export customs declaration completed', undefined, undefined, 'in_transit', 'carrier_map'],
-      ['2026-11-13T14:46:52', 'Arrived at export airport', undefined, undefined, 'in_transit', 'carrier_map'],
-      ['2026-11-12T13:26:18', 'Cargo leaving the operation center', 'Warehouse', 'SHIPMENT', 'in_transit', 'carrier_map'],
-      ['2026-11-12T02:41:15', 'Arrive at the delivery point', 'Warehouse', 'ARRIVAL', 'accepted', 'carrier_map'],
-      ['2026-11-09T21:44:16', 'Parcel Data Received,Label Created', undefined, undefined, 'registered', 'carrier_map'],
+    expect(result.events!.map(({ time, description, location, provider_code, stage, stage_source }) =>
+      [time, description, location, provider_code, stage, stage_source])).toEqual([
+      ['2026-11-18T16:10:21+08:00', 'Item in transit', 'US', undefined, 'in_transit', 'carrier_map'],
+      ['2026-11-16T11:07:46+08:00', 'Custom clearance completed', 'US', undefined, 'in_transit', 'carrier_map'],
+      ['2026-11-15T15:27:38+08:00', 'The package is being submitted for customs clearance', 'US', undefined, 'customs', 'carrier_map'],
+      ['2026-11-13T19:20:46+08:00', 'Export customs declaration completed', undefined, undefined, 'in_transit', 'carrier_map'],
+      ['2026-11-13T14:46:52+08:00', 'Arrived at export airport', undefined, undefined, 'in_transit', 'carrier_map'],
+      ['2026-11-12T13:26:18+08:00', 'Cargo leaving the operation center', 'Warehouse', 'SHIPMENT', 'in_transit', 'carrier_map'],
+      ['2026-11-12T02:41:15+08:00', 'Arrive at the delivery point', 'Warehouse', 'ARRIVAL', 'accepted', 'carrier_map'],
+      ['2026-11-09T21:44:16+08:00', 'Parcel Data Received,Label Created', undefined, undefined, 'registered', 'carrier_map'],
     ]);
     // Rows the tracker wrote ahead of their clocks are named, not kept as scans.
     expect(result.written_ahead).toHaveLength(2);
     expect(result.delivery_carrier ?? result.delivery_tracking_number ?? result.canonical_tracking_number).toBeUndefined();
     const text = JSON.stringify(result);
     for (const value of ['SAMPLE', REFERENCE]) expect(text, value).not.toContain(value);
+  });
+
+  it('keeps SwiftX’s scans on its site’s clock, and reads its label on -07:00, seconds after the receipt', () => {
+    const reply = fixture('track');
+    const record = reply[0].data[0];
+    const scan = (track_date: string, track_content: string, track_location: string, track_createdate: string) =>
+      ({ ...record.trackDetails[0], track_date, track_content, track_location, track_createdate });
+    record.trackDetails = [scan('2026-11-19 08:31:53', 'Out for Delivery', 'US, SAMPLETOWN, DFW_DC WAREHOUSE', '2026-11-20 01:20:00'),
+      ...record.trackDetails, scan('2026-11-11 11:41:18', 'Shipping Label Created', '', '2026-11-12 13:26:20')];
+    const { events } = parseBenbenTrack(reply, NUMBER, READ_AT)!;
+    expect(events!.map(({ time, local_time, description }) => [time ?? local_time, description]).filter(([, text]) => /^(?:Out|Shipping|Arrive at the)/.test(text!))).toEqual([
+      ['2026-11-19T08:31:53', 'Out for Delivery'], ['2026-11-11T11:41:18-07:00', 'Shipping Label Created'], ['2026-11-12T02:41:15+08:00', 'Arrive at the delivery point'],
+    ]);
   });
 
   it('hands a US line parcel to SwiftX under the last-mile number a row names, and suggests BENBEN for SUY numbers', () => {
