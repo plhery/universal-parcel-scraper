@@ -24,7 +24,10 @@ const checked = () => {
   const fetcher = vi.fn<typeof fetch>(async (url, init) => {
     if (!String(url).startsWith('http://browser.test/')) return page(CHECK, { status: 403 });
     const { url: address } = JSON.parse(String(init!.body)) as { url: string };
-    return Response.json({ tier: 3, statusCode: 200, url: address, html: tracking(numberOf(address)) });
+    // The helper's one reply: the page it requested with its referrer, bound to the reference.
+    return Response.json({ tier: 3, statusCode: 200, url: address, html: '', capturedResponses: [{ url: address, status: 200,
+      headers: { 'content-type': 'text/html' }, body: tracking(numberOf(address)), truncated: false, base64Encoded: false, error: null,
+      trackingNumberSubmitted: numberOf(address) }] });
   });
   return { fetcher, trawl: new TrawlClient('http://browser.test', fetcher) };
 };

@@ -2,7 +2,7 @@
 
 Some carriers and universal providers only answer a full browser session. This image extends
 [TRAWL](https://github.com/germondai/trawl) with identity-bound capture for DHL Express, FedEx, UPS, USPS, Royal Mail,
-Australia Post, YunExpress, 17TRACK, SF Express, WanbExpress, XPO, Asendia, Correios Brazil, DHL Poland, Magyar Posta, Poste Italiane, SwiftX, China Post, JD Logistics, Ozon, MailAmericas, LBC Express, Evri UK, DPD UK, J&T Express Brazil, Onlog Express, Viettel Post, ZTO, HuaHan, Correos de Costa Rica, DAO, PasarEX, Peddler, Rohlig SUUS Logistics, Onex, Neighbour Express, Magic Trans, APM Logistics, Depo, Gintracom, Easyship, Transglobal Express, Turkon Line, Turkish Cargo, Hapag-Lloyd, Maersk, Biman, Kuwait Post, CDEK, SkyPostal, BEST Express Malaysia, Ghana Post, OCASA, Saia, Air France KLM Cargo and Etihad Cargo. The adapter checks the captured response against
+Australia Post, YunExpress, 17TRACK, SF Express, WanbExpress, XPO, Asendia, Correios Brazil, DHL Poland, Magyar Posta, Poste Italiane, SwiftX, China Post, JD Logistics, Ozon, MailAmericas, LBC Express, Evri UK, Interparcel, DPD UK, J&T Express Brazil, Onlog Express, Viettel Post, ZTO, HuaHan, Correos de Costa Rica, DAO, PasarEX, Peddler, Rohlig SUUS Logistics, Onex, Neighbour Express, Magic Trans, APM Logistics, Depo, Gintracom, Easyship, Transglobal Express, Turkon Line, Turkish Cargo, Hapag-Lloyd, Maersk, Biman, Kuwait Post, CDEK, SkyPostal, BEST Express Malaysia, Ghana Post, OCASA, Saia, Air France KLM Cargo and Etihad Cargo. The adapter checks the captured response against
 the requested parcel. A solved challenge alone is not tracking history.
 
 MailAmericas lets the official page complete its AWS check in a fresh context, then captures
@@ -172,8 +172,8 @@ context. Only selected identity and scan fields leave it; keys, tokens, contacts
 pages stay out of the result. Audio cooldowns remain shared, with a checkbox-only attempt
 while audio is unavailable.
 
-Pro Carrier, Delnext, MRL Global, AIT Worldwide, Hitch, PBT, Celeritas, Hi-Trans Express,
-Interparcel and Aquantuo also use the ordinary browser tiers after a challenged HTTP lookup.
+Pro Carrier, Delnext, MRL Global, AIT Worldwide, Hitch, PBT, Celeritas, Hi-Trans Express
+and Aquantuo also use the ordinary browser tiers after a challenged HTTP lookup.
 Their adapters read the rendered page through the same identity checks as HTTP; no carrier
 helper or image rebuild is needed.
 Trendyol Express uses those tiers for its public shipment page and reads the complete
@@ -209,6 +209,14 @@ lookup-day history URN in a fresh guest context. It reads decoded tracking
 responses even when their content length is absent, preserving bounded retries
 and final refusals. Only selected history leaves the context, without page
 HTML, cookies, rotating keys or ownership details.
+
+Interparcel shows a parcel's scans only to a request that names the tracking page as its
+referrer, and a browser opening the address sends none. Its helper opens the reference's page in
+a fresh context and waits past any Cloudflare check for the track form or the scans, then has the
+page request its own address once, as Ozon's helper reads its API: a byte-bounded stream with its
+own deadline, sending the page as its referrer. Only that reply's status, type, `Retry-After` and
+HTML leave the context. A page that answered without that reply returns no capture, which the
+adapter reads as a challenge, and one that never answered returns an error.
 
 DPD UK opens its public tracker for the whole number in a fresh context. The page searches
 the reference, then runs an invisible reCAPTCHA before it opens the parcel, and uses the

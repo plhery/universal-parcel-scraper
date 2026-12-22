@@ -7,16 +7,20 @@ the delivery town, the signer and the courier's scans. Tracked through that page
 ## How it works
 
 1. `direct`: one `GET https://uk.interparcel.com/tracking/{reference}`, the page Interparcel's
-   track form opens.
+   track form opens, with that page as its `Referer`. The site shows a parcel's scans only to a
+   visit its own form opened; without the referrer it answers with the empty track form.
 2. `retry`: one more request when the first fails to reach the site or hangs.
 3. `trawl`: Cloudflare answers some direct requests with a managed challenge. After that
-   challenge, the configured browser service opens the same address and the adapter reads the page
-   it renders. Other answers, rate limits and malformed replies do not launch a browser.
+   challenge, the configured browser service's Interparcel helper opens the same address, then has
+   the page request it again, which sends the page as referrer, and the adapter reads that reply.
+   No reply from the helper, as from a service without it or a check the page did not pass, is a
+   challenge. Other answers, rate limits and malformed replies do not launch a
+   browser.
 
 - A reference the site shows nothing for gets the empty track form with the reference in its box.
-  The form carries no notice, and references the site has tracked get it too, so it is
-  `indeterminate` (`portal_not_found`), not not-found. A form or page for another reference is
-  inconclusive.
+  The form carries no notice, and a visit without the referrer gets it for tracked references
+  too, so it is `indeterminate` (`portal_not_found`), not not-found. A form or page for another
+  reference is inconclusive.
 
 ## Notes
 

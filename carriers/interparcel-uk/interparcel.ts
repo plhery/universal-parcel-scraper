@@ -8,7 +8,8 @@ import { load, type CheerioAPI } from '../../core/transport/html.js';
 import { DateTime } from 'luxon';
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
 import {
-  ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, RateLimitedError, SchemaError, TransportError,
+  BudgetExceededError, carrierErrorKind, ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, RateLimitedError,
+  SchemaError, TransportError, UpstreamHttpError,
 } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
@@ -17,8 +18,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { calendarDay, countryCode } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import type { TrawlClient } from '../../core/transport/trawl.js';
-import { trawlPageStep } from '../../core/transport/trawlPage.js';
+import { budgetWhenOutOfTime, TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient } from '../../core/transport/trawl.js';
 import { interparcelStage } from './status.js';
 
 /** One Interparcel site, which tracks the references it issued. */
@@ -149,8 +149,8 @@ function reader(site: InterparcelSite) {
     const $ = load(html);
     if (!$('#trackingPane').length) {
       // A reference the site shows nothing for gets the empty track form, with the reference in its
-      // box. The form says no more, and references the site has tracked get it too, so it does not
-      // prove the parcel missing.
+      // box. The form says no more, and a visit without the page's referrer gets it for tracked
+      // references too, so it does not prove the parcel missing.
       const asked = $('form.ip-tracking-form input[name="trackingReference"]').attr('value');
       if (asked === undefined) return invalid(`${site.provider} returned an unknown page`);
       if (clean(asked, 40).toUpperCase().replace(/\s/g, '') !== number) throw new IndeterminateError(site.provider, `${site.provider} answered for another reference`);
@@ -211,13 +211,48 @@ export class InterparcelTracker {
     this.parse = reader(site);
   }
 
+  /**
+   * A browser opening the address sends no referrer, so the browser service's Interparcel helper has
+   * the page request itself once it has passed its checks, and returns that reply.
+   */
+  async browser(number: string, signal: AbortSignal, remainingMs: number): Promise<CarrierResult> {
+    const { site } = this, url = interparcelTrackingUrl(site, number);
+    if (!this.options.trawl) throw new ChallengeError(site.provider, `${site.provider} requires the browser tracking service`);
+    const timeoutMs = Math.floor(Math.min(30_000, remainingMs - TRAWL_TRANSPORT_ALLOWANCE_MS));
+    if (timeoutMs < 1) throw new BudgetExceededError(site.provider, remainingMs);
+    const page = await this.options.trawl.scrape({ url, skipHttp: true, maxTier: 3, maxTimeout: timeoutMs, captureResponses: [url] },
+      { provider: site.provider, timeoutMs, signal, fetcher: this.options.fetcher, requireSolved: false,
+        maxBytes: INTERPARCEL_MAX_BYTES * 6 + 65_536, captureWindow: 'last' }).catch(budgetWhenOutOfTime(site.provider, remainingMs));
+    signal.throwIfAborted();
+    // Only the helper binds its reply to the reference: a page another tier captured is no reply.
+    const response = page.capturedResponses.filter(row => row.url === url && row.trackingNumberSubmitted !== undefined).at(-1);
+    if (!response) {
+      if (page.statusCode === 429) throw new RateLimitedError(site.provider);
+      if (page.statusCode >= 500) throw new UpstreamHttpError(site.provider, page.statusCode);
+      throw new ChallengeError(site.provider, `${site.provider} returned no matching tracking page`);
+    }
+    if (response.status === 429) throw new RateLimitedError(site.provider);
+    if ([401, 403, 428].includes(response.status) || response.error === 'challenge') throw new ChallengeError(site.provider);
+    if (response.status >= 500) throw new UpstreamHttpError(site.provider, response.status);
+    if (response.trackingNumberSubmitted !== number) {
+      throw new SchemaError(site.provider, `${site.provider} browser response was not bound to the whole reference`);
+    }
+    if (response.status !== 200 || response.error || response.truncated || response.base64Encoded || response.body === null
+      || new TextEncoder().encode(response.body).length > INTERPARCEL_MAX_BYTES) {
+      throw new TransportError(site.provider, `${site.provider} returned an incomplete browser response`, { status: response.status });
+    }
+    return this.parse(response.body, number);
+  }
+
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const { site } = this;
     const number = normalizeInterparcelNumber(site, raw);
     const url = interparcelTrackingUrl(site, number);
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
+      // The site serves a parcel's scans only to a visit its own track form opened, which names the
+      // page as its referrer. A visit without one gets the empty track form, even for a parcel it tracks.
       const { response, bytes } = await fetchBounded(url, { method: 'GET', signal, headers: {
-        Accept: 'text/html', 'User-Agent': userAgentOf(this.options.userAgent),
+        Accept: 'text/html', Referer: url, 'User-Agent': userAgentOf(this.options.userAgent),
       } }, { provider: site.provider, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: INTERPARCEL_MAX_BYTES, redirect: 'manual',
         fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, 403, 404, 429] });
       const html = decodeText(bytes);
@@ -234,7 +269,8 @@ export class InterparcelTracker {
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
       { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(this.options.trawl ? Math.min(15_000, remainingMs) : remainingMs)) },
       networkRetryStep(({ signal, remainingMs }) => read(signal, this.options.trawl ? Math.min(7_500, remainingMs) : remainingMs)),
-      trawlPageStep({ ...this.options, provider: site.provider, url, maxBytes: INTERPARCEL_MAX_BYTES, parse: html => this.parse(html, number) }),
+      { id: 'trawl', enabled: Boolean(this.options.trawl), recovers: error => carrierErrorKind(error) === 'challenge',
+        run: ({ signal, remainingMs }) => this.browser(number, signal, remainingMs) },
     ]);
   }
 }
