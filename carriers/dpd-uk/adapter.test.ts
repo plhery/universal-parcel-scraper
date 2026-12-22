@@ -202,6 +202,16 @@ describe('DPD UK public history projection', () => {
     expect(project(payload)).toMatchObject({ current_stage: 'in_transit' });
   });
 
+  it("reads a parcel on its way back to the account it came from, by its name, as a return under way", () => {
+    const payload = fixture();
+    const eventText = 'Your parcel is on its way back to Sample Shop';
+    payload.history.data[0]!.eventText = eventText;
+    payload.detail.data.trackingStatusCurrent = eventText;
+    const result = project(payload);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map', last_status_text: eventText });
+    expect(result.events?.[0]).toMatchObject({ stage: 'exception', description: eventText });
+  });
+
   it('reads a handed-in label on its way "back to the sender" before any depot as on its way, and a return after one as a return', () => {
     const BACK = "We have your parcel and it's on its way back to the sender";
     const payload = fixture();

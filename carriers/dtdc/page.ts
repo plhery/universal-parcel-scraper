@@ -11,6 +11,8 @@ import { dtdcStatus } from './status.js';
 const PROVIDER = 'DTDC';
 // DTDC's network is in India; the page prints its scans on India's clock.
 const ZONE = 'Asia/Kolkata';
+const RETURN_INITIATED = /^return (?:- )?initiated$/i;
+const REATTEMPT = /^reattempt initiated$/i;
 
 /**
  * The shipment page www.dtdc.com shows after its picture check. Its header names the waybill and the
@@ -36,7 +38,7 @@ export function parseDtdcPage(html: string, trackingNumber: string): CarrierResu
   if (active.length !== 1) throw new SchemaError(PROVIDER, 'DTDC changed its shipment page');
   const items = active.find('.timeline .timeline-item, .timeline .timeline-item-middle');
   if (items.length > 1000) throw new SchemaError(PROVIDER, 'DTDC returned an oversized history');
-  const scans: { event: CarrierEvent; mapped: ClassifiedStatus | undefined }[] = [];
+  const scans: { event: CarrierEvent; mapped: ClassifiedStatus | undefined; label: string }[] = [];
   const seen = new Set<string>();
   items.each((_, item) => {
     const label = clean($(item).find('.timeline-status, .timeline-status-middle').first().text(), 200);
@@ -48,10 +50,21 @@ export function parseDtdcPage(html: string, trackingNumber: string): CarrierResu
     const mapped = dtdcStatus(label, description);
     const event: CarrierEvent = { description, time: time.iso, ...(mapped ? { stage: mapped.stage } : {}) };
     const key = JSON.stringify(event);
-    if (!seen.has(key)) { seen.add(key); scans.push({ event, mapped }); }
+    if (!seen.has(key)) { seen.add(key); scans.push({ event, mapped, label }); }
   });
   // The page lists the newest first; a stable sort keeps its order among scans of one minute.
   scans.sort((a, b) => Date.parse(b.event.time!) - Date.parse(a.event.time!));
+  // The return moves under its own waybill: once it is initiated, a centre's scan here is no step towards the
+  // recipient, until DTDC tries again.
+  let returning = false;
+  for (const scan of [...scans].reverse()) {
+    if (RETURN_INITIATED.test(scan.label)) returning = true;
+    else if (REATTEMPT.test(scan.label) || scan.mapped?.stage === 'out_for_delivery' || scan.mapped?.stage === 'delivered') returning = false;
+    else if (returning && scan.mapped?.stage === 'in_transit') {
+      scan.mapped = { status: 'exception', stage: 'exception' };
+      Object.assign(scan.event, { stage: 'exception', provider_leg: 'return' });
+    }
+  }
   const newest = scans[0];
   if (!newest) throw new SchemaError(PROVIDER, 'DTDC returned a shipment without scans');
   const { event: last, mapped } = newest;

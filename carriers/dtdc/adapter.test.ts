@@ -238,6 +238,16 @@ describe('DTDC tracking page', () => {
     expect(result.events?.map(event => event.stage)).toEqual(['exception', 'failed_attempt']);
   });
 
+  it('keeps a parcel whose return is initiated on its way back while centres scan it, until DTDC tries again', () => {
+    const turned = scan('At Processing Centre', 'Sep 28, 2026 8:44PM', 'Undelivered due to') + scan('At Destination', 'Sep 28, 2026 7:07PM', 'Received at Processing Centre')
+      + scan('Return Initiated', 'Sep 28, 2026 7:00PM', 'Shipment return is initiated for EXAMPLE') + scan('At Destination', 'Sep 28, 2026 7:24AM', 'Received at Processing Centre');
+    const result = parseDtdcPage(page(turned), NUMBER);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(result.events?.map(event => [event.stage, event.provider_leg])).toEqual([['exception', 'return'], ['exception', 'return'], ['exception', undefined], ['in_transit', undefined]]);
+    expect(parseDtdcPage(page(scan('At Destination', 'Sep 29, 2026 7:00AM', 'Received at Processing Centre') + scan('Reattempt Initiated', 'Sep 29, 2026 6:00AM', 'Reattempt Initiated') + turned), NUMBER))
+      .toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+  });
+
   it('binds the waybill or the reference, and reads a missing shipment only when the page names the number', () => {
     expect(parseDtdcPage(delivered(), 'SYNREF0001').events).toHaveLength(7);
     expect(() => parseDtdcPage(page(scan('Booked', 'Aug 01, 2026 9:00AM', 'Booked'), { awb: 'N00000002' }), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));

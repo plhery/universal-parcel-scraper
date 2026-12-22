@@ -93,17 +93,27 @@ describe('SEUR simplified anonymous tracking', () => {
       last_status_text: 'EL DESTINATARIO HA RETIRADO EL ENVÍO DE LA TIENDA SEUR PICKUP SELECCIONADA.' });
   });
 
-  it('reads the return scheduled and then made as returned, and a collection the recipient still makes at the shop as delivered', () => {
+  it('reads the return scheduled as under way and then made as returned, and a collection the recipient still makes at the shop as delivered', () => {
     const scan = (code: string, fecha: string) => ({ fecha, cod_situacion: code, grupo_situacion: seurStatusGroup(code)!,
       descripcion_situacion: statuses.entries.find(entry => entry.code === code)!.wording });
     const body = copy();
     body.situaciones = [scan('LL300', '2026-01-26T09:54:00Z'), scan('LJ300', '2026-01-26T06:07:00Z'),
       scan('LI507', '2026-01-24T15:24:00Z'), scan('LC003', '2026-01-24T10:04:00Z')] as typeof body.situaciones;
     expect(parseSeur(body, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'ENVÍO DEVUELTO' });
-    expect(parseSeur(body, NUMBER).events?.map(e => e.stage)).toEqual(['returned', 'returned', 'failed_attempt', 'out_for_delivery']);
+    expect(parseSeur(body, NUMBER).events?.map(e => e.stage)).toEqual(['returned', 'exception', 'failed_attempt', 'out_for_delivery']);
+    body.situaciones.shift();
+    expect(parseSeur(body, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception' });
     body.situaciones.unshift(scan('LL010', '2026-01-26T10:30:00Z') as never);
     body.situaciones.splice(1, 0, scan('LJ100', '2026-01-26T10:29:00Z') as never);
     expect(parseSeur(body, NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+  });
+
+  it('reads a parcel nobody collected at the shop in time as a problem, its return to come', () => {
+    const scan = (code: string, fecha: string) => ({ fecha, cod_situacion: code, grupo_situacion: seurStatusGroup(code)!,
+      descripcion_situacion: statuses.entries.find(entry => entry.code === code)!.wording });
+    const body = copy();
+    body.situaciones = [scan('LI572', '2026-01-31T00:05:09Z'), scan('LI530', '2026-01-24T08:00:16Z')] as typeof body.situaciones;
+    expect(parseSeur(body, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception' });
   });
 
   it("reads the shop's notice that the parcel can soon be collected as transit, and its release as ready for pickup", () => {

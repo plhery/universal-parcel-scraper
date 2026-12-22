@@ -68,7 +68,9 @@ const observed: Record<string, { group: string; wording: string; mapped: Classif
   LJ101: { group: 'EN TRÁNSITO', wording: 'EL ENVÍO SERÁ ENTREGADO EN LA FECHA CONCERTADA. ACTUALIZAREMOS LA SITUACIÓN.', mapped: inTransit },
   // The return to the sender scheduled, under the DEVUELTO group, days after the address turned out not to be the
   // recipient's and the agreed day passed.
-  LJ300: { group: 'DEVUELTO', wording: 'SE HA PROGRAMADO LA DEVOLUCIÓN DEL ENVÍO A ORIGEN.', mapped: { status: 'exception', stage: 'returned' } },
+  LJ300: { group: 'DEVUELTO', wording: 'SE HA PROGRAMADO LA DEVOLUCIÓN DEL ENVÍO A ORIGEN.', mapped: exception },
+  // The days to collect the parcel at the shop are over and its return is to come, under the same group.
+  LI572: { group: 'DEVUELTO', wording: 'EL PLAZO PARA RETIRAR EL ENVÍO DE LA TIENDA HA VENCIDO. PRÓXIMAMENTE SE PROCEDERÁ A DEVOLVERLO', mapped: exception },
   // Then the return made, hours later. A recipient can still collect the parcel from the shop before it leaves: SEUR
   // then sets an agreed day again (LJ100) and records the collection (LL010), which stays a delivery.
   LL300: { group: 'DEVUELTO', wording: 'ENVÍO DEVUELTO', mapped: { status: 'exception', stage: 'returned' } },

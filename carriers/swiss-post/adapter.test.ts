@@ -89,7 +89,8 @@ describe('Swiss Post event codes', () => {
     ['1218', 'Sorted for delivery', 'in_transit'],
     ['1304', 'Sorting', 'in_transit'],
     ['2000', 'Delivered over counter', 'delivered'],
-    ['3601', 'Start of return', 'returned'],
+    ['3601', 'Start of return', 'exception'],
+    ['3602', 'Return processed', 'exception'],
     ['3700', 'The recipient has refused delivery', 'exception'],
     ['3800', 'Delivered to the mailbox/letter box', 'delivered'],
     ['3900', 'Delivered via P.O. box', 'delivered'],
@@ -312,6 +313,29 @@ describe('Swiss Post event codes', () => {
     expect(parseSwissPostShipment(item({ status: { status: 'DELIVERED', pickupPeriod } }), terminal)).not.toHaveProperty('pickup_deadline');
     expect(parseSwissPostShipment(item({ status: { status: 'DELIVERED', pickupPeriod } }), [notice('Deadline to 09.09.2026'), scan('4000', '2026-09-04T10:00:00+02:00')]))
       .not.toHaveProperty('pickup_deadline');
+  });
+
+  it('reads an item turned back as under way until its delivery to the sender', () => {
+    const history = [
+      scan('1202', '2026-09-15T17:52:56+02:00', { title: 'Shipment was sorted' }),
+      scan('1003', '2026-09-17T08:12:55+02:00', { title: 'Loading into delivery vehicle' }),
+      scan('4100', '2026-09-17T10:00:07+02:00', { title: 'Delivery failed' }),
+      scan('3601', '2026-09-17T13:32:32+02:00', { title: 'Start of return' }),
+      scan('3602', '2026-09-18T07:43:03+02:00', { title: 'Return processed' }),
+      scan('1201', '2026-09-18T17:59:08+02:00', { title: 'Sorted for delivery' }),
+    ];
+    const back = parseSwissPostShipment(item({ status: { status: 'ON_GOING_DELIVERY' } }), history);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(back.events?.map((event) => [event.stage, event.provider_leg])).toEqual([['exception', 'return'], ['exception', 'return'],
+      ['exception', undefined], ['failed_attempt', undefined], ['out_for_delivery', undefined], ['in_transit', undefined]]);
+    const home = parseSwissPostShipment(item({ status: { status: 'DELIVERED', title: 'Return to sender' } }),
+      [...history, scan('4001', '2026-09-21T08:28:35+02:00', { title: 'Delivered' })]);
+    expect(home).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(home.events?.[0]).toMatchObject({ stage: 'returned', provider_leg: 'return' });
+    // A turn that is revoked turns nothing.
+    const kept = parseSwissPostShipment(item({ status: { status: 'ON_GOING_DELIVERY' } }), [history[0]!,
+      scan('3601', '2026-09-17T13:32:32+02:00', { title: 'Start of return — Revocation' }), history[5]!]);
+    expect(kept).toMatchObject({ current_stage: 'in_transit' });
   });
 
   it('reads an item that came back to its sender as returned, not delivered', () => {

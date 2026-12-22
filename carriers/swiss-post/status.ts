@@ -106,12 +106,13 @@ export const EVENT_STAGE_BY_CODE: Record<string, Stage> = {
   '2100': 'ready_for_pickup',
   '2101': 'ready_for_pickup',
   '2102': 'ready_for_pickup',
-  '3401': 'returned',
+  // The item turned back to its sender and the return's own processing: it is under way (`RETURN_STARTS`).
+  '3401': 'exception',
   '3501': 'in_transit',
   '3502': 'in_transit',
-  '3600': 'returned',
-  '3601': 'returned',
-  '3602': 'returned',
+  '3600': 'exception',
+  '3601': 'exception',
+  '3602': 'exception',
   // The recipient's refusal. Sending the item back is a later scan of its own.
   '3700': 'exception',
   '3800': 'delivered',
@@ -153,6 +154,12 @@ export const STAGE_STATUS: Record<string, CarrierStatus> = {
  * (859). Each is a notice in the stage of the scan before it, registered when it comes first.
  */
 export const SENDER_NOTICES: ReadonlySet<string> = new Set(['620', '859']);
+
+/**
+ * The scans that turn an item back to its sender. What follows is the way back, sorted, loaded and
+ * delivered under the codes of any item: only that last delivery is the item returned.
+ */
+export const RETURN_STARTS: ReadonlySet<string> = new Set(['3401', '3600', '3601', '3602']);
 
 /**
  * The stage for an event code, bare or dotted, or undefined when the code is

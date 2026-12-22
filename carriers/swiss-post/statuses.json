@@ -613,7 +613,7 @@
       "code": "3401",
       "wording": "Start of return",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-11-23",
       "sourceUrl": "https://www.post.ch/-/media/portal-opp/pm/dokumente/sortier-und-zustellereignisse-fuer-bericht-25.xlsx?vs=3"
@@ -638,7 +638,7 @@
     },
     {
       "code": "3600",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "prior-art",
       "firstSeen": "2026-09-12"
     },
@@ -646,7 +646,7 @@
       "code": "3601",
       "wording": "Start of return",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-11-23",
       "sourceUrl": "https://www.post.ch/-/media/portal-opp/pm/dokumente/sortier-und-zustellereignisse-fuer-bericht-25.xlsx?vs=3"
@@ -655,7 +655,7 @@
       "code": "3602",
       "wording": "Return processed",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "official-doc",
       "firstSeen": "2026-11-23",
       "sourceUrl": "https://www.post.ch/-/media/portal-opp/pm/dokumente/sortier-und-zustellereignisse-fuer-bericht-25.xlsx?vs=3"

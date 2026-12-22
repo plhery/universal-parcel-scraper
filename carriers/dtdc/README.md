@@ -71,7 +71,8 @@ addresses and staff names, and the clocks name no zone. Deliveries abroad fall i
 hours only when read as UTC.
 
 The tracking page shows no scan location, and a return travels under its own waybill, which
-the page links and the adapter does not follow. Pictures and lookups in quick succession get
+the page links and the adapter does not follow: a centre's scan after `Return Initiated` stays an
+exception until DTDC tries again. Pictures and lookups in quick succession get
 HTTP 403, which stays a challenge.
 
 ## Testing

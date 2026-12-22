@@ -11,6 +11,9 @@ export function withoutNames(sentence: string): string {
   return TO_SENDER.test(text) ? text : text.replace(TAKER, '$1');
 }
 
+// The account a return goes back to, by its name: "Your parcel is on its way back to Sample Shop".
+const BACK_TO_ACCOUNT = /^(your parcel is on its way back) to .+$/;
+
 /** Who signed for a delivered parcel, as the sentence names them, without the time the summary appends. */
 export function signerIn(sentence: string): string {
   return /\bsigned\s+(?:for\s+)?by\s+(\S.*?)(?:\s+at\s+\d{1,2}:\d{2}\s+on\s.+)?[.\s]*$/i.exec(sentence)?.[1] ?? '';
@@ -18,13 +21,14 @@ export function signerIn(sentence: string): string {
 
 /**
  * A sentence as DPD UK's map reads it: in lower case with straight apostrophes and single
- * spaces, without its closing full stop, the time of its scan the summary appends, or the hour
- * the round's notice gives for the delivery and later drops.
+ * spaces, without its closing full stop, the time of its scan the summary appends, the hour the
+ * round's notice gives for the delivery and later drops, or the name of the sender a return goes back to.
  */
 export function dpdUkWording(sentence: string): string {
   return sentence.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim()
     .replace(/ at (?:[01]?\d|2[0-3]):[0-5]\d on [a-z]{3} \d{1,2} [a-z]+ \d{4}$/, '').replace(/[.!]+$/, '')
-    .replace(/^(your parcel will be with you today) between (?:[01]?\d|2[0-3]):[0-5]\d and (?:[01]?\d|2[0-3]):[0-5]\d$/, '$1');
+    .replace(/^(your parcel will be with you today) between (?:[01]?\d|2[0-3]):[0-5]\d and (?:[01]?\d|2[0-3]):[0-5]\d$/, '$1')
+    .replace(BACK_TO_ACCOUNT, '$1 to the sender');
 }
 
 // Delivery notices: the notification of a coming delivery, with or without the hour it gives ("between 11:15 and

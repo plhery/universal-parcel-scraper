@@ -4,13 +4,14 @@ import { IndeterminateError, MaintenanceError, NotFoundError, SchemaError, Trans
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { collectByDay, lastMovement } from '../../core/result/pickup.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import type { Stage } from '../../generated/catalog.js';
 import { countryCode, countryTimeZone, isoTime } from '../../core/time/index.js';
 import { withNetworkRetry } from '../../core/runner/networkRetry.js';
 import { decodeText, fetchBounded, parseJsonBytes } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import {
-  FALLBACK_EVENT_LABELS, GLOBAL_STATUS_STAGE, SENDER_NOTICES, STAGE_STATUS, STATUS_MAP, SWISS_POST_LANGUAGES, swissPostEventStage,
+  FALLBACK_EVENT_LABELS, GLOBAL_STATUS_STAGE, RETURN_STARTS, SENDER_NOTICES, STAGE_STATUS, STATUS_MAP, SWISS_POST_LANGUAGES, swissPostEventStage,
   swissPostRevoked, type SwissPostLanguage,
 } from './status.js';
 import { DESTINATION_EVENTS, PRE_ADVICE, PRE_ADVICE_ZONE, swissPostOriginZone } from './clock.js';
@@ -400,6 +401,13 @@ export function parseSwissPostShipment(item: JsonObject, rawEvents: unknown[] = 
     if (!SENDER_NOTICES.has(event.provider_code?.split('.').at(-1) ?? '') || swissPostRevoked(event.description ?? '')) continue;
     const before = events.slice(index + 1).find((older) => older.stage)?.stage;
     Object.assign(event, { stage: before ?? 'registered', stage_source: 'none' });
+  }
+  // After the scan that turns the item back, the scans are the way to its sender.
+  const turned = events.map((event) => RETURN_STARTS.has(event.provider_code?.split('.').at(-1) ?? '')
+    && !swissPostRevoked(event.description ?? '')).lastIndexOf(true);
+  for (const event of events.slice(0, Math.max(turned, 0))) {
+    if (event.stage) event.stage = returnLegStage(event.stage as Stage);
+    event.provider_leg = 'return';
   }
   const truncated = rawEvents.length > MAX_EVENTS_TO_INSPECT || events.length > MAX_EVENTS_TO_RETURN;
   // The newest scan's own stage leads; the shipment summary fills in when that

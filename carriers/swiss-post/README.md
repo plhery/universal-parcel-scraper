@@ -89,6 +89,9 @@ is revoked.
   Deposited with authorization for delivery". A scan without wording gets a
   built-in label, else its code. A revoked scan's wording ends with "Revocation"
   in the reader's language; it takes no stage.
+- The scans that turn an item back to its sender (`3401`, `3600` to `3602`) start
+  the return: it is under way, and so are the sorting and the rounds after them,
+  until the delivery that ends it, the item returned.
 - A shipment sent back reads "Delivered" once it reaches its sender again; the
   status `RETURNED` or the item's "Return item" badge, in any of the four
   languages, turns that into returned.

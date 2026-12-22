@@ -227,10 +227,19 @@
       "code": "LJ300",
       "wording": "SE HA PROGRAMADO LA DEVOLUCIÓN DEL ENVÍO A ORIGEN.",
       "language": "es",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
-      "note": "Under the DEVUELTO group: the parcel's return to the sender is scheduled."
+      "note": "Under the DEVUELTO group: the parcel's return to the sender is scheduled, not made yet."
+    },
+    {
+      "code": "LI572",
+      "wording": "EL PLAZO PARA RETIRAR EL ENVÍO DE LA TIENDA HA VENCIDO. PRÓXIMAMENTE SE PROCEDERÁ A DEVOLVERLO",
+      "language": "es",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Under the DEVUELTO group, a week after the parcel was ready at the shop: nobody collected it, and its return is to come."
     },
     {
       "code": "LL300",
