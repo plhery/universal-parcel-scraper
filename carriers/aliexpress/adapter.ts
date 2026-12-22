@@ -51,7 +51,12 @@ import { placedWording, placeName } from './place.js';
 
 const PROVIDER = 'Cainiao';
 const UPSTREAM = 'Cainiao tracking';
-const DETAIL_URL = 'https://global.cainiao.com/global/detail.json';
+const DETAIL_HOST = 'global.cainiao.com';
+/**
+ * The same feed on another public host of Cainiao's, in China and slower. Cainiao flags an address
+ * on each host by itself: this one answers the JSON while the first serves its slider.
+ */
+const SECOND_DETAIL_HOST = 'slw16.global.cainiao.com';
 const DETAIL_PAGE = 'https://global.cainiao.com/newDetail.htm';
 const EXPRESS_URL = 'https://track.cainiao.com/coe/trace/queryDetail';
 /** Cainiao Express's French home-delivery numbers, which partners' parcels carry too. */
@@ -495,16 +500,15 @@ function redirected(status: number, location: string | null, url: string): Error
 }
 
 /**
- * How long after a slider page no read is sent. The first read after the pause pauses them again
- * if it meets the slider too.
+ * How long after a slider page no read is sent to the host that served it. The first read after the
+ * pause pauses them again if it meets the slider too.
  */
 export const SLIDER_PAUSE_MS = 15 * 60_000;
 
 /**
- * How many reads one transport sends in any minute. Cainiao serves its slider once about ten reads
- * from an address fall in one minute, and reads spread out load while the address is flagged. A read
- * past the cap waits for its turn when the lookup's time allows; otherwise it fails as our own
- * pacing, with the wait, and sends nothing.
+ * How many reads one transport sends a host in any minute. Cainiao serves its slider once about ten
+ * reads from an address fall in one minute. A read past the cap waits for its turn when the lookup's
+ * time allows; otherwise it fails as our own pacing, with the wait, and sends nothing.
  */
 export const CAINIAO_READS_PER_MINUTE = 6;
 const MINUTE_MS = 60_000;
@@ -512,19 +516,21 @@ const MINUTE_MS = 60_000;
 const READ_RESERVE_MS = 3_000;
 
 /**
- * One transport's pacing: until when it sends no read after a slider page, and when it sent, or
- * will send, its reads of the last minute, oldest first. Cainiao judges an address, so every tracker
- * in the process that sends through the same fetcher shares this: recognition, and iMile's reads of
- * Cainiao's leg. A restart forgets it.
+ * One transport's pacing with one of Cainiao's hosts: until when it sends no read after a slider
+ * page, and when it sent, or will send, its reads of the last minute, oldest first. Cainiao judges
+ * an address on each host, so every tracker in the process that sends through the same fetcher
+ * shares this: recognition, and iMile's reads of Cainiao's leg. A restart forgets it.
  */
 interface CainiaoPace { until: number; sent: number[] }
-const paces = new WeakMap<object, CainiaoPace>();
+const paces = new WeakMap<object, Map<string, CainiaoPace>>();
 const GLOBAL_FETCH = {};
 
-function cainiaoPace(fetcher: typeof fetch | undefined): CainiaoPace {
+function cainiaoPace(fetcher: typeof fetch | undefined, host: string): CainiaoPace {
   const key = transportOf(fetcher) ?? GLOBAL_FETCH;
-  let pace = paces.get(key);
-  if (!pace) paces.set(key, pace = { until: 0, sent: [] });
+  let hosts = paces.get(key);
+  if (!hosts) paces.set(key, hosts = new Map<string, CainiaoPace>());
+  let pace = hosts.get(host);
+  if (!pace) hosts.set(host, pace = { until: 0, sent: [] });
   return pace;
 }
 
@@ -534,18 +540,24 @@ function nextTurn(pace: CainiaoPace, now: number): number {
   return pace.sent.length < CAINIAO_READS_PER_MINUTE ? now : pace.sent[pace.sent.length - CAINIAO_READS_PER_MINUTE]! + MINUTE_MS;
 }
 
-/** During a pause the lookup fails as our own pacing, with the wait, and sends nothing. */
-function throwIfSliderPause(pace: CainiaoPace): void {
+/** During a pause a read is refused as our own pacing, with the wait, and sends nothing. */
+function sliderPause(pace: CainiaoPace): RateLimitedError | undefined {
   const waitMs = pace.until - Date.now();
-  if (waitMs > 0) {
-    throw new RateLimitedError(PROVIDER, waitMs, 'Cainiao showed its slider page to a recent read; no read until the pause ends',
-      { reason: 'self_paced' });
-  }
+  return waitMs > 0 ? new RateLimitedError(PROVIDER, waitMs, 'Cainiao showed its slider page to a recent read; no read until the pause ends',
+    { reason: 'self_paced' }) : undefined;
 }
 
 function minuteCap(waitMs: number): RateLimitedError {
   return new RateLimitedError(PROVIDER, waitMs, 'Cainiao was read as often as a minute allows; no read until a turn frees up',
     { reason: 'self_paced' });
+}
+
+/** What a read brought: the JSON, or why there is none, Cainiao's slider, its redirect or our pause after a slider. */
+interface CainiaoReply { json?: unknown; refusal?: Error }
+
+function answered(reply: CainiaoReply): unknown {
+  if (reply.refusal) throw reply.refusal;
+  return reply.json;
 }
 
 export class CainiaoTracker {
@@ -567,9 +579,7 @@ export class CainiaoTracker {
     // asks Cainiao Express too, and stands only when that has no scan either.
     let unscanned: CarrierResult | undefined;
     try {
-      // The feed refuses a request another site refers ("uri is null or empty").
-      const result = parseCainiaoTrackingResponse(await this.payload(`${DETAIL_URL}?${new URLSearchParams({ mailNos: trackingNumber, lang: 'en-US' })}`,
-        DETAIL_PAGE, budget), trackingNumber);
+      const result = parseCainiaoTrackingResponse(await this.feed(trackingNumber, budget), trackingNumber);
       if (!homeDelivery || (result.events?.length ?? 0) > 0) return result;
       unscanned = result;
     } catch (error) {
@@ -592,17 +602,40 @@ export class CainiaoTracker {
    * carrier that reads Cainiao's leg of its own parcels.
    */
   async detail(trackingNumber: string, context: TrackingContext = {}): Promise<unknown> {
-    return this.payload(`${DETAIL_URL}?${new URLSearchParams({ mailNos: trackingNumber, lang: 'en-US' })}`,
-      DETAIL_PAGE, lookupBudget(context, this.timeoutMs));
+    return this.feed(trackingNumber, lookupBudget(context, this.timeoutMs));
+  }
+
+  /**
+   * The global feed's reply, from its second host when the first shows its slider, redirects the
+   * read or is in its pause after a slider. The first host's refusal stands when the second cannot
+   * answer either; during the first one's pause the second's own failure does, and with both paused
+   * the shorter wait.
+   */
+  private async feed(trackingNumber: string, budget: LookupBudget): Promise<unknown> {
+    const ask = (host: string) => this.ask(`https://${host}/global/detail.json?${new URLSearchParams({ mailNos: trackingNumber, lang: 'en-US' })}`,
+      // The feed refuses a request another site refers ("uri is null or empty").
+      DETAIL_PAGE, budget);
+    const first = await ask(DETAIL_HOST);
+    if (!first.refusal) return first.json;
+    if (!(first.refusal instanceof RateLimitedError)) {
+      if (budget.remainingMs() < READ_RESERVE_MS) throw first.refusal;
+      const second = await ask(SECOND_DETAIL_HOST).catch(() => first);
+      return answered(second.refusal ? first : second);
+    }
+    const second = await ask(SECOND_DETAIL_HOST);
+    const bothPaused = second.refusal instanceof RateLimitedError && (second.refusal.retryAfterMs ?? 0) > (first.refusal.retryAfterMs ?? 0);
+    return answered(bothPaused ? first : second);
   }
 
   private async read(url: string, referer: string, trackingNumber: string, budget: LookupBudget): Promise<CarrierResult> {
-    return parseCainiaoTrackingResponse(await this.payload(url, referer, budget), trackingNumber);
+    return parseCainiaoTrackingResponse(answered(await this.ask(url, referer, budget)), trackingNumber);
   }
 
-  private async payload(url: string, referer: string, budget: LookupBudget): Promise<unknown> {
-    const pace = cainiaoPace(this.fetcher);
-    throwIfSliderPause(pace);
+  /** One read within its host's pace. A read past the minute's cap, or one that fails, throws. */
+  private async ask(url: string, referer: string, budget: LookupBudget): Promise<CainiaoReply> {
+    const pace = cainiaoPace(this.fetcher, new URL(url).host);
+    const pause = sliderPause(pace);
+    if (pause) return { refusal: pause };
     const now = Date.now();
     const turn = nextTurn(pace, now);
     if (turn > now && turn - now > budget.remainingMs() - READ_RESERVE_MS) throw minuteCap(turn - now);
@@ -610,7 +643,8 @@ export class CainiaoTracker {
     if (turn > now) {
       // A wait the lookup's end cuts short leaves the pacing as the answer; the turn stays taken.
       if (!await paused(turn - now, budget.signal)) throw minuteCap(Math.max(1, turn - Date.now()));
-      throwIfSliderPause(pace);
+      const since = sliderPause(pace);
+      if (since) return { refusal: since };
     }
     const { bytes, response } = await fetchBounded(
       url,
@@ -618,12 +652,12 @@ export class CainiaoTracker {
       { provider: UPSTREAM, timeoutMs: Math.min(this.timeoutMs, budget.remainingMs()), fetcher: this.fetcher,
         redirect: 'manual', allowHttpStatuses: REDIRECTS },
     );
-    if (REDIRECTS.includes(response.status)) throw redirected(response.status, response.headers.get('location'), url);
+    if (REDIRECTS.includes(response.status)) return { refusal: redirected(response.status, response.headers.get('location'), url) };
     if (sliderPage(decodeText(bytes))) {
       pace.until = Math.max(pace.until, Date.now() + SLIDER_PAUSE_MS);
-      throw new ChallengeError(PROVIDER);
+      return { refusal: new ChallengeError(PROVIDER) };
     }
-    return parseJsonBytes(bytes, UPSTREAM);
+    return { json: parseJsonBytes(bytes, UPSTREAM) };
   }
 }
 

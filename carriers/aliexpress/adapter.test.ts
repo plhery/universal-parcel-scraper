@@ -29,6 +29,16 @@ function jsonResponse(payload: unknown): Response {
   });
 }
 
+/** The page Cainiao serves in place of the JSON once it flags an address. */
+function sliderResponse(): Response {
+  return new Response('<!DOCTYPE html><html><body><punish-component />\n<!--rgv587_flag:sm-->\n</body></html>',
+    { headers: { 'Content-Type': 'text/html' } });
+}
+
+const FIRST_HOST = 'global.cainiao.com';
+const SECOND_HOST = 'slw16.global.cainiao.com';
+const hostOf = (call: Parameters<typeof fetch>) => new URL(String(call[0])).host;
+
 afterEach(() => {
   vi.restoreAllMocks();
 });
@@ -119,10 +129,11 @@ describe('Cainiao wrong-number handling', () => {
     const page = '<!DOCTYPE html>\n<html><head><script src="//example.invalid/punish/qrcode.js"></script></head>'
       + '<body><punish-component />\n<script>window._config_ = { "action": "captcha", "PATH": "/global/detail.json" };</script>'
       + '\n<!--rgv587_flag:sm-->\n</body></html>';
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(page, { headers: { 'Content-Type': 'text/html' } }));
+    const fetcher = vi.fn<typeof fetch>(async () => new Response(page, { headers: { 'Content-Type': 'text/html' } }));
     await expect(new CainiaoTracker({ fetcher }).fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({
       name: 'ChallengeError', kind: 'challenge', provider: 'Cainiao',
     });
+    expect(fetcher.mock.calls.map(hostOf)).toEqual([FIRST_HOST, SECOND_HOST]);
     // Any other page is still no tracking response, and JSON is read even when its wording names the flag.
     const maintenance = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response('<!DOCTYPE html><html><body>Maintenance</body></html>'));
     await expect(new CainiaoTracker({ fetcher: maintenance }).fetch(CAINIAO_WRONG_NUMBER)).rejects.toThrow('invalid tracking response');
@@ -136,18 +147,19 @@ describe('Cainiao wrong-number handling', () => {
     const pending = () => jsonResponse({ module: [{ mailNo: CAINIAO_WRONG_NUMBER, mailNoSource: 'INTERNAL', detailList: [] }] });
     const slider = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(moved('https://global.cainiao.com//_____tmd_____/punish?x5secdata=secret&x5step=1&action=captcha'))
+      .mockResolvedValueOnce(moved(null))
       .mockResolvedValueOnce(pending());
     const tracker = new CainiaoTracker({ fetcher: slider });
     const challenge: unknown = await tracker.fetch(CAINIAO_WRONG_NUMBER).catch((error: unknown) => error);
     expect(challenge).toMatchObject({ name: 'ChallengeError', kind: 'challenge', provider: 'Cainiao' });
     expect(JSON.stringify(challenge)).not.toContain('secret');
-    // The spell passes on its own: the next read goes out at once.
+    // The spell passes on its own: the next read goes out at once, to the first host again.
     await expect(tracker.fetch(CAINIAO_WRONG_NUMBER)).resolves.toMatchObject({ status: 'pending' });
-    expect(slider).toHaveBeenCalledTimes(2);
+    expect(slider.mock.calls.map(hostOf)).toEqual([FIRST_HOST, SECOND_HOST, FIRST_HOST]);
     expect(slider.mock.calls[0]![1]).toMatchObject({ redirect: 'manual' });
     // Another target is named without its query; so is a redirect without one. iMile's read of the leg goes the same way.
     const elsewhere = vi.fn<typeof fetch>().mockResolvedValueOnce(moved('/error/notice.html?token=secret'))
-      .mockResolvedValueOnce(moved(null));
+      .mockRejectedValueOnce(new TypeError('fetch failed')).mockResolvedValueOnce(moved(null)).mockResolvedValueOnce(sliderResponse());
     const other: unknown = await new CainiaoTracker({ fetcher: elsewhere }).fetch(CAINIAO_WRONG_NUMBER).catch((error: unknown) => error);
     expect(other).toMatchObject({ name: 'TransportError', kind: 'transport',
       message: 'Cainiao tracking redirected the read (HTTP 302) to global.cainiao.com/error/notice.html' });
@@ -156,37 +168,63 @@ describe('Cainiao wrong-number handling', () => {
       kind: 'transport', message: 'Cainiao tracking redirected the read (HTTP 302) to no readable address' });
   });
 
-  it('sends no read for a while after a slider page, through any tracker on the same transport', async () => {
+  it('asks the second host for a read the first refuses, and spares the first while it is paused', async () => {
     let now = Date.parse('2026-01-05T08:00:00Z');
     vi.spyOn(Date, 'now').mockImplementation(() => now);
-    const slider = () => new Response('<!DOCTYPE html><html><body><punish-component />\n<!--rgv587_flag:sm-->\n</body></html>',
-      { headers: { 'Content-Type': 'text/html' } });
     const pending = () => jsonResponse({ module: [{ mailNo: CAINIAO_WRONG_NUMBER, mailNoSource: 'INTERNAL', detailList: [] }] });
-    const fetcher = vi.fn<typeof fetch>().mockImplementationOnce(async () => slider());
+    const fetcher = vi.fn<typeof fetch>(async (input) => (new URL(String(input)).host === FIRST_HOST ? sliderResponse() : pending()));
+    const tracker = new CainiaoTracker({ fetcher });
+    await expect(tracker.fetch(CAINIAO_WRONG_NUMBER)).resolves.toMatchObject({ status: 'pending' });
+    expect(fetcher.mock.calls.map(hostOf)).toEqual([FIRST_HOST, SECOND_HOST]);
+    const [first, second] = fetcher.mock.calls.map(([input]) => new URL(String(input)));
+    expect(second!.pathname + second!.search).toBe(first!.pathname + first!.search);
+    expect(new Headers(fetcher.mock.calls[1]![1]?.headers).get('Referer')).toBe('https://global.cainiao.com/newDetail.htm');
+    // The first host's pause sends its reads to the second, iMile's reads of the leg included; the read after it goes back.
+    now += SLIDER_PAUSE_MS - 1;
+    await expect(new CainiaoTracker({ fetcher }).detail(CAINIAO_WRONG_NUMBER)).resolves.toMatchObject({ module: [{ mailNo: CAINIAO_WRONG_NUMBER }] });
+    expect(fetcher.mock.calls.slice(2).map(hostOf)).toEqual([SECOND_HOST]);
+    // While it lasts, a failure of the second host is the lookup's.
+    fetcher.mockRejectedValueOnce(new TypeError('fetch failed'));
+    await expect(tracker.fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ kind: 'transport' });
+    now += 1;
+    fetcher.mockImplementation(async () => pending());
+    await expect(tracker.fetch(CAINIAO_WRONG_NUMBER)).resolves.toMatchObject({ status: 'pending' });
+    expect(fetcher.mock.calls.slice(4).map(hostOf)).toEqual([FIRST_HOST]);
+  });
+
+  it('sends no read for a while after both hosts show the slider, through any tracker on the same transport', async () => {
+    let now = Date.parse('2026-01-05T08:00:00Z');
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+    const pending = () => jsonResponse({ module: [{ mailNo: CAINIAO_WRONG_NUMBER, mailNoSource: 'INTERNAL', detailList: [] }] });
+    // The second host answers its slider ten seconds after the first.
+    const fetcher = vi.fn<typeof fetch>(async (input) => {
+      if (new URL(String(input)).host === SECOND_HOST) now += 10_000;
+      return sliderResponse();
+    });
     const tracker = new CainiaoTracker({ fetcher });
     const recognition = adapter({ fetcher, trawl: null, browserExecutablePath: null, env: {}, recorder: NOOP_RECORDER });
     await expect(tracker.fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
-    now += 60_000;
+    now += 50_000;
+    // The wait is the first host's, the shorter one.
     await expect(tracker.fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({
       name: 'RateLimitedError', kind: 'rate_limited', reason: 'self_paced', provider: 'Cainiao', retryAfterMs: SLIDER_PAUSE_MS - 60_000,
     });
     await expect(recognition.recognize!('LP00000000000001', { budgetMs: 1000 })).rejects.toMatchObject({ kind: 'rate_limited' });
     await expect(new CainiaoTracker({ fetcher }).detail(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ kind: 'rate_limited' });
-    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher).toHaveBeenCalledTimes(2);
     // Another transport is judged on its own.
     const other = vi.fn<typeof fetch>(async () => pending());
     await expect(new CainiaoTracker({ fetcher: other }).fetch(CAINIAO_WRONG_NUMBER)).resolves.toMatchObject({ status: 'pending' });
-    // The first read after the pause meets the slider again and pauses the reads again; once one loads, they go on.
+    // The first host shows its slider again after its pause, while the second's lasts: the first one's challenge stands,
+    // and the second's pause, now the shorter one, is the wait.
     now += SLIDER_PAUSE_MS - 60_000;
-    fetcher.mockImplementationOnce(async () => slider());
     await expect(tracker.fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
-    now += SLIDER_PAUSE_MS - 1;
-    await expect(tracker.fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 1 });
-    now += 1;
+    expect(fetcher.mock.calls.slice(2).map(hostOf)).toEqual([FIRST_HOST]);
+    await expect(tracker.fetch(CAINIAO_WRONG_NUMBER)).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 10_000 });
+    now += 10_000;
     fetcher.mockImplementation(async () => pending());
     await expect(tracker.fetch(CAINIAO_WRONG_NUMBER)).resolves.toMatchObject({ status: 'pending' });
-    await expect(tracker.fetch(CAINIAO_WRONG_NUMBER)).resolves.toMatchObject({ status: 'pending' });
-    expect(fetcher).toHaveBeenCalledTimes(4);
+    expect(fetcher.mock.calls.slice(3).map(hostOf)).toEqual([SECOND_HOST]);
   });
 
   it('sends at most six reads a minute through one transport, and waits for a turn the lookup has time for', async () => {
@@ -224,6 +262,13 @@ describe('Cainiao wrong-number handling', () => {
       controller.abort();
       await expect(cancelled).rejects.toMatchObject({ kind: 'rate_limited', reason: 'self_paced', retryAfterMs: 600 });
       expect(fetcher).toHaveBeenCalledTimes(CAINIAO_READS_PER_MINUTE + 1);
+      // A slider met while a lookup waits for its turn sends the lookup to the second host.
+      await vi.advanceTimersByTimeAsync(600);
+      fetcher.mockImplementation(async (input) => (new URL(String(input)).host === FIRST_HOST ? sliderResponse() : pending()));
+      const turns = [tracker.fetch(CAINIAO_WRONG_NUMBER), tracker.fetch(CAINIAO_WRONG_NUMBER)];
+      await vi.advanceTimersByTimeAsync(3_000);
+      await expect(Promise.all(turns)).resolves.toMatchObject([{ status: 'pending' }, { status: 'pending' }]);
+      expect(fetcher.mock.calls.slice(CAINIAO_READS_PER_MINUTE + 1).map(hostOf)).toEqual([FIRST_HOST, SECOND_HOST, SECOND_HOST]);
       // Another transport is paced on its own.
       const other = vi.fn<typeof fetch>(async () => pending());
       await expect(new CainiaoTracker({ fetcher: other }).fetch(CAINIAO_WRONG_NUMBER)).resolves.toMatchObject({ status: 'pending' });
@@ -330,7 +375,7 @@ describe('Cainiao Express home-delivery numbers', () => {
       'https://track.cainiao.com/coe/trace/queryDetail',
     ]);
     // Without a scan there, or when it cannot answer, the first feed's answer stands.
-    for (const second of [() => empty('INTERNAL', 'DOFR9999999999980HD'), () => new Response('<!DOCTYPE html><html><body><punish-component />\n<!--rgv587_flag:sm-->\n</body></html>', { headers: { 'Content-Type': 'text/html' } })]) {
+    for (const second of [() => empty('INTERNAL', 'DOFR9999999999980HD'), sliderResponse]) {
       const quiet = vi.fn<typeof fetch>().mockResolvedValueOnce(empty('INTERNAL', 'DOFR9999999999980HD')).mockResolvedValueOnce(second());
       await expect(new CainiaoTracker({ fetcher: quiet }).fetch('DOFR9999999999980HD')).resolves.toMatchObject({ status: 'pending', current_stage: 'registered' });
       expect(quiet).toHaveBeenCalledTimes(2);
@@ -345,17 +390,15 @@ describe('Cainiao Express home-delivery numbers', () => {
   });
 
   it('keeps either feed\'s slider and a stranger\'s module from reading as an answer', async () => {
-    const slider = () => new Response('<!DOCTYPE html><html><body><punish-component />\n<!--rgv587_flag:sm-->\n</body></html>',
-      { headers: { 'Content-Type': 'text/html' } });
     // Each on its own transport: a slider pauses the reads of the transport that met it.
-    const global = vi.fn<typeof fetch>().mockResolvedValueOnce(slider());
-    const express = vi.fn<typeof fetch>().mockResolvedValueOnce(empty('EXTERNAL')).mockResolvedValueOnce(slider());
+    const global = vi.fn<typeof fetch>(async () => sliderResponse());
+    const express = vi.fn<typeof fetch>().mockResolvedValueOnce(empty('EXTERNAL')).mockResolvedValueOnce(sliderResponse());
     const stranger = vi.fn<typeof fetch>().mockResolvedValueOnce(empty('EXTERNAL')).mockResolvedValueOnce(jsonResponse({
       data: [{ mailNo: 'DOFR0000000000004HD', mailNoSource: 'EXTERNAL', status: 'DELIVERED', detailList: [] }], success: true }));
     await expect(new CainiaoTracker({ fetcher: global }).fetch(HOME_DELIVERY)).rejects.toMatchObject({ kind: 'challenge' });
     await expect(new CainiaoTracker({ fetcher: express }).fetch(HOME_DELIVERY)).rejects.toMatchObject({ kind: 'challenge' });
     await expect(new CainiaoTracker({ fetcher: stranger }).fetch(HOME_DELIVERY)).rejects.toMatchObject({ kind: 'schema' });
-    expect([global, express, stranger].map((fetcher) => fetcher.mock.calls.length)).toEqual([1, 2, 2]);
+    expect([global, express, stranger].map((fetcher) => fetcher.mock.calls.length)).toEqual([2, 2, 2]);
   });
 });
 

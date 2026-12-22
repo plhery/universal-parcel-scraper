@@ -80,6 +80,8 @@ a consumer can keep a parcel filed under it and show Cainiao's answer as the ear
 1. `direct`: one keyless GET to `https://global.cainiao.com/global/detail.json?mailNos={number}&lang=en-US`,
    the JSON behind the consumer page, with that page as its Referer: the feed refuses a request
    another site refers. No session, cookie or token. 10 s budget, no fallback tier.
+   When that host refuses the read (Limitations), `slw16.global.cainiao.com`, another public host
+   of Cainiao's in China, gives the same JSON, more slowly.
    A `DOFR…HD` or `CNFR…HD` number that feed does not know, or holds without a scan, is asked
    again, in the same budget, at
    `https://track.cainiao.com/coe/trace/queryDetail?mailNos={number}&lang=en-US&language=en-US`,
@@ -235,20 +237,23 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
 ## Limitations
 
 - Undocumented, keyless endpoint. Failures surface as sync errors; nothing retries them.
-- Cainiao sometimes answers with Alibaba's slider page instead of the JSON. That page is reported
-  as a `challenge`; the adapter does not solve it. It shows once about ten reads from an address
-  fall in one minute, and for hours afterwards such a burst meets it again while reads spread out
-  still load. So a transport sends at most six reads in any minute: a read past that waits for its
-  turn when the lookup has the time, and otherwise fails as `rate_limited` with the reason
-  `self_paced` and the wait, without a request. After a slider page no read goes out for fifteen
-  minutes, with the same failure. The first read after the pause pauses them again if it meets the
-  slider too. Both hold for every tracker sending through the same fetcher, recognition and iMile's
-  reads of Cainiao's leg included, and a restart forgets them. The catalog asks for a refresh at
-  most every half hour, and an hour after a failed one, out for delivery included.
+- Cainiao sometimes answers with Alibaba's slider page instead of the JSON, in spells of up to an
+  hour, for an address whose reads come fast (about ten in one minute) and sometimes for one whose
+  reads are spread out. The adapter does not solve it. Cainiao flags an address on each host by
+  itself, so the read goes to the second host in the same lookup, and so do all reads of the next
+  fifteen minutes; the first read after them tries the first host again. When both hosts show the
+  slider the read is a `challenge`, and until the shorter of the two pauses ends a read fails as
+  `rate_limited` with the reason `self_paced` and the wait, without a request.
+- A transport sends a host at most six reads in any minute: a read past that waits for its turn when
+  the lookup has the time, and otherwise fails as `self_paced` too. The pauses and the cap hold for
+  every tracker sending through the same fetcher, recognition and iMile's reads of Cainiao's leg
+  included, and a restart forgets them. The catalog asks for a refresh at most every half hour, and
+  an hour after a failed one, out for delivery included.
 - Cainiao also answers some reads with a redirect, in spells of a few minutes that end on their own
-  however few reads go out. A redirect to the slider is a `challenge` and starts no pause: one would
-  hold back more reads that load than it spares. Any other redirect is a `transport` failure that
-  names its target's host and path, without the query.
+  however few reads go out. Such a read goes to the second host too, and starts no pause: one would
+  hold back more reads that load than it spares. When the second host cannot answer either, a
+  redirect to the slider is a `challenge`, and any other a `transport` failure that names its
+  target's host and path, without the query.
 - Scans without a bracketed town have no location. Customs, line-haul and pickup-point scans carry
   none.
 - No pickup point: the scans do not name it, and the consumer page leaves self-pickup details to a
