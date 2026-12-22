@@ -3784,7 +3784,6 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"xtra-express-logistics":"https://www.xtraexpress.co.uk/"',
   '"xuanfeng":"https://szxfgj.nextsls.com/tracking/app"',
   '"xuanlongxiang":"https://xlxy56.ollogistic.com/tracking"',
-  '"xuchuan-logistics":"https://xcwl.ltd/"',
   '"xun-tian-international":"https://xtl.itdida.com/itdida-flash/website/landing"',
   '"xunjing-international":"https://xj56.ollogistic.com/tracking"',
   '"xunyue-logistics":"https://www.xylogistics.ltd/"',

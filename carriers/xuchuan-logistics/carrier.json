@@ -23,7 +23,7 @@
   },
   "capabilities": [],
   "portal": {
-    "canaryUrl": "https://xcwl.ltd/",
+    "noOfficialPage": "down",
     "shows": [],
     "scraped": [],
     "discarded": [],

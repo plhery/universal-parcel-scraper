@@ -3,7 +3,8 @@
 Xuchuan International Logistics parcels use enabled universal providers. There is no dedicated
 adapter.
 
-Xuchuan International Logistics (旭川国际物流) is a Xiamen forwarder whose site is xcwl.ltd.
+Xuchuan International Logistics (旭川国际物流) is a Xiamen forwarder. Its site was xcwl.ltd, a domain that
+now serves another site.
 17TRACK names its leg XC, under carrier key 191903, and relays China Post's labels on it. The
 key, not the two letters, files that leg under Xuchuan: a provider writing XC can mean another
 company.
@@ -16,12 +17,12 @@ thin mark of the company, so the rule is low.
 
 ## Why there is no adapter
 
-The site's tracking box hands the number to 17TRACK's widget, and the company runs no tracker of
+The site's tracking box handed the number to 17TRACK's widget, and the company ran no tracker of
 its own.
 
 ## Links
 
-No address on its site opens one shipment.
+It has no site to link.
 
 ## Testing
 

@@ -153299,7 +153299,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "canaryUrl": "https://xcwl.ltd/",
+    "noOfficialPage": "down",
     "linkRules": [],
     "detectionRules": [
       {

@@ -49,7 +49,9 @@ Mondays also opens the search pages at phone size and requests every help page. 
 place to find work, is open while a check fails two days running on a page that answers, or a
 carrier has not answered for two weeks, and lists every failing check with the day it started. A
 help link counts as broken when a plain request and a browser both find it dead or sent to another
-site; one behind a bot wall is asked about after two failed Mondays in a row.
+site; one behind a bot wall is asked about after two failed Mondays in a row. The Mondays'
+look at the carriers' front doors also reads the start of a page: a server's error page or a stranger's
+page on a lapsed domain fails, whatever its HTTP status.
 
 The run fails while one of its own checks needs a look or one of its jobs broke. Two lists keep
 known failures from doing that:

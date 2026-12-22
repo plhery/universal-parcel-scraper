@@ -95,9 +95,16 @@ export interface CanaryTarget {
   url: string;
 }
 
+/** A front door's answer: its status, and for a page sent with a success status what makes it no front door. */
+export interface CanaryReply {
+  status: number;
+  fault?: string;
+}
+
 export interface CanaryResult {
   target: CanaryTarget;
   status: number | null;
+  fault?: string;
   error?: string;
 }
 
@@ -118,6 +125,7 @@ interface CanaryAttempt {
   timeoutMs: number;
   durationMs: number;
   status: number | null;
+  fault?: string;
   error?: CanaryError;
 }
 
@@ -152,7 +160,54 @@ function canaryErrorDetails(error: unknown, seen = new Set<object>()): CanaryErr
 export function canaryHealthy(result: CanaryResult): boolean {
   // A challenge or redirect still proves the front door answers. A missing
   // page means the canary URL, and usually the lookup behind it, has moved.
-  return result.status !== null && result.status < 500 && result.status !== 404 && result.status !== 410;
+  return result.status !== null && result.status < 500 && result.status !== 404 && result.status !== 410 && !result.fault;
+}
+
+// The start of a page: its title and first words, without holding a whole front page.
+const PAGE_START_BYTES = 32_768;
+const ERROR_PHRASE = String.raw`(?:page |file or directory )?not found|gone|(?:internal )?server error|bad gateway`
+  + String.raw`|service (?:temporarily )?unavailable|gateway time-?out|invalid path|web server is down`;
+// A status and its phrase, after no more than a site's or a server's name: "500 Invalid Path", "HTTP Status 404 – Not
+// Found". Without the status, the phrase is the whole title: a tracker's "Shipment not found" is no error page.
+const ERROR_PAGE = new RegExp(
+  String.raw`^.{0,60}?\b((?:404|410|5\d\d)(?:\.\d{1,2})?[\s\p{P}]{1,5}(?:${ERROR_PHRASE}))\b|^(${ERROR_PHRASE})[\s\p{P}]*$`, 'iu',
+);
+// The title of a page that took over a lapsed domain: a gossip, betting or domain sale page.
+const TAKEN_OVER = /吃瓜|博彩|彩票|棋牌|娱乐城|\b(?:casino|betting)\b|\bdomain (?:name )?(?:is |may be )?for sale\b/iu;
+
+/**
+ * What makes a page sent with a success status no front door: a server's own error page, as a gateway sends once the
+ * service behind it is gone, or another site on a domain the carrier no longer holds. Read from its title and first words.
+ */
+export function pageFault(html: string): string | undefined {
+  const words = (text: string) => text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  const title = words(/<title[^>]*>([^<]{0,300})/i.exec(html)?.[1] ?? '');
+  const text = words(html.replace(/<(script|style|title|noscript)\b[\s\S]*?(?:<\/\1\s*>|$)/gi, ' ')).slice(0, 200);
+  for (const start of [title, text]) {
+    const match = ERROR_PAGE.exec(start);
+    if (match) return `an error page: ${match[1] ?? match[2]}`;
+  }
+  return TAKEN_OVER.test(title) ? 'another site\'s page' : undefined;
+}
+
+/** The start of a reply's body, or what came of it before it broke off. */
+async function pageStart(response: Response): Promise<string> {
+  const reader = response.body?.getReader();
+  if (!reader) return '';
+  const decoder = new TextDecoder();
+  let text = '';
+  try {
+    for (let size = 0; size < PAGE_START_BYTES;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      text += decoder.decode(value, { stream: true });
+    }
+    await reader.cancel();
+  } catch {
+    // The status and what arrived are enough.
+  }
+  return text.slice(0, PAGE_START_BYTES);
 }
 
 /**
@@ -234,7 +289,7 @@ function requestLenientCanaryStatus(url: string, timeoutMs: number): Promise<num
   });
 }
 
-export async function requestCanaryStatus(url: string, timeoutMs: number): Promise<number> {
+export async function requestCanaryReply(url: string, timeoutMs: number): Promise<CanaryReply> {
   let response: Response;
   try {
     response = await fetch(url, {
@@ -245,14 +300,18 @@ export async function requestCanaryStatus(url: string, timeoutMs: number): Promi
     });
   } catch (error) {
     if (!refusedByNodeOnly(error)) throw error;
-    return requestLenientCanaryStatus(url, timeoutMs);
+    return { status: await requestLenientCanaryStatus(url, timeoutMs) };
+  }
+  if (response.ok) {
+    const fault = pageFault(await pageStart(response));
+    return { status: response.status, ...(fault ? { fault } : {}) };
   }
   try {
     await response.body?.cancel();
   } catch {
     // The HTTP status is sufficient even if the probe body cannot be cancelled.
   }
-  return response.status;
+  return { status: response.status };
 }
 
 export async function probeCanaryTarget(
@@ -260,25 +319,27 @@ export async function probeCanaryTarget(
   options: {
     timeoutMs?: number;
     attempts?: number;
-    fetchStatus?: (url: string, timeoutMs: number) => Promise<number>;
+    fetchReply?: (url: string, timeoutMs: number) => Promise<CanaryReply>;
     onAttempt?: (target: CanaryTarget, result: CanaryAttempt) => void;
   } = {},
 ): Promise<CanaryResult> {
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const attempts = options.attempts ?? DEFAULT_ATTEMPTS;
-  const fetchStatus = options.fetchStatus ?? requestCanaryStatus;
+  const fetchReply = options.fetchReply ?? requestCanaryReply;
   if (!Number.isInteger(attempts) || attempts < 1) throw new TypeError('Canary attempts must be positive');
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new TypeError('Canary timeout must be positive');
   let status: number | null = null;
+  let fault: string | undefined;
   let error: string | undefined;
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     const started = performance.now();
     let errorDetails: CanaryError | undefined;
     try {
-      status = await fetchStatus(target.url, timeoutMs);
+      ({ status, fault } = await fetchReply(target.url, timeoutMs));
       error = undefined;
     } catch (caught) {
       status = null;
+      fault = undefined;
       errorDetails = canaryErrorDetails(caught);
       error = errorDetails.name;
     }
@@ -288,11 +349,12 @@ export async function probeCanaryTarget(
       timeoutMs,
       durationMs: Math.round(performance.now() - started),
       status,
+      ...(fault ? { fault } : {}),
       ...(errorDetails ? { error: errorDetails } : {}),
     });
-    if (status !== null && status < 500) break;
+    if (status !== null && status < 500 && !fault) break;
   }
-  return { target, status, ...(error ? { error } : {}) };
+  return { target, status, ...(fault ? { fault } : {}), ...(error ? { error } : {}) };
 }
 
 export async function runCanaries(
@@ -381,7 +443,7 @@ export async function carrierCanaryMain(argv = process.argv.slice(2)): Promise<n
   for (const result of results) {
     const carriers = carriersByUrl.get(result.target.url)!.join(',');
     const hostname = new URL(result.target.url).hostname;
-    const outcome = result.status !== null ? `HTTP ${result.status}` : result.error ?? 'unreachable';
+    const outcome = result.status !== null ? `HTTP ${result.status}${result.fault ? `, ${result.fault}` : ''}` : result.error ?? 'unreachable';
     console.log(`${canaryHealthy(result) ? 'PASS' : 'FAIL'} ${carriers} ${hostname} ${outcome}`);
     if (!canaryHealthy(result)) rows.push({ result: 'failed', check: `${carriers} (${hostname})`, reason: outcome });
   }
