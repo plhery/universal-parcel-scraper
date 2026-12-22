@@ -177,7 +177,8 @@ describe('Meest HTTP adapter', () => {
       'Shipment ready for pickup (Branch No. 0 Zhytomyr, Synthetic street 1)',
       'Preparations are in progress for submitting the parcel for customs clearance (Synthetic preparation note)',
     ]);
-    expect(result.pickup_point).toBeUndefined();
+    // The branch it was collected from.
+    expect(result.pickup_point).toBe('Branch No. 0 Zhytomyr, Synthetic street 1');
     expect(JSON.stringify(result)).not.toMatch(/1628|Delivery attempt|синтетичний|ZZ987654321UA/);
   });
 
@@ -186,6 +187,18 @@ describe('Meest HTTP adapter', () => {
     const last = reply.lastIndexOf('<items>');
     const waiting = reply.slice(0, last) + reply.slice(reply.indexOf('</items>', last) + '</items>'.length);
     expect(parseMeest(waiting, DOMESTIC)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Branch No. 0 Zhytomyr, Synthetic street 1' });
+    const until = (detail: string, day = '2026-03-17') => {
+      const result = parseMeest(waiting.replace('Branch No. 0 Zhytomyr, Synthetic street 1', detail).replace('2026-03-17 16:57:12', `${day} 16:57:12`), DOMESTIC);
+      return [result.pickup_point, result.pickup_deadline];
+    };
+    // The last day comes without its year: the first one from the row's own day on.
+    expect(until('Department №0 Zhytomyr st. Synthetic, 1, . Keeping till 22.03')).toEqual(['Department №0 Zhytomyr st. Synthetic, 1', '2026-03-22']);
+    expect(until('Відділення №0 Житомир вул. Умовна, 1, на касі. Зберігання до 03.01', '2026-12-29')).toEqual(['Відділення №0 Житомир вул. Умовна, 1, на касі', '2027-01-03']);
+    expect(until('Department №0 Zhytomyr st. Synthetic, 1. Keeping till 31.02')).toEqual(['Department №0 Zhytomyr st. Synthetic, 1', undefined]);
+    // Collected: the branch without a last day.
+    const collected = parseMeest(reply.replace('Synthetic street 1<', 'Synthetic street 1. Keeping till 22.03<'), DOMESTIC);
+    expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: 'Branch No. 0 Zhytomyr, Synthetic street 1' });
+    expect(collected).not.toHaveProperty('pickup_deadline');
     const contact = parseMeest(waiting.replace('Synthetic street 1<', 'Synthetic street 1, sender@example.invalid<'), DOMESTIC);
     expect(contact.pickup_point).toBeUndefined();
     expect(contact.events![0]!.description).toBe('Shipment ready for pickup');

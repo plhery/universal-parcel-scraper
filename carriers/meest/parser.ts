@@ -3,6 +3,7 @@ import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, MaintenanceError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { collectBy } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean, textFromHtml } from '../../core/transport/index.js';
@@ -101,6 +102,19 @@ function detailOf(item: XmlNode): string {
   return /\p{L}/u.test(detail) && !detail.includes('@') ? detail : '';
 }
 
+// How long the branch keeps the parcel, at the end of that detail: "Department №0 Zhytomyr st. Synthetic, 1, . Keeping till 05.12".
+const KEPT_UNTIL = /[\s,.]*(?<!\p{L})(?:keeping till|зберігання до|хранение до)\s+(\d{1,2})\.(\d{1,2})\.?\s*$/iu;
+
+/** The branch a waiting parcel's row names and the last day it keeps it, the first such day from the row's own on. */
+function branchOf(row: Row): { point: string; until?: string } {
+  const kept = KEPT_UNTIL.exec(row.detail);
+  if (!kept) return { point: row.detail };
+  const from = row.local.slice(0, 10);
+  const until = [0, 1].map(later => calendarDay(Number(from.slice(0, 4)) + later, Number(kept[2]), Number(kept[1])))
+    .find(day => day && day >= from);
+  return { point: row.detail.slice(0, kept.index).trim(), ...(until ? { until } : {}) };
+}
+
 function rowOf(item: XmlNode, index: number): Row {
   const local = wallClock(field(item, 'DateTimeAction'));
   const code = clean(field(item, 'StatusCode'), 8);
@@ -164,7 +178,7 @@ function destinationOf(rows: readonly Row[]): string | undefined {
  * know, or one whose history it no longer keeps. Each row carries the
  * parcel's numbers, its clock, place, code, wording and detail in Ukrainian, English
  * and Russian; the detail of a parcel ready for pickup is the branch that holds
- * it. The destination country and final-mile partner a partner feed names are read too.
+ * it and the last day it does. The destination country and final-mile partner a partner feed names are read too.
  */
 export function parseMeest(xml: string, raw: string): CarrierResult {
   const number = normalizeMeestNumber(raw);
@@ -207,6 +221,9 @@ export function parseMeest(xml: string, raw: string): CarrierResult {
   const newest = events[0]!;
   const stage = newest.stage as Stage | undefined;
   const destination = destinationOf(rows);
+  // The branch holds the parcel until the row after it hands it over.
+  const waited = events[stage === 'delivered' ? 1 : 0]?.stage === 'ready_for_pickup' ? shown[stage === 'delivered' ? 1 : 0] : undefined;
+  const branch = waited && branchOf(waited);
 
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -216,7 +233,8 @@ export function parseMeest(xml: string, raw: string): CarrierResult {
     last_update_local: newest.local_time ?? null,
     expected_delivery: null,
     ...(destination ? { destination_country: destination } : {}),
-    ...(stage === 'ready_for_pickup' && shown[0]!.detail ? { pickup_point: shown[0]!.detail } : {}),
+    ...(branch?.point ? { pickup_point: branch.point } : {}),
+    ...collectBy(stage, branch?.until),
     ...partnerOf(shown, number),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
