@@ -292,6 +292,14 @@ describe('Huaya Express tracking adapter', () => {
       ['2026-12-08T10:03:40+08:00', undefined, undefined, undefined, 'IT', 'customs'],
       ['2026-12-04T23:44:41+08:00', undefined, undefined, undefined, '广州', 'accepted'],
     ]);
+    // The delivery names its depot, and a postal centre no town: Poste Italiane's sentences tell both.
+    record.trackDetails.unshift(
+      row('2026-12-11 15:34:37', '2026-12-11 23:00:04', 'la spedizione è stata consegnata', 'dalla sede operativa di MILANO (MI)'),
+      row('2026-12-11 11:59:51', '2026-12-11 19:00:04', 'la spedizione è in consegna', 'Centro Operativo Postale'),
+    );
+    expect(parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-11T16:00:00Z'))!.events!.slice(0, 2).map(({ time, location, stage }) => [time, location, stage]))
+      .toEqual([['2026-12-11T15:34:37+01:00', 'MILANO (MI)', 'delivered'], ['2026-12-11T11:59:51+01:00', 'Centro Operativo Postale', 'out_for_delivery']]);
+    record.trackDetails.splice(0, 2);
     // The same rows on a parcel to another country keep their wall clocks, for the place to date.
     record.consigneeCountry = 'DE';
     const elsewhere = parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-11T00:00:00Z'))!;

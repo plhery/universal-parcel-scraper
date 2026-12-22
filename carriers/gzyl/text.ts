@@ -86,9 +86,12 @@ const EVENT_KIND = /^(?:(?:DataReceived|InfoReceived|InTransit|PickedUp|OutForDe
 /** A row's wording without the line-haul partner's kind of event before it. */
 export const withoutEventKind = (content: string): string => content.trim().replace(EVENT_KIND, '');
 
+// The words Poste Italiane puts before the depot that delivers, in a row copied from it: "dalla sede operativa di ROMA (RM)".
+const ITALIAN_DEPOT = /^dalla sede operativa di\s+/i;
+
 /** A row's place as scan text, or nothing where the tracker prints a word for no place. */
 export function hualeiPlace(value: string, options: HualeiTextOptions = {}): string {
-  const place = hualeiScanText(value, 200, options);
+  const place = hualeiScanText(value, 200, options).replace(ITALIAN_DEPOT, '');
   return NO_PLACE.test(place) ? '' : place;
 }
 

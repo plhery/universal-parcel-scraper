@@ -158,7 +158,8 @@ which takes HTTPS only, lists the carrier instead of probing it.
   postcode beside the town, is taken over by the scan with them ([identity.ts](identity.ts)).
 - Some tenants print "SYSTEM" or "Delivery Location" in a row's place when it has none, or "海关",
   Chinese for customs, on a customs row, and a relayed label row can read "US, SYSTEM, SYSTEM"; those
-  are not read as a place, and a row stored with one is taken over by the same row without it.
+  are not read as a place, and a row stored with one is taken over by the same row without it. So
+  is Poste Italiane's "dalla sede operativa di" before the depot that delivers.
 - A row can write its place again at the head of its wording ("US, SYSTEM, SYSTEM, Shipping Label
   Created"); the wording is read without it, and a tenant whose rows were stored that way takes
   them over ([identity.ts](identity.ts)).

@@ -352,6 +352,7 @@ describe('Hualei track interface', () => {
     expect(['SYSTEM', 'US, SYSTEM, SYSTEM', 'Delivery Location', '海关', 'Linehaul Agent', 'LINEHAUL AGENT'].map((place) => hualeiPlace(place)))
       .toEqual(['', '', '', '', '', '']);
     expect(hualeiPlace('Shenzhen')).toBe('Shenzhen');
+    expect(hualeiPlace('dalla sede operativa di MILANO (MI)')).toBe('MILANO (MI)');
     expect(hualeiPlace('Linehaul Agent Hub')).toBe('Linehaul Agent Hub');
   });
 
