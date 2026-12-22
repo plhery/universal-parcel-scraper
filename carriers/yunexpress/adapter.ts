@@ -542,9 +542,13 @@ export class YunExpressTracker {
     const budgetMs = context.budgetMs ?? 45_000;
     if (!Number.isFinite(budgetMs) || budgetMs <= 0) throw new TypeError('YunExpress timeout must be positive');
     if (!this.options.trawl && !this.options.executablePath) throw new ChallengeError('YunExpress', 'YunExpress requires a configured tracking browser');
+    const local = ({ signal, remainingMs }: { signal: AbortSignal; remainingMs: number }) =>
+      localBrowser(number, this.options.executablePath!, signal, Math.min(60_000, Math.max(1, Math.floor(remainingMs))));
     return runSteps({ carrier: 'yunexpress', budgetMs, signal: context.signal, recorder: this.options.recorder ?? NOOP_RECORDER }, [
       // The shared launcher serves a lookup for at most 60 s; a longer budget gives the browser that much.
-      { id: 'browser', enabled: Boolean(this.options.executablePath), run: ({ signal, remainingMs }) => localBrowser(number, this.options.executablePath!, signal, Math.min(60_000, Math.max(1, Math.floor(remainingMs)))) },
+      { id: 'browser', enabled: Boolean(this.options.executablePath), run: local },
+      // YunExpress's firewall now and then refuses the API call of a fresh browser, and lets the next one through.
+      { id: 'retry', enabled: Boolean(this.options.executablePath), recovers: (error) => error instanceof ChallengeError, run: local },
       // Keep the local runtime primary. Service capture needs the matching
       // decoded-response hook and is used only without local Chromium. The
       // service skips tier 2 until it holds a session for the site, which only
@@ -574,5 +578,5 @@ export class YunExpressTracker {
 export const adapter: AdapterFactory = (environment: AdapterEnvironment) => {
   const tracker = new YunExpressTracker({ trawl: environment.trawl, executablePath: environment.browserExecutablePath,
     fetcher: environment.fetcher, recorder: environment.recorder });
-  return { id: 'yunexpress', recordsSteps: true, steps: ['browser', 'trawl'], track: (input, context) => tracker.fetch(input.number, context) };
+  return { id: 'yunexpress', recordsSteps: true, steps: ['browser', 'retry', 'trawl'], track: (input, context) => tracker.fetch(input.number, context) };
 };

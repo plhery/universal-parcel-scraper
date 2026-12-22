@@ -27,6 +27,8 @@ current public browser signature. The browser creates the request signature and
 anonymous authorization header itself; the adapter retains no session material.
 The local browser keeps ordinary resource loading because intercepted network
 requests are rejected by the site's protection.
+Its firewall now and then refuses the API call of a fresh browser and lets the next
+one through, so the `retry` step opens the page once more in a new browser.
 
 Configure a Chromium executable for local browser capture. When no local
 executable is configured, the adapter can use a Trawl browser service that

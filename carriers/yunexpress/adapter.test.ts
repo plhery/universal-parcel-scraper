@@ -1068,12 +1068,12 @@ describe('YunExpress browser execution', () => {
     try {
       const instance = adapter({ trawl: new TrawlClient('http://127.0.0.1:8191', fetcher), browserExecutablePath: '/synthetic/chromium',
         fetcher, env: {}, recorder });
-      expect(instance.steps).toEqual(['browser', 'trawl']);
+      expect(instance.steps).toEqual(['browser', 'retry', 'trawl']);
       await expect(instance.track({ number: NUMBER })).rejects.toThrow('Synthetic browser launch failure');
       expect(launch).toHaveBeenCalledTimes(1);
       expect(fetcher).not.toHaveBeenCalled();
       expect(recorder.step).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ step: 'browser', outcome: 'error' }));
-      expect(recorder.lookup).toHaveBeenCalledWith(expect.objectContaining({ attempts: 1, stepsAvailable: 1 }));
+      expect(recorder.lookup).toHaveBeenCalledWith(expect.objectContaining({ attempts: 1, stepsAvailable: 2 }));
     } finally { launch.mockRestore(); }
   });
 
@@ -1090,6 +1090,43 @@ describe('YunExpress browser execution', () => {
       expect(timeout).toBeLessThanOrEqual(60_000);
       expect(browser.close).toHaveBeenCalledOnce();
     } finally { launch.mockRestore(); }
+  });
+
+  it('opens one more local browser after the firewall refuses the API call, and only then', async () => {
+    // A page whose API call gets each status in turn.
+    const launching = (statuses: number[]) => {
+      const browsers = statuses.map((status) => {
+        let respond: ((response: unknown) => unknown) | undefined;
+        const page = { on: vi.fn((event: string, listener: (response: unknown) => unknown) => { if (event === 'response') respond = listener; }),
+          goto: vi.fn(async () => {
+            await respond!({ url: () => API, status: () => status, headers: () => ({}), body: async () => Buffer.from(captured().capturedResponses[0]!.body!),
+              request: () => ({ method: () => 'POST', postDataJSON: () => ({ NumberList: [NUMBER] }) }) });
+            return { status: () => 200 };
+          }) };
+        return { newPage: vi.fn(async () => page), close: vi.fn(async () => {}) };
+      });
+      const launch = vi.spyOn(chromium, 'launch');
+      for (const browser of browsers) launch.mockResolvedValueOnce(browser as never);
+      return launch;
+    };
+    const read = (recorder = NOOP_RECORDER) => new YunExpressTracker({ executablePath: '/synthetic/chromium', recorder }).fetch(NUMBER);
+    const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
+    const passed = launching([405, 200]);
+    try {
+      await expect(read(recorder)).resolves.toMatchObject({ current_stage: 'customs' });
+      expect(passed).toHaveBeenCalledTimes(2);
+      expect(recorder.step.mock.calls.map(([event]) => [event.step, event.outcome])).toEqual([['browser', 'challenge'], ['retry', 'ok']]);
+    } finally { passed.mockRestore(); }
+    const refused = launching([405, 405]);
+    try {
+      await expect(read()).rejects.toMatchObject({ kind: 'challenge', status: 405 });
+      expect(refused).toHaveBeenCalledTimes(2);
+    } finally { refused.mockRestore(); }
+    const broken = launching([500]);
+    try {
+      await expect(read()).rejects.toMatchObject({ status: 500 });
+      expect(broken).toHaveBeenCalledOnce();
+    } finally { broken.mockRestore(); }
   });
 
   it('requests Trawl capture with a fresh page and bounded cancellation-aware timeout', async () => {
