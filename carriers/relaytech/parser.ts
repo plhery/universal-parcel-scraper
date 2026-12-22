@@ -8,7 +8,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, explicitOffsetTime, type ParsedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { relaytechMappedStage, relaytechStage } from './status.js';
+import { relaytechDelayReason, relaytechMappedStage, relaytechReturnReason, relaytechStage } from './status.js';
 
 export const PROVIDER = 'Relay';
 // A shipment with a long history is a few kilobytes.
@@ -19,7 +19,11 @@ const CODE = /^[a-z][a-z0-9_]{0,63}$/;
 const WALL_CLOCK = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(?::(\d{2})(?:\.\d{1,6})?)?$/;
 // The app writes a status as a slug in places; one shown that way is turned into words.
 const SLUG = /^[a-z0-9]+(?:[-_][a-z0-9]+)+$/;
-const COLLECTION = new Set(['customer_collection', 'return_to_sender_customer_collection']);
+// The parcel goes back to its seller, who collects it at a shop.
+const SELLER_COLLECTION = 'return_to_sender_customer_collection';
+const COLLECTION = new Set(['customer_collection', SELLER_COLLECTION]);
+const REATTEMPT = new Set(['delivery_failed_will_reattempt', 'reattempting_delivery']);
+const ZONE = 'Europe/London';
 const SETTLED: ReadonlySet<Stage> = new Set(['delivered', 'returned', 'exception', 'ready_for_pickup']);
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
@@ -149,12 +153,20 @@ function destinationOf(data: Record<string, unknown>): Pick<CarrierResult, 'rece
   return { ...(address ? { receiver_address: address } : {}), ...(country ? { destination_country: country } : {}) };
 }
 
+/** The day in Britain of an instant or a bare day the reply gives. */
+function britishDay(value: string): string | null {
+  const at = explicitOffsetTime(value);
+  return at ? DateTime.fromMillis(at.timestamp).setZone(ZONE).toISODate() : DateTime.fromISO(value.slice(0, 10), { zone: 'utc' }).toISODate();
+}
+
 /**
  * The delivery window the page shows on the day: from its start to its end,
  * while the parcel is still on its way and the window has not passed its
- * newest scan. Out for delivery without a window, the courier's estimate.
+ * newest scan. Without one, the day the page gives: a new attempt's, the day
+ * a parcel is put on a route ("expected to arrive today"), or, out for
+ * delivery, the courier's estimate.
  */
-function estimate(data: Record<string, unknown>, stage: Stage | undefined, newest: number | null):
+function estimate(data: Record<string, unknown>, stage: Stage | undefined, newest: number | null, shown: CarrierEvent | undefined):
   Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from'> {
   if (stage && SETTLED.has(stage)) return { expected_delivery: null };
   const from = instant(data, 'estimated_arrival_window_start_at');
@@ -162,8 +174,25 @@ function estimate(data: Record<string, unknown>, stage: Stage | undefined, newes
   if (from && to && from.timestamp < to.timestamp && (newest === null || to.timestamp >= newest)) {
     return { expected_delivery_from: from.iso, expected_delivery: to.iso };
   }
+  const current = code(data, 'delivery_status');
+  if (REATTEMPT.has(current)) return { expected_delivery: britishDay(text(data, 'expected_delivery_date', 64)) };
+  if (current === 'scheduled') return { expected_delivery: britishDay(shown?.time ?? shown?.local_time ?? '') };
   const eta = stage === 'out_for_delivery' ? instant(data, 'first_delivery_eta') : null;
   return { expected_delivery: eta && (newest === null || eta.timestamp >= newest) ? eta.iso : null };
+}
+
+/**
+ * The app words a return and a delay by a reason beside the scans: it follows the words of the scan the return
+ * starts with, and of the delay the parcel is held by.
+ */
+function giveReasons(data: Record<string, unknown>, events: readonly CarrierEvent[]): void {
+  const add = (event: CarrierEvent | undefined, reason: string | undefined) => {
+    if (event && reason) event.description = `${event.description} (${reason})`;
+  };
+  add([...events].reverse().find((event) => event.stage === 'returned'), relaytechReturnReason(data.rts_reason));
+  if (code(data, 'delivery_status') === 'delayed') {
+    add(events.find((event) => event.provider_code === 'delayed'), relaytechDelayReason(data.delayed_reason));
+  }
 }
 
 /**
@@ -193,11 +222,16 @@ export function parseRelaytech(payload: unknown, raw: string): CarrierResult {
   // Newest first. The app reads the last scan of a status as its newest, so a tie keeps the later one first.
   scans.sort((left, right) => right.order - left.order || right.index - left.index);
   const events = scans.map(({ event }) => event);
+  giveReasons(payload, events);
 
   const current = code(payload, 'delivery_status');
+  // "Your order has been returned to the seller": the collection at the end of a return is the seller's.
+  const collectedBack = code(payload, 'objective') === SELLER_COLLECTION
+    && events.some((event) => event.provider_code === 'awaiting_parcel_drop_off');
+  if (collectedBack) for (const event of events) if (event.provider_code === 'collected_by_customer') event.stage = 'returned';
   if (!events.length && !current) throw new NoHistoryError(PROVIDER);
   const scanned = events.find((event) => event.stage);
-  const summary = current ? relaytechMappedStage(current) : undefined;
+  const summary = collectedBack && current === 'collected_by_customer' ? 'returned' : current ? relaytechMappedStage(current) : undefined;
   const stage = summary ?? (scanned?.stage as Stage | undefined);
   const source = summary ? 'carrier_map' : scanned?.stage_source;
   const shown = current ? events.find((event) => event.provider_code === current) : events[0];
@@ -215,7 +249,7 @@ export function parseRelaytech(payload: unknown, raw: string): CarrierResult {
     ...(current && !shown ? { provider_code: current } : {}),
     last_update: newest?.time ?? null,
     ...(newest?.local_time ? { last_update_local: newest.local_time } : {}),
-    ...estimate(payload, stage, newestInstant),
+    ...estimate(payload, stage, newestInstant, shown),
     ...(pickup ? { pickup_point: pickup } : {}),
     ...keptUntil(payload, stage),
     ...destinationOf(payload),

@@ -10,6 +10,7 @@
     {"code": "received_from_shipper", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "At Relay's sorting warehouse."},
     {"code": "scheduled", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "Given a delivery route."},
     {"code": "preparing_customer_collection", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "Collection chosen; the parcel is on its way to the shop."},
+    {"code": "collection_expired_converted_to_delivery", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "Not collected in time; the parcel goes to the recipient's address instead."},
     {"code": "out_for_delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "bundle"},
     {"code": "delivered", "language": "en", "stage": "delivered", "confirmedBy": "bundle"},
     {"code": "awaiting_customer_collection", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "bundle", "note": "Waiting at the shop chosen for collection."},

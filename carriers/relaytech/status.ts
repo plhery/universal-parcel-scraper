@@ -15,6 +15,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['received_from_shipper', 'in_transit'], // At Relay's sorting warehouse.
   ['scheduled', 'in_transit'], // Given a delivery route.
   ['preparing_customer_collection', 'in_transit'], // Collection chosen; on its way to the shop.
+  ['collection_expired_converted_to_delivery', 'in_transit'], // Not collected in time; it goes to the recipient's address instead.
   ['out_for_delivery', 'out_for_delivery'],
   ['delivered', 'delivered'],
   ['awaiting_customer_collection', 'ready_for_pickup'], // Waiting at the shop.
@@ -35,6 +36,33 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
 
 // A delay leaves the parcel where its previous scan put it.
 const DELAYS: ReadonlySet<string> = new Set(['delayed', 'customer_collection_delayed']);
+
+// Why Relay sends a parcel back (`rts_reason`), in the words its tracking app gives each code.
+const RETURN_REASONS: ReadonlyMap<string, string> = new Map([
+  ['delivery_failed', 'One or more unsuccessful delivery attempts'],
+  ['max_attempts_exceeded', "We couldn't deliver your order after multiple attempts"],
+  ['collection_expired', "It wasn't collected in time"],
+  ['oversized_parcel', 'Your order is too large for us to deliver'],
+  ['damaged', 'Your order was damaged in transit'],
+  ['customer_request', 'Your order is being returned as requested'],
+  ['address_change_not_possible', "We couldn't deliver to the newly provided address"],
+  ['address_not_found', "We couldn't find this address"],
+  ['outside_service_area', "We can't deliver to this address"],
+  ['address_problem', "There's a problem with this address"],
+]);
+
+// What the app says of a delay by its `delayed_reason`.
+const DELAY_REASONS: ReadonlyMap<string, string> = new Map([
+  ['did_not_attempt', "Sorry, we couldn't deliver your parcel"],
+  ['not_out_for_delivery', "Sorry, we couldn't deliver your parcel"],
+  ['not_delivered', "Your courier wasn't able to deliver it"],
+]);
+
+/** The app's words for the reason of a return; a code it does not word gives none. */
+export const relaytechReturnReason = (reason: unknown): string | undefined => RETURN_REASONS.get(String(reason));
+
+/** The app's words for the reason of a delay. */
+export const relaytechDelayReason = (reason: unknown): string | undefined => DELAY_REASONS.get(String(reason));
 
 /** The stage Relay's statuses give a code. */
 export function relaytechMappedStage(code: string): Stage | undefined {

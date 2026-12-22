@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierDefinition, carrierRequirements, requirementSatisfied } from '../../core/catalog/index.js';
 import { normalizeCarrierInputs } from '../../core/catalog/inputs.js';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { InputRequiredError, InvalidInputError, NoHistoryError } from '../../core/errors/index.js';
@@ -109,6 +110,60 @@ describe('Relay HTTP adapter', () => {
     }), IN_TRANSIT);
     expect(naive).toMatchObject({ expected_delivery: null });
     expect(naive).not.toHaveProperty('expected_delivery_from');
+  });
+
+  it('takes the day of a new attempt, and the day a parcel is put on a route', () => {
+    const held = (change: Row, count = 5) => parseRelaytech(changed('in-transit', (shipment) => {
+      Object.assign(shipment, { estimated_arrival_window_start_at: null, estimated_arrival_window_end_at: null, first_delivery_eta: null }, change);
+      shipment.events = shipment.events.slice(0, count);
+    }), IN_TRANSIT);
+    for (const status of ['delivery_failed_will_reattempt', 'reattempting_delivery']) {
+      expect(held({ delivery_status: status, expected_delivery_date: '2026-04-15' })).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: '2026-04-15' });
+      expect(held({ delivery_status: status, expected_delivery_date: '2026-04-14T23:00:00Z' }).expected_delivery).toBe('2026-04-15');
+      expect(held({ delivery_status: status, expected_delivery_date: null }).expected_delivery).toBeNull();
+    }
+    expect(held({ delivery_status: 'scheduled' }, 6)).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-04-14' });
+    expect(held({ delivery_status: 'received_from_shipper', expected_delivery_date: '2026-04-15' }, 4).expected_delivery).toBeNull();
+  });
+
+  it('words why a parcel is delayed or sent back as the tracking app does', () => {
+    const delayed = (reason: unknown, status = 'delayed') => parseRelaytech(changed('in-transit', (shipment) => {
+      Object.assign(shipment, { delivery_status: status, delayed_reason: reason });
+      shipment.events = shipment.events.slice(0, status === 'delayed' ? 5 : 6);
+    }), IN_TRANSIT);
+    expect(delayed('not_delivered')).toMatchObject({ current_stage: 'in_transit', last_status_text: "Delayed (Your courier wasn't able to deliver it)" });
+    expect(delayed('did_not_attempt').last_status_text).toBe("Delayed (Sorry, we couldn't deliver your parcel)");
+    for (const reason of [null, 'something_new', 7]) expect(delayed(reason).last_status_text).toBe('Delayed');
+    expect(delayed('not_delivered', 'scheduled').events!.map((event) => event.description)).toContain('Delayed');
+
+    const back = parseRelaytech(changed('in-transit', (shipment) => {
+      Object.assign(shipment, { delivery_status: 'rts_parcel_dispatched', rts_reason: 'max_attempts_exceeded' });
+      shipment.events.push({ status: 'return_to_sender_pending', status_display_slug: 'Return pending', timestamp: '2026-04-16T10:00:00+01:00' },
+        { status: 'rts_parcel_dispatched', status_display_slug: 'Returned to the sender', timestamp: '2026-04-17T10:00:00+01:00' });
+    }), IN_TRANSIT);
+    expect(back).toMatchObject({ current_stage: 'returned', expected_delivery: null });
+    expect(back.events!.slice(0, 2).map((event) => event.description)).toEqual(['Returned to the sender',
+      "Return pending (We couldn't deliver your order after multiple attempts)"]);
+
+    const policy = sameInstantIdentityPolicy('relaytech', { supportsScanMatching: true })!;
+    const scan = { stage: '', description: 'Delayed', location: '', providerCode: 'delayed' };
+    expect(policy.matches!(scan, { ...scan, description: "Delayed (Your courier wasn't able to deliver it)" })).toBe(true);
+    expect(policy.matches!(scan, { ...scan, description: 'Out for delivery' })).toBe(false);
+  });
+
+  it('reads the seller’s collection of a returned parcel as returned, and the recipient’s as delivered', () => {
+    const collected = (objective: string, first: string) => parseRelaytech(changed('collection', (shipment) => {
+      Object.assign(shipment, { objective, delivery_status: 'collected_by_customer', rts_reason: 'collection_expired' });
+      shipment.events[0]!.status = first;
+      shipment.events.push({ status: 'collected_by_customer', status_display_slug: 'Collection Complete', timestamp: '2026-05-20T17:20:00+01:00' });
+    }), COLLECTION);
+    const returned = collected('return_to_sender_customer_collection', 'awaiting_parcel_drop_off');
+    expect(returned).toMatchObject({ current_stage: 'returned', expected_delivery: null, last_status_text: 'Collection Complete' });
+    expect(returned.events![0]).toMatchObject({ stage: 'returned', provider_code: 'collected_by_customer' });
+    expect(returned).not.toHaveProperty('delivered_at');
+    expect(collected('customer_collection', 'awaiting_parcel_drop_off').current_stage).toBe('delivered');
+    // The app shows the seller's page only for a parcel a seller dropped off at a shop.
+    expect(collected('return_to_sender_customer_collection', 'order_created').current_stage).toBe('delivered');
   });
 
   it('gives a parcel sent for collection its shop, until when the shop keeps it and the country it goes to', () => {

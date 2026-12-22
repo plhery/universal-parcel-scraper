@@ -35,8 +35,16 @@ collected. Tracked through the lookup its tracking app makes, with the delivery 
 - `delivery_status` stages the parcel, with the same codes as the scans. A delay has no stage of
   its own, so a delayed parcel keeps the stage of the scan before.
 - Today's arrival window becomes the expected delivery while the parcel is on its way and the
-  window has not passed its newest scan. Out for delivery without one, the courier's estimate
-  stands in. Estimates without an offset are not read.
+  window has not passed its newest scan. Without one it is the day the app gives: the day of a
+  new attempt (`expected_delivery_date`), or the day the parcel was put on a route, which the app
+  calls "expected to arrive today". Out for delivery, the courier's estimate stands in. Clocks
+  without an offset are not read. `estimated_network_arrival_window` is how long the shop's
+  parcels usually take to reach Relay, not this parcel's day.
+- The app words the reason of a return (`rts_reason`) and of a delay (`delayed_reason`) itself.
+  Its words follow, in brackets, those of the return's first scan and of the delay that holds the
+  parcel; the delay's reason goes once the parcel moves, and the stored scan keeps its row.
+- `collected_by_customer` on a parcel whose objective is `return_to_sender_customer_collection` is
+  the seller's collection: the app says the order was returned to the seller, so it reads returned.
 - A parcel sent for collection gets its shop as the pickup point, and `collection_deadline_at`, until
   when the shop keeps it, as its deadline. The shop a seller dropped a parcel off at is not one.
 - The recipient's address is read: its street lines, then the town and postcode, and its country,
