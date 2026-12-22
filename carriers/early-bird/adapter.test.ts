@@ -96,6 +96,39 @@ describe('Early Bird tracking adapter', () => {
       last_status_text: 'We have scheduled a new attempt to deliver your package.', last_update: '2031-05-06T12:00:00Z' });
   });
 
+  it('follows a parcel too big for the mailbox to the partner and its service point', () => {
+    const rebooked = 'We have rebooked the delivery of your package with postnord. Your new tracking number is 00573000000000000009.';
+    const result = parseEarlyBird(edited('door', payload => {
+      payload.events = [
+        { text: 'Your package has been picked up from the servicepoint.', occurredAt: '2031-03-18T15:55:00Z' },
+        { text: 'Your package is now ready for pickup at the servicepoint.', occurredAt: '2031-03-17T08:32:00Z' },
+        { text: rebooked, occurredAt: '2031-03-16T08:44:45.017Z' },
+        { text: 'The package didn’t fit inside the mailbox. We’ll notify you as soon as we’ve booked a new type of delivery.', occurredAt: '2031-03-15T04:31:31Z' }];
+      payload.status = payload.events[0]!;
+    }), DOOR);
+    // The recipient collected it: not Early Bird's collection from the shop.
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2031-03-18T15:55:00Z',
+      delivery_carrier: 'postnord', delivery_tracking_number: '00573000000000000009' });
+    expect(result.events!.map(event => event.stage)).toEqual(['delivered', 'ready_for_pickup', 'in_transit', 'failed_attempt']);
+    // The page's Swedish says the same.
+    const swedish = parseEarlyBird(edited('door', payload => {
+      payload.events = [{ text: 'Ditt paket har hämtats upp hos ombudet.', occurredAt: '2031-03-18T15:55:00Z' },
+        { text: 'Ditt paket är nu redo för att hämtas hos ombudet.', occurredAt: '2031-03-17T08:32:00Z' },
+        { text: 'Vi har bokat om leveransen av ditt paket med postnord. Ditt nya trackingnummer är 00573000000000000009.', occurredAt: '2031-03-16T08:44:45.017Z' },
+        { text: 'Mottagarens namn på paketet stämde inte med det på adressen och vi kunde därför inte leverera ditt paket. Vi kommer göra ett nytt försök så snart som möjligt.', occurredAt: '2031-03-15T04:31:31Z' }];
+      payload.status = payload.events[0]!;
+    }), DOOR);
+    expect(swedish).toMatchObject({ delivery_carrier: 'postnord', delivery_tracking_number: '00573000000000000009' });
+    expect(swedish.events!.map(event => event.stage)).toEqual(['delivered', 'ready_for_pickup', 'in_transit', 'failed_attempt']);
+    // An unknown partner's number is not named without its carrier.
+    const unknown = parseEarlyBird(edited('door', payload => {
+      payload.events = [{ text: rebooked.replace('postnord', 'nobody post'), occurredAt: '2031-03-16T08:44:45.017Z' }];
+      payload.status = payload.events[0]!;
+    }), DOOR);
+    expect(unknown).toMatchObject({ current_stage: 'in_transit' });
+    expect(unknown).not.toHaveProperty('delivery_tracking_number');
+  });
+
   it('reads a parcel on its way back to the shop, with the town its terminal names', () => {
     const result = parseEarlyBird(edited('door', payload => {
       payload.events = [

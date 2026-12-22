@@ -28,11 +28,15 @@ const TRACKING_STATUS: Record<string, ClassifiedStatus> = {
   'MMD.1002': { status: 'in_transit', stage: 'in_transit' },
   'MMD.1003': { status: 'in_transit', stage: 'in_transit' },
   'MMD.1004': { status: 'in_transit', stage: 'in_transit' },
+  // InPost passes the parcel to a delivery partner for the next part of its journey, days after its collection.
+  'HAN.1001': { status: 'in_transit', stage: 'in_transit' },
   // Last-mile, redirects and collection. LMD.1001 hands the parcel to the
   // courier for delivery, to the door or to a locker.
   'LMD.1001': { status: 'out_for_delivery', stage: 'out_for_delivery' },
   'LMD.1002': { status: 'in_transit', stage: 'in_transit' },
   'LMD.3006': { status: 'in_transit', stage: 'in_transit' },
+  // "Your parcel's too big – we will redirect it": at the depot, before a round to another place or the return.
+  'LMD.9003': { status: 'in_transit', stage: 'in_transit' },
   'LMD.1004': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   'LMD.1005': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   'LMD.9001': { status: 'out_for_delivery', stage: 'ready_for_pickup' },

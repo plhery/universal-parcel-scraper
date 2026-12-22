@@ -227,8 +227,12 @@ describe('Bring fields, pieces and causes', () => {
     expect(parseBring(value, '370000000000000002')).toMatchObject({ status: 'delivered', weight_kg: 2 });
     expect(parseBring(value, 'RR000000005NO')).toMatchObject({ weight_kg: 0.5 });
     expect(() => parseBring(value, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
-    value.consignmentWithDomainAsync.numberOfConsignmentItems = 3;
-    expect(() => parseBring(value, '370000000000000002')).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
+    // The sender announced another count than the pieces listed: the piece asked for is still the one named.
+    for (const announced of [1, 3]) {
+      value.consignmentWithDomainAsync.numberOfConsignmentItems = announced;
+      expect(parseBring(value, '370000000000000002')).toMatchObject({ status: 'delivered', weight_kg: 2 });
+      expect(() => parseBring(value, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
+    }
   });
 
   it('asks for the parcel number behind an SSCC with its 00 identifier and reports that number', async () => {

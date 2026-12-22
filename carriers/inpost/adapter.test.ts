@@ -143,6 +143,10 @@ describe('InPost response parsing', () => {
       ['LMD.9012', 'out_for_delivery', 'ready_for_pickup'],
       ['LMD.3009', 'in_transit', 'in_transit'],
       ['LMD.3005', 'in_transit', 'in_transit'],
+      // Too big for its locker, seen at the depot: redirected before any round.
+      ['LMD.9003', 'in_transit', 'in_transit'],
+      // Passed to a delivery partner midway, not the sender's hand-over.
+      ['HAN.1001', 'in_transit', 'in_transit'],
       ['EOL.1003', 'delivered', 'delivered'],
       ['EOL.9001', 'exception', 'failed_attempt'],
       ['RTS.1002', 'exception', 'returned'],

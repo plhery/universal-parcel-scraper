@@ -12,7 +12,7 @@ import { firstOccurrence } from '../../core/time/index.js';
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import {
-  COLLECTED_AT_POINT, DELIVERED_ABROAD, hermesGermanyMilestone, hermesGermanyRowMilestone, IGNORED_BOOKING_STATUS, IN_PARCELBOX, IN_SAFE_PLACE, LINE_HANDOVER, type Milestone,
+  COLLECTED_AT_POINT, DELIVERED_ABROAD, GOING_BACK, hermesGermanyMilestone, hermesGermanyRowMilestone, IGNORED_BOOKING_STATUS, IN_PARCELBOX, IN_SAFE_PLACE, LINE_HANDOVER, type Milestone,
   NOT_COLLECTED_ABROAD, ON_ITS_WAY, RETURN_HANDOVER, RETURN_LEG, SENT_BACK, TAKEN_FROM_PARCELBOX, TAKEOVER,
 } from './status.js';
 
@@ -251,6 +251,7 @@ export function parseHermesGermanyResponse(payload: unknown, trackingNumber: str
   events.sort((a, b) => b.timestamp - a.timestamp);
   let uncollected = false;
   let sentBack = false;
+  let goingBack = false;
   let shopReadyAt: number | null = null;
   let onItsWay = false;
   for (const entry of [...events].reverse()) {
@@ -270,11 +271,13 @@ export function parseHermesGermanyResponse(payload: unknown, trackingNumber: str
     }
     shopReadyAt = code === SHOP_READY_ABROAD ? entry.timestamp : null;
     if (entry.event.provider_code === NOT_COLLECTED_ABROAD) uncollected = true;
-    else if ((uncollected && entry.event.provider_code === DELIVERED_ABROAD) || (sentBack && RETURN_LEG.has(String(entry.event.provider_code)))) {
+    else if ((uncollected && entry.event.provider_code === DELIVERED_ABROAD) || (sentBack && RETURN_LEG.has(String(entry.event.provider_code)))
+      || (goingBack && entry.metadata?.stage === 'in_transit')) {
       entry.metadata = RETURN_HANDOVER;
       entry.event.stage = RETURN_HANDOVER.stage;
     }
     sentBack ||= SENT_BACK.has(entry.metadata?.stage ?? '');
+    goingBack ||= GOING_BACK.has(String(code));
   }
   const latest = events[0];
   if (!latest) throw new HermesGermanyTrackingError();

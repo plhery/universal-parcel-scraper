@@ -117,7 +117,7 @@ describe('PostNord direct tracking', () => {
     // A consignment asked by its id with several parcels names none of them.
     const several = payload(); several.shipmentId = CONSIGNMENT; several.actualReturnedId = CONSIGNMENT;
     several.items.push({ ...payload().items[0], itemId: OTHER_NUMBER });
-    expect(() => parsePostnord(several, CONSIGNMENT)).toThrowError(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parsePostnord(several, CONSIGNMENT)).toThrowError(expect.objectContaining({ kind: 'indeterminate', reason: 'several_parcels' }));
     // Another consignment's reply is not this one's.
     const otherConsignment = payload(); otherConsignment.shipmentId = CONSIGNMENT; otherConsignment.actualReturnedId = CONSIGNMENT;
     expect(() => parsePostnord(otherConsignment, OTHER_CONSIGNMENT)).toThrowError(expect.objectContaining({ kind: 'schema' }));

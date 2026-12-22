@@ -35,6 +35,18 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^vi kunde inte komma in i porten och misslyckades därför med att leverera ditt paket\./, 'failed_attempt'],
   [/^since we were unable to deliver the parcel to your home, we will reroute it to a parcel locker\./, 'failed_attempt'],
   [/^eftersom vi inte kunde leverera paketet hem till dig så kommer vi boka om det till ett paketskåp\./, 'failed_attempt'],
+  // Not left: the name on the parcel isn't at the address, or it is too big for the mailbox and another delivery gets booked.
+  [/^the recipient[’']s name on the package did not match the name at the address, so we were unable to deliver your package\./, 'failed_attempt'],
+  [/^mottagarens namn på paketet stämde inte med det på adressen och vi kunde därför inte leverera ditt paket\./, 'failed_attempt'],
+  [/^the package didn[’']t fit inside the mailbox\./, 'failed_attempt'],
+  [/^paketet fick inte plats inuti postlådan eller postfacket\./, 'failed_attempt'],
+  // Passed on to a partner under a new number, then its service point.
+  [/^we have rebooked the delivery of your package with .{1,40}\. your new tracking number is .{4,40}$/, 'in_transit'],
+  [/^vi har bokat om leveransen av ditt paket med .{1,40}\. ditt nya trackingnummer är .{4,40}$/, 'in_transit'],
+  [/^your package is now ready for pickup at the servicepoint\.$/, 'ready_for_pickup'],
+  [/^ditt paket är nu redo för att hämtas hos ombudet\.$/, 'ready_for_pickup'],
+  [/^your package has been picked up from the servicepoint\.$/, 'delivered'],
+  [/^ditt paket har hämtats upp hos ombudet\.$/, 'delivered'],
   [/^your package is now ready for collection from the parcel locker\./, 'ready_for_pickup'],
   [/^ditt paket finns nu redo att hämtas från paketskåpet\./, 'ready_for_pickup'],
   // Collected from the locker by the recipient.

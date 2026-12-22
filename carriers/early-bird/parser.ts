@@ -27,6 +27,8 @@ const PARTNERS: ReadonlyMap<string, string> = new Map([
   ['https://www.dsv.com', 'DSV'],
   ['https://www.dbschenker.com', 'DB Schenker'],
 ]);
+// "We have rebooked the delivery of your package with postnord. Your new tracking number is 00…."
+const REBOOKED = /^(?:We have rebooked the delivery of your package with|Vi har bokat om leveransen av ditt paket med) ([\p{L} ]{2,40}?)\. (?:Your new tracking number is|Ditt nya trackingnummer är) ([A-Z0-9]{8,30})\.?$/iu;
 const MAX_ROWS = 200;
 
 /** A number as Early Bird's tracking page takes it; an SSCC's check digit must pass. */
@@ -80,6 +82,17 @@ function handover(action: unknown): Pick<CarrierResult, 'delivery_carrier'> {
   if (!name) throw new SchemaError(PROVIDER, 'Early Bird returned a handover to an unknown partner');
   const partner = carrierIdFromPartner(name, url.href);
   return partner && partner !== 'early-bird' ? { delivery_carrier: partner } : {};
+}
+
+/** The partner a parcel was rebooked with and its new number there, as the newest rebooking says. */
+function rebooked(events: readonly CarrierEvent[]): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
+  for (const { description } of events) {
+    const match = REBOOKED.exec(description ?? '');
+    if (!match) continue;
+    const partner = carrierIdFromPartner(match[1]!);
+    return partner && partner !== 'early-bird' ? { delivery_carrier: partner, delivery_tracking_number: match[2]!.toUpperCase() } : {};
+  }
+  return {};
 }
 
 /**
@@ -136,6 +149,7 @@ export function parseEarlyBird(payload: unknown, raw: string): CarrierResult {
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     expected_delivery: null,
     ...(stage === 'delivered' && decider === newest && newest.time ? { delivered_at: newest.time } : {}),
+    ...rebooked(events),
     events,
     ...(rows.length >= SERVICE_SCAN_LIMIT ? { history_truncated: true } : {}),
   };

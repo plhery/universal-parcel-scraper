@@ -42,7 +42,9 @@ the failed-round wordings itself, as one of them promises that the parcel will b
 
 An `external_link` reply has no scans: the parcel was handed over to PostNord, DSV or DB Schenker,
 whose tracking page the link opens. The page follows only those three origins. The adapter names
-the partner as the delivery carrier, which tracks the parcel under the same number.
+the partner as the delivery carrier, which tracks the parcel under the same number. A parcel too
+big for the mailbox can be rebooked with a partner under a new number, which the scan's wording
+gives: the adapter names both.
 
 ## Limitations
 

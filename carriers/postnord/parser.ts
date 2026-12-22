@@ -109,6 +109,10 @@ export function parsePostnord(payload: unknown, number: string): CarrierResult {
   if (!matches.length && GSIN.test(requested) && payload.shipmentId === requested && payload.items.length === 1) {
     matches.push(payload.items[0]!);
   }
+  // The GSIN of several parcels names none of them: each keeps its own number and scans.
+  if (!matches.length && GSIN.test(requested) && payload.shipmentId === requested && payload.items.length > 1) {
+    throw new IndeterminateError('PostNord', 'PostNord returned several parcels for the consignment', { reason: 'several_parcels' });
+  }
   if (matches.length !== 1) throw new SchemaError('PostNord', 'PostNord did not return one matching item');
   const item = matches[0]!;
   if (!isRecord(item.status) || !clean(item.status.code, 64) || !Array.isArray(item.events) || item.events.length > 500) {

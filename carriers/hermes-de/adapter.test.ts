@@ -201,6 +201,13 @@ describe('Hermes Germany', () => {
     expect(own).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
     expect(own.events?.map((event) => event.stage)).toEqual(['out_for_delivery', 'accepted', 'accepted', 'registered']);
     expect(parseHermesGermanyResponse(progress('HANDED_OVER', 'DELIVERY_FAILED_NOT_MET_4X', 'RETOURE_IN_DELIVERY'), NUMBER).current_stage).toBe('exception');
+    // The hubs that prepare it after the last round, or after the return's own scan, are on the way back too.
+    for (const code of ['DELIVERY_FAILED_NOT_MET_4X', 'RETURN_TO_SENDER']) {
+      expect(parseHermesGermanyResponse(progress('HANDED_OVER', 'SORTED', code, 'SORTED', 'SORTED'), NUMBER).events!.map((event) => event.stage))
+        .toEqual(['exception', 'exception', code === 'RETURN_TO_SENDER' ? 'exception' : 'failed_attempt', 'in_transit', 'accepted']);
+    }
+    // After a third round the recipient can still book a delivery.
+    expect(parseHermesGermanyResponse(progress('HANDED_OVER', 'DELIVERY_FAILED_NOT_MET_3X', 'SORTED'), NUMBER).current_stage).toBe('in_transit');
   });
 
   it("reads a Vinted sale's hand-over to Vinted's hub abroad as in transit, and a return handed to a merchant as returned", () => {

@@ -55,6 +55,8 @@
     {"code": "MMD.1004", "wording": "Making parcel progress", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Another wording of the same code.", "template": "on_the_way"},
     {"code": "FMD.1002", "wording": "Odebrana przez Kuriera", "language": "pl", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The same code's wording in Polish.", "template": "picked_up"},
     {"code": "FMD.1002", "wording": "Parcel collected", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Another wording of the same code.", "template": "picked_up"},
-    {"code": "LMD.1005", "wording": "Ready to collect!", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Another wording of the same code.", "template": "ready_for_pickup"}
+    {"code": "LMD.1005", "wording": "Ready to collect!", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Another wording of the same code.", "template": "ready_for_pickup"},
+    {"code": "LMD.9003", "language": "en", "wording": "Parcel too big", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "At the depot, before any round: the parcel is too big for its locker and InPost sends it elsewhere. A round to another place or the return follows."},
+    {"code": "HAN.1001", "language": "en", "wording": "Your parcel has been handed over", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Passed to a delivery partner for the next part of its journey, days after its collection."}
   ]
 }

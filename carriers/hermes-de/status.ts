@@ -134,6 +134,8 @@ export const LINE_HANDOVER = milestone('in_transit', 'in_transit', 'Shipment tak
 /** A return parcel's sorting and delivery round, and the stages that make it a parcel sent back rather than a customer's own return. */
 export const RETURN_LEG: ReadonlySet<string> = new Set(['RETOURE_SORTED', 'RETOURE_IN_DELIVERY']);
 export const SENT_BACK: ReadonlySet<string> = new Set<Stage>(['failed_attempt', 'exception', 'returned']);
+/** Codes that say the parcel goes back to its sender: the hubs that prepare it afterwards are on the way back. */
+export const GOING_BACK: ReadonlySet<string> = new Set(['DELIVERY_FAILED_NOT_MET_4X', 'RETURN_TO_SENDER', 'RETURN']);
 
 /**
  * Vinted's sales abroad travel through Hermes as returns to Vinted's hub in the buyer's country, "Die Retoure wurde dem

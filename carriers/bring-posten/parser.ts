@@ -73,8 +73,8 @@ function selectParcel(consignment: Record<string, unknown>, pieces: unknown[], n
   if (consignment.numberOfConsignmentItems === 0 && pieces.length === 1 && !consignment.domain.isMultiParcel
     && isRecord(pieces[0]) && pieces[0].packageNumber === number) return pieces[0];
   const named = pieces.filter(piece => isRecord(piece) && piece.packageNumber === number);
-  if (consignment.consignmentId === number || named.length !== 1 || pieces.length < 2
-    || consignment.numberOfConsignmentItems !== pieces.length) throw new IndeterminateError('Bring', 'No complete single-piece consignment');
+  // The count is the sender's announcement: a consignment of three can list four pieces, each under its own number.
+  if (consignment.consignmentId === number || named.length !== 1 || pieces.length < 2) throw new IndeterminateError('Bring', 'No complete single-piece consignment');
   return named[0];
 }
 

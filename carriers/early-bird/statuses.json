@@ -205,6 +205,81 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "A terminal on the way back to the shop: a return still to end."
+    },
+    {
+      "wording": "The recipient’s name on the package did not match the name at the address, so we were unable to deliver your package. We will make a new attempt as soon as possible.",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The round found another name at the address."
+    },
+    {
+      "wording": "Mottagarens namn på paketet stämde inte med det på adressen och vi kunde därför inte leverera ditt paket. Vi kommer göra ett nytt försök så snart som möjligt.",
+      "language": "sv",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "The package didn’t fit inside the mailbox. We’ll notify you as soon as we’ve booked a new type of delivery.",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The round took the parcel back: another delivery gets booked."
+    },
+    {
+      "wording": "Paketet fick inte plats inuti postlådan eller postfacket. Vi meddelar dig så snart vi bokat en ny typ av leverans.",
+      "language": "sv",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "We have rebooked the delivery of your package with postnord. Your new tracking number is 00000000000000000000.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Passed on to a partner, whose name and number the wording gives."
+    },
+    {
+      "wording": "Vi har bokat om leveransen av ditt paket med postnord. Ditt nya trackingnummer är 00000000000000000000.",
+      "language": "sv",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "Your package is now ready for pickup at the servicepoint.",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The partner's service point has the parcel."
+    },
+    {
+      "wording": "Ditt paket är nu redo för att hämtas hos ombudet.",
+      "language": "sv",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "Your package has been picked up from the servicepoint.",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The recipient collected the parcel from the service point."
+    },
+    {
+      "wording": "Ditt paket har hämtats upp hos ombudet.",
+      "language": "sv",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
     }
   ]
 }

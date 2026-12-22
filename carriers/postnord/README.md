@@ -30,8 +30,8 @@ like a missing shipment. Only the service's structured not-found response is a c
 The requested identifier must match the returned identifier and one item. A parcel of a
 consignment the sender booked under a GS1 shipment number (GSIN, 17 digits) comes back with
 that number as its shipment, and the GSIN itself is read through the consignment's parcel
-when it has only one. A consignment of several parcels, shipment group references and
-aliases need an exact item reference. Offset timestamps
+when it has only one. A consignment of several parcels is inconclusive (`several_parcels`): each
+parcel's own number tracks it. Shipment group references and aliases need an exact item reference. Offset timestamps
 are ordered by instant; incomplete scans fail rather than allowing older progress to appear current.
 A scan PostNord has by EDI and gives only a country (`locationType` UNDEF), to the minute, can
 be that country's wall clock under a Z. PostNord's own relays and the origin post's are: a
