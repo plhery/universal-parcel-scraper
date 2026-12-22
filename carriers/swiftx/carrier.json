@@ -41,7 +41,8 @@
     "history",
     "location",
     "delivered_at",
-    "provider_code"
+    "provider_code",
+    "destination_country"
   ],
   "portal": {
     "url": "https://swiftx-express.com/track?trackingNumber={trackingNumber}",
@@ -58,7 +59,8 @@
       "recipient_address",
       "postcodes",
       "proof_of_delivery",
-      "office_contact_details"
+      "office_contact_details",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -69,7 +71,8 @@
       "provider_code",
       "delivery_comments",
       "recipient_address",
-      "postcodes"
+      "postcodes",
+      "destination_country"
     ],
     "discarded": [
       "proof_of_delivery",

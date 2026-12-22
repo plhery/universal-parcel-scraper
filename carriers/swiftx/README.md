@@ -72,8 +72,9 @@ the same summary with no field, and is read the same way.
   with its phone number and email. The note is kept whole and the help line is not.
 - Scans at SwiftX's hubs, stations and warehouses carry the town, state and postcode the reply gives
   for the site. Delivery and failed-delivery rows give the recipient's town, state and postcode as
-  their place; the newest is also read as the recipient's address. Pickup and return rows' places,
-  which are the shipper's, and the proof-of-delivery images the page offers are not read.
+  their place; the newest is also read as the recipient's address, and its country as the parcel's
+  destination. Pickup and return rows' places, which are the shipper's, and the proof-of-delivery
+  images the page offers are not read.
 
 ## Limitations
 

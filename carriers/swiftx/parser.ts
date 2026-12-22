@@ -2,7 +2,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InputRequiredError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { swiftxStage } from './status.js';
@@ -117,6 +117,12 @@ function doorPlace(row: Record<string, unknown>, code: string): string {
   return [/\p{L}/u.test(town) ? town : '', area].filter(Boolean).join(', ');
 }
 
+/** The recipient's country, as a row at their door gives it beside the town; a return row's is the shipper's. */
+function doorCountry(row: Record<string, unknown>, code: string): string {
+  const country = AT_DOOR.has(code.toUpperCase()) ? clean(row.iso3166Cc, 8) : '';
+  return countryCode(country) === country ? country : '';
+}
+
 /**
  * What the page shows until the last four digits of the recipient's phone are given: the newest scan with its own
  * clock and offset, and two older ones without theirs. The newest alone is an answer, with the rest of the history
@@ -146,7 +152,7 @@ function parseSummary(info: Record<string, unknown>, readAt: number): CarrierRes
   };
 }
 
-interface Row { event: CarrierEvent & { time: string; description: string; provider_code: string }; timestamp: number; index: number; door: string }
+interface Row { event: CarrierEvent & { time: string; description: string; provider_code: string }; timestamp: number; index: number; door: string; country: string }
 
 /**
  * The tracker's reply for one number, read at `readAt`. Only a reply naming
@@ -212,7 +218,7 @@ export function parseSwiftx(payload: unknown, raw: string, readAt = Date.now(), 
     const key = JSON.stringify(event);
     if (seen.has(key)) return;
     seen.add(key);
-    rows.push({ event, timestamp: time.timestamp, index, door: doorPlace(item, code) });
+    rows.push({ event, timestamp: time.timestamp, index, door: doorPlace(item, code), country: doorCountry(item, code) });
   });
   // Newest first, as the tracker lists them; equal clocks keep its order.
   rows.sort((left, right) => right.timestamp - left.timestamp || left.index - right.index);
@@ -230,12 +236,14 @@ export function parseSwiftx(payload: unknown, raw: string, readAt = Date.now(), 
   const stage = decider?.event.stage as Stage | undefined;
   const events = rows.map((row) => row.event);
   const address = rows.find((row) => row.door)?.door;
+  const country = rows.find((row) => row.country)?.country;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: decider!.event.stage_source } : {}),
     last_status_text: newest.event.description,
     last_update: newest.event.time,
     ...(stage === 'delivered' && decider!.event.provider_code === 'DELIVERED' ? { delivered_at: decider!.event.time } : {}),
+    ...(country ? { destination_country: country } : {}),
     ...(address ? { receiver_address: address } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS || info.unlockStatus === 'BASIC' ? { history_truncated: true } : {}),

@@ -134,6 +134,7 @@ describe('SwiftX tracking reply', () => {
     expect(result.events![2]!.description).toBe('Delivery failed Note: Business was closed during delivery attempt. Please provide alternative delivery instructions.');
     // The delivery row's place is the recipient's; the help line and the proof of delivery stay out.
     expect(result.receiver_address).toBe('SAMPLETOWN, NY 00001');
+    expect(result.destination_country).toBe('US');
     expect(JSON.stringify(result)).not.toMatch(/555|example\.com|For assistance|pod/i);
   });
 
@@ -141,7 +142,7 @@ describe('SwiftX tracking reply', () => {
     const result = parseSwiftx(fixture('failed-attempt'), FAILED, READ_AT);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt',
       last_status_text: 'Delivery failed Note: Delivery address could not be located. Please verify the address.',
-      receiver_address: 'SAMPLETOWN, CA 00007' });
+      receiver_address: 'SAMPLETOWN, CA 00007', destination_country: 'US' });
     expect(result.delivered_at).toBeUndefined();
     // A label a station created carries its town.
     expect(result.events!.map((event) => event.location)).toEqual(['SAMPLETOWN, CA, 00007', 'LAKEMONT, CA, 00008', 'LAKEMONT, CA, 00008']);
@@ -153,6 +154,8 @@ describe('SwiftX tracking reply', () => {
   it('reads single-digit offsets, keeps a failed pickup out of the stage and drops scans after the reply was read', () => {
     const result = parseSwiftx(fixture('in-transit'), MOVING, READ_AT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-05-03T06:10:44-07:00' });
+    // No row at the recipient's door names the country yet: a site's is not the destination.
+    expect(result.destination_country).toBeUndefined();
     expect(result.events!.map((event) => [event.provider_code, event.stage, event.location])).toEqual([
       ['WHS_ARRIVAL_SCAN', 'in_transit', 'HILLCREST, CA, 00005'],
       ['SORTING_CENTER_INBOUND_SCAN', 'in_transit', 'WESTVALE, CA, 00004'],
