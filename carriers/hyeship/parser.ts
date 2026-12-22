@@ -70,7 +70,7 @@ export function hyeshipZone(place: string, info: string): GinfoRowZone | null {
 /** Hongyuan Express's tenant of the GInfo server, which answers in GBK. */
 export const HYESHIP: GinfoTenant = {
   carrier: CARRIER, provider: PROVIDER, api: HYESHIP_API, site: HYESHIP_SITE, normalize: normalizeHyeshipNumber,
-  stage: hyeshipStage, statusMap, row: hyeshipRow, place: hyeshipPlace, zone: hyeshipZone, encoding: 'gb18030',
+  stage: hyeshipStage, statusMap, row: hyeshipRow, place: hyeshipPlace, zone: hyeshipZone, encoding: 'gb18030', http1: true,
 };
 
 /** The record Hongyuan Express's tracker returns for one number, decoded. */

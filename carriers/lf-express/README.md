@@ -16,6 +16,7 @@ No account, key, cookie, CAPTCHA or browser is needed. Recognition asks the same
 
 ## Notes
 
+- The server offers HTTP/2 and refuses requests sent over it, so the adapter asks over HTTP/1.1.
 - The server answers an unknown number with the platform's own reply, and a found record is read
   in the layout the platform's other servers give. The status map holds the wordings its public
   sample's rows give, from collection in Canada to the handover to YTO in China.

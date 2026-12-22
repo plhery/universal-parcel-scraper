@@ -69,7 +69,7 @@ export function huaxiaZone(place: string, info: string): GinfoRowZone | null {
  */
 export const HUAXIA: GinfoTenant = {
   carrier: CARRIER, provider: PROVIDER, api: HUAXIA_API, site: HUAXIA_SITE, normalize: normalizeHuaxiaNumber,
-  stage: huaxiaStage, statusMap, row: huaxiaRow, zone: huaxiaZone, deliveredState: true,
+  stage: huaxiaStage, statusMap, row: huaxiaRow, zone: huaxiaZone, deliveredState: true, http1: true,
   transfers: { 丰桥接口: 'sf-express' },
 };
 

@@ -15,6 +15,7 @@ on hyeship.com, which HGD, SRJ and the other GInfo tenants also run.
    budget, so the retry fits in the rest.
 
 - The site's tracking page at `/track/` asks the same server. Plain HTTP is redirected to HTTPS.
+- The server offers HTTP/2 and refuses requests sent over it, so the adapter asks over HTTP/1.1.
 - `-102` is the answer for a number the server holds nothing under, which is not found. Any other code but
   `100` is inconclusive, and a non-200 reply is a moved route. `TRCKING_NBR` must be the whole number asked.
 

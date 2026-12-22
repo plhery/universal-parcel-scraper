@@ -29,7 +29,7 @@ export const { stage: lfExpressStage, statusMap: LF_EXPRESS_MAP } = ginfoStatus(
  */
 export const LF_EXPRESS: GinfoTenant = {
   carrier: 'lf-express', provider: PROVIDER, api: LF_EXPRESS_API, site: LF_EXPRESS_SITE, normalize: normalizeLfExpressNumber,
-  stage: lfExpressStage, statusMap: LF_EXPRESS_MAP, deliveredState: true, encoding: 'gb18030',
+  stage: lfExpressStage, statusMap: LF_EXPRESS_MAP, deliveredState: true, encoding: 'gb18030', http1: true,
 };
 
 /** The record the tracking server gives for one number. */

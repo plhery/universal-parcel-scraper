@@ -15,6 +15,7 @@ through its own tracking server, a Neoman GInfo system on huaxiaglobal.ca.
 
 - The site's tracking page opens the same server's `EmmisTrack` page, which renders the same record as
   GB2312 HTML; the portal link opens it.
+- The server offers HTTP/2 and refuses requests sent over it, so the adapter asks over HTTP/1.1.
 - `-102` is the answer for a number the server holds nothing under, which is not found. Any other code but
   `100` is inconclusive, and a non-200 reply is a moved route. `TRCKING_NBR` must be the whole number asked.
 

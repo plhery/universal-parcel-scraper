@@ -20,6 +20,7 @@ import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js'
 import { firstOccurrence } from '../../core/time/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean, decodeText, fetchBounded, textFromHtml, userAgentOf } from '../../core/transport/index.js';
+import { overHttp1 } from '../../core/transport/http1.js';
 import { hualeiSigner } from '../gzyl/text.js';
 import { itdidaCountry } from '../whwdt/itdida.js';
 
@@ -93,6 +94,8 @@ export interface GinfoTenant {
   readonly deliveredState?: true;
   /** The encoding the tenant's server answers in, for one whose replies are not UTF-8. */
   readonly encoding?: string;
+  /** The tenant's server offers HTTP/2 but refuses its requests, so it is asked over HTTP/1.1. */
+  readonly http1?: true;
 }
 
 // One parcel's record is a kilobyte or two.
@@ -299,8 +302,12 @@ export function ginfoText(bytes: Uint8Array, encoding?: string): string {
 }
 
 export class GinfoTracker {
+  readonly #fetcher: typeof fetch | undefined;
+
   constructor(private readonly tenant: GinfoTenant,
-    private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
+    private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {
+    this.#fetcher = tenant.http1 ? overHttp1(options.fetcher) : options.fetcher;
+  }
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     context.signal?.throwIfAborted();
@@ -310,7 +317,7 @@ export class GinfoTracker {
       // The number alone, with no session, token or account.
       const { response, bytes } = await fetchBounded(ginfoLookupUrl(tenant.api, number), { method: 'GET', signal, headers: {
         Accept: 'text/html, text/plain, */*', Referer: tenant.site, 'User-Agent': userAgentOf(this.options.userAgent),
-      } }, { provider: tenant.provider, fetcher: this.options.fetcher, maxBytes: GINFO_MAX_BYTES,
+      } }, { provider: tenant.provider, fetcher: this.#fetcher, maxBytes: GINFO_MAX_BYTES,
         timeoutMs: Math.max(1, Math.floor(timeoutMs)), redirect: 'manual', allowHttpStatuses: [...GINFO_REDIRECTS, 400, 404, 410] });
       // An unknown number is HTTP 200 too; anything else is a moved route.
       if (response.status !== 200) throw new TransportError(tenant.provider, `${tenant.provider} tracking lookup is unavailable`, { status: response.status });
