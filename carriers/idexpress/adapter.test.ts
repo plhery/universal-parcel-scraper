@@ -43,7 +43,7 @@ describe('ID Express HTTP adapter', () => {
     const fetcher = site(() => reply(fixture('in-transit')));
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
     await expect(new IdExpressTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' })
-      .fetch({ number: ' ids 9900-0000-0000-2 ', phoneDigits: ` ${DIGITS} ` }, { budgetMs: 3000.5 }))
+      .fetch({ number: ' ids 9900-0000-0000-2 ', phoneDigits: ` ${DIGITS} ` }, { budgetMs: 30_000.5 }))
       .resolves.toMatchObject({ current_stage: 'exception' });
     expect(urls(fetcher)).toEqual([`${IDEXPRESS_ATTEST_API}/${IN_TRANSIT},${DIGITS}`]);
     const [[, init]] = fetcher.mock.calls as [[string, RequestInit]];

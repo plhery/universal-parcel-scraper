@@ -2076,7 +2076,8 @@ describe.each(Object.entries(ENVIRONMENTS))('%s', (_, browsers) => {
 });
 
 it('drives synthetic numbers only for carriers whose corpus has no public number', () => {
-  for (const carrier of Object.keys(UNSAMPLED)) {
-    expect((corpus.get(carrier) ?? []).filter((record) => !['negative', 'quarantined'].includes(record.role)), carrier).toHaveLength(0);
-  }
+  // A carrier whose numbers.json has gained a public number leaves the list, and is driven with that number.
+  const sampled = Object.keys(UNSAMPLED).filter((carrier) => (corpus.get(carrier) ?? [])
+    .some((record) => !['negative', 'quarantined'].includes(record.role)));
+  expect(sampled, 'take these off UNSAMPLED in this file: their numbers.json has a public number now').toEqual([]);
 });

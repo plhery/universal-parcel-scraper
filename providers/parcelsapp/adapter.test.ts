@@ -4296,6 +4296,24 @@ describe('ParcelsApp result parsing', () => {
     }
   });
 
+  it('reads DPD Germany\'s page on Berlin\'s clock wherever it scanned, and DPD Portugal\'s own scans on Lisbon\'s', () => {
+    // A German parcel DPD Portugal delivers: ParcelsApp copies DPD Germany's page as "DPD", with the digits it writes
+    // on Berlin's clock beside a Portuguese depot, and DPD Portugal's scans in capitals, with that network's digits.
+    const read = (states: Record<string, unknown>[], number: string) => parseParcelsAppResponse({
+      carriers: ['DPD', 'DPD Portugal'], originCode: 'DE', destinationCode: 'PT', states,
+    }, number, identity(number)).events?.map((event) => event.time);
+    const states = [
+      { date: '2026-12-18T09:02:00Z', status: 'Parcel out for delivery', carrier: 0, location: 'Example Hub, Portugal' },
+      { date: '2026-12-18T08:02:00Z', status: 'IN DISTRIBUTION', carrier: 1 },
+      { date: '2026-12-15T04:19:00Z', status: 'HUB PASSAGE', carrier: 1 },
+      { date: '2026-12-14T19:59:00Z', status: 'Parcelinfo handed to DPD', carrier: 0, location: 'Example Town, Germany' },
+    ];
+    expect(read(states, '01500000000000')).toEqual([
+      '2026-12-18T08:02:00.000Z', '2026-12-18T08:02:00.000Z', '2026-12-15T04:19:00.000Z', '2026-12-14T18:59:00.000Z']);
+    // On another network's number the depot's place dates the page's scan.
+    expect(read(states.slice(0, 1), '10000000000000')).toEqual(['2026-12-18T09:02:00.000Z']);
+  });
+
   it('reads SunYou\'s destination leg on the destination\'s clock', () => {
     // SunYou's own feed dates its origin leg "+08:00" and its destination leg
     // "+02:00" for a parcel to Spain, where EcoScooting's own instants agree.

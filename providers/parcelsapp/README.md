@@ -179,7 +179,9 @@ Node alone is enough. The browser step exists for future protocol changes.
      "DPD France" is on London time, as DPD UK's page, Ship24 and 17TRACK show. The lookup's
      `carrier` does so too when it belongs to DPD only by a DPD name ("DPD Brazil" for Jadlog),
      whose numbers no depot range picks: DPD's networks answer for each other, and ParcelsApp
-     names "DPD France" for a Jadlog parcel's scans, which carry Jadlog's São Paulo digits. A
+     names "DPD France" for a Jadlog parcel's scans, which carry Jadlog's São Paulo digits.
+     DPD Portugal's own scans, which come in capitals ("HUB PASSAGE"), keep Lisbon time on a
+     parcel DPD Germany labelled. A
      few networks named without a country have their home country's clock here (Home clocks
      below);
   4. for a bare brand or brand group ("DPD Group", "GLS", "Hermes") on a scan with no
@@ -1055,6 +1057,9 @@ Node alone is enough. The browser step exists for future protocol changes.
   can be one of the brand's networks outside the catalog, so step 4 skips any scan with a
   location, which keeps its wall clock too. A location-less GLS or Hermes scan from such a
   network would still be read as Central European time.
+- DPD Germany's page writes every scan on Berlin time, a Portuguese depot's too, and
+  ParcelsApp copies it under the bare name "DPD". On a number of DPD Germany's depots, step 1
+  reads those scans on Berlin time.
 - Brand zones follow the catalog. A new GLS or Hermes carrier, or a changed `timezone`, on
   another clock turns step 4's shared zone off for that brand, and a new DPD network or
   depot range changes which parcels it dates. Either moves stored scans, and so their

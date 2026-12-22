@@ -1616,6 +1616,24 @@ function numberNetworkZone(carrier: string | undefined, number: string): string 
 }
 
 /**
+ * DPD Portugal's own scans, which ParcelsApp translates in capitals and gives no place ("HUB PASSAGE" for its
+ * "PASSAGEM POR HUB"). They keep its digits on a parcel DPD Germany labelled: read on Berlin's clock, the
+ * number's, each came an hour before DPD Portugal's row of it.
+ */
+function dpdPortugalScan(name: unknown, status: string): boolean {
+  return typeof name === 'string' && carrierIdFromName(name) === 'dpd-pt' && /[A-Z]/.test(status) && status === status.toUpperCase();
+}
+
+/**
+ * The clock of DPD Germany's page, which ParcelsApp copies under the bare name "DPD" for a parcel DPD Germany
+ * labelled. The page writes a scan abroad on Berlin's clock too: read on Lisbon's, a Portuguese depot's scans came an
+ * hour after DPD Germany's instants of them.
+ */
+function dpdGermanyPageZone(name: unknown, number: string): string | null {
+  return typeof name === 'string' && nameKey(name) === 'dpd' && brandCarrierForNumber('dpd', number) === 'dpd-de' ? carrierTimezone('dpd-de') : null;
+}
+
+/**
  * The clock of the network a parcel is filed under, when ParcelsApp names another network of a
  * brand whose networks answer for each other through one guest service, and the filed one
  * belongs to the brand only by a name of it ("DPD Brazil" for Jadlog): its numbers fall in no
@@ -1933,6 +1951,8 @@ function carrierClock(payload: Record<string, unknown>, state: Record<string, un
   // and arrival in Hong Kong came nine hours after the feed's, read on Seoul's clock, to the minute.
   if (airlineFeedRow(payload, state, status)) return null;
   if (carrier === 'tnt' && /^\d{9}$/.test(number)) return null;
+  const dpdPage = dpdGermanyPageZone(name, number);
+  if (dpdPage) return dpdPage;
   // Swiss Post's office of exchange rows, which ParcelsApp relays under no carrier on a Cainiao parcel to Switzerland, are
   // on Swiss Post's clock: Cainiao's own rows of the same receipt and sorting, stated +01:00, have their digits. Read as
   // UTC, they came an hour after Cainiao's.
@@ -2428,7 +2448,7 @@ function localClockBrand(name: unknown): boolean {
   return typeof name === 'string' && brandTimeZones(name).length > 0;
 }
 
-function guessedZone(payload: Record<string, unknown>, state: Record<string, unknown>, fallback: string | null, number: string,
+function guessedZone(payload: Record<string, unknown>, state: Record<string, unknown>, status: string, fallback: string | null, number: string,
   destination: string | null = null, origin: string | null = null, filed: string | null = null): string | null {
   const name = stateCarrierName(payload, state);
   const key = nameKey(name);
@@ -2446,7 +2466,7 @@ function guessedZone(payload: Record<string, unknown>, state: Record<string, unk
   // a Polish office had the digits of Poland Post's scans, stated +01:00. It takes the destination's
   // clock where that keeps one.
   const relayed = key === 'yanwenlogistics' && location ? countryTimeZone(countryCode(destination)) : null;
-  const named = guess(relayed || (nameZone && (filedNetworkZone(carrier, filed) ?? numberNetworkZone(carrier, number))) || nameZone
+  const named = guess(relayed || (nameZone && !dpdPortugalScan(name, status) && (filedNetworkZone(carrier, filed) ?? numberNetworkZone(carrier, number))) || nameZone
     || (Object.hasOwn(HOME_COUNTRIES, key) ? HOME_COUNTRIES[key]! : null));
   if (named) return named;
   // A location with no single-clock country ("Toronto, ON", "Chicago, US")
@@ -2509,7 +2529,7 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   const destinationCode = placed === undefined && !wallClock && destinationOffice(name, location, destination);
   const routing = routingZone(fallback, location, destination, distrusted);
   const zone = placed !== undefined ? placed
-    : wallClock || office || destinationCode ? null : guessedZone(payload, raw, routing, number, destination, origin, filed);
+    : wallClock || office || destinationCode ? null : guessedZone(payload, raw, status, routing, number, destination, origin, filed);
   const known = wallClock ? knownClock(name, status, destination, origin) : null;
   // Cainiao's copy of JS Express's feed borrows no neighbour's clock and no routing zone (`jsExpressFeedCopy`).
   const jsFeed = wallClock && jsExpressFeedCopy(payload, name);

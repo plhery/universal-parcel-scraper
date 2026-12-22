@@ -32,6 +32,8 @@ it.each([
   ["【Sample DC】Received.", "in_transit"],
   ["【Sample DS】Arrived.", "in_transit"],
   ["Shipment information received，Sample is waiting for shipment", "registered"],
+  ["Out for Delivery, Expected Delivery by 7:15pm", "out_for_delivery"],
+  ["Out for Delivery, Expected Delivery Between 11:30am and 3:30pm", "out_for_delivery"],
   [`In Transit (ABCD${'1'.repeat(14)})`, "in_transit"], ] as const)('maps the YunExpress scan %s to %s', (wording, stage) => {
   const payload = fixture();
   const item = payload.ResultList[0];

@@ -512,6 +512,8 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, ClassifiedStatus]> = [
   [/^the parcel has been successfully picked up and is being prepared for transportation\.?(?: ?customer service: ?\d[\d -]*\d)?$/, { status: 'in_transit', stage: 'in_transit' }],
   // Its delivery round, with the customer service sentence it can end with.
   [/^your parcel is out for delivery\.?(?: if you have any questions, please call customer service: ?\d[\d -]*\d, thank you for your patience\.?)?$/, { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  // USPS's round with the hours it expects to deliver in.
+  [/^out for delivery, expected delivery (?:by|between \d{1,2}:\d{2} ?[ap]m and) \d{1,2}:\d{2} ?[ap]m$/, { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   // Import customs abroad holding the item for inspection, with what it waits for in brackets.
   [/^境外进口海关留存待验(?:[（(][^（）()]{1,60}[）)])?$/, { status: 'in_transit', stage: 'customs' }],
   // The order's data received while the line waits for the parcel, naming itself or the sender: "Shipment information

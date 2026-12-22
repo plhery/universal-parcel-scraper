@@ -12,9 +12,10 @@ the endpoint behind MySpeedy's public tracker.
    did not issue with HTTP 406. Both are a challenge.
 2. `browser`: with `SPEEDY_DEVTOOLS_WS_ENDPOINT`, a Chrome reached over the DevTools protocol
    opens the tracker page for the number, in English, and keeps the page's reply for the whole
-   number. The check turns away the browsers Playwright drives, TRAWL's included, and passes an
-   ordinary Chrome with a window that the lookup watches through the Network and Page domains
-   alone, without running script in the page. `parcel-scraper devtools-browser` serves such a
+   number. The check can turn away the browsers Playwright drives, TRAWL's included, so this is
+   an ordinary Chrome with a window that the lookup watches through the Network and Page domains
+   alone, without running script in the page. The check can turn that one away too.
+   `parcel-scraper devtools-browser` serves such a
    Chrome, as [ARCHITECTURE.md](../../ARCHITECTURE.md) describes. A page that
    sends no request did not pass its check, and the lookup goes on to `trawl`. A refused
    page keeps the Chrome until its deadline, since the check may still pass, so when the
