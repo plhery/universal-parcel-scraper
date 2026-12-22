@@ -91,6 +91,12 @@ describe('MHI HTTP adapter', () => {
     // GLS Netherlands' share link names it and its number; the link is not kept, and the recipient's postcode in it is their address.
     expect(result).toMatchObject({ delivery_carrier: 'gls-nl', delivery_tracking_number: COURIER, receiver_address: '00-000' });
     expect(JSON.stringify(result)).not.toMatch(/gls-info|zipcode/);
+    // The scan of the arrival in the destination country names it; a scan's place alone does not.
+    expect(result).not.toHaveProperty('destination_country');
+    const arrived = (place: string) => parseMhi(newest((row) => row.replace('Successfully delivered', 'Arrival in destination country')
+      .replace('Sampletown, Samplecounty, MP, Poland', place)), PARCEL);
+    expect(arrived('Sampletown, Samplecounty, MP, Poland')).toMatchObject({ current_stage: 'in_transit', destination_country: 'PL' });
+    expect(arrived('')).not.toHaveProperty('destination_country');
   });
 
   it('reads an item at the courier\'s shop as ready to collect', () => {

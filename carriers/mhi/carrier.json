@@ -29,7 +29,8 @@
     "location",
     "service_name",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.trackmail.co.uk/?Tracking={trackingNumber}&command=Track",
@@ -42,7 +43,8 @@
       "service_name",
       "delivery_partner",
       "delivery_tracking_number",
-      "recipient_address"
+      "recipient_address",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -51,7 +53,8 @@
       "service_name",
       "delivery_partner",
       "delivery_tracking_number",
-      "recipient_address"
+      "recipient_address",
+      "destination_country"
     ],
     "discarded": [],
     "unavailable": [
@@ -59,7 +62,6 @@
       "provider_code",
       "offset_timestamps",
       "weight",
-      "destination",
       "signature",
       "proof_of_delivery"
     ]

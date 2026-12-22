@@ -5,6 +5,7 @@ import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/de
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { MHI_LAYOUT } from './number.js';
 import { mhiStage } from './status.js';
 
@@ -99,6 +100,12 @@ function localPostNumber($: CheerioAPI): Pick<CarrierResult, 'delivery_tracking_
   return numbers.length === 1 ? { delivery_tracking_number: numbers[0]!, destination_country: numbers[0]!.slice(-2) } : {};
 }
 
+/** The country the scan "Arrival in destination country" is placed in, the last part of its location. */
+function arrivalCountry(events: readonly CarrierEvent[]): string | null {
+  const arrival = events.find((event) => /^arrival in destination country$/i.test(event.description ?? ''));
+  return countryCode(arrival?.location?.split(',').at(-1));
+}
+
 /**
  * The tracking page MHI serves for a number. It echoes the number in its
  * search field and lists one row per event, newest first, each with a day, a
@@ -161,6 +168,7 @@ export function parseMhi(html: string, raw: string): CarrierResult {
   const service = text($, $('.tracking-type-container .bg').first());
   const courier = onwardCourier($, number);
   const postcode = linkPostcode($);
+  const arrival = arrivalCountry(events);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: latest!.stage_source! } : {}),
@@ -169,6 +177,7 @@ export function parseMhi(html: string, raw: string): CarrierResult {
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...(/^(?:TRACKED|UNTRACKED)$/.test(service) ? { service_name: service === 'TRACKED' ? 'Tracked' : 'Untracked' } : {}),
+    ...(arrival ? { destination_country: arrival } : {}),
     ...(courier.delivery_carrier ? courier : localPostNumber($)),
     ...(postcode ? { receiver_address: postcode } : {}),
     events,
