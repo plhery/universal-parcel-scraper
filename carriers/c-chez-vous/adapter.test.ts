@@ -51,6 +51,8 @@ describe('C Chez Vous combined tracking credential', () => {
     expect(normalizeCChezVousCredential('4TZKO156790--59600')).toBe('4TZKO156790--59600');
     // The shared package normalizer removes punctuation before carrier dispatch.
     expect(normalizeCChezVousCredential('4TZKO15679059600')).toBe('4TZKO156790--59600');
+    // A shop's own reference, as the page's address needs it.
+    expect(normalizeCChezVousCredential('zzz_000000')).toBe('ZZZ_000000');
 
     for (const value of [
       'SHORT',
@@ -61,6 +63,8 @@ describe('C Chez Vous combined tracking credential', () => {
       '4TZKO156790--5960',
       'FGRC45BKLM?admin=true',
       'FGRC45BKLÉ',
+      '_ZZZ000000',
+      'ZZZ__000000',
     ]) expect(() => normalizeCChezVousCredential(value)).toThrow();
   });
 
@@ -76,9 +80,14 @@ describe('C Chez Vous step map', () => {
   it('reads the five steps of a home delivery and nothing else', () => {
     expect(stepDetails(parcelStep(5))).toMatchObject({ stage: 'delivered' });
     expect(stepDetails(parcelStep(1))).toMatchObject({ stage: 'registered' });
-    for (const value of [0, 6, 4.5, '4', null]) {
+    for (const value of [6, 4.5, '4', null]) {
       expect(stepDetails(parcelStep(value))).toBeNull();
     }
+  });
+
+  it("reads step 0 as the first step, as the page's script does", () => {
+    expect(stepDetails(parcelStep(0))).toMatchObject({ stage: 'registered' });
+    expect(stepDetails(parcelStep(0, 'pickup'), 'pickup')).toMatchObject({ stage: 'registered' });
   });
 
   it('reads "En livraison" as the trip to the regional platform, not the delivery round', () => {
@@ -92,7 +101,7 @@ describe('C Chez Vous step map', () => {
     expect(stepDetails(parcelStep(4, 'pickup'), 'pickup')).toMatchObject({ stage: 'in_transit' });
     expect(stepDetails(parcelStep(5, 'pickup'), 'pickup')).toMatchObject({ status: 'out_for_delivery', stage: 'ready_for_pickup' });
     expect(stepDetails(parcelStep(6, 'pickup'), 'pickup')).toMatchObject({ status: 'delivered', stage: 'delivered' });
-    for (const value of [0, 2, 7]) expect(stepDetails(parcelStep(value, 'pickup'), 'pickup')).toBeNull();
+    for (const value of [2, 7]) expect(stepDetails(parcelStep(value, 'pickup'), 'pickup')).toBeNull();
   });
 });
 
@@ -193,6 +202,13 @@ describe('C Chez Vous response normalization', () => {
       parcels: [{ parcelStep: 6, date: '2024-01-02T07:00:00Z' }],
     }), OFFICIAL_EXAMPLE_NUMBER);
     expect(collected).toMatchObject({ status: 'delivered', current_stage: 'delivered', expected_delivery: null });
+  });
+
+  it("reads an order filed under a shop's own reference", () => {
+    const result = parseCChezVousTrackingHtml(trackingPage({ package_number: 'ZZZ_000000',
+      parcels: [{ parcelStep: 0, date: '2024-01-02T07:00:00Z' }] }), 'ZZZ_000000');
+    expect(result).toMatchObject({ status: 'pending', current_stage: 'registered', expected_delivery: '2024-01-02' });
+    expect(cChezVousTrackingUrl('ZZZ_000000')).toBe('https://www.cchezvous.fr/suivi-colis/ZZZ_000000');
   });
 
   it('reports an order with an unknown step without a stage', () => {

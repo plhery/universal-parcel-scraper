@@ -56,8 +56,9 @@ export function deliveryKind(deliveryType: unknown): DeliveryKind {
   return deliveryType === 'EMP' ? 'pickup' : 'home';
 }
 
-/** The documented step of one parcel, or `UNKNOWN_STEP` when its order's set does not list it. */
+/** The documented step of one parcel, or `UNKNOWN_STEP` when its order's set does not list it. The page shows step 0 as the first one. */
 export function parcelStep(value: unknown, kind: DeliveryKind = 'home'): number {
+  if (value === 0) return 1;
   return typeof value === 'number' && Object.hasOwn(STEP_DETAILS[kind], value) ? value : UNKNOWN_STEP;
 }
 

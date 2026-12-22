@@ -15,7 +15,8 @@ not a parcel journey.
 
 Accepted references, uppercased with spaces removed:
 
-- an 8–15 character order reference containing a digit;
+- an 8–15 character order reference containing a digit, underscores inside it aside: some shops' references
+  hold one, and the page knows them only with it;
 - an 11-character order + `--` + French postcode. Shared normalization strips punctuation, so
   the compact 16-character form is restored to the `--` form. An invalid postcode is rejected
   before any request.
@@ -27,6 +28,8 @@ Accepted references, uppercased with spaces removed:
   as Hovership's, fall inside that shape. The page's example ends in letters, and four letters
   followed by six digits are other carriers' consignment numbers, so a reference ending in four
   digits is left out.
+- Three letters, an underscore and six digits is a shop's reference its order page answered. No other
+  carrier's number is known to have that shape, but the reference is the shop's, so the rule is low too.
 - The order reference alone opens the page, so it is a credential: never log it, quote it in
   an issue or commit a real one.
 - The reference is checked against both the embedded `package_number` and the one printed in
@@ -44,6 +47,7 @@ Accepted references, uppercased with spaces removed:
 - A `parcelStep` its order's set does not list makes the whole order `unknown` with no stage,
   so the sync records it for review. Clamping it to step 1 would claim the order has not
   started.
+  Step 0 is the exception: the page's script shows it as step 1.
 - The estimate is the latest parcel appointment day, dropped once delivered, with the window
   its parcels are booked in (`dateMessage`, `Entre 08h00 et 13h00`) as a Paris wall clock. A
   parcel on that day without a window it can read leaves the day alone.

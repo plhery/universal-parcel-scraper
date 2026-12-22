@@ -29,6 +29,20 @@
         ]
       },
       "note": "Official documentation example, not a real shipment. Agency and shipment numbers as printed on the label."
+    },
+    {
+      "number": "ZZZ_000000",
+      "role": "composite",
+      "evidence": "synthetic",
+      "derivedFrom": "observed_request",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "c-chez-vous"
+        ]
+      },
+      "note": "Made-up reference in the shape a shop's tracking links carry: the shop's three letters, an underscore and six digits. A real one opens a page with a person's contact details."
     }
   ]
 }

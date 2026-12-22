@@ -104,7 +104,8 @@ export function normalizeCChezVousCredential(raw: string): string {
     return `${compactComposite[1]}--${compactComposite[2]}`;
   }
 
-  if (!/^(?=.*\d)[A-Z0-9]{8,15}$/.test(value)) {
+  // A shop's own reference can hold an underscore, which the page's address needs.
+  if (!/^(?=.*\d)[A-Z0-9](?:_?[A-Z0-9]){7,14}$/.test(value)) {
     throw new InvalidInputError(PROVIDER, 'C Chez Vous tracking requires an 8- to 15-character order number, or an 11-character order followed by -- and a French postcode');
   }
   return value;
