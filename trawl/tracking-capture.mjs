@@ -735,6 +735,24 @@ const SITES = [
     settled() { return true; },
   },
   {
+    // OCASA's tracker asks once for the number in its address, with the token
+    // of an invisible reCAPTCHA. A token it does not accept gets HTTP 400.
+    api: 'https://tracking.ocasa.com/api/tracking/search',
+    provider: 'OCASA',
+    requestMethod: 'POST',
+    readyOnRequest: true,
+    number(page) {
+      if (page.origin !== 'https://tracking.ocasa.com' || page.pathname !== '/seguimiento' || page.hash) return null;
+      const values = [...page.searchParams];
+      return values.length === 1 && values[0][0] === 'numero' && /^(?=[A-Z]*\d)[A-Z0-9]{10,20}$/.test(values[0][1]) ? values[0][1] : null;
+    },
+    requestMatches(request, number) {
+      try { return request.postDataJSON()?.trackingNumber === number; } catch { return false; }
+    },
+    // One request, one final reply. The adapter binds the number it names.
+    settled() { return true; },
+  },
+  {
     // FedEx answers once. The edge accepts this call only from the session
     // the page established, which is why the reply is read here and never
     // replayed. The page redirects its canonical /fedextrack/ URL to the

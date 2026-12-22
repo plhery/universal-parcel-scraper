@@ -18,7 +18,7 @@
         "carrier": "interparcel-uk",
         "confidence": "high"
       },
-      "note": "A review on Interparcel's Trustpilot page gives it as the tracking number of a parcel for France. Interparcel UK's tracker answers it with its booking and FedEx's scans from Leeds to a signed delivery in Brittany."
+      "note": "A review on Interparcel's Trustpilot page gives it as the tracking number of a parcel for France. Interparcel UK's tracker answered it with its booking and FedEx's scans from Leeds to a signed delivery in Brittany, and no longer shows it."
     },
     {
       "number": "GB9221006391",
@@ -37,7 +37,7 @@
         "carrier": "interparcel-uk",
         "confidence": "high"
       },
-      "note": "A review on Interparcel's Trustpilot page gives it as a UPS UK Standard tracking number, as Interparcel's page labels its references. Interparcel UK's tracker answers it with its booking and UPS's scans to a delivery in Oxford."
+      "note": "A review on Interparcel's Trustpilot page gives it as a UPS UK Standard tracking number, as Interparcel's page labels its references. Interparcel UK's tracker answered it with its booking and UPS's scans to a delivery in Oxford, and no longer shows it."
     },
     {
       "number": "GB5206570633",
@@ -56,7 +56,7 @@
         "carrier": "interparcel-uk",
         "confidence": "high"
       },
-      "note": "An archived page of Interparcel UK's tracker shows this reference with Parcelforce's scans. The tracker still answers it, from a failed collection to a delivery in Guernsey, without the booking in its summary."
+      "note": "An archived page of Interparcel UK's tracker shows this reference with Parcelforce's scans. The tracker later answered it from a failed collection to a delivery in Guernsey, without the booking in its summary, and no longer shows it."
     }
   ]
 }

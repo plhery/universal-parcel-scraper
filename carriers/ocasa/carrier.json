@@ -19,27 +19,27 @@
     "mode": "automatic",
     "adapter": "ocasa",
     "steps": [
-      "direct",
-      "retry",
       "trawl"
     ],
-    "recognition": {
-      "rank": 797
-    },
     "localClocks": true,
     "browser": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "provider_code",
+    "sender_name",
+    "receiver_name",
+    "receiver_address",
+    "signed_by"
   ],
   "portal": {
-    "url": "https://tracking.ocasa.com/Tracking/index?client=&airbillnumber={trackingNumber}&i=18&url=ocasa",
-    "searchUrl": "https://tracking.ocasa.com/TrackingOnline/index",
-    "canaryUrl": "https://tracking.ocasa.com/TrackingOnline/index",
+    "url": "https://tracking.ocasa.com/seguimiento?numero={trackingNumber}",
+    "searchUrl": "https://tracking.ocasa.com/seguimiento",
+    "canaryUrl": "https://tracking.ocasa.com/seguimiento",
     "shows": [
       "status",
+      "progress_rail",
       "history",
-      "location",
       "sender_name",
       "recipient_name",
       "recipient_address",
@@ -49,26 +49,35 @@
     "scraped": [
       "status",
       "history",
+      "sender_name",
       "recipient_name",
       "recipient_address",
       "signatory"
     ],
     "discarded": [
-      "location",
-      "sender_name",
+      "progress_rail",
       "coordinates"
     ],
     "unavailable": [
+      "location",
       "eta",
       "weight",
       "service_name",
       "proof_of_delivery",
       "delivered_at",
-      "offset_timestamps",
-      "provider_code"
+      "offset_timestamps"
     ]
   },
   "links": [
+    {
+      "domains": [
+        "tracking.ocasa.com"
+      ],
+      "params": [
+        "numero"
+      ],
+      "path": "^/seguimiento/([^/?#]+)/?$"
+    },
     {
       "domains": [
         "tracking.ocasa.com"

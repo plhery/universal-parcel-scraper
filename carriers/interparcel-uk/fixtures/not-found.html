@@ -1,23 +1,21 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Track Your Parcel Delivery | Interparcel Parcel Tracking | GB0000000000</title></head><body>
 <div id="page">
-<div id="trackHeader">
-		
-			<h1 id="trackHeaderTitle">
-				Track My Parcel
-			</h1>  
-
-			<h2 id="trackHeaderText">
-				Enter your tracking number below to check the progress of your delivery.<br>
-				Your tracking number starts with GB and is 12 digits long.
-			</h2>  
-
-			<div id="trackBox">
-				<form onsubmit="trackParcel(); return false;">
-					<input id="trackNumber" type="text" class="modern noborder uppercase" value="GB0000000000" placeholder="Enter your tracking number" autocomplete="off">	
-					<input type="submit" value="TRACK PARCEL" style="height: 44px;">
-				</form>   
-			</div>
-		</div>
+<main id="ipt-uk">
+<section class="uk-sky" aria-labelledby="track-title"><div class="tracking inner-uk">
+<div><h1 id="track-title">Track My Parcel</h1>
+<p>Track your UK or international parcel with Interparcel. Enter your reference to see the latest delivery status and scan history.</p>
+<form id="ip-tracking-1" class="ip-tracking-form" method="post" action="/tracking/" novalidate>
+    <label for="ip-tracking-1-ref">Interparcel tracking reference</label>
+    <div class="ip-reference-fields">
+        <input type="text" name="trackingReference" id="ip-tracking-1-ref" value="GB0000000000" placeholder="GB1234567890" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="ip-tracking-1-hint ip-tracking-1-error" required>
+        <button type="submit">Track My Parcel</button>
+    </div>
+    <small id="ip-tracking-1-hint">Look for a 12-character reference starting with GB in your delivery email.</small>
+    <span id="ip-tracking-1-error" role="alert"></span>
+</form>
+</div>
+</div></section>
+</main>
 </div>
 </body></html>

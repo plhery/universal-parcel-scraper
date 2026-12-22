@@ -14,7 +14,6 @@ import { adapter as celeritas } from '../carriers/celeritas/adapter.js';
 import { adapter as dpdPt } from '../carriers/dpd-pt/adapter.js';
 import { adapter as fleetoptics } from '../carriers/fleetoptics/adapter.js';
 import { adapter as horoz } from '../carriers/horoz/adapter.js';
-import { adapter as ocasa } from '../carriers/ocasa/adapter.js';
 import { adapter as speedex } from '../carriers/speedex/adapter.js';
 import { adapter as whistl } from '../carriers/whistl/adapter.js';
 import { adapter as citymail } from '../carriers/citymail/adapter.js';
@@ -28,7 +27,6 @@ import { adapter as zeleris } from '../carriers/zeleris/adapter.js';
 import { DPD_PT_MAX_BYTES } from '../carriers/dpd-pt/parser.js';
 import { FLEETOPTICS_MAX_BYTES } from '../carriers/fleetoptics/parser.js';
 import { HOROZ_MAX_BYTES } from '../carriers/horoz/parser.js';
-import { OCASA_MAX_BYTES } from '../carriers/ocasa/parser.js';
 import { SPEEDEX_MAX_BYTES } from '../carriers/speedex/parser.js';
 import { WHISTL_MAX_BYTES } from '../carriers/whistl/parser.js';
 import { CITYMAIL_MAX_BYTES } from '../carriers/citymail/parser.js';
@@ -43,7 +41,7 @@ import { ZELERIS_MAX_BYTES } from '../carriers/zeleris/parser.js';
 let services = 0;
 const BLOCK = '<html><title>Just a moment...</title><script>window._cf_chl_opt={}</script></html>';
 const pageCaps: Record<string, number> = { 'dpd-pt': DPD_PT_MAX_BYTES, fleetoptics: FLEETOPTICS_MAX_BYTES,
-  horoz: HOROZ_MAX_BYTES, ocasa: OCASA_MAX_BYTES, speedex: SPEEDEX_MAX_BYTES, whistl: WHISTL_MAX_BYTES, citymail: CITYMAIL_MAX_BYTES,
+  horoz: HOROZ_MAX_BYTES, speedex: SPEEDEX_MAX_BYTES, whistl: WHISTL_MAX_BYTES, citymail: CITYMAIL_MAX_BYTES,
   'apc-overnight': APC_OVERNIGHT_MAX_BYTES, 'dhl-freight': DHL_FREIGHT_MAX_BYTES,
   'hrvatska-posta': HRVATSKA_POSTA_MAX_BYTES, 'loomis-express': LOOMIS_MAX_BYTES, 'm-and-p': M_AND_P_MAX_BYTES,
   'tci-express': TCI_EXPRESS_MAX_BYTES, zeleris: ZELERIS_MAX_BYTES };
@@ -58,7 +56,6 @@ const subjects: [string, AdapterFactory, string, string][] = [
   ['dpd-pt', dpdPt, '09990000000101', 'delivered'],
   ['fleetoptics', fleetoptics, 'FOAESH1234567', 'delivered'],
   ['horoz', horoz, '12340678901234', 'delivered'],
-  ['ocasa', ocasa, '40000000017', 'delivered'],
   ['speedex', speedex, '700000000017', 'delivered'],
   ['whistl', whistl, 'WHI0000GB00000000123', 'own'],
   ['citymail', citymail, 'BCMXY900000001', 'delivered'],

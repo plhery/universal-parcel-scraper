@@ -9,7 +9,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
 
 /**
  * DSC's wordings, without diacritics: its scans', and the steps of the
- * page's progress bar, which head the Status box as the parcel's phase.
+ * page's progress bar, one of which the Status card gives as the parcel's phase.
  */
 const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['generata', 'registered'], // The AWB was issued; nothing was picked up yet.

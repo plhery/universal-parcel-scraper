@@ -1,14 +1,15 @@
 # Fixtures
 
-The pages follow the shape `TrackingOnline/index` renders for one number: the search box, the
-number, the timeline of events newest first, each with a heading, a day and a month, a clock and
-a sentence, and the panel with the origin, the recipient, the delivery address and a map.
+The replies follow the shape `api/tracking/search` gives for one number: the page's progress
+steps, a header with the number, the parties and the address, the events newest first, each with
+a clock, a sentence, a heading, a state and a motive, and the milestones. Header fields nothing
+reads are left out.
 
-- `delivered.html` goes from the booking to the delivery, whose sentence names the recipient. A
-  first centre scan reads twelve hours before the pickup listed under it.
-- `in-transit.html` crosses New Year and is out for delivery again after a rescheduled delivery.
-- `returned.html` has failed attempts, a delivery OCASA closed and the return; one attempt is
-  listed twice.
-- `not-found.html` is the notice for a number the tracker does not hold, with an empty panel.
+- `delivered.json` is a public sample's reply, with two failed attempts before the delivery, whose
+  sentence names the recipient.
+- `delivered-english.json` is the same reply in the tracker's other language.
+- `returned.json` is composed from the tracker's wordings: failed attempts, a delivery OCASA closed
+  and the start of the return; one attempt is listed twice.
+- `not-found.json` is the reply for a number the tracker does not hold: its number and nothing else.
 
-Numbers, names, shops, addresses, centres, the map key and clocks are invented.
+Numbers, names, shops, addresses and centres are invented.

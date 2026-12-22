@@ -1,208 +1,179 @@
 <!DOCTYPE html>
-<html lang="en" class="spx-green-legacy-layout">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" type="text/css" href="/w2/css/frontend.css?v=2026100201" />
-    <script type="text/javascript" src="//ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
-    <script type="text/javascript" src="/vendor-own/bootstrap-notify/bootstrap-notify.min.js"></script>
-    <script type="text/javascript" src="https://www.google.com/recaptcha/api.js?render=SYNTHETIC-SITE-KEY"></script>
-<title>SP Express</title>
-</head>
-<body>
-<section class="tracking">
-    <div class="trackCnt">
-        <div class="txt">
-            Track your shipment        </div>
-        <form method="POST" action="/tt" class="do-not-block">
-        <div class="trackInput">
-            <input placeholder="enter the number" type="text" name="id">
+<html class="spx-orange-root" lang="en">
+<head><meta charset="UTF-8"><title>SP Express</title></head>
+<body id="simplePage" data-theme="spx-orange">
+<main id="main" class="application-main">
+<div class="spx-tracking-page">
+<section class="spx-tracking-search" aria-labelledby="spx-tracking-search-title">
+        <div class="spx-tracking-search__heading">
+            <h2 id="spx-tracking-search-title">Enter internal or external tracking number:</h2>
         </div>
-        </form>
+<form class="spx-tracking-search__form" role="search" id="tt-form" action="/tt/483260410000002" method="post">
+            <div class="spx-tracking-search__field">
+                <label for="id">ID shipment</label>                <input class="spx-tracking-search__input" autocomplete="off" required="required" type="text" value="483260410000002" name="id" id="id" />                <button type="submit" class="spx-tracking-search__submit">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <span>Check</span>
+                </button>
+            </div>
+</form>
+                    <a href="/ttm" class="spx-tracking-search__multi-link">
+                <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+                <span>Track up to 25 parcels at once.</span>
+            </a>
+            </section>
+<div class="spx-tracking-result">
+<section class="spx-tracking-card spx-tracking-overview" aria-labelledby="spx-tracking-status-title">
+    <div class="spx-tracking-section-heading">
+        <span class="spx-tracking-eyebrow">Status</span>
+        <h2 id="spx-tracking-status-title">
+            shipment status        </h2>
     </div>
+<div class="spx-tracking-current-status spx-tracking-current-status--default">
+        <strong class="spx-tracking-current-status__title">
+                            Przesyłka została zeskanowana w centrum doręczeniowym (Sampletown (DE))                    </strong>
+<time class="spx-tracking-current-status__meta" datetime="2026-04-10T09:42:12">
+                10.04.2026, 09:42            </time>
+</div>
+<ol class="spx-tracking-progress" style="--spx-tracking-step-count: 6">
+                            <li class="spx-tracking-progress__step is-active">
+                    <span class="spx-tracking-progress__icon" aria-hidden="true">
+                        <img
+                            src="/images/stats/ico_new_on.png"
+                            width="80"
+                            height="50"
+                            alt=""
+                        >
+                    </span>
+                    <span class="spx-tracking-progress__label">
+                        New order                    </span>
+                </li>
+                            <li class="spx-tracking-progress__step is-active">
+                    <span class="spx-tracking-progress__icon" aria-hidden="true">
+                        <img
+                            src="/images/stats/ico_accepted_on.png"
+                            width="80"
+                            height="50"
+                            alt=""
+                        >
+                    </span>
+                    <span class="spx-tracking-progress__label">
+                        Shipments injected                    </span>
+                </li>
+                            <li class="spx-tracking-progress__step is-active">
+                    <span class="spx-tracking-progress__icon" aria-hidden="true">
+                        <img
+                            src="/images/stats/ico_hub_on.png"
+                            width="80"
+                            height="50"
+                            alt=""
+                        >
+                    </span>
+                    <span class="spx-tracking-progress__label">
+                        Received in HUB                    </span>
+                </li>
+                            <li class="spx-tracking-progress__step is-active is-current">
+                    <span class="spx-tracking-progress__icon" aria-hidden="true">
+                        <img
+                            src="/images/stats/ico_transportation_on.png"
+                            width="80"
+                            height="50"
+                            alt=""
+                        >
+                    </span>
+                    <span class="spx-tracking-progress__label">
+                        In transportation                    </span>
+                </li>
+                            <li class="spx-tracking-progress__step">
+                    <span class="spx-tracking-progress__icon" aria-hidden="true">
+                        <img
+                            src="/images/stats/ico_delivery.png"
+                            width="80"
+                            height="50"
+                            alt=""
+                        >
+                    </span>
+                    <span class="spx-tracking-progress__label">
+                        In delivery                    </span>
+                </li>
+                            <li class="spx-tracking-progress__step">
+                    <span class="spx-tracking-progress__icon" aria-hidden="true">
+                        <img
+                            src="/images/stats/ico_delivered.png"
+                            width="80"
+                            height="50"
+                            alt=""
+                        >
+                    </span>
+                    <span class="spx-tracking-progress__label">
+                        Delivered                    </span>
+                </li>
+                    </ol>
 </section>
-<header>
-    <div class="txt">Track&amp;trace</div>
-</header>
-
-<section id="simple">
-    <div class="container">
-        <div class="row">
-            <div class="col-12">
-                <div class="mainCnt">
-                        <div class="form">
-
-        <h2>Track&trace</h2>
-
-        <form id="tt-form" action="/tt/483260410000002" method="post">
-        
-
-        <div class="row">
-            <label for="id">ID shipment</label>            <input type="text" value="" name="id" id="id" />            <button class="btn btn-primary btn-default" type="submit" name="yt0">Check</button></form>        </div><!-- row -->
-
-
-    </div><!-- form -->
-
-
-<style>
-    .alert-info:after
-    {
-        background: none !important;
-    }
-</style>
-
-<h2>shipment status</h2>
-
-
-            <div class="row stat-ico-list">
-                <div class="col-sm-12 text-center">
-                    <div class="row" style="display: block;">
-                        <div class="col-lg-2 stat-item-ico-container active">
-                            <div class="stat-item-ico stat-ico-new"></div>
-                            <div class="stat-item-text">New order</div>
-                        </div>
-                        <div class="col-lg-2 stat-item-ico-container active">
-                            <div class="stat-item-ico stat-ico-accepted"></div>
-                            <div class="stat-item-text">Shipments injected</div>
-                        </div>
-                        <div class="col-lg-2 stat-item-ico-container active">
-                            <div class="stat-item-ico stat-ico-hub"></div>
-                            <div class="stat-item-text">Received in HUB</div>
-                        </div>
-                        <div class="col-lg-2 stat-item-ico-container active">
-                            <div class="stat-item-ico stat-ico-transportation"></div>
-                            <div class="stat-item-text">In transportation</div>
-                        </div>
-                        <div class="col-lg-2 stat-item-ico-container ">
-                            <div class="stat-item-ico stat-ico-delivery"></div>
-                            <div class="stat-item-text">In delivery</div>
-                        </div>
-                        <div class="col-lg-2 stat-item-ico-container ">
-                            <div class="stat-item-ico stat-ico-delivered"></div>
-                            <div class="stat-item-text">Delivered</div>
-                        </div>
+<div class="spx-tracking-notice">
+        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+        <div>
+                            <strong>Przesyłkę można również śledzić bezpośrednio na stronie operatora doręczającego.</strong>
+                <a href="https://www.dhl.de/en/" target="_blank" rel="noopener noreferrer">
+                    https://www.dhl.de/en/                </a>
+                <small>UWAGA: przesyłka może być niewidoczna do momentu przekazania jej do operatora.</small>
                     </div>
-                </div>
-            </div>
-
-
-
-            <div class="tt-status-bar" style="font-weight: bold; text-align: center; font-size: 14px; background: #D4350C; color: white; width: 100%; margin: 0 auto; padding: 5px;">
-                Przesyłka została zeskanowana w centrum doręczeniowym  (Sampletown (DE))            </div>
-
-        
-
-
-<h2>History</h2>
-
-    <div style="text-align: left; margin: 0 auto;">
-        <table class="list hTop" style="width: 100%">
-            <tr class="header"><td>Data</td><td>Status</td></tr>
-                    <tr>
-                        <td style="max-width: 200px;">2026-04-14 06:51:00</td>
-                        <td>Przesyłka została zeskanowana w centrum doręczeniowym  (Sampletown (DE))</td>
-                    </tr>
-                    <tr>
-                        <td style="max-width: 200px;">2026-04-14 03:03:00</td>
-                        <td>W przewozie (Sampletown (DE))</td>
-                    </tr>
-                    <tr>
-                        <td style="max-width: 200px;">2026-04-13 19:34:00</td>
-                        <td>Przesyłka została procesowa  (Otherville)</td>
-                    </tr>
-                    <tr>
-                        <td style="max-width: 200px;">2026-04-13 18:08:00</td>
-                        <td>W przewozie (Otherville/Germany)</td>
-                    </tr>
-                    <tr>
-                        <td style="max-width: 200px;">2026-04-13 09:09:08</td>
-                        <td>Przesyłka jest transportowana do kolejnego oddziału podwykonawcy Świata Przesyłek- prosimy oczekiwać kolejnego statusu</td>
-                    </tr>
-                    <tr>
-                        <td style="max-width: 200px;">2026-04-13 09:09:08</td>
-                        <td>Outgoing manifest generated</td>
-                    </tr>
-                    <tr>
-                        <td style="max-width: 200px;">2026-04-13 00:00:00</td>
-                        <td>In Transit  (Nysa)</td>
-                    </tr>
-                    <tr>
-                        <td style="max-width: 200px;">2026-04-10 09:42:14</td>
-                        <td>System has accepted the order</td>
-                    </tr>
-                    <tr>
-                        <td style="max-width: 200px;">2026-04-10 09:42:12</td>
-                        <td>System is processing the order</td>
-                    </tr>
-                    <tr>
-                        <td style="max-width: 200px;">2026-04-10 09:42:12</td>
-                        <td>Request for shipping label (--)</td>
-                    </tr>
-                        </table>
     </div>
-
-    <h2>Order details</h2>
-
-    <div style="text-align: center; margin: 0 auto; width: 100%; max-width: 500px;">
-        <table class="list hLeft" style="width: 100%">
-            <tr>
-                <td>Package Weight</td>
-                <td>5 kg</td>
-            </tr>
-            <tr>
-                <td>Parcel dimensions</td>
-                <td>10 x 10 x 10 cm</td>
-            </tr>
-            <tr>
-                <td>Sender country</td>
-                <td>Poland (00-002)</td>
-            </tr>
-            <tr>
-                <td>Receiver country</td>
-                <td>Germany (00002)</td>
-            </tr>
-            <tr>
-                <td>Sending date</td>
-                <td>2026-04-10</td>
-            </tr>
-                                            </table>
+<section class="spx-tracking-card" aria-labelledby="spx-tracking-history-title">
+    <div class="spx-tracking-section-heading">
+        <h2 id="spx-tracking-history-title">History</h2>
     </div>
-
-
-
-<h2>Reference</h2>
-<a href="https://en.sp.express/tt/483260410000002">trace order</a>
-
-
-                </div>
-            </div>
+<div class="spx-tracking-table-wrap">
+            <table class="spx-tracking-table">
+                <thead><tr><th>Date</th><th>Status</th></tr></thead>
+                <tbody>
+                    <tr><td data-label="Date">2026-04-14 06:51:00</td><td data-label="Status">Przesyłka została zeskanowana w centrum doręczeniowym (Sampletown (DE))</td></tr>
+                    <tr><td data-label="Date">2026-04-14 03:03:00</td><td data-label="Status">W przewozie (Sampletown (DE))</td></tr>
+                    <tr><td data-label="Date">2026-04-13 19:34:00</td><td data-label="Status">Przesyłka została procesowa  (Otherville)</td></tr>
+                    <tr><td data-label="Date">2026-04-13 18:08:00</td><td data-label="Status">W przewozie (Otherville/Germany)</td></tr>
+                    <tr><td data-label="Date">2026-04-13 09:09:08</td><td data-label="Status">Przesyłka jest transportowana do kolejnego oddziału podwykonawcy Świata Przesyłek- prosimy oczekiwać kolejnego statusu</td></tr>
+                    <tr><td data-label="Date">2026-04-13 09:09:08</td><td data-label="Status">Outgoing manifest generated</td></tr>
+                    <tr><td data-label="Date">2026-04-13 00:00:00</td><td data-label="Status">In Transit  (Nysa)</td></tr>
+                    <tr><td data-label="Date">2026-04-10 09:42:14</td><td data-label="Status">System has accepted the order (SINT0000000001)</td></tr>
+                    <tr><td data-label="Date">2026-04-10 09:42:12</td><td data-label="Status">System is processing the order</td></tr>
+                    <tr><td data-label="Date">2026-04-10 09:42:12</td><td data-label="Status">Request for shipping label (--)</td></tr>
+                </tbody>
+            </table>
         </div>
+    </section>
+<section class="spx-tracking-card" aria-labelledby="spx-tracking-package-title">
+        <div class="spx-tracking-section-heading">
+            <h2 id="spx-tracking-package-title">Order details</h2>
+        </div>
+<dl class="spx-tracking-details">
+                            <div class="spx-tracking-details__item">
+                    <dt>Package Weight</dt>
+                    <dd>5 kg</dd>
+                </div>
+                            <div class="spx-tracking-details__item">
+                    <dt>Parcel dimensions</dt>
+                    <dd>10 × 10 × 10 cm</dd>
+                </div>
+                            <div class="spx-tracking-details__item">
+                    <dt>Sender country</dt>
+                    <dd>Poland (00-002)</dd>
+                </div>
+                            <div class="spx-tracking-details__item">
+                    <dt>Receiver country</dt>
+                    <dd>Germany (00002)</dd>
+                </div>
+                            <div class="spx-tracking-details__item">
+                    <dt>Sending date</dt>
+                    <dd>2026-04-10</dd>
+                </div>
+                    </dl>
+    </section>
+<section class="spx-tracking-card spx-tracking-share" aria-labelledby="spx-tracking-link-title">
+    <div class="spx-tracking-section-heading">
+        <h2 id="spx-tracking-link-title">Reference</h2>
     </div>
-</section>
-
-<section id="contact">
-    <div class="container">
-        <div class="bigTitle title text-center">
-            Contact us        </div>
-        <form id="ask-for-offer-form" action="/tt/483260410000002" method="post">
-            <input type="text" name="AskForOffer[name]" />
-        </form>
-    </div>
-</section>
-<script type="text/javascript">
-/*<![CDATA[*/
-jQuery(function($) {
-
-    $('#askForOfferModal').on('shown.bs.modal', function () {
-            grecaptcha.ready(function() {
-                grecaptcha.execute('SYNTHETIC-SITE-KEY', {action: 'submit'}).then(function(token) {
-                    $('#ask-for-offer-form').append('<input type="hidden" name="token" value="'+token+'" />');
-                    return true;
-                });
-            });
-        });
-});
-/*]]>*/
-</script>
+    <a class="spx-tracking-share__link" href="https://en.sp.express/tt/483260410000002"><i class="fa-solid fa-link" aria-hidden="true"></i><span>trace order</span></a></section>
+        </div>
+</div>
+</main>
 </body>
 </html>

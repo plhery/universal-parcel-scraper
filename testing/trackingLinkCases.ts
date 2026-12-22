@@ -7581,7 +7581,7 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'nim-express': 'www.nimexpress.com drops connections from the daily check\'s network while other networks in the United States get its page, so number forwarding cannot be verified daily; the page looks up the number in its address and names it above its not-found notice',
   noest: 'the page answers a number it does not hold with its empty search form, without the number or a notice, so only a real parcel verifies the link',
   oca: 'the parcel page asks for a reCAPTCHA checkbox before it shows the history, so number forwarding cannot be verified',
-  ocasa: 'the tracking link opens a reCAPTCHA checkbox, with the number in a hidden field, before it shows the shipment, so number forwarding cannot be verified',
+  ocasa: 'the tracker looks up the number in its address with the token of an invisible reCAPTCHA, which it refuses from automated Chrome, so number forwarding cannot be verified',
   passport: 'track.passportglobal.com answers automated Chrome with a Human Verification page that watches the visitor\'s activity before it shows the tracker, so number forwarding cannot be verified',
   'pilot-freight': 'Pilot\'s tracking service opens any shipment it holds under the pro number asked, and a synthetic nine-digit one can be another person\'s shipment, so only a known pro number verifies the link',
   'edi-express': 'the shipment page opens any shipment EDI Express holds under the PRO number asked, a synthetic nine-digit one can be another shipper\'s freight, and its notice for an unknown one names no number, so only a known PRO number verifies the link',

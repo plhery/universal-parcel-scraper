@@ -8,11 +8,12 @@ which is the same page as [Interparcel UK](../interparcel-uk/README.md)'s.
 
 1. `direct`: one `GET https://au.interparcel.com/tracking/{reference}`.
 2. `retry`: one more request when the first fails to reach the site or hangs.
-3. `trawl`: Cloudflare answers a direct request with a managed challenge. After that challenge,
+3. `trawl`: Cloudflare answers some direct requests with a managed challenge. After that challenge,
    the configured browser service opens the same address and the adapter reads the page it
    renders.
 
-- A reference the site does not hold gets the empty track form with the reference in its box.
+- A reference the site shows nothing for gets the empty track form with the reference in its box,
+  as on Interparcel UK: `indeterminate` (`portal_not_found`).
 
 ## Notes
 
@@ -24,7 +25,8 @@ which is the same page as [Interparcel UK](../interparcel-uk/README.md)'s.
 ## Limitations
 
 - No delivery estimate, weight or recipient. The courier's own tracking number is not kept.
-- TRAWL is required in practice: the direct request meets Cloudflare's check.
+- The site shows none of the public samples, so the reading of a parcel's page is checked against
+  the saved pages in [`fixtures`](fixtures) only.
 - Other carriers use two letters and ten digits, so no rule claims the shape. Select Interparcel
   Australia or paste its tracking link.
 

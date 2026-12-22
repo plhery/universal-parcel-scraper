@@ -26,10 +26,13 @@ const SHIPMENT_KIND = '1';
 const FIELD = /^(?:__[A-Z]{1,30}|as_[a-z]{1,10})$/;
 const MAX_FIELD_LENGTH = 50_000;
 // The label that names the shipment searched, or says none was found.
-const HEADING = 'span#ctl00_ContentPlaceHolder3_szukaj1Label1';
+const HEADING = 'span#ContentPlaceHolder3_szukaj1Label1';
 const UNKNOWN = 'Shipment not found';
 const SEARCHED = /^Shipment number: (\S{1,64})$/;
-const GRID = 'table#ctl00_ContentPlaceHolder3_stat1GridView';
+const GRID = 'table#ContentPlaceHolder3_stat1GridView';
+// The shipment's other labels, each its name and value.
+const DETAILS = 'div#ContentPlaceHolder3_searchdetails span';
+const UNLOADING = /^Unloading place: (.+)$/;
 const HEADINGS = ['Date & time', 'Location', 'Status description'];
 // "2026-04-13 | 11:04": the status's wall clock, to the minute.
 const CLOCK = /^(\d{4})-(\d{2})-(\d{2}) \| (\d{2}):(\d{2})$/;
@@ -65,7 +68,7 @@ function unexpected(html: string, message: string): never {
 export function noLimitFormFields(html: string, raw: string): URLSearchParams {
   const number = noLimitPrintedNumber(normalizeNoLimitNumber(raw))!;
   const $ = load(html);
-  const form = $('form#aspnetForm');
+  const form = $('form').has(`input[name="${FORM.number}"]`);
   if (form.length !== 1 || form.find(`input[name="${FORM.number}"]`).length !== 1 || form.find(`input[name="${FORM.search}"]`).length !== 1
     || form.find(`input[type="radio"][name="${FORM.kind}"][value="${SHIPMENT_KIND}"]`).length !== 1) {
     unexpected(html, 'No Limit returned a tracking page without its form');
@@ -109,8 +112,9 @@ function placeOf(text: string): string {
  * its clock and place.
  *
  * The label must name the whole number asked, and a page without a shipment
- * must hold it in its field. Only the statuses are read: the result has no
- * field for the sender's references, the places or the parcel count.
+ * must hold it in its field. The unloading place is the town the shipment
+ * goes to; the result has no field for the sender's references, the loading
+ * place or the parcel count.
  */
 export function parseNoLimit(html: string, raw: string): CarrierResult {
   const number = normalizeNoLimitNumber(raw);
@@ -121,7 +125,7 @@ export function parseNoLimit(html: string, raw: string): CarrierResult {
   const grids = $(GRID);
   if (heading === UNKNOWN && !grids.length) {
     // The label names no number then; the form's field still holds the one searched.
-    const field = $(`form#aspnetForm input[name="${FORM.number}"]`);
+    const field = $(`form input[name="${FORM.number}"]`);
     if (field.length !== 1 || normalizeTrackingNumber(field.attr('value') ?? '') !== number) {
       throw new IndeterminateError(PROVIDER, 'No Limit answered for another shipment');
     }
@@ -163,6 +167,7 @@ export function parseNoLimit(html: string, raw: string): CarrierResult {
   const events = statuses.map(({ event }) => event);
 
   const newest = events[0]!;
+  const destination = $(DETAILS).map((_, label) => UNLOADING.exec(clean($(label).text(), 120))?.[1]).get()[0];
   const latest = events.find((event) => event.stage);
   const stage = latest?.stage as Stage | undefined;
   return {
@@ -172,6 +177,7 @@ export function parseNoLimit(html: string, raw: string): CarrierResult {
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(destination ? { receiver_address: destination } : {}),
     events,
   };
 }

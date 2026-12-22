@@ -49,7 +49,7 @@
           "sp-express"
         ]
       },
-      "note": "An archived lookup on Świat Przesyłek's tracker shows this order handed to a subcontractor and delivered in Germany; the sending date matches the number's middle digits."
+      "note": "An archived lookup on Świat Przesyłek's tracker shows this order handed to a subcontractor and delivered in Germany; the sending date matches the number's middle digits. The tracker no longer knows it."
     },
     {
       "number": "483230120060967",
@@ -181,7 +181,7 @@
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "An archived lookup on the carrier's Cainiao tracking page; the capture was not opened."
+      "note": "An archived lookup on the carrier's Cainiao tracking page; the capture was not opened. The tracker answers the number with its last status, arrival at a branch."
     }
   ]
 }

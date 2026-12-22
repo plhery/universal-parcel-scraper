@@ -25,7 +25,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "receiver_address"
   ],
   "portal": {
     "url": "https://follow.nolimit.pl/",
@@ -44,12 +45,12 @@
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "destination"
     ],
     "discarded": [
       "customer_reference",
       "origin",
-      "destination",
       "parcel_count"
     ],
     "unavailable": [

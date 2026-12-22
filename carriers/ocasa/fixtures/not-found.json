@@ -1,0 +1,8 @@
+{
+  "progreso": {"etapaActual": 0, "finalizado": false, "resultado": "", "etapas": [{"clave": "preparacion", "estado": "actual"}, {"clave": "retirado", "estado": "pendiente"}, {"clave": "camino", "estado": "pendiente"}, {"clave": "entregado", "estado": "pendiente"}]},
+  "progresoDevolucion": null,
+  "cabecera": {"nroSeguimiento": "ECO0000000000", "receptor": "", "remitente": "", "destinatario": "", "pais": "", "domicilio_Destino": "", "domicilio_GPS_Destino": "", "patente": "", "estado": "", "motivo": "", "tipoTracking": "ZS01", "centroStock": "", "apPos": "000000", "codigoPostalOrigen": "", "codigoPostalDestino": "", "h2H": false, "nroSeguimientoDevolucion": ""},
+  "detalle": [],
+  "detalleDevolucion": [],
+  "lineaTiempo": []
+}

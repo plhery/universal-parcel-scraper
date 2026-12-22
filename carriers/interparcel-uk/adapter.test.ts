@@ -128,11 +128,15 @@ describe('Interparcel UK adapter', () => {
       .toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
-  it('reads the empty track form as not found, and checks the reference the page answers for', async () => {
-    await expect(carrier(direct()).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
+  it('reads the empty track form as showing no parcel, and checks the reference the page answers for', async () => {
+    const shown = { kind: 'indeterminate', reason: 'portal_not_found' };
+    const fetcher = direct();
+    await expect(carrier(fetcher, new TrawlClient('http://browser.test', fetcher)).track({ number: UNKNOWN })).rejects.toMatchObject(shown);
+    // The form is the site's answer, so it opens no browser.
+    expect(fetcher).toHaveBeenCalledTimes(1);
     const service = checked();
-    await expect(carrier(service.fetcher, service.trawl).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
-    expect(() => parse(fixture('not-found'), 'GB0000000001')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    await expect(carrier(service.fetcher, service.trawl).track({ number: UNKNOWN })).rejects.toMatchObject(shown);
+    expect(() => parse(fixture('not-found'), 'GB0000000001')).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: undefined }));
     expect(() => parse(fixture(TO_FRANCE), TO_GUERNSEY)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parse(withRows([], []), TO_FRANCE)).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'listed' }));
   });

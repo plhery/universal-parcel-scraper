@@ -1,0 +1,22 @@
+{
+  "progreso": {"etapaActual": 3, "finalizado": true, "resultado": "entregado", "etapas": [{"clave": "preparacion", "estado": "completa"}, {"clave": "retirado", "estado": "completa"}, {"clave": "camino", "estado": "completa"}, {"clave": "entregado", "estado": "completa"}]},
+  "progresoDevolucion": null,
+  "cabecera": {"nroSeguimiento": "40000000017", "receptor": "PEREZ JUANA", "remitente": "TIENDA DE PRUEBA", "destinatario": "JUANA PEREZ", "pais": "AR", "domicilio_Destino": "CALLE INVENTADA 1234 - 9999 - VILLA INVENTADA - ARGENTINA", "domicilio_GPS_Destino": "CALLE INVENTADA 1234 - 9999 - VILLA INVENTADA - ARGENTINA", "patente": "", "estado": "POD", "motivo": "Z4", "tipoTracking": "ZS01", "centroStock": "Z999", "apPos": "000010", "codigoPostalOrigen": "8888", "codigoPostalDestino": "9999", "h2H": false, "nroSeguimientoDevolucion": ""},
+  "detalle": [
+    {"fecha_hora": "23/11/2017 07:10:37", "descripcion": "Entregamos el envio a perez juana. Gracias por utilizar el servicio de OCASA para tus entregas.", "descripcion_Corta": "Entregado", "descripcion_Cali": "", "estado": "POD", "motivo": "Z4", "centro": "Z999"},
+    {"fecha_hora": "22/11/2017 06:28:07", "descripcion": "Pasamos por el domicilio de destino y no te encontramos.", "descripcion_Corta": "Entrega no efectuada", "descripcion_Cali": "", "estado": "POD", "motivo": "05", "centro": "Z999"},
+    {"fecha_hora": "21/11/2017 10:44:41", "descripcion": "Hoy estamos pasando a entregar el envío por el domicilio de destino.", "descripcion_Corta": "Hoy llegamos", "descripcion_Cali": "", "estado": "ODP", "motivo": "0", "centro": "Z999"},
+    {"fecha_hora": "21/11/2017 07:39:39", "descripcion": "Pasamos por el domicilio de destino y no te encontramos. Regresaremos nuevamente a visitarte dentro de las próximas 72 horas hábiles", "descripcion_Corta": "Entrega no efectuada regresaremos nuevamente a visitarte dentro de las próximas 72 horas hábiles", "descripcion_Cali": "", "estado": "POD", "motivo": "05", "centro": "Z999"},
+    {"fecha_hora": "18/11/2017 09:11:57", "descripcion": "Hoy estamos pasando a entregar el envío por el domicilio de destino.", "descripcion_Corta": "Hoy llegamos", "descripcion_Cali": "", "estado": "ODP", "motivo": "0", "centro": "Z999"},
+    {"fecha_hora": "14/11/2017 02:23:10", "descripcion": "El envío ha llegado al centro de OCASA y será enviado a la sucursal responsable de la distribución.", "descripcion_Corta": "Pedido en centro", "descripcion_Cali": "", "estado": "HF1", "motivo": "0", "centro": "Z999"},
+    {"fecha_hora": "14/11/2017 02:23:07", "descripcion": "Pasamos a buscar el envío por el domicilio del remitente y lo estamos llevando a nuestra planta para iniciar el proceso de entrega.", "descripcion_Corta": "En distribución", "descripcion_Cali": "", "estado": "PUP", "motivo": "", "centro": "Z999"},
+    {"fecha_hora": "14/11/2017 02:23:07", "descripcion": "El envío ya está confirmado para que lo retiremos por el domicilio del remitente.", "descripcion_Corta": "Confirmado", "descripcion_Cali": "", "estado": "PUS", "motivo": "", "centro": "Z999"}
+  ],
+  "detalleDevolucion": [],
+  "lineaTiempo": [
+    {"paso": "1", "fecha_Hora": "14/11/2017 02:23:07", "tipo_Tracking": "New", "descripcion": "", "estado": "PUS", "motivo": ""},
+    {"paso": "3", "fecha_Hora": "17/11/2017 07:20:54", "tipo_Tracking": "New", "descripcion": "", "estado": "HFD", "motivo": "0"},
+    {"paso": "4", "fecha_Hora": "21/11/2017 10:44:41", "tipo_Tracking": "New", "descripcion": "", "estado": "ODP", "motivo": "0"},
+    {"paso": "5", "fecha_Hora": "23/11/2017 07:10:37", "tipo_Tracking": "New", "descripcion": "", "estado": "POD", "motivo": "Z4"}
+  ]
+}

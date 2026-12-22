@@ -6,28 +6,29 @@ lookup.
 ## How it works
 
 1. `direct`: one `GET https://dragonstarcurier.ro/tracking-awb?awb={number}`. It needs no
-   cookie, token, key or browser. The server renders the parcel's page: the number, a progress
-   bar, a Status box, the current place and the scans, newest first.
+   cookie, token, key or browser. The server renders the result section: the number, a progress
+   bar, a Status card, the last place and the scans, newest first.
 2. `retry`: one more attempt after a failure to reach the tracker, inside the budget.
 
 - The heading and the Delivery details must both repeat the number asked. They repeat it as
   sent: the tracker ignores leading zeros when it looks a number up.
-- An unknown number gets the notice "Codul AWB introdus este invalid", which is not found. The
-  notice does not repeat the number. "A apărut o eroare", the tracker's notice when its own
-  lookup fails, is inconclusive, and so is any other notice. A 404 or a redirect is a moved
-  route.
+- An unknown number gets no result section but the notice "Codul AWB introdus este invalid", which
+  is not found, under the search field that keeps the number. "A apărut o eroare", the tracker's
+  notice when its own lookup fails, is inconclusive, and so is any other notice. A 404 or a
+  redirect is a moved route.
 - Recognition makes the same request.
 
 ## Notes
 
-- The Status box reads `{phase} - {newest scan}`, as `Returnat - EIA - Exceptie in Asteptare`.
-  The phase, a step of the progress bar, gives the parcel's stage; it is the only place the page
-  says a parcel is going back to its sender. Without a phase the map knows, the newest staged
-  scan decides.
+- The Status card names the parcel's phase, a step of the progress bar, which gives the stage: the
+  scans never say that a parcel was returned. `Returnat` takes the place of the last step, which
+  the page marks as final. The card's second line repeats the newest scan. Without a phase the map
+  knows, the newest staged scan decides.
 - Some scans start with DSC's code, as `PRL - Preluata`; the code is kept as `provider_code` and
   the rest as the wording. Codes and wordings are in [`statuses.json`](statuses.json); wording
   reads the same with or without diacritics.
-- Scan clocks are Romanian wall clocks to the minute with no zone, so they stay `local_time`.
+- Scan clocks come from the `datetime` of each row's `time` element: Romanian wall clocks to the
+  minute with no zone, so they stay `local_time`.
 - Each scan's place is the hub or town that scanned it. Wording and places lose phone numbers
   and a clause naming who signed for or took the parcel.
 

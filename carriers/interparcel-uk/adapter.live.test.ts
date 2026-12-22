@@ -17,9 +17,9 @@ describe('Interparcel UK live retrieval', () => {
     expect(answer.result.events.some(event => event.provider_code)).toBe(true);
   }, 90_000);
 
-  it.skipIf(!process.env.INTERPARCEL_UK_UNKNOWN_NUMBER || !process.env.FLARESOLVERR_URL)('reads an unknown number as not found', async () => {
-    const answer = await tracker().track({ number: process.env.INTERPARCEL_UK_UNKNOWN_NUMBER!, carrier: 'interparcel-uk' });
-    expect(answer.attempts[0]).toMatchObject({ source: 'interparcel-uk', kind: 'not_found' });
+  it.skipIf(!process.env.INTERPARCEL_UK_UNKNOWN_NUMBER || !process.env.FLARESOLVERR_URL)('reads an unknown number as one the site shows nothing for', async () => {
+    await expect(tracker().track({ number: process.env.INTERPARCEL_UK_UNKNOWN_NUMBER!, carrier: 'interparcel-uk' }))
+      .rejects.toMatchObject({ attempts: [{ source: 'interparcel-uk', kind: 'indeterminate' }] });
   }, 90_000);
 
   it.skipIf(!process.env.INTERPARCEL_UK_TRACKING_NUMBER)('meets Cloudflare’s check or the page without the browser service', async () => {

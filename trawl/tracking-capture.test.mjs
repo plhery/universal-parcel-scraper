@@ -500,6 +500,32 @@ test('CDEK keeps the site\'s not-found notice, and refusals without their bodies
   await assert.rejects(silent.capture.drain(), { message: 'CDEK produced no tracking response after submission' });
 });
 
+const ocasaApi = 'https://tracking.ocasa.com/api/tracking/search';
+// A made-up number in the eleven digits OCASA's tracker takes, the same one the adapter's tests use.
+const ocasaNumber = '40000000017';
+const ocasaUrl = `https://tracking.ocasa.com/seguimiento?numero=${ocasaNumber}`;
+
+test('OCASA captures only its tracker page for one whole number and the lookup that posts it', async () => {
+  for (const url of [ocasaUrl.replace('tracking.ocasa.com', 'other.test'), ocasaUrl.replace('/seguimiento', '/seguimiento/x'), ocasaUrl + '&x=1',
+    ocasaUrl + '#x', ocasaUrl.replace(ocasaNumber, 'ECO'), ocasaUrl.replace('numero', 'number')]) {
+    assert.equal(await attachTrackingCapture({}, url, { captureResponses: [ocasaApi] }), undefined);
+  }
+  const { capture, respond } = await fixture(ocasaUrl, ocasaApi);
+  const found = JSON.stringify({ cabecera: { nroSeguimiento: ocasaNumber }, detalle: [] });
+  await respond(found, { method: 'POST', requestBody: { trackingNumber: '40000000025', token: 'synthetic' } });
+  await respond(found, { requestBody: { trackingNumber: ocasaNumber } });
+  assert.equal(capture.hasResponse(), false);
+  await respond(found, { method: 'POST', requestBody: { trackingNumber: ocasaNumber, token: 'synthetic' } });
+  await capture.settle(100);
+  assert.equal(capture.hasResponse(), true);
+  assert.deepEqual((await capture.drain()).capturedResponses.map(row => [row.url, row.status, row.body]), [[ocasaApi, 200, found]]);
+  // A token the API refuses.
+  const refused = await fixture(ocasaUrl, ocasaApi);
+  await refused.respond('{}', { method: 'POST', status: 400, requestBody: { trackingNumber: ocasaNumber } });
+  await refused.capture.settle(100);
+  assert.deepEqual((await refused.capture.drain()).capturedResponses.map(row => [row.status, row.body]), [[400, null]]);
+});
+
 const speedyApi = 'https://myspeedy.speedy.bg/rest/public/track';
 // A made-up number in Speedy's eleven-digit layout, the same one the adapter's tests use.
 const speedyNumber = '69000000001';

@@ -1,4 +1,5 @@
-import { load, type CheerioAPI } from 'cheerio';
+import { load, type Cheerio, type CheerioAPI } from 'cheerio';
+import type { AnyNode } from 'domhandler';
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
@@ -9,7 +10,7 @@ import { clean } from '../../core/transport/index.js';
 import { spExpressStage } from './status.js';
 
 export const PROVIDER = 'SP Express';
-// A parcel's page is about 40 kB, most of it the site's own markup.
+// A parcel's page is about 45 kB, most of it the site's own markup.
 export const SP_EXPRESS_MAX_BYTES = 1024 * 1024;
 export const SP_EXPRESS_HOST = 'https://en.sp.express';
 // Its own order numbers: 483, the sending date as YYMMDD and six digits.
@@ -22,10 +23,10 @@ const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied)|_c
 const NOT_FOUND = /\$\.notify\(\s*"(?:Shipping not find the specified ID!|Nie znaleziono przesyłki o podanym ID!)/;
 // The notice in place of the history of an older parcel.
 const ARCHIVED = /^(?:Status history is in archive|Historia statusów tej przesyłki już wygasła)\.?$/i;
-// "2026-03-02 14:05", or with seconds on older pages.
-const CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})(?::(\d{2}))?$/;
+// "2026-03-02T14:05:09" in a time element, "2026-03-02 14:05" or "02.03.2026, 14:05" in a cell's text.
+const CLOCK = /^(?:(\d{4})-(\d{2})-(\d{2})[ T]|(\d{2})\.(\d{2})\.(\d{4}),? )(\d{2}:\d{2})(?::(\d{2}))?$/;
 const WEIGHT = /^(\d{1,5}(?:[.,]\d{1,3})?)\s*(kg|g)$/i;
-const DIMENSIONS = /^(\d{1,4}(?:[.,]\d{1,2})?) x (\d{1,4}(?:[.,]\d{1,2})?) x (\d{1,4}(?:[.,]\d{1,2})?) cm$/i;
+const DIMENSIONS = /^\d{1,4}(?:[.,]\d{1,2})?(?: × \d{1,4}(?:[.,]\d{1,2})?){2} cm$/;
 // A partner's or Cainiao's reference the tracker puts in brackets after a wording, as "(SINT0000000001)".
 const REFERENCE = /^[A-Z]{0,8}\d{5,}[A-Z]{0,4}$/i;
 // Who took the parcel, which partners put where the place goes: "Signed by: …", "Odebrał: …".
@@ -34,15 +35,16 @@ const SIGNED = /\b(?:sign|podpis|odebra|odbior|receiv|recipient|empf)[\p{L}]*(?:
 // The receiver's postcode in brackets after the country: "France (71580)".
 const POSTCODE = /\(([^()]{1,16})\)\s*$/;
 const MAX_ROWS = 300;
-// The progress rail's steps, in their order, and the stage each one reaches.
-const RAIL: readonly (readonly [string, Stage])[] = [
-  ['stat-ico-new', 'registered'],
-  ['stat-ico-accepted', 'accepted'],
-  ['stat-ico-hub', 'in_transit'],
-  ['stat-ico-transportation', 'in_transit'],
-  ['stat-ico-delivery', 'out_for_delivery'],
-  ['stat-ico-delivered', 'delivered'],
-];
+// The progress rail's steps by the name of their picture, and the stage each one reaches.
+const RAIL: ReadonlyMap<string, Stage> = new Map([
+  ['new', 'registered'],
+  ['accepted', 'accepted'],
+  ['hub', 'in_transit'],
+  ['transportation', 'in_transit'],
+  ['delivery', 'out_for_delivery'],
+  ['delivered', 'delivered'],
+]);
+const RAIL_PICTURE = /\/ico_([a-z]+?)(?:_on)?\.png$/;
 
 /** Which of the tracker's pages looks a number up. */
 export type SpExpressPage = 'tt' | 'tt-cainiao';
@@ -73,9 +75,9 @@ export function spExpressSearchUrl(raw: string): string {
 }
 
 /** A scan's wall clock. The page names no zone, and partners scan in other countries, so it stays local. */
-function wallClock(text: string): string {
-  const match = CLOCK.exec(text);
-  const local = match ? `${match[1]}T${match[2]}:${match[3] ?? '00'}` : '';
+function wallClock(cell: Cheerio<AnyNode>): string {
+  const match = CLOCK.exec(clean(cell.find('time[datetime]').attr('datetime') ?? cell.text(), 40));
+  const local = match ? `${match[1] ?? match[6]}-${match[2] ?? match[5]}-${match[3] ?? match[4]}T${match[7]}:${match[8] ?? '00'}` : '';
   // Parsing in UTC checks the calendar digits only; the wall clock keeps no offset.
   const parsed = DateTime.fromISO(local, { zone: 'UTC' });
   if (!match || !parsed.isValid || parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss") !== local) {
@@ -122,56 +124,47 @@ function split(text: string): { wording: string; place: string; signer: string }
 /** A scan and who signed for it, where the partner names them. */
 interface Scan { event: CarrierEvent; signer: string }
 
-/** The History table's rows, newest first, with or without a column for the place. */
-function scans($: CheerioAPI): Scan[] {
-  const tables = $('table.list.hTop');
-  if (tables.length > 1) throw new SchemaError(PROVIDER, 'SP Express returned several histories');
-  if (!tables.length) return [];
-  const rows = tables.find('tr').toArray();
-  const header = rows.shift();
-  const columns = header ? $(header).children('td,th').toArray().map((cell) => clean($(cell).text(), 40).toLowerCase()) : [];
-  const withPlace = columns.length === 3 && columns[2] === 'lokalizacja';
-  if (columns[0] !== 'data' || columns[1] !== 'status' || (columns.length !== 2 && !withPlace)) {
-    throw new SchemaError(PROVIDER, 'SP Express returned a history with other columns');
-  }
+/**
+ * The history table's rows, newest first: the clock, the wording and, with a third column, the
+ * place. The columns count by their order, since only their headings are translated.
+ */
+function scans(table: Cheerio<AnyNode>, $: CheerioAPI): Scan[] {
+  if (table.length > 1) throw new SchemaError(PROVIDER, 'SP Express returned several histories');
+  const rows = table.find('tbody tr').toArray();
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'SP Express returned an oversized history');
   const seen = new Set<string>();
   const events: Scan[] = [];
   for (const row of rows) {
-    const cells = $(row).children('td').toArray().map((cell) => $(cell).text());
-    if (cells.length !== columns.length) throw new SchemaError(PROVIDER, 'SP Express returned an invalid scan');
-    const local = wallClock(clean(cells[0], 40));
-    const { wording, place: bracketed, signer: named } = split(cells[1]!);
+    const cells = $(row).children('td');
+    if (cells.length !== 2 && cells.length !== 3) throw new SchemaError(PROVIDER, 'SP Express returned an invalid scan');
+    const local = wallClock(cells.eq(0));
+    const { wording, place: bracketed, signer: named } = split(cells.eq(1).text());
     if (!wording) throw new SchemaError(PROVIDER, 'SP Express returned a scan without wording');
-    const location = (withPlace ? place(cells[2]!) : '') || bracketed;
+    const beside = cells.eq(2).text();
+    const location = place(beside) || bracketed;
     const key = JSON.stringify([local, wording.toLowerCase(), location]);
     if (seen.has(key)) continue;
     seen.add(key);
     const staged = spExpressStage(wording);
     events.push({ event: { local_time: local, description: wording, ...(location ? { location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) },
-    signer: (withPlace ? signer(cells[2]!) : '') || named });
+    signer: signer(beside) || named });
   }
   return events;
 }
 
 /** The furthest lit step of the progress rail. */
 function railStage($: CheerioAPI): Stage | undefined {
-  let reached: Stage | undefined;
-  for (const [name, stage] of RAIL) {
-    if ($(`.stat-item-ico-container.active > .stat-item-ico.${name}`).length) reached = stage;
-  }
-  return reached;
+  const picture = $('.spx-tracking-progress__step.is-active img').last().attr('src');
+  return RAIL.get(RAIL_PICTURE.exec(picture ?? '')?.[1] ?? '');
 }
 
-/** The Order details table, by its labels in lower case. */
+/** The order details, by their labels in lower case. */
 function details($: CheerioAPI): Map<string, string> {
   const values = new Map<string, string>();
-  $('table.list.hLeft tr').each((_, row) => {
-    const cells = $(row).children('td');
-    if (cells.length !== 2) return;
-    const label = clean(cells.eq(0).text(), 60).toLowerCase();
-    if (label && !values.has(label)) values.set(label, clean(cells.eq(1).text(), 120));
+  $('.spx-tracking-details__item').each((_, item) => {
+    const label = clean($(item).children('dt').text(), 60).toLowerCase();
+    if (label && !values.has(label)) values.set(label, clean($(item).children('dd').text(), 120));
   });
   return values;
 }
@@ -185,11 +178,10 @@ function weight(text: string | undefined): number | undefined {
 
 /** The number the page's Reference link opens, on the page it was asked on. */
 function referenced($: CheerioAPI, page: SpExpressPage): string {
-  const heading = $('h2').filter((_, element) => /^(?:Reference|Odnośnik)$/i.test(clean($(element).text(), 40)));
-  if (heading.length !== 1) return '';
-  const href = clean(heading.nextAll('a[href]').first().attr('href'), 300);
+  const link = $('a.spx-tracking-share__link');
+  if (link.length !== 1) return '';
   let url: URL;
-  try { url = new URL(href, SP_EXPRESS_HOST); } catch { return ''; }
+  try { url = new URL(clean(link.attr('href'), 300), SP_EXPRESS_HOST); } catch { return ''; }
   const match = /^\/(tt|tt-cainiao)\/([^/]+)\/?$/.exec(url.pathname);
   if (!match || match[1] !== page) return '';
   try { return decodeURIComponent(match[2]!).toUpperCase(); } catch { return ''; }
@@ -218,26 +210,29 @@ export function parseSpExpress(html: string, raw: string): CarrierResult {
     if (BLOCKED.test(html.slice(0, 64_000))) throw new ChallengeError(PROVIDER, 'SP Express answered with a browser check');
     throw new SchemaError(PROVIDER, 'SP Express did not return its tracking page');
   }
-  const bar = $('.tt-status-bar');
-  if (!bar.length) {
+  const status = $('.spx-tracking-current-status__title');
+  if (!status.length) {
     if (NOT_FOUND.test(html)) throw new NotFoundError(PROVIDER);
     throw new SchemaError(PROVIDER, 'SP Express returned a page without a shipment');
   }
-  if (bar.length > 1) throw new SchemaError(PROVIDER, 'SP Express returned several shipments');
+  if (status.length > 1) throw new SchemaError(PROVIDER, 'SP Express returned several shipments');
   const echoed = referenced($, spExpressPage(number));
   if (!echoed) throw new SchemaError(PROVIDER, 'SP Express returned a shipment without its number');
   if (echoed !== number) throw new IndeterminateError(PROVIDER, 'SP Express answered for another number');
 
-  const rows = scans($);
+  const table = $('table.spx-tracking-table');
+  const rows = scans(table, $);
   const events = rows.map((row) => row.event);
-  const archived = $('.alert.alert-warning').toArray().some((element) => ARCHIVED.test(clean($(element).text(), 80)));
-  if (!$('table.list.hTop').length && !archived) throw new SchemaError(PROVIDER, 'SP Express returned a shipment without its history');
-  const { wording: current, signer: barSigner } = split(bar.text());
+  const archived = $('.spx-tracking-notice--warning').toArray().some((element) => ARCHIVED.test(clean($(element).text(), 80)));
+  if (!table.length && !archived) throw new SchemaError(PROVIDER, 'SP Express returned a shipment without its history');
+  // The clock under the status is the one of the order's first step, whatever came after it, so it
+  // does not date the status.
+  const { wording: current, signer: statusSigner } = split(status.text());
   if (!events.length && !current) throw new NoHistoryError(PROVIDER);
 
   const values = details($);
   const kilograms = weight(values.get('package weight') ?? values.get('weight'));
-  const dimensions = DIMENSIONS.exec(values.get('parcel dimensions') ?? '');
+  const dimensions = values.get('parcel dimensions') ?? '';
   // "France (71580)": the country, and the receiver's postcode in brackets.
   const receiver = values.get('receiver country') ?? '';
   const country = countryCode(clean(receiver.replace(/\s*\([^()]*\)\s*$/, ''), 60));
@@ -245,13 +240,13 @@ export function parseSpExpress(html: string, raw: string): CarrierResult {
   const facts = {
     expected_delivery: null,
     ...(kilograms ? { weight_kg: kilograms } : {}),
-    ...(dimensions ? { dimensions_text: `${dimensions[1]} × ${dimensions[2]} × ${dimensions[3]} cm` } : {}),
+    ...(DIMENSIONS.test(dimensions) ? { dimensions_text: dimensions } : {}),
     ...(country ? { destination_country: country } : {}),
     ...(/\d/.test(postcode) ? { receiver_address: postcode } : {}),
   };
 
   if (!events.length) {
-    // An older parcel's history is archived: the status bar is all that is left, without a clock.
+    // An older parcel's history is archived: its status is all that is left, without its clock.
     const worded = spExpressStage(current);
     const stage = worded?.stage ?? railStage($);
     return {
@@ -260,7 +255,7 @@ export function parseSpExpress(html: string, raw: string): CarrierResult {
       last_status_text: current,
       last_update: null,
       ...facts,
-      ...(stage === 'delivered' && barSigner ? { signed_by: barSigner } : {}),
+      ...(stage === 'delivered' && statusSigner ? { signed_by: statusSigner } : {}),
       summary_only: true,
       events: [],
     };
@@ -271,7 +266,7 @@ export function parseSpExpress(html: string, raw: string): CarrierResult {
   const scanned = events.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined ?? railStage($);
   const delivered = stage === 'delivered' ? rows.find((row) => row.event.stage === 'delivered') : undefined;
-  const signedBy = stage === 'delivered' ? delivered?.signer || barSigner : '';
+  const signedBy = stage === 'delivered' ? delivered?.signer || statusSigner : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned?.stage_source ?? 'carrier_map' } : {}),

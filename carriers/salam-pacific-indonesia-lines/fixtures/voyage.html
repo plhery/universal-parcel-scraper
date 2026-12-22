@@ -1,0 +1,60 @@
+<div class="row setup-content">
+<div class="col-md-12 form-group">
+<div class="row">
+<div class="col-md-12 form-group">
+<h3>Track & Trace</h3>
+</div>
+</div>
+<div class="row" >
+<div class="col-md-12 spasi-bawah2 tt-card" style="border-radius:8px;background-color: white;">
+<form action="https://myspil.com/Front/tracktrace" method="POST" data-abide="true">
+<div class="row align-items-center">
+<div class="col-12 col-sm-2">
+<label class="mb-sm-0">Track By</label>
+</div>
+<div class="col-8 col-sm-4">
+<input id="searchkotak" type="text" class="teks-input form-control lower-padding-left" placeholder="BL No / Container No / Tallysheet No" name="blorcont" style="text-transform: uppercase;" onkeypress="return RestrictSpace()" value="SPNU2791153"/>
+</div>
+<div class="col-4 col-sm-6">
+<button onclick="Search()" class="btn green-me">Search</button>
+</div>
+</div>
+</form>
+<div class="col-md-12 form-group">
+<div class="col-md-6">
+</div>
+</div>
+<div class="col-xs-12 form-group" id="formscheduleid" style="margin-bottom: 0 !important;">
+<div class="col-xs-12" style="">
+<div id="contenttrackid" class="table-responsive">
+<!--<h4></h4>-->
+<!--table-hover table-bordered-->
+<table id="TbMyBooking" class="table" >
+<thead style="color:#00B14F;background-color:#EEFDF3;">
+<!--<th>Booking No</th>-->
+<th style="position:relative;">
+Vessel Voyage <i onclick='copyData("SPNU2791153", [{&quot;voyageno&quot;:&quot;27\/2026&quot;,&quot;arrival&quot;:&quot;25\/12\/2026 08:00&quot;,&quot;isotherdata&quot;:&quot;NO&quot;,&quot;berthingdate&quot;:&quot;25\/12\/2026 10:00&quot;,&quot;booksessionid&quot;:&quot;237934&quot;,&quot;vesselname&quot;:&quot;VERTIKAL-27\/2026&quot;,&quot;etdCont&quot;:&quot;23\/12\/2026 02:00&quot;,&quot;vesselid&quot;:&quot;VER&quot;,&quot;loadportname&quot;:&quot;Padang&quot;,&quot;tdetd&quot;:&quot;ETD&quot;,&quot;taeta&quot;:&quot;ETA&quot;,&quot;containerlist&quot;:&quot;SPNU2791153&quot;,&quot;etaCont&quot;:&quot;25\/12\/2026 08:00&quot;,&quot;departure&quot;:&quot;23\/12\/2026 02:00&quot;,&quot;berthing&quot;:&quot;ETB&quot;,&quot;routeno&quot;:&quot;1&quot;,&quot;discportname&quot;:&quot;Jakarta&quot;}])'
+class="ml-1 fa fa-copy copy-icon"
+style="cursor:pointer;"
+title="Copy Track & Trace"></i>
+</th>
+<th>POL/POD</th>
+<th>Departure</th>
+<th>Arrival</th>
+<th style="position:relative;">Berthing</th>
+</thead>
+<tbody>
+<tr data-id="VER" data-parent="0" data-level="1" style="font-size:12px;" >
+<!--<td data-column="name" title="More Details">BK012312XXX</td>-->
+<td> VERTIKAL-27/2026</td> <td class="table-content">Padang - Jakarta</td> <td class="table-content">ETD <span>23/12/2026 02:00</span></td> <td class="table-content">ETA <span>25/12/2026 08:00</span></td> <td class="table-content">ETB <span>25/12/2026 10:00</span></td> </tr>
+</tbody>
+</table>
+</div>
+<div class="font-sm text-danger">
+*Please login to get more detailed information </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>

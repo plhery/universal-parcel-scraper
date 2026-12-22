@@ -11,14 +11,12 @@ import statuses from './statuses.json' with { type: 'json' };
 const COURIERS_PLEASE = 'AU4046552724';
 const STARTRACK = 'AU8046336296';
 const UNKNOWN = 'AU0000000000';
-// The reference the empty form was captured for.
-const CAPTURED = 'ZZZ0000000';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 const page = (body: string, init: ResponseInit = {}) => new Response(body, { ...init, headers: { 'Content-Type': 'text/html; charset=utf-8', ...init.headers } });
 const CHECK = '<!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={}</script></body></html>';
 /** The tracking page of a reference: each sample's page, and the empty track form for any other. */
-const tracking = (number: string) => [COURIERS_PLEASE, STARTRACK].includes(number) ? fixture(number) : fixture('not-found').replaceAll(CAPTURED, number);
+const tracking = (number: string) => [COURIERS_PLEASE, STARTRACK].includes(number) ? fixture(number) : fixture('not-found').replaceAll(UNKNOWN, number);
 const numberOf = (url: unknown) => new URL(String(url)).pathname.split('/')[2]!;
 const carrier = (fetcher: typeof fetch, trawl: TrawlClient | null = null) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl, browserExecutablePath: null });
 /** A site that Cloudflare checks, and a browser service that renders the page it is asked for. */
@@ -67,10 +65,11 @@ describe('Interparcel Australia adapter', () => {
     ]);
   });
 
-  it('reads the empty track form as not found, directly and through the browser service', async () => {
-    await expect(carrier(vi.fn<typeof fetch>(async url => page(tracking(numberOf(url))))).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
+  it('reads the empty track form as showing no parcel, directly and through the browser service', async () => {
+    const shown = { kind: 'indeterminate', reason: 'portal_not_found' };
+    await expect(carrier(vi.fn<typeof fetch>(async url => page(tracking(numberOf(url))))).track({ number: UNKNOWN })).rejects.toMatchObject(shown);
     const service = checked();
-    await expect(carrier(service.fetcher, service.trawl).track({ number: UNKNOWN })).rejects.toMatchObject({ kind: 'not_found' });
+    await expect(carrier(service.fetcher, service.trawl).track({ number: UNKNOWN })).rejects.toMatchObject(shown);
     expect(() => parseInterparcel(INTERPARCEL_AU, fixture(COURIERS_PLEASE), STARTRACK)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 

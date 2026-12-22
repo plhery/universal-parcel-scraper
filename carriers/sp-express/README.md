@@ -26,17 +26,18 @@ keeps the `/tt/` path, so its name and links route here.
 ## Notes
 
 - Scan clocks are wall clocks with no zone, from the Nysa hub and from the partners abroad, so
-  they stay `local_time` and the page's order stands. Newer pages give the minute, older ones
-  the second. The hub's manifest and inbound scans come at midnight and are kept as a day.
-- The tracker has two layouts. One has a place column; the other puts the place in brackets
-  after the wording, as `In Transit (Nysa)`. The place is kept as the location. Brackets that
-  hold a reference, such as a Cainiao consignment, are dropped. A place column or brackets that
-  name who signed give `signed_by` and no location.
+  they stay `local_time` and the page's order stands. The hub's manifest and inbound scans come
+  at midnight and are kept as a day.
+- A scan's place is in a third column or in brackets after the wording, as `In Transit (Nysa)`.
+  It is kept as the location. Brackets that hold a reference, such as a Cainiao consignment, are
+  dropped. A place column or brackets that name who signed give `signed_by` and no location.
+- The clock under the current status is the one of the order's first step, however far the parcel
+  went, so it is not kept as the last update.
 - Wordings are the tracker's own steps in English and the partners' scans it relays, in
   English or Polish and in any letter case, mapped in [`statuses.json`](statuses.json).
-- The history of an older parcel is archived: the page then shows only the status bar, without
-  a clock. The adapter returns that status as a summary. When the map and the shared rules do
-  not know the status, the furthest lit step of the progress rail gives the stage.
+- The history of an older parcel is archived: the page puts a notice in its place, and the
+  adapter returns the current status as a summary. When the map and the shared rules do not know
+  the status, the furthest lit step of the progress rail gives the stage.
 - Of the order details, the weight, the size, the receiver's country and the receiver's
   postcode beside it are kept. The sender's country and postcode and the sending date are not.
 - A box links to the delivering partner's tracker, but the page never gives the partner's
@@ -46,7 +47,9 @@ keeps the `/tt/` path, so its name and links route here.
 ## Limitations
 
 - No delivery time as an instant, no estimate and no partner number.
-- An older parcel's history is not available, only its last status.
+- An older parcel's history is not available, only its last status. Every public sample the
+  tracker answers is one, so the history table's reading is checked against synthetic pages only:
+  its columns count by their order, and its clocks may come year first or day first.
 - The tracker also finds a parcel by its delivery partner's number. The adapter takes SP
   Express's own numbers and Cainiao's only.
 - The portal link opens `/tt/`, which does not know Cainiao parcels.
@@ -67,7 +70,7 @@ that its tracker also accepts are not its own. The samples and their sources are
 ## Links
 
 `sp.express/tt/{number}` and `en.sp.express/tt/{number}` open one parcel, as did the former
-swiatprzesylek.pl host, which now redirects to sp.express. Cainiao parcels open at
+swiatprzesylek.pl host, which redirects to sp.express. Cainiao parcels open at
 `/tt-cainiao/{number}`. A `/tt/` link names SP Express for whatever number it carries, so a
 partner's number in it fails the adapter's number check and falls to enabled universal
 providers.

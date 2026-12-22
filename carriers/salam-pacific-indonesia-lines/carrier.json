@@ -25,7 +25,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "location"
   ],
   "portal": {
     "url": "https://myspil.com/",
@@ -41,13 +42,12 @@
     ],
     "scraped": [
       "status",
-      "history"
-    ],
-    "discarded": [
+      "history",
       "location",
       "vessel",
       "eta"
     ],
+    "discarded": [],
     "unavailable": [],
     "siteName": "mySPIL Track & Trace"
   },

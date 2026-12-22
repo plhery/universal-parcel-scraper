@@ -14,9 +14,10 @@ import { fakeBudgetClock } from '../../testing/budgetClock.js';
 // Synthetic SP Express numbers.
 const DELIVERED = '483260302000001';
 const TRANSIT = '483260410000002';
-const ARCHIVED = '483230115000003';
-const CAINIAO = 'CZ000000000004';
-const UNKNOWN = '483991231000000';
+const UNKNOWN = '483000101000000';
+// Public samples in numbers.json, whose history is archived.
+const ARCHIVED = '483230120060967';
+const CAINIAO = 'CZ000012511662';
 
 const page = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 const html = (body: string, init: ResponseInit = {}) => new Response(body,
@@ -71,16 +72,16 @@ describe('SP Express HTTP adapter', () => {
     // The sender's postcode, the sending date and the partner's site are not kept.
     const rest = { ...result, signed_by: undefined, receiver_address: undefined };
     expect(JSON.stringify(rest)).not.toMatch(/Sample\b|A SAMPLE|00-001|0001\b|2026-03-02"|dpd\.com|Poland/i);
-    // The status bar names the signer in brackets when the history does not.
-    const bar = parseSpExpress(page('delivered').replace('<td>Signed By: A Sample</td>', '<td></td>'), DELIVERED);
-    expect(bar).toMatchObject({ signed_by: 'A SAMPLE' });
-    expect(bar.events![0]).not.toHaveProperty('location');
+    // The status names the signer in brackets when the history does not.
+    const status = parseSpExpress(page('delivered').replace('>Signed By: A Sample</td>', '></td>'), DELIVERED);
+    expect(status).toMatchObject({ signed_by: 'A SAMPLE' });
+    expect(status.events![0]).not.toHaveProperty('location');
     // The page names no partner number, so there is nothing to hand off.
     expect(result).not.toHaveProperty('delivery_carrier');
     expect(deliveryHandoff('sp-express', DELIVERED, result)).toBeNull();
   });
 
-  it('reads the places the older layout puts in brackets, and a hub scan dated without a time', () => {
+  it('reads the places in brackets after the wordings, and a hub scan dated without a time', () => {
     const result = parseSpExpress(page('in-transit'), TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Przesyłka została zeskanowana w centrum doręczeniowym', last_update_local: '2026-04-14T06:51:00',
@@ -97,39 +98,38 @@ describe('SP Express HTTP adapter', () => {
       ['2026-04-13T09:09:08', 'Outgoing manifest generated', null, 'in_transit'],
       // Midnight is a day without a time.
       ['2026-04-13', 'In Transit', 'Nysa', 'in_transit'],
+      // A partner's reference in brackets is no place.
       ['2026-04-10T09:42:14', 'System has accepted the order', null, 'registered'],
       ['2026-04-10T09:42:12', 'System is processing the order', null, 'registered'],
       // A dash is no place.
       ['2026-04-10T09:42:12', 'Request for shipping label', null, 'registered'],
     ]);
+    expect(JSON.stringify(result)).not.toMatch(/SINT/);
+    // The page writes some clocks with the day first.
+    expect(parseSpExpress(page('in-transit').replace('>2026-04-14 06:51:00<', '>14.04.2026, 06:51<'), TRANSIT).events![0])
+      .toMatchObject({ local_time: '2026-04-14T06:51:00' });
   });
 
-  it('reads an older parcel whose history is archived as its current status alone', () => {
-    const result = parseSpExpress(page('archived'), ARCHIVED);
+  it('reads an older parcel whose history is archived as its current status alone, without the order\'s clock beside it', () => {
+    const result = parseSpExpress(page(ARCHIVED), ARCHIVED);
     expect(result).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'The shipment has been successfully delivered', last_update: null, expected_delivery: null,
-      weight_kg: 15, dimensions_text: '60 × 30 × 35 cm', destination_country: 'FR', receiver_address: '00003', summary_only: true, events: [] });
+      weight_kg: 15, dimensions_text: '60 × 30 × 35 cm', destination_country: 'FR', receiver_address: '71580', summary_only: true, events: [] });
     // A status the map does not know takes the furthest step of the progress rail.
-    const rail = parseSpExpress(page('archived').replace('The shipment has been successfully delivered (/France)', 'Zzz'), ARCHIVED);
+    const rail = parseSpExpress(page(ARCHIVED).replace('The shipment has been successfully delivered (/France)', 'Zzz'), ARCHIVED);
     expect(rail).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Zzz', summary_only: true });
+    const hub = parseSpExpress(page(CAINIAO).replace('PRZESYŁKA DOTARŁA DO ODDZIAŁU', 'Zzz'), CAINIAO);
+    expect(hub).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Zzz', summary_only: true });
   });
 
-  it('reads a Cainiao parcel on its own page, without the references in brackets', async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(html(page('cainiao')));
+  it('reads a Cainiao parcel on its own page', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(html(page(CAINIAO)));
     const result = await carrier(fetcher).track({ number: CAINIAO.toLowerCase() });
     expect(String(fetcher.mock.calls[0]![0])).toBe(`https://en.sp.express/tt-cainiao/${CAINIAO}`);
-    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'PRZESYŁKA DOTARŁA DO ODDZIAŁU',
-      weight_kg: 0.065, destination_country: 'CZ', receiver_address: '00004' });
-    expect(summary(result)).toEqual([
-      ['2026-05-08T10:34:47', 'PRZESYŁKA DOTARŁA DO ODDZIAŁU', null, 'in_transit'],
-      ['2026-05-08', 'Inbound scan', 'Nysa', 'accepted'],
-      ...['2026-05-05T05:22:27', '2026-05-01T13:30:25'].map((clock) => [clock, 'Posiadamy Dane elektroniczne, ale przesyłka jeszcze nie została nadana. '
-        + 'Będzie ona transportowana trybem ekonomicznym do UE, i trafi do agencji celnej. Doręczenia można spodziewać się do 60 dni.', null, 'registered']),
-      ['2026-05-01T12:13:56', 'Zlecenie zaakceptowane', null, 'registered'],
-      ['2026-05-01T12:13:56', 'Nowe zlecenie', null, 'registered'],
-    ]);
-    expect(JSON.stringify(result)).not.toMatch(/SINT/);
+    expect(result).toEqual({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
+      last_status_text: 'PRZESYŁKA DOTARŁA DO ODDZIAŁU', last_update: null, expected_delivery: null, weight_kg: 0.065,
+      destination_country: 'CZ', receiver_address: '50401', summary_only: true, events: [] });
   });
 
   it('follows the redirect for an unknown number to the search page\'s notice, in the session it opened', async () => {
@@ -168,17 +168,17 @@ describe('SP Express HTTP adapter', () => {
     expect(() => parseSpExpress(page('in-transit'), '483260410000009'))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'SP Express answered for another number' }));
     // The link must open the number on the page it was asked on.
-    expect(() => parseSpExpress(page('in-transit').replace(`/tt/${TRANSIT}">trace`, `/tt-cainiao/${TRANSIT}">trace`), TRANSIT))
+    expect(() => parseSpExpress(page('in-transit').replace(`https://en.sp.express/tt/${TRANSIT}"`, `https://en.sp.express/tt-cainiao/${TRANSIT}"`), TRANSIT))
       .toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(() => parseSpExpress(page('in-transit').replace('<h2>Reference</h2>', '<h2>Links</h2>'), TRANSIT))
+    expect(() => parseSpExpress(page('in-transit').replace('spx-tracking-share__link', 'spx-tracking-link'), TRANSIT))
       .toThrow(expect.objectContaining({ kind: 'schema' }));
-    expect(parseSpExpress(page('cainiao').replace(`/tt-cainiao/${CAINIAO}">`, `/tt-cainiao/${CAINIAO.toLowerCase()}">`), CAINIAO).events)
-      .toHaveLength(6);
+    expect(parseSpExpress(page(CAINIAO).replace(`/tt-cainiao/${CAINIAO}">`, `/tt-cainiao/${CAINIAO.toLowerCase()}">`), CAINIAO))
+      .toMatchObject({ current_stage: 'in_transit' });
   });
 
   it('reads a shipment without scans or a status as no history', () => {
-    const empty = page('in-transit').replace(/(<tr class="header">[^\n]*\n)[\s\S]*?(\s*<\/table>)/, '$1$2')
-      .replace(/(class="tt-status-bar"[^>]*>)[^<]*/, '$1  ');
+    const empty = page('in-transit').replace(/<tbody>[\s\S]*?<\/tbody>/, '<tbody></tbody>')
+      .replace(/(class="spx-tracking-current-status__title">)[^<]*/, '$1  ');
     expect(() => parseSpExpress(empty, TRANSIT)).toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));
   });
 
@@ -186,18 +186,18 @@ describe('SP Express HTTP adapter', () => {
     for (const change of [
       (body: string) => body.replace('2026-04-14 06:51:00', '2026-04-14 06:51:0'),
       (body: string) => body.replace('2026-04-14 06:51:00', '2026-02-30 06:51:00'),
-      (body: string) => body.replace('2026-04-14 06:51:00', '14.04.2026 06:51'),
-      (body: string) => body.replace('<td>W przewozie (Sampletown (DE))</td>', '<td> </td>'),
-      (body: string) => body.replace('<td>Status</td></tr>', '<td>Status</td><td>Uwagi</td></tr>'),
-      (body: string) => body.replace('<td>Data</td>', '<td>Date</td>'),
-      (body: string) => body.replace('<td>W przewozie (Otherville/Germany)</td>', '<td>W przewozie</td><td>Otherville</td>'),
-      (body: string) => body.replace(/<table class="list hTop"[\s\S]*?<\/table>/, ''),
-      (body: string) => body.replace('</table>', '</table><table class="list hTop"></table>'),
-      (body: string) => body.replace('<div class="tt-status-bar"', '<div class="tt-status-bar"></div><div class="tt-status-bar"'),
-      (body: string) => body.replace(/<tr class="header">[^\n]*\n/,
-        `$&${'<tr><td>2026-04-01 10:00:00</td><td>W przewozie</td></tr>'.repeat(301)}`),
-      (body: string) => body.replace(/<form id="tt-form"[\s\S]*?<\/form>/, ''),
-      (body: string) => body.replace(/<div class="tt-status-bar"[\s\S]*?<\/div>/, ''),
+      (body: string) => body.replace('2026-04-14 06:51:00', '04/14/2026 06:51'),
+      (body: string) => body.replace('>W przewozie (Sampletown (DE))</td>', '> </td>'),
+      (body: string) => body.replace('<td data-label="Date">2026-04-14 03:03:00</td>', ''),
+      (body: string) => body.replace('>W przewozie (Otherville/Germany)</td>', '>W przewozie</td><td>Otherville</td><td>Germany</td>'),
+      // The wording and the clock in each other's column.
+      (body: string) => body.replace(/<td data-label="Date">([^<]*)<\/td><td data-label="Status">([^<]*)<\/td>/, '<td>$2</td><td>$1</td>'),
+      (body: string) => body.replace(/<table class="spx-tracking-table"[\s\S]*?<\/table>/, ''),
+      (body: string) => body.replace('</table>', '</table><table class="spx-tracking-table"></table>'),
+      (body: string) => body.replace(/<strong class="spx-tracking-current-status__title">[\s\S]*?<\/strong>/, '$&$&'),
+      (body: string) => body.replace(/<strong class="spx-tracking-current-status__title">[\s\S]*?<\/strong>/, ''),
+      (body: string) => body.replace('<tbody>', `$&${'<tr><td>2026-04-01 10:00:00</td><td>W przewozie</td></tr>'.repeat(301)}`),
+      (body: string) => body.replace('id="tt-form"', ''),
     ]) {
       expect(() => parseSpExpress(change(page('in-transit')), TRANSIT)).toThrow(expect.objectContaining({ kind: 'schema' }));
     }
@@ -225,7 +225,7 @@ describe('SP Express HTTP adapter', () => {
 
   it('recognizes a known number and an unknown one, and asks nothing for a number SP Express does not issue', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(html(page('delivered')))
-      .mockResolvedValueOnce(html(page('archived'))).mockResolvedValueOnce(sentBack()).mockResolvedValueOnce(html(page('not-found')));
+      .mockResolvedValueOnce(html(page(ARCHIVED))).mockResolvedValueOnce(sentBack()).mockResolvedValueOnce(html(page('not-found')));
     // A local clock dates the last activity without an instant.
     await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-03-09T15:42:00', finished: true });
     await expect(carrier(fetcher).recognize!(ARCHIVED)).resolves.toEqual({ known: true, lastActivityAt: null, finished: true });
@@ -268,7 +268,7 @@ describe('SP Express HTTP adapter', () => {
     }
     await expect(carrier(fetcher).track({ number: TRANSIT }, { signal: AbortSignal.abort(new Error('cancelled')) })).rejects.toThrow('cancelled');
     expect(fetcher).not.toHaveBeenCalled();
-    expect(normalizeSpExpressNumber(' cz-0000-0000-0004 ')).toBe(CAINIAO);
+    expect(normalizeSpExpressNumber(' cz-0000-1251-1662 ')).toBe(CAINIAO);
   });
 
   it('routes a number filed under SP Express, or in a tracker link, to the adapter', async () => {

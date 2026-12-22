@@ -31,7 +31,8 @@ its English tracking page.
   transit rather than an acceptance that a later warehouse would repeat.
 - A branch is named `LOG_` and its town; the town is kept as the location.
 - Status clocks are wall clocks to the minute with no zone, so they stay `local_time`.
-- The shipment's references, loading and unloading places and parcel count are not read.
+- The unloading place is the town the shipment goes to, kept as the delivery address. The
+  references, the loading place and the parcel count are not read.
 
 ## Limitations
 

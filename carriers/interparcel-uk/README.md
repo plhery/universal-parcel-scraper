@@ -9,13 +9,14 @@ the delivery town, the signer and the courier's scans. Tracked through that page
 1. `direct`: one `GET https://uk.interparcel.com/tracking/{reference}`, the page Interparcel's
    track form opens.
 2. `retry`: one more request when the first fails to reach the site or hangs.
-3. `trawl`: Cloudflare puts a managed challenge in front of the page and answers a direct request
-   with it. After that challenge, the configured browser service opens the same address and the
-   adapter reads the page it renders. Definite answers, rate limits and malformed replies do not
-   launch a browser.
+3. `trawl`: Cloudflare answers some direct requests with a managed challenge. After that
+   challenge, the configured browser service opens the same address and the adapter reads the page
+   it renders. Other answers, rate limits and malformed replies do not launch a browser.
 
-- A reference the site does not hold gets the empty track form with the reference in its box.
-  A form or page for another reference is inconclusive.
+- A reference the site shows nothing for gets the empty track form with the reference in its box.
+  The form carries no notice, and references the site has tracked get it too, so it is
+  `indeterminate` (`portal_not_found`), not not-found. A form or page for another reference is
+  inconclusive.
 
 ## Notes
 
@@ -41,7 +42,9 @@ the delivery town, the signer and the courier's scans. Tracked through that page
 
 - No delivery estimate, weight or recipient. The sender's order reference and the courier's own
   tracking number are not kept, so the courier's tracking is not linked.
-- TRAWL is required in practice: the direct request meets Cloudflare's check.
+- The site shows none of the public samples, so the reading of a parcel's page is checked against
+  the saved pages in [`fixtures`](fixtures) only. A parcel's page in another layout fails as a
+  schema error.
 
 ## Testing
 

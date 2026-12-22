@@ -2770,7 +2770,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"oak-harbor":{"trackingSearchUrl":"https://www.oakh.com/page/tracing","helpUrl":"https://www.oakh.com/page/contact"}',
   '"obibox":{"trackingSearchUrl":"https://tracking.obibox.io/","helpUrl":"https://obibox.co/faq/"}',
   '"oca":{"trackingSearchUrl":"https://www.oca.com.ar/Seguimiento/BuscarEnvio","helpUrl":"https://www.oca.com.ar/CentroDeAyuda"}',
-  '"ocasa":{"trackingSearchUrl":"https://tracking.ocasa.com/TrackingOnline/index"}',
+  '"ocasa":{"trackingSearchUrl":"https://tracking.ocasa.com/seguimiento"}',
   '"ocean-network-express":{"trackingSearchUrl":"https://www.one-line.com/one-ecom/manage-shipment/cargo-tracking","helpUrl":"https://www.one-line.com/en/contact-us"}',
   '"ock-cn":{"trackingSearchUrl":"https://www.ock56.com/track.php","helpUrl":"https://www.ock56.com/contact.php"}',
   '"ocolchonespack":{"trackingSearchUrl":"https://ocolchonespack.com/home.php"}',

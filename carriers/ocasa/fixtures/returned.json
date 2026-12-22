@@ -1,0 +1,22 @@
+{
+  "progreso": {"etapaActual": 3, "finalizado": true, "resultado": "finalizado", "etapas": [{"clave": "preparacion", "estado": "completa"}, {"clave": "retirado", "estado": "completa"}, {"clave": "camino", "estado": "completa"}, {"clave": "entregado", "estado": "completa"}]},
+  "progresoDevolucion": null,
+  "cabecera": {"nroSeguimiento": "ECO0000000123", "receptor": "", "remitente": "TIENDA DE PRUEBA", "destinatario": "ANA TORRES", "pais": "AR", "domicilio_Destino": "PASAJE SIN NOMBRE 89 - 7777 - BARRIO EJEMPLO - ARGENTINA", "domicilio_GPS_Destino": "", "patente": "", "estado": "END", "motivo": "02", "tipoTracking": "ZS01", "centroStock": "Z999", "apPos": "000010", "codigoPostalOrigen": "8888", "codigoPostalDestino": "7777", "h2H": false, "nroSeguimientoDevolucion": ""},
+  "detalle": [
+    {"fecha_hora": "15/09/2026 06:51:12", "descripcion": "El envío está en proceso de devolución al remitente.", "descripcion_Corta": "En devolución", "descripcion_Cali": "", "estado": "", "motivo": "", "centro": "Z999"},
+    {"fecha_hora": "14/09/2026 06:19:40", "descripcion": "Te informo que el proceso de envío ha finalizado. Por favor contactate con la marca por la cual realizaste la compra para obtener mayor información", "descripcion_Corta": "En distribución", "descripcion_Cali": "", "estado": "END", "motivo": "02", "centro": "Z999"},
+    {"fecha_hora": "06/09/2026 22:46:05", "descripcion": "El envío ha llegado al centro de distribución OCASA (Z999).", "descripcion_Corta": "Pedido en centro", "descripcion_Cali": "", "estado": "HF1", "motivo": "0", "centro": "Z999"},
+    {"fecha_hora": "01/09/2026 18:57:31", "descripcion": "No se pudo encontrar el domicilio.", "descripcion_Corta": "Visita sin éxito", "descripcion_Cali": "", "estado": "POD", "motivo": "", "centro": "Z999"},
+    {"fecha_hora": "01/09/2026 06:24:18", "descripcion": "Hoy estamos pasando a entregar el envío por el domicilio de destino en el rango horario de 9 a 18 horas.", "descripcion_Corta": "Hoy llegamos", "descripcion_Cali": "", "estado": "ODP", "motivo": "0", "centro": "Z999"},
+    {"fecha_hora": "31/08/2026 21:24:02", "descripcion": "Pasamos por el domicilio de destino y no te encontramos. Regresaremos nuevamente a visitarte dentro de las próximas 72 horas hábiles", "descripcion_Corta": "Entrega no efectuada", "descripcion_Cali": "", "estado": "POD", "motivo": "05", "centro": "Z999"},
+    {"fecha_hora": "31/08/2026 21:24:02", "descripcion": "Pasamos por el domicilio de destino y no te encontramos. Regresaremos nuevamente a visitarte dentro de las próximas 72 horas hábiles", "descripcion_Corta": "Entrega no efectuada", "descripcion_Cali": "", "estado": "POD", "motivo": "05", "centro": "Z999"},
+    {"fecha_hora": "31/08/2026 07:34:50", "descripcion": "Hoy estamos pasando a entregar el envío por el domicilio de destino en el rango horario de 9 a 18 horas.", "descripcion_Corta": "Hoy llegamos", "descripcion_Cali": "", "estado": "ODP", "motivo": "0", "centro": "Z999"},
+    {"fecha_hora": "29/08/2026 15:56:09", "descripcion": "El envío ya está confirmado para que lo retiremos por el domicilio del remitente.", "descripcion_Corta": "Confirmado", "descripcion_Cali": "", "estado": "PUS", "motivo": "", "centro": "Z999"}
+  ],
+  "detalleDevolucion": [],
+  "lineaTiempo": [
+    {"paso": "1", "fecha_Hora": "29/08/2026 15:56:09", "tipo_Tracking": "New", "descripcion": "", "estado": "PUS", "motivo": ""},
+    {"paso": "4", "fecha_Hora": "01/09/2026 06:24:18", "tipo_Tracking": "New", "descripcion": "", "estado": "ODP", "motivo": "0"},
+    {"paso": "6", "fecha_Hora": "14/09/2026 06:19:40", "tipo_Tracking": "New", "descripcion": "", "estado": "END", "motivo": "02"}
+  ]
+}

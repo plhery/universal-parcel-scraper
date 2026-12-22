@@ -4,9 +4,15 @@ Select Salam Pacific Indonesia Lines explicitly and enter the full container num
 
 ## Retrieval
 
-The adapter submits the guest search and checks the container number in the result. It reads dated movements from the History panel using the carrier's printed local time. The route, estimates, cargo-ready date and billing fields belong to the shipment summary and stay out of the event history.
+The adapter submits the guest search and reads the voyage table of the page: the vessel, the ports, and the departure, arrival and berthing with their printed local times. The rows come from the table's copy button, which also names the container each voyage carries, and that container must be the one asked.
 
-The container can appear on multiple voyages. The result reflects the movements SPIL currently shows for that equipment. Pickup of a container for stuffing stays unstaged.
+The label of a clock says whether it happened. An `ETD`, `ETA` or `ETB` is an estimate and becomes a planned step; a voyage with nothing but estimates is `listed`, without history. An arrival is the ship's at its port, never the delivery.
+
+The result reflects the voyage SPIL currently shows for that equipment, which can be a later one than the shipment's.
+
+## Limitations
+
+The page asks for a login for more than the voyage, so the container's own moves, such as its pickup, loading and discharge, are not read. Only container numbers are looked up; the form also takes bill of lading and tally sheet numbers.
 
 ## Testing
 

@@ -100775,14 +100775,22 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "ocasa",
-      "recognitionRank": 797,
       "localClocks": true,
       "browser": true
     },
-    "canaryUrl": "https://tracking.ocasa.com/TrackingOnline/index",
-    "trackingUrlTemplate": "https://tracking.ocasa.com/Tracking/index?client=&airbillnumber={trackingNumber}&i=18&url=ocasa",
-    "trackingSearchUrl": "https://tracking.ocasa.com/TrackingOnline/index",
+    "canaryUrl": "https://tracking.ocasa.com/seguimiento",
+    "trackingUrlTemplate": "https://tracking.ocasa.com/seguimiento?numero={trackingNumber}",
+    "trackingSearchUrl": "https://tracking.ocasa.com/seguimiento",
     "linkRules": [
+      {
+        "domains": [
+          "tracking.ocasa.com"
+        ],
+        "params": [
+          "numero"
+        ],
+        "path": "^/seguimiento/([^/?#]+)/?$"
+      },
       {
         "domains": [
           "tracking.ocasa.com"

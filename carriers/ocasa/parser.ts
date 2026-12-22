@@ -1,34 +1,19 @@
-import { load, type Cheerio, type CheerioAPI } from 'cheerio';
-import type { AnyNode } from 'domhandler';
 import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
-import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { calendarDay } from '../../core/time/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { clean } from '../../core/transport/index.js';
-import { ocasaStage } from './status.js';
+import { isRecord, type JsonObject } from '../../core/types.js';
+import { ocasaSendsBack, ocasaStage, ocasaStateName } from './status.js';
 
 export const PROVIDER = 'OCASA';
-// A long history is about 15 kB of page.
+// A long history is a few kB of JSON.
 export const OCASA_MAX_BYTES = 512 * 1024;
-export const OCASA_ZONE = 'America/Argentina/Buenos_Aires';
 // Letters and digits with at least one digit, as the tracker's layouts are:
 // eleven or eighteen digits, or three letters and ten characters.
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{10,20}$/;
-const MONTHS: Readonly<Record<string, number>> = {
-  ENE: 1, FEB: 2, MAR: 3, ABR: 4, MAY: 5, JUN: 6, JUL: 7, AGO: 8, SEP: 9, SET: 9, OCT: 10, NOV: 11, DIC: 12,
-};
-// "23/NOV - 07:10 hs.": a day, a month and a clock, without a year.
-const CLOCK = /^(\d{1,2})\/([A-Z]{3}) - (\d{1,2}):(\d{2}) hs\.?$/i;
-// A leap day can need four years back.
-const YEARS_BACK = 4;
-// An event listed below another can carry a later clock: some first scans at
-// a centre read twelve hours off the pickup they follow.
-const LISTED_LATER_DAYS = 30;
-const NOT_FOUND = 'No hay registros para mostrar.';
-// The CAPTCHA step of the other tracker address, or a firewall or bot check's page.
-const BLOCKED = /id="captchaform"|g-recaptcha|<title>\s*(?:Just a moment|Attention Required|Access denied|Request Rejected)|_cf_chl_opt|cf-turnstile/i;
 const MAX_ROWS = 300;
 const MAX_EVENTS = 100;
 
@@ -39,37 +24,10 @@ export function normalizeOcasaNumber(raw: string): string {
   return number;
 }
 
-const pad = (value: number) => String(value).padStart(2, '0');
-
-/**
- * An event's wall clock. The tracker gives a day, a month and a clock without
- * a year: the year is the latest that puts the clock no later than `bound`,
- * the day after the lookup in Argentina for the first event, and a month
- * after the event listed above it for the others. No offset is assigned.
- */
-function wallClock(text: string, bound: string): string {
-  const match = CLOCK.exec(text);
-  const month = match ? MONTHS[match[2]!.toUpperCase()] : undefined;
-  const [day, hour, minute] = match ? [Number(match[1]), Number(match[3]), Number(match[4])] : [0, 0, 0];
-  if (!match || !month || hour > 23 || minute > 59) throw new SchemaError(PROVIDER, 'OCASA returned an invalid event time');
-  const latest = Number(bound.slice(0, 4));
-  for (let year = latest; year >= latest - YEARS_BACK; year -= 1) {
-    const date = calendarDay(year, month, day);
-    const local = date ? `${date}T${pad(hour)}:${pad(minute)}:00` : '';
-    if (local && local <= bound) return local;
-  }
-  throw new SchemaError(PROVIDER, 'OCASA returned an invalid event time');
-}
-
-/** A wall clock moved by whole days; UTC only does the calendar arithmetic. */
-function plusDays(local: string, days: number): string {
-  return DateTime.fromISO(local, { zone: 'UTC' }).plus({ days }).toFormat("yyyy-MM-dd'T'HH:mm:ss");
-}
-
 // The delivery sentence names whoever took the parcel: "Entregamos el envio a … Gracias …".
-const DELIVERED = /^Entregamos el env[ií]o\b/i;
-const HANDED_TO = /^Entregamos el env[ií]o a\s+(.+?)\.?(?:\s+Gracias por utilizar\b.*)?$/i;
-const THANKS = /\bGracias por utilizar\b.*$/i;
+const DELIVERED = /^(?:Entregamos el env[ií]o|Shipment has been delivered)\b/i;
+const HANDED_TO = /^(?:Entregamos el env[ií]o a|Shipment has been delivered to)\s+(.+?)\.?(?:\s+(?:Gracias por utilizar|Thank you for choosing)\b.*)?$/i;
+const THANKS = /\b(?:Gracias por utilizar|Thank you for choosing)\b.*$/i;
 // A clause naming who received or signed, or an ID, to the end of the sentence.
 // A parcel "para ser recibido por la sucursal" is on its way to a branch.
 const RECEIVER = /\s*[,;:\-–]?\s*(?<![\p{L}])(?:recibi[óo]|(?<!\bser )recibid[oa] por|firm[óo]|firmad[oa] por|D\.?N\.?I\.?|documento)(?![\p{L}])[\s\S]*$/iu;
@@ -105,80 +63,85 @@ function activityOf(description: string): string {
   return tidy(text.replace(RECEIVER, '')) || description;
 }
 
-type Row = { heading: string; sentence: string; clock: string };
-
-/** One event of the timeline: the newest has its own classes, the others share theirs. */
-function rowOf(item: Cheerio<AnyNode>): Row {
-  const heading = item.children('p.ultimoestado, p.estado');
-  const clock = item.children('p.ultimahora, p.hora');
-  const sentence = item.children('p.descripcion');
-  if (heading.length !== 1 || clock.length !== 1 || sentence.length > 1) throw new SchemaError(PROVIDER, 'OCASA event layout changed');
-  return { heading: clean(heading.text(), 200), sentence: clean(sentence.text(), 400), clock: clean(clock.text(), 40) };
+/** Argentine wall time, to the second. No offset comes with it and none is assigned. */
+function wallClock(value: unknown): string {
+  const at = DateTime.fromFormat(clean(value, 40), 'dd/MM/yyyy HH:mm:ss', { zone: 'UTC' });
+  if (!at.isValid) throw new SchemaError(PROVIDER, 'OCASA returned an invalid event time');
+  return at.toFormat("yyyy-MM-dd'T'HH:mm:ss");
 }
 
-/** Whether the page's location panel names an origin, a destination or an address. */
-function hasDetails($: CheerioAPI): boolean {
-  return ['.remitente', '.destinatario', '.direccion'].some((selector) => clean($(`.detalle ${selector}`).text(), 400) !== '');
+function list(value: unknown): JsonObject[] {
+  const rows = value ?? [];
+  if (!Array.isArray(rows) || !rows.every(isRecord)) throw new SchemaError(PROVIDER, 'OCASA event layout changed');
+  if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'OCASA returned an oversized history');
+  return rows;
+}
+
+type Row = { clock: unknown; heading: string; sentence: string; state: string; motive: string };
+
+const codeOf = (row: JsonObject) => ({ state: clean(row.estado, 16).toUpperCase(), motive: clean(row.motivo, 16).toUpperCase() });
+
+/** The events the page lists, newest first: its detail, or the milestones it shows when there is none. */
+function rowsOf(data: JsonObject): Row[] {
+  const detail = list(data.detalle).map((row) => ({ clock: row.fecha_hora, heading: clean(row.descripcion_Corta, 200),
+    sentence: clean(row.descripcion, 400), ...codeOf(row) }));
+  if (detail.length) return detail;
+  return list(data.lineaTiempo).sort((a, b) => Number(b.paso) - Number(a.paso)).map((row) => {
+    const code = codeOf(row);
+    return { clock: row.fecha_Hora, heading: ocasaStateName(code.state), sentence: clean(row.descripcion, 400), ...code };
+  });
 }
 
 /**
- * The page `TrackingOnline/index` renders for one number: the number it looked
- * up, the timeline of events, newest first, each with a heading, a day and a
- * clock, and a sentence, and a panel with the origin, the recipient and the
- * delivery address. A number it does not hold gets "No hay registros para
- * mostrar." in place of the timeline and an empty panel. The recipient, the
- * delivery address and whom a delivery was handed to are read.
+ * The reply of `api/tracking/search` for one number: `cabecera`, with the
+ * number, the sender, the recipient and the address, and `detalle`, the
+ * events. A number OCASA does not hold comes back alone in an otherwise empty
+ * reply. Of a swap, only the delivery is read: `detalleDevolucion` is the
+ * collection of the old article, another shipment.
  */
-export function parseOcasa(html: string, raw: string, now = Date.now()): CarrierResult {
+export function parseOcasa(data: unknown, raw: string): CarrierResult {
   const number = normalizeOcasaNumber(raw);
-  const $ = load(html);
-  const shown = $('.tracking-number-container .tracking-number');
-  if (!shown.length) {
-    if (BLOCKED.test(html.slice(0, 64_000))) throw new ChallengeError(PROVIDER, 'OCASA answered with a CAPTCHA or block page');
-    throw new SchemaError(PROVIDER, 'OCASA did not return a tracking page');
-  }
-  if (shown.length > 1) throw new SchemaError(PROVIDER, 'OCASA tracking page changed');
-  // The tracker trims and capitalizes the number, and pads a short numeric one with zeros.
-  if (normalizeTrackingNumber(clean(shown.text(), 80)).toUpperCase() !== number) {
+  if (!isRecord(data) || !isRecord(data.cabecera) || !('detalle' in data)) throw new SchemaError(PROVIDER, 'OCASA did not return a tracking reply');
+  const header = data.cabecera;
+  if (normalizeTrackingNumber(clean(header.nroSeguimiento, 80)).toUpperCase() !== number) {
     throw new IndeterminateError(PROVIDER, 'OCASA answered for another number');
   }
-  const timeline = $('.cardtimeline');
-  if (timeline.length !== 1) throw new SchemaError(PROVIDER, 'OCASA tracking page changed');
-  const items = timeline.find('ul.timeline > li');
-  if (!items.length) {
-    if (clean(timeline.find('h4').text(), 120) !== NOT_FOUND) throw new SchemaError(PROVIDER, 'OCASA returned a page without events or its notice');
-    // A shipment the panel describes exists, even without an event yet.
-    if (hasDetails($)) throw new NoHistoryError(PROVIDER);
+  const sender = clean(header.remitente, 200);
+  const recipient = clean(header.destinatario, 200);
+  const address = clean(header.domicilio_Destino, 400);
+  const rows = rowsOf(data);
+  if (!rows.length) {
+    // A shipment the header describes exists, even without an event yet.
+    if (sender || recipient || address || clean(header.estado, 16)) throw new NoHistoryError(PROVIDER);
     throw new NotFoundError(PROVIDER);
   }
-  if (items.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'OCASA returned an oversized history');
 
-  // The page lists the events in the order they happened, newest first.
-  let bound = DateTime.fromMillis(now, { zone: OCASA_ZONE }).plus({ days: 1 }).toFormat("yyyy-MM-dd'T'HH:mm:ss");
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
-  items.each((_, node) => {
-    const row = rowOf($(node));
-    const local = wallClock(row.clock, bound);
-    bound = plusDays(local, LISTED_LATER_DAYS);
-    const description = (row.sentence && ocasaWording(row.sentence)) || ocasaWording(row.heading);
+  let returning = false;
+  // Oldest first, so a scan knows whether the parcel had already turned back.
+  for (const row of rows.reverse()) {
+    const description = ocasaWording(row.sentence) || ocasaWording(row.heading);
     if (!description) throw new SchemaError(PROVIDER, 'OCASA returned an event without wording');
-    const event: CarrierEvent = { local_time: local, description };
+    // A motive of "0" is none.
+    const code = [row.state, ...(row.motive === '0' ? [] : [row.motive])].filter(Boolean).join('/');
+    const event: CarrierEvent = { local_time: wallClock(row.clock), description, ...(code ? { provider_code: code } : {}) };
     const identity = JSON.stringify(event);
-    if (seen.has(identity)) return;
+    if (seen.has(identity)) continue;
     seen.add(identity);
-    const staged = ocasaStage(activityOf(description), row.heading);
-    if (staged) Object.assign(event, { stage: staged.stage, stage_source: staged.source });
-    events.push(event);
-  });
+    const activity = activityOf(description);
+    returning ||= ocasaSendsBack(activity, row.heading);
+    const staged = ocasaStage(activity, row.heading, code || null);
+    if (staged) Object.assign(event, { stage: returning ? returnLegStage(staged.stage) : staged.stage, stage_source: staged.source });
+    if (returning) event.provider_leg = 'return';
+    events.unshift(event);
+  }
 
   const newest = events[0]!;
   const scanned = events.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;
-  const recipient = clean($('.detalle .destinatario').first().text(), 200);
-  const address = clean($('.detalle .direccion').first().text(), 400);
-  const handedTo = stage === 'delivered'
-    ? clean(HANDED_TO.exec(events.find((event) => event.stage === 'delivered')?.description ?? '')?.[1], 200) : '';
+  const signatory = stage === 'delivered'
+    ? ocasaWording(clean(header.receptor, 200)) || clean(HANDED_TO.exec(scanned!.description!)?.[1], 200) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: scanned!.stage_source! } : {}),
@@ -186,9 +149,10 @@ export function parseOcasa(html: string, raw: string, now = Date.now()): Carrier
     last_update: null,
     last_update_local: newest.local_time,
     expected_delivery: null,
+    ...(sender ? { sender_name: sender } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(address ? { receiver_address: address } : {}),
-    ...(handedTo ? { signed_by: handedTo } : {}),
+    ...(signatory ? { signed_by: signatory } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

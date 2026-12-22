@@ -1,12 +1,38 @@
-<input name="ctl00$ContentPlaceHolder1$id_error" type="hidden" id="ContentPlaceHolder1_id_error" value="Error">
-<span id="ContentPlaceHolder1_spn_awb_num"></span>
-<div id="ContentPlaceHolder1_shipping_details">
+<input name="ctl00$ContentPlaceHolder1$id_error" type="hidden" id="ContentPlaceHolder1_id_error" value="Error" />
+    <div class="contentArea wizardSec hidden" style="padding-top:60px;border-top:1px solid #e2e2e2;" id="show_process">
+        <div class="full_container">
+            <div class="" style="width:98%; margin:0px auto 30px;border:1px solid #324554;">
+                <h4>Waybill: <span id="ContentPlaceHolder1_spn_awb_num"></span></h4>
+                <div class="row bs-wizard" style="border-bottom: 0;">
+                </div>
+                <div class="row">
+                    <div class="">
+                        <div class="col-sm-12">
+                            <ul class="nav nav-tabs">
+                                <li class="active"><a data-toggle="tab" href="#shipping">Shipping Details</a></li>
+                                <li><a data-toggle="tab" href="#status">Status and Scan</a></li>
+                            </ul>
+                            <div class="tab-content" style="padding: 20px; border: 1px solid #324554; border-top: none; background: #324554;">
+                                <div id="shipping" class="tab-pane fade in active">
+                                    <div id="ContentPlaceHolder1_shipping_details">
                                     </div>
-<div id="ContentPlaceHolder1_status_details"></div>
-<div class="contentArea wizardSec hidden" style="padding-top:60px;border-top:1px solid #e2e2e2;" id="display_error_mssg">
+                                </div>
+                                <div id="status" class="tab-pane fade">
+                                    <div id="ContentPlaceHolder1_status_details"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+    </div>
+      <div class="contentArea wizardSec hidden" style="padding-top:60px;border-top:1px solid #e2e2e2;" id="display_error_mssg">
         <div class="full_container">
               <div class="" style="width:2000px; height:200px; margin:0px auto 30px;">
-              <span style="color:#ff2740; margin-left:200px; font-size:large">Incorrect Waybill/Reference Number</span>
+              <span  style="color:#ff2740; margin-left:200px; font-size:large">
+                 Incorrect Waybill/Reference Number, Please contact customer care no- 080-00000000/080-00000000.
+              </span>
           </div>
           </div>
           </div>

@@ -69,7 +69,7 @@ describe('No Limit HTTP adapter', () => {
   it('keeps the statuses as wall clocks with their places, newest first', () => {
     const result = parseNoLimit(delivered(), NUMBER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
-      last_update: null, last_update_local: '2026-03-03T12:50:00', expected_delivery: null });
+      last_update: null, last_update_local: '2026-03-03T12:50:00', expected_delivery: null, receiver_address: 'Example Village' });
     // A status at two branches at the same minute is two, the lower row the newer.
     expect(result.events!.map((event) => [event.local_time, event.description, event.location, event.stage])).toEqual([
       ['2026-03-03T12:50:00', 'Delivered', 'EXAMPLE VILLAGE', 'delivered'],
@@ -81,8 +81,10 @@ describe('No Limit HTTP adapter', () => {
       ['2026-03-02T09:15:00', 'Order accepted', undefined, 'registered'],
     ]);
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
-    // The sender's references and the loading and unloading places are not kept.
-    expect(JSON.stringify(result)).not.toMatch(/NL000000017|1000017|Sampleville|Example Village/);
+    // The sender's references and the loading place are not kept.
+    expect(JSON.stringify(result)).not.toMatch(/NL000000017|1000017|Sampleville/);
+    const placeless = delivered().replace(/<strong>Unloading place:<\/strong> Example Village/, '<strong>Unloading place:</strong> ');
+    expect(parseNoLimit(placeless, NUMBER)).not.toHaveProperty('receiver_address');
     // A row the page lists twice is kept once.
     const twice = delivered().replace(rowOf('2026-03-03 | 07:25'), (row) => row + row);
     expect(parseNoLimit(twice, NUMBER).events).toHaveLength(7);
@@ -124,14 +126,14 @@ describe('No Limit HTTP adapter', () => {
     for (const [index, body] of [
       '',
       '<html><body><main>Sample maintenance page</main></body></html>',
-      page.replace('id="ctl00_ContentPlaceHolder3_szukaj1Label1"', 'id="ctl00_ContentPlaceHolder3_label"'),
+      page.replace('id="ContentPlaceHolder3_szukaj1Label1"', 'id="ContentPlaceHolder3_label"'),
       page.replace('<th scope="col">Location</th>', '<th scope="col">Place</th>'),
       page.replace('<td>2026-03-02 | 09:15</td><td>&nbsp;</td>', '<td>2026-03-02 | 09:15</td>'),
       page.replace('>2026-03-02 | 09:15<', '>02.03.2026 09:15<'),
       page.replace('>2026-03-02 | 09:15<', '>2026-03-02 | 24:00<'),
       page.replace('>2026-03-02 | 09:15<', '>2026-02-30 | 09:15<'),
       page.replace('>Order accepted<', '> <'),
-      text('not-found.html').replace('Shipment not found</span>', 'Shipment not found</span><table id="ctl00_ContentPlaceHolder3_stat1GridView"></table>'),
+      text('not-found.html').replace('Shipment not found</span>', 'Shipment not found</span><table id="ContentPlaceHolder3_stat1GridView"></table>'),
       page.replace(rowOf('2026-03-02 | 09:15'), (row) => row.repeat(501)),
     ].entries()) {
       expect(() => parseNoLimit(body, NUMBER), String(index)).toThrow(expect.objectContaining({ kind: 'schema' }));

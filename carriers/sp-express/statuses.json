@@ -26,7 +26,7 @@
     {"wording": "DPD Internal Forwarding", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
     {"wording": "Parcel At DPD Destination Depot", "stage": "in_transit", "language": "en", "confirmedBy": "portal"},
     {"wording": "Parcel In Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal"},
-    {"wording": "Parcel Delivered", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "The place column and the status bar can name who signed, which is not kept."},
+    {"wording": "Parcel Delivered", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "The place column and the status can name who signed."},
     {"wording": "Przesyłka została przekazana do finalnego operatora doręczającego", "stage": "in_transit", "language": "pl", "confirmedBy": "source", "note": "Quoted by a reader on a consumer blog (ppe.pl): handed to the final delivery operator."}
   ]
 }

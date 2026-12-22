@@ -2492,7 +2492,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"oak-harbor":"https://www.oakh.com/page/tracing"',
   '"obibox":"https://obibox.co/"',
   '"oca":"https://www.oca.com.ar/Seguimiento/BuscarEnvio"',
-  '"ocasa":"https://tracking.ocasa.com/TrackingOnline/index"',
+  '"ocasa":"https://tracking.ocasa.com/seguimiento"',
   '"ocean-network-express":"https://www.one-line.com/one-ecom/manage-shipment/cargo-tracking"',
   '"ock-cn":"https://www.ock56.com/track.php"',
   '"ocolchonespack":"https://ocolchonespack.com/home.php"',

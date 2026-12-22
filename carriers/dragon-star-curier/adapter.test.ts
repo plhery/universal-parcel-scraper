@@ -11,11 +11,11 @@ import { dragonStarCurierStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 import { fakeBudgetClock } from '../../testing/budgetClock.js';
 
-// Synthetic DSC AWB numbers.
+// Synthetic DSC AWB numbers, and the public sample of numbers.json whose page the tracker shows.
 const DELIVERED = '00000001';
 const TRANSIT = '00000002';
-const RETURNED = '00000003';
-const UNKNOWN = '00000009';
+const RETURNED = '79828449';
+const UNKNOWN = '00000000';
 
 const page = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 const html = (body: string, init: ResponseInit = {}) => new Response(body,
@@ -24,7 +24,7 @@ const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_REC
 const summary = (result: ReturnType<typeof parseDragonStarCurier>) => result.events!.map((event) =>
   [event.local_time, event.provider_code ?? null, event.location ?? null, event.description, event.stage ?? null]);
 const BLOCK = '<html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={}</script></body></html>';
-const NOTICE = /Codul AWB introdus este invalid\.<br \/>\s*Te rugăm să încerci din nou\./;
+const NOTICE = /<b>Codul AWB introdus este invalid\.<\/b>\s*<span>Te rugăm să încerci din nou\.<\/span>/;
 
 describe('Dragon Star Curier HTTP adapter', () => {
   it('asks the tracker\'s page for the whole AWB number once, through the supplied transport', async () => {
@@ -43,18 +43,18 @@ describe('Dragon Star Curier HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a returned parcel by the phase its Status box starts with', () => {
+  it('reads a returned parcel by the phase its Status card gives', () => {
     const result = parseDragonStarCurier(page('returned'), RETURNED);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map',
-      last_status_text: 'Returnat - EIA - Exceptie in Asteptare', last_update: null, last_update_local: '2026-03-12T10:41:00',
-      expected_delivery: null });
+      last_status_text: 'Returnat', last_update: null, last_update_local: '2023-02-15T11:27:00', expected_delivery: null });
     expect(summary(result)).toEqual([
-      ['2026-03-12T10:41:00', 'EIA', 'CLUJ-NAPOCA', 'Exceptie in Asteptare', 'exception'],
-      ['2026-03-12T05:58:00', null, 'CLUJ-NAPOCA', 'Intrare Centru', 'in_transit'],
-      ['2026-03-11T19:02:00', null, 'IASI', 'Iesire Centru', 'in_transit'],
-      ['2026-03-04T23:15:00', null, 'IASI', 'Intrare Centru', 'in_transit'],
-      ['2026-03-04T18:30:00', null, 'CLUJ-NAPOCA', 'Iesire Centru', 'in_transit'],
-      ['2026-03-04T13:07:00', 'PRL', 'CLUJ-NAPOCA', 'Preluata', 'accepted'],
+      ['2023-02-15T11:27:00', 'EIA', 'OTOPENI', 'Exceptie in Asteptare', 'exception'],
+      ['2023-02-15T06:28:00', null, 'OTOPENI', 'Intrare Centru', 'in_transit'],
+      ['2023-02-14T23:21:00', null, 'BRASOV', 'Intrare Centru', 'in_transit'],
+      ['2022-11-18T01:12:00', null, 'OTOPENI', 'Intrare Centru', 'in_transit'],
+      ['2022-11-16T04:48:00', null, 'BRASOV', 'Intrare Centru', 'in_transit'],
+      ['2022-11-15T18:27:00', null, 'SIBIU', 'Iesire Centru', 'in_transit'],
+      ['2022-11-15T13:26:00', 'PRL', 'SIBIU', 'Preluata', 'accepted'],
     ]);
     // Scan clocks name no zone and stay local.
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
@@ -63,7 +63,7 @@ describe('Dragon Star Curier HTTP adapter', () => {
   it('reads a parcel between hubs, once per scan', () => {
     const result = parseDragonStarCurier(page('in-transit'), TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: 'În tranzit - Intrare Centru', last_update_local: '2026-05-21T04:12:00' });
+      last_status_text: 'În tranzit', last_update_local: '2026-05-21T04:12:00' });
     expect(summary(result)).toEqual([
       ['2026-05-21T04:12:00', null, 'TIMISOARA', 'Intrare Centru', 'in_transit'],
       ['2026-05-20T20:45:00', null, 'CONSTANTA', 'Iesire Centru', 'in_transit'],
@@ -73,7 +73,7 @@ describe('Dragon Star Curier HTTP adapter', () => {
 
   it('reads a delivery without who signed for it or their phone number', () => {
     const result = parseDragonStarCurier(page('delivered'), DELIVERED);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Livrată - Livrat',
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Livrată',
       last_update_local: '2026-09-08T14:26:00' });
     expect(summary(result)[0]).toEqual(['2026-09-08T14:26:00', null, 'BRASOV', 'Livrat', 'delivered']);
     expect(summary(result)[1]).toEqual(['2026-09-08T08:03:00', null, 'BRASOV', 'În livrare', 'out_for_delivery']);
@@ -92,10 +92,10 @@ describe('Dragon Star Curier HTTP adapter', () => {
   });
 
   it('stages by the newest staged scan when the phase is not one the map holds', () => {
-    const body = page('in-transit').replace('În tranzit - Intrare Centru', 'Synthetic phase - Intrare Centru');
+    const body = page('in-transit').replace('<dd class="rt-trk-card__v">În tranzit</dd>', '<dd class="rt-trk-card__v">Synthetic phase</dd>');
     expect(parseDragonStarCurier(body, TRANSIT)).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map',
-      last_status_text: 'Synthetic phase - Intrare Centru' });
-    const silent = body.replace('>Intrare Centru</h5>', '>Synthetic note</h5>');
+      last_status_text: 'Synthetic phase' });
+    const silent = body.replace('>Intrare Centru</b>', '>Synthetic note</b>');
     const result = parseDragonStarCurier(silent, TRANSIT);
     expect(result).toMatchObject({ current_stage: 'in_transit' });
     expect(result.events![0]).toMatchObject({ description: 'Synthetic note' });
@@ -105,12 +105,12 @@ describe('Dragon Star Curier HTTP adapter', () => {
   it('reads the tracker\'s notice for an unknown number as not found, and its error notice as inconclusive', () => {
     expect(() => parseDragonStarCurier(page('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     const notice = (text: string) => page('not-found').replace(NOTICE, text);
-    expect(() => parseDragonStarCurier(notice('A apărut o eroare.<br />\n Te rugăm să încerci mai târziu.'), UNKNOWN))
+    expect(() => parseDragonStarCurier(notice('<b>A apărut o eroare.</b> <span>Te rugăm să încerci mai târziu.</span>'), UNKNOWN))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'Dragon Star Curier could not complete the lookup' }));
     expect(() => parseDragonStarCurier(notice('Serviciu indisponibil'), UNKNOWN))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'Dragon Star Curier answered with another notice' }));
     // The bare page, as without a number, says nothing about the parcel.
-    expect(() => parseDragonStarCurier(page('not-found').replace(/<label class="fw-light h4 text-danger">[\s\S]*?<\/label>/, ''), UNKNOWN))
+    expect(() => parseDragonStarCurier(page('not-found').replace(/<div class="rt-ph-err"[\s\S]*?<\/div>/, ''), UNKNOWN))
       .toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
@@ -118,34 +118,37 @@ describe('Dragon Star Curier HTTP adapter', () => {
     expect(() => parseDragonStarCurier(page('in-transit'), '00000004'))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'Dragon Star Curier answered for another number' }));
     for (const change of [
-      (body: string) => body.replace(`Nr. AWB ${TRANSIT}`, 'Nr. AWB 00000004'),
-      (body: string) => body.replace(`<div class="h3 fw-bold mb-0">${TRANSIT}</div>`, '<div class="h3 fw-bold mb-0">000000020</div>'),
+      (body: string) => body.replace(`AWB <span class="mono">${TRANSIT}</span>`, 'AWB <span class="mono">00000004</span>'),
+      (body: string) => body.replace(`<dd class="rt-trk-card__v mono">${TRANSIT}</dd>`, '<dd class="rt-trk-card__v mono">000000020</dd>'),
     ]) {
       expect(() => parseDragonStarCurier(change(page('in-transit')), TRANSIT))
         .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'Dragon Star Curier answered for another number' }));
     }
+    // The notice for an unknown number stands under the search field, which keeps the number.
+    expect(() => parseDragonStarCurier(page('not-found'), '00000004'))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'Dragon Star Curier answered for another number' }));
   });
 
   it('reads a parcel without scans as no history', () => {
-    const empty = page('in-transit').replace(/<hr class="my-5 opacity-25" \/>[\s\S]*?(<div class="bg-primary">)/, '</div>\n$1');
+    const empty = page('in-transit').replace(/<div class="rt-trk-hist">[\s\S]*?<\/div>/, '');
     expect(() => parseDragonStarCurier(empty, TRANSIT)).toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));
   });
 
   it('rejects a changed page', () => {
-    const scan = /<h5 class="fw-bold mb-1 text-white">Intrare Centru<\/h5>/;
+    const scan = '<b class="rt-trk-ev__name">Intrare Centru</b>';
     for (const change of [
-      (body: string) => body.replace(`Nr. AWB ${TRANSIT}`, TRANSIT),
-      (body: string) => body.replace('>Număr AWB<', '>Număr<'),
-      (body: string) => body.replace('>Status<', '>Stare<'),
-      (body: string) => body.replace('În tranzit - Intrare Centru', ' '),
-      (body: string) => body.replace('>Număr AWB<', '>Număr AWB</div><div>x</div><div class="text-uppercase">Număr AWB<'),
-      (body: string) => body.replace('21.05.2026, 04:12', '2026-05-21 04:12'),
-      (body: string) => body.replace('21.05.2026, 04:12', '31.04.2026, 04:12'),
-      (body: string) => body.replace('21.05.2026, 04:12', '21.05.2026, 24:00'),
-      (body: string) => body.replace(scan, '<h5 class="fw-bold mb-1 text-white"> </h5>'),
-      (body: string) => body.replace(/<h5[^>]*>[^<]*<\/h5>/g, ''),
-      (body: string) => body.replace('ISTORIC LIVRARE</h3>', 'ISTORIC LIVRARE</h3><h3>ISTORIC LIVRARE</h3>'),
-      (body: string) => body.replace(scan, (row) => row.repeat(301)),
+      (body: string) => body.replace(`AWB <span class="mono">${TRANSIT}</span>`, 'AWB'),
+      (body: string) => body.replace('>AWB</dt>', '>Număr</dt>'),
+      (body: string) => body.replace('>Status</dt>', '>Stare</dt>'),
+      (body: string) => body.replace('<dd class="rt-trk-card__v">În tranzit</dd>', '<dd class="rt-trk-card__v"> </dd>'),
+      (body: string) => body.replace('>Ultima locație</dt>', '>AWB</dt>'),
+      (body: string) => body.replace('datetime="2026-05-21T04:12"', ''),
+      (body: string) => body.replace('datetime="2026-05-21T04:12"', 'datetime="2026-04-31T04:12"'),
+      (body: string) => body.replace('datetime="2026-05-21T04:12"', 'datetime="2026-05-21T24:00"'),
+      (body: string) => body.replace(scan, '<b class="rt-trk-ev__name"> </b>'),
+      (body: string) => body.replace(/<li class="rt-trk-ev[ "][\s\S]*?<\/li>/g, ''),
+      (body: string) => body.replace('Istoric livrare</h3>', 'Istoric livrare</h3><h3>Istoric livrare</h3>'),
+      (body: string) => body.replace(/<li class="rt-trk-ev[ "][\s\S]*?<\/li>/, (row) => row.repeat(301)),
     ]) {
       expect(() => parseDragonStarCurier(change(page('in-transit')), TRANSIT)).toThrow(expect.objectContaining({ kind: 'schema' }));
     }
@@ -178,7 +181,7 @@ describe('Dragon Star Curier HTTP adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(html(page('returned')))
       .mockResolvedValueOnce(html(page('not-found')));
     // A local clock dates the last activity without an instant.
-    await expect(carrier(fetcher).recognize!(RETURNED)).resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-03-12T10:41:00', finished: true });
+    await expect(carrier(fetcher).recognize!(RETURNED)).resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2023-02-15T11:27:00', finished: true });
     await expect(carrier(fetcher).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
     await expect(carrier(fetcher).recognize!('000001')).resolves.toEqual({ known: false });
     expect(fetcher).toHaveBeenCalledTimes(2);

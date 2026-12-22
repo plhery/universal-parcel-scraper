@@ -6,11 +6,12 @@ Interparcel New Zealand is Interparcel's booking site for New Zealand, where cus
 
 ## Numbers
 
-No public page shows one of its references or states their layout, so there is no rule.
+Its tracking form takes a 12-character reference that starts with NZ, as `NZ1234567890`. No public
+page shows one, so there is no rule.
 
 ## Why there is no adapter
 
-Its tracking page answers curl with a Cloudflare challenge, and its sibling sites' pages show the signer, so no sample was looked for.
+Its tracking page is [Interparcel UK](../interparcel-uk/README.md)'s, down to the empty form for an unknown reference, but no public reference shows whether it answers a parcel as the other sites do.
 
 ## Testing
 

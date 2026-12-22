@@ -1,14 +1,15 @@
 # Fixtures
 
-Each page follows the tracker's page for one number: the search forms, the progress rail, the
-status bar, the partner box, the history, the order details and the Reference link.
+Each page keeps the main part of the tracker's page for one number: the search form, the progress
+rail, the current status, the partner box, the history, the order details and the Reference link.
 
-`delivered.html` has the layout with a place column and clocks to the minute: a delivery
-relayed from the partner, whose place column names who signed, with one scan repeated.
-`in-transit.html` has the layout that puts the place in brackets, with clocks to the second:
-Polish partner scans, a hub scan dated at midnight, a wording no map knows and a dash for a
-place. `archived.html` is an older parcel whose history is archived. `cainiao.html` is a parcel
-on the Cainiao page, with a consignment reference in brackets and a weight in grams.
-`not-found.html` is the search page an unknown number is sent back to, with its notice.
+`483230120060967.html` and `CZ000012511662.html` are the tracker's replies for those public
+samples of `numbers.json`, an order and a Cainiao parcel whose histories are archived.
+`not-found.html` is the search page it sends an unknown number back to, with its notice.
 
-Numbers, names, places, postcodes, clocks and the site key are invented.
+`delivered.html` and `in-transit.html` are synthetic: the same page around a history table, whose
+classes come from the site's stylesheet and whose columns and wordings come from archived lookups.
+`delivered.html` has a place column, a last scan that names who signed there and one scan repeated.
+`in-transit.html` puts the places in brackets, with Polish partner scans, a hub scan dated at
+midnight, a wording no map knows, a dash for a place and a reference in brackets. Their numbers,
+names, places, postcodes and clocks are invented.

@@ -8,6 +8,7 @@ import { stageForWording } from './status.js';
 
 export const provider = 'airways-courier-in';
 
+/** A facility, party or scan wording without the phone numbers the page writes after a name. */
 export function facilityName(text: string): string {
   return text.replace(/(?:\s+PH\s*[-:]?\s*|[-\s]|\b)(?:0\d{2,4}[- ]?)?\d{6,}.*$/i, '').replace(/\s+/g, ' ').trim();
 }
@@ -40,7 +41,8 @@ export function parseTracking(html: string, number: string): CarrierResult {
   for (const row of history.find('tr').toArray()) {
     const columns = $(row).children('td');
     if (!columns.length) continue;
-    const day = DateTime.fromFormat(columns.eq(0).text().trim(), 'dd/MM/yyyy', { zone: 'utc' }).toISODate();
+    // The site has served both 27-02-2026 and 27/02/2026.
+    const day = DateTime.fromFormat(columns.eq(0).text().trim().replaceAll('/', '-'), 'dd-MM-yyyy', { zone: 'utc' }).toISODate();
     const location = facilityName(columns.eq(1).text().trim());
     const description = facilityName(columns.eq(2).text().trim());
     if (columns.length !== 3 || !day || !description) throw new SchemaError(provider, 'Invalid Airways Courier history row');
@@ -53,10 +55,20 @@ export function parseTracking(html: string, number: string): CarrierResult {
   events.sort((a, b) => b.local_time!.slice(0, 10).localeCompare(a.local_time!.slice(0, 10)));
   const latest = events[0];
   if (!latest) throw new NoHistoryError(provider);
+  const sender = facilityName(field('Consigner Name'));
+  const receiver = facilityName(field('Consignee Name'));
+  const destination = field('To');
+  const service = field('Product');
   const stage = events.map(scan => stageForWording(normalizeStatusWording(scan.description!))).find(Boolean);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: latest.description, last_update_local: latest.local_time, events,
+    last_status_text: latest.description, last_update_local: latest.local_time,
+    ...(sender ? { sender_name: sender } : {}),
+    ...(receiver ? { receiver_name: receiver } : {}),
+    ...(destination ? { receiver_address: destination } : {}),
+    ...(service ? { service_name: service } : {}),
+    ...(waybill.toUpperCase() !== number ? { canonical_tracking_number: waybill.toUpperCase() } : {}),
+    events,
   };
 }

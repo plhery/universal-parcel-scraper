@@ -8,7 +8,7 @@ import { load, type CheerioAPI } from 'cheerio';
 import { DateTime } from 'luxon';
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
 import {
-  ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError, TransportError,
+  ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, RateLimitedError, SchemaError, TransportError,
 } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
@@ -148,11 +148,13 @@ function reader(site: InterparcelSite) {
     if (INTERPARCEL_CHALLENGE.test(html.slice(0, 64_000))) throw new ChallengeError(site.provider, `${site.provider} answered with a browser check`);
     const $ = load(html);
     if (!$('#trackingPane').length) {
-      // A reference the site does not hold gets the empty track form, with the reference in its box.
-      const asked = $('input#trackNumber').attr('value');
+      // A reference the site shows nothing for gets the empty track form, with the reference in its
+      // box. The form says no more, and references the site has tracked get it too, so it does not
+      // prove the parcel missing.
+      const asked = $('form.ip-tracking-form input[name="trackingReference"]').attr('value');
       if (asked === undefined) return invalid(`${site.provider} returned an unknown page`);
       if (clean(asked, 40).toUpperCase().replace(/\s/g, '') !== number) throw new IndeterminateError(site.provider, `${site.provider} answered for another reference`);
-      throw new NotFoundError(site.provider, `${site.provider} has no parcel for this reference`);
+      throw new IndeterminateError(site.provider, `${site.provider} shows no parcel for this reference`, { reason: 'portal_not_found' });
     }
     const label = $('#carrierInfoText > div').toArray().map(cell => clean($(cell).text(), 200));
     const tracked = /^Tracking Number:\s*([A-Z0-9]{1,40})$/.exec(label.find(text => text.startsWith('Tracking Number:')) ?? '')?.[1];
