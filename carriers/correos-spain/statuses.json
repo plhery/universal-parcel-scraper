@@ -103,6 +103,9 @@
     { "code": "H020000V", "wording": "En reparto", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "out_for_delivery" },
     { "code": "G01L010V", "wording": "Alta en la unidad de reparto", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility" },
     { "code": "P040000V", "wording": "Trié", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "processed_sorting_center" },
-    { "code": "A010000V", "wording": "Admis", "language": "fr", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "received_by_carrier" }
+    { "code": "A010000V", "wording": "Admis", "language": "fr", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "received_by_carrier" },
+    { "code": "H260800V", "wording": "At recipient’s disposal", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Awaiting collection by the recipient in a CityPaq device\": minutes after the round went out, before the collection there." },
+    { "code": "I010400V", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Shipment collected by the addressee at Citypaq locker\".", "template": "collected_by_recipient" },
+    { "code": "H01B240V", "wording": "In delivery", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "\"Delivery was not possible due to force majeure or extraordinary circumstances: there will be another attempt to deliver it on the next working day\"; the round of the next day follows." }
   ]
 }

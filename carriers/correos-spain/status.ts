@@ -55,6 +55,8 @@ const EVENT_STATUS: Record<string, ClassifiedStatus> = {
   // Worded like H01I350V ("At recipient's disposal"): after an attempt that found the addressee absent, the item waits
   // at the office for collection.
   'H01I330V': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
+  // "Awaiting collection by the recipient in a CityPaq device": the round left it in the locker.
+  'H260800V': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   // H01 relays the UPU's unsuccessful-delivery event: C is the measure that holds the item
   // while its addressee is notified, 12 the addressee being absent. Correos words it "In
   // delivery", but the item waits at the delivery office for collection.
@@ -71,6 +73,8 @@ const EVENT_STATUS: Record<string, ClassifiedStatus> = {
   'I01E030V': { status: 'delivered', stage: 'delivered' },
   // The same delivery under another I01 code, after the sort at the delivering office.
   'I011020V': { status: 'delivered', stage: 'delivered' },
+  // Collected by its addressee at a CityPaq locker.
+  'I010400V': { status: 'delivered', stage: 'delivered' },
   'H010930R': { status: 'exception', stage: 'failed_attempt' },
   'H06P010V': { status: 'exception', stage: 'failed_attempt' },
   'X090100R': { status: 'exception', stage: 'failed_attempt' },
@@ -96,6 +100,8 @@ const EVENT_STATUS: Record<string, ClassifiedStatus> = {
   'ADV0000V': { status: 'in_transit', stage: 'accepted' },
   'H01R390V': { status: 'exception', stage: 'failed_attempt' },
   'H01R420V': { status: 'exception', stage: 'failed_attempt' },
+  // The same relayed event: not delivered for reasons outside the post's control, to be tried again the next working day.
+  'H01B240V': { status: 'exception', stage: 'failed_attempt' },
   // Recorded straight after the parcel went out for delivery.
   'H01R424V': { status: 'exception', stage: 'failed_attempt' },
   // Held at the office for the recipient to collect: observed live.
