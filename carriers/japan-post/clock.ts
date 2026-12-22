@@ -23,14 +23,20 @@ const MAINLAND_OFFICES: Readonly<Record<string, { office: RegExp; zone: string }
   ES: { office: /^MADRID(?: |$)/, zone: 'Europe/Madrid' },
 };
 
+/** The country a row's Prefecture/Country cell names: Japan for a prefecture, null when it names neither. */
+export function japanPostCountry(region: string): string | null {
+  const name = region.trim().toUpperCase();
+  if (PREFECTURES.has(name)) return 'JP';
+  return Object.hasOwn(COUNTRY_NAMES, name) ? COUNTRY_NAMES[name]! : countryCode(name);
+}
+
 /**
  * The clock of a Japan Post row whose Prefecture/Country cell names a country: the history header labels overseas
  * scans as local time, the clock of the post that scanned. Null keeps the wall clock alone, in a country whose post
  * also delivers on other clocks; undefined when the cell names no country.
  */
 export function japanPostCountryZone(region: string, office = ''): string | null | undefined {
-  const name = region.trim().toUpperCase();
-  const code = Object.hasOwn(COUNTRY_NAMES, name) ? COUNTRY_NAMES[name]! : countryCode(name);
+  const code = PREFECTURES.has(region.trim().toUpperCase()) ? null : japanPostCountry(region);
   if (!code) return undefined;
   if (!OVERSEAS_CLOCKS.has(code)) return countryTimeZone(code);
   const mainland = Object.hasOwn(MAINLAND_OFFICES, code) ? MAINLAND_OFFICES[code]! : null;

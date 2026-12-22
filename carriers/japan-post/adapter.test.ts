@@ -34,8 +34,32 @@ describe('Japan Post result projection', () => {
     expect(result.timezone).toBeUndefined();
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|CN000000005JP/);
     expect(result.delivered_at).toBe('2026-09-04T09:43:00Z');
-    expect(Object.keys(result).sort()).toEqual(['current_stage', 'delivered_at', 'events', 'expected_delivery', 'last_status_text', 'last_update', 'last_update_local',
-      'service_name', 'status']);
+    expect(Object.keys(result).sort()).toEqual(['current_stage', 'delivered_at', 'destination_country', 'events', 'expected_delivery', 'last_status_text', 'last_update',
+      'last_update_local', 'service_name', 'status']);
+  });
+
+  it("names the destination by the rows of its own post, never by the issuer's", () => {
+    const rows = (html: string, edit: (row: ReturnType<ReturnType<typeof load>>, index: number) => void) => {
+      const $ = load(html);
+      $('table[summary="履歴情報"] tr').filter((_, row) => $(row).children('td').length === 5).each((index, row) => edit($(row), index));
+      return $.html();
+    };
+    expect(parse(fixture(), NUMBER).destination_country).toBe('MT');
+    const abroad = (country: string) => rows(fixture(), (row, index) => { if (index > 1) row.children('td').eq(4).text(country); });
+    expect(parse(abroad('KOREA REP'), NUMBER).destination_country).toBe('KR');
+    expect(parse(abroad('UNITED STATES OF AMERICA'), NUMBER).destination_country).toBe('US');
+    // Not yet abroad, and back in Japan.
+    const dispatched = rows(fixture(), (row, index) => { if (index > 1) { row.next().remove(); row.remove(); } });
+    expect(parse(dispatched, NUMBER).destination_country).toBeUndefined();
+    const returned = rows(fixture(), (row, index) => { if (index === 4) row.children('td').eq(4).text('OSAKA'); });
+    expect(parse(returned, NUMBER).destination_country).toBe('MT');
+    // An item sent to Japan: the origin's export customs is not the destination's.
+    const inbound = rows(fixture().replace('CN 000 000 005 JP', 'CN 000 000 005 MT'), (row, index) => {
+      row.children('td').eq(1).text(['Posting/Collection', 'Item presented to export Customs', 'Arrival at inward office of exchange', 'Processing at delivery Post Office', 'Final delivery'][index]!);
+      row.children('td').eq(4).text(index > 1 ? 'TOKYO' : 'MALTA');
+    });
+    expect(parse(inbound, 'CN000000005MT').destination_country).toBe('JP');
+    expect(parse(fixture('domestic'), '000000000005').destination_country).toBeUndefined();
   });
 
   it('reads the domestic two-row details table, Japanese prefecture clocks and the designated delivery slot', () => {

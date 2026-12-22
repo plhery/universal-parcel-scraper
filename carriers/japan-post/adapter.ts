@@ -8,7 +8,7 @@ import { ChallengeError, InvalidInputError, MaintenanceError, NotFoundError, Sch
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, firstOccurrence } from '../../core/time/index.js';
-import { japanPostRegionZone } from './clock.js';
+import { japanPostCountry, japanPostRegionZone } from './clock.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { japanPostStatus } from './status.js';
 
@@ -23,6 +23,11 @@ const MAX_RESPONSE_BYTES = 1_000_000;
 function rowZone(region: string, office: string): string | null {
   return japanPostRegionZone(region, office) ?? null;
 }
+
+// The labels only the post that delivers an item writes: its office of exchange, its import customs, its delivery
+// office and the delivery itself. The country such a row names is the destination, unless it is the issuer's own,
+// which has the item back.
+const DESTINATION_ROW = /\binward office of exchange\b|\bimport customs\b|^In Customs$|\bdelivery\b|\bcollection point\b/i;
 
 export function normalizeJapanPostNumber(raw: string): string {
   const number = normalizeTrackingNumber(raw);
@@ -119,6 +124,7 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
   }
 
   const events: CarrierEvent[] = [];
+  let destination: string | null = null;
   // Each row's stage and status come from its label, without the details shown after it.
   const labels = new Map<CarrierEvent, string>();
   for (let index = 0; index < rows.length; index += 2) {
@@ -146,6 +152,10 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
       ...(location ? { location } : {}), ...(status ? { stage: status.stage } : {}) };
     labels.set(event, label);
     events.push(event);
+    if (DESTINATION_ROW.test(label)) {
+      const country = japanPostCountry(region);
+      if (country && country !== number.slice(-2)) destination = country;
+    }
   }
   // The carrier presents oldest first. Preserve its sequence when some scans
   // have unresolved zones, rather than mixing UTC and local-clock sorting.
@@ -171,7 +181,8 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     last_status_text: current.description, last_update: latest.time ?? null, last_update_local: latest.local_time,
     expected_delivery: settled ? null : designatedDelivery(fields, String(latest.local_time)),
     ...(status?.stage === 'delivered' && current.time ? { delivered_at: current.time } : {}),
-    ...(service ? { service_name: service } : {}), events: latestFirst.slice(0, 100) };
+    ...(service ? { service_name: service } : {}),
+    ...(destination && /^[A-Z]/.test(number) ? { destination_country: destination } : {}), events: latestFirst.slice(0, 100) };
 }
 
 /**

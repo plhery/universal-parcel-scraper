@@ -47,6 +47,9 @@ from Japan. Detection leaves `U`-prefixed numbers ending `JP` out.
   mainland, so the row is dated on `Europe/Madrid`. A delivered item's final scan with such a time also sets `delivered_at`.
   Another scan's zone, any other office or the destination never fills the gap: a guessed zone
   produces wrong instants that look authoritative.
+- An international item's table never states its destination. The country a row of the destination's own post
+  names (its office of exchange, import customs, delivery office or delivery) becomes `destination_country`,
+  so that post is asked about the item too. A row in the issuer's own country is the item coming back.
 - `last_update` is set only when the latest row itself resolved; otherwise it is null and
   `last_update_local` carries the wall clock. Routing then also tries universal providers for a dated
   timeline, keeps the direct history as fallback, and never lets an unresolved result overwrite a
