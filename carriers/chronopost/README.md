@@ -70,13 +70,11 @@ France's. These shapes suggest a lookup, not carrier ownership. For a lookup fro
 recognition asks Chronopost about another post's code or DPD's fourteen digits only once the other
 carriers miss it (`servedCountriesOnly`): such a number is most often the destination's or another
 DPD unit's.
-XN, XS or XW and twelve digits, with or without a check character, and XM, XR, XU or PC,
-twelve digits and a check character, suggest Chronopost alone: its tracker answers those
-shapes, which no public source documents. The check character can be a letter: it
-follows ISO 7064 Mod 37,36 over the whole number, as in the DPD parcel number,
-though the rule does not enforce it. The adapter also takes ZM with twelve digits and a check
-character, which the tracker answers too; detection leaves that prefix unclaimed, since no
-public source shows it. So do GC, GL, MK or NT, nine digits and FR
+XM, XN, XR, XS, XU, XW, PC or ZM, twelve digits and a check character select Chronopost: its
+tracker answers those numbers, which no public source documents. The character, a digit or a
+letter, follows ISO 7064 Mod 37,36 over the whole number, as in the DPD parcel number. XN, XS or
+XW and twelve digits without it, or with one that fails, only suggest Chronopost, as a failed one
+does behind XM, XR, XU or PC. So do GC, GL, MK or NT, nine digits and FR
 without an S10 check digit: Chronopost's own scans answer them, so the failed digit is no typo.
 EL, nine digits and FR with the check digit select Chronopost, not La Poste as other French
 postal numbers do: Chronopost's tracker answers them and La Poste's feed does not know them.

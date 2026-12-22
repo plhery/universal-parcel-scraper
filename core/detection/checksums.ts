@@ -10,7 +10,7 @@
 import type { DetectionRule } from '../catalog/types.js';
 import { isValidColissimoParcelNumber } from './colissimo.js';
 import { isValidCorreosSpainCheckLetter } from './correosSpain.js';
-import { isValidDpdParcelNumber } from './dpd.js';
+import { isValidChronopostParcelNumber, isValidDpdParcelNumber } from './dpd.js';
 import { isValidEvriParcelNumber } from './evri.js';
 import { isValidFedEx1DBarcode, isValidFedExGround96Barcode, isValidFedExGroundEconomyNumber } from './fedex.js';
 import { isValidFrankierId } from './frankierId.js';
@@ -90,4 +90,5 @@ export const CHECKSUMS: Readonly<Record<ChecksumId, (trackingNumber: string) => 
   'cainiao-hd': isValidCainiaoHdNumber,
   'australia-post': isValidAustraliaPostArticleId,
   'poczta-polska-px': isValidPocztaPolskaPxNumber,
+  chronopost: isValidChronopostParcelNumber,
 };

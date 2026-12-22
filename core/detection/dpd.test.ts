@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { carrierIdFromPartner } from '../catalog/hints.js';
 import { recognitionAskedCarriers, recognitionCandidates } from '../catalog/recognition.js';
-import { dpdParcelNumber } from './dpd.js';
+import { dpdParcelNumber, isValidChronopostParcelNumber } from './dpd.js';
 import { detectCarrierMatch, isValidDpdParcelNumber, parseTrackingInput } from './index.js';
 
 describe('DPD parcel number check character', () => {
@@ -19,6 +19,13 @@ describe('DPD parcel number check character', () => {
     }
     // The check needs the character: fourteen digits alone have nothing to verify.
     expect(isValidDpdParcelNumber('12345678901234')).toBe(false);
+  });
+
+  it('checks the same character over Chronopost\'s two letters and twelve digits', () => {
+    for (const value of ['XN9999999999017', 'XR999999999997A', 'PC999999999998W']) expect(isValidChronopostParcelNumber(value), value).toBe(true);
+    for (const value of ['XN9999999999018', 'XR999999999997B', 'RX999999999997A', 'XR999999999997', 'XR999999999997AA', 'xr999999999997a', '12345678901234E']) {
+      expect(isValidChronopostParcelNumber(value), value).toBe(false);
+    }
   });
 
   it('offers the DPD networks for a label typed with its matching character', () => {

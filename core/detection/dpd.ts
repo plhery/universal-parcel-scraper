@@ -5,18 +5,19 @@ import { calendarDay } from '../time/index.js';
  *
  * What it is: the character DPD prints after the fourteen-digit parcel number on
  * its labels and notification cards, so a typed label reads as fifteen characters,
- * and the parcel number inside a DPD shipment id.
+ * the same character on Chronopost's lettered numbers, and the parcel number inside
+ * a DPD shipment id.
  * What it is not: no carrier lookup and no provider I/O. The caller passes an
  * already-normalized number.
  */
 
 const ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
-/** ISO/IEC 7064 MOD 37,36 over the fourteen digits. */
-function checkCharacter(digits: string): string {
+/** ISO/IEC 7064 MOD 37,36 over the fourteen characters. */
+function checkCharacter(characters: string): string {
   let remainder = 36;
-  for (const digit of digits) {
-    remainder += Number(digit);
+  for (const character of characters) {
+    remainder += ALPHABET.indexOf(character);
     if (remainder > 36) remainder -= 36;
     remainder *= 2;
     if (remainder > 36) remainder -= 37;
@@ -27,6 +28,14 @@ function checkCharacter(digits: string): string {
 /** Fourteen digits followed by their matching check character: what the `"dpd"` detection rules require. */
 export function isValidDpdParcelNumber(value: string): boolean {
   return /^\d{14}[0-9A-Z]$/.test(value) && value[14] === checkCharacter(value.slice(0, 14));
+}
+
+/**
+ * Chronopost's own fifteen characters, printed in the same layout: two letters in the place of a DPD number's first
+ * two digits, twelve digits, and the check character over all fourteen.
+ */
+export function isValidChronopostParcelNumber(value: string): boolean {
+  return /^[A-Z]{2}\d{12}[0-9A-Z]$/.test(value) && value[14] === checkCharacter(value.slice(0, 14));
 }
 
 /**

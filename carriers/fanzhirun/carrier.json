@@ -3,6 +3,7 @@
   "displayName": "Fanzhirun International",
   "aliases": [
     "FZR",
+    "Fzrexp",
     "帆之润国际物流",
     "合肥帆之润国际物流有限公司"
   ],
@@ -77,5 +78,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "fanzhirun-1",
+      "pattern": "^FZR[A-Z]{2}\\d{10}YQ$",
+      "confidence": "high"
+    }
+  ]
 }

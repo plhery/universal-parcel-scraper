@@ -818,33 +818,24 @@ describe('Chronopost direct tracking', () => {
     expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'chronopost', confidence: 'high' });
     expect(detectCarrierMatch('XN999999999980')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
     expect(recognitionAskedCarriers('XN999999999980')[0]).toBe('chronopost');
-    // So does XN with its check character.
-    expect(detectCarrierMatch('XN9999999999017')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
-    expect(recognitionAskedCarriers('XN9999999999017')[0]).toBe('chronopost');
-    expect(detectCarrierMatch('XR9999999999980')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
-    expect(recognitionAskedCarriers('XR9999999999980')[0]).toBe('chronopost');
-    // The XR check character can be a letter.
-    expect(detectCarrierMatch('XR999999999997A')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
-    expect(recognitionAskedCarriers('XR999999999997A')[0]).toBe('chronopost');
-    // XW too: Chronopost's tracker answered such a parcel with its own scans.
-    expect(detectCarrierMatch('XW9999999999960')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
-    expect(recognitionAskedCarriers('XW9999999999960')[0]).toBe('chronopost');
+    // Twelve digits and their check character, a digit or a letter, name Chronopost: its tracker answered such parcels with its own scans.
+    for (const checked of ['XN9999999999017', 'XR9999999999988', 'XR999999999997A', 'XW9999999999960', 'XS999999999996Q', 'XU999999999999P', 'XM999999999997B',
+      'PC999999999998W', 'ZM999999999999H']) {
+      expect(detectCarrierMatch(checked), checked).toMatchObject({ carrier: 'chronopost', confidence: 'high', candidates: ['chronopost'] });
+    }
+    // One character off only suggests it, except behind ZM.
+    for (const mistyped of ['XN9999999999018', 'XR9999999999980', 'XS999999999996B', 'PC999999999998X']) {
+      expect(detectCarrierMatch(mistyped), mistyped).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
+      expect(recognitionAskedCarriers(mistyped)[0], mistyped).toBe('chronopost');
+    }
+    expect(detectCarrierMatch('ZM999999999999A').candidates ?? []).not.toContain('chronopost');
     // XS and XW with twelve digits and no check character too: Chronopost's tracker answered such parcels with its own scans.
-    for (const shopNumber of ['XW999999999996', 'XS999999999996', 'XS999999999996B']) {
+    for (const shopNumber of ['XW999999999996', 'XS999999999996']) {
       expect(detectCarrierMatch(shopNumber), shopNumber).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
       expect(recognitionAskedCarriers(shopNumber)[0], shopNumber).toBe('chronopost');
     }
     for (const other of ['XW99999999999960', 'XW99999999999', 'XS99999999999960', 'XV9999999999960']) expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('chronopost');
-    // XU too, with a letter for its check character.
-    expect(detectCarrierMatch('XU999999999999P')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
-    expect(recognitionAskedCarriers('XU999999999999P')[0]).toBe('chronopost');
     for (const other of ['XU99999999999P', 'XU999999999999PP']) expect(detectCarrierMatch(other).candidates ?? []).not.toContain('chronopost');
-    // XM too: Chronopost's tracker answered such a parcel, dropped at a relay point, with its own scans.
-    expect(detectCarrierMatch('XM999999999997B')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
-    expect(recognitionAskedCarriers('XM999999999997B')[0]).toBe('chronopost');
-    // PC too: Chronopost's tracker answered such a parcel, still at the sender, as its own skybill.
-    expect(detectCarrierMatch('PC999999999998W')).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['chronopost'], preferred: [] });
-    expect(recognitionAskedCarriers('PC999999999998W')[0]).toBe('chronopost');
     for (const other of ['PC99999999999W', 'PC999999999998WW', 'PD999999999998W']) expect(detectCarrierMatch(other).candidates ?? []).not.toContain('chronopost');
     for (const other of ['XN24681357902', 'XN99999999999999', 'XM246813579024', 'XR99999999999A', 'XR99999999999AB', 'XR9999999999A7A', 'XN99999999999A']) {
       expect(detectCarrierMatch(other).candidates ?? []).not.toContain('chronopost');

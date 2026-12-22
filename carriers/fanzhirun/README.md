@@ -22,8 +22,8 @@ lookup.
   layout the platform's other tenants give. The status map holds the rows seen, the label and the first
   facility on a line within the United States; the shared wording rules stage the other scans they read,
   and the rest keep no stage. Scan codes are not read.
-- The adapter reads only the entry whose waybill (`server_hawbcode`) is the whole number asked. No
-  number shape is known, so it asks any number of six to forty letters and digits with a digit.
+- The adapter reads only the entry whose waybill (`server_hawbcode`) is the whole number asked. The tracker
+  may know other numbers than its waybills, so it asks any number of six to forty letters and digits with a digit.
 - Every scan keeps its wall clock. Some tenants of the platform state China's offset on scans abroad
   too, so this tenant's offsets are not trusted.
 - `channel_hawbcode` is given as the delivering network's number, without naming the network.
@@ -36,9 +36,10 @@ lookup.
 
 ## Numbers
 
-No public page shows one of its numbers, so there is no rule and the corpus holds no sample.
-Detection never offers the carrier: parcels reach it by an explicit carrier or a universal
-provider's carrier name.
+`FZR`, two letters, ten digits and `YQ` select Fanzhirun International: its tracker answers that layout, which
+other forwarders on this kind of platform use behind letters of their own. No public page shows one of its
+numbers, so the corpus holds a synthetic one. Parcels under another number reach the carrier by an explicit
+carrier or its name.
 
 ## Links
 

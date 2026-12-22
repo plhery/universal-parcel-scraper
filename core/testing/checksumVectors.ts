@@ -777,6 +777,19 @@ const RECIPES: Record<ChecksumId, (recipe: Recipe) => void> = {
     r.add(`PY${first.slice(2)}`, `XP${first.slice(2)}`, `P${first.slice(2)}`, `PXX${first.slice(2)}`, first.slice(2), `${first}PL`);
     r.add(r.complete('PX000000000'), r.complete('PX999999999'));
   },
+
+  chronopost(r) {
+    // Two letters, twelve digits, and DPD's MOD 37,36 character over all fourteen: a letter or a digit.
+    const check = (letters: string) => r.complete(`${letters}${r.string(12)}`, '', ALNUM);
+    const valid = ['XR', 'XN', 'XM', 'XS', 'XW', 'XU', 'PC', 'ZM'].map(check);
+    standard(r, valid);
+    for (const last of ['0', 'A', 'Z']) r.add(r.find(() => check('XR'), (value) => value.endsWith(last)));
+    r.add(check('AA'), check('ZZ'), r.complete(`XR${'0'.repeat(12)}`, '', ALNUM), r.complete(`XR${'9'.repeat(12)}`, '', ALNUM));
+    // Two swapped letters weigh differently, and a DPD number's own fifteen characters have no letters.
+    const first = valid[0]!;
+    r.add(`${first[1]}${first[0]}${first.slice(2)}`, `X${first.slice(2)}`, `XRR${first.slice(2)}`, first.slice(2));
+    r.add(completeBy(CHECKSUMS.dpd, r.string(14), '', ALNUM));
+  },
 };
 
 /** One list per checksum id, ids sorted, each in the order its recipe adds them. */

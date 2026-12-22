@@ -45,6 +45,17 @@ describe('shapes valid only beside the carrier name', () => {
     }
   });
 
+  it("reads Intelcom's five letters and fifteen digits where Intelcom is named", () => {
+    const code = 'ABCDE999999999999999';
+    for (const text of [`Intelcom tracking number: ${code}`, `# de suivi Intelcom : ${code}`]) {
+      expect(parseTrackingInput(text), text).toMatchObject({ trackingNumber: code, carrier: 'intelcom', confidence: 'high', source: 'text' });
+    }
+    expect(parseTrackingInput(`https://intelcom.ca/fr/suivre-mon-colis/?tracking-id=${code}`)).toMatchObject({ trackingNumber: code, carrier: 'intelcom', source: 'link' });
+    expect(parseTrackingInput(code)).toMatchObject({ carrier: 'unknown', confidence: 'none' });
+    // The one family its tracker is known to answer is suggested on its own.
+    expect(detectCarrierMatch('BAINA999999999999999')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['intelcom'] });
+  });
+
   it('leaves the same code unnamed where no carrier, or another carrier, is named', () => {
     for (const text of [AIRMEE, `Tracking number: ${AIRMEE}`, `Your order ${AIRMEE} is on the way.`]) {
       const read = parseTrackingInput(text);

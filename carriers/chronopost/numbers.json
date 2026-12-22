@@ -579,26 +579,20 @@
       "derivedFrom": "donated_real",
       "shapeConfirmed": "2026-11-30",
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "chronopost"
-        ]
+        "carrier": "chronopost",
+        "confidence": "high"
       },
       "note": "Made-up number in the shape of a parcel Chronopost's tracker answered with its own scan, echoing the number: XN, twelve digits and the ISO 7064 Mod 37,36 check character over the whole number. Its serial sits far beyond the range in use."
     },
     {
-      "number": "XR9999999999980",
+      "number": "XR9999999999988",
       "role": "shipment",
       "evidence": "synthetic",
       "derivedFrom": "donated_real",
       "shapeConfirmed": "2026-11-19",
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "chronopost"
-        ]
+        "carrier": "chronopost",
+        "confidence": "high"
       },
       "note": "Made-up number in the shape of a parcel Chronopost's tracker answered with its own scans, echoing the number, which a universal provider also names Chronopost France. Its serial sits far beyond the range in use."
     },
@@ -609,11 +603,8 @@
       "derivedFrom": "donated_real",
       "shapeConfirmed": "2026-11-28",
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "chronopost"
-        ]
+        "carrier": "chronopost",
+        "confidence": "high"
       },
       "note": "Made-up number in the shape of a parcel a universal provider names Chronopost France, whose ISO 7064 Mod 37,36 check character over the whole number is a letter."
     },
@@ -696,11 +687,8 @@
       "derivedFrom": "donated_real",
       "shapeConfirmed": "2026-12-01",
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "chronopost"
-        ]
+        "carrier": "chronopost",
+        "confidence": "high"
       },
       "note": "Made-up number in the shape of a parcel Chronopost's tracker answered with its own scans: XW, twelve digits and an ISO 7064 Mod 37,36 check character, here a digit. Its serial sits far beyond the range in use."
     },
@@ -741,11 +729,8 @@
       "derivedFrom": "donated_real",
       "shapeConfirmed": "2026-12-01",
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "chronopost"
-        ]
+        "carrier": "chronopost",
+        "confidence": "high"
       },
       "note": "Made-up number in the shape of a parcel a universal provider relayed from Chronopost with its scans: XU, twelve digits and an ISO 7064 Mod 37,36 check character, here a letter. Its serial sits far beyond the range in use."
     },
@@ -756,13 +741,46 @@
       "derivedFrom": "donated_real",
       "shapeConfirmed": "2026-12-10",
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "chronopost"
-        ]
+        "carrier": "chronopost",
+        "confidence": "high"
       },
       "note": "Made-up number in the shape of a parcel Chronopost's tracker answered as its own skybill while it was still at the sender: PC, twelve digits and an ISO 7064 Mod 37,36 check character, here a letter. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "XM999999999997B",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-22",
+      "expect": {
+        "carrier": "chronopost",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a parcel Chronopost's tracker answered with its own scans, dropped at a relay point: XM, twelve digits and an ISO 7064 Mod 37,36 check character, here a letter. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "XS999999999996Q",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-22",
+      "expect": {
+        "carrier": "chronopost",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a parcel Chronopost's tracker answered with its own scans: XS, twelve digits and an ISO 7064 Mod 37,36 check character, here a letter. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "ZM999999999999H",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-22",
+      "expect": {
+        "carrier": "chronopost",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape of a parcel Chronopost's tracker answered with its own scans: ZM, twelve digits and an ISO 7064 Mod 37,36 check character, here a letter. Its serial sits far beyond the range in use."
     },
     {
       "number": "XW325872700JF",

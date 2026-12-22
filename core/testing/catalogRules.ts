@@ -11,6 +11,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { isValidColissimoParcelNumber } from '../detection/colissimo.js';
+import { isValidChronopostParcelNumber } from '../detection/dpd.js';
 import { isValidEvriParcelNumber } from '../detection/evri.js';
 import { isValidFedEx1DBarcode, isValidFedExGround96Barcode, isValidFedExGroundEconomyNumber } from '../detection/fedex.js';
 import { isValidDhlEcommercePolandNumber, isValidDhlIdentcode } from '../detection/identcode.js';
@@ -64,7 +65,7 @@ export interface DetectionRule {
     | 'ups' | 'colissimo' | 'ukrposhta' | 'evri' | 'mod7' | 'gs1' | 'ontrac' | 'luhn' | 'fedex' | 'sf-express'
     | 'fedex-ground-96' | 'fedex-1d' | 'identcode' | 'fedex-ground-economy' | 'pos-laju' | 'saia' | 'magyar-posta' | 'poste-italiane'
     | 'dhl-ecommerce-pl' | 'mondial-relay-head' | 'gs1-digits' | 'luhn-digits' | 's10-serial' | 'gofo-europe'
-    | 'j-and-t-de' | 'cainiao-hd' | 'australia-post' | 'poczta-polska-px';
+    | 'j-and-t-de' | 'cainiao-hd' | 'australia-post' | 'poczta-polska-px' | 'chronopost';
   readonly preferred?: true;
   /** A short code valid only beside the carrier's name: no rule detection reads (`namedOnlyRules`). */
   readonly namedOnly?: true;
@@ -125,6 +126,7 @@ function ruleMatches(rule: DetectionRule, value: string, raw: string): boolean {
   if (rule.checksum === 'cainiao-hd') return isValidCainiaoHdNumber(value);
   if (rule.checksum === 'australia-post') return isValidAustraliaPostArticleId(value);
   if (rule.checksum === 'poczta-polska-px') return isValidPocztaPolskaPxNumber(value);
+  if (rule.checksum === 'chronopost') return isValidChronopostParcelNumber(value);
   return true;
 }
 
