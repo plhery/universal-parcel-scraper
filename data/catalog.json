@@ -6337,6 +6337,10 @@
       {
         "pattern": "^J[A-Z]\\d{10}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^JTTH\\d{12}$",
+        "confidence": "high"
       }
     ]
   },

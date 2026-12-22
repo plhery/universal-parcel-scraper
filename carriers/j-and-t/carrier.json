@@ -111,6 +111,11 @@
       "id": "j-and-t-6",
       "pattern": "^J[A-Z]\\d{10}$",
       "confidence": "low"
+    },
+    {
+      "id": "j-and-t-7",
+      "pattern": "^JTTH\\d{12}$",
+      "confidence": "high"
     }
   ]
 }

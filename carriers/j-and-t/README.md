@@ -63,11 +63,15 @@ approval.
 - The Indonesian website's tracker, `query/findTrack` on `jet.co.id/index/router/index.html`,
   asks for the recipient's phone digits, so only the app's router is read.
 - The Philippine router answers code `500` and the Malaysian one `490`; Thailand and
-  Vietnam need an account, and the websites ask for CAPTCHA or phone digits.
+  Vietnam need an account, and the websites ask for CAPTCHA or phone digits. Thailand's website
+  wants the last four digits of the sender's or recipient's phone before it says whether it holds a
+  waybill, so the adapter answers a `JTTH` waybill as inconclusive without a request.
 - The website's portal link stays on the Philippine tracking page.
 
 J&T Indonesia's help centre says its waybills usually start with two letters, such as `JO`
 or `JP`; the prefixes with enough public reports select J&T, and the others only suggest it.
+`JTTH` with twelve digits is J&T Thailand's, a prefix
+[ETrackings lists](https://etrackings.com/en/tracks/jt-express), and names J&T too.
 
 ## Testing
 

@@ -253,7 +253,7 @@ describe('J&T Indonesia transport', () => {
 
   it('answers recognition for a shape other networks share without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['199999999977', 'JT0000000000001', 'JA0000000001', 'bad']) {
+    for (const number of ['199999999977', 'JT0000000000001', 'JA0000000001', 'JTTH000000000001', 'bad']) {
       await expect(instance(fetcher).recognize!(number)).resolves.toEqual({ known: false });
     }
     expect(fetcher).not.toHaveBeenCalled();
@@ -264,6 +264,8 @@ describe('J&T Indonesia transport', () => {
     for (const number of ['bad', 'JX000000001', 'JX00000000012', '12345678901', 'JT000000000001']) {
       await expect(instance(fetcher).track({ number })).rejects.toMatchObject({ kind: 'invalid_input' });
     }
+    // A waybill of J&T Thailand's is a real one: its site shows it only with phone digits.
+    await expect(instance(fetcher).track({ number: 'JTTH000000000001' })).rejects.toMatchObject({ kind: 'indeterminate' });
     await expect(instance(fetcher).track({ number: NUMBER }, { signal: AbortSignal.abort() })).rejects.toThrow();
     expect(fetcher).not.toHaveBeenCalled();
   });

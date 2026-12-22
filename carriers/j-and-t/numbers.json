@@ -462,6 +462,38 @@
         ]
       },
       "note": "Customer reports a shipment in the JNT Express category; the reply supplies tracking activity. J&T Indonesia's tracking returns its history."
+    },
+    {
+      "number": "JTTH210187157703",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.thaiware.com/tool/check-parcel/jtexpress/",
+        "access": "full_page",
+        "date": "2026-12-09",
+        "dateKind": "publication"
+      },
+      "expect": {
+        "carrier": "j-and-t",
+        "confidence": "high"
+      },
+      "note": "A comment on Thaiware's J&T Express Thailand page says the parcel is not being delivered."
+    },
+    {
+      "number": "JTTH210378960315",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.thaiware.com/tool/check-parcel/jtexpress/",
+        "access": "full_page",
+        "date": "2026-12-08",
+        "dateKind": "publication"
+      },
+      "expect": {
+        "carrier": "j-and-t",
+        "confidence": "high"
+      },
+      "note": "A comment on Thaiware's J&T Express Thailand page asks when the parcel will arrive."
     }
   ]
 }

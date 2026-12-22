@@ -38,6 +38,8 @@ export const JNT_SIGNING_SECRET = 'j&t2023app!@#';
 const INDONESIAN_WAYBILL = /^J[DOPXY]\d{10}$/;
 /** Shapes the router is asked about: Indonesia's own, and the J&T shapes other networks share with it. */
 const ACCEPTED = /^(?:J[A-Z]\d{10}|JT\d{13}|\d{12})$/;
+/** J&T Thailand's waybills. Its website shows one only with the last four digits of the sender's or recipient's phone. */
+export const THAI_WAYBILL = /^JTTH\d{12}$/;
 
 /** A departure names the next stop's town in its scan fields, not the place the parcel leaves. */
 const DEPARTURE = '50';
@@ -59,7 +61,7 @@ const LINK = /(?:https?:\/\/|www\.)\S+/giu;
 
 export function normalizeJntNumber(raw: string): string {
   const number = normalizeTrackingNumber(raw);
-  if (!ACCEPTED.test(number)) throw new InvalidInputError(PROVIDER, 'J&T Indonesia needs a J&T waybill number');
+  if (!ACCEPTED.test(number) && !THAI_WAYBILL.test(number)) throw new InvalidInputError(PROVIDER, 'J&T Indonesia needs a J&T waybill number');
   return number;
 }
 
