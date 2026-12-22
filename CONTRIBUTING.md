@@ -26,9 +26,8 @@ npm run build
 npm run test:package     # packs the tarball, installs it and imports every entry point
 ```
 
-`npm test` runs at most four test files at once (`maxWorkers` in `vitest.config.ts`), whatever
-the machine, so several checkouts can test side by side. `--maxWorkers` changes it for one run.
-`npm run test:scripts` keeps to four files too (`--test-concurrency`).
+`npm test` and `npm run test:scripts` run at most four test files at once, so several checkouts
+can test side by side. `--maxWorkers` changes it for one `npm test`.
 
 ## Fix a carrier
 
@@ -45,21 +44,22 @@ npm run test:carriers:live -- carriers/<id>
 They read private inputs from environment variables or ignored files. Do not turn a blocked
 or inconclusive response into a passing test.
 
-A scheduled canary run looks up wrong numbers through every public adapter and provider. Its
-issue is open while a check fails two days running on a page that answers, or a carrier has
-not answered for two weeks, and its body lists every failing check with the day it started.
-On Mondays the run also opens the search pages at phone size and requests every help page.
-A help link counts as broken when a plain request and a browser both find it dead or sent to
-another site; a bot wall leaves it unverified, and the issue asks about it once two Mondays in
-a row have failed.
-That issue is a good place to find work. The run fails while one of its own checks needs that look,
-or one of its jobs broke. A check that fails on the carrier's side for a known reason, such as a
-CAPTCHA before every lookup, goes in [canary-quarantine.json](scripts/canary-quarantine.json) with
-that reason: it still runs and is listed, asks for nothing, and the issue says when it passes again.
-A page that gets no answer from GitHub's runners but answers from Europe or from the carrier's
-country goes in [canary-region.json](scripts/canary-region.json) instead. Its no-answer days are
-listed apart and never make it a carrier down for two weeks, while a change on a page that answers
-still asks for a look.
+A daily canary run looks up wrong numbers through every public adapter and provider, and on
+Mondays also opens the search pages at phone size and requests every help page. Its issue, a good
+place to find work, is open while a check fails two days running on a page that answers, or a
+carrier has not answered for two weeks, and lists every failing check with the day it started. A
+help link counts as broken when a plain request and a browser both find it dead or sent to another
+site; one behind a bot wall is asked about after two failed Mondays in a row.
+
+The run fails while one of its own checks needs a look or one of its jobs broke. Two lists keep
+known failures from doing that:
+
+- [canary-quarantine.json](scripts/canary-quarantine.json): the check fails on the carrier's side
+  for a known reason, such as a CAPTCHA before every lookup. Give the reason. It still runs, and
+  the issue says when it passes again.
+- [canary-region.json](scripts/canary-region.json): the page gives GitHub's runners no answer but
+  answers from Europe or from the carrier's country. It never counts as down for two weeks, while
+  a change on a page that answers still asks for a look.
 
 ## Add a carrier
 
@@ -174,11 +174,9 @@ npm has two channels, and `.github/workflows/release.yml` publishes both as the 
 trusted publisher.
 
 - A push to `main` that changes the files a consumer installs is published as `X.Y.Z-main.N`
-  under the `next` tag, where `N` is the commit count. A push that only touches Markdown, or
-  leaves those files unchanged, publishes nothing. Pushes publish one at a time, and a push still
-  waiting gives way to a newer one, which contains it. A run that ends green has published its
-  own commit only: when main moved on while it waited for its checks, or when it published
-  nothing, its summary says so, and the newer commits publish from their own run.
+  under the `next` tag, where `N` is the commit count; any other push publishes nothing. Pushes
+  publish one at a time, and a push still waiting gives way to a newer one, which contains it. A
+  green run has published its own commit only, or says in its summary why it published nothing.
 - Dispatching the workflow with the version in `package.json` builds the package and the
   container images, tags the commit and creates a GitHub release. Publishing that version to
   npm under `latest` is opt-in.
