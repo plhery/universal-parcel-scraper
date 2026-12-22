@@ -24,6 +24,8 @@ export interface EstafetaLookup {
   held?: true;
   // The day Estafeta schedules the delivery for, as an ISO date.
   scheduled?: string;
+  // The office a parcel waits at: its name, then its address.
+  office?: string;
 }
 
 const LABEL_ONLY = 'la guia ha sido generada sin embargo el envio aun no es depositado en estafeta';
@@ -42,6 +44,17 @@ function page(html: string) {
   if (/just a moment|verify.*human|captcha/i.test($('title').text()) || $('.g-recaptcha,.h-captcha,#challenge-form').length) throw new ChallengeError('Estafeta');
   $('script,style,noscript').remove();
   return $;
+}
+
+/** The office behind the "Ver Dirección" link of the step "Disponible en Oficina": its name, then its address. */
+function pickupOffice($: ReturnType<typeof load>): string {
+  const step = $('.stateDescription').filter((_, node) => $(node).find('a[data-target]').length > 0 && /^Disponible en Oficina\b/i.test(clean($(node).text(), 80)));
+  const details = $('.officeInfoValues');
+  if (step.length !== 1 || details.length !== 1) return '';
+  const name = clean(details.prev('div').children('p').last().text(), 120);
+  const row = details.find('.officeInfoLabel').filter((_, node) => clean($(node).text(), 40) === 'Dirección:');
+  const address = row.length === 1 ? clean(row.next('.officeInfoValue').text(), 300).replace(/ ,/g, ',').replace(/\.$/, '') : '';
+  return [name, address].every((text) => /\p{L}/u.test(text)) ? `${name}\n${address}` : '';
 }
 
 export function parseEstafetaLookup(html: string, rawNumber: string): EstafetaLookup {
@@ -89,9 +102,10 @@ export function parseEstafetaLookup(html: string, rawNumber: string): EstafetaLo
   const place = /^(\d{5}), (\S.*)$/.exec(parts[2] ?? '');
   const dates = cards.find('.shipmentInfoDiv .scheduledDate');
   const scheduled = dates.length === 1 ? clock(clean(dates.text(), 40), '00:00').local_time?.slice(0, 10) : undefined;
+  const office = pickupOffice($);
   return { number, guide, state: clean(step.text(), 200), latestClock: parts[0]!, latestDate: parts[1]!, ...(service ? { service } : {}),
     ...(/\p{L}/u.test(receiver) ? { receiver } : {}), ...(place ? { place: { postcode: place[1]!, town: place[2]! } } : {}),
-    ...(state.is('.fontColorError') ? { held: true as const } : {}), ...(scheduled ? { scheduled } : {}) };
+    ...(state.is('.fontColorError') ? { held: true as const } : {}), ...(scheduled ? { scheduled } : {}), ...(office ? { office } : {}) };
 }
 
 // A label-only guide has no scans yet, so the notice stands alone as its status.
@@ -205,5 +219,6 @@ export function parseEstafetaHistory(html: string, lookup: EstafetaLookup): Carr
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
     last_status_text: latest.description, last_update: null, last_update_local: latest.local_time ?? null, expected_delivery: scheduled,
     ...(lookup.service ? { service_name: lookup.service } : {}), ...(lookup.receiver && current?.stage === 'delivered' ? { signed_by: lookup.receiver } : {}),
+    ...(lookup.office && (current?.stage === 'ready_for_pickup' || current?.stage === 'delivered') ? { pickup_point: lookup.office } : {}),
     ...(lookup.number !== lookup.guide ? { canonical_tracking_number: lookup.guide } : {}), events: events.slice(0, 100) };
 }

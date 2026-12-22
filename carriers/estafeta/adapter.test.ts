@@ -67,7 +67,8 @@ describe('Estafeta bound history', () => {
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|scheduledDate|signature|proof|generateReport/);
     const full = parseEstafetaHistory(historyHtml(), parseEstafetaLookup(lookupHtml(), GUIDE)); expect(full).not.toHaveProperty('canonical_tracking_number');
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
-    const evidence: Record<string, boolean> = { history: !!result.events?.length, location: !!result.events?.some(event => event.location), service_name: result.service_name === 'Terrestre' };
+    const evidence: Record<string, boolean> = { history: !!result.events?.length, location: !!result.events?.some(event => event.location), service_name: result.service_name === 'Terrestre',
+      pickup_point: !!parseEstafetaHistory(historyHtml(), { ...lookup(), office: 'Estafeta Ejemplo\nCalle Ejemplo 1' }).pickup_point };
     for (const capability of metadata.capabilities) expect(evidence[capability], capability).toBe(true);
   });
   it('rejects wrong or duplicate structured identities and history targets', () => {
@@ -226,6 +227,15 @@ describe('Estafeta bound history', () => {
       { description: 'En proceso de entrega a oficina', stage: 'in_transit', local_time: '2026-01-04T12:00:00', location: 'Example City' },
     ]);
     expect(result).not.toHaveProperty('signed_by');
+    expect(result).not.toHaveProperty('pickup_point');
+    // The link opens the office's name and address, which the page keeps in a block of its own.
+    $('body').append('<div><p>Oficina Estafeta</p><p>Estafeta Ejemplo</p></div><div class="container officeInfoValues">'
+      + '<div class="row"><div class="officeInfoLabel"><span> Dirección: </span></div><div class="officeInfoValue"><span> Calle Ejemplo 1 , Colonia Ejemplo 00000, Example City. </span></div></div>'
+      + '<div class="row"><div class="officeInfoLabel"><span> Horario: </span></div><div class="officeInfoValue"><span> Lunes a Viernes 09:00 a 18:00 </span></div></div></div>');
+    const named = parseEstafetaLookup($.html(), NUMBER);
+    expect(parseEstafetaHistory(history.html(), named).pickup_point).toBe('Estafeta Ejemplo\nCalle Ejemplo 1, Colonia Ejemplo 00000, Example City');
+    $('.stateDescription a').remove();
+    expect(parseEstafetaLookup($.html(), NUMBER)).not.toHaveProperty('office');
     // A summary before the newest scan, naming a step the history lists, a delivery no scan shows or an unknown step stays inconclusive.
     for (const summary of [{ ...office, latestClock: '11:59' }, { ...office, latestDate: '03/01/2026' }, { ...office, state: 'En Tránsito' },
       { ...office, state: 'Entregado' }, { ...office, state: 'Desconocido' }]) {

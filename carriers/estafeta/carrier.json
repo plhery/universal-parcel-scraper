@@ -27,7 +27,8 @@
   "capabilities": [
     "history",
     "location",
-    "service_name"
+    "service_name",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://cs.estafeta.com/es/Tracking/searchByGet?wayBill={trackingNumber}&isShipmentDetail=True",
@@ -39,7 +40,8 @@
       "history",
       "location",
       "eta",
-      "service_name"
+      "service_name",
+      "pickup_point"
     ],
     "scraped": [
       "status",
@@ -47,7 +49,8 @@
       "location",
       "service_name",
       "recipient_names",
-      "postcodes"
+      "postcodes",
+      "pickup_point"
     ],
     "discarded": [
       "signatures",

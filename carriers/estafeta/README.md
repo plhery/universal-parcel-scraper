@@ -43,10 +43,12 @@ follows its clock on that day, or, when the history leaves out the step's whole
 day, when every scan after it is such a notice. The summary can also name a step the history does
 not list yet, after its newest scan, such as the parcel waiting at the office
 minutes after the scan that sent it there. A known step short of delivery then
-stands as the newest scan, on the summary's clock, without the link to the
-office's address. A summary in transit that dates a later scan of the newest
+stands as the newest scan, on the summary's clock. A summary in transit that dates a later scan of the newest
 scan's own step, in transit too, leaves the history as listed: the history has
 not caught up with that scan yet.
+
+A parcel held at an office has the office's name and address behind the link of its step
+"Disponible en Oficina", also once it was collected: the `pickup_point`.
 
 The summary names who took a delivered parcel (`Recibió`, `signed_by`) and the
 postcode of the scan it dates, which that scan's town gains. Signatures, proof
