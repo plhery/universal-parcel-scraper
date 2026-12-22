@@ -19,6 +19,8 @@ adapter reads FAR's own results page for its waybills.
   and the page's order, and consumers can date them by place. Newer parcels show "【H】" as the
   place of their China leg: a place of one letter names nothing and is left out. ParcelsApp names the carrier "FAR"
   and drops the offsets, so its copies keep their wall clock too.
+- For some days the page can list one scan twice, with one clock under two offsets. The copy at the
+  offset the parcel's other scans mostly state is kept, as the page does later.
 - Older scans pair Chinese wording with its English translation, of which the English is kept.
   Newer scans are English or Chinese, with the last-mile carrier's own wording near the end. They
   are staged by the wording recorded in [statuses.json](statuses.json), then the shared rules.

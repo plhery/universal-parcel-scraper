@@ -54,6 +54,28 @@ function place(text: string): string {
 }
 
 /**
+ * The page can list one scan twice for some days, with one clock under two offsets an hour apart, before it
+ * keeps one of them. The copy whose offset more of the parcel's other scans state stays, else the first listed.
+ */
+function withoutZoneTwins(events: readonly CarrierEvent[]): CarrierEvent[] {
+  const offset = (event: CarrierEvent) => event.time!.slice(19);
+  const groups = new Map<string, CarrierEvent[]>();
+  for (const event of events) {
+    const key = event.time ? JSON.stringify([event.time.slice(0, 19), event.location, event.description]) : '';
+    if (key) groups.set(key, [...groups.get(key) ?? [], event]);
+  }
+  const twins = [...groups.values()].filter((group) => group.length > 1);
+  if (!twins.length) return [...events];
+  const others = events.filter((event) => event.time && !twins.some((group) => group.includes(event)));
+  const votes = (event: CarrierEvent) => others.filter((other) => offset(other) === offset(event)).length;
+  const dropped = new Set(twins.flatMap((group) => {
+    const kept = group.reduce((best, event) => votes(event) > votes(best) ? event : best);
+    return group.filter((event) => event !== kept);
+  }));
+  return events.filter((event) => !dropped.has(event));
+}
+
+/**
  * The tracking page's result for one number: the waybill and last-mile
  * numbers, a status, and the scans with their clock, place, offset and
  * wording. A number the tracker has nothing for gets an empty list. Only the
@@ -78,7 +100,7 @@ export function parseFar(html: string, raw: string): CarrierResult {
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'FAR International returned an oversized history');
 
   const seen = new Set<string>();
-  const events: CarrierEvent[] = [];
+  const listed: CarrierEvent[] = [];
   const signers = new Map<CarrierEvent, string>();
   for (const row of rows) {
     const cells = $(row).children('span').toArray().map((cell) => $(cell).text());
@@ -100,11 +122,12 @@ export function parseFar(html: string, raw: string): CarrierResult {
     seen.add(key);
     const event: CarrierEvent = { ...time, ...(location ? { location } : {}), description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
-    events.push(event);
+    listed.push(event);
     const name = clean(signer?.[1], 160);
     if (name) signers.set(event, name);
   }
-  if (!events.length) throw new NoHistoryError(PROVIDER);
+  if (!listed.length) throw new NoHistoryError(PROVIDER);
+  const events = withoutZoneTwins(listed);
 
   // The page lists the newest first. Scans that all state their offset are ordered by instant;
   // a wall clock without one keeps the page's order.

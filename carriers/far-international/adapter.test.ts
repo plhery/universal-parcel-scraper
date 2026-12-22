@@ -107,6 +107,18 @@ describe('FAR International HTTP adapter', () => {
     expect(mixed).not.toHaveProperty('last_update_local');
   });
 
+  it('counts a scan the page lists under two offsets once, at the offset of the scans around it', () => {
+    const scan = (zone: string, wording = 'In Transit to Destination', clock = '2026-03-08 20:31:00') => row(clock, '', zone, wording);
+    const near = [scan('GMT-03:00', 'Transferred to Next Facility', '2026-03-08 12:12:10'), scan('GMT-03:00', 'Customs Released', '2026-03-07 15:27:00')];
+    const listed = (...twins: string[]) => parseFar(rows(...twins, ...near), PARCEL).events!.map((event) => event.time);
+    const once = ['2026-03-08T20:31:00-03:00', '2026-03-08T12:12:10-03:00', '2026-03-07T15:27:00-03:00'];
+    expect(listed(scan('GMT-04:00'), scan('GMT-03:00'))).toEqual(once);
+    expect(listed(scan('GMT-03:00'), scan('GMT-04:00'))).toEqual(once);
+    // Another wording at the same clock is another scan, and without scans around it the first listed stays.
+    expect(listed(scan('GMT-04:00', 'In transit'), scan('GMT-03:00'))).toHaveLength(4);
+    expect(parseFar(rows(scan('GMT-04:00'), scan('GMT-03:00')), PARCEL).events!.map((event) => event.time)).toEqual(['2026-03-08T20:31:00-04:00']);
+  });
+
   it('maps the recorded wording, and stages new wording through the shared rules', () => {
     expect(farStage('Last Mile Label Create')).toEqual({ stage: 'registered', source: 'carrier_map' });
     expect(farStage('包裹开始派送')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
