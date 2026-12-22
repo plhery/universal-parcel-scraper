@@ -100,6 +100,21 @@ describe('same-instant identity policies', () => {
     expect(kyiv).toBe(DateTime.fromISO('2026-12-01T13:43:17+01:00', { setZone: true }).toFormat("yyyy-MM-dd'T'HH:mm:ss"));
   });
 
+  it('lets a Nova Global scan take over its row in the other language, by code and country', () => {
+    const policy = sameInstantIdentityPolicy('nova-global', { supportsScanMatching: true });
+    expect(policy).toMatchObject({ sourceCarrierId: 'nova-global', storedSources: ['nova-global'], requireProviderCode: true,
+      matchEachScan: true, relabelledFrom: 'Europe/Kyiv', matchWallClock: true });
+    const scan = (description: string, location: string) => ({ stage: 'in_transit', description, providerCode: '25', location });
+    const english = scan('Shipment left the transit country under customs control', 'United States of America');
+    expect(policy?.matches?.(english, scan('США.Вантаж вибув з транзитної країни під митним контролем', 'US'))).toBe(true);
+    expect(policy?.matches?.(scan('Order is processed for delivery', ''), scan('Оформлено замовлення на доставку', ''))).toBe(true);
+    expect(policy?.matches?.(english, scan('Вантаж вибув з транзитної країни під митним контролем', 'PL'))).toBe(false);
+    expect(policy?.matches?.(english, scan('Вантаж вибув з транзитної країни під митним контролем', ''))).toBe(false);
+    expect(policy?.matches?.(scan('Left', 'Sample One'), scan('Left', 'Sample Two'))).toBe(false);
+    // Older app versions match by the instant and code alone, so they get no policy.
+    expect(sameInstantIdentityPolicy('nova-global')).toBeUndefined();
+  });
+
   it('requires Amazon Shipping scans to retain their event code', () => {
     // A scan stored on a local clock shows the same wall clock under +00:00.
     expect(sameInstantIdentityPolicy('amazon-shipping')).toEqual({

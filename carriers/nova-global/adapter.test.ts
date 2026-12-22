@@ -41,7 +41,7 @@ describe('Nova Global HTTP adapter', () => {
     expect(String(url)).toBe(NOVA_GLOBAL_API);
     expect(init).toMatchObject({ method: 'POST', redirect: 'manual', signal: expect.any(AbortSignal),
       headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'SyntheticHost/1.0' } });
-    expect(Object.fromEntries(new URLSearchParams(String(init!.body)))).toEqual({ num: IN_TRANSIT, lang: 'en' });
+    expect(Object.fromEntries(new URLSearchParams(String(init!.body)))).toEqual({ num: IN_TRANSIT, lang: 'English' });
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'nova-global', step: 'direct', outcome: 'ok' }));
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
@@ -137,6 +137,19 @@ describe('Nova Global HTTP adapter', () => {
       ['Прибуло у відділення', 'UA'],
       ['Польща.Вибуло з аеропорту', 'UA'],
     ]);
+  });
+
+  it('takes the country’s short and official Ukrainian names off too, whichever apostrophe they hold', () => {
+    for (const [place, name] of [['US', 'США'], ['HK', 'Гонконг'], ['CN', 'Китайська Народна Республіка'], ['CN', 'Китай'],
+      ['VN', 'В\'єтнам'], ['VN', 'В’єтнам'], ['VN', 'Вʼєтнам']] as const) {
+      const result = parseNovaGlobal(changed('delivered', (body) => {
+        body.historyStatus[0]!.status = `${name}.Вибуло з аеропорту`;
+        body.historyStatus[0]!.location = place;
+      }), DELIVERED);
+      expect(result.events![0], name).toMatchObject({ description: 'Вибуло з аеропорту', location: place });
+    }
+    const other = parseNovaGlobal(changed('delivered', (body) => { body.historyStatus[0]!.status = 'США.Вибуло з аеропорту'; }), DELIVERED);
+    expect(other.events![0]).toMatchObject({ description: 'США.Вибуло з аеропорту', location: 'UA' });
   });
 
   it('names a delivery partner only with the one number of its own shape', () => {

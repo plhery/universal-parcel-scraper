@@ -9,6 +9,8 @@ import { NOVA_GLOBAL_MAX_BYTES, normalizeNovaGlobalNumber, parseNovaGlobal, PROV
 
 /** The lookup the tracking page on nova.global makes for the number typed in. */
 export const NOVA_GLOBAL_API = 'https://personal.nova.global/tracking.php';
+// The page names its language in that language. A code (`en`) or no language gets the scans in Ukrainian.
+const LANGUAGE = 'English';
 const REDIRECTS = [301, 302, 303, 307, 308];
 // Bot checks Cloudflare, in front of the tracker, could put in place of the reply.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|challenge-platform|<title>\s*Just a moment|<title>\s*Attention Required/i;
@@ -30,7 +32,7 @@ export class NovaGlobalTracker {
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
       const { response, bytes } = await fetchBounded(NOVA_GLOBAL_API, { method: 'POST', signal, headers: {
         Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': userAgentOf(this.options.userAgent),
-      }, body: new URLSearchParams({ num: number, lang: 'en' }).toString() }, { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(timeoutMs)),
+      }, body: new URLSearchParams({ num: number, lang: LANGUAGE }).toString() }, { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(timeoutMs)),
         maxBytes: NOVA_GLOBAL_MAX_BYTES, redirect: 'manual', fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, 404, 410] });
       if (REDIRECTS.includes(response.status)) throw new TransportError(PROVIDER, 'Nova Global redirected its tracking lookup');
       // The tracker answers every number with HTTP 200; a 404 is a moved route, not an unknown parcel.

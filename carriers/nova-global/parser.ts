@@ -75,8 +75,18 @@ function clockOf(row: Record<string, unknown>, place: string, inbound: boolean):
   return { local_time: local };
 }
 
-let ukrainianCountries: Intl.DisplayNames | undefined;
-const ukrainianName = (code: string) => (ukrainianCountries ??= new Intl.DisplayNames(['uk'], { type: 'region' })).of(code);
+// The names the tracker writes that are neither the full nor the short form of the runtime's own.
+const OFFICIAL_NAMES: Readonly<Record<string, string>> = { CN: 'Китайська Народна Республіка' };
+let ukrainianCountries: Intl.DisplayNames[] | undefined;
+/** A name in lower case without its apostrophe, which the tracker and the runtime write as different characters. */
+const folded = (name: string) => name.toLocaleLowerCase('uk').replace(/['’ʼ]/g, '');
+
+/** Whether a name is the Ukrainian one of a country, in full ("Польща"), short ("США", "Гонконг") or official. */
+function namesInUkrainian(name: string, code: string): boolean {
+  ukrainianCountries ??= (['long', 'short'] as const).map((style) => new Intl.DisplayNames(['uk'], { type: 'region', style }));
+  return [...ukrainianCountries.map((names) => names.of(code)), OFFICIAL_NAMES[code]]
+    .some((known) => known !== undefined && folded(known) === folded(name));
+}
 
 /**
  * The scan's line, which starts with the name of the country the scan names
@@ -90,7 +100,7 @@ function wordingOf(status: string, place: string): { description: string; locati
   const name = stop > 0 ? status.slice(0, stop).trim() : '';
   const rest = stop > 0 ? clean(status.slice(stop + 1)) : '';
   if (place && name && rest && countryCode(name) === place) return { description: rest, location: name };
-  if (place && name && rest && name.toLocaleLowerCase('uk') === ukrainianName(place)?.toLocaleLowerCase('uk')) return { description: rest, location: place };
+  if (place && name && rest && namesInUkrainian(name, place)) return { description: rest, location: place };
   return { description: status, location: place };
 }
 
