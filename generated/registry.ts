@@ -2819,6 +2819,7 @@ import { adapter as tritonExpress } from '../carriers/triton-express/adapter.js'
 import { adapter as trivialscore } from '../carriers/trivialscore/adapter.js';
 import { adapter as trobud } from '../carriers/trobud/adapter.js';
 import { adapter as tromsoBudbilSentral } from '../carriers/tromso-budbil-sentral/adapter.js';
+import { adapter as trunkrs } from '../carriers/trunkrs/adapter.js';
 import { adapter as trusk } from '../carriers/trusk/adapter.js';
 import { adapter as tsLines } from '../carriers/ts-lines/adapter.js';
 import { adapter as tsbCargo } from '../carriers/tsb-cargo/adapter.js';
@@ -6152,6 +6153,7 @@ export const REGISTRY: RegistryDefinition = {
     "trivialscore": trivialscore,
     "trobud": trobud,
     "tromso-budbil-sentral": tromsoBudbilSentral,
+    "trunkrs": trunkrs,
     "trusk": trusk,
     "ts-lines": tsLines,
     "tsb-cargo": tsbCargo,
@@ -11348,7 +11350,7 @@ export const REGISTRY: RegistryDefinition = {
     "trobud": "trobud",
     "tromso-budbil-sentral": "tromso-budbil-sentral",
     "trumpcard": "universal",
-    "trunkrs": "universal",
+    "trunkrs": "trunkrs",
     "trusk": "trusk",
     "trustexpress": "universal",
     "ts-lines": "ts-lines",

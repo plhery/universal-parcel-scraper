@@ -15,18 +15,81 @@
   "timezone": "Europe/Amsterdam",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "trunkrs",
+    "requirements": [
+      {
+        "field": "postcode",
+        "whenTrackingNumber": "^\\d{9}$",
+        "validator": "internationalPostcode",
+        "optional": true,
+        "showsMore": true,
+        "label": "Delivery postcode",
+        "type": "text",
+        "placeholder": "1234 AB",
+        "help": "Trunkrs shows a parcel only with its delivery postcode. Without it, other sources are asked.",
+        "pattern": "^[1-9][0-9]{3}(?: ?[A-Za-z]{2})?$",
+        "maxLength": 7,
+        "inputMode": "text",
+        "autoComplete": "postal-code"
+      }
+    ],
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "provider_code",
+    "eta",
+    "eta_window",
+    "delivered_at",
+    "destination_country"
+  ],
   "portal": {
+    "url": "https://parcel.trunkrs.nl/barcode/{trackingNumber}",
+    "postcodeUrl": "https://parcel.trunkrs.nl/{trackingNumber}/{postcode}",
     "searchUrl": "https://parcel.trunkrs.nl/",
     "helpUrl": "https://trunkrs.nl/klantenservice",
     "canaryUrl": "https://parcel.trunkrs.nl/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "eta",
+      "eta_window",
+      "delivered_at",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "signatory",
+      "failed_delivery_reason",
+      "delivery_instructions",
+      "coordinates",
+      "destination_country"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code",
+      "eta",
+      "eta_window",
+      "delivered_at",
+      "sender_name",
+      "recipient_name",
+      "recipient_address",
+      "signatory",
+      "failed_delivery_reason",
+      "destination_country",
+      "offset_timestamps"
+    ],
+    "discarded": [
+      "delivery_instructions",
+      "coordinates"
+    ],
+    "unavailable": [
+      "location",
+      "weight"
+    ]
   },
   "links": [
     {
@@ -34,6 +97,12 @@
         "parcel.trunkrs.nl"
       ],
       "path": "^/(?!barcode/)([A-Za-z0-9]{5,40})/[^/?#]+/?$"
+    },
+    {
+      "domains": [
+        "parcel.trunkrs.nl"
+      ],
+      "path": "^/barcode/([A-Za-z0-9]{5,40})/?$"
     }
   ],
   "detection": []

@@ -1,0 +1,86 @@
+{
+  "trunkrsNr": "400000002",
+  "merchantName": "Example Shop",
+  "senderName": "Example Shop Warehouse",
+  "merchantProfileName": "Example Shop B.V.",
+  "merchantId": 1,
+  "recipientName": "Sam Sample",
+  "remark": "Door code 0000",
+  "leaveBehindRemark": null,
+  "product": "SAME_DAY",
+  "region": "SAMPLE",
+  "currentState": {
+    "stateName": "SHIPMENT_ACCEPTED_BY_DRIVER",
+    "setAt": "2026-07-14T14:20:00.120Z",
+    "reasonCode": null,
+    "neighbourAddressLine": null,
+    "neighbourName": null
+  },
+  "stateHistory": [
+    {
+      "stateName": "DATA_PROCESSED",
+      "setAt": "2026-07-13T09:00:00.000Z",
+      "reasonCode": null
+    },
+    {
+      "stateName": "SHIPMENT_SORTED",
+      "setAt": "2026-07-14T09:30:00.000Z",
+      "reasonCode": null
+    },
+    {
+      "stateName": "SHIPMENT_SORTED_AT_SUB_DEPOT",
+      "setAt": "2026-07-14T12:45:00.000Z",
+      "reasonCode": null
+    },
+    {
+      "stateName": "SHIPMENT_ACCEPTED_BY_DRIVER",
+      "setAt": "2026-07-14T14:20:00.100Z",
+      "reasonCode": null
+    }
+  ],
+  "deliveryAttempts": [],
+  "shipmentId": "1",
+  "recipientLocation": {
+    "address": "Voorbeeldstraat 1",
+    "postalCode": "1000ZZ",
+    "postal_code": "1000ZZ",
+    "city": "Voorbeeldstad",
+    "country": "NL",
+    "latitude": 52.5,
+    "longitude": 5.5
+  },
+  "timeSlot": {
+    "low": "2026-07-14T15:00:00.000Z",
+    "high": "2026-07-14T20:30:00.000Z",
+    "from": "2026-07-14T16:40:00.000Z",
+    "to": "2026-07-14T17:10:00.000Z"
+  },
+  "auditLogs": [
+    {
+      "shipmentId": "1",
+      "createdAt": "2026-03-03T10:00:00.000Z",
+      "userSub": "sample-staff",
+      "source": "[SORT]: Handsorted at center"
+    }
+  ],
+  "tourDetails": {
+    "position": 12,
+    "tourId": 1,
+    "tourDate": "2026-07-14T00:00:00.000Z",
+    "driverId": 7,
+    "eta": "2026-07-14T16:55:00.000Z",
+    "polyline": "synthetic-route"
+  },
+  "driverTracking": {
+    "status": "ON_ROUTE",
+    "driverLocation": {
+      "latitude": 52.6,
+      "longitude": 5.6
+    }
+  },
+  "stopsAway": 11,
+  "theme": null,
+  "merchantConfiguration": {
+    "isAddressChangeAllowed": true
+  }
+}

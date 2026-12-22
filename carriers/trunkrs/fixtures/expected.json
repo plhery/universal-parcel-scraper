@@ -1,0 +1,44 @@
+{
+  "trunkrsNr": "400000003",
+  "merchantName": "Example Shop",
+  "senderName": "Example Shop Warehouse",
+  "merchantProfileName": "Example Shop B.V.",
+  "merchantId": 1,
+  "recipientName": "Sam Sample",
+  "remark": "Door code 0000",
+  "leaveBehindRemark": null,
+  "product": "SAME_DAY",
+  "region": "SAMPLE",
+  "currentState": {
+    "stateName": "DATA_PROCESSED",
+    "setAt": "2026-05-12T12:57:34.838Z",
+    "reasonCode": null,
+    "neighbourAddressLine": null,
+    "neighbourName": null
+  },
+  "deliveryAttempts": [],
+  "shipmentId": "1",
+  "recipientLocation": {
+    "address": "Voorbeeldstraat 1",
+    "postalCode": "1000ZZ",
+    "postal_code": "1000ZZ",
+    "city": "Voorbeeldstad",
+    "country": "NL",
+    "latitude": 52.5,
+    "longitude": 5.5
+  },
+  "timeSlot": {
+    "low": "2026-05-13T15:00:00.000Z",
+    "high": "2026-05-13T20:30:00.000Z",
+    "from": "2026-05-13T15:00:00.000Z",
+    "to": "2026-05-13T20:30:00.000Z"
+  },
+  "auditLogs": [],
+  "tourDetails": null,
+  "driverTracking": null,
+  "stopsAway": null,
+  "theme": null,
+  "merchantConfiguration": {
+    "isAddressChangeAllowed": true
+  }
+}

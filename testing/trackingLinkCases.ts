@@ -1890,6 +1890,10 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'dx', number: 'L0000001',
     route: /^https:\/\/my\.dxdelivery\.com\/t\/L0000001$/,
     marker: /Track my DX|Enter your postcode/ },
+  // The page fills the number in from its address and asks for the delivery postcode.
+  { carrier: 'trunkrs', number: '000000000',
+    route: /^https:\/\/parcel\.trunkrs\.nl\/barcode\/000000000$/,
+    marker: /Track your parcel/ },
   // The page keeps the number in its address and asks for the delivery postcode before it shows the parcel.
   { carrier: 'relaytech', number: 'RELR00000001',
     route: /^https:\/\/track\.relaytech\.co\/orders\/RELR00000001\/enter-pcv\?redirectTo=%2Forders%2FRELR00000001$/,

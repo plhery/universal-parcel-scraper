@@ -135904,6 +135904,10 @@
       {
         "pattern": "^AT\\d{10}TH$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^TH\\d{11}CN$",
+        "confidence": "high"
       }
     ]
   },
@@ -140801,9 +140805,28 @@
     "timezone": "Europe/Amsterdam",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "trunkrs",
+      "requirements": [
+        {
+          "field": "postcode",
+          "whenTrackingNumber": "^\\d{9}$",
+          "validator": "internationalPostcode",
+          "optional": true,
+          "showsMore": true,
+          "label": "Delivery postcode",
+          "type": "text",
+          "placeholder": "1234 AB",
+          "help": "Trunkrs shows a parcel only with its delivery postcode. Without it, other sources are asked.",
+          "pattern": "^[1-9][0-9]{3}(?: ?[A-Za-z]{2})?$",
+          "maxLength": 7,
+          "inputMode": "text",
+          "autoComplete": "postal-code"
+        }
+      ]
     },
     "canaryUrl": "https://parcel.trunkrs.nl/",
+    "trackingUrlTemplate": "https://parcel.trunkrs.nl/barcode/{trackingNumber}",
+    "postcodeTrackingUrlTemplate": "https://parcel.trunkrs.nl/{trackingNumber}/{postcode}",
     "trackingSearchUrl": "https://parcel.trunkrs.nl/",
     "helpUrl": "https://trunkrs.nl/klantenservice",
     "linkRules": [
@@ -140812,6 +140835,12 @@
           "parcel.trunkrs.nl"
         ],
         "path": "^/(?!barcode/)([A-Za-z0-9]{5,40})/[^/?#]+/?$"
+      },
+      {
+        "domains": [
+          "parcel.trunkrs.nl"
+        ],
+        "path": "^/barcode/([A-Za-z0-9]{5,40})/?$"
       }
     ],
     "detectionRules": []

@@ -270,7 +270,8 @@ describe('evidence-backed tracking formats', () => {
   it('reads Trunkrs, GIG Logistics and Sendle tracking links', () => {
     expect(parseTrackingInput('https://parcel.trunkrs.nl/400000001/0000AA'))
       .toMatchObject({ trackingNumber: '400000001', carrier: 'trunkrs', source: 'link' });
-    expect(parseTrackingInput('https://parcel.trunkrs.nl/barcode/400000001')?.carrier).not.toBe('trunkrs');
+    expect(parseTrackingInput('https://parcel.trunkrs.nl/barcode/400000001'))
+      .toMatchObject({ trackingNumber: '400000001', carrier: 'trunkrs', source: 'link' });
     expect(parseTrackingInput('https://giglogistics.com/track-shipment/?waybill=1000000001'))
       .toMatchObject({ trackingNumber: '1000000001', carrier: 'gig-logistics', source: 'link' });
     expect(parseTrackingInput('https://www.sendle.com/tracking?ref=QSS000000001'))
