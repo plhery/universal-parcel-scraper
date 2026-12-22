@@ -18,6 +18,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "ceva-logistics",
           "dhl-ecommerce-es",
           "gls-it",
           "tnt-it"
@@ -39,11 +40,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "australia-post"
-        ]
+        "carrier": "ceva-logistics",
+        "confidence": "high"
       },
       "note": "ParcelPanel's CEVA Logistics page gives it as an example of a house air waybill number. CEVA's tracker answers it as a house bill booked without events."
     },
@@ -375,6 +373,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "ceva-logistics",
           "gls-it",
           "tnt-it"
         ]
@@ -503,11 +502,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "australia-post"
-        ]
+        "carrier": "ceva-logistics",
+        "confidence": "high"
       },
       "note": "An archived reply of the tracking service behind CEVA's tracker shows this house air waybill with its pickup and terminal scans."
     },
@@ -569,11 +565,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "australia-post"
-        ]
+        "carrier": "ceva-logistics",
+        "confidence": "high"
       },
       "note": "The Wayback Machine indexes a request to CEVA's tracking service for this house bill number; the capture was not opened. CEVA's tracker answers it as a house bill booked without events."
     },
@@ -617,11 +610,79 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "ceva-logistics",
           "gls-it",
           "tnt-it"
         ]
       },
       "note": "An archived reply of the tracking service behind CEVA Trak shows this house bill with its pickup, terminal and appointment events."
+    },
+    {
+      "number": "OV91091872",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/ceva-logistics/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "ceva-logistics",
+          "gls-it",
+          "tnt-it"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. CEVA Logistics's own tracker answers it with 10 scans on its way."
+    },
+    {
+      "number": "MCGIXV4676",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/ceva-logistics/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. CEVA Logistics's own tracker answers it with 12 scans on its way."
+    },
+    {
+      "number": "OV91093302",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/ceva-logistics/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "ceva-logistics",
+          "gls-it",
+          "tnt-it"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. CEVA Logistics's own tracker answers it with 2 scans to its receipt."
     }
   ]
 }

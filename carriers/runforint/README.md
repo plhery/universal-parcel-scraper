@@ -36,9 +36,8 @@ runforint.com. Tracked through the lookup behind its tracking page.
 
 ## Numbers
 
-The public waybills are RF and twelve digits, from one series. Two samples are too few to tell
-that series from other carriers' numbers, so no rule claims it and the adapter answers explicit
-selection. The samples and their source are in [`numbers.json`](numbers.json).
+Waybills are RF and twelve digits, the first a 1. The tracker answers every public sample, all from one
+series, so the rule is high confidence. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Testing
 

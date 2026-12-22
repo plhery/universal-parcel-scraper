@@ -32,9 +32,9 @@ United States and handing parcels to local carriers. Its site is shunbang.vip.
 
 ## Numbers
 
-One public number is known, too few for a rule, so detection never offers the carrier: parcels reach it by an
-explicit carrier or a universal provider's carrier name. The tracker answers its own numbers; the adapter takes 5 to 40
-letters, digits and hyphens.
+Both public numbers are SBEAA, ten digits and YQ. A low-confidence rule offers ShunBang for that layout and
+recognition asks its tracker, which answers its own numbers; the adapter takes 5 to 40 letters, digits and
+hyphens. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

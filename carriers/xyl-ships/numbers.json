@@ -1,6 +1,5 @@
 {
   "carrier": "xyl-ships",
-  "gap": "No public page shows an XYL-Ships number.",
   "records": [
     {
       "number": "NUDE9999999980EX",
@@ -73,6 +72,196 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape a reader typed: NUDE and ten digits without the EX that XYL-Ships's tracker found the parcel under. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "NUDE5002652677EX",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b29368480b9de7eb1c6a153",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "xyl-ships",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of XYL-Ships gives this number. XYL-Ships's tracker lists its route template's rows up to a delivery."
+    },
+    {
+      "number": "NUDE5001452430EX",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6acc6db8d8c6feb98c6e07d2",
+        "date": "2026-10-12",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "xyl-ships",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of 17TRACK gives this number. XYL-Ships's tracker lists its route template's rows up to a delivery."
+    },
+    {
+      "number": "NUDE5001403233",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ac2f20ebfc1981ec9916cf4",
+        "date": "2026-10-05",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "xyl-ships",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of 17TRACK gives this number without its EX. XYL-Ships's tracker lists its route template's rows up to a delivery."
+    },
+    {
+      "number": "STKQ4001143971DH",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a8e433d3bf54b611010cde7",
+        "date": "2026-08-26",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "xyl-ships",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of 17TRACK gives this number. XYL-Ships's tracker lists its route template's rows up to a delivery; no other carrier's rule takes the shape."
+    },
+    {
+      "number": "STK3001587564EX",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a7653b9dfa18292c325cb2b",
+        "date": "2026-08-07",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "xyl-ships",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of 17TRACK gives this number. XYL-Ships's tracker lists its route template's rows up to a delivery; no other carrier's rule takes the shape."
+    },
+    {
+      "number": "STKQ4001228656DH",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a6b6dcd14b062b2670584d9",
+        "date": "2026-07-30",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "xyl-ships",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of 17TRACK gives this number. XYL-Ships's tracker lists its route template's rows up to a delivery; no other carrier's rule takes the shape."
+    },
+    {
+      "number": "STK3001187215EX",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a3ab668d36ef384539b3d2f",
+        "date": "2026-06-23",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "xyl-ships",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of 17TRACK gives this number. XYL-Ships's tracker lists its route template's rows up to a delivery; no other carrier's rule takes the shape."
+    },
+    {
+      "number": "STK3001995363EX",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a5d08abbddd0574be4fde3b",
+        "date": "2026-07-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "xyl-ships",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of 17TRACK gives this number. XYL-Ships's tracker lists its route template's rows up to a delivery; no other carrier's rule takes the shape."
+    },
+    {
+      "number": "STK3001018692EX",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a3d446826b459c3c895df10",
+        "date": "2026-06-25",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "xyl-ships",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of 17TRACK gives this number. XYL-Ships's tracker lists its route template's rows up to a delivery; no other carrier's rule takes the shape."
+    },
+    {
+      "number": "STK3001123569EX",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a16a7b9e5faf0edb95c5d3d",
+        "date": "2026-05-27",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "xyl-ships",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of 17TRACK gives this number. XYL-Ships's tracker lists its route template's rows up to a delivery; no other carrier's rule takes the shape."
     }
   ]
 }

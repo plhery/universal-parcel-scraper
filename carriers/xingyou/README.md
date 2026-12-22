@@ -38,10 +38,8 @@ USPS deliver the parcels. Tracked through its tenant of the rtb56 tracking platf
 
 ## Numbers
 
-The two public waybills are XY, ten digits and PQ, one from a tracking directory's Xingyou page
-and one from TrackShip's, which names the company XYEX. Two samples are too few to tell the series from other carriers' numbers, so no
-rule claims it and the adapter answers explicit selection. The samples and their sources are in
-[`numbers.json`](numbers.json).
+Waybills are XY, ten digits and PQ. The tracker answers every public sample, from two directories, so the rule
+is high confidence. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

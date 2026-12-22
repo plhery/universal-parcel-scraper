@@ -15,13 +15,67 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "yitu"
-        ]
+        "carrier": "yitu",
+        "confidence": "high"
       },
       "note": "The example tracking number a tracking directory's YITU page shows. YITU's tracker answers it with a parcel for Germany, with DHL."
+    },
+    {
+      "number": "Y890911057436T",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/yitu/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "yitu",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. YITU's own tracker answers it with 13 scans on its way, past customs."
+    },
+    {
+      "number": "Y890911068243T",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/yitu/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "yitu",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. YITU's own tracker answers it with 17 scans to its pickup point, past a failed delivery and customs."
+    },
+    {
+      "number": "Y890911057539T",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/yitu/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "yitu",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. YITU's own tracker answers it with 19 scans to its delivery in DE, past a failed delivery and customs and a pickup point."
     }
   ]
 }

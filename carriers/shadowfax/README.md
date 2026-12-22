@@ -50,10 +50,9 @@ marketplaces and online shops. Tracked through the delivery service its tracker 
 ## Numbers
 
 The tracker asks for an AWB number. Customers quote `SF`, nine to twelve digits and a
-three-letter merchant code, which `shadowfax-1` claims, and for return pickups `R`, ten digits
-and the merchant code, which `shadowfax-2` suggests with low confidence because few reports
-show it. The tracker also knows AWBs whose merchant code has one or two letters, which no rule
-claims yet. The samples and their sources are in [`numbers.json`](numbers.json).
+three-letter merchant code, or ten digits and a code of one or two letters, which `shadowfax-1`
+claims, and for return pickups `R`, ten digits and the merchant code, which `shadowfax-2`
+suggests with low confidence because few reports show it. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

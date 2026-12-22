@@ -39,10 +39,9 @@ Other lines' records name no delivering carrier or number. No delivery estimate 
 
 ## Numbers
 
-The only public number is a directory's sample: BEN, eight digits and BEN. One sample is too few
-to tell the series from other carriers' numbers, so no rule claims it. SUY and eleven digits,
-the US line's numbers, only suggest Benben: no public sample shows one, and recognition asks
-Benben's tracker, which answers its own.
+BEN, eight digits and BEN is the forwarder's own layout: its tracker answers every public sample, so the
+rule is high confidence. SUY and eleven digits, the US line's numbers, only suggest Benben: no public
+sample shows one, and recognition asks Benben's tracker, which answers its own.
 The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links

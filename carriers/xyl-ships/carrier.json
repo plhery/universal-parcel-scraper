@@ -71,6 +71,16 @@
       "id": "xyl-ships-3",
       "pattern": "^FXLP\\d{10}DH$",
       "confidence": "high"
+    },
+    {
+      "id": "xyl-ships-4",
+      "pattern": "^STK\\d{10}EX$",
+      "confidence": "high"
+    },
+    {
+      "id": "xyl-ships-5",
+      "pattern": "^STKQ\\d{10}DH$",
+      "confidence": "high"
     }
   ]
 }

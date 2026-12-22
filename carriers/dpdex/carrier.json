@@ -83,7 +83,7 @@
     {
       "id": "dpdex-1",
       "pattern": "^DPE\\d{11}$",
-      "confidence": "low"
+      "confidence": "high"
     }
   ]
 }

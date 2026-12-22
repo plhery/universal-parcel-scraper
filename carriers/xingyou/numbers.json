@@ -15,8 +15,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "xingyou",
+        "confidence": "high"
       },
       "note": "The example tracking number a tracking directory's Xingyou page shows. Xingyou's tracker answers it with a parcel for the United States, with USPS."
     },
@@ -34,10 +34,67 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "xingyou",
+        "confidence": "high"
       },
       "note": "TrackShip's XYEX page gives it as a tracking code example and links Xingyou's domain. Xingyou's tracker answers it with a delivered parcel for the United States, with USPS."
+    },
+    {
+      "number": "XY2422644865PQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/xingyou/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "xingyou",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Xingyou International's own tracker answers it with 20 scans on its way."
+    },
+    {
+      "number": "XY2422643593PQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/xingyou/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "xingyou",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Xingyou International's own tracker answers it with 19 scans to the round."
+    },
+    {
+      "number": "XY2422653959PQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/xingyou/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "xingyou",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Xingyou International's own tracker answers it with 13 scans on its way, past customs."
     }
   ]
 }

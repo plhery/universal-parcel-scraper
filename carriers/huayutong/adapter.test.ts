@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -21,8 +22,10 @@ const response = (body: string, init: ResponseInit = {}) => new Response(body,
   { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' }, ...init });
 
 describe('Huayutong numbers', () => {
-  it('offers no carrier for the waybill alone and reads the number out of a link to its tracking page', () => {
-    expect(detectCarrierMatch(SAMPLE)).toMatchObject({ carrier: 'unknown', confidence: 'none' });
+  it('suggests Huayutong and JCEX for JCY, ten digits and DH, asks both trackers, and reads the number out of a link to its tracking page', () => {
+    expect(detectCarrierMatch(SAMPLE)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['huayutong', 'jcex'] });
+    expect(recognitionAskedCarriers(SAMPLE)).toEqual(['jcex', 'huayutong']);
+    expect(detectCarrierMatch('JCY990000001DH').candidates ?? []).not.toContain('huayutong');
     expect(parseTrackingInput(`http://szhyt.rtb56.com/track_query.aspx?track_number=${SAMPLE}`))
       .toMatchObject({ trackingNumber: SAMPLE, carrier: 'huayutong' });
   });

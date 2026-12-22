@@ -64,5 +64,11 @@
     ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "xingyou-1",
+      "pattern": "^XY\\d{10}PQ$",
+      "confidence": "high"
+    }
+  ]
 }

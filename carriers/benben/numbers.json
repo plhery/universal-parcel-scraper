@@ -15,8 +15,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "benben",
+        "confidence": "high"
       },
       "note": "The sample a tracking directory's Benben page gives. Benben's tracker answers it with a parcel in transit in the United States after customs."
     },
@@ -34,6 +34,104 @@
         ]
       },
       "note": "Made-up number in the shape of a parcel the app tracked on Benben's US line: SUY and eleven digits, which Benben's tracker answered with its rows and the SwiftX number that delivers it. No public page shows a whole number in this shape."
+    },
+    {
+      "number": "BEN25424909BEN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/benben/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "benben",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Benben International's own tracker answers it with 11 scans on its way."
+    },
+    {
+      "number": "BEN25424506BEN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/benben/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "benben",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Benben International's own tracker answers it with 16 scans on its way."
+    },
+    {
+      "number": "BEN25416836BEN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/benben/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "benben",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Benben International's own tracker answers it with 17 scans on its way."
+    },
+    {
+      "number": "BEN25425108BEN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/benben/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "benben",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Benben International's own tracker answers it with 20 scans to the round."
+    },
+    {
+      "number": "SUY73680737661",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/benben/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "benben"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Benben International's own tracker answers it with 16 scans on its way, past customs."
     }
   ]
 }

@@ -63,6 +63,7 @@
       "language": "en",
       "confirmedBy": "live",
       "note": "Evri's label, relayed when DpdEx books a parcel for the United Kingdom."
-    }
+    },
+    {"wording": "Manifestado", "language": "es", "stage": "registered", "confirmedBy": "live", "note": "The Portuguese line's label data, before the receipt."}
   ]
 }

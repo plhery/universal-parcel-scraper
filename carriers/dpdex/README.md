@@ -42,10 +42,8 @@ tenant of the rtb56 tracking platform.
 
 ## Numbers
 
-Waybills are `DPE` and eleven digits. The public sample and a parcel the app tracked, which
-ParcelsApp named DpdEx and iMile delivered in Italy, both have that layout. With one public
-number, the rule offering DpdEx for it stays low confidence. The samples and their sources are in
-[`numbers.json`](numbers.json).
+Waybills are `DPE` and eleven digits. The tracker answers every public sample, delivered in France, Portugal
+and Italy, so the rule is high confidence. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Testing
 

@@ -24,7 +24,10 @@
       "direct",
       "retry"
     ],
-    "localClocks": true
+    "localClocks": true,
+    "recognition": {
+      "rank": 581
+    }
   },
   "capabilities": [
     "history",
@@ -96,5 +99,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "rm-logistics-1",
+      "pattern": "^FK\\d{13}TM$",
+      "confidence": "low"
+    }
+  ]
 }

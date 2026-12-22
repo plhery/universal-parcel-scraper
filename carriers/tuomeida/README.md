@@ -36,9 +36,8 @@ USPS's scans. No delivery estimate or weight.
 
 ## Numbers
 
-The only public number is a directory's sample: TM and thirteen digits. One sample is too few to
-tell the series from other carriers' numbers, so no rule claims it and the adapter answers
-explicit selection. The sample and its source are in [`numbers.json`](numbers.json).
+Waybills are TM and thirteen digits, the first a 0. The tracker answers every public sample, so the rule is
+high confidence. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

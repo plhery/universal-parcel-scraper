@@ -123,5 +123,17 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "ceva-logistics-1",
+      "pattern": "^CEV\\d{7}$",
+      "confidence": "high"
+    },
+    {
+      "id": "ceva-logistics-2",
+      "pattern": "^OV\\d{8}$",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

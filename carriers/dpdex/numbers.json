@@ -15,11 +15,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "dpdex"
-        ]
+        "carrier": "dpdex",
+        "confidence": "high"
       },
       "note": "The example tracking number on a tracking directory's DpdEx page. DpdEx's lookup answers it with a parcel from Shenzhen flown to the United Kingdom for Evri."
     },
@@ -30,13 +27,86 @@
       "derivedFrom": "donated_real",
       "shapeConfirmed": "2026-11-09",
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "dpdex"
-        ]
+        "carrier": "dpdex",
+        "confidence": "high"
       },
       "note": "Made-up number in the shape of a parcel the app tracked from China to Italy, for which ParcelsApp named DpdEx, with its pickup, export and flight scans, and iMile, which delivered it: DPE and eleven digits. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "DPE00020600310",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/dpdex/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dpdex",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. DpdEx's own tracker answers it with 17 scans to its delivery in FR, past customs."
+    },
+    {
+      "number": "DPE00020539897",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/dpdex/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dpdex",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. DpdEx's own tracker answers it with 13 scans on its way, past customs."
+    },
+    {
+      "number": "DPE00020604712",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/dpdex/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dpdex",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. DpdEx's own tracker answers it with 35 scans to a failed delivery, past a return and customs."
+    },
+    {
+      "number": "DPE00020394539",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/dpdex/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dpdex",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. DpdEx's own tracker answers it with 16 scans to its delivery in FR, past customs."
     }
   ]
 }

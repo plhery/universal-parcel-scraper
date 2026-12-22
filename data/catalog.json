@@ -4880,6 +4880,10 @@
       {
         "pattern": "^CNSGS\\d{10}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^SPNDD\\d{8}$",
+        "confidence": "low"
       }
     ]
   },
@@ -17566,7 +17570,12 @@
     "canaryUrl": "https://api.austway-cargo.cn/tracking.html",
     "trackingSearchUrl": "https://api.austway-cargo.cn/tracking.html",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^AXP\\d{7}$",
+        "confidence": "high"
+      }
+    ]
   },
   "ava-logistics": {
     "displayName": "AVA Logistics",
@@ -20022,6 +20031,10 @@
       {
         "pattern": "^SUY\\d{11}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^BEN\\d{8}BEN$",
+        "confidence": "high"
       }
     ]
   },
@@ -20687,7 +20700,7 @@
     "detectionRules": [
       {
         "pattern": "^BEST\\d{14}$",
-        "confidence": "low"
+        "confidence": "high"
       }
     ]
   },
@@ -27722,7 +27735,17 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^CEV\\d{7}$",
+        "confidence": "high"
+      },
+      {
+        "pattern": "^OV\\d{8}$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
   },
   "cfi-delivery": {
     "displayName": "CFI Delivery",
@@ -41121,7 +41144,12 @@
     "trackingUrlTemplate": "https://oms.anserx.com/tracking?nos={trackingNumber}",
     "trackingSearchUrl": "https://oms.anserx.com/tracking",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^DOR\\d{10}CN$",
+        "confidence": "high"
+      }
+    ]
   },
   "dorje": {
     "displayName": "Dorje",
@@ -42254,7 +42282,7 @@
     "detectionRules": [
       {
         "pattern": "^DPE\\d{11}$",
-        "confidence": "low"
+        "confidence": "high"
       }
     ]
   },
@@ -45296,7 +45324,7 @@
     ],
     "detectionRules": [
       {
-        "pattern": "^(?:AMI|BAL|BGS|BSI|DEL|FLO|FMP|GLA|LUA|MY[ENS]|SDL|SHO|SPO|SRT|TEL)[CPR]\\d{10}$",
+        "pattern": "^(?:AMI|BAL|BGS|BSI|DEL|FLO|FMP|GLA|LUA|MY[ENS]|SDL|SHO|SPO|SR[ST]|TEL)[CPR]\\d{10}$",
         "confidence": "high"
       },
       {
@@ -68713,6 +68741,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "huayutong",
+      "recognitionRank": 591,
       "localClocks": true
     },
     "trackingUrlTemplate": "http://szhyt.rtb56.com/track_query.aspx",
@@ -68728,7 +68757,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^JCY\\d{10}DH$",
+        "confidence": "low"
+      }
+    ]
   },
   "hub-delivery": {
     "displayName": "HUB Delivery",
@@ -74253,7 +74287,7 @@
       "mode": "automatic",
       "adapter": "jcex",
       "recognitionRank": 651,
-      "recognitionPattern": "^\\d{10}DH$",
+      "recognitionPattern": "^(?:JCY)?\\d{10}DH$",
       "localClocks": true
     },
     "canaryUrl": "https://track.jcex.com/",
@@ -74275,6 +74309,10 @@
       {
         "pattern": "^JCZ\\d{10}(?:DH|IN)$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^JCY\\d{10}DH$",
+        "confidence": "low"
       },
       {
         "pattern": "^JC(?:E[A-Z]{2}|B)\\d{10}YQ$",
@@ -86156,7 +86194,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^LXGYL\\d{10}CN$",
+        "confidence": "high"
+      }
+    ]
   },
   "lianhangda": {
     "displayName": "Lianhangda International Freight",
@@ -115613,6 +115656,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "rm-logistics",
+      "recognitionRank": 581,
       "localClocks": true
     },
     "trackingUrlTemplate": "http://129.211.2.64:8082/trackIndex.htm?documentCode={trackingNumber}",
@@ -115628,7 +115672,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^FK\\d{13}TM$",
+        "confidence": "low"
+      }
+    ]
   },
   "roadie": {
     "displayName": "Roadie",
@@ -117482,7 +117531,12 @@
         "query": "^(?=(?:.*&)?tid=137(?:&|$))(?:.*&)?key=([^&]+)(?=&|$)"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^RF1\\d{11}$",
+        "confidence": "high"
+      }
+    ]
   },
   "runner-express": {
     "displayName": "Runner Express",
@@ -121277,7 +121331,7 @@
     ],
     "detectionRules": [
       {
-        "pattern": "^SF\\d{9,12}[A-Z]{3}$",
+        "pattern": "^SF(?:\\d{9,12}[A-Z]{3}|\\d{10}[A-Z]{1,2})$",
         "confidence": "high"
       },
       {
@@ -122360,7 +122414,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^SNX\\d{11}$",
+        "confidence": "high"
+      }
+    ]
   },
   "shennuo": {
     "displayName": "Shennuo International",
@@ -124088,12 +124147,18 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "shunbang-express",
+      "recognitionRank": 582,
       "localClocks": true
     },
     "canaryUrl": "https://www.shunbang.vip/",
     "trackingSearchUrl": "https://www.shunbang.vip/",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^SBEAA\\d{10}YQ$",
+        "confidence": "low"
+      }
+    ]
   },
   "shuncang-express": {
     "displayName": "Shuncang Express",
@@ -140912,7 +140977,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^TM0\\d{12}$",
+        "confidence": "high"
+      }
+    ]
   },
   "tuosheng-international": {
     "displayName": "Tuosheng International Logistics",
@@ -151181,7 +151251,12 @@
     },
     "trackingSearchUrl": "http://xygyl.rtb56.com/track_query.aspx",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^XY\\d{10}PQ$",
+        "confidence": "high"
+      }
+    ]
   },
   "xingyu-international": {
     "displayName": "Xingyu International Logistics",
@@ -153206,6 +153281,14 @@
       },
       {
         "pattern": "^FXLP\\d{10}DH$",
+        "confidence": "high"
+      },
+      {
+        "pattern": "^STK\\d{10}EX$",
+        "confidence": "high"
+      },
+      {
+        "pattern": "^STKQ\\d{10}DH$",
         "confidence": "high"
       }
     ]
@@ -155928,7 +156011,7 @@
     "detectionRules": [
       {
         "pattern": "^Y\\d{12}T$",
-        "confidence": "low"
+        "confidence": "high"
       }
     ]
   },
@@ -157801,7 +157884,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^YP\\d{10}KD$",
+        "confidence": "high"
+      }
+    ]
   },
   "yuansheng-ancheng": {
     "displayName": "Yuansheng Ancheng Cross-border Logistics",

@@ -33,9 +33,9 @@ The delivering carrier and its number are never shown. No delivery estimate or w
 
 ## Numbers
 
-The only public number is a directory's sample: two letters, thirteen digits and TM. One sample
-is too few to tell the series from other carriers' numbers, so no rule claims it and the adapter
-answers explicit selection. The sample and its source are in [`numbers.json`](numbers.json).
+Waybills are a customer's two letters, thirteen digits and TM. Both public samples start with FK, so a
+low-confidence rule offers RM Logistics for that prefix and recognition asks its tracker.
+The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

@@ -105,6 +105,11 @@
       "id": "benben-1",
       "pattern": "^SUY\\d{11}$",
       "confidence": "low"
+    },
+    {
+      "id": "benben-2",
+      "pattern": "^BEN\\d{8}BEN$",
+      "confidence": "high"
     }
   ]
 }

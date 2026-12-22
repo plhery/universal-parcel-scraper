@@ -16,9 +16,34 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "shunbang-express"
+        ]
       },
       "note": "TrackShip's ShunBang Express page gives it as a tracking number example. ShunBang's tracker answers it with its scans from China to Germany, handed to DHL, and its delivery. Its reply is the adapter's found fixture."
+    },
+    {
+      "number": "SBEAA8001028153YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/kjy/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "shunbang-express"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. ShunBang Express's own tracker answers it with 2 scans on its way."
     }
   ]
 }

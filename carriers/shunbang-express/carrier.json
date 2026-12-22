@@ -28,7 +28,10 @@
       "direct",
       "retry"
     ],
-    "localClocks": true
+    "localClocks": true,
+    "recognition": {
+      "rank": 582
+    }
   },
   "capabilities": [
     "history",
@@ -72,5 +75,11 @@
     ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "shunbang-express-1",
+      "pattern": "^SBEAA\\d{10}YQ$",
+      "confidence": "low"
+    }
+  ]
 }

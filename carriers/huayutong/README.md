@@ -37,6 +37,11 @@ The webservice needs no slider, session, cookie or account, and answers plain HT
 - No delivery estimate, weight or service name, and no instants.
 - Waybills of other layouts the line may issue are refused until one is seen.
 
+## Numbers
+
+Waybills are `JCY`, ten digits and `DH`. [JCEX](../jcex/README.md)'s tracker names such a number as its own too, so
+`huayutong-1` is a low suggestion beside JCEX's, and recognition asks both trackers.
+
 ## Links
 
 `track_query.aspx` on the tracker's host, with the number in `track_number`, reads as a Huayutong

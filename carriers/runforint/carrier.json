@@ -70,5 +70,11 @@
       "query": "^(?=(?:.*&)?tid=137(?:&|$))(?:.*&)?key=([^&]+)(?=&|$)"
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "runforint-1",
+      "pattern": "^RF1\\d{11}$",
+      "confidence": "high"
+    }
+  ]
 }

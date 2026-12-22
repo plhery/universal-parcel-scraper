@@ -25,7 +25,10 @@
       "direct",
       "retry"
     ],
-    "localClocks": true
+    "localClocks": true,
+    "recognition": {
+      "rank": 591
+    }
   },
   "capabilities": [
     "history",
@@ -78,5 +81,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "huayutong-1",
+      "pattern": "^JCY\\d{10}DH$",
+      "confidence": "low"
+    }
+  ]
 }

@@ -83,7 +83,7 @@
     {
       "id": "yitu-1",
       "pattern": "^Y\\d{12}T$",
-      "confidence": "low"
+      "confidence": "high"
     }
   ]
 }

@@ -46,11 +46,8 @@ Recognition asks the same lookup.
 
 ## Numbers
 
-YITU's waybills are Y, twelve digits and T: the public sample, whose source is in
-[`numbers.json`](numbers.json), and a parcel the app tracked, which YITU's tracker holds and
-ParcelsApp names `ytgyl-cn`. No other carrier writes that shape, but two numbers do not tell its
-series, so `yitu-1` only offers the number: recognition asks YITU's tracker, which files the
-parcel when it knows it.
+Waybills are Y, twelve digits and T. No other carrier writes that shape and YITU's tracker answers every
+public sample, so the rule is high confidence. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Testing
 

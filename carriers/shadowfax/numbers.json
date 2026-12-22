@@ -15,8 +15,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "shadowfax",
+        "confidence": "high"
       },
       "note": "A Trustpilot review of Shadowfax gives it as the AWB of an order. Its merchant code has one letter, a shape no rule claims."
     },
@@ -53,8 +53,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "shadowfax",
+        "confidence": "high"
       },
       "note": "A Trustpilot review of Shadowfax gives it as the AWB of an order whose delivery failed. Its merchant code has two letters, a shape no rule claims."
     },
@@ -291,6 +291,101 @@
         "confidence": "high"
       },
       "note": "A Voxya complaint against Shadowfax gives it as the tracking id, next to a separate order number."
+    },
+    {
+      "number": "SF4735647161EHX",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/shadowfax/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shadowfax",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Shadowfax's own tracker answers it with 1 scan to a problem on the way."
+    },
+    {
+      "number": "SF4442726796KR",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/shadowfax/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shadowfax",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Shadowfax's own tracker answers it with 1 scan to a failed delivery."
+    },
+    {
+      "number": "SF4731880883NIM",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/shadowfax/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shadowfax",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Shadowfax's own tracker answers it with 1 scan on its way."
+    },
+    {
+      "number": "SF4615571149NIM",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/shadowfax/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shadowfax",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Shadowfax's own tracker answers it with 1 scan to a problem on the way."
+    },
+    {
+      "number": "SF4735652066SRF",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/shadowfax/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shadowfax",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Shadowfax's own tracker answers it with 6 scans on its way."
     }
   ]
 }

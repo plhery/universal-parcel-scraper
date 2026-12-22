@@ -458,12 +458,6 @@
     "reason": "Austrian Post delivers Hermes Austria's fourteen-digit parcels and its tracker looks them up; Hermes Germany's and the DPD networks' rules already suggest fourteen digits, and nothing in the number names Austrian Post."
   },
   {
-    "carrier": "austway",
-    "pattern": "^AXP\\d{7}$",
-    "kind": "open",
-    "reason": "One public Austway delivery number has this layout, AXP and seven digits, from a tracking directory's courier page; one sample does not establish the family, and Australia Post's rules already offer the shape at low confidence."
-  },
-  {
     "carrier": "averitt",
     "pattern": "^\\d{10}$",
     "kind": "by_design",
@@ -1140,7 +1134,7 @@
     "carrier": "day-ross",
     "pattern": "^A\\d{8}$",
     "kind": "open",
-    "reason": "One Day & Ross sample of this shape; the family is not established."
+    "reason": "Two Day & Ross samples have a letter and eight digits, which names no carrier by itself; the family is not established."
   },
   {
     "carrier": "daylight-transport",
@@ -4318,12 +4312,6 @@
     "reason": "The confirmed SFL shipment uses a shared numeric shape. Select SFL Worldwide explicitly."
   },
   {
-    "carrier": "shadowfax",
-    "pattern": "^SF\\d{10}[A-Z]{1,2}$",
-    "kind": "open",
-    "reason": "Shadowfax's tracker knows AWBs whose merchant code has one or two letters, but too few samples show these shorter codes to widen the three-letter rule."
-  },
-  {
     "carrier": "shipagent-in",
     "pattern": "^SA\\d{12}$",
     "kind": "by_design",
@@ -6921,11 +6909,6 @@
     "reason": "SheenSync waybills are SS and twelve digits; one public sample is too few to claim the shape from other carriers' numbers, so the adapter answers explicit selection."
   },
   {
-    "carrier": "yuanpeng",
-    "kind": "open",
-    "reason": "Yuanpeng numbers are YP, ten digits and two letters; one public sample is too few to claim the shape from other carriers' numbers, so the adapter answers explicit selection."
-  },
-  {
     "carrier": "gti",
     "kind": "open",
     "reason": "GTI numbers are GTI and thirteen digits; one public sample is too few to claim the shape from other carriers' numbers, so the adapter answers explicit selection."
@@ -6934,31 +6917,6 @@
     "carrier": "yji",
     "kind": "open",
     "reason": "YJI numbers are YJID, a letter, ten digits and YQ; one public sample is too few to claim the shape from other carriers' numbers, so the adapter answers explicit selection."
-  },
-  {
-    "carrier": "tuomeida",
-    "kind": "open",
-    "reason": "Tuomeida numbers are TM and thirteen digits; one public sample is too few to claim the shape from other carriers' numbers, so the adapter answers explicit selection."
-  },
-  {
-    "carrier": "rm-logistics",
-    "kind": "open",
-    "reason": "RM Logistics numbers seen carry a customer's prefix, thirteen digits and TM; one public sample is too few to claim the shape from other carriers' numbers, so the adapter answers explicit selection."
-  },
-  {
-    "carrier": "benben",
-    "kind": "open",
-    "reason": "Benben numbers are BEN, eight digits and BEN; one public sample is too few to claim the shape from other carriers' numbers, so the adapter answers explicit selection."
-  },
-  {
-    "carrier": "runforint",
-    "kind": "open",
-    "reason": "Runforint waybills are RF and twelve digits; two public samples from one series are too few to claim the shape from other carriers' numbers, so the adapter answers explicit selection."
-  },
-  {
-    "carrier": "xingyou",
-    "kind": "open",
-    "reason": "Two public waybills, XY, ten digits and PQ: too few to tell the series from other carriers' numbers."
   },
   {
     "carrier": "bir-gunde-kargo",
@@ -7072,11 +7030,6 @@
     "pattern": "^TP[1-9]\\d{5,8}$",
     "kind": "by_design",
     "reason": "A TP- reference is a Transglobal Express order number, TP and digits: a short generic shape other carriers' references share, so the shape cannot name Transglobal Express."
-  },
-  {
-    "carrier": "dora-gate",
-    "kind": "open",
-    "reason": "One public waybill, DOR, ten digits and CN: too few to claim the layout"
   },
   {
     "carrier": "numark-transportation",
@@ -7373,11 +7326,6 @@
     "carrier": "xys-logistics",
     "kind": "open",
     "reason": "XYS Logistics waybills seen so far are XYS, nine digits and CN, and the only public sample comes from one tracking directory page, too few to claim the shape, so the adapter answers explicit selection or a link to its tracker."
-  },
-  {
-    "carrier": "huayutong",
-    "kind": "open",
-    "reason": "Huayutong waybills seen so far are JCY, ten digits and DH, and the only public sample comes from one tracking directory page, too few to claim the shape, so the adapter answers explicit selection or a link to its tracker."
   },
   {
     "carrier": "we-logistics",
@@ -8162,12 +8110,6 @@
     "reason": "Online Worldwide's waybills are eleven bare digits, a shape other carriers' numeric numbers share, so the shape cannot name Online Worldwide."
   },
   {
-    "carrier": "shunbang-express",
-    "pattern": "^SBE[A-Z]{2}\\d{10}YQ$",
-    "kind": "open",
-    "reason": "ShunBang's public number has this layout, SBE, two letters, ten digits and YQ, from one tracking site's example; one number does not establish the family. The adapter tracks explicitly selected numbers."
-  },
-  {
     "carrier": "estelar-express",
     "pattern": "^(?:EE\\d{7}|REM\\d{6})$",
     "kind": "open",
@@ -8472,5 +8414,75 @@
     "pattern": "^ECSE\\d{8}$",
     "kind": "by_design",
     "reason": "ECSE and eight digits is the layout Sol Express's shipping policy gives, but the only public number is the tracker's own example, and e-Cargo, its Israeli last-mile partner, also gives EC numbers, so no rule offers Sol Express."
+  },
+  {
+    "carrier": "beishangtong",
+    "kind": "open",
+    "reason": "One public number is known, BST, ten digits and US. One parcel does not settle a layout, and no adapter could confirm a suggestion."
+  },
+  {
+    "carrier": "westward-logistics",
+    "kind": "open",
+    "reason": "One public number is known, GZX, ten digits and CT. One parcel does not settle a layout, and no adapter could confirm a suggestion."
+  },
+  {
+    "carrier": "lbc-express",
+    "pattern": "^\\d{14}$",
+    "kind": "by_design",
+    "reason": "Fourteen digits are shared by the DPD networks and many others, and nothing in the number points to LBC."
+  },
+  {
+    "carrier": "shiprocket",
+    "pattern": "^GS\\d{10}$",
+    "kind": "open",
+    "reason": "One public Shiprocket number has this layout, GS and ten digits; one number does not establish the family, and Shiprocket's page answers it by explicit selection."
+  },
+  {
+    "carrier": "huiganwu-supply-chain",
+    "pattern": "^EYT\\d{10}HGW$",
+    "kind": "open",
+    "reason": "One public Huiganwu waybill, EYT, ten digits and HGW: too few to claim the layout from other forwarders' numbers."
+  },
+  {
+    "carrier": "xinlian-logistics",
+    "pattern": "^AX\\d{10}CD$",
+    "kind": "open",
+    "reason": "One public Xinlian waybill, AX, ten digits and CD: too few to claim the layout from other forwarders' numbers."
+  },
+  {
+    "carrier": "ceva-logistics",
+    "pattern": "^[A-Z]{6}\\d{4}$",
+    "kind": "by_design",
+    "reason": "CEVA's lettered references vary with the shipper and service, and nothing in them points to CEVA alone."
+  },
+  {
+    "carrier": "dtdc",
+    "pattern": "^M\\d{10}$",
+    "kind": "open",
+    "reason": "One public DTDC sample shows an M waybill of ten digits, which its tracker answers; the prefix is not established."
+  },
+  {
+    "carrier": "landmark-global",
+    "pattern": "^SPX[A-Z]{3}\\d{12}$",
+    "kind": "by_design",
+    "reason": "SpeedX's own number, which Landmark's tracker also answers for the parcels it hands to SpeedX; the number names SpeedX."
+  },
+  {
+    "carrier": "lingdong",
+    "pattern": "^GFUS\\d{14}$",
+    "kind": "by_design",
+    "reason": "GOFO's own number, which Lingdong's tracker also answers for the parcels it hands to GOFO; the number names GOFO."
+  },
+  {
+    "carrier": "ram-hand-to-hand",
+    "pattern": "^UAR[A-Z0-9]{6}$",
+    "kind": "by_design",
+    "reason": "One shipper's order reference, letters and digits in any place after its UAR prefix, which RAM's tracker answers; it points to the shipper, not to RAM."
+  },
+  {
+    "carrier": "ubi-smart-parcel",
+    "pattern": "^MP01\\d{8}$",
+    "kind": "by_design",
+    "reason": "Aramex Australia's label number, which UBI's tracker also answers for the parcels it hands to Aramex; the number suggests Aramex."
   }
 ]

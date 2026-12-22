@@ -16,6 +16,8 @@
       "language": "en",
       "confirmedBy": "live",
       "note": "Collected from the seller, at Runforint's site in Guangzhou."
-    }
+    },
+    {"wording": "Collection", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The express partner's collection in Guangzhou, after Runforint's own pickup."},
+    {"wording": "Shipment Finalised", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The express partner's label data, as the order is placed."}
   ]
 }

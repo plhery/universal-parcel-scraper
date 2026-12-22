@@ -16,7 +16,11 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "huayutong",
+          "jcex"
+        ]
       },
       "note": "The example tracking number a tracking directory's HYT page shows. Huayutong's tracker answers it with a parcel flown to Britain, left at an access point after a missed delivery and then delivered."
     }

@@ -93,7 +93,7 @@
   "detection": [
     {
       "id": "shadowfax-1",
-      "pattern": "^SF\\d{9,12}[A-Z]{3}$",
+      "pattern": "^SF(?:\\d{9,12}[A-Z]{3}|\\d{10}[A-Z]{1,2})$",
       "confidence": "high"
     },
     {

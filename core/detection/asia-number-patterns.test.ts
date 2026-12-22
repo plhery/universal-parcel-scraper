@@ -827,9 +827,9 @@ describe('First Flight (Middle East) and DD Express links', () => {
 });
 
 describe('DpdEx tracking numbers', () => {
-  it('suggests DpdEx for DPE and eleven digits, and only that layout', () => {
+  it('names DpdEx for DPE and eleven digits, and only that layout', () => {
     for (const number of ['DPE99999999990', 'dpe 1000 0000 017']) {
-      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dpdex'] });
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'dpdex', confidence: 'high' });
     }
     for (const number of ['DPE1000000017', 'DPE100000000017', 'DPZ10000000017', 'DPE10000000017CN']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dpdex');

@@ -79,10 +79,10 @@ describe('ShunBang Express pages', () => {
     }
   });
 
-  it('takes the firm’s names and claims no shape; recognition does not ask it', () => {
+  it('takes the firm’s names and suggests it for its own numbers, which recognition asks it about', () => {
     for (const name of ['ShunBang Express', 'ShunBang', 'KJY', '顺邦科技物流']) expect(carrierIdFromName(name), name).toBe('shunbang-express');
-    expect(detectCarrierMatch(NUMBER).candidates ?? []).not.toContain('shunbang-express');
-    expect(recognitionAskedCarriers(NUMBER)).not.toContain('shunbang-express');
+    expect(detectCarrierMatch(NUMBER)).toMatchObject({ confidence: 'low', candidates: ['shunbang-express'] });
+    expect(recognitionAskedCarriers(NUMBER)).toContain('shunbang-express');
   });
 });
 

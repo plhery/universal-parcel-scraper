@@ -297,13 +297,13 @@ describe('Shadowfax HTTP adapter', () => {
 
 describe('Shadowfax numbers', () => {
   it('claims its AWBs, suggests its return pickups and leaves shorter merchant codes alone', () => {
-    for (const number of [DELIVERED, UNKNOWN, 'SF100000001SMP', 'SF100000000001SMP']) {
+    for (const number of [DELIVERED, UNKNOWN, 'SF100000001SMP', 'SF100000000001SMP', 'SF1000000001S', 'SF1000000001SM']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'shadowfax', confidence: 'high' });
     }
     expect(detectCarrierMatch(NO_HISTORY)).toMatchObject({ confidence: 'low', candidates: ['shadowfax'] });
     // A low-confidence return pickup is asked, a claimed AWB is tracked directly.
     expect(recognitionAskedCarriers(NO_HISTORY)).toContain('shadowfax');
-    for (const number of ['SF1000000001S', 'SF1000000001SM', 'SF10000001SMP', 'R100000004SMP']) {
+    for (const number of ['SF100000001S', 'SF10000000001SM', 'SF10000001SMP', 'R100000004SMP']) {
       expect(detectCarrierMatch(number).candidates, number).not.toContain('shadowfax');
     }
   });

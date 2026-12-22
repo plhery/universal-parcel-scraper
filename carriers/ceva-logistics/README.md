@@ -64,9 +64,11 @@ which opens the same shipments as CEVA Trak.
 ## Numbers
 
 CEVA's references take many forms: house bills of two or three letters and seven or eight
-digits, order numbers of digits, and digits with a suffix after a hyphen. None of them points
-to CEVA alone, so no rule claims them and a lookup needs the carrier named. The samples and
-their sources are in [`numbers.json`](numbers.json).
+digits, order numbers of digits, and digits with a suffix after a hyphen. House bills of CEV and
+seven digits carry its own letters and are claimed. Those of OV and eight digits are its most
+common ones, in a shape GLS and TNT Italy share, so a low-confidence rule lists CEVA first for
+them. No rule claims the others, and a lookup needs the carrier named. The samples and their
+sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

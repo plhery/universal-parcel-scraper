@@ -95,5 +95,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "tuomeida-1",
+      "pattern": "^TM0\\d{12}$",
+      "confidence": "high"
+    }
+  ]
 }
