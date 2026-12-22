@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
+import { NoHistoryError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { recognitionCandidates } from '../../core/recognition/index.js';
 import { createTracker } from '../../facade/index.js';
@@ -76,6 +77,19 @@ describe('Stone3PL', () => {
     const result = parseStone3pl(value, NUMBER);
     expect(result.events).toHaveLength(5);
     expect(result).toMatchObject({ current_stage: 'delivered', summary_only: true, last_update: null });
+  });
+
+  it('keeps the bucket of an old order whose one row, clocked at the lookup, says its history is gone', () => {
+    const notice = 'Please contact customer service to view the details of this order';
+    const old = (front: number) => changed(row => {
+      row.track_info = [{ t_time: '2030-06-01 10:57:01', text: notice, status: 1 }];
+      row.track_last = { '-1': { t_time: '' }, 0: { t_time: '' } };
+      Object.assign(row, { status: 2, front_status: front, track_desc: notice });
+    });
+    expect(parseStone3pl(old(3), NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered', summary_only: true,
+      last_status_text: notice, last_update: null, last_update_local: null, events: [] });
+    // In the transit bucket the notice says nothing of the parcel.
+    expect(() => parseStone3pl(old(1), NUMBER)).toThrow(NoHistoryError);
   });
 
   it('keeps the page\'s pick-up bucket over a scan worded as transit', () => {

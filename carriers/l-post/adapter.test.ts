@@ -143,9 +143,14 @@ describe('L-POST HTTP adapter', () => {
     }
     expect(() => parseLPostOrder(order('order-pickup-delivered'), UNKNOWN))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'L-POST answered for another order' }));
-    // An order filed under the shop's own number names that number, not the one asked.
-    expect(() => parseLPostOrder(order('order-pickup-delivered', (details) => { details.OrderNumber = '000000'; }), NUMBER))
-      .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    // An order filed under the shop's own number names it in both fields, and the number asked nowhere.
+    const filed = (orderNumber: string, customerNumber: unknown) => order('order-pickup-delivered', (details) => {
+      Object.assign(details, { OrderNumber: orderNumber, CustomerNumber: customerNumber });
+    });
+    expect(parseLPostOrder(filed('000000', '000000'), NUMBER)).toMatchObject({ number: NUMBER, code: 'DONE' });
+    for (const [orderNumber, customerNumber] of [['000000', '000001'], ['000000', null], ['', ''], [UNKNOWN, UNKNOWN]] as const) {
+      expect(() => parseLPostOrder(filed(orderNumber, customerNumber), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    }
     expect(() => parseLPostOrder(order('order-pickup-delivered', (details) => { details.OrderNumber = `${NUMBER} ${UNKNOWN}`; }), NUMBER))
       .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(parseLPostOrder(order('order-pickup-delivered', (details) => { details.OrderNumber = 'abc12345679 '; }), NUMBER).number).toBe(NUMBER);

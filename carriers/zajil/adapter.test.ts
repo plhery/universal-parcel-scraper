@@ -57,6 +57,15 @@ describe('Zajil HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/not found|string|feedback|POD|Abha|-----/);
   });
 
+  it('keeps a status without a time when it carries the clock of the bulk update', () => {
+    const bulk = '2026-02-06T06:02:26.405';
+    const result = parseZajil(changed('delivered', (shipment) => {
+      for (const row of [...shipment.history, shipment.current_update]) row.date = bulk;
+    }), DELIVERED);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null, last_update_local: null });
+    expect(result.events).toEqual([{ location: 'Dammam', description: 'تم التوصيل', provider_code: 'delivered', stage: 'delivered', stage_source: 'carrier_map' }]);
+  });
+
   it('reads a shipment released from a hub', () => {
     expect(parseZajil(fixture('in-transit'), IN_TRANSIT)).toMatchObject({
       status: 'in_transit', current_stage: 'in_transit', last_status_text: 'جارى عمليه النقل', last_update_local: '2026-03-10T08:47:31',

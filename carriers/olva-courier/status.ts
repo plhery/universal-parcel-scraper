@@ -17,8 +17,8 @@ const CODES: Readonly<Record<string, Stage>> = {
  * travels to a town or a store, it waits at a store, or it is out for delivery.
  */
 const REPARTO: readonly (readonly [RegExp, Stage])[] = [
-  [/^recepcionado por /, 'accepted'],
-  [/^ya puedes recoger tu env[ií]o /, 'ready_for_pickup'],
+  [/^(?:recepcionado por|recibido en) /, 'accepted'],
+  [/^(?:ya puedes recoger tu env[ií]o|listo para recojo) /, 'ready_for_pickup'],
   [/^en camino a tu domicilio$/, 'out_for_delivery'],
   [/^en camino a /, 'in_transit'],
 ];

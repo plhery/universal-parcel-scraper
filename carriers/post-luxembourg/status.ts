@@ -16,6 +16,8 @@ const EVENTS: Readonly<Record<string, Stage>> = {
   EMG: 'in_transit',
   EDD: 'in_transit',
   EDG: 'out_for_delivery',
+  EMH: 'failed_attempt',
+  EDH: 'ready_for_pickup',
   EMI: 'delivered',
 };
 

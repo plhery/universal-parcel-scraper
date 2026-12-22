@@ -88,13 +88,13 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "l-post",
         "confidence": "high"
       },
-      "note": "An archived lookup on L-POST's own tracking page; the capture was not opened, and the page loads the history by script, so none is visible."
+      "note": "An archived lookup on L-POST's own tracking page; the capture was not opened, and the page loads the history by script, so none is visible. L-POST's tracker answers it with a history that ends cancelled."
     },
     {
       "number": "ABC58162633",
@@ -202,13 +202,13 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "l-post",
         "confidence": "high"
       },
-      "note": "An archived lookup on L-POST's own tracking page; the capture was not opened, and the page loads the history by script, so none is visible."
+      "note": "An archived lookup on L-POST's own tracking page; the capture was not opened, and the page loads the history by script, so none is visible. L-POST's tracker answers it with a collected order that a bookshop filed under its own number."
     },
     {
       "number": "ABC26197473",

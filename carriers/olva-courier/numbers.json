@@ -38,7 +38,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -49,7 +49,7 @@
           "nationex"
         ]
       },
-      "note": "The example in the search field of Olva's own tracker."
+      "note": "The example in the search field of Olva's own tracker. Olva Courier's tracker answers it with a delivered history."
     },
     {
       "number": "ALI-OLVA00201252",
@@ -60,13 +60,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "olva-courier",
         "confidence": "high"
       },
-      "note": "The example in the search field of Olva's own tracker."
+      "note": "The example in the search field of Olva's own tracker. Olva Courier's tracker answers it with a delivered history."
     }
   ]
 }

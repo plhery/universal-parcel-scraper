@@ -66,11 +66,23 @@ export interface LPostOrder {
 }
 
 /**
+ * Whether an order is the one the ABC number asked. Most orders name that number in
+ * `OrderNumber`. Some shops file their orders under their own number: those name it in both
+ * `OrderNumber` and `CustomerNumber`, and the ABC number asked nowhere. The lookup matches
+ * numbers whole, so an order found that way is still the one asked.
+ */
+function isOrderAsked(orderNumber: string, customerNumber: unknown, number: string): boolean {
+  const own = orderNumber.trim().toUpperCase();
+  if (own === number) return true;
+  return /^[^\s]{1,40}$/.test(own) && !NUMBER.test(own) && own === cleanScalar(customerNumber, 64).toUpperCase();
+}
+
+/**
  * The reply of `POST /l-backend/tracking` for one number. `error` 3 is the
  * page's "Не удалось найти заказ", and 2 its request for the recipient's
  * phone number. A found order comes as `data`, inside `trackingData` for a
  * pickup point delivery and on its own for a courier one, as the page reads
- * it. The order must carry the number asked as its `OrderNumber`.
+ * it. The order must be the one asked, as `isOrderAsked` reads it.
  */
 export function parseLPostOrder(payload: unknown, raw: string): LPostOrder {
   const number = normalizeLPostNumber(raw);
@@ -84,7 +96,7 @@ export function parseLPostOrder(payload: unknown, raw: string): LPostOrder {
   if (!isRecord(data)) throw new SchemaError(PROVIDER, 'L-POST returned an order without its details');
   const order = isRecord(data.trackingData) ? data.trackingData : data;
   if (typeof order.OrderNumber !== 'string') throw new SchemaError(PROVIDER, 'L-POST returned an order without its number');
-  if (order.OrderNumber.trim().toUpperCase() !== number) throw new IndeterminateError(PROVIDER, 'L-POST answered for another order');
+  if (!isOrderAsked(order.OrderNumber, order.CustomerNumber, number)) throw new IndeterminateError(PROVIDER, 'L-POST answered for another order');
 
   const code = text(order, 'TXT_Status', 40);
   const id = cleanScalar(order.ID_Status, 8);

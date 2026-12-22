@@ -110,15 +110,21 @@ describe('Olva Courier HTTP adapter', () => {
           date: '08/10/2026', time: '11:06:41', location: 'VILLA EJEMPLO', color: 'yellow' },
         { statusCode: 'REPARTO', title: 'En camino a tu domicilio', description: 'Ya puedes recoger tu envío en TIENDA OLVA EJEMPLO',
           date: '08/10/2026', time: '11:06:47', location: 'VILLA EJEMPLO', color: 'green' },
+        { statusCode: 'REPARTO', title: 'En camino a tu domicilio', description: 'Listo para recojo en TIENDA OLVA EJEMPLO',
+          date: '08/10/2026', time: '18:06:47', location: 'VILLA EJEMPLO', color: 'green' },
+        { statusCode: 'REPARTO', title: 'En camino a tu domicilio', description: 'Recibido en TIENDA : OLVA MUESTRA',
+          date: '08/10/2026', time: '09:06:00', location: 'VILLA EJEMPLO', color: 'green' },
         // A code the map does not know falls to the wording rules, and without a description the title is the wording.
         { statusCode: 'SAMPLE_CODE', title: 'Envío de muestra', description: '', date: '09/10/2026', time: '10:00:00', location: '', color: 'green' },
       ] }];
     }), DELIVERED);
     expect(result.events!.map((event) => [event.provider_code, event.stage ?? null, event.description])).toEqual([
       ['SAMPLE_CODE', null, 'Envío de muestra'],
+      ['REPARTO', 'ready_for_pickup', 'Listo para recojo en TIENDA OLVA EJEMPLO'],
       ['REPARTO', 'ready_for_pickup', 'Ya puedes recoger tu envío en TIENDA OLVA EJEMPLO'],
       ['REPARTO', 'in_transit', 'En camino a la TIENDA: OLVA EJEMPLO'],
       ['REPARTO', 'accepted', 'Recepcionado por TIENDA : OLVA MUESTRA'],
+      ['REPARTO', 'accepted', 'Recibido en TIENDA : OLVA MUESTRA'],
       ['REGISTRADO', 'registered', 'Aún no tenemos tu envío. ¡Te esperamos en Olva!'],
     ]);
     expect(result).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'Envío de muestra' });

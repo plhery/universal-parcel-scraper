@@ -92,6 +92,9 @@ function scanRows(value: unknown, destination: boolean): unknown[] {
   throw new SchemaError(PROVIDER, 'Stone3PL returned an invalid scan history');
 }
 
+// The one row an old order is left with, clocked at the lookup itself: it says the history is gone, not where the parcel is.
+const HISTORY_GONE = /^please contact customer service to view the details of this order\W*$/i;
+
 function scans(value: unknown, destination: boolean): CarrierEvent[] {
   const events: CarrierEvent[] = [];
   for (const raw of scanRows(value, destination)) {
@@ -101,6 +104,7 @@ function scans(value: unknown, destination: boolean): CarrierEvent[] {
     if (!timestamp || !wording) throw new SchemaError(PROVIDER, 'Stone3PL returned an incomplete scan');
     const local = wallClock(timestamp);
     const description = stone3plWording(wording);
+    if (HISTORY_GONE.test(description)) continue;
     const providerCode = code(raw.status);
     if (!description) continue;
     const staged = stone3plScanStage(description);
@@ -143,14 +147,16 @@ export function parseStone3pl(payload: unknown, raw: string): CarrierResult {
     if (events.length) throw new IndeterminateError(PROVIDER, 'Stone3PL returned conflicting shipment information');
     throw new NotFoundError(PROVIDER);
   }
-  if (!events.length) throw new NoHistoryError(PROVIDER);
-  const staged = events.find(event => event.stage);
   // The overall transit bucket also covers electronic pre-advice. Prefer its actual scans.
   const headline: Stage | undefined = display === 2 ? 'ready_for_pickup' : display === 3 ? 'delivered'
     : display === 4 ? 'exception' : undefined;
+  const newest = events[0];
+  // An old order keeps the page's bucket without the scans that led to it.
+  const gone = !newest && HISTORY_GONE.test(stone3plWording(text(shipment, 'track_desc', 2000)));
+  if (!newest && !(gone && headline)) throw new NoHistoryError(PROVIDER);
+  const staged = events.find(event => event.stage);
   const stage = headline ?? (staged?.stage as Stage | undefined) ?? (display === 1 ? 'in_transit' : undefined);
   const source = headline ? 'carrier_map' : staged?.stage_source ?? 'carrier_map';
-  const newest = events[0]!;
   const partnerNumber = identity(shipment, 'true_track_number') || identity(shipment, 'tracking_number');
   const partnerName = text(shipment, 'carrier_name_en', 200) || text(shipment, 'carrier_name', 200)
     || text(shipment, 'shipping_flat_name_en', 200);
@@ -167,8 +173,8 @@ export function parseStone3pl(payload: unknown, raw: string): CarrierResult {
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
-    last_status_text: summary || newest.description!,
-    last_update: null, last_update_local: newest.local_time, expected_delivery: null,
+    last_status_text: summary || newest!.description!,
+    last_update: null, last_update_local: newest?.local_time ?? null, expected_delivery: null,
     ...(headline && !events.some(event => event.stage === headline) ? { summary_only: true } : {}),
     ...(country ? { destination_country: country } : {}),
     ...(from ? { origin_country: from } : {}),

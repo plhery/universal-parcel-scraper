@@ -79,6 +79,51 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "Delivered (DLV in IATA's Cargo-IMP status codes, 已提货 \"goods collected\"): handed to the consignee or its agent at the cargo terminal. Away from the air waybill's destination, or until all its pieces are collected, the parser files it in transit."
+    },
+    {
+      "code": "NFD(提货通知)",
+      "wording": "NFD(提货通知)",
+      "language": "zh",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The consignee or its agent is told the cargo can be collected (NFD in IATA's Cargo-IMP status codes, 提货通知 \"notice to collect\"). Away from the air waybill's destination the parser files it in transit."
+    },
+    {
+      "code": "DIS(出现差错)",
+      "wording": "DIS(出现差错)",
+      "language": "zh",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "A discrepancy (DIS in IATA's Cargo-IMP status codes, 出现差错 \"an error occurred\"): the station found the cargo or its papers not as stated."
+    },
+    {
+      "code": "AWR(文件到达)",
+      "wording": "AWR(文件到达)",
+      "language": "zh",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The air waybill's papers arrived (AWR in IATA's Cargo-IMP status codes, 文件到达 \"documents arrived\"); the code says nothing of the cargo, so it keeps the stage before it."
+    },
+    {
+      "code": "AWD(文件到达)",
+      "wording": "AWD(文件到达)",
+      "language": "zh",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The arrival papers were handed to the consignee or its agent (AWD in IATA's Cargo-IMP status codes); the tracker writes 文件到达 \"documents arrived\" as for AWR. It says nothing of the cargo, so it keeps the stage before it."
+    },
+    {
+      "code": "CCD(已清关)",
+      "wording": "CCD(已清关)",
+      "language": "zh",
+      "stage": null,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Cleared by customs (CCD in IATA's Cargo-IMP status codes, 已清关 \"cleared\"), often once the cargo waits for its collection, so it keeps the stage before it."
     }
   ]
 }

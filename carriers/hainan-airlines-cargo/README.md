@@ -35,6 +35,7 @@ The tracking box on `www.hnacargo.com` posts the air waybill and a four-letter v
   falls to the shared wording rules.
 - A station can hand the cargo over in parts, one `DLV` row for each. The air waybill reads as delivered
   once every piece is collected at its destination; a collection before that stays in transit.
+  So does a notice to collect (`NFD`) at another station.
 - The route, goods, weights, pieces and flights are not kept.
 
 ## Limitations

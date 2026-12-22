@@ -133,8 +133,10 @@ export function parseHainanCargo(html: string, raw: string): CarrierResult {
     if (seen.has(key)) continue;
     seen.add(key);
     const mapped = hainanCargoStage(wording);
-    const staged = mapped?.stage === 'delivered' && (collected < stated || !atDestination(station))
-      ? { ...mapped, stage: 'in_transit' as const } : mapped;
+    // A notice to collect at another station is for the next flight's agent, not the consignee.
+    const onTheWay = mapped?.stage === 'delivered' ? collected < stated || !atDestination(station)
+      : mapped?.stage === 'ready_for_pickup' && !atDestination(station);
+    const staged = mapped && onTheWay ? { ...mapped, stage: 'in_transit' as const } : mapped;
     events.push({
       local_time: local,
       ...(station ? { location: station } : {}),

@@ -38,8 +38,8 @@ tracking page makes.
 - No earlier scans, estimate, weight or service.
 - Twelve-digit house waybills get no answer: the lookup holds them open and then fails with its
   server error.
-- Some older shipments carry the clock of a bulk update, shared by many shipments, instead of
-  their status's own time.
+- Shipments from before February 2026 can carry the clock of a bulk update, the same for all of
+  them, instead of their status's own time. Their status is kept without a time.
 
 ## Numbers
 

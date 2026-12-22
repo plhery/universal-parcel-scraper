@@ -44,8 +44,8 @@ Items sent abroad include the destination post's events, mostly without a place.
 
 ## Limitations
 
-Customs, failed-delivery, pickup and return codes have not been seen live; their events are
-staged by their wording until the map knows them, and no pickup point is read. An item whose
+Customs and return codes have not been seen live; their events are staged by their wording until
+the map knows them. The reply names no collection point. An item whose
 history the service no longer keeps answers like an unknown number.
 
 ## Links

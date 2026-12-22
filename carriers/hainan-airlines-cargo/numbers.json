@@ -1,7 +1,25 @@
 {
   "carrier": "hainan-airlines-cargo",
-  "gap": "No public page shows a Hainan Airlines air waybill's number.",
   "records": [
+    {
+      "number": "880-51158973",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trackingmore.com/es/aircargo?awb=880-51158973",
+        "date": "2026-12-10",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "hainan-airlines-cargo",
+        "confidence": "high"
+      },
+      "note": "A tracking site links this air waybill as one of its lookups; the airline shows it collected in Saint Petersburg."
+    },
     {
       "number": "880PEK12345675",
       "role": "shipment",

@@ -1,7 +1,28 @@
 {
   "carrier": "stone3pl",
-  "gap": "no public sample found yet",
   "records": [
+    {
+      "number": "S802417509518839818",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20250815123703/https://parcelsapp.com/en/tracking/S802417509518839818",
+        "date": "2025-08-15",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "stone3pl"
+        ]
+      },
+      "note": "An archived lookup of it on ParcelsApp. Stone3PL's tracker still files it as delivered, with a notice in place of its history."
+    },
     {
       "number": "S999999999999999980",
       "role": "shipment",

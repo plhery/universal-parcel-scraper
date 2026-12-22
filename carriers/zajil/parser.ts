@@ -17,6 +17,8 @@ export const ZAJIL_MAX_BYTES = 256 * 1024;
 const NUMBER = /^(?:\d{11,12}|Z\d{7})$/;
 // A wall clock to the second, with milliseconds after it.
 const CLOCK = /^(\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)(?:\.\d{1,6})?$/;
+// The clock of a bulk update, to the millisecond, that Zajil put on shipments months older instead of their own.
+const BULK_CLOCK = '2026-02-06T06:02:26.405';
 const CODE = /^[A-Za-z_]{1,40}$/;
 // What the reply puts in a field it has no value for.
 const PLACEHOLDER = /^(?:not found|string|-+|false|none|null)$/i;
@@ -43,10 +45,13 @@ function text(row: Row, key: string, maxLength = 120): string {
 
 /**
  * A status's clock. `date` is a wall clock without a zone, which the page
- * shows as it comes; no offset was verified, so it stays local.
+ * shows as it comes; no offset was verified, so it stays local. Empty for a
+ * shipment that carries the bulk update's clock, whose own time is unknown.
  */
 function wallClock(row: Row): string {
-  const local = CLOCK.exec(text(row, 'date', 40))?.[1] ?? '';
+  const written = text(row, 'date', 40);
+  if (written === BULK_CLOCK) return '';
+  const local = CLOCK.exec(written)?.[1] ?? '';
   // Parsing in UTC checks the calendar digits only; the wall clock keeps no offset.
   const parsed = DateTime.fromISO(local, { zone: 'UTC' });
   // Luxon rolls 24:00 over to the next day; only a clock that reads back unchanged is kept.
@@ -70,7 +75,7 @@ function projectRow(row: Row): { key: string; event: CarrierEvent } {
   const location = text(row, 'location_name') || text(row, 'location_city');
   const staged = zajilStage(code, description);
   const event: CarrierEvent = {
-    local_time: local,
+    ...(local ? { local_time: local } : {}),
     ...(location ? { location } : {}),
     description,
     provider_code: code,
@@ -118,7 +123,7 @@ export function parseZajil(payload: unknown, raw: string): CarrierResult {
   }
   // Newest first by wall clock.
   if (listsNewestFirst(scans) === false) scans.reverse();
-  const events = scans.sort((left, right) => (right.local_time as string).localeCompare(left.local_time as string));
+  const events = scans.sort((left, right) => (right.local_time ?? '').localeCompare(left.local_time ?? ''));
 
   // The shipment's own update is the current status, which the page's rail shows.
   const update = cleanScalar(payload.website_update, 40);

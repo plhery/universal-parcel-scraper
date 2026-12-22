@@ -17,7 +17,9 @@ lookups its tracking page makes.
   is not found. A 404, a 405 or a redirect is a moved route.
 - `"error":2` is the page asking for the recipient's phone number. That is `input_required`;
   the adapter sends no phone number.
-- The order must carry the number asked as its `OrderNumber`. Another order is inconclusive.
+- The order must carry the number asked as its `OrderNumber`. Some shops file orders under their
+  own number, which then fills both `OrderNumber` and `CustomerNumber`; the lookup matches whole
+  numbers, so such an order is taken too. Any other order is inconclusive.
 - The history route answers an empty list for any number, so it is only read for an order the
   first lookup found. An order without history is answered from its summary alone.
 - Recognition makes the first lookup only.

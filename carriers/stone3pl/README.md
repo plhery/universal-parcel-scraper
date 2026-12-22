@@ -26,6 +26,9 @@ bucket establishes no information. An empty history without it is inconclusive.
 - Scan dates use `t_time`. The formatted `day` and `time` can contain a 24-hour
   hour followed by `pm`, and `track_date` / `end_track_date` can be the time of
   the lookup, so none of them establishes an event instant or estimate.
+- An old order is left with one row, "Please contact customer service to view the details of this
+  order", clocked at the lookup. It is no scan: the parcel keeps the page's bucket, such as
+  delivered, without a time or a history.
 - The feed provides no timezone. The adapter keeps scan times in `local_time`,
   destination scans included; `createTracker()` dates them on a deduced zone,
   as it does for every carrier with local clocks.

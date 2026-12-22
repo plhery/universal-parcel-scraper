@@ -19,6 +19,7 @@
     {"code": "ACT_CREATED", "wording": "Готово к отгрузке со склада Интернет-магазина", "stage": "registered", "language": "ru", "confirmedBy": "live", "note": "The tracking page's wording for ACT_CREATED in its order summary, with status id 4: the parcel is on a handover act and the shop has yet to hand it over."},
     {"code": "1", "wording": "Создано", "stage": "registered", "language": "ru", "confirmedBy": "live", "note": "A row of the tracking page's status history: the order was created (CREATED)."},
     {"code": "4", "wording": "Готово к отгрузке со склада Интернет-магазина", "stage": "registered", "language": "ru", "confirmedBy": "live", "note": "A row of the tracking page's status history (ACT_CREATED): the shop has yet to hand the parcel over."},
+    {"code": "9", "wording": "Выполнено", "stage": "delivered", "language": "ru", "confirmedBy": "live", "note": "The summary status of an order collected at its pickup point (DONE)."},
     {"code": "10", "wording": "Аннулировано", "stage": "returned", "language": "ru", "confirmedBy": "live", "note": "A row of the tracking page's status history and its summary status (CANCELLED): a full return, also for an order the shop never handed over."}
   ]
 }

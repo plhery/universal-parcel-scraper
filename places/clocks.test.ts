@@ -343,6 +343,28 @@ describe('dateLocalClocks', () => {
     }
   });
 
+  it('dates a scan in the country of destination, and the round after it, on the destination\'s clock', () => {
+    // Airmia's line to Canada, a synthetic history: its towns are China's only, and no scan says the parcel landed.
+    const result = dateLocalClocks('airmia', { status: 'delivered', destination_country: 'CA', events: [
+      { local_time: '2030-07-12T11:34:35', description: '货物离开操作中心', location: '深圳' },
+      { local_time: '2030-07-14T11:13:52', description: 'Linehaul Agent, Parcel departure in Transit Facility, Parcel Departure' },
+      { local_time: '2030-07-21T16:47:44', description: 'CANADA, The item has been processed in the country of destination' },
+      { local_time: '2030-07-23T10:32:06', description: 'CANADA, The item is out for delivery', stage: 'out_for_delivery' },
+      { local_time: '2030-07-23T13:15:55', description: 'delivered', stage: 'delivered' },
+    ] });
+    expect(result.events!.map(dated).slice(1)).toEqual([
+      ['2030-07-14T11:13:52+08:00', 'Asia/Shanghai', 'neighbour'],
+      ['2030-07-21T16:47:44-04:00', 'America/Toronto', 'destination'],
+      ['2030-07-23T10:32:06-04:00', 'America/Toronto', 'destination'],
+      ['2030-07-23T13:15:55-04:00', 'America/Toronto', 'destination'],
+    ]);
+    const sent = dateLocalClocks('airmia', { status: 'in_transit', destination_country: 'CA', events: [
+      { local_time: '2030-07-12T11:34:35', description: '货物离开操作中心', location: '深圳' },
+      { local_time: '2030-07-14T11:13:52', description: 'Departed to the country of destination' },
+    ] });
+    expect(dated(sent.events![1])).toEqual(['2030-07-14T11:13:52+08:00', 'Asia/Shanghai', 'neighbour']);
+  });
+
   it('dates a scan of or in the destination country, in Russian, on the destination\'s clock', () => {
     // Kazpost's lines to the US in its words, and other carriers' Russian ones, a synthetic history.
     const scan = (description: string) => dated(dateLocalClocks('kazpost', { status: 'in_transit', destination_country: 'US', events: [

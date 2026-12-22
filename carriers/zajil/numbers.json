@@ -83,7 +83,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -101,7 +101,7 @@
           "ppl"
         ]
       },
-      "note": "Archived lookup on Zajil's own tracker; the capture was not opened (the tracker is a script page), so the history was not visible."
+      "note": "Archived lookup on Zajil's own tracker; the capture was not opened (the tracker is a script page), so the history was not visible. Zajil Express's tracker answers it with a delivered history."
     },
     {
       "number": "61384023115",
@@ -178,7 +178,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -196,7 +196,7 @@
           "ppl"
         ]
       },
-      "note": "Archived lookup on Zajil's own tracker; the capture was not opened (the tracker is a script page), so the history was not visible."
+      "note": "Archived lookup on Zajil's own tracker; the capture was not opened (the tracker is a script page), so the history was not visible. Zajil Express's tracker answers it with its history."
     },
     {
       "number": "52324554329",
@@ -209,7 +209,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -228,7 +228,7 @@
           "ppl"
         ]
       },
-      "note": "Archived lookup on Zajil's own tracker; the capture was not opened (the tracker is a script page), so the history was not visible."
+      "note": "Archived lookup on Zajil's own tracker; the capture was not opened (the tracker is a script page), so the history was not visible. Zajil Express's tracker answers it with a delivered history."
     },
     {
       "number": "Z4592236",

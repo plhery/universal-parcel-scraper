@@ -104,6 +104,18 @@ describe('Hainan Airlines Cargo tracking page', () => {
     expect(read([parts[0]!], bare)).toMatchObject({ current_stage: 'in_transit' });
   });
 
+  it('waits for collection from the notice at the destination, through its papers and its clearance', () => {
+    const row = (station: string, clock: string, operation: string) =>
+      `<tr><td>${station}</td><td>${clock}</td><td>${operation}</td><td></td><td>6</td><td>60</td></tr>`;
+    const read = (rows: string[]) => parseHainanCargo(page('found.html').replace(' </table></div>', ` ${rows.join('')}</table></div>`), NUMBER);
+    const told = [row('PEK(北京首都)', '2026-05-12 18:00', 'AWR(文件到达)'), row('PEK(北京首都)', '2026-05-12 19:00', 'NFD(提货通知)')];
+    const cleared = [row('PEK(北京首都)', '2026-05-13 09:00', 'CCD(已清关)'), row('PEK(北京首都)', '2026-05-13 09:30', 'AWD(文件到达)')];
+    expect(read([...told, ...cleared])).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'AWD(文件到达)' });
+    expect(read([...told, row('PEK(北京首都)', '2026-05-12 20:00', 'DIS(出现差错)')])).toMatchObject({ current_stage: 'exception' });
+    // Told at another station, the agent there takes the cargo on.
+    expect(read([row('CAN(广州)', '2026-05-12 18:00', 'NFD(提货通知)')])).toMatchObject({ current_stage: 'in_transit' });
+  });
+
   it('tells an unknown air waybill, a refused code, another air waybill and a changed page apart', () => {
     expect(() => parseHainanCargo(page('not-found.html'), NUMBER)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseHainanCargo(page('no-data.html'), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate', message: expect.stringContaining('unknown or failed') }));

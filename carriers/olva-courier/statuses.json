@@ -11,6 +11,12 @@
     {"code": "REPARTO", "wording": "En camino a tu domicilio", "stage": "out_for_delivery", "language": "es", "confirmedBy": "live", "note": "Out with the courier to the recipient's address."},
     {"code": "REPARTO", "wording": "Ya puedes recoger tu envío en TIENDA OLVA GAMARRA", "stage": "ready_for_pickup", "language": "es", "confirmedBy": "live", "note": "Waiting at the store named for the recipient to collect it."},
     {"code": "INCIDENCIA", "wording": "Entrega fallida por motivo: ausente", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "A delivery failed; the reason follows the colon, here nobody at the address. The page colors incidents red."},
-    {"code": "ENTREGADO", "wording": "¡Entregado exitosamente!", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "Delivered at the address or collected from the store."}
+    {"code": "ENTREGADO", "wording": "¡Entregado exitosamente!", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "Delivered at the address or collected from the store."},
+    {"code": "REGISTRADO", "wording": "¡Envío registrado! Deja tu paquete en una tienda Olva.", "stage": "registered", "language": "es", "confirmedBy": "live", "note": "Booked by a sender who has not yet brought the parcel to an Olva store."},
+    {"code": "REPARTO", "wording": "Recibido en TIENDA : OLVA GAMARRA", "stage": "accepted", "language": "es", "confirmedBy": "live", "note": "The store named took the parcel in from its sender."},
+    {"code": "ALMACEN", "wording": "Preparando el envío", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "At a warehouse, being made ready for the next leg."},
+    {"code": "REPARTO", "wording": "En camino a TIENDA: OLVA GAMARRA", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "On its way to the store where the recipient collects it."},
+    {"code": "REPARTO", "wording": "Listo para recojo en TIENDA OLVA GAMARRA", "stage": "ready_for_pickup", "language": "es", "confirmedBy": "live", "note": "Waiting at the store named for the recipient to collect it."},
+    {"code": "ENTREGADO", "wording": "Envío entregado", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "Delivered at the address or collected from the store."}
   ]
 }

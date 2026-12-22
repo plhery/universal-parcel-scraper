@@ -29,6 +29,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
 const IDS: ReadonlyMap<string, Stage> = new Map([
   ['1', 'registered'], // CREATED
   ['4', 'registered'], // ACT_CREATED
+  ['9', 'delivered'], // DONE
   ['10', 'returned'], // CANCELLED
 ]);
 
