@@ -769,6 +769,25 @@
         "confidence": "high"
       },
       "note": "A public complaint gives this number. Correos's own tracker shows the parcel as delivered after a stay at customs and a wait at a pickup point."
+    },
+    {
+      "number": "CP470392401ES",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/correosdees.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "correos-spain",
+        "confidence": "high"
+      },
+      "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. Correos's own tracker shows the parcel stopped by a problem after a stay at customs."
     }
   ]
 }

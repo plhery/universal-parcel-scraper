@@ -114,6 +114,63 @@
         "confidence": "high"
       },
       "note": "Kuaidi100's SFC page offers it as its example. SFC's tracker answers it as the AliExpress number of an order to Mexico that J&T Express delivered."
+    },
+    {
+      "number": "SFCAA0125613411YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/santaisudi.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "sfc",
+        "confidence": "high"
+      },
+      "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. SFC Service's own tracker shows the parcel as delivered after a stay at customs."
+    },
+    {
+      "number": "SFCAA0125956879YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/santaisudi.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "sfc",
+        "confidence": "high"
+      },
+      "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. SFC Service's own tracker shows the parcel as delivered after a stay at customs."
+    },
+    {
+      "number": "SFCAA0123149313YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/santaisudi.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "sfc",
+        "confidence": "high"
+      },
+      "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. SFC Service's own tracker shows the parcel as delivered after a stay at customs."
     }
   ]
 }

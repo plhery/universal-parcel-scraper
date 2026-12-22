@@ -407,6 +407,50 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. NZ Post's own tracker shows the parcel as delivered after a stay at customs."
+    },
+    {
+      "number": "IX463990143NZ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/newzealand.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "nz-post",
+        "confidence": "high"
+      },
+      "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. NZ Post's own tracker shows the parcel under way after a reported problem."
+    },
+    {
+      "number": "00794210392486977475",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/newzealand.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "swiss-post-cargo",
+          "usps",
+          "nz-post",
+          "dsv"
+        ]
+      },
+      "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. NZ Post's own tracker shows the parcel as delivered after a reported problem."
     }
   ]
 }

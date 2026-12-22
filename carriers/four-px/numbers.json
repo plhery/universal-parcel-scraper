@@ -478,6 +478,91 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. 4PX's own tracker answers it with 16 scans to its pickup point."
+    },
+    {
+      "number": "950014095546",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/disifang.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. 4PX's own tracker shows the parcel as delivered after a stay at customs and a wait at a pickup point."
+    },
+    {
+      "number": "8432942150704",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/disifang.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. 4PX's own tracker shows the parcel as delivered after a stay at customs and a wait at a pickup point."
+    },
+    {
+      "number": "313146755557395",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/disifang.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "brt",
+          "yunda",
+          "ozon-logistics"
+        ]
+      },
+      "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. 4PX's own tracker shows the parcel as delivered after a stay at customs and a wait at a pickup point."
     }
   ]
 }

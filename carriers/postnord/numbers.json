@@ -500,6 +500,37 @@
         ]
       },
       "note": "A customer review gives this number. PostNord's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
+    },
+    {
+      "number": "050250761506592",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/postdanmarken.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "dpd-fr",
+          "chronopost",
+          "brt",
+          "yunda",
+          "dpd-at",
+          "dpd-de",
+          "dpd-pt",
+          "dpd-uk",
+          "ozon-logistics"
+        ]
+      },
+      "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. PostNord's own tracker shows the parcel on its way back to the sender after a failed delivery and a wait at a pickup point."
     }
   ]
 }

@@ -451,6 +451,25 @@
         ]
       },
       "note": "A customer review gives this number. DPD Poland's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
+    },
+    {
+      "number": "0055424498066W",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/dpdpoland.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dpd-pl",
+        "confidence": "high"
+      },
+      "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. DPD Poland's own tracker shows the parcel returned to its sender after a failed delivery, a wait at a pickup point and a reported problem."
     }
   ]
 }

@@ -9814,6 +9814,14 @@
     "reason": "OnTrac's letter-prefixed numbers have the shape of TNT Italy waybills from branches whose letters match, and of shops' own references; all stay low-confidence suggestions and carrier recognition asks each."
   },
   {
+    "shape": "1LS, one to three letters and nine digits",
+    "carriers": [
+      "ontrac",
+      "sameday"
+    ],
+    "reason": "OnTrac's numbers from shippers with a letter code also fit Sameday's 1, letters and digits. The 1LS prefix is OnTrac's, which stays the named carrier; Sameday stays a low-confidence suggestion."
+  },
+  {
     "shape": "MC, NC or RP followed by eight digits",
     "carriers": [
       "prompt-xpress",

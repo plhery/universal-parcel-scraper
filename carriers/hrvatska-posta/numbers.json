@@ -266,6 +266,63 @@
         "confidence": "high"
       },
       "note": "A German parcel to Croatia, looked up on Hrvatska pošta's tracker, as an archived address shows. Hrvatska pošta's tracker answers for it under the same number, through to the delivery."
+    },
+    {
+      "number": "LD568709644HR",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/hrvatska.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "hrvatska-posta",
+        "confidence": "high"
+      },
+      "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. Hrvatska pošta's own tracker shows the parcel returned to its sender after a wait at a pickup point."
+    },
+    {
+      "number": "CP445731955HR",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/hrvatska.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "hrvatska-posta",
+        "confidence": "high"
+      },
+      "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. Hrvatska pošta's own tracker shows the parcel as delivered after a stay at customs."
+    },
+    {
+      "number": "CP445512941HR",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/hrvatska.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "hrvatska-posta",
+        "confidence": "high"
+      },
+      "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. Hrvatska pošta's own tracker shows the parcel as delivered after a stay at customs."
     }
   ]
 }

@@ -543,6 +543,25 @@
         "confidence": "high"
       },
       "note": "A customer review gives this number. bpost's own tracker shows the parcel returned to its sender after a failed delivery."
+    },
+    {
+      "number": "EA703512626CN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/bpost.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "china-post",
+        "confidence": "high"
+      },
+      "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. bpost's own tracker shows the parcel as delivered after a stay at customs and a reported problem."
     }
   ]
 }

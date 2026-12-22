@@ -309,6 +309,44 @@
         "confidence": "high"
       },
       "note": "An archived page of Česká pošta's own tracker shows this domestic EMS item delivered by Depo Praha 701 in May 2025."
+    },
+    {
+      "number": "CV400824365CZ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/ceskaposta.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ceska-posta",
+        "confidence": "high"
+      },
+      "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. Česká pošta's own tracker shows the parcel waiting at a pickup point."
+    },
+    {
+      "number": "RR033153741CZ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/ceskaposta.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ceska-posta",
+        "confidence": "high"
+      },
+      "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. Česká pošta's own tracker shows the parcel as delivered after a wait at a pickup point."
     }
   ]
 }

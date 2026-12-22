@@ -250,6 +250,31 @@
         ]
       },
       "note": "The Internet Archive holds the tracker's link with this number. STO Express's own tracker shows the parcel as delivered after a wait at a pickup point."
+    },
+    {
+      "number": "772089214882900",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/shentong.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "sto",
+          "brt",
+          "yunda",
+          "ozon-logistics"
+        ]
+      },
+      "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. STO Express's own tracker shows the parcel as delivered after a wait at a pickup point."
     }
   ]
 }

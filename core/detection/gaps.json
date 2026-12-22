@@ -1877,6 +1877,18 @@
     "reason": "An Emile number on a parcel 4PX handed over to Emile. The shape is Emile's; 4PX's feed also knows the parcels it hands over."
   },
   {
+    "carrier": "four-px",
+    "pattern": "^950\\d{9}$",
+    "kind": "collision",
+    "reason": "4PX answers this number for a parcel it forwards from Hong Kong into China. Twelve digits are also many carriers' numeric waybills, so the shape cannot name 4PX."
+  },
+  {
+    "carrier": "four-px",
+    "pattern": "^(?:843\\d{10}|313\\d{12})$",
+    "kind": "by_design",
+    "reason": "A China Post or Yunda number on a parcel 4PX forwarded into China. The shape is theirs; 4PX's feed also knows the parcels it hands over."
+  },
+  {
     "carrier": "franch-express",
     "pattern": "^\\d{11}$",
     "kind": "by_design",
@@ -3774,9 +3786,9 @@
   },
   {
     "carrier": "postnord",
-    "pattern": "^\\d{14}$",
+    "pattern": "^\\d{14,15}$",
     "kind": "by_design",
-    "reason": "A DPD parcel number that PostNord delivered. The shape is DPD's; PostNord's tracker also knows the parcel it delivers."
+    "reason": "A DPD parcel number that PostNord delivered, with or without its check digit. The shape is DPD's; PostNord's tracker also knows the parcel it delivers."
   },
   {
     "carrier": "premo",
@@ -5389,6 +5401,12 @@
     "pattern": "^S\\d{14}$",
     "kind": "open",
     "reason": "A public experience table attributes this reference to Yanwen; no official source establishes the family."
+  },
+  {
+    "carrier": "yanwen",
+    "pattern": "^\\d{12}$",
+    "kind": "by_design",
+    "reason": "The number of the courier that delivers a Yanwen parcel in Japan. Twelve digits are shared by many carriers, so the shape cannot name Yanwen; its tracker also knows the parcel by this number."
   },
   {
     "carrier": "yc-delivery",

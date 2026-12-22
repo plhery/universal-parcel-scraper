@@ -285,6 +285,44 @@
         "confidence": "high"
       },
       "note": "A customer on the PhilPost review page quotes this EMS item from China. PHLPost's tracker answers it with its arrival in the Philippines, failed deliveries and its dispatch back."
+    },
+    {
+      "number": "EN557162463JP",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/phlpost.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "japan-post",
+        "confidence": "high"
+      },
+      "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. PHLPost's own tracker shows a failed delivery after a stay at customs."
+    },
+    {
+      "number": "CY293587290DE",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/phlpost.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dhl",
+        "confidence": "high"
+      },
+      "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. PHLPost's own tracker shows the parcel held at customs."
     }
   ]
 }

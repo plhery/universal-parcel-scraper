@@ -306,6 +306,44 @@
         ]
       },
       "note": "A Korea Post domestic tracking link archived by the Wayback Machine. Korea Post's tracker returns its registered-mail history between sorting centres."
+    },
+    {
+      "number": "LP090592114KR",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/koreapost.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "korea-post",
+        "confidence": "high"
+      },
+      "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. Korea Post's own tracker shows the parcel as delivered after a stay at customs and a failed delivery."
+    },
+    {
+      "number": "LP090570167KR",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/koreapost.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "korea-post",
+        "confidence": "high"
+      },
+      "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. Korea Post's own tracker shows the parcel as delivered after a stay at customs and a failed delivery."
     }
   ]
 }
