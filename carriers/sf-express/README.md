@@ -51,7 +51,8 @@ Budget: 45 s by default (max 60 s), including a 15 s TRAWL transport allowance.
   `99` is read by its remark: "being returned" is a return and "being forwarded" a parcel sent on,
   and its other remarks stay unclassified. So is `77`: a parcel "queuing up for flight resources",
   or slowed by public holidays, is on its way. So is `517`: the return the customer asked for, accepted, is a return, though
-  scans can still follow before SF turns the parcel back; the recipient's request to send it on to another address, accepted
+  scans can still follow before SF turns the parcel back. After either, a move or a round is the way back, an exception,
+  and a delivery the parcel returned, whatever the summary says; the recipient's request to send it on to another address, accepted
   the same way, is a parcel on its way. Code `125`, in the delivery round, is a parcel waiting for collection when its
   remark says the courier put it in a Hive Box locker with a pickup code. A drone's take-off and landing (`1051`, `1061`) between two stations are in transit,
   not a flight that tells export clearance from import.

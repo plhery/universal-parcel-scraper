@@ -4,7 +4,8 @@ import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
-import type { ClassifiedStatus } from '../../core/status/index.js';
+import { languageStageStatus, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -189,6 +190,12 @@ function deliveryEstimate(shipment: Record<string, unknown>, readAt: number): Pi
 }
 
 /** Parse the anonymous Taiwan routes endpoint, never a logged-in waybill detail. */
+/** What a status says once SF turned the parcel back to its sender. */
+const onTheWayBack = ({ stage }: ClassifiedStatus): ClassifiedStatus => {
+  const back = returnLegStage(stage as Stage);
+  return { stage: back, status: languageStageStatus(back) };
+};
+
 export function parse(payload: unknown, trackingNumber: string, readAt = Date.now()): CarrierResult {
   const number = normalizeSfExpressNumber(trackingNumber);
   if (!isRecord(payload)) throw new SchemaError(PROVIDER);
@@ -249,9 +256,18 @@ export function parse(payload: unknown, trackingNumber: string, readAt = Date.no
     scan.status = { stage: 'in_transit', status: 'in_transit' };
     scan.event.stage = 'in_transit';
   });
+  // The scans after SF turns the parcel back, or takes the customer's request to, are its way back to the sender.
+  let back = false;
+  for (const scan of [...scans].reverse()) {
+    if (back && scan.status) {
+      scan.status = onTheWayBack(scan.status);
+      scan.event.stage = scan.status.stage;
+    } else if (scan.status?.stage === 'returned') back = true;
+  }
   const latest = scans[0]!;
   const state = clean(shipment.expressState, 64);
-  const summaryStatus = sfExpressSummaryStatus(state, shipment.signed === true);
+  const summary = sfExpressSummaryStatus(state, shipment.signed === true);
+  const summaryStatus = back && summary ? onTheWayBack(summary) : summary;
   // State 99 is broad transit: a mapped delivery-round scan is more precise.
   const status = state === '99' ? latest.status ?? summaryStatus : summaryStatus ?? latest.status;
   const summaryText = new Map([['2', 'Cancelled'], ['3', 'Forwarded'], ['4', 'Returned to sender'], ['5', 'Held'], ['6', 'Lost']]).get(state);
@@ -264,7 +280,7 @@ export function parse(payload: unknown, trackingNumber: string, readAt = Date.no
     last_status_text: status?.status === 'delivered' ? delivery?.event.description ?? 'Delivered' : summaryText ?? latest.event.description,
     last_update: latest.time, ...(delivery ? { delivered_at: delivery.time } : {}), ...(delivery?.signer ? { signed_by: delivery.signer } : {}),
     ...(point ? { pickup_point: point } : {}),
-    ...(status?.status === 'delivered' || status?.stage === 'returned' ? { expected_delivery: null } : deliveryEstimate(shipment, readAt)),
+    ...(status?.status === 'delivered' || status?.stage === 'returned' || back ? { expected_delivery: null } : deliveryEstimate(shipment, readAt)),
     ...(service ? { service_name: service } : {}),
     events: scans.slice(0, MAX_EVENTS).map((scan) => scan.event),
     ...(scans.length > MAX_EVENTS ? { history_truncated: true } : {}),

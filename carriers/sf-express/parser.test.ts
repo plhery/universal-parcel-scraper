@@ -434,6 +434,21 @@ describe('SF Express public route parsing', () => {
     expect(parse(value, NUMBER)).not.toHaveProperty('service_name');
   });
 
+  it('reads the scans after SF turns the parcel back as the way back to the sender', () => {
+    const value = copy(); const [shipment] = value.result; const routes = shipment!.routes;
+    const scan = (day: string, opCode: string, remark: string) => ({ scanDateTime: `2026-01-${day} 09:00:00`, remark, zoneCode: '755XA', opCode, stayWhyCode: '' });
+    const back = [...routes.slice(0, 5), scan('09', '99', 'The shipment is being returned'), scan('10', '204', 'Out for delivery')];
+    Object.assign(shipment!, { signed: false, expressState: '99', routes: back, pisDeliveryTm: { queryPromise: '2026-01-12 12:00:00', promiseTime: '2026-01-12 06:59:00' } });
+    const moving = parse(value, NUMBER, Date.parse('2026-01-10T09:00:00Z'));
+    expect(moving).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
+    expect(moving.events!.slice(0, 3).map((event) => event.stage)).toEqual(['exception', 'returned', 'out_for_delivery']);
+    // Signed for at the sender's.
+    Object.assign(shipment!, { signed: true, expressState: '100', routes: [...back, scan('11', '80', 'Your express has been delivered')] });
+    const home = parse(value, NUMBER);
+    expect(home).toMatchObject({ status: 'exception', current_stage: 'returned', events: [{ stage: 'returned' }, {}, {}, {}, {}, {}, {}, {}] });
+    expect(home).not.toHaveProperty('delivered_at');
+  });
+
   it('bounds retained and inspected scans, deduplicates exact repeats and sorts like the portal', () => {
     const value = copy(); value.result[0]!.routes.reverse(); value.result[0]!.routes.push(value.result[0]!.routes[0]!);
     expect(parse(value, NUMBER).events).toHaveLength(6);

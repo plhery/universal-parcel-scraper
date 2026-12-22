@@ -211,6 +211,21 @@ describe('YunExpress captured response projection', () => {
     }
   });
 
+  it("reads the scans after a last mile sent the parcel back as its way back, and a delivery then as the return", () => {
+    const payload = (...scans: [string, string][]) => {
+      const reply = fixture();
+      const item = reply.ResultList[0];
+      item.TrackData.ProcessGroupList.splice(0, 0, ...scans.map(([date, content]) => ({ ProcessDetailList: [{ ProcessDate: date, ProcessContent: `${content}----FR`, IsSignature: false, Comments: [], marks: [] }] })));
+      Object.assign(item.TrackInfo.LastTrackEvent, { ProcessDate: scans[0]![0], ProcessContent: scans[0]![1], ProcessLocation: 'FR' });
+      return parse(reply, NUMBER);
+    };
+    const back: [string, string][] = [['2026-03-28T09:00:00', 'Transport to delivery centre'], ['2026-03-27T09:00:00', 'Returned (Unclaimed item)'], ['2026-03-26T09:00:00', 'Sorting in hub']];
+    const moving = payload(...back);
+    expect(moving).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(moving.events!.slice(0, 3).map((event) => event.stage)).toEqual(['exception', 'returned', 'in_transit']);
+    expect(payload(...back.slice(1))).toMatchObject({ status: 'exception', current_stage: 'returned' });
+  });
+
   it("names no place for DPD's data record, relayed with the depot that will receive the parcel", () => {
     const reply = fixture();
     const item = reply.ResultList[0];

@@ -7,7 +7,8 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
-import type { ClassifiedStatus } from '../../core/status/index.js';
+import { languageStageStatus, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
+import { readReturnLeg, returnLegStage } from '../../core/status/returnLeg.js';
 import { countryCode, explicitOffsetTime, EXPLICIT_OFFSET_PATTERN, firstOccurrence } from '../../core/time/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { clean, type TrawlClient, type TrawlScrapeResponse } from '../../core/transport/index.js';
@@ -327,6 +328,9 @@ function contactPartner(notes: unknown, reference: string, country: string): str
     && CARRIER_DEFINITIONS[detected.carrier]?.countries?.includes(country) ? detected.carrier : undefined;
 }
 
+// A partner's return: La Poste's of a parcel nobody collected abroad, or one said without its reason.
+const SENT_BACK = /^(?:returned \(unclaimed item\)|shipment has been returned to sender\.?)$/i;
+
 export function parse(payload: unknown, trackingNumber: string): CarrierResult {
   const number = normalizeYunExpressNumber(trackingNumber);
   if (isRecord(payload) && [1003, 1004].includes(Number(payload.Code))) throw new ChallengeError('YunExpress', 'YunExpress requires its interactive tracking verification');
@@ -438,6 +442,11 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     if (first === decider) current = { status: 'in_transit', stage: 'accepted' };
   }
   if (decider?.stage_source === 'none' && current) current = { status: current.status, stage: decider.stage as ClassifiedStatus['stage'] };
+  // A last mile sending the parcel back moves it on with the words of the way out.
+  if (readReturnLeg(events, (event) => SENT_BACK.test(event.description ?? '')) && decider && current && !SENT_BACK.test(decider.description ?? '')) {
+    const stage = returnLegStage(current.stage as Stage);
+    current = { status: languageStageStatus(stage), stage };
+  }
   if (Array.isArray(info.TrackEventDetails) && info.TrackEventDetails.length > scans) {
     throw new IndeterminateError('YunExpress', 'YunExpress returned incomplete parcel history');
   }

@@ -123,6 +123,8 @@ reference. That reference is the hand-off when the notes' carrier offers it,
 else when detection gives it to one carrier alone and that carrier delivers in
 the destination country. The feed relays the last-mile carrier's wording
 without codes, so the status map also holds the partner lines seen there.
+A last mile that sends the parcel back ("Returned (Unclaimed item)") moves it on with the words of
+the way out: those scans are the way back, an exception.
 iMile's lines, which open with its centre in 【】, read as iMile's map reads them,
 except a run that ended before it reached the parcel ("<Route not completed>"), which
 tried no door and is a delay, as WanbExpress reads it. The parcel back at the station
