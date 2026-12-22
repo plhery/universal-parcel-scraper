@@ -15,7 +15,7 @@ the last four digits of the recipient's or sender's phone the tracker asks for.
    which the page asks `v_5` for them; the adapter does the same.
 2. `retry`: the same lookup once more after a request that does not reach the site or times out.
 
-Recognition asks the site's six-month check instead, which takes no phone digits: a signed
+Recognition asks the site's six-month check, which takes no phone digits: a signed
 `POST https://official.jtexpress.com.cn/official/waybill//trackingCustomer/halfYear/flag` with
 `{"waybillId": …}`, a route the page's script defines beside the lookup. It answers `true` for a
 waybill J&T China issued in the last six months, which is known without an activity date, and
@@ -23,11 +23,13 @@ waybill J&T China issued in the last six months, which is known without an activ
 failure, and a network failure gets one retry.
 
 - The digits come from the optional `phoneDigits` input, which the catalog offers for this
-  carrier. Without four digits the adapter asks for them (`input_required`) before any request,
-  so a lookup without them goes to universal providers.
-- Code 1350200255 (`手机号不正确`) answers wrong digits and unknown waybills alike. It is
-  `input_required` with the reason `phone_digits_mismatch`, and universal providers answer
-  instead.
+  carrier. Without four digits the adapter asks the six-month check alone: a waybill J&T issued
+  asks for them (`input_required`, `parcel_found`), and universal providers answer meanwhile.
+- Code 1350200255 (`手机号不正确`) answers wrong digits and unknown waybills alike, so the adapter
+  then asks the six-month check. For a waybill J&T issued it is `input_required` with the reason
+  `phone_digits_mismatch`, and universal providers answer instead.
+- A waybill the check does not know is inconclusive (`portal_not_found`), not a not-found: one older
+  than six months reads the same. A check that fails leaves the digits asked for.
 - An answer that leaves the waybill out is not found. A known waybill without scans in either
   stage has no history. Code 149000017 refuses the request's signature or parameters and is a
   schema failure. A 404 or a redirect is a moved route, and a page in place of JSON is a

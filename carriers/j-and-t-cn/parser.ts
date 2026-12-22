@@ -40,6 +40,11 @@ export function normalizeJAndTCnNumber(raw: string): string {
   return number;
 }
 
+/** J&T China's answer that it holds no such waybill: one it did not issue, or one older than its check reaches. */
+export function jAndTCnNotShown(): IndeterminateError {
+  return new IndeterminateError(PROVIDER, 'J&T Express China knows no such waybill of the last six months', { reason: 'portal_not_found' });
+}
+
 /** The refusal or failure a reply that is not an answer stands for. */
 function failure(payload: Record<string, unknown>): Error {
   const message = clean(payload.msg, 200);

@@ -22,7 +22,7 @@ describe('J&T Express China live retrieval', () => {
     await expect(direct().recognize!(KNOWN!)).resolves.toEqual({ known: true, lastActivityAt: null });
   }, 20_000);
 
-  it.skipIf(!KNOWN)('asks for the phone digits without a request', async () => {
-    await expect(direct().track({ number: KNOWN! })).rejects.toMatchObject({ kind: 'input_required', field: 'phoneDigits' });
-  });
+  it.skipIf(!KNOWN)('asks for the phone digits of the waybill it holds', async () => {
+    await expect(direct().track({ number: KNOWN! })).rejects.toMatchObject({ kind: 'input_required', field: 'phoneDigits', reason: 'parcel_found' });
+  }, 20_000);
 });

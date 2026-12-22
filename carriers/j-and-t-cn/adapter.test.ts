@@ -26,9 +26,11 @@ const changed = (name: string, change: (reply: Reply) => void) => {
 };
 const reply = (body: unknown, init: ResponseInit = {}) => new Response(typeof body === 'string' ? body : JSON.stringify(body),
   { ...init, headers: { 'Content-Type': 'application/json', ...init.headers } });
-/** A transport answering the first stage and the second, each from its own reply. */
-const site = (first: () => Response | Promise<Response>, second: () => Response | Promise<Response> = () => reply(fixture('second-stage'))) =>
-  vi.fn<typeof fetch>(async (input) => (String(input).startsWith(J_AND_T_CN_SCANS_API) ? second() : first()));
+const flag = (issued: boolean) => reply({ code: 1, msg: '请求成功', data: issued });
+/** A transport answering the first stage, the second and the six-month check, each from its own reply. */
+const site = (first: () => Response | Promise<Response>, second: () => Response | Promise<Response> = () => reply(fixture('second-stage')),
+  check: () => Response | Promise<Response> = () => flag(true)) =>
+  vi.fn<typeof fetch>(async (input) => (String(input) === J_AND_T_CN_HALF_YEAR_API ? check() : String(input).startsWith(J_AND_T_CN_SCANS_API) ? second() : first()));
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 const parsed = (body: unknown) => parseJAndTCn(jAndTCnAnswer(body, NUMBER), NUMBER);
 const md5 = (text: string) => createHash('md5').update(text).digest('hex');
@@ -57,13 +59,30 @@ describe('J&T Express China HTTP adapter', () => {
     expect(jAndTCnSignedHeaders(1_700_000_000_000)).toEqual({ times: '1700000000000', sign: md5(md5(`${J_AND_T_CN_SIGNING_SALT}1700000000000`)) });
   });
 
-  it.each([undefined, null, '', '  ', '123', '12345', 'abcd'])('asks for the phone digits without a request when given %j', async (phoneDigits) => {
-    const fetcher = site(() => reply(fixture('delivered')));
-    const failure = await carrier(fetcher).track({ number: NUMBER, phoneDigits }).catch((error: unknown) => error);
+  it.each([undefined, null, '', '  ', '123', '12345', 'abcd'])('asks for the phone digits of a waybill J&T issued when given %j', async (phoneDigits) => {
+    const asked = async (check: () => Response) => {
+      const fetcher = site(() => reply(fixture('delivered')), undefined, check);
+      const failure = await carrier(fetcher).track({ number: NUMBER, phoneDigits }).catch((error: unknown) => error);
+      // The lookup is not made, only the check that takes no digits.
+      expect(fetcher.mock.calls.map(([url]) => url)).toEqual([J_AND_T_CN_HALF_YEAR_API]);
+      return failure;
+    };
+    const failure = await asked(() => flag(true));
     expect(failure).toBeInstanceOf(InputRequiredError);
-    expect(failure).toMatchObject({ kind: 'input_required', field: 'phoneDigits' });
+    expect(failure).toMatchObject({ kind: 'input_required', field: 'phoneDigits', reason: 'parcel_found' });
     expect((failure as Error).message).toMatch(/last four digits/);
-    expect(fetcher).not.toHaveBeenCalled();
+    await expect(asked(() => flag(false))).resolves.toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found' });
+    // A check that fails leaves the digits asked for.
+    const unchecked = await asked(() => reply({ code: 999001030, msg: '参数无效', data: null }));
+    expect(unchecked).toMatchObject({ kind: 'input_required', field: 'phoneDigits' });
+    expect((unchecked as InputRequiredError).reason).toBeUndefined();
+  });
+
+  it('tells phone digits refused for a waybill J&T issued from a waybill it does not know', async () => {
+    const refused = (check: () => Response) => carrier(site(() => reply(fixture('digits-refused')), undefined, check)).track({ number: NUMBER, phoneDigits: DIGITS });
+    await expect(refused(() => flag(true))).rejects.toMatchObject({ kind: 'input_required', reason: 'phone_digits_mismatch' });
+    await expect(refused(() => flag(false))).rejects.toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found' });
+    await expect(refused(() => reply('', { status: 500 }))).rejects.toMatchObject({ kind: 'input_required', reason: 'phone_digits_mismatch' });
   });
 
   it('reads each scan’s Beijing time as an instant, its sentence with its hub or site as its place, and its status as its stage and code, once, without the customer-service line or pictures', () => {
@@ -189,7 +208,7 @@ describe('J&T Express China HTTP adapter', () => {
 
   it('reads the reply’s refusals by their codes', async () => {
     const failure = (body: unknown) => carrier(site(() => reply(body))).track({ number: NUMBER, phoneDigits: DIGITS });
-    // Digits that are not the parcel's, or a waybill J&T does not know: the same reply, which asks for the digits again.
+    // Digits that are not the parcel's ask for the digits again.
     const refused = await failure(fixture('digits-refused')).catch((error: unknown) => error);
     expect(refused).toBeInstanceOf(InputRequiredError);
     expect(refused).toMatchObject({ kind: 'input_required', field: 'phoneDigits', reason: 'phone_digits_mismatch' });

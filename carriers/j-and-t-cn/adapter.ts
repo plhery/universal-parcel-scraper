@@ -8,7 +8,7 @@ import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js'
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import {
-  J_AND_T_CN_MAX_BYTES, jAndTCnAnswer, jAndTCnHasScans, normalizeJAndTCnNumber, parseJAndTCn, PROVIDER,
+  J_AND_T_CN_MAX_BYTES, jAndTCnAnswer, jAndTCnHasScans, jAndTCnNotShown, normalizeJAndTCnNumber, parseJAndTCn, PROVIDER,
 } from './parser.js';
 
 /** The lookup the tracking page on www.jtexpress.com.cn makes for waybills and the phone digits a visitor types. */
@@ -28,16 +28,11 @@ const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|acw_sc__v2|a
 
 /**
  * The phone digits the lookup takes: the last four of the recipient's or
- * sender's phone or landline, as the page's dialog asks. Without them the
- * tracker shows nothing, so no request is made.
+ * sender's phone or landline, as the page's dialog asks. Empty for anything else.
  */
 export function jAndTCnPhoneDigits(input: Pick<TrackingInput, 'phoneDigits'>): string {
   const digits = typeof input.phoneDigits === 'string' ? input.phoneDigits.trim() : '';
-  if (!/^\d{4}$/.test(digits)) {
-    throw new InputRequiredError(PROVIDER, 'phoneDigits',
-      'J&T Express China shows a parcel only with the last four digits of the recipient’s or sender’s phone');
-  }
-  return digits;
+  return /^\d{4}$/.test(digits) ? digits : '';
 }
 
 /** The page's headers for a request at `times`: the time and its signature, MD5 of MD5 of the salt and the time. */
@@ -77,14 +72,47 @@ export class JAndTCnTracker {
     return json(decodeText(bytes));
   }
 
+  /** Whether J&T China issued the waybill in the last six months, by the site's check, which takes no phone digits. */
+  private async issued(number: string, signal: AbortSignal, timeoutMs: number): Promise<boolean> {
+    const reply = await this.request(J_AND_T_CN_HALF_YEAR_API, signal, timeoutMs, { waybillId: number });
+    if (!isRecord(reply) || reply.code !== 1 || typeof reply.data !== 'boolean') {
+      throw new SchemaError(PROVIDER, 'J&T Express China answered its waybill check without a flag');
+    }
+    return reply.data;
+  }
+
+  /**
+   * With digits, the lookup. Its refusal answers unknown waybills and wrong digits alike, so the
+   * six-month check then tells which: digits refused for a waybill J&T issued are asked for again
+   * (`phone_digits_mismatch`). Without digits, the check alone: a waybill J&T issued is one it shows
+   * with them (`parcel_found`). A waybill the check does not know is inconclusive
+   * (`portal_not_found`), since one older than six months reads the same. A check that fails leaves
+   * the digits asked for.
+   */
   async fetch(input: TrackingInput, context: TrackingContext = {}): Promise<CarrierResult> {
     const number = normalizeJAndTCnNumber(input.number);
     const digits = jAndTCnPhoneDigits(input);
+    const wanted = async (signal: AbortSignal, timeoutMs: number, refused?: InputRequiredError): Promise<Error> => {
+      const issued = await this.issued(number, signal, timeoutMs).catch((error: unknown) => {
+        if (context.signal?.aborted) throw error;
+        return null;
+      });
+      return issued === false ? jAndTCnNotShown() : refused ?? new InputRequiredError(PROVIDER, 'phoneDigits',
+        'J&T Express China shows a parcel only with the last four digits of the recipient’s or sender’s phone',
+        issued ? { reason: 'parcel_found' } : undefined);
+    };
     // The page's query: the captcha's random string and ticket stay empty, as the page sends them.
     const url = `${J_AND_T_CN_API}?${new URLSearchParams({ waybillList: number, randstr: '', ticket: '', phoneLast: digits })}`;
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
+      if (!digits) throw await wanted(signal, timeoutMs);
       const started = Date.now();
-      const answer = jAndTCnAnswer(await this.request(url, signal, timeoutMs), number);
+      const first = await this.request(url, signal, timeoutMs);
+      let answer: Record<string, unknown>;
+      try {
+        answer = jAndTCnAnswer(first, number);
+      } catch (error) {
+        throw error instanceof InputRequiredError ? await wanted(signal, timeoutMs - (Date.now() - started), error) : error;
+      }
       if (jAndTCnHasScans(answer) || typeof answer.code !== 'string' || !answer.code) return parseJAndTCn(answer, number);
       // An answer without scans: the page asks the second stage with the code the answer gave, then lists those.
       const scans = `${J_AND_T_CN_SCANS_API}?${new URLSearchParams({ waybillList: answer.keyword as string, code: answer.code })}`;
@@ -113,13 +141,8 @@ export class JAndTCnTracker {
       if (error instanceof InvalidInputError) return { known: false };
       throw error;
     }
-    const read = async (signal: AbortSignal, timeoutMs: number): Promise<Recognition> => {
-      const reply = await this.request(J_AND_T_CN_HALF_YEAR_API, signal, timeoutMs, { waybillId: number });
-      if (!isRecord(reply) || reply.code !== 1 || typeof reply.data !== 'boolean') {
-        throw new SchemaError(PROVIDER, 'J&T Express China answered its waybill check without a flag');
-      }
-      return reply.data ? { known: true, lastActivityAt: null } : { known: false };
-    };
+    const read = async (signal: AbortSignal, timeoutMs: number): Promise<Recognition> =>
+      (await this.issued(number, signal, timeoutMs) ? { known: true, lastActivityAt: null } : { known: false });
     return runSteps({ carrier: 'j-and-t-cn', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
       { id: 'direct', run: ({ signal, remainingMs }) => read(signal, firstAttemptMs(remainingMs)) },
