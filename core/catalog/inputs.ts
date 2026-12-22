@@ -13,7 +13,7 @@ import { validateSteadfastTrackingUrl } from './urls.js';
 import { validateFreightwaysTrackingUrl } from './urls.js';
 import { validateAmazonShareUrl, validateTemuShareUrl } from './urls.js';
 import { validateMendrixTrackingUrl } from './urls.js';
-import { validateTransOFlexTrackingUrl } from './urls.js';
+import { readTransOFlexTrackingUrl, transOFlexAddressUrl, validateTransOFlexTrackingUrl } from './urls.js';
 import { houseNumberText } from './houseNumber.js';
 import { DELIVERY_POSTCODE, colisPrivePostcode, deliveryPostcodeText } from './postcode.js';
 
@@ -108,6 +108,39 @@ export function capabilityUrlFromTyped(carrierId: string, typed: string): string
   if (!url) return null;
   try {
     return capabilityUrl(requirement.validator, url, number, carrierId) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** The delivery postcode and house number a tracking link carries; an empty one is missing. */
+export interface LinkAddress {
+  postcode: string;
+  houseNumber: string;
+}
+
+/** Whether the carrier takes, for this number, a link that carries the delivery address its lookup needs (`capabilityUrlFromAddress`). */
+export function capabilityUrlTakesAddress(carrierId: string, trackingNumber: string): boolean {
+  return Object.hasOwn(CARRIER_DEFINITIONS, carrierId)
+    && activeRequirements(carrierId, trackingNumber).some((item) => item.validator === 'transOFlexCapabilityUrl');
+}
+
+/**
+ * The tracking link that carries a typed delivery postcode and house number to the carrier's lookup, for a caller that
+ * keeps the link alone: trans-o-flex's, as shippers send it. Null for a carrier whose links carry no address, and for
+ * an address that is not complete. The link is as private as the address in it.
+ */
+export function capabilityUrlFromAddress(carrierId: string, trackingNumber: string, address: LinkAddress): string | null {
+  return capabilityUrlTakesAddress(carrierId, trackingNumber)
+    ? transOFlexAddressUrl(trackingNumber, address.postcode, address.houseNumber) : null;
+}
+
+/** The delivery address in a kept link that carries one (`capabilityUrlFromAddress`), to be shown and changed again; null for any other link. */
+export function capabilityUrlAddress(carrierId: string, trackingNumber: string, url: string): LinkAddress | null {
+  if (!capabilityUrlTakesAddress(carrierId, trackingNumber)) return null;
+  try {
+    const { postcode, houseNumber } = readTransOFlexTrackingUrl(url, trackingNumber);
+    return { postcode: postcode ?? '', houseNumber: houseNumber ?? '' };
   } catch {
     return null;
   }

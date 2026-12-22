@@ -29,7 +29,9 @@ only where it names trans-o-flex beside it, as in "trans-o-flex Sendungsnummer:"
 The guest tracker at `www.trans-o-flex.com/sendungsverfolgung/tracking` takes the number as
 `ref` with `type=barcode`, and fills it into its form. A shipper's link may also carry the
 delivery postcode as `zip` and the house number as `streetno`; a kept link keeps those two
-and its `type`, and the adapter reads them when none were typed. A first visit shows the terms
+and its `type`, and the adapter reads them when none were typed. An app that keeps a parcel's link
+but no house number builds the same link from a typed address with `capabilityUrlFromAddress` and
+reads it back with `capabilityUrlAddress`. A first visit shows the terms
 of use with a reCAPTCHA checkbox; the page only stores that they were accepted, and its lookups
 carry no token.
 

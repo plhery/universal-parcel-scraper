@@ -550,6 +550,18 @@ export function readTransOFlexTrackingUrl(rawUrl: string, trackingNumber: string
   return { url: `https://www.trans-o-flex.com/sendungsverfolgung/tracking?${kept}`, type: readType, postcode, houseNumber };
 }
 
+/**
+ * The guest tracker's link for this number with a typed delivery address in it, as a shipper's link carries one; null
+ * when the postcode or house number is not one. A barcode that ends in its postcode needs none typed.
+ */
+export function transOFlexAddressUrl(trackingNumber: string, postcode: string, houseNumber: string): string | null {
+  const number = normalizeTrackingNumber(trackingNumber);
+  const query = new URLSearchParams({ ref: number, type: number.length === 24 ? 'barcode' : 'ref',
+    zip: /^\d{17}49(\d{5})$/.exec(number)?.[1] ?? postcode.trim(), streetno: houseNumber });
+  const link = readTransOFlexTrackingUrl(`https://www.trans-o-flex.com/sendungsverfolgung/tracking?${query}`, number);
+  return link.postcode && link.houseNumber ? link.url : null;
+}
+
 /** A trans-o-flex tracking link as it is kept (`readTransOFlexTrackingUrl`). */
 export function validateTransOFlexTrackingUrl(rawUrl: string, trackingNumber: string): string {
   return readTransOFlexTrackingUrl(rawUrl, trackingNumber).url;

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { activeRequirements } from '../../core/catalog/index.js';
-import { carrierCapabilityUrl, normalizeCarrierInputs } from '../../core/catalog/inputs.js';
+import { capabilityUrlAddress, capabilityUrlFromAddress, capabilityUrlTakesAddress, carrierCapabilityUrl, normalizeCarrierInputs } from '../../core/catalog/inputs.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -118,6 +118,30 @@ describe('trans-o-flex catalog inputs', () => {
     }
     const detected = parseTrackingInput(link(`ref=${BARCODE}&type=barcode&zip=10115&streetno=12a`));
     expect(detected).toMatchObject({ trackingNumber: BARCODE, carrier: 'trans-o-flex', trackingUrl: link(`ref=${BARCODE}&type=barcode&zip=10115&streetno=12a`) });
+  });
+
+  it('builds the link that carries a typed address to the lookup, and reads the address back', () => {
+    const typed = { postcode: ' 1010 ', houseNumber: ' 7 / 1' };
+    const kept = link(`ref=${REF}&type=ref&zip=1010&streetno=7+%2F+1`);
+    expect(capabilityUrlFromAddress('trans-o-flex', REF, typed)).toBe(kept);
+    expect(capabilityUrlAddress('trans-o-flex', REF, kept)).toEqual({ postcode: '1010', houseNumber: '7 / 1' });
+    expect(normalizeCarrierInputs('trans-o-flex', REF, kept, '')).toMatchObject({ trackingUrl: kept });
+    expect(transOFlexQuery({ number: REF, trackingUrl: kept })).toEqual({ ref: REF, type: 'ref', zip: '1010', streetno: '7 / 1' });
+    // The barcode carries its own postcode, whatever was typed.
+    for (const postcode of ['', '99999']) {
+      expect(capabilityUrlFromAddress('trans-o-flex', BARCODE, { postcode, houseNumber: HOUSE })).toBe(link(`ref=${BARCODE}&type=barcode&zip=10115&streetno=12a`));
+    }
+    for (const part of [{ postcode: '', houseNumber: HOUSE }, { postcode: '10115', houseNumber: '' }, { postcode: '101', houseNumber: HOUSE }, { postcode: '10115', houseNumber: 'Musterweg' }]) {
+      expect(capabilityUrlFromAddress('trans-o-flex', SEVENTEEN, part), JSON.stringify(part)).toBeNull();
+    }
+    expect(capabilityUrlAddress('trans-o-flex', REF, link(`ref=${REF}`))).toEqual({ postcode: '', houseNumber: '' });
+    expect(capabilityUrlAddress('trans-o-flex', REF, link('ref=9000000009&zip=1010&streetno=1'))).toBeNull();
+    expect([REF, SEVENTEEN, BARCODE, '123'].map((number) => capabilityUrlTakesAddress('trans-o-flex', number))).toEqual([true, true, true, false]);
+    for (const other of ['dachser', 'dpd-de', 'no-such-carrier']) {
+      expect(capabilityUrlTakesAddress(other, REF), other).toBe(false);
+      expect(capabilityUrlFromAddress(other, REF, { postcode: '10115', houseNumber: HOUSE }), other).toBeNull();
+      expect(capabilityUrlAddress(other, REF, kept), other).toBeNull();
+    }
   });
 });
 

@@ -346,6 +346,9 @@
       "brandCarrierIds",
       "brandNameCountry",
       "brandTimeZones",
+      "capabilityUrlAddress",
+      "capabilityUrlFromAddress",
+      "capabilityUrlTakesAddress",
       "carrierBrand",
       "carrierIdFromName",
       "carrierIdFromPartner",
@@ -382,6 +385,7 @@
       "withoutMinuteCopies"
     ],
     "types": [
+      "LinkAddress",
       "ObservedStatus",
       "ParcelTrackingLink",
       "PlaceContext",
