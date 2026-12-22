@@ -18,9 +18,9 @@ import { jcexStage } from './status.js';
 export const PROVIDER = 'JCEX';
 // A long history is a few dozen kilobytes.
 export const JCEX_MAX_BYTES = 512 * 1024;
-// JCZ, ten digits and DH or IN, as JCEX prints its waybills, and its waybills of JCE and two letters
-// or JCB, ten digits and YQ.
-const NUMBER = /^(?:JCZ\d{10}(?:DH|IN)|JC(?:E[A-Z]{2}|B)\d{10}YQ)$/;
+// JCZ or JCY, ten digits and DH, or JCZ, ten digits and IN, as JCEX prints its waybills, and its waybills of
+// JCE and two letters or JCB, ten digits and YQ.
+const NUMBER = /^(?:JC(?:[YZ]\d{10}DH|Z\d{10}IN)|JC(?:E[A-Z]{2}|B)\d{10}YQ)$/;
 // A JCZ waybill typed without its JCZ, which JCEX's tracker does not find.
 const WITHOUT_PREFIX = /^\d{10}DH$/;
 const WALL_CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
@@ -54,7 +54,7 @@ const TIMELINE_START_MS = 60_000;
 export function normalizeJcexNumber(raw: string): string {
   const typed = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
   const number = WITHOUT_PREFIX.test(typed) ? `JCZ${typed}` : typed;
-  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'JCEX waybill numbers are JCZ, ten digits and DH or IN, or JCE and two letters or JCB, ten digits and YQ');
+  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'JCEX waybill numbers are JCZ or JCY, ten digits and DH, JCZ, ten digits and IN, or JCE and two letters or JCB, ten digits and YQ');
   return number;
 }
 

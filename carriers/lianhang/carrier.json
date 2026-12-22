@@ -72,5 +72,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "lianhang-1",
+      "pattern": "^LXGYL\\d{10}CN$",
+      "confidence": "high"
+    }
+  ]
 }

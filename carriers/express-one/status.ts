@@ -13,6 +13,7 @@ const STAGES = new Map<string, Stage>([
   ['PRE', 'registered'],
   ['INB', 'in_transit'],
   ['OUB', 'in_transit'],
+  ['T02', 'in_transit'],
   ['DEP', 'in_transit'],
   ['OFD', 'out_for_delivery'],
   ['D00', 'delivered'],
@@ -22,11 +23,14 @@ const STAGES = new Map<string, Stage>([
 ]);
 
 /**
- * Scans that move nothing: a delivery day planned again, by Express One or at
- * the recipient's request. They name no milestone, so the parcel keeps the
+ * Scans that move nothing: a delivery day planned again or a pickup point chosen, by
+ * Express One or at the recipient's request. They name no milestone, so the parcel keeps the
  * stage of the scan before them.
  */
 const QUIET = new Map<string, string>([
+  ['E73', 'The recipient chose a pickup point after a missed delivery; it moves nothing.'],
+  ['S07', 'The parcel may be left at the pickup point the recipient chose, recorded at the minute of that choice: it is not there yet.'],
+  ['I27', 'The parcel got an earlier delivery day; it moves nothing.'],
   ['E17', 'The delivery day moved because the tour ran out of time; no courier tried.'],
   ['E40', 'A delivery moved to a later time; the page does not say why.'],
   ['E82', 'The delivery schedule was updated; it moves nothing.'],

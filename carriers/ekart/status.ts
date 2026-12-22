@@ -19,7 +19,8 @@ const STAGES = new Map<string, Stage>(Object.entries({
   // The attempt's code beside its hub, and the update Ekart writes with it at the same instant.
   shipmentundeliveredattempted: 'failed_attempt', undeliveredupdate: 'failed_attempt',
   pickupcancel: 'exception', shipmentrtoconfirmed: 'exception',
-  rtoexpected: 'in_transit', rtoreceived: 'in_transit', returninscanned: 'in_transit',
+  // The parcel announced or received at a hub on its way back to the seller.
+  rtoexpected: 'exception', rtoreceived: 'exception', returninscanned: 'exception',
 } satisfies Record<string, Stage>));
 
 const key = (text: string) => text.toLowerCase().replace(/[^a-z]/g, '');

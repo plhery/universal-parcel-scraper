@@ -5,13 +5,22 @@ import statuses from './statuses.json' with { type: 'json' };
 // The rows seen, by their `normalizeStatusWording` wording.
 const ROWS = new Map<string, Stage>(statuses.entries.map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
 
+// The rows of a courier that names its people and hubs in them: "OFD with DE" and the delivery executive, the executive
+// given the parcel, its arrival at a hub (RCH_RDC), and the round put off to the next day.
+const PATTERNS: readonly (readonly [RegExp, Stage])[] = [
+  [/^ofd with de\b/, 'out_for_delivery'],
+  [/^assigned to de\b/, 'in_transit'],
+  [/^rch_rdc(?:_[a-z]+)? by user\b/, 'in_transit'],
+  [/^rescheduled for tomorrow due to\b/, 'failed_attempt'],
+];
+
 /**
  * The stage the map gives a row's wording, if it knows it. Wording that starts
  * with RTO, return to origin, is the parcel on its way back to the merchant.
  */
 export function shiprocketScanStage(wording: string): Stage | undefined {
   const normalized = normalizeStatusWording(wording);
-  return ROWS.get(normalized) ?? (/^rto\b/.test(normalized) ? 'returned' : undefined);
+  return ROWS.get(normalized) ?? (/^rto\b/.test(normalized) ? 'returned' : PATTERNS.find(([pattern]) => pattern.test(normalized))?.[1]);
 }
 
 /**

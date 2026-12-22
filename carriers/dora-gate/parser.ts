@@ -19,7 +19,8 @@ export function normalizeDoraGateNumber(raw: string): string {
 /**
  * The reply AnserX's tracker gives for a Dora Gate waybill, read as AnserX's
  * own: the shipment must be the whole number asked, AnserX's scans are on
- * Beijing time and the delivering carrier's relayed scans keep its clock.
+ * Beijing time and the delivering carrier's relayed scans keep its clock,
+ * except the feed that writes them on Beijing time too.
  */
 export function parseDoraGate(payload: unknown, raw: string): CarrierResult {
   return parseAnserxReply(payload, normalizeDoraGateNumber(raw), { provider: PROVIDER, stage: doraGateStage });

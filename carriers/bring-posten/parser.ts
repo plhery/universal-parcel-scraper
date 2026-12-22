@@ -156,14 +156,14 @@ export function parseBring(payload: unknown, rawNumber: string): CarrierResult {
     if (!isRecord(row) || typeof row.status !== 'string' || !/^[A-Z0-9_]{1,64}$/.test(row.status)
       || typeof row.insignificant !== 'boolean' || (row.city != null && typeof row.city !== 'string')) throw new SchemaError('Bring', 'Invalid parcel scan');
     const cause = text(row.lmCauseCode, 8);
-    const mapped = bringStatus(row.status, cause);
+    const mapped = bringStatus(row.status, cause, sentenceOf(row));
     const event: CarrierEvent = { ...rowClock(row, index), provider_code: row.status, description: bringDescription(row.status, cause, sentenceOf(row)),
       location: clean(row.city, 200), ...(mapped ? { stage: mapped.stage } : {}) };
     events.push(event);
     labels.set(event, bringWording(row.status, cause));
   }
   const currentCause = text(summary.lmCauseCode, 8);
-  const current = bringStatus(String(summary.status), currentCause);
+  const current = bringStatus(String(summary.status), currentCause, sentenceOf(summary));
   const currentRow = parcel.eventSet.findIndex(row => isRecord(row) && SUMMARY_KEYS.every(key => summary[key] === row[key]));
   const currentClock = rowClock(summary, currentRow);
   let returning = false;

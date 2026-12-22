@@ -32,6 +32,9 @@ Recognition asks the same lookup.
 - Another line writes shorter rows, with the origin hub or town, or the destination's country, in
   brackets before, among or after the words; the adapter reads the brackets as the row's place. Its first
   scan is at the hub, after the order's data.
+- An older template of that line writes the town bare, before the first rows with its state and after
+  the next ones, spells some words wrong ("Consianment", "Intemational") and calls the destination's
+  warehouse "overseas". The map reads its words put right.
 - A line within the United States starts with the order's data after the town, state, postcode and
   country, then the facilities' scans, and so is registered first.
 - A release that reads a row's place where an earlier one read none gives the stored row that place:
@@ -47,7 +50,8 @@ Recognition asks the same lookup.
 
 JETSPEED's numbers have JSD and twelve digits, the shape of the example in the tracker's search
 box. A high rule names JETSPEED: no other carrier writes JSD, and the parcels the app tracked in
-this shape were all JETSPEED's. No public sample is known; the sample is made up in their shape.
+this shape were all JETSPEED's, as are the numbers buyers give in reviews. The tracker forgets a
+parcel some months after its rows end.
 
 ## Links
 

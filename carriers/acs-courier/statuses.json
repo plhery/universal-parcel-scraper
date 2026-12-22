@@ -33,6 +33,10 @@
     {"code": "201", "wording": "At the Thessaloniki sorting hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "ACS's hub."},
     {"code": "401", "wording": "An update was sent via Viber", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A message to the recipient, not a movement: the parcel keeps the stage it had."},
     {"code": "500", "wording": "New delivery instructions received", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The recipient's instructions, not a movement: the parcel keeps the stage it had."},
+    {"code": "402", "wording": "An update was sent via email, Viber, SMS", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A message to the recipient, by the ways it names: the parcel keeps the stage it had."},
+    {"code": "500", "wording": "Shipment delivery", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The delivery that ends the shortened history, by a courier or from a locker."},
+    {"code": "501", "wording": "A service rating invitation was sent via Viber", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A message after the delivery: the parcel keeps the stage it had."},
+    {"code": "400", "wording": "At the ACS Locker", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The fourth milestone as a locker, whose address the row's info gives."},
     {"code": "400", "wording": "With the courier", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The fourth milestone as the courier's round, on its morning."}
   ]
 }

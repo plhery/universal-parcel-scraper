@@ -68,6 +68,33 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "note": "The row goes on with the representative's name, which the adapter drops."
+    },
+    {
+      "code": "15",
+      "wording": "Claimed by … at LBC … on ….",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The parcel collected at the branch, by the person the row names, on the day it gives."
+    },
+    {
+      "code": "9002",
+      "wording": "Shipment is now ready for pick-up at ….",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The branch holds the parcel for its receiver."
+    },
+    {
+      "code": "16",
+      "wording": "Shipment is still pending for pick-up at …. Please get in touch with our official customer channels.",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The parcel still waits at the branch."
     }
   ]
 }

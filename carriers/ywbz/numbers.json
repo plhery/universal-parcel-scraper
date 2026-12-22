@@ -34,6 +34,82 @@
         "confidence": "high"
       },
       "note": "CWILL's example for Bai Zhou Huo Yun, where ParcelPanel's page now leads; YWBZ's tracker answers it with a parcel handed to SwiftX."
+    },
+    {
+      "number": "YWBZ2027185115",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/ywbzexpress/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ywbz",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. YWBZ Express's own tracker answers it with 5 scans on its way."
+    },
+    {
+      "number": "YWBZ2027135416",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/ywbzexpress/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ywbz",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. YWBZ Express's own tracker answers it with 22 scans on its way, past customs."
+    },
+    {
+      "number": "YWBZ2026975735",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/ywbzexpress/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ywbz",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. YWBZ Express's own tracker answers it with 25 scans to its delivery in US, past customs."
+    },
+    {
+      "number": "YWBZ2027176545",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/ywbzexpress/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ywbz",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. YWBZ Express's own tracker answers it with 13 scans on its way."
     }
   ]
 }

@@ -64,7 +64,8 @@ function wallClock(text: string): string {
 }
 
 /**
- * The Shipment History list, newest first: each row has a clock and the
+ * The Shipment History list, given newest first. The page has listed it in either
+ * order, which its first and last clocks tell. Each row has a clock and the
  * tracker's event name, then the comments below it, which are not read.
  */
 function scans($: CheerioAPI, details: Cheerio<AnyNode>): CarrierEvent[] {
@@ -86,7 +87,7 @@ function scans($: CheerioAPI, details: Cheerio<AnyNode>): CarrierEvent[] {
     const staged = proCarrierStage(description);
     events.push({ local_time: local, description, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
   }
-  return events;
+  return events.length > 1 && events[0]!.local_time! < events.at(-1)!.local_time! ? events.reverse() : events;
 }
 
 /**

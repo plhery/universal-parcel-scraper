@@ -34,6 +34,8 @@ const IDENTITY = ['waybillNo', 'billCode', 'keyword'] as const;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 const PROBLEM_PARCEL = normalizeStatusWording('Abnormal Parcel');
+// The state of an order J&T has not picked up, which the tracker lists as a scan at the moment of the lookup.
+const WAITING = normalizeStatusWording('Waiting for pick up');
 
 // The stages a movement after the return began takes as the way back to the sender.
 const TRIP: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'out_for_delivery', 'delivered']);
@@ -101,7 +103,8 @@ function scanNote(row: Record<string, unknown>, stage: string | undefined): stri
 /**
  * One scan: its instant, the label the page heads it with, what the scan adds to it in brackets, the
  * sentence under it (`customerTracking`) as its original wording, its status code and the scanning
- * branch's town and province. The label stages it. The branch's contact and the pictures are not read.
+ * branch's town and province. The label stages it. The branch's contact and the pictures are not read. The
+ * row of an order that waits for its pickup is no scan: its clock is the lookup's own, so it keeps none.
  */
 function projectRow(row: Record<string, unknown>, number: string): { key: string; timestamp: number; event: CarrierEvent; people: People } {
   checkIdentity(row, number);
@@ -118,8 +121,9 @@ function projectRow(row: Record<string, unknown>, number: string): { key: string
   const note = scanNote(row, staged?.stage), sentence = clean(row.customerTracking, 1000);
   const description = note ? `${label} (${note})` : label;
   const shown = jAndTShown(sentence);
+  const waiting = !code && !location && normalizeStatusWording(label) === WAITING;
   const event: CarrierEvent = {
-    time: iso,
+    ...(waiting ? {} : { time: iso }),
     description,
     ...(shown && shown !== description ? { original_description: shown } : {}),
     ...(location ? { location } : {}),
@@ -204,7 +208,7 @@ export function parseJAndTMiddleEast(payload: unknown, raw: string): CarrierResu
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source! } : {}),
     last_status_text: newest.description!,
-    last_update: newest.time,
+    last_update: newest.time ?? null,
     expected_delivery: null,
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}),

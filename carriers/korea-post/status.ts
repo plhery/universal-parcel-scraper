@@ -29,6 +29,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['발송', { status: 'in_transit', stage: 'in_transit' }],
   ['도착', { status: 'in_transit', stage: 'in_transit' }],
   ['배달준비', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  // "Not delivered": the round failed, with its reason after it, and another follows.
+  ['미배달', { status: 'exception', stage: 'failed_attempt' }],
   ['배달완료', { status: 'delivered', stage: 'delivered' }],
 ]);
 
@@ -45,6 +47,6 @@ export const isKoreaPostNotice = (description: string): boolean => NOTICES.has(d
 
 const STAGE_BY_WORDING = new Map<string, Stage>([...WORDING].map(([label, status]) => [normalizeStatusWording(label), status.stage]));
 
-/** What the map says about one scan: its label, as the adapter reads it, without what the page writes after it in brackets. */
-export const statusMap: CarrierStatusMap = { stage: (_code, wording) => STAGE_BY_WORDING.get(wording) ?? STAGE_BY_WORDING.get(wording.replace(/\s*\(.*$/, '')),
+/** What the map says about one scan: its label, as the adapter reads it, without what the page writes after it in brackets or after an asterisk. */
+export const statusMap: CarrierStatusMap = { stage: (_code, wording) => STAGE_BY_WORDING.get(wording) ?? STAGE_BY_WORDING.get(wording.replace(/\s*[(*].*$/, '')),
   gaps: [...NOTICES].map((label) => ({ wording: normalizeStatusWording(label), note: NOTICE_NOTE })) };

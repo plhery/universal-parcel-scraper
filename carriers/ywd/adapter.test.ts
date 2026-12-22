@@ -55,6 +55,20 @@ describe('YWD tracking lookup', () => {
     expect(JSON.stringify(result)).not.toMatch(/XM8ME110739/);
   });
 
+  it('reads once a scan the line gives on the destination’s clock and again on China’s', () => {
+    const result = parseYwd(changed((r) => {
+      const [model] = r.data[0]!.details;
+      Object.assign(r.data[0]!, { destination_country: 'FR' });
+      const row = (track_occur_date: string, wording: string) => ({ ...model, track_occur_date, track_location: '', track_code: '',
+        track_description: wording, track_description_en: wording }) as { track_occur_date: unknown };
+      r.data[0]!.details = [row('2026-11-20 12:49:00', 'The driver is out for delivery'), row('2026-11-20 05:49:00', 'The driver is out for delivery'),
+        row('2026-11-19 19:42:18', 'The package left sorting center'), row('2026-11-19 18:53:19', 'Arrived at sorting center')];
+    }), NUMBER);
+    expect(result.events!.map((event) => [event.local_time, event.description])).toEqual([
+      ['2026-11-20T05:49:00', 'The driver is out for delivery'], ['2026-11-19T19:42:18', 'The package left sorting center'],
+      ['2026-11-19T18:53:19', 'Arrived at sorting center']]);
+  });
+
   it('keeps the onward number only when it differs from the waybill', () => {
     expect(parseYwd(changed((r) => { r.data[0]!.channel_hawbcode = 'LV123456789CH'; }), NUMBER).delivery_tracking_number)
       .toBe('LV123456789CH');
@@ -71,6 +85,19 @@ describe('YWD tracking lookup', () => {
     }), NUMBER);
     expect(signed('Delivered')).toMatchObject({ current_stage: 'delivered', signed_by: 'SAMPLE RECIPIENT' });
     expect(signed('Out for Delivery')).not.toHaveProperty('signed_by');
+  });
+
+  it('reads the onward number a row gives when its own field stays empty, and names SwiftX by its own shape', () => {
+    const handed = (wording: string) => parseYwd(changed((r) => {
+      Object.assign(r.data[0]!, { channel_hawbcode: '' });
+      r.data[0]!.details = [Object.assign({}, r.data[0]!.details[0], { track_code: '', track_description: wording, track_description_en: wording }), ...r.data[0]!.details];
+    }), NUMBER);
+    expect(handed('Last Mile Tracking Number: SWX100000000000000001')).toMatchObject({ current_stage: 'in_transit', delivery_carrier: 'swiftx',
+      delivery_tracking_number: 'SWX100000000000000001' });
+    const other = handed('Last Mile Tracking Number: SAMPLE0001');
+    expect(other).toMatchObject({ delivery_tracking_number: 'SAMPLE0001' });
+    expect(other).not.toHaveProperty('delivery_carrier');
+    expect(handed(`Last Mile Tracking Number: ${NUMBER}`)).not.toHaveProperty('delivery_tracking_number');
   });
 
   it('reads the unknown answer as not found and anything else as a failure, never as not found', async () => {

@@ -191,13 +191,13 @@ describe('CTT Express direct tracking', () => {
   });
 
   it.each([
-    ['1000', 'in_transit', 'in_transit'],
-    ['1500', 'out_for_delivery', 'out_for_delivery'],
-    ['2400', 'in_transit', 'in_transit'],
+    ['1000', 'exception', 'exception'],
+    ['1500', 'exception', 'exception'],
+    ['2400', 'exception', 'exception'],
     ['2310', 'in_transit', 'ready_for_pickup'],
     ['2100', 'exception', 'returned'],
     ['2110', 'exception', 'returned'],
-  ])('preserves the return leg through later scan %s without completing recipient delivery or promising outbound ETA', (code, status, stage) => {
+  ])('reads later scan %s as the return under way, without completing recipient delivery or promising outbound ETA', (code, status, stage) => {
     const payload = clone();
     const row = payload.data.shipping_history.events[0]!;
     payload.data.committed_delivery_datetime = '2026-01-06';

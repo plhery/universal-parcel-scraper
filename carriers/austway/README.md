@@ -25,17 +25,20 @@ tracking host.
   rows can open with a status in one word and two hyphens, as `OutForDelivery--ATL`: the status
   becomes `provider_code` and the rest the wording, with the whole text in
   `original_description`.
-- Times are wall clocks with no zone and stay `local_time`: the warehouse's and Shekou's on
-  China's clock, Sydney's and the agent's on Australia's. A row at midnight is a day without a
-  time and keeps only its date.
+- Times are wall clocks with no zone and stay `local_time`: the warehouse's and the ports' on China's
+  clock, Sydney's on Australia's. The tracker writes the local agent's rows two hours behind the agent's
+  clock all year, so a day the agent gives without a time stands at 22:00 the day before; the adapter
+  adds the two hours. A row at midnight is a day without a time and keeps only its date.
+- Some of the agent's rows come twice, without their status or an hour earlier; the coded and the later
+  copy stand. A delivery with only its day is listed under the round it ends, and goes above it.
 - The status map reads the wordings seen and, for a coded row, its status; `IN TRANSIT TO
   AGENT` reads the same whatever town follows.
 
 ## Numbers
 
-The sample's delivery number is `AXP` and seven digits, beside a 16-character `LP` waybill. No
-detection rule claims either for Austway, so select it explicitly. The sample and its source are
-in [`numbers.json`](numbers.json).
+Delivery numbers are `AXP` and seven digits, which detection names Austway for: its tracker answers
+every public one. The 16-character `LP` waybill beside one is another network's shape, so select
+Austway explicitly for it. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Limitations
 

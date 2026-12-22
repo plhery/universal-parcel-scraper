@@ -74,6 +74,15 @@ describe('Pro Carrier HTTP adapter', () => {
     expect(JSON.stringify(result)).not.toMatch(/A Sample|07000|letterbox|distributor|SAMPLEVILLE|numColis|ZZ000000000199999/i);
   });
 
+  it('reads a history the page lists oldest first newest first', () => {
+    const html = page('delivered');
+    const rows = html.match(/<li class="accordion-item"[\s\S]*?<\/li>/g)!;
+    const turned = [...rows].reverse();
+    let next = 0;
+    expect(parseProCarrier(html.replace(/<li class="accordion-item"[\s\S]*?<\/li>/g, () => turned[next++]!), DELIVERED))
+      .toEqual(parseProCarrier(html, DELIVERED));
+  });
+
   it('proposes no Colis Privé lookup, which needs the recipient\'s postcode, and keeps a longer reference out', () => {
     expect(deliveryHandoff('pro-carrier', DELIVERED, parseProCarrier(page('delivered'), DELIVERED))).toBeNull();
     const longer = parseProCarrier(page('delivered').replace('<dd>ZZ9999999980</dd>', '<dd>ZZ000000000199999</dd>'), DELIVERED);

@@ -40,6 +40,14 @@
       "note": "The status of a returning shipment that reached the seller's city."
     },
     {
+      "wording": "Pending",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The scan beside the status REACHED_DEST_CITY, with the remark \"Package arrived at facility near you\": the parcel waits there for a round."
+    },
+    {
       "wording": "PROD_REPLACED",
       "language": "en",
       "stage": "accepted",

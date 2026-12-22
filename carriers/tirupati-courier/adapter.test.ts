@@ -117,6 +117,12 @@ describe('Shree Tirupati Courier HTTP adapter', () => {
     expect(JSON.stringify(other.events)).not.toContain('ASHA');
   });
 
+  it('reads a consignment sent back to its booking office as returned', () => {
+    const result = parseTirupati(page([], 'Return To SAMPLE R.O. On Dated 21-08-26'), IN_TRANSIT);
+    expect(result).toMatchObject({ current_stage: 'returned', current_stage_source: 'carrier_map', last_update_local: '2026-08-21' });
+    expect(result.events!.map((event) => [event.description, event.stage])).toEqual([['Return To SAMPLE R.O.', 'returned'], ['Booked', 'accepted']]);
+  });
+
   it('keeps a job listed twice once, orders jobs by their days and caps a long history', () => {
     const route = 'From: SAMPLE R.O. To: SAMPLE HUB';
     const doubled = parseTirupati(page([['OUT', '03-08-26', route], ['OUT', '03-08-26', route]], ''), IN_TRANSIT);

@@ -34,8 +34,8 @@ for it, though the lookup opens no browser: the feed's generic failure cannot sa
 is unknown, and the page's picture takes longer than HTTP recognition's few seconds. A
 number counts as DTDC's once the feed or the page shows its dated scans.
 
-Return booking and movement keep active stages so later progress can be synced.
-Only delivery on the return leg completes the return; it does not set a recipient
+Return booking and movement read as the return under way, an exception, which is still
+followed. Only delivery on the return leg completes the return; it does not set a recipient
 delivery time.
 The stored scan does not keep the status label the parser reads first, so the parcel
 app's review (`statusMap`) stages a scan only when its wording is such a label or a line

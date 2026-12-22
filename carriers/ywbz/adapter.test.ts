@@ -78,6 +78,17 @@ describe('YWBZ Express HTTP adapter', () => {
     expect(result.events!.at(-1)).toMatchObject({ time: '2026-11-07T20:01:40+08:00', description: 'Shipment information received', stage: 'registered' });
   });
 
+  it('reads USPS’s scans of an item still in China on China’s clock, whatever offset the platform gives them', () => {
+    const reply = fixture('handed-over') as { data: { details: Record<string, unknown>[] }[] };
+    const [model] = reply.data[0]!.details;
+    const row = (track_occur_date: string, wording: string, gmt_offset: string) => ({ ...model, track_occur_date, track_location: '',
+      track_description: wording, track_description_en: wording, track_code: '', gmt_offset });
+    reply.data[0]!.details = [row('2026-11-18 09:15:00', 'Processed Through Facility', '-05:00'), row('2026-11-17 17:16:00', 'The flight has departed', '+08:00'),
+      row('2026-11-16 09:58:00', 'Processed Through Facility', '-05:00'), row('2026-11-15 13:39:00', 'Acceptance', '-05:00')];
+    expect(parseYwbz(reply, PARCEL).events!.map((event) => event.time)).toEqual(['2026-11-18T09:15:00-05:00', '2026-11-17T17:16:00+08:00',
+      '2026-11-16T09:58:00+08:00', '2026-11-15T13:39:00+08:00']);
+  });
+
   it('keeps the wall clocks of scans without an offset in the tracker’s order, the delivering network’s wording without its place, and none of the merchant’s details', () => {
     const result = parseYwbz(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'delivered', last_update: null,
@@ -111,6 +122,16 @@ describe('YWBZ Express HTTP adapter', () => {
     const channel = parseYwbz(changed((item) => { item.channel_hawbcode = 'SAMPLE0002'; }), PARCEL);
     expect(channel).toMatchObject({ delivery_tracking_number: 'SAMPLE0002' });
     expect(channel).not.toHaveProperty('delivery_carrier');
+  });
+
+  it('hands on the number the last-mile carrier took the parcel in under', () => {
+    const result = parseYwbz(changed((item) => {
+      item.channel_hawbcode = '';
+      item.details = [scan('2026-12-21 23:41:55', '', 'Shipment arrived at a carrier facility'),
+        scan('2026-12-21 22:47:34', '', 'Carrier received the shipment ,Last mile number 100000000001')];
+    }), PARCEL);
+    expect(result).toMatchObject({ current_stage: 'in_transit', delivery_tracking_number: '100000000001' });
+    expect(result.events![1]).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
   });
 
   it.each([

@@ -15,13 +15,67 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "bestfulfill"
-        ]
+        "carrier": "bestfulfill",
+        "confidence": "high"
       },
       "note": "The example on BestFulfill Packet's home page, which its tracker answers with the parcel's scans from China to delivery in the United States."
+    },
+    {
+      "number": "BEST87800278294070",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a7cbb72b8f5294a66b0199f",
+        "date": "2026-08-12",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "bestfulfill",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. BestFulfill Packet's tracker shows the parcel from China to delivery in India, with scans that have no words."
+    },
+    {
+      "number": "BEST04471749076646",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/bestfulfill/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "bestfulfill",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. BestFulfill Packet's own tracker answers it with 21 scans to its delivery in US, past customs."
+    },
+    {
+      "number": "BEST27993943993838",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/bestfulfill/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "bestfulfill",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. BestFulfill Packet's own tracker answers it with 9 scans on its way, past customs."
     }
   ]
 }

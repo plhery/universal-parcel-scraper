@@ -43,7 +43,7 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
   [/^delivery not completed$/, 'failed_attempt'],
   [/^delivered$/, 'delivered'],
   // A station can still scan the parcel afterwards and send it out again.
-  [/^package is being returned to shipper$/, 'returned'],
+  [/^package is being returned to shipper$/, 'exception'],
   [/^returned ?to ?sender$/, 'returned'],
 ];
 
@@ -59,6 +59,10 @@ export function straightshipMappedStage(wording: string): Stage | undefined {
   const normalized = withoutStraightshipPlace(normalizeStatusWording(wording));
   return RULES.find(([pattern]) => pattern.test(normalized))?.[1];
 }
+
+/** Whether a row says the parcel is on its way back to the shipper. */
+export const isStraightshipReturn = (wording: string): boolean =>
+  /^package is being returned to shipper$/.test(withoutStraightshipPlace(normalizeStatusWording(wording)));
 
 /** A row's stage: the map, else the shared wording rules, else nothing. */
 export function straightshipStage(wording: string): ClassifiedWording | null {

@@ -198,6 +198,14 @@
       "stage": "delivered",
       "confirmedBy": "live",
       "firstSeen": "2026-10-08"
+    },
+    {
+      "wording": "미배달",
+      "language": "ko",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The round failed: the page writes why after it, as \"폐문부재\" (nobody in), and when the next one is due."
     }
   ]
 }

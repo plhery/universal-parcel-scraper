@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { noHistoryHandoff } from '../../core/catalog/handoff.js';
-import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { InvalidInputError, NoHistoryError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, BESTFULFILL_API } from './adapter.js';
@@ -64,6 +64,16 @@ describe('BestFulfill Packet tracking', () => {
     expect(events.at(-1)).toEqual({ time: '2026-01-05T07:25:20+00:00', description: 'order received',
       provider_code: 'InfoReceived_InfoReceived', stage: 'registered', stage_source: 'carrier_map' });
     expect(events.find((event) => event.description === 'PICK UP')).toMatchObject({ location: 'Sample Origin', stage: 'accepted' });
+  });
+
+  it('leaves out the scans the service lists without words, and keeps a parcel that has others', () => {
+    const reply = fixture();
+    const scans = parseBestfulfill(reply, NUMBER).events!.length;
+    reply.events.splice(4, 0, { time: '2026-01-07T03:55:12+08:00', location: '', content: '', status: 'InTransit_Other' });
+    expect(parseBestfulfill(reply, NUMBER).events).toHaveLength(scans);
+    expect(() => parseBestfulfill({ ...reply, events: [{ ...reply.events[4]!, content: ' ' }] }, NUMBER)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
+    expect(() => parseBestfulfill({ ...reply, events: [{ time: '2026-01-07T03:55:12+08:00', status: 'InTransit_Other' }] }, NUMBER))
+      .toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
   it('reads the slot a relayed USPS round promises while the parcel is out for delivery', () => {
@@ -134,8 +144,8 @@ describe('BestFulfill Packet tracking', () => {
     await expect(carrier(replying(() => json(MISSING, { status: 404 }))).recognize!(NUMBER)).resolves.toEqual({ known: false });
   });
 
-  it('is asked about its numbers, which no other carrier offers', () => {
-    expect(recognitionCandidates(NUMBER).map((candidate) => candidate.carrier)).toEqual(['bestfulfill']);
+  it('is named by its numbers, which no other carrier offers', () => {
+    expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'bestfulfill', confidence: 'high', candidates: ['bestfulfill'] });
   });
 });
 

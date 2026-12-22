@@ -126,13 +126,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "intl-post",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Mexico Post page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Mexico Post page offered it as a sample to try on 11 Oct 2026. Correos de México's own tracker answers it with 9 scans to its delivery."
     },
     {
       "number": "LA000734718MX",
@@ -145,13 +145,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "intl-post",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Mexico Post page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Mexico Post page offered it as a sample to try on 11 Oct 2026. Correos de México's own tracker answers it with 9 scans to its delivery."
     },
     {
       "number": "LA000734854MX",
@@ -164,13 +164,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "intl-post",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Mexico Post page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Mexico Post page offered it as a sample to try on 11 Oct 2026. Correos de México's own tracker answers it with 9 scans to its delivery."
     },
     {
       "number": "RM122827652MX",

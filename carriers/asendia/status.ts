@@ -182,6 +182,8 @@ const PARTNER_WORDING: Readonly<Record<string, ClassifiedAsendiaStatus>> = {
   'scanned to vehicle': IN_TRANSIT,
   // USPS before it holds the item: a label, not a scan.
   'pre shipment usps awaiting item': REGISTERED,
+  // The airline flew the item to another country and looks for it.
+  'airline misroute under investigation with airline': EXCEPTION,
   // Broadreach passing the shipment's data on to the carrier that delivers it, the minute Asendia processes the item:
   // a record of data, not a movement, like that carrier's own receipt of the data.
   'shipment transmitted to carrier': REGISTERED,

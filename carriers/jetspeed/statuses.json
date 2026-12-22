@@ -447,6 +447,124 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "The same facility's record on the way, the town after it."
+    },
+    {
+      "wording": "Example Town,EX,00000,USA, Consianment Received At Transit Point",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The older template's row, spelt so."
+    },
+    {
+      "wording": "Example Town,EX, Processing Center has received it",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The older template's row."
+    },
+    {
+      "wording": "Example Town,EX,Package has been sorted and is ready to be sent",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The older template's row."
+    },
+    {
+      "wording": "Package leaves processing cente rExample Town",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The older template's row, spelt so."
+    },
+    {
+      "wording": "Export customs/release Example Town",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The older template's row, the town without brackets."
+    },
+    {
+      "wording": "Express delivery arrives at the Intemational processing center Example Town",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The older template's row, spelt so."
+    },
+    {
+      "wording": "The shipment leaves the Intemational processing center Example Town",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The older template's row, spelt so."
+    },
+    {
+      "wording": "Handed over to the carrier for transportation Example Town",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The older template's row."
+    },
+    {
+      "wording": "The panel has been dismantled,During customs clearance",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The pallet broken down at the destination airport, the clearance under way."
+    },
+    {
+      "wording": "The panel has been dismantled,During customs clearance DE",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The same row with the destination's code."
+    },
+    {
+      "wording": "Inspection documents are being submitted DE",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The destination's code at the end."
+    },
+    {
+      "wording": "Customs clearance completed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "About to be sent to the overseas warehouse",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "After the clearance."
+    },
+    {
+      "wording": "Arrived at overseas warehouse,Sorting in progress",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "Arrival Package Processing Example Town,Example Area,00000,sorting center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The destination's sorting centre with its town and postcode."
     }
   ]
 }

@@ -21,17 +21,20 @@ of the rtb56 tracking platform.
 
 ## Notes
 
+- The French partner's scans can come twice, on the destination's clock and again on China's: the
+  copy a clock difference later is dropped.
 - Every row states `+08:00`, the rows at the destination too, so rows keep their wall clocks and
   the result keeps the tracker's order.
 - The first scans carry a code (`IR`, `AF`, `DF`); later ones come in English without one. Both
   are mapped in [`statuses.json`](statuses.json) where the shared wording rules miss them.
-- `channel_hawbcode` is kept as the onward number once the line gives one. Who signed is
-  `signed_by` once the parcel is delivered. The merchant's reference is not kept.
+- `channel_hawbcode` is kept as the onward number once the line gives one, else the number a
+  `Last Mile Tracking Number:` row gives. Who signed is `signed_by` once the parcel is delivered.
+  The merchant's reference is not kept.
 
 ## Limitations
 
 - No delivery estimate or weight.
-- The delivering partner is not named, so an onward number comes without a carrier.
+- The delivering partner is not named, so an onward number comes without a carrier unless it is SwiftX's own shape.
 
 ## Numbers
 

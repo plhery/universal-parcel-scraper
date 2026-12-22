@@ -157,6 +157,22 @@ describe('NZ Post exact-reference projection', () => {
     expect(result.events?.slice(0, 2).map(event => event.time)).toEqual(['2026-11-23T08:26:00+01:00', '2026-11-21T10:37:00+01:00']);
   });
 
+  it('keeps a parcel delivered when the airline reports its flight days later', () => {
+    const item = 'ZZ123456785NZ';
+    const scan = (date_time: string, edifact_code: string, status: string, depot_name?: string) =>
+      ({ date_time, edifact_code, status, ...(depot_name ? { depot_name } : {}), source: 'IPS' });
+    const events = [
+      scan('2026-06-04T20:24:00Z', '5283', 'In transit with airline', 'John F. Kennedy Apt/New York'),
+      scan('2026-06-08T17:20:00Z', '5022', 'Delivered'),
+      scan('2026-06-10T23:33:00Z', '5283', 'In transit with airline', 'John F. Kennedy Apt/New York'),
+    ];
+    const parse = (rows: typeof events) => parseNzPost({ success: true, status_code: 1, results: [{ tracking_reference: item, tracking_events: rows }] }, item);
+    const result = parse(events);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: expect.stringMatching(/^2026-06-0[89]T/) as string });
+    expect(result.events?.[0]).toMatchObject({ stage: 'delivered', stage_source: 'none' });
+    expect(parse(events.slice(0, 1))).toMatchObject({ current_stage: 'in_transit' });
+  });
+
   it("takes back the Auckland clock NZ Post reads the origin post's scans on, until an item from abroad leaves", () => {
     const scan = (date_time: string, edifact_code: string, status: string, depot_name?: string) =>
       ({ date_time, edifact_code, status, ...(depot_name ? { depot_name } : {}), source: 'IPS' });

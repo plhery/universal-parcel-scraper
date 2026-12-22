@@ -121,6 +121,39 @@
       "confirmedBy": "portal",
       "firstSeen": "2026-10-11",
       "note": "Left without a stage: the recipient chose another delivery day. Seen in archived replies of the tracker."
+    },
+    {
+      "code": "T02",
+      "wording": "Transit unit consolidation",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Between the arrival at the central hub and the departure from it."
+    },
+    {
+      "code": "S07",
+      "wording": "It can be handed over at the pick - up point",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Left without a stage: recorded at the minute the recipient chose a pickup point (E73), which the parcel had not reached."
+    },
+    {
+      "code": "E73",
+      "wording": "Consignee provided instructions for OOH shipment",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Left without a stage: the recipient chose a pickup point after a missed delivery."
+    },
+    {
+      "code": "I27",
+      "wording": "ED EXP shipment provided with an earlier delivery date",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Left without a stage: a planned day."
     }
   ]
 }

@@ -213,6 +213,60 @@
         ]
       },
       "note": "Made-up PARS number in the layout TForce Freight's Canada page gives: its carrier code 2205 and a PRO that passes the check. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "393097084",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/tforce/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "tnt",
+          "dpd-ie",
+          "jadlog",
+          "nationex",
+          "tforce-freight",
+          "xpo-ltl"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. TForce Freight's own tracker answers it with 9 scans on its way."
+    },
+    {
+      "number": "393097062",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/tforce/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "tnt",
+          "dpd-ie",
+          "jadlog",
+          "nationex",
+          "tforce-freight",
+          "xpo-ltl"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. TForce Freight's own tracker answers it with 20 scans to its delivery in US."
     }
   ]
 }

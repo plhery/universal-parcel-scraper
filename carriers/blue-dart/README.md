@@ -27,8 +27,16 @@ the parcel's state, unless it repeats an older row, as a network delay does once
 scan follows: the newest row then does, when its wording is known. Domestic scans use
 India time; unresolved date labels stay separate from timestamps. Unknown wording keeps
 its text without inheriting the shipment's current status. An unresolved date retains
-its valid clock without creating an instant. The summary's recipient is who took
-a delivered shipment (`signed_by`). Reference-number rows, feedback forms and page scripts are excluded.
+its valid clock without creating an instant. The page's expected day is the estimate, and its
+"In Transit Await Delivery Information" says less than the newest scan, which speaks for the parcel.
+
+A shipment sent back goes on under a new waybill, whose block the page adds under the old one's and
+once more by itself. Its scans follow the old waybill's as the way back: movements are the return
+under way, and its delivery is the return, not the recipient's. A new waybill without a return
+continues the journey as it is. Any other second shipment on the page is a schema failure.
+
+The summary's recipient is who took a delivered shipment (`signed_by`), or who the page names
+for one on its way. Reference-number rows, feedback forms and page scripts are excluded.
 
 The no-information panel exists hidden in successful pages too. Only its server-provided
 activation marker makes a missing summary a confirmed negative.

@@ -19,6 +19,82 @@
         "confidence": "high"
       },
       "note": "A lookup address on AnserX's own tracker that Bing had indexed; the tracker shows its history from China to its delivery in Mexico."
+    },
+    {
+      "number": "BTYCN0099734264YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69a61fdf82eb2a2feddf7671",
+        "date": "2026-03-03",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "anserx",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of AnserX gives this number. AnserX's tracker shows the parcel as delivered."
+    },
+    {
+      "number": "BTYCN0100704082YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a160f5a9c1d94934c5218ca",
+        "date": "2026-05-26",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "anserx",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of AnserX gives this number. AnserX's tracker shows the parcel as delivered."
+    },
+    {
+      "number": "BTYCN0100886856YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a3cf195cecee377fe34c3b4",
+        "date": "2026-06-25",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "anserx",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of AnserX gives this number. AnserX's tracker shows the parcel as delivered."
+    },
+    {
+      "number": "BTYCN0101601438YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a822edcfb8c59db9039c5ea",
+        "date": "2026-08-16",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "anserx",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of AnserX gives this number. AnserX's tracker shows the parcel as delivered."
     }
   ]
 }

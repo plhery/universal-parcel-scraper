@@ -25,6 +25,9 @@ const SCANS: Readonly<Record<string, Stage>> = {
   DELIVERED: 'delivered',
   RETURN_SHIPPED: 'returned',
   RETURN_RECEIVED: 'returned',
+  // The codes of parcels a partner's system files: received at a sorting center, and in at a delivery station.
+  sc_inbound: 'in_transit',
+  station_inbound: 'in_transit',
 };
 
 /**

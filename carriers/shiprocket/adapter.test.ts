@@ -412,6 +412,11 @@ describe('Shiprocket status vocabulary', () => {
       expect(statusMapAnswer({ carrier: 'shiprocket', providerCode: '', description: entry.wording })).toEqual({ kind: 'mapped', stage: entry.stage });
     }
     expect(statusMapAnswer({ carrier: 'shiprocket', providerCode: '', description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
+    // A courier's rows that name its delivery executives and hubs.
+    for (const [wording, stage] of [['OFD with DE Asha Example (0000000000)', 'out_for_delivery'], ['Assigned to DE Asha Example (0000000000)', 'in_transit'],
+      ['RCH_RDC_RNH by user : Asha Example', 'in_transit'], ['Rescheduled for tomorrow due to Operational Constraint', 'failed_attempt']]) {
+      expect(statusMap.stage(null, normalizeStatusWording(wording!)), wording).toBe(stage);
+    }
     // RTO, return to origin, is the way back to the merchant.
     expect(statusMap.stage(null, normalizeStatusWording('RTO In Transit'))).toBe('returned');
   });

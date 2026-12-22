@@ -45,7 +45,7 @@ export function parseDtdcPage(html: string, trackingNumber: string): CarrierResu
     const time = zonedTime($(item).find('.timeline-date, .timeline-date-middle').first().text(), 'MMM dd, yyyy hh:mma', ZONE, { locale: 'en-US' });
     if (!time) throw new SchemaError(PROVIDER, 'DTDC returned an invalid event time');
     // The label goes first, as a scan's line can still name an earlier step.
-    const mapped = (label ? dtdcStatus(label) : undefined) ?? dtdcStatus(description);
+    const mapped = dtdcStatus(label, description);
     const event: CarrierEvent = { description, time: time.iso, ...(mapped ? { stage: mapped.stage } : {}) };
     const key = JSON.stringify(event);
     if (!seen.has(key)) { seen.add(key); scans.push({ event, mapped }); }

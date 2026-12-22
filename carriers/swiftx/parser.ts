@@ -17,6 +17,8 @@ const MAX_ROWS = 500;
 const MAX_EVENTS = 200;
 // The tracker's only notice for a number it does not know.
 const NOT_FOUND = 'Order not found.';
+// "DELIVERED", or "station_inbound" for the parcels a partner's system files.
+const CODE = /^[A-Za-z][A-Za-z0-9_]{1,63}$/;
 // Its answer, for any number, to a query sent without the page's own verification.
 const VERIFICATION = 'Verification required.';
 // The batch's own code for a query whose verification token was missing or refused.
@@ -97,7 +99,8 @@ const postcodeOf = (row: Record<string, unknown>): string => {
 };
 
 /** The town, state and postcode of a scan at a SwiftX site or at the recipient's door. The site's name is not read. */
-function scanPlace(row: Record<string, unknown>, code: string): string {
+function scanPlace(row: Record<string, unknown>, given: string): string {
+  const code = given.toUpperCase();
   if (AT_SHIPPER.has(code) || (!AT_DOOR.has(code) && !SITE.test(clean(row.location, 200)))) return '';
   const town = clean(row.cityUppercase, 100);
   const state = clean(row.iso3166Sc, 8);
@@ -107,11 +110,40 @@ function scanPlace(row: Record<string, unknown>, code: string): string {
 
 /** The recipient's town, state and postcode, as a row at their door gives them. */
 function doorPlace(row: Record<string, unknown>, code: string): string {
-  if (!AT_DOOR.has(code)) return '';
+  if (!AT_DOOR.has(code.toUpperCase())) return '';
   const town = clean(row.cityUppercase, 100);
   const state = clean(row.iso3166Sc, 8);
   const area = [/^[A-Z]{2}$/.test(state) ? state : '', postcodeOf(row)].filter(Boolean).join(' ');
   return [/\p{L}/u.test(town) ? town : '', area].filter(Boolean).join(', ');
+}
+
+/**
+ * What the page shows until the last four digits of the recipient's phone are given: the newest scan with its own
+ * clock and offset, and two older ones without theirs. The newest alone is an answer, with the rest of the history
+ * left out; a newest scan that moves nothing keeps the stage of the listed one before it. A summary without a dated
+ * scan is no answer.
+ */
+function parseSummary(info: Record<string, unknown>, readAt: number): CarrierResult | undefined {
+  const rows = (Array.isArray(info.basicEventList) ? info.basicEventList.slice(0, MAX_ROWS) : [])
+    .filter(isRecord).map((row) => ({ code: clean(row.event, 64), description: swiftxWording(row.description) }));
+  const newest = rows[0];
+  if (!newest?.description || !CODE.test(newest.code) || !info.statusUpdatedAt) return undefined;
+  const time = scanTime(info.statusUpdatedAt, info.statusUpdatedGmtOffset);
+  if (time.timestamp > readAt) return undefined;
+  const staged = rows.map((row) => ({ row, classified: swiftxStage(row.code, row.description) }))
+    .find(({ classified }) => classified !== 'quiet');
+  const classified = staged?.classified === 'quiet' ? null : staged?.classified;
+  const own = staged?.row === newest ? classified : null;
+  return {
+    status: classified ? languageStageStatus(classified.stage) : 'unknown',
+    ...(classified ? { current_stage: classified.stage, current_stage_source: classified.source } : {}),
+    last_status_text: newest.description,
+    last_update: time.iso,
+    ...(own?.stage === 'delivered' ? { delivered_at: time.iso } : {}),
+    events: [{ time: time.iso, description: newest.description, provider_code: newest.code,
+      ...(own ? { stage: own.stage, stage_source: own.source } : {}) }],
+    history_truncated: true,
+  };
 }
 
 interface Row { event: CarrierEvent & { time: string; description: string; provider_code: string }; timestamp: number; index: number; door: string }
@@ -148,11 +180,15 @@ export function parseSwiftx(payload: unknown, raw: string, readAt = Date.now(), 
         { reason: 'parcel_found' });
     }
     if (phone === 'unsent') throw new TransportError(PROVIDER, 'SwiftX\'s tracking page did not take the recipient\'s phone digits');
+    const summary = parseSummary(info, readAt);
+    if (summary) return summary;
     throw new InputRequiredError(PROVIDER, 'phoneDigits', 'SwiftX shows its scans only with the last four digits of the recipient\'s phone',
       { reason: 'parcel_found' });
   }
   // A parcel SwiftX holds no phone for: the page shows the same summary, with no field, and sends the reader to the seller.
   if (info.success && info.unlockStatus === 'NO_PHONE' && withheld) {
+    const summary = parseSummary(info, readAt);
+    if (summary) return summary;
     throw new NoHistoryError(PROVIDER, 'SwiftX shows only a summary for a parcel it holds no recipient phone for', { reason: 'listed' });
   }
   if (!info.success) {
@@ -167,7 +203,7 @@ export function parseSwiftx(payload: unknown, raw: string, readAt = Date.now(), 
     if (!isRecord(item)) throw new SchemaError(PROVIDER);
     const code = clean(item.event, 64);
     const description = swiftxWording(item.description);
-    if (!/^[A-Z][A-Z0-9_]{1,63}$/.test(code) || !description) throw new SchemaError(PROVIDER, 'SwiftX returned an unreadable scan');
+    if (!CODE.test(code) || !description) throw new SchemaError(PROVIDER, 'SwiftX returned an unreadable scan');
     const time = scanTime(item.localTime, item.localGmtOffset);
     // A scan stamped after the reply was read has not happened yet.
     if (time.timestamp > readAt) return;

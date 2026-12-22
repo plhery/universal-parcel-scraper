@@ -10,7 +10,7 @@ import { clean, cleanScalar, fetchBounded, parseJsonBytes, UpstreamHttpError, us
 import { isRecord } from '../../core/types.js';
 import { isCorreosExpressCode } from '../correos-express/status.js';
 import { CORREOS_HOME_ZONE, correosOriginZone } from './clock.js';
-import { classifyCorreosSpainStatus, correosSpainEnglishSummary } from './status.js';
+import { classifyCorreosSpainStatus, correosSpainEnglishSummary, startsCorreosSpainReturn } from './status.js';
 
 // Protocol provenance:
 // - Prior art (structure + vocabulary, verified independently below, MIT):
@@ -216,6 +216,15 @@ function parseTracking(payload: unknown, trackingNumber: string, expeditionCode?
       entry.classified = { status: 'in_transit', stage: 'in_transit' };
     }
     if (stage && !['registered', 'accepted', 'customs', 'exception'].includes(stage)) moved = true;
+  }
+  // Once a scan sends the parcel back, the scans after it are the way back, worded and coded like the way out.
+  let returning = false;
+  for (const entry of [...parsed].reverse()) {
+    const code = entry.event.provider_code ?? '';
+    returning ||= startsCorreosSpainReturn(code);
+    if (!returning && entry.event.stage !== 'returned') continue;
+    entry.classified = classifyCorreosSpainStatus(code, true);
+    entry.event = { ...entry.event, ...(entry.classified ? { stage: entry.classified.stage } : {}), provider_leg: 'return' };
   }
   const events = parsed.slice(0, MAX_EVENTS_TO_RETURN).map(({ event }) => event);
   const latest = parsed[0];

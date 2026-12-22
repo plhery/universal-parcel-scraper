@@ -15,13 +15,48 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "australia-post"
-        ]
+        "carrier": "austway",
+        "confidence": "high"
       },
       "note": "The sample ParcelPanel's Austway page offered to try, as archived. Austway's tracker answers it as the delivery number of a parcel shipped by sea from Shekou to Sydney and delivered in Albury, New South Wales."
+    },
+    {
+      "number": "AXP0230834",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/austway/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "austway",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Austway's own tracker answers it with 20 scans to the round, past customs."
+    },
+    {
+      "number": "AXP0230855",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/austway/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "austway",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Austway's own tracker answers it with 19 scans to its delivery, past customs."
     }
   ]
 }

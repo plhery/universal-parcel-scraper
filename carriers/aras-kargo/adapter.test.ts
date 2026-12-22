@@ -164,6 +164,21 @@ describe('Aras Kargo direct tracking', () => {
     expect(events).toHaveLength(11);
   });
 
+  it('reads a redirection whose reason is a return as the way back to the sender, after the visits that failed that day', () => {
+    const back = (day: string) => edit(movements, $ => $('#redirectionDataGrid').append(
+      row(day, 'NORMAL', 'YÖNLENDİRİLDİ', 'ÖRNEK', 'TESTİL TRANSFER', 'ALICI KAYNAKLI İADE')));
+    const result = parseAras(status('YÖNLENDİRİLDİ'), back('11.01.2026'), NUMBER);
+    expect(result).toMatchObject({ current_stage: 'returned', current_stage_source: 'carrier_map', last_status_text: 'YÖNLENDİRİLDİ (ALICI KAYNAKLI İADE)',
+      last_update_local: '2026-01-11', expected_delivery: null });
+    expect(result.events?.slice(0, 2).map(event => event.stage)).toEqual(['returned', 'failed_attempt']);
+    // A movement or a visit after it is still the way back.
+    expect(parseAras(status('YOLDA'), back('10.01.2026'), NUMBER)).toMatchObject({ current_stage: 'returned' });
+    expect(parseAras(summary, back('10.01.2026'), NUMBER)).toMatchObject({ current_stage: 'delivered' });
+    // The status alone says only that the parcel was redirected.
+    expect(arasStage('YÖNLENDİRİLDİ')).toBe('in_transit');
+    expect(arasStage('YÖNLENDİRİLDİ (ULAŞMAYAN KARGO)')).toBe('in_transit');
+  });
+
   it('answers with the status alone before the first movement, and rejects malformed rows', () => {
     const empty = edit(movements, $ => $('#transactionsDataGrid tr').slice(1).remove());
     const taken = edit(status('ÇIKIŞ ŞUBESİNDE'), $ => $('#notDeliveredDataGrid tr').slice(1).remove());

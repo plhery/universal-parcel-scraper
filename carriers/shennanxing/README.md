@@ -16,10 +16,9 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
 
 ## Notes
 
-- No Shennanxing International parcel has been seen. The tenant answers an unknown number with the platform's own
-  no-row reply and bare echo page, which the shared reader reads unchanged; a found record is read
-  in the layout the platform's other tenants give. Its own wordings have not been seen, so the
-  shared wording rules stage the rows they read, and the rest keep no stage.
+- Its line to Latin America writes most of a parcel's rows ahead by script, from the warehouse to the delivery
+  carrier's sorting, so the reader holds those back as planned steps and shows the order's data, the hand-over to the
+  delivery carrier and the delivery. The shared wording rules stage the rows.
 - Rows a partner abroad writes can come on its clock, which the record does not name, so every row
   keeps its wall clock.
 - The tracker serves no HTTPS, so its links use plain HTTP and the weekly canary lists the carrier
@@ -27,15 +26,13 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
 
 ## Limitations
 
-- No number shape is known, so a delivery carrier's number in the record is not told from the
-  forwarder's own and no delivery carrier is named.
+- The record names no delivery carrier, even once it has handed the parcel over.
 - No delivery estimate or weight.
 
 ## Numbers
 
-No public page shows one of its numbers or states their layout, so there is no rule and the corpus
-holds no sample. Detection never offers the carrier: parcels reach it by an explicit carrier or a
-universal provider's carrier name.
+Its waybills are `SNX`, the initials of its name, and eleven digits, and `shennanxing-1` claims them. Other layouts
+reach it by an explicit carrier or a universal provider's carrier name.
 
 ## Links
 

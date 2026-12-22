@@ -1,5 +1,5 @@
 import type { CarrierResult } from '../../core/result/index.js';
-import { parseHualeiPage, parseHualeiTrack, type HualeiTenant } from '../gzyl/hualei.js';
+import { parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
 import { kunExpressClock, repeatsKunExpressRow, splitKunExpressRow } from '../kun-express/parser.js';
 import { yuanpengStage } from './status.js';
 
@@ -9,15 +9,33 @@ export const YUANPENG_ORIGIN = 'http://www.yuanpeng56.com:8082';
 // The row in which the forwarder names the USPS number the parcel goes on under.
 const HAND_OFF = /^Last Mile Tracking Number ([A-Z0-9]{6,40})$/i;
 
+// Royal Mail's offices on the UK line, where its rows are placed: a mail centre, a delivery office, a parcel hub.
+const ROYAL_MAIL_OFFICE = /^(?:[A-Z][A-Za-z' .-]{0,40} (?:MC|DO)|National Parcel Hub)$/;
+// Royal Mail's row of the item's data, which names no office.
+const ROYAL_MAIL_DATA = /^Shipment Data Processed$/i;
+// NZ Post's titles on the New Zealand line, each with its explanation after a comma.
+const NZ_POST_ROW = /(?:^|, )(?:Tracking number allocated to parcel, The sender|Shipment data submitted, The shipment|International arrival, Your item|Cleared for import, Your item|In transit to local depot, Your item|(?:Processed at|At local\/regional|Ready for|With) [a-z ]{4,30}, Your (?:item|parcel))\b/;
+
+/**
+ * The clock of a row copied from the post delivering the parcel: Royal Mail's on the UK's and NZ Post's on New
+ * Zealand's, as NZ Post's own tracking dates the same scans to the second. Read on Beijing's, a delivery office's
+ * morning round came at one in the morning, and New Zealand's newest scans lay ahead of the lookup for five hours.
+ */
+function yuanpengPostClock(row: HualeiRow, rows: readonly HualeiRow[]): HualeiZoneClock | null {
+  const atRoyalMail = (candidate: HualeiRow) => ROYAL_MAIL_OFFICE.test(candidate.location.trim());
+  if (atRoyalMail(row) || (ROYAL_MAIL_DATA.test(row.content.trim()) && rows.some(atRoyalMail))) return { zone: 'Europe/London', basis: 'carrier' };
+  return NZ_POST_ROW.test(row.content) ? { zone: 'Pacific/Auckland', basis: 'carrier' } : null;
+}
+
 /**
  * Yuanpeng's US line copies USPS's scans the way Kun Express's does: after their place, with
  * USPS's explanation after an arrow, and more than once. Its own rows come to the second on the
  * platform's Beijing clock, USPS's to the minute on the facility's, so the rows are read as Kun
- * Express reads them.
+ * Express reads them, but for the posts' that the other lines copy to the second.
  */
 export const YUANPENG: HualeiTenant = {
   carrier: 'yuanpeng', provider: PROVIDER, origin: YUANPENG_ORIGIN, stage: yuanpengStage,
-  split: splitKunExpressRow, clock: kunExpressClock, repeats: repeatsKunExpressRow,
+  split: splitKunExpressRow, clock: (row, rows) => yuanpengPostClock(row, rows) ?? kunExpressClock(row), repeats: repeatsKunExpressRow,
   handOff: (content) => HAND_OFF.exec(content)?.[1], unlabelledPartners: ['usps'],
 };
 

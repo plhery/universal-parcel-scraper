@@ -201,6 +201,16 @@ describe('Bring fields, pieces and causes', () => {
     expect(parseBring(failed, NUMBER).last_status_text).toBe('Handed in after the deadline');
   });
 
+  it('keeps a letter due in the coming days in transit until the postman takes it', () => {
+    const value = payload(); parcel(value).domain.currentStatus = 'EN_ROUTE';
+    latest(value, { status: 'TRANSPORT_TO_RECIPIENT', description: 'Your parcel is on its way and will be delivered within the next few days. We’ll notify you when it has been delivered.' });
+    const result = parseBring(value, NUMBER);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(result.events![0]).toMatchObject({ stage: 'in_transit', provider_code: 'TRANSPORT_TO_RECIPIENT' });
+    latest(value, { status: 'TRANSPORT_TO_RECIPIENT', description: 'The parcel is now on its way to the delivery address.' });
+    expect(parseBring(value, NUMBER)).toMatchObject({ current_stage: 'out_for_delivery' });
+  });
+
   it('leaves out a sender or country the portal does not give', () => {
     const value = payload(); delete value.consignmentWithDomainAsync.senderName; parcel(value).senderName = 'Example Brand AS';
     value.consignmentWithDomainAsync.recipientAddress.countryCode = 'Norway';

@@ -2,6 +2,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import { classifyWording } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { epochMillisTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -54,8 +55,8 @@ export function parseEkart(payload: unknown, raw: string): CarrierResult {
     // An RTO scan puts itself and every later scan on the way back to the seller.
     returning ||= scan.returning;
     const mapped = scan.stage ? { stage: scan.stage, source: 'carrier_map' } : classifyWording(description, 'pending');
-    // A delivery on the return leg reaches the seller, not the recipient.
-    const classified = returning && mapped.stage === 'delivered' ? { stage: 'returned', source: 'carrier_map' } : mapped;
+    // A delivery on the return leg reaches the seller, not the recipient; a movement there is the return under way.
+    const classified = returning && mapped.source !== 'none' ? { stage: returnLegStage(mapped.stage), source: mapped.source } : mapped;
     const location = clean(row.city, 200);
     return { description, ...(time ? { time } : cleanScalar(row.date, 64) ? { provider_time_text: cleanScalar(row.date, 64) } : {}),
       ...(location ? { location } : {}), ...(classified.source !== 'none' ? { stage: classified.stage, stage_source: classified.source } : {}),

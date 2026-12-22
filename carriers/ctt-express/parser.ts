@@ -4,7 +4,8 @@ import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
-import type { ClassifiedStatus } from '../../core/status/index.js';
+import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { calendarDay, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
@@ -164,13 +165,13 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
   if (events.every((event) => event.time)) events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
   // 2500 explicitly starts delivery back to the sender. Apply that evidence
   // chronologically, using the provider's order whenever a clock is unresolved.
-  // Movement on that leg remains movement; only completed delivery is returned.
+  // Movement on that leg is the return under way; only its completed delivery is returned.
   let returning = false;
   for (const event of [...events].reverse()) {
     if (event.provider_code === '2500') returning = true;
     if (!returning) continue;
     event.provider_leg = 'return';
-    if (event.stage === 'delivered') event.stage = 'returned';
+    if (event.stage) event.stage = returnLegStage(event.stage as Stage);
   }
   const seen = new Set<string>();
   const unique = events.filter(event => {
@@ -181,7 +182,8 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
   });
   const latest = unique[0]!;
   const mapped = statuses.get(latest);
-  const returned = latest.stage === 'returned';
+  // On the way back, the scan says the return is under way or done, not what its own code says of a parcel going out.
+  const back = latest.stage !== mapped?.stage;
   // A rescheduled delivery day replaces the committed one.
   const rescheduled = clean(data.new_delivery_date, 32);
   const eta = rescheduled || clean(data.committed_delivery_datetime, 32);
@@ -198,9 +200,9 @@ export function parseCttExpress(payload: unknown, number: string): CarrierResult
   const weight = [data.final_weight, data.declared_weight]
     .find((value): value is number => typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= 100_000);
   const address = deliveryAddress(data.destin_contact_info);
-  return { status: returned ? 'exception' : mapped?.status ?? 'unknown', ...(latest.stage ? { current_stage: latest.stage } : {}),
+  return { status: back ? 'exception' : mapped?.status ?? 'unknown', ...(latest.stage ? { current_stage: latest.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null, last_update_local: latest.local_time ?? null,
-    expected_delivery: expected, ...(mapped?.status === 'delivered' && !returned && latest.time ? { delivered_at: latest.time } : {}),
+    expected_delivery: expected, ...(mapped?.status === 'delivered' && !back && latest.time ? { delivered_at: latest.time } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(weight !== undefined ? { weight_kg: weight } : {}),

@@ -35,9 +35,12 @@ those prefixes and recognition asks it first when the number is looked up from T
 - Wording is mapped in [status.ts](status.ts). The current status settles a delivery.
   Otherwise a failed delivery after the last movement is the current stage, though the status
   still has the parcel at the delivery branch.
+- A redirection moves the parcel to another branch, unless its reason is a return (`İADE`, as in
+  `ALICI KAYNAKLI İADE`, one the recipient caused): the parcel then goes back to its sender, and
+  stays returned until the status says delivered. The status calls both `YÖNLENDİRİLDİ`.
 - The movement list comes sorted as text, so the adapter sorts it by clock. Failed deliveries
-  and redirections carry only a day; within a day they follow the movements, and the delivery
-  comes last.
+  and redirections carry only a day; within a day they follow the movements, a return follows the
+  failed deliveries, and the delivery comes last.
 - The delivery is not a movement: it is read from the status and the delivery time beside it.
   A delivered parcel whose time is empty keeps its status without a delivery scan.
 - Clocks carry no offset and stay local wall times, read in the catalog zone.
@@ -55,8 +58,7 @@ those prefixes and recognition asks it first when the number is looked up from T
 
 ## Limitations
 
-The tracker shows no out-for-delivery movement, weight, pickup point or service name, and a
-return's wording is not yet mapped.
+The tracker shows no out-for-delivery movement, weight, pickup point or service name.
 
 ## Testing
 

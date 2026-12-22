@@ -58,7 +58,8 @@ const GAPS = [
 ] as const;
 const NOTES: ReadonlySet<string> = new Set(GAPS.map(({ wording }) => wording));
 // The record of a message, a call or the proof of delivery, which moves nothing whatever it says.
-const NOTICE = /^(?:(?:outgoing|incoming) (?:sms|email|call)\b|pod )/;
+// Spelled `incomng` on some calls.
+const NOTICE = /^(?:(?:outgoing|incomi?ng) (?:sms|email|call)\b|pod )/;
 
 // Who took the parcel, after a delivery's wording ("DELIVERED, RECEIVED BY …").
 export const RAM_RECEIVER = /[\s,;:.\-–]*\b(?:RECEIVED|SIGNED)\s+BY\b[\s\S]*$/i;

@@ -12,13 +12,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "pdn-express",
         "confidence": "high"
       },
-      "note": "The placeholder of PDN Express's own tracking form gives it as the example number."
+      "note": "The placeholder of PDN Express's own tracking form gives it as the example number. PDN Express's tracker shows the parcel as delivered."
     },
     {
       "number": "PDN0013911461",
@@ -31,13 +31,13 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "pdn-express",
         "confidence": "high"
       },
-      "note": "An archived lookup on PDN Express's own tracker address; the capture was opened but holds only the page shell, so the history was not visible."
+      "note": "An archived lookup on PDN Express's own tracker address. PDN Express's tracker shows the parcel as delivered."
     },
     {
       "number": "PDN0035475774",
@@ -50,13 +50,13 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "pdn-express",
         "confidence": "high"
       },
-      "note": "An archived lookup on PDN Express's former tracking host; the capture was not opened, so the history was not visible."
+      "note": "An archived lookup on PDN Express's former tracking host. PDN Express's tracker shows the parcel as delivered."
     },
     {
       "number": "PDN0056048681",
@@ -69,13 +69,13 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "pdn-express",
         "confidence": "high"
       },
-      "note": "An archived lookup on PDN Express's own Dutch tracker address; the capture was not opened, so the history was not visible."
+      "note": "An archived lookup on PDN Express's own Dutch tracker address. PDN Express's tracker shows the parcel as delivered."
     },
     {
       "number": "PDN0070846706",
@@ -88,13 +88,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "pdn-express",
         "confidence": "high"
       },
-      "note": "PDN Express Nederland's reply to a review on its Trustpilot page names this parcel."
+      "note": "PDN Express Nederland's reply to a review on its Trustpilot page names this parcel. PDN Express's tracker shows the parcel as delivered."
     },
     {
       "number": "PDN0069745508",
@@ -107,13 +107,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "pdn-express",
         "confidence": "high"
       },
-      "note": "PDN Express Nederland's reply to a review on its Trustpilot page names this parcel; the review itself mistyped one zero as a letter O."
+      "note": "PDN Express Nederland's reply to a review on its Trustpilot page names this parcel; the review itself mistyped one zero as a letter O. PDN Express's tracker shows the parcel as delivered."
     },
     {
       "number": "PDN0069048524",
@@ -126,13 +126,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "pdn-express",
         "confidence": "high"
       },
-      "note": "A review on PDN Express's Trustpilot page gives this number for an undelivered parcel, and PDN's reply repeats it."
+      "note": "A review on PDN Express's Trustpilot page gives this number for an undelivered parcel, and PDN's reply repeats it. PDN Express's tracker shows the parcel as sent back."
     },
     {
       "number": "PDN0070164947",
@@ -145,13 +145,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "pdn-express",
         "confidence": "high"
       },
-      "note": "A review on PDN Express's Trustpilot page gives this tracking number with its delayed delivery, and PDN's reply repeats it."
+      "note": "A review on PDN Express's Trustpilot page gives this tracking number with its delayed delivery, and PDN's reply repeats it. PDN Express's tracker shows the parcel as delivered."
     },
     {
       "number": "PDN0072736685",
@@ -164,13 +164,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "pdn-express",
         "confidence": "high"
       },
-      "note": "A review on PDN Express's Trustpilot page gives it as the tracking number of a parcel PDN was delivering."
+      "note": "A review on PDN Express's Trustpilot page gives it as the tracking number of a parcel PDN was delivering. PDN Express's tracker shows the parcel as delivered."
     },
     {
       "number": "PDN0065236666",
@@ -183,13 +183,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "pdn-express",
         "confidence": "high"
       },
-      "note": "A review on PDN Express's Trustpilot page names this parcel in its title as not delivered."
+      "note": "A review on PDN Express's Trustpilot page names this parcel in its title as not delivered. PDN Express's tracker shows the parcel as sent back."
     },
     {
       "number": "PDN0072835142",
@@ -202,13 +202,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "pdn-express",
         "confidence": "high"
       },
-      "note": "A complaint filed against PDN Express on klacht.nl gives it as a parcel PDN marked delivered."
+      "note": "A complaint filed against PDN Express on klacht.nl gives it as a parcel PDN marked delivered. PDN Express's tracker shows the parcel as delivered."
     },
     {
       "number": "PDN0070715330",
@@ -221,13 +221,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "pdn-express",
         "confidence": "high"
       },
-      "note": "A complaint filed against PDN Express on klacht.nl names this shipment in its title."
+      "note": "A complaint filed against PDN Express on klacht.nl names this shipment in its title. PDN Express's tracker shows the parcel as sent back."
     },
     {
       "number": "PDN0065780541",
@@ -240,13 +240,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "pdn-express",
         "confidence": "high"
       },
-      "note": "A complaint filed against PDN Express on klacht.nl gives it as a parcel reported delivered but not received."
+      "note": "A complaint filed against PDN Express on klacht.nl gives it as a parcel reported delivered but not received. PDN Express's tracker shows the parcel as delivered."
     },
     {
       "number": "PDN0063439823",
@@ -259,13 +259,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "pdn-express",
         "confidence": "high"
       },
-      "note": "A complaint filed against PDN Express on klacht.nl gives it for an AliExpress order PDN's courier was delivering."
+      "note": "A complaint filed against PDN Express on klacht.nl gives it for an AliExpress order PDN's courier was delivering. PDN Express's tracker shows the parcel as delivered."
     },
     {
       "number": "PDN0060478863",
@@ -278,13 +278,260 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "pdn-express",
         "confidence": "high"
       },
-      "note": "A complaint filed against PDN Express on klacht.nl gives it as the tracking number of a parcel PDN handled."
+      "note": "A complaint filed against PDN Express on klacht.nl gives it as the tracking number of a parcel PDN handled. PDN Express's tracker shows the parcel as delivered."
+    },
+    {
+      "number": "PDN0074129829",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ae9c97804febc5080c3c41b",
+        "date": "2026-11-03",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "pdn-express",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of PDN Express gives this number. PDN Express's tracker shows the parcel as sent back."
+    },
+    {
+      "number": "PDN0075573119",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ae5df3bbdd1c76ec2cec304",
+        "date": "2026-10-31",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "pdn-express",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of PDN Express gives this number. PDN Express's tracker shows the parcel as delivered."
+    },
+    {
+      "number": "PDN0075638931",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ae9c36b67e3d28f5ab7a464",
+        "date": "2026-11-03",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "pdn-express",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of PDN Express gives this number. PDN Express's tracker shows the parcel as delivered."
+    },
+    {
+      "number": "PDN0076435485",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6aeb1e7c394f070b6446a7ff",
+        "date": "2026-11-04",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "pdn-express",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of PDN Express gives this number. PDN Express's tracker shows the parcel as delivered."
+    },
+    {
+      "number": "PDN0077485205",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b0a9c37187e584032089864",
+        "date": "2026-11-28",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "pdn-express",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of PDN Express gives this number. PDN Express's tracker shows the parcel as delivered."
+    },
+    {
+      "number": "PDN0077850867",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6afd9f1bd2043f4d5a93ad91",
+        "date": "2026-11-18",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "pdn-express",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of PDN Express gives this number. PDN Express's tracker shows the parcel as delivered."
+    },
+    {
+      "number": "PDN0078706309",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b0a9c37187e584032089864",
+        "date": "2026-11-28",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "pdn-express",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of PDN Express gives this number. PDN Express's tracker shows the parcel as delivered."
+    },
+    {
+      "number": "PDN0078732520",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b08acb6a68499cccad5ff62",
+        "date": "2026-11-27",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "pdn-express",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of PDN Express gives this number. PDN Express's tracker shows the parcel as delivered."
+    },
+    {
+      "number": "PDN0079156394",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b0a9c37187e584032089864",
+        "date": "2026-11-28",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "pdn-express",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of PDN Express gives this number. PDN Express's tracker shows the parcel as delivered."
+    },
+    {
+      "number": "PDN0079413961",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b0ed5914b6217f2fd395f10",
+        "date": "2026-12-01",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "pdn-express",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of PDN Express gives this number. PDN Express's tracker shows the parcel out for delivery."
+    },
+    {
+      "number": "PDN0079872478",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b1bec08a159d5a3dcb90d94",
+        "date": "2026-12-11",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "pdn-express",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of PDN Express gives this number. PDN Express's tracker shows the parcel as delivered."
+    },
+    {
+      "number": "PDN0080548942",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b1c00b34f5b2f076ce7027b",
+        "date": "2026-12-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "pdn-express",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of PDN Express gives this number. PDN Express's tracker shows the parcel as delivered."
+    },
+    {
+      "number": "PDN0081603954",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b256d98745800b52e5b0b1c",
+        "date": "2026-12-18",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "pdn-express",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of PDN Express gives this number. PDN Express's tracker shows the parcel out for delivery."
     }
   ]
 }

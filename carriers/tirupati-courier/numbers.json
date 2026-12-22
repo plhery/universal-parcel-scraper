@@ -236,6 +236,109 @@
         ]
       },
       "note": "An archived lookup on Shree Tirupati Courier's own tracker carries this number; the opened capture holds it only as the page's document number, without the history."
+    },
+    {
+      "number": "262700332968",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/shree-tirupati/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Shree Tirupati Courier's own tracker answers it with 2 scans to its receipt."
+    },
+    {
+      "number": "262700345628",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/shree-tirupati/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "sf-express",
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "purolator",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Shree Tirupati Courier's own tracker answers it with 2 scans on its way."
+    },
+    {
+      "number": "283000172391",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/shree-tirupati/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Shree Tirupati Courier's own tracker answers it with 2 scans to its delivery."
     }
   ]
 }

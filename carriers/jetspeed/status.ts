@@ -84,11 +84,40 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   // The destination's processing facility, by its town: the parcel's arrival and the facility's record of it.
   [/^shipment arrived at the \S.{0,60} destination processing facility\.?$/, 'in_transit'],
   [/^shipment information has been received for destination processing\.(?: \S.{0,60})?$/, 'in_transit'],
+  // The bracketed line's rows as an older template wrote them, spelling slips aside (`spelled`): the origin's town leads
+  // the first rows with its state, postcode or country and ends the next ones bare, the warehouse is "overseas", and the
+  // import's clearance ends with the destination's code or none.
+  [/^(?:[^,]{1,60},\s?){1,4}consignment received at transit point\.?$/, 'accepted'],
+  [/^(?:[^,]{1,60},\s?){1,3}processing center has received it\.?$/, 'in_transit'],
+  [/^(?:[^,]{1,60},\s?){1,3}package has been sorted and is ready to be sent\.?$/, 'in_transit'],
+  [/^package leaves processing center [^[\]]{1,60}$/, 'in_transit'],
+  [/^export customs\/release [^[\]]{1,60}$/, 'in_transit'],
+  [/^express delivery arrives at the international processing center [^[\]]{1,60}$/, 'in_transit'],
+  [/^the shipment leaves the international processing center [^[\]]{1,60}$/, 'in_transit'],
+  [/^handed over to the carrier for transportation [^[\]]{1,60}$/, 'in_transit'],
+  [/^the panel has been dismantled, ?during customs clearance(?: [a-z]{2})?\.?$/, 'customs'],
+  [/^inspection documents are being submitted [a-z]{2}\.?$/, 'customs'],
+  [/^customs clearance completed\.?$/, 'in_transit'],
+  [/^about to be sent to the overseas warehouse\.?$/, 'in_transit'],
+  [/^arrived at overseas warehouse, ?sorting in progress\.?$/, 'in_transit'],
+  [/^arrival package processing (?:[^,]{1,60},){1,4}sorting center\.?$/, 'in_transit'],
 ];
+
+// The slips of the older template, each a word its other rows spell right.
+const SLIPS: readonly (readonly [RegExp, string])[] = [
+  [/\binfommation\b/gi, 'information'], [/\bconsianment\b/gi, 'consignment'], [/\bintemational\b/gi, 'international'],
+  [/\bclearanceis\b/gi, 'clearance is'], [/\bcente r(?=\p{L})/giu, 'center '],
+];
+
+/** A row's wording with the older template's misspelt words put right. */
+export function spelled(wording: string): string {
+  return SLIPS.reduce((text, [slip, word]) => text.replace(slip, word), wording);
+}
 
 /** The stage JETSPEED's map gives a row, by its `normalizeStatusWording` wording. */
 export function jetspeedStage(wording: string): Stage | undefined {
-  return WORDINGS.find(([pattern]) => pattern.test(wording))?.[1];
+  const words = spelled(wording);
+  return WORDINGS.find(([pattern]) => pattern.test(words))?.[1];
 }
 
 /**

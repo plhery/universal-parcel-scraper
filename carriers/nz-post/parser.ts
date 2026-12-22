@@ -182,15 +182,18 @@ export function parseNzPost(payload: unknown, number: string): CarrierResult {
     seen.add(key); return true;
   });
   // Oldest first: the receiver's authority to leave the parcel is a notice, no scan, so it keeps the stage of the scan
-  // before it, with no source of its own, and does not stand for the parcel's status.
+  // before it, with no source of its own, and does not stand for the parcel's status. Nor does a flight the airline
+  // reports days after the delivery.
   let previous: CarrierEvent['stage'];
+  const notices = new Set<CarrierEvent>();
   for (const event of [...events].reverse()) {
-    if (event.provider_code === AUTHORITY_TO_LEAVE) {
+    if (event.provider_code === AUTHORITY_TO_LEAVE || (previous === 'delivered' && AIRLINE.test(event.provider_code!))) {
+      notices.add(event);
       if (previous) Object.assign(event, { stage: previous, stage_source: 'none' });
     } else if (event.stage) previous = event.stage;
   }
   const latest = events[0]!;
-  const scanned = events.find(event => event.provider_code !== AUTHORITY_TO_LEAVE) ?? latest;
+  const scanned = events.find(event => !notices.has(event)) ?? latest;
   const current = classifyNzPostStatus(scanned.provider_code!);
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,

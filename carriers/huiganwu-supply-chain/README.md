@@ -23,15 +23,15 @@ A track without the partner's number is the tracker's answer for a waybill it do
 
 ## Limitations
 
-- No Huiganwu Supply Chain parcel has been seen found, and its own wordings have not been seen: the found record
-  is read in the layout the platform's other tenants give. The live check covers the two requests
-  and the not-found answer.
+- One parcel has been seen, with the platform's usual layout, so wordings the shared rules do not read may
+  remain.
 - The result names no delivery carrier.
 
 ## Numbers
 
-No public page shows one of its numbers, so there is no rule and detection never offers the carrier:
-parcels reach it by an explicit carrier or a universal provider's carrier name.
+The one public waybill is EYT, ten digits and HGW, which its tracker answers with a parcel USPS delivered in
+the United States. One number is too few for a rule: parcels reach the carrier by an explicit choice or a
+universal provider's carrier name. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

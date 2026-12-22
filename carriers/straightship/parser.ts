@@ -6,7 +6,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
-import { straightshipStage } from './status.js';
+import { isStraightshipReturn, straightshipStage } from './status.js';
 
 export const PROVIDER = 'Straightship';
 // A page is about 10 kB; a long history of delivery attempts doubles it.
@@ -135,6 +135,7 @@ export function parseStraightship(html: string, rawNumber: string, now = Date.no
       description: scan.description,
       ...(scan.location ? { location: scan.location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+      ...(isStraightshipReturn(scan.description) ? { provider_leg: 'return' } : {}),
     };
   });
   const newest = events[0]!;

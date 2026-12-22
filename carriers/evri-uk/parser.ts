@@ -9,11 +9,12 @@ import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 
 // Evri's rail codes. A parcel's `trackingListV2` lists the rail it is on;
-// a customer return runs 0, 2, 4. A parcel sent to a ParcelShop or locker
+// a customer return runs 0, 2, 4, A: 4 is its way back to the retailer, an exception on
+// a parcel sent back to its sender, and A its arrival there. A parcel sent to a ParcelShop or locker
 // waits on 4_SHOP or 4_LOCKER, which Evri's page calls awaiting collection,
 // and 5_SHOP is its collection.
 const STAGES = new Map<string, Stage>([
-  ['0', 'registered'], ['1', 'registered'], ['2', 'in_transit'], ['3', 'in_transit'], ['4', 'returned'],
+  ['0', 'registered'], ['1', 'registered'], ['2', 'in_transit'], ['3', 'in_transit'], ['4', 'exception'], ['A', 'returned'],
   ['4_COURIER', 'out_for_delivery'], ['5_COURIER', 'delivered'],
   ['4_SHOP', 'ready_for_pickup'], ['4_LOCKER', 'ready_for_pickup'], ['5_SHOP', 'delivered'],
 ]);
@@ -24,7 +25,7 @@ const STAGES = new Map<string, Stage>([
 // ParcelShop arrival there is the parcel waiting for its recipient.
 const POINTS = new Map<string, Stage>([
   ['ACCEPTED_BY_HERMES', 'accepted'], ['ARRIVED_PARCELSHOP', 'accepted'], ['COLLECTED_BY_EVRI', 'accepted'],
-  ['QUADIENT_LOCKER_DROPOFF', 'accepted'], ['PROCESSING_RETURN', 'returned'],
+  ['QUADIENT_LOCKER_DROPOFF', 'accepted'], ['PROCESSING_RETURN', 'exception'],
   ['COURIER_REATTEMPT_CUSTOMER_NOT_AVAILABLE', 'failed_attempt'], ['REDELIVER_WORKDAY_COURIER', 'failed_attempt'],
 ]);
 
@@ -45,7 +46,7 @@ const INFO_POINTS = new Map<string, Stage>([
   ['RECOLLECT_WORKDAY', 'registered'],
   ['POTENTIAL_FRAUD', 'pending'],
   // The sender asked for the parcel back, after the courier took it out: it goes back, as rail 4's points.
-  ['RETURN_SENDER_REQUESTED', 'returned'],
+  ['RETURN_SENDER_REQUESTED', 'exception'],
 ]);
 
 function stageOf(stageCode: string, pointCode: string): Stage | undefined {
@@ -161,13 +162,16 @@ export function parseEvriUk(payload: unknown, raw: string, expectedUrn?: string)
     const code = cleanScalar(rawEvent.trackingPoint.trackingPointCode, 64);
     const stageCode = cleanScalar(rawEvent.trackingStage.trackingStageCode, 64);
     if (!description || !code || !stageCode) throw new SchemaError('Evri UK', 'Evri UK returned invalid tracking events');
-    const stage = stageOf(stageCode, code);
+    // Only the way back to the sender is an exception here, and a customer's own return is simply on its way.
+    const back = stageOf(stageCode, code);
+    const stage = back === 'exception' && parcel.returnParcel === true ? 'in_transit' : back;
     const time = scanTime(rawEvent.dateTime);
     const clock = cleanScalar(rawEvent.dateTime, 64);
     const event: CarrierEvent = {
       ...(time ? { time: time.iso } : clock ? { provider_time_text: clock } : {}),
       description,
       ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
+      ...(back === 'exception' || back === 'returned' ? { provider_leg: 'return' } : {}),
       provider_code: scanCode(stageCode, code),
       provider_stage_code: stageCode,
     };

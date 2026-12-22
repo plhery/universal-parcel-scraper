@@ -10,7 +10,7 @@ import {
   adapter,
 } from './adapter.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { classifyPosMalaysiaStatus, isMappedPosMalaysiaSummary } from './status.js';
+import { classifyPosMalaysiaStatus, isMappedPosMalaysiaSummary, statusMap } from './status.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 
@@ -127,6 +127,23 @@ describe('Pos Malaysia response parsing', () => {
       tracking_data: [detail('Out for delivery', 'Courier', '23 Feb 2026, 09:52:32 AM', 'EM014')],
     })]), TRACKING_NUMBER);
     expect(pickup).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+  });
+
+  it('dates the delivery of a domestic consignment, whose summaries end with the office', () => {
+    const office = 'Pusat Pos Laju Test';
+    const scan = (process: string, summary: string, date: string, type: string, place = '') => detail(place ? `${summary} ${place}` : summary, process, date, type, place);
+    const result = parsePosMalaysiaTrackingResponse(payload([item({ tracking_data: [
+      scan('Delivery completed', 'We have delivered your parcel. Thank you!', '10 Aug 2026, 04:41:00 PM', 'delivery_success'),
+      scan('Out for delivery', 'Your parcel is with our courier and is out for delivery', '10 Aug 2026, 11:22:00 AM', 'out_for_delivery'),
+      scan('Preparing to deliver', 'Your parcel is being prepared for delivery', '10 Aug 2026, 11:20:00 AM', 'delivery_assigned', office),
+      scan('Processing', 'Your parcel has arrived at our facility for processing', '10 Aug 2026, 09:47:00 AM', 'force_inbounded', office),
+      scan('Sorting in progress', 'Your parcel arrived at our hub for sorting', '06 Aug 2026, 05:14:00 PM', 'hip_inbound', office),
+      scan('Transfer in progress', 'Your parcel is on a new kind of trip', '06 Aug 2026, 04:12:00 PM', 'trip_dispatching', office),
+      scan('Ready to ship', 'Your order has been created and is ready to be shipped', '06 Aug 2026, 10:30:00 AM', 'order_created'),
+    ] })]), TRACKING_NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', last_status_text: 'Delivery completed', last_update: '2026-08-10T16:41:00+08:00' });
+    expect(result.events?.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'registered']);
+    for (const event of result.events!) expect(statusMap.stage(event.provider_code!, event.description!.toLowerCase()), event.description).toBe(event.stage);
   });
 
   it('keeps scans of one instant in the carrier’s order', () => {

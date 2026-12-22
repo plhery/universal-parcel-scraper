@@ -95,5 +95,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "shennanxing-1",
+      "pattern": "^SNX\\d{11}$",
+      "confidence": "high"
+    }
+  ]
 }

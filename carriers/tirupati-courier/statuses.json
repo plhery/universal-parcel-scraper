@@ -7,6 +7,7 @@
     {"wording": "Received At … On Dated …", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The status line after an IN job, with the office and the day."},
     {"wording": "Delivered On Dated … By …", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The status line of a delivered consignment, with the day and the delivering office. The page then hides its jobs."},
     {"wording": "IN TRANSIT", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Seen as the status of an archived lookup on the older tracker."},
-    {"wording": "IN TRANSIST", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The older tracker's misspelt status, seen in archived lookups."}
+    {"wording": "IN TRANSIST", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The older tracker's misspelt status, seen in archived lookups."},
+    {"wording": "Return To … On Dated …", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The status line of a consignment sent back, with the office that booked it and the day."}
   ]
 }

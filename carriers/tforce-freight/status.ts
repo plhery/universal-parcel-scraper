@@ -16,6 +16,8 @@ const ACTIVITIES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['shipment has arrived at a service center.', 'in_transit'],
   ['a delivery appointment has been scheduled with the consignee.', 'in_transit'],
   ['sent email. tforce freight is attempting to obtain appointment information', 'in_transit'],
+  // A warning of a late delivery; the freight stays at the center until it departs.
+  ['a delay at service center may result in a service delay', 'in_transit'],
   ['out for delivery', 'out_for_delivery'],
   ['shipment has been delivered to the consignee.', 'delivered'],
 ]);

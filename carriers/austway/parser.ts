@@ -32,12 +32,19 @@ export function normalizeAustwayNumber(raw: string): string {
 
 const invalid = (message: string): never => { throw new SchemaError(PROVIDER, message); };
 
-/** A row's clock as a wall clock, or its day alone when the tracker writes it at midnight. */
-function clockOf(value: string): string {
+// A place of the Australian agent's: a town, then a state or a branch in capitals, "MUDGEE, MDG TO RYLSTONE, MDG".
+const AGENT_PLACE = /^[A-Z][A-Z .'()/-]*, [A-Z]{2,4}(?: TO [A-Z][A-Z .'()/-]*, [A-Z]{2,4})?$/;
+// How far behind the agent's own clock the tracker writes its rows, all year: a day it gives without a time comes at 22:00.
+const AGENT_LAG_MS = 2 * 3_600_000;
+const HOUR_MS = 3_600_000;
+
+/** A row's clock as a wall clock, the agent's put right, or its day alone when it stands at midnight. */
+function clockOf(value: string, agent: boolean): string {
   const parts = CLOCK.exec(value);
   const day = parts ? calendarDay(Number(parts[1]), Number(parts[2]), Number(parts[3])) : null;
   if (!parts || !day || Number(parts[1]) < 2000) return invalid('Austway returned an unreadable row');
-  return parts[4] === '00' && parts[5] === '00' && parts[6] === '00' ? day : `${day}T${parts[4]}:${parts[5]}:${parts[6]}`;
+  const wall = new Date(Date.parse(`${day}T${parts[4]}:${parts[5]}:${parts[6]}Z`) + (agent ? AGENT_LAG_MS : 0)).toISOString().slice(0, 19);
+  return wall.endsWith('T00:00:00') ? wall.slice(0, 10) : wall;
 }
 
 /**
@@ -68,26 +75,41 @@ export function parseAustway(html: string, raw: string): CarrierResult {
   if (rows.length > MAX_ROWS) return invalid('Austway returned too many rows');
   if (!rows.length) throw new NoHistoryError(PROVIDER, 'Austway lists the number without a row', { reason: 'listed' });
 
-  const events: CarrierEvent[] = [];
-  const seen = new Set<string>();
-  for (const row of rows) {
+  const read = rows.map((row) => {
     const cells = $(row).children('td').toArray().map((cell) => clean($(cell).text(), 600));
     if (cells.length !== 4 || !/^\d{1,3}$/.test(cells[0]!) || !cells[3]) return invalid('Austway returned an unreadable row');
-    const local = clockOf(cells[1]!);
     const location = cells[2]!.slice(0, 120);
     const coded = CODED.exec(cells[3]);
-    const description = coded ? coded[2]!.trim() : cells[3];
-    const code = coded ? coded[1]! : null;
-    const key = JSON.stringify([local, location, cells[3]]);
+    const agent = coded !== null || AGENT_PLACE.test(location);
+    return { local: clockOf(cells[1]!, agent), at: Date.parse(`${cells[1]!.replace(' ', 'T')}Z`), agent, location, text: cells[3],
+      description: coded ? coded[2]!.trim() : cells[3], code: coded ? coded[1]! : null };
+  });
+  // The tracker lists some of the agent's rows twice, with and without the status or an hour earlier: the coded and the later one stand.
+  const row = (one: (typeof read)[number], at: number) => JSON.stringify([at, one.location, one.description]);
+  const coded = new Set(read.filter((one) => one.code).map((one) => row(one, one.at)));
+  const agents = new Set(read.filter((one) => one.agent).map((one) => row(one, one.at)));
+  const kept = read.filter((one) => !one.agent || !((!one.code && coded.has(row(one, one.at))) || agents.has(row(one, one.at + HOUR_MS))));
+  // A delivery with its day alone is listed at that day's midnight, under the round it ends.
+  const dated = kept.findIndex((one) => one.code === 'Delivered' && one.local.length === 10);
+  if (dated > 0) {
+    const [delivery] = kept.splice(dated, 1);
+    const place = kept.findIndex((one) => one.local.slice(0, 10) <= delivery!.local);
+    kept.splice(place < 0 ? kept.length : place, 0, delivery!);
+  }
+
+  const events: CarrierEvent[] = [];
+  const seen = new Set<string>();
+  for (const { local, location, text, description, code } of kept) {
+    const key = JSON.stringify([local, location, text]);
     if (seen.has(key)) continue;
     seen.add(key);
     const staged = austwayStage(code, description);
     events.push({ local_time: local, description, ...(location ? { location } : {}),
-      ...(code ? { provider_code: code, original_description: cells[3] } : {}),
+      ...(code ? { provider_code: code, original_description: text } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
   }
 
-  // The tracker numbers the rows newest first; that order stands.
+  // The tracker numbers the rows newest first.
   const lead = leadingScan(events, statusMap);
   const stage = lead?.stage as Stage | undefined;
   return {

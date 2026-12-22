@@ -2,6 +2,7 @@ import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/e
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { epochMillisTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -29,11 +30,11 @@ function event(raw: Record<string, unknown>, summary = false): CarrierEvent {
   if (!['forward', 'rto'].includes(String(raw.type))) throw new SchemaError(PROVIDER, 'DTDC returned an unknown shipment leg');
   const description = clean(summary ? raw.current_event_description : raw.event_description, 500) || clean(raw.status_external, 500);
   if (!description) throw new SchemaError(PROVIDER, 'DTDC returned an event with no description');
-  const mapped = dtdcStatus(clean(raw.status_external, 200)) ?? dtdcStatus(description);
+  const mapped = dtdcStatus(clean(raw.status_external, 200), description);
   const returning = raw.type === 'rto';
-  // The return leg still has ordinary pickup, transit and delivery movement.
-  // Only its completed delivery is a terminal return to the sender.
-  const stage = returning && mapped?.stage === 'delivered' ? 'returned' : mapped?.stage;
+  // The return leg has ordinary pickup, transit and delivery wording: its movement is the return
+  // under way, and only its delivery the parcel back with the sender.
+  const stage = mapped && returning ? returnLegStage(mapped.stage) : mapped?.stage;
   const location = clean(raw.location, 200);
   const code = clean(raw.status_internal, 100);
   return { description, time: instant(raw.timestamp), ...(location ? { location } : {}),
@@ -74,14 +75,14 @@ export function parseDtdc(payload: unknown, trackingNumber: string): CarrierResu
   events.unshift(snapshot);
   events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
   const wording = snapshot.description!;
-  const mapped = dtdcStatus(clean(data.status_external, 200)) ?? dtdcStatus(wording);
+  const mapped = dtdcStatus(clean(data.status_external, 200), wording);
   const returning = data.type === 'rto';
-  const returned = returning && mapped?.stage === 'delivered';
+  const stage = mapped && returning ? returnLegStage(mapped.stage) : mapped?.stage;
   const destination = isRecord(data.consignment.dstAddress) ? data.consignment.dstAddress : {};
   const recipient = clean(destination.name, 160);
   const address = clean(destination.street, 300);
-  return { status: returned ? 'exception' : mapped?.status ?? 'unknown',
-    ...(mapped ? { current_stage: returned ? 'returned' : mapped.stage } : {}),
+  return { status: stage === mapped?.stage ? mapped?.status ?? 'unknown' : 'exception',
+    ...(stage ? { current_stage: stage } : {}),
     last_status_text: wording, last_update: snapshot.time, timezone: 'Asia/Kolkata',
     ...(mapped?.stage === 'delivered' && !returning ? { delivered_at: snapshot.time } : {}),
     ...(recipient ? { receiver_name: recipient } : {}), ...(address ? { receiver_address: address } : {}),

@@ -31,6 +31,9 @@
       "language": "en",
       "confirmedBy": "live",
       "note": "The line's own copy of the information, spelled so, without a code; it can come after the first scan."
-    }
+    },
+    {"wording": "Packaged", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Packed for the flight at the origin warehouse."},
+    {"wording": "Barcode scanning", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "A scan in the origin warehouse, after its receipt."},
+    {"wording": "Leave the warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The departure from the origin warehouse."}
   ]
 }

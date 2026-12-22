@@ -39,6 +39,17 @@ describe('Day & Ross', () => {
     expect(fetcher.mock.calls.every(([, init]) => init?.signal instanceof AbortSignal)).toBe(true);
   });
 
+  it('reads a round that did not deliver as a failed attempt, and the late shipment before it as an exception', () => {
+    const details = found();
+    details.status = 'In Transit';
+    details.tracking[0]!.touchPoints.splice(3, 1,
+      { status: 'Driver arrived at destination', statusCode: 'ARRCONS', time: '2026-04-16T12:00:00', city: 'Example City' },
+      { status: 'Shipment delayed -- Attempt to contact consignee', statusCode: 'SVCFAILURE', time: '2026-04-16T12:04:00', city: 'Example City' },
+      { status: 'Attempted delivery -- will re-attempt - Shipment delayed', statusCode: 'ATTDELNORE', time: '2026-04-16T12:06:00', city: 'Example City' });
+    const result = parseDayRoss(details, number, order);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt' });
+    expect(result.events!.slice(0, 3).map((event) => event.stage)).toEqual(['failed_attempt', 'exception', 'out_for_delivery']);
+  });
   it('refuses reference-only, ambiguous and mismatched results', () => {
     expect(dayRossOrder(search, number)).toEqual(order);
     for (const result of [{ total: 2, orderItems: [order, order] }, { total: 1, orderItems: [{ ...order, shipmentNumber: 'A99900002' }] }]) {

@@ -359,6 +359,40 @@ describe('WanbExpress', () => {
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 
+  it('reads the way back by its codes whatever the partner words it as, a parcel lost, and a failed attempt before the parcel shop', () => {
+    const point = (Time: string, Content: string, Status: string | null = null) => ({ Time, TimeZone: 1, Content, Status, Location: '' });
+    const stages = (...rows: object[]) => parseWanb({ Succeeded: true, Data: { TrackingNumber: number, Match: 'ParcelId', Status: null, Metadata: null, TrackPoints: rows } }, number);
+    const back = stages(
+      point('2031-02-10T09:00:00Z', 'Unsuccessful Delivery'),
+      point('2031-02-10T09:00:00Z', 'Prepared for Self-collecting by Consignee'),
+      point('2031-02-20T09:00:00Z', 'The recipient has not picked up the shipment from Packstation within the storage period. The shipment will be returned to the sender.', 'LastMileReturn'),
+      point('2031-02-21T09:00:00Z', 'The shipment was prepared for onward transport.', 'LastMileReturn'),
+      point('2031-02-23T09:00:00Z', 'The shipment has been delivered directly from the parcel center to the business customer.', 'LastMileReturn'),
+    );
+    expect(back.events!.map(event => event.stage)).toEqual(['returned', 'returned', 'returned', 'ready_for_pickup', 'failed_attempt']);
+    expect(back.current_stage).toBe('returned');
+    expect(stages(point('2031-02-01T09:00:00Z', 'Departed USPS Regional Facility'), point('2031-05-01T09:00:00Z', 'Parcel Lost', 'LastMileLost')))
+      .toMatchObject({ current_stage: 'exception', events: [{ stage: 'exception' }, {}] });
+  });
+
+  it('reads the partners\' rounds in the UK, France and Japan, without the empty field joined to a line\'s end', () => {
+    const point = (Time: string, Content: string) => ({ Time, TimeZone: 0, Content, Status: null, Location: '' });
+    const { events } = parseWanb({ Succeeded: true, Data: { TrackingNumber: number, Match: 'ParcelId', Status: null, Metadata: null, TrackPoints: [
+      point('2031-03-01T06:00:00Z', "Your parcel is at the delivery depot and we'll let you know when it's out for delivery,null"),
+      point('2031-03-01T07:00:00Z', 'Your parcel is on its way to you today,'),
+      point('2031-03-01T08:00:00Z', 'Your local courier will deliver your parcel between 13:05 and 14:05 today'),
+      point('2031-03-02T06:00:00Z', 'Votre envoi est sur son site de distribution. Nous le préparons pour le mettre en livraison.'),
+      point('2031-03-03T06:00:00Z', '保管中'),
+      point('2031-03-03T07:00:00Z', '配達中'),
+      point('2031-03-03T08:00:00Z', 'ETA of delivery'),
+    ] } }, number);
+    expect(events!.map(event => event.stage).reverse()).toEqual(
+      ['in_transit', 'out_for_delivery', 'out_for_delivery', 'out_for_delivery', 'in_transit', 'out_for_delivery', undefined]);
+    expect(events!.map(event => event.description)).toContain('Your parcel is on its way to you today');
+    expect(() => parseWanb({ Succeeded: true, Data: { TrackingNumber: number, Match: 'ParcelId', Status: null, Metadata: null, TrackPoints: [
+      point('2031-03-01T06:00:00Z', ' , ')] } }, number)).toThrow(expect.objectContaining({ kind: 'schema' }));
+  });
+
   it('keeps the courier\'s number and names the courier the last-mile panel gives for the shipping service', async () => {
     const courierNumber = '0082800082801234567890';
     const relabelled = () => { const value = found(); Object.assign(value.Data.Metadata, { TrackingNumber: courierNumber, ShippingServiceId: 'SAMPLE_ES_48H' }); return value; };

@@ -20,6 +20,7 @@ const HANDED_OVER = 'JCZ9900000002DH';
 const RELAYED = 'JCZ9900000003DH';
 const UNKNOWN = 'JCZ9999999999DH';
 const SEA = 'JCZ9900000004IN';
+const JCY = 'JCY9900000005DH';
 const YQ = 'JCEZK9900000004YQ';
 const JCB = 'JCB9900000007YQ';
 const READ = Date.parse('2026-05-01T00:00:00Z');
@@ -41,9 +42,15 @@ const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_REC
 describe('JCEX numbers', () => {
   it('claims JCZ, ten digits and DH or IN, JCE and two letters or JCB, ten digits and YQ, and nothing shorter, longer or under another affix', () => {
     for (const number of [NUMBER, SEA, YQ, JCB]) expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'jcex', confidence: 'high', candidates: ['jcex'] });
-    for (const other of ['JCZ990000001DH', 'JCZ99000000011DH', 'JCX9900000001DH', 'JCZ9900000001DE', 'JCZ9900000001IM', 'JCZ990000001IN', 'XJCZ9900000001DH', 'JCZ9900000001DHX', 'JCEZ9900000004YQ', 'JCEZK990000004YQ', 'JCEZK99000000041YQ', 'JCEZK9900000004QQ', 'JCXZK9900000004YQ', 'JCEZ19900000004YQ', 'JCB990000007YQ', 'JCB99000000071YQ', 'JCBZ9900000007YQ', 'JCB9900000007YP', 'JCA9900000007YQ']) {
+    for (const other of ['JCZ990000001DH', 'JCZ99000000011DH', 'JCX9900000001DH', 'JCY9900000001IN', 'JCY990000001DH', 'JCZ9900000001DE', 'JCZ9900000001IM', 'JCZ990000001IN', 'XJCZ9900000001DH', 'JCZ9900000001DHX', 'JCEZ9900000004YQ', 'JCEZK990000004YQ', 'JCEZK99000000041YQ', 'JCEZK9900000004QQ', 'JCXZK9900000004YQ', 'JCEZ19900000004YQ', 'JCB990000007YQ', 'JCB99000000071YQ', 'JCBZ9900000007YQ', 'JCB9900000007YP', 'JCA9900000007YQ']) {
       expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('jcex');
     }
+  });
+
+  it('suggests JCEX and Huayutong at low confidence for JCY, ten digits and DH, and asks both trackers', () => {
+    expect(normalizeJcexNumber(JCY)).toBe(JCY);
+    expect(detectCarrierMatch(JCY)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['huayutong', 'jcex'] });
+    expect(recognitionAskedCarriers(JCY)).toEqual(['jcex', 'huayutong']);
   });
 
   it('suggests JCEX at low confidence for ten digits and DH typed without JCZ, and asks its tracker to confirm', () => {
@@ -777,7 +784,7 @@ describe('JCEX HTTP adapter', () => {
 
   it('rejects numbers JCEX does not issue and pre-aborted lookups without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['JCZ990000001DH', 'JCZ99000000011DH', 'JCZ9900000001D1', 'JCZ9900000001IM', 'JCZ9900000001DH-1', 'JCX9900000001DH', '9400100000000000000000']) {
+    for (const number of ['JCZ990000001DH', 'JCZ99000000011DH', 'JCZ9900000001D1', 'JCZ9900000001IM', 'JCZ9900000001DH-1', 'JCX9900000001DH', 'JCY9900000001IN', 'JCY990000001DH', '9400100000000000000000']) {
       await expect(carrier(fetcher).track({ number })).rejects.toMatchObject({ kind: 'invalid_input' });
     }
     await expect(carrier(fetcher).track({ number: NUMBER }, { signal: AbortSignal.abort(new Error('cancelled')) })).rejects.toThrow('cancelled');

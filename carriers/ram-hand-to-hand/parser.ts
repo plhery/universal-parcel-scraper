@@ -131,6 +131,8 @@ export function parseRam(payload: unknown, raw: string): CarrierResult {
     throw new NoHistoryError(PROVIDER);
   }
 
+  // A waybill consigned with a collection asked for waits at the sender's: the courier has yet to collect it.
+  const collected = scans.some(({ said }) => /^collection requested by /i.test(said));
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   let signedBy: string | undefined;
@@ -146,7 +148,7 @@ export function parseRam(payload: unknown, raw: string): CarrierResult {
       local_time: local,
       ...(location ? { location } : {}),
       description,
-      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
+      ...(staged ? { stage: collected && description === 'CONSIGNED' ? 'registered' : staged.stage, stage_source: staged.source } : {}),
     });
   }
   if (!events.length) throw new NoHistoryError(PROVIDER);

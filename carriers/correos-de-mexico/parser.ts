@@ -5,11 +5,12 @@ import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } fr
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, countryCode, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { correosDeMexicoClock } from './clock.js';
-import { correosDeMexicoStage } from './status.js';
+import { correosDeMexicoStage, isCorreosDeMexicoReturn } from './status.js';
 
 export const PROVIDER = 'Correos de México';
 // The tracking page is about 15 kB, and a page with a long history under 50 kB.
@@ -227,12 +228,12 @@ export function correosDeMexicoResult(scans: readonly CorreosDeMexicoScan[], raw
   let returning = false;
   const events: CarrierEvent[] = chronological.map((scan) => {
     const classified = correosDeMexicoStage(scan.description);
-    returning ||= classified?.stage === 'returned';
-    // After the item is sent back, its counter wait and delivery are the sender's.
-    const stage = returning && (classified?.stage === 'ready_for_pickup' || classified?.stage === 'delivered')
-      ? { stage: 'returned' as const, source: 'carrier_map' } : classified;
+    returning ||= isCorreosDeMexicoReturn(scan.description);
+    // After the item is sent back, its scans are its way back, and its counter wait and delivery are the sender's.
+    const stage = returning && classified
+      ? { ...classified, stage: classified.stage === 'ready_for_pickup' ? 'returned' as const : returnLegStage(classified.stage) } : classified;
     return { ...clockOf(scan, colombianRoute), description: scan.description, ...(scan.location ? { location: scan.location } : {}),
-      ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) };
+      ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}), ...(returning ? { provider_leg: 'return' } : {}) };
   }).reverse();
 
   const latest = events[0]!;

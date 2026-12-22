@@ -12,7 +12,8 @@
  * against a real ES parcel on 2026-08-24 (admitted → classified →
  * out for delivery → failed attempt → office hold → collected).
  */
-import type { ClassifiedStatus } from '../../core/status/index.js';
+import { languageStageStatus, type ClassifiedStatus } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 
 const EVENT_STATUS: Record<string, ClassifiedStatus> = {
@@ -78,7 +79,8 @@ const EVENT_STATUS: Record<string, ClassifiedStatus> = {
   // "Estacionado": held at the delivery unit, waiting for the sender's instructions.
   'M01E320R': { status: 'exception', stage: 'exception' },
   'EOL.9001': { status: 'exception', stage: 'failed_attempt' },
-  'O140000V': { status: 'exception', stage: 'returned' },
+  // Sent back at the sender's or the recipient's request.
+  'O140000V': { status: 'exception', stage: 'exception' },
   // Observed live on public parcels in the number corpus.
   'B030000V': { status: 'in_transit', stage: 'in_transit' },
   'C230000V': { status: 'in_transit', stage: 'in_transit' },
@@ -99,7 +101,7 @@ const EVENT_STATUS: Record<string, ClassifiedStatus> = {
   // The same wording again, under H07.
   'H070000V': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   // The pickup window closed: the parcel goes back to the sender.
-  'L03D320R': { status: 'exception', stage: 'returned' },
+  'L03D320R': { status: 'exception', stage: 'exception' },
   // The sender left the parcel in a Citypaq locker; Correos admits it later.
   'A170000V': { status: 'pending', stage: 'registered' },
   // The sender left the parcel at a drop-off point (PUDO); Correos admits it later.
@@ -137,19 +139,19 @@ const EVENT_STATUS: Record<string, ClassifiedStatus> = {
   // In customs processing awaiting documents ("pendiente de documentación"), seconds after it started: still held there.
   'OE40000R': { status: 'in_transit', stage: 'customs' },
   'E190000V': { status: 'in_transit', stage: 'in_transit' },
-  // Handed back to the sender, or on the way back: never a delivery to the recipient.
+  // Handed back to the sender, never a delivery to the recipient; then the reasons that start the way back.
   'I020000V': { status: 'exception', stage: 'returned' },
   'I01H230V': { status: 'exception', stage: 'returned' },
-  'O130000V': { status: 'exception', stage: 'returned' },
-  'L031070R': { status: 'exception', stage: 'returned' },
-  'L03D240R': { status: 'exception', stage: 'returned' },
+  'O130000V': { status: 'exception', stage: 'exception' },
+  'L031070R': { status: 'exception', stage: 'exception' },
+  'L03D240R': { status: 'exception', stage: 'exception' },
   // The import cancelled ("Importación cancelada") after customs cleared it: the parcel goes back, sorted and out
   // through the exchange office the next days, as a parcel from the United States did before USPS scanned it again.
-  'E150000R': { status: 'exception', stage: 'returned' },
+  'E150000R': { status: 'exception', stage: 'exception' },
   // "Dirección incorrecta": sent back for an incorrect address, and the hold lifted at the same minute for that
   // return ("Desestacionado", which Correos explains as awaiting return).
-  'L03D100R': { status: 'exception', stage: 'returned' },
-  'M02E360V': { status: 'exception', stage: 'returned' },
+  'L03D100R': { status: 'exception', stage: 'exception' },
+  'M02E360V': { status: 'exception', stage: 'exception' },
 };
 
 // Codes the English reply leaves without a summary, worded from the Spanish one.
@@ -162,9 +164,26 @@ export function correosSpainEnglishSummary(code: string): string {
   return ENGLISH_SUMMARY[code] ?? '';
 }
 
-/** The stage and status for a Correos `codEvento`, or undefined when unmapped. */
-export function classifyCorreosSpainStatus(code: string): ClassifiedStatus | undefined {
-  return EVENT_STATUS[code];
+/** The codes that send the parcel back: the scans after them are the return's. */
+const RETURN_STARTS: ReadonlySet<string> = new Set([
+  'O140000V', 'L03D320R', 'O130000V', 'L031070R',
+  'L03D240R', 'E150000R', 'L03D100R', 'M02E360V',
+]);
+
+/** Whether a code sends the parcel back to its sender. */
+export function startsCorreosSpainReturn(code: string): boolean {
+  return RETURN_STARTS.has(code);
+}
+
+/**
+ * The stage and status for a Correos `codEvento`, or undefined when unmapped. `returning` says a scan before it sent
+ * the parcel back, so its movements are the return's.
+ */
+export function classifyCorreosSpainStatus(code: string, returning = false): ClassifiedStatus | undefined {
+  const mapped = EVENT_STATUS[code];
+  if (!mapped || !returning) return mapped;
+  const stage = returnLegStage(mapped.stage);
+  return stage === mapped.stage ? mapped : { status: languageStageStatus(stage), stage };
 }
 
 /**

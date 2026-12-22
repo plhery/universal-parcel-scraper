@@ -17,8 +17,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
 
 // PDN's own intake scan, the first with the parcel in hand, under In Transit.
 const RECEIVED = /^we've got your package\b/i;
-// A delivery exception after a visit: the courier found nobody, or not the address.
-const NOT_DELIVERED = /^unable to deliver\b/i;
+// A delivery exception after a visit: the courier found nobody, or not the address. PDN words it both ways.
+const NOT_DELIVERED = /^(?:unable to deliver|delivery failed)\b/i;
 // Update Message: a note such as the recipient's confirmed address. It moves nothing.
 const NOTICE = 'D810';
 

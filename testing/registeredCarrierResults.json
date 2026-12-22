@@ -501,6 +501,7 @@
       "status": "in_transit",
       "current_stage": "customs",
       "last_status_text": "Held by Customs at Destination",
+      "destination_country": "CN",
       "last_update": null,
       "events": [
         {

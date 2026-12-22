@@ -221,23 +221,26 @@
     {
       "code": "RtoExpected",
       "language": "en",
-      "stage": "in_transit",
+      "stage": "exception",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "note": "Announced at the next hub on its way back to the seller."
     },
     {
       "code": "RtoReceived",
       "language": "en",
-      "stage": "in_transit",
+      "stage": "exception",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "note": "Received at a hub on its way back to the seller."
     },
     {
       "code": "ReturnInscanned",
       "language": "en",
-      "stage": "in_transit",
+      "stage": "exception",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "note": "Scanned in at a hub on its way back to the seller."
     }
   ]
 }

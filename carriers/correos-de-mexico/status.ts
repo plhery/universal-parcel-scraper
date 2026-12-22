@@ -32,11 +32,14 @@ const POSTED_ABROAD = /^deposito del cliente\b/;
 // Sent back, with the reason: "Pieza devuelta por domicilio destino incorrecto".
 const SENT_BACK = /^pieza devuelta\b/;
 
+/** Whether the scan sends the item back to its sender. */
+export const isCorreosDeMexicoReturn = (wording: string): boolean => SENT_BACK.test(normalizeStatusWording(wording));
+
 /** The stage the map gives Correos de México's wording, if it knows it. */
 export function correosDeMexicoScanStage(wording: string): Stage | undefined {
   const key = normalizeStatusWording(wording);
   if (POSTED_ABROAD.test(key)) return 'accepted';
-  if (SENT_BACK.test(key)) return 'returned';
+  if (SENT_BACK.test(key)) return 'exception';
   return STAGES.get(key);
 }
 

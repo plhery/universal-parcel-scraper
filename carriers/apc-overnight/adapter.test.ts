@@ -84,6 +84,13 @@ describe('APC Overnight tracking adapter', () => {
     expect(back).toMatchObject({ current_stage: 'returned', last_status_text: 'Delivered' });
   });
 
+  it('reads every month as the page shortens it', () => {
+    for (const [index, month] of ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].entries()) {
+      const result = parseApcOvernight(page('delivered').replaceAll('08-Jan-2026', `08-${month}-2026`), DELIVERED);
+      expect(result.events?.some(event => event.local_time === `2026-${String(index + 1).padStart(2, '0')}-08T10:23:00`), month).toBe(true);
+    }
+  });
+
   it('reads an older consignment from its delivery records alone, with who signed', () => {
     const result = parseApcOvernight(page('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update_local: '2026-01-08T10:23:00', weight_kg: 20 });

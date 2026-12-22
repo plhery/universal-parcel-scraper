@@ -80,7 +80,23 @@ function deliveryNumber(raw: string, number: string): string {
   return /^[A-Z0-9]{4,40}$/.test(code) && code !== number ? code : '';
 }
 
-function projectRow(row: unknown, number: string, brand: AnserxBrand): { key: string; event: CarrierEvent; delivery: string } {
+// A US town's state and ZIP code behind a place: "NORCO,CA 92860".
+const STATE_ZIP = /^,[A-Z]{2} \d{5}(?:-\d{4})?(?=,)/;
+
+/**
+ * A relayed wording that opens with its scan's place, "NORCO,CA 92860,Out for Delivery", cut in two; null for any
+ * other. One feed of the delivering carrier's scans words them so.
+ */
+function placedWording(row: Record<string, unknown>, provider: string): { place: string; wording: string } | null {
+  const at = text(row, 'trackingLocation', 120, provider);
+  const wording = text(row, 'trackingContentEn', 300, provider);
+  if (row.trackingType !== 1 || !at || !wording.startsWith(`${at},`)) return null;
+  const end = at.length + (STATE_ZIP.exec(wording.slice(at.length))?.[0].length ?? 0);
+  const rest = wording.slice(end + 1).trim();
+  return rest ? { place: wording.slice(0, end), wording: rest } : null;
+}
+
+function projectRow(row: unknown, number: string, brand: AnserxBrand, beijing: boolean): { key: string; event: CarrierEvent; delivery: string } {
   const { provider } = brand;
   const field = (key: string, maxLength?: number) => text(row as Record<string, unknown>, key, maxLength, provider);
   if (!isRecord(row)) throw new SchemaError(provider, `${provider} returned an invalid scan`);
@@ -89,15 +105,17 @@ function projectRow(row: unknown, number: string, brand: AnserxBrand): { key: st
   const code = field('trackingCode', 64);
   if (code && !CODE.test(code)) throw new SchemaError(provider, `${provider} returned an invalid scan code`);
   // The English wording, as the page's English view shows it; the Chinese one when there is none.
-  const description = field('trackingContentEn') || field('trackingContentCn');
+  const placed = placedWording(row, provider);
+  const description = placed?.wording || field('trackingContentEn') || field('trackingContentCn');
   if (!description) throw new SchemaError(provider, `${provider} returned a scan without wording`);
   const local = scanClock(row, provider);
-  const location = place(field('trackingLocation', 120));
+  const location = place(placed?.place ?? field('trackingLocation', 120));
   const staged = brand.stage(code, description);
   // A delivering carrier's scan relayed as it is (`trackingType` 1) keeps that
-  // carrier's clock: USPS's delivery at "11:33 am" is relayed as 11:33. Only
-  // AnserX's own scans are on Beijing time.
-  const relayed = row.trackingType === 1;
+  // carrier's clock: USPS's delivery at "11:33 am" is relayed as 11:33. AnserX's
+  // own scans are on Beijing time, and so are those of the feed that opens its
+  // wordings with their places.
+  const relayed = row.trackingType === 1 && !beijing;
   const event: CarrierEvent = {
     local_time: local,
     ...(relayed ? {} : { time: isoTime(local, ANSERX_ZONE)!.iso, time_zone: ANSERX_ZONE, time_zone_basis: 'carrier' as const }),
@@ -149,8 +167,11 @@ export function parseAnserxReply(payload: unknown, number: string, brand: Anserx
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   const relayed = new Set<string>();
+  // Its newest scans are entered hours before their time on the town's own clock; on Beijing's every scan comes before
+  // its entry, and USPS's rounds start in the morning.
+  const beijing = rows.some((row) => isRecord(row) && placedWording(row, provider) !== null);
   for (const row of rows) {
-    const scan = projectRow(row, number, brand);
+    const scan = projectRow(row, number, brand, beijing);
     if (scan.delivery) relayed.add(scan.delivery);
     if (seen.has(scan.key)) continue;
     seen.add(scan.key);

@@ -12,6 +12,9 @@ const STATUSES: Record<string, ClassifiedStatus> = {
   'cross docked': { status: 'in_transit', stage: 'in_transit' },
   'in transit': { status: 'in_transit', stage: 'in_transit' },
   'in customs': { status: 'in_transit', stage: 'customs' },
+  // The recipient's duty asked for before the parcel leaves ("Payment requested at LHR"), then paid ("Duty paid at LHR").
+  'payment requested': { status: 'in_transit', stage: 'customs' },
+  'payment receipt': { status: 'in_transit', stage: 'in_transit' },
   'customs cleared': { status: 'in_transit', stage: 'in_transit' },
   'export customs clearance complete': { status: 'in_transit', stage: 'in_transit' },
   'departed origin country': { status: 'in_transit', stage: 'in_transit' },

@@ -291,6 +291,10 @@ describe('PDN Express status vocabulary', () => {
       expect(statusMap.stage(entry.code, entry.wording.toLowerCase()), entry.wording).toBe(entry.stage);
       expect(pdnExpressStage(entry.code, entry.wording), entry.wording).toEqual({ stage: entry.stage, source: 'carrier_map' });
     }
+    expect(statusMapAnswer({ carrier: 'pdn-express', providerCode: 'D850', description: 'Delivery Failed - Recipient not found.' }))
+      .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    expect(statusMapAnswer({ carrier: 'pdn-express', providerCode: 'D814', description: 'Delivery Failed - Incorrect Address.' }))
+      .toEqual({ kind: 'mapped', stage: 'exception' });
     expect(statusMapAnswer({ carrier: 'pdn-express', providerCode: 'D850', description: 'Unable to Deliver - Recipient not found.' }))
       .toEqual({ kind: 'mapped', stage: 'failed_attempt' });
     expect(statusMapAnswer({ carrier: 'pdn-express', providerCode: 'D999', description: 'Synthetic note' })).toEqual({ kind: 'unknown' });

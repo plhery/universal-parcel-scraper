@@ -101,5 +101,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "yuanpeng-1",
+      "pattern": "^YP\\d{10}KD$",
+      "confidence": "high"
+    }
+  ]
 }

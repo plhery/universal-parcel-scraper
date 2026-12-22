@@ -7,7 +7,10 @@ const DELIVERED: ClassifiedStatus = { status: 'delivered', stage: 'delivered' };
 
 // LBC's own scan wordings, as the web history and the app's code 0 word them.
 const WORDINGS: readonly [RegExp, ClassifiedStatus][] = [
-  [/^(?:Delivered|Released to authorized representative)$/, DELIVERED],
+  // Collected at the branch by the person the row names, on the day it gives.
+  [/^(?:Delivered|Released to authorized representative|Claimed by\s.+\sat LBC\s.+\son\s\d{1,2}\/\d{1,2}\/\d{4}\.?)$/, DELIVERED],
+  // Waiting at the branch for whoever collects it.
+  [/^Shipment is (?:now ready|still pending) for pick-up at\s+\S/, { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   [/^Please expect delivery within the day\.$/, { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   [/^(?:Shipment has been accepted at\s+.+\.|PICKED UP BY LBC)$/, { status: 'in_transit', stage: 'accepted' }],
   [/^(?:Shipment has been received at\s+.+\.$|Shipment is en route to\s+.+\.|Shipment has left the origin\b)/, { status: 'in_transit', stage: 'in_transit' }],
@@ -23,6 +26,10 @@ const CODES: Readonly<Record<string, ClassifiedStatus>> = {
   '4': { status: 'exception', stage: 'failed_attempt' },
   // Released to an authorized representative.
   '5': DELIVERED,
+  // At the branch: collected by its receiver, still waiting for them, ready for them.
+  '15': DELIVERED,
+  '16': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
+  '9002': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   '8000': { status: 'in_transit', stage: 'accepted' },
   '8002': { status: 'out_for_delivery', stage: 'out_for_delivery' },
   '8810': { status: 'in_transit', stage: 'in_transit' },

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { ANSERX_API } from '../anserx/adapter.js';
 import { adapter, DoraGateTracker } from './adapter.js';
@@ -48,6 +49,32 @@ describe('Dora Gate tracking lookup', () => {
     expect(result.events!.at(-1)).toMatchObject({ local_time: '2026-11-09T17:28:32', provider_code: 'BTY_ORDER_CREATED', stage: 'registered', location: 'CN' });
     // The customer's account code and order reference are never kept.
     expect(JSON.stringify(result)).not.toMatch(/C001B374|19041017790692/);
+  });
+
+  it('reads the feed that opens its wordings with their places on Beijing time, the place moved out of the wording', () => {
+    const payload = fixture('delivered');
+    const rows = payload.data.list[0]!.tksTrackingDetailDTOList;
+    const relayed = (trackingTime: string, trackingLocation: string, trackingContentEn: string) => ({ ...rows[0]!, trackingType: 1, trackingCode: null,
+      trackingTime, trackingLocation, trackingContentEn, trackingContentCn: trackingContentEn });
+    payload.data.list[0]!.tksTrackingDetailDTOList = [
+      relayed('2026-12-22 00:20:00', 'EXAMPLETOWN', 'EXAMPLETOWN,CA 90000,Out for Delivery, Expected Delivery by 9:00pm'),
+      relayed('2026-12-21 20:29:00', 'EXAMPLE CA DISTRIBUTION CENTER', 'EXAMPLE CA DISTRIBUTION CENTER,Departed USPS Facility'),
+      relayed('2026-12-20 19:05:00', '', 'In Transit to Next Facility'),
+      ...rows.filter((row) => row.trackingType === 0),
+    ];
+    const result = parseDoraGate(payload, NUMBER);
+    expect(result).toMatchObject({ current_stage: 'out_for_delivery', last_update: '2026-12-22T00:20:00+08:00',
+      last_status_text: 'Out for Delivery, Expected Delivery by 9:00pm' });
+    expect(result.events!.slice(0, 3).map((event) => [event.time, event.time_zone, event.location, event.description])).toEqual([
+      ['2026-12-22T00:20:00+08:00', 'Asia/Shanghai', 'EXAMPLETOWN, CA, 90000', 'Out for Delivery, Expected Delivery by 9:00pm'],
+      ['2026-12-21T20:29:00+08:00', 'Asia/Shanghai', 'EXAMPLE CA DISTRIBUTION CENTER', 'Departed USPS Facility'],
+      ['2026-12-20T19:05:00+08:00', 'Asia/Shanghai', undefined, 'In Transit to Next Facility'],
+    ]);
+  });
+
+  it('claims DOR, ten digits and CN whole', () => {
+    expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'dora-gate', confidence: 'high' });
+    for (const number of ['DOR023284036CN', 'DOR02328403645CN', 'DOR0232840364US']) expect(detectCarrierMatch(number).carrier).not.toBe('dora-gate');
   });
 
   it('reads the unknown answer as not found and anything else as a failure, never as not found', async () => {

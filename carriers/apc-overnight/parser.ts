@@ -40,8 +40,9 @@ export function normalizeApcOvernightNumber(raw: string): string {
 
 /** "09-Oct-2026 17:58" as a wall clock. The page gives no offset. */
 function wallClock(stamp: string): string | null {
-  // UTC only checks the calendar fields. No offset is assigned.
-  const parsed = DateTime.fromFormat(paddedDate(stamp), 'dd-LLL-yyyy HH:mm', { zone: 'UTC', locale: 'en-GB' });
+  // UTC only checks the calendar fields. No offset is assigned. British English
+  // shortens September to "Sept", which the page does not.
+  const parsed = DateTime.fromFormat(paddedDate(stamp), 'dd-LLL-yyyy HH:mm', { zone: 'UTC', locale: 'en-US' });
   return parsed.isValid ? parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss") : null;
 }
 

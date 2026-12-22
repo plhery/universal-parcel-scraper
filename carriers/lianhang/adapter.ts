@@ -9,9 +9,9 @@ export const API = 'https://api.szlxgyl.com/index/tracknumber/getTrackingByNos';
 const normalize = (raw: string): string => normalizeTrackingByNosNumber(raw, 'Lianhang Supply Chain');
 
 /**
- * Lianhang Supply Chain's tracker, CTTYEX's system on its own host. No Lianhang Supply Chain reply with scans has been seen: its
- * rows keep their wall clocks and are staged by the system's wording, and its array is read whether it
- * comes as it is or encoded once more, as the system's trackers send it.
+ * Lianhang Supply Chain's tracker, CTTYEX's system on its own host. Its rows are staged by the system's
+ * wording and keep their wall clocks, which follow the parcel from China's to the destination's, and its
+ * array is read whether it comes as it is or encoded once more, as the system's trackers send it.
  */
 export const TENANT: TrackingByNosTenant = { carrier: 'lianhang', provider: 'Lianhang Supply Chain', api: API, normalize,
   stage: cttyexStage, summaryStage: cttyexMappedStage, notFound: CTTYEX_NOT_FOUND, wallClocks: true, encodedTwice: true };

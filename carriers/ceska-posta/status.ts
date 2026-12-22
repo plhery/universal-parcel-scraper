@@ -59,6 +59,8 @@ const CODES: Readonly<Record<string, Stage>> = {
   '9B': 'exception',
   '9E': 'exception',
   'P3': 'exception',
+  // Cancelled: the sender did not hand the item over in time.
+  '13': 'exception',
   // Damaged.
   '8E': 'exception',
 };

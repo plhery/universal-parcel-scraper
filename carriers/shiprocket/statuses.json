@@ -42,6 +42,10 @@
     {"wording": "Acceptance at Destination", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The destination's carrier receives the parcel from ShiprocketX."},
     {"wording": "Received by carrier", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "The destination's carrier receives the parcel from ShiprocketX."},
     {"wording": "Send item to domestic location (Inb)", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The destination post's IPS event 35: the item sent on within the destination country."},
-    {"wording": "Customer has made payment or Provided ID/Tax information", "stage": "customs", "language": "en", "confirmedBy": "portal"}
+    {"wording": "Customer has made payment or Provided ID/Tax information", "stage": "customs", "language": "en", "confirmedBy": "portal"},
+    {"wording": "OFD with DE … (…)", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The delivery executive's round. The row names the executive and their phone."},
+    {"wording": "Assigned to DE … (…)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The parcel given to a delivery executive, before the round."},
+    {"wording": "RCH_RDC by user : …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The parcel's arrival at a hub (RDC)."},
+    {"wording": "Rescheduled for tomorrow due to Operational Constraint", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The round over without a delivery; the next day has another."}
   ]
 }

@@ -5,11 +5,12 @@ import { HualeiTracker, type HualeiTenant } from '../gzyl/hualei.js';
 export const ORIGIN = 'http://www.szsnx.com:8082';
 
 /**
- * No Shennanxing International record has been seen, so the tenant names no number shape, partner or wording of its
- * own: the shared rules stage the rows they read. Rows a partner abroad writes can come on its clock,
- * which the record does not name, so every row keeps its wall clock.
+ * Shennanxing International's records name its own number (`SNX…`) as the tracking number and no partner, and the
+ * shared rules stage their rows. Rows a partner abroad writes can come on its clock, which the record does not name,
+ * so every row keeps its wall clock.
  */
-export const TENANT: HualeiTenant = { carrier: 'shennanxing', provider: 'Shennanxing International', origin: ORIGIN, stage: () => undefined, wallClocks: true };
+export const TENANT: HualeiTenant = { carrier: 'shennanxing', provider: 'Shennanxing International', origin: ORIGIN, stage: () => undefined, wallClocks: true,
+  ownNumber: /^SNX\d{11}$/ };
 
 export const adapter: AdapterFactory = (environment) => {
   const tracker = new HualeiTracker(TENANT, { fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });

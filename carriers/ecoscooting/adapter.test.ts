@@ -107,7 +107,7 @@ describe('Ecoscooting parcel history', () => {
     for (const scans of [6, 0]) {
       const returned = returnedFixture(); returned.statuses = returned.statuses.slice(scans);
       returned.popStationParam = pickupFixture().popStationParam;
-      expect(parseEcoscooting(returned, NUMBER)).toMatchObject({ current_stage: 'returned' });
+      expect(parseEcoscooting(returned, NUMBER)).toMatchObject({ current_stage: scans ? 'exception' : 'returned' });
       expect(parseEcoscooting(returned, NUMBER)).not.toHaveProperty('pickup_point');
     }
   });
@@ -137,15 +137,16 @@ describe('Ecoscooting parcel history', () => {
     const flagged = pickupFixture(); flagged.statuses[0].actionCode = 'PUDO_SIGN_SUCCESS'; flagged.statuses[0].status = 'error';
     expect(() => parseEcoscooting(flagged, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
-  it('reads an uncollected pickup-point parcel and its whole journey back as returned', () => {
+  it('reads an uncollected pickup-point parcel and its journey back as a return, over once the sender has it', () => {
     const result = normalizeCarrierResult(parseEcoscooting(returnedFixture(), NUMBER));
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Your shipment has been returned successfully to sender', weight_kg: 0.8 });
     expect(result).not.toHaveProperty('delivered_at');
-    expect(result.events?.map(event => event.stage)).toEqual([...Array(7).fill('returned'), 'ready_for_pickup', 'out_for_delivery', 'out_for_delivery',
+    expect(result.events?.map(event => event.stage)).toEqual(['returned', ...Array(6).fill('exception'), 'ready_for_pickup', 'out_for_delivery', 'out_for_delivery',
       'in_transit', 'in_transit', 'in_transit', 'registered']);
+    expect(result.events?.map(event => event.provider_leg)).toEqual([...Array(7).fill('return'), ...Array(7).fill(undefined)]);
     expect(shared(result)).not.toMatch(/PRIVATE|imgUrl|opCode|opRemark|Latitude|Longitude|outOrder|toZip|feature|cainiaoId/);
     const expired = returnedFixture(); expired.statuses = expired.statuses.slice(6);
-    expect(parseEcoscooting(expired, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'returned',
+    expect(parseEcoscooting(expired, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception',
       last_status_text: 'Your shipment has expired at the parcelshop, and will be returned to sender' });
     const numeric = fixture(); numeric.statuses.unshift({ ...numeric.statuses[1], actionCode: 'RT_SIGNIN_SUCCESS', statusName: 'Return Success',
       description: 'Parcel has been returned back to the sender', opTimestamp: '1767900000000' });
@@ -178,11 +179,19 @@ describe('Ecoscooting parcel history', () => {
     const back = at('1768100000000', 'LM_UNREACHABLE_RETURN', 'Return to Origin', 'Your shipment will be returned to its origin');
     value.statuses.unshift(exception, back);
     const result = parseEcoscooting(value, NUMBER);
-    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Your shipment will be returned to its origin' });
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Your shipment will be returned to its origin' });
     expect(result.events?.slice(0, 2).map(event => event.provider_code)).toEqual(['LM_UNREACHABLE_RETURN', 'LM_PARCEL_EXCEPTION']);
     // An exception after the return, a second later, stays the newest scan.
     value.statuses[0] = { ...exception, opTimestamp: '1768100001000' };
-    expect(parseEcoscooting(value, NUMBER)).toMatchObject({ current_stage: 'exception' });
+    expect(parseEcoscooting(value, NUMBER)).toMatchObject({ current_stage: 'exception', last_status_text: exception.description });
+  });
+  it('names the town of a scan, not the country alone', () => {
+    const value = fixture();
+    Object.assign(value.statuses[0], { location: 'Ejemplo' });
+    Object.assign(value.statuses[1], { location: 'ES' });
+    const events = parseEcoscooting(value, NUMBER).events!;
+    expect(events[0]).toMatchObject({ location: 'Ejemplo' });
+    expect(events[1]).not.toHaveProperty('location');
   });
   it('reads the first-mile order scans as registered rather than in transit', () => {
     const value = pickupFixture(); value.statuses = value.statuses.slice(-2);

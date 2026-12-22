@@ -30,8 +30,8 @@ lookup its tracking page makes.
   The tracker also answers older PDN numbers delivered in Canada, with Canadian zones.
 - A scan's `eventCode` stages it. In Transit (`D830`) also carries PDN's intake scan, "We've
   got your package", which is the acceptance. Delivery Exception (`D850`) carries both the
-  attempts that did not deliver ("Unable to Deliver - …") and a postponed delivery, which is an
-  exception. An Update Message (`D810`) moves nothing.
+  attempts that did not deliver, "Unable to Deliver - …" and now "Delivery Failed - …", and a
+  postponed delivery, which is an exception. An Update Message (`D810`) moves nothing.
 - The page's line under an out-for-delivery scan, "Expected delivery in 24 - 48 hours", is
   fixed text, not an estimate.
 - A pickup point's scan names the point as its location, which is also returned as

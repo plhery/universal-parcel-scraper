@@ -69,6 +69,41 @@ describe('Yuanpeng tracking adapter', () => {
     for (const value of ['->', 'Your item', 'SAMPLE', REFERENCE]) expect(text, value).not.toContain(value);
   });
 
+  it('reads the rows it copies from Royal Mail and NZ Post on their own clocks', () => {
+    const read = (country: string, rows: [string, string, string][]) => {
+      const reply = fixture('track');
+      const record = reply[0].data[0];
+      const model = record.trackDetails.at(-1);
+      record.consigneeCountry = country;
+      record.trackDetails = rows.map(([date, place, content]) => ({ ...model, track_kind: '', track_date: date, track_createdate: date,
+        track_location: place, track_content: place ? `${place}, ${content}` : content }));
+      return parseYuanpengTrack(reply, NUMBER, READ_AT)!.events!.map(({ time, time_zone, location, description, stage }) =>
+        [time, time_zone, location, description, stage]);
+    };
+    expect(read('GB', [
+      ['2026-11-19 08:50:18', 'Sampleton DO', 'Due for delivery today'],
+      ['2026-11-18 14:53:56', 'Sampleton MC', 'Accepted at'],
+      ['2026-11-18 06:22:08', '', 'Shipment Data Processed'],
+      ['2026-11-18 06:22:06', 'National Parcel Hub', 'Accepted at'],
+      ['2026-11-12 20:45:31', '', 'Last Mile Tracking Number QP000000005GB'],
+    ])).toEqual([
+      ['2026-11-19T08:50:18+00:00', 'Europe/London', 'Sampleton DO', 'Due for delivery today', 'out_for_delivery'],
+      ['2026-11-18T14:53:56+00:00', 'Europe/London', 'Sampleton MC', 'Accepted at', 'in_transit'],
+      ['2026-11-18T06:22:08+00:00', 'Europe/London', undefined, 'Shipment Data Processed', 'in_transit'],
+      ['2026-11-18T06:22:06+00:00', 'Europe/London', 'National Parcel Hub', 'Accepted at', 'accepted'],
+      ['2026-11-12T20:45:31+08:00', undefined, undefined, 'Last Mile Tracking Number QP000000005GB', undefined],
+    ]);
+    expect(read('NZ', [
+      ['2026-11-20 02:27:12', 'Sampleton 2104', 'Processed at depot, Your parcel has been processed'],
+      ['2026-11-19 21:50:03', 'Auckland', 'Cleared for import, Your item has been cleared for import into its destination country'],
+      ['2026-11-19 04:45:10', '', 'Tracking number allocated to parcel, The sender has allocated a tracking number to your parcel.'],
+    ]).map(([time, zone, , , stage]) => [time, zone, stage])).toEqual([
+      ['2026-11-20T02:27:12+13:00', 'Pacific/Auckland', 'in_transit'],
+      ['2026-11-19T21:50:03+13:00', 'Pacific/Auckland', 'in_transit'],
+      ['2026-11-19T04:45:10+13:00', 'Pacific/Auckland', 'registered'],
+    ]);
+  });
+
   it('finds the parcel by the shipper’s reference and names its own number', () => {
     expect(parseYuanpengTrack(fixture('track'), REFERENCE, READ_AT)?.canonical_tracking_number).toBe(NUMBER);
   });

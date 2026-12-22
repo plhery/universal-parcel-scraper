@@ -304,7 +304,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -317,7 +317,7 @@
           "express-one"
         ]
       },
-      "note": "Looked up on Express One's own tracker, as an archived address shows; the capture was not opened. Its last four digits are a Hungarian postcode."
+      "note": "Looked up on Express One's own tracker, as an archived address shows; the capture was not opened. Its last four digits are a Hungarian postcode. The carrier's own tracker answers it with 11 scans, the last its delivery."
     },
     {
       "number": "461011156937000013601054",
@@ -330,7 +330,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -343,7 +343,7 @@
           "express-one"
         ]
       },
-      "note": "Looked up on Express One's own tracker, as an archived address shows; the capture was not opened. Its last four digits are a Hungarian postcode."
+      "note": "Looked up on Express One's own tracker, as an archived address shows; the capture was not opened. Its last four digits are a Hungarian postcode. The carrier's own tracker answers it with 8 scans, the last its delivery."
     },
     {
       "number": "158278800067834653601119",

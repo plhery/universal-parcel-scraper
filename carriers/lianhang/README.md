@@ -23,21 +23,19 @@ answers over HTTPS.
 
 ## Notes
 
-- Rows keep their wall clocks with no instant: no reply with scans has shown which clock its rows
-  use. Rows are staged by the system's wording, as CTTYEX's map reads it, else by the shared wording
-  rules; a row neither reads has no stage.
+- Rows keep their wall clocks with no instant: the reply names no clock, and one parcel's rows go from
+  China to the delivery abroad. Rows are staged by the system's wording, as CTTYEX's map reads it, else
+  by the shared wording rules; a row neither reads has no stage.
 
 ## Limitations
 
-- No parcel has been seen found, and the carrier's own wordings have not been seen: the found reply
-  is read as the system's layout, which CTTYEX's and its other tenants' trackers show. The live check
-  covers the request and the not-found answer.
 - No delivery estimate, weight, delivery partner or partner number.
 
 ## Numbers
 
-No public page shows one of its numbers, so there is no rule and detection never offers the carrier:
-parcels reach it by an explicit carrier, its tracking link or a universal provider's carrier name.
+Its waybills are `LXGYL`, the initials of its Chinese name (联行供应链, as in its domain), ten digits and `CN`;
+`lianhang-1` claims them. Other layouts reach it by an explicit carrier, its tracking link or a universal
+provider's carrier name.
 
 ## Links
 

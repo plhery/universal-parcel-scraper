@@ -193,6 +193,21 @@ describe('ACS Courier HTTP adapter', () => {
     ]);
   });
 
+  it('reads a parcel collected from a locker in the shortened history, whose messages move nothing', () => {
+    const payload = fixture('compact');
+    Object.assign(payload.items[0]!, { shipmentStatusId: 4, statusHistory: [...payload.items[0]!.statusHistory.slice(0, 3),
+      { controlPointDate: '2030-03-06T10:43:32', controlPoint: 'At the ACS Locker', controlPid: 400, info: 'The shipment was placed at ACS Locker, 36 SAMPLE STREET, SAMPLEVILLE.' },
+      { controlPointDate: '2030-03-06T10:52:44', controlPoint: 'An update was sent via email, Viber, SMS', controlPid: 401, info: '' },
+      { controlPointDate: '2030-03-07T20:46:51', controlPoint: 'Shipment delivery', controlPid: 500, info: 'J*** D**' },
+      { controlPointDate: '2030-03-08T08:02:33', controlPoint: 'A service rating invitation was sent via Viber', controlPid: 501, info: '' }] });
+    const result = parseAcs(payload, COMPACT);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', signed_by: 'J*** D**', last_status_text: 'Shipment delivery',
+      pickup_point: 'ACS Locker, 36 SAMPLE STREET, SAMPLEVILLE' });
+    expect(result.events!.slice(0, 4).map(({ provider_code, stage, stage_source, location }) => [provider_code, stage, stage_source, location])).toEqual([
+      ['501', 'delivered', 'none', undefined], ['500', 'delivered', 'carrier_map', undefined], ['401', 'ready_for_pickup', 'none', undefined],
+      ['400', 'ready_for_pickup', 'carrier_map', 'ACS Locker, 36 SAMPLE STREET, SAMPLEVILLE']]);
+  });
+
   it('answers a summary without scans, and reads an empty unknown reply as not found only with its note', () => {
     const summary = fixture('delivered');
     summary.items[0]!.statusHistory = [];

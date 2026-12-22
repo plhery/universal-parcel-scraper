@@ -28,6 +28,8 @@ tracking page on bestfulfillpacket.com asks.
   under `OutForDelivery_Other`, from the hand-off to the delivery carrier on, so a scan there worded
   as an arrival, a departure or the partner's collection is in transit. The rows seen are in
   [`statuses.json`](statuses.json).
+- Some scans of a parcel between carriers have no wording, only a time and a generic sub-status;
+  they are left out.
 - A United States place's trailing ZIP code is a part of its own in the location: `TOWN, ST, 00000`.
 - The last-mile carrier's number comes from the reply's `localNumber`, or else from the scan
   `Last Mile Tracking Number: …`, and is kept as the delivery number, including when the reply has no scans. The reply's summary status is
@@ -42,8 +44,8 @@ tracking page on bestfulfillpacket.com asks.
 
 ## Numbers
 
-Its tracking numbers are BEST and fourteen digits. The one public example, on its home page, comes
-from one source, so `bestfulfill-1` suggests BestFulfill Packet at low confidence.
+Tracking numbers are BEST and fourteen digits. The tracker answers every public sample, so the rule is high
+confidence. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

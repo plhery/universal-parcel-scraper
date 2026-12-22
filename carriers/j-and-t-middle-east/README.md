@@ -36,6 +36,9 @@ lookup its tracking page makes.
   the shared wording rules. The delivery is labelled `Signed`, under the code of the transit labels.
 - A pickup after a scan that moved the parcel, as an import's clearance and transit at the
   gateway branch, is J&T collecting it for the last mile, so it reads as in transit.
+- An order J&T has not picked up has one row, `Waiting for pick up`, without a branch or a code and
+  dated at the lookup itself. It reads as registered and its event has no time: kept, the clock
+  would show a new scan at every lookup.
 - `Abnormal Parcel`, J&T's problem parcel, is an exception. Right after the courier's round
   (`Delivering`) it is that round failing, a failed attempt. `Return`, after such rounds, is the parcel on its way
   back to the sender: the scans from it on carry the return leg, and a transit, round or

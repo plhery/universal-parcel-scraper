@@ -17,6 +17,8 @@ offset, as Posten's own copy of a parcel to Norway shows.
 For a destination that keeps one zone, the adapter reads them in that zone
 (`time_zone_basis` `destination`) and places them in that country. For a
 destination of several zones they keep the time as written.
+From `RS` or `RT` on, every scan is the return's: under way, an exception, until SingPost hands the
+item back, which it codes `FD` like a delivery and words "Returned to Sender".
 Empty history for an existing item is inconclusive; only the explicit
 identity-bound missing-item response means not found. For Speedpost items that
 response carries a single row of dashes, whose status can be empty. A delivery
@@ -27,7 +29,8 @@ scan's time is the result's `delivered_at`.
 Detection names Singapore Post for the UPU S10 form ending in SG when its check digit passes.
 Parcels from China that Singapore Post delivers can also carry `CNSGS` and ten digits, which its
 tracker answers. No public sample shows that layout, so a low-confidence rule offers Singapore
-Post for it. The adapter has no recognition step, so recognition does not ask it. The samples
+Post for it. Its next-day deliveries carry `SPNDD` and eight digits, offered the same way on one
+public sample. The adapter has no recognition step, so recognition does not ask it. The samples
 and their sources are in [`numbers.json`](numbers.json).
 
 Run `npm run test:carriers:live -- carriers/singapore-post`.

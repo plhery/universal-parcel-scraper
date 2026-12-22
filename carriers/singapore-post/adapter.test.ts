@@ -92,6 +92,15 @@ describe('Singapore Post result projection', () => {
     expect(normalizeCarrierResult(parse(returned, NUMBER)).events?.slice(0, 3).map(({ time, location }) => [time, location])).toEqual([
       ['2026-03-20T18:50:49+08:00', undefined], ['2026-03-20T11:38:03+08:00', undefined], ['2026-03-12T01:27:00+01:00', 'Norway'],
     ]);
+    // Its scans are the return's from there on, until the delivery to the sender, under the code of any delivery.
+    const back = parse(returned, NUMBER);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(back.events?.map(({ stage, provider_leg }) => [stage, provider_leg]).slice(0, 3)).toEqual([['exception', 'return'], ['exception', 'return'], ['in_transit', undefined]]);
+    returned.items[0].events.unshift(scan('FD', 'Returned to Sender', '2026-03-23T13:12:06.000+08:00', 'Example Delivery Base'));
+    expect(parse(returned, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(parse(returned, NUMBER)).not.toHaveProperty('delivered_at');
+    returned.items[0].events.splice(0, 1, scan('CU', 'Customs Release', '2026-03-20T19:00:00.000+08:00', '-'));
+    expect(parse(returned, NUMBER)).toMatchObject({ current_stage: 'exception', last_status_text: 'Customs Release' });
     // A destination of several clocks, a clock its zone skips and Singapore itself keep the time as written.
     const several = normalizeCarrierResult(parse(abroad('US'), NUMBER));
     expect(several.events?.map(({ time, location }) => [time, location]).slice(0, 2)).toEqual([['2026-03-12T01:27:00+08:00', undefined], ['2026-03-11T19:14:00+08:00', undefined]]);
@@ -102,6 +111,14 @@ describe('Singapore Post result projection', () => {
       .toEqual([['2026-03-29T02:30:00+08:00', undefined], ['2026-03-11T19:14:00+01:00', 'Norway']]);
     expect(normalizeCarrierResult(parse(abroad('SG'), NUMBER)).events?.slice(0, 1).map(({ time, location }) => [time, location]))
       .toEqual([['2026-03-12T01:27:00+08:00', undefined]]);
+  });
+
+  it('reads the destination as a code or as the name Speedpost gives it', () => {
+    const to = (destinationCountry: string) => {
+      const payload = fixture(); payload.items[0].destinationCountry = destinationCountry;
+      return parse(payload, NUMBER).destination_country;
+    };
+    expect(['CN', 'China (Peoples Rep)', 'Singapore', '-'].map(to)).toEqual(['CN', 'CN', 'SG', undefined]);
   });
 
   it('reads the Speedpost row of dashes, its status dashed or empty, as a missing item only when the marker says so', () => {
@@ -123,6 +140,15 @@ describe('Singapore Post result projection', () => {
     if (mode === 'description') payload.items[0].events[0].statusDescription = '-';
     if (mode === 'record') payload.items[0].events[0] = null;
     expect(() => parse(payload, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+  });
+
+  it("reads the destination post's sorting centre, after its customs, as in transit", () => {
+    const payload = fixture();
+    payload.items[0].events.unshift({ ...payload.items[0].events[0], eventDescription: 'LS', statusDescription: 'Receive item at sorting centre (Country: US)',
+      date: '2026-03-14T08:51:00+08:00' });
+    const result = parse(payload, NUMBER);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(result.events!.slice(0, 2).map((event) => event.stage)).toEqual(['in_transit', 'customs']);
   });
 
   it('deduplicates scans and preserves unmapped status codes', () => {

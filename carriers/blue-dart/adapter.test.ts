@@ -9,6 +9,7 @@ import statuses from './statuses.json' with { type: 'json' };
 import { classifyBlueDartStatus } from './status.js';
 
 const NUMBER = '00000000001';
+const returning = readFileSync(new URL('./fixtures/returning.html', import.meta.url), 'utf8');
 const html = readFileSync(new URL('./fixtures/delivered.html', import.meta.url), 'utf8');
 describe('Blue Dart direct tracking', () => {
   it('parses only identity-bound actual scans with Kolkata timestamps', () => {
@@ -17,7 +18,7 @@ describe('Blue Dart direct tracking', () => {
     expect(result.events?.map(e => e.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit']);
     expect(result.signed_by).toBe('Private Recipient');
     expect(JSON.stringify(result)).not.toMatch(/private-reference|no information/);
-    expect(JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities).toEqual(['history']);
+    expect(JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities).toEqual(['history', 'eta']);
   });
   it('maps a pickup run, the pickup and a shipment back with its shipper', () => {
     const value = html
@@ -59,6 +60,28 @@ describe('Blue Dart direct tracking', () => {
       .toMatchObject({ current_stage: 'exception', last_status_text: 'Network Delay, Will Impact Delivery' });
     expect(parseBlueDart(delayed('Network Delay, Will Impact Delivery', 'Some New Wording'), NUMBER))
       .toMatchObject({ current_stage: 'exception', last_status_text: 'Network Delay, Will Impact Delivery' });
+  });
+  it('follows a refused shipment back under its new waybill', () => {
+    const result = parseBlueDart(returning, NUMBER);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Shipment Arrived',
+      last_update: '2026-12-22T06:29:00+05:30', expected_delivery: null });
+    expect(result.events?.map(e => [e.stage, e.provider_leg])).toEqual([['exception', 'return'], ['exception', 'return'], ['exception', 'return'],
+      ['exception', undefined], ['failed_attempt', undefined], ['failed_attempt', undefined], ['out_for_delivery', undefined], ['in_transit', undefined], ['accepted', undefined]]);
+    // Its delivery there is the return done, not the recipient's delivery.
+    const home = parseBlueDart(returning.replaceAll('In Transit Await Delivery Information', 'Shipment Delivered')
+      .replaceAll('<td>Example Hub</td><td>Shipment Arrived </td>', '<td>Example Origin</td><td>Shipment Delivered </td>'), NUMBER);
+    expect(home).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(home.events?.[0]).toMatchObject({ stage: 'returned', provider_leg: 'return' });
+    expect(home).not.toHaveProperty('delivered_at');
+  });
+  it('goes on under the new waybill of a shipment sent elsewhere, with its expected day', () => {
+    const result = parseBlueDart(returning.replaceAll("Returned To Origin At Shipper'S Request", 'Shipment Redirected On Fresh Awb'), NUMBER);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Shipment Arrived', expected_delivery: '2026-12-24' });
+    expect(result.events?.slice(0, 3).map(e => [e.stage, e.provider_leg])).toEqual([['in_transit', undefined], ['in_transit', undefined], ['in_transit', undefined]]);
+  });
+  it('refuses a second shipment the one asked for does not name', () => {
+    expect(() => parseBlueDart(returning.replace('<th>New Waybill No</th>', '<th>Other No</th>'), NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseBlueDart(returning.replace(`id="SCAN${NUMBER}"`, 'id="other"'), NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
   });
   it('rejects wrong and duplicate summaries and treats an empty shell as schema failure', () => {
     for (const value of [html.replace(NUMBER, '00000000002'), html + html, '<html>Unavailable</html>']) {

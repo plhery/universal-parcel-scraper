@@ -132,6 +132,10 @@ waybills of `JCE`, two letters, ten digits and `YQ`, the layout several Chinese 
 under their own three letters, are its own as well, named the same way, and so are those of `JCB`,
 ten digits and `YQ`; `jcex-yq` claims both.
 
+JCEX's tracker names a waybill of `JCY`, ten digits and `DH` as its own as well, but
+[Huayutong's](../huayutong/README.md) tracker answers another that JCEX's does not know. `jcex-jcy` is a low
+suggestion beside Huayutong's, and recognition asks both.
+
 Readers also type a `DH` waybill without its `JCZ`, which JCEX's tracker does not find. The adapter
 puts `JCZ` back and gives the waybill as the parcel's own number. Ten digits and `DH` alone are a
 low suggestion (`jcex-without-prefix`) that recognition confirms on JCEX's tracker, since other

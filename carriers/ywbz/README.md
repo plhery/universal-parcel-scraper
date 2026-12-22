@@ -25,7 +25,8 @@ own lookup for numbers of YWBZ and ten digits.
 
 - A scan's `gmt_offset` follows its place: China's in Yiwu and Xi'an, the destination's at the
   airport it lands at and on the delivering network's scans. A scan with an offset gets its
-  instant; one without, as USPS's scans on the older line, keeps its wall clock. The tracker
+  instant, but for USPS's scans before the flight, which are on China's clock under a United States
+  offset; one without, as USPS's scans on the older line, keeps its wall clock. The tracker
   orders scans by wall clock, so they are re-ordered by instant only when every scan has one.
 - Scans are English wording with few codes and no one scheme to them, so the stage comes from the
   wording: [statuses.json](statuses.json), then the shared rules.

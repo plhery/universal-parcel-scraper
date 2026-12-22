@@ -70,6 +70,9 @@ have your parcel" as accepted, and its note that the recipient's account setting
 nothing. WanbExpress files some lines from before the run under the run's code
 (`LastMileDeliveryReady`): iMile naming the delivery associate and Relay's "Scheduled for
 delivery", its route booked for a parcel in the UK. Their words keep them in transit.
+The return codes go the other way: every scan of the way back carries one, whatever the partner's
+sentence says, so DHL's "delivered directly from the parcel center" under `LastMileReturn` is the
+parcel back at the sender's warehouse, not the recipient's delivery.
 Once WanbExpress has relabelled the parcel for its courier, the reply's metadata carries the
 courier's number, which the tracker shows as `TrackingNo`, and the shipping service. The
 tracker's last-mile panel names that service's courier from

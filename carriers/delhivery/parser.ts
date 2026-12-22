@@ -1,6 +1,8 @@
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
+import type { ClassifiedStatus } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { isoTime, type ParsedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -43,6 +45,12 @@ export function normalizeDelhiveryNumber(raw: string): string {
   return number;
 }
 
+/** A status of a parcel sent back to its origin: its movement is the return under way, its delivery the seller's. */
+function sentBack(classified: ClassifiedStatus | undefined): ClassifiedStatus | undefined {
+  const stage = classified && returnLegStage(classified.stage);
+  return !stage || stage === classified.stage ? classified : { status: 'exception', stage };
+}
+
 export function parseDelhivery(payload: unknown, number: string): CarrierResult {
   const requested = normalizeDelhiveryNumber(number);
   if (!isRecord(payload) || payload.statusCode !== 200 || !Array.isArray(payload.data) || payload.data.length > 100) throw new SchemaError('Delhivery');
@@ -63,8 +71,8 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
   // A status token reads as its words, "WAITING_PICKUP" as "Waiting pickup", which the map still classifies.
   const snapshotWords = statusWords(snapshotDescription);
   const current = classifyDelhiveryStatus(snapshotDescription);
-  const mapped = returning && current?.stage === 'delivered'
-    ? classifyDelhiveryStatus('RTO DELIVERED') : current;
+  // A customer's own return, the reverse flow, is a parcel on its way until the seller has it.
+  const mapped = returning && (item.currentFlow !== 'Reverse' || current?.stage === 'delivered') ? sentBack(current) : current;
   const updated = scanTime(item.status.statusDateTime);
   const currentTimeText = clean(item.status.statusDateTime, 64);
   const instructions = noteText(item.status.instructions);
@@ -100,7 +108,7 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
     const left = index > reached && milestoneAt !== null && status?.stage !== 'delivered';
     if ((index <= reached || left) && milestone && milestoneText
       && !scans.some(scan => isRecord(scan) && clean(scan.scanDateTime, 64))) {
-      const classified = item.currentFlow === 'Reverse' && status?.stage === 'delivered' ? classifyDelhiveryStatus('RTO DELIVERED') : status;
+      const classified = item.currentFlow === 'Reverse' && status?.stage === 'delivered' ? sentBack(status) : status;
       if (classified?.stage === 'delivered' && milestoneAt && (!deliveredAt || milestoneAt.timestamp > deliveredAt.timestamp)) deliveredAt = milestoneAt;
       const event: CarrierEvent = { description: milestone, ...(milestoneAt ? { time: milestoneAt.iso } : { provider_time_text: milestoneText }),
         ...(classified ? { stage: classified.stage } : {}), ...(item.currentFlow === 'Reverse' ? { provider_leg: 'return' } : {}) };
@@ -122,8 +130,7 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
       if (seen.has(key)) continue;
       seen.add(key);
       const scanStatus = classifyDelhiveryStatus(label);
-      const classified = returnScan && scanStatus?.stage === 'delivered'
-        ? classifyDelhiveryStatus('RTO DELIVERED') : scanStatus;
+      const classified = returnScan && (item.currentFlow !== 'Reverse' || scanStatus?.stage === 'delivered') ? sentBack(scanStatus) : scanStatus;
       const event: CarrierEvent = { description: withNote(label, remark), ...(time ? { time: time.iso } : timeText ? { provider_time_text: timeText } : {}), ...(location ? { location } : {}),
         ...(classified ? { stage: classified.stage } : {}), ...(returnScan ? { provider_leg: 'return' } : {}) };
       events.push(event);
@@ -138,8 +145,10 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
   const only = events.length === 1 && scanEvents === 1 ? events[0]! : undefined;
   const latest = only && updated && mapped && !only.time && !only.provider_time_text && only.stage === mapped.stage
     && (only.provider_leg === 'return') === returning ? only : undefined;
+  // "Pending" says less than the status it comes with, "Reached dest city".
+  const latestWords = latest && !/^pending$/i.test(latest.description!) ? latest.description! : snapshotWords;
   if (latest) {
-    events[0] = { description: remarked.has(latest) ? latest.description : withNote(latest.description!, instructions), time: updated!.iso, ...(latest.location ? { location: latest.location } : {}),
+    events[0] = { description: remarked.has(latest) ? latest.description : withNote(latestWords, instructions), time: updated!.iso, ...(latest.location ? { location: latest.location } : {}),
       stage: mapped!.stage, ...(returning ? { provider_leg: 'return' } : {}), summary_snapshot: true };
   }
   // Repeated scan labels cannot bind a summary timestamp to a particular

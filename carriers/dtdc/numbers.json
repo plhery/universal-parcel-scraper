@@ -753,6 +753,70 @@
         ]
       },
       "note": "R consignment number from a review of DTDC. DTDC's tracking page returns its history."
+    },
+    {
+      "number": "T5002487219",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/dtdc/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dtdc",
+          "gls-it"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. DTDC's own tracker answers it with 20 scans to its delivery."
+    },
+    {
+      "number": "M2000913147",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/dtdc/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-it"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. DTDC's own tracker answers it with 17 scans to its delivery."
+    },
+    {
+      "number": "7X109890615",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/dtdc/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dtdc",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. DTDC's own tracker answers it with 18 scans to its delivery."
     }
   ]
 }

@@ -14,9 +14,10 @@ const unknownReplies = () => vi.fn<typeof fetch>().mockResolvedValueOnce(reply(s
   .mockResolvedValueOnce(reply(shared('page-unknown.html').replaceAll('NOTFOUND000001', UNKNOWN)));
 
 describe('Shennanxing International', () => {
-  it('takes the forwarder’s names, claims no shape and reads the number out of a link to its tracker', () => {
+  it('takes the forwarder’s names, claims SNX and eleven digits, and reads the number out of a link to its tracker', () => {
     for (const name of ['Shennanxing International', 'SNX', '深南兴', '深圳市深南兴国际货运代理有限公司']) expect(carrierIdFromName(name), name).toBe('shennanxing');
-    expect(detectCarrierMatch(UNKNOWN).candidates ?? []).not.toContain('shennanxing');
+    expect(detectCarrierMatch('SNX99000000001')).toMatchObject({ carrier: 'shennanxing', confidence: 'high', candidates: ['shennanxing'] });
+    for (const other of [UNKNOWN, 'SNX9900000001', 'SNX990000000011', 'SNX99000000001CN']) expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('shennanxing');
     expect(parseTrackingInput(`http://www.szsnx.com:8082/trackIndex.htm?documentCode=${UNKNOWN}`))
       .toMatchObject({ trackingNumber: UNKNOWN, carrier: 'shennanxing' });
   });
@@ -28,6 +29,22 @@ describe('Shennanxing International', () => {
       ['http://www.szsnx.com:8082/selectTrack.htm?documentCode=TEST0000000001', 'GET'], ['http://www.szsnx.com:8082/trackIndex.htm', 'POST'],
     ]);
     await expect(adapter(environment(unknownReplies())).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
+  });
+
+  it('shows the order’s data, the hand-over and the delivery, and holds the rows its script wrote ahead as planned steps', async () => {
+    const row = (date: string, content: string, location: string, written: string) => ({ track_date: date, track_content: content, track_location: location, track_createdate: written });
+    const record = [{ ack: 'true', data: [{ businessStatus: '签收', consigneeCountry: 'CO', trackingNumber: 'SNX99000000001', productKindName: '拉美专线小包(新)', trackDetails: [
+      row('2026-02-11 16:04:04', 'Delivered', 'Colombia', '2026-02-24 10:04:14'),
+      row('2026-02-10 12:45:30', 'Leaving the sorting center, the package is on the way', 'Colombia', '2026-02-06 16:45:38'),
+      row('2026-02-06 16:44:55', 'Delivery to local courier company', 'Colombia', '2026-02-06 16:45:00'),
+      row('2026-01-26 11:16:49', '货物电子信息已经收到', '', '2026-01-26 17:46:36'),
+    ] }] }];
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(JSON.stringify(record)));
+    const result = await adapter(environment(fetcher)).track({ number: 'SNX99000000001' });
+    expect(result).toMatchObject({ current_stage: 'delivered', destination_country: 'CO' });
+    expect(result.delivery_tracking_number).toBeUndefined();
+    expect(result.events!.map((event) => [event.description, event.stage])).toEqual([
+      ['Delivered', 'delivered'], ['Delivery to local courier company', 'in_transit'], ['货物电子信息已经收到', 'registered']]);
   });
 
   it('sends nothing for a number the tracker cannot be asked for', async () => {

@@ -16,7 +16,7 @@
     {"wording": "Puesta en ventanilla", "stage": "ready_for_pickup", "language": "es", "confirmedBy": "live", "note": "Left at the office's counter for collection. After the item was sent back, it waits there for the sender."},
     {"wording": "Entrega", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "After the item was sent back, the delivery is to the sender, which the adapter reads as a return."},
     {"wording": "Entrega Internacional", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "Delivered abroad, as the destination post reports."},
-    {"wording": "Pieza devuelta por domicilio destino incorrecto", "stage": "returned", "language": "es", "confirmedBy": "live", "note": "Sent back; the wording names the reason, and every reason starts the same way."},
-    {"wording": "Pieza devuelta porque el domicilio es un lote baldío", "stage": "returned", "language": "es", "confirmedBy": "live"}
+    {"wording": "Pieza devuelta por domicilio destino incorrecto", "stage": "exception", "language": "es", "confirmedBy": "live", "note": "Sent back; the wording names the reason, and every reason starts the same way."},
+    {"wording": "Pieza devuelta porque el domicilio es un lote baldío", "stage": "exception", "language": "es", "confirmedBy": "live"}
   ]
 }

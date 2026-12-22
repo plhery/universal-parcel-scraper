@@ -19,6 +19,8 @@
     {"code": null, "wording": "Picked Up", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The local agent's driver taking the parcel from its depot, two hours before the round."},
     {"code": "OutForDelivery", "wording": "ON BOARD FOR DELIVERY", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
     {"code": "OutForDelivery", "wording": "ATL", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "Authority to leave, on the round."},
+    {"code": null, "wording": "ATL", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The same row without its status."},
+    {"code": null, "wording": "ON BOARD FOR DELIVERY", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The same row without its status."},
     {"code": "Delivered", "wording": "DELIVERED", "stage": "delivered", "language": "en", "confirmedBy": "live"}
   ]
 }

@@ -1,10 +1,11 @@
 /**
  * Pos Malaysia status vocabulary.
  *
- * `process_summary` is the short English label on each tracking row; the longer
- * `process` sentence next to it is display prose and is never mapped. Only the
- * parcel-level `process_status` value "DELIVERED" is a closed overall state —
- * everything else is derived from the latest event.
+ * Each tracking row has a summary (`process_summary`) and a label (`process`).
+ * The summary says more and is read first, without the office a domestic one
+ * ends with; the label stages a row whose summary the map does not know. Only
+ * the parcel-level `process_status` value "DELIVERED" is a closed overall
+ * state; everything else is derived from the latest event.
  *
  * Unknown summaries remain visible without inventing a movement or terminal
  * stage. The fixed labels come from the official tracking SPA's sample data
@@ -35,11 +36,24 @@ const SUMMARY_STATUS: Record<string, ClassifiedStatus> = {
   // The return scan of an item sent back, under the process "Return completed".
   'We have returned the parcel to the sender Thank you!': { status: 'exception', stage: 'returned' },
   'Sorting in progress': { status: 'in_transit', stage: 'in_transit' },
+  // A domestic consignment's live summaries, and the short labels beside them.
+  'Your order has been created and is ready to be shipped': { status: 'pending', stage: 'registered' },
+  'Ready to ship': { status: 'pending', stage: 'registered' },
+  'Your parcel arrived at our hub for sorting': { status: 'in_transit', stage: 'in_transit' },
+  'Your parcel has arrived at our facility for processing': { status: 'in_transit', stage: 'in_transit' },
+  'Processing': { status: 'in_transit', stage: 'in_transit' },
+  'Transfer in progress': { status: 'in_transit', stage: 'in_transit' },
+  'Your parcel is being prepared for delivery': { status: 'in_transit', stage: 'in_transit' },
+  'Preparing to deliver': { status: 'in_transit', stage: 'in_transit' },
+  'Your parcel is with our courier and is out for delivery': { status: 'out_for_delivery', stage: 'out_for_delivery' },
+  'We have delivered your parcel. Thank you!': { status: 'delivered', stage: 'delivered' },
 };
 
-/** Only explicit summaries establish a stage. */
-export function classifyPosMalaysiaStatus(summary: string): ClassifiedStatus | null {
-  return Object.hasOwn(SUMMARY_STATUS, summary) ? SUMMARY_STATUS[summary]! : null;
+/** Only an explicit summary, with or without the scan's office after it, or a known label establishes a stage. */
+export function classifyPosMalaysiaStatus(summary: string, label = '', office = ''): ClassifiedStatus | null {
+  const plain = office && summary.endsWith(` ${office}`) ? summary.slice(0, -office.length - 1).trimEnd() : summary;
+  const known = [plain, label].find((text) => Object.hasOwn(SUMMARY_STATUS, text));
+  return known === undefined ? null : SUMMARY_STATUS[known]!;
 }
 
 /** Whether the map knows this summary, for tests and documentation. */
@@ -50,8 +64,7 @@ export function isMappedPosMalaysiaSummary(summary: string): boolean {
 const SUMMARY_STAGE = new Map<string, Stage>(Object.entries(SUMMARY_STATUS).map(([summary, { stage }]) => [normalizeStatusWording(summary), stage]));
 
 /**
- * What the map says about one scan. Its summary stages it, and the stored scan keeps the summary
- * only when the row has no longer process text, so only a summary's own wording stages a scan;
+ * What the map says about one scan. The stored scan keeps the row's label, or its summary when it has none;
  * the delivery the parcel's status adds reads "Delivered". The adapter appends a scan's reason in brackets.
  */
 export const statusMap: CarrierStatusMap = {

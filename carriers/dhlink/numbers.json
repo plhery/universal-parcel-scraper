@@ -408,6 +408,25 @@
         ]
       },
       "note": "Made-up number in the shape of a parcel to the United States, which DHLink's tracker answered under that tracking number: SMZ, thirteen digits and ZQ. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "LZ508301291CN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/dhlink/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "china-post",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. DHLink's own tracker answers it with 21 scans to its delivery in CA, past customs."
     }
   ]
 }

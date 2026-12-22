@@ -61,5 +61,11 @@
     ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "austway-1",
+      "pattern": "^AXP\\d{7}$",
+      "confidence": "high"
+    }
+  ]
 }

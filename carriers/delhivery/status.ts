@@ -11,6 +11,8 @@ const statuses: Record<string, ClassifiedStatus> = {
   'ON THE WAY': { status: 'in_transit', stage: 'in_transit' },
   // The freight milestone after "On the Way": the shipment reached the destination's city.
   'REACHED DEST CITY': { status: 'in_transit', stage: 'in_transit' },
+  // At the facility near the recipient, waiting for a round ("Package arrived at facility near you").
+  PENDING: { status: 'in_transit', stage: 'in_transit' },
   // The scan of the out-for-delivery milestone.
   DISPATCHED: { status: 'out_for_delivery', stage: 'out_for_delivery' },
   'PICKED UP': { status: 'in_transit', stage: 'accepted' },

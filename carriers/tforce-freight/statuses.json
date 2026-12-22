@@ -14,6 +14,7 @@
     {"wording": "In Transit", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The shipment's status beside its PRO."},
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The shipment's status beside its PRO."},
     {"wording": "Not Available", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "The status beside a PRO the tracker has no shipment for, with \"Please check ProNumber\" below it. The adapter reads it as not found."},
-    {"wording": "On Vehicle For Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal", "note": "The shipment's summary status. Seen in an archived capture of the tracker of UPS Freight, TForce Freight's former name."}
+    {"wording": "On Vehicle For Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "portal", "note": "The shipment's summary status. Seen in an archived capture of the tracker of UPS Freight, TForce Freight's former name."},
+    {"wording": "A DELAY AT SERVICE CENTER MAY RESULT IN A SERVICE DELAY", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A warning of a late delivery; the freight stays at the center until it departs."}
   ]
 }

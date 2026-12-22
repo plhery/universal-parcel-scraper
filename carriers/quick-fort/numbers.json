@@ -12,6 +12,44 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of a parcel the app tracked, whose history 17TRACK filed under Quick Fort: QFT and twelve digits. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "QFT846764720715",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a8d3d4b1252627a9ace79a7",
+        "date": "2026-08-25",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "quick-fort",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of 17TRACK gives this number. Quick Fort's tracker lists its route template's rows."
+    },
+    {
+      "number": "QFT982595646030",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a71b18be11175c61ed497a6",
+        "date": "2026-08-04",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "quick-fort",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of 17TRACK gives this number. Quick Fort's tracker lists its route template's rows."
     }
   ]
 }

@@ -505,6 +505,29 @@
           "xcargo"
         ]
       }
+    },
+    {
+      "number": "H05KVA0023340081",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/hermes-uk/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "evri-uk",
+          "evri"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Evri UK's own tracker answers it with 6 scans to its delivery."
     }
   ]
 }

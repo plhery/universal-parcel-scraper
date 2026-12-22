@@ -23,6 +23,11 @@
     {"code": "D860", "wording": "Your package has been delivered to the Mailbox.", "stage": "delivered", "language": "en", "confirmedBy": "live"},
     {"code": "D860", "wording": "Your package has been delivered to a safe place.", "stage": "delivered", "language": "en", "confirmedBy": "live"},
     {"code": "D890", "wording": "Returned - Back to Sender's Warehouse.", "stage": "returned", "language": "en", "confirmedBy": "live", "note": "Under Returned to Sender."},
-    {"code": "D810", "wording": "Address updated - recipient has provided feedback and confirmed.", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "Under Update Message, clocked in UTC at the customer service centre; it moves nothing."}
+    {"code": "D810", "wording": "Address updated - recipient has provided feedback and confirmed.", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "Under Update Message, clocked in UTC at the customer service centre; it moves nothing."},
+    {"code": "D850", "wording": "Delivery Failed - Address Could Not Be Located.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The newer spelling of \"Unable to Deliver\", after a round; the parcel goes back to the depot."},
+    {"code": "D850", "wording": "Delivery Failed - Not answering phone calls/buzz.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "After a round."},
+    {"code": "D850", "wording": "Delivery Failed - Recipient not found.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "After a round."},
+    {"code": "D814", "wording": "Delivery Failed - Incorrect Address.", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Under Incorrect address, after the last attempt; the return to the merchant follows."},
+    {"code": "D850", "wording": "Delivery Delayed - Due to Holiday Closure.", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Under Delivery Exception: a delay, not an attempt."}
   ]
 }

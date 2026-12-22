@@ -20,7 +20,7 @@
     {"wording": "Attempted Delivery", "stage": "failed_attempt", "language": "en", "confirmedBy": "portal"},
     {"wording": "Delivery Not Completed", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "The round ended without a delivery, minutes before the return to the shipper."},
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "portal", "note": "The history row adds the town and province in brackets; also a Package Status summary value."},
-    {"wording": "Package is being returned to shipper", "stage": "returned", "language": "en", "confirmedBy": "portal", "note": "With or without the town and province in brackets. A station can still scan the parcel afterwards and send it out again."},
+    {"wording": "Package is being returned to shipper", "stage": "exception", "language": "en", "confirmedBy": "portal", "note": "With or without the town and province in brackets. A station can still scan the parcel afterwards and send it out again."},
     {"wording": "Ready For Shipping", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "Package Status summary value on older pages; it can stay after scans."},
     {"wording": "ReadyForShipping", "stage": "registered", "language": "en", "confirmedBy": "portal", "note": "Package Status summary value; it stays while the parcel moves between stations."},
     {"wording": "Shipped", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Package Status summary value, seen while the parcel was on its delivery round. Universal providers relay it as a scan."},

@@ -26,6 +26,8 @@ export const MATKAHUOLTO_SCAN_OPENINGS: Readonly<Record<string, Stage>> = {
   'Your pick up point has changed': 'in_transit',
   // The van takes the parcel to the pickup point that day.
   'We will deliver the consignment to the pickup point during the day': 'out_for_delivery',
+  // The same in the high season, with what to expect from a full pickup point.
+  'We are delivering the consignment to parcel pick up point': 'out_for_delivery',
   'The shipment is available for pickup with the pickup code at the pick up point': 'ready_for_pickup',
   'Your parcel is available for pick up at the pick up point': 'ready_for_pickup',
 };

@@ -172,15 +172,18 @@ describe('Delhivery direct tracking', () => {
     expect(result.events?.[1]!.stage).toBe('delivered');
     expect(result.delivered_at).toBeUndefined();
   });
-  it('keeps the returned flow moving until the shipment status confirms delivery', () => {
+  it('reads the returned flow as the return under way until the shipment status confirms delivery', () => {
     const value = JSON.parse(readFileSync(new URL('./fixtures/return-in-transit.json', import.meta.url), 'utf8'));
     const result = parseDelhivery(value, NUMBER);
-    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'RETURNED' });
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'RETURNED' });
     // Its one scan is the status: the snapshot takes its words and place, on the return leg.
     expect(result.events).toEqual([
-      { description: 'In Transit', time: '2026-01-03T14:00:00+05:30', location: 'Example City', stage: 'in_transit', provider_leg: 'return', summary_snapshot: true },
+      { description: 'In Transit', time: '2026-01-03T14:00:00+05:30', location: 'Example City', stage: 'exception', provider_leg: 'return', summary_snapshot: true },
     ]);
     expect(result.delivered_at).toBeUndefined();
+    // A customer's own return is a parcel on its way to the seller.
+    const own = structuredClone(value); own.data[0].currentFlow = 'Reverse';
+    expect(parseDelhivery(own, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
     value.data[0].hqStatus = 'Delivered';
     expect(parseDelhivery(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'returned' });
     value.data[0].hqStatus = 'Unfamiliar status';
@@ -189,6 +192,17 @@ describe('Delhivery direct tracking', () => {
     expect(resolveResult(parseDelhivery(value, NUMBER)).events.every(event => event.stage !== 'returned')).toBe(true);
     delete value.data[0].hqStatus;
     expect(parseDelhivery(value, NUMBER).events).toHaveLength(1);
+  });
+  it('reads the pending scan as the parcel at the facility near its recipient, under the status\'s own words', () => {
+    const value = payload();
+    Object.assign(value.data[0], { currentFlow: 'Forward', currentTrackIndex: 0, hqStatus: 'Pending',
+      status: { status: 'REACHED_DEST_CITY', statusType: 'UD', statusDateTime: '2026-01-03T14:00:00' },
+      trackingStates: [{ label: 'On the Way', date: '', scans: [{ scan: 'Pending', scanType: 'UD', scanDateTime: '', cityLocation: 'Example City' }] }] });
+    const result = parseDelhivery(value, NUMBER);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Reached dest city' });
+    expect(result.events).toEqual([
+      { description: 'Reached dest city', time: '2026-01-03T14:00:00+05:30', location: 'Example City', stage: 'in_transit', summary_snapshot: true },
+    ]);
   });
   it('marks sender delivery and individual return scans without relabelling outbound scans', () => {
     const value = payload();

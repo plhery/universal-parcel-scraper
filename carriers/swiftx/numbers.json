@@ -12,13 +12,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "swiftx",
         "confidence": "high"
       },
-      "note": "ParcelPanel's SwiftX page offered it as a sample to try on 13 Oct 2026; SwiftX's tracker sits behind a browser challenge, so it was not looked up."
+      "note": "ParcelPanel's SwiftX page offered it as a sample to try on 13 Oct 2026; SwiftX's tracker sits behind a browser challenge, so it was not looked up. SwiftX's own summary answers it: delivered, 2026-10-12."
     },
     {
       "number": "SWX550960000205198666",
@@ -31,13 +31,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "swiftx",
         "confidence": "high"
       },
-      "note": "ParcelPanel's SwiftX page offered it as a sample to try on 13 Oct 2026; SwiftX's tracker sits behind a browser challenge, so it was not looked up."
+      "note": "ParcelPanel's SwiftX page offered it as a sample to try on 13 Oct 2026; SwiftX's tracker sits behind a browser challenge, so it was not looked up. SwiftX's own summary answers it: delivered, 2026-10-16."
     },
     {
       "number": "SWX173290000201641602",
@@ -50,13 +50,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "swiftx",
         "confidence": "high"
       },
-      "note": "ParcelPanel's SwiftX page offered it as a sample to try on 13 Oct 2026; SwiftX's tracker sits behind a browser challenge, so it was not looked up."
+      "note": "ParcelPanel's SwiftX page offered it as a sample to try on 13 Oct 2026; SwiftX's tracker sits behind a browser challenge, so it was not looked up. SwiftX's own summary answers it: delivered, 2026-10-12."
     },
     {
       "number": "SWX216360000201636395",
@@ -69,13 +69,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "swiftx",
         "confidence": "high"
       },
-      "note": "ParcelPanel's SwiftX page offered it as a sample to try on 13 Oct 2026; SwiftX's tracker sits behind a browser challenge, so it was not looked up."
+      "note": "ParcelPanel's SwiftX page offered it as a sample to try on 13 Oct 2026; SwiftX's tracker sits behind a browser challenge, so it was not looked up. SwiftX's own summary answers it: delivered, 2026-10-12."
     },
     {
       "number": "SWX705100000205144890",
@@ -88,13 +88,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "swiftx",
         "confidence": "high"
       },
-      "note": "ParcelPanel's SwiftX page offered it as a sample to try on 14 Oct 2026; SwiftX's tracker sits behind a browser challenge, so it was not looked up."
+      "note": "ParcelPanel's SwiftX page offered it as a sample to try on 14 Oct 2026; SwiftX's tracker sits behind a browser challenge, so it was not looked up. SwiftX's own summary answers it: delivered, 2026-10-16."
     },
     {
       "number": "SWX719640000203029388",
@@ -107,13 +107,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "swiftx",
         "confidence": "high"
       },
-      "note": "ParcelPanel's SwiftX page offered it as a sample to try on 14 Oct 2026; SwiftX's tracker sits behind a browser challenge, so it was not looked up."
+      "note": "ParcelPanel's SwiftX page offered it as a sample to try on 14 Oct 2026; SwiftX's tracker sits behind a browser challenge, so it was not looked up. SwiftX's own summary answers it: delivered, 2026-10-15."
     },
     {
       "number": "SWX425540000198658805",
@@ -126,13 +126,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "swiftx",
         "confidence": "high"
       },
-      "note": "ParcelPanel's SwiftX page offered it as a sample to try on 14 Oct 2026; SwiftX's tracker sits behind a browser challenge, so it was not looked up."
+      "note": "ParcelPanel's SwiftX page offered it as a sample to try on 14 Oct 2026; SwiftX's tracker sits behind a browser challenge, so it was not looked up. SwiftX's own summary answers it: delivered, 2026-10-13."
     },
     {
       "number": "SWX948840000202098913",
@@ -145,13 +145,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "swiftx",
         "confidence": "high"
       },
-      "note": "ParcelPanel's SwiftX page offered it as a sample to try on 14 Oct 2026; SwiftX's tracker sits behind a browser challenge, so it was not looked up."
+      "note": "ParcelPanel's SwiftX page offered it as a sample to try on 14 Oct 2026; SwiftX's tracker sits behind a browser challenge, so it was not looked up. SwiftX's own summary answers it: delivered, 2026-10-13."
     },
     {
       "number": "SWX506720000198622865",
@@ -164,13 +164,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "swiftx",
         "confidence": "high"
       },
-      "note": "A US reviewer gives it as the tracking number in a review on SwiftX's Trustpilot page, and SwiftX's customer service replied under the review."
+      "note": "A US reviewer gives it as the tracking number in a review on SwiftX's Trustpilot page, and SwiftX's customer service replied under the review. SwiftX's own summary answers it: delivered, 2026-10-09."
     },
     {
       "number": "SWX039330000187892873",
@@ -183,13 +183,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "swiftx",
         "confidence": "high"
       },
-      "note": "A US reviewer gives it as the tracking number in a review on SwiftX's Trustpilot page, and SwiftX's customer service replied under the review."
+      "note": "A US reviewer gives it as the tracking number in a review on SwiftX's Trustpilot page, and SwiftX's customer service replied under the review. SwiftX's own summary answers it: delivered, 2026-10-09."
     },
     {
       "number": "SWX845680000188540374",
@@ -202,13 +202,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "swiftx",
         "confidence": "high"
       },
-      "note": "A US reviewer gives it as the tracking number in a review on SwiftX's Trustpilot page, and SwiftX's customer service replied under the review."
+      "note": "A US reviewer gives it as the tracking number in a review on SwiftX's Trustpilot page, and SwiftX's customer service replied under the review. SwiftX's own summary answers it: delivered, 2026-10-12."
     },
     {
       "number": "SWX847580000191684613",
@@ -221,13 +221,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "swiftx",
         "confidence": "high"
       },
-      "note": "A US reviewer gives it as the tracking number in a review on SwiftX's Trustpilot page, and SwiftX's customer service replied under the review."
+      "note": "A US reviewer gives it as the tracking number in a review on SwiftX's Trustpilot page, and SwiftX's customer service replied under the review. SwiftX's own summary answers it: delivered, 2026-10-12."
     },
     {
       "number": "SWX866600000161768061",
@@ -323,6 +323,329 @@
         "confidence": "high"
       },
       "note": "An archived capture of ParcelPanel's SwiftX page from 22 Apr 2026 offers it as a sample to try; SwiftX's tracker sits behind a browser challenge, so it was not looked up."
+    },
+    {
+      "number": "SWX828660000281970422",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b282a2e90ea4daffb81cda4",
+        "date": "2026-12-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "swiftx",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of SwiftX gives this number. SwiftX's summary, without the recipient's phone digits, shows the parcel at the delivery warehouse, under a partner system's codes."
+    },
+    {
+      "number": "SWX251470000279325877",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b282a2e90ea4daffb81cda4",
+        "date": "2026-12-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "swiftx",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of SwiftX gives this number. SwiftX's summary, without the recipient's phone digits, shows the parcel as delivered."
+    },
+    {
+      "number": "SWX731380000296636183",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b276cc473b8c57254e05e7c",
+        "date": "2026-12-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "swiftx",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of SwiftX gives this number. SwiftX's summary, without the recipient's phone digits, shows the parcel as delivered."
+    },
+    {
+      "number": "SWX003530000298961540",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b276cc473b8c57254e05e7c",
+        "date": "2026-12-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "swiftx",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of SwiftX gives this number. SwiftX's summary, without the recipient's phone digits, shows the parcel as delivered."
+    },
+    {
+      "number": "SWX140520000283648376",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b266433ea62c8e969ca1018",
+        "date": "2026-12-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "swiftx",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of SwiftX gives this number. SwiftX's summary, without the recipient's phone digits, shows the parcel as delivered."
+    },
+    {
+      "number": "SWX674030000278174791",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b248eb8fbbdb425775e6334",
+        "date": "2026-12-18",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "swiftx",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of SwiftX gives this number. SwiftX's summary, without the recipient's phone digits, shows the parcel out for delivery."
+    },
+    {
+      "number": "SWX522880000265288835",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b139125e43bcb46b6c7a7cb",
+        "date": "2026-12-05",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "swiftx",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of SwiftX gives this number. SwiftX's summary, without the recipient's phone digits, shows the parcel as delivered."
+    },
+    {
+      "number": "SWX590410000251142401",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b0ee46e5a236935a36c68fe",
+        "date": "2026-12-01",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "swiftx",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of SwiftX gives this number. SwiftX's summary, without the recipient's phone digits, shows the parcel as delivered."
+    },
+    {
+      "number": "SWX263770000264200801",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b0c4840db26a84514c512bd",
+        "date": "2026-11-29",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "swiftx",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of SwiftX gives this number. SwiftX's summary, without the recipient's phone digits, shows the parcel as delivered."
+    },
+    {
+      "number": "SWX966460000257135768",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b09d0423cd6743c355df593",
+        "date": "2026-11-27",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "swiftx",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of SwiftX gives this number. SwiftX's summary, without the recipient's phone digits, shows the parcel as delivered."
+    },
+    {
+      "number": "SWX289960000263721839",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b09d0423cd6743c355df593",
+        "date": "2026-11-27",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "swiftx",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of SwiftX gives this number. SwiftX's summary, without the recipient's phone digits, shows the parcel with a failed delivery."
+    },
+    {
+      "number": "SWX197650000226385786",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6af7d78633850d1fdfcea527",
+        "date": "2026-11-14",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "swiftx",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of SwiftX gives this number. SwiftX's summary, without the recipient's phone digits, shows the parcel at the delivery warehouse."
+    },
+    {
+      "number": "SWX355860000225531850",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6aea0f756afbad35757367a9",
+        "date": "2026-11-03",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "swiftx",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of SwiftX gives this number. SwiftX's summary, without the recipient's phone digits, shows the parcel as delivered."
+    },
+    {
+      "number": "SWX953900000197949960",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ae2ca5112f77f40a021d61e",
+        "date": "2026-10-29",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "swiftx",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of SwiftX gives this number. SwiftX's summary, without the recipient's phone digits, shows the parcel as delivered."
+    },
+    {
+      "number": "SWX229460000213197494",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ae2ca5112f77f40a021d61e",
+        "date": "2026-10-29",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "swiftx",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of SwiftX gives this number. SwiftX's summary, without the recipient's phone digits, shows the parcel as delivered."
+    },
+    {
+      "number": "SWX200340000199797056",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ad186bb74c7e5c91991ba66",
+        "date": "2026-10-16",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "swiftx",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of SwiftX gives this number. SwiftX's summary, without the recipient's phone digits, shows the parcel as delivered."
+    },
+    {
+      "number": "SWX831660000205943858",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6acea47a737787a043ba5213",
+        "date": "2026-10-13",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "swiftx",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of SwiftX gives this number. SwiftX's summary, without the recipient's phone digits, shows the parcel as delivered."
     }
   ]
 }

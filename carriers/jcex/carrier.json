@@ -29,7 +29,7 @@
     "localClocks": true,
     "recognition": {
       "rank": 651,
-      "pattern": "^\\d{10}DH$"
+      "pattern": "^(?:JCY)?\\d{10}DH$"
     }
   },
   "capabilities": [
@@ -85,6 +85,11 @@
       "id": "jcex-1",
       "pattern": "^JCZ\\d{10}(?:DH|IN)$",
       "confidence": "high"
+    },
+    {
+      "id": "jcex-jcy",
+      "pattern": "^JCY\\d{10}DH$",
+      "confidence": "low"
     },
     {
       "id": "jcex-yq",

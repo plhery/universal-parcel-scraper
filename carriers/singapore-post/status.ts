@@ -1,4 +1,5 @@
-import type { ClassifiedStatus } from '../../core/status/index.js';
+import { languageStageStatus, type ClassifiedStatus } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 
 const CODES = new Map<string, ClassifiedStatus>([
@@ -7,12 +8,16 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['CS', { status: 'in_transit', stage: 'customs' }],
   // "Released from Custom": the destination's customs let the item go on.
   ['DI', { status: 'in_transit', stage: 'in_transit' }],
+  // "Customs Release", Speedpost's scan for the same.
+  ['CU', { status: 'in_transit', stage: 'in_transit' }],
   ['HE', { status: 'in_transit', stage: 'in_transit' }],
   ['LL', { status: 'in_transit', stage: 'in_transit' }],
   ['AD', { status: 'in_transit', stage: 'in_transit' }],
   // "Receive item at delivery office": the destination post's delivery office, before its round.
   ['RO', { status: 'in_transit', stage: 'in_transit' }],
   ['DA', { status: 'in_transit', stage: 'in_transit' }],
+  // "Receive item at sorting centre": the destination post's sorting centre, after its customs.
+  ['LS', { status: 'in_transit', stage: 'in_transit' }],
   ['DO', { status: 'in_transit', stage: 'in_transit' }],
   ['PO', { status: 'in_transit', stage: 'accepted' }],
   ['PL', { status: 'in_transit', stage: 'in_transit' }],
@@ -24,15 +29,29 @@ const CODES = new Map<string, ClassifiedStatus>([
   // "Attempted/Failed Delivery": the destination post's round did not deliver.
   ['DF', { status: 'exception', stage: 'failed_attempt' }],
   ['FD', { status: 'delivered', stage: 'delivered' }],
-  // The destination post's sorting centre, in and out, and its round.
-  ['LS', { status: 'in_transit', stage: 'in_transit' }],
+  // The destination post's sorting centre once it let the item go, and its round.
   ['DS', { status: 'in_transit', stage: 'in_transit' }],
   ['OD', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
 ]);
 
-export function singaporePostStatus(code: string): ClassifiedStatus | undefined {
-  return CODES.get(code);
+// "Item returning in progress" and "Returned from overseas", back in Singapore: the way back to the sender starts there.
+const RETURNING: ReadonlySet<string> = new Set(['RS', 'RT']);
+/** The delivery that ends a return, under the delivery code. */
+const TO_SENDER = /\breturned to sender\b/i;
+
+/** Whether a scan starts the way back to the sender, or continues it from the post abroad. */
+export function isSingaporePostReturn(code: string): boolean {
+  return RETURNING.has(code);
 }
 
-/** What the map says about one scan: its event code, as the adapter stores it. */
-export const statusMap: CarrierStatusMap = { stage: (code) => (code ? singaporePostStatus(code)?.stage : undefined), gaps: [] };
+/** A scan's stage. `returning` says a scan before it sent the item back, so its movements are the return's. */
+export function singaporePostStatus(code: string, wording = '', returning = false): ClassifiedStatus | undefined {
+  if (RETURNING.has(code)) return { status: 'exception', stage: 'exception' };
+  const mapped = CODES.get(code);
+  if (!mapped || !(returning || TO_SENDER.test(wording))) return mapped;
+  const stage = returnLegStage(mapped.stage);
+  return { status: languageStageStatus(stage), stage };
+}
+
+/** What the map says about one scan: its event code, as the adapter stores it, and the wording that ends a return. */
+export const statusMap: CarrierStatusMap = { stage: (code, wording) => (code ? singaporePostStatus(code, wording)?.stage : undefined), gaps: [] };

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
 import { LBC_MOBILE_API, parseLbcMobile } from './mobile.js';
+import { statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const NUMBER = '199999999977';
@@ -89,6 +90,23 @@ describe('LBC mobile history', () => {
       const row = `<TrackingHistory><StatusId>${entry.code}</StatusId><DatePosted>10/1/2026</DatePosted><StatusandLocation>${entry.wording}</StatusandLocation></TrackingHistory>`;
       const single = xml().replace(/<TrackingHistory>\s*<TrackingHistory>[\s\S]*<\/TrackingHistory>\s*<\/TrackingHistory>/, `<TrackingHistory>${row}</TrackingHistory>`);
       expect(parseLbcMobile(single, NUMBER).events?.[0]?.stage, entry.wording).toBe(entry.stage);
+    }
+  });
+  it('reads a parcel collected at its branch as delivered, after its wait there', () => {
+    const scan = (code: string, day: string, wording: string) => `<TrackingHistory><StatusId>${code}</StatusId><DatePosted>${day}</DatePosted>`
+      + `<DatePostedTime>9:00:00 AM</DatePostedTime><StatusandLocation>${wording}</StatusandLocation></TrackingHistory>`;
+    const read = (...rows: string[]) => parseLbcMobile(xml().replace(/<TrackingHistory>\s*<TrackingHistory>[\s\S]*<\/TrackingHistory>\s*<\/TrackingHistory>/,
+      `<TrackingHistory>${rows.join('')}</TrackingHistory>`), NUMBER);
+    const ready = scan('9002', '10/1/2026', 'Shipment is now ready for pick-up at SYNTHETIC BRANCH.');
+    const pending = scan('16', '10/2/2026', 'Shipment is still pending for pick-up at SYNTHETIC BRANCH. Please get in touch with our official customer channels.');
+    const claimed = scan('15', '10/3/2026', 'Claimed by SYNTHETIC PERSON at LBC SYNTHETIC BRANCH on 10/03/2026.');
+    expect(read(ready, pending)).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup' });
+    const result = read(ready, pending, claimed);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(result.events!.map((event) => event.stage)).toEqual(['delivered', 'ready_for_pickup', 'ready_for_pickup']);
+    // A scan stored from the website has the wording alone.
+    for (const wording of ['Claimed by SYNTHETIC PERSON at LBC SYNTHETIC BRANCH on 10/03/2026.', 'Shipment is still pending for pick-up at SYNTHETIC BRANCH.']) {
+      expect(statusMap.stage(null, wording.toLowerCase()), wording).toBe(wording.startsWith('Claimed') ? 'delivered' : 'ready_for_pickup');
     }
   });
   it.each(['remittance', 'empty history', 'SOAP fault'])('keeps %s inconclusive', mode => {

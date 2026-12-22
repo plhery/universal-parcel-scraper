@@ -27,7 +27,8 @@
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "eta"
   ],
   "portal": {
     "url": "https://www.bluedart.com/trackdartresultthirdparty?trackFor=0&trackNo={trackingNumber}",
@@ -36,11 +37,13 @@
     "canaryUrl": "https://www.bluedart.com/trackdartresultthirdparty",
     "shows": [
       "status",
-      "history"
+      "history",
+      "eta"
     ],
     "scraped": [
       "status",
       "history",
+      "eta",
       "recipient"
     ],
     "discarded": [],

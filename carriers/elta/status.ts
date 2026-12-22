@@ -10,6 +10,8 @@ export const ELTA_SCANS: Readonly<Record<string, Stage>> = {
   // The sender's label, then the item handed in at a post office, which the shared rules read as delivered.
   'Label printed by customer': 'registered',
   'Item deposited at ELTA': 'accepted',
+  // An item from abroad, handed to the post there: that post's first scan.
+  'Received by customer abroad': 'accepted',
   // An item from abroad taken in by ELTA, before the stations send it on.
   'Consignment received from abroad': 'in_transit',
   'Shipment in transit': 'in_transit',

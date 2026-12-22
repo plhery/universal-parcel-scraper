@@ -1,4 +1,4 @@
-import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
+import type { ClassifiedStatus } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
 const STATUS = new Map<string, ClassifiedStatus>([
@@ -30,17 +30,26 @@ const STATUS = new Map<string, ClassifiedStatus>([
   ['Pick Up is Re-Scheduled', { status: 'pending', stage: 'registered' }],
 ]);
 
-const STAGE_BY_WORDING = new Map<string, Stage>([...STATUS].map(([label, status]) => [normalizeStatusWording(label), status.stage]));
 const STATUS_BY_WORDING = new Map([...STATUS].map(([label, status]) => [normalizeStatusWording(label), status]));
 // The page names the hub a parcel reaches or leaves: "Arrived at DELHI", "Dispatched from MATHURA". Its remarks, lines
 // without a label, name a centre receiving the parcel on its way, "Received at DELHI Processing Centre" or "… Delivery
-// Centre", and the way between two hubs. A booking's "Received at Origin Processing Center" comes with its label.
+// Centre", and the way between two hubs.
 const HUB_MOVEMENT = /^(?:arrived at|dispatched from) \S|^received at (?!origin\b)\S.* (?:processing|delivery) cent(?:re|er)$|^on its way between \S.* and \S/;
 
-/** A status label of the feed or the tracking page, in any case. */
-export function dtdcStatus(wording: string): ClassifiedStatus | undefined {
+// DTDC has the parcel at its first centre, under the label "Booked" when no collection was scanned before.
+const AT_ORIGIN = /^received at origin processing cent(?:re|er)$/;
+
+/** A status label of the feed or the tracking page, in any case, or the line of a scan that has none. */
+function statusOf(wording: string): ClassifiedStatus | undefined {
   const normal = normalizeStatusWording(wording);
+  if (AT_ORIGIN.test(normal)) return { status: 'in_transit', stage: 'accepted' };
   return STATUS_BY_WORDING.get(normal) ?? (HUB_MOVEMENT.test(normal) ? { status: 'in_transit', stage: 'in_transit' } : undefined);
+}
+
+/** A scan's status: its label's, but for a booking whose line says the origin centre received the parcel, else its line's. */
+export function dtdcStatus(label: string, line = ''): ClassifiedStatus | undefined {
+  const own = label ? statusOf(label) : undefined;
+  return own && !(own.stage === 'registered' && AT_ORIGIN.test(normalizeStatusWording(line))) ? own : statusOf(line);
 }
 
 const DELIVERED = normalizeStatusWording('Delivered');
@@ -53,6 +62,6 @@ const DELIVERED = normalizeStatusWording('Delivered');
  * the return leg, which the map is not asked by.
  */
 export const statusMap: CarrierStatusMap = {
-  stage: (_code, wording) => (wording === DELIVERED ? undefined : STAGE_BY_WORDING.get(wording) ?? (HUB_MOVEMENT.test(wording) ? 'in_transit' : undefined)),
+  stage: (_code, wording) => (wording === DELIVERED ? undefined : statusOf(wording)?.stage),
   gaps: [{ wording: DELIVERED, note: "Delivered on the forward leg, or returned to the sender on the return leg: the map is not asked by the scan's leg." }],
 };

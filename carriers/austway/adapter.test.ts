@@ -70,25 +70,39 @@ describe('Austway pages', () => {
     const result = parseAustway(fixture('delivered'), SAMPLE);
     expect(result).toMatchObject({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: 'Delivered',
-      last_status_text: 'DELIVERED', last_update: null, last_update_local: '2026-05-04T07:13:35', expected_delivery: null,
+      last_status_text: 'DELIVERED', last_update: null, last_update_local: '2026-05-04T09:13:35', expected_delivery: null,
     });
     expect(result.events).toHaveLength(19);
-    expect(result.events![0]).toEqual({ local_time: '2026-05-04T07:13:35', description: 'DELIVERED', location: 'ALBURY, NSW',
+    expect(result.events![0]).toEqual({ local_time: '2026-05-04T09:13:35', description: 'DELIVERED', location: 'ALBURY, NSW',
       provider_code: 'Delivered', original_description: 'Delivered--DELIVERED', stage: 'delivered', stage_source: 'carrier_map' });
-    expect(result.events![6]).toEqual({ local_time: '2026-04-29T17:02:00', description: 'IN TRANSIT TO AGENT ALBURY',
+    expect(result.events![6]).toEqual({ local_time: '2026-04-29T19:02:00', description: 'IN TRANSIT TO AGENT ALBURY',
       location: 'BANKSTOWN AERODROME, NSW', stage: 'in_transit', stage_source: 'carrier_map' });
     expect(result.events![9]).toMatchObject({ description: 'The importer\'s customs clearance has started successfully', location: 'SYD', stage: 'customs' });
     expect(result.events![16]).toEqual({ local_time: '2026-04-02', description: 'order checkout', location: '东莞仓', stage: 'in_transit', stage_source: 'carrier_map' });
-    expect(result.events!.at(-1)).toEqual({ local_time: '2026-03-31T22:00:00', description: 'SHIPMENT CREATED', provider_code: 'InfoReceived',
+    expect(result.events!.at(-1)).toEqual({ local_time: '2026-04-01', description: 'SHIPMENT CREATED', provider_code: 'InfoReceived',
       original_description: 'InfoReceived--SHIPMENT CREATED', stage: 'registered', stage_source: 'carrier_map' });
     expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
+  });
+
+  it("puts the agent's clock right, drops its second copies and ends the round with a delivery that has only its day", () => {
+    const result = parseAustway(withRows(row('2026-08-24 11:11:00', 'EXAMPLE, EXA', 'ATL'),
+      row('2026-08-24 08:35:00', 'EXAMPLE, EXA TO SAMPLETON, EXA', 'ON BOARD FOR DELIVERY'),
+      row('2026-08-24 08:35:00', 'EXAMPLE, EXA TO SAMPLETON, EXA', 'OutForDelivery--ON BOARD FOR DELIVERY'),
+      row('2026-08-23 22:00:00', 'SAMPLETON, NSW', 'Delivered--DELIVERED'),
+      row('2026-08-17 15:44:00', 'EXAMPLE, NSW', 'IN DEPOT'), row('2026-08-17 14:44:00', 'EXAMPLE, NSW', 'IN DEPOT'),
+      row('2026-08-14 07:19:33', 'SYD', 'Finished devanning')), SAMPLE);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update_local: '2026-08-24' });
+    expect(result.events!.map((event) => [event.local_time, event.stage, event.description])).toEqual([
+      ['2026-08-24', 'delivered', 'DELIVERED'], ['2026-08-24T13:11:00', 'out_for_delivery', 'ATL'],
+      ['2026-08-24T10:35:00', 'out_for_delivery', 'ON BOARD FOR DELIVERY'], ['2026-08-17T17:44:00', 'in_transit', 'IN DEPOT'],
+      ['2026-08-14T07:19:33', 'in_transit', 'Finished devanning']]);
   });
 
   it('answers the waybill too, and leaves an unknown wording to the shared rules', () => {
     expect(parseAustway(fixture('delivered'), WAYBILL)).toMatchObject({ current_stage: 'delivered' });
     const result = parseAustway(withRows(row('2026-05-05 09:00:00', 'ALBURY, NSW', 'Returned to sender'),
       row('2026-05-04 09:00:00', 'ALBURY, NSW', 'Exception--CARD LEFT')), SAMPLE);
-    expect(result.events![0]).toEqual({ local_time: '2026-05-05T09:00:00', description: 'Returned to sender', location: 'ALBURY, NSW',
+    expect(result.events![0]).toEqual({ local_time: '2026-05-05T11:00:00', description: 'Returned to sender', location: 'ALBURY, NSW',
       stage: 'returned', stage_source: expect.stringMatching(/^wording/) });
     expect(result.events![1]).toMatchObject({ description: 'CARD LEFT', provider_code: 'Exception' });
     expect(parseAustway(withRows(row('2026-04-29 17:02:00', 'BANKSTOWN AERODROME, NSW', 'IN TRANSIT TO AGENT WAGGA WAGGA')), SAMPLE).events![0])

@@ -14,7 +14,7 @@ export const YWBZ_MAX_BYTES = RTB56_MAX_BYTES;
 const NUMBER = /^YWBZ\d{10}$/;
 const REFERENCE = /^[A-Z0-9]{4,40}$/;
 // The scan that hands the parcel to another network names its number.
-const HANDED_OVER = /\bnew tracking number is ([A-Z0-9]{4,40})\b/i;
+const HANDED_OVER = /\b(?:new tracking|last mile) number (?:is )?([A-Z0-9]{4,40})\b/i;
 // The networks the line was seen handing parcels to, which their own rules claim whole.
 const PARTNERS: ReadonlySet<string> = new Set(['swiftx', 'ywe']);
 const MAX_EVENTS = 100;
@@ -37,6 +37,22 @@ function ownWording(row: unknown): unknown {
   return { ...row, track_description_en: wording('track_description_en'), track_description: wording('track_description') };
 }
 
+// The flight's departure from China.
+const DEPARTED = /^the flight has departed$/i;
+// USPS's scans of an item still in China, which it words as its own.
+const POSTAL_ORIGIN = /^(?:acceptance|processed through facility)$/i;
+
+/**
+ * The rows, newest first, with USPS's scans in China on China's clock. USPS gives an item's scans at the origin on the
+ * clock there, and the platform writes them with a United States offset, thirteen hours late: the item's acceptance then
+ * came after its flight. Such a row listed before the flight's departure, or on a parcel that has not flown, is in China.
+ */
+function placeOriginScans(rows: readonly unknown[]): unknown[] {
+  const wording = (row: unknown) => (isRecord(row) ? rtb56Text(row, 'track_description_en', PROVIDER, 1000).trim() : '');
+  const flown = rows.map((row) => DEPARTED.test(wording(row))).lastIndexOf(true);
+  return rows.map((row, index) => (index > flown && isRecord(row) && POSTAL_ORIGIN.test(wording(row)) ? { ...row, gmt_offset: '+08:00' } : row));
+}
+
 /**
  * The reply of the tracker's `Service.ashx` lookup for one number: `data`
  * holds an entry per number, with the scans newest first, each a wall clock,
@@ -47,7 +63,7 @@ function ownWording(row: unknown): unknown {
 export function parseYwbz(payload: unknown, raw: string): CarrierResult {
   const number = normalizeYwbzNumber(raw);
   const { item, rows } = rtb56Entry(payload, number, PROVIDER);
-  const events = rtb56Scans(rows.map(ownWording), PROVIDER, ywbzStage, { offsets: true });
+  const events = rtb56Scans(placeOriginScans(rows).map(ownWording), PROVIDER, ywbzStage, { offsets: true });
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;

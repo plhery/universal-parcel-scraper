@@ -89,6 +89,29 @@
         ]
       },
       "note": "Made-up waybill in the shape a reader typed: ten digits and DH without JCZ. JCEX's tracker did not find the number as typed and answered it with JCZ in front, with its scans to the hand-off in the United States. No public page shows a whole waybill typed this way."
+    },
+    {
+      "number": "JCY1229094295DH",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6989e8a3b6b4a85ffb05db2f",
+        "date": "2026-02-09",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "huayutong",
+          "jcex"
+        ]
+      },
+      "note": "A JCY waybill to Puerto Rico in a review of 17TRACK: JCEX's own tracker names it as its waybill and order number, with 17 rows up to the courier's receipt for delivery. Its rows come at clocks a whole number of 4 h 48 min apart, as a script writes them."
     }
   ]
 }

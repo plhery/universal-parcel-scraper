@@ -12,6 +12,44 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of the waybill number J&T Express Australia's own tracker answers. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "JTAU100012143986",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6aeb0e51f7286fe1cd1f179e",
+        "date": "2026-11-04",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "j-and-t-au",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of J&T Express Australia gives this number. J&T Express Australia's tracker shows the parcel as sent back."
+    },
+    {
+      "number": "JTAU100037896679",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b2889b5b7d22557ac986b2c",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "j-and-t-au",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of J&T Express Australia gives this number. J&T Express Australia's tracker shows the parcel out for delivery."
     }
   ]
 }

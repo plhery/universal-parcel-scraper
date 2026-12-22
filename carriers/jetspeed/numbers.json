@@ -1,6 +1,5 @@
 {
   "carrier": "jetspeed",
-  "gap": "No public page shows a JETSPEED parcel's number: the tracker's own example is not a parcel.",
   "records": [
     {
       "number": "JSD000000000199",
@@ -32,6 +31,101 @@
         "confidence": "high"
       },
       "note": "The example JETSPEED's tracking page prints in its search box and under it. The tracker does not know it."
+    },
+    {
+      "number": "JSD116792021144",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a9867faeef40eaa6cb5cb37",
+        "date": "2026-09-02",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "jetspeed",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. JETSPEED's tracker lists its route template's rows."
+    },
+    {
+      "number": "JSD312405074405",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a3d2837cdcdf0144cc849ef",
+        "date": "2026-06-25",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "jetspeed",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. JETSPEED's tracker lists its route template's rows."
+    },
+    {
+      "number": "JSD452100857090",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6aa2b298e7241adbb7601e7d",
+        "date": "2026-09-10",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "jetspeed",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. JETSPEED's tracker lists its route template's rows."
+    },
+    {
+      "number": "JSD662814149038",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b09d09961dce29048c0730c",
+        "date": "2026-11-27",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "jetspeed",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of JETSPEED gives this number. JETSPEED's tracker lists its route template's rows."
+    },
+    {
+      "number": "JSD678104137800",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b23e346db8a748e05d6046c",
+        "date": "2026-12-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "jetspeed",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. JETSPEED's tracker lists its route template's rows."
     }
   ]
 }

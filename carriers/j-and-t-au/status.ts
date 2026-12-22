@@ -25,7 +25,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   // The delivery round's outcome when it fails: the shared rules would read a closed building as transit.
   ["The building was closed when we arrived. We'll try again.", 'failed_attempt'],
   ["We couldn't deliver - the address details appear to be incorrect. Please update your delivery address.", 'failed_attempt'],
+  ["We couldn't access your delivery address. We'll try again.", 'failed_attempt'],
   ["We couldn't deliver safely at this address. We'll try again or contact you.", 'failed_attempt'],
+  ['Your parcel has been returned.', 'returned'],
 ] as const).map(([wording, stage]) => [key(wording), stage]));
 
 /** The stage the map gives a scan's wording. */
@@ -55,7 +57,8 @@ export function jAndTAuRelayedStage(wording: string): Stage | undefined {
 }
 
 // The map's sentences other carriers write too: alone, they do not say J&T Australia has the parcel.
-const SHARED_WORDINGS: ReadonlySet<string> = new Set(['Your parcel is out for delivery.', 'Your parcel has been delivered.'].map(key));
+const SHARED_WORDINGS: ReadonlySet<string> = new Set(
+  ['Your parcel is out for delivery.', 'Your parcel has been delivered.', 'Your parcel has been returned.'].map(key));
 
 /**
  * Whether a forwarder's history relays J&T Australia's scans: one of them is in its own words,

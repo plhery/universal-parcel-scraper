@@ -46,13 +46,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "wanbexpress",
         "confidence": "high"
       },
-      "note": "ParcelPanel's WanB Express page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's WanB Express page offered it as a sample to try on 11 Oct 2026. WanbExpress's tracker shows the parcel to Spain as delivered."
     },
     {
       "number": "WNBAA0509346171YQ",
@@ -65,13 +65,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "wanbexpress",
         "confidence": "high"
       },
-      "note": "ParcelPanel's WanB Express page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's WanB Express page offered it as a sample to try on 11 Oct 2026. WanbExpress's tracker shows the parcel to the United States as delivered."
     },
     {
       "number": "WNBAA0509469112YQ",
@@ -84,13 +84,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "wanbexpress",
         "confidence": "high"
       },
-      "note": "ParcelPanel's WanB Express page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's WanB Express page offered it as a sample to try on 11 Oct 2026. WanbExpress's tracker shows the parcel to the United Kingdom as delivered."
     },
     {
       "number": "WNBAA0509469481YQ",
@@ -103,13 +103,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "wanbexpress",
         "confidence": "high"
       },
-      "note": "ParcelPanel's WanB Express page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's WanB Express page offered it as a sample to try on 11 Oct 2026. WanbExpress's tracker shows the parcel to the United Kingdom as delivered."
     },
     {
       "number": "WNBAA0509431159YQ",
@@ -122,13 +122,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "wanbexpress",
         "confidence": "high"
       },
-      "note": "ParcelPanel's WanB Express page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's WanB Express page offered it as a sample to try on 11 Oct 2026. WanbExpress's tracker shows the parcel to the United States as delivered."
     },
     {
       "number": "SWX973780000197172797",
@@ -181,6 +181,1127 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of a parcel WanbExpress's tracker answered with its own scans, matching the whole number as the parcel's reference id, which a universal provider also names WANB Express."
+    },
+    {
+      "number": "WNBAA0529029942YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b105de9260925715c8bb71c",
+        "date": "2026-12-02",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to the Netherlands in transit."
+    },
+    {
+      "number": "WNBAA0535346381YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b1dbeeecfc00dae5fb29da9",
+        "date": "2026-12-12",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Austria as delivered after a failed attempt."
+    },
+    {
+      "number": "WNBAA0539111963YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261201083456/https://tracking.wanbexpress.com/?trackingNumbers=WNBAA0539111963YQ",
+        "date": "2026-12-01",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "The Wayback Machine saved the tracker's link with this number. WanbExpress's tracker shows the parcel to Greece as delivered after a failed attempt."
+    },
+    {
+      "number": "WNBAA0545440135YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b1adbf41e42933212651fe9",
+        "date": "2026-12-10",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to the United Kingdom as announced and not received yet."
+    },
+    {
+      "number": "WNBAA0529631835YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b12ef97c19913b1d77b4881",
+        "date": "2026-12-04",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to France as delivered."
+    },
+    {
+      "number": "WNBAA0531209187YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b0ee7c8c707f23d71888dc2",
+        "date": "2026-12-01",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to France as delivered."
+    },
+    {
+      "number": "WNBAA0524521420YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b05ac37e1b5055f38e5ae2b",
+        "date": "2026-11-24",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Germany as delivered."
+    },
+    {
+      "number": "WNBAA0526276158YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b017c0eacacf58e17bc1cda",
+        "date": "2026-11-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Australia as delivered."
+    },
+    {
+      "number": "WNBAA0531251302YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b25801e3422242679db5a59",
+        "date": "2026-12-18",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to the United States as announced and not received yet."
+    },
+    {
+      "number": "WNBAA0517837275YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6af742b8f626dc9898caac17",
+        "date": "2026-11-13",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to France as delivered."
+    },
+    {
+      "number": "WNBAA0525849681YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b04384c937b67261f7aeae2",
+        "date": "2026-11-23",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to the United Kingdom as announced and not received yet."
+    },
+    {
+      "number": "WNBAA0525303914YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6afeca3f7515734a7cc87d83",
+        "date": "2026-11-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Ireland as announced and not received yet."
+    },
+    {
+      "number": "WNBAA0523794677YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6afdd7d216034141e46c2a51",
+        "date": "2026-11-18",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Italy as announced and not received yet."
+    },
+    {
+      "number": "WNBAA0509405674YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ad5d1a381451020c9266357",
+        "date": "2026-10-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Germany as delivered after a failed attempt."
+    },
+    {
+      "number": "WNBAA0510126622YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ad7c0b3458d8d02ce0d43d9",
+        "date": "2026-10-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Spain as delivered."
+    },
+    {
+      "number": "WNBAA0506017716YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ac934e0042ce295df4f610d",
+        "date": "2026-10-09",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Austria as delivered after a failed attempt."
+    },
+    {
+      "number": "WNBAA0503616598YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6abe474246a226cf6d9d6744",
+        "date": "2026-10-01",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Germany as delivered after a pickup point."
+    },
+    {
+      "number": "WNBAA0489697810YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a96b657fe59e425929451c6",
+        "date": "2026-09-01",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to France in transit."
+    },
+    {
+      "number": "WNBAA0502162667YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260918021627/https://tracking.wanbexpress.com/?trackingNumbers=WNBAA0502162667YQ",
+        "date": "2026-09-18",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "The Wayback Machine saved the tracker's link with this number. WanbExpress's tracker shows the parcel to the United States as delivered."
+    },
+    {
+      "number": "WNBAA0468544062YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a771d852b7e87c4b28978dd",
+        "date": "2026-08-08",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to France as stopped."
+    },
+    {
+      "number": "WNBAA0491240804YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a95a55d3b0ffd162981cf82",
+        "date": "2026-08-31",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Germany as delivered."
+    },
+    {
+      "number": "WNBAA0487848430YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a897d59b458e6f054659774",
+        "date": "2026-08-22",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to France as delivered."
+    },
+    {
+      "number": "WNBAA0475990309YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a8464a1ae4fe0da8c69c5c3",
+        "date": "2026-08-18",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Germany in transit."
+    },
+    {
+      "number": "WNBAA0478717500YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a61e10147c2dca2d15e37c2",
+        "date": "2026-07-23",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to France as delivered."
+    },
+    {
+      "number": "WNBAA0479204127YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a6b16f9591c96c7571f08c0",
+        "date": "2026-07-30",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to France as delivered after a failed attempt."
+    },
+    {
+      "number": "WNBAA0479205401YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a5ce75ac52fb71ad921aa1e",
+        "date": "2026-07-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to the United Kingdom as delivered."
+    },
+    {
+      "number": "WNBAA0472609627YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a45eeaee86d4611ee8b1aeb",
+        "date": "2026-07-02",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Germany as delivered after a failed attempt."
+    },
+    {
+      "number": "WNBAA0470243463YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a39908cfa358a49014b490c",
+        "date": "2026-06-22",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to the United Kingdom as delivered."
+    },
+    {
+      "number": "WNBAA0440070186YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69b90235b2de5ba0ac0a3af3",
+        "date": "2026-03-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to the United States as lost."
+    },
+    {
+      "number": "WNBAA0463978862YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a2f8aa617b652ab8232d223",
+        "date": "2026-06-15",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to France as delivered."
+    },
+    {
+      "number": "WNBAA0457748453YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69fe0db63538751aae8765ee",
+        "date": "2026-05-08",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Spain as delivered."
+    },
+    {
+      "number": "WNBAA0454205547YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69f1146f25067819712ada3d",
+        "date": "2026-04-28",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to the United Kingdom as sent back after a failed attempt."
+    },
+    {
+      "number": "WNBAA0450837103YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69ebefd781fd2055e591cc57",
+        "date": "2026-04-25",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Germany as delivered after a failed attempt."
+    },
+    {
+      "number": "WNBAA0454175920YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260420151623/https://tracking.wanbexpress.com/?trackingNumbers=WNBAA0454175920YQ",
+        "date": "2026-04-20",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "The Wayback Machine saved the tracker's link with this number. WanbExpress's tracker shows the parcel to Canada as delivered."
+    },
+    {
+      "number": "WNBAA0451893680YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69e89adf7482c9e6bf54d8be",
+        "date": "2026-04-22",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Spain as delivered."
+    },
+    {
+      "number": "WNBAZ0000426322AZ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260417141018/https://tracking.wanbexpress.com/?trackingNumbers=WNBAZ0000426322AZ",
+        "date": "2026-04-17",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "The Wayback Machine saved the tracker's link with this number. WanbExpress's tracker shows the parcel to the United States as delivered."
+    },
+    {
+      "number": "WNBAA0451378853YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69d5c935aee048b9ea6766e9",
+        "date": "2026-04-08",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to the United Kingdom as delivered."
+    },
+    {
+      "number": "WNBAA0446656162YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69d497246485b1317cbfb637",
+        "date": "2026-04-07",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Austria as delivered after a failed attempt."
+    },
+    {
+      "number": "WNBAA0439563297YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69bdf65f257330db87851b40",
+        "date": "2026-03-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Austria as sent back after a failed attempt."
+    },
+    {
+      "number": "WNBAA0441387848YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69bd40110b3c4e4d19a92875",
+        "date": "2026-03-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Austria as sent back after a failed attempt."
+    },
+    {
+      "number": "WNBAA0447747965YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69d799f079c239a64b8cedbc",
+        "date": "2026-04-09",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to the United Kingdom as delivered after a pickup point."
+    },
+    {
+      "number": "WNBAA0441134703YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69d0078cbb11fde7b6526474",
+        "date": "2026-04-03",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Germany as delivered."
+    },
+    {
+      "number": "WNBAA0443953355YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69c618696b5186c408916639",
+        "date": "2026-03-27",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to the United States as delivered after a pickup point."
+    },
+    {
+      "number": "WNBAA0441204272YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69b7b4714f999d91330ae7e1",
+        "date": "2026-03-16",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Germany as sent back."
+    },
+    {
+      "number": "WNBAA0440101513YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69b7d1dcf06dcbea2a2962dd",
+        "date": "2026-03-16",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Spain as delivered."
+    },
+    {
+      "number": "WNBAA0440224082YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69ad2594a8599f966bdbfceb",
+        "date": "2026-03-08",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to the United Kingdom as delivered."
+    },
+    {
+      "number": "WNBAA0434916703YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/699c32232562859396d84508",
+        "date": "2026-02-23",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Austria as sent back after a failed attempt."
+    },
+    {
+      "number": "WNBAZ3000023026AZ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6989bc785fdc5b406ce23671",
+        "date": "2026-02-09",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Austria as sent back after a failed attempt."
+    },
+    {
+      "number": "WNBAA0440589404YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260228091452/https://tracking.wanbexpress.com/?trackingNumbers=WNBAA0440589404YQ",
+        "date": "2026-02-28",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "The Wayback Machine saved the tracker's link with this number. WanbExpress's tracker shows the parcel to Germany as delivered."
+    },
+    {
+      "number": "WNBAA0429291807YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69839433925f2f0f83d84039",
+        "date": "2026-02-04",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Germany as sent back after a failed attempt."
+    },
+    {
+      "number": "WNBAA0437377794YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69a198df16b14b75cb86e49c",
+        "date": "2026-02-27",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to the United Kingdom as delivered after a pickup point."
+    },
+    {
+      "number": "WNBAA0433427303YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69a2d0a24c34a6f449ad5b99",
+        "date": "2026-02-28",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to the United Kingdom as delivered."
+    },
+    {
+      "number": "WNBAA0435470536YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/699dd1503ef0c37fdaeaac01",
+        "date": "2026-02-24",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Germany waiting at a pickup point after a failed attempt."
+    },
+    {
+      "number": "WNBAA0432793791YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/698e8dfee9029bd262c7b4be",
+        "date": "2026-02-13",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Japan as delivered."
+    },
+    {
+      "number": "WNBAA0428920392YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/698c510451726f61f5ef06cf",
+        "date": "2026-02-11",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of 17TRACK gives this number. WanbExpress's tracker shows the parcel to Spain as delivered after a failed attempt."
+    },
+    {
+      "number": "WNBAA0431283350YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6986147d5e87cf21738e939a",
+        "date": "2026-02-06",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Austria as delivered after a failed attempt."
+    },
+    {
+      "number": "WNBAA0429324943YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6980c6eb560b094e326c06b5",
+        "date": "2026-02-02",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to the United Kingdom as delivered."
+    },
+    {
+      "number": "WNBAA0430008311YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6982eba53dc137cd72601234",
+        "date": "2026-02-04",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Germany as delivered."
+    },
+    {
+      "number": "WNBAA0431110295YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6985c424f4f4808eb0fd354e",
+        "date": "2026-02-06",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Germany as received by the sorting centre."
     }
   ]
 }

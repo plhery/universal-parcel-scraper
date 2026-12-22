@@ -68,5 +68,11 @@
     ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "dora-gate-1",
+      "pattern": "^DOR\\d{10}CN$",
+      "confidence": "high"
+    }
+  ]
 }

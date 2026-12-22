@@ -23,8 +23,10 @@ tracking page. Shippers and forwarders hand parcels to SwiftX for the last mile.
    any verification tokens, and gets a compressed JSON reply. The service's capture helper keeps
    that reply only for a batch of exactly the whole number from the page's address; no request is
    replayed outside the browser. Unlock credentials in the reply remain inside the browser.
-2. Recipient phone digits: the first reply is a BASIC summary, the status and its wordings without
-   clocks or places, under the page's field for the last four digits of the recipient's phone.
+2. Recipient phone digits: the first reply is a BASIC summary, under the page's field for the last
+   four digits of the recipient's phone. It lists the newest scan and two older ones without places,
+   and dates only the newest, with its site's clock and offset. That scan is the answer, as a
+   partial history, and the enabled providers can fill in the rest.
    Given the optional `phoneDigits` input, the adapter puts the digits in the address's fragment,
    which the browser never sends, and the helper removes the fragment before the page's scripts
    run. Once that summary arrives, the helper types the digits into the field on the summary for
@@ -45,15 +47,12 @@ stopped at a challenge wall, or because the page never sent its query, the looku
 challenged too, also when the deadline ran out while the next tier was still trying. Any other refusal, a reply naming another number, a GraphQL error, a challenge
 page in place of the reply, rate limits and incomplete captures keep their own failure kinds.
 
-A BASIC summary without scans asks for `phoneDigits`, so a consumer can ask the reader while
-providers supply history; it is not a CAPTCHA failure or a missing parcel. That answer stays the
-same until the digits come, and each read costs a browser session, so for a week a lookup of that
-number without digits gets it again without one, as when a carrier that hands parcels to SwiftX
-asks it as the delivery partner. BASIC replies with
-scans stay partial. A BASIC reply to the digits means SwiftX did not accept them and asks for them
-again, unless SwiftX says its phone check failed, which is inconclusive. Given digits the page never
-took, the lookup fails as transport. A parcel SwiftX holds no phone for shows only the summary,
-with no field, and has no history to read.
+A lookup without digits answers with the summary's newest scan, `history_truncated`. A summary whose
+newest scan has no clock asks for `phoneDigits`; it is not a CAPTCHA failure or a missing parcel.
+BASIC replies with scans stay partial. A BASIC reply to the digits means SwiftX did not accept them
+and asks for them again, unless SwiftX says its phone check failed, which is inconclusive. Given
+digits the page never took, the lookup fails as transport. A parcel SwiftX holds no phone for shows
+the same summary with no field, and is read the same way.
 
 ## Notes
 
@@ -62,8 +61,9 @@ with no field, and has no history to read.
   system creates carry `GMT-07:00` in every season, which orders correctly with the scans after
   them. The tracker lists scans once they happen; one dated after the reply was read would be
   left out.
-- The provider code is the tracker's event code, mapped in [status.ts](status.ts). Other codes go
-  to the shared wording rules. A failed pickup at the shipper moves nothing. `DELIVERY_FAILED` also
+- The provider code is the tracker's event code, mapped in [status.ts](status.ts). Parcels a
+  partner's system files have codes in lower case, such as `station_inbound`. Other codes go to
+  the shared wording rules. A failed pickup at the shipper moves nothing. `DELIVERY_FAILED` also
   marks an exception; with the wording "Package missing" it is one.
 - SwiftX's receipt at its origin hub or sorting center is in transit, not an acceptance: the line
   that hands the parcel over has already carried it to the United States, and DHLink relays the
@@ -83,8 +83,9 @@ with no field, and has no history to read.
 - SwiftX's shipper API at `prod.open.swiftx-express.com` needs a partner's key and a signature on
   each request, and its Android app is for staff and contractors.
 - The reply names no sender, service, weight or delivery estimate.
-- Scans need the last four digits of the recipient's phone; the summary's wordings without clocks
-  are not read. The helper types only the digits the reader gives, once per lookup.
+- The history before the newest scan needs the last four digits of the recipient's phone; the
+  summary's older wordings, without clocks, are not read. The helper types only the digits the
+  reader gives, once per lookup.
 
 ## Numbers
 

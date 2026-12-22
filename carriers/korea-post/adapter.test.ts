@@ -236,6 +236,14 @@ describe('Korea Post domestic history', () => {
     expect(result.delivered_at).toBeUndefined();
   });
 
+  it('reads a failed domestic round, with the reason and the next one the page writes after it', () => {
+    const cell = '<span class="evtnm">미배달</span> <br/> * 미배달 사유 : <a href="#">폐문부재</a> <br /><span class="tracered">(익일(영업일 기준)배달 예정)</span>';
+    const result = parse(fixture('domestic').replace('<span class="evtnm">배달완료</span>', cell), DOMESTIC);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: expect.stringContaining('폐문부재') as string });
+    expect(statusMap.stage(null, result.last_status_text!)).toBe('failed_attempt');
+    expect(result.delivered_at).toBeUndefined();
+  });
+
   it('leaves new wording unmapped', () => {
     const result = parse(fixture('domestic').replace('<span class="evtnm">배달완료</span>', '<span class="evtnm">새 처리현황</span>'), DOMESTIC);
     expect(result).toMatchObject({ status: 'unknown', last_status_text: expect.stringMatching(/^새 처리현황/) as string });

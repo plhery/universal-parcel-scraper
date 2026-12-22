@@ -86,7 +86,7 @@
     {
       "id": "bestfulfill-1",
       "pattern": "^BEST\\d{14}$",
-      "confidence": "low"
+      "confidence": "high"
     }
   ]
 }

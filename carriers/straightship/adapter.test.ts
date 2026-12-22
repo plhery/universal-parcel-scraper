@@ -99,14 +99,14 @@ describe('Straightship HTTP adapter', () => {
     ]);
   });
 
-  it('reads a parcel on its way back as returned', () => {
+  it('reads a parcel on its way back to its shipper, which is not yet there', () => {
     const result = parseStraightship(fixture('returned'), RETURNED, NOW);
-    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Package is being returned to shipper',
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Package is being returned to shipper',
       last_update: '2026-10-15T01:00:00Z' });
-    expect(result.events!.slice(0, 3).map((event) => [event.description, event.location ?? null, event.stage])).toEqual([
-      ['Package is being returned to shipper', null, 'returned'],
-      ['Package is being returned to shipper', 'Example City, AB', 'returned'],
-      ['Your order is in Progress', null, 'in_transit'],
+    expect(result.events!.slice(0, 3).map((event) => [event.description, event.location ?? null, event.stage, event.provider_leg])).toEqual([
+      ['Package is being returned to shipper', null, 'exception', 'return'],
+      ['Package is being returned to shipper', 'Example City, AB', 'exception', 'return'],
+      ['Your order is in Progress', null, 'in_transit', undefined],
     ]);
   });
 

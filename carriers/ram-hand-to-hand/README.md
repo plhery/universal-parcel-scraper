@@ -37,6 +37,8 @@ makes.
 - A collection's lines name the sender and the courier, so the map reads them by their opening
   words: the request and the courier's assignment are registered, the courier's app recording the
   collection is the acceptance, and a collection the courier could not make is no delivery attempt.
+  `CONSIGNED` is the acceptance too, unless a collection was asked for: the parcel then waits at
+  the sender's.
 - The page's two-part path, `/track/{account}/{reference}`, first turns a sender's reference into
   a waybill through `/api/track/resolve/`. The adapter reads the waybill alone.
 

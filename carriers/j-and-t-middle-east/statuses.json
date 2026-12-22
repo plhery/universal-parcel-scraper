@@ -11,6 +11,7 @@
     {"code": "5", "wording": "Changed Add.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The delivery address changed after a failed round (Abnormal Parcel): the parcel goes on to a new round, so the failure is behind it. The code groups it with the transit labels."},
     {"code": "5", "wording": "Return", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-17", "note": "The parcel sent back to its sender after rounds that failed (Abnormal Parcel) and a changed address: the return under way. The code groups it with the transit labels."},
     {"code": "6", "wording": "Abnormal Parcel", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-11-03", "note": "J&T's problem parcel; the reason is in the sentence under it. Right after the courier's round (Delivering) it is that round failing, a failed attempt, which the adapter reads from the history."},
-    {"code": "5", "wording": "Returned signed", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The sender signed for the parcel that came back."}
+    {"code": "5", "wording": "Returned signed", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The sender signed for the parcel that came back."},
+    {"wording": "Waiting for pick up", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The state of an order J&T has not picked up, without a branch or a code. Its clock is the lookup's own, later at each one, so the event has no time."}
   ]
 }

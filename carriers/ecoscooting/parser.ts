@@ -5,7 +5,7 @@ import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { isSheinPackageNumber } from '../../core/detection/shein.js';
 import { ecoscootingRequestNumber, isEcoscootingLabel } from './number.js';
-import { ecoscootingStatus } from './status.js';
+import { ecoscootingStatus, isEcoscootingReturn } from './status.js';
 
 const DELIVERED = 'Your shipment has been delivered successfully';
 const COLLECTED = ['PUDO Sign Success', ['Your shipment has been collected by consignee at the parcelshop']] as const;
@@ -22,6 +22,9 @@ const COLLECTION_CODES = new Set(['GTMS_PUDO_SIGNED', 'PUDO_SIGN_SUCCESS']);
 /** Scans that place the parcel at a pickup point, in either code family. */
 const PICKUP_POINT_CODES = new Set(['GTMS_PUDO_INBOUND', 'GTMS_STA_SIGNED', 'GTMS_PUDO_SIGNED', 'GTMS_PUDO_OVERDUE',
   'PUDO_INBOUND', 'PUDO_DELIVERY', 'PUDO_SIGN_SUCCESS', 'PUDO_OVERDUE']);
+
+/** The country alone, which some scans give for their town: every parcel is Spanish or Portuguese. */
+const COUNTRY_ONLY = /^(?:ES|PT|Spain|Portugal)$/i;
 
 /**
  * The gateway's answers for a number it holds no order under: the older order query error, and
@@ -63,6 +66,7 @@ export function parseEcoscooting(payload: unknown, rawNumber: string): CarrierRe
     if (row.opTimestamp != null && !time) throw new SchemaError('Ecoscooting', 'Ecoscooting returned an invalid scan timestamp');
     const display = clean(row.datetime, 64);
     const mapped = ecoscootingStatus(code, description);
+    const place = clean(row.location, 120);
     // Either code family may come with or without completion flags. A delivery
     // or a collection needs its exact code and both affirmative labels, and
     // flags, when present, must both affirm it.
@@ -71,13 +75,15 @@ export function parseEcoscooting(payload: unknown, rawNumber: string): CarrierRe
       || (row.statusGroup === 'delivered' && row.status === 'finish');
     const completed = !!labels && row.statusName === labels[0] && labels[1].includes(description) && flagsAgree;
     if (mapped?.stage === 'delivered' && !completed) throw new IndeterminateError('Ecoscooting', 'Ecoscooting returned inconsistent delivery evidence');
-    const event: CarrierEvent = { ...(time ? { time: time.iso } : display ? { provider_time_text: display } : {}), description, provider_code: code, ...(mapped ? { stage: mapped.stage } : {}) };
+    const event: CarrierEvent = { ...(time ? { time: time.iso } : display ? { provider_time_text: display } : {}), description,
+      ...(place && !COUNTRY_ONLY.test(place) ? { location: place } : {}), provider_code: code, ...(mapped ? { stage: mapped.stage } : {}),
+      ...(isEcoscootingReturn(code) ? { provider_leg: 'return' } : {}) };
     const key = JSON.stringify(event);
     if (!seen.has(key)) { seen.add(key); events.push(event); }
   }
   // The last-mile station lists its exception or failed attempt first and the
   // return it decides at the same second: the parcel goes back, so the return leads.
-  const returning = events.findIndex(event => event.stage === 'returned');
+  const returning = events.findIndex(event => event.provider_leg === 'return');
   if (returning > 0 && events[0]!.time && events.slice(0, returning + 1).every(event => event.time === events[0]!.time
     && (event.stage === 'exception' || event.stage === 'failed_attempt' || event.stage === 'returned'))) {
     events.unshift(...events.splice(returning, 1));
@@ -95,7 +101,7 @@ export function parseEcoscooting(payload: unknown, rawNumber: string): CarrierRe
     ...(current?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(dims.weightUnit === 'g' && Number.isFinite(grams) && grams > 0 ? { weight_kg: grams / 1000 } : {}),
     ...(destination ? { receiver_address: destination } : {}), ...(pin ? { pickup_code: pin } : {}),
-    ...pickupPoint(payload.popStationParam, events, current?.stage), events: events.slice(0, 100) };
+    ...pickupPoint(payload.popStationParam, events), events: events.slice(0, 100) };
 }
 
 // A shop's name and address, once a scan places the parcel there. It stays
@@ -103,9 +109,9 @@ export function parseEcoscooting(payload: unknown, rawNumber: string): CarrierRe
 // delivery by the courier, at the door, has none, and neither has a parcel on
 // its way back to the sender, which no longer waits there. The shop's phone and
 // the station id are never read.
-function pickupPoint(station: unknown, events: CarrierEvent[], stage: string | undefined): { pickup_point?: string } {
-  if (!isRecord(station) || stage === 'returned' || !events.some(event => PICKUP_POINT_CODES.has(String(event.provider_code)))) return {};
-  if (stage === 'delivered' && !COLLECTION_CODES.has(String(events[0]?.provider_code))) return {};
+function pickupPoint(station: unknown, events: CarrierEvent[]): { pickup_point?: string } {
+  if (!isRecord(station) || events[0]?.provider_leg === 'return' || !events.some(event => PICKUP_POINT_CODES.has(String(event.provider_code)))) return {};
+  if (events[0]?.stage === 'delivered' && !COLLECTION_CODES.has(String(events[0]?.provider_code))) return {};
   // The address joins its parts with commas and spells an empty one "NaN".
   const address = clean(station.detailAddress, 300).split(',').map(part => part.trim())
     .filter(part => part && !/^(?:NaN|null|undefined)$/i.test(part)).join(', ');

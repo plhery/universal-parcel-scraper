@@ -17,11 +17,14 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.map((entry) => [nor
 // The line handed the parcel to a different last-mile carrier.
 const NEW_VENDOR = /^the warehouse changed the last-mile vendor due to the weight difference, the new tracking number is [a-z0-9]{4,40}$/;
 
+// The last-mile carrier took the parcel in under its own number.
+const LAST_MILE = /^carrier received the shipment ?, ?last mile number [a-z0-9]{4,40}$/;
+
 function mappedStage(wording: string): Stage | undefined {
   const normalized = normalizeStatusWording(wording);
   const mapped = WORDINGS.get(normalized);
   if (mapped) return mapped;
-  if (NEW_VENDOR.test(normalized)) return 'in_transit';
+  if (NEW_VENDOR.test(normalized) || LAST_MILE.test(normalized)) return 'in_transit';
   // YWE's hub receipt after the handover. The suffix is its depot code.
   return normalized.startsWith('parcel received by in ') ? yweMappedStage(normalized) : undefined;
 }

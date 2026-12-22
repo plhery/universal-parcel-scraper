@@ -23,14 +23,14 @@ describe('Ekart parser', () => {
   });
   it('maps scan codes and follows the return leg back to the seller', () => {
     const result = parseEkart(load('return'), RETURN);
-    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', last_status_text: 'InscannedAtDH - OriginHub_AAA' });
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map', last_status_text: 'InscannedAtDH - OriginHub_AAA' });
     expect(result.expected_delivery).toBeUndefined();
     const history = [...result.events!].reverse();
     // The round's second outcome, an hour after the first, is the same attempt.
     expect(history.map(event => event.stage_source)).toEqual([...Array(13).fill('carrier_map'), 'none', ...Array(4).fill('carrier_map')]);
     expect(history.map(event => event.stage)).toEqual([
       'registered', 'registered', 'registered', 'accepted', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit',
-      'out_for_delivery', 'failed_attempt', 'failed_attempt', 'exception', 'in_transit', 'in_transit', 'in_transit']);
+      'out_for_delivery', 'failed_attempt', 'failed_attempt', ...Array(4).fill('exception')]);
     expect(history.map(event => event.provider_leg ?? 'outward')).toEqual([...Array(14).fill('outward'), ...Array(4).fill('return')]);
     expect(history[0]).toMatchObject({ provider_code: 'OutForPickupEvent', location: 'Example origin', time: '2026-01-01T00:00:00Z' });
     expect(history[11]).not.toHaveProperty('provider_code');

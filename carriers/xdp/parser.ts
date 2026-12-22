@@ -60,9 +60,10 @@ function wallClock(text: string): string | null {
   if (!match) return null;
   const hour = Number(match[4]);
   if (hour > 23 || (hour < 12) !== (match[6] === 'AM')) return null;
-  // UTC only checks the calendar fields. No offset is assigned.
+  // UTC only checks the calendar fields. No offset is assigned. British English
+  // shortens September to "Sept", which the page does not.
   const parsed = DateTime.fromFormat(`${match[1]} ${match[2]} ${match[3]} ${match[4]}:${match[5]}`, 'd MMM yyyy HH:mm',
-    { zone: 'UTC', locale: 'en-GB' });
+    { zone: 'UTC', locale: 'en-US' });
   return parsed.isValid ? parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss") : null;
 }
 

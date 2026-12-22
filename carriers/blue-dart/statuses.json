@@ -148,6 +148,62 @@
       "stage": "returned",
       "confirmedBy": "live",
       "note": "Shown as the shipment's status once it is back with the shipper."
+    },
+    {
+      "wording": "Wrong Pincode, Will Impact Delivery",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The address's postal code is wrong; the shipment is redirected under the same number."
+    },
+    {
+      "wording": "Shipment Redirected On Same Awb",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The shipment sent on to the right branch."
+    },
+    {
+      "wording": "Pickup Cancelled By Customer",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The sender put the pickup off; it can repeat day after day before the pickup."
+    },
+    {
+      "wording": "Consignee Not Available",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Hours after the round left; another round follows the next day."
+    },
+    {
+      "wording": "Returned To Origin At Shipper'S Request",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "After a refusal at the door: the shipment goes back to its shipper under a new waybill, whose scans the page adds."
+    },
+    {
+      "wording": "Necessary Charges Pending From Consignee",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Minutes after the round left, day after day: the money due on delivery was not paid. The shipment went back in the end."
+    },
+    {
+      "wording": "Order Cancelled By Consignee ? Otp Not Shared",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "A minute after the round left: the receiver refused the order and gave no code. The page writes the dash as a question mark."
     }
   ]
 }

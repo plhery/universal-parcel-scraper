@@ -60,6 +60,9 @@ function failureReason(info: unknown): string {
   return reason.length > 1 && !reason.includes('@') ? reason : '';
 }
 
+// The address ends the sentence, which a full stop closes.
+const PLACED = /^The shipment was placed at (ACS Locker, .*?)\.?$/i;
+
 function scansOf(rows: readonly unknown[]): Scan[] {
   const scans: Scan[] = [];
   const seen = new Set<string>();
@@ -72,7 +75,8 @@ function scansOf(rows: readonly unknown[]): Scan[] {
     const point = clean(row.controlPoint, 120);
     const wording = description || point;
     if (!wording) throw new SchemaError(PROVIDER, 'ACS Courier returned a scan without wording');
-    const location = description ? point : '';
+    // The shortened history names the locker in the row's info: "The shipment was placed at ACS Locker, …".
+    const location = description ? point : PLACED.exec(clean(row.info, 200))?.[1] ?? '';
     const milestone = !description && Number.isInteger(row.controlPid) ? row.controlPid as number : undefined;
     const stage = (milestone === undefined ? undefined : acsMilestoneStage(milestone)) ?? acsScanStage(wording);
     const reason = stage === 'failed_attempt' && description ? failureReason(row.info) : '';

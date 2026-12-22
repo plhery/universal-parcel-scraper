@@ -196,6 +196,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   // Weeks after that, the parcel waiting at the sorting center to be loaded for its return to the sender: a return
   // under way, as the shared rules read one.
   ['package awaiting loading back to the sender', 'exception'],
+  // The line's translations of a load planned for its flight (配载) and of the airline taking it (航司收货).
+  ['soliciting investment and distribution', 'in_transit'],
+  ['receiving by airlines', 'in_transit'],
   // GOFO's last mile getting the parcel ready for its round, hours or days before the round itself.
   ['preparing for delivery', 'in_transit'],
   // Then GOFO's round itself.

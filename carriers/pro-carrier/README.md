@@ -8,7 +8,8 @@ tracker. Tracked through the tracker's own page.
 ## How it works
 
 1. `direct`: one `GET https://tracking.weareprocarrier.com/?tn={number}`. It needs no cookie,
-   token or key. The server renders the parcel's details and its history, newest first.
+   token or key. The server renders the parcel's details and its history, which it has listed
+   newest first and oldest first: the first and last clocks tell which.
 2. `retry`: one more attempt after a failure to reach the tracker, inside the budget.
 
 - An unknown number is HTTP 200 with the search form and the notice

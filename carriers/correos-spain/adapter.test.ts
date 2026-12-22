@@ -97,7 +97,7 @@ describe('Correos Spain response parsing', () => {
       ['G01L020V', 'out_for_delivery', 'ready_for_pickup'],
       ['GPUDO01V', 'out_for_delivery', 'ready_for_pickup'],
       ['H010930R', 'exception', 'failed_attempt'],
-      ['O140000V', 'exception', 'returned'],
+      ['O140000V', 'exception', 'exception'],
       ['X120000V', 'delivered', 'delivered'],
       ['C010000V', 'in_transit', 'in_transit'],
       ['H250000V', 'out_for_delivery', 'out_for_delivery'],
@@ -105,7 +105,7 @@ describe('Correos Spain response parsing', () => {
       ['H01R390V', 'exception', 'failed_attempt'],
       ['H01R420V', 'exception', 'failed_attempt'],
       ['H01R424V', 'exception', 'failed_attempt'],
-      ['L03D320R', 'exception', 'returned'],
+      ['L03D320R', 'exception', 'exception'],
       ['A170000V', 'pending', 'registered'],
       ['E000001V', 'in_transit', 'customs'],
       ['B170000V', 'in_transit', 'customs'],
@@ -124,8 +124,8 @@ describe('Correos Spain response parsing', () => {
       ['E190000V', 'in_transit', 'in_transit'],
       ['I020000V', 'exception', 'returned'],
       ['I01H230V', 'exception', 'returned'],
-      ['L03D240R', 'exception', 'returned'],
-      ['E150000R', 'exception', 'returned'],
+      ['L03D240R', 'exception', 'exception'],
+      ['E150000R', 'exception', 'exception'],
       ['I01E030V', 'delivered', 'delivered'],
       ['I011020V', 'delivered', 'delivered'],
     ];
@@ -191,7 +191,7 @@ describe('Correos Spain response parsing', () => {
     }
   });
 
-  it('reads a hold for an incorrect address as a problem, the sender\'s instructions as no step, and its lifting for the return as returned', () => {
+  it('reads a hold for an incorrect address as a problem, the sender\'s instructions as no step, and its lifting for the return as the way back', () => {
     const hold = [
       event('H020000V', '30/11/2026', '14:16:04', 'En reparto'),
       event('M01E020R', '30/11/2026', '15:54:33', 'Envío a estacionar'),
@@ -202,18 +202,35 @@ describe('Correos Spain response parsing', () => {
       event('M02E360V', '07/12/2026', '07:23:00', 'Desestacionado'),
       event('L03D100R', '07/12/2026', '07:23:00', 'Dirección incorrecta')] })], TRACKING_NUMBER);
     expect(returned.events?.map((item) => [item.provider_code, item.stage])).toEqual([
-      ['L03D100R', 'returned'], ['M02E360V', 'returned'], ['M01E330V', undefined], ['M01E320R', 'exception'],
+      ['L03D100R', 'exception'], ['M02E360V', 'exception'], ['M01E330V', undefined], ['M01E320R', 'exception'],
       ['M01E020R', 'failed_attempt'], ['H020000V', 'out_for_delivery'],
     ]);
-    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Dirección incorrecta' });
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Dirección incorrecta' });
+    expect(returned.events?.map((item) => item.provider_leg)).toEqual(['return', 'return', undefined, undefined, undefined, undefined]);
     // Instructions received move nothing: the parcel keeps the hold's stage.
     const instructed = readNewestStage(parseCorreosSpainTrackingResponse([envelope({ eventos: hold })], TRACKING_NUMBER));
     expect(instructed).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Recibidas instrucciones' });
     expect(statusMapAnswer({ carrier: 'correos-spain', providerCode: 'M01E330V', description: 'instructions reçues' }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/keeps the stage of the hold/) });
-    for (const [code, description, stage] of [['M01E320R', 'immobilisé', 'exception'], ['M02E360V', 'immobilisation levée', 'returned'],
-      ['L03D100R', 'adresse incorrecte', 'returned']] as const) {
+    for (const [code, description, stage] of [['M01E320R', 'immobilisé', 'exception'], ['M02E360V', 'immobilisation levée', 'exception'],
+      ['L03D100R', 'adresse incorrecte', 'exception']] as const) {
       expect(statusMapAnswer({ carrier: 'correos-spain', providerCode: code, description }), code).toEqual({ kind: 'mapped', stage });
+    }
+  });
+
+  it('reads the scans after a return starts as the way back, over once the sender has the parcel', () => {
+    const eventos = [
+      event('H020000V', '01/12/2026', '09:00:00', 'En reparto'),
+      event('L03D240R', '01/12/2026', '13:00:00', 'Destinatario desconocido'),
+      event('P040000V', '02/12/2026', '20:00:00', 'Clasificado'),
+    ];
+    const back = parseCorreosSpainTrackingResponse([envelope({ eventos })], TRACKING_NUMBER);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Clasificado' });
+    expect(back.events?.map((item) => [item.stage, item.provider_leg])).toEqual([['exception', 'return'], ['exception', 'return'], ['out_for_delivery', undefined]]);
+    for (const [code, wording] of [['I020000V', 'Entregado al remitente'], ['I010000V', 'Entregado']] as const) {
+      const over = parseCorreosSpainTrackingResponse([envelope({ eventos: [...eventos, event(code, '05/12/2026', '10:00:00', wording)] })], TRACKING_NUMBER);
+      expect(over, code).toMatchObject({ status: 'exception', current_stage: 'returned' });
+      expect(over, code).not.toHaveProperty('delivered_at');
     }
   });
 

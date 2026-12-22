@@ -1,0 +1,38 @@
+{
+  "data": {
+    "getOfficialWebsiteTrackingInfoBatch": {
+      "success": true,
+      "message": "",
+      "errorCode": null,
+      "results": [
+        {
+          "success": true,
+          "message": "",
+          "trackingNo": "SWX000000000000000004",
+          "unlockStatus": "BASIC",
+          "progressStep": 5,
+          "statusUpdatedAt": "2026-03-12 15:41:07",
+          "statusUpdatedGmtOffset": "GMT-04:00",
+          "phoneCheckFailed": null,
+          "podAvailable": true,
+          "basicEventList": [
+            {
+              "description": "Delivered",
+              "event": "DELIVERED"
+            },
+            {
+              "description": "Parcel signed at carrier's sorting center",
+              "event": "SORTING_CENTER_SIGNED_SCAN"
+            },
+            {
+              "description": "Shipping Label Created",
+              "event": "CREATED"
+            }
+          ],
+          "basicEventOmitted": true,
+          "trackingEventList": []
+        }
+      ]
+    }
+  }
+}

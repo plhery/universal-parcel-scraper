@@ -1,5 +1,24 @@
 {
   "carrier": "lianhang",
-  "gap": "No public page shows a Lianhang number.",
-  "records": []
+  "records": [
+    {
+      "number": "LXGYL2023921981CN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69fbe545d5de290be3a21af7",
+        "date": "2026-05-07",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "lianhang",
+        "confidence": "high"
+      },
+      "note": "In a review of 17TRACK: Lianhang's own tracker shows its 13 rows from the order in China to the delivery in the United States."
+    }
+  ]
 }

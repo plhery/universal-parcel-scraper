@@ -32,7 +32,8 @@ scan take over the row stored under the short status. `signed_by` is the name NZ
 gives beside a delivery, or the one its description names. Signature pictures and
 courier run names are left out.
 The receiver's authority to leave the parcel (`203`) is a notice that keeps the
-stage of the scan before it. Pickup requests remain pre-advice until a collection scan occurs. Empty history
+stage of the scan before it, and so is a flight the airline reports after the
+delivery. Pickup requests remain pre-advice until a collection scan occurs. Empty history
 is inconclusive; only the service's specific absence response is negative.
 
 ## Limitations

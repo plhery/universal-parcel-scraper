@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
-import { keepAdapterHolds, resetAdapterHolds, serviceTag, type AdapterHold } from '../../core/runner/holds.js';
 import { TrawlClient, type TrawlScrapeResponse } from '../../core/transport/trawl.js';
 import { adapter, normalizeSwiftxNumber, parseSwiftx, parseSwiftxCapture, swiftxPhoneDigits, swiftxTrackingUrl, SwiftxTracker, swiftxWording } from './adapter.js';
 import { SWIFTX_API } from './parser.js';
@@ -11,6 +10,7 @@ import statuses from './statuses.json' with { type: 'json' };
 const DELIVERED = 'SWX000000000000000001';
 const MOVING = 'SWX000000000000000002';
 const FAILED = 'SWX000000000000000003';
+const SUMMARY = 'SWX000000000000000004';
 const UNKNOWN = 'SWX000000000000000009';
 // After every synthetic scan.
 const READ_AT = Date.parse('2026-06-01T00:00:00Z');
@@ -50,6 +50,33 @@ describe('SwiftX tracking reply', () => {
     const missing = fixture('not-found');
     answer(missing).unlockStatus = 'BASIC';
     expect(() => parseSwiftx(missing, UNKNOWN, READ_AT)).toThrow(expect.objectContaining({ kind: 'not_found' }));
+  });
+
+  it('answers with the newest scan of a summary, the only one it dates, as a partial history', () => {
+    const result = parseSwiftx(fixture('summary'), SUMMARY, READ_AT);
+    expect(result).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', last_status_text: 'Delivered',
+      last_update: '2026-03-12T15:41:07-04:00', delivered_at: '2026-03-12T15:41:07-04:00', history_truncated: true,
+      events: [{ time: '2026-03-12T15:41:07-04:00', description: 'Delivered', provider_code: 'DELIVERED', stage: 'delivered', stage_source: 'carrier_map' }] });
+    const summary = (changes: Record<string, unknown>) => { const payload = fixture('summary'); Object.assign(answer(payload), changes); return payload; };
+    // A parcel without a phone shows the same summary, whether or not the lookup had digits.
+    for (const phone of [undefined, 'submitted', 'unsent'] as const) {
+      expect(parseSwiftx(summary({ unlockStatus: 'NO_PHONE', trackingEventList: null }), SUMMARY, READ_AT, phone)).toEqual(result);
+    }
+    expect(() => parseSwiftx(fixture('summary'), SUMMARY, READ_AT, 'submitted')).toThrow(expect.objectContaining({ kind: 'input_required' }));
+    // A failed pickup moves nothing: the listed scan before it keeps the stage. A partner's codes are in lower case.
+    const label = { description: 'Shipping Label Created', event: 'CREATED' };
+    const pickup = parseSwiftx(summary({ basicEventList: [{ description: 'Pickup failed', event: 'PICKUP_FAILED' }, label] }), SUMMARY, READ_AT);
+    expect(pickup).toMatchObject({ status: 'pending', current_stage: 'registered', last_status_text: 'Pickup failed' });
+    expect(pickup.events).toEqual([{ time: '2026-03-12T15:41:07-04:00', description: 'Pickup failed', provider_code: 'PICKUP_FAILED' }]);
+    expect(parseSwiftx(summary({ basicEventList: [{ description: 'Arrived At Warehouse', event: 'station_inbound' },
+      { description: 'Shipment Received at Facility', event: 'sc_inbound' }, { description: 'Shipping Label Created', event: 'other' }] }), SUMMARY, READ_AT))
+      .toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    // Without a dated scan, or with one after the reply, the summary is no answer.
+    for (const changes of [{ statusUpdatedAt: null }, { basicEventList: [] }, { basicEventList: null }, { statusUpdatedAt: '2026-06-02 00:00:00' }]) {
+      expect(() => parseSwiftx(summary(changes), SUMMARY, READ_AT)).toThrow(expect.objectContaining({ kind: 'input_required', field: 'phoneDigits' }));
+      expect(() => parseSwiftx(summary({ ...changes, unlockStatus: 'NO_PHONE' }), SUMMARY, READ_AT)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
+    }
+    expect(() => parseSwiftx(summary({ statusUpdatedGmtOffset: 'EST' }), SUMMARY, READ_AT)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
   it('reads the reply to the recipient\'s phone digits: scans, a refusal, an inconclusive check or digits the page never sent', () => {
@@ -284,44 +311,12 @@ describe('SwiftX browser capture', () => {
     }
   });
 
-  it('answers a number SwiftX asked phone digits for without a browser session until digits come, and keeps the rest by tag', async () => {
-    const saved: AdapterHold[] = [];
-    await keepAdapterHolds({ load: async () => [], save: async (hold) => { saved.push(hold); } });
-    try {
-      const basic = fixture('delivered');
-      Object.assign(answer(basic), { trackingNo: MOVING, unlockStatus: 'BASIC', trackingEventList: [] });
-      const summary = reply({ body: JSON.stringify(basic) });
-      const scrape = vi.fn().mockResolvedValue(page([summary]));
-      const tracker = new SwiftxTracker({ trawl: { scrape } as unknown as TrawlClient });
-      await expect(tracker.fetch(MOVING, { budgetMs: 40_000 })).rejects.toMatchObject({ kind: 'input_required', field: 'phoneDigits', reason: 'parcel_found' });
-      expect(saved).toEqual([{ key: `swiftx-digits-asked/${serviceTag(MOVING)}`, until: expect.any(Number) }]);
-      expect(JSON.stringify(saved)).not.toContain(MOVING);
-      // Another lookup without digits, a delivery partner's ask included, gets the same answer without a session.
-      await expect(new SwiftxTracker({ trawl: { scrape } as unknown as TrawlClient }).fetch(MOVING, { budgetMs: 40_000 }))
-        .rejects.toMatchObject({ kind: 'input_required', field: 'phoneDigits', reason: 'parcel_found' });
-      expect(scrape).toHaveBeenCalledOnce();
-      // Other numbers are read.
-      scrape.mockResolvedValueOnce(page([reply()]));
-      await expect(tracker.fetch(DELIVERED, { budgetMs: 40_000 })).resolves.toMatchObject({ status: 'delivered' });
-      expect(scrape).toHaveBeenCalledTimes(2);
-      // A process that starts within the week takes a rest up from the host's store.
-      await keepAdapterHolds({ load: async () => [{ key: `swiftx-digits-asked/${serviceTag(FAILED)}`, until: Date.now() + 60_000 }],
-        save: async (hold) => { saved.push(hold); } });
-      await expect(tracker.fetch(FAILED, { budgetMs: 40_000 })).rejects.toMatchObject({ kind: 'input_required' });
-      expect(scrape).toHaveBeenCalledTimes(2);
-      // Digits are read, and once they unlock the scans the number is read again without them.
-      const unlocked = fixture('delivered');
-      answer(unlocked).trackingNo = MOVING;
-      scrape.mockResolvedValue(page([summary, reply({ body: JSON.stringify(unlocked), phoneDigitsSubmitted: true })]));
-      await expect(tracker.fetch(MOVING, { budgetMs: 40_000 }, '0042')).resolves.toMatchObject({ status: 'delivered' });
-      expect(scrape).toHaveBeenCalledTimes(3);
-      expect(saved.at(-1)).toEqual({ key: `swiftx-digits-asked/${serviceTag(MOVING)}`, until: expect.any(Number) });
-      expect(saved.at(-1)!.until).toBeLessThanOrEqual(Date.now());
-      scrape.mockResolvedValue(page([reply({ body: JSON.stringify(unlocked) })]));
-      await expect(tracker.fetch(MOVING, { budgetMs: 40_000 })).resolves.toMatchObject({ status: 'delivered' });
-      expect(scrape).toHaveBeenCalledTimes(4);
-    } finally {
-      resetAdapterHolds();
+  it('reads the summary again at each lookup without digits, as its newest scan moves on', async () => {
+    const scrape = vi.fn().mockResolvedValue(page([reply({ body: text('summary') })]));
+    const tracker = new SwiftxTracker({ trawl: { scrape } as unknown as TrawlClient });
+    for (let lookup = 1; lookup <= 2; lookup += 1) {
+      await expect(tracker.fetch(SUMMARY, { budgetMs: 40_000 })).resolves.toMatchObject({ status: 'delivered', history_truncated: true });
+      expect(scrape).toHaveBeenCalledTimes(lookup);
     }
   });
 

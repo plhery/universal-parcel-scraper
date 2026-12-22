@@ -135,6 +135,28 @@ describe('JETSPEED tracking adapter', () => {
     ]);
   });
 
+  it('reads the older template, its town bare before or after the words and its words misspelt', () => {
+    const result = parseJetspeedPage(rowsPage([
+      ['2026-05-10 09:00:00', 'Arrival Package Processing Example City,Example City,00000,sorting center'],
+      ['2026-05-09 12:00:00', 'Arrived at overseas warehouse,Sorting in progress'],
+      ['2026-05-08 12:00:00', 'About to be sent to the overseas warehouse'],
+      ['2026-05-07 18:00:00', 'customs clearanceis in progress'],
+      ['2026-05-07 12:00:00', 'The panel has been dismantled,During customs clearance DE'],
+      ['2026-05-04 12:00:00', 'The shipment leaves the Intemational processing center Example Town'],
+      ['2026-05-03 12:00:00', 'Export customs/release Example Town'],
+      ['2026-05-02 12:00:00', 'Package leaves processing cente rExample Town'],
+      ['2026-05-01 18:00:00', 'Example Town,NJ, Processing Center has received it'],
+      ['2026-05-01 12:00:00', 'Example Town,NJ,00000,USA, Consianment Received At Transit Point'],
+      ['2026-05-01 03:00:00', 'Example Town,NJ,00000,USA,The order infommation has been sent'],
+    ]), NUMBER);
+    expect(result.events?.map((event) => [event.stage, event.stage_source, event.location])).toEqual([
+      ['in_transit', 'carrier_map', 'Example City'], ['in_transit', 'carrier_map', undefined], ['in_transit', 'carrier_map', undefined],
+      ['customs', 'carrier_map', undefined], ['customs', 'carrier_map', undefined], ['in_transit', 'carrier_map', 'Example Town'],
+      ['in_transit', 'carrier_map', 'Example Town'], ['in_transit', 'carrier_map', 'Example Town'], ['in_transit', 'carrier_map', 'Example Town, NJ'],
+      ['accepted', 'carrier_map', 'Example Town, NJ, USA'], ['registered', 'carrier_map', 'Example Town, NJ, USA'],
+    ]);
+  });
+
   it('reads the order data a line within the United States writes after its place as registered, and its facilities as in transit', () => {
     expect(jetspeedStage(normalizeStatusWording('Example Town,EX,00000,USA,THE ORDER INFORMATION HAS BEEN SENT'))).toBe('registered');
     expect(jetspeedStage(normalizeStatusWording('Example Town,EX,00000,Processing at Facility'))).toBe('in_transit');

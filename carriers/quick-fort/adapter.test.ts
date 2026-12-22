@@ -80,6 +80,14 @@ describe('Quick Fort parser', () => {
     }
   });
 
+  it('maps the rows of the line that names no country: the pallet broken down, the overseas warehouse and the sorting centre of a town', () => {
+    for (const [wording, stage] of [['The panel has been dismantled,During customs clearance', 'customs'],
+      ['About to be sent to the overseas warehouse', 'in_transit'], ['Arrived at overseas warehouse,Sorting in progress', 'in_transit'],
+      ['The parcel has arrived at the processing center Sample les Bains,00000,sorting center', 'in_transit']] as const) {
+      expect(quickFortStage(wording), wording).toEqual({ stage, source: 'carrier_map' });
+    }
+  });
+
   it('takes the town, county and postcode out of the delivery station\'s arrival', () => {
     const row = quickFortRow('Arrived at the delivery station Sampleburg,West Exampleshire,XX1 0XX');
     expect(row).toEqual({ description: 'Arrived at the delivery station', location: 'Sampleburg, West Exampleshire, XX1 0XX' });

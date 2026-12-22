@@ -44,16 +44,17 @@
       "code": "GTMS_PUDO_OVERDUE",
       "wording": "Exceeded pickup time",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "bundle",
-      "note": "Ecoscooting's web client shows this headline for the code; the reply's own wording was not seen."
+      "note": "Ecoscooting's web client shows this headline for the code; the reply's own wording was not seen. On the way back to the sender: the return under way."
     },
     {
       "code": "GTMS_SIGN_FAILURE",
       "wording": "Parcel will be returned to the origin",
       "language": "en",
-      "stage": "returned",
-      "confirmedBy": "live"
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "On the way back to the sender: the return under way."
     },
     {
       "code": "RT_SIGNIN_SUCCESS",
@@ -66,29 +67,33 @@
       "code": "RT_DO_DEPART",
       "wording": "Return Outbound",
       "language": "en",
-      "stage": "returned",
-      "confirmedBy": "live"
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "On the way back to the sender: the return under way."
     },
     {
       "code": "RT_DO_ARRIVE",
       "wording": "Return Inbound",
       "language": "en",
-      "stage": "returned",
-      "confirmedBy": "live"
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "On the way back to the sender: the return under way."
     },
     {
       "code": "RT_WH_OUTBOUND",
       "wording": "Return outbound: parcel outbound from sorting center",
       "language": "en",
-      "stage": "returned",
-      "confirmedBy": "live"
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "On the way back to the sender: the return under way."
     },
     {
       "code": "RT_WH_INBOUND",
       "wording": "Return inbound: parcel received in sorting center",
       "language": "en",
-      "stage": "returned",
-      "confirmedBy": "live"
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "On the way back to the sender: the return under way."
     },
     {
       "code": "GTMS_DO_DEPART",
@@ -207,22 +212,25 @@
       "code": "PUDO_OVERDUE",
       "wording": "Your shipment has expired at the parcelshop, and will be returned to sender",
       "language": "en",
-      "stage": "returned",
-      "confirmedBy": "live"
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "On the way back to the sender: the return under way."
     },
     {
       "code": "LM_UNREACHABLE_RETURN",
       "wording": "Your shipment will be returned to its origin",
       "language": "en",
-      "stage": "returned",
-      "confirmedBy": "live"
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "On the way back to the sender: the return under way."
     },
     {
       "code": "RT_RETURN_CREATED",
       "wording": "Return initiated, will start return",
       "language": "en",
-      "stage": "returned",
-      "confirmedBy": "live"
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "On the way back to the sender: the return under way."
     },
     {
       "code": "RT_LM_SIGN_SUCCESS",
@@ -235,29 +243,33 @@
       "code": "RT_LM_DELIVERY_DEPART",
       "wording": "Your return shipment is out for delivery",
       "language": "en",
-      "stage": "returned",
-      "confirmedBy": "live"
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "On the way back to the sender: the return under way."
     },
     {
       "code": "RT_LM_DELIVERY_ARRIVE",
       "wording": "Your return shipment arrived at last mile station",
       "language": "en",
-      "stage": "returned",
-      "confirmedBy": "live"
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "On the way back to the sender: the return under way."
     },
     {
       "code": "RT_SC_OUTBOUND",
       "wording": "Your return shipment has been processed at sorting center and ready for shipping",
       "language": "en",
-      "stage": "returned",
-      "confirmedBy": "live"
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "On the way back to the sender: the return under way."
     },
     {
       "code": "RT_SC_INBOUND",
       "wording": "Your return shipment arrived at sorting center",
       "language": "en",
-      "stage": "returned",
-      "confirmedBy": "live"
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "On the way back to the sender: the return under way."
     },
     {
       "code": "LM_DELIVERY_ARRIVE",
@@ -489,15 +501,17 @@
       "code": "RT_DO_ARRIVE",
       "wording": "Unreachable return inbound at last mile station",
       "language": "en",
-      "stage": "returned",
-      "confirmedBy": "live"
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "On the way back to the sender: the return under way."
     },
     {
       "code": "RT_DO_DEPART",
       "wording": "Unreachable return outbound from last mile station",
       "language": "en",
-      "stage": "returned",
-      "confirmedBy": "live"
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "On the way back to the sender: the return under way."
     },
     {
       "code": "TD_TRANSWH_OUTBOUND",

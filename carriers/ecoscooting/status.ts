@@ -7,6 +7,8 @@ const AT_PICKUP_POINT: ClassifiedStatus = { status: 'out_for_delivery', stage: '
 // The courier leaving it at the point ("Delivered to PUDO": "We will notify you when it is ready for pickup at the
 // point") ends the round before the shop checks the parcel in, so it cannot be collected yet.
 const LEFT_AT_PICKUP_POINT: ClassifiedStatus = { status: 'out_for_delivery', stage: 'out_for_delivery' };
+// The way back to the sender, from the deadline or the failed round that starts it to the hand-over that ends it.
+const RETURNING: ClassifiedStatus = { status: 'exception', stage: 'exception' };
 const RETURNED: ClassifiedStatus = { status: 'exception', stage: 'returned' };
 
 const CODES = new Map<string, ClassifiedStatus>([
@@ -15,13 +17,13 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['GTMS_PUDO_SIGNED', DELIVERED],
   ['GTMS_STA_SIGNED', LEFT_AT_PICKUP_POINT],
   ['GTMS_PUDO_INBOUND', AT_PICKUP_POINT],
-  ['GTMS_PUDO_OVERDUE', RETURNED],
-  ['GTMS_SIGN_FAILURE', RETURNED],
+  ['GTMS_PUDO_OVERDUE', RETURNING],
+  ['GTMS_SIGN_FAILURE', RETURNING],
   ['RT_SIGNIN_SUCCESS', RETURNED],
-  ['RT_DO_DEPART', RETURNED],
-  ['RT_DO_ARRIVE', RETURNED],
-  ['RT_WH_OUTBOUND', RETURNED],
-  ['RT_WH_INBOUND', RETURNED],
+  ['RT_DO_DEPART', RETURNING],
+  ['RT_DO_ARRIVE', RETURNING],
+  ['RT_WH_OUTBOUND', RETURNING],
+  ['RT_WH_INBOUND', RETURNING],
   ['GTMS_DO_DEPART', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['GTMS_DEL_FAILURE', { status: 'exception', stage: 'failed_attempt' }],
   // The courier could not leave the parcel at the pickup point ("Service point closed"), as PUDO_DELIVERY_FAILURE.
@@ -43,14 +45,14 @@ const CODES = new Map<string, ClassifiedStatus>([
   // The courier could not leave the parcel at the parcelshop (closed): a failed attempt, not a parcel waiting there.
   ['PUDO_DELIVERY_FAILURE', { status: 'exception', stage: 'failed_attempt' }],
   ['PUDO_INBOUND', AT_PICKUP_POINT],
-  ['PUDO_OVERDUE', RETURNED],
-  ['LM_UNREACHABLE_RETURN', RETURNED],
-  ['RT_RETURN_CREATED', RETURNED],
+  ['PUDO_OVERDUE', RETURNING],
+  ['LM_UNREACHABLE_RETURN', RETURNING],
+  ['RT_RETURN_CREATED', RETURNING],
   ['RT_LM_SIGN_SUCCESS', RETURNED],
-  ['RT_LM_DELIVERY_DEPART', RETURNED],
-  ['RT_LM_DELIVERY_ARRIVE', RETURNED],
-  ['RT_SC_OUTBOUND', RETURNED],
-  ['RT_SC_INBOUND', RETURNED],
+  ['RT_LM_DELIVERY_DEPART', RETURNING],
+  ['RT_LM_DELIVERY_ARRIVE', RETURNING],
+  ['RT_SC_OUTBOUND', RETURNING],
+  ['RT_SC_INBOUND', RETURNING],
   ['LM_DELIVERY_ARRIVE', { status: 'in_transit', stage: 'in_transit' }],
   ['LM_DELIVERY_DEPART', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['LM_DELIVERY_FAILURE', { status: 'exception', stage: 'failed_attempt' }],
@@ -71,6 +73,12 @@ const CODES = new Map<string, ClassifiedStatus>([
   ['PU_PICKUP_SUCCESS', { status: 'in_transit', stage: 'accepted' }],
   ['CREATE_ORDER_CES', { status: 'pending', stage: 'registered' }],
 ]);
+
+/** Whether a scan's code is on the way back to the sender, its start and its end included. */
+export function isEcoscootingReturn(code: string): boolean {
+  const status = CODES.get(code);
+  return status === RETURNING || status === RETURNED;
+}
 
 const PROBLEM: ClassifiedStatus = { status: 'exception', stage: 'exception' };
 

@@ -4,11 +4,12 @@ import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.j
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
-import { countryTimeZone, EXPLICIT_OFFSET_PATTERN, explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
+import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { countryCode, countryTimeZone, EXPLICIT_OFFSET_PATTERN, explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { countryName } from '../../places/trackingLocation.js';
-import { singaporePostStatus } from './status.js';
+import { isSingaporePostReturn, singaporePostStatus } from './status.js';
 
 const ENDPOINT = 'https://www.singpost.com/api/services/track-events';
 
@@ -37,7 +38,6 @@ function eventTime(value: unknown): Pick<CarrierEvent, 'time'> & { local_time?: 
 const RELAYED_MARK = 'SGITEM';
 // The despatch abroad, after which the relayed scans are the destination post's until the item comes back.
 const DESPATCHED_ABROAD = 'DO';
-const RETURNING = new Set(['RS', 'RT']);
 // Singapore's offset, in minutes.
 const SINGAPORE_OFFSET = 480;
 
@@ -67,7 +67,7 @@ function dateDestinationLeg(events: CarrierEvent[], destination: string): void {
   let abroad = false;
   for (const event of [...events].reverse()) {
     const code = event.provider_code ?? '';
-    if (code === DESPATCHED_ABROAD || RETURNING.has(code)) {
+    if (code === DESPATCHED_ABROAD || isSingaporePostReturn(code)) {
       abroad = code === DESPATCHED_ABROAD;
       continue;
     }
@@ -107,18 +107,26 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     const key = JSON.stringify([time, description, location, code]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const classified = singaporePostStatus(code);
-    events.push({ ...time, description, location, ...(code ? { provider_code: code } : {}), ...(classified ? { stage: classified.stage } : {}) });
+    events.push({ ...time, description, location, ...(code ? { provider_code: code } : {}) });
   }
-  const country = clean(item.destinationCountry, 8).toUpperCase();
-  if (/^[A-Z]{2}$/.test(country)) dateDestinationLeg(events, country);
+  // The portal lists newest first: from the scan that sends the item back on, its movements are the return's.
+  let returning = false;
+  for (const event of [...events].reverse()) {
+    returning ||= isSingaporePostReturn(event.provider_code ?? '');
+    const classified = singaporePostStatus(event.provider_code ?? '', event.description, returning);
+    if (classified) event.stage = classified.stage;
+    if (returning || classified?.stage === 'returned') event.provider_leg = 'return';
+  }
+  // A code, or Speedpost's name for the country.
+  const country = countryCode(clean(item.destinationCountry, 60).replace(/\s*\(Peoples Rep\)$/i, ''));
+  if (country) dateDestinationLeg(events, country);
   for (const event of events) if (event.location === RELAYED_MARK) event.location = '';
   const latest = events[0]!;
-  const classified = singaporePostStatus(latest.provider_code ?? '');
-  return { status: classified?.status ?? 'unknown', ...(classified ? { current_stage: classified.stage } : {}),
+  const stage = latest.stage as Stage | undefined;
+  return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
-    ...(classified?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
-    ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}), events: events.slice(0, 100) };
+    ...(stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
+    ...(country ? { destination_country: country } : {}), events: events.slice(0, 100) };
 }
 
 export class SingaporePostTracker {

@@ -67,7 +67,10 @@ Correos de Chile (`correos-chile`) are separate carriers.
   attempt), `M01E320R` (on hold awaiting the sender's instructions, an exception), `M01E330V`
   (instructions received, left without a stage so the hold's stage stays) and `M02E360V` (hold
   lifted, which Correos explains as awaiting return). With `L03D100R` at the same minute, the
-  return for the incorrect address, both read `returned`, like the other return codes.
+  return for the incorrect address, both start the way back, like the other return codes.
+- A return is under way from the code that starts it, an exception, and the scans after it are the
+  return's, though Correos codes and words them like the way out: "Clasificado" there moves the
+  parcel towards its sender. It is `returned` once the sender has it (`I020000V`, `I01H230V`).
 - The localizador words its scans in the language `codIdioma` names, whatever `Accept-Language`
   says: English, Spanish, Portuguese or French, and Spanish for any other code, Catalan, Galician
   and Basque included. Codes and clocks are the same in each. A scan stored in one language takes

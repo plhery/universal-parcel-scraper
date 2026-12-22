@@ -79,6 +79,21 @@ describe('Danniao Express', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-03-10T23:00:00+08:00', signed_by: '家人/朋友' });
   });
 
+  it('reads a parcel sent back as asked as an exception on its way and returned once the sender signs', () => {
+    // Synthetic rows in the layout of a live reply, newest first.
+    const scans = [['包裹退回已签收，感谢您的支持', 'INVERSE_TMS_SIGNED', 'returned'],
+      ['您的包裹已出【示例分拨】', 'INVERSE_AC_OUT', 'exception'], ['您的包裹在【示例分拨】开始分拣', 'INVERSE_AC_IN', 'exception'],
+      ['您的包裹已出【样例站】，正在发往下一节点', 'TMS_SITE_OUT', 'exception'], ['包裹已按要求退回', 'TMS_CANCEL_SUCCESSED', 'exception'],
+      ['快递员正为您派送', 'TMS_DELIVERING', 'out_for_delivery'], ['您的包裹已出【示例公司】，正在发往下一节点', 'TMS_SITE_OUT', 'in_transit'],
+      ['包裹已装车', 'ENTRUCKING', 'in_transit'], ['您的包裹已由物流公司揽收', 'TMS_ACCEPT', 'accepted']] as const;
+    const reply = (from: number) => parseDanniaoReply(withRow({ logisticsStatus: 'REVERSE_RETURN', fullTraceDetail: scans.slice(from).map(([desc, action], index) =>
+      ({ desc, action, city: '样例市', time: `2026-03-10 ${String(23 - index).padStart(2, '0')}:00:00` })) }), 'DN2026030200001');
+    expect(reply(0).events!.map(({ provider_code, stage }) => [provider_code, stage])).toEqual(scans.map(([, action, stage]) => [action, stage]));
+    expect(reply(0).events!.map((event) => event.provider_leg)).toEqual([...Array(5).fill('return'), ...Array(4).fill(undefined)]);
+    expect(reply(0)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(reply(1)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+  });
+
   it('reads both unknown answers as not found, an empty list as no history and another answer as inconclusive', () => {
     expect(() => parseDanniaoReply(missing, '621999999999999')).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseDanniaoReply(wrong, 'DNZZ00000001')).toThrow(expect.objectContaining({ kind: 'not_found' }));

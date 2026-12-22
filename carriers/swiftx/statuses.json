@@ -18,6 +18,8 @@
     {"code": "DELIVERY_FAILED", "wording": "Package missing", "language": "en", "stage": "exception", "confirmedBy": "bundle", "note": "SwiftX marks an exception with the same code; the tracker says SwiftX is looking for the parcel."},
     {"code": "DELIVERED", "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-14"},
     {"code": "RETURN_SHIPPED", "language": "en", "stage": "returned", "confirmedBy": "documentation", "note": "A return scan: the parcel goes back to the shipper."},
-    {"code": "RETURN_RECEIVED", "language": "en", "stage": "returned", "confirmedBy": "documentation", "note": "The shipper has the parcel back."}
+    {"code": "RETURN_RECEIVED", "language": "en", "stage": "returned", "confirmedBy": "documentation", "note": "The shipper has the parcel back."},
+    {"code": "station_inbound", "wording": "Arrived At Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The delivery warehouse, under the code of a parcel a partner's system files."},
+    {"code": "sc_inbound", "wording": "Shipment Received at Facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Received at a sorting center, under the code of a parcel a partner's system files."}
   ]
 }

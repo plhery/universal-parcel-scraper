@@ -31,6 +31,9 @@ export function normalizeBestfulfillNumber(raw: string): string {
 
 const text = (value: unknown, max: number): string => (typeof value === 'string' && value.length <= max * 4 ? clean(value, max) : '');
 
+/** A scan the service lists without words, as it does some of its partners' hand-offs: nothing to show. */
+const wordless = (value: unknown): boolean => isRecord(value) && typeof value.content === 'string' && !value.content.trim();
+
 /** One scan: its instant as stated, its wording, its place with a ZIP code as a part of its own, and its 17TRACK-style sub-status. */
 function scanOf(value: unknown): CarrierEvent {
   if (!isRecord(value)) throw new SchemaError(PROVIDER, 'BestFulfill Packet returned an invalid scan');
@@ -64,7 +67,7 @@ function roundDelivery(events: readonly CarrierEvent[]): string | null {
  * The open tracking service's answer, `GET /openapi/v1/external/tracking?number=`:
  * the number, the origin and destination countries, a summary status and the
  * scans, oldest first, each with an instant and its offset, a place, a
- * wording and a 17TRACK-style sub-status. The number must be the one asked.
+ * wording, which can be empty, and a 17TRACK-style sub-status. The number must be the one asked.
  * The summary status is not read; the scans decide. While the parcel is out
  * for delivery, a relayed USPS round gives the estimate.
  */
@@ -77,7 +80,7 @@ export function parseBestfulfill(payload: unknown, raw: string): CarrierResult {
   if (!shown) throw new SchemaError(PROVIDER, 'BestFulfill Packet returned a reply without the number asked');
   if (shown !== number) throw new IndeterminateError(PROVIDER, 'BestFulfill Packet answered for another number');
   // The later source milestone comes first when two scans share an instant.
-  const events = payload.events.map(scanOf).map((event, index) => ({ event, index }))
+  const events = payload.events.filter((scan) => !wordless(scan)).map(scanOf).map((event, index) => ({ event, index }))
     .sort((a, b) => Date.parse(b.event.time!) - Date.parse(a.event.time!) || b.index - a.index).map(({ event }) => event);
   const newest = events[0];
   const current = events.find((event) => event.stage);

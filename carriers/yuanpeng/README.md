@@ -2,8 +2,8 @@
 
 Tracks shipments of Yuanpeng Supply Chain (远朋, 深圳市远朋跨境供应链有限公司), a Shenzhen
 forwarder whose site is yuanpeng56.com, on its own tenant of the Hualei (华磊) forwarder platform.
-Its US lines fly parcels from Shenzhen to New York, where USPS delivers them, and the tracker
-copies USPS's scans into its own record. The client is shared with [GZYL](../gzyl/README.md),
+Its lines fly parcels from Shenzhen to the United States, the United Kingdom and New Zealand,
+where the national post delivers them, and the tracker copies the post's scans into its own record. The client is shared with [GZYL](../gzyl/README.md),
 whose README describes the platform.
 
 ## How it works
@@ -25,6 +25,9 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   copies: the place they lead with and USPS's explanation after an arrow are cut, a wording
   that ends with another's at one clock and place counts once, and rows to the
   minute keep USPS's wall clock while the forwarder's rows, to the second, are on Beijing time.
+- The lines to the United Kingdom and New Zealand copy Royal Mail's and NZ Post's rows to the
+  second, on the post's own clock, which NZ Post's tracking of the same parcel confirms: they are
+  dated in London and Auckland, not Beijing.
 - A row names the USPS number as `Last Mile Tracking Number …`; the result gives it with USPS as
   the delivery carrier, as USPS's own rule claims it.
 - The record's product name is the service name. The tracker also finds a parcel by the
@@ -37,9 +40,8 @@ has copied USPS's scans.
 
 ## Numbers
 
-The only public number is a directory's sample: YP, ten digits and two letters. One sample is
-too few to tell the series from other carriers' numbers, so no rule claims it and the adapter
-answers explicit selection. The sample and its source are in [`numbers.json`](numbers.json).
+Waybills are YP, ten digits and KD. The tracker answers every public sample, so the rule is high confidence.
+The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

@@ -17,9 +17,12 @@ const STAGES: Readonly<Record<string, Stage>> = {
   LastMileWarehouseReceive: 'in_transit', LastMileInTransit: 'in_transit', LastMileOutForDelivery: 'out_for_delivery', LastMileDeliveryReady: 'out_for_delivery',
   LastMileDeliveryFailed: 'failed_attempt', LastMileDeliveryTried: 'failed_attempt', LastMileWaitForCollection: 'ready_for_pickup',
   LastMileDelivered: 'delivered',
-  // The parcel on its way back to its sender and handed to them ("Back to sender in transit", "Back to Sender: delivered
-  // to sender"), at the minute of Poste Italiane's own return and of its delivery to the sender.
-  LastMileReturn: 'returned',
+  // The parcel in the destination country, the last-mile partner's receipt and its facilities, and the hand-over to it.
+  DestinationCountryArrival: 'in_transit', LastMileReceive: 'in_transit', LastMileHandOver: 'in_transit',
+  // The way back, each scan of which WanbExpress files as a return whatever its words: DHL's rows from the end of the
+  // storage period to "delivered directly from the parcel center", the return reaching the sender's warehouse, too.
+  LastMileReadyReturn: 'returned', LastMileReturn: 'returned', LastMileReturnReceive: 'returned', OriginalWarehouseReturn: 'returned',
+  LastMileLost: 'exception',
 };
 
 // The last-mile partners' scans relayed without a code, by `normalizeStatusWording` wording: a US
@@ -160,7 +163,63 @@ const UNCODED: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   // Evri's receipt after the flight and another partner's courier collecting the parcel after the import clearance.
   ['we have now received your parcel.', 'in_transit'],
   ['parcel collected by courier', 'in_transit'],
+  // Pactic's note that the parcel is at a parcel shop, before the recipient takes it there.
+  ['drop-off point, parcel is in drop-off point or parcel shop', 'ready_for_pickup'],
+  // A Greek partner's rows: its depots' scans, then the attempt that failed and the parcel kept for the recipient to collect.
+  ['arrival scan', 'in_transit'],
+  ['departure scan', 'in_transit'],
+  ['unsuccessful delivery', 'failed_attempt'],
+  ['prepared for self-collecting by consignee', 'ready_for_pickup'],
+  // Sagawa's rows in Japan: its collection after the clearance, the way, the delivering branch holding the parcel, the round.
+  ['集荷', 'in_transit'],
+  ['輸送中', 'in_transit'],
+  ['保管中', 'in_transit'],
+  ['配達中', 'out_for_delivery'],
+  // DPD's lines on a parcel to the UK: the hub, the depot, then the round, first for the day and then for its hour.
+  ["we're processing your parcel at our hub", 'in_transit'],
+  ["your parcel is at the delivery depot and we'll let you know when it's out for delivery", 'in_transit'],
+  ['your parcel is on its way to you today', 'out_for_delivery'],
+  // InPost's in the UK: its hub, a repackaging, the depot, the chosen locker still to be reached and a delay's notice.
+  ['your parcel is at our national hub', 'in_transit'],
+  ['your parcel has arrived at your delivery depot', 'in_transit'],
+  ['your parcel is on its way to yodel. please check back for updates', 'registered'],
+  ['there has been a delay please contact your retailer for more information', null],
+  // Evri's lines beside its own coded rows: the depots', and the round's hour, which moves nothing.
+  ['parcel processed at the hub', 'in_transit'],
+  ['parcel processed at the depot', 'in_transit'],
+  ['eta of delivery', null],
+  // Hermes's lines in Germany: the parcel shop's receipt at the minute of the hand-over there, and a sorting slip.
+  ['received at local depot: paketshop', 'ready_for_pickup'],
+  ['processed at local depot: sorting error occurred', 'in_transit'],
+  // DHL's: a parcel sent on, then the branch that will hold it after a missed delivery, and a notice to the recipient.
+  ['the shipment was prepared for onward transport.', 'in_transit'],
+  ['germany, delivery not possible. forwarding in postal retail outlet', 'failed_attempt'],
+  ['germany, ready for pickup next business day', 'in_transit'],
+  ['the shipment will be delivered, and the recipient has been notified.', null],
+  // Colissimo's French lines: its platforms, its local sorting site and the site that prepares the round.
+  ['votre envoi est en transit sur nos plateformes logistiques.', 'in_transit'],
+  ['votre envoi est en cours de traitement sur le site de tri local.', 'in_transit'],
+  ['votre envoi est sur son site de distribution. nous le préparons pour le mettre en livraison.', 'out_for_delivery'],
+  // iMile's receipt of the parcel from the line.
+  ['shipment delivered to imile rdc or lastmile vendor', 'in_transit'],
+  // GOFO's, UniUni's and SpeedX's facilities in North America before the round.
+  ['arrived at gofo delivery station', 'in_transit'],
+  ['departed gofo regional hub', 'in_transit'],
+  ['loaded on vehicle', 'in_transit'],
+  ['your parcel has been assigned to a delivery driver', 'in_transit'],
+  ['dispatch to', 'in_transit'],
+  // The way between a line's airports, and the partners' depots in France and the UK.
+  ['your shipment has departed from the transit origin', 'in_transit'],
+  ['your shipment has arrived at the transit destination', 'in_transit'],
+  ['manifest created', 'in_transit'],
+  ['handled by local carrier', 'in_transit'],
+  ['arrived at delivery centre', 'in_transit'],
+  ["we've received this parcel at the hub and will be sorted to the customers delivery depot", 'in_transit'],
+  ['this parcel has been dispatched from the hub', 'in_transit'],
 ]);
+
+// DPD's round in the UK with the hour it gives the recipient.
+const UK_ROUND_HOUR = /^your local courier will deliver your parcel between \d{1,2}:\d{2} and \d{1,2}:\d{2} today$/;
 
 // Partners' lines WanbExpress files under a code their words contradict, by code and `normalizeStatusWording` wording
 // without iMile's 【】 station name in front: a round filed as waiting for collection, hours before its delivery, a
@@ -191,6 +250,7 @@ export function wanbStage(code: string | null, wording: string): Stage | null | 
   if (code && Object.hasOwn(STAGES, code)) return STAGES[code];
   if (!code && UNCODED.has(normalized)) return UNCODED.get(normalized);
   if (!code && GERMAN_HUB.test(normalized)) return 'in_transit';
+  if (!code && UK_ROUND_HOUR.test(normalized)) return 'out_for_delivery';
   return (code ? undefined : SHARED_WORDINGS.get(normalized)) ?? imileMappedStage('', wording);
 }
 

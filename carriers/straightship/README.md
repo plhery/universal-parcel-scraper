@@ -35,7 +35,8 @@ Ontario. Tracked through its tracking page's own lookup.
   parcel; a station row with the same clock follows it. `Package will be delivered before
   9:00pm` is the delivery round. An attempt names the reason and asks the recipient to email
   Straightship. `Delivery is in progress` and `Your order is in Progress` come after a round
-  that did not deliver and stay in transit. A parcel being returned can still go out again.
+  that did not deliver and stay in transit. A parcel being returned is on its way back, and can
+  still go out again.
 - The summary's Package Status stays `ReadyForShipping` while the parcel moves between
   stations, so the adapter stages the parcel from its rows. Universal providers relay that
   status, such as `Shipped` during the delivery round, as a scan; the status map knows it.

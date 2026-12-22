@@ -64,7 +64,7 @@
   "detection": [
     {
       "id": "ekart-ecommerce",
-      "pattern": "^(?:AMI|BAL|BGS|BSI|DEL|FLO|FMP|GLA|LUA|MY[ENS]|SDL|SHO|SPO|SRT|TEL)[CPR]\\d{10}$",
+      "pattern": "^(?:AMI|BAL|BGS|BSI|DEL|FLO|FMP|GLA|LUA|MY[ENS]|SDL|SHO|SPO|SR[ST]|TEL)[CPR]\\d{10}$",
       "confidence": "high"
     },
     {

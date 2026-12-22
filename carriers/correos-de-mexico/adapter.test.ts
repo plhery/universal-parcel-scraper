@@ -247,12 +247,13 @@ describe('Correos de México tracking adapter', () => {
     expect(waiting.pickup_point).toBeUndefined();
     expect(rows(waiting).map(([, description, , stage]) => [description, stage])).toEqual([
       ['Puesta en ventanilla', 'returned'],
-      ['Recepción en Oficina de Correos', 'in_transit'],
-      ['En tránsito hacia destino', 'in_transit'],
-      ['Pieza devuelta por domicilio destino incorrecto', 'returned'],
+      ['Recepción en Oficina de Correos', 'exception'],
+      ['En tránsito hacia destino', 'exception'],
+      ['Pieza devuelta por domicilio destino incorrecto', 'exception'],
       ['Recepción en Oficina de Correos', 'in_transit'],
       ['En tránsito hacia destino', 'in_transit'],
     ]);
+    expect(waiting.events!.map((event) => event.provider_leg)).toEqual(['return', 'return', 'return', 'return', undefined, undefined]);
     const found = readCorreosDeMexicoPage(withRow(page('returned'), ['23/09/2026', '10:10:00', 'Administración Postal Colonia Sintética,  CDMX.', 'Entrega']), OTHER);
     const handed = correosDeMexicoResult(found.scans!, OTHER);
     expect(handed).toMatchObject({ current_stage: 'returned', last_update: '2026-09-23T10:10:00-06:00' });
@@ -403,7 +404,7 @@ describe('Correos de México status vocabulary', () => {
     }
     expect(correosDeMexicoScanStage('  Entrega  ')).toBe('delivered');
     expect(correosDeMexicoScanStage('Deposito del Cliente en Peru')).toBe('accepted');
-    expect(correosDeMexicoScanStage('Pieza devuelta por rehusado')).toBe('returned');
+    expect(correosDeMexicoScanStage('Pieza devuelta por rehusado')).toBe('exception');
     for (const wording of ['constructor', 'toString', 'Entregado al remitente', 'Pieza devueltas', 'Depósito']) {
       expect(correosDeMexicoScanStage(wording), wording).toBeUndefined();
     }

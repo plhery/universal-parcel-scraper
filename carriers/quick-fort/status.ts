@@ -25,14 +25,16 @@ const PLACES = [
 // The places the parser takes out of the English rows, a postcode or a street with them, as wordings observed
 // before it did still carry them: "… local warehouse in <region>,<country>,<postcode>,<town>.", "Out for delivery in
 // <town>,<postcode>,<country>", "… delivery station, serving <town>,<postcode>.", "Arrived at the delivery station
-// <town>,<county>,<postcode>", "Delivered <street> <number>". A place it leaves, without a postcode or a two-letter
-// code, goes too: "… local warehouse in,usa,<town>.".
+// <town>,<county>,<postcode>", "Delivered <street> <number>". A place it leaves goes too, one without a postcode or a
+// two-letter code or before the row's end: "… local warehouse in,usa,<town>.", "… at the processing center
+// <town>,<postcode>,sorting center".
 const WITHIN = [
   /^(consignment received at the local warehouse) in[ ,][^.]+(\.?)$/,
   /^(out for delivery) in [^.]+(\.?)$/,
   /^(parcel arrived at the local delivery station), serving [^.]+(\.?)$/,
   /^(arrived at the delivery station) (?:[^,.]{1,40},){1,5}[^,.]{1,40}(\.?)$/,
   /^(delivered) (?=.*\d).+?(\.?)$/,
+  /^(the parcel has arrived at the processing center) [^.]+,sorting center(\.?)$/,
 ];
 
 // A town and a three-letter country leading a row, which the parser leaves: "<town>,usa,Order information received …".

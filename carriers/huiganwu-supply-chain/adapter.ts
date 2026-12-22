@@ -11,8 +11,8 @@ import { normalizeKingtransNumber, readKingtrans, type KingtransTenant } from '.
 export const ORIGIN = 'http://fjq.kingtrans.net';
 
 /**
- * No Huiganwu Supply Chain row has been seen, so the carrier has no wordings of its own: a row is staged by the
- * shared wording rules, and one they do not read has no stage.
+ * The shared wording rules read every row seen, so the carrier has no wordings of its own; a row they do not read
+ * has no stage.
  */
 const statusMap: CarrierStatusMap = { stage: () => undefined, gaps: [] };
 function stage(description: string): ClassifiedWording | null {

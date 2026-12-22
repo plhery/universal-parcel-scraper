@@ -24,6 +24,9 @@ waybills are tracked on AnserX's tracker, which its site's search opens.
   Beijing time. The delivering carrier's scans are relayed as they are (`trackingType` 1),
   without a code and on that carrier's clock: USPS's delivery "at 11:33 am" in Mississippi is
   relayed as 11:33. Those keep their wall clocks, and the result keeps the tracker's order.
+- Another feed opens each relayed wording with its place, "NORCO,CA 92860,Out for Delivery", and
+  writes it on Beijing time: read on the town's clock, its newest scans would have been entered
+  hours before they happened. Those have an instant, and the place moves out of the wording.
 - The shipment's delivery number becomes `delivery_tracking_number`; detection names its carrier.
   The customer's account code and order reference are not kept.
 
@@ -34,8 +37,8 @@ waybills are tracked on AnserX's tracker, which its site's search opens.
 
 ## Numbers
 
-The only public waybill is DOR, ten digits and CN. One sample is too few to claim the layout,
-so no rule does and the adapter answers explicit selection. The sample and its source are in
+Waybills are DOR, ten digits and CN; detection claims that shape whole. AnserX's tracker answers
+them for Dora Gate only: AnserX's own numbers have another shape. The samples are in
 [`numbers.json`](numbers.json).
 
 ## Testing

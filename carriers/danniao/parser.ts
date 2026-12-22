@@ -13,6 +13,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -34,13 +35,20 @@ const UNKNOWN = new Set(['mailNoError', 'mailNoNoMessage']);
 // label, packing and releasing the parcel (WMS_*) and the parcel waiting for collection (CONSIGN). Danniao's
 // collection (DANNIAO_ACCEPT); its sites' arrivals and departures (TMS_AC_IN, TMS_AC_OUT), the delivery station's
 // arrival (TMS_SITE_IN), loading (DIS_VEHICLE)
-// and the trunk line's collection, run and unsealing (TRUNK_*). A Cainiao station taking the parcel in for
-// collection, and the recipient collecting it there. Others are staged by their wording.
+// and the trunk line's collection, run and unsealing (TRUNK_*), a logistics company's collection (TMS_ACCEPT), its
+// loading (ENTRUCKING) and a station's departure (TMS_SITE_OUT). A Cainiao station taking the parcel in for
+// collection, and the recipient collecting it there. Others are staged by their wording. A parcel sent back as asked
+// (TMS_CANCEL_SUCCESSED) moves back through the hubs (INVERSE_AC_IN, INVERSE_AC_OUT) to the sender's signature
+// (INVERSE_TMS_SIGNED).
 const ACTIONS = new Map<string, Stage>([
   ...['CREATE', 'FCS_SEND_STORE', 'WMS_ACCEPT', 'WMS_PRINT', 'WMS_PACKAGE', 'WMS_CONFIRMED', 'CONSIGN']
     .map((action) => [action, 'registered'] as const),
   ['DANNIAO_ACCEPT', 'accepted'],
-  ...['TMS_AC_IN', 'TMS_AC_OUT', 'TMS_SITE_IN', 'DIS_VEHICLE', 'TRUNK_ACCEPT', 'TRUNK_DELIVERING', 'TRUNK_SIGN'].map((action) => [action, 'in_transit'] as const),
+  ...['TMS_AC_IN', 'TMS_AC_OUT', 'TMS_SITE_IN', 'DIS_VEHICLE', 'TRUNK_ACCEPT', 'TRUNK_DELIVERING', 'TRUNK_SIGN', 'ENTRUCKING', 'TMS_SITE_OUT']
+    .map((action) => [action, 'in_transit'] as const),
+  ['TMS_ACCEPT', 'accepted'],
+  ...['TMS_CANCEL_SUCCESSED', 'INVERSE_AC_IN', 'INVERSE_AC_OUT'].map((action) => [action, 'exception'] as const),
+  ['INVERSE_TMS_SIGNED', 'returned'],
   // The courier's delivery round, and the delivery signed for: by the recipient, or by family, a friend or a
   // neighbour the sentence names after "签收地".
   ['TMS_DELIVERING', 'out_for_delivery'],
@@ -52,6 +60,8 @@ const ACTIONS = new Map<string, Stage>([
 const SIGNED_BY = /签收地\s*[:：]\s*([^，,。；;！!【】]{1,40})/u;
 // The trunk line's driver, named after its collection, which the bare step leaves out.
 const DRIVER = /[:：]?\s*干线司机【[^【】]*】/u;
+// The actions of the way back to the sender.
+const RETURN = /^(?:TMS_CANCEL_SUCCESSED|INVERSE_)/;
 // The parcel's own status, where it settles the stage: signed for.
 const PARCEL_STAGES = new Map<string, Stage>([['SIGN', 'delivered']]);
 
@@ -114,6 +124,12 @@ export function parseDanniaoReply(body: string, raw: string): CarrierResult {
       ...(mapped ? { stage: mapped, stage_source: 'carrier_map' } : worded && worded.source !== 'none' ? { stage: worded.stage, stage_source: worded.source } : {}) });
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
+  // From the return on, a station's or a hub's ordinary scan is the way back too.
+  let turned = events.length;
+  while (turned > 0 && !RETURN.test(events[turned - 1]!.provider_code ?? '')) turned--;
+  for (const event of events.slice(0, turned)) {
+    Object.assign(event, { provider_leg: 'return', ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}) });
+  }
 
   const latest = events[0]!;
   const parcel = PARCEL_STAGES.get(text(row.logisticsStatus, 40).toUpperCase());

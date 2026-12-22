@@ -84,9 +84,10 @@ caller's deadline and cancellation signal.
 - Both the history barcode and URN must match. Progress rails and estimates
   do not become scans; only dated tracking events establish activity.
 - The event's rail code sets its stage. A few tracking points refine it: a
-  drop-off or collection is the acceptance, a failed courier visit is a
-  failed attempt, and a customer return's processing and journey back are
-  returned. Unknown rail codes remain unstaged. A scan's `provider_code` keeps
+  drop-off or collection is the acceptance and a failed courier visit is a
+  failed attempt. The processing of a return and its journey back are an exception
+  on a parcel sent back to its sender and in transit on a customer's own return
+  (`returnParcel`); rail `A` is the retailer having the parcel back, returned. Unknown rail codes remain unstaged. A scan's `provider_code` keeps
   its rail and its tracking point, as `rail/point` (`4_SHOP/ARRIVED_PARCELSHOP`).
   The app's review (`statusMap`) stages a scan by that code as the adapter does
   and leaves a scan on an unknown rail open. A scan stored with its tracking

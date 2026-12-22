@@ -12,8 +12,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
 
 /**
  * The status line's wordings, as "Out To … On Dated …", and the booking the
- * adapter reads from the page's booking detail. A return or an undelivered
- * consignment was not seen, so other wordings fall to the shared rules.
+ * adapter reads from the page's booking detail. An undelivered consignment
+ * was not seen, so other wordings fall to the shared rules.
  */
 const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^\s*BOOKED\b/i, 'accepted'],
@@ -21,6 +21,8 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^\s*RECEIVED AT\b/i, 'in_transit'],
   [/^\s*IN[\s-]?TRANSI(?:S)?T\b/i, 'in_transit'],
   [/^\s*DELIVERED\b/i, 'delivered'],
+  // Sent back to the office that booked it.
+  [/^\s*RETURN(?:ED)? TO\b/i, 'returned'],
 ];
 
 /** The stage Shree Tirupati Courier's job codes, else its wordings, give a scan. */

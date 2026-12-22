@@ -24,6 +24,7 @@ budget such as recognition's: half of that would cut the reply short.
 
 ## Notes
 
+A scan's town is its place; one that names only Spain or Portugal has none.
 Per-scan epoch milliseconds establish instants. Missing epochs retain display
 text without borrowing its timezone or an older delivery timestamp. Status
 comes from the latest scan. Numeric references use one of two code families:
@@ -39,8 +40,9 @@ at a pickup point ("Delivered to PUDO") ends its round: the shop checks the
 parcel in minutes or an hour later, so it reads as out for delivery, and the
 shop's check-in as ready for pickup. A pickup point the courier finds closed
 (`GTMS_STA_SIGN_FAILURE`, `PUDO_DELIVERY_FAILURE`) is a failed attempt: the
-parcel is not there. A parcel left at a pickup point past its deadline, and its whole
-journey back to the sender, read as returned. The last-mile station lists its
+parcel is not there. A parcel left at a pickup point past its deadline, and its
+journey back to the sender, read as an exception on the return leg, and as returned
+once the sender has it. The last-mile station lists its
 exception or failed attempt first and the return it decides at the same
 second; the return then leads the history. The web client names the GTMS
 code for that deadline (`GTMS_PUDO_OVERDUE`); only the last-mile one
@@ -51,7 +53,7 @@ parcel at a pickup point, the shop's name and address become `pickup_point`.
 They stay after collection so the parcel still shows where it was collected. An
 address part the reply spells `NaN` is left out. A
 parcel the courier delivers instead (`GTMS_SIGNED`, `LM_SIGN_SUCCESS`) has none,
-and neither has a returned one, which no longer waits there.
+and neither has one on its way back or returned, which no longer waits there.
 The pickup PIN is the pickup code, and the destination's postcode and town are
 the recipient's address. The shop's phone, opening hours and station id are
 never read, nor are coordinates, delivery photos, order identifiers and routing

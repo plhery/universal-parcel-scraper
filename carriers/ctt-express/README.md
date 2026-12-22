@@ -37,7 +37,8 @@ The feed provides ascending scans with explicit offsets. Histories are projected
 newest first; unresolved newest clocks retain their place and local digits or
 provider text. Pickup availability and returns in progress do not complete a
 delivery. An explicit return start establishes the sender-bound leg across later
-movement scans; completed delivery on that leg means returned. The outbound
+scans: a movement or a round there is the return under way, an exception, and a
+completed delivery means returned. The outbound
 estimate stays suppressed throughout the return. The portal's presentation rail
 can fill in future milestones, so only actual scan rows are retained. Empty
 histories, histories holding only customer service cases, token errors and

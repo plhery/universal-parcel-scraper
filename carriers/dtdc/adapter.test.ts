@@ -79,11 +79,11 @@ describe('DTDC parser', () => {
 
   it.each([
     ['Booked', 'pending', 'registered'],
-    ['Picked Up', 'in_transit', 'accepted'],
-    ['In Transit', 'in_transit', 'in_transit'],
-    ['Out For Delivery', 'out_for_delivery', 'out_for_delivery'],
+    ['Picked Up', 'exception', 'exception'],
+    ['In Transit', 'exception', 'exception'],
+    ['Out For Delivery', 'exception', 'exception'],
     ['RTO Booked', 'exception', 'exception'],
-  ])('keeps return %s active until delivery back to the sender', (wording, status, stage) => {
+  ])('reads return %s as the return under way until delivery back to the sender', (wording, status, stage) => {
     const payload = fixture();
     Object.assign(payload.data, { type: 'rto', status_external: wording, current_event_description: wording,
       status_internal: 'synthetic_return_movement', timestamp: 1767531600000, rto_awb_num: 'R00000001' });
@@ -107,7 +107,7 @@ describe('DTDC parser', () => {
     const result = parseDtdc(payload, NUMBER);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(result.events?.slice(0, 3).map(event => [event.description, event.stage, event.provider_leg]))
-      .toEqual([['Delivered', 'returned', 'return'], ['In Transit', 'in_transit', 'return'], ['Delivered', 'delivered', undefined]]);
+      .toEqual([['Delivered', 'returned', 'return'], ['In Transit', 'exception', 'return'], ['Delivered', 'delivered', undefined]]);
     const times = result.events!.map(event => Date.parse(event.time!));
     expect(times).toEqual([...times].sort((a, b) => b - a));
     expect(result.delivered_at).toBeUndefined();
@@ -223,12 +223,11 @@ describe('DTDC tracking page', () => {
     const result = parseDtdcPage(page(scan('At Processing Centre', 'Aug 26, 2026 8:20AM', 'Received at SAMPLE Processing Centre')
       + remark('Aug 26, 2026 8:21AM', 'Received at SAMPLE Processing Centre') + remark('Aug 25, 2026 7:16PM', 'On its way between EXAMPLE and SAMPLE')
       + scan('Booked', 'Aug 25, 2026 9:19AM', 'Received at Origin Processing Center')), NUMBER);
-    expect(result.events?.map(event => event.stage)).toEqual(['in_transit', 'in_transit', 'in_transit', 'registered']);
+    expect(result.events?.map(event => event.stage)).toEqual(['in_transit', 'in_transit', 'in_transit', 'accepted']);
     for (const wording of ['Received at SAMPLE Processing Centre', 'Received at SAMPLE Delivery Centre', 'On its way between EXAMPLE and SAMPLE', 'Arrived at SAMPLE']) {
       expect(statusMap.stage(null, normalizeStatusWording(wording))).toBe('in_transit');
     }
-    // The booking's receipt at origin comes with its label, which the map is not asked by.
-    expect(statusMap.stage(null, normalizeStatusWording('Received at Origin Processing Center'))).toBeUndefined();
+    expect(statusMap.stage(null, normalizeStatusWording('Received at Origin Processing Center'))).toBe('accepted');
   });
 
   it('keeps one copy of a current scan the list repeats', () => {

@@ -68,6 +68,10 @@
     {"wording": "Arrived at […] warehouse,Sorting in progress", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "That warehouse taking the parcel in and sorting it."},
     {"wording": "Move to the next lower-level branch office", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The parcel sent on from that warehouse towards its delivery station."},
     {"wording": "Arrived at the delivery station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-09", "note": "The delivery station that serves the recipient, whose town, county and postcode the parser takes out as its place; the round follows."},
-    {"wording": "Arrived at […] warehouse, Sorting in progress", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The same warehouse's receipt with a space after the comma."}
+    {"wording": "Arrived at […] warehouse, Sorting in progress", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-11", "note": "The same warehouse's receipt with a space after the comma."},
+    {"wording": "The panel has been dismantled,During customs clearance", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The pallet broken down at the destination airport, the clearance under way."},
+    {"wording": "About to be sent to the overseas warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "After the clearance."},
+    {"wording": "Arrived at overseas warehouse,Sorting in progress", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22"},
+    {"wording": "The parcel has arrived at the processing center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The row goes on with the town, its postcode and \"sorting center\", which the map leaves out."}
   ]
 }

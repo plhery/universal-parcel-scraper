@@ -36,6 +36,9 @@ export const ARAS_NON_DELIVERIES: Readonly<Record<string, Stage>> = {
   'TATİL DOLAYISIYLA TESLİMAT YAPILAMADI': 'failed_attempt',
   'UĞRAMA NOTU BIRAKILDI (1-2)': 'failed_attempt',
   'ALICI ADRESİ DAĞITIM ALANI DIŞINDA': 'failed_attempt',
+  'ADRES YANLIŞ/YETERSİZ': 'failed_attempt',
+  // The recipient takes neither the freight charge nor the parcel: that day's round, which another can follow.
+  'ALICI TAŞIMA ÜCRETİNİ / KARGOYU KABUL ETMİYOR': 'failed_attempt',
 };
 
 /**
@@ -50,13 +53,17 @@ export const ARAS_REDIRECTIONS: Readonly<Record<string, Stage>> = {
 const REASON = /\s*\([^()]*\)$/;
 const NON_DELIVERIES = Object.keys(ARAS_NON_DELIVERIES).map((wording) => normalizeStatusWording(wording));
 
+/** A reason that sends the parcel back, such as `ALICI KAYNAKLI İADE`, a return the recipient caused: `iade` is a return. */
+const RETURN = `${normalizeStatusWording('İADE')})`;
+
 const WORDINGS = new Map(Object.entries({ ...ARAS_STATUSES, ...ARAS_MOVEMENTS, ...ARAS_NON_DELIVERIES })
   .map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 const REDIRECTIONS = new Map(Object.entries(ARAS_REDIRECTIONS).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 
 function stageOf(wording: string): Stage | undefined {
+  const redirected = WORDINGS.has(wording) ? undefined : REDIRECTIONS.get(wording.replace(REASON, ''));
   return WORDINGS.get(wording) ?? (NON_DELIVERIES.some((reason) => wording.startsWith(`${reason} (`)) ? 'failed_attempt' : undefined)
-    ?? REDIRECTIONS.get(wording.replace(REASON, ''));
+    ?? (redirected && wording.endsWith(RETURN) ? 'returned' : redirected);
 }
 
 /** The stage the tracker's wording gives a status or a scan, if any. */

@@ -143,7 +143,8 @@ export function parseAras(waybillHtml: string, movementsHtml: string, raw: strin
 
   const scans: Scan[] = [];
   const seen = new Set<string>();
-  // Within a day, rows dated by the day (order 1) follow the clocked movements (0), and the delivery (2) ends it.
+  // Within a day, rows dated by the day (order 1) follow the clocked movements (0); a return (2) follows them, as it
+  // comes of the visits that failed, and the delivery (3) ends the day.
   const add = (local: string, description: string, location: string, order: number) => {
     const event: CarrierEvent = { local_time: local, description, ...(location ? { location } : {}) };
     const key = JSON.stringify(event);
@@ -164,7 +165,8 @@ export function parseAras(waybillHtml: string, movementsHtml: string, raw: strin
     const day = wallClock(date!, 'day');
     if (!day || !state) throw new SchemaError(PROVIDER, 'Aras Kargo returned an invalid redirection');
     const reason = cause!.replace(/[()]/g, '').trim();
-    add(day, reason ? `${state} (${reason})` : state, from!, 1);
+    const description = reason ? `${state} (${reason})` : state;
+    add(day, description, from!, arasStage(description) === 'returned' ? 2 : 1);
   }
   // The third cell is the courier's free-text note, which follows the reason in brackets.
   for (const [date, reason, note] of grid(summary, 'notDeliveredDataGrid', NON_DELIVERY_HEADER, 'failed deliveries')) {
@@ -175,7 +177,7 @@ export function parseAras(waybillHtml: string, movementsHtml: string, raw: strin
   if (deliveredText) {
     const local = wallClock(deliveredText, 'minute');
     if (!local || !status) throw new SchemaError(PROVIDER, 'Aras Kargo returned an invalid delivery time');
-    add(local, status, branch, 2);
+    add(local, status, branch, 3);
   }
 
   // Newest first. The movement list comes sorted as text, not by time.
@@ -194,8 +196,10 @@ export function parseAras(waybillHtml: string, movementsHtml: string, raw: strin
   // at the delivery branch.
   const current = status ? arasStage(status) : newest!.stage as Stage | undefined;
   const failed = current !== 'delivered' && newest?.stage === 'failed_attempt';
-  const stage = failed ? 'failed_attempt' : current;
-  const text = failed ? newest.description! : status || newest!.description!;
+  // Sent back to its sender, the parcel stays on its way back, whatever movement or visit follows.
+  const returning = current !== 'delivered' && events.some((event) => event.stage === 'returned');
+  const stage = returning ? 'returned' : failed ? 'failed_attempt' : current;
+  const text = failed || newest?.stage === 'returned' && returning ? newest.description! : status || newest!.description!;
 
   // The planned day is an estimate: it goes once the parcel stops moving or the day is behind its news.
   const planned = wallClock(plannedText, 'day');

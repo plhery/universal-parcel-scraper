@@ -870,6 +870,512 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "DPD Poland's record of the parcel's data."
+    },
+    {
+      "code": "LastMileReadyReturn",
+      "wording": "Maximum delivery attempts reached",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Relay's last attempt failed at the same second; the return follows two days later."
+    },
+    {
+      "code": "LastMileReturnReceive",
+      "wording": "Parcel returned to Relay Hub",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The way back: WanbExpress files the row under its return code."
+    },
+    {
+      "code": "LastMileReturn",
+      "wording": "Parcel returned to the sender",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The way back: WanbExpress files the row under its return code."
+    },
+    {
+      "code": "LastMileReturn",
+      "wording": "Returned, Parcel sent back to original sender.",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The way back: WanbExpress files the row under its return code."
+    },
+    {
+      "code": "LastMileReturn",
+      "wording": "Returned to Pactic",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The way back: WanbExpress files the row under its return code."
+    },
+    {
+      "code": "LastMileReturn",
+      "wording": "Item has been returned to the warehouse",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The way back: WanbExpress files the row under its return code."
+    },
+    {
+      "code": "LastMileReturn",
+      "wording": "The recipient has not picked up the shipment from Packstation within the storage period. The shipment will be returned to the sender.",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "DHL's row, the first of the way back."
+    },
+    {
+      "code": "LastMileReturn",
+      "wording": "The shipment was prepared for onward transport.",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "DHL's row on the way back."
+    },
+    {
+      "code": "LastMileReturn",
+      "wording": "The shipment has been processed in the parcel center of origin",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "DHL's row on the way back."
+    },
+    {
+      "code": "LastMileReturn",
+      "wording": "The shipment arrived in the region of recipient and will be transported to the delivery base in the next step.",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "DHL's row on the way back."
+    },
+    {
+      "code": "LastMileReturn",
+      "wording": "The shipment has been delivered directly from the parcel center to the business customer.",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "DHL's delivery of the return to the sender, not the recipient's."
+    },
+    {
+      "code": "OriginalWarehouseReturn",
+      "wording": "Return started",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The sorting centre sending the parcel back before its departure."
+    },
+    {
+      "code": "OriginalWarehouseReturn",
+      "wording": "Returned",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The sorting centre sending the parcel back before its departure."
+    },
+    {
+      "code": "LastMileLost",
+      "wording": "Parcel Lost",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Months after the last-mile partner's last scan."
+    },
+    {
+      "code": "LastMileReceive",
+      "wording": "Germany, The shipment is being prepared for onward transport.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "code": "LastMileReceive",
+      "wording": "We're processing your parcel at our hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "DPD's hub in the UK."
+    },
+    {
+      "code": "LastMileReceive",
+      "wording": "Arrived at Sort Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "code": "LastMileReceive",
+      "wording": "Departed USPS Regional Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "code": "LastMileHandOver",
+      "wording": "Arrive dest country",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "code": "DestinationCountryArrival",
+      "wording": "The package is in transit within the country",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "code": "DestinationCountryArrival",
+      "wording": "Parcel has arrived at destination country, will be delivered in the upcoming days.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "code": "DestinationCountryArrival",
+      "wording": "Accepted at USPS Regional Destination Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The journey going on, not the sender's handover."
+    },
+    {
+      "wording": "Drop-off Point, Parcel is in drop-off point or parcel shop",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Pactic's row in Austria, before the recipient takes the parcel there."
+    },
+    {
+      "wording": "Arrival Scan",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "A Greek partner's depot."
+    },
+    {
+      "wording": "Departure Scan",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "A Greek partner's depot."
+    },
+    {
+      "wording": "Unsuccessful Delivery",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "Prepared for Self-collecting by Consignee",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "At the minute of the failed attempt, before the delivery."
+    },
+    {
+      "wording": "集荷",
+      "language": "ja",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Sagawa's collection after the import clearance."
+    },
+    {
+      "wording": "輸送中",
+      "language": "ja",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "保管中",
+      "language": "ja",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The delivering branch holding the parcel before its round."
+    },
+    {
+      "wording": "配達中",
+      "language": "ja",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "Your parcel is at the delivery depot and we'll let you know when it's out for delivery",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "DPD's depot in the UK."
+    },
+    {
+      "wording": "Your parcel is on its way to you today",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "DPD's round in the UK."
+    },
+    {
+      "wording": "Your local courier will deliver your parcel between 13:00 and 15:00 today",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "DPD's round in the UK, with the hour given to the recipient."
+    },
+    {
+      "wording": "Your parcel is at our national hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "InPost's in the UK."
+    },
+    {
+      "wording": "Your parcel has arrived at your delivery depot",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "InPost's in the UK."
+    },
+    {
+      "wording": "Your parcel is on its way to Yodel. Please check back for updates",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Before the partner has the parcel."
+    },
+    {
+      "wording": "There has been a delay please contact your retailer for more information",
+      "language": "en",
+      "unmapped": true,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "A notice before the partner has the parcel."
+    },
+    {
+      "wording": "Parcel processed at the hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Evri's."
+    },
+    {
+      "wording": "Parcel processed at the depot",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Evri's."
+    },
+    {
+      "wording": "ETA of delivery",
+      "language": "en",
+      "unmapped": true,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The hour Evri gives for a round already under way."
+    },
+    {
+      "wording": "Received at local depot: Paketshop",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "At the minute of Hermes's hand-over to the parcel shop."
+    },
+    {
+      "wording": "Processed at local depot: sorting error occurred",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The round leaves at the same minute."
+    },
+    {
+      "wording": "The shipment was prepared for onward transport.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "Germany, Delivery not possible. Forwarding in postal retail outlet",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "DHL's round that failed, the parcel sent to a branch."
+    },
+    {
+      "wording": "Germany, Ready for pickup next business day",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "On its way to the branch, where the pickup opens the next day."
+    },
+    {
+      "wording": "The shipment will be delivered, and the recipient has been notified.",
+      "language": "en",
+      "unmapped": true,
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "An hour after a failed attempt, before the branch holds the parcel."
+    },
+    {
+      "wording": "Votre envoi est en transit sur nos plateformes logistiques.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "Votre envoi est en cours de traitement sur le site de tri local.",
+      "language": "fr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "Votre envoi est sur son site de distribution. Nous le préparons pour le mettre en livraison.",
+      "language": "fr",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Colissimo's, hours before the delivery."
+    },
+    {
+      "wording": "Shipment delivered to iMile RDC or Lastmile vendor",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "iMile's receipt from the line."
+    },
+    {
+      "wording": "Arrived at GOFO Delivery Station",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "Departed GOFO Regional Hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "Loaded on Vehicle",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "GOFO's, between its facilities."
+    },
+    {
+      "wording": "Your parcel has been assigned to a delivery driver",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "UniUni's, before the round leaves."
+    },
+    {
+      "wording": "Dispatch to",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "SpeedX's, the facility left out."
+    },
+    {
+      "wording": "Your shipment has departed from the transit origin",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "Your shipment has arrived at the transit destination",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "Manifest created",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The line's, after the sorting centre's departure."
+    },
+    {
+      "wording": "Handled by local carrier",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "Arrived at delivery centre",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "We've received this parcel at the hub and will be sorted to the customers delivery depot",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "This parcel has been dispatched from the hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
     }
   ]
 }

@@ -133,7 +133,7 @@ describe('RAM HTTP adapter', () => {
       ['COLLECTION NOT COLLECTED: Postponed - Sender Not Available', null, 'registered', 'carrier_map'],
       ['COLLECTION ASSIGNED TO SAMPLE, COURIER (XX00XXXX)', null, 'registered', 'carrier_map'],
       ['COLLECTION REQUESTED BY SAMPLE SENDER (SAMPLE ESTATE )', null, 'registered', 'carrier_map'],
-      ['CONSIGNED', null, 'accepted', 'carrier_map'],
+      ['CONSIGNED', null, 'registered', 'carrier_map'],
     ]);
     // The wording alone, without the names that follow it, is no collection.
     expect(ramMappedStage('COLLECTION REQUESTED BY ')).toBeUndefined();

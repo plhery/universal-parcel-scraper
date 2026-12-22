@@ -23,7 +23,8 @@ import { classifyPosMalaysiaStatus } from './status.js';
 //   not absence of a shipment. Identity binds through the echoed connote_id.
 // - Event vocabulary from the vendor's own shipped demo parcel (delivered):
 //   six process_summary values with fixed English wordings, mapped in
-//   status.ts. Only process_status "DELIVERED" is a closed overall value;
+//   status.ts with those of live replies, where the sentence is the summary
+//   and the short label the process. Only process_status "DELIVERED" is a closed overall value;
 //   anything else derives from the latest event.
 const TRACKING_ENDPOINT = 'https://ttu-svc.pos.com.my/api/trackandtrace/v1/request';
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -113,7 +114,7 @@ export function parsePosMalaysiaTrackingResponse(payload: unknown, trackingNumbe
     const identity = JSON.stringify([time?.iso ?? clock, summary, description, eventType, location]);
     if (seen.has(identity)) return;
     seen.add(identity);
-    const classified = classifyPosMalaysiaStatus(summary);
+    const classified = classifyPosMalaysiaStatus(summary, clean(rawEvent.process, 500), office);
     parsed.push({
       event: {
         ...(time ? { time: time.iso } : local ? { local_time: local } : clock ? { provider_time_text: clock } : {}),

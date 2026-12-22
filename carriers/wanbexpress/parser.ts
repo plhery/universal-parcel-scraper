@@ -122,14 +122,15 @@ export function parseWanb(payload: unknown, raw: string): CarrierResult {
       && normalizeTrackingNumber(metadata.TrackingNumber) === number;
   if (!bound) throw new IndeterminateError(PROVIDER, 'WanbExpress matched a reference instead of the number asked');
   const events: CarrierEvent[] = data.TrackPoints.map((row) => {
-    if (!isRecord(row) || typeof row.Content !== 'string' || !row.Content.trim() || typeof row.Time !== 'string'
+    if (!isRecord(row) || typeof row.Content !== 'string' || !/[^\s,]/.test(row.Content) || typeof row.Time !== 'string'
       || !/(?:Z|[+-]\d{2}:\d{2})$/.test(row.Time)
       || (row.Status != null && typeof row.Status !== 'string') || (row.Location != null && typeof row.Location !== 'string')) {
       throw new SchemaError(PROVIDER, 'WanbExpress returned an invalid scan');
     }
     const code = typeof row.Status === 'string' ? row.Status : '';
     // A partner's text can arrive with its UTF-8 read as Latin-1, as DHL's German places do ("KÃ¶ln").
-    const content = repairMisreadUtf8(row.Content);
+    // A partner's line can end with the empty field joined to it ("on its way to you today,null").
+    const content = repairMisreadUtf8(row.Content).replace(/\s*,(?:null)?\s*$/, '');
     const time = scanTime(row, content, courierCarrier, portugal);
     if (!time) throw new SchemaError(PROVIDER, 'WanbExpress returned an invalid scan clock');
     const mapped = wanbStage(code || null, content);

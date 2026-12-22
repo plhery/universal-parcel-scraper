@@ -95,6 +95,8 @@ describe('XDP direct tracking', () => {
     const late = parseXdp(history([at('31 Dec 2025', '23:59PM'), '', 'DELIVERY', 'At Delivery Depot'],
       [at('1 Dec 2025', '00:05AM'), '', 'CREATE', '--'], [at('1 Dec 2025', '12:00PM'), '', 'PRINT', '--']), NUMBER);
     expect(late.events?.map(event => event.local_time)).toEqual(['2025-12-31T23:59:00', '2025-12-01T12:00:00', '2025-12-01T00:05:00']);
+    const autumn = parseXdp(history([at('5 Sep 2025', '09:30AM'), '', 'DELIVERY', 'At Delivery Depot']), NUMBER);
+    expect(autumn.events?.[0]?.local_time).toBe('2025-09-05T09:30:00');
     for (const clock of ['08:00PM', '20:00AM', '8:00AM', '24:00PM', '10:61AM', '10:00', '10:00 AM']) {
       expect(() => parseXdp(history([at('5 Mar 2026', clock), '', 'DELIVERY', 'At Delivery Depot']), NUMBER), clock)
         .toThrowError(expect.objectContaining({ kind: 'schema' }));

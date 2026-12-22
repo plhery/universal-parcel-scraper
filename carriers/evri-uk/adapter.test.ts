@@ -90,6 +90,18 @@ describe('Evri UK anonymous history', () => {
     expect(parseEvriUk(payload, NUMBER, URN)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
   });
 
+  it("reads a customer's own return in transit until the retailer has it back, and a parcel sent back as an exception", () => {
+    const payload = history();
+    payload.results[0].trackingEvents = [scan('4', 'PARCEL_WAY_BACK_TO_RETAILER', '2026-07-05T11:00:00Z'), scan('2', 'PROCESSING_RETURN', '2026-07-04T11:00:00Z'),
+      scan('2', 'ARRIVED_PARCELSHOP', '2026-07-03T11:00:00Z')];
+    expect(parseEvriUk(payload, NUMBER, URN).events!.map(({ stage, provider_leg }) => [stage, provider_leg]))
+      .toEqual([['exception', 'return'], ['exception', 'return'], ['accepted', undefined]]);
+    payload.results[0].returnParcel = true;
+    expect(parseEvriUk(payload, NUMBER, URN)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    payload.results[0].trackingEvents.unshift(scan('A', 'RETURNED_TO_RETAILER', '2026-07-07T11:00:00Z'));
+    expect(parseEvriUk(payload, NUMBER, URN)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+  });
+
   it.each([{}, { results: [], failures: [] }, { results: [null], failures: [] }, { results: [], failures: [{}] }])('rejects incomplete envelopes: %j', payload => {
     expect(() => parseEvriUk(payload, NUMBER, URN)).toThrow();
   });
@@ -171,8 +183,9 @@ describe('Evri UK anonymous history', () => {
     ['2', 'COLLECTED_BY_EVRI', 'accepted', 'in_transit'],
     ['2', 'QUADIENT_LOCKER_DROPOFF', 'accepted', 'in_transit'],
     ['2', 'PROCESSING_HUB', 'in_transit', 'in_transit'],
-    ['2', 'PROCESSING_RETURN', 'returned', 'exception'],
-    ['4', 'PARCEL_WAY_BACK_TO_RETAILER', 'returned', 'exception'],
+    ['2', 'PROCESSING_RETURN', 'exception', 'exception'],
+    ['4', 'PARCEL_WAY_BACK_TO_RETAILER', 'exception', 'exception'],
+    ['A', 'RETURNED_TO_RETAILER', 'returned', 'exception'],
     ['4_COURIER', 'COURIER_REATTEMPT_CUSTOMER_NOT_AVAILABLE', 'failed_attempt', 'exception'],
     ['4_COURIER', 'REDELIVER_WORKDAY_COURIER', 'failed_attempt', 'exception'],
     ['4_COURIER', 'NOT_DELIVERED_BUSINESS_CLOSED', 'failed_attempt', 'exception'],
@@ -190,7 +203,7 @@ describe('Evri UK anonymous history', () => {
     ['6_INFO', 'RECOLLECT_WORKDAY', 'registered', 'pending'],
     ['6_INFO', 'NOT_DELIVERED_BUSINESS_CLOSED', 'failed_attempt', 'exception'],
     ['6_INFO', 'REDELIVER_WORKDAY_COURIER', 'failed_attempt', 'exception'],
-    ['6_INFO', 'RETURN_SENDER_REQUESTED', 'returned', 'exception'],
+    ['6_INFO', 'RETURN_SENDER_REQUESTED', 'exception', 'exception'],
   ])('files rail %s point %s as %s', (stageCode, code, stage, status) => {
     const payload = history();
     payload.results[0].trackingEvents = [scan(stageCode, code, '2026-07-03T11:00:00Z')];

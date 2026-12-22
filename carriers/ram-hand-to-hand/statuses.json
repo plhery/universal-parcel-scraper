@@ -1,7 +1,7 @@
 {
   "carrier": "ram-hand-to-hand",
   "entries": [
-    {"wording": "CONSIGNED", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The tracker writes CONSIGNED IN and the place, Client Site for the sender's premises; the place is the scan's location."},
+    {"wording": "CONSIGNED", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The tracker writes CONSIGNED IN and the place, Client Site for the sender's premises; the place is the scan's location. With a collection asked for at that minute the parser reads it as registered: the courier has yet to collect the parcel."},
     {"wording": "COLLECTION REQUESTED BY … (…)", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The sender's collection request, with the sender's name and premises, at the minute the waybill is consigned; no courier has the parcel yet. The map reads any wording that starts with COLLECTION REQUESTED BY."},
     {"wording": "COLLECTION ASSIGNED TO … (…)", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The collection given to a courier, with the courier's name and a code; the parcel is still with the sender. The map reads any wording that starts with COLLECTION ASSIGNED TO."},
     {"wording": "RAMMobile Collected by …", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The driver's app recording the collection, with the courier's name: the parcel is taken from the sender. The map reads any wording that starts with RAMMobile Collected by."},

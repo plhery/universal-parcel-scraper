@@ -128,6 +128,30 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
       "note": "Redirection to another branch. The parser adds the reason in brackets; the map reads the state without it. Dated by day only."
+    },
+    {
+      "wording": "ADRES YANLIŞ/YETERSİZ",
+      "language": "tr",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The address wrong or incomplete; the parcel was delivered after it. Dated by day only."
+    },
+    {
+      "wording": "ALICI TAŞIMA ÜCRETİNİ / KARGOYU KABUL ETMİYOR",
+      "language": "tr",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The recipient refused the freight charge or the parcel on that day; it was delivered after. Dated by day only."
+    },
+    {
+      "wording": "YÖNLENDİRİLDİ (ALICI KAYNAKLI İADE)",
+      "language": "tr",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "A redirection from the delivery branch back to the sender's depot, for a return the recipient caused, after five visits. The status beside it says only YÖNLENDİRİLDİ. Dated by day only."
     }
   ]
 }

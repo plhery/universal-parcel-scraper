@@ -1,4 +1,5 @@
-import type { ClassifiedStatus } from '../../core/status/index.js';
+import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 
 const vocabulary: Record<string, ClassifiedStatus> = {
@@ -24,17 +25,40 @@ const vocabulary: Record<string, ClassifiedStatus> = {
   'network issues': { status: 'exception', stage: 'exception' },
   'network delay, will impact timely delivery': { status: 'exception', stage: 'exception' },
   'network delay, will impact delivery': { status: 'exception', stage: 'exception' },
+  // The address's postal code is wrong: the shipment goes on to the right one under the same number.
+  'wrong pincode, will impact delivery': { status: 'exception', stage: 'exception' },
+  'shipment redirected on same awb': { status: 'in_transit', stage: 'in_transit' },
+  // The sender put the pickup off, day after day here before it was made.
+  'pickup cancelled by customer': { status: 'exception', stage: 'exception' },
   'contact customer service': { status: 'exception', stage: 'exception' },
   'cnee refused id/otp not shared-incorrect': { status: 'exception', stage: 'failed_attempt' },
   // The receiver refusing the shipment at the door, which Blue Dart confirms with a code the receiver gives: the
   // round fails, and another round or the return follows.
   'refusal confirmation code verified': { status: 'exception', stage: 'failed_attempt' },
+  'consignee not available': { status: 'exception', stage: 'failed_attempt' },
   'consignee refused to accept': { status: 'exception', stage: 'failed_attempt' },
+  // Rounds that ended without the money due on delivery, or with the order refused and the receiver's code not given:
+  // each closes a round minutes after it left. The page writes its dash as a question mark.
+  'necessary charges pending from consignee': { status: 'exception', stage: 'failed_attempt' },
+  'order cancelled by consignee ? otp not shared': { status: 'exception', stage: 'failed_attempt' },
+  // The return decided: the shipment goes back under a new waybill.
+  "returned to origin at shipper's request": { status: 'exception', stage: 'exception' },
   'shipment returned back to shipper': { status: 'exception', stage: 'returned' },
 };
 
 export function classifyBlueDartStatus(wording: string): ClassifiedStatus | undefined {
   return vocabulary[wording.toLowerCase()];
+}
+
+/** Whether a shipment's status says it goes back to its shipper, under the new waybill the page names. */
+export function isBlueDartReturn(wording: string): boolean {
+  return /^returned to origin\b/i.test(wording);
+}
+
+/** A scan's stage under the waybill that takes the shipment back: its way is the return under way, its delivery the return. */
+export function stageOnTheWayBack(wording: string): Stage | undefined {
+  const stage = classifyBlueDartStatus(wording)?.stage;
+  return stage && (stage === 'registered' ? 'exception' : returnLegStage(stage));
 }
 
 /** What the map says about one scan: its wording, as the parser reads it. */

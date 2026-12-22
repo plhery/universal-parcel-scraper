@@ -20,7 +20,11 @@ const codes = new Map(groups.flatMap(([names, status]) => names.map(name => [nam
 /** Deviation causes worded by what the scan says, by its cause code. */
 const CAUSES = new Map([['28', 'Handed in after the deadline'], ['41', 'Delayed']]);
 
-export function bringStatus(code: string, cause = ''): ClassifiedStatus | undefined {
+/** The sentence of a letter given to the postman for the coming days: it is on no round yet. */
+const COMING_DAYS = /\bwill be delivered within the next few days\b/i;
+
+export function bringStatus(code: string, cause = '', sentence = ''): ClassifiedStatus | undefined {
+  if (code === 'TRANSPORT_TO_RECIPIENT' && COMING_DAYS.test(sentence)) return { status: 'in_transit', stage: 'in_transit' };
   // A parcel handed in after the day's deadline is accepted and leaves the next working day.
   if (code === 'DEVIATION' && cause === '28') return { status: 'in_transit', stage: 'accepted' };
   return codes.get(code);
@@ -60,11 +64,11 @@ const CAUSE_BY_WORDING = new Map([...CAUSES].map(([cause, wording]) => [normaliz
 
 /**
  * What the map says about one scan: its event code, as the parser reads it, with a deviation's
- * cause told by the label its wording starts with. The wording is ours, not Bring's, so a copy
+ * cause told by the label its wording starts with and a delivery due in the coming days by its sentence. The wording is ours, not Bring's, so a copy
  * without a code stays open.
  */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (code ? bringStatus(code, CAUSE_BY_WORDING.get(wording.replace(/ \(.*\)$/, '')))?.stage : undefined),
+  stage: (code, wording) => (code ? bringStatus(code, CAUSE_BY_WORDING.get(wording.replace(/ \(.*\)$/, '')), wording)?.stage : undefined),
   gaps: [
     { code: 'DELIVERY_CHANGED', note: 'A delivery change or added delivery details, which move nothing: the parcel keeps the stage of the scan before it, which the stored scan does not keep.' },
     { code: 'NOTIFICATION_SENT', note: 'A message to the recipient, which moves nothing: the parcel keeps the stage of the scan before it, which the stored scan does not keep.' },

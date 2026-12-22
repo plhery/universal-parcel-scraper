@@ -26,8 +26,8 @@ Express One Hungary, a domestic parcel courier. Tracked through its public track
   Hungarian and has reworded several. `DLS`, the shipment's data entering the system,
   registers the parcel when only the sender's data came before it and is hub handling after a
   scan.
-- A rescheduled delivery day (`E17`, `E40`, `E82`, `E92`) moves nothing, so the parcel keeps
-  the stage of the scan before it.
+- A rescheduled delivery day (`E17`, `E40`, `E82`, `E92`, `I27`) or a pickup point chosen after
+  a missed delivery (`E73`, `S07`) moves nothing, so the parcel keeps the stage of the scan before it.
 - A parcel sent back gets a second history under "Return history". Every scan in it is
   staged `returned`, including its final delivery to the sender.
 - Times are wall clocks without an offset. Hub scans name their place, kept as the location.

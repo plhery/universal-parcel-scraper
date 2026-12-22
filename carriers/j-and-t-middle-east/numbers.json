@@ -45,6 +45,44 @@
         "confidence": "high"
       },
       "note": "Synthetic identifier following the waybill check in J&T Express Middle East's own tracking form at https://www.jtexpress.me/KSA/trackOrder. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "JTE000882588522",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260306020104/https://www.jtexpress.me/KSA/trajectoryQuery?waybillNo=JTE000882588522",
+        "date": "2026-03-06",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "j-and-t-middle-east",
+        "confidence": "high"
+      },
+      "note": "The Wayback Machine holds a capture of the tracker's link with this number. J&T Express Middle East's tracker lists the order as waiting for its pickup."
+    },
+    {
+      "number": "JTE800034428066",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b1d09dcbd7c2cafab275a69",
+        "date": "2026-12-12",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "j-and-t-middle-east",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of Temu gives this number. J&T Express Middle East's tracker shows the parcel out for delivery."
     }
   ]
 }

@@ -178,6 +178,13 @@ describe('J&T Express Middle East HTTP adapter', () => {
     expect(returnTripStart('j-and-t-middle-east')!('In transit')).toBe(false);
   });
 
+  it('reads an order that waits for its pickup as registered, without the lookup’s own clock', () => {
+    const result = parseJAndTMiddleEast(fixture('waiting'), 'JTE300000000004');
+    expect(result).toMatchObject({ status: 'pending', current_stage: 'registered', last_status_text: 'Waiting for pick up', last_update: null,
+      events: [{ description: 'Waiting for pick up', stage: 'registered' }] });
+    expect(result.events![0]).not.toHaveProperty('time');
+  });
+
   it('reads the unknown-waybill code as not found, a captcha request as a challenge and a waybill without scans as listed with no history', () => {
     expect(() => parseJAndTMiddleEast(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     const refusal = (code: number, msg: string) => ({ code, msg, data: null, succ: false, fail: true });
@@ -313,7 +320,7 @@ describe('J&T Express Middle East HTTP adapter', () => {
 
   it('stages every label recorded live, and leaves the rest to the shared wording rules', () => {
     for (const entry of statuses.entries) {
-      expect(statusMap.stage(entry.code, entry.wording.toLowerCase()), entry.wording).toBe(entry.stage);
+      expect(statusMap.stage(entry.code ?? null, entry.wording.toLowerCase()), entry.wording).toBe(entry.stage);
       expect(jAndTMiddleEastStage(entry.wording), entry.wording).toEqual({ stage: entry.stage, source: 'carrier_map' });
       expect(statusMapAnswer({ carrier: 'j-and-t-middle-east', providerCode: entry.code, description: entry.wording }))
         .toEqual({ kind: 'mapped', stage: entry.stage });
