@@ -129,7 +129,6 @@ const OBSERVED: ReadonlyArray<readonly [code: string, label: string, stage: Chro
   ['BL', "Destinataire fermé, livraison programmée au prochain jour d'ouverture", 'failed_attempt'],
   // The sender called off the hand-over: Chronopost never had the parcel. A new preparation scan can follow.
   ['AN', "Remise du colis annulée par l'expéditeur", 'exception'],
-  ['NA', "Echec de livraison, en attente d'instructions pour nouvelle livraison", 'failed_attempt'],
 ];
 
 const observed = new Map<string, Map<string, ChronopostStage>>();

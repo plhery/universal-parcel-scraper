@@ -536,15 +536,6 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "The origin depot's parcel, waiting for its line haul."
-    },
-    {
-      "code": "PKYD",
-      "wording": "Your parcel has been collected from the retrieval point",
-      "language": "en",
-      "stage": "in_transit",
-      "confirmedBy": "live",
-      "firstSeen": "2026-12-21",
-      "note": "A driver collecting the parcel from a pickup point, in the minutes of DODEH."
     }
   ]
 }

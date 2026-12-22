@@ -2086,14 +2086,6 @@
       "note": "Copied from USPS: on its way, with its own sentence after the title. Its pattern covers any sentence."
     },
     {
-      "wording": "repacked",
-      "language": "en",
-      "stage": "in_transit",
-      "confirmedBy": "live",
-      "firstSeen": "2026-12-21",
-      "note": "DHL repacking the parcel at its parcel centre in Germany, between two scans there."
-    },
-    {
       "wording": "the item is on its way to the recipient.",
       "language": "en",
       "stage": "in_transit",
