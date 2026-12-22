@@ -862,7 +862,8 @@ describe('status map answers', () => {
     expect(answer('china-post', null, 'Accepted')).toEqual(mapped('accepted'));
     expect(answer('china-post', '999', 'Awaiting collection')).toEqual(mapped('ready_for_pickup'));
     expect(answer('china-post', '999', 'Return to the sender pending')).toEqual(mapped('returned'));
-    expect(answer('china-post', '999', 'Departed from a transit office abroad')).toEqual(unknown);
+    expect(answer('china-post', '999', 'Departed from a transit office abroad')).toEqual(mapped('in_transit'));
+    expect(answer('china-post', '999', 'Held for a reason no label gives')).toEqual(unknown);
   });
 
   it('answers Old Dominion by its status, which is its provider code', () => {

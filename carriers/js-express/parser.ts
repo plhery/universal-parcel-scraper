@@ -71,6 +71,8 @@ const USPS_WORDING = /^(?:shipping label created|arrived at post office|in trans
 const STATE = /,\s*[A-Z]{2}(?:\s+\d{5}(?:-\d{4})?)?$/;
 // A town and its state without a space or postal code, as the feed to the second on its places' clocks writes them.
 const TOWN_STATE = /^[^,]+,([A-Z]{2})$/;
+// Canada Post's scan relayed with its town before the wording, "SAMPLE TOWN,Item processed", at "SAMPLE TOWN,ON".
+const CANADA_POST_TOWN = /^([^,]+),\s*([A-Z]{2})$/;
 // The offset a row states, as "+02:00".
 const OFFSET = /^[+-]\d{2}:\d{2}$/;
 // A row's code, as "OIT" or "DSD".
@@ -99,7 +101,8 @@ export function normalizeJsExpressNumber(raw: string): string {
 /**
  * A row's wording and place. The place is the page's 【…】 label, which a
  * destination courier's wording repeats with its province, "(Sample Town,
- * ON)": the wording then loses it and the place takes it. A label without a
+ * ON)": the wording then loses it and the place takes it. Canada Post's wording
+ * relayed with its town in front loses the town its place names. A label without a
  * letter, such as "1", or the tracker's "Array", names no place. The wording
  * a row is staged by loses phone numbers with the label before them, and a
  * delivery's the clause naming who took it, as iMile's receiver type or the
@@ -114,6 +117,11 @@ export function jsExpressScan(status: string, address: string, { whole = false }
   if (place && location && clean(place[1]).toLowerCase().startsWith(location.toLowerCase())) {
     description = description.slice(0, place.index);
     location = clean(place[1], 120);
+  }
+  const [, town, province] = CANADA_POST_TOWN.exec(location) ?? [];
+  if (town && province && canadaProvinceTimeZone(province) && description.toLowerCase().startsWith(`${town.toLowerCase()},`)) {
+    description = clean(description.slice(town.length + 1));
+    location = `${town}, ${province}`;
   }
   if (!whole && /^delivered\b/i.test(description)) description = description.replace(RECEIVER, '');
   const site = clean(location.replace(PHONE, ''));
@@ -144,7 +152,8 @@ function wallClock(stamp: string): string {
 
 /** Whether the courier's wording gave the row its place, a town and a Canadian province. */
 function canadianTown(location: string, label: string): boolean {
-  return location.toLowerCase() !== label.toLowerCase() && Boolean(canadaProvinceTimeZone(PROVINCE.exec(location)?.[1]));
+  const spaced = (text: string): string => text.toLowerCase().replace(/,\s*/g, ', ');
+  return spaced(location) !== spaced(label) && Boolean(canadaProvinceTimeZone(PROVINCE.exec(location)?.[1]));
 }
 
 /**

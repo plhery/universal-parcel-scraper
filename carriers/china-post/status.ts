@@ -286,7 +286,7 @@ const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^航空公司(?:接收|启运)$/u, 'in_transit'],
   // Track123 can give the landing twice, the second time with where it landed: "飞机进港，飞机进港（到达中转地）".
   [/^飞机进港(?:，飞机进港[（(][^()（）]{1,20}[)）])?$/u, 'in_transit'],
-  [/^到达(?:寄达地|境外经转局)$/u, 'in_transit'],
+  [/^(?:到达(?:寄达地|境外经转局)|离开境外经转局)$/u, 'in_transit'],
   // A transfer on the way, which China Post's own English gives as In transit: on the trunk route, at a transit
   // station, within the country, or at the destination with where ("目的地转运【…】", as Track123 relays it), or with
   // the destination courier's own scan, its centre in 【】 within ("目的地转运【Received， 【… center】Your order has been

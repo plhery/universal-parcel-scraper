@@ -52,6 +52,10 @@ const CODES = new Map<string, ClassifiedStatus>([
   // A delivery instruction added or the address updated, after the arrival at the destination facility: the
   // recipient's note for the round, filed like the correction above. Not a hold.
   ['57114', IN_TRANSIT],
+  // The parcel relabelled at the facility after an address correction: it is processed again and goes back out.
+  ['57406', IN_TRANSIT],
+  // SpeedX's own note once a parcel has had no scan for five days, repeated every five: it holds nothing up.
+  ['57412', IN_TRANSIT],
   ['57413', EXCEPTION],
   ['57504', EXCEPTION],
   ['59116', EXCEPTION],

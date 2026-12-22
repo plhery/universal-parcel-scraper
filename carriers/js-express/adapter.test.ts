@@ -606,6 +606,37 @@ describe('JS Express tracking adapter', () => {
     expect(back).toMatchObject({ status: 'exception', current_stage: 'exception' });
   });
 
+  it("reads Canada Post's scans with the town in front as Canada Post words them, at that town", () => {
+    const parsed = parseJsExpress(withList([
+      { ...row('2026-12-19 11:42:19', 'EXAMPLE FALLS,ON', 'EXAMPLE FALLS,Item arrived'), code: 'OIT' } as Row,
+      { ...row('2026-12-19 07:23:48', 'SAMPLE TOWN,ON', 'SAMPLE TOWN,Item departed'), code: 'OIT' } as Row,
+      { ...row('2026-12-19 07:23:00', '', '离开境外经转局'), code: 'OIT' } as Row,
+      { ...row('2026-12-18 22:12:07', 'SAMPLE TOWN,ON', 'SAMPLE TOWN,Item in transit'), code: 'OIT' } as Row,
+      { ...row('2026-12-18 07:52:33', 'SAMPLE TOWN,ON', 'SAMPLE TOWN,Item was released by Customs and is now with Canada Post for processing'), code: 'DCF' } as Row,
+      { ...row('2026-12-17 20:01:10', 'SAMPLE TOWN,ON', 'SAMPLE TOWN,Item has arrived in Canada and will be presented for review'), code: 'OIT' } as Row,
+    ]), DELIVERED);
+    expect(parsed.events!.map((event) => [event.stage, event.stage_source, event.description, event.location])).toEqual([
+      ['in_transit', 'carrier_map', 'Item arrived', 'EXAMPLE FALLS, ON'],
+      ['in_transit', 'carrier_map', 'Item departed', 'SAMPLE TOWN, ON'],
+      ['in_transit', 'carrier_map', 'Departed from a transit office abroad', undefined],
+      ['in_transit', 'carrier_map', 'Item in transit', 'SAMPLE TOWN, ON'],
+      ['in_transit', 'carrier_map', 'Item was released by Customs and is now with Canada Post for processing', 'SAMPLE TOWN, ON'],
+      ['customs', 'carrier_map', 'Item has arrived in Canada and will be presented for review', 'SAMPLE TOWN, ON']]);
+    // Another place's name in front, or no Canadian province, leaves the wording whole.
+    for (const [address, wording] of [['SAMPLE TOWN,ON', 'Other Town,Item arrived'], ['SAMPLE TOWN,TX', 'SAMPLE TOWN,Item arrived']] as const) {
+      expect(jsExpressScan(wording, address)).toEqual({ description: wording, location: address });
+    }
+  });
+
+  it("reads SpeedX's new label as transit and a pickup the recipient missed as a missed round, whichever centre to contact", () => {
+    for (const [description, stage] of [['Parcel Re-label', 'in_transit'],
+      ["Your parcel's self-pickup failed. The driver has retrieved the parcel. If you have any questions, please contact 【】.", 'failed_attempt'],
+      ["Your parcel's self-pickup failed. The driver has retrieved the parcel. If you have any questions, please contact 【Sample 1】.", 'failed_attempt']] as const) {
+      expect(jsExpressStage(description, 'DDE'), description).toEqual({ stage, source: 'carrier_map' });
+      expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'DDE', description }), description).toEqual({ kind: 'mapped', stage });
+    }
+  });
+
   it("reads the clearance agent's wait at the cargo terminal as transit and its pickup as customs, and a call to the recipient as moving nothing", () => {
     for (const [code, description, stage] of [
       ['OIT', 'Arrived at export center', 'in_transit'], ['OIT', 'Exports Center Sorting and Packing', 'in_transit'], ['OIT', 'Arrived at Origin Port', 'in_transit'],
