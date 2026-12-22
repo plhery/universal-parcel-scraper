@@ -54,7 +54,8 @@ rows stay local times. The delivery time of an item from abroad comes from the n
 
 The national history splits a delivery visit into "INTENTO DE ENTREGA" and a status column saying
 how it went. The adapter joins them, as in "INTENTO DE ENTREGA: ENTREGADO", because the event alone
-reads as a failed attempt. IPS events keep their English names and leg, followed in brackets by the
+reads as a failed attempt. The plant of "EN ESPERA EN SUCURSAL" is the office the item waits at: the
+`pickup_point`, while it waits there and once it is collected. IPS events keep their English names and leg, followed in brackets by the
 reason and the action columns. The map reads both; wording
 it does not know goes to the shared rules. After "PLAZO VENCIDO NO RECLAMO", nobody collected the
 item in time and it goes back to its sender, so its later movements are its return. A shop's parcel

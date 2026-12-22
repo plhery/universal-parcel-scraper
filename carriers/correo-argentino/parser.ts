@@ -3,6 +3,7 @@ import type { Element } from 'domhandler';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, zonedTime } from '../../core/time/index.js';
@@ -220,6 +221,9 @@ export function parseCorreoArgentino(html: string, rawNumber: string): CarrierRe
   const stage = staged?.stage as Stage | undefined;
   // The delivery's time comes from Correo Argentino's own scan, as the IPS rows have no zone.
   const zoned = events.find(event => event.time);
+  // The post's own scan that leaves the item to be collected names the office it waits at.
+  const waited = stage === 'ready_for_pickup' || (stage === 'delivered' && lastMovement(events) === 'ready_for_pickup');
+  const office = waited && events.find(event => event.stage === 'ready_for_pickup' && event.time)?.location;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),
@@ -228,6 +232,7 @@ export function parseCorreoArgentino(html: string, rawNumber: string): CarrierRe
     ...(latest.time ? {} : { last_update_local: latest.local_time! }),
     expected_delivery: null,
     ...(stage === 'delivered' && zoned?.stage === 'delivered' ? { delivered_at: zoned.time! } : {}),
+    ...(office ? { pickup_point: office } : {}),
     events,
   };
 }

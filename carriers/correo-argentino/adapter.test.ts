@@ -83,7 +83,8 @@ describe('Correo Argentino tracking adapter', () => {
     const result = await carrier(fetcher).track({ number: INBOUND });
     expect(String(fetcher.mock.calls[0]![1]!.body)).toBe(`action=oidn&id=${INBOUND}`);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Deliver item (Inb)',
-      last_update: null, last_update_local: '2026-02-19T16:50:00', delivered_at: '2026-02-19T13:50:00-03:00' });
+      last_update: null, last_update_local: '2026-02-19T16:50:00', delivered_at: '2026-02-19T13:50:00-03:00',
+      pickup_point: 'CDD 04 VILLA EJEMPLO' });
     expect(rows(result)).toEqual([
       ['local 2026-02-19T16:50:00', 'Deliver item (Inb)', 'ZONA 9 SINTETICA, Argentina', 'delivered'],
       ['2026-02-19T13:50:00-03:00', 'INTENTO DE ENTREGA: ENTREGA EN SUCURSAL', 'CDD 04 VILLA EJEMPLO', 'delivered'],
@@ -130,6 +131,8 @@ describe('Correo Argentino tracking adapter', () => {
   it('reads the movements after an item was left unclaimed as its return', async () => {
     const result = await carrier(site()).track({ number: RETURNED });
     expect(result).toMatchObject({ current_stage: 'returned', last_status_text: 'SALIDA DEL PAÍS', last_update: '2026-02-20T12:02:00-03:00' });
+    // It waits nowhere any more.
+    expect(result).not.toHaveProperty('pickup_point');
     expect(rows(result)).toEqual([
       ['2026-02-20T12:02:00-03:00', 'SALIDA DEL PAÍS', 'CTP CPI-CIUDAD UNO', 'returned'],
       ['local 2026-02-20T12:02:00', 'Insert item into bag (Otb)', 'CIUDAD UNO RETURN, Argentina', 'returned'],
