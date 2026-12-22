@@ -124,7 +124,7 @@
     },
     {
       "id": "spring-gds-2",
-      "pattern": "^3S[A-Z]{4}\\d{7,9}$",
+      "pattern": "^3S(?!ABCM\\d{9}$)[A-Z]{4}\\d{7,9}$",
       "confidence": "high"
     },
     {

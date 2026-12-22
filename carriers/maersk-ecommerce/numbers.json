@@ -78,6 +78,66 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of one Maersk's tracker returned for a parcel SpeedX delivers: 1M, then SpeedX's own number, SPX, three letters and eighteen digits."
+    },
+    {
+      "number": "TYPQWZ600072606",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260417100842/https://www.trackyourparcel.eu/?KC=7655171001&AN=r1W1eqcj8tv",
+        "date": "2026-04-17",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed",
+        "service": "B2C Europe parcel on TrackYourParcel"
+      },
+      "expect": {
+        "carrier": "maersk-ecommerce",
+        "confidence": "high"
+      },
+      "note": "A shop's TrackYourParcel link, archived by the Wayback Machine. Its page names this number beside the shop's order number, with a parcel Yodel delivered."
+    },
+    {
+      "number": "TYPFQCW04127678",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20251126153404/https://www.trackyourparcel.eu/index.php?KC=LPGBA000000431837104&AN=E1h1iunucvG&ABC=ABC49568557",
+        "date": "2025-11-26",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed",
+        "service": "B2C Europe parcel on TrackYourParcel"
+      },
+      "expect": {
+        "carrier": "maersk-ecommerce",
+        "confidence": "high"
+      },
+      "note": "A shop's TrackYourParcel link, archived by the Wayback Machine. Its page names this number beside the shop's order number, with a parcel DHL delivered."
+    },
+    {
+      "number": "TYPFQCU00494953",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20240506021946/https://www.trackyourparcel.eu/index.php?AN=i1z1uu8uPvn&KC=CCY0R6A6J2P4",
+        "date": "2024-05-06",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed",
+        "service": "B2C Europe parcel on TrackYourParcel"
+      },
+      "expect": {
+        "carrier": "maersk-ecommerce",
+        "confidence": "high"
+      },
+      "note": "A shop's TrackYourParcel link, archived by the Wayback Machine before the parcel's first scan."
     }
   ]
 }

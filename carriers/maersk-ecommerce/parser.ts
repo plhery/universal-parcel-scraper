@@ -5,6 +5,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { alpha3Country } from '../../places/alpha3.js';
 import { maerskStage } from './status.js';
 
 export const PROVIDER = 'Maersk eCommerce';
@@ -16,12 +17,6 @@ const NUMBER = /^1M(?:(?=[A-Z0-9]{0,6}[A-Z])[A-Z0-9]{7}\d{10}|SPX[A-Z]{3}\d{18})
 const MAX_EVENTS = 100;
 const LOCAL_CLOCK = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/;
 const OFFSET = /^[+-](?:0\d|1[0-4]):[0-5]\d$/;
-
-/** The destinations Maersk eCommerce delivers to, by the ISO alpha-3 code its reply gives. */
-const COUNTRIES: Readonly<Record<string, string>> = {
-  USA: 'US', CAN: 'CA', AUT: 'AT', BEL: 'BE', CHE: 'CH', CZE: 'CZ', DEU: 'DE', DNK: 'DK', ESP: 'ES', FIN: 'FI',
-  FRA: 'FR', GBR: 'GB', HUN: 'HU', IRL: 'IE', ITA: 'IT', LUX: 'LU', NLD: 'NL', NOR: 'NO', POL: 'PL', PRT: 'PT', SVK: 'SK', SWE: 'SE',
-};
 
 /** The last-mile carriers Maersk names, as catalog ids, by the destination for a network with one company per country. */
 const PARTNERS: Readonly<Record<string, string | Readonly<Record<string, string>>>> = {
@@ -107,7 +102,7 @@ export function parseMaersk(payload: unknown, raw: string): CarrierResult {
   const staged = events.find((event) => event.stage);
   const delivery = events.find((event) => event.stage === 'delivered');
   const destination = isRecord(payload.destinationAddress) ? payload.destinationAddress : {};
-  const country = COUNTRIES[text(destination, 'countryIso3', 3).toUpperCase()];
+  const country = alpha3Country(text(destination, 'countryIso3', 3)) ?? undefined;
   const town = [text(destination, 'city', 100), text(destination, 'stateOrProvince', 80)].filter(Boolean).join(', ');
   // The tracker shows this day as the expected delivery, with a clock that names no zone.
   const estimate = /^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}:\d{2}$/.exec(text(payload, 'estimatedDeliveryDate', 32))?.[1];

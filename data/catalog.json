@@ -626,7 +626,7 @@
         "checksum": "s10"
       },
       {
-        "pattern": "^3S[A-Z]{4}\\d{7,9}$",
+        "pattern": "^3S(?!ABCM\\d{9}$)[A-Z]{4}\\d{7,9}$",
         "confidence": "high"
       },
       {
@@ -2972,6 +2972,12 @@
         "params": [
           "itemCodes"
         ]
+      },
+      {
+        "domains": [
+          "track.bpost.be"
+        ],
+        "fragment": "^/search\\?(?:.*&)?itemCode=([^&]+)(?=&|$)"
       }
     ],
     "detectionRules": [
@@ -3030,7 +3036,16 @@
     "trackingUrlTemplate": "https://www.post.at/v2/tnt/en/item-details?snr={trackingNumber}",
     "trackingSearchUrl": "https://www.post.at/v2/tnt/en/track-and-trace",
     "helpUrl": "https://www.post.at/k/c/kontakt",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "post.at"
+        ],
+        "params": [
+          "snr"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^10\\d{20}$",
@@ -38572,6 +38587,15 @@
           "tc",
           "pid"
         ]
+      },
+      {
+        "domains": [
+          "dhlparcel.nl"
+        ],
+        "pathPattern": "^/(?:nl|en)/(?:consument|consumer)/[a-z-]+/?$",
+        "params": [
+          "tc"
+        ]
       }
     ],
     "detectionRules": [
@@ -38593,6 +38617,10 @@
       },
       {
         "pattern": "^MDP[DEGKLMNPQRVWXYZ1-9]{8}$",
+        "confidence": "high"
+      },
+      {
+        "pattern": "^3SABCM\\d{9}$",
         "confidence": "high"
       }
     ]
@@ -91015,6 +91043,33 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "maersk-ecommerce",
+      "requirements": [
+        {
+          "field": "postcode",
+          "validator": "internationalPostcode",
+          "whenTrackingNumber": "^TYP[A-Z]{3}[A-Z0-9]\\d{8}$",
+          "optional": true,
+          "showsMore": true,
+          "readsCountry": true,
+          "label": "Delivery postcode",
+          "type": "text",
+          "help": "TrackYourParcel shows a parcel only with its delivery postcode, or through the shop's link. Without them, other sources are asked.",
+          "pattern": "^(?=.{3,12}$)(?=.*[0-9])[A-Za-z0-9]+(?:[ \\-][A-Za-z0-9]+)*$",
+          "maxLength": 12,
+          "inputMode": "text",
+          "autoComplete": "postal-code"
+        },
+        {
+          "field": "trackingUrl",
+          "validator": "trackYourParcelUrl",
+          "whenTrackingNumber": "^(?!1M(?=[A-Z0-9]{0,6}[A-Z])[A-Z0-9]{7}\\d{10}$|1MSPX[A-Z]{3}\\d{18}$)[A-Z0-9]{4,40}$",
+          "optional": true,
+          "label": "TrackYourParcel link",
+          "type": "url",
+          "placeholder": "https://www.trackyourparcel.eu/?KC=…",
+          "help": "The shop's link to TrackYourParcel opens the parcel without a postcode."
+        }
+      ],
       "recognitionRank": 501,
       "localClocks": true
     },
@@ -91027,6 +91082,22 @@
           "maersk.com"
         ],
         "path": "^/tracking/parcel/([A-Za-z0-9]{19}|[A-Za-z0-9]{26})/?$"
+      },
+      {
+        "domains": [
+          "trackyourparcel.eu"
+        ],
+        "pathPattern": "^/(?:index\\.php|showparcelinfo\\.asp)?$",
+        "query": "^(?=(?:.*&)?AN=[A-Z0-9]{6,20}(?:&|$))(?:.*&)?KC=([A-Z0-9-]{4,40})(?=&|$)",
+        "keepsCapabilityUrl": true
+      },
+      {
+        "domains": [
+          "trackyourparcel.eu"
+        ],
+        "pathPattern": "^/(?:index\\.php)?$",
+        "query": "^(?=(?:.*&)?country=[A-Z]{3}(?:&|$))(?=(?:.*&)?postcode=[A-Z0-9][A-Z0-9 +-]{2,11}(?:&|$))(?:.*&)?orderref=([A-Z0-9-]{4,40})(?=&|$)",
+        "keepsCapabilityUrl": true
       }
     ],
     "detectionRules": [
@@ -91036,6 +91107,10 @@
       },
       {
         "pattern": "^1MSPX[A-Z]{3}\\d{18}$",
+        "confidence": "high"
+      },
+      {
+        "pattern": "^TYP[A-Z]{3}[A-Z0-9]\\d{8}$",
         "confidence": "high"
       }
     ]

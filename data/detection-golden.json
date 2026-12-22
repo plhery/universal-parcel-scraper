@@ -54876,6 +54876,14 @@
     ]
   },
   {
+    "input": "3SABCM107764408",
+    "carrier": "dhl-ecommerce-nl",
+    "confidence": "high",
+    "candidates": [
+      "dhl-ecommerce-nl"
+    ]
+  },
+  {
     "input": "3SAMAZ009932827",
     "carrier": "spring-gds",
     "confidence": "high",
@@ -137733,10 +137741,36 @@
     ]
   },
   {
+    "input": "TYPFQCU00494953",
+    "carrier": "maersk-ecommerce",
+    "confidence": "high",
+    "candidates": [
+      "maersk-ecommerce"
+    ]
+  },
+  {
+    "input": "TYPFQCW04127678",
+    "carrier": "maersk-ecommerce",
+    "confidence": "high",
+    "candidates": [
+      "maersk-ecommerce"
+    ]
+  },
+  {
+    "input": "TYPQWZ600072606",
+    "carrier": "maersk-ecommerce",
+    "confidence": "high",
+    "candidates": [
+      "maersk-ecommerce"
+    ]
+  },
+  {
     "input": "TYPQYU501214190",
-    "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "carrier": "maersk-ecommerce",
+    "confidence": "high",
+    "candidates": [
+      "maersk-ecommerce"
+    ]
   },
   {
     "input": "TYZRB0013485170YQ",

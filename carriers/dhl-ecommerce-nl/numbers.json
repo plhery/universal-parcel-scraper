@@ -373,6 +373,26 @@
         ]
       },
       "note": "A DHL eCommerce Netherlands tracking page for this number listed in the Wayback Machine's capture index. DHL's Dutch tracking gateway returned this shipper SSCC's delivered history."
+    },
+    {
+      "number": "3SABCM107764408",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260211232428/https://www.trackyourparcel.eu/index.php?AN=n1c1Zu3umvf&KC=011B004A41001247353",
+        "date": "2026-02-11",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed",
+        "service": "DHL parcel sent by B2C Europe"
+      },
+      "expect": {
+        "carrier": "dhl-ecommerce-nl",
+        "confidence": "high"
+      },
+      "note": "The last-mile number a TrackYourParcel page, archived by the Wayback Machine, gives for a parcel DHL delivered in the Netherlands. DHL's own tracker returns its history."
     }
   ]
 }

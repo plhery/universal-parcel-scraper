@@ -25,6 +25,7 @@ export type CarrierInputValidator =
   | 'temuShareUrl'
   | 'mendrixCapabilityUrl'
   | 'transOFlexCapabilityUrl'
+  | 'trackYourParcelUrl'
   | 'swissPostcode'
   | 'francePostcode'
   | 'germanyPostcode'

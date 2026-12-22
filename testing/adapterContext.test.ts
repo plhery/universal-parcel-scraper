@@ -1822,6 +1822,8 @@ function credential(validator: string, number: string, carrier: string): string 
     }
     case 'transOFlexCapabilityUrl':
       return `https://www.trans-o-flex.com/sendungsverfolgung/tracking?ref=${number}&type=barcode`;
+    case 'trackYourParcelUrl':
+      return `https://www.trackyourparcel.eu/?KC=${number}&AN=AAAAAAAAAAA`;
     default: throw new Error(`No synthetic credential for ${validator}`);
   }
 }

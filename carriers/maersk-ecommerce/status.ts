@@ -1,9 +1,12 @@
-import type { ClassifiedWording, Stage } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import statuses from './statuses.json' with { type: 'json' };
 
-interface Entry { readonly code: string; readonly stage?: string; readonly note?: string }
-const ENTRIES: readonly Entry[] = statuses.entries;
+interface Entry { readonly code: string; readonly wording: string; readonly stage?: string; readonly note?: string }
+/** Maersk's own codes are five digits; TrackYourParcel's are the headings of its scans. */
+const ENTRIES: readonly Entry[] = statuses.entries.filter((entry) => /^\d{5}$/.test(entry.code));
+const HEADINGS: ReadonlyMap<string, Stage> = new Map(statuses.entries.filter((entry) => !/^\d{5}$/.test(entry.code))
+  .map((entry) => [headingKey(entry.code, entry.wording), entry.stage as Stage]));
 
 /**
  * Maersk eCommerce codes its own scans 70000 to 72999 and the scans it relays
@@ -37,8 +40,27 @@ export function maerskStage(code: string, group: string, exception: boolean): Cl
   return grouped ? { stage: grouped, source: 'carrier_map' } : null;
 }
 
-/** By code. */
+function headingKey(heading: string, wording: string): string {
+  return `${normalizeStatusWording(heading)}\n${normalizeStatusWording(wording)}`;
+}
+
+/**
+ * The stage of a TrackYourParcel scan's heading, or of the words under it where they say more, as an arrival at a
+ * pickup point under "In Transit". `statuses.json` records a heading alone with itself as its wording.
+ */
+function headingStage(heading: string, wording: string): Stage | undefined {
+  return HEADINGS.get(headingKey(heading, wording)) ?? HEADINGS.get(headingKey(heading, heading));
+}
+
+/** A TrackYourParcel scan's stage: the map's, else what its words or its heading say, else none. */
+export function trackYourParcelStage(heading: string, wording: string): ClassifiedWording | null {
+  const mapped = headingStage(heading, wording);
+  if (mapped) return { stage: mapped, source: 'carrier_map' };
+  return [wording, heading].map((words) => classifyWording(words)).find((read) => read.source !== 'none') ?? null;
+}
+
+/** By code, or by TrackYourParcel's heading and the words under it. */
 export const statusMap: CarrierStatusMap = {
-  stage: (code) => (code ? CODES.get(code) : undefined),
+  stage: (code, wording) => (code ? CODES.get(code) ?? headingStage(code, wording) : undefined),
   gaps: [...NOTICES].map(([code, note]) => ({ code, note })),
 };

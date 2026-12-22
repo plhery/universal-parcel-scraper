@@ -91,6 +91,12 @@
       "params": [
         "itemCodes"
       ]
+    },
+    {
+      "domains": [
+        "track.bpost.be"
+      ],
+      "fragment": "^/search\\?(?:.*&)?itemCode=([^&]+)(?=&|$)"
     }
   ],
   "detection": [

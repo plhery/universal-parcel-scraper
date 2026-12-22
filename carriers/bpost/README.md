@@ -52,10 +52,11 @@ number other than the one searched, as on a parcel posted abroad.
 Mail from abroad reaches bpost when a caller names it, a provider names it, or
 a result gives Belgium as the destination of an S10 item. bpost answers under
 the sending post's number, with the sender's side, customs at its international
-depot and its own scans up to the delivery. A link on bpost.be, or to the
-`etr/light` search on track.bpost.cloud with the number as `itemCodes`, names
-bpost. Other pages of track.bpost.cloud name no one: Landmark Global's portal
-there tracks the parcels of every postal partner.
+depot and its own scans up to the delivery. A link on bpost.be with the number as
+`itemCodes`, or as `itemCode` in the older tracker's address after the `#`, or to
+the `etr/light` search on track.bpost.cloud, names bpost. Other pages of
+track.bpost.cloud name no one: Landmark Global's portal there tracks the parcels
+of every postal partner.
 
 The reply's `deliveryPoint` is the pickup point or locker itself, apart from
 the receiver: bpost's tracker shows it with opening hours and directions from

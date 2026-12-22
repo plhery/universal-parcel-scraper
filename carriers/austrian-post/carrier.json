@@ -75,7 +75,16 @@
       "sender_name"
     ]
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "post.at"
+      ],
+      "params": [
+        "snr"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "austrian-post-4",

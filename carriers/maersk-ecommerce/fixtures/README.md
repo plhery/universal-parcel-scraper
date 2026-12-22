@@ -10,3 +10,16 @@ The replies follow `GET /ecommerce/tracking/public/packages/{number}`, as the pa
 
 An unknown number is a 404 with an empty body, so it has no fixture. Numbers, clocks, places and
 the client's details are invented.
+
+The `trackyourparcel-*.html` files are TrackYourParcel's pages without their images, icons, scripts
+and menus.
+
+- `trackyourparcel-delivered.html` is the page of the archived link in `numbers.json` for order
+  7655171001, with Yodel's name in place of a logo.
+- `trackyourparcel-returned.html` is the page of
+  <https://web.archive.org/web/20260806163120/https://trackyourparcel.eu/index.php?KC=260728221942872&AN=i1z1uu8uPvn>,
+  a parcel nobody collected in Norway, sent back to the shop.
+- `trackyourparcel-created.html` is the archived page of a parcel without scans, from
+  `numbers.json`.
+- `trackyourparcel-address.html` has the layout of a link with a `HASH`. Its numbers, name and
+  address are invented.

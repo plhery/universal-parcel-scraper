@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<body>
+ <input type="hidden" id="typ-step" value="4">
+<div id="status-page">
+ <div id="top-menu-bar" uk-sticky="sel-target: .uk-navbar-container; cls-active: uk-navbar-sticky">
+ </div>
+ <div class="uk-container uk-margin-small-bottom">
+ <div class="uk-grid-small uk-grid-match uk-margin-small-top uk-text-left" uk-grid="">
+ <div class="uk-width-1-3@m">
+ <div class="uk-padding white-bg">
+ <div class="semibold">Parcel information</div>
+ Order number: 7655171001<br>
+ TYP number: TYPQWZ600072606<br>
+ <div>
+ Weight: 2.08 kg<br>
+ </div>
+ </div>
+ </div>
+ <div class="uk-width-2-3@m">
+ <div class="white-bg uk-flex uk-flex-center uk-flex-middle status-indicator-container uk-visible@m">
+ <div class="uk-text-center uk-process-step uk-width-1-1" uk-grid="">
+ <div class="uk-width-1-4 step active-divider">
+ <div class="icon">
+ </div>
+ <span class="status-text step-name ">Order Created</span>
+ </div>
+ <div class="uk-width-1-4 step active-divider">
+ <div class="icon">
+ </div>
+ <span class="status-text step-name ">Shipped</span>
+ </div>
+ <div class="uk-width-1-4 step active-divider">
+ <div class="icon">
+ </div>
+ <span class="status-text step-name ">On its Way</span>
+ </div>
+ <div class="uk-width-1-4 step active-divider">
+ <div class="icon-active">
+ </div>
+ <span class="status-text step-name active">Delivered</span>
+ </div>
+ </div>
+ </div>
+ <div class="white-bg uk-flex uk-flex-center uk-flex-middle status-mobile-indicator-container uk-hidden@m">
+ <div class="uk-text-center uk-flex uk-flex-column uk-flex-space-between uk-process-step uk-width-1-1">
+ <div class="uk-width-1-1 uk-flex uk-flex-middle uk-padding-small step-mobile active-divider-mobile">
+ <div class="icon-active-mobile">
+ </div>
+ <span class="status-text step-name active">Delivered</span>
+ </div>
+ <div class="uk-width-1-1 uk-flex uk-flex-middle uk-padding-small step-mobile active-divider-mobile">
+ <div class="icon-mobile">
+ </div>
+ <span class="status-text step-name ">
+ On its Way </span>
+ </div>
+ <div class="uk-width-1-1 uk-flex uk-flex-middle uk-padding-small step-mobile active-divider-mobile">
+ <div class="icon-mobile">
+ </div>
+ <span class="status-text step-name ">Shipped</span>
+ </div>
+ <div class="uk-width-1-1 uk-flex uk-flex-middle uk-padding-small step-mobile active-divider-mobile">
+ <div class="icon-mobile">
+ </div>
+ <span class="status-text step-name ">Order Created</span>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="uk-width-1-3@m uk-visible@m">
+ <div class="uk-padding white-bg uk-height-medium">
+ <div class="semibold uk-margin-small-bottom">Last mile carrier</div>
+ Yodel (N)
+ Your tracking number: JJD0002232272384382 <br>
+ <div class="margin-sm-top"><input id="typtrackingbutton" class="btn uk-width-1-1" type="submit" value="Tracking" onclick="window.open('https://www.yodel.net.cn/tracking/JJD0002232272384382/HX50QA')"></div>
+ </div>
+ </div>
+ <div class="uk-width-2-3@m">
+ <div class="uk-padding white-bg uk-height-medium tracking-history">
+ <div class="parcel-history-line">
+ <div class="tracking-detail margin-sm-bottom">
+ <span class="date">20/04/2026 12:13</span>
+ <br><span class="semibold">Delivered</span>
+ <br>Your parcel has been delivered. </div>
+ <div class="tracking-detail margin-sm-bottom">
+ <span class="date">20/04/2026 09:55</span>
+ <br><span class="semibold">Out for Delivery</span>
+ <br>Your parcel is with one of our drivers for delivery </div>
+ <div class="tracking-detail margin-sm-bottom">
+ <span class="date">20/04/2026 09:54</span>
+ <br><span class="semibold">Out for Delivery</span>
+ <br>Your parcel is with one of our drivers for delivery </div>
+ <div class="tracking-detail margin-sm-bottom">
+ <span class="date">20/04/2026 08:58</span>
+ <br><span class="semibold">Out for Delivery</span>
+ <br>Your parcel is with one of our drivers for deliver </div>
+ <div class="tracking-detail margin-sm-bottom">
+ <span class="date">20/04/2026 04:11</span>
+ <br><span class="semibold">Out for Delivery</span>
+ <br>Your parcel has arrived at your delivery depot </div>
+ <div class="tracking-detail margin-sm-bottom">
+ <span class="date">18/04/2026 17:22</span>
+ <br><span class="semibold">In Transit</span>
+ <br>Your parcel is at our national hub </div>
+ <div class="tracking-detail margin-sm-bottom">
+ <span class="date">18/04/2026 16:46</span>
+ <br><span class="semibold">In Transit</span>
+ <br>Your parcel is at our national hub </div>
+ <div class="tracking-detail margin-sm-bottom">
+ <span class="date">17/04/2026 23:00</span>
+ <br><span class="semibold">B2C Clearance 4</span>
+ <br>Customs Import cleared </div>
+ <div class="tracking-detail margin-sm-bottom">
+ <span class="date">17/04/2026 10:10</span>
+ <br><span class="semibold">Customs Clearance</span>
+ <br>Submitted for customs clearance </div>
+ <div class="tracking-detail margin-sm-bottom">
+ <span class="date">17/04/2026 08:51</span>
+ <br><span class="semibold">B2C Clearance 4</span>
+ <br>Customs Export cleared </div>
+ <div class="tracking-detail margin-sm-bottom">
+ <span class="date">16/04/2026 16:48</span>
+ <br><span class="semibold">Shipped</span>
+ <br>Departure to country of destination </div>
+ <div class="tracking-detail margin-sm-bottom">
+ <span class="date">16/04/2026 15:03</span>
+ <br><span class="semibold">Ready to Ship</span>
+ <br>Parcel received and processed </div>
+ <div class="tracking-detail margin-sm-bottom">
+ <span class="date">16/04/2026 00:00</span>
+ <br><span class="semibold">Carrier Prealert</span>
+ <br>We're expecting your parcel from your sender. We will provide updates here once we receive it </div>
+ </div>
+ </div>
+ </div>
+ <div class="uk-width-1-3@m uk-hidden@m">
+ <div class="uk-padding white-bg uk-height-medium">
+ <div class="semibold uk-margin-small-bottom">Last mile carrier</div>
+ Yodel (N)
+ Your tracking number: JJD0002232272384382 <br>
+ <div class="margin-sm-top"><input id="typtrackingbutton" class="btn uk-width-1-1" type="submit" value="Tracking" onclick="window.open('https://www.yodel.net.cn/tracking/JJD0002232272384382/HX50QA')"></div>
+ </div>
+ </div>
+ </div>
+ </div>
+</div>
+</body>
+</html>

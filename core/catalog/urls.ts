@@ -1,6 +1,8 @@
+import { TRACK_YOUR_PARCEL_PAGE } from '../../carriers/maersk-ecommerce/number.js';
 import { normalizeTrackingNumber } from '../detection/index.js';
 import { AMAZON_STORE_COUNTRIES } from './amazon.js';
 import { houseNumberText } from './houseNumber.js';
+import { DELIVERY_POSTCODE, deliveryPostcodeText } from './postcode.js';
 
 const PLANZER_SHARED_HOST = 'trackandtrace.planzergroup.com';
 const PLANZER_SHARED_PATH = /^\/shared\/sendungen\/([^/]+)\/?$/;
@@ -565,4 +567,62 @@ export function transOFlexAddressUrl(trackingNumber: string, postcode: string, h
 /** A trans-o-flex tracking link as it is kept (`readTransOFlexTrackingUrl`). */
 export function validateTransOFlexTrackingUrl(rawUrl: string, trackingNumber: string): string {
   return readTransOFlexTrackingUrl(rawUrl, trackingNumber).url;
+}
+
+const TRACK_YOUR_PARCEL_HOSTS: ReadonlySet<string> = new Set(['trackyourparcel.eu', 'www.trackyourparcel.eu']);
+const TRACK_YOUR_PARCEL_PATH = /^\/(?:index\.php|showparcelinfo\.asp)?$/i;
+
+/** What a TrackYourParcel link opens its parcel with: the client's code, or the delivery country and postcode. */
+export interface TrackYourParcelLink {
+  /** The link as it is kept, with the parameters that open the parcel alone. */
+  url: string;
+  /** The parcel's reference as the link writes it: a shop order number, TrackYourParcel's own number or the last carrier's. */
+  reference: string;
+}
+
+/**
+ * A link to TrackYourParcel's page for this number. Shops send the reference (`KC`) with their client code (`AN`),
+ * and often a signature (`HASH`) with which the page shows the delivery address too. The site's own form gives the
+ * reference (`orderref`) with the delivery country and postcode. Anything else in the link, as the delivery code (`ABC`)
+ * the page opens without and a mailing tool's parameters, is left out.
+ */
+export function readTrackYourParcelUrl(rawUrl: string, trackingNumber: string): TrackYourParcelLink {
+  let url: URL;
+  try { url = new URL(rawUrl.trim()); } catch { throw new TypeError('Paste the complete TrackYourParcel link'); }
+  if (rawUrl.length > 2048 || !['https:', 'http:'].includes(url.protocol) || !TRACK_YOUR_PARCEL_HOSTS.has(url.hostname.toLowerCase())
+    || url.username || url.password || url.port || !TRACK_YOUR_PARCEL_PATH.test(url.pathname)) {
+    throw new TypeError('TrackYourParcel links must open www.trackyourparcel.eu');
+  }
+  /** A parameter by its name, whatever its case; two values are none. */
+  const one = (name: string) => {
+    const values = [...url.searchParams].filter(([key]) => key.toLowerCase() === name).map(([, value]) => value.trim());
+    return values.length === 1 ? values[0]! : '';
+  };
+  const reference = one('kc') || one('orderref');
+  if (!/^[A-Za-z0-9-]{4,40}$/.test(reference) || normalizeTrackingNumber(reference) !== normalizeTrackingNumber(trackingNumber)) {
+    throw new TypeError('The TrackYourParcel link must name this complete number');
+  }
+  const kept = new URLSearchParams();
+  if (one('kc')) {
+    const client = one('an');
+    if (!/^[A-Za-z0-9]{6,20}$/.test(client)) throw new TypeError('The TrackYourParcel link must include its AN code');
+    kept.set('KC', reference);
+    kept.set('AN', client);
+    if (/^[a-f0-9]{40}$/i.test(one('hash'))) kept.set('HASH', one('hash'));
+  } else {
+    const country = one('country').toUpperCase();
+    const postcode = deliveryPostcodeText(one('postcode'));
+    if (!/^[A-Z]{3}$/.test(country) || !DELIVERY_POSTCODE.test(postcode)) {
+      throw new TypeError('The TrackYourParcel link must include the delivery country and postcode');
+    }
+    kept.set('country', country);
+    kept.set('orderref', reference);
+    kept.set('postcode', postcode);
+  }
+  return { url: `${TRACK_YOUR_PARCEL_PAGE}?${kept}`, reference };
+}
+
+/** A TrackYourParcel link as it is kept (`readTrackYourParcelUrl`). */
+export function validateTrackYourParcelUrl(rawUrl: string, trackingNumber: string): string {
+  return readTrackYourParcelUrl(rawUrl, trackingNumber).url;
 }

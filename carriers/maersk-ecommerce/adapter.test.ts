@@ -10,7 +10,7 @@ import { fakeBudgetClock } from '../../testing/budgetClock.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, MAERSK_API, MAERSK_CONSUMER_KEY, MAERSK_PAGE, MaerskTracker } from './adapter.js';
 import { normalizeMaerskNumber, parseMaersk } from './parser.js';
-import { maerskStage, statusMap } from './status.js';
+import { maerskStage, statusMap, trackYourParcelStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const PARCEL = '1MEXAMPLE0012345678';
@@ -42,7 +42,7 @@ describe('Maersk eCommerce HTTP adapter', () => {
   it('asks the parcel page’s lookup for the whole number in capitals, with the site’s key, through the supplied transport', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(text('in-transit')));
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
-    await expect(new MaerskTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' }).fetch(' 1mexample 0012 3456 78 ', { budgetMs: 1000.5 }))
+    await expect(new MaerskTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' }).fetch({ number: ' 1mexample 0012 3456 78 ' }, { budgetMs: 1000.5 }))
       .resolves.toMatchObject({ status: 'in_transit' });
     expect(fetcher).toHaveBeenCalledOnce();
     const [[url, init]] = fetcher.mock.calls as [[string, RequestInit]];
@@ -231,7 +231,9 @@ describe('Maersk eCommerce status vocabulary', () => {
       expect(statusMap.stage(entry.code, entry.wording), entry.code).toBe(stage);
       expect(statusMapAnswer({ carrier: 'maersk-ecommerce', providerCode: entry.code, description: entry.wording }), entry.code)
         .toEqual(stage ? { kind: 'mapped', stage } : { kind: 'intentional_gap', note: entry.note });
-      expect(maerskStage(entry.code, 'In Transit', false), entry.code).toEqual(stage ? { stage, source: 'carrier_map' } : null);
+      // TrackYourParcel's scans have headings instead of codes.
+      const staged = /^\d{5}$/.test(entry.code) ? maerskStage(entry.code, 'In Transit', false) : trackYourParcelStage(entry.code, entry.wording);
+      expect(staged, `${entry.code} ${entry.wording}`).toEqual(stage ? { stage, source: 'carrier_map' } : null);
     }
     expect(statusMapAnswer({ carrier: 'maersk-ecommerce', providerCode: '77996', description: 'Sample Status Note' })).toEqual({ kind: 'unknown' });
     for (const code of ['constructor', 'toString', '77996']) expect(maerskStage(code, 'Sample Group', false), code).toBeNull();

@@ -1816,6 +1816,8 @@ describe('carrier links limited to some pages of their host', () => {
 describe('delivering partners\' links', () => {
   it.each([
     ['bpost', 'https://track.bpost.cloud/etr/light/performSearch.do?searchByItemCode=true&itemCodes='],
+    ['bpost', 'https://track.bpost.be/btr/web/#/search?postalCode=1000&lang=en&itemCode='],
+    ['austrian-post', 'https://www.post.at/sv/sendungsdetails?snr='],
     ['poste-italiane', 'https://www.sda.it/wps/portal/Servizi_online/dettaglio-spedizione?locale=it&tracing.letteraVettura='],
   ])('%s %s', (carrier, page) => {
     expect(parseTrackingInput(`${page}TESTA1`)).toMatchObject({ trackingNumber: 'TESTA1', carrier, confidence: 'high', source: 'link' });

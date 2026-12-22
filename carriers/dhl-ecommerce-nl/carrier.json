@@ -87,6 +87,15 @@
         "tc",
         "pid"
       ]
+    },
+    {
+      "domains": [
+        "dhlparcel.nl"
+      ],
+      "pathPattern": "^/(?:nl|en)/(?:consument|consumer)/[a-z-]+/?$",
+      "params": [
+        "tc"
+      ]
     }
   ],
   "detection": [
@@ -113,6 +122,11 @@
     {
       "id": "dhl-ecommerce-nl-5",
       "pattern": "^MDP[DEGKLMNPQRVWXYZ1-9]{8}$",
+      "confidence": "high"
+    },
+    {
+      "id": "dhl-ecommerce-nl-3sabcm",
+      "pattern": "^3SABCM\\d{9}$",
       "confidence": "high"
     }
   ]

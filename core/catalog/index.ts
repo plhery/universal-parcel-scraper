@@ -17,6 +17,7 @@ import { normalizeGogoXpressNumber } from '../../carriers/gogo-xpress/number.js'
 import { HABA_LAYOUT, habaNumber } from '../../carriers/haba-trans/number.js';
 import { inpostUkTrackingUrl } from '../../carriers/inpost/number.js';
 import { KHAZENLY_LAYOUT, normalizeKhazenlyNumber } from '../../carriers/khazenly/number.js';
+import { isTrackYourParcelNumber, TRACK_YOUR_PARCEL_PAGE } from '../../carriers/maersk-ecommerce/number.js';
 import { MHI_LAYOUT, mhiPrintedNumber } from '../../carriers/mhi/number.js';
 import { NOEST_LAYOUT, noestRequestNumber } from '../../carriers/noest/number.js';
 import { orianSearchKey } from '../../carriers/orian/number.js';
@@ -146,6 +147,11 @@ export function trackingLink(carrierId: CarrierId, template: string | undefined,
   };
   if (carrierId === 'inpost') {
     return (trackingNumber: string, postcode?: string) => inpostUkTrackingUrl(trackingNumber) ?? link(trackingNumber, postcode);
+  }
+  // Maersk's page knows none of TrackYourParcel's numbers, whose own page opens on its form.
+  if (carrierId === 'maersk-ecommerce') {
+    return (trackingNumber: string, postcode?: string) => (isTrackYourParcelNumber(normalizeTrackingNumber(trackingNumber))
+      ? TRACK_YOUR_PARCEL_PAGE : link(trackingNumber, postcode));
   }
   return link;
 }

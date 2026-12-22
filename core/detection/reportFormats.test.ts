@@ -75,6 +75,13 @@ describe('evidence-backed tracking formats', () => {
       expect(parseTrackingInput(link), link)
         .toMatchObject({ carrier: 'dhl-ecommerce-nl', trackingNumber: 'JVGL01234567890123456789', source: 'link' });
     }
+    // The link TrackYourParcel gives a parcel DHL delivers, and B2C Europe's series of 3S barcodes there.
+    expect(parseTrackingInput('https://www.dhlparcel.nl/nl/consument/volg-je-pakket?tc=3SABCM000000001&pc=1234AB&op=Volg%20je%20pakket&lc=nl-NL'))
+      .toMatchObject({ carrier: 'dhl-ecommerce-nl', trackingNumber: '3SABCM000000001', source: 'link' });
+    expect(detectCarrierMatch('3SABCM000000001')).toMatchObject({ carrier: 'dhl-ecommerce-nl', confidence: 'high', candidates: ['dhl-ecommerce-nl'] });
+    for (const postnl of ['3SABCM00000001', '3SABCD000000001']) {
+      expect(detectCarrierMatch(postnl), postnl).toMatchObject({ carrier: 'spring-gds', confidence: 'high' });
+    }
     expect(parseTrackingInput('https://www.dhl.de/en/privatkunden/dhl-sendungsverfolgung.html?piececode=JVGL01234567890123456789'))
       .toMatchObject({ carrier: 'dhl', confidence: 'high', source: 'link' });
     expect(detectCarrierMatch('GM9999999999999980')).toMatchObject({ carrier: 'dhl-ecommerce', confidence: 'high' });

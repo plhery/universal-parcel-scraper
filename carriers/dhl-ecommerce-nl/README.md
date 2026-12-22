@@ -75,8 +75,9 @@ Benelux, through the gateway behind its tracking page. German DHL Paket is
 ## Limitations
 
 - Scans have no location.
-- A DHL `3S` barcode with a four-letter customer code is detected as PostNL;
-  the adapter reads it when the carrier is named. A few PostNL barcodes have
+- A DHL `3S` barcode with a four-letter customer code is detected as PostNL,
+  except those of [B2C Europe](../maersk-ecommerce/README.md), `3SABCM` and
+  nine digits; the adapter reads the others when the carrier is named. A few PostNL barcodes have
   three letters and are detected as DHL.
 - An `MDP` code can come without a digit. Eleven letters are no tracking
   number, so such a code is not looked up.

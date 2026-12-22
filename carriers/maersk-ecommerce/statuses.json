@@ -148,6 +148,258 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-19",
       "note": "The last-mile carrier holding the parcel for a later delivery day, seen in the minute of its in-transit scan: on the way, not on a round, even after one."
+    },
+    {
+      "code": "Ready to Ship",
+      "wording": "Ready to Ship",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "TrackYourParcel's heading for the shop's parcel data, its label or its receipt in the system: the last-mile carrier's own registration follows within hours, before a warehouse scans the parcel."
+    },
+    {
+      "code": "Prealerted",
+      "wording": "Prealerted",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "TrackYourParcel's heading for the shop's announcement."
+    },
+    {
+      "code": "Carrier Prealert",
+      "wording": "Carrier Prealert",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "TrackYourParcel's heading for the parcel's data at the last-mile carrier."
+    },
+    {
+      "code": "Transit Scan",
+      "wording": "Transit Scan",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "TrackYourParcel's heading for a scan in one of its warehouses."
+    },
+    {
+      "code": "Shipped",
+      "wording": "Shipped",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "TrackYourParcel's heading for the departure to the destination country."
+    },
+    {
+      "code": "In Transit",
+      "wording": "In Transit",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "TrackYourParcel's heading for the last-mile carrier's moves, and for some scans whose words say more."
+    },
+    {
+      "code": "Customs Clearance",
+      "wording": "Customs Clearance",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "TrackYourParcel's heading for the submission to customs."
+    },
+    {
+      "code": "Clearance Processing",
+      "wording": "Clearance Processing",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "TrackYourParcel's heading for a parcel in clearance."
+    },
+    {
+      "code": "Clearance Processing",
+      "wording": "International shipment release - Export",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "code": "Clearance Processing",
+      "wording": "International shipment release - Import",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "code": "B2C Clearance 4",
+      "wording": "B2C Clearance 4",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "TrackYourParcel's heading for a finished clearance, of the export or the import."
+    },
+    {
+      "code": "Forwarded",
+      "wording": "Forwarded",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "TrackYourParcel's heading for a parcel the last-mile carrier relabelled under a new number."
+    },
+    {
+      "code": "Reshipped",
+      "wording": "Reshipped",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "TrackYourParcel's heading for the relabelled parcel's new start."
+    },
+    {
+      "code": "Out for Delivery",
+      "wording": "Out for Delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "code": "Out for Delivery",
+      "wording": "Your parcel has arrived at your delivery depot",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Yodel's arrival at the delivery depot, hours before its driver has the parcel."
+    },
+    {
+      "code": "In Transit",
+      "wording": "On FedEx vehicle for delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "code": "In Transit",
+      "wording": "Delivery not possible. Forwarding in postal retail outlet",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "DHL's failed delivery in Germany."
+    },
+    {
+      "code": "Delivery Attempted",
+      "wording": "Delivery Attempted",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "code": "Awaiting Pickup",
+      "wording": "Awaiting Pickup",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "code": "At Post Office",
+      "wording": "At Post Office",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "TrackYourParcel's heading beside \"Awaiting Pickup\", at the same minute."
+    },
+    {
+      "code": "In Transit",
+      "wording": "Item arrived at Post Pick-Up Box",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Austrian Post's pickup box, at the minute of the failed attempt."
+    },
+    {
+      "code": "Delivered",
+      "wording": "Delivered",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "code": "Delivered",
+      "wording": "Delivered return",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Bring's delivery of a return."
+    },
+    {
+      "code": "Delivered by Pickup",
+      "wording": "Delivered by Pickup",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "TrackYourParcel's heading for the recipient's collection."
+    },
+    {
+      "code": "Incorrect Address",
+      "wording": "Incorrect Address",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "code": "Unclaimed",
+      "wording": "Unclaimed",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "TrackYourParcel's heading for a parcel nobody collected, before its return."
+    },
+    {
+      "code": "Unknown Return",
+      "wording": "Unknown Return",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "TrackYourParcel's heading for the last-mile carrier sending the parcel back."
+    },
+    {
+      "code": "Returned at Warehouse",
+      "wording": "Returned at Warehouse",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "code": "Returned to Customer",
+      "wording": "Returned to Customer",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "TrackYourParcel's customer is the shop."
     }
   ]
 }

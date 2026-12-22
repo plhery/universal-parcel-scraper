@@ -26,6 +26,33 @@
       "direct",
       "retry"
     ],
+    "requirements": [
+      {
+        "field": "postcode",
+        "validator": "internationalPostcode",
+        "whenTrackingNumber": "^TYP[A-Z]{3}[A-Z0-9]\\d{8}$",
+        "optional": true,
+        "showsMore": true,
+        "readsCountry": true,
+        "label": "Delivery postcode",
+        "type": "text",
+        "help": "TrackYourParcel shows a parcel only with its delivery postcode, or through the shop's link. Without them, other sources are asked.",
+        "pattern": "^(?=.{3,12}$)(?=.*[0-9])[A-Za-z0-9]+(?:[ \\-][A-Za-z0-9]+)*$",
+        "maxLength": 12,
+        "inputMode": "text",
+        "autoComplete": "postal-code"
+      },
+      {
+        "field": "trackingUrl",
+        "validator": "trackYourParcelUrl",
+        "whenTrackingNumber": "^(?!1M(?=[A-Z0-9]{0,6}[A-Z])[A-Z0-9]{7}\\d{10}$|1MSPX[A-Z]{3}\\d{18}$)[A-Z0-9]{4,40}$",
+        "optional": true,
+        "label": "TrackYourParcel link",
+        "type": "url",
+        "placeholder": "https://www.trackyourparcel.eu/?KC=…",
+        "help": "The shop's link to TrackYourParcel opens the parcel without a postcode."
+      }
+    ],
     "recognition": {
       "rank": 501
     },
@@ -41,6 +68,9 @@
     "delivery_partner",
     "delivery_tracking_number",
     "destination_country",
+    "receiver_name",
+    "receiver_address",
+    "weight",
     "offset_timestamps"
   ],
   "portal": {
@@ -55,7 +85,10 @@
       "eta",
       "destination",
       "delivery_partner",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "recipient_name",
+      "recipient_address",
+      "weight"
     ],
     "scraped": [
       "status",
@@ -69,7 +102,10 @@
       "delivery_tracking_number",
       "destination_country",
       "offset_timestamps",
-      "destination"
+      "destination",
+      "recipient_name",
+      "recipient_address",
+      "weight"
     ],
     "discarded": [
       "progress_rail",
@@ -77,10 +113,7 @@
     ],
     "unavailable": [
       "sender_name",
-      "recipient_name",
-      "recipient_address",
-      "signature",
-      "weight"
+      "signature"
     ]
   },
   "links": [
@@ -89,6 +122,22 @@
         "maersk.com"
       ],
       "path": "^/tracking/parcel/([A-Za-z0-9]{19}|[A-Za-z0-9]{26})/?$"
+    },
+    {
+      "domains": [
+        "trackyourparcel.eu"
+      ],
+      "pathPattern": "^/(?:index\\.php|showparcelinfo\\.asp)?$",
+      "query": "^(?=(?:.*&)?AN=[A-Z0-9]{6,20}(?:&|$))(?:.*&)?KC=([A-Z0-9-]{4,40})(?=&|$)",
+      "keepsCapabilityUrl": true
+    },
+    {
+      "domains": [
+        "trackyourparcel.eu"
+      ],
+      "pathPattern": "^/(?:index\\.php)?$",
+      "query": "^(?=(?:.*&)?country=[A-Z]{3}(?:&|$))(?=(?:.*&)?postcode=[A-Z0-9][A-Z0-9 +-]{2,11}(?:&|$))(?:.*&)?orderref=([A-Z0-9-]{4,40})(?=&|$)",
+      "keepsCapabilityUrl": true
     }
   ],
   "detection": [
@@ -100,6 +149,11 @@
     {
       "id": "maersk-ecommerce-speedx",
       "pattern": "^1MSPX[A-Z]{3}\\d{18}$",
+      "confidence": "high"
+    },
+    {
+      "id": "maersk-ecommerce-trackyourparcel",
+      "pattern": "^TYP[A-Z]{3}[A-Z0-9]\\d{8}$",
       "confidence": "high"
     }
   ]

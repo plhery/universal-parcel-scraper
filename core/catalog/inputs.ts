@@ -14,6 +14,7 @@ import { validateFreightwaysTrackingUrl } from './urls.js';
 import { validateAmazonShareUrl, validateTemuShareUrl } from './urls.js';
 import { validateMendrixTrackingUrl } from './urls.js';
 import { readTransOFlexTrackingUrl, transOFlexAddressUrl, validateTransOFlexTrackingUrl } from './urls.js';
+import { validateTrackYourParcelUrl } from './urls.js';
 import { houseNumberText } from './houseNumber.js';
 import { DELIVERY_POSTCODE, colisPrivePostcode, deliveryPostcodeText } from './postcode.js';
 
@@ -71,6 +72,7 @@ function capabilityUrl(validator: CarrierInputValidator, value: string, tracking
     case 'temuShareUrl': return validateTemuShareUrl(value);
     case 'mendrixCapabilityUrl': return validateMendrixTrackingUrl(value, trackingNumber, carrierId);
     case 'transOFlexCapabilityUrl': return validateTransOFlexTrackingUrl(value, trackingNumber);
+    case 'trackYourParcelUrl': return validateTrackYourParcelUrl(value, trackingNumber);
     default: return undefined;
   }
 }
@@ -228,6 +230,7 @@ export function normalizeCarrierInputs(
       case 'temuShareUrl':
       case 'mendrixCapabilityUrl':
       case 'transOFlexCapabilityUrl':
+      case 'trackYourParcelUrl':
         supplied[field] = capabilityUrl(requirement.validator, value, trackingNumber, carrierId)!;
         break;
       case 'swissPostcode':
