@@ -603,6 +603,25 @@
         "confidence": "high"
       },
       "note": "The last-mile number on an archived Yanwen tracking page for a parcel delivered in the United States. Yanwen's tracker answers it with that parcel's history, under the parcel's own number."
+    },
+    {
+      "number": "UL859880187YP",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/yanwen/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "yanwen",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Yanwen's own tracker answers it with 11 scans on its way."
     }
   ]
 }

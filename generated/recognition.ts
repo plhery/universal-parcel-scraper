@@ -558,7 +558,6 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "spx-br": 982,
   "spx-th": 594,
   "st-courier": 753,
-  "stallion-express": 105,
   "starex-az": 785,
   "starlinks-global": 153,
   "sto": 540,

@@ -432,6 +432,25 @@
         ]
       },
       "note": "Made-up number in the shape of the tracking number GOFO's tracker gives a GFUS waybill, MGP and thirteen digits. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "GFUS01090208398978",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/gofoexpress/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "gofo",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. GOFO Express's own tracker answers it and holds only its label."
     }
   ]
 }

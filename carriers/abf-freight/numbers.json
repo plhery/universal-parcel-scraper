@@ -344,6 +344,31 @@
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. ABF Freight's own tracker answers it with 1 scan on its way."
+    },
+    {
+      "number": "075930985",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/abf/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "tnt",
+          "dpd-ie",
+          "jadlog",
+          "nationex"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. ABF Freight's own tracker answers it with 2 scans to its delivery in US."
     }
   ]
 }

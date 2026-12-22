@@ -758,6 +758,44 @@
         "confidence": "high"
       },
       "note": "An archived lookup of this Smart Data number on La Poste's tracker. Its last character passes the key."
+    },
+    {
+      "number": "6A08497309941",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/colissimo/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "la-poste",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. La Poste / Colissimo's own tracker answers it with 5 scans to the round."
+    },
+    {
+      "number": "6A08548476455",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/colissimo/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "la-poste",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. La Poste / Colissimo's own tracker answers it and holds only its label."
     }
   ]
 }

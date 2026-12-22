@@ -129,6 +129,25 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. YWBZ Express's own tracker answers it with 24 scans to its delivery in IL."
+    },
+    {
+      "number": "YWBZ2027107958",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/ywbzexpress/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ywbz",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. YWBZ Express's own tracker answers it with 11 scans to its delivery in JP, past customs."
     }
   ]
 }

@@ -1321,6 +1321,25 @@
         "confidence": "high"
       },
       "note": "A Trustpilot review of WanbExpress gives this number. WanbExpress's tracker shows the parcel to Germany as received by the sorting centre."
+    },
+    {
+      "number": "WNBAA0557591907YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/wanbexpress/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. WanbExpress's own tracker answers it and holds only its label."
     }
   ]
 }

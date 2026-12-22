@@ -206,6 +206,25 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. SpeedPAK's own tracker answers it and holds only its label."
+    },
+    {
+      "number": "ES1003318848673SW0101251600N",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/speedpak/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "speedpak",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. SpeedPAK's own tracker answers it with 14 scans to its delivery in US."
     }
   ]
 }

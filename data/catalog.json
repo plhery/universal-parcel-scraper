@@ -129470,7 +129470,8 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "stallion-express",
-      "recognitionRank": 105
+      "browserRecognitionRank": 105,
+      "browser": true
     },
     "canaryUrl": "https://stallion.ca/track/",
     "trackingUrlTemplate": "https://stallion.ca/track/?tracking={trackingNumber}",
