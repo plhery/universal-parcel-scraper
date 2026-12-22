@@ -30,7 +30,7 @@ describe('Jieyi Tongda numbers', () => {
     for (const waybill of [NUMBER, FRANCE]) {
       expect(detectCarrierMatch(waybill), waybill).toMatchObject({ carrier: 'jytd', confidence: 'high', candidates: ['jytd'] });
     }
-    for (const other of ['JYDXB999999999YQ', 'JYDXB99999999900YQ', 'JYDX19999999990YQ', 'JXDXB9999999990YQ', 'JYDXB9999999990YR']) {
+    for (const other of ['JYDXB999999999YQ', 'JYDXB99999999900YQ', 'JYDX19999999990YQ', 'JXDXB9999999990YQ', 'JYDXB9999999990ZR']) {
       expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('jytd');
     }
     expect(parseTrackingInput(`http://123.207.50.250:8082/trackIndex.htm?documentCode=${NUMBER}`))

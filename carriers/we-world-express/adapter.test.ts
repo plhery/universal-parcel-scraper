@@ -28,7 +28,7 @@ const replying = (response: () => Response) => vi.fn<typeof fetch>().mockImpleme
 describe('We World Express numbers', () => {
   it('takes WWE, two letters, ten digits and YQ and suggests them, without recognition, which the tracker is too slow for', () => {
     expect(normalizeWeWorldNumber(` ${NUMBER.toLowerCase()} `)).toBe(NUMBER);
-    for (const other of ['WWETA990000001YQ', 'WWET9900000001YQ', 'WWXTA9900000001YQ', 'WWETA9900000001YX']) {
+    for (const other of ['WWETA990000001YQ', 'WWET9900000001YQ', 'WWXTA9900000001YQ', 'WWETA9900000001ZX']) {
       expect(() => normalizeWeWorldNumber(other), other).toThrow('WWE, two letters, ten digits and YQ');
     }
     expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['we-world-express'] });

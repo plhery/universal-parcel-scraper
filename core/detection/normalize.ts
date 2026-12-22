@@ -109,8 +109,8 @@ function hasCheckedShape(number: string): boolean {
  * nine or eight digits before YQ, and TopYou's tracker knows the number with the zeros. Nor does any carrier
  * issue SWENC, twelve digits and YQ: it is a Shouwu waybill, SWECN, twelve digits and YQ,
  * with its fourth and fifth letters swapped, and Shouwu's tracker knows it with SWECN. Nor does any
- * carrier issue SWECN, twelve digits and YO: it is a Shouwu waybill whose Q was read as an O, and
- * Shouwu's tracker knows it with YQ. YWE's
+ * carrier issue SWECN, twelve digits, Y and another letter than Q: it is a Shouwu waybill whose Q was
+ * read as that letter, and Shouwu's tracker knows it with YQ. YWE's
  * waybills hold fourteen digits after YWE, and its public numbers open with zeros, so a letter O
  * among them is a zero typed as a letter, and a letter J one of its ones read as a letter: no
  * carrier issues YWE with a letter among fourteen digits, and YWE's tracker knows the number with
@@ -142,7 +142,10 @@ function hasCheckedShape(number: string): boolean {
  * YQ, with its last two letters swapped, and JS Express's tracker knows such a
  * number with YQ. Nor does any carrier issue five letters, ten digits and YO: it
  * is such a waybill with its Q typed as the letter O, and FAR International's
- * tracker knows such a number with YQ. A NO
+ * tracker knows such a number with YQ. Any other letter after the Y is that Q too, and
+ * TopYou's tracker knows such a number with YQ, except after the codes of the
+ * forwarders whose waybills end in letters of their own (17FEIA's FEI, UTEC's UTECP, WanbExpress's
+ * WNB, WIIO's ZLX and Yatatong's YTTGJ). A NO
  * LIMIT shipment number, P/1234/LABC/2026, reads the same without its slashes,
  * which are dropped. MRW's receipts print a slash after the office's five
  * digits, 01234/A567890, and its tracker knows the twelve characters without it.
@@ -154,7 +157,8 @@ function hasCheckedShape(number: string): boolean {
 export function normalizeTrackingNumber(raw: string): string {
   const typed = raw.toUpperCase().replace(/[\s.-]/g, '');
   const read = pastedTwice(typed) ?? typed;
-  const misread = /^([A-Z]{5}[\dO]{10})(?:QY|YO)$/.exec(read);
+  const misread = /^([A-Z]{5}[\dO]{10})(?:QY|YO)$/.exec(read)
+    ?? /^((?!FEI|UTECP|WNB|YTTGJ|ZLX)[A-Z]{5}[\dO]{10})Y[A-Z]$/.exec(read);
   const value = misread ? `${misread[1]}YQ` : read;
   if (/^\(00\)\d{18}$/.test(value)) return `00${value.slice(4)}`;
   const article = australiaPostBarcodeArticleId(value);
@@ -199,7 +203,7 @@ export function normalizeTrackingNumber(raw: string): string {
   const topYouZeros = /^(TYZR[A-Z])O(\d{8})YQ$/.exec(value);
   if (topYouZeros) return `${topYouZeros[1]}00${topYouZeros[2]}YQ`;
   if (/^SWENC\d{12}YQ$/.test(value)) return `SWECN${value.slice(5)}`;
-  if (/^SWECN\d{12}YO$/.test(value)) return `${value.slice(0, 17)}YQ`;
+  if (/^SWECN\d{12}Y[A-PR-Z]$/.test(value)) return `${value.slice(0, 17)}YQ`;
   const ywe = /^YWE([\dOJ]{14})$/.exec(value);
   if (ywe && /[OJ]/.test(ywe[1]!)) return `YWE${ywe[1]!.replace(/O/g, '0').replace(/J/g, '1')}`;
   const yweShort = /^YWE(0001\d{9})$/.exec(value)?.[1];

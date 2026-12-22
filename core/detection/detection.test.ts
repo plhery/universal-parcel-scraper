@@ -721,13 +721,13 @@ describe('normalization', () => {
     }
   });
 
-  it('reads YO after a Shouwu waybill\'s twelve digits as the YQ it ends with', () => {
-    for (const typed of ['SWECN999999999960YO', 'swecn 9999 9999 9960 yo']) {
+  it('reads Y and another letter after a Shouwu waybill\'s twelve digits as the YQ it ends with', () => {
+    for (const typed of ['SWECN999999999960YO', 'swecn 9999 9999 9960 yo', 'SWECN999999999960YK']) {
       expect(normalizeTrackingNumber(typed), typed).toBe('SWECN999999999960YQ');
       expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'shouwu', confidence: 'high' });
     }
     // Anything off Shouwu's length or prefix, or another ending, stays as typed.
-    for (const typed of ['SWECN99999999960YO', 'SWECN9999999999960YO', 'SWECN999999999960YK', 'SWEHK999999999960YO']) {
+    for (const typed of ['SWECN99999999960YO', 'SWECN9999999999960YO', 'SWECN999999999960ZQ', 'SWEHK999999999960YO']) {
       expect(normalizeTrackingNumber(typed), typed).toBe(typed);
     }
   });
@@ -788,6 +788,21 @@ describe('normalization', () => {
     expect(normalizeTrackingNumber('JSEAA999999999OYO')).toBe('JSEAA9999999990YQ');
     // Another layout keeps its YO.
     for (const typed of ['FARAA999999999YO', 'FARAA99999999999YO', 'FARA9999999999YO', 'FARAA9999999999OY', 'YOTN20261211999999999']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
+  it('reads another letter after the Y of five letters and ten digits as the Q such waybills end with', () => {
+    for (const [typed, number, carrier] of [
+      ['TYZRZ0000000017YR', 'TYZRZ0000000017YQ', 'topyou'], ['tyzrz 0000 0000 17 yr', 'TYZRZ0000000017YQ', 'topyou'],
+      ['TYZRZOO00000017YR', 'TYZRZ0000000017YQ', 'topyou'], ['JXCAA9999999999YU', 'JXCAA9999999999YQ', 'juxi-express'],
+    ] as const) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(number);
+      expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier, confidence: 'high' });
+    }
+    // Forwarders whose waybills end in letters of their own keep them, as does any other layout.
+    for (const typed of ['FEIAA9999999999YR', 'UTECP9999999999YR', 'WNBAA9999999999YR', 'YTTGJ9999999999YR', 'ZLXAA9999999999YR',
+      'FARAA999999999YR', 'FARAA99999999999YR', 'FARA9999999999YR', 'FARAA9999999999ZQ', 'UL999999999YP']) {
       expect(normalizeTrackingNumber(typed), typed).toBe(typed);
     }
   });

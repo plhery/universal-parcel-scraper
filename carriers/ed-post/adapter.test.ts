@@ -27,7 +27,7 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORD
 describe('ED POST numbers', () => {
   it('claims YDP, two letters, ten digits and YQ, and reads the number out of a link to its tracker', () => {
     expect(detectCarrierMatch(GOFO_LINE)).toMatchObject({ carrier: 'ed-post', confidence: 'high' });
-    for (const other of [`YDH${GOFO_LINE.slice(3)}`, `${GOFO_LINE.slice(0, 4)}${GOFO_LINE.slice(5)}`, GOFO_LINE.replace(/YQ$/, 'YT'), GOFO_LINE.replace(/\d(?=YQ$)/, '')]) {
+    for (const other of [`YDH${GOFO_LINE.slice(3)}`, `${GOFO_LINE.slice(0, 4)}${GOFO_LINE.slice(5)}`, GOFO_LINE.replace(/YQ$/, 'ZT'), GOFO_LINE.replace(/\d(?=YQ$)/, '')]) {
       expect(detectCarrierMatch(other).carrier, other).not.toBe('ed-post');
       expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('ed-post');
     }

@@ -257,7 +257,7 @@ describe('AnserX HTTP adapter', () => {
 
   it('refuses numbers AnserX does not issue, and pre-aborted lookups, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['BTYCN000006789YQ', 'BTYCN00000678900YQ', 'BTYUS0000067890YQ', 'BTYCN0000067890YX', 'CN0000067890YQ',
+    for (const number of ['BTYCN000006789YQ', 'BTYCN00000678900YQ', 'BTYUS0000067890YQ', 'BTYCN0000067890ZX', 'CN0000067890YQ',
       `${IN_TRANSIT},${DELIVERED}`, 'BTYCN0000067890YQ/../1', USPS, `BTYCN${'0'.repeat(70)}YQ`]) {
       await expect(carrier(fetcher).track({ number })).rejects.toMatchObject({ kind: 'invalid_input' });
       await expect(carrier(fetcher).recognize!(number)).resolves.toEqual({ known: false });

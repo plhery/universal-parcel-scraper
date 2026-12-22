@@ -113,7 +113,7 @@ describe('HGD tracking lookup', () => {
   it('asks DHLink first, whose answer adds the last-mile carrier, and HGD when DHLink does not know the waybill', () => {
     expect(detectCarrierMatch(UNKNOWN)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhlink', 'hgd'] });
     for (const hint of ['US', 'GB', '']) expect(recognitionAskedCarriers(UNKNOWN, hint ? { countryHint: hint } : {}), hint).toEqual(['dhlink', 'hgd']);
-    for (const number of ['HGD0000000000YQ', 'HGDZZ000000000YQ', 'HGDZ10000000000YQ', 'HGDZZ0000000000YT', 'XHGDZZ0000000000YQ']) {
+    for (const number of ['HGD0000000000YQ', 'HGDZZ000000000YQ', 'HGDZ10000000000YQ', 'HGDZZ0000000000ZT', 'XHGDZZ0000000000YQ']) {
       expect(detectCarrierMatch(number).candidates, number).not.toContain('dhlink');
     }
   });

@@ -47,7 +47,7 @@ describe('DealerSend numbers', () => {
     expect(detectCarrierMatch(USPS_PARCEL)).toMatchObject({ carrier: 'dealersend', confidence: 'high' });
     expect(detectCarrierMatch(USPS_PARCEL.toLowerCase())).toMatchObject({ carrier: 'dealersend', confidence: 'high' });
     for (const other of ['DSLAF900000001YQ', 'DSLAF90000000012YQ', 'DSLAG9000000001YQ', 'DSLA9000000001YQ', 'XDSLAF9000000001YQ',
-      'DSLAF9000000001Y', 'DSLAF9000000001YX', 'DSLAF9000000001YQ1', 'DSLAF900000000AYQ']) {
+      'DSLAF9000000001Y', 'DSLAF9000000001ZX', 'DSLAF9000000001YQ1', 'DSLAF900000000AYQ']) {
       expect(offers(other), other).not.toContain('dealersend');
     }
   });

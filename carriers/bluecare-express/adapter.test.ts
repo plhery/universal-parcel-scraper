@@ -27,7 +27,7 @@ describe('Bluecare Express references', () => {
   it('takes BCE, two letters, ten digits and YQ, in either case and with spaces', () => {
     expect(normalizeBluecareNumber(` ${GB.toLowerCase()} `)).toBe(GB);
     expect(normalizeBluecareNumber('BCECV 6699904312 YQ')).toBe(GB);
-    for (const other of ['', 'hello', 'BCECV6699904312', 'BCECV6699904312YR', 'BCEC16699904312YQ', 'BCECV669990431YQ', 'XBCECV6699904312YQ', 'TBA314681629810']) {
+    for (const other of ['', 'hello', 'BCECV6699904312', 'BCECV6699904312ZR', 'BCEC16699904312YQ', 'BCECV669990431YQ', 'XBCECV6699904312YQ', 'TBA314681629810']) {
       expect(() => normalizeBluecareNumber(other), other).toThrow('BCE, two letters, ten digits and YQ');
     }
     expect(bluecareTrackingUrl(GB)).toBe(`https://www.bluecare.express/Tracking?trackingReference=${GB}`);

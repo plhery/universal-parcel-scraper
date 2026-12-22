@@ -13,7 +13,8 @@ does. A sample on ParcelPanel's TopYou page and a parcel a universal provider fi
 share the layout, TopYou's own tracker answers the sample, and no other carrier's rule takes it, so
 `topyou-1` has high confidence. Track123 files TopYou under the code TYZ, and a universal provider
 filed a parcel of TYZ, two other letters, ten digits and YQ under TopYou, so `topyou-2` suggests
-TopYou for that wider layout at low confidence and recognition asks its tracker.
+TopYou for that wider layout at low confidence and recognition asks its tracker. A waybill typed with
+another letter for its closing Q is read with the Q, which the tracker knows.
 
 ## Retrieval
 

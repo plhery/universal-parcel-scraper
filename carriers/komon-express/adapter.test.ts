@@ -171,7 +171,7 @@ describe('Komon Express HTTP adapter', () => {
 
   it('refuses numbers outside Komon’s layout, and pre-aborted or spent lookups, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['KOMON123450001YQ', 'KOMON12345000170YQ', 'KOMON1234500017YX', 'KOMEN1234500017YQ', `KOMON${'0'.repeat(70)}YQ`]) {
+    for (const number of ['KOMON123450001YQ', 'KOMON12345000170YQ', 'KOMON1234500017ZX', 'KOMEN1234500017YQ', `KOMON${'0'.repeat(70)}YQ`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
       await expect(carrier(fetcher).recognize!(number), number).resolves.toEqual({ known: false });
     }

@@ -213,7 +213,7 @@ describe('FAR International HTTP adapter', () => {
 
   it('refuses numbers outside FAR’s layout, and pre-aborted or spent lookups, without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['FARAA990000001YQ', 'FARAA99000000001YQ', 'FARA19900000001YQ', 'FAXAA9900000001YQ', 'FARAA9900000001YX',
+    for (const number of ['FARAA990000001YQ', 'FARAA99000000001YQ', 'FARA19900000001YQ', 'FAXAA9900000001YQ', 'FARAA9900000001ZX',
       'SAMPLETRACKING', `FARAA${'0'.repeat(70)}YQ`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
     }

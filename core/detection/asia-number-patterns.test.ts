@@ -301,7 +301,7 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'shouwu', confidence: 'high', candidates: ['shouwu'] });
     }
     for (const number of ['SWECN000000017YQ', 'SWECN00000000000017YQ', 'SWEHK000000000017YQ',
-      'SWECN000000000017', 'SWECN000000000017YT']) {
+      'SWECN000000000017', 'SWECN000000000017ZT']) {
       expect(detectCarrierMatch(number).candidates, number).not.toContain('shouwu');
     }
   });
@@ -310,7 +310,7 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     for (const number of ['XSECN0000000017YQ', 'xsecn 00000 00017 yq']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'xs-express', confidence: 'high', candidates: ['xs-express'] });
     }
-    for (const number of ['XSECN000000017YQ', 'XSECN00000000017YQ', 'XSEHK0000000017YQ', 'XSECN0000000017', 'XSECN0000000017YT']) {
+    for (const number of ['XSECN000000017YQ', 'XSECN00000000017YQ', 'XSEHK0000000017YQ', 'XSECN0000000017', 'XSECN0000000017ZT']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('xs-express');
     }
   });
@@ -448,7 +448,7 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     expect(detectCarrierMatch('YLEAA1000000017YQ')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhlink'] });
     expect(detectCarrierMatch('yleaa 1000000017 yq')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhlink'] });
     expect(recognitionAskedCarriers('YLEAA1000000017YQ')).toEqual(['dhlink']);
-    for (const number of ['YLEAA100000017YQ', 'YLEAA10000000017YQ', 'YLEA1000000017YQ', 'YLXAA1000000017YQ', 'YLEAA1000000017YX', 'YLEAA1000000017']) {
+    for (const number of ['YLEAA100000017YQ', 'YLEAA10000000017YQ', 'YLEA1000000017YQ', 'YLXAA1000000017YQ', 'YLEAA1000000017ZX', 'YLEAA1000000017']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dhlink');
     }
   });
@@ -457,7 +457,7 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     expect(detectCarrierMatch('AUSAA1000000017YQ')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhlink'] });
     expect(detectCarrierMatch('ausaa 1000000017 yq')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhlink'] });
     expect(recognitionAskedCarriers('AUSAA1000000017YQ')).toEqual(['dhlink']);
-    for (const number of ['AUSAA100000017YQ', 'AUSAA10000000017YQ', 'AUSA1000000017YQ', 'AUXAA1000000017YQ', 'AUSAA1000000017YX', 'AUSAA1000000017']) {
+    for (const number of ['AUSAA100000017YQ', 'AUSAA10000000017YQ', 'AUSA1000000017YQ', 'AUXAA1000000017YQ', 'AUSAA1000000017ZX', 'AUSAA1000000017']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dhlink');
     }
   });
@@ -466,7 +466,7 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     expect(detectCarrierMatch('QYEAA1000000017YQ')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhlink'] });
     expect(detectCarrierMatch('qyeaa 1000000017 yq')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dhlink'] });
     expect(recognitionAskedCarriers('QYEAA1000000017YQ')).toEqual(['dhlink']);
-    for (const number of ['QYEAA100000017YQ', 'QYEAA10000000017YQ', 'QYEA1000000017YQ', 'QYXAA1000000017YQ', 'QYEAA1000000017YX', 'QYEAA1000000017']) {
+    for (const number of ['QYEAA100000017YQ', 'QYEAA10000000017YQ', 'QYEA1000000017YQ', 'QYXAA1000000017YQ', 'QYEAA1000000017ZX', 'QYEAA1000000017']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dhlink');
     }
   });
@@ -805,7 +805,7 @@ describe('Chinese fulfilment warehouse numbers', () => {
     for (const number of ['TYZRZ0000000017YQ', 'tyzrz 0000 0000 17 yq']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'topyou', confidence: 'high' });
     }
-    for (const number of ['TYZRZ000000001YQ', 'TYZRZ00000000017YQ', 'TYZR00000000017YQ', 'TYZRZ0000000017YX', 'TYXSB0000000017YQ', 'XTYZSB0000000017YQ']) {
+    for (const number of ['TYZRZ000000001YQ', 'TYZRZ00000000017YQ', 'TYZR00000000017YQ', 'TYZRZ0000000017ZQ', 'TYXSB0000000017YQ', 'XTYZSB0000000017YQ']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('topyou');
       expect(detectCarrierMatch(number).carrier, number).not.toBe('topyou');
     }
@@ -816,7 +816,7 @@ describe('Chinese fulfilment warehouse numbers', () => {
       expect(detectCarrierMatch(number), number).toEqual({ carrier: 'unknown', confidence: 'low', candidates: ['topyou'], preferred: [] });
     }
     expect(recognitionAskedCarriers('TYZSB9900000001YQ')).toEqual(['topyou']);
-    for (const number of ['TYZS99900000001YQ', 'TYZSB990000001YQ', 'TYZSB9900000001YX']) {
+    for (const number of ['TYZS99900000001YQ', 'TYZSB990000001YQ', 'TYZSB9900000001ZQ']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('topyou');
     }
   });
@@ -1188,7 +1188,7 @@ describe('Komon Express, BEL, ParcelABC, PAGO Logistics, Safe Way Express Cargo,
   it('suggests Komon Express for KOMON, ten digits and YQ, and Safe Way for BH and eight digits', () => {
     expect(detectCarrierMatch('KOMON1234567890YQ')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['komon-express'] });
     expect(detectCarrierMatch('BH12345678')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['gls-it', 'safeway-express-cargo', 'tnt-it'] });
-    for (const number of ['KOMON123456789YQ', 'KOMON12345678901YQ', 'KOMAN1234567890YQ', 'KOMON1234567890YZ']) {
+    for (const number of ['KOMON123456789YQ', 'KOMON12345678901YQ', 'KOMAN1234567890YQ', 'KOMON1234567890ZZ']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('komon-express');
     }
     for (const number of ['BH1234567', 'BH123456789', 'BA12345678']) {
@@ -1221,7 +1221,7 @@ describe('Aquiline, Wiio, UKP Worldwide, BTD and XYL', () => {
     for (const [number, carrier] of [['AQUAA1234567890YQ', 'aquiline'], ['ZLXAB1234567890CD', 'wiio'], ['WHISU123456789', 'ukp-worldwide']] as const) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: [carrier] });
     }
-    for (const number of ['AQUAB1234567890YQ', 'AQUAA123456789YQ', 'AQUAA1234567890YZ', 'ZLXA11234567890CD', 'ZLXAB123456789CD',
+    for (const number of ['AQUAB1234567890YQ', 'AQUAA123456789YQ', 'AQUAA1234567890ZZ', 'ZLXA11234567890CD', 'ZLXAB123456789CD',
       'ZLYAB1234567890CD', 'WHISU12345678', 'WHISU1234567890', 'WHISA123456789']) {
       const candidates = detectCarrierMatch(number).candidates ?? [];
       for (const carrier of ['aquiline', 'wiio', 'ukp-worldwide']) expect(candidates, number).not.toContain(carrier);
@@ -1254,7 +1254,7 @@ describe('Asiafly, ShunBang Express, Topex Logistics, 360Lion, Cititrans, SYD Ex
   it('suggests 360Lion and We World Express for their prefixes, two letters, ten digits and YQ', () => {
     expect(detectCarrierMatch('WSHMX1234567890YQ')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['360lion'] });
     expect(detectCarrierMatch('WWETA1234567890YQ')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['we-world-express'] });
-    for (const number of ['WSHM11234567890YQ', 'WSHMX123456789YQ', 'WSHMX1234567890YZ', 'WWETA12345678901YQ', 'WWET11234567890YQ', 'WWXTA1234567890YQ']) {
+    for (const number of ['WSHM11234567890YQ', 'WSHMX123456789YQ', 'WSHMX1234567890ZZ', 'WWETA12345678901YQ', 'WWET11234567890YQ', 'WWXTA1234567890YQ']) {
       const candidates = detectCarrierMatch(number).candidates ?? [];
       expect(candidates, number).not.toContain('360lion');
       expect(candidates, number).not.toContain('we-world-express');
@@ -1348,7 +1348,7 @@ describe('Sending, YWE and ECMS Express links', () => {
 describe('Parcel Freight Logistics numbers', () => {
   it('suggests Parcel Freight Logistics for NEXAU, ten digits and YQ only', () => {
     expect(detectCarrierMatch('NEXAU1000000017YQ')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['pflogistics'] });
-    for (const number of ['ABCAU1000000017YQ', 'NEXUS1000000017YQ', 'NEXAU100000017YQ', 'NEXAU1000000017YT']) {
+    for (const number of ['ABCAU1000000017YQ', 'NEXUS1000000017YQ', 'NEXAU100000017YQ', 'NEXAU1000000017ZT']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('pflogistics');
     }
     expect(parseTrackingInput('https://pflogistics.com.au/tracking-result?tracking=NEXAU1000000017YQ')).toMatchObject({

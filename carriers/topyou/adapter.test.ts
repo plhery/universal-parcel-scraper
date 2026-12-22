@@ -401,7 +401,7 @@ describe('TopYou HTTP adapter', () => {
 
   it('rejects numbers TopYou does not issue and pre-aborted lookups without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['TYZRZ000000001YQ', 'TYZR00000000001YQ', 'TYZRZ0000000001YX', '00000000000000000001']) {
+    for (const number of ['TYZRZ000000001YQ', 'TYZR00000000001YQ', 'TYZRZ0000000001ZX', '00000000000000000001']) {
       await expect(carrier(fetcher).track({ number })).rejects.toMatchObject({ kind: 'invalid_input' });
     }
     await expect(carrier(fetcher).track({ number: IN_TRANSIT }, { signal: AbortSignal.abort(new Error('cancelled')) })).rejects.toThrow('cancelled');
@@ -423,7 +423,7 @@ describe('TopYou HTTP adapter', () => {
 
   it('claims its waybills only', () => {
     expect(detectCarrierMatch(DELIVERED)).toMatchObject({ carrier: 'topyou', confidence: 'high' });
-    for (const number of ['TYZRZ000000001YQ', 'TYZR00000000001YQ', 'TYZRZ0000000001YX']) {
+    for (const number of ['TYZRZ000000001YQ', 'TYZR00000000001YQ', 'TYZRZ0000000001ZX']) {
       expect(detectCarrierMatch(number).carrier, number).not.toBe('topyou');
     }
   });

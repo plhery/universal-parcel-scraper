@@ -237,7 +237,7 @@ describe('Equick HTTP adapter', () => {
 
   it('rejects numbers Equick does not issue and pre-aborted lookups without a request', async () => {
     const fetcher = vi.fn<typeof fetch>();
-    for (const number of ['LM123456785NO', 'EQKPT900000001YQ', 'EQKPT90000000011YQ', 'EQK1T9000000001YQ', 'EQKPT9000000001YX', '12345678', '1234567890', `EQK${'1'.repeat(70)}`]) {
+    for (const number of ['LM123456785NO', 'EQKPT900000001YQ', 'EQKPT90000000011YQ', 'EQK1T9000000001YQ', 'EQKPT9000000001ZX', '12345678', '1234567890', `EQK${'1'.repeat(70)}`]) {
       await expect(carrier(fetcher).track({ number }), number).rejects.toMatchObject({ kind: 'invalid_input' });
     }
     await expect(carrier(fetcher).track({ number: TRANSIT }, { signal: AbortSignal.abort(new Error('cancelled')) })).rejects.toThrow('cancelled');

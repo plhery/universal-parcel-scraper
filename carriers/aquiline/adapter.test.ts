@@ -23,7 +23,7 @@ const replying = (response: () => Response) => vi.fn<typeof fetch>().mockImpleme
 describe('Aquiline numbers', () => {
   it('takes AQUAA, ten digits and YQ, suggests them and asks the tracker about them', () => {
     expect(normalizeAquilineNumber(` ${NUMBER.toLowerCase()} `)).toBe(NUMBER);
-    for (const other of ['AQUAA990000001YQ', 'AQUAA99000000001YQ', 'AQUAB9900000001YQ', 'AQUAA9900000001YX']) {
+    for (const other of ['AQUAA990000001YQ', 'AQUAA99000000001YQ', 'AQUAB9900000001YQ', 'AQUAA9900000001ZX']) {
       expect(() => normalizeAquilineNumber(other), other).toThrow('AQUAA, ten digits and YQ');
       expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('aquiline');
     }
