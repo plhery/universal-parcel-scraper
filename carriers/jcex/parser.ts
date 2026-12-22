@@ -4,6 +4,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { withoutShortenedScans } from '../../core/result/repeats.js';
+import { uspsLabelled } from '../../core/result/uspsSentence.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { countryCode, countryTimeZone, firstOccurrence, usStateTimeZone, type ParsedTime } from '../../core/time/index.js';
@@ -14,6 +15,7 @@ import { isRecord } from '../../core/types.js';
 import { otherRegionZones } from '../../places/zones.js';
 import { jcexPlace, OFFSET_PLACE, shownPlace } from './place.js';
 import { jcexStage } from './status.js';
+import { subStatusWords } from './wording.js';
 
 export const PROVIDER = 'JCEX';
 // A long history is a few dozen kilobytes.
@@ -33,7 +35,7 @@ const ORDER_NOTICE = 'InfoReceived';
 const HOME_OFFSET = '+08:00';
 // A US place as USPS writes it: "TOWN, ST 00000", or a facility naming its state before its kind.
 const US_STATE = /,\s*([A-Z]{2})\b/;
-const US_FACILITY_STATE = /\s([A-Z]{2})\s*(?:\(USPS\)|(?:(?:NETWORK|REGIONAL|INTERNATIONAL)\s+)?DISTRIBUTION\s+CENTER)$/;
+const US_FACILITY_STATE = /\s([A-Z]{2})\s*(?:\(USPS\)|(?:(?:NETWORK|REGIONAL|INTERNATIONAL)\s+)?DISTRIBUTION\s+CENTER)(?:, US)?$/;
 // A US place as JCEX writes the delivering partner's scans: the state and the country alone, "ST, US".
 const US_STATE_ALONE = /^([A-Z]{2}),\s*US$/;
 // A partner's place written state first, "ST,TOWN,00000", which reads as "ST, TOWN".
@@ -93,7 +95,7 @@ function placeZone(location: string, country: string, written: WrittenPlace | nu
   if (place === location) return null;
   const first = US_STATE_FIRST.exec(location)?.[1];
   if (first && usStateTimeZone(first)) return usStateTimeZone(first);
-  return usStateTimeZone(US_STATE_ALONE.exec(location)?.[1] ?? US_STATE.exec(location)?.[1] ?? US_FACILITY_STATE.exec(location)?.[1]);
+  return usStateTimeZone((US_STATE_ALONE.exec(location) ?? US_FACILITY_STATE.exec(location) ?? US_STATE.exec(location))?.[1]);
 }
 
 /** A wall clock's instant under an offset, when the offset reads it back unchanged. */
@@ -162,10 +164,10 @@ function signerOf(raw: string): string {
 /**
  * A row's wording without the partner's field after it, nor GOFO's support line, which GOFO's own page leaves out:
  * "Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at … -track_signperson:OK" is
- * "Delivered, Door/Yard.". A wording of nothing else keeps it.
+ * "Delivered, Door/Yard.". A wording of nothing else keeps it. A sub-status in place of a wording reads as its words.
  */
 function wordingOf(raw: string): string {
-  return withoutGofoSupportLine(raw.replace(SIGNER_FIELD, '') || raw);
+  return subStatusWords(withoutGofoSupportLine(raw.replace(SIGNER_FIELD, '') || raw));
 }
 
 function rowOf(row: unknown, index: number): Row | null {
@@ -399,6 +401,30 @@ function shipmentFor(data: unknown, number: string): Record<string, unknown> {
 }
 
 /**
+ * A partner's scan JCEX lists again to the minute, at the same place with or without its postcode or its country and in
+ * the same label, whatever sentence follows it ("USPS Awaiting Item, Shipping Label Created" is that label's as well):
+ * the row to the second stays.
+ */
+function withoutMinuteCopies<T extends { row: Row; event: CarrierEvent }>(scans: readonly T[]): T[] {
+  const label = ({ row, event }: T) => (uspsLabelled(row.description, row.location)?.description ?? event.description!)
+    .replace(/^USPS Awaiting Item, /i, '').trim().toLowerCase();
+  const place = ({ row }: T) => row.location.replace(/(?:, ?US|,? ?\d{5}(?:-\d{4})?)+$/, '').toLowerCase();
+  const key = (scan: T) => JSON.stringify([scan.row.local.slice(0, 16), label(scan), place(scan)]);
+  const exact = new Set(scans.filter(({ row }) => !row.local.endsWith(':00')).map(key));
+  const listed = new Set<string>();
+  return scans.filter((scan) => {
+    if (!scan.row.local.endsWith(':00')) return true;
+    const read = key(scan);
+    if (exact.has(read) || listed.has(read)) return false;
+    listed.add(read);
+    return true;
+  });
+}
+
+/** The stages that show the parcel has moved. */
+const MOVED = new Set<Stage>(['accepted', 'in_transit', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered', 'returned']);
+
+/**
  * The reply of `POST /api/track/tracking`, the lookup track.jcex.com makes:
  * one entry per number asked, its shipment under `content` with JCEX's
  * waybill and order numbers, its status and its scans, mostly newest first.
@@ -406,9 +432,6 @@ function shipmentFor(data: unknown, number: string): Record<string, unknown> {
  * printed but not scanned has them and no scans. The shipment's reference and
  * its other numbers are not read.
  */
-/** The stages that show the parcel has moved. */
-const MOVED = new Set<Stage>(['accepted', 'in_transit', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered', 'returned']);
-
 export function parseJcex(payload: unknown, raw: string, readAt = Date.now()): CarrierResult {
   const number = normalizeJcexNumber(raw);
   if (!isRecord(payload)) throw new SchemaError(PROVIDER, 'JCEX returned an invalid envelope');
@@ -460,8 +483,8 @@ export function parseJcex(payload: unknown, raw: string, readAt = Date.now()): C
   // twice, in its short words and again with its sentence after " -> ": the fuller line stays,
   // whatever code JCEX gave each line's words.
   const sorted = projected.filter((scan) => !ahead.includes(scan)).sort((a, b) => b.order - a.order || a.index - b.index);
-  const lines = withoutShortenedScans(sorted.map((scan) => ({ ...scan.event, location: scan.row.location, scan })), ' -> ', { anyCode: true })
-    .map(({ scan }) => scan);
+  const lines = withoutMinuteCopies(withoutShortenedScans(sorted.map((scan) => ({ ...scan.event, location: scan.row.location, scan })), ' -> ', { anyCode: true })
+    .map(({ scan }) => scan));
   const events = lines.map(({ event }) => event);
   // The rows written ahead are named, so that a provider's copies of them are not taken for scans.
   if (!events.length) {

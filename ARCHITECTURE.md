@@ -424,7 +424,10 @@ adapter shows a scan under a short label or in English, the carrier's whole text
 nothing and stay out, and a result has no field for a photo or a signature image.
 Result normalization drops an e-mail address from scan words, places and `last_status_text`,
 with the "to" or brackets around it: it says nothing about the parcel, and a scan's words go
-wherever the history is shown.
+wherever the history is shown. It also gives a USPS scan that a line or a provider copies with the
+sentence USPS writes after it ("Departed USPS Facility -> Your item departed our USPS facility in …
+on … at …") as its label, at the place the sentence names when the scan has none: the sentence
+repeats the scan's place and clock. A sentence that says more, such as where a parcel waits, stays.
 
 A result's `pickup_point` is the point the parcel waits at for collection: its name, then its
 address on the following lines. On a delivered parcel it is the point the recipient collected

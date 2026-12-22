@@ -57,7 +57,8 @@ Tracked through the lookup its tracking page makes.
   destination keeps then is the delivering post's, as Česká pošta's and Colis Privé's, on that clock; its notice, listed twice at one second in two wordings, is kept
   once, in the first. A delivering partner's scan can also come in its short words and
   again with its sentence after " -> ", at one clock and place, each under the code JCEX gives
-  its words: the fuller row stays.
+  its words: the fuller row stays. It lists the partner's scan again to the minute too, at the
+  place with or without its postcode or country: the row to the second stays.
 - Other rows are read on the clock their place keeps: its country's when the country has one,
   and in the United States its state's when the place names one, as USPS writes it or as JCEX
   writes the delivering partner's scans: the state and the country alone ("ST, US"), or the town,

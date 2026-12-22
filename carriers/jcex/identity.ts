@@ -1,7 +1,8 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
 import { jcexPlace, shownPlace } from './place.js';
+import { subStatusWords } from './wording.js';
 
-const wording = (scan: SameInstantScan) => scan.description.replace(/\s+/g, ' ').trim().toLowerCase();
+const wording = (scan: SameInstantScan) => subStatusWords(scan.description.trim()).replace(/\s+/g, ' ').trim().toLowerCase();
 
 /**
  * A scan's place for comparison: without its postcode, which a row stored earlier leaves out, or the

@@ -112,6 +112,7 @@ import { sameInstantIdentityPolicy as ztoInternational } from '../../carriers/zt
 import { sameInstantIdentityPolicy as universal } from '../../providers/shared/app.js';
 import { namesEmail, withoutEmail } from '../result/email.js';
 import { namesNoPlace } from '../result/noPlace.js';
+import { uspsLabelled } from '../result/uspsSentence.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
 import type { CarrierDefinition } from './types.js';
 
@@ -199,18 +200,20 @@ function wallClockPolicy(sourceCarrierId: string, policy: SameInstantIdentityPol
 }
 
 /**
- * A stored scan as a release that drops e-mail addresses and placeholder places reads it: its words
- * without an address, and no place for one naming an address or none. None when it changes nothing.
+ * A stored scan as a release that drops e-mail addresses and placeholder places and words a copied USPS
+ * scan as its label reads it: its words without an address or USPS's sentence, and no place for one naming
+ * an address or none. None when it changes nothing.
  */
 function asResultsRead(scan: SameInstantScan): SameInstantScan | undefined {
-  const description = withoutEmail(scan.description), location = scan.location && (namesEmail(scan.location) || namesNoPlace(scan.location)) ? '' : scan.location;
+  const words = withoutEmail(scan.description), place = scan.location && (namesEmail(scan.location) || namesNoPlace(scan.location)) ? '' : scan.location;
+  const { description, location } = uspsLabelled(words, place) ?? { description: words, location: place };
   return description === scan.description && location === scan.location ? undefined : { ...scan, description, location };
 }
 
 /**
- * Results drop the e-mail addresses scan words and places name, and a place such as "null". A scan
- * takes over the row an earlier release stored with one when it has the row's wording and place
- * without it, or as its source's policy would match the row without it.
+ * Results drop the e-mail addresses scan words and places name, a place such as "null", and the sentence
+ * after a copied USPS scan's label. A scan takes over the row an earlier release stored with one when it
+ * has the row's wording and place without it, or as its source's policy would match the row without it.
  */
 function resultPolicy(policy: SameInstantIdentityPolicy | undefined): SameInstantIdentityPolicy | undefined {
   const matches = policy?.matches;

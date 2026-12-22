@@ -401,6 +401,34 @@ describe('JCEX HTTP adapter', () => {
     expect(descriptions).toContain('Arrived at Facility');
   });
 
+  it("keeps the delivering partner's scan to the second when JCEX lists it again to the minute", () => {
+    const facility = (zip: string) => `Arrived at Facility -> Your item arrived at our facility in EXAMPLE IL DISTRIBUTION CENTER${zip} on September 21, 2026 at 5:56 am. The item is currently in transit to the destination.`;
+    const label = 'Shipping Label Created -> A shipping label has been prepared for your item. A delivery date will be provided when USPS receives the package.';
+    const result = parseJcex(changed('relayed', (content) => {
+      const delivered = content.trackDetails.find((row) => row.eventDetailEn === 'Delivered')!;
+      const row = (eventTime: string, eventDetailEn: string, location: string) => ({
+        ...delivered, timeZone: '-05:00', eventTime, countryCode: 'US', platformEventCode: 'InTransit_Other', eventDetailEn, eventDetailCn: eventDetailEn, location });
+      content.trackDetails.push(
+        row('2026-09-21 05:56:22', facility(' 00000'), 'EXAMPLE IL DISTRIBUTION CENTER, US'), row('2026-09-21 05:56:00', facility(''), 'EXAMPLE IL DISTRIBUTION CENTER'),
+        row('2026-09-20 08:10:00', label, 'EXAMPLE TOWN, IL'), row('2026-09-20 08:10:00', `USPS Awaiting Item, ${label}`, 'EXAMPLE TOWN, IL'),
+        row('2026-09-21 04:10:00', 'Departed Facility', 'EXAMPLE TOWN, IL'), row('2026-09-21 04:10:30', 'Departed Facility', 'OTHER TOWN, IL'));
+    }), RELAYED, Date.parse('2026-10-01T00:00:00Z'));
+    const listed = result.events!.filter((event) => /IL\b/.test(event.location ?? '')).map((event) => `${event.description!.split(' ->')[0]} ${event.time?.slice(0, 19)}`);
+    expect(listed).toEqual(['Arrived at Facility 2026-09-21T05:56:22', 'Departed Facility 2026-09-21T04:10:30', 'Departed Facility 2026-09-21T04:10:00',
+      'Shipping Label Created 2026-09-20T08:10:00']);
+  });
+
+  it('gives a sub-status written in place of the words as words', () => {
+    const result = parseJcex(changed('relayed', (content) => {
+      const delivered = content.trackDetails.find((row) => row.eventDetailEn === 'Delivered')!;
+      content.trackDetails.push({ ...delivered, eventTime: '2026-09-17 20:18:00', timeZone: '-07:00', countryCode: 'US', location: 'US',
+        platformEventCode: 'InTransit_CustomsProcessing', eventDetailEn: 'InTransit_CustomsProcessing', eventDetailCn: null });
+    }), RELAYED, Date.parse('2026-10-01T00:00:00Z'));
+    expect(result.events!.find((event) => event.stage === 'customs' && event.description === 'Customs Processing')).toBeDefined();
+    const scan = (description: string) => ({ stage: 'customs', description, location: 'US', providerCode: 'InTransit_CustomsProcessing' });
+    expect(sameInstantIdentityPolicy('jcex', { supportsScanMatching: true })!.matches!(scan('Customs Processing'), scan('InTransit_CustomsProcessing'))).toBe(true);
+  });
+
   it("orders a row filed under the United States alone on the clock the reply's US places keep, not on China's", () => {
     const reply = (extra: unknown[] = []) => parseJcex(changed('delivered', (content) => {
       const template = content.trackDetails[0]!;
