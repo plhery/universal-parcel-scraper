@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -50,6 +51,8 @@ describe('JNE HTTP adapter', () => {
     expect(loginInit).toMatchObject({ method: 'POST', body: '{}', signal: expect.any(AbortSignal),
       headers: { 'User-Agent': 'okhttp/4.12.0' } });
     const [lookupUrl, lookupInit] = fetcher.mock.calls[1]!;
+    // Both requests go through a dispatcher that trusts the gateway's expired certificate.
+    for (const init of [loginInit, lookupInit]) expect((init as { dispatcher?: unknown }).dispatcher).toBeDefined();
     expect(String(lookupUrl)).toBe(JNE_LOOKUP);
     expect(lookupInit).toMatchObject({ method: 'POST', signal: expect.any(AbortSignal),
       headers: { 'User-Agent': 'okhttp/4.12.0', 'access-token': 'guest-token' } });
@@ -179,6 +182,18 @@ describe('JNE HTTP adapter', () => {
     await expect(carrier(fetcher).track({ number: DELIVERED }, { signal: AbortSignal.abort(new Error('cancelled')) })).rejects.toThrow('cancelled');
     expect(fetcher).not.toHaveBeenCalled();
     expect(normalizeJneNumber(' jt1234-5078902 ')).toBe(DELIVERED);
+  });
+
+  it('takes a waybill under a marketplace’s letters, suggests itself for Tokopedia’s and asks the gateway', async () => {
+    const waybill = 'TKP9999999999';
+    const known = { ...fixture('delivered'), cnote: { ...fixture('delivered').cnote, cnote_no: waybill } };
+    const fetcher = fetcherFor(() => reply(known));
+    await expect(carrier(fetcher).track({ number: 'tkp 9999-999999' })).resolves.toMatchObject({ current_stage: 'delivered' });
+    await expect(carrier(fetcher).recognize!(waybill, {})).resolves.toMatchObject({ known: true });
+    await expect(carrier(fetcherFor(() => reply({ status: '04' }))).recognize!(waybill, {})).resolves.toEqual({ known: false });
+    expect(detectCarrierMatch(waybill)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['jne'] });
+    expect(recognitionAskedCarriers(waybill, {})).toContain('jne');
+    expect(detectCarrierMatch('TKP999999999').candidates ?? []).not.toContain('jne');
   });
 
   it('routes a JT number detected as JNE to the adapter', async () => {

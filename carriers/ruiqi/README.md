@@ -32,6 +32,11 @@ on its home page, through a JSON relay of its Hualei (华磊) tracking page.
 - Rows are cleaned as the shared [Hualei](../gzyl/hualei.ts) reader cleans them: no markup, and no
   place repeated at the head of the wording. A row keeps the postcode and the signatory it names, is
   staged without them, and gives the signatory as `signed_by`.
+- The relay's host still sends a certificate that has expired, which Node refuses. The adapter trusts it by its
+  fingerprint, for this host only, through
+  [trustingExpiredCertificate](../../core/transport/expiredCertificate.ts). A renewed one verifies as usual;
+  another expired one fails as a transport error until its fingerprint replaces the one in
+  [adapter.ts](adapter.ts).
 - The destination, the shipper's reference, the delivery carrier's number and the recipient the reply
   carries are not read.
 

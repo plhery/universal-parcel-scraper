@@ -112,6 +112,8 @@ describe('Ruiqi Logistics tracker', () => {
     await expect(tracker(json(missing), UNKNOWN).tracker.fetch(UNKNOWN)).rejects.toMatchObject({ kind: 'not_found' });
     const { fetcher } = tracker(json(missing), UNKNOWN);
     await expect(adapter(environment(fetcher)).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
+    // The relay is read through a dispatcher that trusts its expired certificate.
+    expect((fetcher.mock.calls[0]![1] as { dispatcher?: unknown }).dispatcher).toBeDefined();
   });
 
   it('reads blocked, limited and moved answers', async () => {

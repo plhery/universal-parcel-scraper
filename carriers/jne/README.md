@@ -2,7 +2,7 @@
 
 JNE (Jalur Nugraha Ekakurir) is Indonesia's largest domestic courier. Its JNE Trucking (JTR)
 consignments travel under `JT` numbers; its regular parcels travel under a fifteen- or
-sixteen-digit resi. Tracked through the guest API of the My JNE app, because the web tracker
+sixteen-digit resi, or under a marketplace's letters and digits. Tracked through the guest API of the My JNE app, because the web tracker
 asks for the recipient's phone number before it shows a parcel.
 
 ## How it works
@@ -19,6 +19,11 @@ asks for the recipient's phone number before it shows a parcel.
 - An unknown number is HTTP 200 with `"status":"04"`. An expired guest token answers `"77"`,
   which a fresh token on a retry fixes.
 - The shipment must echo the number asked.
+- The gateway still sends a certificate that has expired, which Node refuses. The adapter trusts it by its
+  fingerprint, for this host only, through
+  [trustingExpiredCertificate](../../core/transport/expiredCertificate.ts). A renewed one verifies as usual;
+  another expired one fails as a transport error until its fingerprint replaces the one in
+  [adapter.ts](adapter.ts).
 
 ## Notes
 
@@ -42,7 +47,9 @@ asks for the recipient's phone number before it shows a parcel.
 ## Numbers
 
 `jne-1` claims JNE Trucking's `JT` and eleven digits, a shape only La Poste's broad
-two-character rule also takes, at low confidence. The regular fifteen- or sixteen-digit resi is
+two-character rule also takes, at low confidence. `jne-2` suggests JNE for `TKP`
+and ten digits, the waybills Tokopedia prints for its sellers, and preflight asks the gateway. Other
+marketplaces print their own letters, which the adapter takes when it is asked. The regular fifteen- or sixteen-digit resi is
 shared with many carriers, so no rule claims it; the adapter still reads one when it is asked.
 The samples and their sources are in [`numbers.json`](numbers.json).
 

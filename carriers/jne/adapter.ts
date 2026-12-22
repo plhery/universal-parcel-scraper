@@ -1,8 +1,9 @@
-import { type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
+import { trustingExpiredCertificate } from '../../core/transport/expiredCertificate.js';
 import { decodeText, fetchBounded } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { JNE_MAX_BYTES, normalizeJneNumber, parseJne, PROVIDER } from './parser.js';
@@ -17,6 +18,13 @@ const CLIENT_CODE = 'JN3XRUP1'; // gitleaks:allow
 // empty reply. So it keeps the client the app names instead of the host's.
 const APP_HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': 'okhttp/4.12.0' };
 const LOGIN_TIMEOUT_MS = 8_000;
+/**
+ * The certificate apijne.rupibisnis.id still sends past its expiry, by its SHA-256 fingerprint. A renewed
+ * certificate verifies as usual and needs no change here.
+ */
+const SERVED_CERTIFICATE = { host: 'apijne.rupibisnis.id',
+  fingerprint256: '2C:CD:3D:6D:C4:C0:72:79:01:26:61:15:43:9E:B4:73:A3:53:A9:7C:91:E9:1D:6D:F9:98:29:B0:F8:81:7E:00' };
+const trustingServed = trustingExpiredCertificate(SERVED_CERTIFICATE);
 // Bot checks a CDN or firewall could put in place of the JSON reply.
 const CHALLENGE = /_cf_chl_opt|cf-turnstile|<title>\s*Just a moment|AwsWafIntegration|awswaf\.com/i;
 
@@ -30,12 +38,17 @@ function json(body: string): unknown {
 }
 
 export class JneTracker {
-  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder } = {}) {}
+  readonly #fetcher: typeof fetch;
+
+  /** The gateway is read trusting the certificate it still serves past its expiry, over the global fetch or a host's own fetcher. */
+  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder } = {}) {
+    this.#fetcher = trustingServed(options.fetcher);
+  }
 
   private async token(signal: AbortSignal, timeoutMs: number): Promise<string> {
     const { response, bytes } = await fetchBounded(JNE_LOGIN, { method: 'POST', signal, headers: APP_HEADERS, body: '{}' }, {
       provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: 16 * 1024,
-      fetcher: this.options.fetcher, allowHttpStatuses: [403, 429],
+      fetcher: this.#fetcher, allowHttpStatuses: [403, 429],
     });
     if (response.status === 429) throw new RateLimitedError(PROVIDER, undefined, 'JNE refused the guest login');
     if (response.status === 403) throw new ChallengeError(PROVIDER, 'JNE refused the guest login', { status: 403 });
@@ -53,7 +66,7 @@ export class JneTracker {
       const { response, bytes } = await fetchBounded(JNE_LOOKUP, { method: 'POST', signal,
         headers: { ...APP_HEADERS, 'access-token': token }, body: JSON.stringify({ code: number, clientcode: CLIENT_CODE }) }, {
         provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: JNE_MAX_BYTES,
-        fetcher: this.options.fetcher, allowHttpStatuses: [401, 403, 429],
+        fetcher: this.#fetcher, allowHttpStatuses: [401, 403, 429],
       });
       if (response.status === 429) throw new RateLimitedError(PROVIDER, undefined, 'JNE rate limited the lookup');
       if (response.status === 401 || response.status === 403) throw new ChallengeError(PROVIDER, 'JNE refused the lookup', { status: response.status });
@@ -74,5 +87,6 @@ export const adapter: AdapterFactory = (environment) => {
   return {
     id: 'jne', recordsSteps: true, steps: ['direct'],
     track: (input, context) => tracker.fetch(input.number, context),
+    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context), () => accepted(() => normalizeJneNumber(number))),
   };
 };

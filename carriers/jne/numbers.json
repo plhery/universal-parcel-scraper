@@ -2,6 +2,28 @@
   "carrier": "jne",
   "records": [
     {
+      "number": "TKP5040570430",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20250326053835/https://www.aftership.com/track/jne/TKP5040570430",
+        "date": "2025-03-26",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "jne"
+        ]
+      },
+      "note": "An archived lookup on AfterShip's JNE page, a waybill under Tokopedia's letters. JNE's gateway answers it with a delivered history from Jakarta to Sukoharjo."
+    },
+    {
       "number": "072420006257618",
       "role": "shipment",
       "evidence": "public_shipment_report",

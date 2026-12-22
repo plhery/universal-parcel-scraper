@@ -24,7 +24,10 @@
     "steps": [
       "direct"
     ],
-    "localClocks": true
+    "localClocks": true,
+    "recognition": {
+      "rank": 588
+    }
   },
   "capabilities": [
     "history",
@@ -81,6 +84,11 @@
       "id": "jne-1",
       "pattern": "^JT\\d{11}$",
       "confidence": "high"
+    },
+    {
+      "id": "jne-2",
+      "pattern": "^TKP\\d{10}$",
+      "confidence": "low"
     }
   ]
 }

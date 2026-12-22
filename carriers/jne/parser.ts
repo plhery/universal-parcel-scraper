@@ -14,8 +14,9 @@ export const PROVIDER = 'JNE';
 // recipient blocks.
 export const JNE_MAX_BYTES = 512 * 1024;
 // JNE Trucking consignments are JT and eleven digits; regular resi are fifteen
-// or sixteen digits, a shape many carriers share. JNE issues both.
-const NUMBER = /^(?:JT\d{11}|\d{15,16})$/;
+// or sixteen digits, a shape many carriers share, or a marketplace's letters and
+// digits, as Tokopedia's TKP. JNE issues them all.
+const NUMBER = /^(?:JT\d{11}|(?!JT)[A-Z]{2,5}\d{8,13}|\d{15,16})$/;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 // The marker JNE leaves after a delivery's recipient: "BUDI:}".
@@ -24,7 +25,7 @@ const RECEIVER_END = /[\s:;{}]+$/;
 /** A number JNE's lookup accepts, upper-cased; anything else is not one it issues. */
 export function normalizeJneNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw).toUpperCase() : '';
-  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'JNE numbers are JT and eleven digits or a fifteen-to-sixteen digit resi');
+  if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'JNE numbers are JT and eleven digits, a marketplace prefix and digits, or a fifteen-to-sixteen digit resi');
   return number;
 }
 

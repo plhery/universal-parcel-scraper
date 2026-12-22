@@ -43,6 +43,8 @@ describe('Kuayuan Express HTTP adapter', () => {
       .resolves.toMatchObject({ current_stage: 'in_transit' });
     expect(fetcher).toHaveBeenCalledTimes(1);
     const [[url, init]] = fetcher.mock.calls as [[string, RequestInit]];
+    // The tracker is read through a dispatcher that trusts its expired certificate.
+    expect((init as { dispatcher?: unknown }).dispatcher).toBeDefined();
     expect(String(url)).toBe(KUAYUAN_API);
     expect(init).toMatchObject({ method: 'POST', redirect: 'manual', signal: expect.any(AbortSignal),
       headers: { 'Content-Type': 'application/json', 'User-Agent': 'SyntheticHost/1.0' } });

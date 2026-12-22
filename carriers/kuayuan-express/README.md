@@ -25,6 +25,12 @@ not-found wording, status map and recipient fields.
   inconclusive, a redirect or a 404 is a moved route, HTTP 403 or a browser check is a challenge, and
   a reply that is not the expected JSON is a schema failure.
 
+- The site still sends a certificate that has expired, which Node refuses. The adapter trusts it by its
+  fingerprint, for this host only, through
+  [trustingExpiredCertificate](../../core/transport/expiredCertificate.ts). A renewed one verifies as usual;
+  another expired one fails as a transport error until its fingerprint replaces the one in
+  [adapter.ts](adapter.ts). The canary cannot read the site, so it lists the carrier without probing it.
+
 ## Notes
 
 - The map stages scans by their code. Kuayuan writes the scans of the line it hands a parcel to under
