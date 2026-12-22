@@ -95,6 +95,12 @@
       "pattern": "^(?:16|19)\\d{3}00\\d{7}$",
       "confidence": "low",
       "servedCountryLookupsOnly": true
+    },
+    {
+      "id": "hr-parcel-4",
+      "pattern": "^LP\\d{9}PP$",
+      "confidence": "low",
+      "checksum": "s10"
     }
   ]
 }

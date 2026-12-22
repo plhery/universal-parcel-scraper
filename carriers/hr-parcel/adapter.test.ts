@@ -147,6 +147,14 @@ describe('HR Parcel HTTP adapter', () => {
     }
   });
 
+  it('offers HR Parcel for LP, nine digits with their check digit and PP, and asks it first for Italy', () => {
+    expect(detectCarrierMatch('LP999999987PP')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: expect.arrayContaining(['hr-parcel']) });
+    expect(recognitionCandidates('LP999999987PP', { countryHint: 'IT' })[0]?.carrier).toBe('hr-parcel');
+    for (const number of ['LP999999988PP', 'LP99999998PP', 'LP999999987PL', 'LP999999987']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('hr-parcel');
+    }
+  });
+
   it("offers HR Parcel beside Meest for iHerb's numbers and asks it first for Italy", () => {
     expect(detectCarrierMatch('IHB9999999980')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: expect.arrayContaining(['hr-parcel', 'meest']) });
     expect(recognitionCandidates('IHB9999999980', { countryHint: 'IT' })[0]?.carrier).toBe('hr-parcel');

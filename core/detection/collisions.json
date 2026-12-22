@@ -9697,6 +9697,20 @@
     "reason": "Without hyphens an Ozon posting number is thirteen digits, a length these carriers share; the hyphenated print selects Ozon's high-confidence rule."
   },
   {
+    "shape": "Thirteen digits starting with 3",
+    "carriers": [
+      "correos-chile",
+      "delhivery",
+      "korea-post",
+      "ozon-logistics",
+      "yunda",
+      "econt",
+      "paquetexpress",
+      "imile"
+    ],
+    "reason": "iMile numbers Cainiao's parcels with thirteen digits from 3, a length the other carriers print from any digit, so the number stays a low-confidence suggestion."
+  },
+  {
     "shape": "eight digits, four digits and one digit joined by hyphens, starting with 60 or 65",
     "carriers": [
       "correos-chile",
@@ -12230,5 +12244,42 @@
       "nz-couriers"
     ],
     "reason": "New Zealand Couriers' labels, which DAI Post prints on its parcels to New Zealand and follows from abroad. DAI Post's rule lists it first; recognition asks both, and New Zealand Couriers knows only the labels its own network picked up."
+  },
+  {
+    "shape": "LP, nine digits with their S10 check digit and PP",
+    "carriers": [
+      "chronopost",
+      "hr-parcel"
+    ],
+    "reason": "PP names no country, but HR Parcel delivers parcels numbered so in Italy, and Chronopost's low-confidence rule accepts any S10 code with a passing check digit. Both rules are low-confidence suggestions; recognition decides, HR Parcel first for Italy."
+  },
+  {
+    "shape": "Twelve digits starting with 20 that pass the FedEx, GLS, Purolator and Poste Italiane checks",
+    "carriers": [
+      "brt",
+      "chilexpress",
+      "colis-prive",
+      "fedex",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-nl",
+      "gls-pl",
+      "interrapidisimo",
+      "j-and-t",
+      "j-and-t-cargo",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "paquetexpress",
+      "poste-italiane",
+      "purolator",
+      "sending",
+      "sf-express",
+      "sto",
+      "zto"
+    ],
+    "reason": "Passing check digits add FedEx, GLS, Purolator and Poste Italiane's registered mail to the carriers that accept any twelve digits, and J&T Cargo numbers its waybills from 20; a check digit does not establish ownership, so the number stays a low-confidence suggestion."
   }
 ]

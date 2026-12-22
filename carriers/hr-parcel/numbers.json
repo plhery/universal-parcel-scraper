@@ -712,6 +712,76 @@
         ]
       },
       "note": "A public complaint gives this number. HR Parcel's own tracker shows the parcel returned to its sender after a failed delivery and a wait at a pickup point."
+    },
+    {
+      "number": "LP003440681PP",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/urgente-E2-80-93-pacco-in-giacenza-ma/a532331a3bedbb183e",
+        "date": "2026-10-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "chronopost",
+          "hr-parcel"
+        ]
+      },
+      "note": "A public complaint gives this number. HR Parcel's own tracker shows the parcel returned to its sender after a failed delivery, a wait at a pickup point and a reported problem."
+    },
+    {
+      "number": "340633033158532559",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/pacco-risulta-consegnato-ma-ma/323dc65f43df5b2427",
+        "date": "2026-11-09",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "bpost",
+          "ecoscooting",
+          "gls-es"
+        ]
+      },
+      "note": "A public complaint gives this number. HR Parcel's own tracker shows the parcel as delivered."
+    },
+    {
+      "number": "LP003648474PP",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/mancata-consegna/b3bd6a8f4a5e6d6015",
+        "date": "2026-11-11",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "chronopost",
+          "hr-parcel"
+        ]
+      },
+      "note": "A public complaint gives this number. HR Parcel's own tracker shows the parcel as delivered after failed deliveries and a reported problem."
     }
   ]
 }

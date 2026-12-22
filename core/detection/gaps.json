@@ -2426,9 +2426,9 @@
   },
   {
     "carrier": "hr-parcel",
-    "pattern": "^00\\d{18}$",
+    "pattern": "^(?:00)?\\d{18}$",
     "kind": "by_design",
-    "reason": "Some senders' parcels carry a twenty-digit SSCC, which no carrier rule claims."
+    "reason": "Some senders' parcels carry an SSCC, with or without its 00 identifier: it holds the GS1 company prefix of whoever issued it, not the carrier's, so no rule can name HR Parcel from it."
   },
   {
     "carrier": "huahai-express",

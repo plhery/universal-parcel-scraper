@@ -52,9 +52,13 @@ its tracker answers, and recognition asks about them for readers in Italy alone:
 - `02` or `09`, the day of the year the parcel was booked, `17` and seven digits;
 - a sender's five digits starting `16` or `19`, then a nine-digit serial starting `00`.
 
+Customers also quote `LP`, nine digits and `PP` for parcels HR Parcel delivers: the form and check
+digit of a postal S10 number, with a country code no post has. A low-confidence rule offers HR
+Parcel for it.
+
 The tracker also files some senders' parcels under the sender's own label number: iHerb's
 `IHB` numbers, Hermes Germany's numbers for parcels Hermes hands over in Italy, and the
-twenty-digit SSCCs of senders such as Mango. The adapter tracks them when HR Parcel is the
+SSCCs of senders such as Mango, with or without their 00. The adapter tracks them when HR Parcel is the
 chosen carrier. Hermes's and the SSCCs stay with the carriers that issue them. iHerb is not a
 carrier, and its partners abroad track the same numbers: Meest's tracker answers them too. So a
 low-confidence rule offers HR Parcel for `IHB` and ten digits beside Meest, and recognition,
