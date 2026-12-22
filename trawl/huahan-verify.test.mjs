@@ -56,7 +56,10 @@ test('HuaHan clicks a confident reading, then posts the waybill in the same sess
   const { asked, fetcher } = huahan({ ...opened, 'check.php': () => 'ok', 'CargoTrackActionPlus.php': () => reply });
   let input;
   const result = await run(fetcher, { solve: async (value, signal, timeoutMs) => { input = value; assert.ok(timeoutMs > 0); return sure(); } });
-  assert.deepEqual(input, { targets: '华翰', image: 'UklGRg==', region: { x: 0, y: 0, width: 240, height: 150 }, turns: [-24, -12, 0, 12, 24] });
+  const { scenery, ...asks } = input;
+  assert.deepEqual(asks, { targets: '华翰', image: 'UklGRg==', shown: { width: 240, height: 150 }, turns: [-24, -12, 0, 12, 24] });
+  assert.equal(scenery.length, 6);
+  for (const known of scenery) assert.equal(Buffer.from(known, 'base64').toString('latin1', 8, 12), 'WEBP');
   const check = asked.find(entry => entry.path === 'check.php');
   assert.equal(check.query.get('clicks'), '169,51;77,21');
   assert.equal(check.query.get('token'), 'token-1-abcdef');

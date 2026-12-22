@@ -400,7 +400,10 @@ form, first puzzle and tracking reply arrived. Its two-scan guest window stays m
 incomplete; the helper enters no phone digits and signs into no account.
 HuaHan's helper opens no browser: it makes the guest form's own requests and reads the
 ordered-character picture with the same worker, whose only read is one reader over the few turns
-its solid characters take. Through a request's proxy those requests
+its solid characters take. HuaHan draws them on one of six pictures, kept without characters in
+`huahan-scenery.json`: the worker subtracts the one the puzzle was drawn on, which leaves the
+characters alone on white, and reads a puzzle on any other picture as it is. Clicks are sent at the
+size the widget shows the picture, not at the picture's own. Through a request's proxy those requests
 leave from a fresh context's request client there, with the helper's own cookies. A reading below its confidence floor is
 not submitted; each of at most three pictures opens its own verification session, which
 HuaHan counts per address, and a later one opens only while 8 s are left. The widget's refusal returns in the reply's shape, and a

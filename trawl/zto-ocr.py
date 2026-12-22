@@ -38,6 +38,47 @@ QUICK_TURNS = (0, 30, 60, 90)
 QUICK_MARGIN = 0.5
 # The most turns a caller that knows its puzzles may name for its only read.
 MAX_TURNS = 8
+# Half the width of a character drawn on known scenery, in pixels, and how far a pixel must leave
+# that scenery to count as drawn.
+GLYPH = 15
+DRAWN = 28
+
+
+def drawn(image, scenery):
+    """How far each pixel of the picture leaves the scenery it was drawn on, or None when it knows none."""
+    pixels = np.array(image).astype("int16")
+    for known in scenery:
+        plain = np.array(Image.open(io.BytesIO(base64.b64decode(known, validate=True))).convert("RGB")).astype("int16")
+        if plain.shape != pixels.shape:
+            continue
+        away = np.abs(pixels - plain).max(2)
+        # Characters and lines cover a tenth of the picture; the rest is the scenery itself.
+        if np.median(away) <= 8:
+            return away
+    return None
+
+
+def glyph_middles(away):
+    """The middles of the characters drawn, densest first. Lines a pixel wide do not survive the opening."""
+    ink = cv2.morphologyEx((away > DRAWN).astype("uint8"), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)).astype("float32")
+    side = 2 * GLYPH + 1
+    dense = cv2.GaussianBlur(cv2.boxFilter(ink, -1, (side, side), normalize=False, borderType=cv2.BORDER_CONSTANT), (9, 9), 0)
+    middles = []
+    for _ in range(12):
+        top, left = np.unravel_index(np.argmax(dense), dense.shape)
+        if dense[top, left] < 60 or len(middles) == 6:
+            break
+        x, y = float(left), float(top)
+        for _ in range(6):
+            from_x, from_y = max(0, round(x) - GLYPH), max(0, round(y) - GLYPH)
+            rows, columns = np.nonzero(ink[from_y:round(y) + GLYPH + 1, from_x:round(x) + GLYPH + 1])
+            if not len(rows):
+                break
+            x, y = from_x + float(columns.mean()), from_y + float(rows.mean())
+        if all(abs(x - other[0]) + abs(y - other[1]) >= GLYPH for other in middles):
+            middles.append((x, y))
+        cv2.circle(dense, (int(left), int(top)), 24, 0, -1)
+    return middles
 
 
 def solve(data):
@@ -52,7 +93,7 @@ def solve(data):
     if image.width > 600 or image.height > 400:
         return {"failure": "image"}
     image = image.convert("RGB")
-    region = data["region"]
+    region = data.get("region") or {"x": 0, "y": 0, "width": image.width, "height": image.height}
     x, y, w, h = [float(region[key]) for key in ("x", "y", "width", "height")]
     if not (0 <= x < x + w <= image.width + 1 and 0 <= y < y + h <= image.height + 1):
         return {"failure": "region"}
@@ -60,9 +101,18 @@ def solve(data):
     if turns is not None and not (isinstance(turns, list) and 0 < len(turns) <= MAX_TURNS
                                   and all(type(turn) is int and -180 <= turn <= 180 for turn in turns)):
         return {"failure": "turns"}
-    detector = ddddocr.DdddOcr(det=True, ocr=False, show_ad=False)
-    boxes = [b for b in detector.detection(image_bytes)
-             if x <= b[0] < b[2] <= x + w and y <= b[1] < b[3] <= y + h]
+    # A page that shows the picture at a size of its own takes the clicks at that size.
+    shown = data.get("shown") or {"width": image.width, "height": image.height}
+    scale = shown["width"] / image.width, shown["height"] / image.height
+    away = drawn(image, data.get("scenery") or [])
+    if away is None:
+        detector = ddddocr.DdddOcr(det=True, ocr=False, show_ad=False)
+        boxes = [b for b in detector.detection(image_bytes)
+                 if x <= b[0] < b[2] <= x + w and y <= b[1] < b[3] <= y + h]
+    else:
+        # Off its scenery a puzzle is dark characters on white.
+        image = Image.fromarray(255 - np.clip(away * 3, 0, 255).astype("uint8")).convert("RGB")
+        boxes = [(mx - GLYPH, my - GLYPH, mx + GLYPH, my + GLYPH) for mx, my in glyph_middles(away)]
     if not len(targets) <= len(boxes) <= 7:
         return {"failure": "boxes", "boxes": len(boxes)}
     ocr = ddddocr.DdddOcr(show_ad=False, beta=True)
@@ -74,7 +124,8 @@ def solve(data):
     input_name = engine.session.get_inputs()[0].name
 
     def crop(box):
-        return image.crop((max(0, box[0] - 3), max(0, box[1] - 3), box[2] + 3, box[3] + 3))
+        return image.crop((max(0, box[0] - 3), max(0, box[1] - 3),
+                           min(image.width, box[2] + 3), min(image.height, box[3] + 3)))
 
     def read(picture, turns, scores):
         """Raises each target's score to the first reader's best over the picture's turns, which it returns."""
@@ -98,7 +149,8 @@ def solve(data):
         (best, order), runner_up = ranked[0], ranked[1][0]
         # Per character: the geometric mean probability of the chosen order, and how far
         # the next best order trails it. Logged beside the server's verdict to tune a threshold.
-        return {"points": [{"x": (boxes[i][0] + boxes[i][2]) / 2, "y": (boxes[i][1] + boxes[i][3]) / 2} for i in order],
+        return {"points": [{"x": (boxes[i][0] + boxes[i][2]) / 2 * scale[0], "y": (boxes[i][1] + boxes[i][3]) / 2 * scale[1]}
+                           for i in order],
                 "boxes": len(boxes), "confidence": round(float(np.exp(best / len(targets))), 3),
                 "margin": round(float((best - runner_up) / len(targets)), 3)}
 
@@ -151,9 +203,10 @@ def solve(data):
         return answer(list(pool.map(score, boxes)))
 
 
-try:
-    raw = sys.stdin.buffer.read(1_500_001)
-    result = solve(json.loads(raw)) if len(raw) <= 1_500_000 else {"failure": "image"}
-    print(json.dumps(result, separators=(",", ":")))
-except Exception:
-    print(json.dumps({"failure": "exception"}))
+if __name__ == "__main__":
+    try:
+        raw = sys.stdin.buffer.read(1_500_001)
+        result = solve(json.loads(raw)) if len(raw) <= 1_500_000 else {"failure": "image"}
+        print(json.dumps(result, separators=(",", ":")))
+    except Exception:
+        print(json.dumps({"failure": "exception"}))

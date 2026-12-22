@@ -2,8 +2,9 @@
 // characters are clicked in order (`tncode.php`), checks the clicks (`check.php`) and then
 // answers one waybill (`CargoTrackActionPlus.php`) in the same cookie session. The adapter's
 // own HTTP client cannot read the picture; this helper runs the same requests here and reads
-// it with the OCR worker ZTO's helper uses. Unproxied it opens no browser context; through a
+// it with the OCR worker ZTO's helper uses, off the scenery HuaHan draws it on. Unproxied it opens no browser context; through a
 // request's proxy its requests leave through a fresh context's request client.
+import { readFileSync } from 'node:fs';
 import { solveZtoCharacters } from './zto-ocr.mjs';
 
 const BASE = 'https://www.hh-exp.cn/WebTrack/';
@@ -16,15 +17,18 @@ const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
 // The widget's refusals that a new picture would not lift.
 const REFUSED = /频繁|上限|繁忙|冷却|too many|rate limit/i;
 const MAX_BODY = 1_000_000;
-// Each picture opens a verification session, and HuaHan caps those per address and hour. The worker
-// is unsure of about two pictures in five, so two unsure pictures in a row ended about one lookup in six.
+// Each picture opens a verification session, and HuaHan caps those per address and hour.
 const MAX_PICTURES = 3;
 // A later picture opens only with this much time left: one opened, read, checked and answered takes about 6 s.
 const PICTURE_MS = 8_000;
-// The worker's own score: pictures it read at 0.99 and better passed, one it read at 0.12 did not.
+// The worker's own score: every picture it read at 0.5 or better passed, most below it did not.
 const MIN_CONFIDENCE = 0.5;
-// The picture is 240 by 150 pixels; the clicks are offsets in it.
-const REGION = { x: 0, y: 0, width: 240, height: 150 };
+// The widget shows every picture at this size, whatever its own; the clicks are offsets in it.
+const SHOWN = { width: 240, height: 150 };
+// HuaHan draws its characters on one of six pictures, each of a size of its own. These are the six
+// without characters, as WebP: pixelwise medians of the pictures it served. A picture on another one
+// is read as it is, which the worker is sure of about half the time.
+const SCENERY = JSON.parse(readFileSync(new URL('./huahan-scenery.json', import.meta.url), 'utf8'));
 // Its solid characters lean at most about 30 degrees either way. Reading them at these turns alone takes
 // a third of the full read's time or less, and is sure of more pictures than it.
 const TURNS = [-24, -12, 0, 12, 24];
@@ -203,10 +207,10 @@ export async function runHuahanVerify({ url, capture, tier, maxTimeout, signal, 
         const read = huahanPicture(challenge);
         if (!read) { entry({ error: 'HuaHan presented an unsupported verification mode' }); return; }
         tally.pictures++;
-        const solved = await solve({ ...read, region: REGION, turns: TURNS }, combined, Math.floor(Math.min(20000, left() - 3000)));
+        const solved = await solve({ ...read, shown: SHOWN, scenery: SCENERY, turns: TURNS }, combined, Math.floor(Math.min(20000, left() - 3000)));
         const points = Array.isArray(solved?.points) ? solved.points : [];
         if (points.length !== read.targets.length || !(solved.confidence >= MIN_CONFIDENCE)
-          || points.some(point => !(point?.x >= 0 && point.x < REGION.width && point?.y >= 0 && point.y < REGION.height))) {
+          || points.some(point => !(point?.x >= 0 && point.x < SHOWN.width && point?.y >= 0 && point.y < SHOWN.height))) {
           tally.unsure++;
           const reason = !Array.isArray(solved?.points) ? 'missingPoints'
             : points.length !== read.targets.length ? 'pointCount'

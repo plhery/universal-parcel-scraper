@@ -115,6 +115,7 @@ COPY china-post-browser.mjs /app/packages/tiers/src/utils/china-post-browser.mjs
 COPY china-post-ocr.mjs /app/packages/tiers/src/utils/china-post-ocr.mjs
 COPY china-post-ocr.py /app/packages/tiers/src/utils/china-post-ocr.py
 COPY huahan-verify.mjs /app/packages/tiers/src/utils/huahan-verify.mjs
+COPY huahan-scenery.json /app/packages/tiers/src/utils/huahan-scenery.json
 COPY site-cookies.mjs /app/packages/tiers/src/utils/site-cookies.mjs
 COPY tier-failure-log.mjs /app/apps/api/src/tier-failure-log.mjs
 COPY install.mjs /tmp/install-tracking-capture.mjs
