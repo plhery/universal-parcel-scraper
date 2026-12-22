@@ -449,7 +449,8 @@ carrier.
 - DHL eCommerce US's leg (carrier key 7047) adds an `EN ROUTE` row without a place each time
   17TRACK asks Webtrack again, stamped with that moment. It echoes the status, so it is left
   out, as [DHL eCommerce's adapter](../../carriers/dhl-ecommerce/README.md) leaves it out.
-- Original scan text is kept: the English interface does not translate descriptions. China
+- Original scan text is kept: the English interface does not translate descriptions. Quotes and
+  ampersands that a row brings escaped for HTML (`J&amp;T`) are read back. China
   Post's leg, and JHGJ's and Xuchuan's (XC), which relay China Post's labels, show a label in the English the
   [China Post adapter](../../carriers/china-post/README.md) shows, its places left to the location,
   and a copy stored in Chinese takes the English in place. A label that names its place only in 【】
