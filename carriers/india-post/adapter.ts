@@ -6,7 +6,7 @@ import { CookieJar } from 'tough-cookie';
 import { lookupBudget, type AdapterFactory, type LookupBudget, type TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import { eventPoint, type CarrierEvent, type CarrierResult, type EventPoint } from '../../core/result/index.js';
-import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
+import type { ClassifiedStatus } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { isValidS10TrackingNumber } from '../../core/detection/index.js';
 import {
