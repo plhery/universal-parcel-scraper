@@ -191,6 +191,31 @@ describe('Stone3PL', () => {
     expect(stone3plStage('Returned, ZZ, US PROCESSED')).toBeUndefined();
   });
 
+  it("dates the rows it copies from DHL eCommerce in the United States and J&T Express Germany by their digits' UTC time", () => {
+    const read = (rows: ReadonlyArray<readonly [string, string]>) => parseStone3pl(changed(row => {
+      row.track_last = rows.map(([t_time, text]) => ({ t_time, text, status: 1 }));
+    }), NUMBER);
+    const states = read([['2030-01-22 23:05:48', 'Atlanta, GA, US TENDERED TO DELIVERY SERVICE PROVIDER, ALLOW 1-3 DAYS FOR UPDATES FOR PACKAGES WITHIN THE US'],
+      ['2030-01-22 20:40:53', 'Synthetic Town, ZZ, US PROCESSED']]);
+    expect(states).toMatchObject({ last_update: '2030-01-22T18:05:48-05:00', current_stage: 'in_transit' });
+    expect(states).not.toHaveProperty('last_update_local');
+    expect(states.events!.slice(0, 2)).toMatchObject([{ time: '2030-01-22T18:05:48-05:00', location: 'Atlanta, GA, US' }, { time: '2030-01-22T20:40:53Z' }]);
+    // The line's own rows before the landing stay on China's clock, not on the town's.
+    expect(states.events![2]).toMatchObject({ local_time: '2030-01-20T07:36:46', time: '2030-01-20T07:36:46+08:00', time_zone_basis: 'carrier' });
+    const landed = read([['2030-01-22 20:40:53', 'Atlanta, GA, US PROCESSED'], ['2030-01-22 10:00:00', 'Pick up by local carrier at destination port'],
+      ['2030-01-21 10:00:00', 'Port of departure - Departure']]);
+    expect(landed.events!.slice(1, 3).map(event => [event.local_time, event.time])).toEqual([
+      ['2030-01-22T10:00:00', undefined], ['2030-01-21T10:00:00', '2030-01-21T10:00:00+08:00']]);
+    const germany = read([['2030-01-22 13:20:00', 'Delivered,C.HUB001 Ihr Paket wurde erfolgreich zugestellt.'],
+      ['2030-01-22 08:10:00', 'C.HUB001 Die Sendung von 【C.HUB001】 in 【Beispielstadt】 ist unterwegs zur Zustellung.Bei Problemen oder Beschwerden rufen Sie bitte unsere Hotline an'],
+      ['2030-01-22 04:01:19', 'C.HUB001 【Beispielstadt】Die Sendung ist bei【C.HUB001】 angekommen.'],
+      ['2030-01-21 15:18:07', 'Die Auftragsdaten für diese Sendung wurden elektronisch an J&T Express übermittelt'],
+      ['2030-01-21 12:00:00', 'Arrival Scan']]);
+    expect(germany.events!.slice(0, 5).map(event => [event.time ?? event.local_time, event.stage])).toEqual([
+      ['2030-01-22T14:20:00+01:00', 'delivered'], ['2030-01-22T09:10:00+01:00', 'out_for_delivery'], ['2030-01-22T05:01:19+01:00', 'in_transit'],
+      ['2030-01-21T16:18:07+01:00', 'registered'], ['2030-01-21T12:00:00', 'in_transit']]);
+  });
+
   it('works through the public tracker with universal providers disabled', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => json(fixture()));
     const answer = await createTracker({ providers: [], fetcher }).track({ number: NUMBER, carrier: 'stone3pl' });

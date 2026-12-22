@@ -41,6 +41,8 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [
   // abgeholt.", its collection of the parcel at the line's hub, then "…Die Sendung ist bei【HUB】 angekommen." and "…Die
   // Sendung hat【HUB】verlassen. Weiterversand nach【HUB】", its trips between its hubs.
   [/^(?:[^【】]{1,40} )?(?:【[^】]*】)+ ?(?:ihr sendung wurde abgeholt\.?|die sendung ist bei ?【[^】]*】 ?angekommen\.?|die sendung hat ?【[^】]*】 ?verlassen\. weiterversand nach ?【[^】]*】)$/, 'in_transit'],
+  // Its round, the hub before the row: "HUB Die Sendung von 【HUB】 in 【TOWN】 ist unterwegs zur Zustellung…".
+  [/^(?:[^【】]{1,40} )?die sendung von ?【[^】]*】 ?in ?【[^】]*】 ?ist unterwegs zur zustellung\b/, 'out_for_delivery'],
 ];
 
 // The place some scans name before their wording: "PLACE, Arrived at origin facility", or DHL eCommerce's town, state and

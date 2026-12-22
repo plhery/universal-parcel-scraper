@@ -31,7 +31,10 @@ bucket establishes no information. An empty history without it is inconclusive.
   delivered, without a time or a history.
 - The feed provides no timezone. The adapter keeps scan times in `local_time`,
   destination scans included; `createTracker()` dates them on a deduced zone,
-  as it does for every carrier with local clocks.
+  as it does for every carrier with local clocks. The rows it copies from DHL eCommerce in the
+  United States and from J&T Express Germany have their digits in UTC, as those partners' own
+  trackers show: they are instants, on the town's clock or Berlin's. Beside a
+  row that names its town, the line's own rows before the landing are dated on China's clock.
 - The scan's wording establishes its milestone. Numeric status 1 also appears
   on electronic pre-advice. Some scans name a place before their wording
   (`PLACE, Arrived at origin facility`, or DHL eCommerce's `TOWN, ST, US PROCESSED`);
@@ -49,7 +52,7 @@ bucket establishes no information. An empty history without it is inconclusive.
 
 ## Limitations
 
-- No ETA or location is invented. Phone numbers stay in a scan's words. A delivery keeps the signer it
+- No ETA is invented, and a location only read from DHL eCommerce's rows, which open with their town. Phone numbers stay in a scan's words. A delivery keeps the signer it
   names, which is also read as who signed for the parcel, and so does a row that says nothing else.
 
 ## Testing

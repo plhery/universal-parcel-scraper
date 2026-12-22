@@ -1,11 +1,14 @@
+import { DateTime } from 'luxon';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { calendarDay, countryCode } from '../../core/time/index.js';
+import { calendarDay, countryCode, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { locatePlace, placeTimeZone } from '../../places/index.js';
+import { isJAndTGermanyCopy, jAndTGermanyCopyTime } from '../j-and-t-de/copies.js';
 import { stone3plScanStage } from './status.js';
 
 export const PROVIDER = 'Stone3PL';
@@ -94,9 +97,30 @@ function scanRows(value: unknown, destination: boolean): unknown[] {
 
 // The one row an old order is left with, clocked at the lookup itself: it says the history is gone, not where the parcel is.
 const HISTORY_GONE = /^please contact customer service to view the details of this order\W*$/i;
+// DHL eCommerce's rows in the United States: its town, state and country, then its wording in capitals.
+const DHL_ECOMMERCE_US = /^([^,\d]{2,40}, [A-Z]{2}), US (?=[A-Z])[^a-z]+$/;
+// The hub Stone3PL writes before a row of J&T Express Germany's, or "Delivered" and the hub.
+const HUB_HEAD = /^[^【】]{1,60}?[ ,](?=【|Die Sendung\b|Ihr Paket\b)/u;
+
+/**
+ * When a scan happened, for the two partners whose rows the feed copies with their digits in UTC: DHL eCommerce's in
+ * the United States, shown on its town's clock, and J&T Express Germany's in German, shown on Berlin's. Every other
+ * row is a wall clock without a zone.
+ */
+function copiedAt(local: string, description: string): Pick<CarrierEvent, 'time' | 'location'> | null {
+  const town = DHL_ECOMMERCE_US.exec(description)?.[1];
+  if (town) {
+    const place = locatePlace(town, { countries: ['US'] });
+    const zone = (place?.country === 'US' && placeTimeZone(place)) || 'UTC';
+    return { time: DateTime.fromISO(`${local}Z`).setZone(zone).toISO({ suppressMilliseconds: true })!, location: `${town}, US` };
+  }
+  const time = isJAndTGermanyCopy(description.replace(HUB_HEAD, '')) ? jAndTGermanyCopyTime(local, '+00:00') : undefined;
+  return time ? { time } : null;
+}
 
 function scans(value: unknown, destination: boolean): CarrierEvent[] {
   const events: CarrierEvent[] = [];
+  const rows: string[] = [];
   for (const raw of scanRows(value, destination)) {
     if (!isRecord(raw)) throw new SchemaError(PROVIDER, 'Stone3PL returned an invalid scan');
     const timestamp = text(raw, 't_time', 80);
@@ -107,14 +131,32 @@ function scans(value: unknown, destination: boolean): CarrierEvent[] {
     if (HISTORY_GONE.test(description)) continue;
     const providerCode = code(raw.status);
     if (!description) continue;
+    rows.push(local);
     const staged = stone3plScanStage(description);
-    events.push({ local_time: local, description,
+    events.push({ ...(copiedAt(local, description) ?? { local_time: local }), description,
       ...(providerCode === undefined ? {} : { provider_code: String(providerCode) }),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
   }
   // Retain each stream's order; its wall clocks can belong to several countries.
-  if (events.length > 1 && String(events[0]!.local_time) < String(events.at(-1)!.local_time)) events.reverse();
+  if (rows.length > 1 && rows[0]! < rows.at(-1)!) events.reverse();
   return events;
+}
+
+const HOME_ZONE = 'Asia/Shanghai';
+// The line's scans from the landing on, on the destination's clock.
+const LANDED = /\bdestination\b|\bimport\b/i;
+
+/**
+ * The scans, newest first, with those before the landing dated on the line's own clock in China when a later one names
+ * its town: a scan without a place would otherwise be read on that town's clock.
+ */
+function beforeLanding(events: readonly CarrierEvent[]): CarrierEvent[] {
+  const placed = events.map(event => Boolean(event.location)).lastIndexOf(true);
+  const landing = events.map(event => LANDED.test(event.description ?? '')).lastIndexOf(true);
+  return events.map((event, index) => {
+    const home = placed >= 0 && index > Math.max(placed, landing) && event.local_time ? isoTime(event.local_time, HOME_ZONE) : null;
+    return home ? { ...event, time: home.iso, time_zone: HOME_ZONE, time_zone_basis: 'carrier' } : event;
+  });
 }
 
 export function parseStone3pl(payload: unknown, raw: string): CarrierResult {
@@ -137,11 +179,11 @@ export function parseStone3pl(payload: unknown, raw: string): CarrierResult {
   const destination = scans(shipment.track_last, true);
   const seen = new Set<string>();
   // The website presents destination history first, then the origin's history.
-  const events = [...destination, ...origin].filter(event => {
-    const key = JSON.stringify([event.local_time, event.description]);
+  const events = beforeLanding([...destination, ...origin].filter(event => {
+    const key = JSON.stringify([event.local_time ?? event.time, event.description]);
     if (seen.has(key)) return false;
     seen.add(key); return true;
-  });
+  }));
   const display = displayStatus(shipment);
   if (display === 0) {
     if (events.length) throw new IndeterminateError(PROVIDER, 'Stone3PL returned conflicting shipment information');
@@ -174,7 +216,7 @@ export function parseStone3pl(payload: unknown, raw: string): CarrierResult {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source } : {}),
     last_status_text: summary || newest!.description!,
-    last_update: null, last_update_local: newest?.local_time ?? null, expected_delivery: null,
+    last_update: newest?.time ?? null, ...(newest?.time && !newest.local_time ? {} : { last_update_local: newest?.local_time ?? null }), expected_delivery: null,
     ...(headline && !events.some(event => event.stage === headline) ? { summary_only: true } : {}),
     ...(country ? { destination_country: country } : {}),
     ...(from ? { origin_country: from } : {}),
