@@ -1,7 +1,9 @@
 import makeFetchCookie from 'fetch-cookie';
 import { CookieJar } from 'tough-cookie';
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
-import { BudgetExceededError, ChallengeError, SchemaError, TransportError, UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
+import {
+  BudgetExceededError, carrierErrorKind, ChallengeError, IndeterminateError, SchemaError, TransportError, UpstreamHttpError, UpstreamNetworkError,
+} from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { browserContextProxy } from '../../core/transport/browserRouteTrial.js';
@@ -32,7 +34,7 @@ export class ViettelPostTracker {
       recorder: this.options.recorder ?? NOOP_RECORDER }, [{ id: 'trawl', enabled: !!this.options.trawl && budgetMs >= 35_000,
       run: ({ signal, remainingMs }) => fetchViettelPostHistory(number, { trawl: this.options.trawl!,
         fetcher: this.options.fetcher, proxy: this.options.browserProxy, signal, remainingMs,
-        legacyReserveMs: Math.min(20_000, Math.floor(budgetMs / 4)) }) }, { id: 'direct', run: async ({ signal, remainingMs }) => {
+        legacyReserveMs: Math.min(20_000, Math.floor(budgetMs / 4)) }) }, { id: 'direct', run: async ({ signal, remainingMs, previousError }) => {
       const deadline = performance.now() + remainingMs;
       const left = () => {
         signal.throwIfAborted();
@@ -72,6 +74,9 @@ export class ViettelPostTracker {
         }
         throw new ChallengeError(PROVIDER, 'Viettel Post rejected the text challenge');
       } catch (error) {
+        // A legacy endpoint that cannot be asked adds nothing to the tracker's own answer.
+        if (previousError instanceof IndeterminateError && previousError.reason === 'portal_not_found'
+          && (error instanceof UpstreamHttpError || ['challenge', 'transport'].includes(carrierErrorKind(error) ?? ''))) throw previousError;
         // The bounded transport's raw request/response diagnostics can hold challenge ids, answers and cookies.
         if (error instanceof UpstreamHttpError) {
           if (error.status === 404 || error.status === 410) {

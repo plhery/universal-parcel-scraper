@@ -28,7 +28,11 @@ export function parseViettelPostHistory(payload: unknown, raw: string): CarrierR
   const matches = (value: unknown) => typeof value === 'string' && value.trim().toUpperCase() === number;
   if (!matches(shipment.MAVANDON)) throw new SchemaError(PROVIDER, 'Viettel Post answered for another waybill');
   if (typeof shipment.SHOW_ORDER !== 'boolean') throw new SchemaError(PROVIDER, 'Viettel Post changed its history visibility flag');
-  if (!shipment.SHOW_ORDER) throw new IndeterminateError(PROVIDER, 'Viettel Post has not exposed this waybill history');
+  if (!shipment.SHOW_ORDER) {
+    // The tracker's whole answer for a number it holds nothing under: an unknown one, or one of years ago.
+    const nothing = shipment.TRACKING_ORDERS === null || shipment.TRACKING_ORDERS === undefined;
+    throw new IndeterminateError(PROVIDER, 'Viettel Post has not exposed this waybill history', nothing ? { reason: 'portal_not_found' } : undefined);
+  }
   if (!Array.isArray(shipment.TRACKING_ORDERS) || shipment.TRACKING_ORDERS.length > 30) {
     throw new SchemaError(PROVIDER, 'Viettel Post changed its milestone groups');
   }

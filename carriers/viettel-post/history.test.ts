@@ -30,6 +30,9 @@ describe('Viettel Post current guest history', () => {
     for (const value of [hidden, empty, { status: 200, error: false, data: [] }]) {
       expect(() => parseViettelPostHistory(value, HISTORY_NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     }
+    expect(() => parseViettelPostHistory(hidden, HISTORY_NUMBER)).not.toThrow(expect.objectContaining({ reason: 'portal_not_found' }));
+    const nothing = { status: 200, error: false, data: [{ MAVANDON: HISTORY_NUMBER, SHOW_ORDER: false, DICH_VU: null, TRACKING_ORDERS: null }] };
+    expect(() => parseViettelPostHistory(nothing, HISTORY_NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'portal_not_found' }));
   });
 
   it('keeps verification, rate limits and malformed histories distinct', () => {

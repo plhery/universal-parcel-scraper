@@ -18,8 +18,10 @@ A checked widget alone does not establish that the API received a tracking
 request or returned history.
 
 The capture starts before navigation and retains bounded verification refusals and retries.
-The shipment and every scan must repeat the whole waybill. Hidden query echoes and empty
-histories remain inconclusive. Contacts, addresses, recipient prose and delivery controls
+The shipment and every scan must repeat the whole waybill. For a number it holds nothing under,
+an unknown one or one of years ago, the service echoes the number with no milestone groups: that
+is its answer, but no proof of absence. Other hidden echoes and empty histories remain
+inconclusive. Contacts, addresses, recipient prose and delivery controls
 are excluded. The milestone groups are ordered by each scan's local wall clock; no offset
 or delivery estimate is invented. Administrative edits retain the preceding stage.
 
@@ -27,8 +29,9 @@ The full-history attempt reserves time for the legacy record. When TRAWL is unav
 verification cannot finish, a fresh cookie jar uses `getCaptcha` and `viewTrackingOrders`.
 The bundled local OCR model reads the text code, with one refresh after unreadable or refused
 text. This record can remain at registration after delivery, so it is marked `summary_only`
-and enabled universal providers are asked for richer history. An unavailable legacy endpoint
-is a transport failure.
+and enabled universal providers are asked for richer history. Cloudflare turns plain requests to
+the legacy endpoint away, which is a challenge, and an unavailable one is a transport failure;
+neither replaces an empty answer the guest form gave first.
 
 ## Limitations
 

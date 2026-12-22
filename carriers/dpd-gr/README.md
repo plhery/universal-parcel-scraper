@@ -48,6 +48,12 @@ choosing the carrier. It takes any eleven digits. The samples and their sources 
 
 ## Limitations
 
+The tracker's Turnstile check turns the browser service away, as it does on the Speedy group's other
+trackers: the page then asks the endpoint without a token, gets the empty object, and the lookup
+fails as a challenge. The page also signs its request and sends what it saw of the browser and of
+the mouse along with it, so a passed check alone may not be enough. Until a browser passes, only the
+universal providers read these parcels.
+
 No DPD Greece waybill that MyDPD still holds has been found. The archived one with Greek scans has
 aged out, and the reply format was confirmed with a Speedy shipment that DPD Greece's MyDPD answers.
 The endpoint also answered an empty object to a placeholder number asked with the page's token, so

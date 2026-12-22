@@ -66,6 +66,18 @@ describe('Viettel Post verified browser transport', () => {
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'direct', fallbackFrom: 'trawl', fallbackReason: 'challenge' }));
   });
 
+  it('keeps the tracker\'s empty answer when the legacy endpoint cannot be asked', async () => {
+    const trawl = service([row({ status: 200, error: false, data: [{ MAVANDON: HISTORY_NUMBER, SHOW_ORDER: false, DICH_VU: null, TRACKING_ORDERS: null }] })]);
+    for (const status of [403, 404]) {
+      const fetcher = vi.fn<typeof fetch>(async () => new Response('<!DOCTYPE html>', { status }));
+      await expect(new ViettelPostTracker({ trawl, fetcher }).fetch(HISTORY_NUMBER)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found' });
+      expect(fetcher).toHaveBeenCalledTimes(1);
+    }
+    const missing = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json({ status: 200, error: false, data: {
+      id: '00000000-0000-4000-8000-000000000001', captcha: 'data:image/png;base64,QUJD' } })).mockResolvedValueOnce(Response.json({ status: 200, error: false, data: [] }));
+    await expect(new ViettelPostTracker({ trawl, fetcher: missing, solveCaptcha: async () => 'aB12' }).fetch(HISTORY_NUMBER)).rejects.toMatchObject({ kind: 'not_found' });
+  });
+
   it('does not start a browser for a short caller budget or an already cancelled lookup', async () => {
     const trawl = service([]), cancelled = new AbortController(); cancelled.abort(new Error('Stopped'));
     await expect(new ViettelPostTracker({ trawl }).fetch(HISTORY_NUMBER, { signal: cancelled.signal })).rejects.toThrow('Stopped');
