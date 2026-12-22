@@ -52,16 +52,17 @@ export function parseEtomars(html: string, raw: string): CarrierResult {
   const number = normalizeEtomarsNumber(raw);
   if (new TextEncoder().encode(html).byteLength > ETOMARS_MAX_BYTES) throw new SchemaError(PROVIDER, 'SHIPNERGY returned an oversized page');
   if (BLOCKED.test(html)) throw new ChallengeError(PROVIDER, 'SHIPNERGY returned browser verification');
-  const $ = load(html), form = $('form#form1');
-  if (form.length !== 1 || form.attr('action') !== '/Track/Result' || form.attr('method')?.toLowerCase() !== 'post'
-    || clean($('title').text()) !== 'SHIPNERGY' || $('header.header2 a[href="/Track/Search"]').length !== 1) {
+  const $ = load(html), view = $('main#js-page-content');
+  if (view.length !== 1 || clean($('title').text()) !== 'SHIPNERGY' || view.find('header.header2 a[href="/Track/Search"]').length !== 1
+    || $('input[type="hidden"][name="__RequestVerificationToken"]').length !== 1) {
     throw new SchemaError(PROVIDER, 'SHIPNERGY returned no unique tracking view');
   }
-  const panels = form.find('#popup .popup-content > .track_content');
+  const panels = view.find('#popup .popup-content > .track_content');
   if (!panels.length) {
-    const children = form.children();
-    if (children.length !== 1 || !children.is('input[type="hidden"][name="__RequestVerificationToken"]')
-      || form.text().trim() || $('.track_content, #popup, table').length) {
+    // An empty view holds the page's own header and nothing under it.
+    const rest = view.clone();
+    rest.find('header.header2, script, style').remove();
+    if (rest.text().trim() || $('.track_content, #popup, table').length) {
       throw new SchemaError(PROVIDER, 'SHIPNERGY changed its empty tracking view');
     }
     // The same empty view covers absent and expired registrations.

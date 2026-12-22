@@ -1,12 +1,10 @@
-import { DateTime } from 'luxon';
 import {
   ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError,
 } from '../../core/errors/index.js';
 import { normalizeTrackingNumber } from '../../core/detection/normalize.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { unreadEstimates } from '../../core/result/unread.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { countryCode, countryTimeZone, explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
+import { countryCode, countryTimeZone, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { transcorpLabel, transcorpStage } from './status.js';
@@ -125,18 +123,6 @@ function text(record: unknown, key: string, maxLength = 120): string {
   return isRecord(record) ? clean(plain(record[key]), maxLength) : '';
 }
 
-/** The shipment's weight in kilograms: the weighed total, else the declared weight. */
-function weightKg(shipment: Record<string, unknown>): number | undefined {
-  for (const key of ['actualTotalWeight', 'weight']) {
-    const weight = plain(shipment[key]);
-    if (!isRecord(weight) || typeof weight.value !== 'number' || !Number.isFinite(weight.value) || weight.value <= 0) continue;
-    const unit = clean(weight.unit, 8).toLowerCase();
-    if (unit === 'kg') return Math.round(weight.value * 1000) / 1000;
-    if (unit === 'g') return Math.round(weight.value) / 1000;
-  }
-  return undefined;
-}
-
 const SERVICES: Readonly<Record<string, string>> = {
   AIR_FREIGHT: 'Air Freight', BULLET: 'Bullet', COLD_CHAIN: 'Cold Chain', COURIER: 'Courier', EXPRESS: 'Express',
   FOUR_HOUR: 'Four Hour', NORMAL: 'Normal', SAME_DAY: 'Same Day',
@@ -159,35 +145,16 @@ function place(location: unknown): string {
 
 interface Scan { event: CarrierEvent; at: number; index: number; code: string }
 
-// The legacy portal's clocks were read as Dubai time, whatever country it ran in.
-const LEGACY_CLOCK_ZONE = 'Asia/Dubai';
-
-/**
- * An event's clock. A current event's timestamp is an instant. An event moved
- * from the legacy portal keeps that country's wall clock behind a Dubai
- * offset; it is read again in the shipment's country, and stays a wall clock
- * when the country has no single zone.
- */
-function scanClock(row: Record<string, unknown>, zone: string | null): { clock: Partial<CarrierEvent>; at: number } {
-  const stamped = explicitOffsetTime(row.timestamp);
-  if (!stamped) throw new SchemaError(PROVIDER, 'Elite returned an event without its time');
-  if (row.__legacy !== true) return { clock: { time: stamped.iso }, at: stamped.timestamp };
-  const legacy = DateTime.fromMillis(stamped.timestamp, { zone: LEGACY_CLOCK_ZONE });
-  if (!zone) return { clock: { local_time: legacy.toISO({ includeOffset: false, suppressMilliseconds: true })! }, at: stamped.timestamp };
-  const { year, month, day, hour, minute, second, millisecond } = legacy;
-  const local = firstOccurrence(DateTime.fromObject({ year, month, day, hour, minute, second, millisecond }, { zone }));
-  return { clock: { time: local.toISO({ suppressMilliseconds: true })! }, at: local.toMillis() };
-}
-
-function projectScan(row: unknown, index: number, zone: string | null): Scan {
+function projectScan(row: unknown, index: number): Scan {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Elite returned an invalid event');
   const code = text(row, 'type', 64).toUpperCase();
   if (!/^[A-Z][A-Z0-9_]*$/.test(code)) throw new SchemaError(PROVIDER, 'Elite returned an event without its type');
-  const { clock, at } = scanClock(row, zone);
+  const stamped = explicitOffsetTime(row.timestamp);
+  if (!stamped) throw new SchemaError(PROVIDER, 'Elite returned an event without its time');
   const location = place(plain(row.location));
   return {
-    event: { ...clock, description: transcorpLabel(code), ...(location ? { location } : {}), provider_code: code },
-    at, index, code,
+    event: { time: stamped.iso, description: transcorpLabel(code), ...(location ? { location } : {}), provider_code: code },
+    at: stamped.timestamp, index, code,
   };
 }
 
@@ -195,9 +162,9 @@ function projectScan(row: unknown, index: number, zone: string | null): Scan {
  * The shipment's events, newest first. A pickup is an acceptance only before
  * anything else moved the parcel.
  */
-function history(rows: unknown[], zone: string | null): CarrierEvent[] {
+function history(rows: unknown[]): CarrierEvent[] {
   // Equal clocks keep the reply's order, which lists the newest first.
-  const oldestFirst = rows.map((row, index) => projectScan(row, index, zone))
+  const oldestFirst = rows.map((row, index) => projectScan(row, index))
     .sort((left, right) => left.at - right.at || right.index - left.index);
   let moved = false;
   for (const scan of oldestFirst) {
@@ -208,31 +175,10 @@ function history(rows: unknown[], zone: string | null): CarrierEvent[] {
   return oldestFirst.reverse().map((scan) => scan.event);
 }
 
-/**
- * The country a shipment goes to: the consignee's, else the country whose
- * legacy portal delivers it.
- */
-function destination(shipment: Record<string, unknown>, operating: string | null): string | null {
-  const consignee = plain(shipment.consignee);
-  const own = isRecord(consignee) ? countryCode(text(plain(consignee.location), 'country', 8)) : null;
-  if (own) return own;
-  return shipment.__legacy === true && text(shipment, 'orderType', 32) === 'DELIVERY' ? operating : null;
-}
-
-/**
- * The consignee's name and address: the street lines, then the area and the
- * region, unless the region is a subdivision code.
- */
-function consigneeOf(shipment: Record<string, unknown>): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
-  const consignee = plain(shipment.consignee);
-  if (!isRecord(consignee)) return {};
-  const name = text(consignee, 'name');
-  const location = plain(consignee.location);
-  const street = plain(isRecord(location) ? location.streetAddress : undefined);
+/** The recipient's area and region, all the reply says of the address; a subdivision code is no region. */
+function areaOf(location: unknown): string {
   const region = text(location, 'subdivision', 60);
-  const area = [text(location, 'subregion', 80), /^[A-Z0-9]{1,3}$/.test(region) ? '' : region].filter(Boolean).join(', ');
-  const address = [text(street, 'line1', 200), text(street, 'line2', 200), area].filter(Boolean).join('\n');
-  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+  return [text(location, 'subregion', 80), /^[A-Z0-9]{1,3}$/.test(region) ? '' : region].filter(Boolean).join(', ');
 }
 
 /** Who received the shipment at its newest delivery. */
@@ -240,7 +186,7 @@ function receiverOf(rows: unknown[]): string {
   let newest: { at: number; name: string } | null = null;
   for (const row of rows) {
     if (!isRecord(row) || text(row, 'type', 64).toUpperCase() !== 'DELIVERED') continue;
-    const name = text(row, 'receivedBy');
+    const name = text(row, 'deliveredTo');
     const at = explicitOffsetTime(row.timestamp)?.timestamp;
     if (name && at !== undefined && (!newest || at > newest.at)) newest = { at, name };
   }
@@ -248,34 +194,30 @@ function receiverOf(rows: unknown[]): string {
 }
 
 function project(shipment: Record<string, unknown>): CarrierResult {
-  const operating = countryCode(text(shipment, 'operatingCountry', 8));
-  const zone = operating ? countryTimeZone(operating) : null;
-  const rows = plain(shipment.shipmentTrackingEvents);
+  const to = plain(shipment.destination);
+  const country = countryCode(text(to, 'country', 8));
+  const zone = country ? countryTimeZone(country) : null;
+  const address = areaOf(to);
+  const rows = plain(shipment.events);
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'Elite returned a shipment without its events');
   if (!rows.length) throw new NoHistoryError(PROVIDER, 'Elite has no events for the shipment yet', { reason: 'listed' });
-  const events = history(rows, zone);
+  const events = history(rows);
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
-  const weight = weightKg(shipment);
   const serviceCode = text(shipment, 'serviceType', 32);
   const service = SERVICES[serviceCode] ?? (serviceCode ? transcorpLabel(serviceCode) : '');
-  const country = destination(shipment, operating);
   const receiver = stage === 'delivered' ? receiverOf(rows) : '';
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(current ? { current_stage: stage, current_stage_source: current.stage_source } : {}),
     last_status_text: newest.description ?? null,
     last_update: newest.time ?? null,
-    ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
     ...(stage === 'delivered' && current?.time ? { delivered_at: current.time } : {}),
     expected_delivery: null,
-    // The slot the shipment is booked for is not read yet; a filled one is named as unread.
-    ...unreadEstimates({ deliveryTimeSlot: plain(shipment.deliveryTimeSlot) }),
-    ...(weight ? { weight_kg: weight } : {}),
     ...(service ? { service_name: service } : {}),
     ...(country ? { destination_country: country } : {}),
-    ...consigneeOf(shipment),
+    ...(address ? { receiver_address: address } : {}),
     ...(receiver ? { signed_by: receiver } : {}),
     ...(zone ? { timezone: zone } : {}),
     events: events.slice(0, MAX_EVENTS),
@@ -287,8 +229,8 @@ function project(shipment: Record<string, unknown>): CarrierResult {
  * The React Server Components reply of
  * `app.elite-co.com/shipments/track?references={number}`. The page renders
  * one component keyed with the reference: the shipment with its events, or
- * the backend's message, "shipment with reference … does not exist" for a
- * number Elite does not know.
+ * the backend's message, "No shipment found for …" for a number Elite does
+ * not know.
  */
 export function parseTranscorp(bytes: Uint8Array, contentType: string | null, raw: string): CarrierResult {
   const number = normalizeTranscorpNumber(raw);
@@ -314,9 +256,9 @@ export function parseTranscorp(bytes: Uint8Array, contentType: string | null, ra
 
   if (typeof props.error === 'string') {
     const message = clean(props.error, 300);
-    if (message === `shipment with reference ${number} does not exist`) throw new NotFoundError(PROVIDER);
+    if (message === `No shipment found for ${number}.`) throw new NotFoundError(PROVIDER);
     if (/^failed to get shipment$/i.test(message)) throw new IndeterminateError(PROVIDER, 'Elite could not look the shipment up');
-    if (/does not exist/i.test(message)) throw new IndeterminateError(PROVIDER, 'Elite answered for another number');
+    if (/^No shipment found for/i.test(message)) throw new IndeterminateError(PROVIDER, 'Elite answered for another number');
     throw new SchemaError(PROVIDER, 'Elite returned an unknown tracking message');
   }
   const shipment = plain(props.shipment);

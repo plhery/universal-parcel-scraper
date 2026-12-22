@@ -26,7 +26,7 @@ const IMPERVA = '<html style="height:100%"><head><META NAME="ROBOTS" CONTENT="NO
 const ASP_ERROR = '<!DOCTYPE html><html><head><title>Error</title></head><body><div class="container body-content">'
   + '<h1 class="text-danger">Error.</h1><h2 class="text-danger">An error occurred while processing your request.</h2></div></body></html>';
 /** The delivered page with its history table's rows replaced. */
-const withRows = (rows: string) => fixture('delivered').replace(/(<tbody>\s*)<tr class="scan-content">[\s\S]*?(\s*<\/tbody>\s*<\/table>\s*<\/div>\s*<\/div>\s*<\/div>)/,
+const withRows = (rows: string) => fixture('delivered').replace(/(<tbody>\s*)<tr class="scan-content[^"]*">[\s\S]*?(\s*<\/tbody>\s*<\/table>\s*<\/div>\s*<\/div>\s*<\/div>)/,
   `$1${rows}$2`);
 const row = (clock: string, activity: string, description: string, location = '') =>
   `<tr class="scan-content"><td>${clock}</td><td>${activity}</td><td class="scan-description text-center" data-location="${location}">${description}</td></tr>`;

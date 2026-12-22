@@ -17,7 +17,7 @@ const defaults = (): Scan[] => [delivered,
   ['2026-07-03 12:00:00', '[500] (Destination Country)Start Delivery', '発送準備中 (例示営業所)'],
   ['2026-07-03 15:00:00', '[400] Customs Clearance Completed', 'JAPAN'],
   ['2026-07-02 11:00:00', '[10] Order Placed', 'SHIPNERGY Receipt']];
-const shell = (content: string) => `<title>SHIPNERGY</title><div class="con_wrap login"><header class="header2"><a href="/Track/Search">Tracking</a></header><form id="form1" action="/Track/Result" method="post"><input type="hidden" name="__RequestVerificationToken" value="synthetic-state">${content}</form></div>`;
+const shell = (content: string) => `<title>SHIPNERGY</title><input type="hidden" name="__RequestVerificationToken" value="synthetic-state"><main id="js-page-content"><div class="con_wrap login"><header class="header2"><a href="/Track/Search">Tracking</a></header>${content}</div><script>function change_track_lang() {}</script></main>`;
 const miss = () => shell('');
 const page = (scans = defaults(), options: { number?: string; headingNumber?: string; summary?: string; partner?: boolean; origin?: string; destination?: string } = {}) => {
   const number = options.number ?? NUMBER;
@@ -96,7 +96,7 @@ describe('Etomars history', () => {
     expect(() => parseEtomars(miss(), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'portal_not_found' }));
     expect(() => parseEtomars(page([]), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseEtomars(miss().replace('synthetic-state', 'different-state'), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
-    expect(() => parseEtomars(miss().replace('</form>', '<p>Service unavailable</p></form>'), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseEtomars(miss().replace('</main>', '<p>Service unavailable</p></main>'), NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseEtomars('<title>Just a moment</title>', NUMBER)).toThrow(expect.objectContaining({ kind: 'challenge' }));
     expect(() => parseEtomars('<title>SHIPNERGY</title>', NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(normalizeEtomarsNumber(' sn 864209752 jp ')).toBe(NUMBER);

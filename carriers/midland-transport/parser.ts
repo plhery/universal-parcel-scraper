@@ -136,7 +136,8 @@ export function parseMidland(html: string, raw: string): CarrierResult {
   // The tracker belongs to a multi-carrier shipping platform; only Midland's own shipments are Midland's to answer.
   if (!/^Midland\b/i.test(carrier)) throw new IndeterminateError(PROVIDER, 'Midland’s tracker answered for another carrier’s shipment');
 
-  const rows = container.find('#collapseTravelHistory table tbody > tr');
+  // Each scan is written twice, once for phones with the activity and the wording in one cell.
+  const rows = container.find('#collapseTravelHistory table tbody > tr').not('.hidden-md.hidden-lg');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Midland returned an oversized history');
   const creation = summaryClock(summaryValue($, container, 'Shipment Created Date'));
   const created = creation && creation.length > 10 ? creation : null;

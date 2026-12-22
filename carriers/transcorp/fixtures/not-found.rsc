@@ -20,4 +20,4 @@
 2f:o1,~2f:o21,0:{"q":"?references=0000000000"}
 2f:C
 43:I[515437,["$3","$4","$5"],"ErrorAlert",1]
-41:["$","$L43","0000000000",{"error":"shipment with reference 0000000000 does not exist"}]
+41:["$","$L43","0000000000",{"error":"No shipment found for 0000000000."}]

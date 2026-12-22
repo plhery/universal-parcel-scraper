@@ -14,9 +14,9 @@ lookup Elite's tracking page makes while it renders.
 2. `retry`: one more try when the request fails to reach the site or hangs. The first try gets
    half of the budget.
 
-- An unknown number is HTTP 200 with "shipment with reference {number} does not exist". A
-  redirect or a 404 is a moved page, and Next's not-found or redirect row in place of the
-  answer is a moved route.
+- An unknown number is HTTP 200 with "No shipment found for {number}.". A redirect
+  or a 404 is a moved page, and Next's not-found or redirect row in place of the answer is a
+  moved route.
 - "failed to get shipment" is the backend failing, for known and unknown numbers alike, so it
   is inconclusive.
 - The component's key and the shipment's `houseWaybillNumber` must both be the whole number
@@ -26,11 +26,7 @@ lookup Elite's tracking page makes while it renders.
 
 ## Notes
 
-- Shipments moved from Elite's legacy portal (`__legacy`) stamp each event with the operating
-  country's wall clock read as Dubai time: a scan at 13:20 in Kuwait reads 09:20Z. The
-  adapter turns the stamp back into Dubai's wall clock and reads it in the shipment's
-  `operatingCountry`; the events' creation stamps agree with the result. Without a country
-  with one zone, the clock stays `local_time`. Other events' timestamps are instants.
+- Event timestamps are instants.
 - Descriptions are the tracker's own labels for the event types, such as `Out For Delivery`;
   the type is the provider code.
 - "Picked Up" accepts the parcel only when nothing moved it before. A parcel from abroad is
@@ -38,12 +34,9 @@ lookup Elite's tracking page makes while it renders.
   comes between delivery runs that did not deliver, so it is in transit too.
 - An event's location is its region and country. A region given as a subdivision code, the
   area within it and the coordinates are not kept.
-- The destination country is the consignee's, or the operating country of a legacy delivery
-  order. The weight is the weighed total, else the declared weight.
-- The consignee's name becomes `receiver_name`, and its street lines, area and region
-  `receiver_address`. The person who received the parcel at its delivery becomes `signed_by`.
-  Phone numbers, references, remarks, the courier, cash on delivery and the declared value are
-  not kept.
+- The destination names the recipient's area and region, which become `receiver_address`, and the
+  country. The person who received the parcel at its delivery becomes `signed_by`. The customer
+  reference and the shipper's place are not kept.
 - Transcorp's own tracker is a SuiteFleet page on `transcorpuae`, `transcorp` and
   `transcorpqatar.suitefleet.com`. It calls
   `GET https://api.suitefleet.com/api/public/task-timeline?awb={reference}` with the host's
@@ -52,8 +45,7 @@ lookup Elite's tracking page makes while it renders.
 
 ## Limitations
 
-- No delivery estimate: the page shows a placeholder. A filled `deliveryTimeSlot`, which the
-  adapter does not read yet, is named in `unread_estimates`.
+- No delivery estimate: the page shows a placeholder.
 - No pickup point, proof of delivery or delivery partner.
 - Only Elite airwaybills; Transcorp's own references are not tracked.
 

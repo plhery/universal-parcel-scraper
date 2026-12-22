@@ -33,7 +33,7 @@ const AUSTRIAN_POST = /^(?:Österreichische|Oesterreichische) Post(?: AG)?$/i;
 const WAIT = /Bitte warten Sie einige Sekunden, bevor Sie eine neue Abfrage starten/;
 const WAIT_SECONDS = /\bwaittime\s*=\s*(\d{1,3})\s*;/;
 // A firewall or bot check's page, which can come back with HTTP 200.
-const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)|_cf_chl_opt|cf-turnstile|g-recaptcha|h-captcha|captcha/i;
+const BLOCKED = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)|_cf_chl_opt|cf-turnstile|g-recaptcha|h-captcha|captcha|<altcha-widget/i;
 const HIDDEN = /display\s*:\s*none/i;
 // The warning in the row the page hides; shown, it is the tracker flagging the lookup.
 const FLAGGED = /NICHT AUTORISIERTE ABFRAGE/i;

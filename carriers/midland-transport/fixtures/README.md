@@ -3,7 +3,8 @@
 Pages of `https://ship.midlandtransport.com/Tracking/TrackClientTrackings`, cut down to the
 search form, the shipment and the markup the tracker serves around them, scripts and styles
 left out. `delivered.html` is a Midland Courier parcel picked up in Ontario and delivered in Nova
-Scotia after a delay, with the shipper's details and reference and one scan the page repeats.
+Scotia after a delay, with the shipper's details and reference, one scan the page repeats and each
+scan's copy for phones.
 `in-transit.html` is a parcel at its first sort facility, without an updated estimate.
 `created.html` is a shipment Midland has not scanned yet, with the placeholder row the table
 shows then. `not-found.html` is the line the tracker gives a number it does not hold.

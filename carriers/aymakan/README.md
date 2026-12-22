@@ -6,7 +6,8 @@ Tracked through its tracking page.
 
 ## How it works
 
-1. `direct`: one `GET https://aymakan.com/tracking/{number}`, the page the tracking form opens.
+1. `direct`: one `GET https://aymakan.com/en/tracking/{number}`, the English page of the tracking
+   form; the address without a language answers in Arabic.
    The site renders it on its server, so the HTML holds the shipment's status over
    "Tracking #:" and the number, and its timeline, newest first. It needs no cookie, token, key
    or browser.

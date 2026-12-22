@@ -137,6 +137,10 @@ function summaryStage(shipment: Record<string, unknown>, code: string): Stage | 
 }
 
 function ownShipment(payload: unknown, number: string): Record<string, unknown> {
+  // The site's own relay names its failure to reach the tracking service, with HTTP 200.
+  if (isRecord(payload) && payload.error === true && payload.data === undefined) {
+    throw new IndeterminateError(PROVIDER, 'Lion Parcel could not reach its tracking service');
+  }
   if (!isRecord(payload) || !Array.isArray(payload.data)) throw new SchemaError(PROVIDER, 'Lion Parcel returned an invalid envelope');
   const shipments = payload.data;
   if (shipments.length > MAX_SHIPMENTS) throw new SchemaError(PROVIDER, 'Lion Parcel returned an oversized shipment list');

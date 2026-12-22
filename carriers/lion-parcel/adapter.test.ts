@@ -192,6 +192,9 @@ describe('Lion Parcel HTTP adapter', () => {
     expect(() => parseLionParcel(changed('in-transit', (shipment) => { shipment.is_exist = false; }), IN_TRANSIT))
       .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseLionParcel({ data: [] }, IN_TRANSIT)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    // The site's relay failed to reach the tracking service.
+    expect(() => parseLionParcel({ error: true, details: { name: 'FetchError' }, operation: 'API GET v2/track/data', duration: 32 }, IN_TRANSIT))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'Lion Parcel could not reach its tracking service' }));
     const both = fixture('delivered');
     both.data.push(...fixture('in-transit').data, ...fixture('not-found').data);
     expect(parseLionParcel(both, IN_TRANSIT)).toMatchObject({ service_name: 'JAGOPACK' });

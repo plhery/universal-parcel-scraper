@@ -7,8 +7,8 @@ import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js'
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { AYMAKAN_MAX_BYTES, normalizeAymakanNumber, parseAymakan, PROVIDER } from './parser.js';
 
-/** The tracker's page for one number, which its tracking form opens. */
-export const AYMAKAN_TRACKING = 'https://aymakan.com/tracking/';
+/** The tracker's page for one number in English; the address without a language answers in Arabic. */
+export const AYMAKAN_TRACKING = 'https://aymakan.com/en/tracking/';
 const REDIRECTS = [301, 302, 303, 307, 308];
 
 export class AymakanTracker {

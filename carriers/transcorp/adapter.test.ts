@@ -12,7 +12,7 @@ const DELIVERED = '1234067891';
 const IN_TRANSIT = '0123456789';
 const UNKNOWN = '0000000000';
 const COMPONENT = 'text/x-component';
-const NOT_FOUND = 'shipment with reference 0000000000 does not exist';
+const NOT_FOUND = 'No shipment found for 0000000000.';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.rsc`, import.meta.url), 'utf8');
 const bytes = (body: string) => new TextEncoder().encode(body);
@@ -26,7 +26,7 @@ const withAnswer = (body: string, replace: (row: string) => string) => {
   const end = body.indexOf('\n', at);
   return `${body.slice(0, at)}${replace(body.slice(at, end))}${body.slice(end)}`;
 };
-type Shipment = Record<string, unknown> & { shipmentTrackingEvents?: Record<string, unknown>[] };
+type Shipment = Record<string, unknown> & { events?: Record<string, unknown>[] };
 /** The shipment of a fixture's answer, edited as JSON. */
 const editShipment = (body: string, edit: (shipment: Shipment) => void) => withAnswer(body, (row) => {
   const element = JSON.parse(row.slice(3)) as [string, string, string, { shipment: Shipment }];
@@ -49,41 +49,40 @@ describe('Transcorp HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it("reads a legacy history newest first, with each clock read again in the shipment's country", () => {
+  it("reads a delivered history newest first, as instants", () => {
     const result = parse(fixture('delivered'), DELIVERED);
     const event = (time: string, code: string, description: string, stage?: string, location?: string) => ({
       time, description, ...(location ? { location } : {}), provider_code: code, ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
     });
     expect(result).toEqual({
       status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Delivered', last_update: '2026-01-15T13:20:00+03:00', delivered_at: '2026-01-15T13:20:00+03:00',
-      expected_delivery: null, weight_kg: 1.25, service_name: 'Normal', destination_country: 'KW', signed_by: 'Test Recipient',
-      timezone: 'Asia/Kuwait', events: [
-        // The reply stamps 09:20Z: Kuwait's 13:20 read as Dubai time.
-        event('2026-01-15T13:20:00+03:00', 'DELIVERED', 'Delivered', 'delivered', 'Sample Governorate, Kuwait'),
-        event('2026-01-15T09:05:00+03:00', 'OUT_FOR_DELIVERY', 'Out For Delivery', 'out_for_delivery'),
+      last_status_text: 'Delivered', last_update: '2026-01-15T10:20:00Z', delivered_at: '2026-01-15T10:20:00Z',
+      expected_delivery: null, service_name: 'Normal', destination_country: 'KW', receiver_address: 'Block 0 Example, Sample Governorate',
+      signed_by: 'Test Recipient', timezone: 'Asia/Kuwait', events: [
+        event('2026-01-15T10:20:00Z', 'DELIVERED', 'Delivered', 'delivered', 'Sample Governorate, Kuwait'),
+        event('2026-01-15T06:05:00Z', 'OUT_FOR_DELIVERY', 'Out For Delivery', 'out_for_delivery'),
         // Back at the hub after a run that did not deliver.
-        event('2026-01-14T18:30:00+03:00', 'RETURNED_TO_FACILITY', 'Returned To Facility', 'in_transit'),
-        event('2026-01-14T16:45:00+03:00', 'CONSIGNEE_UNREACHABLE', 'Consignee Unreachable', 'failed_attempt'),
-        event('2026-01-14T12:00:00+03:00', 'CONSIGNEE_CONTACT_UPDATED', 'Consignee Contact Updated'),
-        event('2026-01-14T09:10:00+03:00', 'OUT_FOR_DELIVERY', 'Out For Delivery', 'out_for_delivery'),
-        event('2026-01-13T22:15:00+03:00', 'ARRIVED_AT_FACILITY', 'Arrived At Facility', 'in_transit'),
+        event('2026-01-14T15:30:00Z', 'RETURNED_TO_FACILITY', 'Returned To Facility', 'in_transit'),
+        event('2026-01-14T13:45:00Z', 'CONSIGNEE_UNREACHABLE', 'Consignee Unreachable', 'failed_attempt'),
+        event('2026-01-14T09:00:00Z', 'CONSIGNEE_CONTACT_UPDATED', 'Consignee Contact Updated'),
+        event('2026-01-14T06:10:00Z', 'OUT_FOR_DELIVERY', 'Out For Delivery', 'out_for_delivery'),
+        event('2026-01-13T19:15:00Z', 'ARRIVED_AT_FACILITY', 'Arrived At Facility', 'in_transit'),
         // Picked up from customs: the parcel had already moved.
-        event('2026-01-13T20:40:00+03:00', 'PICKED_UP', 'Picked Up', 'in_transit'),
-        event('2026-01-13T15:00:00+03:00', 'CUSTOMS_CLEARANCE_COMPLETED', 'Customs Clearance Completed', 'in_transit'),
-        event('2026-01-13T08:00:00+03:00', 'CUSTOMS_CLEARANCE_STATUS_UPDATED', 'Customs Clearance Status Updated', 'customs'),
-        event('2026-01-12T23:30:00+03:00', 'ARRIVED_AT_CUSTOMS_CLEARANCE_FACILITY', 'Arrived At Customs Clearance Facility', 'customs'),
+        event('2026-01-13T17:40:00Z', 'PICKED_UP', 'Picked Up', 'in_transit'),
+        event('2026-01-13T12:00:00Z', 'CUSTOMS_CLEARANCE_COMPLETED', 'Customs Clearance Completed', 'in_transit'),
+        event('2026-01-13T05:00:00Z', 'CUSTOMS_CLEARANCE_STATUS_UPDATED', 'Customs Clearance Status Updated', 'customs'),
+        event('2026-01-12T20:30:00Z', 'ARRIVED_AT_CUSTOMS_CLEARANCE_FACILITY', 'Arrived At Customs Clearance Facility', 'customs'),
       ],
     });
-    // Who received the parcel is read; remarks, references, the courier, the area and the coordinates are dropped.
-    expect(JSON.stringify(result)).not.toMatch(/Test Driver|Synthetic|Block 0|EXAMPLE-HUB|0000000000|KWD|lat/);
+    // Who received the parcel is read; references and the shipper's place are dropped.
+    expect(JSON.stringify(result)).not.toMatch(/0000000000|Shipper Road/);
   });
 
-  it('reads a current history as instants, with the consignee country only', () => {
+  it('reads a history between hubs, with internal events and subdivision codes left out', () => {
     const result = parse(fixture('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Notification Sent',
-      last_update: '2026-02-03T06:00:00Z', expected_delivery: null, weight_kg: 0.5, service_name: 'Express', destination_country: 'SA',
-      timezone: 'Asia/Dubai' });
+      last_update: '2026-02-03T06:00:00Z', expected_delivery: null, service_name: 'Express', destination_country: 'SA',
+      timezone: 'Asia/Riyadh', receiver_address: 'Example District' });
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage, event.location])).toEqual([
       ['2026-02-03T06:00:00Z', 'NOTIFICATION_SENT', undefined, undefined],
@@ -94,30 +93,8 @@ describe('Transcorp HTTP adapter', () => {
       ['2026-02-02T11:15:00Z', 'PICKED_UP', 'accepted', undefined],
       ['2026-02-01T09:00:00Z', 'PICKUP_SCHEDULED', 'registered', undefined],
     ]);
-    // The consignee's name and address are read; the phone, the coordinates and the drivers are not.
-    expect(result).toMatchObject({ receiver_name: 'Test Consignee', receiver_address: '0 Example Street\nExample District' });
     expect(result).not.toHaveProperty('signed_by');
-    expect(JSON.stringify(result)).not.toMatch(/Example (?:Shop|Area|Hub)|\+0|synthetic|DRIVER_APP/);
-  });
-
-  it('names the slot the shipment is booked for, which the adapter does not read yet, when the reply fills it', () => {
-    expect(parse(fixture('delivered'), DELIVERED)).not.toHaveProperty('unread_estimates');
-    expect(parse(fixture('in-transit'), IN_TRANSIT)).not.toHaveProperty('unread_estimates');
-    const slot = (value: unknown) => (shipment: Shipment) => { shipment.deliveryTimeSlot = value; };
-    expect(parse(editShipment(fixture('delivered'), slot('$undefined')), DELIVERED)).not.toHaveProperty('unread_estimates');
-    // A delivered shipment still shows the slot's shape.
-    expect(parse(editShipment(fixture('delivered'), slot([{ start: '09:00', end: '13:00' }])), DELIVERED))
-      .toMatchObject({ expected_delivery: null, unread_estimates: ['deliveryTimeSlot'] });
-  });
-
-  it('keeps a legacy clock as a wall clock when the country has no single zone', () => {
-    const body = editShipment(fixture('delivered'), (shipment) => { shipment.operatingCountry = '$undefined'; });
-    const result = parse(body, DELIVERED);
-    expect(result).toMatchObject({ last_update: null, last_update_local: '2026-01-15T13:20:00' });
-    expect(result).not.toHaveProperty('delivered_at');
-    expect(result).not.toHaveProperty('timezone');
-    expect(result.events![0]).toMatchObject({ local_time: '2026-01-15T13:20:00', provider_code: 'DELIVERED' });
-    expect(result.events![0]).not.toHaveProperty('time');
+    expect(JSON.stringify(result)).not.toMatch(/Example (?:Area|Hub)/);
   });
 
   it("reads the backend's message as not found only for the number asked", () => {
@@ -126,7 +103,7 @@ describe('Transcorp HTTP adapter', () => {
     expect(() => parse(fixture('not-found'), DELIVERED))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', message: 'Elite answered for another number' }));
     // The message names another reference.
-    expect(() => parse(fixture('not-found').replace('reference 0000000000', 'reference 1234067891'), UNKNOWN))
+    expect(() => parse(fixture('not-found').replace('found for 0000000000', 'found for 1234067891'), UNKNOWN))
       .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     // The shipment is another one.
     expect(() => parse(editShipment(fixture('delivered'), (shipment) => { shipment.houseWaybillNumber = UNKNOWN; }), DELIVERED))
@@ -151,10 +128,10 @@ describe('Transcorp HTTP adapter', () => {
       // Two answers.
       withAnswer(delivered, (row) => `${row}\n45${row.slice(2)}`),
       // The events moved elsewhere.
-      editShipment(delivered, (shipment) => { delete shipment.shipmentTrackingEvents; }),
+      editShipment(delivered, (shipment) => { delete shipment.events; }),
       // An event without its time or type.
-      editShipment(delivered, (shipment) => { shipment.shipmentTrackingEvents![0]!.timestamp = '2026-01-15 09:20'; }),
-      editShipment(delivered, (shipment) => { shipment.shipmentTrackingEvents![0]!.type = '$undefined'; }),
+      editShipment(delivered, (shipment) => { shipment.events![0]!.timestamp = '2026-01-15 09:20'; }),
+      editShipment(delivered, (shipment) => { shipment.events![0]!.type = '$undefined'; }),
       // A stream chunk cut short.
       delivered.slice(0, delivered.indexOf('2f:o') + 30),
       // Lines that are not Flight rows.
@@ -171,7 +148,7 @@ describe('Transcorp HTTP adapter', () => {
   });
 
   it('reads a shipment without events as no history yet', () => {
-    const body = editShipment(fixture('delivered'), (shipment) => { shipment.shipmentTrackingEvents = []; });
+    const body = editShipment(fixture('delivered'), (shipment) => { shipment.events = []; });
     expect(() => parse(body, DELIVERED)).toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError', reason: 'listed' }));
   });
 

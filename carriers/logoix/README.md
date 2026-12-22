@@ -19,6 +19,9 @@ them to the door. Tracked through its tracker's page.
 - The heading and the line under it must name the number asked.
 - The tracker asks for a pause of about ten seconds between lookups from one address, with
   HTTP 429 and a countdown, which is read as a rate limit for that long.
+- The tracker can first ask for its ALTCHA proof of work, which posts back to the same page. That
+  page is a challenge. A solved puzzle sent over plain HTTP gets the same page again; the site's
+  own page in a browser passes it.
 - Recognition makes the same request.
 
 ## Notes

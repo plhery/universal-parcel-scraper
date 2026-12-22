@@ -132,6 +132,9 @@ describe('LogoiX HTTP adapter', () => {
     const empty = fixture('registered').replace(/<tr>\s*<td valign="top">[\s\S]*?<\/tr>/, '');
     expect(() => parseLogoix(empty, REGISTERED)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseLogoix(CHALLENGE, DHL)).toThrow(expect.objectContaining({ kind: 'challenge' }));
+    // The tracker's own proof of work, in place of the history.
+    expect(() => parseLogoix(`<html><body><h1>Track & Trace von ${DHL}</h1><form id="tntForm" method="POST"><altcha-widget type="checkbox"></altcha-widget></form></body></html>`, DHL))
+      .toThrow(expect.objectContaining({ kind: 'challenge' }));
     // The warning row the page hides, shown, is no scan either.
     expect(() => parseLogoix(fixture('dhl').replace('<tr style="display:none;">', '<tr>'), DHL)).toThrow(expect.objectContaining({ kind: 'challenge' }));
   });
