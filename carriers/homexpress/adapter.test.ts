@@ -65,40 +65,27 @@ describe('HOMEXPRESS HTTP adapter', () => {
     expect(trusting).toHaveBeenCalledTimes(2);
   });
 
-  it('reads a delivered history with its instants, codes and suburbs, without the driver, photos or coordinates', async () => {
+  it('reads a delivered history with its wall clocks and codes, without the driver', async () => {
     const result = await carrier(answering(trace('trace-delivered'))).track({ number: DELIVERED });
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Your parcel has been delivered.', last_update: '2026-10-14T14:40:12+11:00', expected_delivery: null });
-    expect(result).not.toHaveProperty('last_update_local');
-    expect(result.events!.map((event) => [event.time, event.provider_code, event.stage, event.location])).toEqual([
-      ['2026-10-14T14:40:12+11:00', 'sign_image', 'delivered', 'SAMPLE HILL, NSW'],
-      ['2026-10-14T14:38:50+11:00', 'sign_in', 'delivered', 'SAMPLE HILL, NSW'],
-      ['2026-10-14T08:05:31+11:00', 'out_warehorse_2', 'out_for_delivery', 'Sampleton, NSW'],
-      ['2026-10-14T02:12:09+11:00', 'collect_order', 'accepted', 'Sampleton, NSW'],
-      ['2026-10-13T22:30:44+11:00', 'create_order', 'registered', 'Sampleton, NSW'],
+      last_status_text: 'Your parcel has been delivered.', last_update: null, last_update_local: '2026-10-14T14:40:12', expected_delivery: null });
+    expect(result.events!.map((event) => [event.local_time, event.provider_code, event.stage])).toEqual([
+      ['2026-10-14T14:40:12', 'sign_image', 'delivered'],
+      ['2026-10-14T14:38:50', 'sign_in', 'delivered'],
+      ['2026-10-14T08:05:31', 'out_warehorse_2', 'out_for_delivery'],
+      ['2026-10-14T02:12:09', 'collect_order', 'accepted'],
+      ['2026-10-13T22:30:44', 'create_order', 'registered'],
     ]);
     expect(result.events![2]!.description).toBe('Parcel has left warehouse SYDDC-1. Our driver will deliver your parcel to you.');
-    expect(result.events!.every((event) => event.local_time === undefined)).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/Sample Driver|0000"|SAMPLE0|signPhoto|151\.0|-33\.0|SAMPLECH/);
+    // The reply names no zone: no instant is made up for a scan.
+    expect(result.events!.every((event) => event.time === undefined && event.location === undefined)).toBe(true);
+    expect(JSON.stringify(result)).not.toContain('Sample Driver');
   });
 
-  it('keeps each scan’s own offset and orders the scans by instant', () => {
-    const result = parseHomexpressTrace(trace('trace-in-transit'), IN_TRANSIT);
-    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'accepted', last_update: '2026-10-15T15:20:05+08:00' });
-    expect(result.events!.map((event) => event.time)).toEqual(['2026-10-15T15:20:05+08:00', '2026-10-15T09:02:17+08:00']);
-    // Listed oldest first, turned round; an instant without an offset stays in UTC and a scan
-    // without a city keeps the place the reply names.
-    const plain = parseHomexpressTrace(trace('trace-in-transit', (routes) => {
-      routes.reverse();
-      routes[1]!.timeZone = null;
-      routes[1]!.operatorTime = null;
-      routes[1]!.eventCity = null;
-      routes[1]!.occurLocation = 'Sample Depot';
-    }), IN_TRANSIT);
-    expect(plain.events!.map((event) => [event.time, event.location])).toEqual([
-      ['2026-10-15T07:20:05Z', 'Sample Depot'],
-      ['2026-10-15T09:02:17+08:00', 'Sampleville, WA'],
-    ]);
+  it('turns round a history listed oldest first', () => {
+    const result = parseHomexpressTrace(trace('trace-in-transit', (routes) => { routes.reverse(); }), IN_TRANSIT);
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'accepted', last_update_local: '2026-10-15T15:20:05' });
+    expect(result.events!.map((event) => event.local_time)).toEqual(['2026-10-15T15:20:05', '2026-10-15T09:02:17']);
   });
 
   it('reads the tracker’s unknown-number answer as not found, and a reply without scans as no history', async () => {
@@ -122,8 +109,10 @@ describe('HOMEXPRESS HTTP adapter', () => {
     await expect(track(answering('<html><title>Just a moment...</title><script>window._cf_chl_opt={}</script></html>')))
       .rejects.toMatchObject({ kind: 'challenge' });
     await expect(track(answering('<html><title>HOMEXPRESS</title></html>'))).rejects.toMatchObject({ kind: 'schema' });
-    // The tracker's own failure code.
-    await expect(track(answering({ code: 500, message: 'Sample failure', data: null }))).rejects.toMatchObject({ kind: 'indeterminate' });
+    // The tracker's own codes for a failure and for a lookup it no longer opens.
+    for (const code of [500, 403]) {
+      await expect(track(answering({ code, message: 'Sample failure', data: null }))).rejects.toMatchObject({ kind: 'indeterminate' });
+    }
   });
 
   it('counts a reply only when every scan names the number asked', async () => {
@@ -144,13 +133,10 @@ describe('HOMEXPRESS HTTP adapter', () => {
       (routes: Row[]) => { routes.push(...Array.from({ length: 500 }, () => routes[0]!)); },
       (routes: Row[]) => { routes[0] = 'scan' as never; },
       (routes: Row[]) => { delete routes[0]!.orderNo; },
-      (routes: Row[]) => { routes[0]!.utcOperatorTime = '2026-10-15T07:20:05Z'; },
-      (routes: Row[]) => { routes[0]!.utcOperatorTime = '2026-02-30 07:20:05'; },
-      (routes: Row[]) => { routes[0]!.timeZone = 'Australia/Perth'; },
-      (routes: Row[]) => { routes[0]!.timeZone = 'UTC+15:00'; },
-      (routes: Row[]) => { routes[0]!.operatorTime = '2026-10-15 16:20:05'; },
+      (routes: Row[]) => { routes[0]!.operatorTime = '2026-10-15T15:20:05Z'; },
+      (routes: Row[]) => { routes[0]!.operatorTime = '2026-02-30 15:20:05'; },
+      (routes: Row[]) => { routes[0]!.operatorTime = null; },
       (routes: Row[]) => { routes[0]!.routingDescription = null; },
-      (routes: Row[]) => { routes[0]!.eventCity = 7; },
     ]) {
       expect(() => parseHomexpressTrace(trace('trace-in-transit', change as never), IN_TRANSIT)).toThrow(expect.objectContaining({ kind: 'schema' }));
     }

@@ -27,7 +27,6 @@
   },
   "capabilities": [
     "history",
-    "provider_code",
     "location"
   ],
   "portal": {
@@ -42,27 +41,23 @@
       "origin",
       "destination",
       "parcel_count",
-      "related_tracking_numbers",
-      "proof_of_delivery"
+      "related_tracking_numbers"
     ],
     "scraped": [
       "status",
       "history",
-      "location",
-      "provider_code",
-      "offset_timestamps"
+      "location"
     ],
     "discarded": [
       "origin",
       "destination",
       "parcel_count",
       "related_tracking_numbers",
-      "proof_of_delivery",
-      "postcodes",
-      "coordinates",
       "driver_name"
     ],
     "unavailable": [
+      "proof_of_delivery",
+      "offset_timestamps",
       "eta",
       "weight",
       "service_name",

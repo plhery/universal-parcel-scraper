@@ -21,12 +21,12 @@
     "steps": [
       "direct",
       "retry"
-    ]
+    ],
+    "localClocks": true
   },
   "capabilities": [
     "history",
-    "provider_code",
-    "location"
+    "provider_code"
   ],
   "portal": {
     "searchUrl": "https://www.homexpress.com.au/",
@@ -38,17 +38,15 @@
     "scraped": [
       "status",
       "history",
-      "location",
-      "provider_code",
-      "offset_timestamps"
+      "provider_code"
     ],
     "discarded": [
       "proof_of_delivery",
-      "postcodes",
-      "coordinates",
       "driver_name"
     ],
     "unavailable": [
+      "location",
+      "offset_timestamps",
       "eta",
       "weight",
       "service_name",

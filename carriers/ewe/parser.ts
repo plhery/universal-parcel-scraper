@@ -5,13 +5,13 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { eweStage } from './status.js';
-import { newestFirst, parseTrace, scanRows, scanWording, summarize, textField } from './trace.js';
+import { newestFirst, scanRows, scanWording, summarize, textField } from './reply.js';
 
 export const PROVIDER = 'EWE';
-// Letters and digits with at least one digit. The trace tracker reads a lower-case number as unknown.
+// Letters and digits with at least one digit.
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{8,30}$/;
 
-/** A number for EWE's trackers, in upper case; anything else is not one it issues. */
+/** A number for EWE's tracker, in upper case; anything else is not one it issues. */
 export function normalizeEweNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw).toUpperCase() : '';
   if (!NUMBER.test(number)) throw new InvalidInputError(PROVIDER, 'EWE numbers are eight or more letters and digits');
@@ -23,13 +23,13 @@ const text = (row: Record<string, unknown>, key: string, maxLength?: number) => 
 /** A scan's wording without the driver's name or a phone number. */
 export const eweWording = scanWording;
 
-// The main lookup's clock: the scanning site's wall clock, to the minute.
+// The lookup's clock: the scanning site's wall clock, to the minute.
 const DATE_STRING = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})(?::(\d{2}))?$/;
 // Its answer for a number it does not know.
 const UNKNOWN = /\bcouldn['’]?t find\b|\bcould not find\b|\bnot in our system\b/i;
 
 /**
- * A scan's clock in the main lookup. `DateString` names no zone, and EWE's
+ * A scan's clock. `DateString` names no zone, and EWE's
  * sites are in more than one Australian time zone, so the clock stays local.
  */
 function wallClock(value: string): string {
@@ -98,9 +98,4 @@ export function parseEweLookup(payload: unknown, raw: string): CarrierResult {
   }
   // The reply lists eMetro's scans newest first and the delivery system's oldest first.
   return summarize(newestFirst(events, (event) => DateTime.fromISO(event.local_time as string, { zone: 'UTC' }).toMillis()), PROVIDER);
-}
-
-/** The reply of EWE's trace tracker, which knows the parcels of EWE's delivery system only. */
-export function parseEweTrace(payload: unknown, raw: string): CarrierResult {
-  return parseTrace(payload, normalizeEweNumber(raw), { provider: PROVIDER, stage: eweStage });
 }

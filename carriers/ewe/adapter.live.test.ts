@@ -11,16 +11,14 @@ describe('EWE live retrieval', () => {
     expect(answer).toMatchObject({ carrier: 'ewe', source: 'ewe' });
     expect(answer.attempts[0]).toMatchObject({ source: 'ewe', kind: 'ok' });
     expect(answer.result.events.length).toBeGreaterThan(0);
-    // Every scan has wording and either an instant with its offset or a wall clock without one.
+    // Every scan has wording and a wall clock without an offset.
     expect(answer.result.events.every((event) => event.description
-      && (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:[+-]\d{2}:\d{2}|Z)$/.test(String(event.time))
-        || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time))))).toBe(true);
+      && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time)))).toBe(true);
   }, 45_000);
 
   it.skipIf(!process.env.EWE_EMETRO_NUMBER)('retrieves an eMetro consignment through the tracking page’s lookup', async () => {
     const result = await direct().track({ number: process.env.EWE_EMETRO_NUMBER! });
     expect(result.events!.length).toBeGreaterThan(0);
-    // The trace tracker does not know eMetro consignments: the scans keep their wall clocks.
     expect(result.events!.every((event) => event.description && !event.time
       && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00$/.test(String(event.local_time)))).toBe(true);
   }, 45_000);

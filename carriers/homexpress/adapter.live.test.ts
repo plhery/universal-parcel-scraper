@@ -11,9 +11,9 @@ describe('HOMEXPRESS live retrieval', () => {
     expect(answer).toMatchObject({ carrier: 'homexpress', source: 'homexpress' });
     expect(answer.attempts[0]).toMatchObject({ source: 'homexpress', kind: 'ok' });
     expect(answer.result.events.length).toBeGreaterThan(0);
-    // Every scan has wording, a code and an instant with its offset.
+    // Every scan has wording, a code and a wall clock.
     expect(answer.result.events.every((event) => event.description && event.provider_code
-      && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:[+-]\d{2}:\d{2}|Z)$/.test(String(event.time)))).toBe(true);
+      && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time)))).toBe(true);
   }, 45_000);
 
   it.skipIf(!process.env.HOMEXPRESS_UNKNOWN_NUMBER)('reads an unknown number as not found', async () => {

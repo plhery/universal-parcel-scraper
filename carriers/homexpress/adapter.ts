@@ -4,13 +4,13 @@ import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { trustingIntermediates } from '../../core/transport/intermediates.js';
-import { getJson, orderRouteUrl } from '../ewe/trace.js';
+import { getJson } from '../ewe/reply.js';
 import { SECTIGO_DV_R36 } from './certificate.js';
 import { normalizeHomexpressNumber, parseHomexpressTrace, PROVIDER } from './parser.js';
 
 /** The lookup the tracking page on www.homexpress.com.au makes for the number typed in. */
-export const HOMEXPRESS_TRACE = 'https://www.homexpress.com.au/api/trace/orderRoute';
-export const homexpressTraceUrl = (number: string) => orderRouteUrl(HOMEXPRESS_TRACE, number);
+export const HOMEXPRESS_TRACE = 'https://www.homexpress.com.au/api/trace/orderRouteV2025';
+export const homexpressTraceUrl = (number: string) => `${HOMEXPRESS_TRACE}?${new URLSearchParams({ orderNo: number })}`;
 // The tracker sends its certificate without the intermediate, which Node does not fetch itself.
 const trusting = trustingIntermediates([SECTIGO_DV_R36]);
 

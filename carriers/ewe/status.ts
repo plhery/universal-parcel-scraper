@@ -2,9 +2,9 @@ import { classifyWording, type ClassifiedWording, type Stage } from '../../core/
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
 /**
- * The `action` codes of EWE's delivery system, which its trace tracker
- * returns with each scan, on EWE's host and HOMEXPRESS's alike. Only codes
- * seen in replies are mapped.
+ * The `action` codes of EWE's delivery system, which HOMEXPRESS's tracker
+ * returns with each scan, and which EWE's histories read from its trace
+ * tracker carry. Only codes seen in replies are mapped.
  */
 const CODES: ReadonlyMap<string, Stage> = new Map([
   ['create_order', 'registered'], // The order is in; a depot is to collect the parcel.
@@ -20,7 +20,7 @@ export function traceCodeStage(code: string | null): Stage | undefined {
 }
 
 /**
- * The wordings of the main tracking page's lookup, which carry no code: those
+ * The wordings of the tracking page's lookup, which carry no code: those
  * of eMetro, EWE's delivery arm whose consignments it answers too, and those
  * it relays from EWE's delivery system, which name the depot or warehouse and
  * so are read by their opening words.

@@ -6,11 +6,11 @@ delivery system on HOMEXPRESS's own host. Tracked through the lookup its trackin
 
 ## How it works
 
-1. `direct`: one `GET https://www.homexpress.com.au/api/trace/orderRoute?orderNo={number}`, the
-   request the tracking page's script makes. It needs no cookie, token, key or browser. The JSON
-   reply lists the parcel's scans, newest first, each with an `action` code, its time in UTC with
-   the site's offset, and the suburb. The client and parser are shared with EWE's trace tracker
-   ([trace.ts](../ewe/trace.ts)).
+1. `direct`: one `GET https://www.homexpress.com.au/api/trace/orderRouteV2025?orderNo={number}`,
+   the request the tracking page's script makes. It needs no cookie, token, key or browser. The
+   JSON reply lists the parcel's scans, newest first, each with an `action` code, its wording and
+   a wall clock. The request, the wording's clean-up and the history's order are shared with EWE
+   ([reply.ts](../ewe/reply.ts)).
 2. `retry`: a lookup that fails to reach the tracker, or hangs, is sent once more within the
    budget. The first try gets half of the budget.
 
@@ -26,19 +26,18 @@ delivery system on HOMEXPRESS's own host. Tracked through the lookup its trackin
 
 ## Notes
 
-- One server answers HOMEXPRESS's tracker and EWE's trace tracker from one database, so each
-  knows the other's parcels. A history found here does not show which of them delivers.
-- Scans keep their instant with the site's offset; the reply's wall clock must agree with it.
+- One server holds the parcels of HOMEXPRESS and of EWE's delivery system, so this tracker also
+  knows EWE's. A history found here does not show which of them delivers.
+- Scans are wall clocks with no zone, and the depots are in several time zones, so they stay
+  `local_time`.
 - A scan is staged by its `action` code, which the tracking page's own script also reads for a
   delivery. A code the map does not know falls to the shared wording rules.
-- The out-for-delivery scan names the driver, whose name is dropped, as are phone numbers. The
-  suburb and state are kept as the location, though the page does not show them. The postcode,
-  the delivery coordinates and proof photos are not.
+- The out-for-delivery scan names the driver, whose name is dropped, as are phone numbers.
 - The reply names no other carrier or number, so there is no hand-off.
 
 ## Limitations
 
-- No delivery estimate, weight or service name.
+- No place, delivery estimate, weight or service name.
 - The intermediate certificate expires in March 2036. A certificate HOMEXPRESS takes from
   another intermediate is refused with `UNABLE_TO_VERIFY_LEAF_SIGNATURE` until that one is added.
 
