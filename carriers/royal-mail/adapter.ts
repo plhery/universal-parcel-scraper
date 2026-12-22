@@ -31,6 +31,13 @@ const BROWSER_RETRY_MIN_MS = 15_000;
 const REFUSAL_RUN_READS = 3;
 const REFUSAL_RUN_MS = 10 * 60_000;
 
+/**
+ * In its busy hours Royal Mail's API answers a share of all requests with 429 and no wait, whatever the address, the
+ * number or how many lookups ran before: the next read, seconds later, usually gets the history. A 429 that names a
+ * wait is left to the caller.
+ */
+const passingRateLimit = (error: unknown): boolean => error instanceof RateLimitedError && error.retryAfterMs === undefined;
+
 type BrowserWindow = 'headed' | 'headless';
 const MAX_CAPTURED = 20;
 
@@ -159,9 +166,9 @@ export class RoyalMailTracker {
         signal: context.signal, recorder }, [
         { id: 'browser', run: run('browser') },
         // Each call disposes its context before returning. A fresh session can
-        // recover an intermittent edge refusal without retaining issued tokens.
-        { id: 'retry', run: run('retry'), recovers: error => error instanceof ChallengeError
-          && error.reason !== 'captcha_refused' && error.reason !== 'captcha_blocked'
+        // recover an intermittent edge refusal or 429 without retaining issued tokens.
+        { id: 'retry', run: run('retry'), recovers: error => (passingRateLimit(error) || (error instanceof ChallengeError
+          && error.reason !== 'captcha_refused' && error.reason !== 'captcha_blocked'))
           && plainLeft() >= BROWSER_RETRY_MIN_MS && !this.#refusing(windowOf('retry')) },
       ]);
     }

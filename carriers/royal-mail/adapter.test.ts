@@ -1240,7 +1240,38 @@ describe('Royal Mail lookup steps', () => {
     expect(records).toEqual(['browser:challenge', 'retry:challenge', 'lookup:retry:challenge']);
   });
 
-  it.each([new RateLimitedError('Royal Mail'), new SchemaError('Royal Mail'), new NotFoundError('Royal Mail'),
+  it('reads once more on the other service after a 429 that names no wait, and answers as if it had not come', async () => {
+    const limited = new RateLimitedError('Royal Mail');
+    const result = parseRoyalMailTrackingResponse(DELIVERED, DELIVERED_NUMBER);
+    const step = vi.fn();
+    const lookup = vi.fn();
+    vi.spyOn(Math, 'random').mockReturnValueOnce(0.2).mockReturnValueOnce(0.7);
+    const headless = 'ws://browser.invalid/synthetic-headless', headed = 'ws://browser.invalid/synthetic-headed';
+    const instance = adapter({ trawl: null, browserExecutablePath: null, recorder: { step, lookup },
+      env: { ROYAL_MAIL_BROWSER_WS_ENDPOINT: headless, ROYAL_MAIL_BROWSER_HEADED_WS_ENDPOINT: headed } });
+    vi.mocked(fetchRoyalMailInBrowser).mockRejectedValueOnce(limited).mockResolvedValueOnce(result)
+      .mockRejectedValueOnce(limited).mockRejectedValueOnce(limited);
+    await expect(instance.track({ number: DELIVERED_NUMBER })).resolves.toBe(result);
+    expect(step.mock.calls.map(([record]) => [record.step, record.outcome, record.browserWindow, record.networkAttempt,
+      record.fallbackReason])).toEqual([
+      ['browser', 'rate_limited', 'headed', 'initial', null], ['retry', 'ok', 'headless', 'retry', 'rate_limited']]);
+    expect(lookup).toHaveBeenLastCalledWith(expect.objectContaining({ finalStep: 'retry', outcome: 'ok', attempts: 2 }));
+    // A second 429 ends the lookup as one.
+    await expect(instance.track({ number: DELIVERED_NUMBER })).rejects.toBe(limited);
+    expect(vi.mocked(fetchRoyalMailInBrowser).mock.calls.map(call => call[6])).toEqual([headed, headless, headless, headed]);
+    expect(lookup).toHaveBeenLastCalledWith(expect.objectContaining({ finalStep: 'retry', outcome: 'rate_limited', attempts: 2 }));
+  });
+
+  it('keeps a 429 that leaves too little time for another read', async () => {
+    let now = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const limited = new RateLimitedError('Royal Mail');
+    vi.mocked(fetchRoyalMailInBrowser).mockImplementationOnce(async () => { now = 16_000; throw limited; });
+    await expect(new RoyalMailTracker({ executablePath: '/test/chromium' }).fetch(DELIVERED_NUMBER)).rejects.toBe(limited);
+    expect(fetchRoyalMailInBrowser).toHaveBeenCalledOnce();
+  });
+
+  it.each([new RateLimitedError('Royal Mail', 60_000), new SchemaError('Royal Mail'), new NotFoundError('Royal Mail'),
     new IndeterminateError('Royal Mail'), new TransportError('Royal Mail')])('does not retry $name', async error => {
     vi.mocked(fetchRoyalMailInBrowser).mockRejectedValueOnce(error);
     await expect(new RoyalMailTracker({ executablePath: '/test/chromium' }).fetch(DELIVERED_NUMBER)).rejects.toBe(error);

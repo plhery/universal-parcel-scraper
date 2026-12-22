@@ -35,10 +35,14 @@ details cannot become a history result; a valid empty events feed is marked
 deadline and cancellation signal, and the browser closes after each lookup.
 A lookup takes at most 30 seconds of that deadline, or 50 seconds while visual
 recovery works on a task it can read: the extra time goes only to solving and
-to the history after an accepted answer. An edge refusal or interactive CAPTCHA
-can trigger one retry in a fresh context when at least 15 of the 30 seconds remain. The retry requests the same history and records the first
-challenge as its recovery reason. Rate limits, schema errors and confirmed
-answers are not retried. An unavailable browser fails fast.
+to the history after an accepted answer. An edge refusal, an interactive CAPTCHA
+or a 429 can trigger one retry in a fresh context, on the other browser service
+when there are two, when at least 15 of the 30 seconds remain. The retry requests
+the same history and records the first failure as its recovery reason. In its busy
+hours Royal Mail's API answers a share of all requests with 429, naming no wait,
+whatever the address, the number or how many lookups ran before, and the next read
+usually gets the history; a 429 that names a wait is not retried. Nor are schema
+errors and confirmed answers. An unavailable browser fails fast.
 
 ## Notes
 
