@@ -132,8 +132,25 @@ describe('SWISS WorldCargo air waybills', () => {
       .rejects.toMatchObject({ kind: 'transport' });
     await expect(run(signIn(), new Response('<html></html>'))).rejects.toMatchObject({ kind: 'schema' });
     await expect(run(signIn(), Response.json(search), new Response('<html></html>'))).rejects.toMatchObject({ kind: 'schema' });
-    await expect(run(signIn(), Response.json(search), Response.json({ status: 'failure', errors: [{ error_code: 'INVALID_INPUT' }] }, { status: 400 })))
-      .rejects.toMatchObject({ kind: 'indeterminate' });
+  });
+
+  it('reads the search’s latest milestone when the portal opens the booking only behind a reCAPTCHA', async () => {
+    const guarded = (listed: unknown) => vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(signIn())
+      .mockResolvedValueOnce(Response.json(listed))
+      .mockResolvedValueOnce(Response.json(fixture('verification.json'), { status: 400 }));
+    const listed = fixture('search-dusseldorf-boston.json') as { data: { order: { orderItems: { orderItem: Record<string, unknown>[] } }[] } };
+    await expect(tracker(guarded(listed)).track({ number: '724-79128976' })).resolves.toEqual({
+      status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', provider_code: 'DLV',
+      last_status_text: 'Delivered to the Consignee', last_update: null, last_update_local: '2026-02-02T18:52', expected_delivery: null,
+      history_truncated: true,
+      events: [{ local_time: '2026-02-02T18:52', description: 'Delivered to the Consignee', provider_code: 'DLV', location: 'BOS',
+        stage: 'delivered', stage_source: 'carrier_map' }],
+    });
+    const booked = structuredClone(listed);
+    booked.data.order[0]!.orderItems.orderItem[0]!.fulfillmentInfo = null;
+    await expect(tracker(guarded(booked)).track({ number: '724-79128976' })).rejects.toMatchObject({ name: 'NoHistoryError', reason: 'listed' });
+    await expect(tracker(guarded(booked)).recognize!('72479128976')).resolves.toMatchObject({ known: true });
   });
 
   it('reads a booking without milestones as known without history, and refuses milestones it cannot read', () => {

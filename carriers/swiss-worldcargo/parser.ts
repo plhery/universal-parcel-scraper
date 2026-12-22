@@ -3,7 +3,7 @@
  * Its Search & Track box posts the waybill's eleven digits to the order search, which names the
  * booking that holds the waybill; the booking lists the waybill's milestones, the latest first, each
  * with its Cargo-IMP code, its wording with the flight, its station and the station's wall clock
- * (`statusDate.achieved`).
+ * (`statusDate.achieved`). SWISS opens a booking only behind a reCAPTCHA; its search holds the latest milestone.
  */
 import { hasMod7CheckDigit } from '../../core/detection/numericChecksums.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
@@ -97,16 +97,20 @@ function itemFor(items: Record<string, unknown>[], number: string, { provider, n
 
 const succeeded = (data: unknown): data is { data: unknown } => isRecord(data) && data.status === 'success';
 
+function searchedItem(data: unknown, number: string, portal: OfferAndOrderPortal): Record<string, unknown> {
+  if (!succeeded(data)) return invalid(portal, 'returned an unreadable search');
+  const orders = field(data.data, 'order');
+  if (!Array.isArray(orders)) return invalid(portal, 'returned a search without orders');
+  return itemFor(itemsOf(orders, portal), number, portal);
+}
+
 /**
  * Reads `POST /orders/actions/search?view=summary`: the booking that holds the waybill, whose
  * reference opens its milestones. The search answers a waybill without a booking with HTTP 404 and
  * `BOOKING_NOT_FOUND`, which the adapter reads before this.
  */
 export function bookingReference(data: unknown, number: string, portal: OfferAndOrderPortal): string {
-  if (!succeeded(data)) return invalid(portal, 'returned an unreadable search');
-  const orders = field(data.data, 'order');
-  if (!Array.isArray(orders)) return invalid(portal, 'returned a search without orders');
-  const item = itemFor(itemsOf(orders, portal), number, portal);
+  const item = searchedItem(data, number, portal);
   const reference = cleanScalar(field(item.reference, 'bookingReferenceNumber'), 20);
   return /^\d{1,15}$/.test(reference) ? reference : invalid(portal, 'returned a booking without its reference');
 }
@@ -152,7 +156,15 @@ function eventOf(milestone: unknown, portal: OfferAndOrderPortal): CarrierEvent 
  */
 export function parseBooking(data: unknown, number: string, portal: OfferAndOrderPortal): CarrierResult {
   if (!succeeded(data) || !isRecord(data.data)) return invalid(portal, 'returned an unreadable booking');
-  const item = itemFor(itemsOf([data.data], portal), number, portal);
+  return historyOf(itemFor(itemsOf([data.data], portal), number, portal), portal);
+}
+
+/** The search's own order item, which holds the waybill's latest milestone alone, for a booking the portal does not open. */
+export function parseSearchedMilestone(data: unknown, number: string, portal: OfferAndOrderPortal): CarrierResult {
+  return { ...historyOf(searchedItem(data, number, portal), portal), history_truncated: true };
+}
+
+function historyOf(item: Record<string, unknown>, portal: OfferAndOrderPortal): CarrierResult {
   const milestones = field(field(item.fulfillmentInfo, 'serviceInfo'), 'milestone') ?? [];
   if (!Array.isArray(milestones) || milestones.length > MAX_MILESTONES) return invalid(portal, 'returned invalid milestones');
 

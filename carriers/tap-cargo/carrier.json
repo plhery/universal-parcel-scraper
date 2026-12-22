@@ -59,5 +59,12 @@
     "unavailable": []
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "tap-cargo-1",
+      "pattern": "^047\\d{7}[0-6]$",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

@@ -66,5 +66,12 @@
     ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "swiss-worldcargo-1",
+      "pattern": "^724\\d{7}[0-6]$",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

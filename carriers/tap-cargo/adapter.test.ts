@@ -9,6 +9,7 @@ import statuses from './statuses.json' with { type: 'json' };
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
 const missing = fixture('not-found.json');
+const flown = fixture('zurich-sao-paulo.json');
 const reply = JSON.parse(found);
 const segments: Record<string, unknown>[] = reply.Awb.Segments.Segment;
 const withAwb = (fields: Record<string, unknown>) => JSON.stringify({ Awb: { ...reply.Awb, ...fields } });
@@ -45,6 +46,46 @@ describe('TAP Air Cargo', () => {
     expect(result.events!.every((event) => !event.time)).toBe(true);
   });
 
+  it('reads a flown waybill: each message once, a landing after midnight on its own day, and a station by its clock', () => {
+    const result = parseTapCargoReply(flown, '047-30205070');
+    expect(result.events!.map(({ local_time, location, provider_code, description, stage }) =>
+      [local_time, location, provider_code, description, stage])).toEqual([
+      ['2023-09-01T19:17', 'GRU', 'AWD', 'Arrival documents delivered to Consignee/Agent', undefined],
+      ['2023-09-01T19:17', 'GRU', 'DLV', 'Delivered', 'delivered'],
+      ['2023-08-31T05:10', 'GRU', 'NFD', 'Consignee/Agent notified of arrival', 'ready_for_pickup'],
+      // The reply dates it 30 August, the day the flight left Lisbon.
+      ['2023-08-31T00:38', 'GRU', 'RCF', 'Received From Flight', 'in_transit'],
+      ['2023-08-30T18:20', 'LIS', 'DEP', 'Departed', 'in_transit'],
+      ['2023-08-30T18:00', 'LIS', 'DEP', 'Departed on Flight', 'in_transit'],
+      ['2023-08-30T13:44', 'LIS', 'MAN', 'Manifested on Flight', undefined],
+      ['2023-08-30T12:12', 'LIS', undefined, 'Planned For Flight', undefined],
+      ['2023-08-30T12:11', 'LIS', 'KK', 'Booked', 'in_transit'],
+      ['2023-08-30T11:39', 'LIS', 'RCS', 'Received From Shipper', 'in_transit'],
+      ['2023-08-30T10:09', 'LIS', undefined, 'Planned For Flight', undefined],
+      ['2023-08-30T10:07', 'LIS', 'KK', 'Booked', 'in_transit'],
+      ['2023-08-30T10:05', 'LIS', 'RCF', 'Received From Flight', 'in_transit'],
+      ['2023-08-30T09:33', 'ZRH', 'KK', 'Booked', 'in_transit'],
+      ['2023-08-30T08:28', 'LIS', 'ARR', 'Arrived', 'in_transit'],
+      ['2023-08-30T06:58', 'ZRH', 'DEP', 'Departed', 'in_transit'],
+      ['2023-08-30T06:53', 'ZRH', 'DEP', 'Departed on Flight', 'in_transit'],
+      ['2023-08-29T22:45', 'ZRH', 'MAN', 'Manifested on Flight', undefined],
+      ['2023-08-29T17:26', 'ZRH', 'RCS', 'Received From Shipper', 'accepted'],
+      ['2023-08-27T06:20', 'ZRH', undefined, 'Planned For Flight', undefined],
+      ['2023-08-25T12:15', 'LIS', undefined, 'Planned For Flight', undefined],
+      ['2023-08-25T10:52', 'LIS', 'KK', 'Booked', 'registered'],
+      ['2023-08-25T11:52', 'ZRH', 'KK', 'Booked', 'registered'],
+    ]);
+    expect(result).toMatchObject({ current_stage: 'delivered', last_update_local: '2023-09-01T19:17' });
+
+    // Before the landing, the onward flight's booking, its plan and its manifest leave the goods on their way.
+    const rows = JSON.parse(flown).Awb.Segments.Segment as Record<string, string>[];
+    const until = (code: string) => rows.slice(0, rows.map((row) => row.StatusCode).lastIndexOf(code) + 1);
+    const partial = (code: string) => parseTapCargoReply(JSON.stringify({ Awb: { ...JSON.parse(flown).Awb, Segments: { Segment: until(code) } } }), '047-30205070');
+    expect(partial('KK')).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Booked' });
+    expect(partial('MAN')).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Manifested on Flight' });
+    expect(partial('NFD')).toMatchObject({ current_stage: 'ready_for_pickup', last_update_local: '2023-08-31T05:10' });
+  });
+
   it('passes over the messages that keep the stage, and files a notice or a delivery away from the destination in transit', () => {
     const before = (sequence: number) => segments.filter((row) => Number(row['@sequence']) <= sequence);
     expect(parseTapCargoReply(withSegments(before(9)), NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup',
@@ -57,9 +98,9 @@ describe('TAP Air Cargo', () => {
   });
 
   it('stages each code as its statuses.json records, and lists the codes that keep the stage before them', () => {
-    for (const { code, wording, stage } of statuses.entries) {
-      expect(statusMap.stage(code, wording.toLowerCase()) ?? null, code).toBe(stage);
-      expect(statusGapNote(statusMap, code, wording.toLowerCase()) !== undefined, code).toBe(stage === null);
+    for (const { code, wording, stage } of statuses.entries as { code?: string; wording: string; stage: string | null }[]) {
+      expect(statusMap.stage(code ?? null, wording.toLowerCase()) ?? null, wording).toBe(stage);
+      expect(statusGapNote(statusMap, code ?? null, wording.toLowerCase()) !== undefined, wording).toBe(stage === null);
     }
   });
 

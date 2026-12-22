@@ -1,0 +1,212 @@
+{
+ "data": {
+  "order": [
+   {
+    "orderItems": {
+     "orderItem": [
+      {
+       "productInfo": {
+        "airCapacity": {
+         "documentInfo": {
+          "documentNumber": "79128976",
+          "documentPrefix": "724",
+          "documentType": "AWB"
+         },
+         "origin": {
+          "code": "DUS",
+          "name": "DUSSELDORF"
+         },
+         "destination": {
+          "code": "BOS",
+          "name": "BOSTON"
+         },
+         "routes": [],
+         "participant": [],
+         "cargoInfo": {
+          "cargoType": "AWB",
+          "cargoCategory": "F",
+          "commodityCode": {
+           "code": "10003",
+           "description": "LX Other General Cargo"
+          },
+          "quantityInfo": [
+           {
+            "piece": 1,
+            "weight": {
+             "value": 31,
+             "unit": {
+              "code": "K"
+             }
+            },
+            "volume": {
+             "value": 0.2544,
+             "unit": {
+              "code": "CM"
+             }
+            },
+            "chargeableWeight": {
+             "value": 42.5,
+             "unit": {
+              "code": "K"
+             }
+            },
+            "dimension": [],
+            "uldDetails": {
+             "count": 0,
+             "uldInfo": []
+            },
+            "specialHandling": [
+             {
+              "code": "EAP",
+              "description": "e-freight consignment with accompanying documents EAP",
+              "category": "None",
+              "system": true,
+              "auto": true,
+              "dangerous": true
+             },
+             {
+              "code": "SPX",
+              "description": "Cargo Secure for PAX and Cargo AC",
+              "category": "None",
+              "system": true,
+              "auto": true,
+              "dangerous": true
+             },
+             {
+              "code": "ONE",
+              "description": "Cargo.one Marketplace",
+              "category": "None",
+              "system": true,
+              "auto": true,
+              "dangerous": true
+             },
+             {
+              "code": "ECC",
+              "description": "Consignment with electronic cargo contract without paper AWB",
+              "category": "None",
+              "system": true,
+              "auto": true,
+              "dangerous": true
+             }
+            ]
+           }
+          ],
+          "discrepancyInformation": [],
+          "goodsDescription": "CONSOLIDATION A",
+          "cargoReference": "17250805",
+          "hamonizedCommodityCode": [],
+          "additionalInfo": []
+         },
+         "product": {
+          "product": {
+           "code": "GCR",
+           "description": "General Cargo"
+          },
+          "service": {
+           "code": "G",
+           "description": "General Cargo"
+          }
+         },
+         "capacityAncillaries": [],
+         "ancillaryCompletion": [],
+         "embargo": [],
+         "accountingInfo": []
+        }
+       },
+       "remark": [],
+       "egmigmdetails": [],
+       "fulfillmentInfo": {
+        "documentInfo": {
+         "awbInfo": [
+          {
+           "participant": [],
+           "hawbInfo": [],
+           "assignedHAWB": {
+            "count": 1,
+            "totalSlac": 1,
+            "totalPiece": 1,
+            "totalWeight": 31.0,
+            "hawbInfo": []
+           }
+          }
+         ]
+        },
+        "discrepency": [],
+        "embargo": [],
+        "serviceInfo": {
+         "milestone": [
+          {
+           "code": {
+            "code": "DLV",
+            "description": "Delivered to the Consignee"
+           },
+           "station": {
+            "code": "BOS"
+           },
+           "statusDate": {
+            "achieved": "2026-02-02 18:52:00"
+           },
+           "latestMilestone": true,
+           "statusData": {
+            "quantity": {
+             "piece": 1,
+             "weight": {
+              "value": 31,
+              "unit": {
+               "code": "K"
+              }
+             },
+             "dimension": [],
+             "specialHandling": []
+            }
+           }
+          }
+         ]
+        }
+       },
+       "reference": {
+        "bookingReferenceNumber": "17250805",
+        "shipmentReferenceNumber": "15597461",
+        "jobReferenceNumber": "17166628",
+        "awbReferenceNumber": "10999970"
+       },
+       "status": {
+        "cancelled": false,
+        "completed": true,
+        "voided": false,
+        "additionalStatuses": [
+         {
+          "code": "RCSDONE",
+          "description": "N"
+         }
+        ]
+       },
+       "audit": {
+        "createdBy": "CARGOONEUSER",
+        "createdDate": "2026-01-30 13:50:44",
+        "modifiedBy": "EX882226",
+        "modifiedDate": "2026-02-01 18:10:34"
+       },
+       "allowedActions": [],
+       "hsNumbers": [],
+       "customsStatusList": []
+      }
+     ]
+    },
+    "orderNumber": "1769777450666",
+    "orderStatus": {
+     "code": "C",
+     "description": "Your order is confirmed"
+    },
+    "referenceContacts": []
+   }
+  ],
+  "pageInfo": {
+   "pageNumber": 1,
+   "totalCount": 1,
+   "pageSize": 10,
+   "totalElements": 1
+  }
+ },
+ "status": "success"
+}

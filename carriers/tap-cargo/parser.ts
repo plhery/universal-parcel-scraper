@@ -13,6 +13,7 @@ import { DateTime } from 'luxon';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { hasMod7CheckDigit } from '../../core/detection/numericChecksums.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { orderComparableScans } from '../../core/result/order.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
@@ -22,7 +23,8 @@ import { isRecord } from '../../core/types.js';
 export const PROVIDER = 'TAP Air Cargo';
 export const TAP_CARGO_MAX_BYTES = 512 * 1024;
 const PREFIX = '047';
-const MAX_EVENTS = 300;
+/** The hourly flight plans alone fill hundreds of rows. */
+const MAX_EVENTS = 2_000;
 
 /** The labels the tracking page gives each code, in English. */
 const LABELS: ReadonlyMap<string, string> = new Map([
@@ -49,6 +51,7 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
 export const statusMap: CarrierStatusMap = {
   stage: (code) => (code ? STAGES.get(code.toUpperCase()) : undefined),
   gaps: [
+    { wording: 'planned for flight', note: 'The cargo system plans the pieces on a flight, hours or days ahead, so it keeps the stage before it.' },
     { code: 'PRE', note: 'The pieces are planned on a flight before it departs, so it keeps the stage before it.' },
     { code: 'MAN', note: 'A flight manifest records an assignment before the departure, so it keeps the stage before it.' },
     { code: 'AWD', note: 'It concerns the papers, not the goods, so it keeps the stage before it.' },
@@ -62,8 +65,12 @@ export const statusMap: CarrierStatusMap = {
 const ARRIVAL_CODES = new Set(['ARR', 'RCF', 'NFD', 'AWD', 'DLV']);
 /** Codes the tracking page places at no airport. */
 const UNPLACED_CODES = new Set(['CRC', 'CCD', 'DIS']);
+/** Codes a station can stamp with the flight's day although the plane landed the next one. */
+const LANDING_CODES = new Set(['ARR', 'RCF']);
 /** Stages that end the trip only at the waybill's destination. */
 const ARRIVAL_STAGES = new Set<Stage>(['ready_for_pickup', 'delivered']);
+
+interface Trip { origin: string; destination: string }
 
 const text = (value: unknown, max = 120): string => (typeof value === 'string' ? clean(value, max) : '');
 const airport = (value: unknown): string => {
@@ -96,43 +103,58 @@ function wallClock(date: string, time?: string): string | undefined {
   return parsed.isValid ? parsed.toFormat("yyyy-MM-dd'T'HH:mm") : undefined;
 }
 
-function stageOf(code: string, station: string, destination: string): Stage | undefined {
+function stageOf(code: string, station: string, { origin, destination }: Trip): Stage | undefined {
   const stage = statusMap.stage(code, '');
+  // The next flight's station takes the goods over again, as their first one did.
+  if (stage === 'accepted' && origin && station && station !== origin) return 'in_transit';
   // A notice or a delivery away from the waybill's destination is a step on the way.
   if (stage && ARRIVAL_STAGES.has(stage) && destination && station && station !== destination) return 'in_transit';
   return stage;
 }
 
-function event(code: string, wording: string, local_time: string, station: string, destination: string): CarrierEvent {
-  const stage = stageOf(code, station, destination);
+function event(code: string, wording: string, local_time: string, station: string, trip: Trip): CarrierEvent {
+  const stage = stageOf(code, station, trip);
   return {
-    description: wording || LABELS.get(code) || code, local_time,
+    // A booking can be worded by another code.
+    description: (LABELS.has(wording) ? '' : wording) || LABELS.get(code) || code, local_time,
     ...(code ? { provider_code: code } : {}),
     ...(station ? { location: station } : {}),
     ...(stage ? { stage, stage_source: 'carrier_map' } : {}),
   };
 }
 
+/** A message's day. An arrival after midnight can carry the day its flight left, a day before it landed. */
+function messageDay(row: Record<string, unknown>, code: string): string {
+  const [day, left, landed] = [text(row.EventDate, 10), text(row.FlightDate, 10), text(row.ArrivalDate, 10)];
+  if (!LANDING_CODES.has(code) || day !== left || text(row.EventTime, 10) < text(row.ArrivalTime, 10)) return day;
+  const [from, to] = [left, landed].map((date) => Date.parse(`${wallClock(date)}T00:00Z`)) as [number, number];
+  return to - from === 86_400_000 ? landed : day;
+}
+
+/** What a message says and of which flight: the cargo system plans a flight anew every hour, and counts a load in by lots. */
+const messageKey = (row: unknown): string => (isRecord(row)
+  ? JSON.stringify([row.StatusCode, row.Status, row.Origin, row.Dest, row.FlightNum, row.FlightDate]) : '');
+
 /** A cargo message, at the airport the code concerns. */
-function readMessage(row: unknown, destination: string): CarrierEvent {
+function readMessage(row: unknown, trip: Trip): CarrierEvent {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid message`);
   const code = text(row.StatusCode, 10).toUpperCase();
   const wording = text(row.Status);
-  const local_time = wallClock(text(row.EventDate, 10), text(row.EventTime, 10));
+  const local_time = wallClock(messageDay(row, code), text(row.EventTime, 10));
   if (!(code || wording) || !local_time) throw new SchemaError(PROVIDER, `${PROVIDER} returned an incomplete message`);
   const station = UNPLACED_CODES.has(code) ? '' : airport(ARRIVAL_CODES.has(code) ? row.Dest : row.Origin);
-  return event(code, wording, local_time, station, destination);
+  return event(code, wording, local_time, station, trip);
 }
 
 /** A flight leg's code, dated and placed as the tracking page does: an arrival at its arrival, another at its flight's day. */
-function readLeg(row: unknown, destination: string): CarrierEvent {
+function readLeg(row: unknown, trip: Trip): CarrierEvent {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid flight leg`);
   const code = text(row.Status, 10).toUpperCase();
   const arrival = ARRIVAL_CODES.has(code);
   const local_time = (arrival ? wallClock(text(row.ArrivalDate, 10)) : undefined) ?? wallClock(text(row.FlightDate, 10));
   if (!code || !local_time) throw new SchemaError(PROVIDER, `${PROVIDER} returned an incomplete flight leg`);
   const station = UNPLACED_CODES.has(code) ? '' : airport(arrival ? row.FlightDest : row.FlightOrigin);
-  return event(code, '', local_time, station, destination);
+  return event(code, '', local_time, station, trip);
 }
 
 const sequence = (row: unknown): number => (isRecord(row) && typeof row['@sequence'] === 'string' && /^\d+$/.test(row['@sequence'])
@@ -158,7 +180,7 @@ export function parseTapCargoReply(body: string, raw: string): CarrierResult {
   }
   const echoed = text(waybill['@num'], 20).replace(/[\s-]/g, '');
   if (echoed !== number) throw new IndeterminateError(PROVIDER, `${PROVIDER} returned another air waybill`);
-  const destination = airport(waybill.AwbDestination);
+  const trip = { origin: airport(waybill.AwbOrigin), destination: airport(waybill.AwbDestination) };
 
   const segments = waybill.Segments === '' || waybill.Segments == null ? [] : isRecord(waybill.Segments) ? rows(waybill.Segments.Segment) : null;
   const legs = waybill.Routing === '' || waybill.Routing == null ? [] : isRecord(waybill.Routing) ? rows(waybill.Routing.line) : null;
@@ -166,17 +188,26 @@ export function parseTapCargoReply(body: string, raw: string): CarrierResult {
     throw new SchemaError(PROVIDER, `${PROVIDER} returned an invalid list of messages`);
   }
   // The order the cargo system received the messages is the history's order, as the stations' clocks differ.
-  const read = segments.length
-    ? segments.map((row, index) => ({ row, index })).sort((a, b) => (sequence(b.row) - sequence(a.row)) || (b.index - a.index))
-      .map(({ row }) => readMessage(row, destination))
-    : legs.map((row) => readLeg(row, destination)).reverse();
-  const events: CarrierEvent[] = [];
+  const oldestFirst = segments.length
+    ? segments.map((row, index) => ({ row, index })).sort((a, b) => (sequence(a.row) - sequence(b.row)) || (a.index - b.index)).map(({ row }) => row)
+    : legs;
+  const scans: CarrierEvent[] = [];
   const seen = new Set<string>();
-  for (const scan of read) {
-    const key = JSON.stringify([scan.provider_code, scan.description, scan.local_time, scan.location]);
+  for (const row of oldestFirst) {
+    const scan = segments.length ? readMessage(row, trip) : readLeg(row, trip);
+    // A message the system repeats for a flight stands once, at its first time.
+    const key = segments.length ? messageKey(row) : JSON.stringify(scan);
     if (seen.has(key)) continue;
     seen.add(key);
-    events.push(scan);
+    scans.push(scan);
+  }
+  // One station's messages can reach the system out of turn: its own clock orders those.
+  const events = segments.length ? orderComparableScans(scans.reverse(), (scan) => scan.location) : scans.reverse();
+  let held: Stage | undefined;
+  for (const scan of [...events].reverse()) {
+    // The next flight's booking does not take back goods the airline already has.
+    if (scan.stage === 'registered' && held) scan.stage = held;
+    held = (scan.stage as Stage | undefined) ?? held;
   }
   if (!events.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed' });
 

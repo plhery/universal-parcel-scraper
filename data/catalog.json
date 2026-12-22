@@ -132447,7 +132447,13 @@
     "canaryUrl": "https://offerandorder.swissworldcargo.com/app/offerandorder/",
     "trackingSearchUrl": "https://offerandorder.swissworldcargo.com/app/offerandorder/",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^724\\d{7}[0-6]$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
   },
   "swissconnect": {
     "displayName": "swissconnect",
@@ -133712,7 +133718,13 @@
     "canaryUrl": "https://www.tapcargo.com/pt",
     "trackingSearchUrl": "https://www.tapcargo.com/pt",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^047\\d{7}[0-6]$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
   },
   "tapuz-delivery": {
     "displayName": "Tapuz Delivery",

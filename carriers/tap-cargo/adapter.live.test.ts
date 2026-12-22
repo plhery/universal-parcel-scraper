@@ -6,8 +6,8 @@ import { adapter } from './adapter.js';
 const direct = () => adapter({ recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
 describe('TAP Air Cargo live retrieval', () => {
-  it.skipIf(!process.env.TAP_CARGO_TRACKING_NUMBER)('retrieves the history of the requested waybill with providers disabled', async () => {
-    const answer = await createTracker({ providers: [] }).track({ number: process.env.TAP_CARGO_TRACKING_NUMBER!, carrier: 'tap-cargo' });
+  it('retrieves the history of a public or requested waybill with providers disabled', async () => {
+    const answer = await createTracker({ providers: [] }).track({ number: process.env.TAP_CARGO_TRACKING_NUMBER ?? '047-30205070', carrier: 'tap-cargo' });
     expect(answer).toMatchObject({ carrier: 'tap-cargo', source: 'tap-cargo' });
     expect(answer.attempts[0]).toMatchObject({ source: 'tap-cargo', kind: 'ok' });
     expect(answer.result.events.length).toBeGreaterThan(0);

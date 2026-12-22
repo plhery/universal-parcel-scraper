@@ -11496,6 +11496,137 @@
     ]
   },
   {
+    "input": "047-06445692",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "tap-cargo",
+      "postlogistics",
+      "gls-de",
+      "gls-ch",
+      "gls-fr",
+      "coordinadora",
+      "gls-at",
+      "gls-pl",
+      "mainfreight",
+      "nationex"
+    ],
+    "preferred": [
+      "tap-cargo"
+    ],
+    "asked": [
+      "gls-fr",
+      "gls-de",
+      "gls-ch",
+      "postlogistics"
+    ]
+  },
+  {
+    "input": "047-06663952",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "tap-cargo",
+      "postlogistics",
+      "gls-de",
+      "gls-ch",
+      "gls-fr",
+      "coordinadora",
+      "gls-at",
+      "gls-pl",
+      "mainfreight",
+      "nationex"
+    ],
+    "preferred": [
+      "tap-cargo"
+    ],
+    "asked": [
+      "gls-fr",
+      "gls-de",
+      "gls-ch",
+      "postlogistics"
+    ]
+  },
+  {
+    "input": "047-30205070",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "tap-cargo",
+      "postlogistics",
+      "gls-de",
+      "gls-ch",
+      "gls-fr",
+      "coordinadora",
+      "gls-at",
+      "gls-pl",
+      "mainfreight",
+      "nationex"
+    ],
+    "preferred": [
+      "tap-cargo"
+    ],
+    "asked": [
+      "gls-fr",
+      "gls-de",
+      "gls-ch",
+      "postlogistics"
+    ]
+  },
+  {
+    "input": "047-30722156",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "tap-cargo",
+      "postlogistics",
+      "gls-de",
+      "gls-ch",
+      "gls-fr",
+      "old-dominion",
+      "coordinadora",
+      "gls-at",
+      "gls-pl",
+      "mainfreight",
+      "nationex"
+    ],
+    "preferred": [
+      "tap-cargo"
+    ],
+    "asked": [
+      "gls-fr",
+      "gls-de",
+      "gls-ch",
+      "postlogistics"
+    ]
+  },
+  {
+    "input": "047-35191295",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "tap-cargo",
+      "postlogistics",
+      "gls-de",
+      "gls-ch",
+      "gls-fr",
+      "coordinadora",
+      "gls-at",
+      "gls-pl",
+      "mainfreight",
+      "nationex"
+    ],
+    "preferred": [
+      "tap-cargo"
+    ],
+    "asked": [
+      "gls-fr",
+      "gls-de",
+      "gls-ch",
+      "postlogistics"
+    ]
+  },
+  {
     "input": "0479107272836",
     "carrier": "unknown",
     "confidence": "low",
@@ -83169,6 +83300,61 @@
       "dpd-ie",
       "jadlog",
       "nationex"
+    ]
+  },
+  {
+    "input": "724-79128976",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "swiss-worldcargo",
+      "postlogistics",
+      "gls-de",
+      "gls-ch",
+      "gls-fr",
+      "old-dominion",
+      "coordinadora",
+      "gls-at",
+      "gls-pl",
+      "mainfreight",
+      "nationex",
+      "ppl"
+    ],
+    "preferred": [
+      "swiss-worldcargo"
+    ],
+    "asked": [
+      "gls-fr",
+      "gls-de",
+      "gls-ch",
+      "postlogistics"
+    ]
+  },
+  {
+    "input": "724-86765442",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "swiss-worldcargo",
+      "postlogistics",
+      "gls-de",
+      "gls-ch",
+      "gls-fr",
+      "coordinadora",
+      "gls-at",
+      "gls-pl",
+      "mainfreight",
+      "nationex",
+      "ppl"
+    ],
+    "preferred": [
+      "swiss-worldcargo"
+    ],
+    "asked": [
+      "gls-fr",
+      "gls-de",
+      "gls-ch",
+      "postlogistics"
     ]
   },
   {

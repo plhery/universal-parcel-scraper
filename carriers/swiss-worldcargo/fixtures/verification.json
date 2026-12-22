@@ -1,0 +1,21 @@
+{
+ "errors": [
+  {
+   "error_code": "INVALID_INPUT",
+   "error_message": "Invalid input!",
+   "display_message": "Invalid input!",
+   "error_data": {
+    "errorList": [
+     {
+      "severity": "HARD",
+      "type": "Error",
+      "code": "com.api.common.captcha.verification.failed",
+      "shortMessage": "Captcha verification Failed",
+      "customMessage": "Captcha verification Failed",
+      "override": false
+     }
+    ]
+   }
+  }
+ ]
+}

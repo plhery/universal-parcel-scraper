@@ -8,7 +8,7 @@ Zurich and Geneva.
 ## Numbers
 
 Its air waybills are the prefix 724 and eight digits, the last the first seven's remainder by seven. Enter the whole
-waybill or its serial. Every airline's waybills share that shape, so there is no rule.
+waybill or its serial. Public ones are in [numbers.json](numbers.json).
 
 ## How it works
 
@@ -21,14 +21,16 @@ and the application (`app-id: OO002`), as the portal's script does:
    with an empty secret) and returns a bearer token.
 2. `POST /api/order/services/cargo/v1/orders/actions/search?view=summary` with the eleven digits finds the booking
    that holds the waybill. The reply names the waybill, which must be the one asked for.
-3. `GET /api/order/services/cargo/v1/orders/b<booking reference>` opens the booking with its milestones.
+3. `GET /api/order/services/cargo/v1/orders/b<booking reference>` opens the booking with its milestones. SWISS's page
+   sends it with a reCAPTCHA answer, and the portal refuses it without one (HTTP 400), so the adapter then returns the
+   latest milestone, which the search's reply holds, as a shortened history. Virgin Atlantic's portal opens it.
 
 A lookup that fails to reach the portal or hangs starts over once with a new guest session.
 
 - The search answers a waybill without a booking with HTTP 404 and `BOOKING_NOT_FOUND`, which the page words "There
   is no matching result found for your shipment reference.": not found.
 - A booking without milestones has no history yet.
-- A search or booking for another waybill, a booking the portal does not open or a server error is inconclusive.
+- A search or booking for another waybill or a server error is inconclusive.
   HTTP 403 or a verification page is a challenge and HTTP 429 a rate limit. A redirect or another HTTP answer,
   a 404 without that code among them, is an unavailable portal, and a 401 or an unreadable reply a changed service.
 
@@ -42,10 +44,10 @@ A lookup that fails to reach the portal or hangs starts over once with a new gue
   left. A manifest keeps the stage before it; an arrival notice or a delivery away from the waybill's destination is
   a step on the way.
 - The wording is the reply's own and names the flight, its date and its leg.
-- No public waybill is known, so the found replies are synthetic, in the layout the portal's script reads.
 
 ## Limitations
 
+- Only the latest milestone is read for a booking behind the reCAPTCHA.
 - Pieces, weights, the flight schedule and delay notes are not kept.
 - When several bookings hold the waybill, the first one in force is read.
 
@@ -56,6 +58,6 @@ opens the search. No link rule reads it.
 
 ## Testing
 
-Set `SWISS_WORLDCARGO_TRACKING_NUMBER` outside the repository for a booked waybill and run
-`npm run test:carriers:live -- carriers/swiss-worldcargo`. The not-found check asks an invented waybill, or
+Run `npm run test:carriers:live -- carriers/swiss-worldcargo`. It tracks a public waybill, or
+`SWISS_WORLDCARGO_TRACKING_NUMBER` when set outside the repository. The not-found check asks an invented waybill, or
 `SWISS_WORLDCARGO_UNKNOWN_NUMBER` when set.

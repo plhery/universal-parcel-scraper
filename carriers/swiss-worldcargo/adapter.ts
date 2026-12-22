@@ -1,12 +1,12 @@
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
-import { BudgetExceededError, ChallengeError, IndeterminateError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
+import { BudgetExceededError, ChallengeError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import {
-  bookingNotFound, bookingReference, guestToken, normalizeWaybill, parseBooking, PORTAL_MAX_BYTES, readJson, swissPortal, type OfferAndOrderPortal,
+  bookingNotFound, bookingReference, guestToken, normalizeWaybill, parseBooking, parseSearchedMilestone, PORTAL_MAX_BYTES, readJson, swissPortal, type OfferAndOrderPortal,
 } from './parser.js';
 
 const SIGN_IN = '/api/uaa/guest/oauth/token?productName=offerandorder';
@@ -79,11 +79,13 @@ class Tracker {
       throw new NotFoundError(provider, `${name} has no booking for this air waybill`);
     }
     if (search.status !== 200) throw moved(search.status);
-    const reference = bookingReference(readJson(search.body, portal), number, portal);
+    const listed = readJson(search.body, portal);
+    const reference = bookingReference(listed, number, portal);
 
     const booking = await request(`${ORDERS}b${reference}`, { headers: { Authorization: authorization } });
-    // The portal answers a booking it cannot open with HTTP 400 or 404, though its search named it.
-    if (booking.status === 400 || booking.status === 404) throw new IndeterminateError(provider, `${name} found the booking but did not open it`);
+    // The portal answers a booking it does not open with HTTP 400 or 404, though its search named it: SWISS's page asks
+    // for a reCAPTCHA there. The search holds the latest milestone.
+    if (booking.status === 400 || booking.status === 404) return parseSearchedMilestone(listed, number, portal);
     if (booking.status !== 200) throw moved(booking.status);
     return parseBooking(readJson(booking.body, portal), number, portal);
   }
