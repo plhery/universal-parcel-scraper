@@ -67,6 +67,15 @@ describe('PWB tracking adapter', () => {
     expect(result.delivery_tracking_number).toBeUndefined();
   });
 
+  it('keeps Royal Mail’s clock on its scans in the United Kingdom, and the line’s own there on Beijing’s', () => {
+    const result = parseHualeiTrack(record([row('2026-03-16 13:27:00', 'DELIVERED', '', 'GB'), row('2026-03-16 08:12:00', 'OUT FOR DELIVERY', '', 'GB'),
+      row('2026-03-14 07:03:00', 'ARRIVED AT DESTINATION AIRPORT', '', 'GB'), ...LINE.slice(4)]), NUMBER, PWB, READ_AT);
+    expect(result?.events?.slice(0, 3).map(({ time, time_zone, time_zone_basis }) => [time, time_zone, time_zone_basis])).toEqual([
+      ['2026-03-16T13:27:00+00:00', 'Europe/London', 'carrier'], ['2026-03-16T08:12:00+00:00', 'Europe/London', 'carrier'],
+      ['2026-03-14T07:03:00+08:00', undefined, undefined],
+    ]);
+  });
+
   it('keeps the stage before DPD’s hand-over when that is the newest row', () => {
     const result = parseHualeiTrack(record(LINE.slice(7)), NUMBER, PWB, READ_AT)!;
     expect(result).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Order information has been transmitted to DPD.' });

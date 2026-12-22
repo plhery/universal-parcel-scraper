@@ -26,7 +26,8 @@ it.
 - `目的港已提货 Delivery has been made at the destination port` is the collection from the airline
   at the destination airport, before import clearance, not a delivery.
 - Scan times are wall clocks without an offset on the platform's Beijing clock, as
-  [GZYL's](../gzyl/README.md) are, and are read on it, the rows abroad too.
+  [GZYL's](../gzyl/README.md) are, and are read on it, the line's rows abroad too. Royal Mail's
+  scans, under `GB`, are on its own clock: on Beijing's a delivery would come before dawn.
 
 ## Limitations
 

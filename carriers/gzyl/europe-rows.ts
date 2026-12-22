@@ -21,6 +21,42 @@ export function hualeiGofoFranceClock({ content, location }: HualeiRow): HualeiZ
   return place?.country === 'FR' && place.precision === 'city' ? GOFO_FRANCE_CLOCK : null;
 }
 
+// Royal Mail's scans on the lines into the United Kingdom, under the country's code or an office after it ("GB SAMPLE DO").
+const BRITISH_CLOCK: HualeiZoneClock = { zone: 'Europe/London', basis: 'carrier' };
+const BRITISH_PLACE = /^GB(?: \p{L}.*)?$/u;
+const BRITISH_SCAN = new RegExp(`^(?:${[
+  'pre-advice', 'shipment received(?: in depot)?', 'shipment processed in depot', 'item received', 'received by local delivery company',
+  'due to be delivered today', 'out for delivery', 'delivered(?: to safeplace)?', 'parcel has been delivered successfully',
+].join('|')})\\.?$`, 'i');
+
+/**
+ * Royal Mail's clock for a row a tracker copies from it, null for another row, the line's own under the same code
+ * included. On Beijing's clock its rounds would leave before six in the evening and deliver before dawn. A line that
+ * writes these scans on Beijing's clock places them at the office alone ("Sample DO").
+ */
+export const hualeiBritishClock = ({ content, location }: HualeiRow): HualeiZoneClock | null =>
+  (BRITISH_PLACE.test(location.trim()) && BRITISH_SCAN.test(content.trim()) ? BRITISH_CLOCK : null);
+
+// La Poste's sentences in English, under "fr" or a town before it.
+const COLISSIMO_CLOCK: HualeiZoneClock = { zone: 'Europe/Paris', basis: 'carrier' };
+const COLISSIMO_PLACE = /(?:^|,\s*)fr$/i;
+const COLISSIMO_SCAN = /^your (?:parcel|colissimo)\b/i;
+
+/**
+ * La Poste's clock for a row a tracker copies from it in English, null for another row: its label comes an hour, on
+ * French time, after the same label the tracker writes on UTC's clock.
+ */
+export const hualeiColissimoClock = ({ content, location }: HualeiRow): HualeiZoneClock | null =>
+  (COLISSIMO_PLACE.test(location.trim()) && COLISSIMO_SCAN.test(content.trim()) ? COLISSIMO_CLOCK : null);
+
+// The hand-over on a line whose tracker then copies the deliverer's rows without a place.
+const FINAL_PROVIDER = /^delivery to final service provider\.?$/i;
+const DELIVERER_SCAN = /^(?:shipment received in depot|out for delivery|delivered(?: to sender)?|undeliverable - return to sender|shipment misrouted)\.?$/i;
+
+/** Whether a row without a place is the deliverer's scan after that hand-over, on the destination's wall clock. */
+export const isHualeiDelivererScan = ({ content, location }: HualeiRow, rows: readonly HualeiRow[]): boolean => !location.trim()
+  && DELIVERER_SCAN.test(content.trim()) && rows.some((row) => FINAL_PROVIDER.test(row.content.trim()));
+
 // DPD's row of the hand-over on the lines into Europe it ends, and DPD's clock where the record names no destination.
 const HANDED_TO_DPD = /^parcel handed to DPD\.?$/i;
 const DPD_ZONE = 'Europe/Berlin';

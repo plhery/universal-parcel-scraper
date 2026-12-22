@@ -58,7 +58,8 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   hours early.
 - Nor are the rows of the couriers in Europe: GOFO France's data row ("Your package is being prepared by
   the sender …") and its scans at a French town are on Paris time, and DPD's rows from its hand-over on
-  the destination's clock ([europe-rows.ts](../gzyl/europe-rows.ts)).
+  the destination's clock. Royal Mail's scans under `GB` and La Poste's sentences are on theirs
+  ([europe-rows.ts](../gzyl/europe-rows.ts)).
 - On a line UPS delivers, the tracker copies each UPS scan twice: in Chinese, as
   [JRT's](../jrt/README.md) does, on UPS's wall clock under the town, its state's code and `US`
   ("EXAMPLE TOWN,PA,US"), and in UPS's English, after UPS's category or not, on Beijing time under

@@ -66,4 +66,11 @@ export function hualeiIdentityPolicy(sourceCarrierId: string): SameInstantIdenti
   };
 }
 
+/**
+ * The same for a tenant whose rows copied from the delivery carrier were once read on the platform's clock: a row
+ * takes over the stored one showing its wall clock under another offset, at its place in its words.
+ */
+export const hualeiReclockedPolicy = (sourceCarrierId: string): SameInstantIdentityPolicy =>
+  ({ ...hualeiIdentityPolicy(sourceCarrierId), matchWallClock: true });
+
 export const sameInstantIdentityPolicy = hualeiIdentityPolicy('gzyl');

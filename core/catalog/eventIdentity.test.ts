@@ -1128,6 +1128,14 @@ describe('same-instant identity policies', () => {
     expect(policy?.matches?.({ ...incoming, description: '' }, { ...stored, description: '' })).toBe(false);
   });
 
+  it('lets the rows PWB, Qilin and SHENGAO copy from a deliverer take over the rows stored on Beijing’s clock, by wall clock', () => {
+    for (const source of ['pwb', 'qlgj', 'shengao']) {
+      expect(sameInstantIdentityPolicy(source, { supportsScanMatching: true })).toMatchObject({
+        sourceCarrierId: source, storedSources: [source], requireProviderCode: false, matchEachScan: true, matchWallClock: true,
+      });
+    }
+  });
+
   it.each(['jrt', 'mayiyinfu', 'gzyl'])('lets a %s row take over the row stored with the space GBK lost as a question mark', (source) => {
     const policy = sameInstantIdentityPolicy(source, { supportsScanMatching: true });
     const stored = { stage: 'in_transit', description: 'Flight is expected to take off on November?4', location: '', providerCode: '' };

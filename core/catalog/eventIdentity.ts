@@ -80,9 +80,12 @@ import { sameInstantIdentityPolicy as postaSlovenije } from '../../carriers/post
 import { sameInstantIdentityPolicy as posteItaliane } from '../../carriers/poste-italiane/identity.js';
 import { sameInstantIdentityPolicy as posti } from '../../carriers/posti/identity.js';
 import { sameInstantIdentityPolicy as postnetZa } from '../../carriers/postnet-za/identity.js';
+import { sameInstantIdentityPolicy as pwb } from '../../carriers/pwb/identity.js';
+import { sameInstantIdentityPolicy as qlgj } from '../../carriers/qlgj/identity.js';
 import { parcelforceIdentityPolicy as parcelforce, sameInstantIdentityPolicy as royalMail } from '../../carriers/royal-mail/identity.js';
 import { sameInstantIdentityPolicy as russianPost } from '../../carriers/russian-post/identity.js';
 import { sameInstantIdentityPolicy as sfExpress } from '../../carriers/sf-express/identity.js';
+import { sameInstantIdentityPolicy as shengao } from '../../carriers/shengao/identity.js';
 import { sameInstantIdentityPolicy as shouwu } from '../../carriers/shouwu/identity.js';
 import { sameInstantIdentityPolicy as speedpak } from '../../carriers/speedpak/identity.js';
 import { sameInstantIdentityPolicy as speedy } from '../../carriers/speedy/identity.js';
@@ -163,7 +166,7 @@ export interface SameInstantIdentityPolicy {
 }
 
 const policies: ReadonlyMap<string, SameInstantIdentityPolicy> = new Map(
-  [seventeenFeia, aliexpress, allegroOne, amazonShipping, anPost, australiaPost, austrianPost, azulCargo, bfeExpress, bpost, brt, byt, canadaPost, chinaPost, chronopost, ciblex, correiosBr, correosExpress, correosSpain, ctt, cttExpress, cttyex, delhivery, dhl, dhlEcommerce, dhlEcommercePl, dhlExpress, dhlink, dpd, guestApiIdentityPolicy('dpd-nl'), guestApiIdentityPolicy('dpd-be'), guestApiIdentityPolicy('dpd-group'), dpdGermany, dpdFrance, dpdPoland, dpdRomania, dpdUk, edPost, farInternational, fedex, firstLine, glsIdentityPolicy('gls-ch'), glsIdentityPolicy('gls-de'), glsIdentityPolicy('gls-at'), glsIdentityPolicy('gls-pl'), glsItaly, gofoFrance, gofoItaly, gofoNetherlands, gofoSpain, gzyl, hermesGermany, huahan, huayaExpress, imile, indiaPost, inpost, jadlog, jAndTAu, jAndTDe, jAndTMx, jcex, jdLogistics, jetspeed, jrt, jsExpress, laPoste, lbcExpress, linhan, lingdong, mayiyinfu, memphisCourier, mondialRelay, mrw, nacex, nzPost, packeta, parcelforce, pdu, pengyou, pitneyBowes, pocztaPolska, posMalaysia, postlogistics, postnord, postaSlovenije, posteItaliane, posti, postnetZa, royalMail, russianPost, sfExpress, shouwu, speedpak, speedy, sptexp, spxBr, straightship, sunYou, sxwExpress, thhy, topyou, totalExpress, ups, usps, swissPost, vintedGo, wanbExpress, yanwen, yilongLogistics, yto, yunExpress, zto, ztoInternational, universal].map((policy) => [policy.sourceCarrierId, policy]),
+  [seventeenFeia, aliexpress, allegroOne, amazonShipping, anPost, australiaPost, austrianPost, azulCargo, bfeExpress, bpost, brt, byt, canadaPost, chinaPost, chronopost, ciblex, correiosBr, correosExpress, correosSpain, ctt, cttExpress, cttyex, delhivery, dhl, dhlEcommerce, dhlEcommercePl, dhlExpress, dhlink, dpd, guestApiIdentityPolicy('dpd-nl'), guestApiIdentityPolicy('dpd-be'), guestApiIdentityPolicy('dpd-group'), dpdGermany, dpdFrance, dpdPoland, dpdRomania, dpdUk, edPost, farInternational, fedex, firstLine, glsIdentityPolicy('gls-ch'), glsIdentityPolicy('gls-de'), glsIdentityPolicy('gls-at'), glsIdentityPolicy('gls-pl'), glsItaly, gofoFrance, gofoItaly, gofoNetherlands, gofoSpain, gzyl, hermesGermany, huahan, huayaExpress, imile, indiaPost, inpost, jadlog, jAndTAu, jAndTDe, jAndTMx, jcex, jdLogistics, jetspeed, jrt, jsExpress, laPoste, lbcExpress, linhan, lingdong, mayiyinfu, memphisCourier, mondialRelay, mrw, nacex, nzPost, packeta, parcelforce, pdu, pengyou, pitneyBowes, pocztaPolska, posMalaysia, postlogistics, postnord, postaSlovenije, posteItaliane, posti, postnetZa, pwb, qlgj, royalMail, russianPost, sfExpress, shengao, shouwu, speedpak, speedy, sptexp, spxBr, straightship, sunYou, sxwExpress, thhy, topyou, totalExpress, ups, usps, swissPost, vintedGo, wanbExpress, yanwen, yilongLogistics, yto, yunExpress, zto, ztoInternational, universal].map((policy) => [policy.sourceCarrierId, policy]),
 );
 
 const wording = (scan: SameInstantScan) => scan.description.replace(/\s+/g, ' ').trim().toLowerCase();

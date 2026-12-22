@@ -51,12 +51,11 @@ describe('Qilin International tracking adapter', () => {
       expect(result.planned_events).toEqual([{ time: '2026-05-15T09:46:57+08:00', description: 'exit customs clearance complete', stage: 'in_transit' }]);
       expect(result.events?.every((event) => event.stage)).toBe(true);
       const row = (description: string) => result.events?.find((event) => event.description === description);
-      // Rows in China, placed in Latin letters or nowhere, on the platform's Beijing clock; the arrival abroad keeps its wall clock.
+      // The line's rows are on the platform's Beijing clock, placed in China in Latin letters, nowhere, or abroad.
       expect(row('Inbound in sorting center')).toMatchObject({ stage: 'accepted', time: '2026-05-14T13:41:27+08:00' });
       expect(row('Wait for a flight')).toMatchObject({ time: '2026-05-19T18:07:35+08:00' });
       expect(row('Handed to the airline, flight departed')).toMatchObject({ time: '2026-05-20T11:09:21+08:00' });
-      expect(row('Flight arrived')).toMatchObject({ local_time: '2026-05-21T14:44:10' });
-      expect(row('Flight arrived')).not.toHaveProperty('time');
+      expect(row('Flight arrived')).toMatchObject({ time: '2026-05-21T14:44:10+08:00', location: 'AMS' });
     } finally {
       vi.useRealTimers();
     }
@@ -86,8 +85,8 @@ describe('Qilin International tracking adapter', () => {
       expect(row('The instruction data for this shipment have been provided by the sender to DHL electronically')).toMatchObject({
         stage: 'registered', stage_source: 'carrier_map', time: '2026-05-14T12:15:00+02:00',
       });
-      // The hand-over to DHL, at the airport it names, keeps its wall clock, and shows in English.
-      expect(row('Arrived in Germany, handed to the delivering carrier')).toMatchObject({ stage: 'in_transit', local_time: '2026-05-23T22:02:00' });
+      // The line's own hand-over to DHL, in Chinese at the airport it names, is on Beijing's, and shows in English.
+      expect(row('Arrived in Germany, handed to the delivering carrier')).toMatchObject({ stage: 'in_transit', time: '2026-05-23T22:02:00+08:00' });
       expect(result.last_update).toBe('2026-05-24T10:19:00+02:00');
     } finally {
       vi.useRealTimers();
@@ -103,21 +102,49 @@ describe('Qilin International tracking adapter', () => {
         ...record.trackDetails[0], track_id: id, track_date: date, track_createdate: written, track_content: content, track_location: location,
       });
       record.trackDetails.unshift(
-        copy('20000012', '2026-05-24 10:08:57', '2026-05-24 11:10:36', '包裹清关中', 'US'),
-        copy('20000011', '2026-05-24 01:00:00', '2026-05-24 20:00:00', 'Arrived at Destinated Airport', 'US'),
+        copy('20000012', '2026-05-24 10:08:57', '2026-05-24 11:10:36', 'Arrived at USPS Facility(中文:Arrived at USPS Facility)', 'US'),
+        copy('20000011', '2026-05-24 01:00:00', '2026-05-24 20:00:00', 'Accepted at USPS Facility(中文:Accepted at USPS Facility)', 'US'),
         copy('20000010', '2026-05-23 18:16:07', '2026-05-23 20:50:44', '包裹已经起飞', 'SH'),
       );
       const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(JSON.stringify(payload)));
       const result = await new QlgjTracker({ fetcher, recorder: NOOP_RECORDER }).fetch(NUMBER);
       const at = (written: string) => result.events?.find((event) => event.written_at?.startsWith(written));
       // Written an hour after its wall clock on Beijing's: on any US clock it would come after its writing.
-      expect(at('2026-05-24T11:10:36')).toMatchObject({ time: '2026-05-24T10:08:57+08:00', location: 'US', stage: 'customs' });
+      expect(at('2026-05-24T11:10:36')).toMatchObject({ time: '2026-05-24T10:08:57+08:00', location: 'US' });
       // Written after every US clock's reading: it keeps its wall clock.
       expect(at('2026-05-24T20:00:00')).toMatchObject({ local_time: '2026-05-24T01:00:00', location: 'US' });
       expect(at('2026-05-24T20:00:00')).not.toHaveProperty('time');
       expect(at('2026-05-23T20:50:44')).toMatchObject({ time: '2026-05-23T18:16:07+08:00', location: 'Shanghai' });
     } finally {
       vi.useRealTimers();
+    }
+  });
+
+  it('keeps the deliverers’ clocks, and reads the line’s steps abroad and every row in Chinese on Beijing’s', () => {
+    const payload = JSON.parse(own('track.json'));
+    const record = payload[0].data[0];
+    // [clock, wording, place, the time read, or null for a wall clock kept]
+    const rows: Array<[string, string, string, string | null]> = [
+      ['2026-05-29 13:27:00', 'DELIVERED', 'GB', '2026-05-29T13:27:00+01:00'],
+      ['2026-05-29 08:50:00', 'OUT FOR DELIVERY', 'GB SAMPLE DO', '2026-05-29T08:50:00+01:00'],
+      ['2026-05-28 16:20:00', 'your parcel has been delivered in your letter box.', 'sample,fr', '2026-05-28T16:20:00+02:00'],
+      ['2026-05-28 11:40:00', 'Delivered', '', null],
+      ['2026-05-28 07:10:00', 'Out for Delivery(中文:Out for Delivery)', '', null],
+      // The airport's row in English, and China Post's copy of it in Chinese on Beijing's clock, five hours later on its digits.
+      ['2026-05-27 17:15:00', '抵达【ATH】', 'ATH', '2026-05-27T17:15:00+08:00'],
+      ['2026-05-27 12:15:00', 'Arrived at destination airport', 'ATH', null],
+      ['2026-05-26 19:39:00', 'Arrived at Destinated Airport', 'LHR', '2026-05-26T19:39:00+08:00'],
+      ['2026-05-26 03:03:00', 'Customs clearance completed', 'LHR', '2026-05-26T03:03:00+08:00'],
+      ['2026-05-25 09:00:00', '包裹已交付邮局', 'US', '2026-05-25T09:00:00+08:00'],
+      ['2026-05-24 06:50:58', 'shipment information received', '', '2026-05-24T06:50:58Z'],
+      ['2026-05-14 13:41:27', 'Inbound in sorting center', '', '2026-05-14T13:41:27+08:00'],
+    ];
+    record.trackDetails = rows.map(([date, content, location], index) => ({ ...record.trackDetails[0], track_id: String(index + 1),
+      track_date: date, track_createdate: '2026-05-30 12:00:00', track_content: content, track_location: location }));
+    const events = parseHualeiTrack(payload, NUMBER, QLGJ, Date.parse('2026-05-31T00:00:00Z'))!.events!;
+    for (const [date, content, location, time] of rows) {
+      const read = events.find((event) => (event.local_time ?? event.time?.slice(0, 19)) === date.replace(' ', 'T'));
+      expect(read && (read.time ?? null), `${content} ${location}`).toBe(time);
     }
   });
 
@@ -200,6 +227,10 @@ describe('Qilin International tracking adapter', () => {
     }
     expect(statusMapAnswer({ carrier: 'qlgj', providerCode: null, description: 'Expected flight date is 3-05.' }))
       .toEqual({ kind: 'intentional_gap', note: expect.stringMatching(/by month and day in figures/) });
+    // GOFO's delivery names where it left the parcel, and its support number, which the line cuts short.
+    expect(statusMapAnswer({ carrier: 'qlgj', providerCode: null,
+      description: 'Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at 000-000(中文:Delivered, Door/Yard. For Delivery Issues & Tracking Support, Contact GOFO at 000-000)' }))
+      .toEqual({ kind: 'mapped', stage: 'delivered' });
     expect(statusMapAnswer({ carrier: 'qlgj', providerCode: null, description: 'Package has been packed and shipped.' }))
       .toEqual({ kind: 'mapped', stage: 'in_transit' });
     expect(qlgjEnglish(null, normalizeStatusWording('航班已抵达'))).toBe('Flight arrived');

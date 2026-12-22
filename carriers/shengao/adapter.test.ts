@@ -242,6 +242,26 @@ describe('SHENGAO tracking adapter', () => {
     ]);
   });
 
+  it('keeps Royal Mail’s, La Poste’s and the final deliverer’s clocks, and leaves an office’s rows without GB on Beijing’s', () => {
+    const read = (country: string, ...rows: Array<[string, string, string]>) => {
+      const payload = fixture('track');
+      const record = payload[0].data[0];
+      const template = record.trackDetails.at(-1);
+      record.trackDetails = rows.map(([date, content, location], index) => ({ ...template, track_id: String(index + 1), track_date: date,
+        track_createdate: '2026-03-14 18:00:00', track_content: content, track_kind: '', track_location: location }));
+      Object.assign(record, { trackContent: rows[0]![1], trackDate: rows[0]![0], trackLocation: rows[0]![2], consigneeCountry: country });
+      return parseShengaoTrack(payload, NUMBER, Date.parse('2026-03-15T00:00:00Z'))!.events!.map(({ time, local_time }) => time ?? local_time);
+    };
+    expect(read('GB', ['2026-03-13 12:15:00', 'DELIVERED', 'GB'], ['2026-03-13 08:40:00', 'OUT FOR DELIVERY', 'GB SAMPLE DO'],
+      ['2026-03-12 22:10:00', 'Shipment Received in Depot', 'Sample MC'], ['2026-03-11 20:00:00', 'ARRIVED AT DESTINATION AIRPORT', 'GB'])).toEqual([
+      '2026-03-13T12:15:00+00:00', '2026-03-13T08:40:00+00:00', '2026-03-12T22:10:00+08:00', '2026-03-11T20:00:00+08:00']);
+    expect(read('FR', ['2026-03-13 12:15:00', 'your parcel has been delivered in your letter box.', 'sample town,fr'])).toEqual(['2026-03-13T12:15:00+01:00']);
+    expect(read('GB', ['2026-03-13 12:15:00', 'Delivered', ''], ['2026-03-13 08:40:00', 'Out for Delivery', ''],
+      ['2026-03-11 20:00:00', 'Delivery to final service provider', ''])).toEqual(['2026-03-13T12:15:00', '2026-03-13T08:40:00', '2026-03-11T20:00:00+08:00']);
+    // Without that hand-over, a round without a place is not known to be on the destination's clock.
+    expect(read('GB', ['2026-03-13 12:15:00', 'Delivered', ''])).toEqual(['2026-03-13T12:15:00+08:00']);
+  });
+
   it('reads China Post’s scans on the EMS line by China Post’s map, whatever office they name', () => {
     const payload = fixture('track');
     const record = payload[0].data[0];

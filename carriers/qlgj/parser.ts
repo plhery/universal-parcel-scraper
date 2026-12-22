@@ -5,13 +5,25 @@ import { firstOccurrence } from '../../core/time/index.js';
 import { airportTimeZone, locatePlace, placeTimeZone } from '../../places/index.js';
 import { countryZones, hasSeveralClocks } from '../../places/zones.js';
 import { dateDhlRows } from '../gzyl/dhl-rows.js';
-import type { HualeiRow, HualeiTenant } from '../gzyl/hualei.js';
+import { hualeiBritishClock, hualeiColissimoClock } from '../gzyl/europe-rows.js';
+import type { HualeiOffsetClock, HualeiRow, HualeiTenant, HualeiZoneClock } from '../gzyl/hualei.js';
 import { isQlgjDhlGermanRow, isQlgjDhlRow, isQlgjNotice, qlgjEnglish, qlgjStage } from './status.js';
 
 export const PROVIDER = 'Qilin International';
 export const QLGJ_ORIGIN = 'http://www.qlgj168.com:8082';
 
 const CHINESE = /[一-鿿]/;
+// The tracker's echo of a row after it: "Out for Delivery(中文:Out for Delivery)".
+const ECHO = /\s*[(（]中文[:：].*$/s;
+// The line's own steps abroad in English, at the airport or without a place.
+const LINE_ABROAD = /^(?:arrived at destinated airport|arrived at customs clearance warehouse|customs clearance completed)\.?$/i;
+// The deliverer's scans without a place: Royal Mail's or another courier's, and Sameday's in Bulgaria.
+const DELIVERER = new RegExp(`^(?:${[
+  'shipment received in depot', 'out for delivery', 'delivered(?: to sender)?', 'undeliverable - return to sender', 'shipment misrouted',
+  'arrived processing center', 'sorter exit', 'the courier will deliver the parcel soon\\b.*', 'the parcel was redirected\\b.*',
+].join('|')})\\.?$`, 'i');
+// The label La Poste or DHL copies, which the tracker writes on UTC's clock, as JRT's does.
+const LABEL_IN_UTC = /^shipment information received$/;
 // The places in China the tracker writes in Latin letters, spaced or not ("shen zhen", "shanghai").
 const CHINA = /^(?:shen ?zhen|shang ?hai|guang ?zhou|cn|china)$/i;
 
@@ -50,15 +62,23 @@ function writtenBeforeItsPlace(row: HualeiRow): boolean {
 }
 
 /**
- * Rows in China, placed there or nowhere, are on the platform's Beijing clock. A row placed
- * abroad, such as the flight's arrival at its airport, keeps its wall clock: its zone is not stated.
- * So does a row copied from DHL, placed or not: it is on DHL's clock where DHL scanned the parcel.
+ * Rows in China, placed there or nowhere, are on the platform's Beijing clock, and so are the line's
+ * own steps abroad and every row worded in Chinese, China Post's copies of a partner's scans included:
+ * its arrival at Athens came six hours after the airport's own row in English. A partner's row placed
+ * abroad in English keeps its wall clock: its zone is not stated. So does the deliverer's without a
+ * place, and a row copied from DHL, placed or not: it is on DHL's clock where DHL scanned the parcel.
  * A row abroad written before its place's clock would date it is on Beijing's.
  */
-function qlgjClock(row: HualeiRow): 'platform' | 'wall' {
+function qlgjClock(row: HualeiRow): 'platform' | 'wall' | HualeiZoneClock | HualeiOffsetClock {
   const place = row.location.trim();
+  const content = row.content.replace(ECHO, '').trim();
   if (isQlgjDhlRow(row.content)) return 'wall';
-  return !place || CHINESE.test(place) || CHINA.test(place) || writtenBeforeItsPlace(row) ? 'platform' : 'wall';
+  if (CHINESE.test(content) || LINE_ABROAD.test(content)) return 'platform';
+  if (!place && LABEL_IN_UTC.test(content)) return { offset: '+00:00' };
+  const deliverer = hualeiBritishClock(row) ?? hualeiColissimoClock(row);
+  if (deliverer) return deliverer;
+  if (!place) return DELIVERER.test(content) ? 'wall' : 'platform';
+  return CHINESE.test(place) || CHINA.test(place) || writtenBeforeItsPlace(row) ? 'platform' : 'wall';
 }
 
 /** Qilin writes Shanghai, where its flights take off, as "SH", Saint Helena's country code. */

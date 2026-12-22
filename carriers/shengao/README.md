@@ -28,9 +28,12 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   which the tracker shows by its place alone, a country's code.
 - Another line writes its rows in Chinese and English. Its domestic warehouse's receipt follows
   SHENGAO's own receipt and departure, so it is in transit, not a second acceptance.
-- Rows are read on the platform's Beijing clock, the partner's copied rows too: the platform
-  writes them hours after their clock, which on the destination's clock would still be ahead of
-  the writing. GOFO's rows in the United States, placed by town and state, are the exception. The
+- Rows are read on the platform's Beijing clock, most copied rows too: the platform
+  writes iMile's, and Royal Mail's at an office alone, hours after their clock, which on the
+  destination's clock would still be ahead of the writing. Royal Mail's scans under `GB` and La
+  Poste's sentences are on their own clocks, and on the line that hands over with "Delivery to final
+  service provider" the deliverer's rows, without a place, on the destination's: on Beijing's their
+  rounds would deliver before dawn. GOFO's rows in the United States, placed by town and state, are another exception. The
   platform writes them days later, and on Beijing's clock a round that left its station in the
   afternoon would deliver in the middle of the night, so they keep GOFO's wall clock, dated on the
   zone GOFO gives the station or by the place. One written less than twelve hours after its clock

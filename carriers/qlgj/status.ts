@@ -26,7 +26,10 @@ const BRACKETED = /【[^【】]+】/g;
 // The tracker's echo of a row after it, the same Chinese again: "包裹已经起飞(中文:包裹已经起飞)". The row before it counts.
 const ECHOED = /^(.+?)\s*[(（]中文[:：][^()（）]*[)）]$/u;
 
-const key = (wording: string): string => wording.replace(ECHOED, '$1').replace(ESTIMATED_DAY, '$1…').replace(FLIGHT_DATE, '$1…')
+// GOFO's delivery in the United States with where it left the parcel and its support number, which the line cuts short.
+const GOFO_DELIVERED = /^delivered, [^.]{1,60}\. for delivery issues (?:&|and) tracking support, contact gofo\b.*$/;
+
+const key = (wording: string): string => wording.replace(ECHOED, '$1').replace(GOFO_DELIVERED, 'delivered, …. for delivery issues & tracking support, contact gofo at …').replace(ESTIMATED_DAY, '$1…').replace(FLIGHT_DATE, '$1…')
   .replace(FLIGHT_DAY_ZH, '$1…$2').replace(AIRPORT, '$1…$2').replace(AT_AIRPORT, '$1…$2…$3').replace(USPS_SENTENCE, '$1…').replace(BRACKETED, '【…】');
 
 /** The stage Qilin's map gives a row, by its `normalizeStatusWording` wording. A row's kind code decides nothing. */
