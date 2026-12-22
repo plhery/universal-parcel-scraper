@@ -1,14 +1,13 @@
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
-import { dateHualeiGofoRows } from '../gzyl/gofo-rows.js';
 import { HualeiTracker } from '../gzyl/hualei.js';
-import { SHENGAO } from './parser.js';
+import { SHENGAO, shengaoRows } from './parser.js';
 
 export class ShengaoTracker extends HualeiTracker {
   constructor(options: ConstructorParameters<typeof HualeiTracker>[1] = {}) { super(SHENGAO, options); }
 
   override async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
-    return dateHualeiGofoRows(await super.fetch(raw, context));
+    return shengaoRows(await super.fetch(raw, context));
   }
 }
 

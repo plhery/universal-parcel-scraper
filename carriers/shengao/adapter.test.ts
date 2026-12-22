@@ -199,6 +199,20 @@ describe('SHENGAO tracking adapter', () => {
     }
   });
 
+  it('gives JFK its city back, which the line writes without its first word', () => {
+    const payload = fixture('track');
+    const record = payload[0].data[0];
+    const template = record.trackDetails.at(-1);
+    const rows: Array<[string, string, string]> = [
+      ['2026-03-08 10:15:00', 'Arrived at US NY York John F. Kennedy International Airport', 'York'],
+      ['2026-03-06 06:30:00', 'Shipment Data Processed', 'York'],
+    ];
+    record.trackDetails = rows.map(([date, content, location], index) => ({ ...template, track_id: String(index + 1), track_date: date,
+      track_createdate: date, track_content: content, track_kind: '', track_location: location }));
+    Object.assign(record, { trackContent: rows[0]![1], trackDate: rows[0]![0], trackLocation: 'York' });
+    expect(parseShengaoTrack(payload, NUMBER, READ_AT)!.events!.map(({ location }) => location)).toEqual(['New York, NY', 'York']);
+  });
+
   it('keeps GOFO’s wall clock on its rows in the United States, which the platform writes days later, and its station’s zone', () => {
     const payload = fixture('track');
     const record = payload[0].data[0];

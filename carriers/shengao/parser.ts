@@ -23,10 +23,20 @@ export const SHENGAO: HualeiTenant = {
   clock: shengaoClock, notice: (_code, wording) => isShengaoNotice(wording),
 };
 
+/** The line drops a word of JFK's city: "Arrived at US NY York John F. Kennedy International Airport", at "York". */
+const placed = (result: CarrierResult): CarrierResult => ({
+  ...result,
+  ...(result.events ? { events: result.events.map((event) => (event.location === 'York' && /\bNY York\b/.test(event.description ?? '')
+    ? { ...event, location: 'New York, NY' } : event)) } : {}),
+});
+
+/** What SHENGAO's rows need once read: GOFO's dated on its stations' clocks, and JFK's city. */
+export const shengaoRows = (result: CarrierResult): CarrierResult => placed(dateHualeiGofoRows(result));
+
 /** The track interface's reply, or null when it holds no row for the number. */
 export function parseShengaoTrack(payload: unknown, number: string, readAt?: number): CarrierResult | null {
   const result = parseHualeiTrack(payload, number, SHENGAO, readAt);
-  return result && dateHualeiGofoRows(result);
+  return result && shengaoRows(result);
 }
 export const parseShengaoPage = (html: string, number: string, readAt?: number): CarrierResult =>
-  dateHualeiGofoRows(parseHualeiPage(html, number, SHENGAO, readAt));
+  shengaoRows(parseHualeiPage(html, number, SHENGAO, readAt));
