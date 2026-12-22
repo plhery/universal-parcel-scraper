@@ -4,6 +4,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { hasGs1CheckDigit } from '../../core/detection/numericChecksums.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { countryCode } from '../../core/time/index.js';
@@ -196,6 +197,10 @@ export function parseDhlFreight(html: string, query: DhlFreightQuery): CarrierRe
   const weight = weightOf(fields);
   const destination = destinationOf(fields);
   const town = consigneeTown(fields);
+  // The notice that a parcel waits names its Service Point, without a street or a town.
+  const waited = stage === 'ready_for_pickup' || (stage === 'delivered' && lastMovement(events) === 'ready_for_pickup');
+  const point = waited && events.find((event) => event.stage === 'ready_for_pickup' && RECEIVER_NOTIFIED.test(event.description!))
+    ?.location?.replace(/, [A-Z]{2}$/, '');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
@@ -207,6 +212,7 @@ export function parseDhlFreight(html: string, query: DhlFreightQuery): CarrierRe
     ...(weight ? { weight_kg: weight } : {}),
     ...(destination ? { destination_country: destination } : {}),
     ...(town ? { receiver_address: town } : {}),
+    ...(point ? { pickup_point: point } : {}),
     events,
   };
 }

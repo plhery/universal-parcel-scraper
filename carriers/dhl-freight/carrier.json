@@ -51,7 +51,8 @@
     "service_name",
     "weight",
     "destination_country",
-    "receiver_address"
+    "receiver_address",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://activetracing.dhl.com/DatPublic/datSelection.do?autoSearch=true&search=consignmentId&l=DE&a={trackingNumber}",
@@ -73,7 +74,8 @@
       "delivered_at",
       "tracking_alias",
       "proof_of_delivery",
-      "signature"
+      "signature",
+      "pickup_point"
     ],
     "scraped": [
       "status",
@@ -82,7 +84,8 @@
       "service_name",
       "weight",
       "destination_country",
-      "destination"
+      "destination",
+      "pickup_point"
     ],
     "discarded": [
       "origin",
