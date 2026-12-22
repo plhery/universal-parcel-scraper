@@ -64,6 +64,9 @@ numbers, so this adapter does not share their route.
 - The receiving depot can date its delay notice ("The shipment did not arrive at the receiving
   GLS Depot.") hours after the lookup that reads it. A scan dated after the lookup is held back
   until it is due (`plannedScans`).
+- The note beside the scan that leaves a parcel at a GLS Point gives the point's name, street, postcode
+  and town in one line: the `pickup_point`, its postcode padded to five digits, since the note drops
+  the leading zeros.
 - The weight, the consignee's town and the masked signer are kept; without the shipment's
   signature, the masked name beside the delivery stands in. The depots, the sender's town,
   the customer's reference and the departure date are never read.
@@ -99,7 +102,7 @@ rejects, so the catalog link carries it.
 
 - Parcel numbers, delivery-note references and international searches are not supported.
 - A shipment forwarded or returned under a new number is not followed.
-- No delivery estimate beyond a booked redelivery's day, no pickup point or sender name.
+- No delivery estimate beyond a booked redelivery's day, no sender name.
 - Older shipments drop out of the tracker and come back not found. A not-found the recheck
   confirms is still the tracker's own answer, so a consumer with saved history keeps it.
 

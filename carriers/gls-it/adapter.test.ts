@@ -53,7 +53,7 @@ describe('GLS Italy direct tracking', () => {
     expect(parseGLSItaly(shipment((row) => { delete row.signature; }), NUMBER).signed_by).toBe('Pr**** Re********');
     expect(parseGLSItaly(shipment((row) => { row.history.shift(); }), NUMBER)).not.toHaveProperty('signed_by');
     const metadata = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
-    expect(metadata.capabilities).toEqual(['history', 'location', 'weight']);
+    expect(metadata.capabilities).toEqual(['history', 'location', 'weight', 'pickup_point']);
     expect(metadata.tracking).toMatchObject({ adapter: 'gls-it', steps: ['direct', 'retry'], localClocks: true });
   });
 
@@ -128,6 +128,24 @@ describe('GLS Italy direct tracking', () => {
       last_status_text: 'Consegna prenotata il 6/3/26', expected_delivery: '2026-03-06' });
     expect(booked('Consegna prenotata il 31/02/26')).toMatchObject({ current_stage: 'in_transit', expected_delivery: null });
     expect(parseGLSItaly(fixture(), NUMBER).expected_delivery).toBeNull();
+  });
+
+  it('names the GLS Point a parcel waits at, or was collected from, by the note beside its scan', () => {
+    const held = (note: string, ...newer: Record<string, unknown>[]) => normalizeCarrierResult(parseGLSItaly(shipment((row) => {
+      row.history.splice(0, 5, ...newer, { time: '15:20:00', date: '2026-03-04', evtDscr: 'Available for collection at GLS POINT.',
+        note, address: { city: 'Sample Village' } });
+    }), NUMBER));
+    // The note's postcode lacks its leading zeros.
+    expect(held('Bar Example - VIA ESEMPIO 1/A - 199 - SAMPLE VILLAGE - (YY)')).toMatchObject({ current_stage: 'ready_for_pickup',
+      pickup_point: 'Bar Example\nVIA ESEMPIO 1/A\n00199 SAMPLE VILLAGE (YY)' });
+    expect(held('LOCKER EXAMPLE 1 - VIA ESEMPIO, 1 - ANGOLO VIA PROVA - 99100 - SAMPLE VILLAGE').pickup_point)
+      .toBe('LOCKER EXAMPLE 1\nVIA ESEMPIO, 1 - ANGOLO VIA PROVA\n99100 SAMPLE VILLAGE');
+    for (const note of ['', 'Pr**** Re********', 'Bar Example - VIA ESEMPIO 1']) expect(held(note), note).not.toHaveProperty('pickup_point');
+    const delivered = { time: '10:05:00', date: '2026-03-05', evtDscr: 'Delivered.' };
+    const point = 'Bar Example - VIA ESEMPIO 1 - 99100 - SAMPLE VILLAGE - (YY)';
+    expect(held(point, delivered)).toMatchObject({ current_stage: 'delivered', pickup_point: expect.stringContaining('Bar Example') });
+    // Sent on from there, the parcel waits nowhere.
+    expect(held(point, { ...delivered, evtDscr: 'Shipment in transit.' })).not.toHaveProperty('pickup_point');
   });
 
   it('keeps the weight only when the page prints one', () => {

@@ -31,7 +31,8 @@
   "capabilities": [
     "history",
     "location",
-    "weight"
+    "weight",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://gls-group.com/IT/it/servizi-online/ricerca-spedizioni/?match={trackingNumber}&type=NAT",
@@ -52,7 +53,8 @@
       "recipient_address",
       "customer_reference",
       "recipient_name",
-      "signature"
+      "signature",
+      "pickup_point"
     ],
     "scraped": [
       "status",
@@ -61,7 +63,8 @@
       "weight",
       "progress_rail",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "pickup_point"
     ],
     "discarded": [
       "parcel_count",
@@ -74,7 +77,6 @@
     ],
     "unavailable": [
       "eta",
-      "pickup_point",
       "sender_name",
       "offset_timestamps"
     ]

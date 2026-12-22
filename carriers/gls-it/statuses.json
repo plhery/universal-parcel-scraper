@@ -79,7 +79,7 @@
       "stage": "ready_for_pickup",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Left at a GLS Point for the recipient to collect. The reply does not name the point."
+      "note": "Left at a GLS Point for the recipient to collect. The note beside the scan names the point."
     },
     {
       "wording": "Delivered.",

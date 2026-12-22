@@ -18,6 +18,8 @@ const ZONE = 'Europe/Rome';
 const NUMBER = /^[A-Z][A-Z0-9]\d{1,9}$/;
 // The tracker's notice for a number it does not know, in English and Italian.
 const ABSENT = /^(?:Unfortunately there are no results\.|Non sono stati trovati risultati\.)/;
+// The note of a parcel left at a GLS Point: "Shop - Street 1 - 00100 - TOWN - (RM)". A postcode loses its leading zeros.
+const POINT_NOTE = /^(.+?) - (.+) - (\d{3,5}) - (.+?)(?: - \((\p{L}{2})\))?$/u;
 const MAX_ROWS = 50;
 const MAX_SCANS = 500;
 const MAX_EVENTS = 100;
@@ -106,6 +108,12 @@ function weight(row: JsonObject): number | null {
   return Number.isFinite(kilograms) && kilograms > 0 ? kilograms : null;
 }
 
+/** The GLS Point a parcel was left at, from the note beside its scan: its name, its street and its postcode and town. */
+function pickupPoint(note: string): string {
+  const [, name, street, postcode, town, province] = POINT_NOTE.exec(note) ?? [];
+  return name ? `${name}\n${street}\n${postcode!.padStart(5, '0')} ${town}${province ? ` (${province})` : ''}` : '';
+}
+
 /** The consignee's town and province, as the reply's delivery address names them ("Town - PR"). */
 function consigneeTown(row: JsonObject): string {
   const delivery = records(row.addresses).find((address) => address.type === 'DELIVERY');
@@ -115,7 +123,7 @@ function consigneeTown(row: JsonObject): string {
 /**
  * The tracker's reply for one national shipment: its scans, newest first as
  * the page lists them, each with its sentence, town and wall clock, the
- * consignee's town and who signed. The depots, the sender's town, the
+ * consignee's town, the point it was left at and who signed. The depots, the sender's town, the
  * departure date and the customer's references are never read.
  */
 /** A scan's sentence in the locale asked for, when the tracker answered with the other locale's. */
@@ -165,6 +173,8 @@ export function parseGLSItaly(payload: unknown, raw: string, locale: GLSItalyLoc
   const seen = new Set<string>();
   // The note beside the newest delivery: the masked name of who took it.
   let deliveryNote = '';
+  // The note beside the newest scan that leaves the parcel at a point.
+  let point = '';
   const forwarded = forwardedDays(row.history, locale);
   for (const scan of row.history) {
     if (!isRecord(scan)) throw new SchemaError(PROVIDER, 'GLS Italy returned an invalid scan');
@@ -180,6 +190,7 @@ export function parseGLSItaly(payload: unknown, raw: string, locale: GLSItalyLoc
     seen.add(key);
     const stage = glsItalyScanStage(description);
     if (!deliveryNote && stage?.stage === 'delivered') deliveryNote = textFromHtml(scan.note, 160);
+    if (!point && stage?.stage === 'ready_for_pickup') point = pickupPoint(textFromHtml(scan.note, 300));
     events.push({ ...clock, description, ...(location ? { location } : {}),
       ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) });
   }
@@ -208,6 +219,7 @@ export function parseGLSItaly(payload: unknown, raw: string, locale: GLSItalyLoc
     ...(kilograms !== null ? { weight_kg: kilograms } : {}),
     ...(town ? { receiver_address: town } : {}),
     ...(signedBy ? { signed_by: signedBy } : {}),
+    ...(point && (current?.stage === 'ready_for_pickup' || current?.stage === 'delivered') ? { pickup_point: point } : {}),
     ...(labelled ? { canonical_tracking_number: number } : {}),
     events: events.slice(0, MAX_EVENTS),
   };
