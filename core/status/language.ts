@@ -778,6 +778,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Received at the terminal or depot that delivers it, as a last mile words its first scan: the parcel has come that
   // far, no carrier is accepting it.
   if (/\breceived at (?:the |our )?delivery (?:terminal|depot|hub|station|cent(?:er|re))s?\b/.test(text)) return 'in_transit';
+  // Correos in English: the office that delivers taking the parcel in ("Alta en la unidad de reparto"), before its round.
+  if (/\bthe shipment has entered the unit responsible for its delivery\b/.test(text)) return 'in_transit';
   // Shadowfax's bag scan at a delivery centre ("Mumbai DC") or another of its facilities, named by town and code,
   // before the parcel's own scan there, as Ship24 relays it without Shadowfax's "In Transit:" milestone, which its own
   // map reads.

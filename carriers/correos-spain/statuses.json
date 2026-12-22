@@ -94,6 +94,7 @@
     { "code": "H070000V", "wording": "A disposición del destinatario", "language": "es", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Held for the recipient to collect: the wording G01L020V and GPUDO01V give the same hold, under another code." },
     { "code": "OE40000R", "wording": "En tramitación aduanera - pendiente de documentación", "language": "es", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Customs processing awaiting documents, seconds after it started (E000001V) on an item from abroad: still held in customs." },
     { "code": "O031250R", "wording": "Sin hueco en Citypaq", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "No free compartment in the recipient's Citypaq locker, a minute after the delivery unit took the parcel in and again the next morning, with no round between: the parcel waits at the unit, no attempt at the door." },
-    { "code": "H010920V", "wording": "Reencaminado", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Sent on, minutes after the locker had no room again (O031250R), to an office where it waits for its recipient hours later." }
+    { "code": "H010920V", "wording": "Reencaminado", "language": "es", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "Sent on, minutes after the locker had no room again (O031250R), to an office where it waits for its recipient hours later." },
+    { "code": "G01D360V", "wording": "En proceso de entrega", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The round, minutes before the delivery (I011020V)." }
   ]
 }

@@ -49,6 +49,8 @@ const EVENT_STATUS: Record<string, ClassifiedStatus> = {
   'X110100V': { status: 'in_transit', stage: 'in_transit' },
   'H020000V': { status: 'out_for_delivery', stage: 'out_for_delivery' },
   'X080000V': { status: 'out_for_delivery', stage: 'out_for_delivery' },
+  // "En proceso de entrega" from the delivery unit, minutes before the delivery.
+  'G01D360V': { status: 'out_for_delivery', stage: 'out_for_delivery' },
   'H01I350V': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   // Worded like H01I350V ("At recipient's disposal"): after an attempt that found the addressee absent, the item waits
   // at the office for collection.
