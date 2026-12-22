@@ -110,6 +110,8 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['delivery outside', 'out_for_delivery'],
   // A round that did not deliver, the day after it went out.
   ['delivery failed', 'failed_attempt'],
+  // The parcel back with its sender, two days after its way back began ("Returning to seller(…)", below).
+  ['returned', 'returned'],
   // A line's warehouse rows after its forecast, before its departure scan, as First Line's and Meitongda's trackers word
   // them: the warehouse's first scan of the parcel, then its packing.
   ['barcode scanning', 'accepted'],

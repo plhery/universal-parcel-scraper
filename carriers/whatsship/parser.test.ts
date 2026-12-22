@@ -214,6 +214,10 @@ describe('WhatsShip public order-reference parser', () => {
     expect(handed).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map', provider_code: 'FIRST_MILE_ARRIVE' });
     expect(handed.events!.map(event => [event.provider_code ?? null, event.stage])).toEqual([
       ['FIRST_MILE_ARRIVE', 'in_transit'], [null, 'in_transit'], [null, 'in_transit'], [null, 'registered']]);
+    // The parcel back with its sender after its way back, both worded without a code.
+    const back = parseWhatsShip(reply([raw({ ProcessDate: '2026-01-14T09:00:00', ProcessContent: 'Returning to seller(【Exampletown】 …)', TrackingStatus: 20 }),
+      raw({ ProcessDate: '2026-01-16T09:00:00', ProcessContent: 'Returned', TrackingStatus: 20 })]), NUMBER);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map' });
     // A delivery in wording alone stays on the scan's wall clock.
     const delivered = parseWhatsShip(reply([raw({ ProcessContent: 'Delivered' })]), NUMBER);
     expect(delivered).toMatchObject({ status: 'delivered', last_update_local: '2026-01-10T01:27:00' });
