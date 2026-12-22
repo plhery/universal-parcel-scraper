@@ -1,5 +1,6 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { SPX_RETURN_CODES } from '../spx-id/codes.js';
 
 /**
  * SPX's tracking codes, as the Brazilian tracker's reply gives them. Only codes
@@ -34,9 +35,9 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['F650', 'failed_attempt'], // The day's delivery could not be completed; the route is replanned for another attempt.
   ['A106', 'failed_attempt'], // The notice F650's round can give instead: an unforeseen event, another attempt to follow.
   ['F653', 'failed_attempt'], // The delivery failed on a wrong address; another attempt follows the next working day.
-  ['F671', 'returned'], ['F672', 'returned'], ['F674', 'returned'], ['F677', 'returned'], ['F680', 'returned'], // On the way back.
+  ['F671', 'exception'], ['F672', 'exception'], ['F674', 'exception'], ['F677', 'exception'], ['F680', 'exception'], // On the way back.
   // The return to the seller in F680's words, asking the buyer to wait: the parcel then heads back through the hubs.
-  ['F988', 'returned'],
+  ['F988', 'exception'],
   ['F969', 'exception'], // "Pedido extraviado": the parcel is lost and the buyer refunded.
   ['F979', 'exception'], // Customs refused the import; the parcel goes back or is seized.
   ['F996', 'exception'], // "Pedido descartado": the parcel was disposed of, not delivered or sent back.
@@ -84,8 +85,14 @@ const ROUND = /^\[[^\]]+\]/;
 const RETURN_LEG = /^RETURN_(.+)$/;
 const returnLegStage = (key: string): Stage | undefined => {
   const out = RETURN_LEG.exec(key)?.[1];
-  return out && FLEET.get(out) === 'in_transit' ? 'returned' : undefined;
+  return out && FLEET.get(out) === 'in_transit' ? 'exception' : undefined;
 };
+
+/** Whether a code is one of a parcel on its way back to the seller, or back there. */
+export function isSpxBrReturn(code: string): boolean {
+  const key = code.toUpperCase();
+  return key === 'F988' || SPX_RETURN_CODES.has(key) || returnLegStage(key) !== undefined;
+}
 
 /** The stage SPX's order code or fleet status gives a scan with this wording. */
 export function spxBrMappedStage(code: string, wording: string): Stage | undefined {

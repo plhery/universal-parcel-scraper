@@ -38,8 +38,9 @@ the five Southeast Asian order lookups share.
   left. Only scans at SPX's hubs and sorting centres keep its coordinates: a pickup's or a
   delivery's are a person's. Of the facility addresses, only that of the pickup point a parcel waits
   at is kept, with the release code the buyer's line gives.
-- Tracking codes give the stages. Assigning a driver is still in transit, every leg of a
-  return is returned, and a stalled return is an exception.
+- Tracking codes give the stages. Assigning a driver is still in transit. A return's scans
+  are the return leg, an exception until the seller has the parcel, unless a delivery round
+  follows them.
 
 ## Limitations
 

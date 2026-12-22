@@ -113,7 +113,8 @@ describe('SPX Express Indonesia HTTP adapter', () => {
     expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Pesanan dikembalikan ke Pengirim' });
     expect(returned).not.toHaveProperty('delivered_at');
     expect(parseSpxId(at('F680', 'Pesanan sedang dikembalikan ke alamat Pengirim.'), DELIVERED))
-      .toMatchObject({ current_stage: 'returned', events: expect.arrayContaining([expect.objectContaining({ provider_code: 'F680', location: 'Hub Contoh' })]) });
+      .toMatchObject({ current_stage: 'exception', events: expect.arrayContaining([
+        expect.objectContaining({ provider_code: 'F680', location: 'Hub Contoh', provider_leg: 'return' })]) });
     expect(parseSpxId(at('F699', 'Synthetic'), DELIVERED)).toMatchObject({ current_stage: 'exception' });
     const unmapped = parseSpxId(at('F777', 'Pemberitahuan sintetis'), DELIVERED);
     // A scan nothing stages leaves the stage to the newest scan that has one.
@@ -174,16 +175,29 @@ describe('SPX Express Indonesia HTTP adapter', () => {
       ];
     }), DELIVERED);
     expect(result.events!.slice(0, 6).map((event) => [event.provider_code, event.stage, event.location ?? null])).toEqual([
-      ['F680', 'returned', null],
-      ['F677', 'returned', 'Hub Contoh'],
-      ['F671', 'returned', 'Hub Contoh'],
+      ['F680', 'exception', null],
+      ['F677', 'exception', 'Hub Contoh'],
+      ['F671', 'exception', 'Hub Contoh'],
       ['F599', 'in_transit', 'Hub Contoh'],
       ['F650', 'failed_attempt', null],
       ['F600', 'out_for_delivery', 'Hub Contoh'],
     ]);
     expect(result.events!.filter((event) => event.provider_code === 'F650')).toHaveLength(1);
     expect(result.events!.map((event) => event.provider_code)).not.toContain('F672');
-    expect(result).toMatchObject({ current_stage: 'returned' });
+    expect(result).toMatchObject({ current_stage: 'exception' });
+  });
+
+  it('keeps the transit scans between a return’s codes on the way back, and those before a new round on the way out', () => {
+    const rows = (...codes: string[]) => parseSpxId(changed('in-transit', (tracking) => {
+      const last = tracking.records[0]!;
+      tracking.records.unshift(...codes.map((code, index) => ({ ...last, tracking_code: code, description: `Synthetic ${index}`,
+        display_flag: 1, actual_time: 1_779_300_000 + index * 3_600 })).reverse());
+    }), IN_TRANSIT).events!.slice(0, codes.length).reverse().map((event) => [event.provider_code, event.stage, event.provider_leg]);
+    expect(rows('F668', 'A104', 'F969')).toEqual([['F668', 'exception', 'return'], ['A104', 'exception', 'return'], ['F969', 'exception', 'return']]);
+    expect(rows('F680', 'F510', 'F671', 'F999')).toEqual([['F680', 'exception', 'return'], ['F510', 'exception', 'return'],
+      ['F671', 'exception', 'return'], ['F999', 'returned', 'return']]);
+    expect(rows('F680', 'F510', 'F600', 'F980')).toEqual([['F680', 'exception', 'return'], ['F510', 'in_transit', undefined],
+      ['F600', 'out_for_delivery', undefined], ['F980', 'delivered', undefined]]);
   });
 
   it('reads whoever received the parcel from a delivery’s wording', () => {

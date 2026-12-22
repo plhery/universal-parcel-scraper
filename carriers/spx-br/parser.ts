@@ -5,8 +5,8 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { epochSecondsTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { isSpxHiddenMilestone } from '../spx-id/codes.js';
-import { spxBrStage } from './status.js';
+import { isSpxHiddenMilestone, markSpxReturn } from '../spx-id/codes.js';
+import { isSpxBrReturn, spxBrStage } from './status.js';
 
 export const PROVIDER = 'SPX Express Brazil';
 // A long cross-border history in Portuguese is under fifty kilobytes.
@@ -251,12 +251,9 @@ function summarize(scans: readonly Scan[]): CarrierResult {
     Object.assign(event, { stage: before?.stage ?? 'out_for_delivery', stage_source: 'none' });
   });
 
-  // A return to the seller (F680, or F988 asking the buyer to wait) starts the way back: the sorting scans since the latest
-  // one carry the parcel back. A round after it takes the parcel to the buyer again, and the scans before the round too.
-  const start = events.findIndex((event) => event.stage && event.stage !== 'in_transit');
-  if (start > 0 && RETURN_STARTS.has(events[start]!.provider_code ?? '')) {
-    for (const event of events.slice(0, start)) if (event.stage === 'in_transit') Object.assign(event, { stage: 'returned', stage_source: 'carrier_map' });
-  }
+  // A return to the seller starts the way back: the sorting scans since then carry the parcel back, unless a round
+  // takes it to the buyer again.
+  markSpxReturn(events, isSpxBrReturn);
 
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);
@@ -274,8 +271,6 @@ function summarize(scans: readonly Scan[]): CarrierResult {
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
 }
-
-const RETURN_STARTS = new Set(['F680', 'F988']);
 
 // The fleet feed's answer for a number it holds no scans for.
 const FLEET_NO_HISTORY = -1217;

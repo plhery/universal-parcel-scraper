@@ -56,6 +56,33 @@
       "stage": "exception",
       "confirmedBy": "live",
       "note": "Indonesian app router. Problem shipment (问题件); the sentence gives the reason in Indonesian."
+    },
+    {
+      "code": "111",
+      "wording": "Shipping Issue",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Indonesian app router. A disruption reported at a transit center (异常报备); the sentence gives the cause, as heavy rain."
+    },
+    {
+      "code": "176",
+      "wording": "On Return",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Indonesian app router. The return confirmed (退件确认): on its way back to the sender, so the scans after it are the return's."
+    },
+    {
+      "code": "174",
+      "wording": "Returned",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Indonesian app router. Signed for by the sender (退件签收); its sentence names the sender, so the label stands instead."
     }
   ]
 }

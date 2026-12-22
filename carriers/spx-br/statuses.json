@@ -425,7 +425,7 @@
       "code": "F671",
       "wording": "Pedido de devolução chegou no centro logístico: <location>",
       "language": "pt",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "note": "Hidden on the public page."
     },
@@ -433,7 +433,7 @@
       "code": "F672",
       "wording": "Parcel is packed for transportation in",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "note": "Hidden on the public page."
     },
@@ -441,7 +441,7 @@
       "code": "F674",
       "wording": "Parcel has been loaded to truck, to leave soon",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "note": "Hidden on the public page."
     },
@@ -449,7 +449,7 @@
       "code": "F677",
       "wording": "Pedido de devolução está a caminho .",
       "language": "pt",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "note": "Hidden on the public page."
     },
@@ -457,14 +457,14 @@
       "code": "F680",
       "wording": "Pedido será devolvido ao vendedor",
       "language": "pt",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live"
     },
     {
       "code": "F988",
       "wording": "Pedido será devolvido ao vendedor. Por favor, aguarde.",
       "language": "pt",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-11-13",
       "note": "F680's words with a request to wait: the parcel goes back to the seller, as F680 does. The sorting scans after it carry it back."
@@ -569,7 +569,7 @@
       "code": "Return_SOC_Received",
       "wording": "Seu pacote foi recebido pelo centro de triagem",
       "language": "pt",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "live",
       "firstSeen": "2026-11-27",
       "note": "Fleet feed: SOC_Received on the way back to the seller, hours after the parcel's sorting centre received it again. Return_ before a transit status marks the return leg, read like F671-F680."

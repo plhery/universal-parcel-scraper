@@ -92,12 +92,40 @@ describe('HepsiJET HTTP adapter', () => {
       // Two scans at one clock keep the reply's order, newest last there.
       ['DELIVERED', 'returned', null, 'Satıcıya iade edildi'],
       ['DELIVERED', 'returned', null, 'İade Edildi'],
-      ['TRANSFERRING_RETURN', 'returned', null, 'Transfer Merkezine Ulaştı'],
-      ['TRANSFERRING_TRANSFER', 'in_transit', 'Kıyıkent Tm Aktarma Merkezi', 'Transfer Sürecinde'],
+      ['TRANSFERRING_RETURN', 'exception', null, 'Transfer Merkezine Ulaştı'],
+      ['TRANSFERRING_TRANSFER', 'exception', 'Kıyıkent Tm Aktarma Merkezi', 'Transfer Sürecinde'],
       ['UNDELIVERED', 'failed_attempt', 'Kıyıköy Dağıtım Merkezi', 'Teslim Edilemedi: Hasarlı'],
       ['TRANSFERRING_TRANSFER', 'in_transit', 'Kıyıkent Tm Aktarma Merkezi', 'Transfer Sürecinde'],
       ['COLLECTED', 'accepted', 'Merkezköy Dağıtım Merkezi', 'Gönderi Alındı'],
     ]);
+  });
+
+  it('reads the way back after the last attempt as an exception, and an attempt to be repeated as one that failed', () => {
+    const scan = (day: string, deliveryStatus: string, transaction: string, reason?: string) => ({ deliveryStatus, transaction,
+      transactionDateTime: `2026-05-${day}T10:00:00+03:00`, ...(reason ? { nonDeliveryReasonMessage: reason } : {}) });
+    const back = changed('returned', (shipment) => {
+      shipment.deliveryDatePromised = '2026-05-04T00:00:00+03:00';
+      shipment.transactions = [scan('01', 'NEO_COLLECT', 'Gönderi Yaratıldı'), scan('02', 'WAITING_FOR_DISPATCH', 'Teslimat Şubesinde'),
+        scan('03', 'DELIVERING', 'Kurye Dağıtıma Çıktı'), scan('04', 'RETRY', 'Tekrar dağıtıma çıkacak', 'Alıcı Adreste Bulunamadı'),
+        scan('05', 'DELIVERING', 'Kurye Dağıtıma Çıktı'), scan('06', 'UNDELIVERED', 'Teslim Edilemedi', 'Alıcı Adreste Bulunamadı'),
+        scan('07', 'READY', 'Transfer Merkezine Ulaştı'), scan('08', 'WAITING_FOR_DISPATCH', 'İade Şubesinde')];
+    });
+    const result = parseHepsijet(back, RETURNED);
+    expect(result).toMatchObject({ current_stage: 'exception', last_status_text: 'İade Şubesinde', expected_delivery: null });
+    expect(result.events!.map((event) => [event.stage, event.provider_leg])).toEqual([
+      ['exception', 'return'], ['exception', 'return'], ['failed_attempt', undefined], ['out_for_delivery', undefined],
+      ['failed_attempt', undefined], ['out_for_delivery', undefined], ['in_transit', undefined], ['registered', undefined]]);
+    // Out again after all, the parcel is on its way to the recipient.
+    back.data[0]!.transactions.push(scan('09', 'DELIVERING', 'Kurye Dağıtıma Çıktı'));
+    expect(parseHepsijet(back, RETURNED)).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-05-04' });
+  });
+
+  it('reads a parcel handed to the compensation branch as an exception', () => {
+    const result = parseHepsijet(changed('in-transit', (shipment) => {
+      shipment.transactions.push({ ...shipment.transactions.at(-1)!, deliveryStatus: 'READY', transaction: 'Transfer Sürecinde',
+        transactionDateTime: '2026-04-10T08:30:00+03:00', location: 'Tazmin Dağıtım Merkezi' });
+    }), IN_TRANSIT);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Transfer Sürecinde' });
   });
 
   it('reads a customer’s return from its booking to the branch, addressed to the merchant, without an estimate', () => {

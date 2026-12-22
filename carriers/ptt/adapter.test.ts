@@ -132,9 +132,37 @@ describe('PTT tracking adapter', () => {
     // The reply names who took an item that was not delivered; that is no signatory.
     expect(result).toMatchObject({ receiver_name: 'Z**** Y****' });
     expect(result).not.toHaveProperty('signed_by');
-    expect(rows(result).slice(0, 3).map(row => row[3])).toEqual(['exception', 'returned', 'ready_for_pickup']);
+    expect(rows(result).slice(0, 3).map(row => row[3])).toEqual(['exception', 'exception', 'ready_for_pickup']);
     expect(parsePtt(edited('returned', payload => { payload.dongu!.splice(0, 1); }), RETURNED))
-      .toMatchObject({ current_stage: 'returned', last_status_text: 'İADE Tanınmıyor' });
+      .toMatchObject({ current_stage: 'exception', last_status_text: 'İADE Tanınmıyor' });
+  });
+
+  it('keeps a parcel on its way back an exception until its sender has it', () => {
+    const scan = (order: number, day: string, wording: string) =>
+      ({ IMERK: 'DEMO KABUL ŞUBE DEMOİL-YENİİLÇE', ISAAT: '10:00:00', ISLEM: ` ${wording}`, ITARIH: `${day}/03/2026`, siraNo: order });
+    const back = edited('returned', payload => {
+      payload.dongu!.splice(0, 1, scan(12, '25', 'Göndericisine Teslim Edildi / Z**** Y****'), scan(11, '24', '(İADE) PTT İşyerinde Bekliyor'),
+        scan(10, '23', 'Dağıtımda'), scan(9, '22', 'Zimmet Edildi'), scan(8, '21', 'İADE-Bekleme Süresi Bitti'));
+    });
+    const result = parsePtt(back, RETURNED);
+    expect(result).toMatchObject({ current_stage: 'returned' });
+    expect(result).not.toHaveProperty('signed_by');
+    expect(result.pickup_point).toBeUndefined();
+    expect(result.events!.map(event => [event.stage, event.provider_leg])).toEqual([
+      ['returned', 'return'], ...Array.from({ length: 5 }, () => ['exception', 'return']),
+      ['ready_for_pickup', undefined], ['in_transit', undefined], ['failed_attempt', undefined], ['out_for_delivery', undefined],
+      ['accepted', undefined]]);
+    expect(parsePtt({ ...back, dongu: back.dongu!.slice(1) }, RETURNED)).toMatchObject({ current_stage: 'exception' });
+  });
+
+  it('reads a lost parcel, a cancelled delivery and an item destroyed after nobody collected it as exceptions', () => {
+    for (const wording of ['Kayıp', 'Araştırma Başlatıldı', 'Teslim İptal Edildi', 'Talimat Bekleniyor', 'Elde Kalmış Gönderi İmhası']) {
+      const result = parsePtt(edited('delivered', payload => {
+        payload.dongu!.unshift({ ...payload.dongu![0]!, ITARIH: '09/03/2026', ISLEM: wording, siraNo: 99 });
+      }), DELIVERED);
+      expect(result, wording).toMatchObject({ current_stage: 'exception', last_status_text: wording });
+      expect(result, wording).not.toHaveProperty('signed_by');
+    }
   });
 
   it('keeps a foreign post’s relayed events on their own clocks, three hours before the app gives them, and names the country without an offset', () => {
@@ -327,7 +355,7 @@ describe('PTT status vocabulary', () => {
       expect(statusMap.stage(null, entry.wording.toLowerCase())).toBe(stage);
     }
     expect(pttScanStage('İl   İçi Aktarmada')).toBe('in_transit');
-    for (const wording of ['constructor', 'toString', 'PTT İşyerine Girdi', 'PTT İşyerinden Çıktı', 'Yurtdışına Sevk Edildi', 'TESLİMAT']) {
+    for (const wording of ['constructor', 'toString', 'PTT İşyerine Girdi', 'PTT İşyerinden Çıktı', 'TESLİMAT']) {
       expect(pttScanStage(wording), wording).toBeUndefined();
     }
     // Leaving the office stays unread alone; sent on to another office, it is transit.
@@ -335,6 +363,11 @@ describe('PTT status vocabulary', () => {
     expect(pttScanStage('PTT İşyerinden Çıktı ÖRNEK KİM Merkezine Sevk İşlemi Gerçekleşti.')).toBe('in_transit');
     expect(pttScanStage('CİHET HAZIRLAMA LİSTESİNE EKLENDİ')).toBe('in_transit');
     expect(pttScanStage('İADE TESLİM EDİLDİ')).toBe('returned');
+    // The scan names the office the item entered or left before who signed for it.
+    for (const wording of ['PTT İşyerine Girdi Zimmet Alındı', 'PTT İşyerinden Çıktı Zimmet Edildi',
+      'PTT İşyerine Girdi:PTT İşyerinden Çıktı Zimmet Alındı']) expect(pttScanStage(wording), wording).toBe('in_transit');
+    expect(pttScanStage('PTT İşyerine Girdi Cihet Hazırlama Listesine Eklendi')).toBe('in_transit');
+    expect(pttScanStage('Gönderi teslim merkezine alindi (Gelen) Hold item at point of delivery (Inb)')).toBe('in_transit');
     // Entering an office stays unread alone; recording an item's arrival from abroad there, it is transit.
     expect(pttScanStage('PTT İŞYERİNE GİRDİ YURTDIŞI KABUL GELİŞ KAYDI YAPILDI')).toBe('in_transit');
     expect(statusMapAnswer({ carrier: 'ptt', description: 'ptt i̇şyerine girdi yurtdışı kabul geliş kaydı yapıldı' }))

@@ -5,6 +5,7 @@ import { classifyWording } from '../../core/status/index.js';
 import { epochSecondsTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { markSpxReturn } from '../spx-id/codes.js';
 import { spxSigner } from '../spx-id/regional.js';
 import { isSpxPhFacilityCode, spxPhStage } from './status.js';
 
@@ -68,6 +69,7 @@ export function parseSpxPh(payload: unknown, raw: string, legacy = false): Carri
   // can be reordered chronologically.
   if (events.every(event => event.time)) events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
   const unique = events.filter((row, index) => events.findIndex(other => JSON.stringify(other) === JSON.stringify(row)) === index);
+  markSpxReturn(unique);
   const latest = unique[0]!;
   const status: CarrierStatus = latest.stage === 'delivered' ? 'delivered' : latest.stage === 'out_for_delivery' ? 'out_for_delivery'
     : ['returned', 'exception', 'failed_attempt'].includes(latest.stage ?? '') ? 'exception'

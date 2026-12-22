@@ -18,6 +18,8 @@ import {
   UpstreamHttpError, UpstreamNetworkError,
 } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { jntCodeStatus } from './status.js';
@@ -56,6 +58,7 @@ const FACILITY = /\b(?:Drop Point|Drop Center|Transit Center)\b/;
 /** The codes of a round out for delivery and of a hold, whose fields add the courier's phone and a note. */
 const ROUND = '94';
 const HOLD = '110';
+const RETURN_CONFIRMED = '176';
 /** A link, such as a picture's. */
 const LINK = /(?:https?:\/\/|www\.)\S+/giu;
 
@@ -169,12 +172,18 @@ export function parseJnt(payload: unknown, raw: string): CarrierResult {
   // Scans come newest first. Wall clocks from different zones cannot be
   // sorted, so the router's order stands unless it is plainly reversed.
   if (String(events[0]!.local_time) < String(events.at(-1)!.local_time)) events.reverse();
+  // Oldest first: from the confirmed return on, the scans are those of the way back.
+  let returning = false;
+  for (const event of [...events].reverse()) {
+    returning ||= event.provider_code === RETURN_CONFIRMED;
+    if (returning) Object.assign(event, { ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}), provider_leg: 'return' });
+  }
   const current = events[0]!;
-  const mapped = jntCodeStatus(current.provider_code!);
-  const signedBy = mapped?.stage === 'delivered' ? clean(DELIVERED_TO.exec(current.description ?? '')?.[1], 120) : '';
+  const stage = current.stage as Stage | undefined;
+  const signedBy = stage === 'delivered' ? clean(DELIVERED_TO.exec(current.description ?? '')?.[1], 120) : '';
   return {
-    status: mapped?.status ?? 'unknown',
-    ...(mapped ? { current_stage: mapped.stage, current_stage_source: 'carrier_map' } : {}),
+    status: stage ? languageStageStatus(stage) : 'unknown',
+    ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: current.description, last_update: null, last_update_local: current.local_time,
     ...(signedBy ? { signed_by: signedBy } : {}),
     events: events.slice(0, 100),

@@ -35,9 +35,9 @@ Asian networks. `spx-ph` and `spx-br` cover the Philippine and Brazilian network
 - Scans keep the place the reply gives, except the line-haul end, which names the place the truck
   left. Only scans at SPX's hubs and sorting centres keep its coordinates: a drop-off's, a
   pickup's or a delivery's are a person's. Facility addresses are not kept.
-- Tracking codes give the stages. A failed pickup leaves the parcel registered, assigning a
-  driver is still in transit, every leg of a return is returned, and a stalled return is an
-  exception.
+- Tracking codes give the stages. A failed pickup leaves the parcel registered, and
+  assigning a driver is still in transit. A return's scans are the return leg, an exception until
+  the seller has the parcel.
 
 ## Limitations
 

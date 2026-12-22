@@ -1,4 +1,6 @@
+import type { CarrierEvent } from '../../core/result/index.js';
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import type { CarrierStatusMap, IntentionalStatusGap } from '../../core/status/statusMap.js';
 
 /**
@@ -6,8 +8,8 @@ import type { CarrierStatusMap, IntentionalStatusGap } from '../../core/status/s
  * Malaysia, Singapore, Thailand and Vietnam gives them. Only codes seen in those replies
  * are mapped, and a network changes the few it reads differently. A failed
  * pickup leaves the parcel with its seller, export and import clearance are
- * transit milestones, assigning a driver is not yet a delivery round, and every
- * leg of a return is returned.
+ * transit milestones, assigning a driver is not yet a delivery round, and a
+ * return is an exception until the parcel is back with its seller.
  */
 export const SPX_CODES: ReadonlyMap<string, Stage> = new Map([
   ['A000', 'registered'], // Shopee created the tracking number.
@@ -31,19 +33,52 @@ export const SPX_CODES: ReadonlyMap<string, Stage> = new Map([
   ['F510', 'in_transit'], ['F515', 'in_transit'], ['F540', 'in_transit'], ['F541', 'in_transit'], // Sorting centre.
   ['F550', 'in_transit'], ['F580', 'in_transit'], // Line haul.
   ['A103', 'in_transit'], // A notice that the parcel is still on its way, late or not.
+  ['A104', 'in_transit'], // The same notice between the scans of a return.
   ['F585', 'exception'], // Stopped on its way at SPX's request; a return follows.
+  ['F586', 'exception'], // Cancelled, the delivery window passed.
+  ['F500', 'in_transit'], // Arrived at a hub.
   ['F596', 'in_transit'], ['F598', 'in_transit'], ['F599', 'in_transit'], // Delivery hub.
   ['F600', 'out_for_delivery'],
   ['F606', 'out_for_delivery'], // On the way to a self-collection point.
   ['F601', 'ready_for_pickup'], // At the point where the recipient collects it.
   ['F650', 'failed_attempt'],
-  ['F671', 'returned'], ['F672', 'returned'], ['F673', 'returned'], ['F674', 'returned'], ['F677', 'returned'], ['F680', 'returned'], // On the way back.
+  ['F668', 'exception'], // The delivery window passed: the parcel will go back.
+  ['F671', 'exception'], ['F672', 'exception'], ['F673', 'exception'], ['F674', 'exception'], ['F677', 'exception'], ['F680', 'exception'], // On the way back.
   ['F699', 'exception'], // The return to the seller has stalled.
   ['F950', 'exception'], // The pickup was cancelled before SPX had the parcel.
   ['F969', 'exception'], // Declared lost.
   ['F980', 'delivered'],
   ['F999', 'returned'], // Back with the seller.
 ]);
+
+/** The codes of a parcel on its way back to the seller, and of one back there. */
+export const SPX_RETURN_CODES: ReadonlySet<string> = new Set(['F668', 'F671', 'F672', 'F673', 'F674', 'F677', 'F680', 'F699', 'F999']);
+
+// The parcel at the recipient's door or pickup point: what came before it since a return began was the way out again.
+const AT_RECIPIENT: ReadonlySet<string | undefined> = new Set<Stage>(['out_for_delivery', 'ready_for_pickup', 'failed_attempt', 'delivered']);
+
+/**
+ * Put the scans of a return, newest first in `events`, on the return leg. Between its return codes a parcel gives the
+ * same transit scans as on the way out ("A104", "F510"): they are the return's too, unless a delivery round follows
+ * them before the next return code.
+ */
+export function markSpxReturn(events: readonly CarrierEvent[], returns: (code: string) => boolean = (code) => SPX_RETURN_CODES.has(code)): void {
+  const mark = (event: CarrierEvent) => Object.assign(event,
+    { ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}), provider_leg: 'return' });
+  let returning = false;
+  let since: CarrierEvent[] = [];
+  for (const event of [...events].reverse()) {
+    if (returns(event.provider_code ?? '')) {
+      [...since, event].forEach(mark);
+      returning = true;
+      since = [];
+    } else if (AT_RECIPIENT.has(event.stage)) {
+      returning = false;
+      since = [];
+    } else if (returning) since.push(event);
+  }
+  since.forEach(mark);
+}
 
 /**
  * The rows SPX flags hidden that its trackers still read; every network's page leaves out all

@@ -15,7 +15,7 @@ import { epochSecondsTime } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import type { CarrierId } from '../../generated/catalog.js';
-import { isSpxHiddenMilestone, type SpxStatusMap } from './codes.js';
+import { isSpxHiddenMilestone, markSpxReturn, type SpxStatusMap } from './codes.js';
 
 export interface SpxNetwork {
   readonly id: CarrierId;
@@ -185,6 +185,7 @@ export function parseSpxOrder(network: SpxNetwork, payload: unknown, raw: string
   if (!events.length) throw new NoHistoryError(provider);
   // Every scan is an instant; newest first by the clock, the order stays stable.
   events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
+  markSpxReturn(events);
 
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);

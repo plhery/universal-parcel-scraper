@@ -2,11 +2,12 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { hepsijetStage } from './status.js';
+import { hepsijetReturning, hepsijetStage } from './status.js';
 
 export const PROVIDER = 'HepsiJET';
 // A long history is a few kilobytes.
@@ -47,6 +48,9 @@ export function hepsijetWording(transaction: string, reason = ''): string {
   return own && why ? `${own}: ${why}` : own;
 }
 
+// "Tazmin Dağıtım Merkezi": the branch that takes over lost and damaged parcels to compensate them, under the
+// statuses of a parcel on its way.
+const CLAIMS_CENTRE = /^tazmin\b/i;
 // The tracker's names for where a parcel is when it is in no facility: with
 // the recipient, with the sender, in the delivery van. None is a place.
 const NO_PLACE = new Set(['alıcıda', 'satıcıda', 'dağıtım aracında']);
@@ -64,7 +68,7 @@ function projectRow(row: unknown): { key: string; event: CarrierEvent; at: numbe
   if (code && !CODE.test(code)) throw new SchemaError(PROVIDER, 'HepsiJET returned an invalid delivery status');
   const place = text(row, 'location', 120);
   const location = NO_PLACE.has(place.toLocaleLowerCase('tr-TR')) ? '' : place;
-  const staged = hepsijetStage(code, description);
+  const staged: ClassifiedWording | null = CLAIMS_CENTRE.test(place) ? { stage: 'exception', source: 'carrier_map' } : hepsijetStage(code, description);
   const event: CarrierEvent = {
     time: at.iso,
     ...(location ? { location } : {}),
@@ -140,6 +144,16 @@ export function parseHepsijet(payload: unknown, raw: string): CarrierResult {
   // The reply lists scans oldest first; scans at one clock keep their order, reversed.
   const events = scans.sort((left, right) => right.at - left.at || right.index - left.index).map(({ event }) => event);
 
+  // Oldest first: after its last attempt the parcel's movements are the return's.
+  let returning = false;
+  for (const event of [...events].reverse()) {
+    const code = event.provider_code ?? '';
+    if (code === 'TRANSFERRING_RETURN' || (returning && hepsijetReturning(code) === undefined)) {
+      Object.assign(event, { ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}), provider_leg: 'return' });
+    }
+    returning = hepsijetReturning(code) ?? returning;
+  }
+
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
@@ -154,7 +168,7 @@ export function parseHepsijet(payload: unknown, raw: string): CarrierResult {
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source ?? 'carrier_map' } : {}),
     last_status_text: newest.description!,
     last_update: newest.time!,
-    expected_delivery: promised(shipment, stage),
+    expected_delivery: current?.provider_leg === 'return' ? null : promised(shipment, stage),
     ...(delivered?.time ? { delivered_at: delivered.time } : {}),
     ...(service ? { service_name: service } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),

@@ -5,11 +5,12 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { movesNothing } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { pttStage, statusMap } from './status.js';
+import { pttReturnStarts, pttStage, statusMap } from './status.js';
 
 export const PROVIDER = 'PTT';
 // A reply with a long history is a few kilobytes.
@@ -155,9 +156,15 @@ export function parsePtt(payload: unknown, rawNumber: string): CarrierResult {
   scans.sort((left, right) => right.event.local_time! > left.event.local_time! ? 1
     : right.event.local_time! < left.event.local_time! ? -1 : right.order - left.order);
   const events = scans.map(({ event }) => event);
-  for (const scan of scans) {
+  // Oldest first: once PTT sends the item back, its further movements are the return's.
+  let returning = false;
+  for (const scan of [...scans].reverse()) {
+    returning ||= pttReturnStarts(scan.wording);
     const classified = pttStage(scan.wording);
-    if (classified) Object.assign(scan.event, { stage: classified.stage, stage_source: classified.source });
+    if (classified) {
+      Object.assign(scan.event, { stage: returning ? returnLegStage(classified.stage) : classified.stage, stage_source: classified.source });
+    }
+    if (returning) scan.event.provider_leg = 'return';
   }
 
   const latest = events[0]!;

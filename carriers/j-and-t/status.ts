@@ -19,6 +19,9 @@ export const JNT_CODES: Readonly<Record<string, ClassifiedStatus>> = {
   94: { status: 'out_for_delivery', stage: 'out_for_delivery' },
   100: { status: 'delivered', stage: 'delivered' },
   110: { status: 'exception', stage: 'exception' },
+  111: { status: 'exception', stage: 'exception' }, // A disruption reported on the way, as heavy rain.
+  174: { status: 'exception', stage: 'returned' }, // Signed for by the sender.
+  176: { status: 'exception', stage: 'exception' }, // The return confirmed: on its way back to the sender.
 };
 
 /** The status and stage a scan code stands for, or undefined when the code is not mapped. */

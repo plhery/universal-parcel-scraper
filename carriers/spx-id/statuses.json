@@ -27,12 +27,12 @@
     {"code": "F600", "wording": "Pesanan dalam proses pengantaran.", "stage": "out_for_delivery", "language": "id", "confirmedBy": "live"},
     {"code": "F601", "wording": "Pesanan tiba di lokasi pengambilan", "stage": "ready_for_pickup", "language": "id", "confirmedBy": "live", "note": "Followed by the pickup point."},
     {"code": "F650", "wording": "Pengiriman ditunda karena", "stage": "failed_attempt", "language": "id", "confirmedBy": "live", "note": "Followed by the reason."},
-    {"code": "F671", "wording": "Pengembalian pesanan tiba di lokasi sortir", "stage": "returned", "language": "id", "confirmedBy": "live", "note": "Followed by the hub. Hidden on the public page."},
-    {"code": "F672", "wording": "Pengembalian pesanan dikonfirmasi untuk dikirim ke lokasi selanjutnya.", "stage": "returned", "language": "id", "confirmedBy": "live", "note": "Hidden on the public page."},
-    {"code": "F673", "wording": "Kurir sudah ditugaskan. Pesanan akan dikembalikan ke Pengirim.", "stage": "returned", "language": "id", "confirmedBy": "live", "note": "Hidden on the public page."},
-    {"code": "F677", "wording": "Pesanan dikirim dari", "stage": "returned", "language": "id", "confirmedBy": "live", "note": "Followed by the hub and its way back to the sender. Hidden on the public page."},
-    {"code": "F680", "wording": "Pesanan sedang dikembalikan ke alamat Pengirim.", "stage": "returned", "language": "id", "confirmedBy": "live"},
-    {"code": "F680", "wording": "Pesanan telah melewati batas pengiriman dan akan dikembalikan ke Penjual", "stage": "returned", "language": "id", "confirmedBy": "live", "note": "The delivery window has passed."},
+    {"code": "F671", "wording": "Pengembalian pesanan tiba di lokasi sortir", "stage": "exception", "language": "id", "confirmedBy": "live", "note": "Followed by the hub. Hidden on the public page."},
+    {"code": "F672", "wording": "Pengembalian pesanan dikonfirmasi untuk dikirim ke lokasi selanjutnya.", "stage": "exception", "language": "id", "confirmedBy": "live", "note": "Hidden on the public page."},
+    {"code": "F673", "wording": "Kurir sudah ditugaskan. Pesanan akan dikembalikan ke Pengirim.", "stage": "exception", "language": "id", "confirmedBy": "live", "note": "Hidden on the public page."},
+    {"code": "F677", "wording": "Pesanan dikirim dari", "stage": "exception", "language": "id", "confirmedBy": "live", "note": "Followed by the hub and its way back to the sender. Hidden on the public page."},
+    {"code": "F680", "wording": "Pesanan sedang dikembalikan ke alamat Pengirim.", "stage": "exception", "language": "id", "confirmedBy": "live"},
+    {"code": "F680", "wording": "Pesanan telah melewati batas pengiriman dan akan dikembalikan ke Penjual", "stage": "exception", "language": "id", "confirmedBy": "live", "note": "The delivery window has passed."},
     {"code": "F950", "wording": "Permintaan pickup dibatalkan.", "stage": "exception", "language": "id", "confirmedBy": "live", "note": "Hidden on the public page."},
     {"code": "F969", "wording": "Paket Anda dinyatakan hilang oleh jasa kirim.", "stage": "exception", "language": "id", "confirmedBy": "live"},
     {"code": "F980", "wording": "Pesanan tiba di alamat tujuan.", "stage": "delivered", "language": "id", "confirmedBy": "live", "note": "Followed by who took the parcel, left out here."},
@@ -51,6 +51,10 @@
     {"code": "LMHub_Received", "wording": "Paket telah diterima Hub Pengiriman", "stage": "in_transit", "language": "id", "confirmedBy": "portal", "note": "Legacy feed status. After the hub in brackets."},
     {"code": "Delivering", "wording": "Paket sedang dikirim oleh kurir", "stage": "out_for_delivery", "language": "id", "confirmedBy": "portal", "note": "Legacy feed status. After the hub in brackets."},
     {"code": "Delivered", "wording": "Paket anda telah diterima", "stage": "delivered", "language": "id", "confirmedBy": "portal", "note": "Legacy feed status. After the hub in brackets. Followed by the receiver in brackets, left out here."},
-    {"code": "3PL_Received", "wording": "Parcel has been handed over to", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Legacy feed status. Followed by the partner courier in brackets. SPX hands the parcel to another courier."}
+    {"code": "3PL_Received", "wording": "Parcel has been handed over to", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "Legacy feed status. Followed by the partner courier in brackets. SPX hands the parcel to another courier."},
+    {"code": "F586", "wording": "Pesanan dibatalkan karena melebihi batas waktu pengiriman.", "stage": "exception", "language": "id", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Cancelled, the delivery window passed."},
+    {"code": "F668", "wording": "Pesanan telah melewati batas pengiriman dan akan dikembalikan ke Penjual", "stage": "exception", "language": "id", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The delivery window has passed and the parcel will go back."},
+    {"code": "A104", "wording": "Pengembalian Pesanan sedang dalam perjalanan menuju lokasi selanjutnya.", "stage": "in_transit", "language": "id", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A progress notice between a return's scans, where the adapter reads a movement as the return under way."},
+    {"code": "F500", "wording": "Pesanan telah sampai di lokasi transit", "stage": "in_transit", "language": "id", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Followed by the hub: arrived there."}
   ]
 }

@@ -95,6 +95,26 @@ describe('J&T Indonesia router reply', () => {
     expect(JSON.stringify(result)).not.toMatch(INTERNAL);
   });
 
+  it('keeps a confirmed return an exception until its sender signs for it', () => {
+    const payload = edited((reply) => {
+      const scan = rows(reply)[3]!;
+      const at = (day: number, code: number, status: string, customerTracking: string) =>
+        ({ ...scan, code, status, customerTracking, scanTime: { ...scan.scanTime, date: { year: 2026, month: 1, day } } });
+      rows(reply).splice(0, 2, at(9, 174, 'Returned', 'Package has been returned to PRIVATE SENDER, .'),
+        at(8, 94, 'On Delivery', 'Package will be delivered to PRIVATE SENDER'), at(7, 92, 'On Shipping', 'Package has been arrived at KOTA ASAL Drop Point'),
+        at(6, 176, 'On Return', 'Package is on return shipment by KOTA TUJUAN/Drop Point .'),
+        at(5, 111, 'Shipping Issue', 'The shipment has been delayed due to [Heavy Rain].'));
+    });
+    const result = parseJnt(payload, NUMBER);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Returned' });
+    expect(result).not.toHaveProperty('signed_by');
+    expect(result.events!.slice(0, 6).map((event) => [event.provider_code, event.stage, event.provider_leg])).toEqual([
+      ['174', 'returned', 'return'], ['94', 'exception', 'return'], ['92', 'exception', 'return'], ['176', 'exception', 'return'],
+      ['111', 'exception', undefined], ['110', 'exception', undefined]]);
+    rows(payload).splice(0, 1);
+    expect(parseJnt(payload, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+  });
+
   it('keeps the reason of a hold in any words', () => {
     for (const reason of ['Hubungi 0812-000-000', 'Penerima JANE EXAMPLE menolak', 'Telepon tidak diangkat atau non-aktif']) {
       const held = (remark2?: string) => parseJnt(edited((payload) => {

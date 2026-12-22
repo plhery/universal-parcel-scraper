@@ -38,9 +38,9 @@ networks.
   coordinates: a drop-off's, a pickup's or a delivery's are a person's. Facility addresses are not
   kept.
 - Tracking codes give the stages. A delay notice worded "Exception" stages nothing, as the
-  parcel moves on. Arriving at the destination port is still in transit, a trip to a
-  collection point is out for delivery, every leg of a return is returned, and a stalled
-  return is an exception.
+  parcel moves on. Arriving at the destination port is still in transit, and a trip to
+  a collection point is out for delivery. A return's scans are the return leg, an exception until
+  the seller has the parcel.
 
 ## Limitations
 

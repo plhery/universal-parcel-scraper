@@ -203,12 +203,12 @@ describe('SPX Express Brazil HTTP adapter', () => {
         hidden('F370', 1_779_130_000, 'Pedido está sendo processado pela alfândega de importação'));
     }), DELIVERED);
     expect(result.events!.slice(0, 4).map((event) => [event.provider_code, event.stage, event.description, event.location ?? null])).toEqual([
-      ['F677', 'returned', 'Pedido de devolução está a caminho.', null],
-      ['F671', 'returned', 'Pedido de devolução chegou no centro logístico', 'Cidade Exemplo - SP'],
+      ['F677', 'exception', 'Pedido de devolução está a caminho.', null],
+      ['F671', 'exception', 'Pedido de devolução chegou no centro logístico', 'Cidade Exemplo - SP'],
       ['F370', 'customs', 'Pedido está sendo processado pela alfândega de importação', null],
       ['F540', 'in_transit', 'Seu pedido saiu do centro logístico', 'Vila Amostra - SP'],
     ]);
-    expect(result).toMatchObject({ current_stage: 'returned', last_status_text: 'Pedido de devolução está a caminho.' });
+    expect(result).toMatchObject({ current_stage: 'exception', last_status_text: 'Pedido de devolução está a caminho.' });
   });
 
   it('reads the centre, origin or port a wording names as its place, and keeps a row stored with it in the wording', () => {
@@ -667,7 +667,7 @@ describe('SPX Express Brazil status vocabulary', () => {
       .toEqual({ kind: 'mapped', stage: 'accepted' });
     // A transit status on the way back to the seller reads like F671-F680; a status with no transit reading stays unknown.
     expect(statusMapAnswer({ carrier: 'spx-br', providerCode: 'Return_SOC_LHTransporting', description: 'Pacote está sendo transportado' }))
-      .toEqual({ kind: 'mapped', stage: 'returned' });
+      .toEqual({ kind: 'mapped', stage: 'exception' });
     expect(statusMapAnswer({ carrier: 'spx-br', providerCode: 'Return_Delivered', description: 'Sintético' })).toEqual({ kind: 'unknown' });
     // A code the map does not know falls to the shared wording rules.
     expect(spxBrStage('F981', 'Pedido entregue')).toMatchObject({ stage: 'delivered' });
@@ -714,16 +714,17 @@ it('adds the reason the reply gives beside a failed delivery, which the page wor
 });
 
 it('reads the return to the seller from F988 and the sorting scans after it as the way back, until a round', () => {
-  expect(['F988', 'F999'].map(code => spxBrStage(code, '')?.stage)).toEqual(['returned', 'returned']);
+  expect(['F988', 'F999'].map(code => spxBrStage(code, '')?.stage)).toEqual(['exception', 'returned']);
   const row = (tracking_code: string, actual_time: number, description = 'Sintético') =>
     ({ tracking_code, tracking_name: 'Sintético', description, actual_time, display_flag: 1 });
   const history = (...records: Row[]) => parseSpxBr(changed('in-transit', (tracking) => { tracking.records = records; }), IN_TRANSIT);
   const back = history(row('F540', 1_779_160_000), row('F510', 1_779_150_000),
     row('F988', 1_779_140_000, 'Pedido será devolvido ao vendedor. Por favor, aguarde.'), row('F510', 1_779_130_000), row('F100', 1_779_120_000));
-  expect(back).toMatchObject({ status: 'exception', current_stage: 'returned' });
-  expect(back.events?.map(event => event.stage)).toEqual(['returned', 'returned', 'returned', 'in_transit', 'accepted']);
+  expect(back).toMatchObject({ status: 'exception', current_stage: 'exception' });
+  expect(back.events?.map(event => event.stage)).toEqual(['exception', 'exception', 'exception', 'in_transit', 'accepted']);
+  expect(back.events?.map(event => event.provider_leg)).toEqual(['return', 'return', 'return', undefined, undefined]);
   // A delivery round after it takes the parcel to the buyer again, and the scans before the round too.
   const again = history(row('F600', 1_779_170_000), row('F540', 1_779_160_000), row('F988', 1_779_140_000), row('F100', 1_779_120_000));
   expect(again).toMatchObject({ current_stage: 'out_for_delivery' });
-  expect(again.events?.map(event => event.stage)).toEqual(['out_for_delivery', 'in_transit', 'returned', 'accepted']);
+  expect(again.events?.map(event => event.stage)).toEqual(['out_for_delivery', 'in_transit', 'exception', 'accepted']);
 });

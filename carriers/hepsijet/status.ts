@@ -8,18 +8,20 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
  * another falls to the wording rules.
  */
 const CODES: ReadonlyMap<string, Stage> = new Map([
-  ['WAITING_FOR_DISPATCH', 'registered'], // A return booked, or its pickup appointment set.
+  ['NEO_COLLECT', 'registered'], // The merchant created the parcel and still has it.
+  ['WAITING_FOR_DISPATCH', 'registered'], // A return booked, or its pickup appointment set; at a branch, see below.
   ['COLLECTING', 'registered'], // The courier is on the way to collect a return.
   ['UNABLE_TO_COLLECT', 'exception'], // The courier could not collect the return.
   ['COLLECTED', 'accepted'], // Taken from the sender, or arrived at the first branch after that.
   ['TRANSFERRING_COLLECT', 'in_transit'], // Arrived at a transfer centre from the collecting branch.
   ['TRANSFERRING_TRANSFER', 'in_transit'], // Arrived at a transfer centre from another one.
   ['TRANSFERRING', 'in_transit'], // Left a transfer centre for the delivery branch, or waiting there for it.
-  ['READY', 'in_transit'], // Loaded or waiting at a centre for the next leg.
+  ['READY', 'in_transit'], // Loaded or waiting at a centre for the next leg; "Gönderi Alındı" is the merchant's hand-over.
   ['DISPATCHING', 'in_transit'], // At the delivery branch.
   ['DELIVERING', 'out_for_delivery'],
-  ['UNDELIVERED', 'failed_attempt'], // A delivery attempt that did not deliver, with its reason.
-  ['TRANSFERRING_RETURN', 'returned'], // On the way back to the sender.
+  ['RETRY', 'failed_attempt'], // A delivery attempt that did not deliver, with its reason; another follows.
+  ['UNDELIVERED', 'failed_attempt'], // The last attempt, with its reason: the parcel goes back.
+  ['TRANSFERRING_RETURN', 'exception'], // On the way back to the sender.
   ['DELIVERED', 'delivered'], // Handed over: to the recipient, or back to the sender as its wording says.
 ]);
 
@@ -30,11 +32,16 @@ function fold(wording: string): string {
 
 // A delivered status whose wording says the parcel went back: "İade Edildi", "Satıcıya iade edildi".
 const RETURNED = /\biade edildi\b/;
+// A parcel unloaded at a branch can wait there under the status of a booked return: "Teslimat Şubesinde", "Teslimat
+// birimine ulaştı", or "İade Şubesinde" on its way back.
+const AT_BRANCH = /(?:^|\s)(?:şubesinde|birimine ulaştı)(?:\s|$)/;
 
 /** The stage HepsiJET's delivery status gives a scan with this wording. */
 export function hepsijetMappedStage(code: string, wording: string): Stage | undefined {
   const upper = code.trim().toUpperCase();
   if (upper === 'DELIVERED' && RETURNED.test(fold(wording))) return 'returned';
+  if (upper === 'READY' && fold(wording) === 'gönderi alındı') return 'accepted';
+  if (upper === 'WAITING_FOR_DISPATCH' && AT_BRANCH.test(fold(wording))) return 'in_transit';
   return CODES.get(upper);
 }
 
@@ -44,6 +51,17 @@ export function hepsijetStage(code: string, wording: string): ClassifiedWording 
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
+}
+
+/**
+ * Whether the parcel is on its way back after a scan with this status, or
+ * nothing when the status does not tell. An `UNDELIVERED` parcel goes back
+ * through the same transfer statuses as it came; at the delivery branch or
+ * out again, it does not.
+ */
+export function hepsijetReturning(code: string): boolean | undefined {
+  if (code === 'UNDELIVERED' || code === 'TRANSFERRING_RETURN') return true;
+  return code === 'DISPATCHING' || code === 'DELIVERING' ? false : undefined;
 }
 
 export const statusMap: CarrierStatusMap = {

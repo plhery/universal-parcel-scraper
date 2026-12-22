@@ -21,12 +21,21 @@
     {"code": "DISPATCHING", "wording": "Teslimat Şubesinde", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "At the delivery branch."},
     {"code": "DELIVERING", "wording": "Kurye Dağıtıma Çıktı", "stage": "out_for_delivery", "language": "tr", "confirmedBy": "live"},
     {"code": "UNDELIVERED", "wording": "Teslim Edilemedi: Hasarlı", "stage": "failed_attempt", "language": "tr", "confirmedBy": "live", "note": "Not delivered; the reply's reason follows the colon, here a damaged parcel, which then went back to the sender."},
-    {"code": "TRANSFERRING_RETURN", "wording": "Transfer Merkezine Ulaştı", "stage": "returned", "language": "tr", "confirmedBy": "live", "note": "On the way back to the sender after a failed delivery."},
+    {"code": "TRANSFERRING_RETURN", "wording": "Transfer Merkezine Ulaştı", "stage": "exception", "language": "tr", "confirmedBy": "live", "note": "On the way back to the sender after the last attempt; the parcel is returned once handed back."},
     {"code": "DELIVERED", "wording": "Teslim Edildi", "stage": "delivered", "language": "tr", "confirmedBy": "live"},
     {"code": "DELIVERED", "wording": "Teslim edildi", "stage": "delivered", "language": "tr", "confirmedBy": "live", "note": "The reply names the person who took the parcel after a dash."},
     {"code": "DELIVERED", "wording": "İade Edildi", "stage": "returned", "language": "tr", "confirmedBy": "live", "note": "Handed back to the sender; the same delivered status as a delivery, told apart by its wording."},
     {"code": "DELIVERED", "wording": "Satıcıya iade edildi", "stage": "returned", "language": "tr", "confirmedBy": "live", "note": "Handed back to the merchant, at the same clock as İade Edildi."},
     {"code": "TRANSFERRING", "wording": "Teslimat Şubesine Gönderiliyor", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Left a transfer centre for the delivery branch."},
-    {"code": "TRANSFERRING", "wording": "Transfer Sürecinde", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Waiting for the truck to the delivery branch."}
+    {"code": "TRANSFERRING", "wording": "Transfer Sürecinde", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Waiting for the truck to the delivery branch."},
+    {"code": "NEO_COLLECT", "wording": "Gönderi Yaratıldı", "stage": "registered", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The merchant created the parcel and still has it."},
+    {"code": "RETRY", "wording": "Tekrar dağıtıma çıkacak: Alıcı Adreste Bulunamadı", "stage": "failed_attempt", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A delivery attempt that did not deliver, the reason after the colon; the parcel goes out again."},
+    {"code": "RETRY", "wording": "Teslimat Denemesi - Alıcı Adreste Bulunamadı - (Tekrar Denenecek)", "stage": "failed_attempt", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The attempt with its reason, to be tried again."},
+    {"code": "UNDELIVERED", "wording": "Teslimat Denemesi - Alıcı Adreste Tanınmıyor - (İade Edilecek)", "stage": "failed_attempt", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The last attempt with its reason: the parcel will go back."},
+    {"code": "WAITING_FOR_DISPATCH", "wording": "Teslimat Şubesinde", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Unloaded at the delivery branch, under the status of a booked return."},
+    {"code": "WAITING_FOR_DISPATCH", "wording": "Teslimat birimine ulaştı", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Reached the delivery unit, under the status of a booked return."},
+    {"code": "WAITING_FOR_DISPATCH", "wording": "İade Şubesinde", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "At the branch that hands a returned parcel to its sender. It comes on the way back, where the adapter reads a movement as the return under way."},
+    {"code": "TRANSFERRING_COLLECT", "wording": "Transfer merkezine gönderiliyor", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "On the truck from the collecting branch to its transfer centre."},
+    {"code": "READY", "wording": "Gönderi Alındı", "stage": "accepted", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Taken over from the merchant at the branch or warehouse that collects for HepsiJET, at the same clock as the first Transfer Sürecinde."}
   ]
 }

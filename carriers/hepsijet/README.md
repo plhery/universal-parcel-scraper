@@ -30,6 +30,11 @@ returns. Tracked through the lookup its tracking page makes.
 - A scan's `deliveryStatus` (`DELIVERING`) is its code and stages it. `DELIVERED` is also the
   status of a parcel handed back to its sender, which its wording says (`İade Edildi`), so that
   wording reads as returned.
+- `RETRY` is an attempt that will be repeated and `UNDELIVERED` the last one. After it the parcel
+  goes back through the transfer statuses it came by, so those scans belong to the return leg and
+  read as an exception until the parcel is handed back or goes out again.
+- A parcel at the "Tazmin Dağıtım Merkezi", the branch that compensates lost and damaged parcels,
+  is an exception, though its scans keep a transfer's status.
 - The wording of a delivery or a collection names the person who took or handed over the parcel
   after a dash, unmasked at times, and is kept whole. A failed delivery or collection gets the
   reply's reason after a colon, as in `Teslim Edilemedi: Hasarlı`.

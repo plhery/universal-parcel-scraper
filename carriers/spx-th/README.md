@@ -40,8 +40,8 @@ networks. `spx-ph` and `spx-br` cover the Philippine and Brazilian networks.
   coordinates: a pickup's or a delivery's are a person's. Facility addresses, the drivers who
   collect standalone orders from their senders, references and delivery estimates are not kept.
 - Tracking codes give the stages. The arrival at Thai customs, worded as an inspection, is
-  customs. Assigning a driver is still in transit, every leg of a return is returned, and a
-  stalled return is an exception.
+  customs. Assigning a driver is still in transit. A return's scans are the return leg, an
+  exception until the seller has the parcel.
 
 ## Limitations
 
