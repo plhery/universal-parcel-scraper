@@ -64,8 +64,8 @@ ready to collect. The reply gives most clocks an offset and labels some local cl
 the page prints each clock as written, and the adapter keeps them as wall clocks. The agreed
 delivery day, else the estimated one, is the delivery estimate until the shipment is delivered.
 The recipient's name and address come from the delivery address, or from the consignee's postcode
-and town when there is none, and the name a delivery row gives is kept as who signed. The sender,
-references, goods and the packages' own rows are not read.
+and town when there is none, the country of either is the destination, and the name a delivery row
+gives is kept as who signed. The sender, references, goods and the packages' own rows are not read.
 
 ## Recognition
 
@@ -88,7 +88,9 @@ arrivals of the main carriage, and the handover. When the reply has port data, t
 the groups before and after the main carriage and each port's own departures and arrivals, as the
 page lists them. Earlier values of a row are kept out of the history, except for XPRESS
 shipments, whose page lists them as rows. Each row keeps DSV's date type as its code, its
-English wording and its place, with a postcode as its own part. Estimated and requested dates are not scans
+English wording and its place, with a postcode as its own part. A road shipment's row can have the
+terminal's own code, such as `IOD-D-Z`, which says how the goods were found; the master code beside it
+names the step and is kept instead. Estimated and requested dates are not scans
 and are left out; the estimated delivery is the delivery estimate until the shipment is
 delivered. "Handover responsibility of cargo" (`Z70`) ends DSV's service and completes the
 shipment.
@@ -100,8 +102,8 @@ ParcelsApp relays myDSV's rows by their labels alone, without the date types. Th
 a label as DSV's date type for it, leave the estimated and requested dates out and keep each row
 on its place's clock and the booking on its day, as the adapter does.
 
-The search's consignee gives the recipient's name and address. The sender, the references,
-contacts, proofs of delivery and the shipment key are not read.
+The search's consignee gives the recipient's name and address, and the destination country. The
+sender, the references, contacts, proofs of delivery and the shipment key are not read.
 
 ## Limitations
 

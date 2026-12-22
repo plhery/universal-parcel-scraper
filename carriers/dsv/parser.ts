@@ -4,9 +4,10 @@ import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { dsvStage, isDsvEstimate } from './status.js';
+import { dsvCodeStage, dsvStage, isDsvEstimate } from './status.js';
 
 export const PROVIDER = 'DSV';
 // A search returns at most 100 shipments of a few kilobytes each.
@@ -19,7 +20,7 @@ const MAX_EVENTS = 100;
 const NUMBER = /^(?=.*\d)[A-Z0-9]{5,40}$/;
 // The shipment's key in myDSV's own requests. It opens the shipment's details, so it never leaves the adapter.
 const KEY = /^[A-Za-z0-9-]{8,80}$/;
-const CODE = /^[A-Za-z][A-Za-z0-9_]{0,39}$/;
+const CODE = /^[A-Za-z][A-Za-z0-9_-]{0,39}$/;
 const CLOCK = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(?::(\d{2})(?:\.\d{1,9})?)?$/;
 // A postcode written after a place's town: "Sendertown 11111", "Town 123 45", "Town 1234 AB".
 const POSTCODE = /(?:^|[\s,/-]+)(\d{3} \d{2}|\S*\d{3,}\S*(?: [A-Z]{2})?)$/;
@@ -48,20 +49,21 @@ export interface DsvShipment {
   readonly mode: string;
   /** Whether the search result names the number as one of the shipment's own ids. */
   readonly own: boolean;
-  /** The consignee's name and address, as the search gives them. */
-  readonly recipient?: Pick<CarrierResult, 'receiver_name' | 'receiver_address'>;
+  /** The consignee's name, address and country, as the search gives them. */
+  readonly recipient?: Pick<CarrierResult, 'receiver_name' | 'receiver_address' | 'destination_country'>;
   /** Who signed for the shipment, when its details were asked and name them. */
   readonly signatory?: string;
 }
 
-/** The consignee's name, and its address: the street lines, then the postcode and town. */
-function recipientOf(value: unknown): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+/** The consignee's name, its address, the street lines, then the postcode and town, and its country, the destination. */
+function recipientOf(value: unknown): NonNullable<DsvShipment['recipient']> {
   if (!isRecord(value)) return {};
   const name = clean(value.name, 120);
   const street = [value.addressLine1, value.addressLine2, value.addressLine3].map(line => clean(line, 120)).filter(Boolean).join(', ');
   const town = [cleanScalar(value.zip, 16), clean(value.city, 80)].filter(Boolean).join(' ');
   const address = [street, town].filter(Boolean).join('\n');
-  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+  const country = countryCode(value.countryCode);
+  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}), ...(country ? { destination_country: country } : {}) };
 }
 
 function shipmentOf(entry: Record<string, unknown>, own: boolean): DsvShipment {
@@ -74,7 +76,7 @@ function shipmentOf(entry: Record<string, unknown>, own: boolean): DsvShipment {
 /**
  * The public search's reply: every shipment whose ids or references match the
  * number. The shipment's ids, key and mode of transport are read, and the
- * consignee's name and address; the sender and the references are not.
+ * consignee's name, address and country; the sender and the references are not.
  */
 export function pickDsvShipment(payload: unknown, rawNumber: string): DsvShipment {
   const number = normalizeDsvNumber(rawNumber);
@@ -148,10 +150,15 @@ function codeOf(value: unknown): string {
   return code;
 }
 
-/** A row of a milestone group in the shipment's history. */
+/**
+ * A row of a milestone group in the shipment's history. A road shipment's row can have the terminal's own code, `IOD-D-Z`,
+ * which says how the goods were found: the master code beside it, `DCF`, names the step then.
+ */
 function statusRow(value: unknown): Row {
   if (!isRecord(value)) throw new SchemaError(PROVIDER, 'myDSV returned an invalid history row');
-  return { code: codeOf(value.eventCode), wording: clean(value.description, 300), date: value.eventDate,
+  const own = codeOf(value.eventCode);
+  const master = cleanScalar(value.masterEventCode, 40);
+  return { code: own.includes('-') && dsvCodeStage(master) ? master : own, wording: clean(value.description, 300), date: value.eventDate,
     dateTo: value.eventDateTo, location: value.location, cancelled: value.cancelled === true };
 }
 

@@ -208,6 +208,19 @@ describe('DSV tracking adapter', () => {
     expect(result).toMatchObject({ status: 'unknown', last_status_text: 'Documents checked' });
     expect(result.current_stage).toBeUndefined();
     expect(result.events![0]).toEqual({ local_time: '2026-05-13T09:00:00', description: 'Documents checked', provider_code: 'ZZZ', location: 'XA' });
+    // A terminal's own code says how the goods were found; the master code beside it names the step.
+    const terminal = editedHistory('statuses-road', payload => {
+      const row = payload.events[1]!.children[0]!;
+      payload.events[1]!.children.unshift(
+        { ...row, eventCode: 'IOD-D-Z', masterEventCode: 'DCF', description: 'Delivered at customer - in conformity', eventDate: '2026-05-13T13:49:00' },
+        { ...row, eventCode: 'IOA-A-Z', masterEventCode: 'GIC', description: 'Arrived at warehouse - in conformity', eventDate: '2026-05-13T01:56:00' },
+        { ...row, eventCode: 'IOX-X-Z', masterEventCode: 'ZZZ', description: 'Checked - in conformity', eventDate: '2026-05-13T01:50:00' });
+    });
+    expect(parseDsvStatuses(terminal, ROAD).events!.slice(0, 3).map(event => [event.provider_code, event.stage, event.description])).toEqual([
+      ['DCF', 'delivered', 'Delivered at customer - in conformity'],
+      ['GIC', 'in_transit', 'Arrived at warehouse - in conformity'],
+      ['IOX-X-Z', undefined, 'Checked - in conformity'],
+    ]);
     const estimates = editedHistory('statuses-road', payload => { payload.events.splice(1); });
     expect(() => parseDsvStatuses(estimates, ROAD)).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'no_history' }));
   });
@@ -232,7 +245,7 @@ describe('DSV tracking adapter', () => {
     expect(() => pickDsvShipment({ data: [...road, { ...road[0], randomIdentifier: AIR_KEY }] }, BOOKING))
       .toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'several_parcels' }));
     expect(pickDsvShipment({ data: [...air, ...road] }, BOOKING))
-      .toEqual({ ...ROAD, recipient: { receiver_name: 'Example Receiver', receiver_address: '2 Sample Road\n11111 RECEIVERTOWN' } });
+      .toEqual({ ...ROAD, recipient: { receiver_name: 'Example Receiver', receiver_address: '2 Sample Road\n11111 RECEIVERTOWN', destination_country: 'XB' } });
   });
 
   it('takes letters and digits myDSV searches, without a request for anything else', async () => {
@@ -533,6 +546,11 @@ describe('DSV former DB Schenker tracker', () => {
     expect(failed).toMatchObject({ current_stage: 'failed_attempt', receiver_address: '99999 RECEIVERTOWN' });
     expect(failed.receiver_name).toBeUndefined();
     expect(failed.signed_by).toBeUndefined();
+    // The delivery address's country, else the consignee's, is the destination.
+    for (const [deliverTo, destination] of [[{ countryCode: 'PL' }, 'PL'], [null, 'SE']] as const) {
+      const abroad = land(payload => { Object.assign(payload.location as object, { deliverTo, consigneePlace: { countryCode: 'SE' } }); });
+      await expect(carrier(former('schenker-search', abroad)).track({ number: STT })).resolves.toMatchObject({ destination_country: destination });
+    }
     const odd = land(payload => {
       payload.events.push({ ...payload.events[6], code: 'DLV', date: '2026-05-14T10:05:00+02:00', comment: 'Delivered',
         recipient: { name: 'Example Signer' } });

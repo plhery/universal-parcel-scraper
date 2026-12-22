@@ -42,7 +42,8 @@
     "eta",
     "receiver_name",
     "receiver_address",
-    "signed_by"
+    "signed_by",
+    "destination_country"
   ],
   "portal": {
     "url": "https://mydsv.com/track-shipment?query={trackingNumber}",
@@ -58,7 +59,8 @@
       "service_name",
       "sender_town",
       "recipient_address",
-      "postcodes"
+      "postcodes",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -69,7 +71,8 @@
       "recipient_address",
       "recipient_name",
       "signatory",
-      "postcodes"
+      "postcodes",
+      "destination_country"
     ],
     "discarded": [
       "progress_rail",

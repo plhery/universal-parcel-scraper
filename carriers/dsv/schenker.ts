@@ -4,6 +4,7 @@ import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { IndeterminateError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { dsvPlace, normalizeDsvNumber, PROVIDER } from './parser.js';
@@ -129,15 +130,16 @@ function townOf(place: unknown): string {
 
 /**
  * The recipient's name and address: the delivery address's street, then its postcode and
- * town, else the consignee's postcode and town.
+ * town, else the consignee's postcode and town. The country of either is the destination.
  */
-function recipientOf(location: unknown): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+function recipientOf(location: unknown): Pick<CarrierResult, 'receiver_name' | 'receiver_address' | 'destination_country'> {
   if (!isRecord(location)) return {};
   const to: Record<string, unknown> = isRecord(location.deliverTo) ? location.deliverTo : {};
   const name = clean(to.name, 120);
   const delivery = [clean(to.street, 160), townOf(to)].filter(Boolean).join('\n');
   const address = delivery || townOf(location.consigneePlace);
-  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+  const country = countryCode(to.countryCode) ?? (isRecord(location.consigneePlace) ? countryCode(location.consigneePlace.countryCode) : null);
+  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}), ...(country ? { destination_country: country } : {}) };
 }
 
 interface Scan {

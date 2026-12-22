@@ -17,6 +17,10 @@ const CODES: Readonly<Record<string, Stage>> = {
   // The pickup done, and the cargo checked in at DSV's freight station or warehouse after it.
   PCF: 'accepted',
   CCI: 'accepted',
+  // A road shipment into and out of DSV's warehouse, and at the customer.
+  GIC: 'in_transit',
+  GOC: 'in_transit',
+  DCF: 'delivered',
   // Handed to the airline or line of the main carriage, before its departure.
   HNV: 'in_transit',
   DEP: 'in_transit',
