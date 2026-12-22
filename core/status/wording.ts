@@ -10,8 +10,9 @@
 import type { Stage } from '../../generated/catalog.js';
 import { deliveryForecastRemainder, trackingLanguageStage } from './language.js';
 
-// A German delivery booked, chosen, planned, being arranged, simplified or stopped, which no round has started.
-const DELIVERY_ARRANGED = /wunsch|gebucht|gewählt|gewünscht|festgelegt|beauftragt|angefordert|vereinbart|\bplan(?:en|t|ung)\b|geplant|terminabstimmung|terminvereinbarung|vereinfacht|gestoppt|angehalten/;
+// A German delivery booked, chosen, planned, being arranged, simplified, put off, delayed or stopped, which no round has
+// started, and a van still to be loaded.
+const DELIVERY_ARRANGED = /verzöger|fehlgeleitet|zurückgestellt|erneute zustellung|avisiert|vorbereitet|wunsch|gebucht|gewählt|gewünscht|festgelegt|beauftragt|angefordert|vereinbart|\bplan(?:en|t|ung)\b|geplant|terminabstimmung|terminvereinbarung|vereinfacht|gestoppt|angehalten/;
 
 // A parcel deposited is delivered only where the recipient lives: in the mailbox or at the door. Carriers deposit
 // parcels in bags, at post offices and with other posts on the way, and senders deposit them with the carrier, so
@@ -96,12 +97,12 @@ export function classifyWording(text: string, fallback: Stage = 'in_transit'): C
     || DEPOSITED_AT_ADDRESS.test(value)) {
     return matched('delivered', 'delivered');
   }
-  // "In delivery", but not a delivery terminal or depot the parcel is sorted in, nor a delivery
-  // booked, chosen, planned or stopped ("Ein WunschTag für die Zustellung wurde gebucht").
-  if (['out for delivery', 'out for doorstep delivery', 'loading into delivery vehicle', 'loaded into delivery vehicle']
+  // "In delivery", but not a delivery terminal or depot the parcel is sorted in, nor a delivery booked, chosen,
+  // planned, put off or stopped ("Ein WunschTag für die Zustellung wurde gebucht", "Delay in delivery").
+  if (!/\bscheduled out for delivery\b/.test(value) && ['out for delivery', 'out for doorstep delivery', 'loading into delivery vehicle', 'loaded into delivery vehicle']
     .some((term) => value.includes(term))
-    || (value.includes('zustellung') && !DELIVERY_ARRANGED.test(value))
-    || /\bin delivery\b(?! (?:terminal|depot|cent(?:er|re)|office|facility|hub|station|base|area|point)s?\b)/.test(value)) {
+    || (value.includes('zustellung') && !DELIVERY_ARRANGED.test(text.toLocaleLowerCase('de')))
+    || /(?<!\b(?:not|delays?|delayed) )\bin delivery\b(?! (?:terminal|depot|cent(?:er|re)|office|facility|hub|station|base|branch|site|area|point)s?\b)/.test(value)) {
     return matched('out_for_delivery', 'out_for_delivery');
   }
   if (['was released by customs', 'has been released by customs', 'has been released by a government agency']

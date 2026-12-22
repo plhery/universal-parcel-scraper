@@ -306,16 +306,15 @@ describe('classifyWording', () => {
     }
   });
 
-  it('reads the data registered, and a collection that failed for a parcel not ready, as registered', () => {
+  it('reads the data registered, and a collection from the sender that failed, as registered', () => {
     for (const wording of ['Data registered', 'Shipment data has been registered', 'Pickup failed: parcel not ready',
-      'Pick-up failed - parcel not ready', 'Collection unsuccessful, the parcel was not ready for collection']) {
+      'Pick-up failed - parcel not ready', 'Collection unsuccessful, the parcel was not ready for collection', 'Pickup failed: business closed']) {
       expect(classifyWording(wording, 'pending'), wording).toEqual({ stage: 'registered', source: 'wording:language' });
       expect(trackingLanguageStage(wording), wording).toBe('registered');
     }
-    // Customs data, a failed delivery and a failed collection for another reason are not.
+    // Customs data and a failed delivery are not.
     expect(wordingStage('Customs data registered', 'pending')).not.toBe('registered');
     expect(wordingStage('Delivery failed: parcel not ready', 'pending')).not.toBe('registered');
-    expect(trackingLanguageStage('Pickup failed: business closed')).toBeUndefined();
   });
 
   it('reads a handover that has not happened as registered in French, German and Italian too', () => {
@@ -1774,3 +1773,60 @@ it.each(['Sono in corso delle verifiche, la spedizione al momento non può esser
 it('reads a pickup that will soon be available as the parcel still on its way', () => {
   expect(wordingStage('The item has been forwarded to the post office. It will soon be available for pickup')).toBe('in_transit');
 });
+
+it.each([
+  // GLS, PPL, YunExpress, Nova Global, Pošta bez hranic and GLS Italy leaving the parcel where the recipient collects it.
+  ['The parcel has been delivered into the Parcellocker.', 'ready_for_pickup'], ['Delivered to the locker', 'ready_for_pickup'],
+  ['DELIVERED_TO_LOCKER', 'ready_for_pickup'], ['DELIVERED_AT_ACCESSPOINT', 'ready_for_pickup'],
+  ['We have delivered the shipment to the pick-up point', 'ready_for_pickup'],
+  ['Parcel was delivered by courier to pickup point.', 'ready_for_pickup'], ['Spedizione consegnata al parcel shop', 'ready_for_pickup'],
+  ['Das Paket wurde im GLS PaketShop zugestellt (siehe PaketShop-Anzeige).', 'ready_for_pickup'],
+  ['ENTREGADO EN PUNTO CONCERTADO', 'ready_for_pickup'], ['Entregue em ponto de conveniência', 'ready_for_pickup'],
+  // A delivery that did not happen, or has not yet.
+  ['Parcel has not been delivered and has returned to the delivery center', 'failed_attempt'], ["Your parcel hasn't been delivered", 'failed_attempt'],
+  ['Your parcel has not yet been delivered', undefined], ['Sorry that the parcel has not been delivered yet', undefined],
+  ["Ci scusiamo per il disagio. La spedizione sara' consegnata al piu' presto", undefined], ['In attesa di essere consegnata', undefined],
+  ['Ihre Sendung wird voraussichtlich am 12.12. zugestellt', undefined], ['Once delivered, you can rate the courier', undefined],
+  ['Label created. The shipment has not yet been delivered to GLS by the sender', 'registered'],
+  ['Los datos del paquete se ingresaron en el sistema informático de GLS; el paquete aún no fue entregado a GLS', 'registered'],
+  // One made to the sender, or to who carries the parcel on.
+  ['Finished: Delivered to return address', 'returned'], ['Delivered (to the sender)', 'returned'], ['ENTREGADO A REMITENTE', 'returned'],
+  ['Delivered to service provider', 'in_transit'],
+] as const)('does not read %s as the delivery to the recipient', (wording, stage) => {
+  expect(trackingLanguageStage(wording)).toBe(stage);
+  if (!stage) expect(classifyWording(wording).source).toBe('none');
+});
+
+it.each(['Delivered, Parcel Locker', 'Delivered to your community mailbox, parcel locker or apt./condo mailbox', 'The parcel has been delivered to the mailbox',
+  'Consegnato al destinatario', 'La spedizione è stata consegnata', 'Die Sendung wurde an einem Ablageort zugestellt.', 'Entregado al destinatario',
+  'Die Sendung wurde am 12.12. zugestellt', 'The parcel has been collected by the recipient from the ParcelLocker'])('still reads %s as the delivery', (wording) => {
+  expect(wordingStage(wording)).toBe('delivered');
+});
+
+it.each(['Pickup failed', 'Pickup Attempt Failed', 'Pickup attempt was unsuccessful', 'Pick-up attempt failed.', 'PICKUP_FAILED', 'Failed collection',
+  'Collection attempted - customer not available', 'Shipment pickup attempt failed: address closed', 'Pickup Failure:Closed Business Hours'])(
+  'leaves the parcel with its sender on %s, a collection that failed, not a delivery', (wording) => {
+    expect(wordingStage(wording)).toBe('registered');
+  },
+);
+
+it.each(['Failed Pickup at the Collection Point', 'Pickup failed: order cancelled'])('reads no failed collection from the sender in %s', (wording) => {
+  expect(wordingStage(wording)).not.toBe('registered');
+});
+
+it.each([
+  // DHL's and Hermes's own words in Germany for a parcel put off, misrouted or still to be loaded.
+  'Die Sendung wurde leider fehlgeleitet. Gegebenenfalls verzögert sich dadurch die Zustellung.', 'Die Sendung wird für die Verladung ins Zustellfahrzeug vorbereitet.',
+  'Die Sendung wurde zurückgestellt. Die Zustellung erfolgt vrs. am nächsten Werktag.', 'Einstellung in Packstation nicht möglich. Erneute Zustellung am nächsten Werktag.',
+  'Die Zustellung Ihrer Sendung ist zum angekündigten Zustelltermin geplant.', 'Delay in delivery due to bad weather', 'Shipment not in delivery', 'Spedizione non in consegna',
+  'Shipment Scheduled Out For Delivery', 'Arrived in delivery branch', 'Your package has been handed over to the courier supplier'])(
+  'starts no delivery round on %s', (wording) => {
+    expect(wordingStage(wording)).toBe('in_transit');
+  },
+);
+
+it.each(['In delivery', 'Shipment in delivery', 'Spedizione in consegna', 'Out for delivery', 'Die Sendung befindet sich in der Zustellung', 'Your parcel has been handed over to the courier'])(
+  'still reads %s as the round', (wording) => {
+    expect(wordingStage(wording)).toBe('out_for_delivery');
+  },
+);
