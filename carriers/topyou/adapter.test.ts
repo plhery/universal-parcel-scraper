@@ -9,7 +9,7 @@ import { createTracker } from '../../facade/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { adapter, TOPYOU_API, TopyouTracker } from './adapter.js';
 import { normalizeTopyouNumber, parseTopyou } from './parser.js';
-import { isGofoRelay, statusMap, topyouStage } from './status.js';
+import { isGofoRelay, isRelayed, statusMap, topyouStage } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const DELIVERED = 'TYZRZ0000000001YQ';
@@ -211,6 +211,38 @@ describe('TopYou HTTP adapter', () => {
       'Outbound in sorting center', 'Shipment is out for delivery', 'Arrived at the local depot today'].some(isGofoRelay)).toBe(false);
     expect(['Arrived at sorting center', 'Package departed from sorting center', 'The package left sorting center', ' preparing for delivery ',
       'ARRIVED IN YOUR REGION'].every(isGofoRelay)).toBe(true);
+  });
+
+  it('reads the scans it relays from DHL, La Poste, GOFO Italy and Landmark Global stated +08:00 on UTC wall clocks', () => {
+    // DHL dates its loading 08:47:46+01:00; TopYou relays it as 07:47:00 "+08:00", eight hours before.
+    const rows: Array<[string, string]> = [
+      ['2026/04/17 23:09:00', 'The shipment arrived in the region of recipient and will be transported to the delivery base in the next step.'],
+      ['2026/04/18 02:10:50', 'Votre envoi est sur son site de distribution. Nous le préparons pour le mettre en livraison.'],
+      ['2026/04/18 03:34:27', 'In transit'],
+      ['2026/04/18 07:47:00', 'The shipment has been loaded onto the delivery vehicle. Delivery is expected to take place today.'],
+      ['2026/04/18 08:05:12', 'Courier is out for delivery'],
+      ['2026/04/18 08:56:08', 'Out for delivery (On the way)'],
+      ['2026/04/18 14:35:33', 'Delivery failed, type: Recipient absent or address unreachable. We will redeliver as soon as possible.'],
+      ['2026/04/18 14:43:00', 'Shipment ready for collection from PACKSTATION.'],
+      ['2026/04/19 09:04:01', 'Delivered .'],
+    ];
+    const relayed = changed('in-transit', (track) => {
+      const last = track.trackInfo!.at(-1)!;
+      track.trackInfo!.push(...rows.map(([changeDate, record], index) => ({ ...last, id: `90006${index}`, changeDate, location: null, record, status: '20' })));
+    });
+    expect(parseTopyou(relayed, IN_TRANSIT).events!.slice(0, rows.length).map(({ time, description }) => [time, description])).toEqual(
+      rows.map(([clock, record]) => [`${clock.replace(/\//g, '-').replace(' ', 'T')}Z`, record]).reverse());
+    // TopYou's own scans start "Shipment", without an article.
+    expect(['Shipment arrived in the destination country', 'Shipment completed the customs clearance process at destination',
+      'Parcel in transit', 'Parcel Data Received', 'Signed for'].some(isRelayed)).toBe(false);
+    // The delivery comes without an offset at times, on a UTC wall clock all the same, at its country.
+    const delivered = changed('in-transit', (track) => {
+      track.status = 30;
+      track.trackInfo!.push({ ...track.trackInfo!.at(-1)!, id: '900070', changeDate: '2026/04/19 11:11:00', timeZone: null, location: 'Germany,DEU',
+        record: 'Delivered .', status: '30' });
+    });
+    expect(parseTopyou(delivered, IN_TRANSIT)).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-04-19T11:11:00Z' });
+    expect(parseTopyou(delivered, IN_TRANSIT).events![0]).not.toHaveProperty('local_time');
   });
 
   it('reads its own end of the clearance on China’s clock when it comes without an offset', () => {

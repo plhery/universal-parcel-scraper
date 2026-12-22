@@ -33,8 +33,10 @@ and Italy come with the destination's offset on a UTC wall clock: stated `+01:00
 before GOFO's own instant for it and showed twice beside GOFO's scan. DPD's in Austria come the same
 way, each at DPD's own instant read as UTC. So a relayed scan's clock other than `+08:00` is read as UTC. iMile's in Germany state TopYou's own `+08:00` on a UTC wall
 clock, eight hours before iMile's instants, and so do GOFO's in the Netherlands and some in France,
-eight hours before GOFO's: a scan relayed from iMile, or in GOFO's English wording, is read as UTC
-whatever it states. TopYou's own rows for the hand-over to the delivery carrier and the delivery ("Shipment is out
+eight hours before GOFO's. DHL's sentences in Germany, La Poste's in France and GOFO's in Italy stated
+`+08:00` match those carriers' own instants read as UTC too, and Landmark Global's in Belgium follow the
+hand-over only when read so. A scan relayed from any of these carriers, by its wording, is read as UTC
+whatever it states, and so is the delivery carrier's "Delivered .", which comes without an offset at times. TopYou's own rows for the hand-over to the delivery carrier and the delivery ("Shipment is out
 for delivery", "Shipment delivered to customer") are written from that carrier's scans and state `+08:00` on a UTC
 wall clock too: each that had the delivery carrier's scan beside it, GOFO's in France and the Netherlands or
 Ecoscooting's, came eight hours before that scan to the second, so they are read as UTC as well. TopYou's own end of the

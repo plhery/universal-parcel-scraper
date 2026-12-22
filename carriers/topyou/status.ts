@@ -56,10 +56,28 @@ export const isImileRelay = (wording: string): boolean => imileRelayStage(wordin
 const GOFO_RELAY = new RegExp(`^(?:${[
   'arrived at gofo\\b.*', 'arrived at sorting center', '(?:the package left|package departed from|departed from the) sorting center',
   '(?:arrived at|departed from) the local depot', 'arrived in your region', 'preparing for delivery', 'the driver is out for delivery',
+  'courier is out for delivery', 'delivery failed, type: .*',
 ].join('|')})$`, 'i');
 
 /** Whether TopYou relays the scan from GOFO, by GOFO's English wording. */
 export const isGofoRelay = (wording: string): boolean => GOFO_RELAY.test(wording.trim());
+
+// Other delivery carriers' scans TopYou relays: DHL's sentences in English or German, La Poste's in French,
+// Landmark Global's in Belgium and a pickup point's notice. TopYou's own say "Shipment …", without an article.
+const CARRIER_RELAY = new RegExp(`^(?:${[
+  '(?:the|your) shipment\\b.*', 'shipment ready for collection from packstation\\.?', 'a preferred location was designated\\b.*',
+  '(?:die|ihre) sendung\\b.*', '(?:votre|vos) (?:envoi|colis)\\b.*',
+  'grouped at landmark facility', 'outgoing scan at facility', 'in transit', 'out for delivery \\(on the way\\)',
+].join('|')})$`, 'i');
+// The delivery carrier's delivery, with an empty place before the full stop.
+const RELAYED_DELIVERY = /^delivered \.$/i;
+
+/** Whether TopYou relays the scan from the carrier that delivers, whose wall clock is UTC whatever offset it states. */
+export const isRelayed = (wording: string): boolean => isImileRelay(wording) || isGofoRelay(wording)
+  || CARRIER_RELAY.test(wording.trim()) || AT_PICKUP_POINT.test(wording.trim()) || isRelayedDelivery(wording);
+
+/** Whether the scan is the delivery carrier's delivery, on a UTC wall clock with or without an offset. */
+export const isRelayedDelivery = (wording: string): boolean => RELAYED_DELIVERY.test(wording.trim());
 
 /**
  * A scan's stage: its wording in TopYou's map, then a delivered or returned

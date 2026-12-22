@@ -7,7 +7,7 @@ import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { alpha3Country } from '../../places/alpha3.js';
-import { isGofoRelay, isImileRelay, lastmileNumber, topyouStage, withoutLastmile } from './status.js';
+import { isRelayed, isRelayedDelivery, lastmileNumber, topyouStage, withoutLastmile } from './status.js';
 
 export const PROVIDER = 'TopYou';
 // A long history is a few kilobytes.
@@ -67,9 +67,12 @@ const UTC_MILESTONE = /^shipment (?:is out for delivery|delivered to customer)$/
  * (USPS's), or on a UTC wall clock under another offset: GOFO's scans in
  * France and Italy, stated +01:00, came an hour before GOFO's own instants
  * for them, and iMile's in Germany and GOFO's in the Netherlands, stated
- * +08:00 like TopYou's own, eight hours before iMile's and GOFO's: a scan
- * relayed from either is read as UTC whatever it states, and so is TopYou's
- * own hand-over to the delivery carrier and its delivery.
+ * +08:00 like TopYou's own, eight hours before iMile's and GOFO's. DHL's in
+ * Germany, La Poste's and GOFO's in Italy stated +08:00 match those carriers'
+ * own instants read as UTC too. So a scan relayed from any of them is read as
+ * UTC whatever it states, and so is TopYou's own hand-over to the delivery
+ * carrier and its delivery. The delivery carrier's "Delivered ." is on a UTC
+ * wall clock without an offset as well: DHL's own came at that instant.
  */
 function scanClock(row: Record<string, unknown>, description: string, utcWall: boolean): Pick<CarrierEvent, 'time' | 'local_time' | 'time_zone' | 'time_zone_basis'> {
   const match = CLOCK.exec(text(row, 'changeDate', 32));
@@ -80,11 +83,13 @@ function scanClock(row: Record<string, unknown>, description: string, utcWall: b
   if (!match || !parsed.isValid || parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss") !== local || (zone && !OFFSET.test(zone))) {
     throw new SchemaError(PROVIDER, 'TopYou returned an invalid scan time');
   }
-  if (!zone && !OWN_WITHOUT_OFFSET.test(description)) return { local_time: local };
-  const instant = explicitOffsetTime(`${local}${!zone || (zone === OWN_OFFSET && !utcWall) ? OWN_OFFSET : '+00:00'}`);
+  const delivery = isRelayedDelivery(description);
+  if (!zone && !delivery && !OWN_WITHOUT_OFFSET.test(description)) return { local_time: local };
+  const own = zone ? zone === OWN_OFFSET && !utcWall : !delivery;
+  const instant = explicitOffsetTime(`${local}${own ? OWN_OFFSET : '+00:00'}`);
   if (!instant) throw new SchemaError(PROVIDER, 'TopYou returned an invalid scan time');
   // An instant deduced for an own line without an offset says which clock read it.
-  return zone ? { time: instant.iso } : { time: instant.iso, local_time: local, time_zone: OWN_ZONE, time_zone_basis: 'carrier' };
+  return zone || delivery ? { time: instant.iso } : { time: instant.iso, local_time: local, time_zone: OWN_ZONE, time_zone_basis: 'carrier' };
 }
 
 // A country's three-letter code, which TopYou writes after its name ("France,FRA") or alone ("PRT").
@@ -113,9 +118,9 @@ function projectRow(row: Record<string, unknown>): { key: string; clock: string;
   const description = withoutLastmile(text(row, 'record')).replace(DANGLING, '');
   if (!description) throw new SchemaError(PROVIDER, 'TopYou returned a scan without wording');
   const code = cleanScalar(row.status, 8);
-  const relayed = isImileRelay(description) || isGofoRelay(description);
+  const relayed = isRelayed(description);
   const clock = scanClock(row, description, relayed || UTC_MILESTONE.test(description));
-  // TopYou's own scans state China's offset; the delivery carriers' relayed scans state another, or iMile's and GOFO's the same.
+  // TopYou's own scans state China's offset; the delivery carriers' relayed scans state another or the same.
   const location = place(row, text(row, 'timeZone', 8) === OWN_OFFSET && !relayed);
   const staged = topyouStage(code, description);
   const event: CarrierEvent = {
