@@ -78,14 +78,15 @@ const AT_DESTINATION = /寄達[國地]/u;
 // title is "寄達國", or "目的地" for mainland China; the country of origin has a title and a key of its own.
 const STATED_DESTINATION = [['NATION-C-TITLE', 'NATION-C'], ['NATION-TITLE', 'NATION-L'], ['NATION-A-TITLE', 'NATION-A']] as const;
 const DESTINATION_TITLE = /^(?:寄達[國地]|目的地)$/u;
-const namedCountry = (name: string): string | null => (name && locatePlace(name)?.country) || null;
+/** The country a field names; the history stands without one, so a field of another type names none. */
+const namedCountry = (value: unknown): string | null => locatePlace(clean(value, 100))?.country ?? null;
 
 /** The destination country: that of the newest scan at an office there, else the one the newest scan to state it names. */
 function destination(rows: readonly Record<string, unknown>[], own: readonly boolean[]): string | null {
   const at = rows.findIndex((row) => AT_DESTINATION.test(text(row, 'STATUS')));
-  const reached = at < 0 ? null : own[at] ? 'TW' : officeCode(rows[at]!)?.[1] ?? namedCountry(text(rows[at]!, 'BRHNAT', 100));
+  const reached = at < 0 ? null : own[at] ? 'TW' : officeCode(rows[at]!)?.[1] ?? namedCountry(rows[at]!.BRHNAT);
   if (reached) return reached;
-  return rows.flatMap((row) => STATED_DESTINATION.map(([title, key]) => (DESTINATION_TITLE.test(text(row, title, 20)) ? namedCountry(text(row, key, 60)) : null)))
+  return rows.flatMap((row) => STATED_DESTINATION.map(([title, key]) => (DESTINATION_TITLE.test(clean(row[title], 20)) ? namedCountry(row[key]) : null)))
     .find(Boolean) ?? null;
 }
 
@@ -208,7 +209,7 @@ function parseList(list: unknown[], number: string): CarrierResult {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Chunghwa Post returned an invalid scan');
     const description = text(row, 'status');
     if (!description) throw new SchemaError(PROVIDER, 'Chunghwa Post returned an invalid scan status');
-    if (AT_DESTINATION.test(description)) bound ??= namedCountry(text(row, 'dest', 100));
+    if (AT_DESTINATION.test(description)) bound ??= namedCountry(row.dest);
     const written = text(row, 'proc_datetime', 40);
     if (!written || description === EXPECTED_ARRIVAL) continue;
     const parsed = DateTime.fromFormat(written, 'yyyy/MM/dd HH:mm', { zone: 'UTC' });

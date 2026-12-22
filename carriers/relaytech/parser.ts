@@ -131,7 +131,7 @@ function pickupPoint(data: Record<string, unknown>): string | null {
 
 /** Until when the shop keeps the parcel, which the page gives beside "The shop can't keep it after that.": an instant, else its day. */
 function keptUntil(data: Record<string, unknown>, stage: Stage | undefined): Pick<CarrierResult, 'pickup_deadline'> {
-  const stated = text(data, 'collection_deadline_at', 64);
+  const stated = typeof data.collection_deadline_at === 'string' ? clean(data.collection_deadline_at, 64) : '';
   const at = /[T ]00:00/.test(stated) ? null : explicitOffsetTime(stated);
   return at ? collectBy(stage, at.iso) : collectByDay(stage, stated);
 }
@@ -145,7 +145,7 @@ function destinationOf(data: Record<string, unknown>): Pick<CarrierResult, 'rece
     .map((key) => text(destination, key, 120)).filter(Boolean).join(', ');
   const town = [text(destination, 'town', 80), text(destination, 'postal_code', 12)].filter(Boolean).join(' ');
   const address = [street, town].filter(Boolean).join('\n');
-  const country = countryCode(text(destination, 'country_code', 80));
+  const country = countryCode(destination.country_code);
   return { ...(address ? { receiver_address: address } : {}), ...(country ? { destination_country: country } : {}) };
 }
 
