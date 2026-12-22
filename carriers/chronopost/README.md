@@ -133,8 +133,8 @@ and place is shown once, with its reason. Another failed attempt within 30 minut
 round between, often past the recipient's instruction, is that attempt told again: a notice.
 
 Once a scan sends the parcel back to the sender, it is an exception with no
-delivery estimate. The return's own scans keep their stages, and a delivery
-after that reaches the sender, so it is `returned`.
+delivery estimate. A movement, a round or a wait at a pickup point after that is the
+return's, an exception too, and a delivery reaches the sender, so it is `returned`.
 
 A delivery instruction can carry the redelivery day the recipient chose, and
 scans can carry the booked appointment window. The newest scan with either
