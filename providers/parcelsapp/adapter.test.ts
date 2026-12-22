@@ -1717,7 +1717,7 @@ describe('ParcelsApp result parsing', () => {
     ];
     const absent = parseParcelsAppResponse({ carriers: ['Paack'], states: states('Customer absent') }, number, identity(), 'Europe/Madrid');
     expect(absent.events?.map((scan) => [scan.description, scan.stage])).toEqual([
-      ['Customer absent', 'failed_attempt'],
+      ['Delivery issue (Customer absent)', 'failed_attempt'],
       ['Out for delivery', 'out_for_delivery'],
     ]);
     // Beside a scan of another stage, or at another instant, it stays.

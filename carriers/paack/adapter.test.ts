@@ -17,6 +17,7 @@ import {
 } from './adapter.js';
 import { PAACK_EVRI_NUMBER, parsePaackEvriReply } from './evri.js';
 import { sameInstantIdentityPolicy } from './identity.js';
+import { sameInstantIdentityPolicy as policyOf } from '../../core/catalog/eventIdentity.js';
 import { classifyPaackEvent, paackScan, statusKey, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -223,6 +224,21 @@ describe('Paack status vocabulary', () => {
     const scan = (words: string) => ({ stage, description: words, providerCode: '', location: '' });
     expect(sameInstantIdentityPolicy.matches?.(scan(description), scan(description.replace(/ \(.*/, '')))).toBe(true);
     expect(sameInstantIdentityPolicy.matches?.(scan(description), scan('Courier assigned'))).toBe(false);
+  });
+
+  it.each([
+    ['Customer absent', 'Delivery issue (Customer absent)', 'failed_attempt'],
+    ['Incorrect address', 'Delivery issue (Incorrect address)', 'failed_attempt'],
+    ['Rejected by customer', 'Shipment exception (Rejected by customer)', 'exception'],
+  ])('keeps the row stored in a provider\'s label "%s"', (label, description, stage) => {
+    const scan = (words: string) => ({ stage, description: words, providerCode: '', location: 'ES' });
+    // The provider's next copy and Paack's own answer both take it over.
+    for (const source of ['unknown', 'paack']) {
+      const policy = policyOf(source, { supportsScanMatching: true })!;
+      expect(policy.storedSources, source).toContain('unknown');
+      expect(policy.matches?.(scan(description), scan(label)), source).toBe(true);
+      expect(policy.matches?.(scan('Out for delivery'), scan(label)), source).toBe(false);
+    }
   });
 
   it('reads a delivery slot Paack corrected as a delivery day moved, no exception', () => {

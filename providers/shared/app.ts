@@ -1,6 +1,7 @@
 import type { SameInstantIdentityPolicy, SameInstantScan } from '../../core/catalog/eventIdentity.js';
 import { matchesLocationEnrichment, matchesRereadLocation } from '../../core/catalog/locationIdentity.js';
 import { chinaPostEnglish, chinaPostLabelPlace } from '../../carriers/china-post/status.js';
+import { paackScan } from '../../carriers/paack/status.js';
 import { withoutYtoContacts, ytoRelayedWording } from '../../carriers/yto/wording.js';
 import { withoutCarrierNote } from '../../carriers/aliexpress/status.js';
 import { withoutChineseMobiles } from '../../core/result/phone.js';
@@ -122,11 +123,22 @@ function matchesEcho(incoming: SameInstantScan, stored: SameInstantScan): boolea
     && (!incoming.providerCode || !stored.providerCode || incoming.providerCode === stored.providerCode);
 }
 
+/**
+ * A failed step stored in Paack's own label ("Customer absent"), before the providers' copies took the wording Paack's
+ * adapter gives that label: the label's wording, at the location stored, with provider codes that agree.
+ */
+function matchesPaackLabel(incoming: SameInstantScan, stored: SameInstantScan): boolean {
+  const wording = paackScan(stored.description)?.wording;
+  return wording !== undefined && normalized(wording) === normalized(incoming.description)
+    && normalized(incoming.location) === normalized(stored.location)
+    && (!incoming.providerCode || !stored.providerCode || incoming.providerCode === stored.providerCode);
+}
+
 const matchesCopy = (incoming: SameInstantScan, stored: SameInstantScan): boolean => matchesLocationEnrichment(incoming, stored)
   || matchesRereadLocation(incoming, stored, place) || matchesChinaPostEnglish(incoming, stored)
   || matchesTrailingPlace(incoming, stored) || matchesOwnPlace(incoming, stored) || matchesYtoContacts(incoming, stored) || matchesCarrierNote(incoming, stored)
   || matchesBareDelivery(incoming, stored) || matchesChronopostOffice(incoming, stored) || matchesOfficeAhead(incoming, stored)
-  || matchesEcho(incoming, stored);
+  || matchesEcho(incoming, stored) || matchesPaackLabel(incoming, stored);
 
 /**
  * A scan stored without the courier's mobile number its words give, which the providers' copies once left out
@@ -147,7 +159,7 @@ function matchesWithoutMobiles(incoming: SameInstantScan, stored: SameInstantSca
 // its wording or drop the location it repeated there, give the courier's mobile
 // number a row was stored without, or leave out a YTO courier's contact, a Cainiao carrier's note or
 // the office ahead of an Israel Post line, or read once a row stored with
-// itself in brackets after it.
+// itself in brackets after it, or give a Paack label the wording of Paack's adapter.
 // A delivery stored as a bare "Delivered" takes the carrier's own words.
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   sourceCarrierId: 'unknown', storedSources: ['unknown'], requireProviderCode: false,
