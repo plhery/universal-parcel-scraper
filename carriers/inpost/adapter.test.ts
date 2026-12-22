@@ -126,6 +126,16 @@ describe('InPost response parsing', () => {
     expect(result).not.toHaveProperty('destination_country');
   });
 
+  it('reads the centres a parcel passes after its return began as its way back', () => {
+    const scan = (status: string, day: number) => ({ status, statusTitle: status, datetime: `2026-05-0${day}T08:00:00+02:00`, place: 'Exampleville (PL)' });
+    const back = (status: string) => parseInpostTrackingResponse(parcel({ status, trackingDetails: [scan('MMD.1001', 1), scan('LMD.1004', 2),
+      scan('LMD.9002', 4), scan('LMD.9014', 5), scan('MMD.1001', 6), scan('RTS.1001', 7), scan('MMD.1004', 8)] }), TRACKING_NUMBER);
+    expect(back('RTS.1001').events?.map((event) => event.stage))
+      .toEqual(['exception', 'returned', 'exception', 'returned', 'exception', 'ready_for_pickup', 'in_transit']);
+    expect(back('RTS.1001')).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(back('MMD.1004')).toMatchObject({ status: 'exception', current_stage: 'exception' });
+  });
+
   it('maps every documented public-hub status code', () => {
     const cases: Array<[string, string, string]> = [
       ['CRE.1001', 'pending', 'registered'],
