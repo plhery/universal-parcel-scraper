@@ -453,6 +453,9 @@ const ZH_CITY_SCAN = /^【[^【】]{1,80}】 ?(?:已到[达達] ?[^，,。；;�
 const ZH_SIGNED = String.raw`(?:已[经經]?被?|已由|已在【[^【】]{0,80}】)?(?:${ZH_SIGNER}代?)?(?:成功)?(?:妥投|妥收|[签簽]收|代[签簽]收?|代收)(?:成功)?`;
 // Sent back to the sender's side: the sender, its office or the seller, with or without "处".
 const ZH_RETURN_TARGET = String.raw`(?:原?寄件人|[发發]件人|寄件方|寄件(?:网点|網點)|原寄地|原寄局|[卖賣]家|商家)(?:处|處)?`;
+// YTO's arrival at a centre and its departure to the next, with the arrival it expects after a long way: "您的快件已经到达【…】",
+// "您的快件离开【…】，已发往【…】。预计【…】到达【…】，因运输距离较远".
+const YTO_MOVE = new RegExp(String.raw`^(?:[您你]的)?快件(?:已[经經]到[达達] ?【(?![^【】]*${ZH_PICKUP_PLACE})[^【】]{1,80}】|[离離][开開] ?【[^【】]{1,80}】[，,] ?已[发發]往 ?【[^【】]{1,80}】(?:。 ?[预預][计計] ?【[^【】]{1,20}】 ?到[达達] ?【[^【】]{1,80}】(?:[，,][^，,。]{1,20})?)?)[。，,]?$`);
 /** China Post's and other Chinese carriers' final scans, as forwarders and providers relay them with no code. */
 const ZH_FINAL: ReadonlyArray<readonly [RegExp, Stage]> = [
   // Returned to the sender ("已退回", "已退回寄件人"), delivered back to it ("退回妥投", "退件签收"),
@@ -477,7 +480,7 @@ const ZH_FINAL: ReadonlyArray<readonly [RegExp, Stage]> = [
   [new RegExp(String.raw`${ZH_LEAD}已[经經]?代收【${ZH_SIGNER}[^【】]{0,40}】`), 'delivered'],
   // Held for the recipient by a collection point, as J&T China's and ZTO's maps read a bare "已代收".
   [new RegExp(String.raw`${ZH_LEAD}已[经經]?代收${ZH_END}`), 'ready_for_pickup'],
-  [new RegExp(String.raw`${ZH_LEAD}已[经經]?被?取走${ZH_END}`), 'delivered'],
+  [new RegExp(String.raw`${ZH_LEAD}已[经經]?被?(?:取走|[领領]取)${ZH_END}`), 'delivered'],
   // Taken out of the station or locker that kept it ("快件已从…驿站取出", "【…驿站】您的快件已出库"): the recipient
   // collected it. A courier taking it out for a round or a return is not, nor is a warehouse's "已出库", which
   // names no station.
@@ -1088,7 +1091,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // JD Express's arrival at a site, waiting to be loaded or not or with the site's phone, and its departure on the road
   // or towards the next site, as providers relay them without the sites' names, for fresh food too: in transit, as JD's
   // map reads its own states 200077 and 200000. A locker or a pickup point is read above.
-  if (JD_ARRIVAL.test(text) || JD_DEPARTURE.test(text)) return 'in_transit';
+  if (JD_ARRIVAL.test(text) || JD_DEPARTURE.test(text) || YTO_MOVE.test(text)) return 'in_transit';
   // China Post's arrival in the destination country, as 17TRACK relays it in Chinese with the country in
   // brackets: in transit, as China Post's own "Arrived in the destination country". A pickup point there is left unread.
   if (ZH_ARRIVED_AT.test(text)) return 'in_transit';

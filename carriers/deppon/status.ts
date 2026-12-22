@@ -11,16 +11,18 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 // recipient to settle the delivery ("快递员…已电话联系收货人确认派送事宜"). MANAGER_ASSIGN hands the parcel to the courier who delivers it that day
 // ("快件交给…，今日将为您派送"), hours before the round's own SENT_SCAN. APPT_REDELIVER is a redelivery booked for the day
 // it names ("预计…为您派送，如有疑问可联系派送部门电话"): the parcel waits for that round. LDP_TRACK_DELIVER is the cross-border
-// line's partner abroad on its round ("派送,【Parcel is out for delivery 外出派送】").
+// line's partner abroad on its round ("派送,【Parcel is out for delivery 外出派送】"). LDP is the parcel handed to an outside
+// partner ("快递已外发") and TMS_CANCEL_SUCCESS a departure whose lorry was changed, in the departure's own words.
 const CODES = new Map<string, Stage>([
   ['ORDER', 'registered'], ['HAS_BILLING', 'registered'], ['SHOUTCAR', 'registered'], ['GOT', 'accepted'], ['PU_PICKUP_SUCCESS', 'accepted'],
   ['LH_DEPART', 'in_transit'], ['LH_ARRIVE', 'in_transit'], ['ZH_ARRIVAL', 'in_transit'], ['ZH_DEPARTURE', 'in_transit'],
   ['DEPARTURE', 'in_transit'], ['ARRIVAL', 'in_transit'], ['LOAD_SCAN', 'in_transit'], ['TRANSPORT', 'in_transit'], ['CLEAR', 'in_transit'],
   ['COMPLETEEXPORTCLEAR', 'in_transit'], ['CC_IM_SUCCESS', 'in_transit'], ['FLIGHT_DEPARTURE', 'in_transit'], ['APPT_REDELIVER', 'in_transit'],
-  ['IMPORT_CLEARANCE', 'customs'], ['EXPORT_CLEARANCE', 'customs'], ['CUSTOMS_INSPECTION', 'customs'], ['ARRIVAL_CLEARANCE', 'customs'],
+  ['LDP', 'in_transit'], ['TMS_CANCEL_SUCCESS', 'in_transit'],
+  ['CC_IM_IN_PROGRESS', 'customs'], ['IMPORT_CLEARANCE', 'customs'], ['EXPORT_CLEARANCE', 'customs'], ['CUSTOMS_INSPECTION', 'customs'], ['ARRIVAL_CLEARANCE', 'customs'],
   ['SENT_SCAN', 'out_for_delivery'], ['MANAGER_ASSIGN', 'out_for_delivery'], ['ADVANCE_DELIVERY', 'out_for_delivery'], ['ADVANCE_NOTICE', 'out_for_delivery'], ['DRAWOUT', 'out_for_delivery'], ['DELIVER_STORE', 'out_for_delivery'], ['LDP_TRACK_DELIVER', 'out_for_delivery'],
   ['SIGN', 'delivered'], ['SIGNED', 'delivered'], ['STA_SIGN', 'delivered'], ['ALREADY_SIGN', 'delivered'], ['CONFIRM_SIGNED', 'delivered'],
-  ['ALREADY_CANCELLED', 'exception'],
+  ['ALREADY_CANCELLED', 'exception'], ['ORDER_CANCEL', 'exception'],
 ]);
 
 // CROSSBORDERDELIVER is the cross-border line's row on a parcel Deppon carries to it: a state label, then the line's
@@ -37,14 +39,29 @@ const IMPORT_RELEASE = /^进口清关放行(?:[,，]|$)/u;
 // the import clearance; another landing is a step on the way.
 const PENDING_CLEARANCE = /清关中|pending clearance/iu;
 
-// ERROR also carries the delivery put off to a time agreed with the recipient ("已与客户预约，更改收派时间：…"):
-// no attempt at the door, the parcel waits for the new round.
-const RESCHEDULED = /^已与客户预约[,，]更改收派时间/u;
+// ERROR is a round that ends without a delivery. One put off to a time agreed with the recipient
+// ("已与客户预约，更改收派时间：…") is no attempt at the door: the parcel waits for the new round.
+// The other rounds it ends name their reason before the courier: refused, nobody reached by phone, or a recipient who
+// wants the shipment's parcels together.
+const ROUND_ENDS: ReadonlyArray<readonly [RegExp, Stage]> = [
+  [/^已与客户预约[,，]更改收派时间/u, 'in_transit'],
+  [/^客户要求快件到齐后再派送/u, 'in_transit'],
+  [/^暂未联系上客户/u, 'failed_attempt'],
+  [/^收方客户拒收/u, 'exception'],
+];
+
+// OPERATETRACK is a branch's own notice: the parcel sent on to the branch that now serves the address, or sent back
+// under a new waybill, which ends this one ("此单换新单号退回新网点中…新单号为：…"), also after a signature.
+const BRANCH_NOTICES: ReadonlyArray<readonly [RegExp, Stage]> = [
+  [/^此单转寄/u, 'in_transit'],
+  [/^此单换新单号退回/u, 'returned'],
+];
 
 function mapped(code: string, wording: string): Stage | undefined {
   const value = wording.trim();
   if (code === 'IMPORT_CLEARANCE' && IMPORT_RELEASE.test(value)) return 'in_transit';
-  if (code === 'ERROR' && RESCHEDULED.test(value)) return 'in_transit';
+  const worded = code === 'ERROR' ? ROUND_ENDS : code === 'OPERATETRACK' ? BRANCH_NOTICES : undefined;
+  if (worded) return worded.find(([pattern]) => pattern.test(value))?.[1];
   if (code === 'FLIGHT_ARRIVAL') return PENDING_CLEARANCE.test(value) ? 'customs' : 'in_transit';
   return CODES.get(code) ?? (code === 'CROSSBORDERDELIVER' && CROSS_BORDER_TRANSIT.test(value) ? 'in_transit' : undefined);
 }

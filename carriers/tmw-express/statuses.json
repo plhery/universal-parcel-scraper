@@ -2,12 +2,50 @@
   "carrier": "tmw-express",
   "entries": [
     {
+      "wording": "收件人身份证已上传",
+      "stage": "registered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The recipient's identity card, which Chinese customs asks for, has been uploaded; the step has no number."
+    },
+    {
+      "code": "238",
+      "wording": "电子单信息已生成",
+      "stage": "registered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The label was made."
+    },
+    {
+      "code": "1",
+      "wording": "包裹已从代收点揽收,发往仓库",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Collected from a drop-off point."
+    },
+    {
+      "code": "3",
+      "wording": "重量检验完毕,包裹已入库,等待分拣",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Weighed and stored at TMW Express's warehouse."
+    },
+    {
       "code": "4",
       "wording": "包裏分拣完毕，等待机场揽收",
       "stage": "accepted",
       "language": "zh",
       "confirmedBy": "bundle",
       "note": "The first step the tracker shows: sorted at TMW Express's depot, waiting for the airport."
+    },
+    {
+      "code": "4",
+      "wording": "包裹分拣完毕，等待机场揽收",
+      "stage": "accepted",
+      "language": "zh",
+      "confirmedBy": "live"
     },
     {
       "code": "6",
@@ -25,6 +63,14 @@
       "confirmedBy": "bundle"
     },
     {
+      "code": "7",
+      "wording": "航班起飞，前往中国",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "The flight to China left."
+    },
+    {
       "code": "8",
       "wording": "航班中转",
       "stage": "in_transit",
@@ -37,6 +83,14 @@
       "stage": "customs",
       "language": "zh",
       "confirmedBy": "bundle",
+      "note": "In a Chinese customs warehouse with the clearance under way."
+    },
+    {
+      "code": "11",
+      "wording": "已抵达中国海关监管仓库，清关中",
+      "stage": "customs",
+      "language": "zh",
+      "confirmedBy": "live",
       "note": "In a Chinese customs warehouse with the clearance under way."
     },
     {

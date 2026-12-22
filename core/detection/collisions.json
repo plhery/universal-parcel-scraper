@@ -8517,6 +8517,16 @@
     "reason": "Aramex Australia and Aramex New Zealand print the same twelve-character labels on one platform, each with its own database, and Colis Privé's numbers have both shapes too. All three are low-confidence: the label names no network, so direct tracking must find it on one of them."
   },
   {
+    "shape": "DK and ten digits",
+    "carriers": [
+      "colis-prive",
+      "aramex-au",
+      "aramex-nz",
+      "dekun-logistics"
+    ],
+    "reason": "Dekun Logistics gives its waybills DK and ten digits, which also fit the Aramex rules for two letters and ten digits and Colis Privé's generic rule; those stay low-confidence and dekun-logistics-1 decides."
+  },
+  {
     "shape": "QH and ten digits",
     "carriers": [
       "fsqh",

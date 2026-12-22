@@ -50,14 +50,15 @@ const LABELLED_NUMBER = /(?:转?单号|运单号|箱号)\s*[:：]?\s*[A-Z\d]+/gi
 // Words that ask the reader to call, or give a hotline.
 const INVITE = /电话|手机|致电|联系|电联|热线|投诉|客服|拨打|呼叫|号码/u;
 // The people a relayed row may name: couriers, drivers, signers.
-const ROLE = '快递员|快递小哥|小哥|派件员|派送员|派件人|派送人|收件员|收派员|揽收员|揽件员|揽投员|投递员|配送员|业务员|司机|签收人|收件人|收货人|代收人';
+const ROLE = '快递员|快递小哥|小哥|派件员|派送员|派件人|派送人|收件员|收派员|揽收员|揽件员|揽投员|取件员|投递员|配送员|业务员|司机|揽收人|揽件人|签收人|收件人|收货人|代收人';
 // A courier named with a phone: "…公司(…)的张三(138…) 已揽收".
 const NAMED = new RegExp(String.raw`(?:的|由)\s*[^，,。；;（()【】[\]\s]{1,30}\s*[（(]\s*(?:${PHONE.source})\s*[)）]`, 'giu');
-// A person after their role and a colon, "派送人：张三", or in brackets after it, "派件员【张三】", which keeps the role.
-const ROLE_COLON = new RegExp(String.raw`(?:${ROLE})\s*[:：]\s*[^，,。；;\s【】()（）[\]]{1,20}`, 'gu');
+// A person after their role and a colon, "派送人：张三", with the phone that may follow, or in brackets after it,
+// "派件员【张三】", which keeps the role.
+const ROLE_COLON = new RegExp(String.raw`(?:${ROLE})\s*[:：]\s*[^，,。；;\s【】()（）[\]]{1,20}(?:\s*(?:电话|手机)?\s*[:：]?\s*(?:${PHONE.source})\s*)?`, 'giu');
 const ROLE_BRACKET = new RegExp(String.raw`(${ROLE})\s*(?:【[^【】]{0,40}】|\[[^[\]]{0,40}\]|（[^（）]{0,40}）|\([^()]{0,40}\))`, 'gu');
-// A bracketed or parenthesized part without another of its kind inside.
-const GROUP = /【[^【】]*】|\[[^[\]]*\]|（[^（）]*）|\([^()]*\)/gu;
+// A bracketed or parenthesized part without another of its kind inside; some rows close a wide parenthesis with a plain one.
+const GROUP = /【[^【】]*】|\[[^[\]]*\]|[（(][^（）()]*[）)]/gu;
 // What a row goes on to after its news: a courtesy, an invitation to follow an account, the time of the next update.
 const AFTERWORD = /^(?:如有|如遇|如需|若有|若出现|若|可关注|关注|感谢|每一次|每份|请放心|请您放心|预计将|物流问题)/u;
 // A place at the start of a row: "[新界]", "【佛山市】".
@@ -184,7 +185,7 @@ interface Handoff {
 }
 
 /** The courier in China `OtherName` names and its number `OtherNum`, when that courier's rules offer it. */
-function handoffOf(waybill: Record<string, unknown>, number: string): Handoff | null {
+export function handoffOf(waybill: Record<string, unknown>, number: string): Handoff | null {
   const courier = typeof waybill.OtherName === 'string' ? waybill.OtherName : '';
   const onward = typeof waybill.OtherNum === 'string' && waybill.OtherNum.length <= 64 ? normalizeTrackingNumber(waybill.OtherNum) : '';
   const named = COURIERS.filter(([name]) => name.test(courier)).map(([, carrier]) => carrier);

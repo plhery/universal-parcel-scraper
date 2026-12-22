@@ -130,7 +130,8 @@ describe('Dekun Logistics guest adapter', () => {
     expect(result.current_stage).toBe('delivered');
   });
 
-  it('is not detected and tracks on explicit selection', async () => {
+  it('claims its DK waybills, not the plain digits, and tracks on explicit selection', async () => {
+    expect(detectCarrierMatch('DK0000000001')).toMatchObject({ carrier: 'dekun-logistics', confidence: 'high' });
     expect(detectCarrierMatch(DELIVERED).candidates ?? []).not.toContain('dekun-logistics');
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(response(raw('delivered.json')));
     const tracked = await createTracker({ fetcher, env: {}, providers: [] }).track({ carrier: 'dekun-logistics', number: DELIVERED });

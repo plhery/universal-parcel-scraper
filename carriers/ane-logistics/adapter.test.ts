@@ -6,7 +6,9 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { createTracker } from '../../facade/index.js';
 import { AneLogisticsTracker } from './adapter.js';
 import { ANE_ENDPOINT, aneJson, normalizeAneNumber, parseAne } from './parser.js';
+import numbers from './numbers.json' with { type: 'json' };
 import { statusMap } from './status.js';
+import statuses from './statuses.json' with { type: 'json' };
 
 const NUMBER = '246813579123';
 const fixture = () => JSON.parse(readFileSync(new URL('./fixtures/history.json', import.meta.url), 'utf8'));
@@ -29,12 +31,15 @@ describe('ANE Logistics guest adapter', () => {
   it('keeps local clocks, scan codes and partial provenance without staff/contact fields', () => {
     const data = fixture(); data.data[0].scanList.push(data.data[0].scanList[0]);
     const result = parseAne(data, NUMBER);
-    expect(result).toMatchObject({ current_stage: 'in_transit', last_update: null, last_update_local: '2026-01-04T11:12:13', history_truncated: true });
+    expect(result).toMatchObject({ current_stage: 'in_transit', last_update: null, last_update_local: '2026-01-04T11:12:13' });
+    // The list goes back to the receipt.
+    expect(result.history_truncated).toBeUndefined();
+    expect(parseAne(changed(d => { d.data[0].scanList.shift(); }), NUMBER).history_truncated).toBe(true);
     expect(result.events).toHaveLength(3);
     expect(result.events!.map(event => event.local_time)).toEqual(['2026-01-04T11:12:13', '2026-01-03T10:12:13', '2026-01-02T09:03:04']);
     expect(result.events!.map(event => event.provider_code)).toEqual(['UNLOAD_IN', 'DEPARTURE_S', 'GOT']);
     expect(result.events!.every(event => !event.time && event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/PRIVATE|2026-11-14|createTime|contact/);
+    expect(JSON.stringify(result)).not.toMatch(/PRIVATE CONTACT|2026-11-14|createTime|contact/);
   });
 
   it('preserves adjacent actions with the same category through the public facade', async () => {
@@ -79,11 +84,26 @@ describe('ANE Logistics guest adapter', () => {
     }
   });
 
-  it('leaves signed and unfamiliar scans unmapped without inferring recipient semantics', () => {
-    const result = parseAne(changed(d => { d.data[0].scanList[2].scanType = 'SIGN'; }), NUMBER);
-    expect(result.events![0]).toMatchObject({ description: 'SIGN', provider_code: 'SIGN' });
-    expect(result.events![0]!.stage).toBeUndefined(); expect(result.current_stage).toBeUndefined();
-    expect(statusMap.stage('SIGN', 'Delivered')).toBeUndefined(); expect(statusMap.stage('GOT', '')).toBe('accepted');
+  it('reads a public waybill to its signature in the scans’ own words, without staff, phones or hotlines', () => {
+    const [, { number }] = numbers.records as { number: string }[] as [unknown, { number: string }];
+    const result = parseAne(JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8')), number);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: '您的快件由本人签收' });
+    expect(result.history_truncated).toBeUndefined();
+    expect(result.events!.every(event => event.stage && event.stage_source === 'carrier_map')).toBe(true);
+    expect(result.events!.map(event => event.description)).toEqual(expect.arrayContaining(['【漳州市】快件交给网点：【龙海东园普洛斯S】，派件员，正在派送途中',
+      '【漳州市】班车已到达【龙海东园普洛斯S】', '【漳州市】快件到达【龙海东园普洛斯S】']));
+    expect(result.events!.at(-1)).toMatchObject({ stage: 'accepted', provider_code: 'GOT', location: '长沙市' });
+    expect(JSON.stringify(result)).not.toMatch(/示例|\d{11}|95344|商家/);
+  });
+
+  it('leaves unfamiliar scans and a signature that speaks of a return unmapped', () => {
+    const scan = (scanType: string, desc?: string, nodeCategory?: string) => parseAne(changed(d => { Object.assign(d.data[0].scanList[2], { scanType, desc, nodeCategory }); }), NUMBER).events![0]!;
+    expect(scan('NEW_SCAN')).toMatchObject({ description: 'NEW_SCAN', provider_code: 'NEW_SCAN' });
+    expect(scan('NEW_SCAN').stage).toBeUndefined();
+    expect(scan('NEW_SCAN', undefined, '运输中').description).toBe('运输中 · NEW_SCAN');
+    expect(scan('SIGN', '退回件已由寄件人签收').stage).toBeUndefined();
+    expect(scan('SIGN', '您的快件由本人签收').stage).toBe('delivered');
+    for (const { code, wording, stage } of statuses.entries) expect(statusMap.stage(code, wording), code).toBe(stage);
   });
 
   it.each([[403, 'challenge'], [404, 'transport'], [429, 'rate_limited']] as const)('preserves HTTP %i without retrying the challenge', async (status, kind) => {

@@ -16,21 +16,25 @@ texts and the hand-off to a courier in China are the system's, in [`flowlink.ts`
 
 ## Notes
 
-- None of the firm's rows has been seen, so their clock is not known: each keeps its wall clock in `local_time`.
+- The firm writes its own rows, from Miami to customs in China, without a code: [`statuses.json`](statuses.json) maps
+  their texts. Nothing in them says whether the clock is Miami's or China's, so each keeps its wall clock in
+  `local_time`.
+- Its last row says 顺丰已揽收, "your parcel is out for delivery", and in the same breath that customs may still be
+  sampling the parcel: it is the hand-off to SF Express and stays `in_transit`. SF's number is in
+  `delivery_tracking_number`; its own scans are asked of SF.
 - The reply also carries the recipient's masked name and address and the last four digits of their phone. They
   are never read.
 
 ## Limitations
 
-- No parcel of this firm has been seen found, and its own wordings have not been seen: rows are staged by the
-  shared wording rules. The live check covers the route and its not-found answer.
+- The system adds the courier's scans in China only while its own source has them; the delivery is SF's to tell.
 - No delivery estimate, weight, service name, sender or recipient.
 
 ## Numbers
 
-No public page shows one of its numbers, so there is no rule and detection never offers the carrier:
-parcels reach it by an explicit carrier or a universal provider's carrier name. The adapter takes 6 to 30
-letters and digits.
+A waybill is seven digits, which many firms' numbers are, so there is no rule and detection never offers the
+carrier: parcels reach it by an explicit carrier or a universal provider's carrier name. The adapter takes 6 to
+30 letters and digits.
 
 ## Links
 

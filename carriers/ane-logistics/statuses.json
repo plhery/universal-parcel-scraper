@@ -35,6 +35,41 @@
       "stage": "in_transit",
       "language": "zh",
       "confirmedBy": "portal"
+    },
+    {
+      "code": "ARRIVAL_C",
+      "wording": "运输中",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "ARRIVAL_S",
+      "wording": "运输中",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "Depot_To_Vehicle",
+      "wording": "运输中",
+      "stage": "in_transit",
+      "language": "zh",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "SENT_SCAN",
+      "wording": "派送中",
+      "stage": "out_for_delivery",
+      "language": "zh",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "SIGN",
+      "wording": "已签收",
+      "stage": "delivered",
+      "language": "zh",
+      "confirmedBy": "live"
     }
   ]
 }

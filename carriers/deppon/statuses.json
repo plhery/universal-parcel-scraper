@@ -21,6 +21,15 @@
     {"code": "FLIGHT_ARRIVAL", "wording": "航班落地,【Arrive at Dest, Pending clearance 航班抵达，清关中】Arrive at Dest, Pending clearance 航班抵达，清关中", "stage": "customs", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "A cross-border parcel's flight landing at the destination, pending the import clearance that the release (进口清关放行) ends."},
     {"code": "LDP_TRACK_DELIVER", "wording": "派送,【Parcel is out for delivery 外出派送】Parcel is out for delivery 外出派送", "stage": "out_for_delivery", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The cross-border line's partner abroad on its delivery round."},
     {"wording": "你的订单在…准备发往…转运场", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "Relayed by a universal provider without its operation type: a branch or hub about to send the parcel on to the hub it names."},
-    {"wording": "您的快件在…转运场已安检", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "Relayed by a universal provider without its operation type: the hub's security check of the parcel."}
+    {"wording": "您的快件在…转运场已安检", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-14", "note": "Relayed by a universal provider without its operation type: the hub's security check of the parcel."},
+    {"code": "ORDER_CANCEL", "wording": "您的订单已取消", "stage": "exception", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The order was cancelled before any pickup."},
+    {"code": "CC_IM_IN_PROGRESS", "wording": "清关开始", "stage": "customs", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Import clearance begins."},
+    {"code": "LDP", "wording": "快递已外发", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Handed to an outside partner."},
+    {"code": "TMS_CANCEL_SUCCESS", "wording": "离开…转运场，下一部门…转运场，预计到达下一部门时间【…】", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A departure whose lorry was changed."},
+    {"code": "ERROR", "wording": "收方客户拒收：其他,快递员:…", "stage": "exception", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The recipient refused the parcel."},
+    {"code": "ERROR", "wording": "暂未联系上客户（电话无人接听/无法接通/关机）,快递员:…", "stage": "failed_attempt", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Nobody answered the courier's call."},
+    {"code": "ERROR", "wording": "客户要求快件到齐后再派送,快递员:…", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The recipient wants the shipment's parcels together: the round waits for the others."},
+    {"code": "OPERATETRACK", "wording": "此单转寄最新网点中，请耐心等待…", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sent on to the branch that now serves the address."},
+    {"code": "OPERATETRACK", "wording": "此单换新单号退回新网点中，请耐心等待…新单号为：…", "stage": "returned", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sent back under a new waybill, which the text names; this one ends."}
   ]
 }

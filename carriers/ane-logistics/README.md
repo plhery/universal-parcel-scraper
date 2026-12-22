@@ -11,14 +11,17 @@ no CAPTCHA ticket, account, cookie or bootstrap session.
 
 Both `data[].billno` and `wayBillInfo.ewbNo` must name the whole requested waybill.
 Scans keep `operateTime` as a local wall clock. Response construction time is not a scan.
-The adapter keeps the scan code, category and city; free-form staff/contact descriptions,
-addresses, signatures and delivery documents are excluded.
+A scan's description is its own text without the staff, phones and hotline it names, cut by the
+FlowLink reader's [`flowlinkText`](../jdxexpress/flowlink.ts); a scan without text keeps its
+category and code. The stage comes from the scan type (`GOT`, `UNLOAD_IN`, `SENT_SCAN`, `SIGN`…),
+some of which are not in capitals. The recipient, addresses, signatures and delivery documents
+are not read.
 
 ## Limitations
 
-The ordinary `scanList` is partial. PDD (`ecId: 398` / `scanListPDD`) uses another
-history contract and remains with enabled providers. Unmapped codes keep their code
-without an invented stage; signed-delivery semantics are not inferred from them.
+A list that does not go back to the receipt (`GOT`) is marked partial. PDD (`ecId: 398` /
+`scanListPDD`) uses another history contract and remains with enabled providers. Unmapped codes
+keep their code without an invented stage, and so does a signature that speaks of a return.
 Empty replies stay inconclusive. Shared numeric formats do not establish ownership;
 explicit selection or a named handoff is required.
 

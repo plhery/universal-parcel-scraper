@@ -22,6 +22,9 @@ expected delivery, not a scan.
 `CROSSBORDERDELIVER` is the cross-border line's row, a state label before the line's own words in
 brackets: the label stages it, so the line's "Package Picked Up" under "国内运输中" is transit, not a
 pickup from the sender.
+`ERROR` ends a round without a delivery and `OPERATETRACK` is a branch's notice, so their words stage
+them: a refusal, an unanswered call, a parcel sent on to another branch, or one sent back under a new
+waybill, which its text names and which ends this one even after a signature.
 Clocks without offsets stay local. Scans keep Deppon's whole sentence, with the courier, the phone
 and where the parcel was left; the person a signature names is `signed_by`. The shipment's
 `receiverName` and `receiverAddress` are the recipient. Transport diagnostics retain no

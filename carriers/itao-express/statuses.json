@@ -1,4 +1,85 @@
 {
   "carrier": "itao-express",
-  "entries": []
+  "entries": [
+    {
+      "code": "",
+      "wording": "运单创建成功",
+      "language": "zh",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "note": "Waybill created."
+    },
+    {
+      "code": "",
+      "wording": "（美国 - 迈阿密）您的包裹已揽收 进入爱淘操作中心",
+      "language": "zh",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "note": "Received at the firm's Miami centre."
+    },
+    {
+      "code": "",
+      "wording": "（美国-迈阿密）您的包裹核对完毕，准备发货",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Checked, ready to leave Miami."
+    },
+    {
+      "code": "",
+      "wording": "（美国- 迈阿密）您的包裹已从爱淘操作中心出库，到达迈阿密机场仓库",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "At the airport warehouse in Miami."
+    },
+    {
+      "code": "",
+      "wording": "(美国 - 迈阿密）您的包裹已进入机舱等待起飞",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Loaded on the aircraft."
+    },
+    {
+      "code": "",
+      "wording": "（美国 - 迈阿密）干线航班已从美国MIA起飞，发往中国途中",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The flight has left Miami for China."
+    },
+    {
+      "code": "",
+      "wording": "您的包裹航班安全落地",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The flight has landed."
+    },
+    {
+      "code": "",
+      "wording": "您的包裹已经安全到达清关口岸",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "note": "At the port of clearance."
+    },
+    {
+      "code": "",
+      "wording": "您的包裹正在办理清关手续",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "note": "In customs clearance."
+    },
+    {
+      "code": "",
+      "wording": "顺丰已揽收，您的包裹正在派送中 （如未显示派送信息即为海关正常抽检，请耐心等待，敬请谅解）",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Handed to SF Express in China; the text itself says customs may still be sampling the parcel."
+    }
+  ]
 }

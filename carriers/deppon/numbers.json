@@ -187,6 +187,63 @@
         "confidence": "high"
       },
       "note": "Made-up number in the layout of a DPK waybill whose history 17TRACK returned from Deppon's network, from its first pickup scan to the delivery."
+    },
+    {
+      "number": "DPK301967235665",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/debangwuliu.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "deppon",
+        "confidence": "high"
+      },
+      "note": "The page lists it among the carrier's latest lookups. Deppon's tracker answers it with its scans to its delivery."
+    },
+    {
+      "number": "DPK202870211304",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/debangwuliu.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "deppon",
+        "confidence": "high"
+      },
+      "note": "The page lists it among the carrier's latest lookups. Deppon's tracker answers it with an order its sender cancelled."
+    },
+    {
+      "number": "DPK365161667078",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/debangwuliu.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "deppon",
+        "confidence": "high"
+      },
+      "note": "The page lists it among the carrier's latest lookups. Deppon's tracker answers it with two refusals and a return under a new waybill."
     }
   ]
 }

@@ -2,7 +2,8 @@
 
 EWE Group is a Sydney logistics company that delivers e-commerce parcels across Australia from
 its own warehouses, for marketplaces such as SHEIN, eBay, Amazon and Temu. eMetro is its
-delivery arm. Tracked through the lookup its tracking page makes.
+delivery arm. It also ships parcels to China for forwarders in Australia, Germany and the United
+States. Tracked through the lookup its tracking page makes.
 
 ## How it works
 
@@ -17,8 +18,8 @@ delivery arm. Tracked through the lookup its tracking page makes.
   find the number, which is not found.
 - A 429 is a rate limit, a 403 or a bot check a challenge, and a redirect or a 404 a moved route.
 - The lookup also finds a consignment by one of its article numbers. Its reply must name the
-  number asked, as the consignment or one of its articles.
-- No recognition: no rule claims EWE's numbers.
+  number asked, as the consignment or one of its articles. An order to China, `EWED` and twelve
+  digits, is the exception: it is answered with the consignment it left under, `DPL…MI`.
 
 ## Notes
 
@@ -29,6 +30,10 @@ delivery arm. Tracked through the lookup its tracking page makes.
 - Scans carry no code. eMetro's are staged by their wording, and relayed ones by their opening
   words, since they name the depot or warehouse. "Fully Complete", eMetro closing the
   consignment after the delivery, moves nothing.
+- A parcel to China carries the scans of the courier that delivers it there. Their names, phones and
+  courtesies are cut by the FlowLink reader's [`flowlinkText`](../jdxexpress/flowlink.ts), and the row
+  naming the courier (国内转运公司) gives `delivery_carrier` and `delivery_tracking_number` when that
+  courier's rules know the number.
 - The status map also keeps the codes of EWE's delivery system, which
   [HOMEXPRESS](../homexpress/README.md)'s tracker returns.
 - The out-for-delivery scan names the driver, whose name is dropped, as are phone numbers. The
@@ -42,10 +47,10 @@ delivery arm. Tracked through the lookup its tracking page makes.
 
 ## Numbers
 
-Archived lookups on EWE's trackers show three layouts, each with a single number: AMZ and ten
-digits for an Amazon parcel, EMC and eleven digits, and an older E, nine digits and E. Neither
-prefix names EWE and HOMEXPRESS runs the same tracking software, so no rule claims them and
-detection does not offer EWE.
+EWED and twelve digits is an order to China: the prefix is EWE's own, and rule `ewe-1` claims it. The
+other layouts name no carrier, so no rule claims them: AMZ and ten digits for an Amazon parcel, EMC
+and eleven digits, an older E, nine digits and E, and the forwarders' own numbers for their parcels
+to China. HOMEXPRESS runs the same tracking software.
 
 ## Links
 

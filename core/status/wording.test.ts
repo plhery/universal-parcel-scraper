@@ -1510,6 +1510,10 @@ describe('classifyWording', () => {
       ['京东快递已收取件，以守护之名，奔赴每一份信任！如有疑问请随时拨打', 'accepted'], ['京东快递已收取件', 'accepted'],
       ['您的快件已到达，准备装车', 'in_transit'], ['您的快件已到达', 'in_transit'], ['您的快件已到达【示例营业部】，准备装车', 'in_transit'], ['您的快件已到达【示例驿站】', 'ready_for_pickup'],
       ['您的快件已离开的路上', 'in_transit'], ['您的快件已离开，正在发往下一站的路上', 'in_transit'], ['您的快件已离开【示例分拣中心】，正在发往【示例营业部】', 'in_transit'],
+      // YTO's, with the arrival it expects after a long way, and the parcel collected from the point that kept it.
+      ['您的快件已经到达【示例转运中心】', 'in_transit'], ['您的快件已经到达【示例驿站】', 'ready_for_pickup'], ['您的快件离开【示例转运中心】，已发往【样例转运中心】', 'in_transit'],
+      ['您的快件离开【示例转运中心】，已发往【样例转运中心】。预计【01月02日】到达【样例市】，因运输距离较远', 'in_transit'],
+      ['您的快件已领取，收件人在[代收点](示例驿站)取件', 'delivered'], ['您的快件已被领取', 'delivered'],
       // The same for fresh food, the site's phones after the arrival, masked or not.
       ['您的生鲜快件已到达，电话：*********** 联系电话：***********。', 'in_transit'], ['您的快件已到达【示例营业部】，联系电话：00000000000', 'in_transit'],
       ['您的生鲜快件已离开【示例分拣中心】，正在发往下一站', 'in_transit'],

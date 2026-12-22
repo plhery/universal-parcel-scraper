@@ -107,6 +107,20 @@ describe('Deppon history', () => {
     expect(statusMap.stage('CROSSBORDERDELIVER', '目的地运输中,【Arrived at the local facility】Arrived at the local facility')).toBe('in_transit');
   });
 
+  it('reads a cancelled order, a refusal, a return under a new waybill, and keeps the last stage under a scan it does not know', () => {
+    const track = (operateTime: string, opreateType: string, contentNoLinkLabel: string) => ({ operateTime, opreateType, contentNoLinkLabel });
+    const read = (...tracks: ReturnType<typeof track>[]) => { const value = shipment(); value.result.tracks = tracks; return parseDeppon(value, NUMBER); };
+    const estimate = track('2026-03-14 18:00:00', 'ESTIMATED_SIGNED', '预计03月14日18:00前送达');
+    const arrival = track('2026-03-11 18:00:00', 'ARRIVAL', '到达转运中心');
+    expect(read(estimate, track('2026-03-11 09:00:00', 'ORDER_CANCEL', '您的订单已取消'), track('2026-03-10 09:00:00', 'SHOUTCAR', '下单成功')))
+      .toMatchObject({ current_stage: 'exception', expected_delivery: null });
+    expect(read(track('2026-03-12 09:00:00', 'ERROR', '收方客户拒收：其他,快递员:示例'), arrival)).toMatchObject({ current_stage: 'exception' });
+    expect(read(track('2026-03-12 09:00:00', 'ERROR', '暂未联系上客户（电话无人接听）,快递员:示例'), arrival)).toMatchObject({ current_stage: 'failed_attempt' });
+    expect(read(track('2026-03-13 09:00:00', 'OPERATETRACK', '此单换新单号退回新网点中，请耐心等待。新单号为：DPK000000000002'),
+      track('2026-03-12 09:00:00', 'SIGNED', '正常签收'), arrival)).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(read(track('2026-03-12 09:00:00', 'NEW_TYPE', '新状态'), arrival)).toMatchObject({ current_stage: 'in_transit', last_status_text: '新状态' });
+  });
+
   it("reads the tracker's delivery forecast as the parcel's estimate, not a scan", () => {
     const estimate = { operateTime: '2026-03-14 18:00:00', opreateType: 'ESTIMATED_SIGNED', contentNoLinkLabel: '预计03月14日18:00前送达' };
     const value = shipment(); value.result.tracks = [estimate, { operateTime: '2026-03-11 18:00:00', opreateType: 'ARRIVAL', contentNoLinkLabel: '到达转运中心' }];

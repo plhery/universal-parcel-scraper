@@ -1,16 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
-import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { languageStageStatus, STAGES } from '../../core/status/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
-import { adapter, normalizeTmwNumber, parseTmw, parseTmwReply, TMW_LOOKUP, TmwExpressTracker, withoutContacts } from './adapter.js';
-import { statusMap, tmwStepWording } from './status.js';
+import { adapter, normalizeTmwNumber, parseTmw, parseTmwReply, TMW_LOOKUP, TmwExpressTracker } from './adapter.js';
+import { statusMap, tmwStepWordings } from './status.js';
+import numbers from './numbers.json' with { type: 'json' };
 import statuses from './statuses.json' with { type: 'json' };
 
-// A synthetic number: no public page shows a TMW Express order.
+// A synthetic number, for the synthetic order; the public one is in numbers.json.
 const NUMBER = 'TMW0000001';
 const fixture = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
 const changed = (edit: (reply: ReturnType<typeof fixture>) => void) => { const reply = fixture('synthetic-order'); edit(reply); return reply; };
@@ -81,13 +81,13 @@ describe('TMW Express tracking adapter', () => {
     await expect(new TmwExpressTracker({ fetcher }).fetch(NUMBER, { signal: during.signal })).rejects.toThrow('synthetic cancellation');
   });
 
-  it('routes an explicit selection and offers no number rule', async () => {
+  it('routes an explicit selection and claims an order number by its day', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => json(fixture('synthetic-order')));
     const answer = await createTracker({ fetcher, env: {}, providers: [] }).track({ carrier: 'tmw-express', number: NUMBER });
     expect(answer).toMatchObject({ carrier: 'tmw-express', source: 'tmw-express' });
     expect(answer.result.events).toHaveLength(10);
-    expect(detectCarrierMatch(NUMBER).candidates ?? []).not.toContain('tmw-express');
-    expect(recognitionCandidates(NUMBER).map((candidate) => candidate.carrier)).not.toContain('tmw-express');
+    expect(detectCarrierMatch('TMW2612310001')).toMatchObject({ carrier: 'tmw-express', confidence: 'high' });
+    for (const other of [NUMBER, 'TMW2613010001', 'TMW2612320001', 'TMW26123100012']) expect(detectCarrierMatch(other).candidates ?? [], other).not.toContain('tmw-express');
   });
 });
 
@@ -95,13 +95,13 @@ describe('TMW Express replies', () => {
   it('reads the steps and the courier’s rows newest first, as wall clocks, without the people in them', () => {
     const result = parseTmw(fixture('synthetic-order'), NUMBER);
     expect(result).toMatchObject({ status: languageStageStatus('delivered'), current_stage: 'delivered', current_stage_source: expect.stringMatching(/^wording/),
-      last_status_text: '【合成市】您的快件已签收。', last_update: null, last_update_local: '2026-03-10T15:02:11', expected_delivery: null });
+      last_status_text: '【合成市】您的快件已签收', last_update: null, last_update_local: '2026-03-10T15:02:11', expected_delivery: null });
     expect(result.provider_code).toBeUndefined();
     expect(result.events!.map((event) => [event.local_time, event.description, event.provider_code, event.stage])).toEqual([
-      ['2026-03-10T15:02:11', '【合成市】您的快件已签收。', undefined, 'delivered'],
+      ['2026-03-10T15:02:11', '【合成市】您的快件已签收', undefined, 'delivered'],
       ['2026-03-10T08:31:40', '【合成市】正在为您派件', undefined, 'out_for_delivery'],
       ['2026-03-09T21:14:03', '快件已到达【合成转运中心】', undefined, 'in_transit'],
-      ['2026-03-08T18:09:57', '【合成市】已揽收', undefined, 'accepted'],
+      ['2026-03-08T18:09:57', '【合成市】快递员已揽收', undefined, 'accepted'],
       ['2026-03-07T16:45:00', '等待国内派送', '99', 'in_transit'],
       ['2026-03-06T11:05:00', '中国海关审完单，过机理货中', '12', 'customs'],
       ['2026-03-05T14:20:00', '已抵达中国海关监管仓库，清关中', '10', 'customs'],
@@ -113,6 +113,25 @@ describe('TMW Express replies', () => {
     expect(result.events!.filter((event) => event.provider_code).every((event) => event.stage_source === 'carrier_map')).toBe(true);
     expect(result.events!.every((event) => !('time' in event))).toBe(true);
     expect(JSON.stringify(result)).not.toMatch(/合成名|13800138000|Synthetic hidden|签收人/);
+  });
+
+  it('reads a public order to its collection, with its courier in China, the batch of its flight and no person', () => {
+    const { number } = numbers.records[0]!;
+    const result = parseTmw(fixture('order'), number);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', destination_country: 'CN', delivery_carrier: 'yto',
+      delivery_tracking_number: 'YTG005274352640', last_status_text: '您的快件已领取，收件人在[代收点](信义嘉庭拼多多驿站)取件', last_update_local: '2026-09-27T15:08:35' });
+    expect(result.events!.map((event) => [event.provider_code, event.stage])).toEqual([
+      [undefined, 'delivered'], [undefined, 'ready_for_pickup'], [undefined, 'out_for_delivery'], [undefined, 'in_transit'], [undefined, 'in_transit'],
+      [undefined, 'in_transit'], [undefined, 'in_transit'], [undefined, 'accepted'], ['99', 'in_transit'], ['12', 'customs'], ['11', 'customs'],
+      ['7', 'in_transit'], ['7', 'in_transit'], ['6', 'in_transit'], ['4', 'accepted'], ['3', 'accepted'], ['1', 'accepted'], ['238', 'registered'],
+      [undefined, 'registered'],
+    ]);
+    expect(JSON.stringify(result)).not.toMatch(/示例|1380000|95554|揽收人/);
+    // Without its rules offering the number, the courier's step stays a step.
+    const other = fixture('order'); other.data.airStepList.at(-1).steptype = '合成快递（ABC00000001）'; other.data.logisticsrecordList = [];
+    const unnamed = parseTmw(other, number);
+    expect(unnamed.events!.map((event) => event.description)).toContain('合成快递（ABC00000001）');
+    expect(unnamed.delivery_carrier).toBeUndefined();
   });
 
   it('leads with the newest step before the courier answers, and keeps one clock’s order', () => {
@@ -133,7 +152,8 @@ describe('TMW Express replies', () => {
 
   it('checks the number when the reply names one', () => {
     expect(parseTmw(changed((reply) => { reply.data.docnewcode = 'tmw-0000001'; }), NUMBER).events).toHaveLength(10);
-    for (const reply of [changed((reply) => { reply.data.docnewcode = 'TMW0000002'; }), changed((reply) => { reply.data.airStepList[2].docnewcode = 'TMW0000002'; })]) {
+    for (const reply of [changed((reply) => { reply.data.docnewcode = 'TMW0000002'; }), changed((reply) => { reply.data.airStepList[2].docnewcode = 'TMW0000002'; }),
+      changed((reply) => { reply.data.airStepList[2].doccode = 'TMW0000002'; })]) {
       expect(() => parseTmw(reply, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     }
   });
@@ -161,7 +181,6 @@ describe('TMW Express replies', () => {
       changed((reply) => { reply.data.airStepList[2].steptime = '2026-03-02 24:00:00'; }),
       changed((reply) => { reply.data.airStepList[2].steptime = 1772445600000; }),
       changed((reply) => { reply.data.airStepList[2].stepno = 'four'; }),
-      changed((reply) => { reply.data.airStepList[2].stepno = null; }),
       changed((reply) => { reply.data.airStepList[2].steptype = ''; }),
       changed((reply) => { reply.data.logisticsrecordList[0].context = ''; }),
       changed((reply) => { reply.data.logisticsrecordList[0] = record('', '已签收'); }),
@@ -176,24 +195,26 @@ describe('TMW Express replies', () => {
     ]) expect(() => parseTmw(reply, NUMBER), JSON.stringify(reply)?.slice(0, 120)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
-  it('takes out the people and phone numbers of a courier’s row, and nothing else', () => {
+  it('takes out the people and phone numbers of a courier’s row, and leaves out one that only says whom to call', () => {
     for (const [row, kept] of [
-      ['【合成市】您的快件已签收，签收人：本人。', '【合成市】您的快件已签收。'],
+      ['【合成市】您的快件已签收，签收人：本人。', '【合成市】您的快件已签收'],
+      ['您的快件在【合成市】已揽收，揽收人: 合成名（13800138000）【物流问题请致电（专属热线:95554）更快解决】', '您的快件在【合成市】已揽收'],
       ['【合成市】派件员：合成名 电话：13800138000 正在为您派件', '【合成市】正在为您派件'],
-      ['【合成市】快递员【合成名】已揽收', '【合成市】已揽收'],
-      ['快件已由派送员（合成名，手机 138****8000）派送中', '快件已由派送中'],
-      ['如有疑问请联系派件员，电话：021-12345678，谢谢', '如有疑问请联系派件员，谢谢'],
-      ['派件员是合成名，手机 138 0013 8000', ''],
+      ['【合成市】的合成名（13800138000）正在为您派件（如遇物流问题，请致电专属客服95554）', '【合成市】正在为您派件'],
+      ['快件已由派送员（合成名，手机 138****8000）派送中', '快件已由派送员派送中'],
       ['快件已到达【合成转运中心】', '快件已到达【合成转运中心】'],
       ['SF Express 已揽收', 'SF Express 已揽收'],
-      ['已签收，签收人凭取货码签收。', '已签收，签收人凭取货码签收。'],
-    ] as const) expect(withoutContacts(row), row).toBe(kept);
+      ['已签收，签收人凭取货码签收。', '已签收，签收人凭取货码签收'],
+    ] as const) expect(parseTmw(changed((reply) => { reply.data.logisticsrecordList = [record('2026-03-10 15:02:11', row)]; }), NUMBER).events![0]!.description, row).toBe(kept);
+    expect(parseTmw(changed((reply) => { reply.data.logisticsrecordList = [record('2026-03-10 15:02:11', '如有疑问请联系派件员，电话：021-12345678，谢谢')]; }), NUMBER))
+      .toMatchObject({ last_status_text: '等待国内派送' });
   });
 
   it('answers each step statuses.json records by its stage', () => {
-    expect(statuses.entries).toHaveLength(7);
-    for (const { code, wording, stage } of statuses.entries) {
-      expect(tmwStepWording(code)).toBe(wording);
+    expect(statuses.entries).toHaveLength(14);
+    for (const entry of statuses.entries) {
+      const { wording, stage } = entry; const code = entry.code ?? null;
+      expect(tmwStepWordings(code)).toContain(wording);
       expect(statusMap.stage(code, wording)).toBe(stage);
       expect(statusMapAnswer({ carrier: 'tmw-express', providerCode: code, description: wording }), `${code} ${wording}`).toEqual({ kind: 'mapped', stage });
       expect(STAGES).toContain(stage);

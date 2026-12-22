@@ -1,0 +1,126 @@
+{
+  "Payload": [
+    {
+      "ConsignmentNo": "DPL00000001MI",
+      "ArticleNos": "DPL00000001MI",
+      "ArticleCount": 1,
+      "Departure": "Moorabbin Airport VIC",
+      "Destination": "重庆市 ",
+      "Status": "您的快件已投递，收件人:某店代收。如遇找不到包裹等问题，请联系快递员:13800000002，或致电专属客服95554，处理更快捷！",
+      "Details": [
+        {
+          "DateString": "2026-11-02 15:46",
+          "Place": "Melbourne VIC Australia",
+          "Message": "Shipment information received.",
+          "PositionCode": 1
+        },
+        {
+          "DateString": "2026-11-05 14:35",
+          "Place": "Melbourne VIC Australia",
+          "Message": "Shipment information processed.",
+          "PositionCode": 3
+        },
+        {
+          "DateString": "2026-11-06 13:13",
+          "Place": "Melbourne VIC Australia",
+          "Message": "Package picked up.",
+          "PositionCode": 5
+        },
+        {
+          "DateString": "2026-11-06 14:50",
+          "Place": "Melbourne VIC Australia",
+          "Message": "Package arrived at warehouse.",
+          "PositionCode": 7
+        },
+        {
+          "DateString": "2026-11-09 11:08",
+          "Place": "Melbourne VIC Australia",
+          "Message": "In transit to airport.",
+          "PositionCode": 9
+        },
+        {
+          "DateString": "2026-11-11 22:10",
+          "Place": "MELBOURNE - AUSTRALIA",
+          "Message": "Departed Facility in MELBOURNE - AUSTRALIA",
+          "PositionCode": 50
+        },
+        {
+          "DateString": "2026-11-12 22:00",
+          "Place": "晋江",
+          "Message": "【中国】干线航班已到达 [中国]",
+          "PositionCode": 51
+        },
+        {
+          "DateString": "2026-11-13 08:30",
+          "Place": "晋江",
+          "Message": "【中国】包裹清关中",
+          "PositionCode": 52
+        },
+        {
+          "DateString": "2026-11-16 09:30",
+          "Place": "晋江",
+          "Message": "【中国】包裹清关中，请您耐心等候",
+          "PositionCode": 53
+        },
+        {
+          "DateString": "2026-11-16 09:30",
+          "Place": "晋江",
+          "Message": "国内转运公司：圆通 单号：G00000000001",
+          "PositionCode": 54
+        },
+        {
+          "DateString": "2026-11-16 19:26",
+          "Place": "泉州市 晋江市",
+          "Message": "您的快件在【圆通国际晋江分部】已揽收，揽收人: 某甲（13800000001）【物流问题请致电（专属热线:95554）更快解决】",
+          "PositionCode": 100
+        },
+        {
+          "DateString": "2026-11-16 21:27",
+          "Place": "泉州市 石狮市",
+          "Message": "您的快件已经到达【泉州转运中心】【物流问题请致电（专属热线:95554）更快解决】",
+          "PositionCode": 101
+        },
+        {
+          "DateString": "2026-11-16 21:40",
+          "Place": "泉州市 石狮市",
+          "Message": "您的快件离开【泉州转运中心】，已发往【重庆转运中心】。预计【11月18日】到达【重庆市】，因运输距离较远，预计将在【18日晚上】为您更新快件状态，请您放心！",
+          "PositionCode": 102
+        },
+        {
+          "DateString": "2026-11-18 00:46",
+          "Place": "重庆市 渝北区",
+          "Message": "您的快件已经到达【重庆转运中心】【物流问题请致电（专属热线:95554）更快解决】",
+          "PositionCode": 103
+        },
+        {
+          "DateString": "2026-11-18 01:23",
+          "Place": "重庆市 渝北区",
+          "Message": "您的快件离开【重庆转运中心】，已发往【重庆市沙坪坝区】",
+          "PositionCode": 104
+        },
+        {
+          "DateString": "2026-11-18 05:44",
+          "Place": "重庆市 沙坪坝区",
+          "Message": "您的快件已经到达【重庆市沙坪坝区】【物流问题请致电（专属热线:95554）更快解决】",
+          "PositionCode": 105
+        },
+        {
+          "DateString": "2026-11-18 05:44",
+          "Place": "重庆市 沙坪坝区",
+          "Message": "【重庆市沙坪坝区】的某乙（13800000002）正在为您派件（95161和18521号段的上海号码为圆通快递员专属号码，请放心接听。如遇物流问题，请联系快递员为您解决，或致电专属客服95554）",
+          "PositionCode": 106
+        },
+        {
+          "DateString": "2026-11-18 11:29",
+          "Place": "重庆市 沙坪坝区",
+          "Message": "您的快件已投递，收件人:某店代收。如遇找不到包裹等问题，请联系快递员:13800000002，或致电专属客服95554，处理更快捷！",
+          "PositionCode": 107
+        }
+      ]
+    }
+  ],
+  "Total": 1,
+  "Status": 0,
+  "Message": "",
+  "Error": ""
+}

@@ -13,6 +13,7 @@ import { fakeBudgetClock } from '../../testing/budgetClock.js';
 const DELIVERED = 'AMZ0000000001';
 const EMETRO = 'EMC00000000001';
 const UNKNOWN = 'AMZ0000000000';
+const ORDER = 'EWED000000000001';
 
 type Row = Record<string, unknown>;
 type Lookup = Row & { Payload: (Row & { Details: Row[] })[] };
@@ -77,6 +78,27 @@ describe('EWE HTTP adapter', () => {
       ['2026-08-10T22:30:00', 'registered', 'Order created by BNE1 to be collected'],
     ]);
     expect(result.events!.every((event) => event.location === undefined)).toBe(true);
+  });
+
+  it('reads an order to China under its own number, with the courier that takes it over', () => {
+    const result = parseEweLookup(lookup('lookup-order'), ORDER);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: '您的快件已投递',
+      destination_country: 'CN', delivery_carrier: 'yto', delivery_tracking_number: 'G00000000001' });
+    expect(result.events!.map((event) => event.stage ?? null).reverse()).toEqual(['registered', 'in_transit', 'accepted', 'in_transit',
+      'in_transit', 'in_transit', 'in_transit', 'customs', 'customs', null, 'accepted', 'in_transit', 'in_transit', 'in_transit', 'in_transit',
+      'in_transit', 'out_for_delivery', 'delivered']);
+    // The courier's staff, their phones, the hotline and the signer are not kept.
+    expect(JSON.stringify(result)).not.toMatch(/某|1380000|95554|DPL/);
+    // The consignment stands for the order alone.
+    expect(() => parseEweLookup(lookup('lookup-order'), EMETRO)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseEweLookup(lookup('lookup-order', (entry) => { entry.ConsignmentNo = 'EMC00000000009'; entry.ArticleNos = ''; }), ORDER))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(detectCarrierMatch(ORDER)).toMatchObject({ carrier: 'ewe', confidence: 'high' });
+  });
+
+  it('leaves out the number a row to China opens with', () => {
+    expect(eweWording('订单 (426500000001) 已签收，已完成')).toBe('订单已签收，已完成');
+    expect(eweWording('订单（426500000001）已登上（中国南方航空公司）航班，飞往中国')).toBe('订单已登上（中国南方航空公司）航班，飞往中国');
   });
 
   it('keeps scans of one clock in the order of a reply listed oldest first', () => {

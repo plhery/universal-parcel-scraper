@@ -1,0 +1,106 @@
+{
+  "success": true,
+  "errorCode": 200,
+  "message": null,
+  "data": [
+    {
+      "billno": "760260646281",
+      "wayBillInfo": {
+        "ewbNo": "760260646281",
+        "ecId": "null"
+      },
+      "scanListPDD": [],
+      "proList": null,
+      "scanList": [
+        {
+          "operateTime": "2026-12-14 11:20:45",
+          "scanType": "GOT",
+          "city": "长沙市",
+          "desc": "【长沙市】【宁乡市豪德】-揽件员【示例，13800000000】已收取快件。（物流问题无需找商家，欢迎随时拨打【13800000000】，安能物流竭诚为您服务。）",
+          "nodeCategoryCode": "Collected",
+          "nodeCategory": "已揽收"
+        },
+        {
+          "operateTime": "2026-12-14 23:15:55",
+          "scanType": "UNLOAD_IN",
+          "city": "长沙市",
+          "desc": "【长沙市】快件在【长沙分拨中心】进行卸车",
+          "nodeCategoryCode": "In_Transit",
+          "nodeCategory": "运输中"
+        },
+        {
+          "operateTime": "2026-12-15 05:19:18",
+          "scanType": "UNLOAD_OUT",
+          "city": "长沙市",
+          "desc": "【长沙市】快件在【长沙分拨中心】进行装车",
+          "nodeCategoryCode": "In_Transit",
+          "nodeCategory": "运输中"
+        },
+        {
+          "operateTime": "2026-12-15 05:23:02",
+          "scanType": "DEPARTURE_C",
+          "city": "长沙市",
+          "desc": "【长沙市】快件离开【长沙分拨中心】，已在发往【厦门分拨中心】的路上。（物流问题无需找商家，欢迎随时拨打【安能服务热线：95344】，安能物流竭诚为您服务。）",
+          "nodeCategoryCode": "In_Transit",
+          "nodeCategory": "运输中"
+        },
+        {
+          "operateTime": "2026-12-15 19:05:55",
+          "scanType": "ARRIVAL_C",
+          "city": "厦门市",
+          "desc": "【厦门市】快件已到达【厦门分拨中心】。（物流问题无需找商家，欢迎随时拨打【安能服务热线：95344】，安能物流竭诚为您服务。）",
+          "nodeCategoryCode": "In_Transit",
+          "nodeCategory": "运输中"
+        },
+        {
+          "operateTime": "2026-12-15 21:29:32",
+          "scanType": "UNLOAD_IN",
+          "city": "厦门市",
+          "desc": "【厦门市】快件在【厦门分拨中心】进行卸车",
+          "nodeCategoryCode": "In_Transit",
+          "nodeCategory": "运输中"
+        },
+        {
+          "operateTime": "2026-12-16 05:25:17",
+          "scanType": "UNLOAD_OUT",
+          "city": "厦门市",
+          "desc": "【厦门市】快件在【厦门分拨中心】进行装车",
+          "nodeCategoryCode": "In_Transit",
+          "nodeCategory": "运输中"
+        },
+        {
+          "operateTime": "2026-12-16 13:59:45",
+          "scanType": "Depot_To_Vehicle",
+          "city": "漳州市",
+          "desc": "【漳州市】班车已到达【龙海东园普洛斯S】（物流问题无需找商家，如有疑问欢迎随时拨打【13800000000】安能物流竭诚为您服务)",
+          "nodeCategoryCode": "In_Transit",
+          "nodeCategory": "运输中"
+        },
+        {
+          "operateTime": "2026-12-16 15:03:36",
+          "scanType": "SENT_SCAN",
+          "city": "漳州市",
+          "desc": "【漳州市】快件交给网点：【龙海东园普洛斯S】，派件员【示例】【13800000000】，正在派送途中（物流问题无需找商家，欢迎随时拨打【13800000000】，安能物流竭诚为您服务。）",
+          "nodeCategoryCode": "Out_for_Delivery",
+          "nodeCategory": "派送中"
+        },
+        {
+          "operateTime": "2026-12-16 15:49:38",
+          "scanType": "ARRIVAL_S",
+          "city": "漳州市",
+          "desc": "【漳州市】快件到达【龙海东园普洛斯S】。（物流问题无需找商家，欢迎随时拨打【13800000000】，安能物流竭诚为您服务。）",
+          "nodeCategoryCode": "In_Transit",
+          "nodeCategory": "运输中"
+        },
+        {
+          "operateTime": "2026-12-16 18:21:40",
+          "scanType": "SIGN",
+          "city": "漳州市",
+          "desc": "您的快件由本人签收，如有疑问请电联派件员【示例，13800000000】，网点电话：【13800000000】，感谢使用安能，期待再次为您服务。",
+          "nodeCategoryCode": "Sign",
+          "nodeCategory": "已签收"
+        }
+      ]
+    }
+  ]
+}

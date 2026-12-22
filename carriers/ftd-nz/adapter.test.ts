@@ -30,6 +30,18 @@ describe('FTD New Zealand guest record', () => {
     expect(deliveryHandoff('ftd-nz', NUMBER, result)).toEqual({ carrier: 'zto', number: PARTNER, basis: 'partner' });
   });
 
+  it('reads the NZ references and the undated row that asks for the recipient’s identity card', () => {
+    const notice = '<li><i class="fa fa-exclamation bg-red"></i><div class="timeline-item"><h3 class="timeline-header">【运单异常】</h3>'
+      + '<div class="timeline-body"><p>需提供此单对应收件人的身份证，请及时提供以免延误清关。<a href="http://www.ftd.nz/uploads/">点击这里上传身份证</a></p></div></div></li>';
+    for (const number of ['NZ9746820', 'NZX9746820']) {
+      const result = parseFtdNz(fixture().replaceAll(NUMBER, number).replace('<li><i class="fa fa-university"></i><div class="timeline-item"><span class="time"><i class="fa fa-clock-o"></i> 2026-11-03 01', `${notice}$&`), number);
+      expect(result.events).toHaveLength(5);
+      expect(result.events!.map(event => event.recipient_action ?? null)).toEqual(['documents', null, null, null, null]);
+      expect(detectCarrierMatch(number).candidates ?? []).not.toContain('ftd-nz');
+    }
+    for (const number of ['NZ974682', 'NZXY974682', 'AUX9746820']) expect(() => normalizeFtdNzNumber(number), number).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
+  });
+
   it('keeps the generic empty-query absence template inconclusive, including an input echo', () => {
     for (const html of [fixture('empty-form'), fixture('empty-form').replace('name="code"', `name="code" value="${NUMBER}"`)]) {
       expect(() => parseFtdNz(html, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));

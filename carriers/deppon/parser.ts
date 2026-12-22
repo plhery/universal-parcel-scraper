@@ -2,11 +2,12 @@ import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { languageStageStatus } from '../../core/status/index.js';
+import { leadingScan } from '../../core/result/unstaged.js';
+import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { depponStage } from './status.js';
+import { depponStage, statusMap } from './status.js';
 
 export const PROVIDER = 'Deppon';
 export const DEPPON_MAX_BYTES = 1_000_000;
@@ -93,15 +94,18 @@ export function parseDeppon(payload: unknown, raw: string): CarrierResult {
   if (!events.length) throw new NoHistoryError(PROVIDER, undefined, forecast ? { reason: 'listed' } : undefined);
   // queryNewTrack lists newest first. Its equal clocks retain the server's order.
   const newest = events[0]!;
-  const current = depponStage(String(newest.provider_code ?? ''), stageWords(newest.description!));
-  const signer = current?.stage === 'delivered' ? SIGNER.map(pattern => named(pattern.exec(newest.description!)?.[1])).find(Boolean) : undefined;
+  // A newest scan without a stage leaves the parcel where its last staged one had it.
+  const current = leadingScan(events, statusMap);
+  const stage = current?.stage as Stage | undefined;
+  const signer = stage === 'delivered' ? SIGNER.map(pattern => named(pattern.exec(current!.description!)?.[1])).find(Boolean) : undefined;
   const receiver = recipientField(shipment.receiverName, 120) || events.map(event => named(RECIPIENT.exec(event.description!)?.[1])).find(Boolean);
   const address = recipientField(shipment.receiverAddress, 300);
-  return { status: current ? languageStageStatus(current.stage) : 'unknown',
-    ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
+  return { status: stage ? languageStageStatus(stage) : 'unknown',
+    ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),
     last_status_text: newest.description!, last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}),
-    expected_delivery: forecast && !['delivered', 'returned'].includes(current?.stage ?? '')
+    // The tracker keeps its forecast on a cancelled order.
+    expected_delivery: forecast && !['delivered', 'returned'].includes(stage ?? '') && newest.provider_code !== 'ORDER_CANCEL'
       ? 'time' in forecast ? forecast.time : forecast.local_time.slice(0, 10) : null,
     ...(signer ? { signed_by: signer } : {}), ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}),
     events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}) };

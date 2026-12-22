@@ -6,4 +6,7 @@ recipient's suburbs. `lookup-relayed.json` is the same lookup's reply for an Ama
 parcel, with the scans it relays from EWE's delivery system, oldest first, without places and
 with the driver's name. `lookup-not-found.json` is its answer for a number it does not know.
 
-Numbers, names, places and clocks are invented.
+`lookup-order.json` is its reply to a public order number of `numbers.json`, a parcel to China whose
+consignment and courier have numbers of their own.
+
+Numbers, names, places and clocks are invented; in `lookup-order.json` the places and clocks are the parcel's own.

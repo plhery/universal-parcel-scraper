@@ -14,7 +14,7 @@ export const FTD_NZ_MAX_BYTES = 1024 * 1024;
 
 export function normalizeFtdNzNumber(raw: string): string {
   const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
-  if (!isFtdNzReference(raw)) throw new InvalidInputError(PROVIDER, 'FTD New Zealand needs its complete three-letter and six-digit reference');
+  if (!isFtdNzReference(raw)) throw new InvalidInputError(PROVIDER, 'FTD New Zealand needs its complete reference, letters and six or seven digits');
   return number;
 }
 
@@ -73,7 +73,7 @@ export function parseFtdNz(html: string, raw: string): CarrierResult {
   }
   if (timelines.length !== 1 || root.find('ul.timeline').length !== 1) throw new SchemaError(PROVIDER, 'FTD New Zealand returned ambiguous shipment results');
   const timeline = timelines.first(), id = timeline.attr('id') ?? '';
-  const match = /^sn-([A-Z]{3}\d{6})-(\d{14})$/.exec(id);
+  const match = /^sn-([A-Z]{2,3}\d{6,7})-(\d{14})$/.exec(id);
   if (!match || match[1] !== number || $('[id]').filter((_, node) => $(node).attr('id') === id).length !== 1) {
     throw new SchemaError(PROVIDER, 'FTD New Zealand returned another shipment identity');
   }
@@ -83,7 +83,7 @@ export function parseFtdNz(html: string, raw: string): CarrierResult {
   const rows = timeline.children('li');
   if (rows.length > 503) throw new SchemaError(PROVIDER, 'FTD New Zealand returned too many timeline rows');
   const events: CarrierEvent[] = [], seen = new Set<string>();
-  let partner: string | undefined;
+  let partner: string | undefined, documentsAsked = false;
   for (const row of rows.toArray()) {
     const item = $(row);
     if (item.hasClass('time-label')) continue;
@@ -93,6 +93,8 @@ export function parseFtdNz(html: string, raw: string): CarrierResult {
     const title = text(titleNode.text(), 1000), wording = text(body.text(), 2000);
     if (!title || !wording) throw new SchemaError(PROVIDER, 'FTD New Zealand returned a scan without its wording');
     if (!time.length) {
+      // The page asks for the recipient's identity card while the clearance waits for one.
+      if (title === '【运单异常】' && /身份证/u.test(wording)) { documentsAsked = true; continue; }
       const header = /^您的货物处理中[，,]\s*中通快递\s+单号为\s+(\d{14})$/.exec(title);
       const bold = body.find('b'), links = record.find('a[href]');
       if (partner || !header || header[1] !== match[2] || bold.length !== 1 || text(bold.text(), 64) !== match[2]
@@ -118,6 +120,7 @@ export function parseFtdNz(html: string, raw: string): CarrierResult {
   });
   // Source rows establish progression oldest-first. Their NZ/China wall clocks cannot be sorted as instants.
   events.reverse();
+  if (documentsAsked) events[0]!.recipient_action = 'documents';
   const newest = events[0]!, stage = newest.stage as Stage | undefined;
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description, last_update: null, last_update_local: newest.local_time, expected_delivery: null,

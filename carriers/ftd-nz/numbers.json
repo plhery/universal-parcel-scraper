@@ -17,6 +17,50 @@
         "confidence": "none"
       },
       "note": "Public query archive attributed to New Zealand FTD; the official tracker binds the whole reference to dated forwarder history and a named downstream reference. The downstream history is incomplete."
+    },
+    {
+      "number": "NZ7500730",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/ftd.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "rl-carriers"
+        ]
+      },
+      "note": "The page lists it among the carrier's latest lookups. FTD's own tracker answers it with five scans from its sorting centre in Auckland to its arrival in China, and names ZTO's number."
+    },
+    {
+      "number": "NZX1115888",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/ftd.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "australia-post"
+        ]
+      },
+      "note": "The page lists it among the carrier's latest lookups. FTD's own tracker answers it with five scans from its sorting centre in Auckland to its arrival in China, and names ZTO's number."
     }
   ]
 }

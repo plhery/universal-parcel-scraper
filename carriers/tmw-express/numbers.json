@@ -1,5 +1,24 @@
 {
   "carrier": "tmw-express",
-  "gap": "No public page shows a TMW Express order number.",
-  "records": []
+  "records": [
+    {
+      "number": "TMW2609030145",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi100.com/all/tmwexpress.shtml",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "tmw-express",
+        "confidence": "high"
+      },
+      "note": "kuaidi100's page for the carrier gives it as its example. TMW Express's own tracker answers it with 19 scans to its collection from a pickup point in China, and names YTO's number."
+    }
+  ]
 }

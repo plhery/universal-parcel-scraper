@@ -6,6 +6,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { flowlinkText, handoffOf } from '../jdxexpress/flowlink.js';
 import { statusMap, tmwRecordStage, tmwStepStage } from './status.js';
 
 export const PROVIDER = 'tmw-express';
@@ -24,14 +25,10 @@ const CLOCK = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}
 const HIDDEN_STEPS = new Set(['0', '2']);
 const MAX_ROWS = 300;
 
-// The people in a Chinese courier's row: a courier or signer named after their role, in brackets or
-// after a colon, and phone numbers, whole or masked, with the label before them.
-const ROLE = '(?:快递员|快递小哥|派件员|派送员|配送员|收派员|业务员|取件员|揽件员|揽收员|签收人|代收人|联系人)';
-const PERSON = new RegExp(`${ROLE}(?:\\s*(?:是|为)?\\s*[:：]?\\s*[[【(（][^\\]】)）]{0,30}[\\]】)）]|\\s*(?:是|为|[:：])\\s*[^\\s,，。；;！!（(【[\\d]{1,12})`, 'g');
-const PHONE = /(?:(?:联系|派件|快递员)?(?:电话|手机|方式)\s*[:：]?\s*)?(?<![A-Za-z0-9])(?:\+?86[\s-]?)?(?:1[3-9]\d[\s-]?(?:\d{4}|\*{4})[\s-]?\d{4}|0\d{2,3}[\s-]?\d{7,8})(?!\d)/g;
-const PHONE_LABEL = /(?:联系|派件|快递员)?(?:电话|手机|联系方式)\s*[:：]?\s*(?=[\s,，。；;！!\uE000]|$)/g;
-// Where a removal was, until the text around it is tidied.
-const CUT = '\uE000';
+// "圆通快递（YTG…）": the last step, once the parcel has a courier in China: its name and its number.
+const COURIER = /^([^（()）]{2,20})[（(]\s*([A-Z0-9-]{8,30})\s*[)）]$/i;
+// A batch on one flight, which its steps name in place of the order.
+const BATCH = /^AIR\d+$/;
 
 /** A number TMW Express's tracker takes: letters and digits, with a digit. */
 export function normalizeTmwNumber(raw: string): string {
@@ -62,39 +59,43 @@ function rowsOf(data: Record<string, unknown>, key: string): Record<string, unkn
   return rows;
 }
 
-/** A courier's row without the people and phone numbers in it. */
-export function withoutContacts(wording: string): string {
-  const cut = wording.replaceAll(CUT, '').replace(PHONE, CUT).replace(PERSON, CUT).replace(PHONE_LABEL, CUT);
-  if (!cut.includes(CUT)) return clean(cut, 500);
-  // A cut takes the spaces around it, and the comma before it when punctuation or the end follows.
-  return clean(cut.replace(/\s*\uE000[\s\uE000]*/g, CUT).replace(/[,，；;:：]?\uE000(?=[,，。；;！!]|$)/g, '')
-    .replace(/^\uE000[\s,，。；;:：]*/, '').replaceAll(CUT, ''), 500);
-}
-
 interface Scan { event: CarrierEvent; leg: number; order: number }
 
-/** A step the staff entered: its number, the wording the reply gives it, and its clock. */
+/** A step: its number, the wording the reply gives it, and its clock. The first and the last may have no number. */
 function stepScan(row: Record<string, unknown>, index: number): Scan | null {
   const code = cleanScalar(row.stepno, 8);
-  if (!/^\d{1,4}$/.test(code)) return invalid('TMW Express returned a step without its number');
+  if (code && !/^\d{1,4}$/.test(code)) return invalid('TMW Express returned a step with an unreadable number');
   if (HIDDEN_STEPS.has(code)) return null;
   const description = clean(row.steptype, 200);
   if (!description) return invalid('TMW Express returned a step without wording');
   // The staff pick a step's time in a date picker, which sets midnight when they pick a day alone.
   const local = clockOf(row.steptime, true);
-  const stage = tmwStepStage(code);
+  const stage = tmwStepStage(code || null, description);
   return { leg: 0, order: Number(code) * 1_000 + index,
-    event: { local_time: local, description, provider_code: code, ...(stage ? { stage, stage_source: 'carrier_map' } : {}) } };
+    event: { local_time: local, description, ...(code ? { provider_code: code } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) } };
 }
 
-/** A row of the Chinese courier that delivers, newest first as the courier's feed gives them. */
-function recordScan(row: Record<string, unknown>, index: number): Scan {
-  const description = withoutContacts(clean(row.context, 500));
-  if (!description) return invalid('TMW Express returned a courier row without wording');
+/** The step that names the courier in China with its number, when that courier's rules offer it. */
+function courierOf(steps: readonly Record<string, unknown>[], number: string) {
+  for (const row of steps) {
+    const named = cleanScalar(row.stepno, 8) ? null : COURIER.exec(clean(row.steptype, 200));
+    const handoff = named && handoffOf({ OtherName: named[1], OtherNum: named[2] }, number);
+    if (handoff) return { row, ...handoff };
+  }
+  return null;
+}
+
+/** A row of the Chinese courier that delivers. */
+function recordScan(row: Record<string, unknown>, order: number): Scan | null {
+  const wording = clean(row.context, 500);
+  if (!wording) return invalid('TMW Express returned a courier row without wording');
+  // A row that only says whom to call tells nothing about the parcel.
+  const description = flowlinkText(wording);
+  if (!description) return null;
   // The tracker shows `ftime`; the courier's feed gives the same clock as `time` too.
   const local = clockOf(clean(row.ftime, 40) || row.time, false);
   const staged = tmwRecordStage(description);
-  return { leg: 1, order: -index, event: { local_time: local, description, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) } };
+  return { leg: 1, order, event: { local_time: local, description, ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) } };
 }
 
 /** Newest first; on one clock the courier's rows come after the steps, and later steps after earlier ones. */
@@ -108,8 +109,8 @@ const newestFirst = (left: Scan, right: Scan): number => {
  * tmw-express.com.au and the label's page make. An order it does not have is `code` `fail`
  * with `该订单不存在`; another failure says nothing about the order. A found order is `code`
  * `success` with the steps TMW Express's staff entered (`airStepList`) and the rows of the
- * Chinese courier that delivers it (`logisticsrecordList`). The reply does not repeat the number;
- * one that names an order names the one asked.
+ * Chinese courier that delivers it (`logisticsrecordList`). A step names the order asked, or the
+ * batch of its flight (`AIR…`), as `doccode`.
  */
 export function parseTmw(payload: unknown, raw: string): CarrierResult {
   const number = normalizeTmwNumber(raw);
@@ -125,10 +126,17 @@ export function parseTmw(payload: unknown, raw: string): CarrierResult {
   const data = payload.data;
   const steps = rowsOf(data, 'airStepList');
   const records = rowsOf(data, 'logisticsrecordList');
-  const named = [data.docnewcode, ...steps.map((step) => step.docnewcode)].filter((own) => own != null && own !== '');
+  const named = [data, ...steps].flatMap((part) => [part.docnewcode, part.doccode])
+    .filter((own) => own != null && own !== '' && !BATCH.test(folded(own)));
   if (named.some((own) => folded(own) !== number)) throw new IndeterminateError(PROVIDER, 'TMW Express answered for another order');
 
-  const scans = [...steps.map(stepScan).filter((scan): scan is Scan => scan !== null), ...records.map(recordScan)].sort(newestFirst);
+  // The courier's rows come newest first or oldest first, as its feed gives them.
+  const clocks = records.map((row) => clean(row.ftime, 40) || clean(row.time, 40));
+  const oldestFirst = clocks.length > 1 && clocks[0]! < clocks.at(-1)!;
+  const courier = courierOf(steps, number);
+  const scans = [...steps.map((row, index) => (row === courier?.row ? null : stepScan(row, index))),
+    ...records.map((row, index) => recordScan(row, oldestFirst ? index : -index))]
+    .filter((scan): scan is Scan => scan !== null).sort(newestFirst);
   // The order is known, but neither its steps nor its courier show anything yet.
   if (!scans.length) throw new NoHistoryError(PROVIDER, 'TMW Express has the order without a step', { reason: 'listed' });
   const events = scans.map(({ event }) => event);
@@ -142,6 +150,7 @@ export function parseTmw(payload: unknown, raw: string): CarrierResult {
     last_update: null,
     last_update_local: events[0]!.local_time!,
     expected_delivery: null,
+    ...(courier ? { destination_country: 'CN', delivery_carrier: courier.carrier, delivery_tracking_number: courier.number } : {}),
     events,
   };
 }

@@ -37,8 +37,9 @@ challenge, never as a missing waybill.
 
 ## Limitations
 
-The public samples are ten digits, a shape other carriers share, so the carrier is never detected
-and needs explicit selection. The waybill page opens with an empty search box, so there is no
+A waybill is ten digits, alone or after `DK`. Rule `dekun-logistics-1` claims the second, which no
+other network is known to print; ten digits alone are a shape other carriers share, so they need
+explicit selection. The waybill page opens with an empty search box, so there is no
 tracking link.
 
 ## Testing

@@ -4,7 +4,7 @@ import { createTracker } from '../../facade/index.js';
 import { adapter } from './adapter.js';
 
 const direct = () => adapter({ recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
-// No public page shows a TMW Express order number, so both come from outside the repository.
+// Both come from outside the repository.
 const positive = process.env.TMW_EXPRESS_TRACKING_NUMBER;
 const unknown = process.env.TMW_EXPRESS_UNKNOWN_NUMBER;
 

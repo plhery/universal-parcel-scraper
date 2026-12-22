@@ -12,20 +12,25 @@ that delivers. The adapter reads the order lookup behind the tracker on its webs
 2. `retry`: the request once more when it fails to reach the service or hangs. The first try gets
    half of the budget, so the retry fits in the rest.
 
-- The reply holds the steps TMW Express's staff enter (`airStepList`) and the rows of the Chinese
+- The reply holds the steps TMW Express enters (`airStepList`) and the rows of the Chinese
   courier (`logisticsrecordList`), which keep kuaidi100's fields. The adapter reads both into one
   history, newest first.
 - Steps carry a number, which becomes `provider_code`; the status map reads the numbers the
-  tracker's script names. The script names no wording for steps 0 and 2 and hides them, and so
-  does the adapter.
+  tracker's script names and those its replies show. The script hides steps 0 and 2, and so does
+  the adapter. The first step, the recipient's identity card received, has no number and is read
+  by its wording.
+- The last step, once the parcel has a courier in China, is that courier's name with its number,
+  "圆通快递（…）". It becomes the delivery carrier when that courier's rules offer the number, and
+  stays a step otherwise.
 - The courier's rows have no code. The shared wording rules classify them, and a row they do not
-  know stays unstaged. Couriers' and signers' names and phone numbers are taken out of the
-  wording.
+  know stays unstaged. Couriers' and signers' names, phone numbers and hotlines are taken out by
+  the FlowLink reader's [`flowlinkText`](../jdxexpress/flowlink.ts); a row that only says whom to
+  call is left out.
 - `该订单不存在` with no data is the only not-found answer. `未传递订单号` means the service read no
   number, so the request changed: a schema failure. Any other failure is indeterminate. A known
   order without a step or a row is no history (`listed`).
-- The reply does not repeat the number. When it names one, it must be the number asked, or the
-  answer is indeterminate.
+- A step names the order asked, or the batch of its flight (`AIR…`), as `doccode`. A reply that
+  names another order is indeterminate.
 - The label's QR code opens a page on `meian.expressgo.cn` or `shop.expressgo.cn` that calls the
   same lookup. It is TMW Express's own page, not a tracker for the Chinese leg, so its links route
   here.
@@ -41,13 +46,12 @@ that delivers. The adapter reads the order lookup behind the tracker on its webs
 ## Numbers
 
 The label prints the order number as a Code 128 barcode with no lower case. The adapter takes 6
-to 40 letters and digits with at least one digit. No detection rule claims it, so select the
-carrier explicitly. No public page shows an order number, and the fixtures are synthetic.
+to 40 letters and digits with at least one digit. An order number is `TMW`, the day as six digits
+and a four-digit serial, as the public order and its first step show; detection claims that shape.
 
 ## Limitations
 
 - No delivery estimate, weight, service, place, recipient or proof of delivery.
-- The reply does not name the Chinese courier or its tracking number.
 
 ## Testing
 

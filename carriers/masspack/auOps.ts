@@ -21,7 +21,7 @@ import { countryCode, epochMillisTime, explicitOffsetTime, type ParsedTime } fro
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { clean, cleanScalar, textFromHtml } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { withoutContacts } from '../tmw-express/parser.js';
+import { flowlinkText } from '../jdxexpress/flowlink.js';
 import { auOpsEstimate, auOpsNode, auOpsState, auOpsStatusMap, type AuOpsLanguage } from './auOpsStatus.js';
 
 /** One tenant of the platform. */
@@ -207,7 +207,7 @@ function readRows(rows: readonly Record<string, unknown>[], language: AuOpsLangu
   const planned: { step: PlannedEvent; at: number }[] = [];
   rows.forEach((row, index) => {
     const node = clean(row.node, 80);
-    const context = withoutContacts(textFromHtml(row.context, 1000));
+    const context = flowlinkText(textFromHtml(row.context, 1000));
     const at = clockOf(row.eventTime, invalid);
     const estimate = auOpsEstimate(node);
     if (estimate) {

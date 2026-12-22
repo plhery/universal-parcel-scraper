@@ -7,7 +7,7 @@ import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js'
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { normalizeTmwNumber, parseTmwReply, PROVIDER, TMW_MAX_BYTES } from './parser.js';
 
-export { normalizeTmwNumber, parseTmw, parseTmwReply, withoutContacts } from './parser.js';
+export { normalizeTmwNumber, parseTmw, parseTmwReply } from './parser.js';
 
 /** The lookup the tracker on tmw-express.com.au and the label's page post an order number to. */
 export const TMW_LOOKUP = 'https://www.tmw-express.com.au/qt/order/searchAirStep';

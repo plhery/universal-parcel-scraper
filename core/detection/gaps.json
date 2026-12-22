@@ -1686,6 +1686,18 @@
     "reason": "One number from EWE's older tracker has this layout; a single sample is too thin to claim it."
   },
   {
+    "carrier": "ewe",
+    "pattern": "^\\d{12}$",
+    "kind": "collision",
+    "reason": "Twelve digits are shared by many carriers' numeric waybills, so the shape cannot name EWE."
+  },
+  {
+    "carrier": "ewe",
+    "pattern": "^PSBA\\d{11}$",
+    "kind": "by_design",
+    "reason": "One order from EWE's tracker has this layout; a single sample is too thin to claim it."
+  },
+  {
     "carrier": "exline-kz",
     "pattern": "^\\d{10}$",
     "kind": "by_design",
@@ -2577,6 +2589,11 @@
     "pattern": "^\\d{12}$",
     "kind": "collision",
     "reason": "Twelve-digit iStore iSend order numbers share their shape with many carriers' numeric waybills, so the shape cannot name iStore iSend."
+  },
+  {
+    "carrier": "itao-express",
+    "kind": "collision",
+    "reason": "Seven digits are shared by SEUR and by many carriers' short references, so the shape cannot name iTao Express."
   },
   {
     "carrier": "j-and-t-cargo",
@@ -6062,9 +6079,9 @@
   },
   {
     "carrier": "ftd-nz",
-    "pattern": "^[A-Z]{3}\\d{6}$",
+    "pattern": "^(?:[A-Z]{3}\\d{6}|NZ[A-Z]?\\d{7})$",
     "kind": "by_design",
-    "reason": "A short reference with three letters and six digits does not establish FTD as its issuer; its official link or whole-bound history identifies the carrier."
+    "reason": "A short reference with three letters and six digits, or NZ, a letter at most and seven digits, does not establish FTD as its issuer; its official link or whole-bound history identifies the carrier."
   },
   {
     "carrier": "paxel",

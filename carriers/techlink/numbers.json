@@ -31,6 +31,25 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of a parcel from China that Techlink's tracker answered and a universal provider filed under Techlink. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "ZHPHD261220297404ML",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/cj-dropshipping/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "techlink",
+        "confidence": "high"
+      },
+      "note": "The page gives a CJ Packet parcel as its example, and CJ Packet's public tracker names this as that parcel's waybill. Techlink's own tracker answers it with five scans on its way to the airport."
     }
   ]
 }

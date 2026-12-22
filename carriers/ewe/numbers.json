@@ -57,6 +57,103 @@
         "confidence": "none"
       },
       "note": "An archived lookup on EWE's older tracking page carries this number; the capture shows only the page shell, so the history was not visible."
+    },
+    {
+      "number": "EWED000030971807",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/ewe.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ewe",
+        "confidence": "high"
+      },
+      "note": "The page lists it among the carrier's latest lookups. EWE's tracker answers this order from Melbourne to its delivery in China, and names YTO's number."
+    },
+    {
+      "number": "EWED000030935664",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/ewe.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ewe",
+        "confidence": "high"
+      },
+      "note": "The page lists it among the carrier's latest lookups. EWE's tracker answers this order from Melbourne to its collection in China from a China Post pickup point."
+    },
+    {
+      "number": "426532107991",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/ewe.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-de",
+          "gls-ch",
+          "mondial-relay",
+          "gls-fr",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "gls-at",
+          "gls-nl",
+          "gls-pl",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "The page lists it among the carrier's latest lookups. EWE's tracker answers it from a warehouse in Portland to its delivery in China, and names YTO's number."
+    },
+    {
+      "number": "PSBA00003542463",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/ewe.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "The page lists it among the carrier's latest lookups. EWE's tracker answers it from Frankfurt to customs in China, and names YTO's number."
     }
   ]
 }

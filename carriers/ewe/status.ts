@@ -23,7 +23,7 @@ export function traceCodeStage(code: string | null): Stage | undefined {
  * The wordings of the tracking page's lookup, which carry no code: those
  * of eMetro, EWE's delivery arm whose consignments it answers too, and those
  * it relays from EWE's delivery system, which name the depot or warehouse and
- * so are read by their opening words.
+ * so are read by their opening words, as are those of its parcels to China.
  */
 const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^package processed at warehouse\b/, 'accepted'],
@@ -37,7 +37,27 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^parcel arrived at warehouse\b/, 'accepted'],
   [/^parcel has left warehouse\b.*\bdriver\b/, 'out_for_delivery'],
   [/^(?:the|your) parcel has been delivered\b/, 'delivered'],
+  // A parcel to China: the warehouse abroad, named, then the airline, the flight, the port and customs.
+  [/^订单已创建$/u, 'registered'],
+  [/^订单已在.+仓库?接收并入库$/u, 'accepted'],
+  [/^订单已完成(?:分拣|打包|打托)/u, 'in_transit'],
+  [/^订单已在.+仓库?出库$/u, 'in_transit'],
+  [/^订单已交航空公司发往机场/u, 'in_transit'],
+  [/^订单(?:转关)?航路货物积压/u, 'in_transit'],
+  [/^订单已登上.*航班/u, 'in_transit'],
+  [/^订单航班已抵达中国/u, 'in_transit'],
+  [/^订单已抵达中国口岸/u, 'in_transit'],
+  [/^订单已提货至海关监管场所/u, 'customs'],
+  [/^订单清关中/u, 'customs'],
+  [/^订单清关已完成/u, 'in_transit'],
+  [/^订单已签收/u, 'delivered'],
+  [/^【中国】干线航班已到达/u, 'in_transit'],
+  // China Post leaves the parcel at a collection point, whose code the rest of the text asks for.
+  [/^您的快件已派送至【/u, 'ready_for_pickup'],
 ];
+
+// The courier that takes the parcel over in China, given while customs still holds it.
+const ONWARD_COURIER = '国内转运公司';
 
 // eMetro closes the consignment after its delivery: it moves nothing.
 const CLOSED = normalizeStatusWording('Fully Complete');
@@ -66,4 +86,6 @@ export const statusMap: CarrierStatusMap = {
   gaps: [
     { wording: CLOSED, note: 'eMetro closes the consignment after its delivery scan; it moves nothing.' },
   ],
+  gapNote: (code, wording) => !code && wording.startsWith(ONWARD_COURIER)
+    ? 'Names the courier in China and its number, while customs still holds the parcel.' : undefined,
 };

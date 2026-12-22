@@ -57,5 +57,11 @@
     ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "dekun-logistics-1",
+      "pattern": "^DK\\d{10}$",
+      "confidence": "high"
+    }
+  ]
 }

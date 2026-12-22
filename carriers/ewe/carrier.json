@@ -27,7 +27,10 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country",
+    "delivery_partner",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://www.ewe.com.au/pages/tracking-order?cno={trackingNumber}#track-results",
@@ -41,12 +44,17 @@
       "origin",
       "destination",
       "parcel_count",
-      "related_tracking_numbers"
+      "related_tracking_numbers",
+      "delivery_partner",
+      "delivery_tracking_number"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "destination_country",
+      "delivery_partner",
+      "delivery_tracking_number"
     ],
     "discarded": [
       "origin",
@@ -98,5 +106,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "ewe-1",
+      "pattern": "^EWED\\d{12}$",
+      "confidence": "high"
+    }
+  ]
 }

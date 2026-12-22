@@ -4,6 +4,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { flowlinkText, handoffOf } from '../jdxexpress/flowlink.js';
 import { eweStage } from './status.js';
 import { newestFirst, scanRows, scanWording, summarize, textField } from './reply.js';
 
@@ -20,8 +21,30 @@ export function normalizeEweNumber(raw: string): string {
 
 const text = (row: Record<string, unknown>, key: string, maxLength?: number) => textField(PROVIDER, row, key, maxLength);
 
-/** A scan's wording without the driver's name or a phone number. */
-export const eweWording = scanWording;
+const HAN = /\p{Script=Han}/u;
+// The rows of a parcel to China open with its own number: "订单 (426532107991) 已创建".
+const OWN_NUMBER = /^订单\s*[（(]\s*[A-Z\d]+\s*[）)]\s*/iu;
+// The courier in China and its number: "国内转运公司：圆通 单号：…", "订单清关已完成，等待快递揽收 圆通速递 …".
+const ONWARD = /(?:国内转运公司\s*[:：]|等待快递揽收)\s*(\S+?)\s*(?:单号\s*[:：])?\s+?(?:单号\s*[:：]\s*)?([A-Z\d]{8,30})$/iu;
+
+/**
+ * A scan's wording without the driver's name or a phone number. The scans of a courier in China name its staff and
+ * their phones, which the FlowLink reader cuts from the same couriers' texts.
+ */
+export function eweWording(raw: string): string {
+  return HAN.test(raw) ? flowlinkText(raw.replace(OWN_NUMBER, '订单')) : scanWording(raw);
+}
+
+/** The courier in China that a scan hands the parcel to, with its number. */
+function onwardOf(scans: readonly string[], number: string) {
+  for (const scan of scans) {
+    const match = ONWARD.exec(scan);
+    // 中邮, as in 中邮平邮, is China Post's ordinary parcel.
+    const handoff = match ? handoffOf({ OtherName: match[1]!.replace(/^中邮/u, '中国邮政'), OtherNum: match[2] }, number) : null;
+    if (handoff) return { destination_country: 'CN', delivery_carrier: handoff.carrier, delivery_tracking_number: handoff.number };
+  }
+  return null;
+}
 
 // The lookup's clock: the scanning site's wall clock, to the minute.
 const DATE_STRING = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})(?::(\d{2}))?$/;
@@ -59,7 +82,11 @@ function lookupEvent(row: unknown): { key: string; event: CarrierEvent } {
   return { key: JSON.stringify([local, description, location]), event };
 }
 
-/** The consignment the reply holds for the number: its own, else the one that lists it among its articles. */
+// EWE's order number of a parcel to China, which the lookup answers with the consignment it left under, "DPL…MI".
+const ORDER = /^EWED\d{12}$/;
+const ORDER_CONSIGNMENT = /^DPL\d{6,12}MI$/;
+
+/** The consignment the reply holds for the number: its own, else the one that lists it among its articles, else an order's. */
 function consignmentFor(rows: unknown[], number: string): Record<string, unknown> {
   const entries = rows.map((row) => {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'EWE returned an invalid consignment');
@@ -68,7 +95,8 @@ function consignmentFor(rows: unknown[], number: string): Record<string, unknown
   });
   const own = entries.find((row) => clean(row.ConsignmentNo, 64).toUpperCase() === number);
   const listing = entries.filter((row) => text(row, 'ArticleNos', 20_000).toUpperCase().split(/[\s,]+/).includes(number));
-  const entry = own ?? (listing.length === 1 ? listing[0] : undefined);
+  const ordered = ORDER.test(number) && entries.length === 1 && ORDER_CONSIGNMENT.test(clean(entries[0]!.ConsignmentNo, 64));
+  const entry = own ?? (listing.length === 1 ? listing[0] : ordered ? entries[0] : undefined);
   if (!entry) throw new IndeterminateError(PROVIDER, 'EWE answered for another shipment');
   return entry;
 }
@@ -97,5 +125,7 @@ export function parseEweLookup(payload: unknown, raw: string): CarrierResult {
     events.push(scan.event);
   }
   // The reply lists eMetro's scans newest first and the delivery system's oldest first.
-  return summarize(newestFirst(events, (event) => DateTime.fromISO(event.local_time as string, { zone: 'UTC' }).toMillis()), PROVIDER);
+  const onward = onwardOf(rows.map((row) => (isRecord(row) ? text(row, 'Message') : '')), number);
+  return { ...summarize(newestFirst(events, (event) => DateTime.fromISO(event.local_time as string, { zone: 'UTC' }).toMillis()), PROVIDER),
+    ...(onward ?? {}) };
 }

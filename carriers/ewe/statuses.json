@@ -13,6 +13,24 @@
     {"wording": "Pending On Delivery", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Loaded for the delivery run, under an hour before On Delivery."},
     {"wording": "On Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live"},
-    {"wording": "Fully Complete", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "eMetro closes the consignment hours after its delivery scan; it moves nothing."}
+    {"wording": "Fully Complete", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "eMetro closes the consignment hours after its delivery scan; it moves nothing."},
+    {"wording": "订单已创建", "stage": "registered", "language": "zh", "confirmedBy": "live", "note": "The order of a parcel to China is in."},
+    {"wording": "订单已在美国波特兰仓库接收并入库", "stage": "accepted", "language": "zh", "confirmedBy": "live", "note": "Received at the warehouse abroad, named."},
+    {"wording": "订单已完成分拣，等待打包", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Sorted at the warehouse abroad."},
+    {"wording": "订单已完成打包，等待出库", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Packed."},
+    {"wording": "订单已完成打托 正等待航空公司提货", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "On a pallet, waiting for the airline."},
+    {"wording": "订单已在美国波特兰仓出库", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Out of the warehouse abroad."},
+    {"wording": "订单已交航空公司发往机场 等待起飞", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "With the airline."},
+    {"wording": "订单航路货物积压 正加急处理中", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "A backlog on the air route."},
+    {"wording": "订单转关航路货物积压 正加急处理中", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "A backlog on the way to the port of clearance."},
+    {"wording": "订单已登上（中国南方航空公司）航班，飞往中国", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "On the flight to China; the airline is named."},
+    {"wording": "订单航班已抵达中国 等待转往下一个港口", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The flight has landed in China."},
+    {"wording": "订单已抵达中国口岸 等待提货中", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "At the port in China."},
+    {"wording": "订单已提货至海关监管场所(机场快件监管中心) 等待清关", "stage": "customs", "language": "zh", "confirmedBy": "live", "note": "At the customs warehouse."},
+    {"wording": "订单清关中 (机场快件监管中心)", "stage": "customs", "language": "zh", "confirmedBy": "live", "note": "In clearance."},
+    {"wording": "订单清关已完成，等待快递揽收 圆通速递", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Cleared; the courier in China is named, with its number."},
+    {"wording": "订单已签收，已完成", "stage": "delivered", "language": "zh", "confirmedBy": "live", "note": "EWE closes the order on the courier's delivery."},
+    {"wording": "【中国】干线航班已到达 [中国]", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The flight has landed in China."},
+    {"wording": "您的快件已派送至【徐州荣盛城二期店】", "stage": "ready_for_pickup", "language": "zh", "confirmedBy": "live", "note": "China Post left the parcel at the collection point named."}
   ]
 }

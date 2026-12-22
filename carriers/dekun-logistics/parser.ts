@@ -26,7 +26,7 @@ const PHONE = /(?<!\d)(?:(?:\+?86[-\s]?)?1[3-9]\d{9}|0\d{2,3}-?\d{7,8}|400-?\d{3
 // Dekun's own rows after which the freight is on a truck: a short haul, the line haul, the last leg.
 const DEPARTURES = new Set(['短驳出库', '分单配载', '终端中转']);
 
-/** A Dekun waybill as the tracker takes it in its address: letters and digits. Kuaidi.com's are ten digits. */
+/** A Dekun waybill as the tracker takes it in its address: letters and digits. Kuaidi.com's are ten digits, alone or after DK. */
 export function normalizeDekunNumber(raw: string): string {
   const number = typeof raw === 'string' && raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
   if (!/^(?=[A-Z]*\d)[A-Z0-9]{6,30}$/.test(number)) throw new InvalidInputError(PROVIDER, 'Dekun waybills are 6 to 30 letters and digits');

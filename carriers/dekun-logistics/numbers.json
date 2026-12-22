@@ -33,6 +33,44 @@
         ]
       },
       "note": "A waybill kuaidi.com's Dekun page lists. Dekun's tracker answers it with freight taken in at Shenzhen, through Dongguan and the Guangzhou hub to Lanzhou, and signed for in Dingxi."
+    },
+    {
+      "number": "DK5221239966",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/dekuncn.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dekun-logistics",
+        "confidence": "high"
+      },
+      "note": "The page lists it among the latest lookups of the carrier. The tracker of Dekun answers it with eight scans to a delivery in Xining."
+    },
+    {
+      "number": "DK4340818230",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.kuaidi.com/all/dekuncn.html",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dekun-logistics",
+        "confidence": "high"
+      },
+      "note": "The page lists it among the latest lookups of the carrier. The tracker of Dekun answers it with eleven scans through Yinchuan to its delivery."
     }
   ]
 }
