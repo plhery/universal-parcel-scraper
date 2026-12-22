@@ -97,10 +97,10 @@
       "code": "315",
       "wording": "Shipping information received. Your parcel is on its way to NB for delivery to you",
       "language": "en",
-      "stage": "in_transit",
+      "stage": "registered",
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
-      "note": "The hand-over to Neighbour Express under way."
+      "note": "The shipper’s data reached NB’s data center, two weeks before the parcel landed in Canada."
     },
     {
       "code": "500",
