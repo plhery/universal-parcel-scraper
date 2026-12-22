@@ -24,7 +24,7 @@ describe('Posti projection', () => {
     // A collected parcel's pickup code no longer releases anything.
     expect(result).not.toHaveProperty('pickup_code');
     const capabilities = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities;
-    expect(capabilities).toEqual(['history', 'location', 'weight', 'dimensions', 'pickup_point', 'pickup_deadline']);
+    expect(capabilities).toEqual(['history', 'location', 'weight', 'dimensions', 'eta', 'eta_window', 'pickup_point', 'pickup_deadline']);
     expect(result.events?.every((event) => event.description && event.time)).toBe(true);
   });
 
@@ -77,6 +77,28 @@ describe('Posti projection', () => {
       expect(parse({ ...data, data: { consumerSearchShipments: { totalHits: 1, hits: [{ ...hit(data), status: { main, subStatus: [] } }] } } }, NUMBER)
         .pickup_point).toBeNull();
     }
+  });
+
+  it('reads the delivery time as the tracker shows it, while the parcel is still to come', () => {
+    const data = fixture();
+    const estimate = (time: object | null, main = 'IN_TRANSPORT') => {
+      const { expected_delivery, expected_delivery_from, expected_delivery_withdrawn } = parse({ data: { consumerSearchShipments: { totalHits: 1,
+        hits: [{ ...hit(data), status: { main, subStatus: [] }, delivery: { ...hit(data).delivery, time } }] } } }, NUMBER);
+      return { expected_delivery, expected_delivery_from, expected_delivery_withdrawn };
+    };
+    const slot = { type: 'CONFIRMED', timestamp: '2026-01-14T08:40:00.000Z', timestampLatest: '2026-01-14T10:40:00.000Z' };
+    const window = { expected_delivery_from: '2026-01-14T10:40:00+02:00', expected_delivery: '2026-01-14T12:40:00+02:00' };
+    expect(estimate(slot)).toEqual(window);
+    expect(estimate({ ...slot, type: 'SELECTED' }, 'IN_DELIVERY')).toEqual(window);
+    // An estimate, and a slot without an end, are shown by their day in Finland.
+    expect(estimate({ type: 'ESTIMATED', timestamp: '2026-01-14T22:30:00.000Z', timestampLatest: '2026-01-15T22:30:00.000Z' })).toEqual({ expected_delivery: '2026-01-15' });
+    expect(estimate({ ...slot, timestampLatest: null })).toEqual({ expected_delivery: '2026-01-14' });
+    // The tracker heads a delayed one as the original estimate.
+    expect(estimate({ ...slot, type: 'DELAYED' })).toEqual({ expected_delivery_withdrawn: true });
+    for (const none of [null, { ...slot, type: 'ESTIMATION_OF_DELIVERY_TIME_SELECTION' }, { ...slot, type: 'NEW_TYPE' }, { ...slot, timestamp: '2026-01-14' }]) {
+      expect(estimate(none)).toEqual({});
+    }
+    for (const main of ['READY_FOR_PICKUP', 'DELIVERED', 'RETURN_IN_TRANSPORT', 'RETURN_DELIVERED']) expect(estimate(slot, main)).toEqual({});
   });
 
   it('lets the scans of an inbound item outrank a main status still at pre-advice', () => {
@@ -270,7 +292,7 @@ describe('Posti anonymous transport', () => {
     expect(body.variables).toEqual({ searchTerms: [NUMBER], locale: 'en' });
     expect(body.query).toContain('type: PUBLIC_SHIPMENTS');
     expect(body.query).toContain('pickupPoint { type lastCollectionDate address { publicName streetAddress postcode city } pickupDetails { pinCode } }');
-    expect(body.query).toContain('delivery { destination { name street postcode city } }');
+    expect(body.query).toContain('delivery { time { type timestamp timestampLatest } destination { name street postcode city } }');
     expect(body.query).not.toMatch(/payments|userRole/);
     expect(request.cache).toBe('no-store');
     expect(request.redirect).toBe('error');

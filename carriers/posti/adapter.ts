@@ -7,6 +7,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { collectByDay, lastMovement } from '../../core/result/pickup.js';
+import { windowEstimate } from '../../core/result/window.js';
 import { runSteps, type StepContext } from '../../core/runner/index.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
@@ -18,10 +19,11 @@ import { postiEventStage, postiStatus } from './status.js';
 const TOKEN_URL = 'https://auth-service.posti.fi/api/v1/anonymous_token';
 const GRAPHQL_URL = 'https://graphql.posti.fi/graphql';
 const DEFAULT_TIMEOUT_MS = 15_000;
+const FINNISH_TIME = 'Europe/Helsinki';
 
 // The public tracking page uses this operation with PUBLIC_SHIPMENTS. Select
-// the tracking fields, the pickup point's own address and pickup code, and the
-// recipient's address; no account or payment.
+// the tracking fields, the pickup point's own address and pickup code, the
+// delivery time and the recipient's address; no account or payment.
 const QUERY = `query SearchShipments($searchTerms: [String!]!, $locale: String) {
   consumerSearchShipments(page: 1, pageSize: 20, type: PUBLIC_SHIPMENTS, searchTerms: $searchTerms, locale: $locale) {
     totalHits
@@ -30,13 +32,13 @@ const QUERY = `query SearchShipments($searchTerms: [String!]!, $locale: String) 
       status { main subStatus }
       measurements { weight { unit value } height { unit value } width { unit value } length { unit value } }
       pickupPoint { type lastCollectionDate address { publicName streetAddress postcode city } pickupDetails { pinCode } }
-      delivery { destination { name street postcode city } }
+      delivery { time { type timestamp timestampLatest } destination { name street postcode city } }
       events { city eventDescription reasonDescription timestamp }
       packages { trackingNumber }
     }
   }
 }`;
-// The recipient's fields, which the answer can do without: an error confined to them leaves the rest standing.
+// The delivery's fields, which the answer can do without: an error confined to them leaves the rest standing.
 const RECIPIENT_FIELDS = new Set(['delivery', 'pickupDetails']);
 
 export function normalizePostiTrackingNumber(raw: string): string {
@@ -52,7 +54,7 @@ class PostiSessionExpiredError extends CarrierError {
   }
 }
 
-/** Whether a GraphQL error concerns only the recipient's fields. */
+/** Whether a GraphQL error concerns only the delivery's fields. */
 function recipientFieldError(error: unknown): boolean {
   return isRecord(error) && Array.isArray(error.path) && error.path.some((part) => typeof part === 'string' && RECIPIENT_FIELDS.has(part));
 }
@@ -133,7 +135,7 @@ const IN_COUNTRY_OF_ORIGIN = /\bcountry of origin\b/i;
 function originPostTime(time: string, label: string, location: string, number: string): string {
   const zone = isValidS10TrackingNumber(number) ? ORIGIN_POST_ZONES[number.slice(-2)] : undefined;
   if (!zone || !time || location || !IN_COUNTRY_OF_ORIGIN.test(label)) return time;
-  const read = firstOccurrence(DateTime.fromObject(DateTime.fromISO(time).setZone('Europe/Helsinki').toObject(), { zone }));
+  const read = firstOccurrence(DateTime.fromObject(DateTime.fromISO(time).setZone(FINNISH_TIME).toObject(), { zone }));
   return (read.isValid && read.toISO({ suppressMilliseconds: true })) || time;
 }
 
@@ -145,6 +147,29 @@ function destinationAddress(raw: unknown): Pick<CarrierResult, 'receiver_name' |
   const lines = [...streets.map((line) => clean(line, 120)), [cleanScalar(destination.postcode, 16), clean(destination.city, 80)].filter(Boolean).join(' ')]
     .filter(Boolean).join('\n');
   return { ...(name ? { receiver_name: name } : {}), ...(lines ? { receiver_address: lines } : {}) };
+}
+
+// The delivery-time types of Posti's tracker: a slot shown from end to end, and an estimate shown by its day.
+const SLOT = new Set(['CONFIRMED', 'SELECTED']);
+/** The stages a delivery time is still ahead of. */
+const AWAITED: ReadonlySet<string> = new Set<Stage>(['registered', 'accepted', 'in_transit', 'customs', 'out_for_delivery']);
+
+/**
+ * The delivery time as Posti's tracker shows it. The tracker heads a delayed one as the original estimate, so it holds
+ * no longer; the time from which the recipient can choose a slot is no estimate.
+ */
+function deliveryEstimate(raw: unknown): Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_from' | 'expected_delivery_withdrawn'> {
+  const time = isRecord(raw) && isRecord(raw.time) ? raw.time : {};
+  if (time.type === 'DELAYED') return { expected_delivery_withdrawn: true };
+  const [from, to] = [time.timestamp, time.timestampLatest].map((value) => {
+    const instant = explicitOffsetTime(value)?.iso;
+    return instant ? DateTime.fromISO(instant, { zone: FINNISH_TIME }) : null;
+  });
+  if (!from) return {};
+  if (time.type === 'ESTIMATED' || (SLOT.has(String(time.type)) && !to)) return { expected_delivery: from.toISODate() };
+  if (!to || !SLOT.has(String(time.type))) return {};
+  const [start, end] = [from, to].map((value) => value.toISO({ suppressMilliseconds: true }));
+  return windowEstimate(start, end);
 }
 
 /** Identity-bound projection; empty search, malformed replies and wrong identities remain distinct. */
@@ -193,6 +218,8 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     else if (event.stage && !UNMOVED.has(event.stage)) moved = true;
   }
   const current = currentStatus(postiStatus(hit.status.main, hit.status.subStatus), hit.status.main, events);
+  // Not once the parcel waits at a point, is delivered or goes back.
+  const awaited = AWAITED.has(current?.stage ?? '') && !hit.status.main.startsWith('RETURN_');
   const measurements = isRecord(hit.measurements) ? hit.measurements : {};
   const dimensions = ['length', 'width', 'height'].map((field) => measurement(measurements[field], { cm: 1, mm: 0.1, m: 100 }));
   const point = isRecord(hit.pickupPoint) ? hit.pickupPoint : {};
@@ -211,8 +238,9 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     pickup_point: atPickupPoint(current?.stage, events) ? pickupPoint(hit.pickupPoint) : null,
     ...collectByDay(current?.stage, point.lastCollectionDate),
     ...(code ? { pickup_code: code } : {}),
+    ...(awaited ? deliveryEstimate(hit.delivery) : {}),
     ...destinationAddress(hit.delivery),
-    timezone: 'Europe/Helsinki',
+    timezone: FINNISH_TIME,
     events,
   };
 }
