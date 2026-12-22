@@ -93,7 +93,7 @@ export async function runFlashCourierGuest({ url, capture, tier, maxTimeout, sig
   if (validateTarget) {
     await validateTarget(url);
     signal?.throwIfAborted();
-    await validateTarget(`${ORIGIN}/api/captcha/generate/`);
+    await validateTarget(`${ORIGIN}/api/captcha/tracking`);
     signal?.throwIfAborted();
     await validateTarget(flashCourierApi(number));
   }

@@ -5,7 +5,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { hapagStage } from './status.js';
+import { hapagMove, hapagStage } from './status.js';
 
 export const PROVIDER = 'hapag-lloyd';
 // A container's moves take about two kilobytes; a booking lists each of its containers.
@@ -26,6 +26,10 @@ const DUE = new Set(['Planned', 'Estimated']);
 // The error keys of a reference the tracker does not hold, and of one that matches several shipments.
 const NOT_FOUND = /^[a-z]+\.[a-z-]*not-found$/;
 const AMBIGUOUS = 'dcsa.ambiguous-shipment-data';
+// The moves onto and off a vessel, a barge or a train, and through a gate, of a full and of an empty container.
+const LOADED = new Set(['LOFU', 'LOMT']);
+const DISCHARGED = new Set(['DIFU', 'DIMT']);
+const GATE = new Set(['GOMT', 'GIMT', 'GIFU', 'GOFU']);
 const MAX_GROUPS = 200;
 const MAX_ROWS = 300;
 const MAX_EVENTS = 200;
@@ -68,7 +72,7 @@ const text = (record: Record<string, unknown>, key: string, max = 200): string =
 };
 
 interface Move {
-  readonly description: string;
+  readonly code: string;
   readonly location: string;
   readonly transport: string;
   readonly clock: string;
@@ -80,42 +84,48 @@ function move(row: unknown, container: string): Move {
   const owner = text(row, 'containerNumber', 20);
   // A vessel's departure and arrival name no container.
   if (owner && owner !== container) return invalid('Hapag-Lloyd returned another container\'s move');
-  const description = text(row, 'eventDescription', 200), classifier = text(row, 'eventClassifierCode', 20);
-  if (!description) return invalid('Hapag-Lloyd returned a move without its name');
+  const code = text(row, 'eventCode', 60), classifier = text(row, 'eventClassifierCode', 20);
+  if (!code) return invalid('Hapag-Lloyd returned a move without its code');
   if (classifier !== ACTUAL && !DUE.has(classifier)) return invalid('Hapag-Lloyd returned a move neither done nor due');
   const day = DAY.exec(text(row, 'eventDate', 20));
   const date = day ? calendarDay(Number(day[1]), Number(day[2]), Number(day[3])) : null;
   if (!date) return invalid('Hapag-Lloyd returned an invalid move date');
   const rawTime = text(row, 'eventTime', 20), time = TIME.exec(rawTime);
   if (rawTime && !time) return invalid('Hapag-Lloyd returned an invalid move time');
-  return { description, location: text(row, 'eventLocation', 200), transport: text(row, 'eventTransport', 60),
+  return { code, location: text(row, 'eventLocation', 200), transport: text(row, 'eventTransport', 60),
     clock: time ? `${date}T${time[1]}:${time[2]}:${time[3] ?? '00'}` : date, done: classifier === ACTUAL };
 }
 
 /**
- * Each move's stage. A gate move's wording does not say whether the container is empty or full,
- * so its place decides: before loading, the empty container goes out to the shipper and comes
- * back in loaded; after the last discharge, the first truck takes it out for delivery and its
- * next gate-in is the empty return. Other gate moves carry it between terminals.
+ * Each move's stage. A gate move's code says whether the container is full, and its place among the
+ * moves says where it goes: before loading, the empty container is released to the shipper and comes
+ * back in with the cargo; after the last discharge, the first truck takes the full container out for
+ * delivery, and its empty return is the delivery. Other gate moves carry it between terminals.
  */
 function stages(moves: readonly Move[]): (Stage | undefined)[] {
-  const loaded = moves.findIndex(item => item.description === 'Loaded');
-  let discharged = -1;
-  moves.forEach((item, index) => { if (item.description === 'Discharged') discharged = index; });
-  const arrived = discharged >= 0 && !moves.slice(discharged).some(item => item.description === 'Loaded');
-  let gatedIn = false, outForDelivery = false;
+  const loaded = moves.findIndex(item => LOADED.has(item.code));
+  const discharged = moves.reduce((last, item, index) => DISCHARGED.has(item.code) ? index : last, -1);
+  const arrived = discharged >= 0 && !moves.slice(discharged).some(item => LOADED.has(item.code));
+  // A container carried empty has no cargo to deliver.
+  const cargo = arrived && moves[discharged]!.code === 'DIFU';
+  let accepted = false, outForDelivery = false, delivered = false;
   return moves.map((item, index): Stage | undefined => {
-    const before = loaded < 0 || index < loaded;
-    if (item.description === 'Gated out') {
-      if (before) return gatedIn ? 'in_transit' : 'registered';
-      if (arrived && index > discharged && !outForDelivery && item.transport === 'Truck') { outForDelivery = true; return 'out_for_delivery'; }
-      return 'in_transit';
+    const before = loaded < 0 || index < loaded, landed = cargo && index > discharged;
+    // The depot sends the returned container to its next customer.
+    if (delivered && GATE.has(item.code)) return undefined;
+    switch (item.code) {
+      case 'GOMT': return before && !accepted ? 'registered' : 'in_transit';
+      case 'GIMT':
+        if (landed) { delivered = true; return 'delivered'; }
+        return before && !accepted ? 'registered' : 'in_transit';
+      case 'GIFU':
+        if (before && !accepted) { accepted = true; return 'accepted'; }
+        return 'in_transit';
+      case 'GOFU':
+        if (landed && !outForDelivery && item.transport === 'Truck') { outForDelivery = true; return 'out_for_delivery'; }
+        return 'in_transit';
+      default: return hapagStage(item.code);
     }
-    if (item.description === 'Gated in') {
-      if (before) { const stage = gatedIn ? 'in_transit' : 'accepted'; gatedIn = true; return stage; }
-      return outForDelivery ? 'delivered' : 'in_transit';
-    }
-    return hapagStage(item.description);
   });
 }
 
@@ -135,9 +145,9 @@ function container(group: unknown): Container {
   const staged = stages(moves);
   const events: CarrierEvent[] = [], planned: PlannedEvent[] = [];
   moves.forEach((item, index) => {
-    const stage = staged[index], location = item.location ? { location: item.location } : {};
-    if (!item.done) planned.push({ local_time: item.clock, description: item.description, ...location, ...(stage ? { stage } : {}) });
-    else events.push({ local_time: item.clock, description: item.description, ...location, ...(stage ? { stage, stage_source: 'carrier_map' } : {}) });
+    const stage = staged[index], location = item.location ? { location: item.location } : {}, description = hapagMove(item.code);
+    if (!item.done) planned.push({ local_time: item.clock, description, ...location, ...(stage ? { stage } : {}) });
+    else events.push({ local_time: item.clock, description, ...location, provider_code: item.code, ...(stage ? { stage, stage_source: 'carrier_map' } : {}) });
   });
   return { number, events, planned };
 }

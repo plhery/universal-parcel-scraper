@@ -3,11 +3,10 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
-import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
 import { adapter, containerCheckDigit, HapagTracker, hapagEventsUrl, hapagPageUrl, hapagQuery, parseHapag } from './adapter.js';
-import { hapagStage } from './status.js';
+import { hapagMove, hapagStage } from './status.js';
 import numbers from './numbers.json' with { type: 'json' };
 import statuses from './statuses.json' with { type: 'json' };
 import sample from './fixtures/synthetic-container.json' with { type: 'json' };
@@ -31,42 +30,42 @@ describe('Hapag-Lloyd tracker', () => {
   it('reads a container from Bremerhaven through Algeciras to Santos, returned empty', () => {
     const result = parseHapag(body(sample), CONTAINER);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Gated in', last_update: null, last_update_local: '2026-02-11T14:20:00', expected_delivery: null });
+      last_status_text: 'Gated in empty', last_update: null, last_update_local: '2026-02-11T14:20:00', expected_delivery: null });
     expect(result).not.toHaveProperty('planned_events');
     expect(result.events!.map((event) => [event.local_time, event.description, event.stage])).toEqual([
-      ['2026-02-11T14:20:00', 'Gated in', 'delivered'],
-      ['2026-02-06T10:50:00', 'Gated out', 'out_for_delivery'],
-      ['2026-02-02T21:05:00', 'Discharged', 'in_transit'],
+      ['2026-02-11T14:20:00', 'Gated in empty', 'delivered'],
+      ['2026-02-06T10:50:00', 'Gated out full', 'out_for_delivery'],
+      ['2026-02-02T21:05:00', 'Discharged full', 'in_transit'],
       ['2026-02-02T09:30:00', 'Vessel arrived', 'in_transit'],
       ['2026-01-19T16:00:00', 'Vessel departed', 'in_transit'],
-      ['2026-01-19T07:20:00', 'Loaded', 'in_transit'],
-      ['2026-01-15T19:45:00', 'Discharged', 'in_transit'],
+      ['2026-01-19T07:20:00', 'Loaded full', 'in_transit'],
+      ['2026-01-15T19:45:00', 'Discharged full', 'in_transit'],
       ['2026-01-15T11:00:00', 'Vessel arrived', 'in_transit'],
       ['2026-01-10T04:30:00', 'Vessel departed', 'in_transit'],
-      ['2026-01-09T22:15:00', 'Loaded', 'in_transit'],
-      ['2026-01-07T13:40:00', 'Gated in', 'accepted'],
-      ['2026-01-05T08:10:00', 'Gated out', 'registered'],
+      ['2026-01-09T22:15:00', 'Loaded full', 'in_transit'],
+      ['2026-01-07T13:40:00', 'Gated in full', 'accepted'],
+      ['2026-01-05T08:10:00', 'Gated out empty', 'registered'],
     ]);
-    expect(result.events![11]).toEqual({ local_time: '2026-01-05T08:10:00', description: 'Gated out', location: 'BREMERHAVEN',
-      stage: 'registered', stage_source: 'carrier_map' });
+    expect(result.events![11]).toEqual({ local_time: '2026-01-05T08:10:00', description: 'Gated out empty', location: 'BREMERHAVEN',
+      provider_code: 'GOMT', stage: 'registered', stage_source: 'carrier_map' });
   });
 
   it('keeps the containers’ shared vessel moves once, the moves still due apart, and waits for every container', () => {
     const result = parseHapag(body(twoContainers), SYNTHETIC);
-    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Gated out',
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: 'Gated out full',
       last_update_local: '2026-03-25T10:00:00' });
     expect(result.events).toHaveLength(16);
-    expect(result.events!.filter((event) => event.description === 'Vessel departed')).toHaveLength(1);
+    expect(result.events!.filter((event) => event.provider_code === 'DEPA')).toHaveLength(1);
     expect(result.events!.slice(0, 6).map((event) => [event.local_time, event.description, event.location, event.stage])).toEqual([
-      ['2026-03-25T10:00:00', 'Gated out', 'CHICAGO, IL', 'out_for_delivery'],
-      ['2026-03-24T15:00:00', 'Gated in', 'NEW YORK, NY', 'delivered'],
-      ['2026-03-22T09:00:00', 'Gated in', 'CHICAGO, IL', 'in_transit'],
-      ['2026-03-22T07:00:00', 'Arrival in', 'CHICAGO, IL', 'in_transit'],
-      ['2026-03-20T09:00:00', 'Gated out', 'NEW YORK, NY', 'out_for_delivery'],
-      ['2026-03-19T12:00:00', 'Gated out', 'NEW YORK, NY', 'in_transit'],
+      ['2026-03-25T10:00:00', 'Gated out full', 'CHICAGO, IL', 'out_for_delivery'],
+      ['2026-03-24T15:00:00', 'Gated in empty', 'NEW YORK, NY', 'delivered'],
+      ['2026-03-22T09:00:00', 'Gated in full', 'CHICAGO, IL', 'in_transit'],
+      ['2026-03-22T07:00:00', 'Vessel arrived', 'CHICAGO, IL', 'in_transit'],
+      ['2026-03-20T09:00:00', 'Gated out full', 'NEW YORK, NY', 'out_for_delivery'],
+      ['2026-03-19T12:00:00', 'Gated out full', 'NEW YORK, NY', 'in_transit'],
     ]);
     expect(normalizeCarrierResult(result).planned_events).toEqual([
-      { local_time: '2026-03-27T00:00:00', description: 'Gated in', location: 'CHICAGO, IL', stage: 'delivered' },
+      { local_time: '2026-03-27T00:00:00', description: 'Gated in empty', location: 'CHICAGO, IL', stage: 'delivered' },
     ]);
     const done = structuredClone(twoContainers);
     const second = done.groups[1]!.events;
@@ -76,24 +75,30 @@ describe('Hapag-Lloyd tracker', () => {
   });
 
   it('stages a gate move by its place among the moves', () => {
+    const [out, gateIn, ...rest] = sample.groups[0]!.events;
+    const read = (events: typeof rest) => parseHapag(body({ groups: [{ ...sample.groups[0]!, events }] }), CONTAINER);
     // Invented: a container gated in at an inland terminal and railed to the port before loading, not yet at sea.
-    const reply = structuredClone(sample);
-    const [out, gateIn] = reply.groups[0]!.events;
-    reply.groups[0]!.events = [out!, gateIn!, { ...gateIn!, eventDescription: 'Gated out', eventDate: '2026-01-08', eventTransport: 'Rail' },
-      { ...gateIn!, eventDate: '2026-01-09', eventTransport: 'Rail' }];
-    expect(parseHapag(body(reply), CONTAINER).events!.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'accepted', 'registered']);
+    expect(read([out!, gateIn!, { ...gateIn!, eventCode: 'GOFU', eventDate: '2026-01-08', eventTransport: 'Rail' },
+      { ...gateIn!, eventDate: '2026-01-09', eventTransport: 'Rail' }]).events!.map((event) => event.stage))
+      .toEqual(['in_transit', 'in_transit', 'accepted', 'registered']);
     // Invented: only the empty container released so far.
-    reply.groups[0]!.events = [out!];
-    expect(parseHapag(body(reply), CONTAINER)).toMatchObject({ status: 'pending', current_stage: 'registered' });
+    expect(read([out!])).toMatchObject({ status: 'pending', current_stage: 'registered' });
+    // Invented: the full container back at the terminal after a truck took it out.
+    expect(read([out!, gateIn!, ...rest.slice(0, -1), { ...rest.at(-1)!, eventCode: 'GIFU' }])).toMatchObject({ current_stage: 'in_transit' });
+    // Invented: the depot releasing the returned container again.
+    expect(read([out!, gateIn!, ...rest, { ...out!, eventDate: '2026-02-20' }])).toMatchObject({ current_stage: 'delivered' });
+    // Invented: the container carried empty to where the line needs it, which delivers nothing.
+    expect(read([{ ...rest[0]!, eventCode: 'LOMT' }, { ...rest[3]!, eventCode: 'DIMT' }, { ...rest.at(-1)!, eventCode: 'GIMT' }]))
+      .toMatchObject({ current_stage: 'in_transit' });
   });
 
   it('keeps a move it cannot stage', () => {
-    // Invented: an inspection after the discharge.
+    // Invented: a code the tracking page has no name for, after the discharge.
     const reply = structuredClone(sample);
-    reply.groups[0]!.events.splice(10, 0, { ...reply.groups[0]!.events[9]!, eventDescription: 'Inspected', eventTime: '20:00' });
+    reply.groups[0]!.events.splice(10, 0, { ...reply.groups[0]!.events[9]!, eventCode: 'INSP', eventTime: '22:00' });
     const result = parseHapag(body(reply), CONTAINER);
-    expect(result.events!.find((event) => event.description === 'Inspected')).toEqual({ local_time: '2026-02-02T20:00:00',
-      description: 'Inspected', location: 'SANTOS' });
+    expect(result.events!.find((event) => event.description === 'INSP')).toEqual({ local_time: '2026-02-02T22:00:00',
+      description: 'INSP', location: 'SANTOS', provider_code: 'INSP' });
     expect(result).toMatchObject({ current_stage: 'delivered' });
   });
 
@@ -111,7 +116,7 @@ describe('Hapag-Lloyd tracker', () => {
     expect(() => parseHapag(edit((reply) => { reply.groups[0]!.containerNumber = ''; }), CONTAINER)).toThrow(SchemaError);
     expect(() => parseHapag(edit((reply) => { (reply.groups[0] as Record<string, unknown>).events = 'unreadable'; }), CONTAINER)).toThrow(SchemaError);
     for (const change of [{ eventDate: '04.08.2026' }, { eventDate: '2026-02-30' }, { eventTime: '25:00' }, { eventTime: '15:16+02:00' },
-      { eventDescription: ' ' }, { eventClassifierCode: 'Unknown' }, { containerNumber: 'ZZZU0000012' }]) {
+      { eventCode: ' ' }, { eventClassifierCode: 'Unknown' }, { containerNumber: 'ZZZU0000012' }]) {
       expect(() => parseHapag(edit((reply) => { Object.assign(reply.groups[0]!.events[2]!, change); }), CONTAINER), JSON.stringify(change)).toThrow(SchemaError);
     }
     expect(() => parseHapag(edit((reply) => { reply.groups[0]!.events = []; }), CONTAINER)).toThrow(NoHistoryError);
@@ -175,12 +180,14 @@ describe('Hapag-Lloyd tracker', () => {
       .rejects.toMatchObject({ kind: 'challenge' });
   });
 
-  it('maps every wording it knows, and leaves the gate moves to their place', () => {
+  it('maps every code it knows, and leaves the gate moves to their place', () => {
     for (const entry of statuses.entries) {
-      expect(hapagStage(entry.wording), entry.wording).toBe((entry as { stage?: string }).stage);
-      const answer = statusMapAnswer({ carrier: 'hapag-lloyd', providerCode: null, description: entry.wording });
-      expect(answer.kind, entry.wording).toBe((entry as { stage?: string }).stage ? 'mapped' : 'intentional_gap');
+      const stage = (entry as { stage?: string }).stage;
+      expect(hapagStage(entry.code), entry.code).toBe(stage);
+      expect(hapagMove(entry.code), entry.code).toBe(entry.wording);
+      for (const providerCode of [entry.code, null]) {
+        expect(statusMapAnswer({ carrier: 'hapag-lloyd', providerCode, description: entry.wording }).kind, entry.wording).toBe(stage ? 'mapped' : 'intentional_gap');
+      }
     }
-    expect(normalizeStatusWording('Gated in')).toBe('gated in');
   });
 });

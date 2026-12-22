@@ -227,7 +227,9 @@ def run(number, budget_ms, fetcher=None, solver=recognize):
             return result
         token = bootstrap(body.decode('utf-8'), number)
         for _ in range(2):
-            status, retry, body = request(ORIGIN + '/api/captcha/generate/' + urllib.parse.quote(token, safe=''), 'generate')
+            # A picture belongs to the lookup it was asked for, and names the token it replaces.
+            status, retry, body = request(ORIGIN + '/api/captcha/tracking', 'generate',
+                                        urllib.parse.urlencode({'fluxo': 'hawb', 'codigo': number, 'tipo': 'todos', 'token': token}).encode())
             if status != 200:
                 result['diagnostic'] = {'kind': 'http', 'status': status, 'retryAfter': retry if retry and re.fullmatch(r'\d{1,6}', retry) else None}
                 return result

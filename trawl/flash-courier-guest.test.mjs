@@ -101,7 +101,7 @@ test('tier dispatch accepts an absent validator and preserves supplied policy an
     assert.equal(absent.capturedResponses.length, 1); assert.equal(budgetCalls, 0);
     const present = await dispatch(run, { ...options, tier }, budget, async address => { targets.push(address); });
     assert.equal(present.capturedResponses.length, 1);
-    assert.deepEqual(targets, [url, 'https://www.flashcourier.com.br/api/captcha/generate/', flashCourierApi(number)]);
+    assert.deepEqual(targets, [url, 'https://www.flashcourier.com.br/api/captcha/tracking', flashCourierApi(number)]);
     assert.equal(budgetCalls, 3);
     let spawns = 0;
     const blocked = async opts => runFlashCourierGuest({ ...opts, spawnWorker: () => { spawns++; } });

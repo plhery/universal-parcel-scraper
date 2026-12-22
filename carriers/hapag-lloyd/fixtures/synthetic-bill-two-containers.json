@@ -5,7 +5,7 @@
       "events": [
         {
           "containerNumber": "ZZZU0000001",
-          "eventDescription": "Gated out",
+          "eventCode": "GOMT",
           "eventLocation": "HAMBURG",
           "eventDate": "2026-03-02",
           "eventTime": "08:00",
@@ -14,7 +14,7 @@
         },
         {
           "containerNumber": "ZZZU0000001",
-          "eventDescription": "Gated in",
+          "eventCode": "GIFU",
           "eventLocation": "HAMBURG",
           "eventDate": "2026-03-03",
           "eventTime": "10:00",
@@ -23,7 +23,7 @@
         },
         {
           "containerNumber": "ZZZU0000001",
-          "eventDescription": "Loaded",
+          "eventCode": "LOFU",
           "eventLocation": "HAMBURG",
           "eventDate": "2026-03-05",
           "eventTime": "14:00",
@@ -31,7 +31,7 @@
           "eventClassifierCode": "Actual"
         },
         {
-          "eventDescription": "Vessel departed",
+          "eventCode": "DEPA",
           "eventLocation": "HAMBURG",
           "eventDate": "2026-03-06",
           "eventTime": "02:00",
@@ -39,7 +39,7 @@
           "eventClassifierCode": "Actual"
         },
         {
-          "eventDescription": "Vessel arrived",
+          "eventCode": "ARRI",
           "eventLocation": "NEW YORK, NY",
           "eventDate": "2026-03-18",
           "eventTime": "06:00",
@@ -48,7 +48,7 @@
         },
         {
           "containerNumber": "ZZZU0000001",
-          "eventDescription": "Discharged",
+          "eventCode": "DIFU",
           "eventLocation": "NEW YORK, NY",
           "eventDate": "2026-03-18",
           "eventTime": "20:00",
@@ -57,7 +57,7 @@
         },
         {
           "containerNumber": "ZZZU0000001",
-          "eventDescription": "Gated out",
+          "eventCode": "GOFU",
           "eventLocation": "NEW YORK, NY",
           "eventDate": "2026-03-20",
           "eventTime": "09:00",
@@ -66,7 +66,7 @@
         },
         {
           "containerNumber": "ZZZU0000001",
-          "eventDescription": "Gated in",
+          "eventCode": "GIMT",
           "eventLocation": "NEW YORK, NY",
           "eventDate": "2026-03-24",
           "eventTime": "15:00",
@@ -80,7 +80,7 @@
       "events": [
         {
           "containerNumber": "ZZZU0000012",
-          "eventDescription": "Gated out",
+          "eventCode": "GOMT",
           "eventLocation": "HAMBURG",
           "eventDate": "2026-03-02",
           "eventTime": "09:00",
@@ -89,7 +89,7 @@
         },
         {
           "containerNumber": "ZZZU0000012",
-          "eventDescription": "Gated in",
+          "eventCode": "GIFU",
           "eventLocation": "HAMBURG",
           "eventDate": "2026-03-03",
           "eventTime": "11:00",
@@ -98,7 +98,7 @@
         },
         {
           "containerNumber": "ZZZU0000012",
-          "eventDescription": "Loaded",
+          "eventCode": "LOFU",
           "eventLocation": "HAMBURG",
           "eventDate": "2026-03-05",
           "eventTime": "15:00",
@@ -106,7 +106,7 @@
           "eventClassifierCode": "Actual"
         },
         {
-          "eventDescription": "Vessel departed",
+          "eventCode": "DEPA",
           "eventLocation": "HAMBURG",
           "eventDate": "2026-03-06",
           "eventTime": "02:00",
@@ -114,7 +114,7 @@
           "eventClassifierCode": "Actual"
         },
         {
-          "eventDescription": "Vessel arrived",
+          "eventCode": "ARRI",
           "eventLocation": "NEW YORK, NY",
           "eventDate": "2026-03-18",
           "eventTime": "06:00",
@@ -123,7 +123,7 @@
         },
         {
           "containerNumber": "ZZZU0000012",
-          "eventDescription": "Discharged",
+          "eventCode": "DIFU",
           "eventLocation": "NEW YORK, NY",
           "eventDate": "2026-03-18",
           "eventTime": "21:00",
@@ -132,7 +132,7 @@
         },
         {
           "containerNumber": "ZZZU0000012",
-          "eventDescription": "Gated out",
+          "eventCode": "GOFU",
           "eventLocation": "NEW YORK, NY",
           "eventDate": "2026-03-19",
           "eventTime": "12:00",
@@ -141,7 +141,7 @@
         },
         {
           "containerNumber": "ZZZU0000012",
-          "eventDescription": "Arrival in",
+          "eventCode": "ARRI",
           "eventLocation": "CHICAGO, IL",
           "eventDate": "2026-03-22",
           "eventTime": "07:00",
@@ -150,7 +150,7 @@
         },
         {
           "containerNumber": "ZZZU0000012",
-          "eventDescription": "Gated in",
+          "eventCode": "GIFU",
           "eventLocation": "CHICAGO, IL",
           "eventDate": "2026-03-22",
           "eventTime": "09:00",
@@ -159,7 +159,7 @@
         },
         {
           "containerNumber": "ZZZU0000012",
-          "eventDescription": "Gated out",
+          "eventCode": "GOFU",
           "eventLocation": "CHICAGO, IL",
           "eventDate": "2026-03-25",
           "eventTime": "10:00",
@@ -168,7 +168,7 @@
         },
         {
           "containerNumber": "ZZZU0000012",
-          "eventDescription": "Gated in",
+          "eventCode": "GIMT",
           "eventLocation": "CHICAGO, IL",
           "eventDate": "2026-03-27",
           "eventTime": "00:00",

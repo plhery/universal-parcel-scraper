@@ -144,11 +144,13 @@ page passes ServicePipe's check and asks the site's tracking endpoint for the or
 keeps that one reply, or the 404 the site gives an order it does not know, and leaves pictures,
 fonts and measurement unloaded.
 Hapag-Lloyd opens its tracking page with the whole reference in the page's route. Cloudflare's
-check and then the page's own Turnstile may each show their checkbox; the helper clicks one only
-when nothing covers it, at most three times. The page then asks the tracking service for the
-reference's moves with its Turnstile token. Only that request for the whole reference goes out, at
-most twice, and the helper passes on the containers' moves, places and means of transport, or the
-error key of a refusal, without container types, weights or voyages.
+check and then the page's own Turnstile may each show their checkbox. The page lays a cookie dialog
+and a welcome tour over its own; the helper hides both, and clicks a checkbox at most four times, when
+it stands still and nothing covers it. The page then asks the tracking service for the reference's
+moves with its Turnstile token. It waits eight seconds for that token, so the helper sends the page's
+form again when the token came later. Only the request for the whole reference goes out, at most
+twice, and the helper passes on the containers' moves, places and means of transport, or the error key
+of a refusal, without container types, weights or voyages.
 
 Maersk opens its tracking page for the whole bill, booking or container. Akamai lets the
 service's browser through, with the sensor data the page's script sends, and the page then asks

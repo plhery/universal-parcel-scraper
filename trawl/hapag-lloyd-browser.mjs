@@ -10,7 +10,8 @@ const CHALLENGE = /_cf_chl_opt|cf-chl-|<title>\s*(?:Just a moment|Security Check
 const TURNSTILE = 'https://challenges.cloudflare.com';
 const MAX_GROUPS = 200;
 const MAX_EVENTS = 300;
-const MAX_CLICKS = 3;
+const MAX_CLICKS = 4;
+const MAX_SEARCHES = 3;
 
 export const hapagPageUrl = reference => `${HAPAG_PAGE}#/${reference}`;
 /** The containers' moves the page asks for, with the token its Turnstile gave it. */
@@ -38,7 +39,7 @@ export function projectHapagReply(payload) {
   if (Object.hasOwn(payload, 'groups')) {
     out.groups = !Array.isArray(payload.groups) ? 'unreadable' : payload.groups.slice(0, MAX_GROUPS + 1).map(group => record(group)
       ? { ...pick(group, ['containerNumber']), events: Array.isArray(group.events) ? group.events.slice(0, MAX_EVENTS + 1).map(row => record(row)
-        ? pick(row, ['containerNumber', 'eventDescription', 'eventLocation', 'eventDate', 'eventTime', 'eventTransport', 'eventClassifierCode'])
+        ? pick(row, ['containerNumber', 'eventCode', 'eventLocation', 'eventDate', 'eventTime', 'eventTransport', 'eventClassifierCode'])
         : null) : 'unreadable' }
       : null);
   }
@@ -56,7 +57,7 @@ export async function runHapagBrowser({ url, capture, handle, tier, maxTimeout, 
   const start = Date.now(), reserve = Math.min(2000, Math.max(25, Math.floor(maxTimeout / 10)));
   const deadline = start + maxTimeout - reserve, events = hapagEventsUrl(reference);
   let page, onResponse, accepting = true, expired = false;
-  let pageStatus = 0, runtimeFailed = false, lookups = 0, clicks = 0, lastClick = 0;
+  let pageStatus = 0, runtimeFailed = false, lookups = 0, clicks = 0, lastClick = 0, searches = 0, lastSearch = 0, held = 0, lastPlace = '';
   const rows = [], pending = new Set();
   const left = (cap = 60000) => { signal?.throwIfAborted(); const ms = Math.min(cap, deadline - Date.now());
     if (expired || ms <= 0) throw new Error('Hapag-Lloyd browser deadline'); return ms; };
@@ -70,6 +71,9 @@ export async function runHapagBrowser({ url, capture, handle, tier, maxTimeout, 
       if (origin !== TURNSTILE || frame.parentFrame() !== page.mainFrame()) continue;
       const element = await frame.frameElement().catch(() => null), box = await element?.boundingBox().catch(() => null);
       if (!element || !box || box.width < 295 || box.width > 310 || box.height < 60 || box.height > 100) continue;
+      // The widget moves while the page is laid out: it is clicked once it stands still between two looks.
+      const place = `${box.x},${box.y}`, still = place === lastPlace; lastPlace = place;
+      if (!still) return;
       const point = { x: box.x + 22, y: box.y + box.height / 2 };
       const exposed = await element.evaluate((iframe, { x, y }) => {
         const root = iframe.getRootNode(), host = root instanceof ShadowRoot ? root.host : iframe;
@@ -123,7 +127,20 @@ export async function runHapagBrowser({ url, capture, handle, tier, maxTimeout, 
     await page.bringToFront().catch(() => {}); left();
     while (!rows.length) {
       left();
-      if (clicks < MAX_CLICKS && Date.now() - lastClick >= 5000) await clickCheckbox();
+      const token = await page.evaluate(() => {
+        // The cookie dialog and the page's welcome tour lie over the checkbox; the tracker works without them.
+        for (const cover of document.querySelectorAll('#onetrust-consent-sdk, .q-dialog')) cover.style.setProperty('display', 'none', 'important');
+        return document.querySelector('#turnstile-widget input[name="cf-turnstile-response"]')?.value ?? '';
+      }).catch(() => '');
+      if (!token) held = 0;
+      else if (!held) held = Date.now();
+      // The page waits eight seconds for its token after it opens, then drops the lookup without a word.
+      // A token that came later is used by sending the page's form again.
+      if (held && !lookups && searches < MAX_SEARCHES && Date.now() - Math.max(held, lastSearch) >= 1000) {
+        lastSearch = Date.now(); searches++;
+        await page.evaluate(() => document.querySelector('[data-cy="tracking-search-input"]')?.closest('form')?.requestSubmit()).catch(() => {});
+      }
+      if (!token && !lookups && clicks < MAX_CLICKS && Date.now() - lastClick >= 5000) await clickCheckbox();
       await page.waitForTimeout(Math.min(250, left()));
     }
     if (pending.size) await Promise.all([...pending]);
@@ -145,7 +162,7 @@ export async function runHapagBrowser({ url, capture, handle, tier, maxTimeout, 
       } }, work);
   } finally {
     for (const row of rows) if (row.body === null && !row.error && !row.truncated) row.error = 'capture-incomplete';
-    console.warn(JSON.stringify({ level: 'warn', event: 'hapag-lloyd.lookup', lookups, clicks, page: pageStatus,
+    console.warn(JSON.stringify({ level: 'warn', event: 'hapag-lloyd.lookup', lookups, clicks, searches, page: pageStatus,
       status: rows.at(-1)?.status ?? 0, reason: result().reason }));
   }
 }

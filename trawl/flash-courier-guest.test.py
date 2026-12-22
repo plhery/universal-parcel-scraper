@@ -43,6 +43,8 @@ class Cases(unittest.TestCase):
         def fetch(url, phase, data, headers, timeout):
             calls.append((phase, data))
             if phase == 'page': return 200, None, page().encode()
+            if phase == 'generate':
+                self.assertTrue(url.endswith('/api/captcha/tracking'))
             if phase == 'generate': return 200, None, json.dumps({'token': ('a' if sum(1 for p, _ in calls if p == 'generate') == 1 else 'b') * 64, 'img': PNG}).encode()
             refusal = sum(1 for p, _ in calls if p == 'lookup') == 1
             return 422 if refusal else 200, None, json.dumps({'erro_captcha': True} if refusal else {'success': True, 'html': history()}).encode()

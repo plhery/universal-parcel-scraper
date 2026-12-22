@@ -21,9 +21,10 @@ needed.
 
 - A reply lists each container with its moves in order: done moves are `Actual`, the rest are
   planned and go to `planned_events`. A vessel's departure and arrival name no container.
-- A gate move's wording does not say whether the container is empty or full, so its place among
-  the moves decides its stage, as [statuses.json](statuses.json) says. A gate-out after the last
-  discharge is out for delivery only by truck; by rail or barge the container is moving on.
+- A move is named by a four-letter code, which says whether the container is full or empty; its
+  words are the tracking page's. A gate move's place among the moves decides its stage, as
+  [statuses.json](statuses.json) says. A full container leaving after the last discharge is out for
+  delivery only by truck; by rail or barge it is moving on. Its empty return is the delivery.
 - A booking's containers move apart. The booking is delivered once every container is back; until
   then the latest open stage leads. Moves the containers share are kept once.
 - Scan times are the place's wall clock without a zone. Container types, weights, vessels and

@@ -6,14 +6,14 @@ import { HAPAG_CAPTURE_BYTES, HAPAG_EVENTS, HAPAG_PAGE, boundHapagLookup, hapagB
 // Synthetic: the container's check digit fails.
 const reference = 'ZZZU0000023', url = hapagPageUrl(reference), capture = { captureResponses: [hapagEventsUrl(reference)] }, frame = {};
 const payload = { groups: [{ containerNumber: reference, containerType: 'PRIVATE', weight: 'PRIVATE', events: [
-  { containerNumber: reference, eventDescription: 'Vessel departed', eventLocation: 'Bremerhaven', eventDate: '2026-01-08', eventTime: '22:15',
+  { containerNumber: reference, eventCode: 'DEPA', eventLocation: 'Bremerhaven', eventDate: '2026-01-08', eventTime: '22:15',
     eventTransport: 'Vessel', eventClassifierCode: 'Actual', voyage: 'PRIVATE', vesselName: 'PRIVATE' }] }] };
 const lookup = (extra = {}) => ({ method: () => 'GET', url: () => hapagEventsUrl(reference), frame: () => frame, isNavigationRequest: () => false, ...extra });
 const navigation = { method: () => 'GET', url: () => HAPAG_PAGE, frame: () => frame, isNavigationRequest: () => true };
 
 function fixture({ body = JSON.stringify(payload), status = 200, pageStatus = 200, checkbox = false, covered = false, width = 300,
-  respond = true, timeout = 1000, delay = 1, others = [], together = false } = {}) {
-  const handlers = {}, state = { closed: 0, clicks: 0, read: 0, policy: 0, fallback: 0, aborted: 0, replacement: 0, route: null };
+  respond = true, timeout = 1000, delay = 1, others = [], together = false, token = '' } = {}) {
+  const handlers = {}, state = { closed: 0, clicks: 0, searches: 0, read: 0, policy: 0, fallback: 0, aborted: 0, replacement: 0, route: null };
   // The runner returns once a reply has arrived, so replies on timers of their own race it. `together` sends every
   // let-through lookup's reply in one timer callback.
   const queued = [], answer = () => {
@@ -32,6 +32,9 @@ function fixture({ body = JSON.stringify(payload), status = 200, pageStatus = 20
     route: async (re, f) => { assert.ok(re.test(hapagEventsUrl(reference))); assert.equal(re.test(HAPAG_PAGE), false); state.route = f; },
     goto: async target => { assert.equal(target, url); handlers.response?.(page_(checkbox ? pageStatus : 200)); if (respond && !checkbox) await lookups();
       return { status: () => checkbox ? pageStatus : 200 }; },
+    // The page's form is sent again, or its dialogs are taken off the checkbox and the Turnstile token read.
+    evaluate: async fn => { if (String(fn).includes('requestSubmit')) { state.searches++; await lookups(); return undefined; }
+      assert.ok(String(fn).includes('#onetrust-consent-sdk, .q-dialog')); return token; },
     bringToFront: async () => {}, waitForTimeout: ms => new Promise(r => setTimeout(r, Math.min(5, ms))),
     frames: () => [{ url: () => 'https://challenges.cloudflare.com/cdn-cgi/challenge-platform/turnstile', parentFrame: () => frame,
       frameElement: async () => ({ boundingBox: async () => ({ x: 10, y: 20, width, height: 65 }), evaluate: async () => checkbox && !covered }) }],
@@ -57,7 +60,7 @@ test('scopes recovery to the tracking page for a whole reference and its exact l
 
 test('projects moves, places and means of transport only, keeping malformed fields visible', () => {
   const x = JSON.parse(projectHapagReply(payload));
-  assert.deepEqual(x.groups[0].events[0], { containerNumber: reference, eventDescription: 'Vessel departed', eventLocation: 'Bremerhaven',
+  assert.deepEqual(x.groups[0].events[0], { containerNumber: reference, eventCode: 'DEPA', eventLocation: 'Bremerhaven',
     eventDate: '2026-01-08', eventTime: '22:15', eventTransport: 'Vessel', eventClassifierCode: 'Actual' });
   assert.equal(JSON.stringify(x).includes('PRIVATE'), false);
   assert.deepEqual(JSON.parse(projectHapagReply({ errorKey: 'dcsa.container-not-found', message: 'PRIVATE' })), { errorKey: 'dcsa.container-not-found' });
@@ -88,6 +91,12 @@ test('aborts a third lookup of the same reference', async () => {
 test('clicks an exposed checkbox once, keeps the passed page status and waits for the reply', async () => {
   const f = fixture({ checkbox: true, pageStatus: 403, delay: 20 }); const r = await runHapagBrowser(f.options);
   assert.equal(f.state.clicks, 1); assert.equal(r.statusCode, 200); assert.equal(r.capturedResponses.length, 1); assert.equal(f.state.closed, 1);
+});
+
+test('sends the form again when the token came after the page stopped waiting for it', async () => {
+  const f = fixture({ respond: false, token: 'x'.repeat(20), timeout: 5000 }); const r = await runHapagBrowser(f.options);
+  assert.equal(f.state.searches, 1); assert.equal(f.state.fallback, 1); assert.equal(r.reason, 'hapag-lloyd-reply');
+  assert.equal(JSON.stringify(r).includes('x'.repeat(20)), false);
 });
 
 test('never clicks a covered or misshapen checkbox and keeps the refused page status', async () => {
