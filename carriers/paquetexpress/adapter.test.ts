@@ -7,7 +7,9 @@ import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NoHistoryError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
-import { adapter, PAQUETEXPRESS_ENDPOINT, PaquetexpressTracker, paquetexpressTrackingUrl } from './adapter.js';
+import {
+  adapter, PAQUETEXPRESS_ENDPOINT, paquetexpressBranchUrl, paquetexpressLatestUrl, PaquetexpressTracker, paquetexpressTrackingUrl,
+} from './adapter.js';
 import { normalizePaquetexpressNumber, parsePaquetexpress } from './parser.js';
 import { paquetexpressQuiet, paquetexpressScanStage, paquetexpressStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -123,6 +125,44 @@ describe('Paquetexpress tracking adapter', () => {
     const spelled = fixture('delivered').slice(0, 9);
     spelled[8].promesa = '3 De SEPTIEMBRE Del 2026';
     expect(parsePaquetexpress(spelled, DELIVERED).expected_delivery).toBe('2026-09-03');
+  });
+
+  it('asks for the branch a parcel waits at, and answers without it when the service does not give it', async () => {
+    const latest = (sucursalDestino: unknown) => [{ ...fixture('pickup').at(-1), sucursalDestino }];
+    const branch = { clave: 'EJE01', nombre: 'Puerto Ejemplo', codigoPostal: '00000', calle: 'Avenida Sintetica', numero: '404',
+      colonia: 'Centro', municipio: 'Puerto Ejemplo', estado: 'Sonora', telefono1: '(000) 0 00 00 00', horario: 'Lunes a Viernes' };
+    const service = (answers: Record<string, () => Response>) => vi.fn<typeof fetch>(async (input) =>
+      (answers[String(input)] ?? (() => reply('', 500)))());
+    const waiting = { [paquetexpressTrackingUrl(PICKUP)]: () => reply(fixture('pickup')) };
+
+    // Number 70 of a town is asked as its branch 01, as the page does.
+    for (const code of ['EJE01', 'Eje70']) {
+      const fetcher = service({ ...waiting, [paquetexpressLatestUrl(PICKUP)]: () => reply(latest(code)),
+        [paquetexpressBranchUrl('EJE01')]: () => reply([branch]) });
+      await expect(carrier(fetcher).track({ number: PICKUP }), code).resolves.toMatchObject({ current_stage: 'ready_for_pickup',
+        pickup_point: 'Paquetexpress Puerto Ejemplo\nAvenida Sintetica 404\nCentro\n00000 Puerto Ejemplo, Sonora' });
+      expect(fetcher).toHaveBeenCalledTimes(3);
+    }
+
+    const unanswered: [string, Record<string, () => Response>, number][] = [
+      ['no latest event', {}, 2],
+      ['another parcel', { [paquetexpressLatestUrl(PICKUP)]: () => reply([{ ...latest('EJE01')[0], rastreo: DELIVERED }]) }, 2],
+      ['no code', { [paquetexpressLatestUrl(PICKUP)]: () => reply(latest(null)) }, 2],
+      ['a changed code', { [paquetexpressLatestUrl(PICKUP)]: () => reply(latest({ clave: 'EJE01' })) }, 2],
+      ['an unknown branch', { [paquetexpressLatestUrl(PICKUP)]: () => reply(latest('EJE01')), [paquetexpressBranchUrl('EJE01')]: () => reply([]) }, 3],
+      ['another branch', { [paquetexpressLatestUrl(PICKUP)]: () => reply(latest('EJE02')), [paquetexpressBranchUrl('EJE02')]: () => reply([branch]) }, 3],
+    ];
+    for (const [name, answers, calls] of unanswered) {
+      const fetcher = service({ ...waiting, ...answers });
+      const result = await carrier(fetcher).track({ number: PICKUP });
+      expect(result, name).toMatchObject({ current_stage: 'ready_for_pickup' });
+      expect(result, name).not.toHaveProperty('pickup_point');
+      expect(fetcher, name).toHaveBeenCalledTimes(calls);
+    }
+
+    const cancel = new AbortController();
+    const cancelled = service({ ...waiting, [paquetexpressLatestUrl(PICKUP)]: () => { cancel.abort(new Error('cancelled')); return reply(latest('EJE01')); } });
+    await expect(carrier(cancelled).track({ number: PICKUP }, { signal: cancel.signal })).rejects.toThrow('cancelled');
   });
 
   it('lets a cancelled pickup move nothing and drops the rows the tracker hides', () => {
@@ -275,8 +315,8 @@ describe('Paquetexpress tracking adapter', () => {
   });
 
   it('tries once more after a failed connection, inside the caller’s budget', async () => {
-    const flaky = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('fetch failed')).mockResolvedValueOnce(reply(fixture('pickup')));
-    await expect(carrier(flaky).track({ number: PICKUP })).resolves.toMatchObject({ current_stage: 'ready_for_pickup' });
+    const flaky = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('fetch failed')).mockResolvedValueOnce(reply(fixture('delivered')));
+    await expect(carrier(flaky).track({ number: DELIVERED })).resolves.toMatchObject({ current_stage: 'delivered' });
     expect(flaky).toHaveBeenCalledTimes(2);
     const immediate = vi.fn<typeof fetch>().mockResolvedValue(reply(fixture('pickup')));
     await expect(carrier(immediate).track({ number: PICKUP }, { signal: AbortSignal.abort(new Error('cancelled')) }))

@@ -18,7 +18,10 @@ unknown number gets an empty list, which is the only missing parcel. A refused t
 HTTP errors keep their own failure kinds. Recognition uses the same lookup.
 
 The page first asks the service's latest-event route and then the history; the Android app asks
-the history alone, as the adapter does, since its rows carry the same fields.
+the history alone, as the adapter does. While a parcel waits at its branch, the adapter also asks
+`guia/historico/ultimoevento/{number}`, the only route that names the destination branch's code, and
+`sucursal/{code}`, which gives that branch's address. The two requests share four seconds at most,
+and the parcel is answered without the branch when either fails.
 
 ## Numbers
 
@@ -46,7 +49,9 @@ canonical number.
 - Rows carry a code, Spanish wording, the scanning branch's town and two clocks. Codes are mapped
   in [status.ts](status.ts); other codes go to the shared wording rules. A cancelled pickup request
   moves nothing, and the rows the tracker hides are dropped. A parcel the recipient collects at
-  the branch waits for pickup once its destination branch receives it.
+  the branch waits for pickup once its destination branch receives it, and that branch's name and
+  address are the `pickup_point`. The page asks a branch numbered 70 or 80 as the same town's 01, and
+  so does the adapter.
 - The wording names people. Whoever took the delivery, after ", recibió", stays in the scan's
   words and is returned as `signed_by`. The user who made a web-services label, after "POR", and
   the sender a driver collected from, after "A", are cut. Unmapped wording is cut at the first
@@ -62,8 +67,8 @@ canonical number.
   when the shipper asks the tracker to show it, as on the tracker. It is dropped once the parcel
   waits at its branch or is delivered, and once a later day's scan has come.
 - The rows also carry the shipper's reference, and the page shows the signature, the delivery
-  receipt and the branches' addresses from other routes. None of them is read; scans are placed in
-  the scanning branch's town.
+  receipt and the sending branch's address from other routes. None of them is read; scans are placed
+  in the scanning branch's town.
 
 ## Limitations
 

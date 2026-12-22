@@ -5,10 +5,16 @@ import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
-import { normalizePaquetexpressNumber, PAQUETEXPRESS_MAX_BYTES, parsePaquetexpress, PROVIDER } from './parser.js';
+import {
+  normalizePaquetexpressNumber, PAQUETEXPRESS_MAX_BYTES, paquetexpressBranch, paquetexpressBranchCode, parsePaquetexpress, PROVIDER,
+} from './parser.js';
 
+const SERVICE = 'https://cc.paquetexpress.com.mx/ptxws/rest/api/v1/';
 // The history service Paquetexpress's tracking page asks for each number.
-export const PAQUETEXPRESS_ENDPOINT = 'https://cc.paquetexpress.com.mx/ptxws/rest/api/v1/guia/historico/';
+export const PAQUETEXPRESS_ENDPOINT = `${SERVICE}guia/historico/`;
+// The two requests that give the branch a parcel waits at: optional, so they share a short
+// bound and never the parcel's whole budget.
+const BRANCH_TIMEOUT_MS = 4_000;
 // The access token the tracking page and the Android app send with every
 // lookup, the same for every visitor.
 const PAGE_TOKEN = '@1@2@3@4@5'; // gitleaks:allow
@@ -22,6 +28,16 @@ const CHALLENGE = /_cf_chl_opt|cf-turnstile|captcha|<title>\s*(?:Just a moment|A
 
 export function paquetexpressTrackingUrl(raw: string): string {
   return `${PAQUETEXPRESS_ENDPOINT}${normalizePaquetexpressNumber(raw)}/${PAGE_TOKEN}?source=WEBPAGE`;
+}
+
+/** A parcel's newest scan, the only row that carries its destination branch's code. */
+export function paquetexpressLatestUrl(raw: string): string {
+  return `${PAQUETEXPRESS_ENDPOINT}ultimoevento/${normalizePaquetexpressNumber(raw)}/${PAGE_TOKEN}?source=WEBPAGE`;
+}
+
+/** A branch's name and address, by its code. */
+export function paquetexpressBranchUrl(code: string): string {
+  return `${SERVICE}sucursal/${encodeURIComponent(code)}/${PAGE_TOKEN}?source=WEBPAGE`;
 }
 
 function rows(body: string): unknown {
@@ -38,18 +54,39 @@ function rows(body: string): unknown {
 export class PaquetexpressTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 
+  async #rows(url: string, signal: AbortSignal, timeoutMs: number): Promise<unknown> {
+    // The page sends no cookie; the service rejects a request whose Accept
+    // header it cannot parse, so it gets the page's own.
+    const { response, bytes } = await fetchBounded(url, { method: 'GET', signal, headers: {
+      Accept: 'application/json, text/plain, */*', 'User-Agent': userAgentOf(this.options.userAgent),
+    } }, { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: PAQUETEXPRESS_MAX_BYTES, redirect: 'manual',
+      allowHttpStatuses: [...REDIRECTS, ...GONE], fetcher: this.options.fetcher });
+    if (REDIRECTS.includes(response.status)) throw new IndeterminateError(PROVIDER, 'Paquetexpress moved its tracking service');
+    if (GONE.includes(response.status)) throw new TransportError(PROVIDER, 'Paquetexpress tracking service is unavailable');
+    return rows(decodeText(bytes));
+  }
+
+  /** The branch a parcel waits at, as the page finds it. The parcel is found without it: only a cancellation ends the lookup. */
+  async #branch(raw: string, signal: AbortSignal, timeoutMs: number): Promise<string> {
+    if (timeoutMs < 100) return '';
+    const deadline = performance.now() + timeoutMs;
+    try {
+      const code = paquetexpressBranchCode(await this.#rows(paquetexpressLatestUrl(raw), signal, timeoutMs), raw);
+      return code ? paquetexpressBranch(await this.#rows(paquetexpressBranchUrl(code), signal, deadline - performance.now()), code) : '';
+    } catch {
+      signal.throwIfAborted();
+      return '';
+    }
+  }
+
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const url = paquetexpressTrackingUrl(raw);
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
-      // The page sends no cookie; the service rejects a request whose Accept
-      // header it cannot parse, so it gets the page's own.
-      const { response, bytes } = await fetchBounded(url, { method: 'GET', signal, headers: {
-        Accept: 'application/json, text/plain, */*', 'User-Agent': userAgentOf(this.options.userAgent),
-      } }, { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: PAQUETEXPRESS_MAX_BYTES, redirect: 'manual',
-        allowHttpStatuses: [...REDIRECTS, ...GONE], fetcher: this.options.fetcher });
-      if (REDIRECTS.includes(response.status)) throw new IndeterminateError(PROVIDER, 'Paquetexpress moved its tracking service');
-      if (GONE.includes(response.status)) throw new TransportError(PROVIDER, 'Paquetexpress tracking service is unavailable');
-      return parsePaquetexpress(rows(decodeText(bytes)), raw);
+      const deadline = performance.now() + timeoutMs;
+      const result = parsePaquetexpress(await this.#rows(url, signal, timeoutMs), raw);
+      if (result.current_stage !== 'ready_for_pickup') return result;
+      const branch = await this.#branch(raw, signal, Math.min(BRANCH_TIMEOUT_MS, (deadline - performance.now()) / 2));
+      return branch ? { ...result, pickup_point: branch } : result;
     };
     // A request that fails to reach Paquetexpress, or hangs, gets one more
     // try: the first gets half of the budget, so the retry fits in the rest.

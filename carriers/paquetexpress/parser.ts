@@ -16,6 +16,8 @@ export const PAQUETEXPRESS_MAX_BYTES = 1_000_000;
 // shippers' references, which the adapter does not look up.
 const TRACKING = /^\d{10,14}$/;
 const GUIA = /^[A-Z]{3}\d{2}[A-Z]{2}\d{4,9}$/;
+// A branch: its town's three letters and its number there.
+const BRANCH = /^[A-Z]{3}\d{2}$/;
 const GUIA_PARTS = /^([A-Z]{3}\d{2}[A-Z]{2})0*(\d+)$/;
 // The clock the backend keeps scans on: central Mexico's wall clock, which it
 // now turns into `fechahora` at a fixed six hours behind UTC.
@@ -133,6 +135,35 @@ function promisedDay(row: Record<string, unknown>): string | null {
   return day.isValid && day.year >= 2000 ? day.toISODate() : null;
 }
 
+/** The rows about the number asked: its tracking code or its guía is that number. */
+function ownRows(payload: readonly Record<string, unknown>[], number: string): Record<string, unknown>[] {
+  const byCode = TRACKING.test(number);
+  const asked = byCode ? number : guiaKey(number);
+  return payload.filter((row) => (byCode ? text(row, 'rastreo', 40) : guiaKey(text(row, 'guia', 40).toUpperCase())) === asked);
+}
+
+/**
+ * The code of the branch a parcel goes to, `sucursalDestino`, which only the latest-event route
+ * fills. The page asks a branch numbered 70 or 80 as the same town's 01.
+ */
+export function paquetexpressBranchCode(payload: unknown, raw: string): string {
+  if (!Array.isArray(payload) || payload.length > MAX_ROWS) return '';
+  const code = ownRows(payload.filter(isRecord), normalizePaquetexpressNumber(raw))
+    .map((row) => text(row, 'sucursalDestino', 16).toUpperCase()).find(Boolean) ?? '';
+  return BRANCH.test(code) ? code.replace(/(?:70|80)$/, '01') : '';
+}
+
+/** A branch's name and address, from the service's list of the one branch asked by its code. */
+export function paquetexpressBranch(payload: unknown, code: string): string {
+  const branch = Array.isArray(payload) ? payload.filter(isRecord).find((row) => text(row, 'clave', 16).toUpperCase() === code) : undefined;
+  if (!branch) return '';
+  const street = [text(branch, 'calle', 120), text(branch, 'numero', 20)].filter(Boolean).join(' ');
+  if (!street) return '';
+  const town = [text(branch, 'codigoPostal', 10), text(branch, 'municipio', 80)].filter(Boolean).join(' ');
+  return [['Paquetexpress', text(branch, 'nombre', 80)].filter(Boolean).join(' '), street, text(branch, 'colonia', 80),
+    [town, text(branch, 'estado', 60)].filter(Boolean).join(', ')].filter(Boolean).join('\n');
+}
+
 interface Scan {
   readonly event: CarrierEvent & { time: string; description: string };
   readonly row: Record<string, unknown>;
@@ -179,8 +210,7 @@ export function parsePaquetexpress(payload: unknown, raw: string): CarrierResult
     throw new IndeterminateError(PROVIDER, 'Paquetexpress refused the tracking request');
   }
   const byCode = TRACKING.test(number);
-  const asked = byCode ? number : guiaKey(number);
-  const rows = payload.filter((row) => (byCode ? text(row, 'rastreo', 40) : guiaKey(text(row, 'guia', 40).toUpperCase())) === asked);
+  const rows = ownRows(payload, number);
   // The number is another shipment's reference.
   if (!rows.length) throw new IndeterminateError(PROVIDER, 'Paquetexpress answered with a shipment the number does not identify');
   // The guía as the service writes it, when the number asked carried a leading zero in its sequence.
