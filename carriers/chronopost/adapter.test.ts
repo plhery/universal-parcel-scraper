@@ -646,6 +646,17 @@ describe('Chronopost direct tracking', () => {
       { provider_code: 'TT', stage: 'in_transit', stage_source: 'carrier_map' }]);
   });
 
+  it("keeps a delivery when the drop-off point records its hand-over to the courier after it", () => {
+    const dropped = scan('DB', '2026-06-26T15:25:00+02:00', "Colis déposé par l'expéditeur");
+    const sorted = scan('SD', '2026-06-27T04:38:00+02:00', "Tri effectué dans l'agence de distribution");
+    const delivered = scan('D', '2026-06-27T10:53:00+02:00', 'Livraison effectuée');
+    const toCourier = scan('TT', '2026-06-27T11:38:35+02:00', 'Colis remis par le relais Pickup au chauffeur');
+    const result = parseChronopostTrackingXml(history(prepared, dropped, sorted, delivered, toCourier), number);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-06-27T10:53:00+02:00' });
+    expect(result.events?.slice(0, 2)).toMatchObject([
+      { provider_code: 'TT', stage: 'delivered', stage_source: 'none' }, { provider_code: 'D', stage: 'delivered', stage_source: 'carrier_map' }]);
+  });
+
   it('shows a scan once when Chronopost writes it again, under another code or the same', () => {
     const arrival = (code: string, at: string) => scan(code, at, 'Colis mis à disposition au point de retrait', relay);
     const result = parseChronopostTrackingXml(history(prepared, arrival('SD', '2026-06-27T07:56:46+02:00'),

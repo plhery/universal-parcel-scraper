@@ -137,6 +137,17 @@ describe('SpeedX tracking page', () => {
     expect(alone.current_stage).toBe('ready_for_pickup');
   });
 
+  it('keeps a delivery entered after the nightly delay note written on it', () => {
+    const result = parse(withData((_data, events) => {
+      events.unshift({ ...events[0]!, eventId: 'c0000000000000000000000000000003', eventCode: '57409', category: 'LAST_MILE_UNDELIVERED',
+        eventDescription: 'Delay in transit', eventSupplementalInfo: null, ts: '2026-03-21T05:59:00.000Z' });
+    }));
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered. Position: Front Door',
+      delivered_at: '2026-03-19T13:14:05-07:00' });
+    expect(result.events?.slice(0, 2).map(({ provider_code, stage, stage_source }) => [provider_code, stage, stage_source]))
+      .toEqual([['57409', 'delivered', 'none'], ['57201', 'delivered', 'carrier_map']]);
+  });
+
   it('reads the pickup after the return to the shipper as the return under way', () => {
     const result = parse(withData((_data, events) => {
       const last = Object.assign(events[0]!, { eventCode: '51005', category: 'PICKUP', eventDescription: 'Parcel Picked Up', eventSupplementalInfo: null });

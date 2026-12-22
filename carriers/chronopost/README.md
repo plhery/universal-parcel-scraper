@@ -119,7 +119,8 @@ sender's drop-off there, which the point hands to the courier next: it accepts t
 parcel, which does not wait for the recipient. The point's hand-over to the courier
 (TT) is part of that acceptance too, a minute before the courier's take-over (PC). Once
 the parcel has moved, that hand-over, like a take-over, is the parcel going on: a point
-gives a parcel back to the courier on the round, who leaves it at another point. A
+gives a parcel back to the courier on the round, who leaves it at another point. The
+drop-off point can also record it after the delivery, which it leaves delivered. A
 collection has no scan of its own: the departure agency's sort (SC, EC) right after the
 sender's announcement is the acceptance. Observed
 codes are used only when their wording agrees, because partner scans can reuse

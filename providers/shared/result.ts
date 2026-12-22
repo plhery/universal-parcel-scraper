@@ -300,6 +300,8 @@ function sourceEventStage(description: string, includeBroadMovement = true): Sta
   // An Post's scans keep its own whole sentences, staged as its trace codes stage them.
   const anPost = anPostWordingStage(description);
   if (anPost) return anPost;
+  // Quickpac's row, spelt so, for the recipient's collection at its pickup point, days after "Ready for pickup".
+  if (/^packed has been picked up[.!]?$/i.test(description)) return 'delivered';
   // A sender's parcel left at a pick-up point for a courier to collect: an acceptance, not a parcel awaiting its recipient.
   // Sameday's scan, as Postal Ninja ("has been delivered … take it to storage") and ParcelsApp ("was delivered … take it
   // to the warehouse") relay it.

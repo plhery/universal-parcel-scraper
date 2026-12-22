@@ -25,6 +25,8 @@ const FIRST_RECEIPTS = new Set(['EVBAH', 'EVDAC', 'EVDAV']);
 const MOVED = new Set<string>(['in_transit', 'customs', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup']);
 // A Customer Service Point's collection, which can be the recipient's or the delivery office's.
 const COLLECTIONS = new Set(['EVNSC', 'EVNCE', 'EVNCO']);
+// The delivery office's hand-over to the Post Office branch that keeps the item for its recipient.
+const TO_BRANCH: ReadonlySet<string> = new Set(['EVKLC', 'EVKLS']);
 /** A Parcelforce parcel: PB, its consignment number and the parcel's place in it. */
 const PARCELFORCE_PARCEL = /^PB[A-Z]{2}\d{10}$/;
 
@@ -292,7 +294,7 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
     // the same office, is that hand-over: the item still waits for its recipient. So is that scan
     // just before the collection point's own "Available for collection", without the hand-over.
     for (const [index, event] of events.entries()) {
-      if (event.provider_code !== 'EVKLC' && event.provider_code !== 'EVPLA') continue;
+      if (!TO_BRANCH.has(event.provider_code ?? '') && event.provider_code !== 'EVPLA') continue;
       const before = events.slice(index + 1).find(older => older.stage && older.stage !== 'pending');
       if (before?.provider_code === 'EVKOP' && before.stage === 'delivered'
         && (event.provider_code === 'EVPLA' || officeOf(before.location) === officeOf(event.location))) before.stage = 'in_transit';
@@ -331,7 +333,7 @@ export function parseRoyalMailTrackingResponse(payload: unknown, trackingNumber:
   const kept = summaryStage === 'failed_attempt' && newest?.stage === 'ready_for_pickup';
   // A summary that calls the item ready to collect on the hand-over to the collection point, before the branch's
   // own "Available for collection", makes that hand-over the item ready for its recipient.
-  if (repeated && summaryStage === 'ready_for_pickup' && newest.provider_code === 'EVKLC') newest.stage = 'ready_for_pickup';
+  if (repeated && summaryStage === 'ready_for_pickup' && TO_BRANCH.has(newest.provider_code ?? '')) newest.stage = 'ready_for_pickup';
   // A summary filed as returned to sender whose own words name no return ("Sorry, we couldn't deliver your parcel"),
   // over the round that could not deliver, is that missed delivery: such an item went out on a round again.
   const missed = summaryStage === 'returned' && newest?.stage === 'failed_attempt' && royalMailStage(statusText) !== 'returned';

@@ -252,7 +252,13 @@ export function parseSpeedx(body: string, contentType: string | null, raw: strin
       Object.assign(scan.event, { stage: 'returned' });
     }
   }
-  const newest = scans[0]!;
+  // SpeedX can enter a delivery days late, and until then writes its nightly delay note (57409): one dated after the
+  // delivery is a notice on a delivered parcel.
+  const handed = scans.find(({ status }) => status?.stage === 'delivered');
+  const afterwards = handed ? scans.slice(0, scans.indexOf(handed)) : [];
+  const settled = afterwards.length > 0 && afterwards.every(({ event }) => event.provider_code === '57409');
+  if (settled) for (const { event } of afterwards) Object.assign(event, { stage: 'delivered', stage_source: 'none' });
+  const newest = settled ? handed! : scans[0]!;
   const current = newest.status;
   // The country of the recipient's postcode, which the page's proof-of-delivery check uses.
   const country = field(data, 'country', 8);

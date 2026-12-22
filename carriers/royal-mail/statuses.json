@@ -108,6 +108,15 @@
       "note": "The delivery office hands the item to the Post Office branch that keeps it, minutes before the branch's Available for collection."
     },
     {
+      "code": "EVKLS",
+      "wording": "Delivered to Your Collection Point by",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "EVKLC's hand-over after the recipient asked for the collection, an hour before the branch's Available for collection: the item still waits for its recipient."
+    },
+    {
       "code": "EVGPD",
       "wording": "Due to be delivered today by",
       "language": "en",
@@ -505,6 +514,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-11-20",
       "note": "The recipient's collection from the branch or locker that kept the item, after its Available for collection at the same place; the summary turns delivered with this scan as its last event. The bare wording alone would read as an acceptance."
+    },
+    {
+      "code": "EVYCL",
+      "wording": "Collected",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-19",
+      "note": "EVPLC's collection under another code, a minute after the branch's Available for collection; the summary turns delivered with this scan as its last event."
     },
     {
       "code": "PSPLA",

@@ -35,6 +35,8 @@ const EVENT_STAGES = new Map<string, Stage>([
   // The delivery office handing an item to the Post Office branch that keeps it for its recipient
   // ("Delivered to your collection point"), before the branch's own "Available for collection".
   ['EVKLC', 'in_transit'],
+  // The same hand-over, "Delivered to Your Collection Point by" the office, an hour before the branch's scan.
+  ['EVKLS', 'in_transit'],
   ['EVKDN', 'delivered'],
   ['EVGPD', 'out_for_delivery'],
   ['EVKPD', 'out_for_delivery'],
@@ -82,6 +84,8 @@ const EVENT_STAGES = new Map<string, Stage>([
   // The recipient's collection from the Post Office branch or locker that kept the item, "Collected" after its
   // "Available for collection" at the same place: the summary turns delivered with this scan as the last event.
   ['EVPLC', 'delivered'],
+  // The same collection under another code, a minute after the branch's "Available for collection".
+  ['EVYCL', 'delivered'],
   // The same at a parcel shop: "Ready to collect", then "Parcel collected" by the recipient at that shop,
   // after which the summary calls the item collected with this scan as the last event.
   ['PSPLA', 'ready_for_pickup'],

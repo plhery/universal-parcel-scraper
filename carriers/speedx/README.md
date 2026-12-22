@@ -53,6 +53,8 @@ or a browser.
   staged only by its category is not answered.
 - The page prints each event's wording, then its note. A delivery's note says where the
   parcel was left.
+- SpeedX can enter a delivery days late. Until then it writes a delay note (`57409`) each night, so a note
+  dated after the delivery leaves the parcel delivered.
 - The reply's recipient address is the recipient's town and state, and becomes
   `receiver_address`. The merchant, references, delivery coordinates and proof-of-delivery
   links are not read. Its `country` is the country of the recipient's postcode, which the

@@ -64,13 +64,13 @@ answers are not retried. An unavailable browser fails fast.
   history can lag it by minutes, a delivery missing from it, so a summary scan newer than every
   listed scan is added as that scan.
 - An item sent to a Post Office for collection gets the delivery office's delivery scan, then
-  "Delivered to your collection point" (`EVKLC`), then the branch's "Available for collection".
+  "Delivered to your collection point" (`EVKLC`, `EVKLS`), then the branch's "Available for collection".
   The first two are the way to the branch and read as transit. A delivery scan followed straight
   by "Available for collection", without the hand-over, is that way too. A summary that calls the
   item ready to collect while the hand-over is the newest scan makes that scan ready for pickup.
   A parcel shop says
   "Ready to collect" (`PSPLA`) and then "Parcel collected" (`PSPLC`), the recipient's
-  collection and so the delivery, as a branch's "Collected" (`EVPLC`) is.
+  collection and so the delivery, as a branch's "Collected" (`EVPLC`, `EVYCL`) is.
 - An item leaving a Customer Service Point ("Collected and Signed at",
   "Collected From Your Customer Service Point") gets no stage: these scans came
   just before a booked redelivery's round, and they could as well be the

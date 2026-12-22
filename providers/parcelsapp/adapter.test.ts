@@ -1029,6 +1029,15 @@ describe('ParcelsApp result parsing', () => {
     expect(result.events?.[0]).toMatchObject({ stage: 'registered', description: 'Shipment recorded by sender (data delivered)' });
   });
 
+  it("reads Quickpac's collection at its pickup point as the delivery", () => {
+    const result = parseParcelsAppResponse({ carriers: ['Quickpac', 'Planzer'], states: [
+      { date: '2026-06-12T16:17:00Z', carrier: 0, status: 'Packed has been picked up' },
+      { date: '2026-06-10T16:07:30Z', carrier: 1, status: 'Ready for pickup' },
+    ] }, number, identity(), 'Europe/Zurich');
+    expect(result.current_stage).toBe('delivered');
+    expect(result.events?.map((event) => event.stage)).toEqual(['delivered', 'ready_for_pickup']);
+  });
+
   it('re-reads each scan in its carrier\'s or location\'s zone instead of the UTC ParcelsApp labels', () => {
     // Live shapes (2026-09-22): the carrier's local clock as "+00:00" or shifted into "+02:00".
     const result = parseParcelsAppResponse({

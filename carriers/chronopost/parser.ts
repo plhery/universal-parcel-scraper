@@ -301,7 +301,9 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
     // movement. Nor does a drop-off scan that follows the round carrying the parcel to its
     // pickup point, or the point's arrival scan. Nor does the sender's announcement once the
     // carrier has the parcel: the sender's data can reach Chronopost after the departure sort.
-    const late = scan.mapped.stage === 'registered' && !UNANNOUNCED.has(stage);
+    // Nor does the drop-off point's hand-over to the courier (TT) written once the parcel is delivered.
+    const late = (scan.mapped.stage === 'registered' && !UNANNOUNCED.has(stage))
+      || (scan.event.provider_code === 'TT' && stage === 'delivered');
     const kept = scan.notification || retold || late || (scan.dropOff && DROP_OFF_KEEPS.has(stage));
     // Once the parcel starts back to the sender, the scans that follow are the return's,
     // and a delivery reaches the sender.

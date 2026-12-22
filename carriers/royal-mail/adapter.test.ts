@@ -239,6 +239,23 @@ describe('Royal Mail structured response', () => {
     expect(result).not.toHaveProperty('delivered_at');
   });
 
+  it('reads the hand-over the recipient asked for, and the collection at the branch a minute later, under their other codes', () => {
+    const result = parseRoyalMailTrackingResponse({ mailPieces: {
+      mailPieceId: DELIVERED_NUMBER,
+      summary: { statusCategory: 'Delivered', statusDescription: 'Delivered', lastEventCode: 'EVYCL', lastEventDateTime: '2026-01-03T11:13:40+00:00' },
+      events: [
+        { eventCode: 'EVYCL', eventName: 'Collected', eventDateTime: '2026-01-03T11:13:40+00:00', locationName: 'Example Post Office' },
+        { eventCode: 'EVPLA', eventName: 'Available for collection', eventDateTime: '2026-01-03T11:12:05+00:00', locationName: 'Example Post Office' },
+        { eventCode: 'EVKLS', eventName: 'Delivered to Your Collection Point by', eventDateTime: '2026-01-03T11:11:26+00:00', locationName: 'Example DO' },
+        { eventCode: 'EVGPD', eventName: '**Due to be delivered today by**', eventDateTime: '2026-01-03T07:39:28+00:00', locationName: 'Example DO' },
+      ],
+    } }, DELIVERED_NUMBER);
+    expect(result).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-01-03T11:13:40Z' });
+    expect(result.events?.map(event => [event.provider_code, event.stage])).toEqual([
+      ['EVYCL', 'delivered'], ['EVPLA', 'ready_for_pickup'], ['EVKLS', 'in_transit'], ['EVGPD', 'out_for_delivery'],
+    ]);
+  });
+
   it('reads the hand-over to a collection point as ready for pickup when the summary calls the item ready to collect on it', () => {
     const handedOver = { eventCode: 'EVKLC', eventName: 'Delivered to your collection point', eventDateTime: '2026-01-03T10:56:35+00:00', locationName: 'Example DO' };
     const parse = (statusCategory: string, statusDescription: string) => parseRoyalMailTrackingResponse({ mailPieces: {
