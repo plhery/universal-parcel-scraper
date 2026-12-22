@@ -30,6 +30,18 @@
       "stage": "delivered",
       "language": "tr",
       "confirmedBy": "live"
+    },
+    {
+      "wording": "Yönlendirme Sürecinde",
+      "stage": "in_transit",
+      "language": "tr",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "İade Sürecinde",
+      "stage": "exception",
+      "language": "tr",
+      "confirmedBy": "live"
     }
   ]
 }

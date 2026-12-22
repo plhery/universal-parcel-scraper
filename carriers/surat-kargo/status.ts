@@ -5,7 +5,11 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Evrak Oluşturuldu', 'registered'], ['Kargo Araca Yüklendi', 'in_transit'],
   ['Kargo Araçtan İndirildi', 'in_transit'], ['Kurye Dağıtıma Çıktı', 'out_for_delivery'], ['Teslim Edildi', 'delivered'],
+  ['Yönlendirme Sürecinde', 'in_transit'], ['İade Sürecinde', 'exception'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
+
+/** "İade Sürecinde": the branch has started the way back to the sender. */
+export const isReturnStart = (wording: string | null | undefined): boolean => normalizeStatusWording(wording ?? '') === normalizeStatusWording('İade Sürecinde');
 
 export function suratKargoStage(wording: string): ClassifiedWording | null {
   const stage = WORDINGS.get(normalizeStatusWording(wording));

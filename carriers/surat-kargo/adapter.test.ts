@@ -61,6 +61,19 @@ describe('Sürat Kargo merchant tracking flow', () => {
     expect(parseSuratHistory([{ ...history()[0], HareketTarihi: '12.3.2026 13:40:48' }]).at(-1)!.time).toBe('2026-03-12T13:40:48+03:00');
   });
 
+  it('reads the scans after a return as the way back, and a round at the same office as the end of it', () => {
+    const row = (HareketTipi: string, day: number, HareketYeri: string) => ({ HareketTipi, HareketTarihi: `${day}.12.2026 10:00:00`, HareketYeri });
+    const out = [row('İade Sürecinde', 9, 'Sample Acente'), row('Kurye Dağıtıma Çıktı', 8, 'Sample Acente'), row('Kargo Araca Yüklendi', 7, 'Sender Acente')];
+    const back = [row('Kargo Araçtan İndirildi', 11, 'Sender Acente'), row('Kargo Araca Yüklendi', 10, 'Sample Acente'), ...out];
+    expect(parseSuratHistory(back).map(event => event.stage)).toEqual(['exception', 'exception', 'exception', 'out_for_delivery', 'in_transit']);
+    expect(suratKargoResult([parseSuratHistory(back)])).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Kargo Araçtan İndirildi' });
+    const home = suratKargoResult([parseSuratHistory([row('Teslim Edildi', 12, 'Sender Acente'), ...back])]);
+    expect(home).toMatchObject({ current_stage: 'returned' });
+    expect(home.delivered_at).toBeUndefined();
+    expect(suratKargoResult([parseSuratHistory([row('Teslim Edildi', 10, 'Sample Acente'), ...out])])).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-12-10T10:00:00+03:00' });
+    expect(suratKargoResult([parseSuratHistory([row('Yönlendirme Sürecinde', 11, 'Sample Acente'), row('Kurye Dağıtıma Çıktı', 8, 'Sample Acente')])])).toMatchObject({ current_stage: 'in_transit' });
+  });
+
   it('does not declare a multi-piece shipment delivered while one piece remains active', () => {
     const delivered = parseSuratHistory(history());
     const active = parseSuratHistory(history().slice(1));

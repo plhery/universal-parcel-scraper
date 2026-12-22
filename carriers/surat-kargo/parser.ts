@@ -4,10 +4,11 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { suratKargoStage } from './status.js';
+import { isReturnStart, suratKargoStage } from './status.js';
 
 export const PROVIDER = 'Sürat Kargo';
 export const SURAT_ORIGIN = 'https://www.suratkargo.com.tr';
@@ -70,7 +71,10 @@ export function parseSuratHistory(payload: unknown): CarrierEvent[] {
       time_zone: 'Europe/Istanbul', time_zone_basis: 'carrier', description, ...(location ? { location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
   });
-  return events.sort((a, b) => b.time!.localeCompare(a.time!));
+  events.sort((a, b) => b.time!.localeCompare(a.time!));
+  // The scans after a return keep the wordings of the way out: another office shows the way back, and a round at the same one ends it.
+  readAnnouncedReturn(events, { starts: (event) => isReturnStart(event.description) });
+  return events;
 }
 
 /** A delivered piece never completes a shipment whose other pieces remain active. */
