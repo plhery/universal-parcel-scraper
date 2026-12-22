@@ -306,7 +306,7 @@ export's clearance or the parcel's departure to the destination country, the nex
 clock, unless the last one is on a clock the destination keeps. A scan out for delivery takes the
 next one after when that one ends the round, delivered, tried or left at a pickup point: COPE's place-less "loaded
 for delivery" in Perth follows a pickup in Melbourne nine days before. With none before, it is the next
-one, unless the parcel lands on the way there or that scan is the landing; else from the parcel's
+one, unless the parcel lands on the way there or that scan is its landing from another country; else from the parcel's
 destination, when the carrier delivers there; else from the carrier's home clock: its catalog
 zone, or with UTC there, its first country's. A country of several clocks named alone, as a place
 or as the destination, keeps the carrier's home clock when it is one of them: GLS US's place-less
@@ -314,8 +314,10 @@ scans read on Pacific time, not on the Eastern time most of the US keeps. The sc
 `time_zone` and `time_zone_basis` (`place`, `neighbour`, `destination` or `carrier`). Given the read
 time, `dateLocalClocks(carrier, result, readAt)` leaves a scan its wall clock alone when the zone
 would date it more than a few minutes after the read: that zone is not the scan's clock. A scan its zone would date
-after its platform wrote it down (`written_at`, which the Hualei trackers give) is on the carrier's home clock instead,
-when that one fits: a Chinese forwarder's staff note the landing in New York on Beijing's. Node lookups
+more than two hours after its platform wrote it down (`written_at`, which the Hualei trackers give) is on the carrier's
+home clock instead, when that one fits, and so are the others that zone dates after they were written: a Chinese
+forwarder's staff note the landing in New York on Beijing's. Less than two hours alone moves none, since USPS gives some
+scans that far ahead. Node lookups
 through `trackCarrier()` and `createTracker()` apply it to a carrier's own answer at the time of the
 read. Scans dated by their
 day alone keep it; `carrierHomeZone(carrier, result)` gives the home clock a host can start

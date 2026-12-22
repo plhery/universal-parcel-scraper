@@ -64,6 +64,9 @@ function instant(value: unknown): number | null {
   return parsed.isValid ? parsed.toMillis() : null;
 }
 
+// How far ahead of a scan its platform's writing of it can come with the scan still on its place's clock: USPS gives some that way.
+const WRITTEN_AHEAD_MS = 2 * 60 * 60_000;
+
 /** A scan with a time of day on its wall clock alone. */
 const walled = (event: CarrierEvent): boolean => !text(event.time) && WALL_CLOCK.test(text(event.local_time));
 
@@ -114,7 +117,7 @@ function destinationZone(carrier: string, country: string, home: string | null):
  * it with a zone of its own, or, once a scan since says the parcel landed or
  * reached its destination, or is a customs scan after the export's clearance, the next one after, else the destination's clock unless
  * the last one is on a clock the destination keeps; out for delivery, the next one after once there is one; or with none before, the next
- * one unless the parcel lands on the way there or in it; else from the destination, if the carrier
+ * one unless the parcel lands on the way there or, from another country, in it; else from the destination, if the carrier
  * delivers there; else from the carrier's home clock. A place that names only
  * a country with several zones, and none of its states, borrows the zone of a
  * town in that country the same way. The zone of a scan does not depend on
@@ -122,8 +125,8 @@ function destinationZone(carrier: string, country: string, home: string | null):
  * `time`, `time_zone` and `time_zone_basis`. `last_update_local` gives a
  * missing `last_update` the same way. Scans dated by their day alone and
  * offset-less `time` values are left as they are. A scan its zone would date
- * after its platform wrote it down (`written_at`) is on the carrier's home clock,
- * when that dates it before. With `readAt`, the time of
+ * hours after its platform wrote it down (`written_at`) is on the carrier's home clock,
+ * when that dates it before, with the others that zone dates after they were written. With `readAt`, the time of
  * the read, a zone that would date a scan more than a few minutes after it is
  * not the scan's clock, and the scan keeps its wall clock alone.
  */
@@ -173,6 +176,7 @@ export function dateLocalClocks(carrier: string, result: CarrierResult, readAt?:
     && text(scans[at]!.stage) === 'registered'));
   const neighbour = (zone: string | null | undefined): Zoned | null => zone ? { zone, basis: 'neighbour' } : null;
   const crossed = crossings(scans);
+  const home = carrierHomeZone(carrier, result);
   const country = reading.destinationCountry;
   // Landed with no zoned scan since: the last zoned scan's clock if the destination keeps it,
   // else the destination's own, not the clock of the country the parcel left.
@@ -182,7 +186,7 @@ export function dateLocalClocks(carrier: string, result: CarrierResult, readAt?:
   };
   // The zone of the leg the parcel was on: the last scan before with a zone of its own,
   // or once a scan since says the parcel landed (`crossed`), the next one after, else what `landing`
-  // makes of the last one. With none before, the next one, unless the parcel lands on the way there or in it.
+  // makes of the last one. With none before, the next one, unless the parcel lands on the way there or, from abroad, in it.
   const leg = (at: number, fits: (place: EventPlace | null) => boolean,
     landing: (zone: string | null) => Zoned | null = neighbour): Zoned | null => {
     const lent = (other: number) => (ahead[other] && !beside(at, other) ? null : own[other]) ?? null;
@@ -198,9 +202,13 @@ export function dateLocalClocks(carrier: string, result: CarrierResult, readAt?:
     if (text(scans[at]!.stage) === 'out_for_delivery' && after < scans.length
       && ROUND_ENDS.has(text(scans[after]!.stage))) return neighbour(lent(after));
     if (crossed.slice(before + 1, at + 1).includes(true)) return neighbour(lent(after)) ?? landing(lent(before));
-    return neighbour(lent(before)) ?? (crossed.slice(at + 1, after + 1).includes(true) ? null : neighbour(lent(after)));
+    if (lent(before)) return neighbour(lent(before));
+    // A next one that lands is on the far side of the crossing, unless it arrives in the country the scan is in, or in the
+    // carrier's own: "Arrived at USPS Regional Destination Facility" in Los Angeles after a scan placed "US".
+    const arrives = places[after]?.country;
+    const domestic = places[at] ? places[at].country === arrives : Boolean(arrives && home && keepsZone(arrives, home));
+    return crossed.slice(at + 1, domestic ? after : after + 1).includes(true) ? null : neighbour(lent(after));
   };
-  const home = carrierHomeZone(carrier, result);
   const destination = destinationZone(carrier, country ?? '', home);
   const zoneAt = (at: number): Zoned | null => {
     const place = places[at];
@@ -221,19 +229,27 @@ export function dateLocalClocks(carrier: string, result: CarrierResult, readAt?:
     if (destination) return destination;
     return home ? { zone: home, basis: 'carrier' } : null;
   };
-  // A platform writes a scan down after it happened (`written_at`). One its zone would date after that is on the carrier's own
-  // clock, when that one fits: a forwarder's landing in New York written two hours after it on Beijing's clock.
-  const recorded = (event: CarrierEvent, zone: Zoned): Zoned => {
-    const written = instant(event.written_at);
-    const fits = (name: string) => firstOccurrence(DateTime.fromISO(text(event.local_time), { zone: name })).toMillis() <= written! + CLOCK_SKEW_MS;
-    return written !== null && home && !fits(zone.zone) && fits(home) ? { zone: home, basis: 'carrier' } : zone;
-  };
   const zones = new Map<CarrierEvent, Zoned>();
   scans.forEach((event, at) => {
     if (!walled(event)) return;
     const zone = zoneAt(at);
-    if (zone) zones.set(event, recorded(event, zone));
+    if (zone) zones.set(event, zone);
   });
+  // A platform writes a scan down after it happened (`written_at`). One its zone would date well after that is on the
+  // carrier's own clock, when that one fits: a forwarder's landing in New York written two hours after it on Beijing's clock.
+  // USPS gives some scans up to two hours ahead, so less than that alone moves none; beside such a scan, the others its zone
+  // dates after they were written are on the carrier's clock with it.
+  const later = (event: CarrierEvent, zone: string, ms: number): boolean => {
+    const written = instant(event.written_at);
+    return written !== null && firstOccurrence(DateTime.fromISO(text(event.local_time), { zone })).toMillis() > written + ms;
+  };
+  if (home) {
+    const misread = new Set([...zones].filter(([event, { zone }]) => later(event, zone, WRITTEN_AHEAD_MS) && !later(event, home, WRITTEN_AHEAD_MS))
+      .map(([, { zone }]) => zone));
+    for (const [event, { zone }] of zones) {
+      if (misread.has(zone) && later(event, zone, CLOCK_SKEW_MS) && !later(event, home, WRITTEN_AHEAD_MS)) zones.set(event, { zone: home, basis: 'carrier' });
+    }
+  }
   const at = (local: string, zone: string) => {
     const time = firstOccurrence(DateTime.fromISO(local, { zone }));
     return readAt !== undefined && time.toMillis() > readAt + CLOCK_SKEW_MS ? null : time.toISO({ suppressMilliseconds: true });

@@ -601,10 +601,44 @@ describe('dateLocalClocks', () => {
       stage: 'in_transit' as const, ...(written_at ? { written_at } : {}) });
     const zoneFor = (event: CarrierEvent) => dated(dateLocalClocks('hua-express', { status: 'in_transit', destination_country: 'US', events: [event] }).events![0]);
     expect(zoneFor(scan('2026-03-10T08:55:00', '2026-03-10T10:44:13+08:00'))).toEqual(['2026-03-10T08:55:00+08:00', 'Asia/Shanghai', 'carrier']);
-    // Written after the scan on either clock, ahead of it on both, or with no writing time: the place decides.
-    for (const written of ['2026-03-11T09:00:00+08:00', '2026-03-10T07:00:00+08:00', undefined]) {
+    // Written after the scan on either clock, hours ahead of it on both, or with no writing time: the place decides.
+    for (const written of ['2026-03-11T09:00:00+08:00', '2026-03-10T05:00:00+08:00', undefined]) {
       expect(zoneFor(scan('2026-03-10T08:55:00', written)), written).toEqual(['2026-03-10T08:55:00-04:00', 'America/New_York', 'place']);
     }
+  });
+
+  it('keeps a scan written down less than two hours early on its place’s clock, unless another there was written hours early', () => {
+    const scan = (local_time: string, written_at: string, location: string) => ({ local_time, written_at, description: 'In transit', location, stage: 'in_transit' as const });
+    const read = (...events: CarrierEvent[]) => dateLocalClocks('hua-express', { status: 'in_transit', destination_country: 'US', events }).events!.map(dated);
+    // USPS's rows, as Huahai's and XS Express's tenants of the platform write them.
+    expect(read(scan('2026-05-22T09:01:00', '2026-05-22T23:54:16+08:00', 'SAN DIEGO, CA, US'))).toEqual([['2026-05-22T09:01:00-07:00', 'America/Los_Angeles', 'place']]);
+    expect(read(scan('2026-08-31T07:03:00', '2026-08-31T17:10:55+08:00', 'JAMAICA, NY'))).toEqual([['2026-08-31T07:03:00-04:00', 'America/New_York', 'place']]);
+    // Two rows written together, the later a few minutes ahead of its writing on Beijing's clock as well.
+    expect(read(
+      scan('2026-11-15T17:06:53', '2026-11-16T10:20:19+08:00', 'New York'),
+      scan('2026-11-14T17:41:00', '2026-11-14T17:04:20+08:00', 'New York'),
+      scan('2026-11-14T12:45:00', '2026-11-14T17:04:20+08:00', 'New York'),
+    )).toEqual([
+      ['2026-11-15T17:06:53-05:00', 'America/New_York', 'place'],
+      ['2026-11-14T17:41:00+08:00', 'Asia/Shanghai', 'carrier'],
+      ['2026-11-14T12:45:00+08:00', 'Asia/Shanghai', 'carrier'],
+    ]);
+    // Hermes's rows of one morning, copied on Beijing's clock and written together: all move, not only those hours early.
+    expect(read(
+      scan('2026-12-10T14:44:35', '2026-12-10T17:13:16+08:00', 'Isny, DE'),
+      scan('2026-12-10T10:30:10', '2026-12-10T17:13:16+08:00', 'Graben, DE'),
+    ).map((scan) => scan?.[0])).toEqual(['2026-12-10T14:44:35+08:00', '2026-12-10T10:30:10+08:00']);
+  });
+
+  it('dates a scan before the first town on that town’s clock when the parcel arrives there within the country', () => {
+    const read = (carrier: string, location: string | undefined, destination_country: string) => dated(dateLocalClocks(carrier, { status: 'in_transit', destination_country, events: [
+      { local_time: '2026-05-18T10:03:00', description: 'Arrived at USPS Regional Destination Facility', location: 'LOS ANGELES, CA', stage: 'in_transit' },
+      { local_time: '2026-05-17T15:12:22', description: 'The local carrier is delivering urgently', stage: 'in_transit', ...(location ? { location } : {}) },
+    ] }).events![1]);
+    expect(read('huahai-express', 'US', 'US')).toEqual(['2026-05-17T15:12:22-07:00', 'America/Los_Angeles', 'neighbour']);
+    // With no place, only in the country the carrier works from: a forwarder's row there may be from before the flight.
+    expect(read('osm-worldwide', undefined, 'US')).toEqual(['2026-05-17T15:12:22-07:00', 'America/Los_Angeles', 'neighbour']);
+    expect(read('huahai-express', undefined, 'US')?.[1]).not.toBe('America/Los_Angeles');
   });
 
   it('lends the zone a carrier read from a scan’s place to the scans around it, as a place’s own', () => {
