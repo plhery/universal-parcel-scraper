@@ -10,7 +10,7 @@ import { BrtTracker, adapter, type BrtOriginLookup, type BrtRelabelLookup } from
 import { DPDTracker } from '../dpd/adapter.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { isBrtCarrierDepot } from './depot.js';
-import { groupShipment, normalizeBrtNumber, parseBrt, partnerShipment, readBrt, stagedDpdLeg, withOnwardLeg, withOriginLeg } from './parser.js';
+import { groupShipment, normalizeBrtNumber, parseBrt, partnerShipment, readBrt, stagedDpdLeg, withEstimate, withOnwardLeg, withOriginLeg } from './parser.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { classifyBrtStatus, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -1172,6 +1172,29 @@ describe('BRT through the DPD group while its tracker is down', () => {
     expect(shipment).toMatchObject({ name: 'UpstreamNetworkError', request: { timeout_ms: expect.any(Number) } });
     expect((shipment as UpstreamNetworkError).request!.timeout_ms).toBeGreaterThan(14_000);
     expect(group).not.toHaveBeenCalled();
+  });
+
+  it("gives the day BRT's page expects the delivery on until its scans overtake it, with a partner's hours on that day", () => {
+    const box = (label: string, day: string) => `<!-- <table class="table_dati_spedizione"><tr><td>Consegna prevista</td><td>13.01.2026</td></tr></table> -->
+      <table class="table_dati_spedizione"><tbody><tr><td class="bold" style="color: blue"> ${label} </td><td> ${day} </td></tr></tbody></table>`;
+    // On its way since 13 January, and then as the fixture ends, delivered.
+    const onTheWay = (label: string, day: string) => edit($ => { $('.table_stato_dati tr').slice(1, 5).remove(); $('body').append(box(label, day)); });
+    for (const [label, day] of [['Consegna stimata', 'il 15.01.2026'], ['Expected delivery date', '15.01.2026']] as const) {
+      expect(parseBrt(onTheWay(label, day), NUMBER), label).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-01-15' });
+    }
+    for (const day of ['12.01.2026', '31.02.2026', 'domani', '']) {
+      expect(parseBrt(onTheWay('Consegna stimata', day), NUMBER), day).not.toHaveProperty('expected_delivery');
+    }
+    expect(parseBrt(edit($ => $('body').append(box('Consegna stimata', 'il 16.01.2026'))), NUMBER)).not.toHaveProperty('expected_delivery');
+    const own = parseBrt(onTheWay('Consegna stimata', 'il 15.01.2026'), NUMBER);
+    const hours = { expected_delivery: '2026-01-15T13:00:00+01:00', expected_delivery_from: '2026-01-15T11:00:00+01:00' };
+    expect(withEstimate(own, hours)).toEqual({ ...own, ...hours });
+    expect(withEstimate(own, { expected_delivery: '2026-01-16' })).toEqual(own);
+    // The DPD network's scans abroad can overtake BRT's day.
+    const leg = (day: string): CarrierResult => ({ status: 'in_transit', events: [{ description: 'Sample', stage: 'in_transit', time: `${day}T09:00:00+01:00` }] });
+    const sent = { ...own, events: [{ description: 'Sample departed', stage: 'in_transit', time: '2026-01-13T21:00:00+01:00' }] };
+    expect(withOnwardLeg(sent, leg('2026-01-14'))).toHaveProperty('expected_delivery', '2026-01-15');
+    expect(withOnwardLeg(sent, leg('2026-01-16'))).not.toHaveProperty('expected_delivery');
   });
 
   it('asks the group once for the estimate of a BRTcode on its way, and adds only that', async () => {

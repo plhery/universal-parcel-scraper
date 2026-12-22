@@ -66,6 +66,13 @@ function collectionEnd($: CheerioAPI): string {
   return new Set(days).size === 1 ? days[0]! : '';
 }
 
+/** The day BRT's page expects the delivery on, in a box of its own: "il 23.12.2026", or the day alone on the English page. */
+function expectedDay($: CheerioAPI): string {
+  const rows = $('table.table_dati_spedizione tr').filter((_, row) => ['Consegna stimata', 'Expected delivery date'].includes(rowLabel($, row)));
+  const day = rows.length === 1 ? /^(?:il )?(\d{2})\.(\d{2})\.(\d{4})$/.exec(clean(rows.children('td').last().text(), 40)) : null;
+  return day ? calendarDay(Number(day[3]), Number(day[2]), Number(day[1])) ?? '' : '';
+}
+
 // BRT's reply for a shipment number it has not found, which also answers a
 // shipment it has not processed yet, in English and in Italian. The parcel ID
 // search replies without the code.
@@ -397,7 +404,7 @@ export function readBrt(html: string, raw: string, parcelList?: string, readAt =
   const dpdNumber = dpdRow.length === 2 ? clean(dpdRow.last().text(), 40) : '';
   const exported = !deliveredHome && !/^DPD\b/.test(origin) && single && /^\d{14}$/.test(dpdNumber);
   const partner = exported ? dpdNetwork(scans[0]!.location) : undefined;
-  return { result: { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
+  const result: CarrierResult = { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(mapped?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
@@ -405,7 +412,8 @@ export function readBrt(html: string, raw: string, parcelList?: string, readAt =
     ...(Number.isFinite(weight) && weight > 0 && weight <= 100_000 ? { weight_kg: weight } : {}),
     ...(partner ? { delivery_carrier: partner, delivery_tracking_number: dpdNumber } : {}),
     ...(upcoming.length ? { planned_events: upcoming } : {}),
-    events: events.slice(0, 100) }, partner: broughtBy, onward: exported && !partner ? dpdNumber : null };
+    events: events.slice(0, 100) };
+  return { result: withEstimate(result, { expected_delivery: expectedDay($) }), partner: broughtBy, onward: exported && !partner ? dpdNumber : null };
 }
 
 // The fields of a result's current status.
@@ -424,17 +432,18 @@ function dayOf(value: unknown): string {
 }
 
 /**
- * BRT's page gives no delivery estimate. The partner's stands for a shipment BRT has not
- * delivered, returned or left at a pickup point, until BRT scans the parcel on a later day:
- * DPD's guest service answers for the whole group and dates the delivery in Italy.
+ * An estimate, BRT's own or another tracker's, stands for a shipment BRT has not delivered,
+ * returned or left at a pickup point, until BRT scans the parcel on a later day. Beside a day
+ * BRT's page gives, another tracker's adds only its hours on that day.
  */
-export function withPartnerEstimate(result: CarrierResult, partner: CarrierResult): CarrierResult {
-  const expected = dayOf(partner.expected_delivery);
+export function withEstimate(result: CarrierResult, estimate: CarrierResult): CarrierResult {
+  const expected = dayOf(estimate.expected_delivery);
+  const own = dayOf(result.expected_delivery);
   const newest = result.events?.[0];
-  if (!expected || result.expected_delivery || result.status === 'delivered'
+  if (!expected || (own && own !== expected) || result.status === 'delivered'
     || ['delivered', 'returned', 'ready_for_pickup'].includes(String(result.current_stage))
     || expected < dayOf(newest?.time ?? newest?.local_time)) return result;
-  return { ...result, ...picked(partner, ESTIMATE_FIELDS) };
+  return { ...result, ...picked(estimate, ESTIMATE_FIELDS) };
 }
 
 /**
@@ -448,7 +457,7 @@ export function withPartnerEstimate(result: CarrierResult, partner: CarrierResul
  * delivery estimate stands while BRT's scans have not overtaken it.
  */
 export function withOriginLeg(result: CarrierResult, partner: CarrierResult): CarrierResult {
-  return withPartnerEstimate(originLeg(result, partner), partner);
+  return withEstimate(originLeg(result, partner), partner);
 }
 
 function originLeg(result: CarrierResult, partner: CarrierResult): CarrierResult {
@@ -481,7 +490,7 @@ export function withOnwardLeg(result: CarrierResult, dpd: CarrierResult): Carrie
   const since = events[0]?.time ? Date.parse(events[0].time) : NaN;
   const leg = Number.isFinite(since) ? (dpd.events ?? []).filter((event) => event.time && Date.parse(event.time) > since)
     .map((event) => (event.stage === 'accepted' || event.stage === 'registered' ? { ...event, stage: 'in_transit' } : event)) : [];
-  if (!leg.length) return withPartnerEstimate(result, dpd);
+  if (!leg.length) return withEstimate(result, dpd);
   const latest = leg[0]!;
   const stage = latest.stage as Stage | undefined;
   const merged: CarrierResult = { ...result, events: [...leg, ...events].slice(0, 100),
@@ -491,7 +500,9 @@ export function withOnwardLeg(result: CarrierResult, dpd: CarrierResult): Carrie
     delete merged.delivered_at;
     Object.assign(merged, { status: languageStageStatus(stage), current_stage: stage }, stage === 'delivered' ? { delivered_at: latest.time } : {});
   }
-  return withPartnerEstimate(merged, dpd);
+  // BRT's own day is judged again: DPD's scans can have overtaken it.
+  const { expected_delivery, ...told } = merged;
+  return withEstimate(withEstimate(told, { expected_delivery }), dpd);
 }
 
 // A place in Italy as the partners write it: Chronopost's "Town - IT (depot 82)", DPD's "Town, IT".

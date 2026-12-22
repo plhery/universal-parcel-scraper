@@ -6,7 +6,7 @@ import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js'
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { ChronopostTracker } from '../chronopost/adapter.js';
 import { DPDTracker } from '../dpd/adapter.js';
-import { brtDatedShipment, brtParcelListPath, brtShipmentYear, groupShipment, normalizeBrtNumber, partnerShipment, readBrt, stagedDpdLeg, withOnwardLeg, withOriginLeg, withPartnerEstimate, type BrtOriginPartner } from './parser.js';
+import { brtDatedShipment, brtParcelListPath, brtShipmentYear, groupShipment, normalizeBrtNumber, partnerShipment, readBrt, stagedDpdLeg, withEstimate, withOnwardLeg, withOriginLeg, type BrtOriginPartner } from './parser.js';
 import { brtEnglishLabel } from './status.js';
 
 const BASE = 'https://vas.brt.it/vas/';
@@ -128,12 +128,13 @@ export class BrtTracker {
         const leg = await partnerAnswer((_, partnerContext) => dpd(onward, partnerContext));
         return leg ? withOnwardLeg(result, leg) : result;
       }
-      // BRT's page gives no delivery estimate. While the parcel is on its way, the DPD group's
-      // guest service, which dates a BRTcode it places in Italy, adds only its estimate.
+      // BRT's page seldom gives the day it expects the delivery on, and never the hours. While the
+      // parcel is on its way, the DPD group's guest service, which dates a BRTcode it places in
+      // Italy, adds only its estimate.
       const group = this.options.group;
       if (number.length !== 14 || !group || result.delivery_carrier || !ON_THE_WAY.has(String(result.current_stage))) return result;
       const dated = await partnerAnswer(group);
-      return dated ? withPartnerEstimate(result, dated) : result;
+      return dated ? withEstimate(result, dated) : result;
     } }, {
       id: 'partner',
       // A BRTcode BRT has not processed names no partner yet. Chronopost or the

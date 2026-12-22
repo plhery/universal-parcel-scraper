@@ -54,8 +54,9 @@ that BRTcode also asks the partner, with what is left of the budget:
 Chronopost's own tracking service, or DPD's guest service, which answers for
 the whole group with each milestone once, at its newest date and without a
 place. Without its answer BRT's stands; recognition reads BRT alone. BRT's page
-gives no delivery estimate, so the partner's stands until BRT delivers the parcel,
-holds it for collection or scans it on a later day. DPD's
+prints the day it expects some deliveries on ("Consegna stimata"), without hours. That day,
+or without it the partner's estimate, stands until BRT delivers the parcel, holds it for
+collection or scans it on a later day; a partner that expects the same day adds its hours. DPD's
 map leaves its hand-over, depot intake and transit scans unstaged, because an
 origin depot can follow an import's customs. Before BRT's hand-over they are the
 acceptance and transit, unless DPD staged the parcel past acceptance first; the same
@@ -96,8 +97,7 @@ most nights, or while BRT cannot be reached. The gateway can hold a request for 
 before answering, so for a BRTcode each of BRT's pages gets at most eight seconds; BRT otherwise
 answers in a couple. Shipment numbers and parcel IDs have no such route.
 
-BRT's page gives no delivery estimate for its own shipments either. While a BRTcode no
-partner brought is on its way (accepted, in transit, in customs or out for delivery) and no
+While a BRTcode no partner brought is on its way (accepted, in transit, in customs or out for delivery) and no
 DPD network abroad delivers it, tracking also asks the DPD group's guest service, as
 BRT's unit, and adds only its estimate, under the same rules as a partner's. The service
 answers only for a parcel DPD places in Italy. Shipment numbers and parcel IDs have no such
