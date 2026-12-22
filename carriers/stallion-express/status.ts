@@ -21,6 +21,8 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   // Intelcom's delivery, which Stallion follows with its own "Delivered" a minute later.
   ['completed unloading at delivery location', 'delivered'],
   ['delivered', 'delivered'],
+  // The page's current status, which older shipments keep without their scans.
+  ['exception', 'exception'],
 ]);
 
 // Stallion's depot scans name the depot: "Received at {town} ON, CA".

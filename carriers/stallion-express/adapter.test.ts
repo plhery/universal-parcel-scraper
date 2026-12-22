@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { TrawlClient } from '../../core/transport/trawl.js';
 import { createTracker } from '../../facade/index.js';
-import { adapter, STALLION_ENDPOINT, StallionTracker } from './adapter.js';
-import { normalizeStallionNumber, parseStallion } from './parser.js';
+import { adapter, STALLION_ENDPOINT, stallionPageUrl, StallionTracker } from './adapter.js';
+import { normalizeStallionNumber, parseStallionPage, STALLION_ANSWER, STALLION_MAX_BYTES } from './parser.js';
 import { stallionScanStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
@@ -12,38 +13,33 @@ const INTELCOM = 'SE991231ZZ01';
 const INTELCOM_CODE = '991231ZZ01';
 const USPS_CODE = '991230ZZ02';
 const USPS_NUMBER = '9400100000000000000017';
-const text = (name: string) => readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8');
-const fixture = (name: string): Record<string, unknown> => JSON.parse(text(name));
-// The site sends its JSON as HTML.
-const reply = (name: string) => new Response(text(name), { headers: { 'Content-Type': 'text/html; charset=UTF-8' } });
-const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
-const rows = (payload: Record<string, unknown>) => payload.events as Record<string, unknown>[];
-const details = (payload: Record<string, unknown>) => payload.details as Record<string, unknown>;
-const throttle = (seconds?: number) => new Response(JSON.stringify({ message: 'Too many requests', rateLimit: 120,
-  ...(seconds === undefined ? {} : { retryAfterSeconds: seconds }) }), { headers: { 'Content-Type': 'text/html; charset=UTF-8' } });
+const SERVICE = 'https://trawl.invalid';
+const page = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
+const json = { 'content-type': 'application/json', 'content-encoding': 'gzip' };
+/** The browser service's answer for the page: its own lookup's body comes compressed and stays unread. */
+const answer = (name: string, number: string, status = 200, extra: Record<string, unknown> = {}, captures?: unknown[]) => new Response(JSON.stringify({
+  url: stallionPageUrl(number), statusCode: 200, tier: 3, html: page(name), capturedResponses: captures ?? [
+    { url: `${STALLION_ENDPOINT}/challenge`, status: 200, headers: json, body: '{"siteKey":"0x4SAMPLE"}' },
+    { url: STALLION_ENDPOINT, status, headers: json, body: null, error: 'compressed gzip body was not read safely' }], ...extra,
+}), { headers: { 'Content-Type': 'application/json' } });
+const carrier = (fetcher: typeof fetch, trawl: TrawlClient | null = new TrawlClient(SERVICE)) =>
+  adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl, browserExecutablePath: null });
 
-afterEach(() => {
-  vi.useRealTimers();
-});
-
-describe('Stallion Express HTTP adapter', () => {
-  it('posts the whole number to the tracking page’s action once, through the supplied transport', async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply('intelcom-delivered'));
+describe('Stallion Express browser adapter', () => {
+  it('opens the tracking page for the whole number once and reads the shipment it shows', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(answer('intelcom-delivered', INTELCOM));
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
-    await expect(new StallionTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' }).fetch(' se 991231 zz01 ', { budgetMs: 1000.5 }))
+    await expect(new StallionTracker({ fetcher, recorder, trawl: new TrawlClient(SERVICE) }).fetch(' se 991231 zz01 '))
       .resolves.toMatchObject({ status: 'delivered' });
     expect(fetcher).toHaveBeenCalledTimes(1);
-    const [url, init] = fetcher.mock.calls[0]!;
-    expect(String(url)).toBe(STALLION_ENDPOINT);
-    expect(init).toMatchObject({ method: 'POST', redirect: 'error', signal: expect.any(AbortSignal),
-      headers: { Accept: 'application/json, text/plain, */*', 'User-Agent': 'SyntheticHost/1.0' } });
-    expect(String(init!.body)).toBe(`tracking_number=${INTELCOM}&action=se_track_form_submission`);
-    expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'stallion-express', step: 'direct', outcome: 'ok' }));
+    expect(JSON.parse(String(fetcher.mock.calls[0]![1]!.body))).toMatchObject({ url: `https://stallion.ca/track/?tracking=${INTELCOM}`,
+      skipHttp: true, maxTier: 3, contentWaitForSelector: STALLION_ANSWER, captureResponses: [STALLION_ENDPOINT] });
+    expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'stallion-express', step: 'trawl', outcome: 'ok' }));
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads Intelcom’s scans back on Intelcom’s clock and keeps Stallion’s own, without the ship-to town or phone', () => {
-    const result = parseStallion(fixture('intelcom-delivered'), INTELCOM);
+  it('reads Intelcom’s scans back on Intelcom’s clock and keeps Stallion’s own, without the ship-to town', () => {
+    const result = parseStallionPage(page('intelcom-delivered'), INTELCOM);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-03-12T17:41:05Z', delivered_at: '2026-03-12T17:41:05Z', expected_delivery: null,
       service_name: 'Intelcom Standard', delivery_carrier: 'intelcom', destination_country: 'CA' });
@@ -62,17 +58,16 @@ describe('Stallion Express HTTP adapter', () => {
       ['2026-03-10T17:46:57Z', 'Label created', 'registered', null],
     ]);
     expect(result.events!.every((event) => event.stage_source === 'carrier_map')).toBe(true);
-    expect(JSON.stringify(result)).not.toMatch(/555-0100|track-your-package/);
+    expect(JSON.stringify(result)).not.toContain('track-your-package');
   });
 
   it('reads Intelcom’s winter scans five hours back', () => {
-    const payload = fixture('intelcom-delivered');
-    rows(payload)[0]!.datetime = '2026-01-15T03:00:00.000000Z';
-    expect(parseStallion(payload, INTELCOM).events!.find((event) => event.description === 'Delivered')).toMatchObject({ time: '2026-01-14T22:00:00Z' });
+    const winter = page('intelcom-delivered').replace('2026-03-12T21:41:05.000Z', '2026-01-15T03:00:00.000Z');
+    expect(parseStallionPage(winter, INTELCOM).events!.find((event) => event.description === 'Delivered')).toMatchObject({ time: '2026-01-14T22:00:00Z' });
   });
 
   it('names the partner and its number for a shipment code handed to USPS, and drops an undated announcement', () => {
-    const result = parseStallion(fixture('usps-held'), USPS_CODE);
+    const result = parseStallionPage(page('usps-held'), USPS_CODE);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'wording:language',
       last_status_text: 'Held at Post Office, At Customer Request', last_update: '2026-07-03T18:12:40Z',
       service_name: 'USPS Ground Advantage', delivery_carrier: 'usps', delivery_tracking_number: USPS_NUMBER, destination_country: 'US' });
@@ -91,90 +86,89 @@ describe('Stallion Express HTTP adapter', () => {
   });
 
   it('reports the SE number Intelcom delivers under when asked by the shipment code', () => {
-    expect(parseStallion(fixture('intelcom-delivered'), INTELCOM_CODE))
+    expect(parseStallionPage(page('intelcom-delivered'), INTELCOM_CODE))
       .toMatchObject({ delivery_carrier: 'intelcom', delivery_tracking_number: INTELCOM });
   });
 
-  it('names a partner only when Stallion’s link to its tracker agrees with its name', () => {
-    const unlinked = fixture('usps-held');
-    details(unlinked).url = '';
-    expect(parseStallion(unlinked, USPS_CODE).delivery_carrier).toBeUndefined();
-    const elsewhere = fixture('usps-held');
-    for (const row of rows(elsewhere)) row.carrier = 'APC';
-    details(elsewhere).url = `https://example.invalid/track/${USPS_NUMBER}`;
-    const result = parseStallion(elsewhere, USPS_CODE);
-    expect(result.delivery_carrier).toBeUndefined();
-    expect(result.delivery_tracking_number).toBe(USPS_NUMBER);
+  it('names a partner from Stallion’s link to its tracker, unless Stallion names another one', () => {
+    const LINK = `https://tools.usps.com/go/TrackConfirmAction?tLabels=${USPS_NUMBER}`;
+    const held = page('usps-held');
+    // Older shipments name no carrier, and their link still does.
+    expect(parseStallionPage(held.replace(/<div[^>]*><dt[^>]*>Carrier<\/dt>.*?<\/div>/, ''), USPS_CODE).delivery_carrier).toBe('usps');
+    for (const changed of [held.replace(LINK, `https://example.invalid/track/${USPS_NUMBER}`), held.replace('>USPS</dd>', '>PostNL</dd>'),
+      held.replace(/<a href=[^>]*>(\d+) ↗<\/a>/, '$1')]) {
+      const result = parseStallionPage(changed, USPS_CODE);
+      expect(result.delivery_carrier).toBeUndefined();
+      expect(result.delivery_tracking_number).toBe(USPS_NUMBER);
+    }
   });
 
-  it('binds the reply to Stallion’s own code, never to a partner number alone', () => {
+  it('keeps the last status of a shipment whose scans are gone, and leaves one without either inconclusive', () => {
+    expect(parseStallionPage(page('status-only'), USPS_CODE)).toEqual({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
+      last_status_text: 'Delivered', last_update: null, summary_only: true, expected_delivery: null, service_name: 'US Economy',
+      delivery_carrier: 'usps', delivery_tracking_number: USPS_NUMBER, destination_country: 'US', events: [] });
+    expect(parseStallionPage(page('status-only').replace('>Delivered<', '>Exception<'), USPS_CODE)).toMatchObject({ status: 'exception', summary_only: true });
+    for (const status of ['', 'Sample wording']) {
+      expect(() => parseStallionPage(page('status-only').replace('>Delivered<', `>${status}<`), USPS_CODE))
+        .toThrow(expect.objectContaining({ kind: 'indeterminate', name: 'NoHistoryError' }));
+    }
+  });
+
+  it('binds the page to Stallion’s own code, never to a partner number alone', () => {
     // An SE number that is not the label's own tracking number.
-    const handed = fixture('usps-held');
-    expect(() => parseStallion(handed, `SE${USPS_CODE}`)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseStallionPage(page('usps-held'), `SE${USPS_CODE}`)).toThrow(expect.objectContaining({ kind: 'schema' }));
     // A ten-character code that is another shipment's partner number.
-    const partner = fixture('usps-held');
-    details(partner).tracking = '991229ZZ03';
-    expect(() => parseStallion(partner, '991229ZZ03')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
-    const other = fixture('intelcom-delivered');
-    details(other).ship_code = '991231ZZ09';
-    details(other).tracking = 'SE991231ZZ09';
-    expect(() => parseStallion(other, INTELCOM)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    const partner = page('usps-held').replaceAll(USPS_NUMBER, '991229ZZ03');
+    expect(() => parseStallionPage(partner, '991229ZZ03')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    // Without a partner number the page shows Stallion's code, which links nowhere.
+    const own = parseStallionPage(page('usps-held').replace(/<a href=[^>]*>\d+ ↗<\/a>/, USPS_CODE), USPS_CODE);
+    expect(own.current_stage).toBe('ready_for_pickup');
+    expect(own).not.toHaveProperty('delivery_tracking_number');
   });
 
-  it('drops repeated scans, leaves unknown wording to the shared rules and rejects a changed reply', () => {
-    expect(parseStallion(fixture('intelcom-delivered'), INTELCOM).events).toHaveLength(11);
-    const unknown = fixture('usps-held');
-    rows(unknown)[0]!.status = 'Package acknowledged';
-    expect(parseStallion(unknown, USPS_CODE).events![0]).toEqual({ time: '2026-07-03T18:12:40Z', description: 'Package acknowledged', location: 'SAMPLETOWN' });
-    for (const change of [
-      (payload: Record<string, unknown>) => { rows(payload)[2]!.datetime = '2026-03-12 14:12:30'; },
-      (payload: Record<string, unknown>) => { rows(payload)[2]!.status = { text: 'Loaded on Truck' }; },
-      (payload: Record<string, unknown>) => { rows(payload)[2]!.carrier = 7; },
-      (payload: Record<string, unknown>) => { payload.events = {}; },
-      (payload: Record<string, unknown>) => { payload.details = null; },
-    ]) {
-      const payload = fixture('intelcom-delivered');
-      change(payload);
-      expect(() => parseStallion(payload, INTELCOM)).toThrow(expect.objectContaining({ kind: 'schema' }));
+  it('drops repeated scans, leaves unknown wording to the shared rules and rejects a changed page', () => {
+    const html = page('intelcom-delivered');
+    expect(parseStallionPage(html, INTELCOM).events).toHaveLength(11);
+    expect(parseStallionPage(page('usps-held').replace('Held at Post Office, At Customer Request', 'Package acknowledged'), USPS_CODE).events![0])
+      .toEqual({ time: '2026-07-03T18:12:40Z', description: 'Package acknowledged', location: 'SAMPLETOWN' });
+    for (const changed of [html.replace('2026-03-12T14:12:30.000Z', '2026-03-12 14:12:30'), html.replace('tracking-result', 'shipment-result'),
+      html.replace('>Tracking number</dt>', '>Numéro de suivi</dt>'), page('not-found')]) {
+      expect(() => parseStallionPage(changed, INTELCOM)).toThrow(expect.objectContaining({ kind: 'schema' }));
     }
-    const empty = fixture('intelcom-delivered');
-    empty.events = [];
-    expect(() => parseStallion(empty, INTELCOM)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
-  it('keeps an unknown number, the site’s throttle and other replies apart', async () => {
+  it('keeps an unknown number apart from a refused, throttled, failed or unfinished lookup', async () => {
     const lookup = (response: Response) => carrier(vi.fn<typeof fetch>().mockResolvedValue(response)).track({ number: INTELCOM });
-    await expect(lookup(reply('not-found'))).rejects.toMatchObject({ kind: 'not_found' });
-    // Too long a wait for the budget left: the throttle is the answer at once.
-    const limited = vi.fn<typeof fetch>().mockResolvedValue(reply('rate-limited'));
-    await expect(carrier(limited).track({ number: INTELCOM }, { budgetMs: 12_000 })).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 11_000 });
-    expect(limited).toHaveBeenCalledOnce();
-    for (const body of ['{"success":false,"errors":["Something went wrong"]}', '{"success":false,"errors":["No shipment found","Try again"]}',
-      '{"message":""}', '0', '{"success":"true"}']) {
-      await expect(lookup(new Response(body))).rejects.toMatchObject({ kind: 'indeterminate' });
-    }
+    await expect(lookup(answer('not-found', INTELCOM, 404))).rejects.toMatchObject({ kind: 'not_found' });
+    // Only the lookup's own JSON 404 with the page's wording says so.
+    const plain = [{ url: STALLION_ENDPOINT, status: 404, headers: { 'content-type': 'text/html' }, body: null }];
+    await expect(lookup(answer('not-found', INTELCOM, 404, {}, plain))).rejects.toMatchObject({ kind: 'transport' });
+    await expect(lookup(answer('intelcom-delivered', INTELCOM, 404))).rejects.toMatchObject({ kind: 'schema' });
+    await expect(lookup(answer('not-found', INTELCOM, 200))).rejects.toMatchObject({ kind: 'schema' });
+    const throttled = [{ url: STALLION_ENDPOINT, status: 429, headers: { 'Retry-After': '30' }, body: null }];
+    await expect(lookup(answer('not-found', INTELCOM, 429, {}, throttled))).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 30_000 });
+    await expect(lookup(answer('not-found', INTELCOM, 403))).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(lookup(answer('not-found', INTELCOM, 502))).rejects.toMatchObject({ kind: 'indeterminate' });
+    await expect(lookup(answer('not-found', INTELCOM, 200, {}, []))).rejects.toMatchObject({ kind: 'challenge' });
+    await expect(lookup(answer('intelcom-delivered', INTELCOM, 200, { url: stallionPageUrl(USPS_CODE) }))).rejects.toMatchObject({ kind: 'transport' });
+    await expect(lookup(answer('intelcom-delivered', INTELCOM, 200, { html: page('intelcom-delivered').padEnd(STALLION_MAX_BYTES + 1) }))).rejects.toMatchObject({ kind: 'schema' });
+    // The last lookup of the page stands.
+    const again = [{ url: STALLION_ENDPOINT, status: 403, headers: json, body: null }, { url: STALLION_ENDPOINT, status: 200, headers: json, body: null }];
+    await expect(lookup(answer('intelcom-delivered', INTELCOM, 200, {}, again))).resolves.toMatchObject({ status: 'delivered' });
   });
 
-  it.each([[403, 'challenge'], [429, 'rate_limited'], [500, 'indeterminate'], [503, 'maintenance']] as const)(
-    'preserves HTTP %s as %s during retrieval and recognition', async (status, kind) => {
-      const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response('{}', { status }));
-      await expect(carrier(fetcher).track({ number: INTELCOM })).rejects.toMatchObject({ kind });
-      await expect(carrier(fetcher).recognize!(INTELCOM)).rejects.toMatchObject({ kind });
-      expect(fetcher).toHaveBeenCalledTimes(2);
-    });
-
-  it('keeps blocked HTTP 200 pages and malformed replies apart from missing parcels', async () => {
-    for (const [body, kind] of [['<html><title>Just a moment...</title></html>', 'challenge'], ['<html>Maintenance</html>', 'schema'], ['[]', 'schema']]) {
-      const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(body));
-      await expect(carrier(fetcher).recognize!(INTELCOM)).rejects.toMatchObject({ kind });
-    }
+  it('needs the browser service', async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    await expect(carrier(fetcher, null).track({ number: INTELCOM })).rejects.toMatchObject({ kind: 'challenge' });
+    expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it('recognizes a known shipment and the unknown-number answer, and asks nothing for a number Stallion does not issue', async () => {
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(reply('intelcom-delivered')).mockResolvedValueOnce(reply('not-found'));
-    await expect(carrier(fetcher).recognize!(INTELCOM)).resolves.toEqual({ known: true, lastActivityAt: '2026-03-12T17:41:05.000Z', finished: true });
-    await expect(carrier(fetcher).recognize!(INTELCOM)).resolves.toEqual({ known: false });
-    await expect(carrier(fetcher).recognize!(USPS_NUMBER)).resolves.toEqual({ known: false });
+  it('recognizes a known shipment and the unknown-number answer in a browser, and asks nothing for a number Stallion does not issue', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(answer('intelcom-delivered', INTELCOM)).mockResolvedValueOnce(answer('not-found', INTELCOM, 404));
+    const recognize = carrier(fetcher).recognizeWithBrowser!;
+    await expect(recognize(INTELCOM)).resolves.toMatchObject({ known: true, lastActivityAt: '2026-03-12T17:41:05.000Z' });
+    await expect(recognize(INTELCOM)).resolves.toMatchObject({ known: false });
+    await expect(recognize(USPS_NUMBER)).resolves.toMatchObject({ known: false });
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
@@ -189,72 +183,20 @@ describe('Stallion Express HTTP adapter', () => {
     expect(normalizeStallionNumber('9912319999')).toEqual({ number: '9912319999', shipCode: '9912319999' });
   });
 
-  it('sends a read that failed to reach the site once more', async () => {
-    const fetcher = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('fetch failed')).mockResolvedValueOnce(reply('usps-held'));
-    await expect(carrier(fetcher).track({ number: USPS_CODE }, { budgetMs: 5000 })).resolves.toMatchObject({ current_stage: 'ready_for_pickup' });
-    expect(fetcher).toHaveBeenCalledTimes(2);
-  });
-
-  it('sends a throttled lookup once more when the wait the site names is over', async () => {
-    vi.useFakeTimers();
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(throttle(2)).mockResolvedValueOnce(reply('intelcom-delivered'));
-    const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
-    const answer = new StallionTracker({ fetcher, recorder }).fetch(INTELCOM, { budgetMs: 8_000 });
-    // The named seconds and one more for their rounding.
-    await vi.advanceTimersByTimeAsync(2_999);
-    expect(fetcher).toHaveBeenCalledOnce();
-    await vi.advanceTimersByTimeAsync(1);
-    await expect(answer).resolves.toMatchObject({ status: 'delivered' });
-    expect(fetcher).toHaveBeenCalledTimes(2);
-    expect(String(fetcher.mock.calls[1]![1]!.body)).toBe(`tracking_number=${INTELCOM}&action=se_track_form_submission`);
-    expect(recorder.step).toHaveBeenLastCalledWith(expect.objectContaining({ step: 'retry', outcome: 'ok', fallbackFrom: 'direct', fallbackReason: 'rate_limited' }));
-  });
-
-  it('keeps the throttle when the lookup sent again is throttled too', async () => {
-    vi.useFakeTimers();
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(throttle(0)).mockResolvedValueOnce(throttle(4)).mockResolvedValue(reply('intelcom-delivered'));
-    const failure = expect(carrier(fetcher).track({ number: INTELCOM }, { budgetMs: 15_000 })).rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 4_000 });
-    await vi.advanceTimersByTimeAsync(10_000);
-    await failure;
-    expect(fetcher).toHaveBeenCalledTimes(2);
-  });
-
-  it('answers a throttle at once when it names no wait, a long one or one past the budget', async () => {
-    for (const [response, budgetMs] of [[throttle(), 60_000], [throttle(61), 600_000], [throttle(5), 7_000]] as const) {
-      const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(response).mockResolvedValue(reply('intelcom-delivered'));
-      await expect(carrier(fetcher).track({ number: INTELCOM }, { budgetMs })).rejects.toMatchObject({ kind: 'rate_limited' });
-      expect(fetcher).toHaveBeenCalledOnce();
-    }
-  });
-
-  it('stops waiting out the throttle when the caller cancels', async () => {
-    vi.useFakeTimers();
-    const controller = new AbortController();
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(throttle(3)).mockResolvedValue(reply('intelcom-delivered'));
-    const failure = expect(carrier(fetcher).track({ number: INTELCOM }, { signal: controller.signal, budgetMs: 10_000 }))
-      .rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 3_000 });
-    await vi.advanceTimersByTimeAsync(1_000);
-    controller.abort(new Error('cancelled'));
-    await failure;
-    expect(fetcher).toHaveBeenCalledOnce();
-    expect(vi.getTimerCount()).toBe(0);
-  });
-
   it('ends a hanging read inside the caller’s budget', async () => {
     const fetcher = vi.fn<typeof fetch>((_input, init) => new Promise((_resolve, reject) => {
       const signal = init?.signal;
       signal?.addEventListener('abort', () => reject(signal.reason), { once: true });
     }));
-    await expect(carrier(fetcher).track({ number: INTELCOM }, { budgetMs: 20.5 })).rejects.toThrow();
+    await expect(carrier(fetcher).track({ number: INTELCOM }, { budgetMs: 11_000.5, signal: AbortSignal.timeout(20) })).rejects.toThrow();
     // A busy runner can spend the budget before the request starts; a request that did start was aborted.
     expect(fetcher.mock.calls.every(([, init]) => init?.signal?.aborted)).toBe(true);
   });
 
   it('routes a shipment filed under Stallion Express to the adapter', async () => {
-    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply('intelcom-delivered'));
-    const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: INTELCOM, carrier: 'stallion-express' }, { budgetMs: 3000 });
-    expect(answer).toMatchObject({ carrier: 'stallion-express', source: 'stallion-express', result: { current_stage: 'delivered' } });
-    expect(fetcher.mock.calls.some(([url]) => String(url) === STALLION_ENDPOINT)).toBe(true);
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => answer('intelcom-delivered', INTELCOM));
+    const found = await createTracker({ fetcher, providers: [], env: {}, trawlUrl: SERVICE }).track({ number: INTELCOM, carrier: 'stallion-express' }, { budgetMs: 30_000 });
+    expect(found).toMatchObject({ carrier: 'stallion-express', source: 'stallion-express', result: { current_stage: 'delivered' } });
   });
 });
 

@@ -1,48 +1,39 @@
 # Stallion Express
 
 Stallion Express ships Canadian online sellers' parcels and hands them to partner carriers such
-as Intelcom, USPS and PostNL for delivery. Tracked through the lookup its tracking page makes.
+as Intelcom, USPS and PostNL for delivery. Tracked through its tracking page, in a browser.
 
 ## How it works
 
-1. `direct`: one `POST https://stallion.ca/wp-admin/admin-ajax.php` with the form fields
-   `tracking_number` and `action=se_track_form_submission`. The tracking page's script sends the
-   same request; it needs no cookie, nonce, key, account or browser. The reply is JSON served as
-   HTML: the shipment's code, service, ship-to place, tracking number and partner link, then its
-   scans.
-2. `retry`: one more try when the request fails to reach the site or hangs, the first having
-   had half of the budget, or when the site throttled it, once the wait it named is over.
+`trawl`: the browser service opens `stallion.ca/track/?tracking={number}`, which looks its
+parameter up at once. The page takes a Cloudflare Turnstile token, without a click as a rule, and
+posts it with the number to `stallion.ca/api/tracking`, which refuses a request without one. That
+reply comes compressed and the browser service leaves such a body unread, so the adapter takes
+the lookup's HTTP status from it and the shipment from the page: its status, details and scans.
 
-- The tracker finds a shipment by Stallion's code or by the number its partner tracks it under.
-  A reply counts only when its shipment code is the one asked for, and an SE number only when it
-  is the label's own tracking number. A ten-character code that turns out to be another
-  shipment's partner number is inconclusive. Partner numbers are invalid without a request; they
-  stay with their carriers.
-- "No shipment found" alone is the unknown-number answer. Any other error list, an empty reply
-  or WordPress's `0` for a missing action is inconclusive.
-- The site throttles the lookups of all its visitors together, so a lookup's first request can
-  meet it however slowly this adapter asks. It answers "Too many requests" with HTTP 200, its
-  limit and the seconds to wait in the JSON; no header carries them. The wait is a few seconds,
-  and a lookup sent once it is over is answered. The adapter waits the named seconds and one
-  more, for their rounding, then sends the lookup once again, when that leaves two seconds of
-  the budget for the request. Otherwise, and when the lookup sent again is throttled too, the
-  answer is `RateLimitedError` with the site's delay.
-- Recognition makes the same request. `stallion-express-1` and `stallion-express-2` offer
-  Stallion Express, so preflight asks this adapter.
+- The page shows the number the partner tracks the shipment under in place of Stallion's code. An
+  SE number counts only when it is the one shown. A ten-character code shown with a partner's link
+  is another shipment's partner number, which is inconclusive. Partner numbers are invalid
+  without a request; they stay with their carriers.
+- The lookup's JSON 404 with the page's "No matching shipment found" is the unknown-number
+  answer. A page that never sent its lookup, and a 401 or 403, are a challenge, a 429 a rate limit.
+- Older shipments keep their last status and no scan, which is a summary without a history.
+- Recognition opens the same page, in the browser phase only. `stallion-express-1` and
+  `stallion-express-2` offer Stallion Express, so preflight can ask this adapter.
 
 ## Notes
 
-- The delivering partner is named only when Stallion's link to its tracker names the same
-  carrier. Its number is the delivery tracking number when it differs from the one asked: the SE
-  number for Intelcom, the partner's own number otherwise.
+- The delivering partner is the one whose tracker Stallion links to, unless Stallion names
+  another carrier beside the link. Its number is the delivery tracking number when it differs
+  from the one asked: the SE number for Intelcom, the partner's own number otherwise.
 - Stallion's own scans ("Label created", "Received at …", "In-transit from …") carry true UTC
   stamps. The scans it relays from Intelcom are Intelcom's UTC clock read as Toronto time, so
   they are put back by Toronto's offset. Other partners' scans are kept as stamped.
 - A receipt at a Stallion depot after the parcel has moved on is in transit, not its acceptance.
   A partner's label announcement after Stallion took the parcel is no step back. An undated
   announcement row is dropped.
-- Only the country of the ship-to place is read, as the destination country. The town, the
-  province and the partner's phone number are not.
+- Only the country of the ship-to place is read, as the destination country. The town and the
+  province are not.
 
 ## Numbers
 
@@ -63,10 +54,11 @@ one at `ship.stallionexpress.ca/track/{number}`.
 
 ## Limitations
 
-- No delivery estimate, weight, sender or recipient.
+- No delivery estimate, weight, sender or recipient. The proof of delivery asks for the
+  delivery postcode and is not read.
 - Partner clocks other than Intelcom's are kept as Stallion stamps them.
 - A shipment known by its partner number only is not tracked here; its partner's adapter reads it.
 
 ## Testing
 
-`STALLION_EXPRESS_TRACKING_NUMBER=... STALLION_EXPRESS_UNKNOWN_NUMBER=... npm run test:carriers:live -- carriers/stallion-express`
+`TRAWL_URL=... STALLION_EXPRESS_TRACKING_NUMBER=... STALLION_EXPRESS_UNKNOWN_NUMBER=... npm run test:carriers:live -- carriers/stallion-express`

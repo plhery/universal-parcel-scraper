@@ -11,6 +11,7 @@
     {"wording": "Loaded on Truck", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "Intelcom's driver has the parcel; Intelcom's own tracker says it is on its way."},
     {"wording": "Completed Unloading at Delivery Location", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Intelcom's delivery scan, at the instant Intelcom's own tracker gives the delivery."},
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Stallion adds it a minute after the partner's delivery scan."},
+    {"wording": "Exception", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "The page's current status, which older shipments keep without their scans."},
     {"wording": "ACCEPTANCE", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "PostNL accepts a parcel Stallion handed over for delivery abroad."},
     {"wording": "PARCEL SCANNED ON ITS JOURNEY", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Relayed from PostNL."}
   ]
