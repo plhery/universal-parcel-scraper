@@ -21,9 +21,10 @@ export class RoyaleInternationalTracker {
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
       const { response, bytes } = await fetchBounded(url, { signal, headers: { Accept: 'text/html', 'User-Agent': userAgentOf(this.options.userAgent) } },
         { provider: PROVIDER, fetcher: this.options.fetcher, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: 1024 * 1024,
-          redirect: 'manual', allowHttpStatuses: [301, 302, 303, 307, 308, 401, 403, 404, 410] });
+          redirect: 'manual', allowHttpStatuses: [301, 302, 303, 307, 308, 401, 403, 404, 405, 410] });
       signal.throwIfAborted();
-      if (response.status === 403) throw new ChallengeError(PROVIDER, PROVIDER + ' refused public tracking');
+      // The firewall's CAPTCHA page comes with HTTP 405.
+      if (response.status === 403 || response.status === 405) throw new ChallengeError(PROVIDER, PROVIDER + ' refused public tracking');
       if (response.status !== 200) throw new TransportError(PROVIDER, PROVIDER + ' tracking is unavailable', { status: response.status });
       return parseRoyaleInternational(decodeText(bytes), number);
     };

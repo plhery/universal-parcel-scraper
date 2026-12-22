@@ -14,15 +14,12 @@ shipper's own shape.
 ## How it works
 
 1. `direct`: one GET, as the tracking page at `https://bigsmart.mx/en/tracking/` sends it, to
-   `https://api.bigsmart.mx/api/order-logs/{number}` with `populate=true`, `summary=true` and
-   `language=en`, and the visitor bearer the tracker's script gives every visitor. No account,
-   cookie or CAPTCHA.
+   `https://api.bigsmart.mx/api/web-tracking/{number}` with `language=en`. No account, key, cookie or
+   CAPTCHA.
 2. `retry`: one more try when a request fails to reach the tracker or hangs.
 
 A number the tracker does not hold gets HTTP 404 with its own message; a 404 without it is a moved
-service. When the API refuses the bearer, the adapter reads the current one from the tracking
-page's script, once, and asks again. The script masks the bearer with a byte key; the adapter
-carries it unmasked.
+service.
 
 The reply is the order with its events. The adapter reads the order that names the number as its
 tracking number, its reference or its alternative number, case aside; an order naming none of them

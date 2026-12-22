@@ -48,6 +48,14 @@ recognition is not asked for them; 99minutos tracking runs when the caller names
   the drivers' and stations' remarks, which name people, and the delivery evidence. None of them
   is read, nor is the map.
 
+## Limitations
+
+The tracker now looks a guía up on its own server and that service's search is gone, so a direct lookup
+reports it unavailable. The page posts `intent=search` and `guides={number}` as a form to
+`tracking.99minutos.com/search/{number}.data`, which needs no key, cookie or CAPTCHA and answers with the
+React Router stream of a `kind`: `not-found`, `detail`, `multiple`, `validate` (the recipient's check) or
+`error`. A guía it still holds is needed to read its `detail`.
+
 ## Links
 
 The tracker opens a parcel at `tracking.99minutos.com/search/{number}` and goes back to its

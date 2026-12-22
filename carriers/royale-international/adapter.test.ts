@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { load } from 'cheerio';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { RoyaleInternationalTracker } from './adapter.js';
 import { normalizeRoyaleInternationalNumber, parseRoyaleInternational } from './parser.js';
 import { royaleInternationalStage, statusMap } from './status.js';
 
@@ -72,4 +73,9 @@ it('anchors proof to a capture just after midnight', () => {
   const html = fixture().replace('15:00:00', '23:55:00')
     .replace('2026-07-04</td><td>16:30:00', '2026-07-05</td><td>00:05:00');
   expect(parseRoyaleInternational(html, NUMBER).current_stage).toBe('delivered');
+});
+
+it('reads the firewall’s CAPTCHA page, sent with HTTP 405, as a challenge', async () => {
+  const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response('<title>Human Verification</title>', { status: 405 }));
+  await expect(new RoyaleInternationalTracker({ fetcher }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge' });
 });

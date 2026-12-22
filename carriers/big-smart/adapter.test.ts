@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { adapter, API, PAGE, scriptToken, VISITOR_TOKEN } from './adapter.js';
+import { adapter, API } from './adapter.js';
 import { parseBigSmartReply } from './parser.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -12,7 +12,6 @@ const order = JSON.parse(found);
 const withOrder = (fields: Record<string, unknown>) => JSON.stringify({ ...order, ...fields });
 const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 const json = (body: string, status = 200) => new Response(body, { status, headers: { 'Content-Type': 'application/json' } });
-const masked = (token: string, key: number[]) => btoa(Array.from(token, (char, index) => String.fromCharCode(char.charCodeAt(0) ^ key[index % key.length]!)).join(''));
 
 describe('Big Smart', () => {
   it('takes the firm’s names', () => {
@@ -54,34 +53,19 @@ describe('Big Smart', () => {
     }
   });
 
-  it('reads the visitor bearer out of a tracker script', () => {
-    const key = [40, 211, 125, 41];
-    const token = 'aaaa.bbbb.cccc';
-    expect(scriptToken(`var e={tokenKey:[${key.join(',')}],tokenParts:["${masked(token, key).slice(0, 8)}","${masked(token, key).slice(8)}"]}`)).toBe(token);
-    expect(scriptToken('var e={tokenKey:[1,2],tokenParts:["AAAA"]}')).toBeNull();
-    expect(VISITOR_TOKEN.split('.')).toHaveLength(3);
-  });
-
-  it('asks with the visitor bearer, reads its 404 as not found, and refreshes a refused bearer from the page once', async () => {
+  it('asks as the page does, reads its 404 as not found and keeps other failures apart', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => json(missing, 404));
     const tracker = adapter(environment(fetcher));
     await expect(tracker.track({ number: '0000000000000025' })).rejects.toMatchObject({ kind: 'not_found' });
     await expect(tracker.recognize!('0000000000000025')).resolves.toEqual({ known: false });
     const [url, init] = fetcher.mock.calls[0]!;
-    expect(String(url)).toBe(`${API}0000000000000025?populate=true&summary=true&language=en`);
-    expect(new Headers(init?.headers).get('Authorization')).toBe(`Bearer ${VISITOR_TOKEN}`);
+    expect(String(url)).toBe(`${API}0000000000000025?language=en`);
+    expect(new Headers(init?.headers).get('Authorization')).toBeNull();
     await expect(tracker.track({ number: '0000000000000017, 0000000000000025' })).rejects.toMatchObject({ kind: 'invalid_input' });
 
-    const key = [7, 9];
-    const fresh = 'dddd.eeee.ffff';
-    const refreshed = vi.fn<typeof fetch>().mockImplementation(async (input, request) => {
-      const address = String(input);
-      if (address === PAGE) return new Response('<script src="../../../js/p-0abc12.js"></script>');
-      if (address.endsWith('/js/p-0abc12.js')) return new Response(`tokenKey:[${key.join(',')}],tokenParts:["${masked(fresh, key)}"]`);
-      return new Headers(request?.headers).get('Authorization') === `Bearer ${fresh}` ? json(found) : json('{"message":"Unauthenticated."}', 401);
-    });
-    await expect(adapter(environment(refreshed)).track({ number: '0000000000000017' })).resolves.toMatchObject({ status: 'out_for_delivery' });
-    const refused = vi.fn<typeof fetch>().mockImplementation(async (input) => (String(input) === PAGE ? new Response('<html></html>') : json('{}', 401)));
+    await expect(adapter(environment(vi.fn<typeof fetch>().mockResolvedValue(json(found)))).track({ number: '0000000000000017' }))
+      .resolves.toMatchObject({ status: 'out_for_delivery' });
+    const refused = vi.fn<typeof fetch>().mockImplementation(async () => json('{}', 401));
     await expect(adapter(environment(refused)).track({ number: '0000000000000017' })).rejects.toMatchObject({ kind: 'indeterminate' });
     const moved = vi.fn<typeof fetch>().mockResolvedValue(new Response('<html>Not Found</html>', { status: 404 }));
     await expect(adapter(environment(moved)).track({ number: '0000000000000017' })).rejects.toMatchObject({ kind: 'transport' });

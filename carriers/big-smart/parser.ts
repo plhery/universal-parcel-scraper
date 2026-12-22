@@ -1,5 +1,5 @@
 /**
- * Big Smart's tracker. The tracking page asks `api.bigsmart.mx/api/order-logs/{number}` for the
+ * Big Smart's tracker. The tracking page asks `api.bigsmart.mx/api/web-tracking/{number}` for the
  * order that carries the number as its Big Smart tracking number, its reference or the shipper's
  * alternative number. The order lists its events (`data`), each with Big Smart's code and activity
  * (`status_code`), the station it left or reached (`origin_facility`, `destiny_facility`) and a wall
