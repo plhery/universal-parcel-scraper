@@ -164,6 +164,7 @@ export function parseDHLEcommerceResponse(payload: unknown): CarrierResult {
   });
   // UTAPI lists scans newest first. Its order stands unless every scan has an instant.
   if (events.every((event) => event.time)) events.sort((left, right) => right.time!.localeCompare(left.time!));
+  dropDestinationNotices(events);
   events.splice(100);
   const stage = shipment.returnFlag === true && shipment.status.statusCode === 'delivered'
     ? 'returned' : stageFor(shipment.status);
@@ -302,6 +303,27 @@ function placeCountry(parts: readonly string[]): string | null {
   return namesUS(last) || /\s(?:US|USA)$/.test(last) ? 'US' : countryCode(last);
 }
 
+/** How soon after a scan in one country a row naming another cannot be the parcel's arrival there. */
+const NOTICE_MS = 3 * 60 * 60_000;
+
+/**
+ * DHL lists an EN ROUTE row with the destination country alone ("FR") minutes after the origin's scan,
+ * days before the parcel leaves: the row keeps its wording and its time, and loses that place, when it follows
+ * a scan in another country within `NOTICE_MS` or a later scan is still in that country. The scans are newest first.
+ */
+function dropDestinationNotices(events: CarrierEvent[]): void {
+  const countryOf = (event: CarrierEvent) => placeCountry((event.location ?? '').split(',').map((part) => part.trim()).filter(Boolean));
+  events.forEach((event, index) => {
+    if (event.description?.toUpperCase() !== 'EN ROUTE' || !event.location || event.location.includes(',')) return;
+    const country = countryCode(event.location);
+    const before = events.slice(index + 1).find((earlier) => countryOf(earlier) !== null);
+    const left = before && countryOf(before);
+    if (!country || !left || left === country) return;
+    const gap = event.time && before.time ? Date.parse(event.time) - Date.parse(before.time) : Infinity;
+    if (gap < NOTICE_MS || events.slice(0, index).some((later) => countryOf(later) === left)) event.location = '';
+  });
+}
+
 /**
  * Whether two spellings name one place: the parts of one, in order, among the other's, or the
  * country alone ("UNITED STATES") and a place in it ("Town, ST, US").
@@ -391,6 +413,7 @@ export function parseDHLEcommerceWebtrackResponse(payload: unknown, trackingNumb
   }
   // Webtrack lists scans newest first. Its order stands unless every scan has an instant.
   if (events.every((event) => event.time)) events.sort((left, right) => right.time!.localeCompare(left.time!));
+  dropDestinationNotices(events);
   events.splice(100);
   const summaryStage = stageFor({ description: summary, statusCode: summary === 'Delivered' ? 'delivered' : undefined });
   // A published scan carries finer semantics than Webtrack's coarse summary.

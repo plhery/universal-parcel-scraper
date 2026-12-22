@@ -68,19 +68,19 @@ number when that differs from the one asked for. `USPS` and `DAI_DIRECT` (DAI Po
 in Australia) are Webtrack's own codes; another code is read with the partner link
 beside it, as other partner names are. `MIRROR` means DHL delivers itself.
 
-While a parcel is en route, Webtrack adds an `EN ROUTE` row without a place,
-stamped with the time of each request. It is an echo of the status, not a scan,
-so it is skipped. Webtrack can also list a scan twice under one event id, with two
-spellings of its place, or with the country alone or no place on its local clock beside
-the town on a zone's, whose copy can drop the seconds; one row is kept, with an instant
-and the fuller place. The handover to the
-last-mile partner ("TENDERED TO DELIVERY SERVICE PROVIDER", "HANDED OVER TO PARTNER
-CARRIER") is in transit, and so is USPS accepting the parcel after it. USPS's scans
-that follow keep USPS's words, and a round they end reads as USPS's own map reads it:
-an address USPS could not deliver to ("Insufficient Address") is a missed delivery, so
-DHL's copy and USPS's row of one scan share a stage. USPS can also carry the first mile
-to DHL eCommerce's facility: its receipt from the sender ("RECEIVED BY USPS") is the
-acceptance, and it names no last-mile partner.
+While a parcel is en route, Webtrack adds an `EN ROUTE` row without a place, stamped with the
+time of each request. It is an echo of the status, not a scan, so it is skipped. The row it adds
+with the destination country alone, minutes after a scan at the origin, is an announcement: it
+keeps its time and loses its place. Webtrack can also list a scan twice under one event id, with
+two spellings of its place, or with the country alone or no place on its local clock beside the
+town on a zone's, whose copy can drop the seconds; one row is kept, with an instant and the
+fuller place. The handover to the last-mile partner ("TENDERED TO DELIVERY SERVICE PROVIDER",
+"HANDED OVER TO PARTNER CARRIER") is in transit, and so is USPS accepting the parcel after it.
+USPS's scans that follow keep USPS's words, and a round they end reads as USPS's own map reads
+it: an address USPS could not deliver to ("Insufficient Address") is a missed delivery, so DHL's
+copy and USPS's row of one scan share a stage. USPS can also carry the first mile to DHL
+eCommerce's facility: its receipt from the sender ("RECEIVED BY USPS") is the acceptance, and it
+names no last-mile partner.
 
 The parcel app's review asks the same wording rules (`statusMap`). A scan that only
 UTAPI's status code staged stays open there, since the stored scan does not keep the code.

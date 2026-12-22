@@ -376,6 +376,24 @@ describe('DHL eCommerce Webtrack', () => {
     ]);
   });
 
+  it('keeps the parcel at its origin when DHL names the destination country there', () => {
+    const scan = (primaryEventDescription: string, date: string, time: string, timeZone: string, location: string) =>
+      ({ primaryEventDescription, date, time, timeZone, location });
+    const places = (events: ReturnType<typeof scan>[]) => {
+      const payload = webtrack(); payload.packages[0]!.events = events;
+      return parseDHLEcommerceWebtrackResponse(payload, NUMBER).events!.map((event) => [event.description, event.location]);
+    };
+    const processed = scan('PROCESSED', '2026-09-02', '09:00:00', 'PT', 'Sampleton, CA, US');
+    const notice = scan('EN ROUTE', '2026-09-02', '18:15:00', 'LT', 'FR');
+    // Fifteen minutes after a scan in California, then beside a later one there.
+    expect(places([notice, processed])).toEqual([['EN ROUTE', ''], ['PROCESSED', 'Sampleton, CA, US']]);
+    expect(places([scan('PROCESSING COMPLETED AT ORIGIN', '2026-09-04', '11:00:00', 'PT', 'Sampleton, CA, US'),
+      { ...notice, date: '2026-09-03' }, processed])[1]).toEqual(['EN ROUTE', '']);
+    // The same row days later, or after a scan in France, is the parcel's own.
+    expect(places([{ ...notice, date: '2026-09-09' }, processed])[0]).toEqual(['EN ROUTE', 'FR']);
+    expect(places([{ ...notice, date: '2026-09-09' }, scan('EN ROUTE', '2026-09-09', '16:00:00', 'LT', 'FR')])[0]).toEqual(['EN ROUTE', 'FR']);
+  });
+
   it('reads the clock Webtrack names for each scan, checked against its place', () => {
     const payload = webtrack(); payload.packages[0]!.events = [
       { primaryEventDescription: 'OUT FOR DELIVERY', date: '2026-07-14', time: '08:20:00', timeZone: 'CT', location: 'Sampleton, IL, US' },
