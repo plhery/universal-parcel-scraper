@@ -136,14 +136,64 @@ describe('locatePlace', () => {
     const at = (locations: string[], carriers = ['tforce-freight']) => placesForEvents(locations, { carriers })
       .map((found) => found && [found.country, found.region ?? found.name]);
     // "VERNON, CA" beside "DENVER, CO" is in California, not Vernon in British Columbia.
-    expect(at(['DENVER, CO', 'VERNON, CA'])).toEqual([['US', 'Denver'], ['US', 'CA']]);
-    expect(at(['SHENZHEN', 'DENVER, CO', 'VERNON, CA'], [])).toEqual([['CN', 'Shenzhen'], ['US', 'Denver'], ['US', 'CA']]);
-    // With the postcodes after the states too.
-    expect(at(['DENVER, CO, 80202', 'VERNON, CA, 90058'])).toEqual([['US', 'Denver'], ['US', 'CA']]);
-    expect(at(['KELOWNA, BC, V1Y 0A1', 'VERNON, CA'])).toEqual([['CA', 'Kelowna'], ['CA', 'Vernon']]);
+    expect(at(['DENVER, CO', 'VERNON, CA'])).toEqual([['US', 'Denver'], ['US', 'Vernon']]);
+    expect(at(['SHENZHEN', 'DENVER, CO', 'VERNON, CA'], [])).toEqual([['CN', 'Shenzhen'], ['US', 'Denver'], ['US', 'Vernon']]);
+    // A town the reader knows in Canada alone, with the postcodes after the states too.
+    expect(at(['DENVER, CO', 'MOOSE JAW, CA'])).toEqual([['US', 'Denver'], ['US', 'CA']]);
+    expect(at(['DENVER, CO, 80202', 'VERNON, CA, 90058'])).toEqual([['US', 'Denver'], ['US', 'Vernon']]);
+    expect(at(['KELOWNA, BC, V1Y 0A1', 'MOOSE JAW, CA'])).toEqual([['CA', 'Kelowna'], ['CA', 'Moose Jaw']]);
     // Not on a parcel another scan places in Canada, nor for a town of 100,000 people.
-    expect(at(['KELOWNA, BC', 'VERNON, CA'])).toEqual([['CA', 'Kelowna'], ['CA', 'Vernon']]);
+    expect(at(['KELOWNA, BC', 'MOOSE JAW, CA'])).toEqual([['CA', 'Kelowna'], ['CA', 'Moose Jaw']]);
     expect(at(['DENVER, CO', 'TORONTO, CA'])).toEqual([['US', 'Denver'], ['CA', 'Toronto']]);
+  });
+
+  it('reads a town before a state that is also a country, by the parcel and its other scans', () => {
+    // "ONTARIO, CA" is the city in California, not the province of Canada.
+    expectPlace('ONTARIO, CA', { country: 'US', name: 'Ontario', latitude: 34.06, longitude: -117.65 }, ['US']);
+    const at = (...locations: string[]) => placesForEvents(locations).map((found) => found && [found.country, found.region ?? found.name]);
+    expect(at('OAKLAND, CA', 'ONTARIO, CA')).toEqual([['US', 'Oakland'], ['US', 'Ontario']]);
+    expect(at('TORONTO, CA', 'ONTARIO, CA')[1]).toEqual(['CA', 'Canada']);
+    // Georgia is the state on a parcel to the United States, and the country on one that may be there.
+    expectPlace('Norcross, Georgia', { country: 'US', name: 'Norcross', latitude: 33.94, longitude: -84.21 }, ['US']);
+    expect(place('Tbilisi, Georgia', ['US', 'GE'])).toMatchObject({ country: 'GE', name: 'Tbilisi' });
+  });
+
+  it('keeps an unknown town in the country it writes, where the scans write countries', () => {
+    const at = (...locations: string[]) => placesForEvents(locations).map((found) => found && [found.country, found.name]);
+    expect(at('QZXVILLE LV', 'DUIVEN NL')).toEqual([['LV', 'Latvia'], ['NL', 'Duiven']]);
+    // Welshpool is a town in Wales.
+    expect(at('DUIVEN NL', 'WELSHPOOL AU')).toEqual([['NL', 'Duiven'], ['AU', 'Australia']]);
+  });
+
+  it('places a bare town where another scan writes its state or postcode', () => {
+    const at = (...locations: string[]) => placesForEvents(locations, { destinationCountry: 'US' }).map((found) => found && [found.name, Math.round(found.longitude)]);
+    expect(at('HOLCOMB', 'HOLCOMB, MS 38940')[0]).toEqual(at('HOLCOMB, MS 38940')[0]);
+    expect(at('HOLCOMB', 'HOLCOMB, MS 38940', 'HOLCOMB, KS 67851')[0]).toEqual(at('HOLCOMB')[0]);
+  });
+
+  it('reads a part of China as China, not as a town of that name', () => {
+    for (const text of ['South China Transit Center', 'East China Sorting Center', 'Mainland China', 'Chinese mainland', 'North China Hub', 'West China', 'Central-China']) {
+      expect(place(text, ['US']), text).toMatchObject({ country: 'CN', precision: 'country' });
+    }
+    expect(place('East China, MI', ['US'])).toMatchObject({ country: 'US', precision: 'city', name: 'East China' });
+    expect(place('Guangzhou, South China', ['US'])).toMatchObject({ country: 'CN', name: 'Guangzhou' });
+  });
+
+  it("reads a country's code before a place in it", () => {
+    // SF Express's centres: Yanbu is also a city in Saudi Arabia.
+    expect(place('CN Guangdong Province Yanbu Distribution Center', ['US'])).toMatchObject({ country: 'CN' });
+    expectPlace('FR Paris 47A', { country: 'FR', name: 'Paris', latitude: 48.85, longitude: 2.35 });
+    // A town's own first word is no code.
+    expect(place('LA Crau', ['FR'])).toMatchObject({ country: 'FR', name: 'LA Crau' });
+  });
+
+  it('reads a town behind what a carrier shortens or puts before it', () => {
+    expectPlace('Ft. Smith, AR', { country: 'US', name: 'Ft. Smith', latitude: 35.39, longitude: -94.4 }, ['US']);
+    expectPlace('Mt. Laurel, NJ', { country: 'US', name: 'Mt. Laurel', latitude: 39.95, longitude: -74.9 }, ['US']);
+    // The linking word that opens a town's own name stays.
+    expectPlace('DES MOINES IA DISTRIBUTION CENTER', { country: 'US', name: 'Des Moines', latitude: 41.6, longitude: -93.61 }, ['US']);
+    // CTT's operations centre at MARL, Loures, not Marl in Germany.
+    expectPlace('C.O. LOURES-MARL', { country: 'PT', name: 'Loures', latitude: 38.83, longitude: -9.17 }, ['PT']);
   });
 
   it('reads a US state alone as the state on a parcel in the US alone', () => {
@@ -1108,6 +1158,28 @@ describe('placesForEvents', () => {
       ['DE', 'registered', '2026-01-06T06:05:00Z']])).toEqual(['Shenzhen, CN', 'Guangzhou, CN', null]);
     expect(scans([['Frankfurt', 'in_transit', '2026-01-05T10:00:00Z'], ['DE', 'registered', '2026-01-05T12:00:00Z']]))
       .toEqual(['Frankfurt, DE', 'Germany, DE']);
+  });
+
+  it('gives a handling scan the parcel could not have been at no place', () => {
+    const scans = (list: [string, string, string][], destinationCountry?: string) => placesForEvents(list.map(([location]) => location), {
+      stages: list.map(([, stage]) => stage), times: list.map(([, , time]) => time), destinationCountry,
+    }).map((found) => found && `${found.name}, ${found.country}`);
+    // A clearance update at the destination, staged as a step on the way.
+    expect(scans([['LEIPZIG - GERMANY', 'in_transit', '2026-01-05T20:00:00Z'], ['MEXICO CITY - MEXICO', 'in_transit', '2026-01-05T22:00:00Z'],
+      ['LEIPZIG - GERMANY', 'in_transit', '2026-01-06T01:00:00Z'], ['MEXICO CITY - MEXICO', 'in_transit', '2026-01-07T09:00:00Z']], 'MX'))
+      .toEqual(['Leipzig, DE', null, 'Leipzig, DE', 'Mexico City, MX']);
+    // Several notices where the parcel goes, while it is still in China.
+    expect(scans([['Los Angeles, CA', 'in_transit', '2026-01-05T08:00:00Z'], ['Los Angeles, CA', 'in_transit', '2026-01-05T08:30:00Z'],
+      ['Shenzhen, China', 'accepted', '2026-01-05T09:00:00Z'], ['Los Angeles, CA', 'in_transit', '2026-01-08T09:00:00Z']], 'US'))
+      .toEqual([null, null, 'Shenzhen, CN', 'Los Angeles, US']);
+    // A scan on the way stays: its clock is wrong, not its place. So does the last one.
+    expect(scans([['Shenzhen, China', 'accepted', '2026-01-05T09:00:00Z'], ['Leipzig, Germany', 'in_transit', '2026-01-05T10:00:00Z'],
+      ['Paris, France', 'in_transit', '2026-01-07T10:00:00Z']], 'FR')).toEqual(['Shenzhen, CN', 'Leipzig, DE', 'Paris, FR']);
+    expect(scans([['Shenzhen, China', 'accepted', '2026-01-05T09:00:00Z'], ['Paris, France', 'in_transit', '2026-01-05T10:00:00Z']], 'FR'))
+      .toEqual(['Shenzhen, CN', 'Paris, FR']);
+    // Without a time that says so, nothing is away.
+    expect(scans([['Leipzig, Germany', 'in_transit', '2026-01-05T20:00:00'], ['Mexico City, Mexico', 'in_transit', '2026-01-05T22:00:00'],
+      ['Leipzig, Germany', 'in_transit', '2026-01-06T01:00:00']], 'MX')).toEqual(['Leipzig, DE', 'Mexico City, MX', 'Leipzig, DE']);
   });
 });
 

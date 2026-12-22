@@ -161,7 +161,7 @@ describe('BYT tracking adapter', () => {
     // Sunyou's departure names the last mile's number: Speedaf's, in Nigeria.
     const sunyou = parseBytTrack(track((record) => {
       record.consigneeCountry = 'NG';
-      record.trackDetails[3].track_content = 'Departed Sunyou Facility, Carrier Tracking Number: NG120000000001';
+      record.trackDetails[3]!.track_content = 'Departed Sunyou Facility, Carrier Tracking Number: NG120000000001';
     }), NUMBER, READ_AT)!;
     expect(deliveryHandoff('byt', NUMBER, sunyou)).toEqual({ carrier: 'speedaf', number: 'NG120000000001', basis: 'reference' });
     // A record with its own transfer number holds the delivery carrier's: no row's number replaces it.

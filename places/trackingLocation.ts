@@ -150,6 +150,12 @@ export function militaryPostOffice(location: string): boolean {
 const AUSTRALIAN_STATES = new Set(['ACT', 'NSW', 'NT', 'QLD', 'SA', 'TAS', 'VIC', 'WA']);
 const australianState = (country: string, code: string) => country === 'AU' && AUSTRALIAN_STATES.has(code);
 
+/** Whether "Georgia" after a town is the US state: on a parcel that may be in the United States, and not in Georgia. */
+function stateOfGeorgia(field: string, { placed, countries = [] }: PlaceContext): boolean {
+  const known = [placed, ...countries];
+  return normalized(field) === 'georgia' && known.includes('US') && !known.includes('GE');
+}
+
 /**
  * The country a field names: a code by `codeCountry`, an Australian state's code alone on a parcel in Australia that
  * is not also in the country that code names (South Australia's is Saudi Arabia's), a country's code written alone by
@@ -160,6 +166,7 @@ function fieldCountry(field: string, location: string, display: boolean, context
     const known = [context.placed, ...(context.countries ?? [])];
     if (known.includes('AU') && !known.includes(field)) return 'AU';
   }
+  if (location !== field && stateOfGeorgia(field, context)) return 'US';
   if (/^[A-Z]{2}$/.test(field) && location !== field) {
     const country = codeCountry({ code: field, form }, context);
     if (country || regionCodes.has(field)) return country;
@@ -215,6 +222,10 @@ export function trackingPlace(location: string, context: PlaceContext = {}): Tra
   if (prefixed && regionCodes.has(prefixed[1]!) && !ambiguousAddressCodes.has(prefixed[1]!) && !/^[SP]T$/.test(prefixed[1]!)) {
     return { country: prefixed[1]!, place: prefixed[2]!.trim() };
   }
+  // The United Nations' form of a country's name, before the town: "United States of America (the), CINCINNATI".
+  const formal = /^([^,;|()[\]]+?)\s*\(the\)(?:\s*,\s*(\S.*))?$/iu.exec(text);
+  const formalCountry = formal ? namedCountry(formal[1]!, true) : null;
+  if (formalCountry) return { country: formalCountry, place: formal![2] ?? '' };
   const fields = [...text.matchAll(/[^,;|()[\]]+/g)].filter((match) => match[0].trim());
   // A code alone between empty fields is alone (",,,DE"). One a state or canton shares is the
   // country another field names, which stays the place: "HOLLAND, NL" is not in Newfoundland,
@@ -232,7 +243,7 @@ export function trackingPlace(location: string, context: PlaceContext = {}): Tra
     if (!code || (country && code !== country)) break;
     country = code;
     // A region's code stays with its town: "BENTIVOGLIO (BO)" is in Italy, and a state's alone stays the place.
-    if (own && own !== field && (subdivisionOf(own, field) || australianState(own, field))) break;
+    if (own && own !== field && (subdivisionOf(own, field) || australianState(own, field) || stateOfGeorgia(field, context))) break;
     kept -= 1;
     if (!own) break;
   }

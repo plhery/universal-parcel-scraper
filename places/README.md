@@ -41,8 +41,9 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   "sur" or "nad" is looked up as a town on its own: "Bernau bei Berlin" is not in Berlin. A
   letter and a full stop after the first word are read as the linking words they abbreviate:
   "Frankfurt a.d. Oder" is Frankfurt an der Oder, "Weil a. Rhein" Weil am Rhein, but the
-  letters of an initialism are not: "C.O. RIO DE MOURO" is in Rio de Mouro. "St" and
-  "Ste" are also read as Saint and Sainte: "ST QUENTIN FALLAVIER" is Saint-Quentin-Fallavier.
+  letters of an initialism are not: "C.O. RIO DE MOURO" is in Rio de Mouro. A linking word that
+  opens a town's own name stays with it ("DES MOINES IA"). "St" and "Ste" are also read as Saint
+  and Sainte, "Ft" and "Mt" as Fort and Mount: "ST QUENTIN FALLAVIER" is Saint-Quentin-Fallavier.
   A saint's title other words follow is not a town of its own: "SAN FDO. DE H." is no San in
   Mali.
 - A longer place name is the place it names, not a town that shares a word of it, when it
@@ -53,7 +54,8 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   is no word of a longer name some town has, unless it is a city of 100,000 people where the
   text or the parcel is: "Mill Hill Post Office" is not in Hill.
 - A country after the last dash is taken off, as DHL Express prints it ("BENIN CITY -
-  NIGERIA", "AMSTERDAM - NETHERLANDS, THE"). Georgia stays: it is also a US state.
+  NIGERIA", "AMSTERDAM - NETHERLANDS, THE"). Georgia stays: it is also a US state. After a comma it
+  is the state on a parcel in the United States and not in Georgia ("Norcross, Georgia").
 - Chinese, Japanese and Korean names match in their own script. "广东省深圳市" is read as
   a province followed by a city, and a county-level city after its prefecture's city, in
   the same province, is where the scan is: "浙江省金华市义乌市" is Yiwu, and so is a town
@@ -120,6 +122,8 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   towns' states ("DENVER, CO", "OTTAWA, ON") and none places a town in Canada by the country's code.
   So is a smaller Canadian town's name there ("VERNON, CA" beside "DENVER, CO"), at its namesake
   in California where the reader knows one, unless another scan places the parcel in Canada.
+  "ONTARIO, CA" is the city in California on a parcel in the US and not in Canada, or beside another
+  town of California.
 - A state or province written alone by its code ("WA", "VIC, AU", "SA AUSTRALIA") is in the
   first country the parcel is likely in that has it, before the country, town or airport its
   letters also name (Saudi Arabia, Vic in Spain, Tashkent). The place is that country's and `region` holds the
@@ -131,9 +135,11 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   country whose nearest scans before and after it place towns there ("NE" between "OMAHA, NE"
   and "DUBUQUE, IA" is Nebraska, not Niger), unless a scan places the parcel in the country of
   those letters. At either end of the history, the scan beside it must write that state.
+- A town another scan of the parcel writes with its state or postcode ("HOLCOMB, MS 38940") is the
+  one a scan names alone ("HOLCOMB"), unless the scans write two towns of that name.
 - A forwarder based in China or Hong Kong writes some of its cities by two letters that are also
-  a country's code: on its parcels "SH" alone is Shanghai, not Saint Helena, and "SZ" Shenzhen,
-  not Eswatini (also "BJ", "TJ", "CD" and "SY"), unless the parcel goes to that country.
+  a country's code: on its parcels "SH" alone or "SH, CN" is Shanghai, not Saint Helena, and "SZ"
+  Shenzhen, not Eswatini (also "BJ", "TJ", "CD" and "SY"), unless the parcel goes to that country.
 - Two letters after the town are a country when a town of that name is there ("MONTE CARLO
   MC"), or when the parcel is. Otherwise they may be a province or an office: "PINEROLO
   (TO)" is in the province of Turin, not Tonga, and Royal Mail's "Norwich MC" is a mail
@@ -148,7 +154,8 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   "Example Hub, SK" on a parcel to Slovakia is not in Saskatchewan. Alone, between empty fields
   (",,,DE"), the code is the country. With no town at all, a
   code in brackets or after a space is no country on a parcel known to be elsewhere, and the
-  scan gets no place. MC and DO after a name that is no town of Monaco or
+  scan gets no place, unless the parcel's other scans write their towns' countries so: "EXAMPLE
+  TOWN LV" beside "DUIVEN NL" is in Latvia. MC and DO after a name that is no town of Monaco or
   the Dominican Republic are Royal Mail's, on any carrier's parcel, even one a reply says is
   bound there: its mail centre or a British town of that name, else the United Kingdom for a name with a British region in it
   ("Mid Wales MC"), else no place. On a parcel in Britain or carried by Royal Mail, such a name is not placed in a
@@ -160,7 +167,11 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
 - A country's name alone in the first of several fields ("China, Sorting Center") is that
   country, not a town under 100,000 people named after it in the parcel's countries: JS
   Express's warehouses on a parcel to the United States are no China in Maine. A state written
-  after the name keeps the town ("China, ME").
+  after the name keeps the town ("China, ME"). A part of China by a point of the compass, or its
+  mainland, is China too ("South China Transit Center"), except before a state ("East China, MI").
+- A country's code that opens the text, before a town or a region of that country in title case,
+  is that country: SF Express's "CN Guangdong Province Yanbu Distribution Center" is not in
+  Yanbu, Saudi Arabia.
 - A US military post office ("Fpo, AE", "APO AP 96001") names a region of the US armed
   forces, not a country: AE there is not the Emirates, and the base can be anywhere in the
   region. The scan gets no place, and `trackingPlace` and `trackingLocationCountry` give it
@@ -241,21 +252,30 @@ delivering carrier registers a parcel in its own country before the parcel has l
 scan's stage and time (`stages` and `times`), `placesForEvents` gives such a scan no place, so a
 map does not send the parcel there and back. The scan keeps its text.
 
-Only a scan of paperwork (`registered`, `pending` or `customs`) or one that names only a
-country can be away. The scans that handle the parcel in a town say where it is, and the scan
-is away when:
+The scans that handle the parcel in a town say where it is. A scan of paperwork (`registered`,
+`pending` or `customs`), or one that names only a country, is away when:
 
 - it lies more than 300 km off the way between the handling scans before and after it,
   measured from a country's nearest town;
 - the parcel would have had to fly faster than 1,000 km/h, give or take two hours, between it
   and the handling scan before or after it. Clocks without an offset prove nothing;
 - the handling scans around it are in other countries, and the parcel only comes to its
-  country later;
+  country later. Before the first handling scan, only in the country the parcel ends in: any
+  other can be where it started;
 - it registers the parcel (`registered` or `pending`) in a country it names alone, after the
   parcel was handled elsewhere and before it was handled there.
 
 A country between two handling scans abroad can be the way through: a Hong Kong hub between
 Shenzhen and Leipzig stays.
+
+A notice can also carry the stage of a step on the way: DHL Express's "Clearance event" in Mexico
+City between two scans in Leipzig. When a plane could not have made the journey the handling scans
+tell, the longest run of them it could have made says where the parcel was. Crossing a border counts
+for more than another scan in the same country, and starting in the destination's country, or leaving
+it, for less, so that several notices there do not outweigh one scan at the origin. A handling scan
+outside that run is away when it lies more than 300 km off the way between the two around it, or
+when it comes before the run, in a country the run only reaches later. Any other keeps its place:
+its clock is wrong, not its town.
 
 The gazetteer loads once per process, from the packaged asset. `preloadPlaces()` loads it
 ahead of the first lookup. Results are cached in memory; consumers decide whether to
@@ -397,6 +417,8 @@ Swiss Post's "Zürich Briefzentrum" is in Mülligen.
   ("BJGJHHJ" is Beijing's 国际互换局, its international exchange office), placed at their city.
   A carrier's site named after the country it serves, without a town, is in that country on
   that carrier's parcels: Mondial Relay's "MR Pays Bas" is its Dutch network.
+  A hub with a state (`admin1`) counts where the text writes that state, or no other town has the
+  name: "Vernon, CA" is by Los Angeles, "Vernon, TX" the town in Texas.
 - A carrier's own coordinates, supplied through the `points` option, move a scan
   to the facility when they are within 30 km of the town its text names. Scans with the same
   text share a point, so a carrier that places some scans of an office keeps them together.

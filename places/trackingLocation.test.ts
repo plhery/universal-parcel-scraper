@@ -181,6 +181,18 @@ describe('tracking places', () => {
     expect(trackingPlace('Polska')).toEqual({ country: 'PL', place: '' });
   });
 
+  it('reads Georgia after a town as the US state on a parcel to the United States', () => {
+    expect(trackingPlace('Norcross, Georgia', { countries: ['CN', 'US'] })).toEqual({ country: 'US', place: 'Norcross, Georgia' });
+    expect(trackingPlace('Tbilisi, Georgia', { countries: ['US', 'GE'] })).toEqual({ country: 'GE', place: 'Tbilisi' });
+    expect(trackingPlace('Tbilisi, Georgia')).toEqual({ country: 'GE', place: 'Tbilisi' });
+    expect(trackingPlace('Georgia', { countries: ['US'] })).toEqual({ country: 'GE', place: 'Georgia' });
+  });
+
+  it("reads the United Nations' form of a country's name before the town", () => {
+    expect(trackingPlace('United States of America (the), CINCINNATI')).toEqual({ country: 'US', place: 'CINCINNATI' });
+    expect(trackingPlace('Netherlands (the)')).toEqual({ country: 'NL', place: '' });
+  });
+
   it('keeps Passport evidence to a final field that names a region', () => {
     expect(trackingLocationCountry('Zürich, CH')).toBe('CH');
     expect(trackingLocationCountry('Switzerland Haerkingen')).toBeNull();
