@@ -23,6 +23,7 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
   as customs; the shared rules stage the partners' rows.
 - Rows a partner abroad writes can come on its clock, which the record does not name, so every row
   keeps its wall clock.
+- DHL's row for a parcel at a retail outlet names the outlet's street and town, which is the pickup point.
 - The tracker serves no HTTPS, so its links use plain HTTP and the weekly canary lists the carrier
   instead of probing it.
 

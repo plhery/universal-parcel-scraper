@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { adapter } from './adapter.js';
+import type { CarrierResult } from '../../core/result/index.js';
+import { adapter, withRetailOutlet } from './adapter.js';
 
 // A made-up number, which the tracker answers as unknown.
 const UNKNOWN = 'TEST0000000001';
@@ -28,6 +29,16 @@ describe('Lianyu International', () => {
       ['http://www.lygjexpress.cn:8082/selectTrack.htm?documentCode=TEST0000000001', 'GET'], ['http://www.lygjexpress.cn:8082/trackIndex.htm', 'POST'],
     ]);
     await expect(adapter(environment(unknownReplies())).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
+  });
+
+  it('names the retail outlet DHL’s row gives while the parcel waits there and once it was collected there', () => {
+    const waiting = { stage: 'ready_for_pickup', description: 'The shipment is available for pickup at retail outlet Beispielstr. 12 Musterstadt.' };
+    const read = (...events: CarrierResult['events'] & object) => withRetailOutlet({ events } as CarrierResult).pickup_point;
+    expect(read(waiting, { stage: 'failed_attempt', description: 'The shipment could not be delivered' })).toBe('Beispielstr. 12 Musterstadt');
+    expect(read({ stage: 'delivered', description: 'The shipment has been successfully delivered.' }, waiting)).toBe('Beispielstr. 12 Musterstadt');
+    // Sent out again, or an outlet the row does not name.
+    expect(read({ stage: 'out_for_delivery', description: 'Being delivered.' }, waiting)).toBeUndefined();
+    expect(read({ ...waiting, description: 'The shipment is available for pick-up from the retail outlet as of now.' })).toBeUndefined();
   });
 
   it('sends nothing for a number the tracker cannot be asked for', async () => {

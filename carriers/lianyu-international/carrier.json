@@ -35,7 +35,8 @@
     "provider_code",
     "service_name",
     "destination_country",
-    "canonical_tracking_number"
+    "canonical_tracking_number",
+    "pickup_point"
   ],
   "portal": {
     "url": "http://www.lygjexpress.cn:8082/trackIndex.htm?documentCode={trackingNumber}",
@@ -58,7 +59,8 @@
       "signatory",
       "signature",
       "proof_of_delivery",
-      "payment_details"
+      "payment_details",
+      "pickup_point"
     ],
     "scraped": [
       "status",
@@ -71,7 +73,8 @@
       "recipient_name",
       "recipient_address",
       "postcodes",
-      "signatory"
+      "signatory",
+      "pickup_point"
     ],
     "discarded": [
       "parcel_count",
