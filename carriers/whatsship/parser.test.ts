@@ -145,6 +145,31 @@ describe('WhatsShip public order-reference parser', () => {
     ]);
   });
 
+  it('dates the clearance and the take-off in Asia before a landing in the United States whose digits are earlier', () => {
+    const local = (ProcessDate: string, TrackNodeCode: string, ProcessContent: string, ProcessCity = '', ProcessCountry = '') =>
+      scan({ ProcessTimezone: null, ProcessDate, TrackNodeCode, ProcessContent, ProcessCity, ProcessCountry });
+    const result = dateLocalClocks('whatsship', parseWhatsShip(reply([
+      local('2026-01-12T16:16:27', 'ARRIVE_CONFIRM_OC', 'Arrived at the origin international airport', 'INCHEON', 'KR'),
+      local('2026-01-15T13:35:00', 'CUSTOMS_PROCESSING', 'Start Customs Clearence', 'CHICAGO, ILLINOIS', 'US'),
+      local('2026-01-15T14:33:00', 'CUSTOMS_COMPLETE', 'Clearance processing completed - Import'),
+      local('2026-01-15T23:57:09', 'EXPORT CUSTOMS COMPLETE', 'Clearence processing completed - Export'),
+      local('2026-01-16T00:33:00', 'MAIN_LINE_ARRIVE', 'International flight has arrived', 'CHICAGO, ILLINOIS', 'US'),
+      local('2026-01-16T01:00:00', 'MAIN_LINE_DEPART', 'International flight has departed'),
+    ]), NUMBER));
+    expect(result.events!.map(event => [event.provider_code, event.time])).toEqual([
+      ['MAIN_LINE_ARRIVE', '2026-01-16T00:33:00-06:00'], ['CUSTOMS_COMPLETE', '2026-01-15T14:33:00-06:00'],
+      ['CUSTOMS_PROCESSING', '2026-01-15T13:35:00-06:00'], ['MAIN_LINE_DEPART', '2026-01-16T01:00:00+09:00'],
+      ['EXPORT CUSTOMS COMPLETE', '2026-01-15T23:57:09+09:00'], ['ARRIVE_CONFIRM_OC', '2026-01-12T16:16:27+09:00'],
+    ]);
+    expect(result).toMatchObject({ provider_code: 'MAIN_LINE_ARRIVE', last_update: '2026-01-16T00:33:00-06:00' });
+    // A later flight on, days after the landing, stays where its clock puts it.
+    const onward = parseWhatsShip(reply([
+      local('2026-01-15T13:35:00', 'MAIN_LINE_ARRIVE', 'International flight has arrived'),
+      local('2026-01-18T01:00:00', 'MAIN_LINE_DEPART', 'International flight has departed'),
+    ]), NUMBER);
+    expect(onward.provider_code).toBe('MAIN_LINE_DEPART');
+  });
+
   it('reads the step from the wording of a partner feed that names no scan code', () => {
     // The shape relayed for a partner's order: a numeric status, no node code, offset or place parts.
     const raw = (fields: Record<string, unknown>) => ({ ProcessDate: '2026-01-10T01:27:00', ProcessContent: 'Shipment information received',

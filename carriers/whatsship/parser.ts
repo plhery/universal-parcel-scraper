@@ -87,11 +87,33 @@ function scan(row: Record<string, unknown>, index: number): Scan {
   };
 }
 
+/** The nodes of the airport a parcel leaves from, up to the flight. */
+const LEAVING: ReadonlySet<string> = new Set(['ARRIVE_ORIN_CUSTOMS', 'ARRIVE_CONFIRM_OC', 'EXPORT CUSTOMS COMPLETE', 'MAIN_LINE_DEPART']);
+/** The nodes of the country the flight reaches. */
+const LANDED: ReadonlySet<string> = new Set(['MAIN_LINE_ARRIVE', 'CUSTOMS_PROCESSING', 'CUSTOMS_COMPLETE', 'INBOUND_CCA', 'PICKUP_CARGO_TERMINAL']);
+/** No two places' clocks are further apart. */
+const CLOCKS_APART_MS = 26 * 3_600_000;
+
+/**
+ * On wall clocks alone, a landing in the United States comes before the export clearance and the take-off in Asia, whose
+ * digits are most of a day ahead. The nodes of the airport the parcel left go before the landing's, where the clock of
+ * the place they were made at reaches those that name none. Scans newest first.
+ */
+function flightBeforeLanding(scans: Scan[]): Scan[] {
+  const first = scans.filter(({ event }) => LANDED.has(event.provider_code ?? '')).at(-1);
+  if (!first) return scans;
+  const landing = scans.indexOf(first);
+  const left = new Set(scans.slice(0, landing)
+    .filter(({ event, at }) => LEAVING.has(event.provider_code ?? '') && at - first.at <= CLOCKS_APART_MS));
+  return [...scans.slice(0, landing + 1).filter((scan) => !left.has(scan)), ...left, ...scans.slice(landing + 1)];
+}
+
 /** Keep source order for ties; its observed list runs from oldest to newest. */
 function newestFirst(scans: Scan[]): Scan[] {
   const direction = listsNewestFirst(scans.map(({ event }) => event));
   if (scans.every(({ local }) => local === scans[0]!.local)) {
-    return scans.sort((left, right) => right.at - left.at || (direction === true ? left.index - right.index : right.index - left.index));
+    const sorted = scans.sort((left, right) => right.at - left.at || (direction === true ? left.index - right.index : right.index - left.index));
+    return sorted[0]!.local ? flightBeforeLanding(sorted) : sorted;
   }
   // Unknown offsets cannot be compared to instants. The feed's own monotone
   // order can place them, but a shuffled or directionless mixture cannot.
