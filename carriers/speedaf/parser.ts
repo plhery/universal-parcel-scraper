@@ -3,7 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { firstOccurrence } from '../../core/time/index.js';
+import { calendarDay, firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { speedafStage } from './status.js';
@@ -124,6 +124,19 @@ export function speedafCode(row: Record<string, unknown>): string {
   const action = cleanScalar(row.action, 16);
   const detail = cleanScalar(row.subAction, 16);
   return action && detail && detail !== action ? `${action}:${detail}` : action;
+}
+
+// The day an issue scan says the delivery was moved to.
+const RESCHEDULED = /Reschedule Time\s*【(\d{4})-(\d{2})-(\d{2})\b[^】]*】/i;
+// Movements inside the network leave an agreed day standing; any other scan answers it.
+const MOVEMENT: ReadonlySet<string | undefined> = new Set(['in_transit', undefined]);
+
+/** The new day of a rescheduled delivery, until the round, or a scan dated after that day. */
+function rescheduledDay(newestFirst: readonly CarrierEvent[]): string | null {
+  const agreed = RESCHEDULED.exec(newestFirst.find((event) => !MOVEMENT.has(event.stage))?.description ?? '');
+  const day = agreed ? calendarDay(Number(agreed[1]), Number(agreed[2]), Number(agreed[3])) : null;
+  const latest = String(newestFirst[0]!.time ?? newestFirst[0]!.local_time).slice(0, 10);
+  return day && latest <= day ? day : null;
 }
 
 function projectRow(row: Record<string, unknown>): { key: string; event: CarrierEvent } {
@@ -252,7 +265,7 @@ export function parseSpeedaf(payload: unknown, raw: string, options: { piece?: b
     last_status_text: newest.description!,
     last_update: typeof newest.time === 'string' ? newest.time : null,
     ...(typeof newest.local_time === 'string' ? { last_update_local: newest.local_time } : {}),
-    expected_delivery: null,
+    expected_delivery: rescheduledDay(newestFirst),
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(signer ? { signed_by: signer } : {}),
     ...(COUNTRY.test(country) ? { destination_country: country } : {}),

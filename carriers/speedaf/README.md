@@ -59,7 +59,8 @@ own but use the same tracker. Tracked through the lookup its tracking page makes
 
 ## Limitations
 
-- No delivery estimate, weight, service, location or sender, and no recipient beyond who signed.
+- The only delivery day is the one an issue scan moves the delivery to ("Reschedule Time"), until the next
+  round or a scan after that day. No other estimate, weight, service, location or sender, and no recipient beyond who signed.
 - The tracker does not know Cainiao's own references for the same parcels.
 
 ## Numbers

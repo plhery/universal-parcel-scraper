@@ -62,6 +62,22 @@ describe('Speedaf HTTP adapter', () => {
     expect(result.events!.every((event) => event.local_time === undefined && event.location === undefined)).toBe(true);
   });
 
+  it('gives the day a rescheduled delivery moves to until the next round', () => {
+    const payload = fixture('delivered') as { data: { tracks: { action: string; subAction: string; time: string }[] }[] };
+    const all = payload.data[0]!.tracks;
+    const issue = all.findIndex((row) => row.subAction === 'IP06');
+    payload.data[0]!.tracks = all.slice(issue);
+    expect(parseSpeedaf(payload, DELIVERED)).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', expected_delivery: '2026-04-28' });
+    // The parcel back at its site keeps the day; a round, or a scan after the day, ends it.
+    const scan = (action: string, time: string) => ({ ...all[issue]!, action, subAction: action, msgEng: 'Synthetic scan', time });
+    payload.data[0]!.tracks = [scan('3', '2026-04-28 07:00:00'), ...all.slice(issue)];
+    expect(parseSpeedaf(payload, DELIVERED)).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-04-28' });
+    payload.data[0]!.tracks = [scan('4', '2026-04-28 08:00:00'), ...all.slice(issue)];
+    expect(parseSpeedaf(payload, DELIVERED).expected_delivery).toBeNull();
+    payload.data[0]!.tracks = [scan('3', '2026-04-29 07:00:00'), ...all.slice(issue)];
+    expect(parseSpeedaf(payload, DELIVERED).expected_delivery).toBeNull();
+  });
+
   it('keeps the delivery with its signer and the courier, without the clerk, the hidden action or the repeated scan', () => {
     const result = parseSpeedaf(fixture('delivered'), DELIVERED);
     const wording = 'Parcel delivered 【Collected】and Received by 【SAMPLE RECIPIENT】; Collection site is 【SMP01-Site】.';
