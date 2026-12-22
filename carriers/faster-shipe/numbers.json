@@ -11,7 +11,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -20,7 +20,7 @@
           "gls-it"
         ]
       },
-      "note": "TrackShip's Faster Shipe page gives it as a tracking code example."
+      "note": "TrackShip's Faster Shipe page gives it as a tracking code example. Faster Shipe's tracker answers it with its delivered status."
     }
   ]
 }

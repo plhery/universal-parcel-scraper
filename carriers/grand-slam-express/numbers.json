@@ -12,7 +12,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -23,7 +23,7 @@
           "nationex"
         ]
       },
-      "note": "An archived lookup on Grand Slam's own tracker address carries this AWB number; the capture shows only the page shell, so the history was not visible."
+      "note": "An archived lookup on Grand Slam's own tracker address carries this AWB number; the capture shows only the page shell, so the history was not visible. Grand Slam Express's tracker answers it with a delivered history."
     }
   ]
 }

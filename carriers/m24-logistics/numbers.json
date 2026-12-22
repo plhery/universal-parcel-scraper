@@ -14,7 +14,7 @@
       "context": {
         "service": "South Africa retail fulfilment",
         "reportedRole": "order tracking reference",
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -39,7 +39,7 @@
       "context": {
         "service": "South Africa retail fulfilment",
         "reportedRole": "order tracking reference",
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",

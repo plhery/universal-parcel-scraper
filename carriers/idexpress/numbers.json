@@ -168,7 +168,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "jne"
+        ]
       },
       "note": "A Media Konsumen letter gives it as the resi of a Tokopedia order an ID Express courier delivered."
     },

@@ -2,6 +2,25 @@
   "carrier": "morning-global",
   "records": [
     {
+      "number": "PR300009949MG",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260330151857/https://www.aftership.com/track/morninglobal/PR300009949MG",
+        "date": "2026-03-30",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "intl-post",
+        "confidence": "high"
+      },
+      "note": "An archived lookup on AfterShip's Morning Global page. The carrier's tracker answers it with a delivered parcel from Malaysia to Hong Kong."
+    },
+    {
       "number": "HK101003756PH01",
       "role": "shipment",
       "evidence": "public_shipment_report",

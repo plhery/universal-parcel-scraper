@@ -12,13 +12,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "tusk-logistics",
         "confidence": "high"
       },
-      "note": "Typed into Tusk's own tracking page, as the Wayback Machine archived it."
+      "note": "Tusk Logistics's tracker shows its rows from the label to UniUni's delivery in Rhode Island."
     }
   ]
 }

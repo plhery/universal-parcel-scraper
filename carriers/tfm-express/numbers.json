@@ -10,7 +10,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -31,7 +31,7 @@
           "sending"
         ]
       },
-      "note": "A shipping label a sender uploaded to Scribd, headed \"TFM EXPRESS LLC\" and \"AIRWAY BILL NUMBER\", prints this number with a label date of 1 June 2024."
+      "note": "A shipping label a sender uploaded to Scribd, headed \"TFM EXPRESS LLC\" and \"AIRWAY BILL NUMBER\", prints this number with a label date of 1 June 2024. TFM Express's tracker answers it with a delivered history."
     },
     {
       "number": "971700329736",
@@ -42,7 +42,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -67,7 +67,7 @@
           "sending"
         ]
       },
-      "note": "A shipping label a sender uploaded to Scribd, headed \"TFM EXPRESS LLC\" and \"AIRWAY BILL NUMBER\", prints this number with a label date of 1 June 2024."
+      "note": "A shipping label a sender uploaded to Scribd, headed \"TFM EXPRESS LLC\" and \"AIRWAY BILL NUMBER\", prints this number with a label date of 1 June 2024. TFM Express's tracker answers it with a delivered history."
     },
     {
       "number": "971700145689",
@@ -78,7 +78,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -100,7 +100,7 @@
           "sending"
         ]
       },
-      "note": "A shipping label a sender uploaded to Scribd, headed \"TFM EXPRESS LLC\" and \"AIRWAY BILL NUMBER\", prints this number with a label date of 12 February 2024."
+      "note": "A shipping label a sender uploaded to Scribd, headed \"TFM EXPRESS LLC\" and \"AIRWAY BILL NUMBER\", prints this number with a label date of 12 February 2024. TFM Express's tracker answers it with a delivered history."
     },
     {
       "number": "971700145691",
@@ -111,7 +111,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -132,7 +132,7 @@
           "sending"
         ]
       },
-      "note": "A shipping label a sender uploaded to Scribd, headed \"TFM EXPRESS LLC\" and \"AIRWAY BILL NUMBER\", prints this number with a label date of 12 February 2024."
+      "note": "A shipping label a sender uploaded to Scribd, headed \"TFM EXPRESS LLC\" and \"AIRWAY BILL NUMBER\", prints this number with a label date of 12 February 2024. TFM Express's tracker answers it with a delivered history."
     }
   ]
 }

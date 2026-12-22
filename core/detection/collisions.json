@@ -11294,5 +11294,13 @@
       "tnt-it"
     ],
     "reason": "CEVA Logistics' house bills of OV and eight digits have the shape of GLS Italy's and TNT Italy's waybills and of DHL eCommerce Spain's inbound aliases; its rule for that prefix is preferred, so CEVA is listed first, and recognition confirms the carrier."
+  },
+  {
+    "shape": "YH, ten digits and CN",
+    "carriers": [
+      "cse-russia",
+      "manzhouli-yuanhao"
+    ],
+    "reason": "Manzhouli Yuanhao numbers its parcels so and CSE delivers them in Russia under the same number. Each answers for its part of the journey."
   }
 ]

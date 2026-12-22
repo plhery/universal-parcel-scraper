@@ -2,6 +2,25 @@
   "carrier": "wanbexpress",
   "records": [
     {
+      "number": "WNBAA0483068892YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260722222134/https://apigetway.track718.net/v1/ads?page=https://www.track718.us/en/detail?nums=WNBAA0483068892YQ&cb=577&mail=246017&s=pf01&v=v225&source=246017&deviceType=2",
+        "date": "2026-07-22",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "wanbexpress",
+        "confidence": "high"
+      },
+      "note": "WanbExpress's tracker shows it delivered in the United States by SwiftX."
+    },
+    {
       "number": "WNBAA0260748097YQ",
       "role": "shipment",
       "evidence": "public_shipment_report",

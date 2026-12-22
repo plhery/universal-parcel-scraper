@@ -110,5 +110,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "cse-russia-1",
+      "pattern": "^YH\\d{10}CN$",
+      "confidence": "low"
+    }
+  ]
 }

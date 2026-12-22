@@ -12,13 +12,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "A merchant's integration notes give this as the tracking number NOEST's create-order API returned in a successful live test."
+      "note": "A merchant's integration notes give this as the tracking number NOEST's create-order API returned in a successful live test. NOEST's tracker answers it with an order booked and deleted the next night."
     }
   ]
 }

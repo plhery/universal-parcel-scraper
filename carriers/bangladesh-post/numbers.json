@@ -69,13 +69,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "intl-post",
         "confidence": "high"
       },
-      "note": "An open-source tracker's notes use this number as their example of Bangladesh Post's domestic tracking and quote its domestic tracker's reply for it."
+      "note": "An open-source tracker's notes use this number as their example of Bangladesh Post's domestic tracking and quote its domestic tracker's reply for it. Bangladesh Post Office's tracker answers it with a delivered history."
     }
   ]
 }

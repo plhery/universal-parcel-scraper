@@ -2,6 +2,28 @@
   "carrier": "muser",
   "records": [
     {
+      "number": "MS82006446067880YD",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://urlscan.io/result/01a28138-fd23-749e-a0c8-b629b03db5e7/",
+        "date": "2026-12-16",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "muser"
+        ]
+      },
+      "note": "Muser's tracker shows its route from Hong Kong into customs clearance."
+    },
+    {
       "number": "MS73914286051937YD",
       "role": "shipment",
       "evidence": "synthetic",

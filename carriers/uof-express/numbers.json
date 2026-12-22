@@ -11,11 +11,10 @@
         "dateKind": "judgment",
         "access": "indexed_excerpt"
       },
-      "quarantine": true,
       "context": {
         "service": "China to Japan sea freight",
         "reportedRole": "waybill number",
-        "assessment": "scope_review"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -24,7 +23,7 @@
           "australia-post"
         ]
       },
-      "note": "The published judgment quotes Shanghai Junjia confirming that it handled this shipment for Jianmao. The public lookup returns the same waybill and its history through delivery. The number came through the forwarding arrangement, so its broader scope as a UOF number remains unverified."
+      "note": "The published judgment quotes Shanghai Junjia confirming that it handled this shipment for Jianmao. The public lookup returns the same waybill and its history through delivery."
     }
   ]
 }

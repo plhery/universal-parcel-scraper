@@ -3,17 +3,16 @@
   "records": [
     {
       "number": "888002598569574",
-      "role": "quarantined",
+      "role": "shipment",
       "evidence": "public_shipment_report",
       "source": {
         "url": "https://www.17track.net/zh-cn/carriers/3cq?nums=888002598569574",
         "access": "indexed_excerpt"
       },
-      "quarantine": true,
       "context": {
         "service": "China to Brazil",
         "reportedRole": "tracking number in a carrier-specific link",
-        "assessment": "scope_review"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "j-and-t-br",
@@ -23,17 +22,16 @@
     },
     {
       "number": "888002507522830",
-      "role": "quarantined",
+      "role": "shipment",
       "evidence": "public_shipment_report",
       "source": {
         "url": "https://www.17track.net/zh-cn/carriers/3cq?nums=888002507522830",
         "access": "indexed_excerpt"
       },
-      "quarantine": true,
       "context": {
         "service": "China to Brazil",
         "reportedRole": "tracking number in a carrier-specific link",
-        "assessment": "scope_review"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "j-and-t-br",

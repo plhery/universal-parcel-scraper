@@ -2,6 +2,29 @@
   "carrier": "cse-russia",
   "records": [
     {
+      "number": "YH5022731269CN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20250302152733/https://gdeposylka.ru/courier/mzlyuanhao/tracking/YH5022731269CN",
+        "date": "2025-03-02",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "cse-russia",
+          "manzhouli-yuanhao"
+        ]
+      },
+      "note": "An archived lookup on Gdeposylka's Manzhouli Yuanhao page. CSE's tracker answers it with a delivered history; the forwarder's own no longer does."
+    },
+    {
       "number": "31286979",
       "role": "shipment",
       "evidence": "public_shipment_report",

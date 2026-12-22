@@ -12,7 +12,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -23,7 +23,7 @@
           "nationex"
         ]
       },
-      "note": "An archived link to Central Transport's own trace page, captured as a redirect; the capture was not opened."
+      "note": "An archived link to Central Transport's own trace page, captured as a redirect; the capture was not opened. Central Transport's tracker answers it with a delivered history."
     },
     {
       "number": "150-2454720-8",
@@ -36,7 +36,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -54,7 +54,7 @@
           "nationex"
         ]
       },
-      "note": "An archived request for a delivery receipt from Central Transport's own document service, keyed by this PRO; the capture was not opened."
+      "note": "An archived request for a delivery receipt from Central Transport's own document service, keyed by this PRO; the capture was not opened. Central Transport's tracker answers it with one row, which sends the caller to customer service."
     }
   ]
 }

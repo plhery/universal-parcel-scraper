@@ -2,6 +2,25 @@
   "carrier": "barid-al-maghrib",
   "records": [
     {
+      "number": "CP110343475MA",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20220701022812/https://www.tracktry.com/faqs/poste-maroc/cp110343475ma-9683",
+        "date": "2022-07-01",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "intl-post",
+        "confidence": "high"
+      },
+      "note": "An archived question on Tracktry's Poste Maroc page. The carrier's tracker answers it with a delivered parcel."
+    },
+    {
       "number": "RR932776400MA",
       "role": "shipment",
       "evidence": "public_shipment_report",

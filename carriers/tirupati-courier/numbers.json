@@ -2,6 +2,40 @@
   "carrier": "tirupati-courier",
   "records": [
     {
+      "number": "372800036185",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261022184710/https://www.aftership.com/track/shreetirupati/372800036185",
+        "date": "2026-10-22",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "An archived lookup on AfterShip's Shree Tirupati page. The carrier's tracker answers it with a parcel booked in Chennai and delivered in Patiala."
+    },
+    {
       "number": "3201059972",
       "role": "shipment",
       "evidence": "public_shipment_report",

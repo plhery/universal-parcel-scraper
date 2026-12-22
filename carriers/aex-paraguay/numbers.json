@@ -2,6 +2,25 @@
   "carrier": "aex-paraguay",
   "records": [
     {
+      "number": "A002866303",
+      "role": "shipment",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://github.com/FabianBarua/aex-sdk-typescript/blob/b876ad7ad261db57dbfd565204c7f83e5075a56d/README.md",
+        "date": "2026-12-22",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "allegro-one",
+        "confidence": "high"
+      },
+      "note": "AEX's tracker knows this guía, registered and not yet collected."
+    },
+    {
       "number": "A099999980",
       "role": "shipment",
       "evidence": "synthetic",

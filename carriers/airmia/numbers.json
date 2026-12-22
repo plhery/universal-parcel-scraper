@@ -2,6 +2,28 @@
   "carrier": "airmia",
   "records": [
     {
+      "number": "HM0000010000084729",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20250723200341/https://parcelsapp.com/en/tracking/HM0000010000084729",
+        "date": "2025-07-23",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "airmia"
+        ]
+      },
+      "note": "An archived lookup of it on ParcelsApp. Airmia's tracker shows its rows from Shenzhen to the delivery in Canada."
+    },
+    {
       "number": "HM9999999999999980",
       "role": "shipment",
       "evidence": "synthetic",

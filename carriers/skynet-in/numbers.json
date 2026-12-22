@@ -1,5 +1,43 @@
 {
   "carrier": "skynet-in",
-  "gap": "No public page shows a Skynet Express India air waybill.",
-  "records": []
+  "records": [
+    {
+      "number": "620180021241",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261212003436/https://www.aftership.com/track/skynetworldwide/620180021241",
+        "date": "2026-12-12",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "japan-post",
+          "sf-express",
+          "sto",
+          "zto",
+          "yamato",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sagawa",
+          "sending"
+        ]
+      },
+      "note": "An archived lookup on AfterShip's SkyNet Worldwide page. SkyNet India's tracker answers it with a parcel from Jaipur to Melbourne, held at customs there."
+    }
+  ]
 }

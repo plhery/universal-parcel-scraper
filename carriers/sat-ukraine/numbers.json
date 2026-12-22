@@ -12,7 +12,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -23,7 +23,7 @@
           "nationex"
         ]
       },
-      "note": "SAT's archived developer portal uses this waybill as the example of its tracking API, whose sample reply shows it accepted in Kharkiv and arrived at the issuing warehouse in Kyiv."
+      "note": "SAT's archived developer portal uses this waybill as the example of its tracking API, whose sample reply shows it accepted in Kharkiv and arrived at the issuing warehouse in Kyiv. SAT's tracker answers it with a delivered history."
     },
     {
       "number": "006002524",
@@ -36,7 +36,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -47,7 +47,7 @@
           "nationex"
         ]
       },
-      "note": "SAT's archived developer portal uses this waybill in the sample request of its batch tracking API."
+      "note": "SAT's archived developer portal uses this waybill in the sample request of its batch tracking API. SAT's tracker answers it with a delivered history."
     },
     {
       "number": "015010663",
@@ -60,7 +60,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -71,7 +71,7 @@
           "nationex"
         ]
       },
-      "note": "SAT's archived developer portal uses this waybill, beside another, in the sample request of its batch tracking API."
+      "note": "SAT's archived developer portal uses this waybill, beside another, in the sample request of its batch tracking API. SAT's tracker answers it with a delivered history."
     },
     {
       "number": "999 116 371",

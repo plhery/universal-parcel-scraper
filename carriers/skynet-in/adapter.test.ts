@@ -97,8 +97,7 @@ describe('Skynet Express India tracking adapter', () => {
       .track({ carrier: 'skynet-in', number: NUMBER });
     expect(answer).toMatchObject({ carrier: 'skynet-in', source: 'skynet-in' });
     expect(answer.result.events).toHaveLength(9);
-    expect(numbers.records).toHaveLength(0);
-    for (const number of [NUMBER, '123456789012', '12345678901']) expect(detectCarrierMatch(number).candidates).not.toContain('skynet-in');
+    for (const number of [NUMBER, ...numbers.records.map((record) => record.number), '123456789012', '12345678901']) expect(detectCarrierMatch(number).candidates).not.toContain('skynet-in');
   });
 });
 

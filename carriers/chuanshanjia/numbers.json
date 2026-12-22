@@ -1,7 +1,28 @@
 {
   "carrier": "chuanshanjia",
-  "gap": "No public page shows a Chuanshanjia number.",
   "records": [
+    {
+      "number": "CSJ2024044123YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261201222551/https://www.aftership.com/track/CSJ2024044123YQ",
+        "date": "2026-12-01",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "chuanshanjia"
+        ]
+      },
+      "note": "An archived lookup of it on AfterShip. Chuanshanjia's tracker shows its rows from the order in China to the processing centre in Los Angeles."
+    },
     {
       "number": "CSJ9999999998YQ",
       "role": "shipment",

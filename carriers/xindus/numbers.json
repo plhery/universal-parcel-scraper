@@ -14,7 +14,7 @@
       "context": {
         "service": "Xindus Lite",
         "reportedRole": "AWB",
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -38,7 +38,7 @@
       "context": {
         "service": "Xindus Lite",
         "reportedRole": "AWB",
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",

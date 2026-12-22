@@ -11,7 +11,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -20,7 +20,7 @@
           "australia-post"
         ]
       },
-      "note": "TrackShip's Velocity Express page gives it as a tracking code example."
+      "note": "TrackShip's Velocity Express page gives it as a tracking code example. Velocity Express's tracker answers it with a delivered history."
     }
   ]
 }

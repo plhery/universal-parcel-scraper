@@ -2110,6 +2110,10 @@
       {
         "pattern": "^[A-Z]{4}\\d{2}(?!\\d{4}$)[A-Z0-9]{4}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^[A-Z]{3}_\\d{6}$",
+        "confidence": "low"
       }
     ]
   },
@@ -34830,7 +34834,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^YH\\d{10}CN$",
+        "confidence": "low"
+      }
+    ]
   },
   "csomagpiac": {
     "displayName": "Csomagpiac",
@@ -46843,8 +46852,18 @@
       "localClocks": true
     },
     "canaryUrl": "https://www.epaka.pl/sledzenie-przesylek",
+    "trackingUrlTemplate": "https://www.epaka.pl/sledzenie-przesylek/{trackingNumber}",
     "trackingSearchUrl": "https://www.epaka.pl/sledzenie-przesylek",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "epaka.pl",
+          "www.epaka.pl"
+        ],
+        "pathPattern": "^/sledzenie-przesylek/(?:[a-z0-9-]+/)?(?!(?:paczka48|pocztex24)/?$)(?=[^/]*\\d)[^/]{6,40}/?$",
+        "path": "^/sledzenie-przesylek/(?:[a-z0-9-]+/)?(?!(?:paczka48|pocztex24)/?$)((?=[^/]*\\d)[^/]{6,40})/?$"
+      }
+    ],
     "detectionRules": []
   },
   "eparcel-kr": {
@@ -78395,6 +78414,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "jne",
+      "recognitionRank": 588,
       "localClocks": true
     },
     "canaryUrl": "https://www.jne.co.id/tracking-package",
@@ -78405,6 +78425,10 @@
       {
         "pattern": "^JT\\d{11}$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^TKP\\d{10}$",
+        "confidence": "low"
       }
     ]
   },
@@ -138411,8 +138435,8 @@
       "adapter": "trans-express-lk",
       "localClocks": true
     },
-    "canaryUrl": "https://tracking.transexpress.lk/tracking",
-    "trackingSearchUrl": "https://tracking.transexpress.lk/tracking",
+    "canaryUrl": "https://tracking.transexpress.lk/",
+    "trackingSearchUrl": "https://tracking.transexpress.lk/",
     "helpUrl": "https://transexpress.lk/about-us/our-company/contact/",
     "linkRules": [],
     "detectionRules": []

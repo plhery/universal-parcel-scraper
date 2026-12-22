@@ -3425,7 +3425,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"tramaco":"https://www.tramaco.com.ec/rastreo.html"',
   '"trans-cal":"https://tracking.carrierlogistics.com/scripts/tcav.pol/facts.htm"',
   '"trans-caribbean-cargo":"https://www.tccargo.us/"',
-  '"trans-express-lk":"https://tracking.transexpress.lk/tracking"',
+  '"trans-express-lk":"https://tracking.transexpress.lk/"',
   '"trans-o-flex":"https://www.trans-o-flex.com/"',
   '"trans-ontario":"https://trace.transontario.com/"',
   '"trans-pack":"https://partner.trans-pack.hu/csomagkovetes"',

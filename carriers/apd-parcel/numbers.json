@@ -11,7 +11,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -20,7 +20,7 @@
           "2go"
         ]
       },
-      "note": "TrackShip's APD page gives it as a tracking code example."
+      "note": "TrackShip's APD page gives it as a tracking code example. APD's tracker answers it with a delivered history."
     },
     {
       "number": "R4864732I",
@@ -31,7 +31,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -40,7 +40,7 @@
           "2go"
         ]
       },
-      "note": "TrackShip's APD page gives it as a tracking code example."
+      "note": "TrackShip's APD page gives it as a tracking code example. APD's tracker answers it with a delivered history."
     }
   ]
 }

@@ -34,9 +34,8 @@ Recognition asks the same lookup. No account, key, cookie, CAPTCHA or browser is
 ## Numbers
 
 Airmia's waybills are HM, for 航美 (Hangmei), and sixteen digits, the layout a universal provider
-named Airmia for and its tracker then answered. One such waybill is little evidence and no public
-page shows the layout, so `airmia-1` offers the carrier at low confidence and recognition settles it.
-No public number has been found, so the corpus holds a synthetic one.
+named Airmia for and its tracker then answered. Few such waybills are known, so `airmia-1` offers the
+carrier at low confidence and recognition settles it.
 
 ## Links
 

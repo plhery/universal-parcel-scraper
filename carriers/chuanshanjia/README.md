@@ -42,12 +42,11 @@ its tracking page makes.
 
 ## Numbers
 
-A parcel the app tracked was numbered `CSJ`, ten digits and `YQ`. 17TRACK reported it from CSJWL,
-its name for Chuanshanjia, and Chuanshanjia's tracker answered it. No public page shows a whole
-number, so the rule offering Chuanshanjia for that layout is low and recognition asks its tracker.
+Chuanshanjia's numbers are `CSJ`, ten digits and `YQ`, and 17TRACK names the carrier CSJWL. Few are
+known, so the rule offering Chuanshanjia for that layout is low and recognition asks its tracker.
 Other parcels reach it by an explicit carrier, its tracking link or a universal provider's carrier
 name. The adapter takes the system's numbers, eight to forty letters and digits with one digit at
-least. The synthetic sample is in [`numbers.json`](numbers.json), and the tests use made-up numbers.
+least. The samples are in [`numbers.json`](numbers.json), and the tests use made-up numbers.
 
 ## Links
 

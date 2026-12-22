@@ -3841,7 +3841,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"tramaco":{"trackingSearchUrl":"https://www.tramaco.com.ec/rastreo.html","helpUrl":"https://www.tramaco.com.ec/contacto.html"}',
   '"trans-cal":{"trackingSearchUrl":"https://tracking.carrierlogistics.com/scripts/tcav.pol/facts.htm"}',
   '"trans-caribbean-cargo":{"trackingSearchUrl":"https://www.tccargo.us/tracking/","helpUrl":"https://www.tccargo.us/contact/"}',
-  '"trans-express-lk":{"trackingSearchUrl":"https://tracking.transexpress.lk/tracking","helpUrl":"https://transexpress.lk/about-us/our-company/contact/"}',
+  '"trans-express-lk":{"trackingSearchUrl":"https://tracking.transexpress.lk/","helpUrl":"https://transexpress.lk/about-us/our-company/contact/"}',
   '"trans-o-flex":{"trackingSearchUrl":"https://www.trans-o-flex.com/sendungsverfolgung/tracking","helpUrl":"https://www.trans-o-flex.com/ansprechpartner-kontaktieren/fragen-und-antworten/"}',
   '"trans-ontario":{"trackingSearchUrl":"https://trace.transontario.com/","helpUrl":"https://trans-ontario.com/contact-us/"}',
   '"trans-pack":{"trackingSearchUrl":"https://partner.trans-pack.hu/csomagkovetes","helpUrl":"https://trans-pack.hu/kapcsolat"}',

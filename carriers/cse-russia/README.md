@@ -22,7 +22,7 @@ for marketplaces. Tracked through the lookup its tracking page makes.
 - A shipment found by its waybill or a reference echoes the query as its `Number`. One found by
   its order carries the waybill's number instead, and its waybill's creation event names the
   order, so the adapter accepts either and keeps the waybill as the canonical number.
-- Recognition makes the same request. With no detection rule, preflight does not ask CSE.
+- Recognition makes the same request. Preflight asks CSE only for the numbers of Manzhouli Yuanhao.
 
 ## Notes
 
@@ -59,8 +59,13 @@ for marketplaces. Tracked through the lookup its tracking page makes.
 CSE's tracker takes order and waybill numbers. Its own replies show order-based numbers written
 as three digits, a hyphen and nine or ten digits, waybills of eight or thirteen digits, and
 longer numbers in three hyphenated groups. Detection strips hyphens, so every layout becomes a
-plain run of digits that many carriers share, and CSE has no rule. Marketplace and partner
+plain run of digits that many carriers share, and CSE has no rule for them. Marketplace and partner
 references that the tracker also answers belong to the parties that issued them.
+
+CSE delivers [Manzhouli Yuanhao](../manzhouli-yuanhao/README.md)'s parcels under that forwarder's
+`YH`, ten digits and `CN`, and keeps them after the forwarder's tracker has dropped them, so
+`cse-russia-1` suggests CSE beside it. A parcel both know is filed under the forwarder, which holds
+the legs before the border.
 
 ## Links
 

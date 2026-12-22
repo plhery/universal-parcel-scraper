@@ -34,7 +34,7 @@ The adapter reads the service behind its [tracking page](https://www.skynetww.co
 
 The page's field takes up to ten numbers separated by spaces, commas or semicolons, keeps their
 letters and digits and checks no length or pattern. The adapter takes 4 to 40 letters and digits
-with at least one digit. No public air waybill is known, so no rule suggests the carrier: it is
+with at least one digit. Its air waybills are bare digits, so no rule suggests the carrier: it is
 chosen by hand.
 
 ## Links

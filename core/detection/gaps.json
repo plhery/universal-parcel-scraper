@@ -1599,6 +1599,12 @@
     "reason": "The full numeric guides work in the carrier's own tracker. Length and prefix overlap other carriers and do not establish a unique format."
   },
   {
+    "carrier": "epaka",
+    "pattern": "^\\d{8}$",
+    "kind": "by_design",
+    "reason": "epaka's order numbers are eight bare digits, a length many carriers share, so nothing in the number points to epaka."
+  },
+  {
     "carrier": "epex-colombia",
     "kind": "open",
     "reason": "The EPEX lookup confirms its published numeric guide. Numeric guides overlap other carriers and are kept explicit."
@@ -8484,5 +8490,35 @@
     "pattern": "^MP01\\d{8}$",
     "kind": "by_design",
     "reason": "Aramex Australia's label number, which UBI's tracker also answers for the parcels it hands to Aramex; the number suggests Aramex."
+  },
+  {
+    "carrier": "followmont",
+    "pattern": "^P\\d{9}$",
+    "kind": "open",
+    "reason": "One Followmont consignment of P and nine digits is public; the family is not established."
+  },
+  {
+    "carrier": "skynet-in",
+    "pattern": "^\\d{12}$",
+    "kind": "by_design",
+    "reason": "Twelve bare digits are printed by many carriers and nothing in the number points to SkyNet India."
+  },
+  {
+    "carrier": "uof-express",
+    "pattern": "^JBX\\d{7}$",
+    "kind": "open",
+    "reason": "One UOF Express number of JBX and seven digits is public; the family is not established."
+  },
+  {
+    "carrier": "wangjing-3cq",
+    "pattern": "^888\\d{12}$",
+    "kind": "collision",
+    "reason": "3CQ's tracker answers J&T Express Brazil waybills of this family, which name J&T Express Brazil."
+  },
+  {
+    "carrier": "trans-express-lk",
+    "pattern": "^(?:WD|BA)\\d{6}$",
+    "kind": "by_design",
+    "reason": "The tracking page's two placeholders are the only Trans Express numbers a public page shows, and two letters and six digits is a layout of GLS and others, so no rule offers Trans Express."
   }
 ]

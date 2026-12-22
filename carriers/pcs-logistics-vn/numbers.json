@@ -12,7 +12,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -24,7 +24,7 @@
           "ozon-logistics"
         ]
       },
-      "note": "Example consignment number in the search box placeholder of the PCS Courier tracker; the opened capture shows it."
+      "note": "Example consignment number in the search box placeholder of the PCS Courier tracker; the opened capture shows it. PCS's tracker lists the shipment, without a history."
     },
     {
       "number": "704010007970926",
@@ -61,7 +61,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -72,7 +72,7 @@
           "ozon-logistics"
         ]
       },
-      "note": "Example in the PCS Courier tracker's note under its search box on looking up several numbers; the opened capture shows it."
+      "note": "Example in the PCS Courier tracker's note under its search box on looking up several numbers; the opened capture shows it. PCS's tracker lists the shipment, without a history."
     }
   ]
 }

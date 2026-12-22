@@ -2,6 +2,25 @@
   "carrier": "melhor-envio",
   "records": [
     {
+      "number": "ME262D64YI0BR",
+      "role": "shipment",
+      "evidence": "open_source_example",
+      "source": {
+        "url": "https://github.com/lrpaulino/melhor-rastreio/blob/8fc128041f58fccae1cf4cff3fcccb05bbf4e8c4/README.md",
+        "date": "2026-09-12",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "melhor-envio",
+        "confidence": "high"
+      },
+      "note": "A public client of the Melhor Rastreio service gives this code as its example; the service shows the parcel delivered in Londrina."
+    },
+    {
       "number": "ME23002OWZ7BR",
       "role": "shipment",
       "evidence": "open_source_example",

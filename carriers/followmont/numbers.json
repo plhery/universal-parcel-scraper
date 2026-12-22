@@ -55,9 +55,8 @@
         "url": "https://www.parcelpanel.com/couriers/followmont/",
         "access": "full_page"
       },
-      "quarantine": true,
       "context": {
-        "assessment": "review"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -66,7 +65,7 @@
           "australia-post"
         ]
       },
-      "note": "ParcelPanel's Followmont page offers it as a sample to try; an aggregator sample that no Followmont source ties to a shipment."
+      "note": "ParcelPanel's Followmont page offers it as a sample to try; an aggregator sample that no Followmont source ties to a shipment. Followmont Transport's tracker answers it with a delivered history."
     }
   ]
 }

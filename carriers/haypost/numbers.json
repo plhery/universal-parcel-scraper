@@ -2,6 +2,25 @@
   "carrier": "haypost",
   "records": [
     {
+      "number": "CF120265177AM",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260607094941/https://track24.ru/?code=CF120265177AM&ysclid=mq3lllokut591179348",
+        "date": "2026-06-07",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "haypost",
+        "confidence": "high"
+      },
+      "note": "Haypost's tracker shows it posted in Metsamor and delivered in Russia."
+    },
+    {
       "number": "CC001555871AM",
       "role": "shipment",
       "evidence": "public_shipment_report",

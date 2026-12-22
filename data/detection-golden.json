@@ -52422,6 +52422,30 @@
     ]
   },
   {
+    "input": "372800036185",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "mondial-relay",
+      "colis-prive",
+      "mrw",
+      "brt",
+      "sf-express",
+      "sto",
+      "zto",
+      "j-and-t",
+      "chilexpress",
+      "interrapidisimo",
+      "lbc-express",
+      "paquetexpress",
+      "sending"
+    ],
+    "asked": [
+      "brt",
+      "colis-prive"
+    ]
+  },
+  {
     "input": "37300000040744",
     "carrier": "unknown",
     "confidence": "low",
@@ -54588,6 +54612,36 @@
       "dpd-ie",
       "jadlog",
       "nationex"
+    ]
+  },
+  {
+    "input": "40243930",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "mondial-relay",
+      "colisweb",
+      "heppner"
+    ]
+  },
+  {
+    "input": "40244003",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "mondial-relay",
+      "colisweb",
+      "heppner"
+    ]
+  },
+  {
+    "input": "40244023",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "mondial-relay",
+      "colisweb",
+      "heppner"
     ]
   },
   {
@@ -70357,6 +70411,36 @@
     ],
     "asked": [
       "purolator",
+      "brt",
+      "colis-prive"
+    ]
+  },
+  {
+    "input": "620180021241",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dhl",
+      "mondial-relay",
+      "colis-prive",
+      "mrw",
+      "brt",
+      "japan-post",
+      "sf-express",
+      "sto",
+      "zto",
+      "yamato",
+      "j-and-t",
+      "chilexpress",
+      "interrapidisimo",
+      "lbc-express",
+      "paquetexpress",
+      "sagawa",
+      "sending"
+    ],
+    "asked": [
+      "dhl",
+      "japan-post",
       "brt",
       "colis-prive"
     ]
@@ -86274,6 +86358,14 @@
     ]
   },
   {
+    "input": "880-51158973",
+    "carrier": "hainan-airlines-cargo",
+    "confidence": "high",
+    "candidates": [
+      "hainan-airlines-cargo"
+    ]
+  },
+  {
     "input": "88000012680741A",
     "carrier": "la-poste",
     "confidence": "high",
@@ -94850,6 +94942,21 @@
     ]
   },
   {
+    "input": "9C9089I163923",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "aliexpress",
+      "poste-italiane",
+      "sengi-express"
+    ],
+    "asked": [
+      "poste-italiane",
+      "aliexpress",
+      "sengi-express"
+    ]
+  },
+  {
     "input": "9C9431I611314",
     "carrier": "unknown",
     "confidence": "low",
@@ -94866,6 +94973,21 @@
   },
   {
     "input": "9C9762I290955",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "aliexpress",
+      "poste-italiane",
+      "sengi-express"
+    ],
+    "asked": [
+      "poste-italiane",
+      "aliexpress",
+      "sengi-express"
+    ]
+  },
+  {
+    "input": "9C9763I724627",
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
@@ -95055,6 +95177,14 @@
   },
   {
     "input": "A000MFPFX6",
+    "carrier": "allegro-one",
+    "confidence": "high",
+    "candidates": [
+      "allegro-one"
+    ]
+  },
+  {
+    "input": "A002866303",
     "carrier": "allegro-one",
     "confidence": "high",
     "candidates": [
@@ -98240,6 +98370,22 @@
     ]
   },
   {
+    "input": "BA000001",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "gls-de",
+      "gls-ch",
+      "gls-fr",
+      "gls-nl"
+    ],
+    "asked": [
+      "gls-fr",
+      "gls-de",
+      "gls-ch"
+    ]
+  },
+  {
     "input": "BA0112700246L",
     "carrier": "ceska-posta",
     "confidence": "high",
@@ -100801,6 +100947,14 @@
     ]
   },
   {
+    "input": "CF120265177AM",
+    "carrier": "haypost",
+    "confidence": "high",
+    "candidates": [
+      "haypost"
+    ]
+  },
+  {
     "input": "CF129292339CH",
     "carrier": "swiss-post",
     "confidence": "high",
@@ -102744,6 +102898,18 @@
     ]
   },
   {
+    "input": "CP110343475MA",
+    "carrier": "intl-post",
+    "confidence": "high",
+    "candidates": [
+      "intl-post"
+    ],
+    "asked": [
+      "barid-al-maghrib",
+      "chronopost"
+    ]
+  },
+  {
     "input": "CP112251335NL",
     "carrier": "spring-gds",
     "confidence": "high",
@@ -103445,6 +103611,17 @@
     "confidence": "low",
     "candidates": [
       "instabox"
+    ]
+  },
+  {
+    "input": "CSJ2024044123YQ",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "chuanshanjia"
+    ],
+    "asked": [
+      "chuanshanjia"
     ]
   },
   {
@@ -112814,6 +112991,17 @@
     "candidates": []
   },
   {
+    "input": "HM0000010000084729",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "airmia"
+    ],
+    "asked": [
+      "airmia"
+    ]
+  },
+  {
     "input": "HM9999999999999980",
     "carrier": "unknown",
     "confidence": "low",
@@ -120105,6 +120293,14 @@
     ]
   },
   {
+    "input": "ME262D64YI0BR",
+    "carrier": "melhor-envio",
+    "confidence": "high",
+    "candidates": [
+      "melhor-envio"
+    ]
+  },
+  {
     "input": "ME26QK7XZM1BR",
     "carrier": "melhor-envio",
     "confidence": "high",
@@ -120959,6 +121155,17 @@
   },
   {
     "input": "MS73914286051937YD",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "muser"
+    ],
+    "asked": [
+      "muser"
+    ]
+  },
+  {
+    "input": "MS82006446067880YD",
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
@@ -125628,6 +125835,17 @@
     "confidence": "high",
     "candidates": [
       "correos-spain"
+    ]
+  },
+  {
+    "input": "PR300009949MG",
+    "carrier": "intl-post",
+    "confidence": "high",
+    "candidates": [
+      "intl-post"
+    ],
+    "asked": [
+      "chronopost"
     ]
   },
   {
@@ -130512,6 +130730,17 @@
     ]
   },
   {
+    "input": "S802417509518839818",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "stone3pl"
+    ],
+    "asked": [
+      "stone3pl"
+    ]
+  },
+  {
     "input": "S820000186989",
     "carrier": "unknown",
     "confidence": "low",
@@ -135021,10 +135250,26 @@
     "candidates": []
   },
   {
+    "input": "TKP5040570430",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "jne"
+    ],
+    "asked": [
+      "jne"
+    ]
+  },
+  {
     "input": "TKP8001405964",
     "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "confidence": "low",
+    "candidates": [
+      "jne"
+    ],
+    "asked": [
+      "jne"
+    ]
   },
   {
     "input": "TL202601-023818",
@@ -137964,6 +138209,22 @@
     "candidates": []
   },
   {
+    "input": "WD000001",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "gls-de",
+      "gls-ch",
+      "gls-fr",
+      "gls-nl"
+    ],
+    "asked": [
+      "gls-fr",
+      "gls-de",
+      "gls-ch"
+    ]
+  },
+  {
     "input": "WD0058245890",
     "carrier": "unknown",
     "confidence": "low",
@@ -138591,6 +138852,14 @@
   },
   {
     "input": "WNBAA0479205401YQ",
+    "carrier": "wanbexpress",
+    "confidence": "high",
+    "candidates": [
+      "wanbexpress"
+    ]
+  },
+  {
+    "input": "WNBAA0483068892YQ",
     "carrier": "wanbexpress",
     "confidence": "high",
     "candidates": [
@@ -140392,6 +140661,45 @@
     ]
   },
   {
+    "input": "YH5022731269CN",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "cse-russia",
+      "manzhouli-yuanhao"
+    ],
+    "asked": [
+      "cse-russia",
+      "manzhouli-yuanhao"
+    ]
+  },
+  {
+    "input": "YH5050641611CN",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "cse-russia",
+      "manzhouli-yuanhao"
+    ],
+    "asked": [
+      "cse-russia",
+      "manzhouli-yuanhao"
+    ]
+  },
+  {
+    "input": "YH5062448969CN",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "cse-russia",
+      "manzhouli-yuanhao"
+    ],
+    "asked": [
+      "cse-russia",
+      "manzhouli-yuanhao"
+    ]
+  },
+  {
     "input": "YH990000000017CN",
     "carrier": "unknown",
     "confidence": "low",
@@ -140404,9 +140712,11 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "cse-russia",
       "manzhouli-yuanhao"
     ],
     "asked": [
+      "cse-russia",
       "manzhouli-yuanhao"
     ]
   },
@@ -142674,6 +142984,17 @@
     ],
     "asked": [
       "pengyou"
+    ]
+  },
+  {
+    "input": "ZZZ_000000",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "c-chez-vous"
+    ],
+    "asked": [
+      "c-chez-vous"
     ]
   },
   {

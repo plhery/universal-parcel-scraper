@@ -2,6 +2,54 @@
   "carrier": "sengi-express",
   "records": [
     {
+      "number": "9C9763I724627",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20250630144407/https://parcelsapp.com/en/tracking/9C9763I724627",
+        "date": "2025-06-30",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "aliexpress",
+          "poste-italiane",
+          "sengi-express"
+        ]
+      },
+      "note": "An archived lookup of it on ParcelsApp. Sengi Express's tracker shows its order and Poste Italiane's scans to the delivery."
+    },
+    {
+      "number": "9C9089I163923",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260321193122/https://parcelsapp.com/en/tracking/9C9089I163923",
+        "date": "2026-03-21",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "aliexpress",
+          "poste-italiane",
+          "sengi-express"
+        ]
+      },
+      "note": "An archived lookup of it on ParcelsApp. Sengi Express's tracker shows its order and Poste Italiane's scans to the delivery."
+    },
+    {
       "number": "SNGXP199999980MT",
       "role": "shipment",
       "evidence": "synthetic",

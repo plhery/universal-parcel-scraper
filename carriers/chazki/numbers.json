@@ -12,7 +12,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -34,7 +34,7 @@
           "sending"
         ]
       },
-      "note": "Looked up on Chazki's own tracker, as an archived address shows; the capture was not opened, and the tracker renders the history in the browser."
+      "note": "Looked up on Chazki's own tracker, as an archived address shows; the capture was not opened, and the tracker renders the history in the browser. Chazki's tracker answers it with a history that ends cancelled."
     },
     {
       "number": "dft207954743",

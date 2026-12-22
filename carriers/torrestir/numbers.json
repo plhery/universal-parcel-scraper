@@ -12,13 +12,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "torrestir",
         "confidence": "high"
       },
-      "note": "Portal da Queixa complaint against Torrestir: after Torrestir asked for the shipment details, the customer replied with this as the 'Tracking code', next to the delivery reference."
+      "note": "Portal da Queixa complaint against Torrestir: after Torrestir asked for the shipment details, the customer replied with this as the 'Tracking code', next to the delivery reference. Torrestir's tracker answers it with a delivered history."
     },
     {
       "number": "M0010001400271890764",
@@ -31,13 +31,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "torrestir",
         "confidence": "high"
       },
-      "note": "Portal da Queixa complaint against Torrestir: the customer quotes Torrestir's own email, whose header gives this code as the delivery ('Entrega') with its guia number."
+      "note": "Portal da Queixa complaint against Torrestir: the customer quotes Torrestir's own email, whose header gives this code as the delivery ('Entrega') with its guia number. Torrestir's tracker answers it with a delivered history."
     },
     {
       "number": "0.10.2.40193547",
