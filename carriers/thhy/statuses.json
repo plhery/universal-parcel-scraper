@@ -26,6 +26,10 @@
     {"code": "CO_C_CR", "wording": "Packages ready for delivery on the next working day", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "At the delivery station; delivery starts the next working day, so it is not out for delivery yet."},
     {"code": "CO_C_CR", "wording": "Packages in transit for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"wording": "签收", "language": "zh", "english": "Signed for", "stage": "delivered", "confirmedBy": "live", "note": "The forwarder's record, without a code or a place, that the parcel was signed for, written weeks after its clock rather than ahead of it. The English is a plain rendering."},
-    {"wording": "货物电子信息已经收到", "language": "zh", "english": "The electronic cargo information has been received", "stage": "registered", "confirmedBy": "prior-art", "note": "The platform writes this row itself for an order without scans, on its creation time. The English is the row's on BYHD's tracker."}
+    {"wording": "货物电子信息已经收到", "language": "zh", "english": "The electronic cargo information has been received", "stage": "registered", "confirmedBy": "prior-art", "note": "The platform writes this row itself for an order without scans, on its creation time. The English is the row's on BYHD's tracker."},
+    {"wording": "Parcel received at Guangzhou Sorting Centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The forwarder's sorting centre in Guangzhou taking the parcel in."},
+    {"wording": "Parcel processed at Guangzhou Sorting Centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The same centre sorting it."},
+    {"wording": "Parcel departure in Guangzhou Sorting Centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The same centre sending it on."},
+    {"wording": "The shipment is in transit to DHL", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "DHL's row, copied by the line: the parcel on its way to it."}
   ]
 }

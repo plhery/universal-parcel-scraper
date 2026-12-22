@@ -63,7 +63,12 @@ const ENTRIES: readonly Entry[] = statuses.entries;
 // "【Example Center】Parcel shipped to【Example City 01】.".
 const STATION = /^【[^【】]{1,120}】\s*/;
 const NEXT_STATION = /(?<=\bshipped to)\s*【[^【】]{1,120}】/;
-const scanKey = (wording: string): string => normalizeStatusWording(cjPacketStageWording(wording)).replace(STATION, '【…】').replace(NEXT_STATION, '【…】');
+// The flight's planned take-off and landing, whose day and time become an ellipsis, and the number the parcel goes on
+// under, whose digits alone are gone with the phone numbers and which the map keys without it.
+const FLIGHT_PLAN = /^(your parcel has expected to (?:take off|arrive at the destination airport) at )\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?$/;
+const NEW_NUMBER = /^(new tracking number assigned) \S+$/;
+const scanKey = (wording: string): string => normalizeStatusWording(cjPacketStageWording(wording)).replace(STATION, '【…】')
+  .replace(NEXT_STATION, '【…】').replace(FLIGHT_PLAN, '$1…').replace(NEW_NUMBER, '$1');
 
 /**
  * Scans carry wording only: CJ's own label line, then the lines of the
@@ -77,7 +82,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.flatMap((entry) => 
 // Notices that move nothing.
 const NOTICES = ENTRIES.filter((entry) => entry.code === undefined && !entry.stage)
   .map((entry) => ({ wording: scanKey(entry.wording), note: entry.note ?? '' }));
-const NOTICE_WORDINGS = new Set(NOTICES.map(({ wording }) => wording));
+const NOTICE_NOTES = new Map(NOTICES.map(({ wording, note }) => [wording, note]));
 
 export function cjPacketMappedStage(wording: string): Stage | undefined {
   return WORDINGS.get(scanKey(wording));
@@ -87,7 +92,7 @@ export function cjPacketMappedStage(wording: string): Stage | undefined {
 export function cjPacketStage(wording: string): ClassifiedWording | null {
   const mapped = cjPacketMappedStage(wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
-  if (NOTICE_WORDINGS.has(scanKey(wording))) return null;
+  if (NOTICE_NOTES.has(scanKey(wording))) return null;
   const worded = classifyWording(cjPacketStageWording(wording), 'in_transit');
   return worded.source === 'none' ? null : worded;
 }
@@ -97,4 +102,6 @@ export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => code === null ? cjPacketMappedStage(wording)
     : /^\d$/.test(code) ? SUMMARIES.get(Number(code))?.stage : undefined,
   gaps: NOTICES,
+  // A notice whose wording carries a day or a number.
+  gapNote: (code, wording) => (code === null ? NOTICE_NOTES.get(scanKey(wording)) : undefined),
 };

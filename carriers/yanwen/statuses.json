@@ -2990,6 +2990,54 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "Arrival in destination country",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Swiss Post, relayed: the item in Switzerland."
+    },
+    {
+      "wording": "Completion of customs clearance process",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Swiss Post, relayed: its customs releasing the item."
+    },
+    {
+      "wording": "Item accepted from customs office",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Swiss Post, relayed: the item back with the post after its customs, not its first acceptance."
+    },
+    {
+      "wording": "Item received at OE (OE)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Swiss Post, relayed: its office of exchange taking the item in on arrival, not its first acceptance."
+    },
+    {
+      "wording": "Item has left OE for domestic channels (OE)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Swiss Post, relayed: the office of exchange sending the item on inside the country."
+    },
+    {
+      "wording": "Sorting - forwarding",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Swiss Post, relayed: its sorting centre sending the item on."
     }
   ]
 }

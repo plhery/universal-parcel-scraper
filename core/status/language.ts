@@ -552,7 +552,19 @@ const POCZTA_POLSKA_WORDS: Readonly<Record<string, Stage>> = {
  * are intuitive and overridable: an adapter must resolve verified codes and
  * carrier-specific semantics before consulting this fallback. No fixture import.
  */
+/**
+ * The labels of Sagawa's tracker in Japan, whole, as lines and universal providers copy them: its hubs, the round, the
+ * round that found nobody in, the parcel brought back to the office and kept there, and the next round asked for. Its
+ * pickup (集荷) is left out: it opens a domestic parcel and follows the flight of one from abroad.
+ */
+const SAGAWA_LABELS: ReadonlyMap<string, Stage> = new Map<string, Stage>([
+  ['輸送中', 'in_transit'], ['配達中', 'out_for_delivery'], ['ご不在', 'failed_attempt'], ['持戻り', 'failed_attempt'],
+  ['保管中', 'in_transit'], ['再配達受付', 'in_transit'], ['配達完了', 'delivered'],
+]);
+
 export function trackingLanguageStage(description: string): Stage | undefined {
+  const sagawa = SAGAWA_LABELS.get(description.trim().normalize('NFC'));
+  if (sagawa) return sagawa;
   const text = comparable(description);
   const freight = chineseFreightStage(text);
   if (freight) return freight;
@@ -568,6 +580,12 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // A UK courier's trunk and depot scans, as universal providers relay them: the parcel leaving its hub, and its delivery
   // booked in at the delivering depot before the round.
   if (/^left the hub$|^delivery booked in$/.test(text)) return 'in_transit';
+  // Next Level's scans in Bulgaria, as universal providers relay them: its hub taking the parcel in, and the round, whose
+  // forecast is for the same day.
+  if (/^received in hub$/.test(text)) return 'in_transit';
+  if (/^in courier\. the parcel is expected to be delivered during the day$/.test(text)) return 'out_for_delivery';
+  // Poczta Polska's missed round, as ParcelsApp relays it hours before the post office has the item ready: a notice was left.
+  if (/^notice package to pick up at the office$/.test(text)) return 'failed_attempt';
   // A line's parcel found again after it went missing, the line chasing the delivering carrier to handle it: on its way.
   // UPS's export scan and the export clearance, as lines relay them before the flight, and a parcel landed whose pallet waits
   // to be broken down or is.

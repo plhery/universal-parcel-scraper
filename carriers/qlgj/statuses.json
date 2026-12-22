@@ -764,6 +764,78 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "The deliverer's data for the parcel, before it flies."
+    },
+    {
+      "wording": "出口报关中（In export customs declaration）",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "China's export declaration under way, a routine step before the flight, not a hold."
+    },
+    {
+      "wording": "已配载航班预计…号起飞",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The parcel loaded for the flight, with the day it is expected to leave on, read as an ellipsis."
+    },
+    {
+      "wording": "航班已起飞（The flight has taken off）",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The flight leaving with the parcel."
+    },
+    {
+      "wording": "航班已落地(The flight has landed)",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The flight landing in the destination country."
+    },
+    {
+      "wording": "已落地待清关（Landed and awaiting customs clearance）",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The parcel landed and waiting for the destination's import clearance."
+    },
+    {
+      "wording": "清关中（Customs clearance is underway）",
+      "language": "zh",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The destination's import clearance under way."
+    },
+    {
+      "wording": "清关完成（Customs clearance has been completed）",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The destination's customs releasing the parcel."
+    },
+    {
+      "wording": "清关完成待交服务商（The customs clearance has been completed and is awaiting delivery to the service provider）",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Released, and waiting for the hand-over to the delivering carrier."
+    },
+    {
+      "wording": "货物已送交服务商（The goods have been delivered to the service provider）",
+      "language": "zh",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The hand-over to the delivering carrier: not a delivery to the recipient."
     }
   ]
 }

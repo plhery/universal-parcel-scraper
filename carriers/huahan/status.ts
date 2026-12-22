@@ -241,6 +241,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['the parcel is now on its way to the delivery address.', 'out_for_delivery'],
   ['in transit, handed over to another unit', 'in_transit'],
   ['awaiting pickup, arrived at pickup point', 'ready_for_pickup'],
+  // The Hungarian last mile's: the parcel's data in its system after the hand-over, and the courier's round.
+  ['adat bekerült a rendszerbe', 'in_transit'],
+  ['kiadva futárnak', 'out_for_delivery'],
 ]);
 
 // USPS's scan as HuaHan relays it: the event first and the facility after a comma, or the facility first in USPS's
@@ -294,6 +297,8 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^your order has been shipped from 【[^【】]{1,80}】\.?$/, 'in_transit'],
   // PostNord's shop that keeps the parcel, by its name; its terminals and the country open with "the".
   [/^the parcel has arrived at (?!(?:the|a|an|our|your)\b)\S.{0,80}\.$/, 'ready_for_pickup'],
+  // The Hungarian last mile's central warehouse and the depot the round leaves from, the town after the country.
+  [/^(?:központi raktárba érkezett|központi raktárat elhagyta|depóba érkezett) ?\(hu - [^()]{1,60}\)$/, 'in_transit'],
   // DHL's facilities in Mexico, the town before the country: "Processed at … - Mexico".
   [/^(?:shipment has departed from a dhl facility|processed at|arrived at dhl (?:sort|delivery) facility) \S.{0,60} - mexico$/, 'in_transit'],
 ];
@@ -304,6 +309,9 @@ const GAPS = [{
 }, {
   wording: 'the recipient has selected a packstation as the new delivery address.',
   note: "DHL's record of the recipient's choice of a Packstation, written while the parcel was still in China: it moves nothing, so it keeps the stage of the scan before it.",
+}, {
+  wording: 'a preferred location was designated as a reception option for this shipment.',
+  note: "DHL's record of the recipient's choice of a safe place: it moves nothing, so it keeps the stage of the scan before it.",
 }, {
   wording: 'cancellation of parcel rerouting. forwarding to home address',
   note: "DHL's record that the recipient's redirection was cancelled and the parcel goes to the home address, at the minute of its parcel center's scan after the hand-off: it moves nothing, so it keeps the stage of the scan before it.",

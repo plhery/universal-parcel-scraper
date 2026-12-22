@@ -464,6 +464,13 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Handed over to final mile carrier.', { status: 'in_transit', stage: 'in_transit' }],
   ['Your parcel is in transit to delivery depot', { status: 'in_transit', stage: 'in_transit' }],
   ['CBIN Internal Code Only', { status: 'in_transit', stage: 'in_transit' }],
+  // Swiss Post's rows on the way in: its office of exchange and its customs have the item, which Yanwen accepted in China.
+  ['Arrival in destination country', { status: 'in_transit', stage: 'in_transit' }],
+  ['Completion of customs clearance process', { status: 'in_transit', stage: 'in_transit' }],
+  ['Item accepted from customs office', { status: 'in_transit', stage: 'in_transit' }],
+  ['Item received at OE (OE)', { status: 'in_transit', stage: 'in_transit' }],
+  ['Item has left OE for domestic channels (OE)', { status: 'in_transit', stage: 'in_transit' }],
+  ['Sorting - forwarding', { status: 'in_transit', stage: 'in_transit' }],
 ]);
 
 // Yanwen files each parcel under a category its status filter names:

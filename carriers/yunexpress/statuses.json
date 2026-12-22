@@ -1631,6 +1631,7 @@
     {"wording": "ご不在", "language": "ja", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "recipient_absent", "note": "Sagawa Express in Japan, relayed in its own words: its driver found nobody in."},
     {"wording": "持戻り", "language": "ja", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sagawa Express in Japan, relayed in its own words: the round's parcel brought back to the office undelivered."},
     {"wording": "保管中", "language": "ja", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sagawa Express in Japan, relayed in its own words: its office keeping the parcel after a round that missed the recipient, until the next one: not a collection."},
-    {"wording": "再配達受付", "language": "ja", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sagawa Express in Japan, relayed in its own words: the recipient's request for another delivery taken, an hour before the parcel is kept for it and the next round."}
+    {"wording": "再配達受付", "language": "ja", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Sagawa Express in Japan, relayed in its own words: the recipient's request for another delivery taken, an hour before the parcel is kept for it and the next round."},
+    {"wording": "82 - Uložena - adresát nezastižen", "language": "cs", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Czech Post, relayed with its code: nobody was in, and the post office keeps the parcel for its recipient, as Czech Post's own map reads 82."}
   ]
 }

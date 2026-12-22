@@ -600,6 +600,18 @@ describe('HuaHan status map', () => {
     }
   });
 
+  it('reads the Hungarian last mile\'s rows, the town after the country', () => {
+    for (const [code, description, stage] of [
+      ['IA', 'Adat bekerült a rendszerbe', 'in_transit'],
+      [null, 'Központi raktárba érkezett(HU - Mintaváros)', 'in_transit'],
+      [null, 'Központi raktárat elhagyta(HU - Mintaváros)', 'in_transit'],
+      [null, 'Depóba érkezett(HU - Mintaváros)', 'in_transit'],
+      [null, 'Kiadva futárnak', 'out_for_delivery'],
+    ] as const) {
+      expect(statusMapAnswer({ carrier: 'huahan', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage });
+    }
+  });
+
   it('reads USPS\'s relayed facility scans by their words, even under its last-step codes', () => {
     for (const [code, description, stage] of [
       [null, 'Pre-Shipment Info Sent to USPS, USPS Awaiting Item', 'registered'],

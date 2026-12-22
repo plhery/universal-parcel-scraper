@@ -34,6 +34,8 @@
     {"wording": "Arrived at the delivery center.", "stage": "in_transit", "language": "en", "confirmedBy": "source", "note": "Listed as an Emirates Post status by TrackingMore's Emirates Post page; the tracker's own wording was not seen."},
     {"wording": "Delivered to the delivery center.", "stage": "in_transit", "language": "en", "confirmedBy": "source", "note": "Listed as an Emirates Post status by TrackingMore's Emirates Post page; the tracker's own wording was not seen. TrackingMore explains it as received at the local delivery centre, not yet out for delivery."},
     {"wording": "Delivered to the recipient.", "stage": "delivered", "language": "en", "confirmedBy": "source", "note": "Listed as an Emirates Post status by TrackingMore's Emirates Post page; the tracker's own wording was not seen."},
-    {"wording": "Customer Advised To Pick Up Mail.", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "source", "note": "Listed as an Emirates Post status by TrackingMore's Emirates Post page; the tracker's own wording was not seen. TrackingMore explains it as the recipient being asked to collect the item."}
+    {"wording": "Customer Advised To Pick Up Mail.", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "source", "note": "Listed as an Emirates Post status by TrackingMore's Emirates Post page; the tracker's own wording was not seen. TrackingMore explains it as the recipient being asked to collect the item."},
+    {"code": "Allotted", "wording": "Allotted-Added to pickup sheet", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The booking given to a courier's pickup round, before Emirates Post has the item."},
+    {"code": "CLC9", "wording": "In Transit - Shipment is forwarded to", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The item sent on inside the UAE; the row names no next office."}
   ]
 }

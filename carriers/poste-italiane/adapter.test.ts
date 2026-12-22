@@ -278,6 +278,7 @@ describe('Poste Italiane response parsing', () => {
       ['consegna non andata a buon fine, riproveremo', 'exception', 'failed_attempt'],
       ['in restituzione al mittente', 'exception', 'exception'],
       ['la spedizione è in attesa di istruzioni da parte del mittente per rifiuto del destinatario', 'exception', 'exception'],
+      ['la spedizione è in attesa di istruzioni a seguito del tentativo di consegna non andato a buon fine per destinatario assente', 'exception', 'failed_attempt'],
       ['disponibile per il ritiro dal giorno lavorativo successivo alla data indicata', 'out_for_delivery', 'ready_for_pickup'],
       ['Disponibile per il ritiro entro i termini indicati su SMS/email', 'out_for_delivery', 'ready_for_pickup'],
       ["disponibile per il ritiro presso la sede dell'operatore estero", 'out_for_delivery', 'ready_for_pickup'],

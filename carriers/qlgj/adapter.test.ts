@@ -214,6 +214,7 @@ describe('Qilin International tracking adapter', () => {
       // The destination's import clearance under way, then completed, each with its English after it in brackets.
       ['目的国进口清关中（ Currently undergoing customs clearance in the destination country ）', 'customs'],
       ['目的国清关完成 (Customs clearance in the destination country has been completed ）', 'in_transit'],
+      ['已配载航班预计5号起飞', 'in_transit'],
       // USPS's rows on the American last mile, echoed, one with USPS's sentence naming the facility, day and time.
       ['Accepted at USPS Facility(中文:Accepted at USPS Facility)', 'in_transit'],
       ['Arrived at USPS Facility(中文:Arrived at USPS Facility)', 'in_transit'],

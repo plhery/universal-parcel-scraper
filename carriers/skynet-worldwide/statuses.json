@@ -21,6 +21,12 @@
     {"code": "149", "wording": "Message Sent to Recipient", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "A message to the recipient."},
     {"code": "52", "wording": "On Hold - Pending Customs Inspection", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "Held for a customs inspection at the destination, a day before the clearance and the release (37)."},
     {"code": "90", "wording": "Documentation Prepared", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The shipment's papers, days before its first departure."},
-    {"code": "91", "wording": "Shipment Finalised", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The booking closed in the same minute as its papers."}
+    {"code": "91", "wording": "Shipment Finalised", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The booking closed in the same minute as its papers."},
+    {"code": "309", "wording": "Shipment processed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Under 309, the partner network's scan, which its words name: its facility in the country of origin."},
+    {"code": "309", "wording": "Processed at hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Under 309, the partner network's scan, which its words name: its hub."},
+    {"code": "309", "wording": "Received at depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Under 309, the partner network's scan, which its words name: a depot in the destination country."},
+    {"code": "309", "wording": "Received at local depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_delivery_depot", "note": "Under 309, the partner network's scan, which its words name: the depot that delivers."},
+    {"code": "309", "wording": "Consignee notified: by email", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A message to the recipient under the same number. It moves nothing."},
+    {"code": "66", "wording": "Shipment Details Created", "language": "en", "unmapped": true, "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A record of the shipment's data, two minutes after a hub took the parcel in. It moves nothing."}
   ]
 }

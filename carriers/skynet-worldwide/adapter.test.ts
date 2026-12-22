@@ -227,6 +227,9 @@ describe('SkyNet Worldwide Express status vocabulary', () => {
       expect(skynetStage(entry.code, entry.wording)?.stage, entry.wording).toBe(entry.stage);
     }
     expect(statusMapAnswer({ carrier: 'skynet-worldwide', providerCode: '999', description: 'Synthetic note' })).toEqual({ kind: 'unknown' });
+    // The partner network's number stands for every scan it makes: words the map does not know fall to the shared rules.
+    expect(skynetStage('309', 'Out for Delivery')).toEqual({ stage: 'out_for_delivery', source: 'wording:language' });
+    expect(skynetStage('309', 'Synthetic note')).toBeNull();
     // An event number the map does not know falls to the shared wording rules.
     expect(skynetStage('999', 'Out for Delivery')).toEqual({ stage: 'out_for_delivery', source: 'wording:language' });
     expect(skynetStage('999', 'Synthetic note')).toBeNull();

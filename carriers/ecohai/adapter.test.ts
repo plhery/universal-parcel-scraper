@@ -20,22 +20,24 @@ describe('Ecohai replies', () => {
       ['2026-03-12T14:20:00', 'お客様にお荷物をお届け致しました', '江東センター', 'delivered'],
       ['2026-03-12T08:05:00', '保管中', '江東センター', 'failed_attempt'],
       ['2026-03-11T19:05:00', '持ち戻り', '江東センター', 'failed_attempt'],
-      ['2026-03-11T09:10:00', '配達中', '江東センター', null],
+      ['2026-03-11T09:10:00', '配達中', '江東センター', 'out_for_delivery'],
       ['2026-03-10', '荷物を受け付けました', null, null],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'お客様にお荷物をお届け致しました', last_update: null, last_update_local: '2026-03-12T14:20:00', expected_delivery: null });
   });
 
-  it('stages only the rows the page names', () => {
+  it('stages the rows the page names, and the others where the shared wording reads them', () => {
     expect(ecohaiStage('お客様にお荷物をお届け致しました')).toBe('delivered');
     expect(ecohaiStage('持ち戻り')).toBe('failed_attempt');
     expect(ecohaiStage('ご不在のため持ち戻りました', true)).toBe('failed_attempt');
     expect(ecohaiStage('配達中')).toBeUndefined();
     const result = parseEcohaiReply(answer([{ status: '配達中', storeName: '-', processedDate: '2026-03-11', processedTime: '9:10' }]), NUMBER);
-    expect(result).toMatchObject({ status: 'unknown', last_status_text: '配達中', last_update_local: '2026-03-11T09:10:00' });
-    expect(result).not.toHaveProperty('current_stage');
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', current_stage_source: 'wording:language', last_status_text: '配達中', last_update_local: '2026-03-11T09:10:00' });
     expect(result.events![0]).not.toHaveProperty('location');
+    const unread = parseEcohaiReply(answer([{ status: '荷物を受け付けました', storeName: '-', processedDate: '2026-03-10', processedTime: '9:10' }]), NUMBER);
+    expect(unread).toMatchObject({ status: 'unknown', last_status_text: '荷物を受け付けました' });
+    expect(unread).not.toHaveProperty('current_stage');
   });
 
   it('reads the service’s not-found answer as not found, other refusals and other numbers as inconclusive', () => {

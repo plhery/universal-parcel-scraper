@@ -57,7 +57,7 @@ describe('KDLEPX', () => {
     ]);
     expect(result.events![0]).toMatchObject({ location: '東京営業所' });
     expect(result.events!.at(-1)).toMatchObject({ stage: 'accepted', stage_source: 'carrier_map' });
-    expect(result).toMatchObject({ status: 'in_transit', last_update: null, last_update_local: '2026-11-21T15:40:00',
+    expect(result).toMatchObject({ status: 'out_for_delivery', last_update: null, last_update_local: '2026-11-21T15:40:00',
       delivery_carrier: 'sagawa', delivery_tracking_number: '360123456789' });
   });
 

@@ -12,8 +12,9 @@ const CODES = new Map<string, Stage>([
   // An item announced before the counter takes it, then the inbound leg at the destination: arrival
   // in its country, import customs, the onward dispatch and the delivery depot holding it.
   ['CLC0', 'registered'], ['CLC55', 'in_transit'],
-  // The booking for a courier, before Emirates Post has the item, and the item sent abroad.
-  ['At Dispatcher', 'registered'], ['CLC4', 'in_transit'],
+  // The booking for a courier and its place on the courier's pickup round, before Emirates Post has the item; the item
+  // sent on inside the UAE, and sent abroad.
+  ['At Dispatcher', 'registered'], ['Allotted', 'registered'], ['CLC9', 'in_transit'], ['CLC4', 'in_transit'],
   ['P-10', 'in_transit'], ['P-78', 'customs'], ['P-65', 'in_transit'], ['P-143', 'in_transit'],
   // The destination's delivery hub taking the item in, after its dispatch abroad: no round yet.
   ['P-62', 'in_transit'],

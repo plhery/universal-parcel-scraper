@@ -18,7 +18,7 @@ client.ecohai.co.jp/tracking, asks a service of CBcloud's delivery platform.
 - The page shows the parcel's rows with their store, day and time. It names three wordings, which the adapter stages:
   the delivery, お客様にお荷物をお届け致しました; 持ち戻り, the parcel brought back; and a row that ends with a
   redelivery link, whose link the page and the adapter drop from the text. Other rows take the shared wording rules,
-  which stage no Japanese wording.
+  which read Sagawa's labels, such as 配達中, and no other Japanese wording.
 - As the page does, a delivery row older than the newest 持ち戻り row is left out.
 - Rows give no zone: each keeps its wall clock in `local_time`. A row whose time is not a clock keeps its day.
 

@@ -94,6 +94,10 @@ export function classifyPosteItalianeStatus(rawWording: unknown): ClassifiedStat
   // A round that failed, with the working day the next one starts from: not that coming round.
   if (value.startsWith('non è stato possibile effettuare la consegna')) return { status: 'exception', stage: 'failed_attempt' };
   if (posteItalianeStartsReturn(value)) return { status: 'exception', stage: 'exception' };
+  // The same failed round, with its reason after "per": the parcel waits for word on the next one.
+  if (value.startsWith('la spedizione è in attesa di istruzioni a seguito del tentativo di consegna non andato a buon fine')) {
+    return { status: 'exception', stage: 'failed_attempt' };
+  }
   // Held for the sender's instructions, after the recipient refused the parcel or for another reason the line gives:
   // it goes out again or back only on the sender's word.
   if (value.startsWith('la spedizione è in attesa di istruzioni da parte del mittente')) return { status: 'exception', stage: 'exception' };

@@ -1750,6 +1750,16 @@ describe('classifyWording', () => {
     }
   });
 
+  it("reads Sagawa's, Next Level's and Poczta Polska's whole labels as lines and universal providers relay them", () => {
+    for (const [wording, stage] of [
+      ['Received in HUB', 'in_transit'],
+      ['In Courier. The parcel is expected to be delivered during the day.', 'out_for_delivery'],
+      ['Notice - package to pick up at the office', 'failed_attempt'],
+      ['輸送中', 'in_transit'], ['配達中', 'out_for_delivery'], ['ご不在', 'failed_attempt'], ['持戻り', 'failed_attempt'],
+      ['保管中', 'in_transit'], ['再配達受付', 'in_transit'], ['配達完了', 'delivered'],
+    ] as const) expect(trackingLanguageStage(wording), wording).toBe(stage);
+  });
+
   it("reads Russian Post's operation and attribute as universal providers relay them", () => {
     for (const [wording, stage] of [
       ['Обработка, Прибыло в сортировочный центр', 'in_transit'], ['Обработка, Покинуло сортировочный центр', 'in_transit'],

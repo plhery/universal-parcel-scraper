@@ -1009,6 +1009,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "has been given to local carrier": ["handed_to_local_carrier","en"],
       "import customs clearance completed": ["import_customs_cleared","en"],
       "import customs clearance started": ["import_customs_started","en"],
+      "kiadva futárnak": ["out_for_delivery","hu"],
       "received by airport of origin": ["arrived_origin_airport","en"],
       "shipment information received": ["shipment_info_received","en"],
       "the parcel is now on its way to the delivery address.": ["out_for_delivery","en"],
@@ -1016,6 +1017,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "货物离开操作中心": ["departed_facility","zh"],
     },
     patterns: {
+      "depóba érkezett\\(hu - .+\\)": ["arrived_delivery_depot","hu"],
       "the parcel has arrived at .+\\.": ["ready_at_shop","en"],
     },
   },
@@ -1379,9 +1381,13 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "lingdong": {
     wordings: {
+      "at delivery centre": ["arrived_delivery_depot","en"],
+      "out of delivery": ["out_for_delivery","en"],
       "shipment arrived at facility": ["received_by_carrier","en"],
       "shipment departed from facility": ["departed_facility","en"],
       "shipment not yet received or processed": ["awaiting_carrier_pickup","en"],
+      "votre colis a été livré avec signature": ["delivered","fr"],
+      "votre colis est en cours de distribution par le livreur": ["out_for_delivery","fr"],
     },
   },
   "mailamericas": {
@@ -1653,11 +1659,18 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
       "your express has been delivered": ["delivered","en"],
     },
   },
+  "sfyd-express": {
+    wordings: {
+      "the shipment has been loaded onto the delivery vehicle. delivery is expected to take place today.": ["out_for_delivery","en"],
+    },
+  },
   "shengao": {
     wordings: {
       "arrived at the receiving point": ["received_by_carrier","en"],
       "goods leave the operation center": ["departed_facility","en"],
       "the electronic cargo information has been received": ["shipment_info_received","en"],
+      "the shipment has been loaded onto the delivery vehicle. delivery is expected to take place today.": ["out_for_delivery","en"],
+      "the shipment has been successfully delivered": ["delivered","en"],
       "到达收货点": ["received_by_carrier","zh"],
       "货物电子信息已经收到": ["shipment_info_received","zh"],
       "货物离开操作中心": ["departed_facility","zh"],
@@ -1742,6 +1755,11 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
     },
     patterns: {
       "【.+】received\\.": ["arrived_facility","en"],
+    },
+  },
+  "skynet-worldwide": {
+    wordings: {
+      "received at local depot": ["arrived_delivery_depot","en"],
     },
   },
   "skypostal": {
@@ -2340,6 +2358,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "arrivée à l’installation": ["arrived_facility","fr"],
   "arriving at the transit hub, waiting for distribution": ["arrived_facility","en"],
   "at delivery agency": ["arrived_delivery_depot","en"],
+  "at delivery centre": ["arrived_delivery_depot","en"],
   "at destination sort facility": ["arrived_sorting_center","en"],
   "at local fedex facility": ["arrived_facility","en"],
   "attempted delivery": ["delivery_failed","en"],
@@ -2728,6 +2747,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "item processed": ["processed_sorting_center","en"],
   "item processed at sorting facility": ["processed_sorting_center","en"],
   "item was released by customs and is now with canada post for processing": ["customs_cleared","en"],
+  "kiadva futárnak": ["out_for_delivery","hu"],
   "l'envoi a été confié à un service de courrier pour la livraison": ["out_for_delivery","fr"],
   "l'envoi est en transit vers la destination": ["on_the_way","fr"],
   "la devolución del paquete ha comenzado": ["returning_to_sender","es"],
@@ -2817,6 +2837,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "os dados da encomenda foram registados no sistema informático da gls; a encomenda não foi ainda entregue à gls": ["shipment_info_received","pt"],
   "our delivery associate is out for delivery": ["out_for_delivery","en"],
   "out for delivery": ["out_for_delivery","en"],
+  "out of delivery": ["out_for_delivery","en"],
   "outbound in sorting center": ["departed_sorting_center","en"],
   "outbound linehaul scan": ["on_the_way","en"],
   "pacco consegnato": ["delivered","it"],
@@ -2914,7 +2935,6 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "parcel processed at shenzhen sorting centre": ["processed_sorting_center","en"],
   "parcel processed at yiwu sorting centre": ["processed_sorting_center","en"],
   "parcel received and processing": ["received_by_carrier","en"],
-  "parcel received at guangzhou sorting centre": ["received_by_carrier","en"],
   "parcel received at yiwu sorting centre": ["received_by_carrier","en"],
   "parcel received by distributor": ["handed_to_local_carrier","en"],
   "parcel received by dpd depot": ["arrived_facility","en"],
@@ -3176,7 +3196,6 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "the shipment has been delivered": ["delivered","en"],
   "the shipment has been loaded into the delivery vehicle": ["out_for_delivery","en"],
   "the shipment has been loaded onto the delivery vehicle": ["out_for_delivery","en"],
-  "the shipment has been loaded onto the delivery vehicle. delivery is expected to take place today": ["out_for_delivery_today","en"],
   "the shipment has been posted by the sender at the packstation": ["dropped_off_locker","en"],
   "the shipment has been processed in the delivery base": ["arrived_delivery_depot","en"],
   "the shipment has been processed in the delivery depot": ["arrived_delivery_depot","en"],
@@ -3233,6 +3252,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "von lokalem lieferunternehmen erhalten": ["handed_to_local_carrier","de"],
   "vos colis ont été triés et regroupés pour être transportés vers notre prochain centre": ["ready_for_transport","fr"],
   "votre colis a été livré": ["delivered","fr"],
+  "votre colis a été livré avec signature": ["delivered","fr"],
   "votre colis a été pris en charge dans notre réseau": ["received_by_carrier","fr"],
   "votre colis est arrivé au point de retrait": ["ready_for_pickup","fr"],
   "votre colis est arrivé dans notre agence de livraison": ["arrived_facility","fr"],

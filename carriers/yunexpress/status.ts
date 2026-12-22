@@ -501,6 +501,8 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['持戻り', FAILED_ATTEMPT],
   ['保管中', { status: 'in_transit', stage: 'in_transit' }],
   ['再配達受付', { status: 'in_transit', stage: 'in_transit' }],
+  // Czech Post's parcel kept at the post office after a round that found nobody in, with its code 82.
+  ['82 - Uložena - adresát nezastižen', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
 ];
 
 /**

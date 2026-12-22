@@ -1,5 +1,5 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
 /**
  * The event numbers SkyNet's tracker tags each scan with. Only numbers seen
@@ -24,9 +24,19 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['262', 'in_transit'], // Scheduled for Delivery, at the delivering station.
 ]);
 
-/** The stage SkyNet's event numbers give a scan. */
-export function skynetMappedStage(code: string): Stage | undefined {
-  return CODES.get(code.trim());
+// The number SkyNet puts on every scan of the partner network that carries the parcel on: its words decide.
+const PARTNER = '309';
+const PARTNER_WORDINGS: ReadonlyMap<string, Stage> = new Map([
+  ['shipment processed', 'in_transit'],
+  ['processed at hub', 'in_transit'],
+  ['received at depot', 'in_transit'],
+  ['received at local depot', 'in_transit'],
+]);
+
+/** The stage SkyNet's event number gives a scan, or its words under the partner network's number. */
+export function skynetMappedStage(code: string, wording: string): Stage | undefined {
+  const event = code.trim();
+  return event === PARTNER ? PARTNER_WORDINGS.get(normalizeStatusWording(wording)) : CODES.get(event);
 }
 
 const HOLD = 'A hold at a branch. The histories seen show it at the origin before the parcel moved on, and it names no problem, so it moves nothing.';
@@ -37,19 +47,20 @@ const GAPS: CarrierStatusMap['gaps'] = [
   { code: '45', note: 'Shipment Returned to Sending Station, seen at the destination after a failed attempt and before the delivery: the parcel went back to the depot. The wording also fits a return to the origin, so it moves nothing.' },
   { code: '148', note: NOTICE },
   { code: '149', note: NOTICE },
+  { code: PARTNER, wording: 'consignee notified: by email', note: NOTICE },
+  { code: '66', note: "A record of the shipment's data, minutes after a hub took the parcel in; it moves nothing." },
 ];
-const UNSTAGED = new Set(GAPS.map((gap) => gap.code));
 
 /** A scan's stage: its event number, else the shared wording rules, else nothing. */
 export function skynetStage(code: string, wording: string): ClassifiedWording | null {
-  const mapped = skynetMappedStage(code);
+  const mapped = skynetMappedStage(code, wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
-  if (UNSTAGED.has(code.trim())) return null;
+  if (statusGapNote(statusMap, code.trim(), normalizeStatusWording(wording))) return null;
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
 }
 
 export const statusMap: CarrierStatusMap = {
-  stage: (code) => (code ? skynetMappedStage(code) : undefined),
+  stage: (code, wording) => (code ? skynetMappedStage(code, wording) : undefined),
   gaps: GAPS,
 };

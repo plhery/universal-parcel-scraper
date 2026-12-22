@@ -106,11 +106,11 @@ describe('Mylerz HTTP adapter', () => {
       Object.assign(value.PackageStatusLog[0]!, { StatusBusId: 99, StatusBusEnName: 'Delivered' });
     }), IN_TRANSIT);
     expect(worded.events![0]).toMatchObject({ provider_code: '99', stage: 'delivered', stage_source: 'wording:language' });
-    // A scan without a consumer status shows the internal name, which stages nothing.
+    // A scan without a consumer status shows the internal name, staged only where the shared wording reads it.
     const internal = parseMylerz(changed('in-transit', (value) => {
-      Object.assign(value.PackageStatusLog[0]!, { StatusBusId: null, StatusBusEnName: null });
+      Object.assign(value.PackageStatusLog[0]!, { StatusBusId: null, StatusBusEnName: null, StatusEnName: 'Synthetic step' });
     }), IN_TRANSIT);
-    expect(internal.events![0]).toEqual({ local_time: '2026-05-12T06:15:00', description: 'Received in Hub' });
+    expect(internal.events![0]).toEqual({ local_time: '2026-05-12T06:15:00', description: 'Synthetic step' });
     expect(parseMylerz(changed('in-transit', (value) => { value.PackageStatusLog[0]!.StatusBusId = '3'; }), IN_TRANSIT).events![0])
       .toMatchObject({ provider_code: '3', stage: 'in_transit' });
   });
