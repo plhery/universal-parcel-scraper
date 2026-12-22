@@ -2,7 +2,7 @@
 
 Junteng International parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK lists it as JUNTENG INTERNATIONAL.
+Junteng International (骏腾国际) is an international express forwarder in Zhengzhou, China. Its site is hnjtexp.com. 17TRACK lists it as JUNTENG INTERNATIONAL.
 
 ## Numbers
 
@@ -10,7 +10,9 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its tracker is a Kingtrans tenant on jt.kingtrans.cn. No public number is known to see a found reply.
+
+Its site answers only networks in China.
 
 ## Testing
 

@@ -1,14 +1,16 @@
 {
   "id": "egoint",
   "displayName": "Egoint",
-  "aliases": [],
+  "aliases": [
+    "丝路易购"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#104ab3"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,7 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.egoint.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

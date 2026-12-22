@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#076ce0"
   },
   "selectable": true,
   "timezone": "Europe/Istanbul",
@@ -19,7 +19,7 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "http://www.kingruns.com/col.jsp?id=102",
     "shows": [],
     "scraped": [],
     "discarded": [],

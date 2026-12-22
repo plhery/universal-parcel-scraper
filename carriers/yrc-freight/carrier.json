@@ -10,7 +10,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#ff8000"
   },
   "selectable": true,
   "timezone": "America/New_York",
@@ -21,7 +21,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://myyellow.com/contact-us/",
+    "canaryUrl": "https://myyellow.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

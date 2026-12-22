@@ -2,7 +2,8 @@
   "id": "tiansheng-international",
   "displayName": "Tiansheng International",
   "aliases": [
-    "天胜国际"
+    "天胜国际",
+    "天勝國際通運"
   ],
   "region": {
     "countries": [
@@ -11,7 +12,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#1abc9c"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -22,7 +23,9 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://tsl-logistics.tw/en/shipment_query",
+    "helpUrl": "https://tsl-logistics.tw/contact",
+    "canaryUrl": "https://tsl-logistics.tw/en",
     "shows": [],
     "scraped": [],
     "discarded": [],

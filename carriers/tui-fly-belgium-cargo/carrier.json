@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#d40e14"
   },
   "selectable": true,
   "timezone": "Europe/Brussels",
@@ -19,7 +19,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://www.tuifly.be/en/contact",
+    "canaryUrl": "https://www.tuifly.be/en/cargo",
     "shows": [],
     "scraped": [],
     "discarded": [],

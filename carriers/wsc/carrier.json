@@ -1,14 +1,16 @@
 {
   "id": "wsc",
   "displayName": "WSC",
-  "aliases": [],
+  "aliases": [
+    "深圳市华汉诚国际货运代理有限公司"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#2b65f4"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,7 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "http://tracking.nextsls.com/trace?app=64edac9973f04204755ef4b8",
     "shows": [],
     "scraped": [],
     "discarded": [],

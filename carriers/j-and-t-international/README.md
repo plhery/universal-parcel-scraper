@@ -2,7 +2,7 @@
 
 J&T International parcels use enabled universal providers. There is no dedicated adapter.
 
-Track123 lists it as J&T International.
+J&T International (极兔国际物流) is the international logistics company of the J&T group. Its site is jet-logistics.com. Track123 lists it as J&T International.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its site has no public tracking page.
 
 ## Testing
 

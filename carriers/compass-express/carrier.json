@@ -1,14 +1,16 @@
 {
   "id": "compass-express",
   "displayName": "Compass Express",
-  "aliases": [],
+  "aliases": [
+    "邦通国际"
+  ],
   "region": {
     "countries": [
       "CA"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#008bcd"
   },
   "selectable": true,
   "timezone": "America/Toronto",
@@ -19,7 +21,7 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "http://www.comexpress.ca/contact.html",
     "shows": [],
     "scraped": [],
     "discarded": [],

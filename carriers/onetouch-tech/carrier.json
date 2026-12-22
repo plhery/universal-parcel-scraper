@@ -1,14 +1,16 @@
 {
   "id": "onetouch-tech",
   "displayName": "Onetouch Tech",
-  "aliases": [],
+  "aliases": [
+    "链仓科技"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#2a3691"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://www.onetouch-tech.com/contact/",
+    "canaryUrl": "https://www.onetouch-tech.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

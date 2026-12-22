@@ -2,7 +2,9 @@
   "id": "dachen",
   "displayName": "Dachen",
   "aliases": [
-    "SZDC"
+    "SZDC",
+    "深圳市达辰国际物流有限公司",
+    "达辰国际物流"
   ],
   "region": {
     "countries": [
@@ -10,7 +12,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#993ae3"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -21,7 +23,7 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "http://dcaexp.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

@@ -149133,6 +149133,14 @@
     ]
   },
   {
+    "input": "WBCXX0000000000YQ",
+    "carrier": "west-bank-courier",
+    "confidence": "high",
+    "candidates": [
+      "west-bank-courier"
+    ]
+  },
+  {
     "input": "WBX190000059587",
     "carrier": "unknown",
     "confidence": "low",

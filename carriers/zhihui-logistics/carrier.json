@@ -1,14 +1,16 @@
 {
   "id": "zhihui-logistics",
   "displayName": "Zhihui Logistics",
-  "aliases": [],
+  "aliases": [
+    "质蕙国际物流"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#ff8c02"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://www.szzhwl27.com/",
+    "canaryUrl": "https://www.szzhwl27.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

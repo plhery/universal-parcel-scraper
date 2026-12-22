@@ -1,14 +1,16 @@
 {
   "id": "jianbu",
   "displayName": "Jianbu",
-  "aliases": [],
+  "aliases": [
+    "箭步国际"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#0053a1"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,6 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
     "shows": [],
     "scraped": [],
     "discarded": [],

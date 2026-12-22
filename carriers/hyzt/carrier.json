@@ -1,14 +1,17 @@
 {
   "id": "hyzt",
   "displayName": "HYZT",
-  "aliases": [],
+  "aliases": [
+    "河南环宇智通国际物流有限公司",
+    "环宇智通"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#00acec"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +22,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "http://www.huanyu-56.com/track.php",
+    "helpUrl": "http://www.huanyu-56.com/content.php?f1=5",
     "shows": [],
     "scraped": [],
     "discarded": [],

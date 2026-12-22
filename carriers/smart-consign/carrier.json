@@ -4,14 +4,15 @@
   "aliases": [],
   "region": {
     "countries": [
-      "US"
+      "GB",
+      "IE"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#006dc6"
   },
   "selectable": true,
-  "timezone": "America/New_York",
+  "timezone": "Europe/London",
   "tracking": {
     "mode": "automatic",
     "adapter": "universal",
@@ -19,7 +20,9 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://tracking.smartconsign.io/",
+    "helpUrl": "https://www.smartconsign.io/contact-us",
+    "canaryUrl": "https://www.smartconsign.io/",
     "shows": [],
     "scraped": [],
     "discarded": [],

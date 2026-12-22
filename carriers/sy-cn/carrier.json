@@ -1,14 +1,17 @@
 {
   "id": "sy-cn",
   "displayName": "SY",
-  "aliases": [],
+  "aliases": [
+    "深圳市胜驿供应链有限公司",
+    "胜驿供应链"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#4ab344"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +22,7 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "http://159.75.123.29:8082/trackIndex.htm",
     "shows": [],
     "scraped": [],
     "discarded": [],

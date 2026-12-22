@@ -1,14 +1,16 @@
 {
   "id": "hy-logistics",
   "displayName": "HY Logistics",
-  "aliases": [],
+  "aliases": [
+    "航逸国际物流"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#046db4"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://mms.intelink.net.cn/oms/#/logisticsTracking?companyId=10600",
+    "canaryUrl": "https://www.hygjwl.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

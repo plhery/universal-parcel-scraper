@@ -11,7 +11,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#fd7f41"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -22,7 +22,9 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://www.zjs.com.cn/yscp/index.jhtml",
+    "helpUrl": "https://www.zjs.com.cn/lxwm/index.jhtml",
+    "canaryUrl": "https://www.zjs.com.cn/",
     "shows": [],
     "scraped": [],
     "discarded": [],

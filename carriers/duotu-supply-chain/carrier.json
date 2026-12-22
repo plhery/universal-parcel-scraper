@@ -1,14 +1,16 @@
 {
   "id": "duotu-supply-chain",
   "displayName": "Duotu Supply Chain",
-  "aliases": [],
+  "aliases": [
+    "深圳多途供应链管理有限公司"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#8b5a2b"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,7 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "http://www.duotuexpress.com/contact.html",
     "shows": [],
     "scraped": [],
     "discarded": [],

@@ -1,14 +1,16 @@
 {
   "id": "j-and-t-international",
   "displayName": "J&T International",
-  "aliases": [],
+  "aliases": [
+    "极兔国际物流"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#daad72"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,6 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
     "shows": [],
     "scraped": [],
     "discarded": [],

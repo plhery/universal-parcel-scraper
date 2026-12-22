@@ -3,7 +3,8 @@
   "displayName": "Beteng Logistics",
   "aliases": [
     "Beteng",
-    "百腾物流"
+    "百腾物流",
+    "百腾供应链"
   ],
   "region": {
     "countries": [
@@ -11,7 +12,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#904388"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -22,7 +23,9 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://www.beteng.com/single20.html",
+    "helpUrl": "https://www.beteng.com/single29.html",
+    "canaryUrl": "https://www.beteng.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

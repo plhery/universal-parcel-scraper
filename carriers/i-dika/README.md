@@ -2,7 +2,7 @@
 
 i-dika parcels use enabled universal providers. There is no dedicated adapter.
 
-AfterShip lists it as i-dika.
+I-DIKA is a freight forwarder and logistics company near Turin, Italy. Its site is i-dika.com. AfterShip lists it as i-dika.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its site's tracking link opens a customer login.
 
 ## Testing
 

@@ -1,14 +1,17 @@
 {
   "id": "youmeiyutong",
   "displayName": "Youmeiyutong",
-  "aliases": [],
+  "aliases": [
+    "广州优美运通",
+    "优美运通"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#084485"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +22,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "http://www.gzymyt.com/",
+    "helpUrl": "http://www.gzymyt.com/1.aspx",
     "shows": [],
     "scraped": [],
     "discarded": [],

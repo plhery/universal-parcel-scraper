@@ -2,7 +2,7 @@
 
 Domodedovo Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp lists it as Domodedovo Cargo.
+Domodedovo Cargo handles air cargo at Moscow's Domodedovo airport. Its pages are on business.dme.ru. ParcelsApp lists it as Domodedovo Cargo.
 
 ## Numbers
 
@@ -10,7 +10,9 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its cargo page takes an air waybill's prefix and number in a form. No public number is known to see a found reply.
+
+Its site answers only networks in Russia.
 
 ## Testing
 

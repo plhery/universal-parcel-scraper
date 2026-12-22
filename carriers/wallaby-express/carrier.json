@@ -1,14 +1,16 @@
 {
   "id": "wallaby-express",
   "displayName": "Wallaby Express",
-  "aliases": [],
+  "aliases": [
+    "小袋鼠(深圳)国际货运代理有限公司"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#1a5eb7"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,9 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://www.wallabyexpress.com/trajectory/",
+    "helpUrl": "https://www.wallabyexpress.com/contact/",
+    "canaryUrl": "https://www.wallabyexpress.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#006b6e"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +19,9 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://tracking.linexsolutions.com/",
+    "helpUrl": "https://www.linexsolutions.com/contact-us/",
+    "canaryUrl": "https://www.linexsolutions.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

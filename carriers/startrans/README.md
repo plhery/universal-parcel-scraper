@@ -2,7 +2,7 @@
 
 Startrans parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK lists it as STARTRANS.
+STARTRANS (企航物流) is a Chinese freight forwarder. Its site is startrans.team. 17TRACK lists it as STARTRANS.
 
 ## Numbers
 
@@ -10,7 +10,9 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its site has no public tracking page.
+
+Its site answers only networks in China.
 
 ## Testing
 

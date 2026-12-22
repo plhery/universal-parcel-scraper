@@ -10,7 +10,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#ff7a00"
   },
   "selectable": true,
   "timezone": "Europe/Ljubljana",
@@ -21,7 +21,9 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://expressone.si/si",
+    "helpUrl": "https://expressone.si/si/kontakt-in-podpora",
+    "canaryUrl": "https://expressone.si/si",
     "shows": [],
     "scraped": [],
     "discarded": [],

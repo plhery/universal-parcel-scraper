@@ -2,7 +2,7 @@
 
 Kingruns parcels use enabled universal providers. There is no dedicated adapter.
 
-TrackingMore lists it as Kingruns.
+Kingruns carries freight between China and Turkey by air and sea. Its site is kingruns.com. TrackingMore lists it as Kingruns.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its site has no public tracking page.
 
 ## Testing
 

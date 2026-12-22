@@ -2,7 +2,8 @@
   "id": "daesin",
   "displayName": "Daesin",
   "aliases": [
-    "Daeshin"
+    "Daeshin",
+    "대신택배"
   ],
   "region": {
     "countries": [
@@ -10,7 +11,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#026735"
   },
   "selectable": true,
   "timezone": "Asia/Seoul",
@@ -21,7 +22,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://www.ds3211.co.kr/",
+    "canaryUrl": "https://www.ds3211.co.kr/",
     "shows": [],
     "scraped": [],
     "discarded": [],

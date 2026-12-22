@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#e30016"
   },
   "selectable": true,
   "timezone": "America/New_York",
@@ -19,7 +19,7 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "canaryUrl": "https://trace.goto-logistics.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

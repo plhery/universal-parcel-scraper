@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#009a17"
   },
   "selectable": true,
   "timezone": "America/Sao_Paulo",
@@ -19,7 +19,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://portaldocliente.expressosaomiguel.com.br/rastrear-mercadoria",
+    "canaryUrl": "https://expressosaomiguel.com.br/",
     "shows": [],
     "scraped": [],
     "discarded": [],

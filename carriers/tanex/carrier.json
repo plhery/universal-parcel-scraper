@@ -2,7 +2,8 @@
   "id": "tanex",
   "displayName": "Tanex",
   "aliases": [
-    "江苏探路者国际物流"
+    "江苏探路者国际物流",
+    "探路国际速运"
   ],
   "region": {
     "countries": [
@@ -10,7 +11,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#dd0000"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -21,7 +22,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://www.tanex56.com/track",
+    "canaryUrl": "https://www.tanex56.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

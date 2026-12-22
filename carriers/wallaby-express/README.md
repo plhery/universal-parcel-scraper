@@ -2,7 +2,7 @@
 
 Wallaby Express parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK and Track123 list it as WALLABY EXPRESS.
+Wallaby Express (小袋鼠国际货运) carries freight from China to Australia by air and sea. Its site is wallabyexpress.com. 17TRACK and Track123 list it as WALLABY EXPRESS.
 
 ## Numbers
 
@@ -10,7 +10,9 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its tracking page, wallabyexpress.com/trajectory, takes the number in a form. No public number is known to see a found reply.
+
+Its site answers only networks in China.
 
 ## Testing
 

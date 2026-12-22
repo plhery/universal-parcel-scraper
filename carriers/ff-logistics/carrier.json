@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#3535de"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +19,9 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://www.logisticsff.com/tracking/",
+    "helpUrl": "https://www.logisticsff.com/contact/",
+    "canaryUrl": "https://www.logisticsff.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

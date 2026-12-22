@@ -1,14 +1,16 @@
 {
   "id": "jumstc",
   "displayName": "Jumstc",
-  "aliases": [],
+  "aliases": [
+    "聚盟共建"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#ffe800"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://www.jumstc.com/",
+    "canaryUrl": "https://www.jumstc.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

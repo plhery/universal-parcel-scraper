@@ -2,7 +2,7 @@
 
 C2I Logistic parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK lists it as C2I LOGISTIC.
+C2I (中印物流) carries freight between China and India with duties paid. Its site is cntin.com. 17TRACK lists it as C2I LOGISTIC.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its front page takes the number in a form. No public number is known to see a found reply.
 
 ## Testing
 

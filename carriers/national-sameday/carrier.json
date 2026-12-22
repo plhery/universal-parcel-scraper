@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#00225b"
   },
   "selectable": true,
   "timezone": "Europe/London",
@@ -19,7 +19,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://nationalsameday.com/contact/",
+    "canaryUrl": "https://nationalsameday.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

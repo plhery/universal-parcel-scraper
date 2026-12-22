@@ -1,14 +1,16 @@
 {
   "id": "junteng-international",
   "displayName": "Junteng International",
-  "aliases": [],
+  "aliases": [
+    "河南骏腾国际货运代理有限公司"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#355dd6"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "http://jt.kingtrans.cn/WebTrack",
+    "helpUrl": "http://www.hnjtexp.com/html/contact/",
     "shows": [],
     "scraped": [],
     "discarded": [],

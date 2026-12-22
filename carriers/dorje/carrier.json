@@ -1,14 +1,16 @@
 {
   "id": "dorje",
   "displayName": "Dorje",
-  "aliases": [],
+  "aliases": [
+    "多杰国际供应链"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#135293"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,7 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "http://www.dorje56.com/contact.html",
     "shows": [],
     "scraped": [],
     "discarded": [],

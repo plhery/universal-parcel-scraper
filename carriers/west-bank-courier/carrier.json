@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#1f6f68"
   },
   "selectable": true,
   "timezone": "UTC",
@@ -19,12 +19,20 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://westbankcourier.com/",
+    "helpUrl": "https://westbankcourier.com/help",
+    "canaryUrl": "https://westbankcourier.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],
     "unavailable": []
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "west-bank-courier-1",
+      "pattern": "^WBC[A-Z]{2}\\d{10}YQ$",
+      "confidence": "high"
+    }
+  ]
 }

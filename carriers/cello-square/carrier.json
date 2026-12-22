@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#1428a0"
   },
   "selectable": true,
   "timezone": "Asia/Seoul",
@@ -19,7 +19,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://www.cello-square.com/en/contact.do",
+    "canaryUrl": "https://www.cello-square.com/en/index.do",
     "shows": [],
     "scraped": [],
     "discarded": [],

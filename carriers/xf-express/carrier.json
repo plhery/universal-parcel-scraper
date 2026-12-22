@@ -2,7 +2,9 @@
   "id": "xf-express",
   "displayName": "XF Express",
   "aliases": [
-    "Sinfor"
+    "Sinfor",
+    "信丰物流",
+    "广东省信丰物流有限公司"
   ],
   "region": {
     "countries": [
@@ -10,7 +12,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#e56612"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -21,7 +23,9 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://www.xf-express.com.cn/customer/trace",
+    "helpUrl": "https://www.xf-express.com.cn/contact",
+    "canaryUrl": "https://www.xf-express.com.cn/",
     "shows": [],
     "scraped": [],
     "discarded": [],

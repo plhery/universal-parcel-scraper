@@ -2,7 +2,7 @@
 
 HuiSenKy parcels use enabled universal providers. There is no dedicated adapter.
 
-Ship24, Track123 and TrackingMore list it as HuiSenKy.
+HuiSenKy (汇森速运) is a Chinese road freight network. Its site is huisenky.com. Ship24, Track123 and TrackingMore list it as HuiSenKy.
 
 ## Numbers
 
@@ -10,7 +10,9 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its site has no public tracking page.
+
+Its site answers only networks in China.
 
 ## Testing
 

@@ -2,7 +2,7 @@
 
 YAN parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK lists it as YAN.
+YAN (粤安国际供应链) is a freight forwarder in Shenzhen for express, air freight and Amazon's warehouses. Its site is yunquickly.cn. 17TRACK lists it as YAN.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its tracker is a nextsls tenant on szyagj.nextsls.com. No public number is known to see a found reply.
 
 ## Testing
 

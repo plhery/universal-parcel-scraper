@@ -22,7 +22,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://www4.kurumeunsou.co.jp/kurume-trans/toi_frm.asp",
+    "canaryUrl": "https://www.kurumeunsou.co.jp/",
     "shows": [],
     "scraped": [],
     "discarded": [],

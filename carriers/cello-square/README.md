@@ -2,7 +2,7 @@
 
 Cello Square parcels use enabled universal providers. There is no dedicated adapter.
 
-AfterShip lists it as Cello Square.
+Cello Square is Samsung SDS's online freight forwarding service, for sea, air and express shipments. Its site is cello-square.com. AfterShip lists it as Cello Square.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its site shows shipments to signed-in customers only.
 
 ## Testing
 

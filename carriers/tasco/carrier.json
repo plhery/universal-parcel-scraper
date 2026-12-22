@@ -10,7 +10,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#f37a20"
   },
   "selectable": true,
   "timezone": "Asia/Kuala_Lumpur",
@@ -21,7 +21,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://www.tasco.com.my/contact-detail/",
+    "canaryUrl": "https://www.tasco.com.my/",
     "shows": [],
     "scraped": [],
     "discarded": [],

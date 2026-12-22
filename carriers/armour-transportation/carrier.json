@@ -10,7 +10,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#006edf"
   },
   "selectable": true,
   "timezone": "America/Toronto",
@@ -21,7 +21,7 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "canaryUrl": "https://armour.ca/",
     "shows": [],
     "scraped": [],
     "discarded": [],

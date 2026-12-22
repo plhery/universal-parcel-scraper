@@ -2,7 +2,7 @@
 
 Noel parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK and Track123 list it as Noel.
+Noel (诺艾尔国际) carries freight and parcels from China to Russia, Ukraine and Kazakhstan. Its site is noelworld.com. 17TRACK and Track123 list it as Noel.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its tracking page, noelworld.com/chaxun/genzong, takes the number in a form. No public number is known to see a found reply.
 
 ## Testing
 

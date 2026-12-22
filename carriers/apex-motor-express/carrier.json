@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#f91c1c"
   },
   "selectable": true,
   "timezone": "America/Toronto",
@@ -19,7 +19,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://www.apexltl.com/",
+    "canaryUrl": "https://www.apexltl.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

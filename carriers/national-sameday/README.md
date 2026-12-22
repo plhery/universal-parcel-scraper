@@ -2,7 +2,7 @@
 
 National Sameday parcels use enabled universal providers. There is no dedicated adapter.
 
-AfterShip and Ship24 list it as National Sameday.
+National Sameday is a British same-day courier. Its site is nationalsameday.com. AfterShip and Ship24 list it as National Sameday.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its site has no public tracking page.
 
 ## Testing
 

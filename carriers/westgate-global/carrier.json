@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#ee2722"
   },
   "selectable": true,
   "timezone": "America/New_York",
@@ -19,7 +19,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://shipwestgate.com/contact-us/",
+    "canaryUrl": "https://shipwestgate.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

@@ -2,7 +2,7 @@
 
 Wei Jin Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK lists it as WEI JIN LOGISTICS.
+Wei Jin Logistics (维靳国际物流) carries freight from Yiwu, China, to Saudi Arabia. Its site is wj56global.com. 17TRACK lists it as WEI JIN LOGISTICS.
 
 ## Numbers
 
@@ -10,7 +10,9 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its tracker is an rtb56 tenant on ywwj.rtb56.com. No public number is known to see a found reply.
+
+Its site answers only networks in China.
 
 ## Testing
 

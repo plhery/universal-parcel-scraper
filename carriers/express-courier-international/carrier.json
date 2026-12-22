@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#017ac3"
   },
   "selectable": true,
   "timezone": "America/New_York",
@@ -19,7 +19,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://www.diligentusa.com/contact-us/",
+    "canaryUrl": "https://www.diligentusa.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

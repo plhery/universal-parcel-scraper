@@ -2,7 +2,7 @@
 
 Han-Sea parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK lists it as HAN-SEA.
+HAN-SEA (汉洋国际物流) is an express, air and sea freight forwarder in Shenzhen. Its site is han-sea.com. 17TRACK lists it as HAN-SEA.
 
 ## Numbers
 
@@ -10,7 +10,9 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its tracker is a Kingtrans tenant. No public number is known to see a found reply.
+
+Its site answers only networks in China.
 
 ## Testing
 

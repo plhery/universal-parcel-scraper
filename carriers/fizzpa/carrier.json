@@ -10,7 +10,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#993e57"
   },
   "selectable": true,
   "timezone": "Asia/Riyadh",
@@ -21,7 +21,7 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "canaryUrl": "https://fizzpa.net/",
     "shows": [],
     "scraped": [],
     "discarded": [],

@@ -1,14 +1,16 @@
 {
   "id": "kjk-express",
   "displayName": "KJK Express",
-  "aliases": [],
+  "aliases": [
+    "广东快捷快物流"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#028a2b"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "http://www.gdkjk56.com/",
+    "helpUrl": "http://www.gdkjk56.com/guanyu-women.html",
     "shows": [],
     "scraped": [],
     "discarded": [],

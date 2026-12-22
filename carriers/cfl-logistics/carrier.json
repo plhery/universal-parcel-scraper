@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#ed4223"
   },
   "selectable": true,
   "timezone": "Asia/Hong_Kong",
@@ -19,7 +19,7 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.cflhk.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

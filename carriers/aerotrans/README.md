@@ -2,7 +2,7 @@
 
 Aerotrans parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp and Ship24 list it as Aerotrans.
+Aero Trans Global Forwarding is a freight forwarder in Chennai, India. Its site is aerotransglobal.com. ParcelsApp and Ship24 list it as Aerotrans.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its site has no public tracking page.
 
 ## Testing
 

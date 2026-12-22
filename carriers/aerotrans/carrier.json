@@ -1,17 +1,19 @@
 {
   "id": "aerotrans",
   "displayName": "Aerotrans",
-  "aliases": [],
+  "aliases": [
+    "Aero Trans Global Forwarding"
+  ],
   "region": {
     "countries": [
-      "CN"
+      "IN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#f58220"
   },
   "selectable": true,
-  "timezone": "Asia/Shanghai",
+  "timezone": "Asia/Kolkata",
   "tracking": {
     "mode": "automatic",
     "adapter": "universal",
@@ -19,7 +21,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://www.aerotransglobal.com/contact-us/",
+    "canaryUrl": "https://www.aerotransglobal.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

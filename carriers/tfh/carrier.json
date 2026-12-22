@@ -1,14 +1,17 @@
 {
   "id": "tfh",
   "displayName": "TFH",
-  "aliases": [],
+  "aliases": [
+    "天富航（深圳）运通有限公司",
+    "天富航"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#1d7cff"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +22,7 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "canaryUrl": "https://tfhyt.com.cn/",
     "shows": [],
     "scraped": [],
     "discarded": [],

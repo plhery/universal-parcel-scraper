@@ -2,7 +2,7 @@
 
 Armour Transportation Systems parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK lists it as Armour.
+Armour is a trucking and logistics company in Atlantic Canada. Its site is armour.ca. 17TRACK lists it as Armour.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its site has no public tracking page.
 
 ## Testing
 

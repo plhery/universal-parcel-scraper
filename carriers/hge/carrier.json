@@ -1,14 +1,16 @@
 {
   "id": "hge",
   "displayName": "HGE",
-  "aliases": [],
+  "aliases": [
+    "Hanjin Global Express"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#1f86d6"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,9 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://www.hanjinexp.com/en/support/tracking",
+    "helpUrl": "https://www.hanjinexp.com/en/contact",
+    "canaryUrl": "https://www.hanjinexp.com/en",
     "shows": [],
     "scraped": [],
     "discarded": [],

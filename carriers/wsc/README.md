@@ -2,7 +2,7 @@
 
 WSC parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK lists it as WSC.
+WSC (华汉诚国际货运) ships air, sea and rail freight from China and stores it in the United States. Its site is wsc-global.com. 17TRACK lists it as WSC.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its tracker is a nextsls tenant. No public number is known to see a found reply.
 
 ## Testing
 

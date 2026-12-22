@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#162e59"
   },
   "selectable": true,
   "timezone": "America/Toronto",
@@ -19,7 +19,9 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://www.overlandwest.ca/",
+    "helpUrl": "https://www.overlandwest.ca/?p=19",
+    "canaryUrl": "https://www.overlandwest.ca/",
     "shows": [],
     "scraped": [],
     "discarded": [],

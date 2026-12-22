@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#20a53a"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +19,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://logisticsoa.com/Track/",
+    "canaryUrl": "https://logisticsoa.com/Track/",
     "shows": [],
     "scraped": [],
     "discarded": [],

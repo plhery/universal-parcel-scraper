@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#0266a2"
   },
   "selectable": true,
   "timezone": "Europe/Rome",
@@ -19,7 +19,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://www.quiposte.com/tracking-pacco/",
+    "canaryUrl": "https://www.quiposte.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

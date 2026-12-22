@@ -1,14 +1,16 @@
 {
   "id": "huisenky",
   "displayName": "HuiSenKy",
-  "aliases": [],
+  "aliases": [
+    "汇森速运"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#0068b7"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,7 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.huisenky.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

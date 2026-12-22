@@ -12,7 +12,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#00263a"
   },
   "selectable": true,
   "timezone": "Australia/Sydney",
@@ -23,7 +23,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://arxp.com.au/",
+    "canaryUrl": "https://arxp.com.au/",
     "shows": [],
     "scraped": [],
     "discarded": [],

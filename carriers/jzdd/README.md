@@ -2,7 +2,7 @@
 
 JZDD parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, AfterShip and ParcelsApp list it as JZDD.
+JZDD (桔洲大道物流) is a road freight and delivery company in Putian, China. Its site is ptjzdd.com. 17TRACK, AfterShip and ParcelsApp list it as JZDD.
 
 ## Numbers
 
@@ -10,7 +10,9 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its site has no public tracking page.
+
+Its site answers only networks in China.
 
 ## Testing
 

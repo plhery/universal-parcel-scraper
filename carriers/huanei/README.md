@@ -2,7 +2,7 @@
 
 Huanei parcels use enabled universal providers. There is no dedicated adapter.
 
-Track123 lists it as HUANEI.
+HUANEI ships sea freight from China to Latin America with duties paid, and stores it there. Its site is logisticacn.com. Track123 lists it as HUANEI.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its site has no public tracking page.
 
 ## Testing
 

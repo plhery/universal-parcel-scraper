@@ -1,14 +1,17 @@
 {
   "id": "broadway-logistics",
   "displayName": "Broadway",
-  "aliases": [],
+  "aliases": [
+    "广东博威国际货运代理有限公司",
+    "博威国际货运"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#a9803a"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +22,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://www.broadway-logistics.com/contact.html",
+    "canaryUrl": "https://www.broadway-logistics.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

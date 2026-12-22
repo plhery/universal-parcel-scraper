@@ -2,7 +2,7 @@
 
 TUI fly Belgium Cargo parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp lists it as TUI Fly Belgium Cargo.
+TUI fly Belgium sells the cargo space of its passenger flights. Its cargo page is on tuifly.be. ParcelsApp lists it as TUI Fly Belgium Cargo.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its cargo page has no field for an air waybill.
 
 ## Testing
 

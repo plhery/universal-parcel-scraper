@@ -4,7 +4,8 @@
   "aliases": [
     "安通物流",
     "ATL",
-    "Antong Holdings"
+    "Antong Holdings",
+    "安通控股"
   ],
   "region": {
     "countries": [
@@ -12,7 +13,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#002d74"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -23,7 +24,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://www.antong56.com/aboutUs",
+    "canaryUrl": "https://www.antong56.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

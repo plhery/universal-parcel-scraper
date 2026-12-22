@@ -10,7 +10,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#ffaf00"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -21,7 +21,7 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.uce.cn/",
     "shows": [],
     "scraped": [],
     "discarded": [],

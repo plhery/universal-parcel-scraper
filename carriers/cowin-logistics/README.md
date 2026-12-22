@@ -2,7 +2,7 @@
 
 Cowin Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK and Track123 list it as Cowin and Cowin Logistics.
+Cowin Logistics (旗云国际物流) carries freight from China to Australia by air and sea. Its site is cowin-intl.com. 17TRACK and Track123 list it as Cowin and Cowin Logistics.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its tracking page, cowin-intl.com/Page/70.html, takes the number in a form. No public number is known to see a found reply.
 
 ## Testing
 

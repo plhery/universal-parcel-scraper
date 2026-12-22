@@ -1,14 +1,16 @@
 {
   "id": "weijin-logistics",
   "displayName": "Wei Jin Logistics",
-  "aliases": [],
+  "aliases": [
+    "浙江维靳国际货运代理有限公司"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#0c5ea8"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "http://ywwj.rtb56.com/track_query.aspx",
+    "helpUrl": "http://wj56global.com/contact.html",
     "shows": [],
     "scraped": [],
     "discarded": [],

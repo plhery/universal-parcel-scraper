@@ -2,7 +2,8 @@
   "id": "youwei",
   "displayName": "Youwei",
   "aliases": [
-    "YWGJ"
+    "YWGJ",
+    "有为国际供应链"
   ],
   "region": {
     "countries": [
@@ -10,7 +11,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#266da4"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -21,7 +22,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "http://track.youwei-china.com/track.aspx",
+    "helpUrl": "http://www.youwei-china.com/about/contact/",
     "shows": [],
     "scraped": [],
     "discarded": [],

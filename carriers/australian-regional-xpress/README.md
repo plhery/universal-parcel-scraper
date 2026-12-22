@@ -12,11 +12,9 @@ and no other carrier prints the layout, so the rule is high confidence.
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
-Its archived tracking form sent the numbers as a JSON list in a `PUT` to `/v1/jpd/api/arx/trackParcels`
-on the same host, which answered each with its `articleId` and `trackingEvents`, with no
-account. The host no longer accepts connections. The site called D2Z's API for its other forms;
-D2Z's own `/v1/d2z/trackParcels` answers but does not know the example.
+The tracking form on its front page sends the numbers as a JSON list in a `PUT` to `/v1/jpd/api/arx/trackParcels`
+on the same host, which answers with each parcel's `articleId` and `trackingEvents`, without an account, and with an
+empty list for the example. No public number is known to see a found reply.
 
 ## Testing
 

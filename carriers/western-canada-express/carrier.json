@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#0053a1"
   },
   "selectable": true,
   "timezone": "America/Toronto",
@@ -19,7 +19,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://www.westerncanadaexpress.com/",
+    "canaryUrl": "https://www.westerncanadaexpress.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

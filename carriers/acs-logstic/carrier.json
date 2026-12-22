@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#e56c1b"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +19,7 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "http://www.acslogstic.com.cn/",
     "shows": [],
     "scraped": [],
     "discarded": [],

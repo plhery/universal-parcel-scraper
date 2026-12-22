@@ -1,14 +1,16 @@
 {
   "id": "luckinpost",
   "displayName": "Luckinpost",
-  "aliases": [],
+  "aliases": [
+    "深圳邮好运供应链有限公司"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#153d40"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,7 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.luckinpost.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

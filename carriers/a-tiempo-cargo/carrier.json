@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#107fb4"
   },
   "selectable": true,
   "timezone": "America/New_York",
@@ -19,7 +19,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://atiempocargo.com/newpage/tracking/",
+    "canaryUrl": "https://atiempocargo.com/newpage/",
     "shows": [],
     "scraped": [],
     "discarded": [],

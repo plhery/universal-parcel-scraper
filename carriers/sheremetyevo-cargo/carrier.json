@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#c42038"
   },
   "selectable": true,
   "timezone": "Europe/Moscow",
@@ -19,7 +19,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://www.shercargo.ru/",
+    "canaryUrl": "https://www.shercargo.ru/",
     "shows": [],
     "scraped": [],
     "discarded": [],

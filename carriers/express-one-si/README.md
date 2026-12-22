@@ -2,7 +2,7 @@
 
 Express One Slovenia parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK and ParcelsApp list it as Express One (SI) and ExpressOne Slovenia.
+Express One Slovenia delivers parcels to homes and pickup points in Slovenia. Its site is expressone.si. 17TRACK and ParcelsApp list it as Express One (SI) and ExpressOne Slovenia.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its front page takes the number and opens Express One's I-NET service with it. No public number is known to see a found reply.
 
 ## Testing
 

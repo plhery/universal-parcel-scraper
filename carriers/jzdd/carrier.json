@@ -1,14 +1,16 @@
 {
   "id": "jzdd",
   "displayName": "JZDD",
-  "aliases": [],
+  "aliases": [
+    "莆田市桔洲大道物流有限公司"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#312e81"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,6 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
     "shows": [],
     "scraped": [],
     "discarded": [],

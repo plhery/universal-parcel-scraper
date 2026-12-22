@@ -1,14 +1,16 @@
 {
   "id": "noel",
   "displayName": "Noel",
-  "aliases": [],
+  "aliases": [
+    "诺艾尔国际"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#14853c"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "http://www.noelworld.com/chaxun/genzong",
+    "helpUrl": "http://www.noelworld.com/contact/",
     "shows": [],
     "scraped": [],
     "discarded": [],

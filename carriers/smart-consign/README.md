@@ -2,7 +2,7 @@
 
 Smart Consign parcels use enabled universal providers. There is no dedicated adapter.
 
-TrackingMore lists it as Smart Consign.
+Smart Consign is shipping software that books parcels with several carriers in Britain and Ireland. Its site is smartconsign.io. TrackingMore lists it as Smart Consign.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its tracking page asks for the shipment number and the delivery postcode. No public pair is known to see a found reply.
 
 ## Testing
 

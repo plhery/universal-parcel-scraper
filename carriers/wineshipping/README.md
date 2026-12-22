@@ -2,7 +2,7 @@
 
 Wineshipping parcels use enabled universal providers. There is no dedicated adapter.
 
-AfterShip lists it as Wineshipping.
+Wineshipping stores and ships wineries' orders in the United States. Its site is wineshipping.com. AfterShip lists it as Wineshipping.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its site has no public tracking page.
 
 ## Testing
 

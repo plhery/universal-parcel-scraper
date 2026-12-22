@@ -2,7 +2,7 @@
 
 Fizzpa parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK and AfterShip list it as Fizzpa ( فيزبا).
+Fizzpa is a Saudi platform that delivery companies run their parcels on. Its site is fizzpa.net. 17TRACK and AfterShip list it as Fizzpa ( فيزبا).
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its tracking address answers with an error page unless it names a number, and no public number is known.
 
 ## Testing
 

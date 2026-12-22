@@ -1,14 +1,24 @@
 {
   "probe": {
     "air-botswana-cargo (www.airbotswana.co.bw)": "Answers from Europe; GitHub's US runners get no answer.",
+    "beteng (www.beteng.com)": "Answers only from China; GitHub's US runners get no answer.",
     "bh-posta (bhpwebout.posta.ba)": "Answers from some European networks; GitHub's US runners get no answer.",
     "branding-worldwide (brandingworldwide.com.au)": "Answers from Europe; GitHub's US runners get no answer.",
+    "daesin (www.ds3211.co.kr)": "Answers only from Korea; GitHub's US runners get no answer.",
+    "domodedovo-cargo (business.dme.ru)": "Answers only from Russia; GitHub's US runners get no answer.",
+    "huisenky (www.huisenky.com)": "Answers only from China; GitHub's US runners get an error page.",
     "iran-airtour-cargo (iranairtour.ir)": "Answers from Europe; GitHub's US runners get no answer.",
+    "jumstc (www.jumstc.com)": "Answers only from China; GitHub's US runners get no answer.",
     "mng-kargo (www.dhlecommerce.com.tr)": "Answers from Europe; GitHub's US runners get server errors.",
     "moran-transportation (tracking.carrierlogistics.com)": "Answers from Europe; GitHub's US runners get server errors.",
     "ptt (www.ptt.gov.tr)": "Answers only from Turkish networks, as PTT's own service does; GitHub's US runners get no answer.",
+    "sheremetyevo-cargo (www.shercargo.ru)": "Answers only from Russia; GitHub's US runners get no answer.",
     "spicexpress (www.spicexpress.com)": "Answers from Europe; GitHub's US runners get server errors.",
-    "transport-rdl (transportrdl.com)": "Answers from Europe; GitHub's US runners get no answer."
+    "transport-rdl (transportrdl.com)": "Answers from Europe; GitHub's US runners get no answer.",
+    "uc-express (www.uce.cn)": "Answers only from China; GitHub's US runners get an error page.",
+    "wallaby-express (www.wallabyexpress.com)": "Answers only from China; GitHub's US runners get no answer.",
+    "xf-express (www.xf-express.com.cn)": "Answers only from China; GitHub's US runners get no answer.",
+    "zjs-express (www.zjs.com.cn)": "Answers only from China; GitHub's US runners get no answer."
   },
   "adapters": {
     "MAX Pakket live retrieval > reads a code and order number the app does not know as not found": "Answers from Europe; GitHub's US runners get no answer.",
@@ -21,24 +31,46 @@
     "UI tracking links (rendered public pages) > yuanhong-supply-chain opens a tracking page": "Answers from Europe; GitHub's US runners get server errors."
   },
   "search-pages": {
+    "carrier search pages (rendered at phone size) > acs-logstic shows a field for the number": "Answers only from China; GitHub's US runners get no answer.",
+    "carrier search pages (rendered at phone size) > beteng shows a field for the number": "Answers only from China; GitHub's US runners get no answer.",
     "carrier search pages (rendered at phone size) > bh-posta shows a field for the number": "The tracker its page frames answers from some European networks; GitHub's US runners get no answer.",
     "carrier search pages (rendered at phone size) > branding-worldwide shows a field for the number": "Answers from Europe; GitHub's US runners get no answer.",
+    "carrier search pages (rendered at phone size) > daesin shows a field for the number": "Answers only from Korea; GitHub's US runners get no answer.",
     "carrier search pages (rendered at phone size) > domesa shows a field for the number": "Answers from Europe; GitHub's US runners get no answer.",
+    "carrier search pages (rendered at phone size) > domodedovo-cargo shows a field for the number": "Answers only from Russia; GitHub's US runners get no answer.",
     "carrier search pages (rendered at phone size) > evergreen-line shows a field for the number": "Answers from Europe; GitHub's US runners get no answer.",
     "carrier search pages (rendered at phone size) > horoz shows a field for the number": "Answers from Europe; GitHub's US runners get no answer.",
+    "carrier search pages (rendered at phone size) > hyzt shows a field for the number": "Answers only from China; GitHub's US runners get no answer.",
+    "carrier search pages (rendered at phone size) > jumstc shows a field for the number": "Answers only from China; GitHub's US runners get no answer.",
+    "carrier search pages (rendered at phone size) > kjk-express shows a field for the number": "Answers only from China; GitHub's US runners get no answer.",
     "carrier search pages (rendered at phone size) > moran-transportation shows a field for the number": "Answers from Europe; GitHub's US runners get server errors.",
     "carrier search pages (rendered at phone size) > ptt shows a field for the number": "Answers only from Turkish networks, as PTT's own service does; GitHub's US runners get no answer.",
+    "carrier search pages (rendered at phone size) > sheremetyevo-cargo shows a field for the number": "Answers only from Russia; GitHub's US runners get no answer.",
     "carrier search pages (rendered at phone size) > spicexpress shows a field for the number": "Answers from Europe; GitHub's US runners get server errors.",
     "carrier search pages (rendered at phone size) > tengxin shows a field for the number": "Answers from Europe; GitHub's US runners get no answer.",
     "carrier search pages (rendered at phone size) > tuomeida shows a field for the number": "Answers from Europe; GitHub's US runners get server errors.",
-    "carrier search pages (rendered at phone size) > yunda-freight shows a field for the number": "Answers from Europe; GitHub's US runners get no answer."
+    "carrier search pages (rendered at phone size) > wallaby-express shows a field for the number": "Answers only from China; GitHub's US runners get no answer.",
+    "carrier search pages (rendered at phone size) > xf-express shows a field for the number": "Answers only from China; GitHub's US runners get no answer.",
+    "carrier search pages (rendered at phone size) > yunda-freight shows a field for the number": "Answers from Europe; GitHub's US runners get no answer.",
+    "carrier search pages (rendered at phone size) > zjs-express shows a field for the number": "Answers only from China; GitHub's US runners get no answer."
   },
   "help-pages": {
     "carrier help pages (a plain request, then a browser) > azerpost links a help page that answers": "Answers from Azerbaijan and some European networks; GitHub's US runners get no answer.",
+    "carrier help pages (a plain request, then a browser) > beteng links a help page that answers": "Answers only from China; GitHub's US runners get no answer.",
+    "carrier help pages (a plain request, then a browser) > domodedovo-cargo links a help page that answers": "Answers only from Russia; GitHub's US runners get no answer.",
+    "carrier help pages (a plain request, then a browser) > han-sea links a help page that answers": "Answers only from China; GitHub's US runners get no answer.",
+    "carrier help pages (a plain request, then a browser) > hyzt links a help page that answers": "Answers only from China; GitHub's US runners get no answer.",
     "carrier help pages (a plain request, then a browser) > imx-logis links a help page that answers": "Answers from Korea and Europe; GitHub's US runners get no answer.",
+    "carrier help pages (a plain request, then a browser) > junteng-international links a help page that answers": "Answers only from China; GitHub's US runners get no answer.",
+    "carrier help pages (a plain request, then a browser) > kjk-express links a help page that answers": "Answers only from China; GitHub's US runners get no answer.",
     "carrier help pages (a plain request, then a browser) > nacex links a help page that answers": "Answers from Spain; GitHub's US runners get no answer.",
     "carrier help pages (a plain request, then a browser) > pakistan-post links a help page that answers": "Answers from Pakistan and Europe; GitHub's US runners get no answer.",
     "carrier help pages (a plain request, then a browser) > ptt links a help page that answers": "Answers from Turkey; GitHub's US runners get no answer.",
-    "carrier help pages (a plain request, then a browser) > t-cat links a help page that answers": "Answers from Taiwan; GitHub's US runners get no answer."
+    "carrier help pages (a plain request, then a browser) > sqgj links a help page that answers": "Answers only from China; GitHub's US runners get no answer.",
+    "carrier help pages (a plain request, then a browser) > t-cat links a help page that answers": "Answers from Taiwan; GitHub's US runners get no answer.",
+    "carrier help pages (a plain request, then a browser) > wallaby-express links a help page that answers": "Answers only from China; GitHub's US runners get no answer.",
+    "carrier help pages (a plain request, then a browser) > weijin-logistics links a help page that answers": "Answers only from China; GitHub's US runners get no answer.",
+    "carrier help pages (a plain request, then a browser) > xf-express links a help page that answers": "Answers only from China; GitHub's US runners get no answer.",
+    "carrier help pages (a plain request, then a browser) > zjs-express links a help page that answers": "Answers only from China; GitHub's US runners get no answer."
   }
 }

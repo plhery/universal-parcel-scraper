@@ -2,7 +2,8 @@
   "id": "cowin-logistics",
   "displayName": "Cowin Logistics",
   "aliases": [
-    "Cowin"
+    "Cowin",
+    "旗云国际物流"
   ],
   "region": {
     "countries": [
@@ -10,7 +11,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#c30d23"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -21,7 +22,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "http://www.cowin-intl.com/Page/70.html",
+    "helpUrl": "http://www.cowin-intl.com/Page/40.html",
     "shows": [],
     "scraped": [],
     "discarded": [],

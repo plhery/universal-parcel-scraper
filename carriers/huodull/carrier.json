@@ -1,14 +1,16 @@
 {
   "id": "huodull",
   "displayName": "Huodull",
-  "aliases": [],
+  "aliases": [
+    "货兜"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#6583fb"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "http://www.huodull.com/front/expressSingle/index.html",
+    "helpUrl": "http://www.huodull.com/contact.html",
     "shows": [],
     "scraped": [],
     "discarded": [],

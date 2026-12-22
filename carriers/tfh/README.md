@@ -2,7 +2,7 @@
 
 TFH parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK lists it as TFH.
+TFH (天富航) sends parcels and freight from Shenzhen to Taiwan and abroad. Its site is tfhyt.com.cn. 17TRACK lists it as TFH.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its site has no public tracking page.
 
 ## Testing
 

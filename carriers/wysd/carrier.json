@@ -1,14 +1,16 @@
 {
   "id": "wysd",
   "displayName": "WYSD",
-  "aliases": [],
+  "aliases": [
+    "物友速递"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#002e7d"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,9 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://www.51cargo.com/",
+    "helpUrl": "https://www.51cargo.com/contact_cn.html",
+    "canaryUrl": "https://www.51cargo.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

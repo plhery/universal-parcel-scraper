@@ -2,7 +2,7 @@
 
 GO2 Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK lists it as GO2 LOGISTICS.
+GO2 Logistics is a freight broker in River Grove, Illinois. Its customer portal is trace.goto-logistics.com. 17TRACK lists it as GO2 LOGISTICS.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its portal shows shipments to signed-in customers only.
 
 ## Testing
 

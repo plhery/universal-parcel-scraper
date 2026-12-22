@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#efb509"
   },
   "selectable": true,
   "timezone": "Australia/Sydney",
@@ -19,7 +19,9 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://www.crlexpress.com/tracking/",
+    "helpUrl": "https://www.crlexpress.com/contact/",
+    "canaryUrl": "https://www.crlexpress.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

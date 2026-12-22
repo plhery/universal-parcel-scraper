@@ -2,7 +2,7 @@
 
 SC Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK lists it as SC Logistics.
+SC Logistics ships freight to Amazon's warehouses. Its site is fbatoll.com, and its tracker is on logisticsoa.com. 17TRACK lists it as SC Logistics.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its tracking page, logisticsoa.com/Track, takes the number in a form. No public number is known to see a found reply.
 
 ## Testing
 

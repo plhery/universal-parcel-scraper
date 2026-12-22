@@ -1,14 +1,16 @@
 {
   "id": "tstexp",
   "displayName": "Tstexp",
-  "aliases": [],
+  "aliases": [
+    "TST速运通"
+  ],
   "region": {
     "countries": [
       "US"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#f0982d"
   },
   "selectable": true,
   "timezone": "America/New_York",
@@ -19,7 +21,7 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "http://www.tstexp.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

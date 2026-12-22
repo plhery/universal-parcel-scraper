@@ -2,7 +2,7 @@
 
 AIASL parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp lists it as AIASL.
+AIASL (AI Airport Services) handles cargo at Indian airports. Its cargo portal is cargo.aiasl.in. ParcelsApp lists it as AIASL.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its cargo portal is made for staff and agents, and shows no public field for a parcel number.
 
 ## Testing
 

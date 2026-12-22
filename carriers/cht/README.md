@@ -2,7 +2,7 @@
 
 CHT parcels use enabled universal providers. There is no dedicated adapter.
 
-Ship24 and TrackingMore list it as CHT.
+CHT (诚和通供应链) is a road freight and warehousing company in Shenzhen. Its site is cht361.com. Ship24 and TrackingMore list it as CHT.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its site opens a tracker on find.cht361.com, which does not answer.
 
 ## Testing
 

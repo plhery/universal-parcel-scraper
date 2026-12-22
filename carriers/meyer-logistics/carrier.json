@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#3573ba"
   },
   "selectable": true,
   "timezone": "America/New_York",
@@ -19,7 +19,9 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://www.meyerlogistics.com/shipment-tracker",
+    "helpUrl": "https://www.meyerlogistics.com/contact-us",
+    "canaryUrl": "https://www.meyerlogistics.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

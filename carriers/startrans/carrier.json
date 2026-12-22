@@ -1,14 +1,16 @@
 {
   "id": "startrans",
   "displayName": "Startrans",
-  "aliases": [],
+  "aliases": [
+    "企航物流"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#1f325d"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,6 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
     "shows": [],
     "scraped": [],
     "discarded": [],

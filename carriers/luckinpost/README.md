@@ -2,7 +2,7 @@
 
 Luckinpost parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK lists it as Luckinpost.
+Luckinpost (深圳邮好运供应链) is a Shenzhen logistics company. Its site is luckinpost.com. 17TRACK lists it as Luckinpost.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its site is one page with the company's name.
 
 ## Testing
 

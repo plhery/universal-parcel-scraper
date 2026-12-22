@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#006a72"
   },
   "selectable": true,
   "timezone": "Europe/Moscow",
@@ -19,7 +19,9 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://business.dme.ru/cargo/",
+    "helpUrl": "https://business.dme.ru/cargo/about/",
+    "canaryUrl": "https://business.dme.ru/cargo/",
     "shows": [],
     "scraped": [],
     "discarded": [],

@@ -1,14 +1,16 @@
 {
   "id": "yotech",
   "displayName": "Yotech",
-  "aliases": [],
+  "aliases": [
+    "有寄（厦门）国际物流有限公司"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#1677ff"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +21,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://www.yotech.cc/",
+    "canaryUrl": "https://www.yotech.cc/",
     "shows": [],
     "scraped": [],
     "discarded": [],

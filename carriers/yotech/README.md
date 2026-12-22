@@ -2,7 +2,7 @@
 
 Yotech parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK lists it as YOTECH.
+Yotech (有寄国际物流) is a freight forwarder in Xiamen, China. Its site is yotech.cc. 17TRACK lists it as YOTECH.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its front page takes the number in a form. No public number is known to see a found reply.
 
 ## Testing
 

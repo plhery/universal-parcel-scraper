@@ -1,14 +1,16 @@
 {
   "id": "national-logistics-services-ca",
   "displayName": "National Logistics Services",
-  "aliases": [],
+  "aliases": [
+    "NLS"
+  ],
   "region": {
     "countries": [
       "CA"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#0071c1"
   },
   "selectable": true,
   "timezone": "America/Toronto",
@@ -19,7 +21,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://portal.nls.ca/",
+    "canaryUrl": "https://portal.nls.ca/",
     "shows": [],
     "scraped": [],
     "discarded": [],

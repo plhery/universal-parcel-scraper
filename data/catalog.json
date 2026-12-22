@@ -7795,7 +7795,7 @@
   },
   "a-tiempo-cargo": {
     "displayName": "A Tiempo Cargo",
-    "color": "#333333",
+    "color": "#107fb4",
     "countries": [
       "US"
     ],
@@ -7805,7 +7805,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://atiempocargo.com/newpage/",
+    "trackingSearchUrl": "https://atiempocargo.com/newpage/tracking/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -8936,7 +8937,7 @@
   },
   "acs-logstic": {
     "displayName": "ACS Logstic",
-    "color": "#333333",
+    "color": "#e56c1b",
     "countries": [
       "CN"
     ],
@@ -8946,7 +8947,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "trackingSearchUrl": "http://www.acslogstic.com.cn/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -9533,17 +9534,21 @@
   },
   "aerotrans": {
     "displayName": "Aerotrans",
-    "color": "#333333",
+    "color": "#f58220",
+    "aliases": [
+      "Aero Trans Global Forwarding"
+    ],
     "countries": [
-      "CN"
+      "IN"
     ],
     "selectable": true,
-    "timezone": "Asia/Shanghai",
+    "timezone": "Asia/Kolkata",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.aerotransglobal.com/",
+    "helpUrl": "https://www.aerotransglobal.com/contact-us/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -10013,7 +10018,10 @@
   },
   "aiasl": {
     "displayName": "AIASL",
-    "color": "#333333",
+    "color": "#ff4500",
+    "aliases": [
+      "AI Airport Services"
+    ],
     "countries": [
       "IN"
     ],
@@ -10023,7 +10031,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://cargo.aiasl.in/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -14603,11 +14611,12 @@
   },
   "antong-logistics": {
     "displayName": "Antong Logistics",
-    "color": "#333333",
+    "color": "#002d74",
     "aliases": [
       "安通物流",
       "ATL",
-      "Antong Holdings"
+      "Antong Holdings",
+      "安通控股"
     ],
     "countries": [
       "CN"
@@ -14618,7 +14627,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.antong56.com/",
+    "helpUrl": "https://www.antong56.com/aboutUs",
     "linkRules": [],
     "detectionRules": []
   },
@@ -15387,7 +15397,7 @@
   },
   "apex-motor-express": {
     "displayName": "Apex Motor Express",
-    "color": "#333333",
+    "color": "#f91c1c",
     "countries": [
       "CA"
     ],
@@ -15397,7 +15407,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.apexltl.com/",
+    "trackingSearchUrl": "https://www.apexltl.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -16298,7 +16309,7 @@
   },
   "armour-transportation": {
     "displayName": "Armour Transportation Systems",
-    "color": "#333333",
+    "color": "#006edf",
     "aliases": [
       "Armour"
     ],
@@ -16311,7 +16322,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://armour.ca/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -16907,7 +16918,10 @@
   },
   "astra-international": {
     "displayName": "Astra International",
-    "color": "#333333",
+    "color": "#1e50ae",
+    "aliases": [
+      "繁星国际"
+    ],
     "countries": [
       "CN"
     ],
@@ -16917,7 +16931,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "helpUrl": "http://www.astra-express.com/col.jsp?id=149",
     "linkRules": [],
     "detectionRules": []
   },
@@ -17730,7 +17744,7 @@
   },
   "australian-regional-xpress": {
     "displayName": "Australian Regional Xpress",
-    "color": "#333333",
+    "color": "#00263a",
     "aliases": [
       "Australian Regional Xpress Pty Ltd",
       "ARX",
@@ -17745,7 +17759,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://arxp.com.au/",
+    "trackingSearchUrl": "https://arxp.com.au/",
     "linkRules": [],
     "detectionRules": [
       {
@@ -20948,10 +20963,11 @@
   },
   "beteng": {
     "displayName": "Beteng Logistics",
-    "color": "#333333",
+    "color": "#904388",
     "aliases": [
       "Beteng",
-      "百腾物流"
+      "百腾物流",
+      "百腾供应链"
     ],
     "countries": [
       "CN"
@@ -20962,7 +20978,9 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.beteng.com/",
+    "trackingSearchUrl": "https://www.beteng.com/single20.html",
+    "helpUrl": "https://www.beteng.com/single29.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -24397,7 +24415,11 @@
   },
   "broadway-logistics": {
     "displayName": "Broadway",
-    "color": "#333333",
+    "color": "#a9803a",
+    "aliases": [
+      "广东博威国际货运代理有限公司",
+      "博威国际货运"
+    ],
     "countries": [
       "CN"
     ],
@@ -24407,7 +24429,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.broadway-logistics.com/",
+    "helpUrl": "https://www.broadway-logistics.com/contact.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -25444,7 +25467,10 @@
   },
   "c2i-logistic": {
     "displayName": "C2I Logistic",
-    "color": "#333333",
+    "color": "#db0f31",
+    "aliases": [
+      "中印物流"
+    ],
     "countries": [
       "CN"
     ],
@@ -25454,7 +25480,9 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.cntin.com/language/en/",
+    "trackingSearchUrl": "https://www.cntin.com/language/en/",
+    "helpUrl": "https://www.cntin.com/language/en/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -27726,7 +27754,7 @@
   },
   "cello-square": {
     "displayName": "Cello Square",
-    "color": "#333333",
+    "color": "#1428a0",
     "countries": [
       "KR"
     ],
@@ -27736,7 +27764,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.cello-square.com/en/index.do",
+    "helpUrl": "https://www.cello-square.com/en/contact.do",
     "linkRules": [],
     "detectionRules": []
   },
@@ -28057,7 +28086,7 @@
   },
   "cfl-logistics": {
     "displayName": "CFL Logistics",
-    "color": "#333333",
+    "color": "#ed4223",
     "countries": [
       "HK"
     ],
@@ -28067,7 +28096,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.cflhk.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -30039,7 +30068,11 @@
   },
   "cht": {
     "displayName": "CHT",
-    "color": "#333333",
+    "color": "#ff7200",
+    "aliases": [
+      "深圳市诚和通供应链管理有限公司",
+      "诚和通供应链"
+    ],
     "countries": [
       "CN"
     ],
@@ -30049,7 +30082,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "helpUrl": "http://www.cht361.com/page6.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -31149,7 +31182,7 @@
   },
   "cj-century": {
     "displayName": "CJ Century",
-    "color": "#333333",
+    "color": "#027ac4",
     "countries": [
       "MY"
     ],
@@ -31159,7 +31192,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "helpUrl": "http://www.cjcentury.com/contact-us.php",
     "linkRules": [],
     "detectionRules": []
   },
@@ -32432,7 +32465,10 @@
   },
   "compass-express": {
     "displayName": "Compass Express",
-    "color": "#333333",
+    "color": "#008bcd",
+    "aliases": [
+      "邦通国际"
+    ],
     "countries": [
       "CA"
     ],
@@ -32442,7 +32478,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "helpUrl": "http://www.comexpress.ca/contact.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -34380,9 +34416,10 @@
   },
   "cowin-logistics": {
     "displayName": "Cowin Logistics",
-    "color": "#333333",
+    "color": "#c30d23",
     "aliases": [
-      "Cowin"
+      "Cowin",
+      "旗云国际物流"
     ],
     "countries": [
       "CN"
@@ -34393,7 +34430,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "trackingSearchUrl": "http://www.cowin-intl.com/Page/70.html",
+    "helpUrl": "http://www.cowin-intl.com/Page/40.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -34723,7 +34761,7 @@
   },
   "crl-express": {
     "displayName": "CRL Express",
-    "color": "#333333",
+    "color": "#efb509",
     "countries": [
       "AU"
     ],
@@ -34733,7 +34771,9 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.crlexpress.com/",
+    "trackingSearchUrl": "https://www.crlexpress.com/tracking/",
+    "helpUrl": "https://www.crlexpress.com/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -35943,9 +35983,11 @@
   },
   "dachen": {
     "displayName": "Dachen",
-    "color": "#333333",
+    "color": "#993ae3",
     "aliases": [
-      "SZDC"
+      "SZDC",
+      "深圳市达辰国际物流有限公司",
+      "达辰国际物流"
     ],
     "countries": [
       "CN"
@@ -35956,7 +35998,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "trackingSearchUrl": "http://dcaexp.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -35995,9 +36037,10 @@
   },
   "daesin": {
     "displayName": "Daesin",
-    "color": "#333333",
+    "color": "#026735",
     "aliases": [
-      "Daeshin"
+      "Daeshin",
+      "대신택배"
     ],
     "countries": [
       "KR"
@@ -36008,7 +36051,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.ds3211.co.kr/",
+    "trackingSearchUrl": "https://www.ds3211.co.kr/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -40926,7 +40970,7 @@
   },
   "domodedovo-cargo": {
     "displayName": "Domodedovo Cargo",
-    "color": "#333333",
+    "color": "#006a72",
     "countries": [
       "RU"
     ],
@@ -40936,7 +40980,9 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://business.dme.ru/cargo/",
+    "trackingSearchUrl": "https://business.dme.ru/cargo/",
+    "helpUrl": "https://business.dme.ru/cargo/about/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -41502,7 +41548,10 @@
   },
   "dorje": {
     "displayName": "Dorje",
-    "color": "#333333",
+    "color": "#135293",
+    "aliases": [
+      "多杰国际供应链"
+    ],
     "countries": [
       "CN"
     ],
@@ -41512,7 +41561,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "helpUrl": "http://www.dorje56.com/contact.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -43299,7 +43348,10 @@
   },
   "duotu-supply-chain": {
     "displayName": "Duotu Supply Chain",
-    "color": "#333333",
+    "color": "#8b5a2b",
+    "aliases": [
+      "深圳多途供应链管理有限公司"
+    ],
     "countries": [
       "CN"
     ],
@@ -43309,7 +43361,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "helpUrl": "http://www.duotuexpress.com/contact.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -45486,7 +45538,10 @@
   },
   "egoint": {
     "displayName": "Egoint",
-    "color": "#333333",
+    "color": "#104ab3",
+    "aliases": [
+      "丝路易购"
+    ],
     "countries": [
       "CN"
     ],
@@ -45496,7 +45551,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.egoint.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -49578,7 +49633,7 @@
   },
   "express-courier-international": {
     "displayName": "Express Courier International",
-    "color": "#333333",
+    "color": "#017ac3",
     "countries": [
       "US"
     ],
@@ -49588,7 +49643,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.diligentusa.com/",
+    "helpUrl": "https://www.diligentusa.com/contact-us/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -49734,7 +49790,7 @@
   },
   "express-one-si": {
     "displayName": "Express One Slovenia",
-    "color": "#333333",
+    "color": "#ff7a00",
     "aliases": [
       "Express One (SI)"
     ],
@@ -49747,7 +49803,9 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://expressone.si/si",
+    "trackingSearchUrl": "https://expressone.si/si",
+    "helpUrl": "https://expressone.si/si/kontakt-in-podpora",
     "linkRules": [],
     "detectionRules": []
   },
@@ -50007,7 +50065,7 @@
   },
   "expresso-sao-miguel": {
     "displayName": "Expresso São Miguel",
-    "color": "#333333",
+    "color": "#009a17",
     "countries": [
       "BR"
     ],
@@ -50017,7 +50075,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://expressosaomiguel.com.br/",
+    "trackingSearchUrl": "https://portaldocliente.expressosaomiguel.com.br/rastrear-mercadoria",
     "linkRules": [],
     "detectionRules": []
   },
@@ -52687,7 +52746,7 @@
   },
   "ff-logistics": {
     "displayName": "FF Logistics",
-    "color": "#333333",
+    "color": "#3535de",
     "countries": [
       "CN"
     ],
@@ -52697,7 +52756,9 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.logisticsff.com/",
+    "trackingSearchUrl": "https://www.logisticsff.com/tracking/",
+    "helpUrl": "https://www.logisticsff.com/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -53236,7 +53297,7 @@
   },
   "fizzpa": {
     "displayName": "Fizzpa",
-    "color": "#333333",
+    "color": "#993e57",
     "aliases": [
       "فيزبا"
     ],
@@ -53249,7 +53310,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://fizzpa.net/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -54477,7 +54538,7 @@
   },
   "forex-cargo-ca": {
     "displayName": "Forex Cargo Canada",
-    "color": "#333333",
+    "color": "#066a26",
     "aliases": [
       "Forex Cargo Canada (Edmonton)"
     ],
@@ -54485,12 +54546,13 @@
       "CA"
     ],
     "selectable": true,
-    "timezone": "America/Toronto",
+    "timezone": "America/Edmonton",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://forexcargodeals.com/",
+    "trackingSearchUrl": "https://edtracking.forexcargo.ca/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -59686,7 +59748,7 @@
   },
   "go2-logistics": {
     "displayName": "GO2 Logistics",
-    "color": "#333333",
+    "color": "#e30016",
     "countries": [
       "US"
     ],
@@ -59696,7 +59758,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://trace.goto-logistics.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -62686,7 +62748,11 @@
   },
   "han-sea": {
     "displayName": "Han-Sea",
-    "color": "#333333",
+    "color": "#0272bb",
+    "aliases": [
+      "深圳市汉洋国际物流有限公司",
+      "汉洋国际物流"
+    ],
     "countries": [
       "CN"
     ],
@@ -62696,7 +62762,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "helpUrl": "http://www.han-sea.com/aspcms/about/about-19.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -64880,7 +64946,10 @@
   },
   "hge": {
     "displayName": "HGE",
-    "color": "#333333",
+    "color": "#1f86d6",
+    "aliases": [
+      "Hanjin Global Express"
+    ],
     "countries": [
       "CN"
     ],
@@ -64890,7 +64959,9 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.hanjinexp.com/en",
+    "trackingSearchUrl": "https://www.hanjinexp.com/en/support/tracking",
+    "helpUrl": "https://www.hanjinexp.com/en/contact",
     "linkRules": [],
     "detectionRules": []
   },
@@ -68293,7 +68364,7 @@
   },
   "huanei": {
     "displayName": "Huanei",
-    "color": "#333333",
+    "color": "#0759c7",
     "countries": [
       "CN"
     ],
@@ -68303,7 +68374,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://logisticacn.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -69596,7 +69667,10 @@
   },
   "huisenky": {
     "displayName": "HuiSenKy",
-    "color": "#333333",
+    "color": "#0068b7",
+    "aliases": [
+      "汇森速运"
+    ],
     "countries": [
       "CN"
     ],
@@ -69606,7 +69680,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.huisenky.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -69806,7 +69880,10 @@
   },
   "huodull": {
     "displayName": "Huodull",
-    "color": "#333333",
+    "color": "#6583fb",
+    "aliases": [
+      "货兜"
+    ],
     "countries": [
       "CN"
     ],
@@ -69816,7 +69893,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "trackingSearchUrl": "http://www.huodull.com/front/expressSingle/index.html",
+    "helpUrl": "http://www.huodull.com/contact.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -70017,7 +70095,10 @@
   },
   "hy-logistics": {
     "displayName": "HY Logistics",
-    "color": "#333333",
+    "color": "#046db4",
+    "aliases": [
+      "航逸国际物流"
+    ],
     "countries": [
       "CN"
     ],
@@ -70027,7 +70108,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.hygjwl.com/",
+    "trackingSearchUrl": "https://mms.intelink.net.cn/oms/#/logisticsTracking?companyId=10600",
     "linkRules": [],
     "detectionRules": []
   },
@@ -70261,7 +70343,11 @@
   },
   "hyzt": {
     "displayName": "HYZT",
-    "color": "#333333",
+    "color": "#00acec",
+    "aliases": [
+      "河南环宇智通国际物流有限公司",
+      "环宇智通"
+    ],
     "countries": [
       "CN"
     ],
@@ -70271,7 +70357,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "trackingSearchUrl": "http://www.huanyu-56.com/track.php",
+    "helpUrl": "http://www.huanyu-56.com/content.php?f1=5",
     "linkRules": [],
     "detectionRules": []
   },
@@ -70351,7 +70438,7 @@
   },
   "i-dika": {
     "displayName": "i-dika",
-    "color": "#333333",
+    "color": "#002060",
     "countries": [
       "IT"
     ],
@@ -70361,7 +70448,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.i-dika.com/",
+    "helpUrl": "https://www.i-dika.com/contatti/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -73950,7 +74038,10 @@
   },
   "j-and-t-international": {
     "displayName": "J&T International",
-    "color": "#333333",
+    "color": "#daad72",
+    "aliases": [
+      "极兔国际物流"
+    ],
     "countries": [
       "CN"
     ],
@@ -73960,7 +74051,6 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
     "linkRules": [],
     "detectionRules": []
   },
@@ -76238,7 +76328,10 @@
   },
   "jianbu": {
     "displayName": "Jianbu",
-    "color": "#333333",
+    "color": "#0053a1",
+    "aliases": [
+      "箭步国际"
+    ],
     "countries": [
       "CN"
     ],
@@ -76248,7 +76341,6 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
     "linkRules": [],
     "detectionRules": []
   },
@@ -79828,7 +79920,10 @@
   },
   "jumstc": {
     "displayName": "Jumstc",
-    "color": "#333333",
+    "color": "#ffe800",
+    "aliases": [
+      "聚盟共建"
+    ],
     "countries": [
       "CN"
     ],
@@ -79838,7 +79933,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.jumstc.com/",
+    "trackingSearchUrl": "https://www.jumstc.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -79952,7 +80048,10 @@
   },
   "junteng-international": {
     "displayName": "Junteng International",
-    "color": "#333333",
+    "color": "#355dd6",
+    "aliases": [
+      "河南骏腾国际货运代理有限公司"
+    ],
     "countries": [
       "CN"
     ],
@@ -79962,7 +80061,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "trackingSearchUrl": "http://jt.kingtrans.cn/WebTrack",
+    "helpUrl": "http://www.hnjtexp.com/html/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -80364,9 +80464,10 @@
   },
   "jykj": {
     "displayName": "JYKJ",
-    "color": "#333333",
+    "color": "#ff0000",
     "aliases": [
-      "MYWL"
+      "MYWL",
+      "深圳美迎跨境供应链有限公司"
     ],
     "countries": [
       "CN"
@@ -80377,7 +80478,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://jykjwl.cn/",
+    "helpUrl": "https://jykjwl.cn/text_lists_536.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -80510,7 +80612,10 @@
   },
   "jzdd": {
     "displayName": "JZDD",
-    "color": "#333333",
+    "color": "#312e81",
+    "aliases": [
+      "莆田市桔洲大道物流有限公司"
+    ],
     "countries": [
       "CN"
     ],
@@ -80520,7 +80625,6 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
     "linkRules": [],
     "detectionRules": []
   },
@@ -82191,7 +82295,7 @@
   },
   "kingruns": {
     "displayName": "Kingruns",
-    "color": "#333333",
+    "color": "#076ce0",
     "countries": [
       "TR"
     ],
@@ -82201,7 +82305,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "helpUrl": "http://www.kingruns.com/col.jsp?id=102",
     "linkRules": [],
     "detectionRules": []
   },
@@ -82359,7 +82463,10 @@
   },
   "kjk-express": {
     "displayName": "KJK Express",
-    "color": "#333333",
+    "color": "#028a2b",
+    "aliases": [
+      "广东快捷快物流"
+    ],
     "countries": [
       "CN"
     ],
@@ -82369,7 +82476,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "trackingSearchUrl": "http://www.gdkjk56.com/",
+    "helpUrl": "http://www.gdkjk56.com/guanyu-women.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -84186,7 +84294,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.kurumeunsou.co.jp/",
+    "trackingSearchUrl": "https://www4.kurumeunsou.co.jp/kurume-trans/toi_frm.asp",
     "linkRules": [],
     "detectionRules": []
   },
@@ -86147,7 +86256,7 @@
   },
   "lenton-group": {
     "displayName": "Lenton Group",
-    "color": "#333333",
+    "color": "#dc0032",
     "aliases": [
       "Lenton Group (DPD)"
     ],
@@ -86160,7 +86269,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.lentongrp.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -87774,7 +87883,7 @@
   },
   "linex": {
     "displayName": "Linex",
-    "color": "#333333",
+    "color": "#006b6e",
     "countries": [
       "CN"
     ],
@@ -87784,7 +87893,9 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.linexsolutions.com/",
+    "trackingSearchUrl": "https://tracking.linexsolutions.com/",
+    "helpUrl": "https://www.linexsolutions.com/contact-us/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -90303,7 +90414,10 @@
   },
   "luckinpost": {
     "displayName": "Luckinpost",
-    "color": "#333333",
+    "color": "#153d40",
+    "aliases": [
+      "深圳邮好运供应链有限公司"
+    ],
     "countries": [
       "CN"
     ],
@@ -90313,7 +90427,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.luckinpost.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -92730,7 +92844,11 @@
   },
   "mantianxing": {
     "displayName": "Mantianxing",
-    "color": "#333333",
+    "color": "#003879",
+    "aliases": [
+      "满天星国际供应链",
+      "AllStar"
+    ],
     "countries": [
       "CN"
     ],
@@ -92740,7 +92858,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://allstar56.com/",
+    "trackingSearchUrl": "https://allstar56.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -95213,7 +95332,7 @@
   },
   "mercury-americas": {
     "displayName": "Mercury Americas",
-    "color": "#333333",
+    "color": "#004380",
     "countries": [
       "US"
     ],
@@ -95223,7 +95342,9 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://mercuryamericas.com/",
+    "trackingSearchUrl": "https://gsaforce.com/tracking/",
+    "helpUrl": "https://mercuryamericas.com/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -95518,7 +95639,7 @@
   },
   "meyer-logistics": {
     "displayName": "Meyer Logistics",
-    "color": "#333333",
+    "color": "#3573ba",
     "countries": [
       "US"
     ],
@@ -95528,7 +95649,9 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.meyerlogistics.com/",
+    "trackingSearchUrl": "https://www.meyerlogistics.com/shipment-tracker",
+    "helpUrl": "https://www.meyerlogistics.com/contact-us",
     "linkRules": [],
     "detectionRules": []
   },
@@ -98848,7 +98971,10 @@
   },
   "national-logistics-services-ca": {
     "displayName": "National Logistics Services",
-    "color": "#333333",
+    "color": "#0071c1",
+    "aliases": [
+      "NLS"
+    ],
     "countries": [
       "CA"
     ],
@@ -98858,13 +98984,14 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://portal.nls.ca/",
+    "trackingSearchUrl": "https://portal.nls.ca/",
     "linkRules": [],
     "detectionRules": []
   },
   "national-sameday": {
     "displayName": "National Sameday",
-    "color": "#333333",
+    "color": "#00225b",
     "countries": [
       "GB"
     ],
@@ -98874,7 +99001,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://nationalsameday.com/",
+    "helpUrl": "https://nationalsameday.com/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -100255,7 +100383,10 @@
   },
   "noel": {
     "displayName": "Noel",
-    "color": "#333333",
+    "color": "#14853c",
+    "aliases": [
+      "诺艾尔国际"
+    ],
     "countries": [
       "CN"
     ],
@@ -100265,7 +100396,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "trackingSearchUrl": "http://www.noelworld.com/chaxun/genzong",
+    "helpUrl": "http://www.noelworld.com/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -102447,7 +102579,10 @@
   },
   "onetouch-tech": {
     "displayName": "Onetouch Tech",
-    "color": "#333333",
+    "color": "#2a3691",
+    "aliases": [
+      "链仓科技"
+    ],
     "countries": [
       "CN"
     ],
@@ -102457,7 +102592,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.onetouch-tech.com/",
+    "helpUrl": "https://www.onetouch-tech.com/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -103479,7 +103615,7 @@
   },
   "overland-west": {
     "displayName": "Overland West",
-    "color": "#333333",
+    "color": "#162e59",
     "countries": [
       "CA"
     ],
@@ -103489,7 +103625,9 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.overlandwest.ca/",
+    "trackingSearchUrl": "https://www.overlandwest.ca/",
+    "helpUrl": "https://www.overlandwest.ca/?p=19",
     "linkRules": [],
     "detectionRules": []
   },
@@ -104959,7 +105097,7 @@
   },
   "pandion": {
     "displayName": "Pandion",
-    "color": "#333333",
+    "color": "#267a48",
     "countries": [
       "US"
     ],
@@ -104969,7 +105107,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://pandionpro.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -114054,7 +114192,7 @@
   },
   "quiposte": {
     "displayName": "QuiPoste",
-    "color": "#333333",
+    "color": "#0266a2",
     "countries": [
       "IT"
     ],
@@ -114064,7 +114202,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.quiposte.com/",
+    "trackingSearchUrl": "https://www.quiposte.com/tracking-pacco/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -120221,7 +120360,7 @@
   },
   "sc-logistics": {
     "displayName": "SC Logistics",
-    "color": "#333333",
+    "color": "#20a53a",
     "countries": [
       "CN"
     ],
@@ -120231,7 +120370,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://logisticsoa.com/Track/",
+    "trackingSearchUrl": "https://logisticsoa.com/Track/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -123364,7 +123504,7 @@
   },
   "sheremetyevo-cargo": {
     "displayName": "Sheremetyevo Cargo",
-    "color": "#333333",
+    "color": "#c42038",
     "countries": [
       "RU"
     ],
@@ -123374,7 +123514,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.shercargo.ru/",
+    "trackingSearchUrl": "https://www.shercargo.ru/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -125872,7 +126013,7 @@
   },
   "sislogica": {
     "displayName": "Sislógica",
-    "color": "#333333",
+    "color": "#174da5",
     "countries": [
       "BR"
     ],
@@ -125882,7 +126023,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.sislogica.com.br/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -127366,17 +127507,20 @@
   },
   "smart-consign": {
     "displayName": "Smart Consign",
-    "color": "#333333",
+    "color": "#006dc6",
     "countries": [
-      "US"
+      "GB",
+      "IE"
     ],
     "selectable": true,
-    "timezone": "America/New_York",
+    "timezone": "Europe/London",
     "tracking": {
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.smartconsign.io/",
+    "trackingSearchUrl": "https://tracking.smartconsign.io/",
+    "helpUrl": "https://www.smartconsign.io/contact-us",
     "linkRules": [],
     "detectionRules": []
   },
@@ -129726,7 +129870,10 @@
   },
   "sqgj": {
     "displayName": "SQGJ",
-    "color": "#333333",
+    "color": "#1e50ae",
+    "aliases": [
+      "胜琪国际"
+    ],
     "countries": [
       "CN"
     ],
@@ -129736,7 +129883,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "helpUrl": "http://suzsq.com/h-col-102.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -130492,7 +130639,10 @@
   },
   "startrans": {
     "displayName": "Startrans",
-    "color": "#333333",
+    "color": "#1f325d",
+    "aliases": [
+      "企航物流"
+    ],
     "countries": [
       "CN"
     ],
@@ -130502,7 +130652,6 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
     "linkRules": [],
     "detectionRules": []
   },
@@ -132873,7 +133022,11 @@
   },
   "sy-cn": {
     "displayName": "SY",
-    "color": "#333333",
+    "color": "#4ab344",
+    "aliases": [
+      "深圳市胜驿供应链有限公司",
+      "胜驿供应链"
+    ],
     "countries": [
       "CN"
     ],
@@ -132883,7 +133036,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "trackingSearchUrl": "http://159.75.123.29:8082/trackIndex.htm",
     "linkRules": [],
     "detectionRules": []
   },
@@ -133246,7 +133399,11 @@
   },
   "szuem": {
     "displayName": "Szuem",
-    "color": "#333333",
+    "color": "#ffb92c",
+    "aliases": [
+      "深圳市联运通物流有限公司",
+      "联运通物流"
+    ],
     "countries": [
       "CN"
     ],
@@ -133256,7 +133413,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "trackingSearchUrl": "http://www.lyt56.cn/?pages_12/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -133762,9 +133919,10 @@
   },
   "tanex": {
     "displayName": "Tanex",
-    "color": "#333333",
+    "color": "#dd0000",
     "aliases": [
-      "江苏探路者国际物流"
+      "江苏探路者国际物流",
+      "探路国际速运"
     ],
     "countries": [
       "CN"
@@ -133775,7 +133933,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.tanex56.com/",
+    "trackingSearchUrl": "https://www.tanex56.com/track",
     "linkRules": [],
     "detectionRules": []
   },
@@ -134162,7 +134321,7 @@
   },
   "tasco": {
     "displayName": "Tasco",
-    "color": "#333333",
+    "color": "#f37a20",
     "aliases": [
       "Tasco Berhad"
     ],
@@ -134175,7 +134334,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.tasco.com.my/",
+    "helpUrl": "https://www.tasco.com.my/contact-detail/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -135507,7 +135667,11 @@
   },
   "tfh": {
     "displayName": "TFH",
-    "color": "#333333",
+    "color": "#1d7cff",
+    "aliases": [
+      "天富航（深圳）运通有限公司",
+      "天富航"
+    ],
     "countries": [
       "CN"
     ],
@@ -135517,7 +135681,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://tfhyt.com.cn/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -136428,9 +136592,10 @@
   },
   "tiansheng-international": {
     "displayName": "Tiansheng International",
-    "color": "#333333",
+    "color": "#1abc9c",
     "aliases": [
-      "天胜国际"
+      "天胜国际",
+      "天勝國際通運"
     ],
     "countries": [
       "CN",
@@ -136442,7 +136607,9 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://tsl-logistics.tw/en",
+    "trackingSearchUrl": "https://tsl-logistics.tw/en/shipment_query",
+    "helpUrl": "https://tsl-logistics.tw/contact",
     "linkRules": [],
     "detectionRules": []
   },
@@ -141329,7 +141496,10 @@
   },
   "tstexp": {
     "displayName": "Tstexp",
-    "color": "#333333",
+    "color": "#f0982d",
+    "aliases": [
+      "TST速运通"
+    ],
     "countries": [
       "US"
     ],
@@ -141339,7 +141509,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "trackingSearchUrl": "http://www.tstexp.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -141584,7 +141754,7 @@
   },
   "tui-fly-belgium-cargo": {
     "displayName": "TUI fly Belgium Cargo",
-    "color": "#333333",
+    "color": "#d40e14",
     "countries": [
       "BE"
     ],
@@ -141594,7 +141764,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.tuifly.be/en/cargo",
+    "helpUrl": "https://www.tuifly.be/en/contact",
     "linkRules": [],
     "detectionRules": []
   },
@@ -142732,7 +142903,7 @@
   },
   "uc-express": {
     "displayName": "UC Express",
-    "color": "#333333",
+    "color": "#ffaf00",
     "aliases": [
       "优速快递"
     ],
@@ -142745,7 +142916,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.uce.cn/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -147011,7 +147182,10 @@
   },
   "wallaby-express": {
     "displayName": "Wallaby Express",
-    "color": "#333333",
+    "color": "#1a5eb7",
+    "aliases": [
+      "小袋鼠(深圳)国际货运代理有限公司"
+    ],
     "countries": [
       "CN"
     ],
@@ -147021,7 +147195,9 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.wallabyexpress.com/",
+    "trackingSearchUrl": "https://www.wallabyexpress.com/trajectory/",
+    "helpUrl": "https://www.wallabyexpress.com/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -148381,7 +148557,10 @@
   },
   "weijin-logistics": {
     "displayName": "Wei Jin Logistics",
-    "color": "#333333",
+    "color": "#0c5ea8",
+    "aliases": [
+      "浙江维靳国际货运代理有限公司"
+    ],
     "countries": [
       "CN"
     ],
@@ -148391,7 +148570,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "trackingSearchUrl": "http://ywwj.rtb56.com/track_query.aspx",
+    "helpUrl": "http://wj56global.com/contact.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -148700,7 +148880,7 @@
   },
   "west-bank-courier": {
     "displayName": "West Bank",
-    "color": "#333333",
+    "color": "#1f6f68",
     "countries": [
       "US"
     ],
@@ -148710,9 +148890,16 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://westbankcourier.com/",
+    "trackingSearchUrl": "https://westbankcourier.com/",
+    "helpUrl": "https://westbankcourier.com/help",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^WBC[A-Z]{2}\\d{10}YQ$",
+        "confidence": "high"
+      }
+    ]
   },
   "west-postal": {
     "displayName": "West Postal Services",
@@ -148805,7 +148992,7 @@
   },
   "western-canada-express": {
     "displayName": "Western Canada Express",
-    "color": "#333333",
+    "color": "#0053a1",
     "countries": [
       "CA"
     ],
@@ -148815,7 +149002,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.westerncanadaexpress.com/",
+    "trackingSearchUrl": "https://www.westerncanadaexpress.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -148845,7 +149033,7 @@
   },
   "westgate-global": {
     "displayName": "Westgate Global",
-    "color": "#333333",
+    "color": "#ee2722",
     "countries": [
       "US"
     ],
@@ -148855,7 +149043,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://shipwestgate.com/",
+    "helpUrl": "https://shipwestgate.com/contact-us/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -149287,7 +149476,7 @@
   },
   "wineshipping": {
     "displayName": "Wineshipping",
-    "color": "#333333",
+    "color": "#4851ec",
     "countries": [
       "US"
     ],
@@ -149297,7 +149486,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://wineshipping.com/",
+    "helpUrl": "https://wineshipping.com/contact-us/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -150121,7 +150311,10 @@
   },
   "wsc": {
     "displayName": "WSC",
-    "color": "#333333",
+    "color": "#2b65f4",
+    "aliases": [
+      "深圳市华汉诚国际货运代理有限公司"
+    ],
     "countries": [
       "CN"
     ],
@@ -150131,7 +150324,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "trackingSearchUrl": "http://tracking.nextsls.com/trace?app=64edac9973f04204755ef4b8",
     "linkRules": [],
     "detectionRules": []
   },
@@ -150386,7 +150579,10 @@
   },
   "wysd": {
     "displayName": "WYSD",
-    "color": "#333333",
+    "color": "#002e7d",
+    "aliases": [
+      "物友速递"
+    ],
     "countries": [
       "CN"
     ],
@@ -150396,7 +150592,9 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.51cargo.com/",
+    "trackingSearchUrl": "https://www.51cargo.com/",
+    "helpUrl": "https://www.51cargo.com/contact_cn.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -150811,9 +151009,11 @@
   },
   "xf-express": {
     "displayName": "XF Express",
-    "color": "#333333",
+    "color": "#e56612",
     "aliases": [
-      "Sinfor"
+      "Sinfor",
+      "信丰物流",
+      "广东省信丰物流有限公司"
     ],
     "countries": [
       "CN"
@@ -150824,7 +151024,9 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.xf-express.com.cn/",
+    "trackingSearchUrl": "https://www.xf-express.com.cn/customer/trace",
+    "helpUrl": "https://www.xf-express.com.cn/contact",
     "linkRules": [],
     "detectionRules": []
   },
@@ -154492,7 +154694,10 @@
   },
   "yan": {
     "displayName": "YAN",
-    "color": "#333333",
+    "color": "#078eea",
+    "aliases": [
+      "深圳市粤安国际供应链有限公司"
+    ],
     "countries": [
       "CN"
     ],
@@ -154502,7 +154707,7 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "trackingSearchUrl": "http://szyagj.nextsls.com/tracking/app#/tracking",
     "linkRules": [],
     "detectionRules": []
   },
@@ -157682,7 +157887,10 @@
   },
   "yotech": {
     "displayName": "Yotech",
-    "color": "#333333",
+    "color": "#1677ff",
+    "aliases": [
+      "有寄（厦门）国际物流有限公司"
+    ],
     "countries": [
       "CN"
     ],
@@ -157692,7 +157900,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.yotech.cc/",
+    "trackingSearchUrl": "https://www.yotech.cc/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -157982,7 +158191,11 @@
   },
   "youmeiyutong": {
     "displayName": "Youmeiyutong",
-    "color": "#333333",
+    "color": "#084485",
+    "aliases": [
+      "广州优美运通",
+      "优美运通"
+    ],
     "countries": [
       "CN"
     ],
@@ -157992,7 +158205,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "trackingSearchUrl": "http://www.gzymyt.com/",
+    "helpUrl": "http://www.gzymyt.com/1.aspx",
     "linkRules": [],
     "detectionRules": []
   },
@@ -158097,9 +158311,10 @@
   },
   "youwei": {
     "displayName": "Youwei",
-    "color": "#333333",
+    "color": "#266da4",
     "aliases": [
-      "YWGJ"
+      "YWGJ",
+      "有为国际供应链"
     ],
     "countries": [
       "CN"
@@ -158110,7 +158325,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "trackingSearchUrl": "http://track.youwei-china.com/track.aspx",
+    "helpUrl": "http://www.youwei-china.com/about/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -158334,7 +158550,7 @@
   },
   "yrc-freight": {
     "displayName": "YRC Freight",
-    "color": "#333333",
+    "color": "#ff8000",
     "aliases": [
       "YRC"
     ],
@@ -158347,7 +158563,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://myyellow.com/",
+    "helpUrl": "https://myyellow.com/contact-us/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -161839,7 +162056,10 @@
   },
   "zhihui-logistics": {
     "displayName": "Zhihui Logistics",
-    "color": "#333333",
+    "color": "#ff8c02",
+    "aliases": [
+      "质蕙国际物流"
+    ],
     "countries": [
       "CN"
     ],
@@ -161849,7 +162069,8 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.szzhwl27.com/",
+    "trackingSearchUrl": "https://www.szzhwl27.com/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -163664,7 +163885,7 @@
   },
   "zjs-express": {
     "displayName": "ZJS Express",
-    "color": "#333333",
+    "color": "#fd7f41",
     "aliases": [
       "ZJS International",
       "宅急送"
@@ -163678,7 +163899,9 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "noOfficialPage": "down",
+    "canaryUrl": "https://www.zjs.com.cn/",
+    "trackingSearchUrl": "https://www.zjs.com.cn/yscp/index.jhtml",
+    "helpUrl": "https://www.zjs.com.cn/lxwm/index.jhtml",
     "linkRules": [],
     "detectionRules": []
   },

@@ -1,14 +1,16 @@
 {
   "id": "aiasl",
   "displayName": "AIASL",
-  "aliases": [],
+  "aliases": [
+    "AI Airport Services"
+  ],
   "region": {
     "countries": [
       "IN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#ff4500"
   },
   "selectable": true,
   "timezone": "Asia/Kolkata",
@@ -19,7 +21,7 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "canaryUrl": "https://cargo.aiasl.in/",
     "shows": [],
     "scraped": [],
     "discarded": [],

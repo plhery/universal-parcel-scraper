@@ -2,7 +2,7 @@
 
 Sislógica parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK and AfterShip list it as Sislógica.
+Sislógica makes TmsLog and Sisedi, the software Brazilian delivery companies run their parcels on. Its site is sislogica.com.br. 17TRACK and AfterShip list it as Sislógica.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its site has no public tracking page.
 
 ## Testing
 

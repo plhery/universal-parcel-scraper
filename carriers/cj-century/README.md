@@ -2,7 +2,7 @@
 
 CJ Century parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK, ParcelsApp, Ship24 and Track123 list it as CJ Century.
+CJ Century is a Malaysian logistics company of the CJ group. Its site is cjcentury.com. 17TRACK, ParcelsApp, Ship24 and Track123 list it as CJ Century.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its site has no public tracking page.
 
 ## Testing
 

@@ -10,10 +10,10 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#066a26"
   },
   "selectable": true,
-  "timezone": "America/Toronto",
+  "timezone": "America/Edmonton",
   "tracking": {
     "mode": "automatic",
     "adapter": "universal",
@@ -21,7 +21,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://edtracking.forexcargo.ca/",
+    "canaryUrl": "https://forexcargodeals.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

@@ -2,7 +2,7 @@
 
 Dorje parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK and Track123 list it as DORJE.
+DORJE (多杰国际供应链) ships freight and small parcels from China to the United States. Its site is dorje56.com. 17TRACK and Track123 list it as DORJE.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its site opens a customer system for orders and waybills.
 
 ## Testing
 

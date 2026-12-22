@@ -2,7 +2,7 @@
 
 Onetouch Tech parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK and Track123 list it as onetouch-tech.
+Onetouch Tech (链仓科技) runs warehouses in the United States and Germany for Chinese online sellers. Its site is onetouch-tech.com. 17TRACK and Track123 list it as onetouch-tech.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its site has no public tracking page.
 
 ## Testing
 

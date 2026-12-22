@@ -8,7 +8,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#002060"
   },
   "selectable": true,
   "timezone": "Europe/Rome",
@@ -19,7 +19,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://www.i-dika.com/contatti/",
+    "canaryUrl": "https://www.i-dika.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

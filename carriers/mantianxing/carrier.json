@@ -1,14 +1,17 @@
 {
   "id": "mantianxing",
   "displayName": "Mantianxing",
-  "aliases": [],
+  "aliases": [
+    "满天星国际供应链",
+    "AllStar"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#003879"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +22,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "https://allstar56.com/",
+    "canaryUrl": "https://allstar56.com/",
     "shows": [],
     "scraped": [],
     "discarded": [],

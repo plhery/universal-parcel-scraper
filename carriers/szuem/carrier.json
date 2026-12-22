@@ -1,14 +1,17 @@
 {
   "id": "szuem",
   "displayName": "Szuem",
-  "aliases": [],
+  "aliases": [
+    "深圳市联运通物流有限公司",
+    "联运通物流"
+  ],
   "region": {
     "countries": [
       "CN"
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#ffb92c"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -19,7 +22,7 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "searchUrl": "http://www.lyt56.cn/?pages_12/",
     "shows": [],
     "scraped": [],
     "discarded": [],

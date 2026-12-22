@@ -2,7 +2,8 @@
   "id": "jykj",
   "displayName": "JYKJ",
   "aliases": [
-    "MYWL"
+    "MYWL",
+    "深圳美迎跨境供应链有限公司"
   ],
   "region": {
     "countries": [
@@ -10,7 +11,7 @@
     ]
   },
   "brand": {
-    "color": "#333333"
+    "color": "#ff0000"
   },
   "selectable": true,
   "timezone": "Asia/Shanghai",
@@ -21,7 +22,8 @@
   },
   "capabilities": [],
   "portal": {
-    "noOfficialPage": "down",
+    "helpUrl": "https://jykjwl.cn/text_lists_536.html",
+    "canaryUrl": "https://jykjwl.cn/",
     "shows": [],
     "scraped": [],
     "discarded": [],

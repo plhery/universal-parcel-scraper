@@ -2,7 +2,7 @@
 
 Zhihui Logistics parcels use enabled universal providers. There is no dedicated adapter.
 
-17TRACK lists it as ZHIHUI LOGISTICS.
+Zhihui Logistics (质蕙国际物流) ships freight from Shenzhen. Its site is szzhwl27.com. 17TRACK lists it as ZHIHUI LOGISTICS.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its front page takes the number in a form. No public number is known to see a found reply.
 
 ## Testing
 

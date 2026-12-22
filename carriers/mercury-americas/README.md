@@ -2,7 +2,7 @@
 
 Mercury Americas parcels use enabled universal providers. There is no dedicated adapter.
 
-ParcelsApp and Track123 list it as Mercury Americas.
+Mercury Americas sells cargo space for airlines. Its site is mercuryamericas.com. ParcelsApp and Track123 list it as Mercury Americas.
 
 ## Numbers
 
@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-The page those lists give for it no longer answers, so the catalog has no live official page for it and tracks it through the universal providers only.
+Its site opens gsaforce.com's tracker, which takes an air waybill's prefix and number and serves the airlines it sells for.
 
 ## Testing
 
