@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { isJetizzNumber, parseJetizz } from './parser.js';
+import { jetizzStage, statusMap } from './status.js';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 
@@ -26,6 +28,16 @@ describe('Jetizz tracker reply', () => {
       ['2026-11-09', 'AKTARMADA HAT ARACI YÜKLEME', 'MARMARA TRANSFER', 'in_transit'],
       ['2026-11-09', 'ŞUBEDE ARAÇ YÜKLEME', 'MARMARA KURUMSAL', 'in_transit'],
     ]);
+  });
+
+  it('reads a branch return and a settled return by their openings, whatever the reason', () => {
+    for (const [wording, stage] of [['Kesin İade - Alıcı İstemedi', 'exception'], ['Kesin İade - Adr.Yetersiz/Yanlış', 'exception'],
+      ['Kesin İade - Yeni Neden', 'exception'], ['Acentede İade - Alıcı İstemiyor', 'failed_attempt'], ['Acentede İade - Yeni Neden', 'failed_attempt'],
+      ['AC.İADE -. FARKLI ACENTE ALANI', 'in_transit'], ['CIKIS SUBESINDE', 'in_transit'], ['TESLIMAT SUBESINDE', 'in_transit']] as const) {
+      expect(jetizzStage(wording), wording).toEqual({ stage, source: 'carrier_map' });
+      expect(statusMap.stage('', normalizeStatusWording(wording)), wording).toBe(stage);
+    }
+    expect(jetizzStage('Mobil Alan Tarihi Bekleniyor')).toBeNull();
   });
 
   it('reads a delivery at its clock, asked by the partner\'s number, and names Jetizz\'s own', () => {

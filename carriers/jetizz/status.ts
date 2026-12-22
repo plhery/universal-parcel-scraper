@@ -8,9 +8,15 @@ const WORDING = new Map(entries.entries.filter(entry => entry.stage)
   .map(entry => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
 const STAGELESS = new Set(entries.entries.filter(entry => !entry.stage).map(entry => normalizeStatusWording(entry.wording)));
 
-// The partner's scans not seen here yet read as Aras Kargo reads them.
+// "Kesin İade - …": the return to the sender is settled, for the reason after it. "Acentede İade - …": back at the
+// branch after a round, for the reason after it; another round or the settled return follows.
+const SETTLED_RETURN = normalizeStatusWording('Kesin İade - ');
+const BACK_AT_BRANCH = normalizeStatusWording('Acentede İade - ');
+
+// A reason not seen here yet reads as the others do, and the partner's scans as Aras Kargo reads them.
 function stageOf(wording: string): Stage | undefined {
-  return STAGELESS.has(wording) ? undefined : WORDING.get(wording) ?? arasStage(wording);
+  if (STAGELESS.has(wording)) return undefined;
+  return WORDING.get(wording) ?? (wording.startsWith(SETTLED_RETURN) ? 'exception' : wording.startsWith(BACK_AT_BRANCH) ? 'failed_attempt' : arasStage(wording));
 }
 
 /** The stage of a status or a scan by the tracker's map, else by the wording itself; none for a stageless wording. */
