@@ -53,7 +53,8 @@
     "provider_code",
     "delivered_at",
     "offset_timestamps",
-    "destination_country"
+    "destination_country",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://toms.360lion.com/track?trackNumber={trackingNumber}",
@@ -66,6 +67,7 @@
       "location",
       "origin_country",
       "destination_country",
+      "delivery_tracking_number",
       "progress_rail",
       "transit_time",
       "proof_of_delivery"
@@ -77,7 +79,8 @@
       "provider_code",
       "delivered_at",
       "offset_timestamps",
-      "destination_country"
+      "destination_country",
+      "delivery_tracking_number"
     ],
     "discarded": [
       "origin_country",

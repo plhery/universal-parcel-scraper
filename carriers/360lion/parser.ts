@@ -77,7 +77,7 @@ function countryShows(code: string, time: string): boolean {
 }
 
 /**
- * A scan's place: a country by its name, an airport by its code; anything else is not read. A
+ * A scan's place code: a country by its name, an airport by its code. A
  * country whose clocks never show the scan's offset is not read either: the reply can put the
  * destination's code on a scan in China, as on a domestic courier's pickup stated at "+8".
  */
@@ -94,12 +94,19 @@ function placeOf(value: unknown, time: string): string {
 // 【LEN-Medina.pdv】") on rows the reply gives no place.
 const LEADING_TOWN = /^【([^【】]{1,60})】/u;
 
+// A town the reply names in the place's field itself, "DongGuan" at the operation hub. Its other codes, all capitals, are not read.
+const NAMED_TOWN = /^(?=.*\p{Ll})\p{L}[\p{L} .'-]{1,39}$/u;
+
 /**
- * A scan's place with the town its wording leads with: the town in the country the reply names, or else in the
- * destination country when its clocks show the scan's offset. An airport code stays as it is.
+ * A scan's place with its town, the one its wording leads with or else the one the reply names: the town in the country
+ * the reply names, or else in the destination country when its clocks show the scan's offset. An airport code stays as it is.
  */
-function townPlace(place: string, description: string, destination: string | null, time: string): string {
-  const town = clean(LEADING_TOWN.exec(description)?.[1], 60);
+function townPlace(place: string, value: unknown, description: string, destination: string | null, time: string): string {
+  const field = clean(value, 60);
+  const named = NAMED_TOWN.test(field) ? field : '';
+  const town = clean(LEADING_TOWN.exec(description)?.[1], 60) || named;
+  // The field can hold the country itself.
+  if (town && town === named && countryCode(named)) return place || named;
   if (!town || /^[A-Z]{3}$/.test(place)) return place;
   const country = place || (destination && countryShows(destination, time) ? countryName(destination, 'en') : '');
   return country ? `${town}, ${country}` : town;
@@ -111,7 +118,8 @@ const LAST_MILE = /\(lastmile tracking number ([A-Z0-9]{6,40}) ?\)/i;
 
 /** The number the delivery carrier knows the parcel by, from the hub's departure; none when it is the parcel's own. */
 function lastMileNumber(listed: readonly Record<string, unknown>[], number: string): string | undefined {
-  const named = new Set(listed.map(({ description }) => folded(LAST_MILE.exec(clean(description, 300))?.[1])));
+  const named = new Set(listed.flatMap(({ oriDescription, description }) => [oriDescription, description])
+    .map((wording) => folded(LAST_MILE.exec(clean(wording, 300))?.[1])));
   named.delete('');
   named.delete(number);
   return named.size === 1 ? [...named][0] : undefined;
@@ -145,7 +153,7 @@ export function parseLion(data: unknown, rawNumber: string): CarrierResult {
     const description = clean(item.oriDescription, 300) || clean(item.description, 300);
     if (!description) throw new SchemaError(PROVIDER, '360Lion returned a scan without a wording');
     const stage = lionScan(code)?.stage ?? (typeof item.icon === 'string' ? lionRail(item.icon) : undefined);
-    const location = townPlace(placeOf(item.location, at.iso), description, destination, at.iso);
+    const location = townPlace(placeOf(item.location, at.iso), item.location, description, destination, at.iso);
     // The list runs newest first, so an earlier row of the same instant is the later scan.
     return { at: at.timestamp, index: listed.length - index, event: {
       time: at.iso, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}),

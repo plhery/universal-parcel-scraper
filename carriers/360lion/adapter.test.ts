@@ -113,7 +113,10 @@ describe('360Lion guest adapter', () => {
     expect(plain.events![0]).toEqual({ time: '2026-03-13T10:00:00-03:00', description: 'Synthetic wording', location: 'Argentina', provider_code: 'WSD999' });
     expect(plain.current_stage).toBe('in_transit');
     expect(newest({ icon: 'SYNTHETIC', trackCode: 'bad code' }).events![0]).toEqual({ time: '2026-03-13T10:00:00-03:00', description: 'Synthetic wording', location: 'Argentina' });
-    for (const location of ['ZZ', 'XX', 'QO', 'Buenos Aires', 'EZEIZA', '', 7]) expect(newest({ location }).events![0]!.location).toBeUndefined();
+    for (const location of ['ZZ', 'XX', 'QO', 'EZEIZA', '', 7]) expect(newest({ location }).events![0]!.location).toBeUndefined();
+    // A town the field names is read in the destination country when its clocks show the offset.
+    expect(newest({ location: 'Buenos Aires' }).events![0]!.location).toBe('Buenos Aires, Argentina');
+    expect(newest({ location: 'Argentina' }).events![0]!.location).toBe('Argentina');
     // A country whose clocks never show the stated offset is not the scan's place: the destination's
     // code on a domestic courier's pickup in China. Mexico keeps several zones, one of which reads.
     expect(newest({ timeZone: '+8', location: 'MX' }).events![0]!.location).toBeUndefined();
@@ -252,6 +255,23 @@ describe('360Lion guest adapter', () => {
     expect(lionRail('DISPATCH')).toBe('in_transit');
     expect(lionRail('dispatch')).toBeUndefined();
     expect(statusMap.stage(null, 'arrived at airport')).toBeUndefined();
+  });
+
+  it("hands on the last mile's number the hub's departure names, and reads the hub's town", () => {
+    const hub = (number: string, requested: string, country: string) => parseLion(changed(p => {
+      p.hawbCode = requested; p.destinationCountryEn = country; p.trackItemList = [
+        scan({ occurDate: '2026-03-03 16:14:46', timeZone: '+8', location: 'DongGuan', trackCode: 'DF', description: 'package left operation hub',
+          oriDescription: `package left operation hub (lastmile tracking number ${number} )` }),
+        scan({ occurDate: '2026-03-02 09:24:22', timeZone: '+8', location: 'QLYCN', trackCode: 'IR', oriDescription: 'shipment information received' })];
+    }).data, requested);
+    const mexico = hub('JMX100000000001', 'WSHMX0000000001YQ', 'MEXICO');
+    expect(mexico).toMatchObject({ destination_country: 'MX', delivery_tracking_number: 'JMX100000000001' });
+    expect(mexico.events!.map(({ location }) => location)).toEqual(['DongGuan', undefined]);
+    expect(deliveryHandoff('360lion', 'WSHMX0000000001YQ', mexico)).toMatchObject({ carrier: 'j-and-t-mx', number: 'JMX100000000001' });
+    expect(deliveryHandoff('360lion', 'WSHBR0000000001YQ', hub('888000000000001', 'WSHBR0000000001YQ', 'BRAZIL')))
+      .toMatchObject({ carrier: 'j-and-t-br', number: '888000000000001' });
+    // A parcel followed by the last mile's number already has no other to hand on.
+    expect(hub('JMX100000000001', 'JMX100000000001', 'MEXICO')).not.toHaveProperty('delivery_tracking_number');
   });
 
   it.each([[403, 'challenge'], [429, 'rate_limited'], [500, 'indeterminate']] as const)('preserves HTTP %i without another request', async (status, kind) => {
