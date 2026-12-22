@@ -20,9 +20,9 @@ export const SELLER_ENDPOINT = 'https://xb-ucp-wallet-api-uat.xbees.in/api/v1/we
 export class XpressbeesTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
 
-  private async read(url: string, init: RequestInit, timeoutMs: number): Promise<unknown> {
+  private async read(url: string, init: RequestInit, signal: AbortSignal, timeoutMs: number): Promise<unknown> {
     try {
-      const { bytes } = await fetchBounded(url, { ...init, headers: { Accept: 'application/json',
+      const { bytes } = await fetchBounded(url, { ...init, signal, headers: { Accept: 'application/json',
         'User-Agent': userAgentOf(this.options.userAgent), ...init.headers } }, {
         provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: MAX_BYTES, fetcher: this.options.fetcher });
       return parseJsonBytes(bytes, PROVIDER);
@@ -35,7 +35,7 @@ export class XpressbeesTracker {
   async fetch(raw: string, context: TrackingContext = {}, steps: { seller: boolean } = { seller: true }): Promise<CarrierResult> {
     const number = normalizeXpressbeesNumber(raw);
     const site = async (signal: AbortSignal, timeoutMs: number) => parseXpressbeesSite(
-      await this.read(`${SITE_ENDPOINT}/${number}`, { signal, headers: { Referer: SITE_PAGE } }, timeoutMs), number);
+      await this.read(`${SITE_ENDPOINT}/${number}`, { headers: { Referer: SITE_PAGE } }, signal, timeoutMs), number);
     return runSteps({ carrier: 'xpressbees', signal: context.signal, budgetMs: context.budgetMs ?? 15_000,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [
       { id: 'direct', run: ({ signal, remainingMs }: StepContext) => site(signal, firstAttemptMs(remainingMs)) },
@@ -44,8 +44,8 @@ export class XpressbeesTracker {
       // A waybill it does not have leaves the page's failure as the answer.
       { id: 'seller', enabled: steps.seller, run: async ({ signal, remainingMs, previousError }: StepContext) => {
         try {
-          return parseXpressbees(await this.read(SELLER_ENDPOINT, { method: 'POST', signal,
-            headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ AWBNO: number }) }, remainingMs), number);
+          return parseXpressbees(await this.read(SELLER_ENDPOINT, { method: 'POST',
+            headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ AWBNO: number }) }, signal, remainingMs), number);
         } catch (error) {
           throw error instanceof IndeterminateError && previousError ? previousError : error;
         }
