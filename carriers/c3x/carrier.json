@@ -32,7 +32,8 @@
     "location",
     "provider_code",
     "destination_country",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "signed_by"
   ],
   "portal": {
     "searchUrl": "https://c3xpress.com/",
@@ -53,12 +54,12 @@
       "location",
       "provider_code",
       "destination_country",
-      "delivery_tracking_number"
+      "delivery_tracking_number",
+      "signatory"
     ],
     "discarded": [
       "origin",
       "progress_rail",
-      "signatory",
       "customer_reference",
       "weight",
       "proof_of_delivery"
@@ -75,5 +76,11 @@
     ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "c3x-awb",
+      "pattern": "^215\\d{7}$",
+      "confidence": "low"
+    }
+  ]
 }

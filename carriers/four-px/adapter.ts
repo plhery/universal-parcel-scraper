@@ -85,6 +85,9 @@ const LABEL = /\blabel\b/i;
 // facility's marks that zone as such a label. On other lines the departure keeps the facility's
 // zone, and an arrival under the destination's zone reads on the destination's clock.
 const ORIGIN_DEPARTURE = 'FPX_M_DFOA';
+// The flight's rows relayed without a code share the departure's clock and label: its estimated departure read minutes
+// before the departure's digits under the same zone.
+const FLIGHT_ROW = /^(?:estimated time of (?:departure|arrival)|goods have been loaded)$/i;
 const AT_ORIGIN = /hong\s*kong|china/i;
 const OFFSET_LABEL = /^UTC[+-]\d{2}:\d{2}$/;
 
@@ -299,7 +302,8 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
     if (INTERNAL_ONLY.test(description)) continue;
     const location = clean(raw.tkLocation, 200).replace(DOUBLED_POSTCODE, '$1$2');
     const code = clean(raw.tkCode, 64);
-    const stampedMilestone = Boolean(stamped) && clean(raw.tkTimezone, 64) === stamped && code.startsWith('FPX_')
+    const stampedMilestone = Boolean(stamped) && clean(raw.tkTimezone, 64) === stamped
+      && (code.startsWith('FPX_') || (!code && FLIGHT_ROW.test(description)))
       && clean(raw.tkDateStr, 64).endsWith(':00');
     const facilityClock = TRANSMITTED.test(description) || (code === WAITING_AT_ORIGIN && !LABEL.test(description)) || (code === BACK_FROM_ABROAD && !clean(raw.tkTimezone, 64))
       || stampedMilestone;

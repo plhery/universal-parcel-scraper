@@ -156,6 +156,11 @@ describe('4PX result projection', () => {
       // A partner's scan with its seconds keeps the zone it comes with.
       'Arrived at delivery depot': '2026-03-14T10:11:12+03:00',
     });
+    // So do the flight's rows without a code: its estimated departure comes before the departure.
+    expect(read(row('', 'Estimated time of arrival', '2026-03-12 02:50:00', 'UTC+03:00'), departed,
+      row('', 'Estimated time of departure', '2026-03-11 17:30:00', 'UTC+03:00'), row('', 'Goods have been loaded', '2026-03-11 09:00:00', 'UTC+03:00')))
+      .toMatchObject({ 'Estimated time of arrival': '2026-03-12T02:50:00+08:00', 'Estimated time of departure': '2026-03-11T17:30:00+08:00',
+        'Goods have been loaded': '2026-03-11T09:00:00+08:00' });
     // A row placed at the origin is enough, and so is the departure alone.
     expect(read(lastMile, picked)['Last mile pick up']).toBe('2026-03-13T02:40:00+08:00');
     expect(read(lastMile, departed)['Last mile pick up']).toBe('2026-03-13T02:40:00+08:00');

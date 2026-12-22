@@ -32,9 +32,12 @@ United Arab Emirates and ships abroad. Tracked through the lookup its tracking p
 - `ForwardingNumber` is the forwarding agent's number for a parcel C3X hands on. It becomes
   `delivery_tracking_number`. The reply names no agent, so there is no `delivery_carrier`,
   and the hand-off goes by the number's own rules.
-- The page shows who took the parcel beside the delivery scan. The adapter drops that name,
+- The delivery scan names who took the parcel, which becomes `signed_by`. The adapter drops
   phone numbers in a scan's wording, the proof-of-delivery images, the shipper's references,
   the origin, the progress rail and the weight, which comes without a unit.
+- A round that ends without a delivery is worded by its reason ("Need Contact Number"), and a
+  parcel can then wait on hold ("Awaiting Shipper Confirmation"). [4PX](../four-px/README.md)
+  relays both as failed deliveries.
 
 ## Limitations
 
@@ -42,8 +45,10 @@ United Arab Emirates and ships abroad. Tracked through the lookup its tracking p
 
 ## Numbers
 
-C3X airwaybills are ten digits. Ten-digit runs are shared by many carriers, so no rule claims
-them and the gap is declared. The sample and its source are in [`numbers.json`](numbers.json).
+C3X airwaybills are ten digits. Many carriers print ten digits, so detection suggests C3X only
+for those starting 215, the public sample's range and that of parcels 4PX hands to C3X, which
+C3X's own tracker answered; recognition asks it. The range moves on as C3X issues airwaybills.
+The sample and its source are in [`numbers.json`](numbers.json).
 
 ## Links
 

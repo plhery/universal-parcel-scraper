@@ -25368,7 +25368,12 @@
     "trackingSearchUrl": "https://c3xpress.com/",
     "helpUrl": "https://c3xpress.com/Contact",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^215\\d{7}$",
+        "confidence": "low"
+      }
+    ]
   },
   "c807-xpress": {
     "displayName": "C807 Xpress",

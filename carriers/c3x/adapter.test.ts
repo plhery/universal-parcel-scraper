@@ -47,11 +47,11 @@ describe('C3X HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('reads a delivered parcel as wall clocks, newest first, without who took it or the shipper’s references', () => {
+  it('reads a delivered parcel as wall clocks, newest first, with who took it, without the shipper’s references', () => {
     const result = normalizeCarrierResult(parseC3x(fixture('delivered'), DELIVERED));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: null, last_update_local: '2026-09-15T14:25:00', expected_delivery: null,
-      destination_country: 'AE' });
+      destination_country: 'AE', signed_by: 'SAMPLE RECEIVER' });
     expect(result.events!.map((event) => [event.local_time, event.location, event.provider_code, event.stage, event.description])).toEqual([
       ['2026-09-15T14:25:00', 'ABU DHABI', 'POD', 'delivered', 'Delivered'],
       ['2026-09-15T06:40:00', 'ABU DHABI', 'WC', 'out_for_delivery', 'With Delivery Courier'],
@@ -61,7 +61,7 @@ describe('C3X HTTP adapter', () => {
     expect(result.events!.every((event) => event.time === undefined && event.stage_source === 'carrier_map')).toBe(true);
     expect(result).not.toHaveProperty('delivery_tracking_number');
     expect(result).not.toHaveProperty('weight_kg');
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE RECEIVER|SYN-ORDER|SHARJAH|2\.500|Attempt/);
+    expect(JSON.stringify(result)).not.toMatch(/SYN-ORDER|SHARJAH|2\.500|Attempt/);
   });
 
   it('reads a parcel at C3X’s facility and hands its forwarding number on', () => {
@@ -127,6 +127,20 @@ describe('C3X HTTP adapter', () => {
       shipment.TrackingLogDetails[0]!.Remarks = 'Arrived Facility - call +971 50 000 0000';
     }), IN_TRANSIT);
     expect(result.events![0]!.description).toBe('Arrived Facility - call');
+  });
+
+  it('reads a round without a delivery as failed, and the parcel waiting for the shipper as a problem', () => {
+    const payload = fixture('delivered');
+    const [entry] = payload.data.AirwayBillTrackList;
+    const row = (day: string, clock: string, code: string, remarks: string) =>
+      ({ ActivityDate: day, ActivityTime: clock, DeliveredTo: '', Location: 'DUBAI', Remarks: remarks, Status: code });
+    const failed = [row('Wednesday 16  September  2026', '20:10', 'DF', 'Sent To Dubai'),
+      row('Wednesday 16  September  2026', '11:44', 'BA', 'Need Contact Number'), row('Wednesday 16  September  2026', '11:06', 'WC', 'With Delivery Courier')];
+    entry!.TrackingLogDetails = [row('Friday 18  September  2026', '18:35', 'OH', 'Awaiting Shipper Confirmation'), ...failed];
+    const held = parseC3x(payload, DELIVERED);
+    expect(held).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Awaiting Shipper Confirmation' });
+    expect(held.events!.map((event) => event.stage)).toEqual(['exception', 'in_transit', 'failed_attempt', 'out_for_delivery']);
+    expect(held).not.toHaveProperty('signed_by');
   });
 
   it('reads a known airwaybill without scans as no history', () => {

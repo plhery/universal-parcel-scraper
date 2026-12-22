@@ -55,10 +55,7 @@ function scanClock(row: Record<string, unknown>): string {
   return parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss");
 }
 
-/**
- * One scan. `Remarks` is its wording and `Status` its code; `DeliveredTo`,
- * the name of who took the parcel, is not read.
- */
+/** One scan. `Remarks` is its wording and `Status` its code. */
 function projectRow(row: unknown): { key: string; event: CarrierEvent } {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'C3X returned an invalid scan');
   const code = text(row, 'Status', 16);
@@ -104,8 +101,9 @@ function forwarding(item: Record<string, unknown>, number: string): string {
  * `data.AirwayBillTrackList` holds an entry for each number asked, with its
  * scans newest first. An airwaybill C3X does not know comes back as its
  * number with every other field empty, which the page reports as not found.
- * The entry must be the number asked. Its proof-of-delivery images, shipper
- * reference, origin and weight are not read.
+ * The entry must be the number asked. Its delivery scan names who took the
+ * parcel (`DeliveredTo`). Its proof-of-delivery images, shipper reference,
+ * origin and weight are not read.
  */
 export function parseC3x(payload: unknown, raw: string): CarrierResult {
   const number = normalizeC3xNumber(raw);
@@ -133,8 +131,10 @@ export function parseC3x(payload: unknown, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
+  let signedBy = '';
   for (const row of rows) {
     const scan = projectRow(row);
+    if (scan.event.stage === 'delivered') signedBy ||= text(row as Record<string, unknown>, 'DeliveredTo', 160);
     if (seen.has(scan.key)) continue;
     seen.add(scan.key);
     events.push(scan.event);
@@ -156,6 +156,7 @@ export function parseC3x(payload: unknown, raw: string): CarrierResult {
     last_update_local: newest.local_time,
     expected_delivery: null,
     ...destination(item),
+    ...(stage === 'delivered' && signedBy ? { signed_by: signedBy } : {}),
     // The reply names no forwarding agent, so the hand-off goes by the number's own rules.
     ...(handoff ? { delivery_tracking_number: handoff } : {}),
     events: newestFirst,

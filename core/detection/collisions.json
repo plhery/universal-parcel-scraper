@@ -16,6 +16,23 @@
     "reason": "These carriers accept the same numeric length without a DHL Express checksum, and Packeta's packet ID is ten digits without its Z. Direct tracking must confirm the carrier. DPD UK prints ten-digit parcel numbers too, and recognition asks it about them only for a lookup from Great Britain."
   },
   {
+    "shape": "ten digits starting with 215",
+    "carriers": [
+      "dhl",
+      "estafeta",
+      "mondial-relay",
+      "packeta",
+      "relais-colis",
+      "dhl-ecommerce-es",
+      "box-now",
+      "dhl-freight",
+      "dpd-ie",
+      "dpd-uk",
+      "c3x"
+    ],
+    "reason": "C3X's ten-digit airwaybills run from 215, inside the ten-digit runs the other carriers' rules take."
+  },
+  {
     "shape": "Ten digits that fail the DHL Express waybill check",
     "carriers": [
       "dhl",

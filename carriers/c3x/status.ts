@@ -10,6 +10,9 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['INF', 'registered'],
   ['AF', 'in_transit'], // Arrived at a C3X facility.
   ['WC', 'out_for_delivery'], // With the delivery courier, before the delivery that day.
+  ['BA', 'failed_attempt'], // The round ending for want of a phone number.
+  ['OH', 'exception'], // On hold until the shipper answers.
+  ['DF', 'in_transit'], // On its way to the facility the wording names.
   ['POD', 'delivered'],
 ]);
 

@@ -4,6 +4,9 @@
     {"code": "INF", "wording": "Shipment Information Received", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Seen live on C3X's tracking lookup on api.c3x.ae. The shipment's details reached C3X; in that history it came a day after the parcel arrived at the facility."},
     {"code": "AF", "wording": "Arrived Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Seen live on C3X's tracking lookup on api.c3x.ae."},
     {"code": "WC", "wording": "With Delivery Courier", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "Seen live on C3X's tracking lookup on api.c3x.ae, on the day of the delivery that followed it."},
+    {"code": "BA", "wording": "Need Contact Number", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "The courier's round ending without a delivery for want of a phone number, within the hour of the courier setting out; the parcel is back at the facility that evening. 4PX files the same scan as a failed delivery, the recipient unavailable."},
+    {"code": "OH", "wording": "Awaiting Shipper Confirmation", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "The parcel on hold at the facility until the shipper answers, after a round without a delivery. 4PX files the same scan as a failed delivery for an address issue."},
+    {"code": "DF", "wording": "Sent To Dubai", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The parcel leaving a facility for the one the wording names."},
     {"code": "POD", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "Seen live on C3X's tracking lookup on api.c3x.ae, with the name of who took the parcel in DeliveredTo. The tracking reply example in a copy of C3X's API documentation has the same code and remark."}
   ]
 }
