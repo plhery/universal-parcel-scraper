@@ -19,6 +19,7 @@ const vocabulary: Record<string, ClassifiedStatus> = {
   'process completed, ready to despatch': { status: 'in_transit', stage: 'in_transit' },
   // At the delivery office after its cut-off, before the next day's round.
   'delivery scheduled for next working day': { status: 'in_transit', stage: 'in_transit' },
+  'delivery on next business day': { status: 'in_transit', stage: 'in_transit' },
   'delivery delayed': { status: 'exception', stage: 'exception' },
   'delay caused beyond control': { status: 'exception', stage: 'exception' },
   // A delay in Blue Dart's network, and a shipment held for its receiver to call Blue Dart: the scan asks for it.
@@ -39,6 +40,8 @@ const vocabulary: Record<string, ClassifiedStatus> = {
   'refusal confirmation code verified': { status: 'exception', stage: 'failed_attempt' },
   'consignee not available': { status: 'exception', stage: 'failed_attempt' },
   'consignee refused to accept': { status: 'exception', stage: 'failed_attempt' },
+  'delivery attempted-premises closed': { status: 'exception', stage: 'failed_attempt' },
+  'office closed; unable to deliver': { status: 'exception', stage: 'failed_attempt' },
   // Rounds that ended without the money due on delivery, or with the order refused and the receiver's code not given:
   // each closes a round minutes after it left. The page writes its dash as a question mark.
   'necessary charges pending from consignee': { status: 'exception', stage: 'failed_attempt' },

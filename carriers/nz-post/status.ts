@@ -35,7 +35,7 @@ export function classifyNzPostStatus(code: string): ClassifiedStatus | undefined
   if (Object.hasOwn(CODES, code)) return CODES[code];
   if (DELIVERED.has(code)) return { status: 'delivered', stage: 'delivered' };
   if (DELIVERY.has(code)) return { status: 'out_for_delivery', stage: 'out_for_delivery' };
-  if (ATTEMPTED.has(code)) return { status: 'exception', stage: 'exception' };
+  if (ATTEMPTED.has(code)) return { status: 'exception', stage: 'failed_attempt' };
   if (COLLECTION.has(code)) return { status: 'in_transit', stage: 'ready_for_pickup' };
   if (REGISTERED.has(code)) return { status: 'pending', stage: 'registered' };
   if (code === '5000') return { status: 'in_transit', stage: 'accepted' };

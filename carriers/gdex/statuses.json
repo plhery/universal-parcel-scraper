@@ -17,6 +17,7 @@
     {"code": "Out For Delivery", "wording": "Out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
     {"code": "In Transit", "wording": "Unsuccessful delivery due to Customer Request for Rescheduled Delivery", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "note": "Not delivered because the customer asked for another day; the category stays In Transit."},
     {"wording": "Undelivered due to Customer Requests OC", "stage": "failed_attempt", "language": "en", "confirmedBy": "portal", "note": "Not delivered because the customer asked for another arrangement."},
-    {"code": "Delivered", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live"}
+    {"code": "Delivered", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live"},
+    {"code": "In Transit", "wording": "Change Of Delivery Station by Gdex", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Another branch takes the delivery over."}
   ]
 }

@@ -19,6 +19,7 @@ import { lookupBudget, recognizeFromLookup, type AdapterFactory, type TrackingCo
 import { colisPrivePostcode, isColisPriveCredential } from '../../core/catalog/postcode.js';
 import { InputRequiredError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
+import type { Stage } from '../../core/status/index.js';
 import { UpstreamHttpError, clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -208,6 +209,12 @@ export function parseColisPriveTrackingHtml(
   });
   const listedFirst = parsedEvents[0];
   parsedEvents.sort((left, right) => right.timestamp - left.timestamp || left.index - right.index);
+  // Colis Privé taking the parcel in again after it moved is a step on the way, not its first receipt.
+  let moved = false;
+  for (const { event } of [...parsedEvents].reverse()) {
+    if (moved && event.stage === 'accepted') event.stage = 'in_transit';
+    moved ||= event.stage !== undefined && !['registered', 'accepted'].includes(event.stage);
+  }
   const events = parsedEvents.slice(0, MAX_EVENTS_TO_RETURN).map(({ event }) => event);
 
   // The banner can lag the timeline: one that repeats an older row's wording
@@ -220,7 +227,9 @@ export function parseColisPriveTrackingHtml(
     && comparableText(listedFirst?.event.description ?? '') !== shown
     && older.some(({ event }) => comparableText(event.description ?? '') === shown);
   const summary = lagging ? newest.event.description! : statusText;
-  const current = classifyStatus(summary);
+  const read = classifyStatus(summary);
+  const again = read.stage === 'accepted' && newest?.event.stage && comparableText(newest.event.description ?? '') === comparableText(summary);
+  const current = again ? { ...read, stage: newest.event.stage as Stage } : read;
   const status = current.status !== 'unknown'
     ? current.status
     : parsedEvents.find((event) => event.status !== 'unknown')?.status ?? 'unknown';

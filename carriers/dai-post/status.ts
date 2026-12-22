@@ -32,11 +32,15 @@ const CODES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['FP05', 'out_for_delivery'],
   // Not safe to leave at the address.
   ['FD10', 'failed_attempt'],
+  // Back at the depot after a round, until somebody says what to do with it.
+  ['FE10', 'exception'],
   // The tracker links the scan's place to a map: the point holding the parcel.
   ['FD21', 'ready_for_pickup'],
   ['FD01', 'delivered'],
   // Left at the address with the recipient's authority.
   ['FD02', 'delivered'],
+  // Collected from the point that held it.
+  ['FD31', 'delivered'],
 ]);
 
 /** The stage of a DAI Post scan code, if the map knows it. */

@@ -103,6 +103,11 @@ export const IN_TRANSIT_PHRASES = [
   'en transit vers',
   // After missed deliveries the parcel goes on to another relay point, whose address comes by mail.
   'va etre livre dans un autre relais',
+  // La Poste's Colissimo takes the parcel over, and has it for delivery the day before its courier's round.
+  'confie a notre partenaire colissimo',
+  'en cours de distribution par colissimo',
+  // A delay between a round and the next, with no attempt told.
+  'livraison est retardee',
 ] as const;
 
 export function classifyStatus(description: string): ClassifiedStatus {

@@ -13,6 +13,7 @@
     {"code": "13", "wording": "La spedizione verrà consegnata come da accordi presi con il destinatario", "language": "it", "confirmedBy": "live", "note": "The delivery the recipient agreed with TNT, still to come: not a scan, so the parcel keeps the stage it had."},
     {"code": "14", "wording": "La spedizione e' in consegna in data odierna", "language": "it", "stage": "out_for_delivery", "confirmedBy": "live"},
     {"code": "20", "wording": "La spedizione e' in fermo deposito presso la filiale di competenza", "language": "it", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "Held at the destination depot for collection; the page links that depot's address."},
-    {"code": "90", "wording": "Spedizione consegnata", "language": "it", "stage": "delivered", "confirmedBy": "live"}
+    {"code": "90", "wording": "Spedizione consegnata", "language": "it", "stage": "delivered", "confirmedBy": "live"},
+    {"code": "70", "language": "it", "wording": "Il Destinatario privato risulta assente", "stage": "failed_attempt", "confirmedBy": "live", "note": "The recipient was out."}
   ]
 }

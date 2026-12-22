@@ -39,6 +39,8 @@ From the progress rail it takes a single destination: its country, kept by name 
 has no known code, and its town as the recipient's address. Contact notes, payments, checks, network notices and the customs
 declaration's reference ("Shipment update: Code 1 | MRN: …") stage nothing, so the status
 comes from the newest other row.
+A row that says another carrier forwarded the shipment names that carrier and its number, which
+become the delivery carrier once the catalog knows the name.
 A shipment record Aramex has created before it has the parcel comes without a history table,
 its rail at Created and its latest update at the page's empty date, 01 Jan 0001: the parcel is
 listed without history. Without the table, any other page fails the lookup.

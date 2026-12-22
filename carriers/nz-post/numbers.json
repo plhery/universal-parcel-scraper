@@ -369,6 +369,25 @@
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. NZ Post's own tracker answers it with 12 scans to its delivery."
+    },
+    {
+      "number": "2986680569431001NAP001AS",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b062832a50801e5e12d5062",
+        "date": "2026-11-25",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "nz-post",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. NZ Post's own tracker shows the parcel as delivered after a failed delivery."
     }
   ]
 }

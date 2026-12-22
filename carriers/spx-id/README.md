@@ -31,12 +31,13 @@ the five Southeast Asian order lookups share.
   it. The reply names the receiver apart. Scans without a line keep their English tracking name.
   A failed round adds the reply's reason (`reason_desc`) in brackets when its line does not give it.
 - Rows flagged hidden, which the page leaves out, are mostly SPX's bookkeeping and are left out
-  too. A pickup that collected nothing, import clearance, the arrival at the last-mile hub and
-  a return's way back are kept: no row the page shows stands for them, and a return's first
+  too. A pickup that collected nothing or was cancelled, import clearance, the arrival at the last-mile
+  hub and a return's way back are kept: no row the page shows stands for them, and a return's first
   shown row comes days after the parcel turned back.
 - Scans keep the place the reply gives, except the line-haul end, which names the place the truck
   left. Only scans at SPX's hubs and sorting centres keep its coordinates: a pickup's or a
-  delivery's are a person's. Facility addresses are not kept.
+  delivery's are a person's. Of the facility addresses, only that of the pickup point a parcel waits
+  at is kept, with the release code the buyer's line gives.
 - Tracking codes give the stages. Assigning a driver is still in transit, every leg of a
   return is returned, and a stalled return is an exception.
 

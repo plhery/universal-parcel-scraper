@@ -2,18 +2,21 @@ import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
 // The pallet a parcel joins names its crossing and number: "Grouped when pallet scanned to crossing (DDU #1234)",
-// "(SLC INTERPOST #1)", a crossing named by a word and its duty terms or a zone of a letter and a digit,
-// "(EXAMPLE DDP #77)", "(EXAMPLE Z1 #8)", or by the post that takes it over, "(CANADA POST #20)". The map holds them
-// as "(… #…)".
+// "(SLC INTERPOST #1)", "(CANADA POST #20)", "(EXAMPLE Z5 COD(A) #6)". The crossing is any name, its duty terms, a zone
+// or the post that takes it over; the words before it give the stage. The map holds them as "(… #…)".
 const PALLET = 'Grouped when pallet scanned to crossing (… #…)';
-const PALLET_NUMBER = /^(grouped when pallet scanned to crossing \()(?:[a-z]{3}(?: interpost)?|[a-z]{3,12} (?:dd[pu]|[a-z]\d|post))( #)\d{1,10}(\))$/i;
-const palletKey = (wording: string): string => wording.replace(PALLET_NUMBER, '$1…$2…$3');
+const PALLET_NUMBER = /^(grouped when pallet scanned to crossing \()[a-z][a-z\d .&/-]{1,40}(?:\([a-z\d]{1,3}\))?( #)\d{1,10}(\))$/i;
+// Landmark's European depot names the pallet by the client, the day and a count instead: "(CLI1240_1118_00039)".
+const PALLET_LABEL = 'Grouped when pallet scanned to crossing (…)';
+const PALLET_LABEL_NAME = /^(grouped when pallet scanned to crossing \()[a-z]{2,6}\d{1,8}(?:_\d{1,8}){1,3}(\))$/i;
+const palletKey = (wording: string): string => wording.replace(PALLET_NUMBER, '$1…$2…$3').replace(PALLET_LABEL_NAME, '$1…$2');
 
 /** A partner's own delivery scan, kept in its words. */
 export const PARTNER_DELIVERY = 'Parcel delivered';
 
 const WORDINGS = new Map<string, ClassifiedStatus>([
   ['Delivered', { status: 'delivered', stage: 'delivered' }],
+  ['Item delivered', { status: 'delivered', stage: 'delivered' }],
   ['Delivered - Delivery / deposit with non-recurring authority', { status: 'delivered', stage: 'delivered' }],
   ['Delivered to your community mailbox, parcel locker or apt./condo mailbox', { status: 'delivered', stage: 'delivered' }],
   // The delivery in a partner's words, which the history keeps.
@@ -31,11 +34,28 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
   // The warehouse packing the order after the data upload, before Landmark processes the parcel: nothing has moved yet.
   ...['Order being packaged by warehouse', 'Finished packaging this order. Prepared to ship.']
     .map(wording => [wording, { status: 'pending', stage: 'registered' }] as [string, ClassifiedStatus]),
-  ['Item arrival at collection point for pick-up', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
+  // The parcel waiting at the partner's point or, in Canada Post's words, at its post office, with the last notice there.
+  ...['Item arrival at collection point for pick-up', 'Item available for pickup at Post Office',
+    'Final Notice; Item will be returned to sender if not collected within 10 days']
+    .map(wording => [wording, { status: 'out_for_delivery', stage: 'ready_for_pickup' }] as [string, ClassifiedStatus]),
+  // The destination post's rounds that did not deliver the item.
+  ...['Not Delivered - Addressee not present- Message left', 'Not Delivered - Later delivery possible on request of addressee',
+    'Item not delivered - Incorrect/ illegible/ incomplete address',
+    "Was out for delivery attempt - Addressee not at address indicated - Addressee's office closed"]
+    .map(wording => [wording, { status: 'exception', stage: 'failed_attempt' }] as [string, ClassifiedStatus]),
+  // The addressee refused the item, which goes back to its sender.
+  ['Returned to sender - Item refused by addressee', { status: 'exception', stage: 'returned' }],
+  ['The item was successfully returned to the sender.', { status: 'exception', stage: 'returned' }],
+  // A destination post's copy of the posting, at the minute Landmark processes the parcel.
+  ['Posting/Collection', { status: 'in_transit', stage: 'accepted' }],
   ['Transmitted customs information', { status: 'in_transit', stage: 'customs' }],
   // The destination post presenting the item to its customs after the arrival from abroad, and the item waiting for
   // that, at the minutes of the post's own rows saying the same.
-  ...['Item presented at the Customs', 'Awaiting presentation to Customs']
+  // The post's customs keeping it, and the parcel cleared but waiting for its charges to be paid, at customs or at the
+  // office that will deliver it.
+  ...['Item presented at the Customs', 'Awaiting presentation to Customs', 'Held by Customs - Unspecified reason',
+    'Held for inspection by the customs authority',
+    'Customs cleared : awaiting payment', 'Retained at distribution office : awaiting payment - addressee contacted']
     .map(wording => [wording, { status: 'in_transit', stage: 'customs' }] as [string, ClassifiedStatus]),
   ...['Customs cleared', 'Item processed at facility', 'Item processed', 'Received in destination country',
     'Crossing border and in transit to carrier hub', 'Scanned at Landmark crossdock facility', 'Processed',
@@ -47,6 +67,12 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
     'Shipment has departed from depot',
     // A delivery partner's hub after Landmark's export, not the parcel's acceptance.
     'Parcel received at HUB', 'Received at Hermes hub',
+    // Evri's hub and depots passing the parcel on, its courier receiving it, and a parcel sorted to the wrong courier.
+    'Hub Trailer Via Sorter', 'Processed at Depot', 'Inbound receipt at Sub Depot', 'Courier Received', 'Missort to Incorrect Courier',
+    // Evri's depot keeping the parcel, redirected to a shop or a locker, until its time there is over.
+    'Delayed at Depot', 'Divert to Parcel Shop OR Locker - processed in UP', 'In Depot - Expired',
+    // A delivery partner's branch passing the parcel on, and the recipient's wish to have it at a service point.
+    'Shipped from branch', 'Intervention: request delivery to Servicepoint',
     // Evri's depot handing the parcel to its courier, who confirms receipt before delivering, and a German partner's
     // depot doing the same in its own spelling, at the minute of its "Out for Delivery".
     'Out For Delivery To Courier', 'Parcel forwared to Deliverer',
@@ -60,14 +86,22 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
     // The delivering partner's hub sorting the parcel and notifying the recipient, beside its sorting centre's own scan.
     'Sorted with notification',
     // The parcel put on a pallet for the crossing to the destination country, before the export.
-    PALLET,
+    PALLET, PALLET_LABEL,
+    // The export hub in a destination post's copy, at the minute of the posting.
+    'Arrival at export hub',
     // The export from the sending country's office of exchange, after the crossing.
     'Departure from office of exchange',
     // The arrival in the destination country from the crossing, beside the destination post's own row.
     'Arrival from abroad',
+    // The parcel on its way from the failed round to the post office that will hold it, and the office that delivers it.
+    'Item in transit to Post Office', 'Arrival distribution office',
+    // The destination post's own row of the clearance.
+    'Customs cleared : authorized', 'Item returned from import customs',
     // The destination post's sorting centre in the two minutes after that arrival: the item sorted, and its departure
     // to the delivery network.
-    'Item sorted at sorting center', 'Departure to distribution network',
+    'Item sorted at sorting center', 'Item has been sorted', 'Departure to distribution network',
+    // The delivering office's sorting for its rounds, before the delivery.
+    'Distribution',
     // Landmark's facility, or a partner's, grouping the parcel after its processing, then the partner's hub and depot
     // before its round.
     'Grouped at Landmark facility', 'Grouped at partner facility', 'Arrived last mile HUB', 'Arrived at Final Depot',
@@ -91,17 +125,20 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
 export function landmarkStatus(wording: string): ClassifiedStatus | undefined { return WORDINGS.get(palletKey(wording)); }
 
 // The destination post holding the item at its inward office of exchange, UPU's EDA, with the reason relayed after it:
-// "Item held at inward office of exchange: …". A hold, not a movement, as the post's own row of it is.
-const HOLD = /^item held at inward office of exchange(?::|$)/i;
-const HOLD_NOTE = "A hold at the destination post's inward office of exchange, not a movement: it keeps the stage of the scan before it.";
+// "Item held at inward office of exchange: …". A hold, not a movement, as the post's own row of it is. So is the reason
+// alone, "Force Majeure", which a post writes minutes after its delivering office received the parcel.
+const HOLD = /^(?:item held at inward office of exchange(?::|$)|force majeure$)/i;
+const HOLD_NOTE = "A hold by the destination post, at its inward office of exchange or for force majeure, not a movement: it keeps the "
+  + 'stage of the scan before it.';
 
 /** Whether a scan is the destination post's hold, which keeps the stage of the scan before it. */
 export const isLandmarkHold = (wording: string): boolean => HOLD.test(wording.trim());
 
 // The delivering partner's notice to the recipient by email or text message, such as "Delivery started notification :
-// email" hours before its courier takes the parcel at the branch. A notice, not a movement.
-const NOTICE = /^[a-z][a-z ]{2,60} notification ?: ?(?:e-?mail|sms)$/i;
-const NOTICE_NOTE = "The delivering partner's notice to the recipient by email or text message, not a movement: it keeps the stage of the "
+// email" hours before its courier takes the parcel at the branch, and Evri's label printed again or its record of the
+// recipient's locker, days before the parcel reaches it. A notice, not a movement.
+const NOTICE = /^(?:[a-z][a-z ]{2,60} notification ?: ?(?:e-?mail|sms)|label reprint|locker diversion - delivery)$/i;
+const NOTICE_NOTE = "The delivering partner's notice to the recipient by email or text message, or its new label, not a movement: it keeps the stage of the "
   + 'scan before it.';
 
 /** Whether a scan keeps the stage of the scan before it: the destination post's hold, or a partner's notice to the recipient. */

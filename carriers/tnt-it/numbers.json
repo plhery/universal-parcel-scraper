@@ -112,6 +112,52 @@
         ]
       },
       "note": "Made-up waybill typed with the check digit its label prints after a dash, in the layout tnt.it's tracking guide gives. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "RL90069878",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6af726ec3cd9e6f83ead4fab",
+        "date": "2026-11-13",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-it",
+          "tnt-it"
+        ]
+      },
+      "note": "A customer review gives this number. TNT Italy's own tracker shows the parcel as delivered after a failed delivery."
+    },
+    {
+      "number": "WS99771267",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a7623a725d69ac86cd9c41b",
+        "date": "2026-08-07",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-it",
+          "tnt-it"
+        ]
+      },
+      "note": "A customer review gives this number. TNT Italy's own tracker shows the parcel as delivered after a failed delivery."
     }
   ]
 }

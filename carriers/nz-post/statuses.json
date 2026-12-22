@@ -68,7 +68,7 @@
       "code": "52",
       "wording": "Delivery attempted - refer to card",
       "language": "en",
-      "stage": "exception",
+      "stage": "failed_attempt",
       "confirmedBy": "live"
     },
     {

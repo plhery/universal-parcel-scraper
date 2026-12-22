@@ -211,6 +211,101 @@
         "confidence": "high"
       },
       "note": "A customer question on a parcel-tracking Q&A site about this Shopee Express Indonesia number, seen in a search excerpt."
+    },
+    {
+      "number": "SPXID063438555924",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://cekresi.com/?r=w&noresi=SPXID063438555924",
+        "date": "2026-12-04",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "spx-id",
+        "confidence": "high"
+      },
+      "note": "A universal tracker has a public page for this number. SPX Express Indonesia's own tracker shows the parcel stopped by a problem."
+    },
+    {
+      "number": "SPXID052924089407",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://cekresi.com/?r=w&noresi=SPXID052924089407",
+        "date": "2026-12-04",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "spx-id",
+        "confidence": "high"
+      },
+      "note": "A universal tracker has a public page for this number. SPX Express Indonesia's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "SPXID068288004672",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://cekresi.com/?r=w&noresi=SPXID068288004672",
+        "date": "2026-11-14",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "spx-id",
+        "confidence": "high"
+      },
+      "note": "A universal tracker has a public page for this number. SPX Express Indonesia's own tracker shows the parcel stopped by a problem."
+    },
+    {
+      "number": "SPXID057858558182",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://cekresi.com/?r=w&noresi=SPXID057858558182",
+        "date": "2026-10-13",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "spx-id",
+        "confidence": "high"
+      },
+      "note": "A universal tracker has a public page for this number. SPX Express Indonesia's own tracker shows the parcel stopped by a problem."
+    },
+    {
+      "number": "SPXID066640049638",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://cekresi.com/?r=w&noresi=SPXID066640049638",
+        "date": "2026-10-07",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "spx-id",
+        "confidence": "high"
+      },
+      "note": "A universal tracker has a public page for this number. SPX Express Indonesia's own tracker shows the parcel as delivered after a wait at a pickup point."
     }
   ]
 }

@@ -194,7 +194,7 @@ describe('CTT Express direct tracking', () => {
     ['1000', 'exception', 'exception'],
     ['1500', 'exception', 'exception'],
     ['2400', 'exception', 'exception'],
-    ['2310', 'in_transit', 'ready_for_pickup'],
+    ['2310', 'exception', 'exception'],
     ['2100', 'exception', 'returned'],
     ['2110', 'exception', 'returned'],
   ])('reads later scan %s as the return under way, without completing recipient delivery or promising outbound ETA', (code, status, stage) => {

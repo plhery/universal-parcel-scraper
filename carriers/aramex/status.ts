@@ -5,10 +5,26 @@ const wording: Record<string, ClassifiedStatus> = {
   'The shipment has been delivered': { status: 'delivered', stage: 'delivered' },
   "An Aramex Delivery Champion has the shipment and is expected to reach the customer's doorstep shortly": { status: 'out_for_delivery', stage: 'out_for_delivery' },
   "We've attempted to deliver the shipment, but the customer was not available at the time. Not to worry, the delivery has been rescheduled": { status: 'exception', stage: 'failed_attempt' },
+  // The driver at a closed door, in Aramex's own spelling.
+  "We've attempted to deliver the shipment, but unfortuantely we could not get in. Not to worry, the delivery has been rescheduled": { status: 'exception', stage: 'failed_attempt' },
+  // The charges to collect at the door were not ready.
+  "We've attempted to deliver the shipment, but unfortunately the payment wasn't ready. Not to worry, the delivery has been rescheduled": { status: 'exception', stage: 'failed_attempt' },
   // The attempt, worded without its reason.
   "We've attempted to deliver the shipment": { status: 'exception', stage: 'failed_attempt' },
   'Updated delivery address required from customer': { status: 'exception', stage: 'exception' },
+  // The same request for a phone number, written with or without a round that day, so not a failed attempt.
+  'The customer could not be reached, contact details are required to complete the delivery': { status: 'exception', stage: 'exception' },
+  // Aramex gives the parcel up and sends it back.
+  'Shipment will be returned to shipper': { status: 'exception', stage: 'exception' },
   'The shipment is currently going through customs inspection': { status: 'in_transit', stage: 'customs' },
+  // Customs waiting for the customer: details, identity papers, or the duty.
+  'The shipment is currently with customs clearance awaiting further details from the customer': { status: 'in_transit', stage: 'customs' },
+  "The shipment is currently with customs clearance and the customer's documents are required (KYC)": { status: 'in_transit', stage: 'customs' },
+  'Customs clearance update: The ID/verification papers were unfortunately not accepted New valid KYC documents are required': { status: 'in_transit', stage: 'customs' },
+  'The shipment is currently under customs clearance process and awaiting duty\\tax payment from the customer': { status: 'in_transit', stage: 'customs' },
+  'Customs declaration has been issued for inspection': { status: 'in_transit', stage: 'customs' },
+  // The parcel kept at an Aramex office for the customer to collect.
+  'Shipment is Ready For Customer Pickup': { status: 'out_for_delivery', stage: 'ready_for_pickup' },
   'The shipment is on its way to our Aramex facility': { status: 'in_transit', stage: 'in_transit' },
   'The shipment has arrived at the Aramex office at the destination and is being prepared for customer pickup/delivery': { status: 'in_transit', stage: 'in_transit' },
   'The shipment has left the Aramex transit office and is now on its way to the final destination country': { status: 'in_transit', stage: 'in_transit' },
@@ -51,6 +67,9 @@ const notes = new Set([
   // The customer's delivery instructions, before the parcel left the origin office.
   'The customer has shared new delivery instructions and the status will be updated once shipment is out for delivery',
   'Shipment charges paid',
+  // Aramex writing to the customer for the charges, or for an address and a day.
+  'Shipment update: Customer Contacted - Payment Request (SMS)',
+  'Consignee contacted to set delivery - Address & Schedule - Email',
   'The value of the shipment has been successfully confirmed',
   'The status of the shipment\\delivery is currently being reviewed',
   'Shipment situation update: Due to Geopolitical situation flights are cancelled to UAE / please expect delay',
@@ -64,12 +83,25 @@ const CUSTOMS_REFERENCE = /^shipment update: code \d{1,3} \| mrn: [a-z0-9]{6,40}
 const CUSTOMS_REFERENCE_NOTE = "The customs declaration's reference, recorded beside a transit scan: data, not a movement, so the parcel keeps "
   + 'the stage of the scan before it, which the stored record does not keep.';
 
+// The hand-over to another carrier for the rest of the trip, with that carrier's number.
+const FORWARDED = /^shipment update: shipment forwarded by (.{2,40}?) under tracking number ([a-z0-9]{8,40})$/i;
+
+// The customer's new delivery day, with its reason and hours: "Shipment update: Redelivery request (…) made for …". The shared
+// rules read "redelivery" as a failed attempt.
+const REDELIVERY_REQUEST = /^shipment update: redelivery request \([^()]{3,60}\) made for .{5,60}$/i;
+
+/** The carrier a row says took the shipment over, and the number it gave it. */
+export function aramexForwarding(value: string): { name: string; number: string } | undefined {
+  const match = FORWARDED.exec(value.trim());
+  return match ? { name: match[1]!, number: match[2]!.toUpperCase() } : undefined;
+}
+
 export function isAramexNote(value: string): boolean {
   return notes.has(value) || CUSTOMS_REFERENCE.test(value);
 }
 
 export function classifyAramexStatus(value: string): ClassifiedStatus | undefined {
-  return wording[value];
+  return wording[value] ?? (FORWARDED.test(value) || REDELIVERY_REQUEST.test(value) ? { status: 'in_transit', stage: 'in_transit' } : undefined);
 }
 
 const STAGE_BY_WORDING = new Map<string, Stage>(Object.entries(wording).map(([text, status]) => [normalizeStatusWording(text), status.stage]));
@@ -80,7 +112,7 @@ const STAGE_BY_WORDING = new Map<string, Stage>(Object.entries(wording).map(([te
  * not keep.
  */
 export const statusMap: CarrierStatusMap = {
-  stage: (_code, text) => STAGE_BY_WORDING.get(text),
+  stage: (_code, text) => STAGE_BY_WORDING.get(text) ?? (FORWARDED.test(text) || REDELIVERY_REQUEST.test(text) ? 'in_transit' : undefined),
   gaps: [...notes].map((text) => ({
     wording: normalizeStatusWording(text),
     note: 'A note beside the movement, on contact, payment, a check or the network: the parcel keeps the stage of the scan before it, which the stored note does not keep.',

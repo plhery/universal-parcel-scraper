@@ -7,6 +7,7 @@
     {"wording": "Gönderiniz teslimat şubesine ulaşmak üzere hat aracına yüklendi.", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "The parcel was loaded on a line vehicle for the branch that delivers it."},
     {"wording": "Gönderiniz teslimat şubesine ulaştı.", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "note": "The parcel reached the branch that delivers it."},
     {"wording": "Gönderiniz kurye tarafından dağıtıma çıkarıldı.", "stage": "out_for_delivery", "language": "tr", "confirmedBy": "live", "note": "A courier took the parcel out for delivery."},
+    {"wording": "Gönderiniz teslim edilemedi.", "stage": "failed_attempt", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The courier's round ended without a delivery, the evening of the day it went out."},
     {"wording": "Gönderiniz şu kişiye teslim edildi", "stage": "delivered", "language": "tr", "confirmedBy": "live", "note": "Delivered; the page follows it with a colon and the masked name of whoever took the parcel in quotes, or empty quotes."},
     {"wording": "Gönderinizin iade süreci başladı", "stage": "exception", "language": "tr", "confirmedBy": "live", "note": "A return to the shop started, as Trendyol Express's İade Süreci Başladı; one parcel was still delivered the next day."},
     {"wording": "Gönderiniz iade olarak teslim alındı.", "stage": "exception", "language": "tr", "confirmedBy": "live", "note": "The partner took the parcel back as a return; it is on its way to the shop, not there yet."},

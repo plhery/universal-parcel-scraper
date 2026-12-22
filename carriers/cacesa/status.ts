@@ -24,6 +24,13 @@ const INCIDENTS: Readonly<Record<string, Stage>> = {
   ico_aduanako: 'exception',
 };
 
+// Errors CACESA names by icon, which its page files under "Return": goods customs did not clear, and the start of
+// their abandonment in the customs warehouse.
+const ERRORS: Readonly<Record<string, Stage>> = {
+  ico_aduanako: 'exception',
+  ico_abandonado: 'exception',
+};
+
 /** The provider code of a milestone: its type, a slash and its icon ("EVENTO/ico_aduana"). */
 export function cacesaCode(type: string, icon: string): string {
   return `${type}/${icon}`;
@@ -31,12 +38,12 @@ export function cacesaCode(type: string, icon: string): string {
 
 /**
  * A milestone's stage from its type and icon. A delivered milestone is
- * delivered whatever its icon. Errors, and incidents and icons no reply
- * showed, are left to the shared wording rules.
+ * delivered whatever its icon. Icons no reply showed are left to the shared
+ * wording rules.
  */
 export function cacesaStage(type: string, icon: string): Stage | undefined {
   if (type === 'ENTREGADO') return 'delivered';
-  const stages = type === 'EVENTO' ? EVENTS : type === 'INCIDENCIA' ? INCIDENTS : null;
+  const stages = type === 'EVENTO' ? EVENTS : type === 'INCIDENCIA' ? INCIDENTS : type === 'ERROR' ? ERRORS : null;
   return stages && Object.hasOwn(stages, icon) ? stages[icon] : undefined;
 }
 

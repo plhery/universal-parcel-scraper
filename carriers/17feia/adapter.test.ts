@@ -114,6 +114,23 @@ describe('17FEIA HTTP adapter', () => {
     ]);
   });
 
+  it('reads the sea line’s port and a released shipment its forwarder has yet to fetch as transit, never as waiting for the recipient', () => {
+    const row = (createTime: string, status: string, description: string) => ({ id: null, createTime, status, description, location: '',
+      timeZone: '', country: '', state: '', city: '', postalCode: '', code: '' });
+    const result = parseSeventeenFeia(changed('dpd-at-warehouse', (order) => {
+      order.currentOrderTrackInfos.unshift(
+        row('2026-02-28 13:43:51', '清关完成，预约提柜中', 'Customs cleared – Container pickup scheduled.'),
+        row('2026-02-28 12:50:00', '清关放行，等待提取', 'Customs cleared. Awaiting pick up.'),
+        row('2026-02-28 09:26:41', '资料已提交，开始清关', 'Documents submitted, customs clearance initiated.'),
+        row('2026-02-27 08:52:00', '抵达目的港，待卸船中', 'Arrived at destination port, pending unloading.'),
+        row('2026-02-10 10:30:36', '预计起飞时间', 'Estimated departure on:  2026-02-12 11:00:00'));
+    }), WAREHOUSE, LATER);
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map' });
+    expect(result.events!.slice(0, 4).map((event) => [event.stage, event.stage_source])).toEqual([
+      ['in_transit', 'carrier_map'], ['in_transit', 'carrier_map'], ['customs', 'carrier_map'], ['in_transit', 'carrier_map']]);
+    expect(result.events!.some((event) => /estimated/i.test(event.description ?? ''))).toBe(false);
+  });
+
   it("gives a copy's truck rows, which keep only their words, the clocks the adapter's rows take", () => {
     const row = (createTime: string, status: string, description: string) => ({ id: null, createTime, status, description, location: '',
       timeZone: '', country: '', state: '', city: '', postalCode: '', code: '' });

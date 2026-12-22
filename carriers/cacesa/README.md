@@ -26,7 +26,8 @@ service its tracking page's search box calls.
   provider code joins them, as in `EVENTO/ico_aduana`. `ENTREGADO` is delivered whatever its icon.
   The event icons replies showed have their own stage, a document uploaded for customs included,
   and so do the incidents in which customs holds the parcel for inspection or to check its
-  documents. Errors and other icons are left to the shared wording rules. The page's stylesheet
+  documents, and the errors for goods customs refused and their abandonment, which the page files
+  under "Return". Other icons are left to the shared wording rules. The page's stylesheet
   names icons for delivery, pickup points, absent recipients and taxes, but no reply showed one.
 - Wording is English, from the reply's English field.
 - Clocks are Madrid wall time without an offset, and the adapter reads them in `Europe/Madrid`:

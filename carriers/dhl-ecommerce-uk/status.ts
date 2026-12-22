@@ -18,6 +18,10 @@ const WORDINGS = new Map<string, Stage>(statuses.entries.map((entry) => [key(ent
 // again for a delivery to a ServicePoint after a missed one.
 const DUE = /^your shipment is due to be delivered (?:to your servicepoint )?on (?:mon|tues|wednes|thurs|fri|satur|sun)day \d{1,2}(?:st|nd|rd|th) [a-z]+ \d{4}$/;
 
+// The recipient collected the parcel from the ServicePoint, with the day and time: the delivery, which the page has no
+// other row for.
+const COLLECTED = /^your shipment has been collected from your servicepoint on (?:mon|tues|wednes|thurs|fri|satur|sun)day \d{1,2}(?:st|nd|rd|th) [a-z]+ \d{4} at \d{1,2}:\d{2}$/;
+
 const STATUSES: Record<Stage, CarrierStatus> = {
   pending: 'pending', registered: 'pending', accepted: 'in_transit', in_transit: 'in_transit', customs: 'in_transit',
   ready_for_pickup: 'in_transit', out_for_delivery: 'out_for_delivery', delivered: 'delivered',
@@ -26,7 +30,7 @@ const STATUSES: Record<Stage, CarrierStatus> = {
 
 export function dhlEcommerceUkStage(wording: string): Stage | undefined {
   const text = key(wording);
-  return WORDINGS.get(text) ?? (DUE.test(text) ? 'in_transit' : undefined);
+  return WORDINGS.get(text) ?? (DUE.test(text) ? 'in_transit' : COLLECTED.test(text) ? 'delivered' : undefined);
 }
 
 export function statusForStage(stage: Stage): CarrierStatus {

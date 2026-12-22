@@ -2604,7 +2604,8 @@
         {
           "local_time": "2026-01-10T12:00:00",
           "description": "Grouped when pallet scanned to crossing (DDU Bpost #3)",
-          "location": "Example Departure Depot"
+          "location": "Example Departure Depot",
+          "stage": "in_transit"
         },
         {
           "local_time": "2026-01-09T12:00:00",

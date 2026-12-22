@@ -19,6 +19,8 @@ add(['OFDL', 'OD'], 'out_for_delivery', 'out_for_delivery');
 // files them as exceptions with the status in transit, and the parcel moves on with a new delivery date.
 add(['LR', 'LM', 'LW', 'EXFT', 'DLAY', 'LLNH', 'LODK', 'LD', 'MBKD', 'RB', 'WTDL', 'BW', 'AN',
   'FTCF', 'FWED', 'MSST', 'MR', 'MS'], 'in_transit', 'in_transit');
+// The shop corrected the address after a failed round, so the failure no longer holds.
+add(['CUDA'], 'in_transit', 'in_transit');
 add(['BCLD', 'UTLV', 'NH', 'ACSS', 'NDMI', 'RFDM'], 'exception', 'failed_attempt');
 add(['DN', 'DLVD', 'CL', 'DM', 'DW', 'OK', 'DD'], 'delivered', 'delivered');
 add(['RETD', 'RETN', 'RS'], 'exception', 'returned');

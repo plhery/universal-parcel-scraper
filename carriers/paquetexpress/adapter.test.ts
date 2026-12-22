@@ -388,7 +388,7 @@ describe('Paquetexpress status vocabulary', () => {
     expect(paquetexpressStage('WHU', 'Recibida En Sucursal de Transbordo', 'ENT_OCU')).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     expect(statusMapAnswer({ carrier: 'paquetexpress', providerCode: 'NRC', description: 'Registro' })).toEqual({ kind: 'intentional_gap', note: expect.any(String) });
     for (const code of ['constructor', 'toString', 'HD', 'HDCX']) expect(paquetexpressScanStage(code), code).toBeUndefined();
-    expect(statusMapAnswer({ carrier: 'paquetexpress', providerCode: 'HDR', description: 'Mercancía En Tránsito' })).toEqual({ kind: 'unknown' });
+    expect(statusMapAnswer({ carrier: 'paquetexpress', providerCode: 'HDZ', description: 'Mercancía En Tránsito' })).toEqual({ kind: 'unknown' });
     expect(statusMapAnswer({ carrier: 'paquetexpress', providerCode: null, description: 'Mercancía En Tránsito' })).toEqual({ kind: 'unknown' });
   });
 });

@@ -1758,7 +1758,7 @@ describe('status map answers', () => {
     expect(answer('nz-post', '5019', 'Held for clearance')).toEqual(mapped('customs'));
     expect(answer('nz-post', '6028', 'Cleared for import')).toEqual(mapped('in_transit'));
     expect(answer('nz-post', '32', 'With courier for delivery')).toEqual(mapped('out_for_delivery'));
-    expect(answer('nz-post', '52', 'Delivery attempted - refer to card')).toEqual(mapped('exception'));
+    expect(answer('nz-post', '52', 'Delivery attempted - refer to card')).toEqual(mapped('failed_attempt'));
     expect(answer('nz-post', '22', 'Delivered')).toEqual(mapped('delivered'));
     expect(answer('nz-post', '9999', 'Synthetic scan')).toEqual(unknown);
     expect(answer('nz-post', null, 'Delivered')).toEqual(unknown);
@@ -1803,10 +1803,10 @@ describe('status map answers', () => {
     expect(answer('india-post', null, 'Synthetic scan')).toEqual(unknown);
   });
 
-  it('answers Ukrposhta by its code, and a delivery worded as a return as returned', () => {
+  it('answers Ukrposhta by its code, and the way back to the sender as the return under way, its delivery as returned', () => {
     expect(answer('ukrposhta', '10100', 'Registered')).toEqual(mapped('accepted'));
     expect(answer('ukrposhta', '89000', 'Item presented to customs')).toEqual(mapped('customs'));
-    expect(answer('ukrposhta', '21700', 'Return: Arrived to the Branch')).toEqual(mapped('ready_for_pickup'));
+    expect(answer('ukrposhta', '21700', 'Return: Arrived to the Branch')).toEqual(mapped('exception'));
     expect(answer('ukrposhta', '31200', "Returned to Sender (Due to Recipient's Refusal)")).toEqual(mapped('exception'));
     expect(answer('ukrposhta', '48000', 'Final delivery')).toEqual(mapped('delivered'));
     expect(answer('ukrposhta', '41000', 'Return: Delivered to Sender')).toEqual(mapped('returned'));

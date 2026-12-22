@@ -25,6 +25,8 @@
     {"code": "DELIVERED", "wording": "Teslim Edildi", "stage": "delivered", "language": "tr", "confirmedBy": "live"},
     {"code": "DELIVERED", "wording": "Teslim edildi", "stage": "delivered", "language": "tr", "confirmedBy": "live", "note": "The reply names the person who took the parcel after a dash."},
     {"code": "DELIVERED", "wording": "İade Edildi", "stage": "returned", "language": "tr", "confirmedBy": "live", "note": "Handed back to the sender; the same delivered status as a delivery, told apart by its wording."},
-    {"code": "DELIVERED", "wording": "Satıcıya iade edildi", "stage": "returned", "language": "tr", "confirmedBy": "live", "note": "Handed back to the merchant, at the same clock as İade Edildi."}
+    {"code": "DELIVERED", "wording": "Satıcıya iade edildi", "stage": "returned", "language": "tr", "confirmedBy": "live", "note": "Handed back to the merchant, at the same clock as İade Edildi."},
+    {"code": "TRANSFERRING", "wording": "Teslimat Şubesine Gönderiliyor", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Left a transfer centre for the delivery branch."},
+    {"code": "TRANSFERRING", "wording": "Transfer Sürecinde", "stage": "in_transit", "language": "tr", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Waiting for the truck to the delivery branch."}
   ]
 }

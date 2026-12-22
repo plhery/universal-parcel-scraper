@@ -408,6 +408,41 @@
       "note": "A shop-tracking service's page for the carrier gives it as its example. Blue Dart's own tracker answers it with a closed office, a refusal and days held at the delivery office."
     },
     {
+      "number": "79005449751",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6af85119fc9e359d1a3a6762",
+        "date": "2026-11-14",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "blue-dart",
+          "japan-post",
+          "aramex",
+          "coordinadora",
+          "fukuyama",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex",
+          "ppl"
+        ]
+      },
+      "note": "A customer review gives this number. Blue Dart's own tracker shows the parcel returned to its sender after a failed delivery."
+    },
+    {
       "number": "90761211704",
       "role": "shipment",
       "evidence": "public_shipment_report",

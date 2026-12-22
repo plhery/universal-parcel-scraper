@@ -21,6 +21,8 @@ const SCANS: Readonly<Record<string, Stage>> = {
   TTM: 'in_transit',
   HLP: 'in_transit',
   HTC: 'out_for_delivery',
+  // Back from the round (entrega a domicilio, EAD) without a delivery, its reason left out; it goes out again.
+  HDR: 'failed_attempt',
   HDC: 'delivered',
   BDL: 'delivered',
   PDC: 'delivered',
@@ -41,6 +43,7 @@ const LABELS: Readonly<Record<string, string>> = {
   WHU: 'Recibida En Sucursal',
   HLP: 'Planeado Para Entrega A Domicilio',
   HTC: 'En Ruta De Entrega A Domicilio',
+  HDR: 'Devolución Ead',
   HDC: 'Mercancía Entregada A Domicilio',
   BDL: 'Entregada En Sucursal',
   PDC: 'Pagada En Destino (Contado)',

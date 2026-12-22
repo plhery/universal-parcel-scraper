@@ -35,6 +35,8 @@
     { "code": "FD21", "wording": "Parcel available for collection", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "The tracker links the scan's town to a map: the point holding the parcel." },
     { "code": "FD01", "wording": "Delivered! Your parcel has arrived. Enjoy!", "language": "en", "stage": "delivered", "confirmedBy": "live" },
     { "code": "FD02", "wording": "Delivered, left where you can find it.", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "Left at the address with the recipient's authority." },
-    { "code": "FD02", "wording": "Parcel delivered - authority to leave", "language": "en", "stage": "delivered", "confirmedBy": "live" }
+    { "code": "FD02", "wording": "Parcel delivered - authority to leave", "language": "en", "stage": "delivered", "confirmedBy": "live" },
+    { "code": "FE10", "wording": "Your parcel’s been returned to our depot. Awaiting further instructions.", "stage": "exception", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Back at the depot after a round, until somebody says what to do with it." },
+    { "code": "FD31", "wording": "You’ve picked up your parcel. Enjoy!", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Collected from the point that held it." }
   ]
 }

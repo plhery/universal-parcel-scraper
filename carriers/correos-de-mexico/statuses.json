@@ -2,7 +2,7 @@
   "carrier": "correos-de-mexico",
   "entries": [
     {"wording": "Depósito en Oficina de Correos", "stage": "accepted", "language": "es", "confirmedBy": "live", "note": "Posted at a Mexican post office."},
-    {"wording": "Deposito del Cliente en el país de origen", "stage": "accepted", "language": "es", "confirmedBy": "portal", "note": "Posted abroad, for an item sent to Mexico. Seen in an archived capture of the tracker."},
+    {"wording": "Deposito del Cliente en el país de origen", "stage": "accepted", "language": "es", "confirmedBy": "live", "note": "Posted abroad, for an item sent to Mexico. Seen in an archived capture of the tracker."},
     {"wording": "Deposito del Cliente en Japan", "stage": "accepted", "language": "es", "confirmedBy": "portal", "note": "Posted abroad; the wording can name the country of posting. Seen in an archived capture of the tracker."},
     {"wording": "En tránsito hacia destino", "stage": "in_transit", "language": "es", "confirmedBy": "live"},
     {"wording": "Recepción en Oficina de Correos", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "Received at a post office, distribution centre or operations office."},
@@ -17,6 +17,7 @@
     {"wording": "Entrega", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "After the item was sent back, the delivery is to the sender, which the adapter reads as a return."},
     {"wording": "Entrega Internacional", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "Delivered abroad, as the destination post reports."},
     {"wording": "Pieza devuelta por domicilio destino incorrecto", "stage": "exception", "language": "es", "confirmedBy": "live", "note": "Sent back; the wording names the reason, and every reason starts the same way."},
-    {"wording": "Pieza devuelta porque el domicilio es un lote baldío", "stage": "exception", "language": "es", "confirmedBy": "live"}
+    {"wording": "Pieza devuelta porque el domicilio es un lote baldío", "stage": "exception", "language": "es", "confirmedBy": "live"},
+    {"wording": "Revisión aduanal concluida en país destino", "stage": "in_transit", "language": "es", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Customs in the destination country released the item."}
   ]
 }

@@ -12,28 +12,28 @@
       "code": "21700",
       "wording": "Return: Arrived to the Branch",
       "language": "en",
-      "stage": "ready_for_pickup",
+      "stage": "exception",
       "confirmedBy": "live"
     },
     {
       "code": "20800",
       "wording": "Return: Departed from the Logistics Center",
       "language": "en",
-      "stage": "in_transit",
+      "stage": "exception",
       "confirmedBy": "live"
     },
     {
       "code": "20700",
       "wording": "Return: Arrived to the Logistics Center",
       "language": "en",
-      "stage": "in_transit",
+      "stage": "exception",
       "confirmedBy": "live"
     },
     {
       "code": "20800",
       "wording": "Return: Departed from the Branch",
       "language": "en",
-      "stage": "in_transit",
+      "stage": "exception",
       "confirmedBy": "live"
     },
     {
@@ -101,6 +101,33 @@
       "language": "en",
       "stage": "out_for_delivery",
       "confirmedBy": "live"
+    },
+    {
+      "code": "31100",
+      "wording": "Failed Delivery Attempt other reasons",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The branch's round failed the day the parcel reached it; the scan names no more of the reason."
+    },
+    {
+      "code": "31400",
+      "wording": "Return: Transferred to Storage (Delivery Term Expired)",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The sender did not collect the returned parcel in its term either: it goes to storage."
+    },
+    {
+      "code": "35100",
+      "wording": "Scheduled for further delivery attempt today: Addressee not available at time of delivery",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "A destination post's round found nobody in; another one is planned the same day."
     },
     {
       "code": "35300",

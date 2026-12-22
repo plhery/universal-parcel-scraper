@@ -14,13 +14,14 @@ const codes: Record<string, ClassifiedStatus> = {
   '2500': { status: 'in_transit', stage: 'accepted' },
   '0200': { status: 'in_transit', stage: 'in_transit' },
   '0300': { status: 'in_transit', stage: 'in_transit' },
-  // Delays from a missed connection or a late train; the parcel keeps moving.
+  // Delays from a missed connection, a late train or a sorting error (4300); the parcel keeps moving.
   '0500': { status: 'in_transit', stage: 'in_transit' },
   '0510': { status: 'in_transit', stage: 'in_transit' },
   '1300': { status: 'in_transit', stage: 'in_transit' },
   '1310': { status: 'in_transit', stage: 'in_transit' },
   '4020': { status: 'in_transit', stage: 'in_transit' },
   '4060': { status: 'in_transit', stage: 'in_transit' },
+  '4300': { status: 'in_transit', stage: 'in_transit' },
   '7220': { status: 'in_transit', stage: 'in_transit' },
   '7520': { status: 'in_transit', stage: 'in_transit' },
   '7525': { status: 'in_transit', stage: 'in_transit' },
@@ -32,12 +33,17 @@ const codes: Record<string, ClassifiedStatus> = {
   '6720': { status: 'in_transit', stage: 'in_transit' },
   '6550': { status: 'in_transit', stage: 'in_transit' },
   '9100': { status: 'in_transit', stage: 'in_transit' },
+  // An unreadable label waits for an update, and a redirection the recipient asked for sends the parcel on.
+  '6530': { status: 'exception', stage: 'exception' },
+  '6730': { status: 'in_transit', stage: 'in_transit' },
   '9230': { status: 'exception', stage: 'failed_attempt' },
   '9250': { status: 'exception', stage: 'failed_attempt' },
   '9260': { status: 'exception', stage: 'failed_attempt' },
   // The round that did not deliver the parcel, which goes out again the next business day.
   '9330': { status: 'exception', stage: 'failed_attempt' },
   '9550': { status: 'in_transit', stage: 'ready_for_pickup' },
+  // Nobody collected the parcel, which is to go back to the sender. The recipient can still have it redirected.
+  '9620': { status: 'exception', stage: 'exception' },
   // 9000 is the delivery to the address or to the counter that then holds the
   // parcel; 9500 is the collection there.
   '9000': { status: 'delivered', stage: 'delivered' },
@@ -49,4 +55,5 @@ export function classifyPurolatorStatus(code: string): ClassifiedStatus | undefi
 }
 
 /** What the map says about one scan: its code, as the parser stores it. */
-export const statusMap: CarrierStatusMap = { stage: (code) => (code ? classifyPurolatorStatus(code)?.stage : undefined), gaps: [] };
+export const statusMap: CarrierStatusMap = { stage: (code) => (code ? classifyPurolatorStatus(code)?.stage : undefined),
+  gaps: [{ code: '6600', note: "A label's new number, recorded minutes before the shipper's label: a notice, not a movement." }] };

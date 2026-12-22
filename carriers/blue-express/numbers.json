@@ -479,6 +479,43 @@
         ]
       },
       "note": "A complaint filed against Blue Express names this order; Blue Express's lookup answers it with its history."
+    },
+    {
+      "number": "2499057455",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://urlscan.io/result/01a23e4d-5715-73be-a2d7-d50751018d53/",
+        "date": "2026-12-03",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-express",
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "aramex",
+          "acs-courier",
+          "blue-express",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk",
+          "fukuyama",
+          "geniki-taxydromiki"
+        ]
+      },
+      "note": "urlscan.io holds a capture of the tracker's link with this number. Blue Express's own tracker shows the parcel as delivered after a failed delivery."
     }
   ]
 }

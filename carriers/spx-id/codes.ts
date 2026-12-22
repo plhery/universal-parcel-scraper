@@ -14,9 +14,13 @@ export const SPX_CODES: ReadonlyMap<string, Stage> = new Map([
   ['F000', 'registered'], // The seller is preparing the parcel.
   ['F001', 'registered'], // A pickup at the seller that collected nothing.
   ['F004', 'registered'], // A driver is assigned to the pickup.
+  ['F049', 'registered'], // The seller entered another carrier's number for the parcel.
+  ['F050', 'registered'], // A pickup that failed and is to be arranged again.
   ['F096', 'accepted'], // Dropped off by a seller abroad.
   ['F098', 'accepted'], // Dropped off at a drop-off point.
   ['F100', 'accepted'], // Collected from the seller.
+  ['F101', 'in_transit'], // An order for a parcel SPX already moved ahead of it.
+  ['F106', 'accepted'], // Packed by the driver at the seller's.
   ['F110', 'in_transit'], ['F199', 'in_transit'], // On the way to SPX's warehouse abroad.
   ['F200', 'in_transit'], ['F206', 'in_transit'], ['F210', 'in_transit'], ['F219', 'in_transit'], ['F230', 'in_transit'], ['F239', 'in_transit'],
   ['F299', 'in_transit'], // Warehouse abroad.
@@ -26,12 +30,17 @@ export const SPX_CODES: ReadonlyMap<string, Stage> = new Map([
   ['F430', 'in_transit'], ['F440', 'in_transit'], ['F441', 'in_transit'], ['F445', 'in_transit'], ['F450', 'in_transit'], // First-mile hub.
   ['F510', 'in_transit'], ['F515', 'in_transit'], ['F540', 'in_transit'], ['F541', 'in_transit'], // Sorting centre.
   ['F550', 'in_transit'], ['F580', 'in_transit'], // Line haul.
+  ['A103', 'in_transit'], // A notice that the parcel is still on its way, late or not.
+  ['F585', 'exception'], // Stopped on its way at SPX's request; a return follows.
   ['F596', 'in_transit'], ['F598', 'in_transit'], ['F599', 'in_transit'], // Delivery hub.
   ['F600', 'out_for_delivery'],
   ['F606', 'out_for_delivery'], // On the way to a self-collection point.
+  ['F601', 'ready_for_pickup'], // At the point where the recipient collects it.
   ['F650', 'failed_attempt'],
   ['F671', 'returned'], ['F672', 'returned'], ['F673', 'returned'], ['F674', 'returned'], ['F677', 'returned'], ['F680', 'returned'], // On the way back.
   ['F699', 'exception'], // The return to the seller has stalled.
+  ['F950', 'exception'], // The pickup was cancelled before SPX had the parcel.
+  ['F969', 'exception'], // Declared lost.
   ['F980', 'delivered'],
   ['F999', 'returned'], // Back with the seller.
 ]);
@@ -40,11 +49,11 @@ export const SPX_CODES: ReadonlyMap<string, Stage> = new Map([
  * The rows SPX flags hidden that its trackers still read; every network's page leaves out all
  * of them. Most are SPX's bookkeeping: the number's creation, a driver assigned, packing,
  * relabelling, loading a truck minutes before the departure the page shows. These are
- * milestones no shown row stands for: a pickup that collected nothing, import clearance, the
- * arrival at the last-mile hub, and the way back of a return, which a page shows only once the
- * seller is about to get the parcel.
+ * milestones no shown row stands for: a pickup that collected nothing or was cancelled, import
+ * clearance, the arrival at the last-mile hub, and the way back of a return, which a page shows
+ * only once the seller is about to get the parcel.
  */
-export const SPX_HIDDEN_MILESTONES: ReadonlySet<string> = new Set(['F001', 'F370', 'F599', 'F671', 'F677']);
+export const SPX_HIDDEN_MILESTONES: ReadonlySet<string> = new Set(['F001', 'F370', 'F599', 'F671', 'F677', 'F950']);
 
 /** Whether a row the page leaves out is one of SPX's milestones. */
 export function isSpxHiddenMilestone(row: Record<string, unknown>): boolean {

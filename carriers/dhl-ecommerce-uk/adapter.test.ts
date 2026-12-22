@@ -150,6 +150,19 @@ describe('DHL eCommerce UK parser', () => {
     expect(statusMap.stage(null, `${missed} as our driver was unable to gain access to the delivery address`)).toBe('failed_attempt');
   });
 
+  it('reads the round to a ServicePoint, the wait there and the recipient collecting the parcel as its delivery', () => {
+    const row = (clock: string, text: string) => `<tr><td>03rd April 2026</td><td>${clock}</td><td>Your shipment ${NUMBER} ${text}</td></tr>`;
+    const page = fixture('in-transit').replace('<tr><td nowrap="nowrap">03rd April 2026', [
+      row('17:34', 'has been collected from your ServicePoint on Friday 03rd April 2026 at 17:34'),
+      row('12:54', 'has been delivered to your ServicePoint and is available for collection'),
+      row('12:53', 'is out for delivery to your ServicePoint'),
+    ].join('') + '<tr><td nowrap="nowrap">03rd April 2026');
+    const result = parseDhlEcommerceUk(page, NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(result.events?.slice(0, 3).map((event) => event.stage)).toEqual(['delivered', 'ready_for_pickup', 'out_for_delivery']);
+    expect(dhlEcommerceUkStage('Your shipment has been collected from your ServicePoint')).toBeUndefined();
+  });
+
   it('reads a headline and rows that name the shipment more than once', () => {
     const twice = fixture('delivered').replace(`<h3>Your shipment ${NUMBER} (1 parcel expected) is delivered`,
       `<h3>Your shipment ${NUMBER} (1 parcel expected) is delivered. Shipment ${NUMBER}`);

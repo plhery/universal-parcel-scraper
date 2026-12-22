@@ -59,9 +59,11 @@ const ENTRIES: readonly Entry[] = statuses.entries;
 
 // The Chinese express network's station or business point that opens its rows, in 【】:
 // "【Example Point,Example City,Example Province,CN】Shipment loaded, prepare to send to next station.".
-// The map keys the row with an ellipsis for it.
+// The map keys the row with an ellipsis for it, and for the centre a courier's row sends the parcel to:
+// "【Example Center】Parcel shipped to【Example City 01】.".
 const STATION = /^【[^【】]{1,120}】\s*/;
-const scanKey = (wording: string): string => normalizeStatusWording(cjPacketStageWording(wording)).replace(STATION, '【…】');
+const NEXT_STATION = /(?<=\bshipped to)\s*【[^【】]{1,120}】/;
+const scanKey = (wording: string): string => normalizeStatusWording(cjPacketStageWording(wording)).replace(STATION, '【…】').replace(NEXT_STATION, '【…】');
 
 /**
  * Scans carry wording only: CJ's own label line, then the lines of the

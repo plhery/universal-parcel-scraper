@@ -20,6 +20,9 @@ describe('recipient actions', () => {
     expect(recipientAction('境外进口海关批准，需支付税款和/或关税')).toBe('duties');
     expect(recipientAction('Approved by import customs abroad, taxes or duties to pay')).toBe('duties');
     expect(recipientAction('Waiting for shipment documents from the customer')).toBe('documents');
+    expect(recipientAction('The shipment is currently under customs clearance process and awaiting duty\\tax payment from the customer')).toBe('duties');
+    expect(recipientAction('Retained at distribution office : awaiting payment - addressee contacted')).toBe('duties');
+    expect(recipientAction('Proceso demorado: Retenido hasta pago de impuestos')).toBe('duties');
   });
 
   it('reads nothing into a wording that does not say the recipient must act', () => {
@@ -28,7 +31,7 @@ describe('recipient actions', () => {
       'Duties and Taxes paid', 'Payment received', 'Tax ID: TAX ID OK', 'Customs document required uploaded',
       'Documents and information required for clearance have been received by the carrier.',
       // Whoever must act is not named, or it may be the sender.
-      'Awaiting payment', 'Waiting for documents', 'Waiting for Invoice', 'Customs document missing',
+      'Awaiting payment', 'Customs cleared : awaiting payment', 'Waiting for documents', 'Waiting for Invoice', 'Customs document missing',
       'Item held by customs for documents /information', 'Customs charges raised',
       // A longer wording around an action's is another wording.
       'Your parcel will be released from customs after payment', 'Need to inform recipient\'s CPF/CNPJ again later',
@@ -51,8 +54,13 @@ describe('recipient actions', () => {
       }
     }
     expect(flagged).toEqual([
+      "aramex documents: The shipment is currently with customs clearance and the customer's documents are required (KYC)",
+      'aramex documents: Customs clearance update: The ID/verification papers were unfortunately not accepted New valid KYC documents are required',
+      'aramex duties: The shipment is currently under customs clearance process and awaiting duty\\tax payment from the customer',
       'buffalo-ex duties: Customs VAT and duty can be paid now, please pay in time',
       'correios-br tax_id: Necessidade de informar CPF/CNPJ do destinatário',
+      'landmark-global duties: Retained at distribution office : awaiting payment - addressee contacted',
+      'mailamericas duties: Proceso demorado: Retenido hasta pago de impuestos',
       'omniva duties: Shipment customs payment req reminder',
       'omniva duties: A notification of additional payment for customs declaration has been sent',
       'omniva duties: Reminder of additional payment for a customs declaration',

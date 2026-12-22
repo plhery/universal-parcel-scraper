@@ -14,6 +14,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['COLLECTED', 'accepted'], // Taken from the sender, or arrived at the first branch after that.
   ['TRANSFERRING_COLLECT', 'in_transit'], // Arrived at a transfer centre from the collecting branch.
   ['TRANSFERRING_TRANSFER', 'in_transit'], // Arrived at a transfer centre from another one.
+  ['TRANSFERRING', 'in_transit'], // Left a transfer centre for the delivery branch, or waiting there for it.
   ['READY', 'in_transit'], // Loaded or waiting at a centre for the next leg.
   ['DISPATCHING', 'in_transit'], // At the delivery branch.
   ['DELIVERING', 'out_for_delivery'],

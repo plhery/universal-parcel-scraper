@@ -44,7 +44,7 @@ describe('NZ Post exact-reference projection', () => {
     }
     expect(last({ description: 'Delivered' }).last_status_text).toBe('Delivered');
     const missed = last({ status: 'Delivery attempted - refer to card', edifact_code: '52', description: 'No one was home at Example Town' });
-    expect(missed).toMatchObject({ status: 'exception', last_status_text: 'Delivery attempted - refer to card (No one was home at Example Town)' });
+    expect(missed).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_status_text: 'Delivery attempted - refer to card (No one was home at Example Town)' });
     expect(missed).not.toHaveProperty('signed_by');
     // A movement's description adds nothing to its status.
     expect(parseNzPost(payload(), NUMBER).events?.map(event => event.description).slice(1))
@@ -201,7 +201,7 @@ describe('NZ Post exact-reference projection', () => {
   it('distinguishes pre-advice, pickup availability, failed attempts and unknown codes', () => {
     for (const code of ['205', '206', '997']) expect(classifyNzPostStatus(code)).toMatchObject({ status: 'pending', stage: 'registered' });
     expect(classifyNzPostStatus('141')).toMatchObject({ status: 'in_transit', stage: 'ready_for_pickup' });
-    expect(classifyNzPostStatus('42')).toMatchObject({ status: 'exception', stage: 'exception' });
+    expect(classifyNzPostStatus('42')).toMatchObject({ status: 'exception', stage: 'failed_attempt' });
     for (const code of ['5214', '5341']) expect(classifyNzPostStatus(code)).toMatchObject({ status: 'in_transit', stage: 'in_transit' });
     expect(classifyNzPostStatus('40')?.status).toBe('exception');
     expect(classifyNzPostStatus('new-code')).toBeUndefined();

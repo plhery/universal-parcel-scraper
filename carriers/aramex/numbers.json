@@ -663,6 +663,146 @@
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Aramex's own tracker answers it with 17 scans to a failed delivery, past a problem on the way and customs."
+    },
+    {
+      "number": "38284099792",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6af585f79264f98667189369",
+        "date": "2026-11-12",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "blue-dart",
+          "japan-post",
+          "aramex",
+          "coordinadora",
+          "fukuyama",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex",
+          "ppl"
+        ]
+      },
+      "note": "A customer review gives this number. Aramex's own tracker shows a failed delivery after a stay at customs."
+    },
+    {
+      "number": "37340554812",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6adb697f48a00930b5a86d73",
+        "date": "2026-10-23",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "blue-dart",
+          "japan-post",
+          "aramex",
+          "coordinadora",
+          "fukuyama",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex",
+          "ppl"
+        ]
+      },
+      "note": "A customer review gives this number. Aramex's own tracker shows the parcel stopped by a problem after a failed delivery."
+    },
+    {
+      "number": "34795568953",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ae4b6b1835b6ddedde71f1b",
+        "date": "2026-10-30",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "blue-dart",
+          "japan-post",
+          "aramex",
+          "coordinadora",
+          "fukuyama",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex",
+          "ppl"
+        ]
+      },
+      "note": "A customer review gives this number. Aramex's own tracker shows the parcel as delivered after a failed delivery and a reported problem."
+    },
+    {
+      "number": "34917137010",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b1d739ecc59e5a70c6aa6bd",
+        "date": "2026-12-12",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "blue-dart",
+          "japan-post",
+          "aramex",
+          "coordinadora",
+          "fukuyama",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex",
+          "ppl"
+        ]
+      },
+      "note": "A customer review gives this number. Aramex's own tracker shows the parcel as delivered after a stay at customs."
     }
   ]
 }

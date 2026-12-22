@@ -333,7 +333,7 @@ describe('Andreani status vocabulary', () => {
     const entries = (statuses.entries as { code?: string; wording: string; stage: string; confirmedBy: string }[])
       .filter((entry) => entry.confirmedBy === 'live');
     const lines = entries.filter((entry) => andreaniLineStage(entry.wording));
-    expect(lines).toHaveLength(11);
+    expect(lines).toHaveLength(12);
     for (const entry of entries) {
       expect(andreaniLineStage(entry.wording) ?? andreaniMilestoneStage(entry.wording), entry.wording).toBe(entry.stage);
       expect(statusMap.stage(null, normalizeStatusWording(entry.wording)), entry.wording).toBe(entry.stage);

@@ -112,6 +112,28 @@
         ]
       },
       "note": "The shipper’s reference, which the tracker also answers for. Its issuer is not known, so a low rule suggests Quick Rabbit and recognition asks its tracker."
+    },
+    {
+      "number": "WT2624700300304026",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/problema-con-entrega/af1bed37972344ce50",
+        "date": "2026-09-11",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "quick-rabbit"
+        ]
+      },
+      "note": "A public complaint gives this number. Quick Rabbit's own tracker shows the parcel as delivered after a failed delivery."
     }
   ]
 }

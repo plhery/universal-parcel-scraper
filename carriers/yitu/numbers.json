@@ -114,6 +114,25 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. YITU's own tracker answers it with 12 scans on its way, past customs."
+    },
+    {
+      "number": "Y890911068857T",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b28d37bb0babf6024b76426",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "yitu",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. YITU's own tracker shows the parcel under way after a stay at customs."
     }
   ]
 }

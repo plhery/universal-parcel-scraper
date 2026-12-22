@@ -3,6 +3,7 @@ import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { countryCode, firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/text.js';
@@ -155,7 +156,11 @@ function project(rows: ScanRow[], number: string): CarrierResult {
     if (ukrposhtaReturnCue(row.label)) returnLeg = true;
     let classified = ukrposhtaStatus(row.code);
     if (row.reason === '65' || row.reason === '66') classified = { status: 'exception', stage: 'exception' };
-    if (classified?.stage === 'delivered' && returnLeg) classified = { status: 'exception', stage: 'returned' };
+    // On its way back, a movement or a wait at a branch, there for the sender, is the return under way.
+    if (returnLeg && classified?.stage) {
+      const stage = returnLegStage(classified.stage);
+      if (stage !== classified.stage) classified = { status: 'exception', stage };
+    }
     const local = ukrposhtaWallClock(row.date);
     const sender = sendingPostZone(row);
     const zone = countryCode(row.country) === 'UA' ? 'Europe/Kyiv' : sender;

@@ -15,6 +15,10 @@
     {"wording": "Delivery Attempted", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "Names no shipment."},
     {"wording": "We're sorry but your shipment was refused on delivery. Please contact your sender for further information", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "The headline then says the shipment has been returned to the sender."},
     {"wording": "We're sorry but we haven't been able to locate the delivery address from the information provided by the sender.", "language": "en", "stage": "exception", "confirmedBy": "live", "firstSeen": "2026-11-02", "note": "Names no attempt: the address the sender gave cannot be found, so delivery waits on a better one."},
-    {"wording": "We're sorry but the delivery of your shipment has been delayed. We expect to deliver on the next working day", "language": "en", "stage": "in_transit", "confirmedBy": "live"}
+    {"wording": "We're sorry but the delivery of your shipment has been delayed. We expect to deliver on the next working day", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Your shipment is out for delivery to your ServicePoint", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live"},
+    {"wording": "Your shipment has been delivered to your ServicePoint and is available for collection", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live"},
+    {"wording": "Your shipment has been collected from your ServicePoint on … at …", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "The recipient collected the parcel, with the day and the time. The page has no other row for the delivery."},
+    {"wording": "We're sorry but we do not appear to have received your consignment from the sender.", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "DHL expected the parcel after its collection and does not have it. The scans go on once it turns up."}
   ]
 }

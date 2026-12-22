@@ -218,6 +218,7 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "portal"
-    }
+    },
+    {"code": "CUDA", "wording": "Seller updated delivery address", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The shop corrected the address after a failed round."}
   ]
 }

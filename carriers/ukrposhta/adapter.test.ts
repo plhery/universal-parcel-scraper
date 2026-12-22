@@ -5,6 +5,7 @@ import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, UKRPOSHTA_API, UKRPOSHTA_STATUS_API, UkrposhtaTracker, ukrposhtaTrackingUrl } from './adapter.js';
 import { normalizeUkrposhtaNumber, parseUkrposhtaHistory, parseUkrposhtaOverview, parseUkrposhtaStatuses, ukrposhtaWallClock } from './parser.js';
+import { ukrposhtaStatus } from './status.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 
 const NUMBER = '0000000000091';
@@ -19,8 +20,8 @@ describe('Ukrposhta native history projection', () => {
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_update: null });
     expect(result.events).toHaveLength(5);
     expect(result.events?.[0]).toMatchObject({ local_time: '2026-03-29T16:03:00', stage: 'returned', provider_leg: 'return' });
-    expect(result.events?.[1]).toMatchObject({ stage: 'ready_for_pickup', provider_leg: 'return' });
-    expect(result.events?.[2]).toMatchObject({ stage: 'in_transit', provider_leg: 'return' });
+    expect(result.events?.[1]).toMatchObject({ stage: 'exception', provider_leg: 'return' });
+    expect(result.events?.[2]).toMatchObject({ stage: 'exception', provider_leg: 'return' });
     expect(result.events?.[3]).toMatchObject({ stage: 'exception', provider_leg: 'return' });
     expect(result.events?.[4]).toMatchObject({ stage: 'registered' });
     expect(result.events?.[4]!.provider_leg).toBeUndefined();
@@ -34,6 +35,27 @@ describe('Ukrposhta native history projection', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null });
     expect(result.events?.[1]!.stage).toBe('out_for_delivery');
     expect(result.events?.every(event => event.local_time && !event.time)).toBe(true);
+    expect(result.delivered_at).toBeUndefined();
+  });
+
+  it.each([
+    ['82700', 'Item presented to customs', 'customs'],
+    ['87500', 'Located at customs', 'customs'],
+    ['82800', 'Released from customs for further delivery', 'in_transit'],
+    ['89000', 'Item presented to customs', 'customs'],
+    ['89100', 'Released from customs for further delivery', 'in_transit'],
+    ['21700', 'Arrived to the Branch', 'ready_for_pickup'],
+    ['29700', 'Item arrival at collection point for pick-up (by recipient)', 'ready_for_pickup'],
+    ['31100', 'Failed Delivery Attempt other reasons', 'failed_attempt'],
+    ['35100', 'Scheduled for further delivery attempt today: Addressee not available at time of delivery', 'failed_attempt'],
+    ['35300', 'Item being held, addressee being notified: Addressee not available at time of delivery', 'failed_attempt'],
+  ])('says where a parcel waits: %s %s is %s', (code, label, stage) => {
+    const pair = fixture('delivered');
+    Object.assign(pair.history.result[0], { gtt_event: code, gtt_event_name: label });
+    Object.assign(pair.overview.result[0], { event: code, eventName: label });
+    const result = parsed(pair, 'RR000000005UA');
+    expect(result.current_stage).toBe(stage);
+    expect(result.events?.[0]).toMatchObject({ provider_code: code, stage });
     expect(result.delivered_at).toBeUndefined();
   });
 
@@ -61,10 +83,11 @@ describe('Ukrposhta native history projection', () => {
     const pair = fixture();
     pair.history.result.shift(); pair.overview.result[0] = { ...pair.overview.result[0], step: 4,
       date: '2026-03-28T13:32:44', event: '21700', eventName: 'Return: Arrived to the Branch' };
-    expect(parsed(pair)).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup' });
+    // At the sender's branch, for the sender.
+    expect(parsed(pair)).toMatchObject({ status: 'exception', current_stage: 'exception' });
     pair.history.result.shift(); pair.overview.result[0] = { ...pair.overview.result[0], step: 3,
       date: '2026-03-28T11:27:44', event: '20800', eventName: 'Return: Departed from the Logistics Center' };
-    expect(parsed(pair)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(parsed(pair)).toMatchObject({ status: 'exception', current_stage: 'exception' });
     pair.history.result.shift(); pair.overview.result[0] = { ...pair.overview.result[0], step: 2,
       date: '2026-03-27T10:34:44', event: '31200', eventName: "Returned to Sender (Due to Recipient's Refusal)" };
     expect(parsed(pair)).toMatchObject({ status: 'exception', current_stage: 'exception' });
@@ -205,7 +228,7 @@ describe('Ukrposhta status API projection', () => {
     Object.assign(rows[2], { country: 'EXAMPLE COUNTRY', index: '01001', eventReason: 'Wrong address' });
     const result = parseUkrposhtaStatuses(rows, NUMBER);
     expect(result.events!.map(event => [event.description, event.location, event.stage])).toEqual([
-      ['Return: Departed from the Logistics Center (Wrong address)', 'Example facility, EXAMPLE COUNTRY', 'in_transit'],
+      ['Return: Departed from the Logistics Center (Wrong address)', 'Example facility, EXAMPLE COUNTRY', 'exception'],
       ['Returned to Sender (Due to Recipient\'s Refusal)', 'Example facility, UKRAINE', 'exception'],
       ['Created online. Waiting acceptance', 'Example facility, UKRAINE, 01001', 'registered'],
     ]);
@@ -223,8 +246,9 @@ describe('Ukrposhta status API projection', () => {
     Object.assign(rows[2], { event: '29200', eventName: 'Item into sorting centre', name: '', country: 'EXAMPLE COUNTRY' });
     const events = parseUkrposhtaStatuses(rows, NUMBER).events ?? [];
     expect(events.map(event => [event.location, event.stage])).toEqual([
-      ['EXAMPLE COUNTRY', 'in_transit'], [undefined, events[1]!.stage], ['UKRAINE', events[2]!.stage]]);
+      ['EXAMPLE COUNTRY', events[0]!.stage], [undefined, events[1]!.stage], ['UKRAINE', events[2]!.stage]]);
     expect(events[1]).not.toHaveProperty('location');
+    expect(ukrposhtaStatus('29200')?.stage).toBe('in_transit');
   });
 
   it("dates the sending post's own acceptance and outward exchange on its clock, without its country as the parcel's place", () => {

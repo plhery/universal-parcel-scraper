@@ -493,6 +493,149 @@
         ]
       },
       "note": "Archived lookup on DPD Portugal's tracker, with the label's check letter; the opened capture shows a warehouse entry and a hub scan."
+    },
+    {
+      "number": "09861930484246D",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ac60777d25b713e604db202",
+        "date": "2026-10-07",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-pt",
+          "dpd",
+          "dpd-fr",
+          "chronopost",
+          "dpd-at",
+          "dpd-de",
+          "dpd-uk"
+        ]
+      },
+      "note": "A customer review gives this number. DPD Portugal's own tracker shows the parcel returned to its sender after a failed delivery."
+    },
+    {
+      "number": "05222389361793M",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ad7907a2f03a30e239c21ef",
+        "date": "2026-10-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "dpd-fr",
+          "chronopost",
+          "dpd-at",
+          "dpd-de",
+          "dpd-pt",
+          "dpd-uk"
+        ]
+      },
+      "note": "A customer review gives this number. DPD Portugal's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
+    },
+    {
+      "number": "096513630089883",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b205992424c9285a0074d79",
+        "date": "2026-12-14",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-pt",
+          "dpd",
+          "dpd-fr",
+          "chronopost",
+          "brt",
+          "yunda",
+          "dpd-at",
+          "dpd-de",
+          "dpd-uk",
+          "ozon-logistics"
+        ]
+      },
+      "note": "A customer review gives this number. DPD Portugal's own tracker shows the parcel as delivered after a failed delivery."
+    },
+    {
+      "number": "09650810369843L",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.deco.proteste.pt/reclamar/todas-as-reclamacoes/-encomenda-extraviada-E2-80-93-70626/ad5ec57064a89973a5",
+        "date": "2026-10-30",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-pt",
+          "dpd",
+          "dpd-fr",
+          "chronopost",
+          "dpd-at",
+          "dpd-de",
+          "dpd-uk"
+        ]
+      },
+      "note": "A public complaint gives this number. DPD Portugal's own tracker shows the parcel waiting at a pickup point after a reported problem."
+    },
+    {
+      "number": "01425118161269H",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.deco.proteste.pt/reclamar/todas-as-reclamacoes/dificuldade-em-receber-encomen/ae15ed4ab4f924537a",
+        "date": "2026-11-25",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-de",
+          "dpd",
+          "dpd-fr",
+          "chronopost",
+          "dpd-at",
+          "dpd-pt",
+          "dpd-uk"
+        ]
+      },
+      "note": "A public complaint gives this number. DPD Portugal's own tracker shows the parcel as delivered after a failed delivery and a reported problem."
     }
   ]
 }

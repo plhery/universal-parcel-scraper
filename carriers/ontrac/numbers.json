@@ -550,6 +550,158 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. OnTrac's own tracker answers it with 6 scans to its delivery."
+    },
+    {
+      "number": "D10017931192049",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b172c97aaaa8c38306204a1",
+        "date": "2026-12-08",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ontrac",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. OnTrac's own tracker shows the parcel returned to its sender after a failed delivery."
+    },
+    {
+      "number": "1LSCXLZ006GU68S",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.complaintsboard.com/ontrac-b122885",
+        "date": "2026-12-22",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ontrac",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. OnTrac's own tracker shows the parcel as delivered after a failed delivery."
+    },
+    {
+      "number": "1LSCYG5006ISDR6",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261206235808/https://webtrack.ontrac.com/PackageServices/tracking/1LSCYG5006ISDR6",
+        "date": "2026-12-06",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ontrac",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. OnTrac's own tracker shows the parcel as delivered after a failed delivery and a reported problem."
+    },
+    {
+      "number": "1LSCZV4001QF3JJ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261216061929/https://webtrack.ontrac.com/PackageServices/tracking/1LSCZV4001QF3JJ",
+        "date": "2026-12-16",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ontrac",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. OnTrac's own tracker shows the parcel as delivered after a failed delivery and a reported problem."
+    },
+    {
+      "number": "1LSCXO4001674PY",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260812172055/https://webtrack.ontrac.com/PackageServices/tracking/1LSCXO4001674PY",
+        "date": "2026-08-12",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ontrac",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. OnTrac's own tracker shows the parcel as delivered after a failed delivery."
+    },
+    {
+      "number": "1LSD0VW0016L6OS",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260815211957/https://webtrack.ontrac.com/PackageServices/tracking/1LSD0VW0016L6OS",
+        "date": "2026-08-15",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ontrac",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. OnTrac's own tracker shows the parcel as delivered after a failed delivery."
+    },
+    {
+      "number": "1LSD0VW001U2317",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/lasership/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ontrac",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. OnTrac's own tracker shows the parcel under way."
+    },
+    {
+      "number": "1LSD019001SCMAH",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261215121009/https://webtrack.ontrac.com/PackageServices/tracking/1LSD019001SCMAH",
+        "date": "2026-12-15",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ontrac",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. OnTrac's own tracker shows the parcel as delivered."
     }
   ]
 }

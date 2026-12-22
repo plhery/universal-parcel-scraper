@@ -121,6 +121,39 @@ describe('SPX Express Indonesia HTTP adapter', () => {
     expect(unmapped).toMatchObject({ last_status_text: 'Pemberitahuan sintetis', current_stage: 'out_for_delivery' });
   });
 
+  it('reads a lost parcel, a cancelled pickup the page hides and a late parcel still on its way', () => {
+    const newest = (code: string, description: string, flag = 1) => parseSpxId(changed('in-transit', (tracking) => {
+      tracking.records.unshift({ ...tracking.records[0]!, tracking_code: code, description, display_flag: flag, actual_time: 1_779_300_000 });
+    }), IN_TRANSIT);
+    expect(newest('F969', 'Paket Anda dinyatakan hilang oleh jasa kirim.')).toMatchObject({ status: 'exception',
+      current_stage: 'exception', current_stage_source: 'carrier_map', last_status_text: 'Paket Anda dinyatakan hilang oleh jasa kirim.' });
+    expect(newest('F950', 'Permintaan pickup dibatalkan.', 0)).toMatchObject({ current_stage: 'exception', last_status_text: 'Permintaan pickup dibatalkan.' });
+    expect(newest('A103', 'Pengiriman pesanan membutuhkan waktu lebih lama.').events![0]).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
+  });
+
+  it('gives the pickup point a parcel waits at with its release code, and the point alone once it is collected', () => {
+    const waiting = (tracking: Tracking) => {
+      const hub = tracking.records.findIndex((row) => row.tracking_code === 'F599');
+      tracking.records.splice(0, hub, { ...tracking.records[hub]!, tracking_code: 'F601', actual_time: 1_779_170_000,
+        description: 'Pesanan tiba di lokasi pengambilan SPX Express Contoh Hub.',
+        buyer_description: 'Pesanan tiba di lokasi pengambilan SPX Express Contoh Hub \n\n[PIN Pengambilan 012345]',
+        current_location: { location_name: 'SPX Express Contoh Hub', full_address: 'JL CONTOH RAYA NO.1, KOTA CONTOH' } });
+    };
+    const held = parseSpxId(changed('delivered', waiting), DELIVERED);
+    expect(held).toMatchObject({ current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map', pickup_code: '012345',
+      pickup_point: 'SPX Express Contoh Hub\nJL CONTOH RAYA NO.1, KOTA CONTOH' });
+    expect(JSON.stringify(held.events)).not.toContain('012345');
+    const collected = parseSpxId(changed('delivered', (tracking) => {
+      const delivery = tracking.records.find((row) => row.tracking_code === 'F980')!;
+      waiting(tracking);
+      tracking.records.unshift({ ...delivery, actual_time: 1_779_180_000 });
+    }), DELIVERED);
+    expect(collected).toMatchObject({ current_stage: 'delivered', pickup_point: 'SPX Express Contoh Hub\nJL CONTOH RAYA NO.1, KOTA CONTOH' });
+    expect(collected).not.toHaveProperty('pickup_code');
+    // Brought to the door, a parcel has no pickup point.
+    expect(parseSpxId(fixture('delivered'), DELIVERED)).not.toHaveProperty('pickup_point');
+  });
+
   it('reads the way back of a return the page hides, and leaves out the rest of what it hides', () => {
     const row = (code: string, time: number, description: string, flag: number, place = '') => ({
       tracking_code: code, tracking_name: 'Synthetic', description, actual_time: time, display_flag: flag,

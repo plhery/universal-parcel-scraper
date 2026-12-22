@@ -1,11 +1,12 @@
 import { load } from 'cheerio';
+import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { classifyWording, languageStageStatus, type ClassifiedStatus } from '../../core/status/index.js';
 import { fromLooseFormat } from '../../core/time/fields.js';
 import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
-import { classifyAramexStatus, isAramexNote } from './status.js';
+import { aramexForwarding, classifyAramexStatus, isAramexNote } from './status.js';
 
 // Aramex's own numbers are digits. A shipper may print its own instead: its prefix and digits, up to 30 characters.
 const NUMBER = /^(?:\d{10,12}|(?=[A-Z0-9]*[A-Z])(?=[A-Z0-9]*\d)[A-Z0-9]{6,30})$/;
@@ -100,7 +101,16 @@ export function parseAramex(html: string, number: string): CarrierResult {
     ...(weight !== null ? { weight_kg: weight } : {}),
     ...(code ? { destination_country: code } : destination ? { destination_country_name: destination } : {}),
     ...(town ? { receiver_address: town } : {}),
+    ...deliveryPartner(events, requested),
     events: events.slice(0, 100) };
+}
+
+/** The carrier the newest hand-over names, once the catalog knows it, and that carrier's number. */
+function deliveryPartner(events: readonly CarrierEvent[], requested: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
+  const forwarding = events.map((event) => aramexForwarding(event.description ?? '')).find(Boolean);
+  const carrier = forwarding && carrierIdFromPartner(forwarding.name);
+  if (!carrier || carrier === 'aramex' || forwarding.number === requested) return {};
+  return { delivery_carrier: carrier, delivery_tracking_number: forwarding.number };
 }
 
 function currentStatus(description: string): ClassifiedStatus | undefined {

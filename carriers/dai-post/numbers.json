@@ -166,6 +166,84 @@
         ]
       },
       "note": "ePost Global's public tracker names it as the last-mile number of its own parcel, whose public link is the source. Its carrier's tracking answers: delivered in New Zealand."
+    },
+    {
+      "number": "00393580940206685028",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://urlscan.io/result/01a280f2-7953-7283-80f6-5eddd7c16e06/",
+        "date": "2026-12-16",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dai-post",
+          "swiss-post-cargo",
+          "usps",
+          "nz-post",
+          "dsv"
+        ]
+      },
+      "note": "urlscan.io holds a capture of the tracker's link with this number. DAI Post's own tracker shows the parcel as delivered after a stay at customs."
+    },
+    {
+      "number": "00393580940204140215",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://urlscan.io/result/01a24f87-0e6f-75ed-9379-aedfbd10c094/",
+        "date": "2026-12-07",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dai-post",
+          "swiss-post-cargo",
+          "usps",
+          "nz-post",
+          "dsv"
+        ]
+      },
+      "note": "urlscan.io holds a capture of the tracker's link with this number. DAI Post's own tracker shows the parcel as delivered after a stay at customs."
+    },
+    {
+      "number": "00393580940183487318",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ae1cf62e659231cb7298255",
+        "date": "2026-10-28",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dai-post",
+          "swiss-post-cargo",
+          "usps",
+          "nz-post",
+          "dsv"
+        ]
+      },
+      "note": "A customer review gives this number. DAI Post's own tracker shows the parcel as delivered after a stay at customs, a failed delivery and a wait at a pickup point."
     }
   ]
 }

@@ -134,6 +134,27 @@ describe('Quick Rabbit HTTP adapter', () => {
     expect(result.delivered_at).toBeUndefined();
   });
 
+  it('counts an absent or refusing recipient as failed attempts, and still sees the delivery to a reception after them', () => {
+    const reply = edited((reply) => {
+      const at = (status: string, status_category: string, date: string) => ({ status, status_category, date, completed: false });
+      reply.current_status = 'DELIVERED_RECEPTION';
+      reply.timeline = [
+        ...reply.timeline.slice(0, 4),
+        at('ABSENT', 'DELIVERY_FAILED', '2026-03-05T17:33:38.000Z'),
+        at('LOCAL_WAREHOUSE', 'LOCAL_WAREHOUSE', '2026-03-05T18:09:47.000Z'),
+        at('REJECTED', 'DELIVERY_FAILED', '2026-03-06T19:01:16.000Z'),
+        at('CUSTOMER_CONTACTED_WITH_SOLUTION', 'CUSTOMER_MANAGEMENT', '2026-03-07T09:30:41.000Z'),
+        at('DELIVERED_RECEPTION', 'DELIVERED', '2026-03-08T11:49:45.000Z'),
+      ];
+    });
+    const result = parseQuickRabbit(reply, CODE);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(result.events!.slice(0, 5).map((event) => [event.provider_code, event.stage ?? null])).toEqual([
+      ['DELIVERED_RECEPTION', 'delivered'], ['CUSTOMER_CONTACTED_WITH_SOLUTION', null], ['REJECTED', 'failed_attempt'],
+      ['LOCAL_WAREHOUSE', 'in_transit'], ['ABSENT', 'failed_attempt'],
+    ]);
+  });
+
   it('stages a status the page does not label by its category, and words it from its name', () => {
     expect(quickRabbitStage('SYNTHETIC_NEW_STATUS', 'IN_DELIVERY')).toEqual({ stage: 'out_for_delivery', source: 'carrier_map' });
     expect(quickRabbitStage('SYNTHETIC_NEW_STATUS', 'INFORMATIVE')).toBeNull();

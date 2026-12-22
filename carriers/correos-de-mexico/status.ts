@@ -20,6 +20,7 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['inicio de la revisión aduanal en el país destino', 'customs'],
   // Customs is done with the item: a release.
   ['revisión aduanal concluida', 'in_transit'],
+  ['revisión aduanal concluida en país destino', 'in_transit'],
   ['con mensajero para entrega', 'out_for_delivery'],
   // Left at the post office's counter, for the addressee to collect.
   ['puesta en ventanilla', 'ready_for_pickup'],

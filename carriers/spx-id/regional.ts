@@ -52,6 +52,10 @@ const LINE_HAUL_END = 'F580';
 const RECEIVER = /\b(?:diterima oleh|received by|signed by)\b\s*:?\s*([^\r\n]+?)[\s.]*$/i;
 const NAMED = /\bdelivered\s*\[([^\]]*)\]/i;
 const FAILED = 'F650';
+// The parcel waits at a pickup point: the row names the point and its address, and the line the
+// buyer reads ends with the code that releases the parcel, "[PIN Pengambilan 012345]".
+const COLLECTION = 'F601';
+const COLLECTION_CODE = /\[PIN\b[^\]\d]*(\d{4,8})\]/i;
 
 /** The lookup address of a network's tracker. */
 export function spxOrderApi(network: SpxNetwork): string {
@@ -123,6 +127,18 @@ function identities(provider: string, data: Record<string, unknown>, tracking: R
   return { order: Boolean(order), sls: normalizeTrackingNumber(clean(tracking.sls_tn, 64)), named };
 }
 
+/** The pickup point a parcel waits at, or was collected from, and its release code while it waits. */
+function collection(provider: string, rows: readonly unknown[], events: readonly CarrierEvent[], stage: Stage | undefined) {
+  const waiting = stage === 'ready_for_pickup';
+  const last = events.find((event) => event.provider_code === COLLECTION || event.stage === 'out_for_delivery');
+  const row = rows.filter(isRecord).find((scan) => scan.tracking_code === COLLECTION);
+  if (!row || last?.provider_code !== COLLECTION || (!waiting && stage !== 'delivered')) return {};
+  const place = isRecord(row.current_location) ? row.current_location : {};
+  const point = [clean(text(provider, place, 'location_name'), 120), clean(text(provider, place, 'full_address'), 300)].filter(Boolean).join('\n');
+  const code = waiting ? COLLECTION_CODE.exec(text(provider, row, 'buyer_description'))?.[1] : undefined;
+  return { ...(point ? { pickup_point: point } : {}), ...(code ? { pickup_code: code } : {}) };
+}
+
 /**
  * The reply of the tracker's `get_order_info` for one number. The order index
  * finding no parcel under one of SPX's own numbers is the page's no result.
@@ -184,6 +200,7 @@ export function parseSpxOrder(network: SpxNetwork, payload: unknown, raw: string
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(signer ? { signed_by: signer } : {}),
+    ...collection(provider, rows, events, stage),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

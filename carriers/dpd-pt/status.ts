@@ -36,9 +36,11 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   // delivery stops, and the parcel has not reached the sender yet.
   ['008', 'exception'],
   ['424', 'exception'],
-  // An operational problem of DPD's own at a depot's intake (413) or a hub (420), worded "ANOMALIA OPERACIONAL":
+  // An operational problem of DPD's own at a depot's intake (413), at the depot after a round the recipient missed
+  // (419) or at a hub (420), worded "ANOMALIA OPERACIONAL":
   // the parcel stops there until DPD resolves it, and later scans show it moving on. On the round it is 510.
   ['413', 'exception'],
+  ['419', 'exception'],
   ['420', 'exception'],
   // Back with the sender, unless later scans still move the parcel: the parser
   // then reads the return under way.

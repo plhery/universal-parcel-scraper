@@ -9,6 +9,8 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^picked up by courier$/, 'accepted'],
   [/^(?:inbound|outbound) (?:to|by|from)\b/, 'in_transit'],
   [/^in transit$/, 'in_transit'],
+  // Another branch takes the delivery over.
+  [/^change of delivery station\b/, 'in_transit'],
   [/^out for delivery$/, 'out_for_delivery'],
   // Filed under "In Transit": the parcel goes out again.
   [/^(?:unsuccessful delivery|undelivered) due to\b/, 'failed_attempt'],

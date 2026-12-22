@@ -589,6 +589,157 @@
         ]
       },
       "note": "An archived link to Colis Privé's detail page, whose numColis is this number followed by the delivery postcode. Colis Privé's own page showed the parcel's history with that postcode."
+    },
+    {
+      "number": "R8610222025744000",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://urlscan.io/result/01a27040-0aca-77fa-bfdd-28f56fba8777/",
+        "date": "2026-12-13",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive"
+        ]
+      },
+      "note": "urlscan.io holds a capture of the tracker's link with this number. Colis Privé's own tracker shows the parcel stopped by a problem."
+    },
+    {
+      "number": "51005342232776600",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260909163335/https://colisprive.com/moncolis/pages/detailColis.aspx?numColis=51005342232776600&lang=fr",
+        "date": "2026-09-09",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "colis-prive",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Colis Privé's own tracker shows the parcel stopped by a problem."
+    },
+    {
+      "number": "LT100474551983400",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261210013627/https://www.colisprive.com/moncolis/pages/reclamation.aspx?numColis=LT100474551983400",
+        "date": "2026-11-30",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Colis Privé's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
+    },
+    {
+      "number": "P5001944205075019",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261015092727/https://www.colisprive.com/moncolis/pages/reclamation.aspx?numColis=P5001944205075019",
+        "date": "2026-10-14",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Colis Privé's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
+    },
+    {
+      "number": "Q10208058948B1190",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260923092224/https://colisprive.com/moncolis/pages/detailColis.aspx?numColis=Q10208058948B1190&lang=en",
+        "date": "2026-09-23",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Colis Privé's own tracker shows the parcel as delivered after a failed delivery."
+    },
+    {
+      "number": "LC1201118577B2590",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261206131444/https://www.colisprive.com/moncolis/pages/detailColis.aspx?numColis=LC1201118577B2590&lang=fr",
+        "date": "2026-12-05",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Colis Privé's own tracker shows the parcel as delivered."
+    },
+    {
+      "number": "780019001286B1420",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261118181225/https://colisprive.com/moncolis/pages/gestioninstance.aspx?numColis=780019001286B1420",
+        "date": "2026-11-18",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Colis Privé's own tracker shows the parcel as delivered."
     }
   ]
 }

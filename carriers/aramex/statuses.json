@@ -162,6 +162,18 @@
       "confirmedBy": "live"
     },
     {"wording": "The shipment has been x-ray scanned at our Aramex origin facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The security scan at Aramex's origin facility after it received the shipment."},
-    {"wording": "Shipment update: Out for delivery from local warehouse", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The round from the local warehouse, after the shipment reached Aramex's office at the destination."}
+    {"wording": "Shipment update: Out for delivery from local warehouse", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The round from the local warehouse, after the shipment reached Aramex's office at the destination."},
+    {"wording": "Shipment update: Shipment forwarded by … under tracking number …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The hand-over to another carrier, named with its number, between two of Aramex's transit offices. That carrier's scans follow in Aramex's words."},
+    {"wording": "We've attempted to deliver the shipment, but unfortuantely we could not get in. Not to worry, the delivery has been rescheduled", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "The driver found the door closed. The spelling is Aramex's."},
+    {"wording": "The customer could not be reached, contact details are required to complete the delivery", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "Aramex asks the customer for a phone number, on days with a round and on days without one."},
+    {"wording": "We've attempted to deliver the shipment, but unfortunately the payment wasn't ready. Not to worry, the delivery has been rescheduled", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "The charges to collect at the door were not ready."},
+    {"wording": "Shipment will be returned to shipper", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "Aramex gives the parcel up after its rounds: the way back starts."},
+    {"wording": "The shipment is currently with customs clearance awaiting further details from the customer", "language": "en", "stage": "customs", "confirmedBy": "live"},
+    {"wording": "The shipment is currently with customs clearance and the customer's documents are required (KYC)", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "Customs asks for the customer's identity papers."},
+    {"wording": "Customs clearance update: The ID/verification papers were unfortunately not accepted New valid KYC documents are required", "language": "en", "stage": "customs", "confirmedBy": "live"},
+    {"wording": "The shipment is currently under customs clearance process and awaiting duty\\tax payment from the customer", "language": "en", "stage": "customs", "confirmedBy": "live"},
+    {"wording": "Customs declaration has been issued for inspection", "language": "en", "stage": "customs", "confirmedBy": "live"},
+    {"wording": "Shipment is Ready For Customer Pickup", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live"},
+    {"wording": "Shipment update: Redelivery request (…) made for …", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The customer's new delivery day, with the reason and the hours: no round has failed since."}
   ]
 }

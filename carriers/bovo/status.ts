@@ -14,6 +14,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   // At the branch that delivers it, before it goes out.
   ['Gönderiniz teslimat şubesine ulaştı.', 'in_transit'],
   ['Gönderiniz kurye tarafından dağıtıma çıkarıldı.', 'out_for_delivery'],
+  ['Gönderiniz teslim edilemedi.', 'failed_attempt'],
   // A return began, and the partner took the parcel back: it is on its way to the sender, not there yet.
   ['Gönderinizin iade süreci başladı', 'exception'],
   ['Gönderiniz iade olarak teslim alındı.', 'exception'],

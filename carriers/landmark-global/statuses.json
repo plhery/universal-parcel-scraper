@@ -238,7 +238,70 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-02",
-      "note": "At Landmark's hub the parcel joins a pallet for the crossing to the destination country, before customs and the crossing scans. The row names the crossing and the pallet's number, read as \"…\": \"(DDU #1234)\", \"(SLC INTERPOST #1)\", a crossing named by a word and its duty terms or a zone, \"(EXAMPLE DDP #77)\", \"(EXAMPLE Z1 #8)\", or by the post that takes it over, \"(CANADA POST #20)\"."
+      "note": "At Landmark's hub the parcel joins a pallet for the crossing to the destination country, before customs and the crossing scans. The row names the crossing and the pallet's number, read as \"…\": \"(DDU #1234)\", \"(SLC INTERPOST #1)\", \"(CANADA POST #20)\", \"(EXAMPLE Z5 COD(A) #6)\"."
+    },
+    {
+      "wording": "Item available for pickup at Post Office",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "note": "Canada Post holding the parcel at the post office, relayed by Landmark."
+    },
+    {
+      "wording": "Final Notice; Item will be returned to sender if not collected within 10 days",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "note": "Canada Post's last notice for a parcel it holds: it still waits."
+    },
+    {
+      "wording": "Item in transit to Post Office",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The parcel on its way to the post office that will hold it."
+    },
+    {
+      "wording": "Item delivered",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "The destination post's delivery."
+    },
+    {
+      "wording": "Not Delivered - Addressee not present- Message left",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "note": "The destination post's round that found nobody."
+    },
+    {
+      "wording": "Not Delivered - Later delivery possible on request of addressee",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "note": "The destination post's round that did not deliver."
+    },
+    {
+      "wording": "Was out for delivery attempt - Addressee not at address indicated - Addressee's office closed",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "note": "The destination post's round that found the office closed."
+    },
+    {
+      "wording": "Arrival distribution office",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The office of the destination post that delivers the item."
+    },
+    {
+      "wording": "Customs cleared : authorized",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The destination post's own row of the clearance."
     },
     {
       "wording": "Departure from office of exchange",
@@ -475,6 +538,46 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "The delivery, in the partner's words."
+    },
+    {"wording": "Grouped when pallet scanned to crossing (…)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The pallet's name in Landmark's European depot: the client, the day and a count."},
+    {"wording": "Item not delivered - Incorrect/ illegible/ incomplete address", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "note": "The destination post's round failed on the address."},
+    {"wording": "Held by Customs - Unspecified reason", "language": "en", "stage": "customs", "confirmedBy": "live"},
+    {"wording": "Customs cleared : awaiting payment", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "The parcel waits for its duties to be paid. The destination post's row."},
+    {"wording": "Retained at distribution office : awaiting payment - addressee contacted", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "The delivering office keeps the parcel until the addressee pays its charges."},
+    {"wording": "Returned to sender - Item refused by addressee", "language": "en", "stage": "returned", "confirmedBy": "live", "note": "The addressee refused the item, which goes back to its sender."},
+    {"wording": "Posting/Collection", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "A destination post's copy of the posting, at the minute Landmark processes the parcel."},
+    {"wording": "Arrival at export hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "A destination post's copy, at the minute of the posting."},
+    {"wording": "Item returned from import customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The destination post has the parcel back from its customs."},
+    {"wording": "Item has been sorted", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Distribution", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The delivering office's sorting for its rounds, before the delivery."},
+    {"wording": "Force Majeure", "language": "en", "unmapped": true, "confirmedBy": "live", "note": "The destination post's hold, minutes after its delivering office received the parcel: it keeps the stage of the scan before it."},
+    {"wording": "Hub Trailer Via Sorter", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Evri's hub."},
+    {"wording": "Processed at Depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Evri's depot."},
+    {"wording": "Inbound receipt at Sub Depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Evri's delivery unit."},
+    {"wording": "Courier Received", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Evri's courier has the parcel, before the round."},
+    {"wording": "Missort to Incorrect Courier", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Evri's depot gave the parcel to the wrong courier."},
+    {"wording": "Delayed at Depot", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"wording": "Divert to Parcel Shop OR Locker - processed in UP", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Evri redirects the parcel to a shop or a locker."},
+    {"wording": "In Depot - Expired", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The parcel's time at Evri's depot is over; the return follows."},
+    {"wording": "The item was successfully returned to the sender.", "language": "en", "stage": "returned", "confirmedBy": "live"},
+    {"wording": "Held for inspection by the customs authority", "language": "en", "stage": "customs", "confirmedBy": "live"},
+    {"wording": "Label Reprint", "language": "en", "unmapped": true, "confirmedBy": "live", "note": "Evri's depot printed the label again, not a movement: it keeps the stage of the scan before it."},
+    {"wording": "Locker Diversion - Delivery", "language": "en", "unmapped": true, "confirmedBy": "live", "note": "Evri's record of the recipient's locker, days before the parcel reaches it: it keeps the stage of the scan before it."},
+    {
+      "wording": "Shipped from branch",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Left a delivery partner's branch."
+    },
+    {
+      "wording": "Intervention: request delivery to Servicepoint",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The recipient asked for the parcel to go to a service point."
     }
   ]
 }

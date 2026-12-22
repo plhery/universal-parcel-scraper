@@ -25,6 +25,8 @@
     {"wording": "Te visitamos y no logramos realizar la entrega. Motivo: Direccion Incorrecta No Existe Calle. Pronto tendrás novedades.", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "The courier's visit failed; the reason after it says why. Under the En camino milestone."},
     {"wording": "Ya podés retirar tu envío en sucursal Ejemplo. Tenés tiempo hasta el 01/01/2026.", "stage": "ready_for_pickup", "language": "es", "confirmedBy": "live", "note": "The parcel waits at the branch until the date given. Under the En camino milestone."},
     {"wording": "No logramos realizar la entrega de tu envío. Motivo: Sin Retiro De Custodia -.", "stage": "exception", "language": "es", "confirmedBy": "live", "note": "Not collected from the branch by its deadline; a return is still to come, as DHL's uncollected parcel reads. Under the En camino milestone."},
-    {"wording": "No logramos realizar la entrega de tu envío. Motivo: Ausente -.", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "A delivery that did not happen, with its reason. Under the En camino milestone."}
+    {"wording": "No logramos realizar la entrega de tu envío. Motivo: Ausente -.", "stage": "failed_attempt", "language": "es", "confirmedBy": "live", "note": "A delivery that did not happen, with its reason. Under the En camino milestone."},
+    {"wording": "Te informamos que no pudimos entregar tu envío.", "language": "es", "stage": "exception", "confirmedBy": "live", "note": "The end of a parcel that was not delivered, weeks after its last move."},
+    {"wording": "No entregado", "language": "es", "stage": "exception", "confirmedBy": "live", "note": "The milestone that closes the page in the place of \"Entregado\"."}
   ]
 }

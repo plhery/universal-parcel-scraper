@@ -386,6 +386,100 @@
         "confidence": "high"
       },
       "note": "Looked up on Ukrposhta's own tracker, as an archived address shows; the capture holds only the search page. Ukrposhta's tracker returns the history of a small packet sent abroad from Ukraine, with the destination post's scans."
+    },
+    {
+      "number": "0406000067462",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260831064611/https://track.ukrposhta.ua/?barcode=0406000067462",
+        "date": "2026-08-31",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-fr",
+          "ukrposhta",
+          "correos-chile",
+          "yunda",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Ukrposhta's own tracker shows the parcel returned to its sender after a failed delivery and a wait at a pickup point."
+    },
+    {
+      "number": "0504938692660",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260925100516/https://track.ukrposhta.ua/?barcode=0504938692660",
+        "date": "2026-09-25",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-fr",
+          "ukrposhta",
+          "correos-chile",
+          "yunda",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Ukrposhta's own tracker shows the parcel on its way back to the sender after a wait at a pickup point."
+    },
+    {
+      "number": "LQ061735062UA",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261221013150/https://track.ukrposhta.ua/en/?barcode=LQ061735062UA",
+        "date": "2026-12-21",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ukrposhta",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Ukrposhta's own tracker shows the parcel held at customs."
+    },
+    {
+      "number": "LP062934802UA",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260810213845/https://track.ukrposhta.ua/en/?barcode=LP062934802UA",
+        "date": "2026-08-10",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ukrposhta",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Ukrposhta's own tracker shows the parcel as delivered after a stay at customs, a failed delivery and a wait at a pickup point."
     }
   ]
 }

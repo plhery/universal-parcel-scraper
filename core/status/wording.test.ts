@@ -75,7 +75,7 @@ describe('classifyWording', () => {
     'Il pacco è stato consegnato al mittente', 'Het pakket is afgeleverd bij de afzender', 'Teruggestuurd naar afzender',
     'Przesyłka doręczona do nadawcy', 'Przesyłka zwrócona do nadawcy', 'The return was handed over to the sender',
     "Retour à l'expéditeur effectué", "Retour à l'expéditeur, livré à l'expéditeur", 'Rücksendung an Absender zugestellt',
-    'Sendung an den Absender zurückgesendet', 'Zwrócono do nadawcy'])(
+    'Sendung an den Absender zurückgesendet', 'Zwrócono do nadawcy', 'Resa al Mittente'])(
     'reads a parcel delivered back to its sender as returned, not delivered: %s', wording => {
       expect(classifyWording(wording)).toEqual({ stage: 'returned', source: 'wording:language' });
     },

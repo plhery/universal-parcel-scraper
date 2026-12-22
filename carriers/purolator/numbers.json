@@ -633,6 +633,76 @@
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Purolator's own tracker answers it with 5 scans on its way."
+    },
+    {
+      "number": "520936143129",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.complaintsboard.com/purlolator-delivery-of-treadmill-from-amazon-c1982394",
+        "date": "2026-12-01",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "purolator",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "A public complaint gives this number. Purolator's own tracker shows the parcel as delivered after a failed delivery, a wait at a pickup point and a reported problem."
+    },
+    {
+      "number": "610758317297",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b1dad9e5b3d5eeead060afe",
+        "date": "2026-12-12",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "purolator",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "A customer review gives this number. Purolator's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
     }
   ]
 }

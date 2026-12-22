@@ -19,6 +19,8 @@ const LINES: readonly (readonly [RegExp, Stage])[] = [
   // Not collected from the branch by its deadline: a return is still to come, so an exception.
   [/^no logramos realizar la entrega de tu envío\. motivo: sin retiro de custodia\b/, 'exception'],
   [/^no logramos realizar la entrega de tu envío\./, 'failed_attempt'],
+  // The end of a parcel that was never delivered, under the red "No entregado" that closes the milestones.
+  [/^te informamos que no pudimos entregar tu envío\./, 'exception'],
 ];
 
 /** The milestones the page heads scans with, and the parcel's current one. */
@@ -27,6 +29,7 @@ const MILESTONES: ReadonlyMap<string, Stage> = new Map([
   ['ingresado', 'accepted'],
   ['en camino', 'in_transit'],
   ['entregado', 'delivered'],
+  ['no entregado', 'exception'],
 ]);
 
 const key = (text: string) => text.toLocaleLowerCase('es-AR').trim().split(/\s+/).join(' ');

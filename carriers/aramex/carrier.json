@@ -32,7 +32,9 @@
   "capabilities": [
     "history",
     "service_name",
-    "weight"
+    "weight",
+    "delivery_partner",
+    "delivery_tracking_number"
   ],
   "portal": {
     "url": "https://www.aramex.com/us/en/track/shipments?ShipmentNumber={trackingNumber}",

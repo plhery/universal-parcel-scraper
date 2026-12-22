@@ -18,6 +18,7 @@
     {"code": "HTC", "wording": "En Ruta De Entrega A Domicilio", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-10-13"},
     {"code": "HDC", "wording": "Mercancía Entregada A Domicilio", "language": "es", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "Delivered at the door. The service appends \", recibió\" and whoever took it, which the adapter cuts."},
     {"code": "BDL", "wording": "Entregada En Sucursal", "language": "es", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "Collected by the recipient at the branch; the name after \", recibió\" is cut."},
-    {"code": "PDC", "wording": "Pagada En Destino (Contado)", "language": "es", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "Paid for in cash and handed over at the destination; the tracker shows it as delivered. The name after \", recibió\" is cut."}
+    {"code": "PDC", "wording": "Pagada En Destino (Contado)", "language": "es", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-10-13", "note": "Paid for in cash and handed over at the destination; the tracker shows it as delivered. The name after \", recibió\" is cut."},
+    {"code": "HDR", "wording": "Devolución Ead Motivo", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "note": "Back from the round (\"entrega a domicilio\") without a delivery, on the evening of the round. The page leaves the reason out, and the parcel goes out again."}
   ]
 }

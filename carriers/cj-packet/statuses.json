@@ -105,12 +105,18 @@
     {"wording": "Export customs declaration completed", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13", "note": "The export clearance done in the country of origin, before the flight."},
     {"wording": "Depart from the original airport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13"},
     {"wording": "Arrive at the destination airport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-13"},
+    {"wording": "SECURITY CHECK IN PROGRESS", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The line's screening in China after its export clearance and before the flight: on the way."},
+    {"wording": "Posting/collection", "stage": "accepted", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Poczta Polska's line, relayed: the Polish post taking the parcel from the forwarder."},
+    {"wording": "In transport", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Poczta Polska's line, relayed, for each office and sorting centre the parcel passes."},
+    {"wording": "In delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Poczta Polska's line, relayed: the postman took the parcel out."},
+    {"wording": "Final delivery", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Poczta Polska's line, relayed, for the parcel handed over."},
     {"wording": "The customs clearance agent has collected the parcel.", "stage": "customs", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "Days after the arrival at the destination airport and before the destination post's first scan: the clearance agent taking the parcel for its import clearance, as JS Express's \"The customs clearance agent has picked up the goods\" reads."},
     {"wording": "Votre envoi vient d'arriver en France.", "stage": "in_transit", "language": "fr", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "La Poste's arrival in France (ACHFR), relayed after the destination's customs agent collected the parcel, as La Poste's map reads it: on the way."},
     {"wording": "Picked up from shipper", "language": "en", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "CJ's courier in China taking the parcel from the sender."},
     {"wording": "Arrived at SHA Depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Its depot in Shanghai taking the parcel in."},
     {"wording": "Departed from Original Depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The first depot sending the parcel on."},
     {"wording": "Arrived at Equick operation center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The partner's operation centre in China taking the parcel in."},
-    {"wording": "Departed from Equick operation center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The partner's operation centre in China sending the parcel on."}
+    {"wording": "Departed from Equick operation center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The partner's operation centre in China sending the parcel on."},
+    {"wording": "【…】Parcel shipped to【…】.", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-10-08", "note": "The destination courier's centre sending the parcel to the next one."}
   ]
 }

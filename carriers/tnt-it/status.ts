@@ -18,6 +18,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['20', 'ready_for_pickup'],
   // The destination depot is behind and did not take the parcel out: a delay, not an attempt.
   ['65', 'in_transit'],
+  ['70', 'failed_attempt'], // The recipient was out.
   ['90', 'delivered'],
 ]);
 

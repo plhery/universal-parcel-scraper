@@ -51,6 +51,7 @@
     {"code": "CE", "wording": "Entrega durante el próximo día hábil", "language": "es", "confirmedBy": "live", "note": "A forecast logged before the delivery round: the parcel keeps the stage of the scan before it."},
     {"code": "FW", "wording": "Incidencia administrativa", "language": "es", "confirmedBy": "live", "note": "An administrative incident on the order, which can follow the delivery: the parcel keeps its stage."},
     {"code": "FZ", "wording": "Incidencia administrativa", "language": "es", "confirmedBy": "live", "note": "An administrative incident on the order, which can follow the delivery: the parcel keeps its stage."},
-    {"code": "FZP", "wording": "Incidencia administrativa resuelta", "language": "es", "confirmedBy": "live", "note": "The administrative incident resolved: the parcel keeps its stage."}
+    {"code": "FZP", "wording": "Incidencia administrativa resuelta", "language": "es", "confirmedBy": "live", "note": "The administrative incident resolved: the parcel keeps its stage."},
+    {"code": "MRC", "wording": "Dirección incorrecta", "language": "es", "stage": "failed_attempt", "confirmedBy": "live", "note": "Why the parcel was not delivered, a minute before TS; a new address follows."}
   ]
 }

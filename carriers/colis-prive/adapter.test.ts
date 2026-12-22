@@ -287,6 +287,17 @@ describe('Colis Privé HTML normalization', () => {
     expect(result.events).toEqual([expect.objectContaining({ stage: 'accepted' })]);
   });
 
+  it('reads the parcel lent to Colissimo as transit, and Colis Privé taking it in again as a step on the way', () => {
+    const taken = 'Votre colis est pris en charge par Colis Privé. Il va être expédié vers notre agence régionale de distribution.';
+    const rows: [string, string][] = [['16/09/2026', 'Votre colis est en cours de distribution par Colissimo'], ['13/09/2026', taken],
+      ['09/09/2026', 'Votre colis a été confié à notre partenaire Colissimo'], ['04/09/2026', 'Votre colis est arrivé sur notre agence régionale de distribution.'],
+      ['03/09/2026', taken]];
+    const result = parseColisPriveTrackingHtml(trackingPage({ status: rows[0]![1], rows }), PUBLIC_SYNTHETIC_CREDENTIAL);
+    expect(result.events?.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'in_transit', 'in_transit', 'accepted']);
+    expect(parseColisPriveTrackingHtml(trackingPage({ status: taken, rows: rows.slice(1) }), PUBLIC_SYNTHETIC_CREDENTIAL).current_stage).toBe('in_transit');
+    expect(classifyStatus('Votre livraison est retardée suite à un évènement ponctuel').stage).toBe('in_transit');
+  });
+
   it('maps delivered and relay-pickup statuses', () => {
     const delivered = parseColisPriveTrackingHtml(trackingPage({
       status: 'Votre colis a été livré en boîte aux lettres',

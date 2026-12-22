@@ -1,4 +1,5 @@
 import type { ClassifiedStatus } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 import type { Stage } from '../../generated/catalog.js';
 
@@ -18,9 +19,15 @@ const CODES: Record<string, ClassifiedStatus> = {
   '29500': { status: 'out_for_delivery', stage: 'out_for_delivery' },
   // Abroad, the item waiting for the recipient at a collection point.
   '29700': { status: 'in_transit', stage: 'ready_for_pickup' },
+  // The branch's round failed; the reason follows in the scan's words.
+  '31100': { status: 'exception', stage: 'failed_attempt' },
   '31200': { status: 'exception', stage: 'exception' },
   // Sent on to another branch at the recipient's request, between logistics centres.
   '31300': { status: 'in_transit', stage: 'in_transit' },
+  // An unclaimed return, its term expired at the sender's branch too, moved to storage.
+  '31400': { status: 'exception', stage: 'exception' },
+  // Abroad, a round that found nobody in, with another one planned the same day.
+  '35100': { status: 'exception', stage: 'failed_attempt' },
   // The round found nobody in: the delivering post holds the item and notifies the addressee.
   '35300': { status: 'exception', stage: 'failed_attempt' },
   // Abroad, the destination post sending an unclaimed item back: the return starts, as with 31200.
@@ -97,8 +104,8 @@ export function ukrposhtaReturnCue(label: string): boolean {
 }
 
 /**
- * What the map says about one scan: its code, as the parser reads it, and a delivery whose own
- * wording starts a return, such as "Return: Delivered to Sender", as returned. The stored scan
+ * What the map says about one scan: its code, as the parser reads it, and one whose own wording
+ * is on the way back, such as "Return: Delivered to Sender", as that leg's. The stored scan
  * keeps neither the reason code that makes a scan an exception (65 and 66) nor the earlier scan
  * that started a return leg, so a delivery in that leg worded as a delivery reads as delivered.
  * A code the table does not know stays open for the app's review; both sources give every scan a
@@ -107,7 +114,7 @@ export function ukrposhtaReturnCue(label: string): boolean {
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
     const stage = code === null ? ukrposhtaWordingStage(wording) : ukrposhtaStatus(code)?.stage;
-    return stage === 'delivered' && ukrposhtaReturnCue(wording) ? 'returned' : stage;
+    return stage && ukrposhtaReturnCue(wording) ? returnLegStage(stage) : stage;
   },
   gaps: [],
 };

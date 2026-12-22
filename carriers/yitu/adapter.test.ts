@@ -56,6 +56,14 @@ describe('YITU tracking lookup', () => {
     expect(JSON.stringify(result)).not.toMatch(/892631807970631/);
   });
 
+  it('holds a parcel at customs while its clearance is under way, and moves it once the declaration is released', () => {
+    const stage = (words: string) => parseYitu(changed((r) => {
+      Object.assign(r.data[0]!.details[0]!, { track_description: words, track_description_en: words });
+    }), NUMBER).current_stage;
+    expect(stage('The shipment has been unloaded upon arrival and stored in the warehouse; customs clearance is in progress.')).toBe('customs');
+    expect(stage('The customs declaration has been released; the goods are awaiting loading.')).toBe('in_transit');
+  });
+
   it('reads a row stating another offset than China\'s on UTC\'s clock, as YWE\'s order record is', () => {
     const reply = changed((r) => { Object.assign(r.data[0]!.details[0]!, { gmt_offset: '-05:00' }); Object.assign(r.data[0]!.details[1]!, { gmt_offset: '+00:00' }); });
     const events = parseYitu(reply, NUMBER).events!;

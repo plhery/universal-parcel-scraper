@@ -196,6 +196,8 @@ describe('DPD Portugal tracking adapter', () => {
   it("reads an operational problem of DPD's own at a depot or a hub as an exception, until later scans move the parcel on", () => {
     const stopped = history(['413', '20-10-2026', '07:00', 'ANOMALIA OPERACIONAL'], ['PEC', '20-10-2026', '07:00', 'ENTRADA EM ARMAZÉM']);
     expect(parseDpdPt(stopped, DELIVERED)).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
+    const waiting = history(['419', '25-11-2026', '11:03', 'ANOMALIA OPERACIONAL'], ['PEC', '19-11-2026', '18:11', 'ENTRADA EM ARMAZÉM']);
+    expect(parseDpdPt(waiting, DELIVERED)).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
     const moved = history(['PEC', '23-10-2026', '20:00', 'ENTRADA EM ARMAZÉM'], ['420', '21-10-2026', '02:00', 'ANOMALIA OPERACIONAL', 'ZZ'],
       ['HUB', '21-10-2026', '02:00', 'PASSAGEM POR HUB', 'ZZ'], ['COL', '20-10-2026', '09:00', 'ENCOMENDA RECOLHIDA']);
     expect(stages(moved)).toEqual([['PEC', 'in_transit'], ['420', 'exception'], ['HUB', 'in_transit'], ['COL', 'accepted']]);

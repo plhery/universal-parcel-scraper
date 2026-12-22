@@ -578,6 +578,120 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Landmark Global's own tracker answers it with 19 scans to a failed delivery, past customs."
+    },
+    {
+      "number": "LTN497380379",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b1540a7c48f3acfd4dca936",
+        "date": "2026-12-06",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "landmark-global",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Landmark Global's own tracker shows a failed delivery after a stay at customs."
+    },
+    {
+      "number": "LTN480636065",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ad7d9c996767789aed3138f",
+        "date": "2026-10-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "landmark-global",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Landmark Global's own tracker shows the parcel returned to its sender after a stay at customs."
+    },
+    {
+      "number": "LTN489230406",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ad7d9c996767789aed3138f",
+        "date": "2026-10-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "landmark-global",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Landmark Global's own tracker shows the parcel held at customs."
+    },
+    {
+      "number": "LTN492079669",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b117effdee3b314497bbd56",
+        "date": "2026-12-03",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "landmark-global",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Landmark Global's own tracker shows the parcel as delivered after a stay at customs and a failed delivery."
+    },
+    {
+      "number": "LTN134862191",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.complaintsboard.com/landmark-global-item-not-recieved-c1997741",
+        "date": "2026-12-22",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "landmark-global",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. Landmark Global's own tracker shows the parcel as delivered after a stay at customs and a wait at a pickup point."
+    },
+    {
+      "number": "LTN490760031N1",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261013125310/https://track.landmarkglobal.com/?search=LTN490760031N1",
+        "date": "2026-10-13",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "landmark-global",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Landmark Global's own tracker shows the parcel as delivered after a wait at a pickup point."
     }
   ]
 }

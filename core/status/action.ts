@@ -44,6 +44,14 @@ const WORDINGS: readonly (readonly [RegExp, RecipientAction])[] = [
   // Saudi Post and SMSA Express.
   [/^waiting for shipment documents from the customer$/, 'documents'],
   [/^delivery on hold - waiting customs info\/invoice completion$/, 'documents'],
+  // Aramex, for the duty and for the customer's identity papers, asked for and then refused.
+  [/^the shipment is currently under customs clearance process and awaiting duty\\tax payment from the customer$/, 'duties'],
+  [/^the shipment is currently with customs clearance and the customer's documents are required \(kyc\)$/, 'documents'],
+  [/^customs clearance update: the id\/verification papers were unfortunately not accepted new valid kyc documents are required$/, 'documents'],
+  // The destination post in Landmark Global's history: the parcel waits at its office for the addressee to pay.
+  [/^retained at distribution office : awaiting payment - addressee contacted$/, 'duties'],
+  // MailAmericas, for a parcel it holds until the buyer pays the import duties.
+  [/^proceso demorado: retenido hasta pago de impuestos$/, 'duties'],
 ];
 
 export function isRecipientAction(value: unknown): value is RecipientAction {

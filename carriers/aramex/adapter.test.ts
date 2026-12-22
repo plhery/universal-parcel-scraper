@@ -6,7 +6,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { DEFAULT_USER_AGENT } from '../../core/transport/index.js';
 import { adapter, AramexTracker } from './adapter.js';
 import { aramexDetailUrl, normalizeAramexNumber, parseAramex } from './parser.js';
-import { classifyAramexStatus, isAramexNote } from './status.js';
+import { classifyAramexStatus, isAramexNote, statusMap } from './status.js';
 
 const NUMBER = '00000000001';
 const html = readFileSync(new URL('./fixtures/delivered.html', import.meta.url), 'utf8');
@@ -20,7 +20,7 @@ describe('Aramex direct tracking', () => {
     expect(result.events?.map(e => e.stage)).toEqual(['delivered', 'out_for_delivery']);
     expect(result.events?.[0]).not.toHaveProperty('time');
     expect(JSON.stringify(result)).not.toMatch(/Private Recipient|Example Address|progress-rail/);
-    expect(JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities).toEqual(['history', 'service_name', 'weight']);
+    expect(JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8')).capabilities).toEqual(['history', 'service_name', 'weight', 'delivery_partner', 'delivery_tracking_number']);
   });
   it('takes the status from the newest scan past contact and payment notes', () => {
     const row = (text: string) => `<tr><th class="track-check"></th><td><div class="date-time"><span class="date">03 Jan 26</span><span class="time">15:00</span></div></td><td><div class="addr"><span class="city">Example City</span><span class="country">Example Country</span></div></td><td class="activity">${text}</td></tr>`;
@@ -35,6 +35,12 @@ describe('Aramex direct tracking', () => {
     const readdressed = html.replace('</th></tr>\n', `</th></tr>\n${row('The delivery address has been updated')}${row('Updated delivery address required from customer')}`);
     expect(parseAramex(readdressed, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
   });
+  it('names the carrier a shipment was forwarded by, and its number', () => {
+    const forwarded = (partner: string) => parseAramex(html.replace('</th></tr>\n', `</th></tr>\n<tr><th></th><td><div class="date-time"><span class="date">03 Jan 26</span><span class="time">15:00</span></div></td><td><div class="addr"></div></td><td class="activity">Shipment update: Shipment forwarded by ${partner} under tracking number 1Z999AA10123456784</td></tr>`), NUMBER);
+    expect(forwarded('UPS')).toMatchObject({ current_stage: 'in_transit', delivery_carrier: 'ups', delivery_tracking_number: '1Z999AA10123456784' });
+    expect(forwarded('Sample Courier')).not.toHaveProperty('delivery_carrier');
+    expect(parseAramex(html, NUMBER)).not.toHaveProperty('delivery_tracking_number');
+  });
   it('stages the label before Aramex has the parcel, the origin office receipt and the last-mile label', () => {
     expect([
       'Shipper generated a new shipment label, but the shipment has not been handed over to Aramex, yet. Shipment will be updated once collected from shipper and received in Aramex offices',
@@ -48,6 +54,27 @@ describe('Aramex direct tracking', () => {
       'The shipment has left the Aramex origin office and is on its way to the destination office',
       "We've attempted to deliver the shipment",
     ].map((wording) => classifyAramexStatus(wording)?.stage)).toEqual(['accepted', 'in_transit', 'failed_attempt']);
+  });
+  it('stages customs waiting for the customer, a parcel kept for collection, a round without its payment and a return', () => {
+    expect([
+      'The shipment is currently with customs clearance awaiting further details from the customer',
+      "The shipment is currently with customs clearance and the customer's documents are required (KYC)",
+      'Customs clearance update: The ID/verification papers were unfortunately not accepted New valid KYC documents are required',
+      'The shipment is currently under customs clearance process and awaiting duty\\tax payment from the customer',
+      'Customs declaration has been issued for inspection',
+      'Shipment is Ready For Customer Pickup',
+      "We've attempted to deliver the shipment, but unfortunately the payment wasn't ready. Not to worry, the delivery has been rescheduled",
+      'The customer could not be reached, contact details are required to complete the delivery',
+      'Shipment will be returned to shipper',
+    ].map((wording) => classifyAramexStatus(wording)?.stage)).toEqual(['customs', 'customs', 'customs', 'customs', 'customs', 'ready_for_pickup',
+      'failed_attempt', 'exception', 'exception']);
+  });
+  it("reads the customer's new delivery day as the parcel on its way, not a failed attempt, and Aramex's messages as notes", () => {
+    const redelivery = 'Shipment update: Redelivery request (new address & service Upgrade) made for Sat 03 January 2026 between 08:00 and 10:00';
+    expect(classifyAramexStatus(redelivery)?.stage).toBe('in_transit');
+    expect(statusMap.stage(null, redelivery.toLowerCase())).toBe('in_transit');
+    expect(isAramexNote('Shipment update: Customer Contacted - Payment Request (SMS)')).toBe(true);
+    expect(isAramexNote('Consignee contacted to set delivery - Address & Schedule - Email')).toBe(true);
   });
   it('stages the departure from a transit office towards the destination office in transit', () => {
     expect(classifyAramexStatus('The shipment has left the Aramex transit office and is on its way to our Aramex destination office')?.stage)

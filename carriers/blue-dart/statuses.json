@@ -227,6 +227,30 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "The shipper asks for the return, here after a week of pickups put off."
+    },
+    {
+      "wording": "Delivery Attempted-Premises Closed",
+      "stage": "failed_attempt",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The round found the premises closed."
+    },
+    {
+      "wording": "Office Closed; Unable To Deliver",
+      "stage": "failed_attempt",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The round found the office closed."
+    },
+    {
+      "wording": "Delivery On Next Business Day",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "At the delivery office, before the next day's round."
     }
   ]
 }

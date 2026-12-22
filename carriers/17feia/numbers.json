@@ -152,6 +152,25 @@
         "confidence": "high"
       },
       "note": "The example 17FEIA's tracking page prints under its search box. Its digits are a placeholder that the tracker does not know."
+    },
+    {
+      "number": "FEISZ1709385899YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/pedido-es7206-eferencia-seur-b/6daeda870c14d4df3e",
+        "date": "2026-11-12",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "17feia",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. 17FEIA's own tracker shows the parcel as delivered after a stay at customs."
     }
   ]
 }

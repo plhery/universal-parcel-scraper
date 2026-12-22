@@ -68,6 +68,9 @@ const LABELS: ReadonlyMap<string, Stage> = new Map([
   // That inspection done and the shipment released, on the road line before the export release and the border.
   ['查验已放行', 'in_transit'],
   [CLEARED_LABEL, 'in_transit'],
+  // Customs released the shipment, and the forwarder, not the recipient, has yet to fetch it or its container.
+  ['清关放行，等待提取', 'in_transit'],
+  ['清关完成，预约提柜中', 'in_transit'],
   // Handed in at the partner's depot, before the partner's own first scan.
   ['已交仓，等待上网', 'in_transit'],
   ['成功签收', 'delivered'],
@@ -82,6 +85,8 @@ const UNTRANSLATED_RELAYED_LABEL = 'IN_TRANSIT';
 const isRelayed = (label: string | null): boolean => label === RELAYED_LABEL || label === UNTRANSLATED_RELAYED_LABEL;
 /** An estimate 17FEIA writes before the flight: no scan, so the adapter drops the row. */
 export const ESTIMATE_LABEL = '预计起飞日期';
+/** The same estimate under an older label. */
+export const OLDER_ESTIMATE_LABEL = '预计起飞时间';
 /** The same estimate for a ship, written with the export declaration before it sails. */
 export const SAILING_ESTIMATE_LABEL = '预计开船时间';
 /** The estimated landing at the clearance port, written while the flight is in the air. */
@@ -89,7 +94,7 @@ export const ARRIVAL_ESTIMATE_LABEL = '预计到达清关港时间';
 /** The ship's estimated arrival at the destination port, written while it sails. */
 export const PORT_ESTIMATE_LABEL = '预计到达目的港时间';
 /** The estimates the adapter drops. */
-export const ESTIMATE_LABELS: ReadonlySet<string> = new Set([ESTIMATE_LABEL, SAILING_ESTIMATE_LABEL, ARRIVAL_ESTIMATE_LABEL, PORT_ESTIMATE_LABEL]);
+export const ESTIMATE_LABELS: ReadonlySet<string> = new Set([ESTIMATE_LABEL, OLDER_ESTIMATE_LABEL, SAILING_ESTIMATE_LABEL, ARRIVAL_ESTIMATE_LABEL, PORT_ESTIMATE_LABEL]);
 /** A delayed flight, written between the estimate and the take-off: the row keeps the stage of the one before it. */
 export const DELAY_LABEL = '航班延误';
 /** The order data, the one row that comes without a label. */
@@ -145,6 +150,7 @@ export const statusMap: CarrierStatusMap = {
     ?? (isRelayed(code) ? relayedStage(wording).stage : undefined),
   gaps: [
     { code: ESTIMATE_LABEL, note: 'An estimated departure date written before the flight: no scan, so the adapter drops the row and the parcel keeps the stage of the scan before it.' },
+    { code: OLDER_ESTIMATE_LABEL, note: 'The estimated departure under an older label, written with the export declaration: no scan, so the adapter drops the row and the parcel keeps the stage of the scan before it.' },
     { code: SAILING_ESTIMATE_LABEL, note: 'An estimated sailing date written with the export declaration, before the ship sails: no scan, so the adapter drops the row and the parcel keeps the stage of the scan before it.' },
     { code: ARRIVAL_ESTIMATE_LABEL, note: 'An estimated landing at the clearance port written while the flight is in the air: no scan, so the adapter drops the row and the parcel keeps the stage of the scan before it.' },
     { code: PORT_ESTIMATE_LABEL, note: 'An estimated arrival at the destination port written while the ship sails: no scan, so the adapter drops the row and the parcel keeps the stage of the scan before it.' },

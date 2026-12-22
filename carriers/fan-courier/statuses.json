@@ -237,7 +237,7 @@
       "wording": "Shipment unloaded in the destination warehouse",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "official-doc"
+      "confirmedBy": "live"
     },
     {
       "code": "H15",
@@ -464,6 +464,14 @@
       "language": "en",
       "confirmedBy": "official-doc",
       "note": "Not seen live; no stage."
+    },
+    {
+      "code": "S54",
+      "wording": "Full Locker",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "note": "The courier found the FANbox full during the round."
     },
     {
       "code": "S55",

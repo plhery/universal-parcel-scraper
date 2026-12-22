@@ -63,6 +63,10 @@ describe('Purolator direct tracking', () => {
       ['6500', 'Address correction required - resolution in progress', 'exception', 'exception'],
       ['9230', 'Address correction required - missing entry code', 'exception', 'failed_attempt'],
       ['9250', 'Attempted delivery - receiver unavailable', 'exception', 'failed_attempt'],
+      ['6530', 'Illegible label - update required', 'exception', 'exception'],
+      ['6730', "Shipment being redirected at customer's request", 'in_transit', 'in_transit'],
+      ['4300', 'Delayed due to sorting error', 'in_transit', 'in_transit'],
+      ['9620', 'Shipment unclaimed - to be returned to sender', 'exception', 'exception'],
       ['9330', 'Delivery rescheduled for the next business day', 'exception', 'failed_attempt'],
     ] as const) {
       const value = payload(); value.shipment[0].package[0].events.unshift(scan(code, description));

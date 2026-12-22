@@ -67,7 +67,8 @@ recipient's postcode.
 - "subi un retard" maps to `failed_attempt`.
 - "est pris en charge par Colis Privé" is Colis Privé's first scan of the parcel, so it maps to
   `accepted`. A shipping partner's rows before it, and the notice that Colis Privé will take the parcel,
-  stay in transit.
+  stay in transit, and so does the same row once the parcel has moved, as after it came back from
+  Colissimo.
 - Rows announcing a confirmed appointment or a relay drop-off end with the
   planned day, which becomes the delivery estimate. It is dropped once the
   parcel is delivered, waiting, held or returned, or a later row passes it.

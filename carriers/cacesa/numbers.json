@@ -95,6 +95,44 @@
         "confidence": "high"
       },
       "note": "Looked up on CACESA's own tracker, as an archived address shows; the capture was not opened."
+    },
+    {
+      "number": "083920000054777916",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/art-C3-ADculos-no-recibidos-reten/653a5519606de5667c",
+        "date": "2026-02-02",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ecoscooting",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. CACESA's own tracker shows the parcel stopped by a problem after a stay at customs."
+    },
+    {
+      "number": "083920000054742084",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/art-C3-ADculos-no-recibidos-reten/653a5519606de5667c",
+        "date": "2026-02-02",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ecoscooting",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. CACESA's own tracker shows the parcel stopped by a problem after a stay at customs."
     }
   ]
 }

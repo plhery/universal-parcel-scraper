@@ -23,6 +23,7 @@
     {"code": "TRANS", "wording": "Tránsito", "language": "es", "confirmedBy": "portal", "note": "A progress rail phase; the scans give the stage."},
     {"code": "REPA", "wording": "Reparto", "language": "es", "confirmedBy": "portal", "note": "A progress rail phase covering the delivery branch and its rounds; the scans give the stage."},
     {"code": "ENTR", "wording": "Entregada", "stage": "delivered", "language": "es", "confirmedBy": "portal", "note": "The progress rail's end phase for a delivered parcel."},
-    {"code": "FALT", "wording": "FALTA DEFINITIVA", "stage": "exception", "language": "es", "confirmedBy": "portal", "note": "The progress rail's end phase for a parcel written off as missing, after failed attempts that never delivered it."}
+    {"code": "FALT", "wording": "FALTA DEFINITIVA", "stage": "exception", "language": "es", "confirmedBy": "live", "note": "The progress rail's end phase for a parcel written off as missing, after failed attempts that never delivered it or after a delivery scan the phase contradicts."},
+    {"wording": "Ordenada devolucion", "language": "es", "stage": "exception", "confirmedBy": "live", "note": "The parcel is ordered back to its sender after its failed rounds: the return is to come."}
   ]
 }

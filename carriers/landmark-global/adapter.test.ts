@@ -143,13 +143,14 @@ describe('Landmark Global history', () => {
     for (const description of ['Grouped when pallet scanned to crossing (DDU #1234)', 'Grouped when pallet scanned to crossing (DDU #7)',
       'Grouped when pallet scanned to crossing (SLC INTERPOST #1)', 'Grouped when pallet scanned to crossing (EXAMPLE DDP #77)',
       'Grouped when pallet scanned to crossing (EXAMPLE DDU #3)', 'Grouped when pallet scanned to crossing (EXAMPLE Z1 #8)',
-      'Grouped when pallet scanned to crossing (CANADA POST #20)', 'Outgoing scan at facility', 'Departure from office of exchange', 'Arrival from abroad']) {
+      'Grouped when pallet scanned to crossing (CANADA POST #20)', 'Grouped when pallet scanned to crossing (EXAMPLE Z5 COD(A) #6)',
+      'Grouped when pallet scanned to crossing (SALT LAKE #1)', 'Grouped when pallet scanned to crossing (EXAMPLE TOWN DDP #1)',
+      'Grouped when pallet scanned to crossing (CLI1234_0102_00001)', 'Outgoing scan at facility', 'Departure from office of exchange', 'Arrival from abroad']) {
       expect(landmarkStatus(description), description).toEqual({ status: 'in_transit', stage: 'in_transit' });
       expect(statusMapAnswer({ carrier: 'landmark-global', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     for (const description of ['Grouped when pallet scanned to crossing (DDU #12A)', 'Grouped when pallet scanned to crossing (DDU #)', 'Grouped when pallet scanned to crossing',
-      'Grouped when pallet scanned to crossing (SALT LAKE #1)', 'Grouped when pallet scanned to crossing (EXAMPLE TOWN DDP #1)',
-      'Grouped when pallet scanned to crossing (EXAMPLE DDX #1)', 'Grouped when pallet scanned to crossing (EXAMPLE ZZ1 #1)']) {
+      'Grouped when pallet scanned to crossing (#1)', 'Grouped when pallet scanned to crossing (CLI1234)']) {
       expect(landmarkStatus(description), description).toBeUndefined();
     }
   });
@@ -161,8 +162,23 @@ describe('Landmark Global history', () => {
       ['Package has been picked up by the service provider.', 'in_transit'],
       ['Package is in transit and has been received at a carrier location.', 'in_transit'], ['Arrived at branch', 'in_transit'],
       ['Received by distributor', 'in_transit'], ['In course of delivery by distributor', 'out_for_delivery'],
+      // The destination post's failed round, and the parcel then waiting at its office until the last notice.
+      ['Not Delivered - Addressee not present- Message left', 'failed_attempt'], ['Item in transit to Post Office', 'in_transit'],
+      ['Item available for pickup at Post Office', 'ready_for_pickup'],
+      ['Final Notice; Item will be returned to sender if not collected within 10 days', 'ready_for_pickup'],
       // The hand-over to the destination's post, its delivery still to come.
       ['Your shipment has arrived at the postal operator of the country of destination and will be delivered in the coming days.', 'in_transit']];
+    for (const [description, stage] of cases) {
+      expect(landmarkStatus(description)?.stage, description).toBe(stage);
+      expect(statusMapAnswer({ carrier: 'landmark-global', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
+    }
+  });
+  it('reads the destination post\'s customs hold, its wait for the charges, a round failed on the address and a refusal', () => {
+    const cases: [string, string][] = [['Held by Customs - Unspecified reason', 'customs'], ['Customs cleared : awaiting payment', 'customs'],
+      ['Retained at distribution office : awaiting payment - addressee contacted', 'customs'], ['Item returned from import customs', 'in_transit'],
+      ['Item not delivered - Incorrect/ illegible/ incomplete address', 'failed_attempt'],
+      ['Returned to sender - Item refused by addressee', 'returned'], ['Distribution', 'in_transit'],
+      ['Posting/Collection', 'accepted'], ['Arrival at export hub', 'in_transit'], ['Item has been sorted', 'in_transit']];
     for (const [description, stage] of cases) {
       expect(landmarkStatus(description)?.stage, description).toBe(stage);
       expect(statusMapAnswer({ carrier: 'landmark-global', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
@@ -184,7 +200,7 @@ describe('Landmark Global history', () => {
     const result = parseLandmark($.html(), NUMBER);
     expect(result.events?.slice(0, 2)).toMatchObject([{ description: hold, stage: 'out_for_delivery', stage_source: 'none' }, { stage: 'out_for_delivery' }]);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: hold });
-    for (const description of [hold, 'Item held at inward office of exchange: Awaiting payment of charges']) {
+    for (const description of [hold, 'Item held at inward office of exchange: Awaiting payment of charges', 'Force Majeure']) {
       expect(landmarkStatus(description), description).toBeUndefined();
       expect(statusMapAnswer({ carrier: 'landmark-global', providerCode: null, description }), description).toMatchObject({ kind: 'intentional_gap' });
     }
@@ -196,7 +212,7 @@ describe('Landmark Global history', () => {
     const result = parseLandmark($.html(), NUMBER);
     expect(result.events?.slice(0, 2)).toMatchObject([{ description: notice, stage: 'out_for_delivery', stage_source: 'none' }, { stage: 'out_for_delivery' }]);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: notice });
-    for (const description of [notice, 'Delivery started notification : SMS']) {
+    for (const description of [notice, 'Delivery started notification : SMS', 'Label Reprint', 'Locker Diversion - Delivery']) {
       expect(landmarkStatus(description), description).toBeUndefined();
       expect(statusMapAnswer({ carrier: 'landmark-global', providerCode: null, description }), description).toMatchObject({ kind: 'intentional_gap' });
     }
@@ -217,7 +233,9 @@ describe('Landmark Global history', () => {
       ['Not Delivered - Addressee not present- Message left', 'exception', 'failed_attempt'],
       ['The item was successfully returned to the sender.', 'exception', 'returned'],
       ['Item arrival at collection point for pick-up', 'out_for_delivery', 'ready_for_pickup'],
-      ['Received at Hermes hub', 'in_transit', 'in_transit'], ['Out For Delivery To Courier', 'in_transit', 'in_transit']];
+      ['Received at Hermes hub', 'in_transit', 'in_transit'], ['Out For Delivery To Courier', 'in_transit', 'in_transit'],
+      ['Held for inspection by the customs authority', 'in_transit', 'customs'], ['Missort to Incorrect Courier', 'in_transit', 'in_transit'],
+      ['Delayed at Depot', 'in_transit', 'in_transit'], ['In Depot - Expired', 'in_transit', 'in_transit']];
     for (const [wording, status, stage] of cases) {
       const $ = load(fixture()); $('tbody tr:first-child td').first().text(wording); $('.current-status h3').text(wording);
       expect(parseLandmark($.html(), NUMBER), wording).toMatchObject({ status, current_stage: stage, last_status_text: wording });
