@@ -34,7 +34,8 @@
     "delivered_at",
     "pickup_point",
     "delivery_partner",
-    "delivery_tracking_number"
+    "delivery_tracking_number",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.fedex.com/fedextrack/?trknbr={trackingNumber}",
@@ -50,7 +51,8 @@
       "delivery_partner",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -62,7 +64,8 @@
       "delivery_tracking_number",
       "recipient_name",
       "recipient_address",
-      "signatory"
+      "signatory",
+      "destination_country"
     ],
     "discarded": [
       "shipper details",

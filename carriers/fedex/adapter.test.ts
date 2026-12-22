@@ -159,6 +159,7 @@ describe('FedEx structured response', () => {
       delivered_at: '2026-09-02T11:58:00+02:00',
       expected_delivery: null,
       receiver_address: 'ZUERICH',
+      destination_country: 'CH',
       signed_by: 'PRIVATE RECIPIENT',
     });
     expect(result).not.toHaveProperty('receiver_name');
@@ -481,10 +482,11 @@ describe('FedEx structured response', () => {
 
   it('produces every capability carrier.json declares', () => {
     const result = parseFedExTrackingResponse(deliveredFixture(), DELIVERED_NUMBER);
-    expect(CAPABILITIES).toEqual(['history', 'location', 'eta', 'delivered_at', 'pickup_point', 'delivery_partner', 'delivery_tracking_number']);
+    expect(CAPABILITIES).toEqual(['history', 'location', 'eta', 'delivered_at', 'pickup_point', 'delivery_partner', 'delivery_tracking_number', 'destination_country']);
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events?.some((event) => event.location)).toBe(true);
     expect(result.delivered_at).toBeTruthy();
+    expect(result.destination_country).toBe('CH');
     expect(parseFedExTrackingResponse(inTransitFixture(), IN_TRANSIT_NUMBER).expected_delivery).toBeTruthy();
     expect(parseFedExTrackingResponse(heldFixture(), HELD_NUMBER).pickup_point).toBeTruthy();
     const handedOver = parseFedExTrackingResponse(groundEconomyFixture(USPS_SCANS), GROUND_ECONOMY_NUMBER);
@@ -615,11 +617,12 @@ describe('FedEx structured response', () => {
     expect(accepted).not.toHaveProperty('pickup_point');
   });
 
-  it('reads the recipient of a held parcel and keeps its shipper and destination out', () => {
+  it('reads the recipient of a held parcel and their country, and keeps its shipper and the address FedEx sends it to out', () => {
     const result = parseFedExTrackingResponse(heldFixture(), HELD_NUMBER);
     expect(result).toMatchObject({
       receiver_name: 'PRIVATE RECIPIENT',
       receiver_address: 'PRIVATE RECIPIENT STREET\nPRIVATE RECIPIENT CITY, TN PRIVATE POSTCODE',
+      destination_country: 'US',
     });
     expect(result).not.toHaveProperty('signed_by');
     const serialized = JSON.stringify({ ...result, receiver_name: undefined, receiver_address: undefined });

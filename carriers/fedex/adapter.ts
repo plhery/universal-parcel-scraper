@@ -27,6 +27,7 @@ import { NOOP_RECORDER, outcomeOf, type StepRecorder } from '../../core/telemetr
 import {
   calendarDay,
   canadaProvinceTimeZone,
+  countryCode,
   countryTimeZone,
   explicitOffsetTime,
   firstOccurrence,
@@ -474,9 +475,10 @@ interface FedExShipment {
   lastScanAt?: unknown;
   /** The hold location, whether or not the parcel waits there yet. */
   holdLocation: string;
-  /** The recipient's name and address, and who signed for the parcel. */
+  /** The recipient's name, address and country, and who signed for the parcel. */
   receiver: string;
   receiverAddress: string;
+  destination: string | null;
   signedBy: string;
 }
 
@@ -571,6 +573,7 @@ function shipmentResult(shipment: FedExShipment, number: string): CarrierResult 
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
     ...(shipment.receiver ? { receiver_name: shipment.receiver } : {}),
     ...(shipment.receiverAddress ? { receiver_address: shipment.receiverAddress } : {}),
+    ...(shipment.destination ? { destination_country: shipment.destination } : {}),
     ...(delivered && shipment.signedBy ? { signed_by: shipment.signedBy } : {}),
     ...(postal ? { delivery_carrier: 'usps', delivery_tracking_number: postal } : {}),
     ...(trimmed.length === 0 ? { summary_only: true } : {}),
@@ -631,6 +634,7 @@ export function parseFedExTrackingResponse(payload: unknown, trackingNumber: str
     holdLocation: holdLocation(shipment.halCmpnyName, shipment.halAddress, shipment.halresidential === true),
     receiver: clean(shipment.recipientName, 160) || clean(shipment.recipientCmpnyName, 160),
     receiverAddress: recipientAddress(shipment.recipientAddress, shipment.recipientCity),
+    destination: countryCode(shipment.recipientCntryCD) ?? countryCode(isRecord(shipment.recipientAddress) ? shipment.recipientAddress.countryCode : null),
     signedBy: clean(shipment.receivedByNm, 160),
   }, number);
 }
@@ -736,6 +740,7 @@ export function parseFedExApiResponse(payload: unknown, trackingNumber: string, 
     holdLocation: holdLocation(isRecord(held.contact) ? held.contact.companyName : undefined, held.address, false),
     receiver: clean(contact.personName, 160) || clean(contact.companyName, 160),
     receiverAddress: recipientAddress(recipient.address) || recipientAddress(delivery.actualDeliveryAddress),
+    destination: countryCode(isRecord(recipient.address) ? recipient.address.countryCode : null),
     signedBy: clean(delivery.signedByName, 160) || clean(delivery.receivedByName, 160),
   }, number);
 }

@@ -172,7 +172,8 @@ fallback')`.
   `receivedByNm` on the page and `deliveryDetails` in the API. The recipient's name and
   address come from `recipientName` and `recipientAddress` on the page, which often gives
   only `recipientCity`, and from `recipientInformation` in the API, or its
-  `actualDeliveryAddress` when that has no address.
+  `actualDeliveryAddress` when that has no address. The destination is the recipient's
+  country: `recipientCntryCD` on the page, the address's `countryCode` in the API.
 - Scan times come from `date` + `time` + `gmtOffset`. FedEx sends its pickup (`PU`) with a
   00:00:00 time and no offset. That scan keeps its day in `local_time`, and in
   `last_update_local` when it is the newest, instead of an invented midnight. It sorts by the
