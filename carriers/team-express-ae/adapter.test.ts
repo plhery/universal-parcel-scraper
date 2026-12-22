@@ -110,6 +110,9 @@ describe('Team Express tracking adapter', () => {
     const none = { delivery_carrier: undefined, delivery_tracking_number: undefined };
     expect(facts(forwarded('12345678903', 'https://www.bluedart.com/tracking?trackNo=12345678903')))
       .toEqual({ delivery_carrier: 'blue-dart', delivery_tracking_number: '12345678903' });
+    // HepsiJET is only suggested for some of its merchants' codes: its own link names it for another one, not for a number the link does not open.
+    expect(facts(forwarded('SAMPLE000001', 'https://www.hepsijet.com/gonderi-takibi/SAMPLE000001'))).toEqual({ delivery_carrier: 'hepsijet', delivery_tracking_number: 'SAMPLE000001' });
+    expect(facts(forwarded('SAMPLE000001', 'https://www.hepsijet.com/gonderi-takibi/SAMPLE000002'))).toEqual(none);
     // No link, a link no catalog carrier owns, a number outside the partner's shape, a link back to Team Express.
     expect(facts(forwarded('12345678903', ''))).toEqual(none);
     expect(facts(forwarded('12345678903', 'http://www.partner-courier.example/tracking.aspx'))).toEqual(none);

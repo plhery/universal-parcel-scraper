@@ -62,6 +62,9 @@ describe('Airwings India Xpresion lookup', () => {
     expect(forwarded((s) => { s.VendorAWBNo1 = 'ABCD12345'; }).delivery_carrier).toBeUndefined();
     expect(forwarded((s) => { s.VendorName = ''; s.VendorLinkURL = ''; }).delivery_carrier).toBeUndefined();
     expect(forwarded((s) => { s.VendorName = ''; })).toMatchObject({ delivery_carrier: 'ups' });
+    // HepsiJET is only suggested for some of its merchants' codes: its own link names it for another one.
+    expect(forwarded((s) => { s.VendorName = ''; s.VendorAWBNo1 = 'SAMPLE000001'; s.VendorLinkURL = 'https://www.hepsijet.com/gonderi-takibi/<PAWBNO>'; }))
+      .toMatchObject({ delivery_carrier: 'hepsijet', delivery_tracking_number: 'SAMPLE000001' });
     for (const reference of ['', 'AB', NUMBER, null]) {
       const result = forwarded((s) => { s.VendorAWBNo1 = reference; });
       expect(result.delivery_tracking_number).toBeUndefined();

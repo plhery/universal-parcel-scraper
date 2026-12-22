@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon';
-import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
-import { detectCarrierMatch, normalizeTrackingNumber, parseTrackingInput } from '../../core/detection/index.js';
+import { hasPartnerShape } from '../../core/catalog/partners.js';
+import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { USPS_ROUTING_BARCODE, uspsPackageIdentifier } from '../../core/detection/usps.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -9,7 +9,6 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import type { CarrierId } from '../../generated/catalog.js';
 import { ptsStage, ptsSummary } from './status.js';
 
 export const PROVIDER = 'PTS Worldwide Express';
@@ -80,19 +79,6 @@ function partnerNumber(raw: string): string {
 }
 
 /**
- * Whether the number has the partner's shape: one of the partner's detection
- * rules offers it or, for a partner without a rule that is sure of a shape,
- * such as HepsiJET, which tracks its merchants' own codes and has a suggestion
- * for two of them, the partner's own tracking link in the reply opens that number.
- */
-function partnerShape(partner: string, reference: string, link: string): boolean {
-  if ((detectCarrierMatch(reference).candidates as string[]).includes(partner)) return true;
-  if (CARRIER_DEFINITIONS[partner as CarrierId]?.detectionRules.some(rule => rule.confidence !== 'low') !== false) return false;
-  const linked = parseTrackingInput(link);
-  return linked.source === 'link' && linked.carrier === partner && linked.trackingNumber === reference;
-}
-
-/**
  * The carrier that delivers in the destination country and its number. The
  * partner is named when its name and link give one catalog carrier whose shape
  * the number has; the number stays without a partner otherwise. Its link is
@@ -103,7 +89,7 @@ function partner(shipment: Record<string, unknown>, own: readonly string[]): Pic
   if (!reference) return {};
   const link = text(shipment, 'lastMileAgentTrackingUrl', 500);
   const carrier = carrierIdFromPartner(text(shipment, 'lastMileAgentName', 80), link);
-  const named = carrier && carrier !== CARRIER && partnerShape(carrier, reference, link);
+  const named = carrier && carrier !== CARRIER && hasPartnerShape(carrier, reference, link);
   return {
     ...(named ? { delivery_carrier: carrier } : {}),
     // The number asked or PTS's own is no second reference.

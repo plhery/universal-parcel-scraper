@@ -1,14 +1,13 @@
 import { load, type Cheerio, type CheerioAPI } from 'cheerio';
 import type { AnyNode } from 'domhandler';
-import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
-import { detectCarrierMatch, normalizeTrackingNumber, parseTrackingInput } from '../../core/detection/index.js';
+import { hasPartnerShape } from '../../core/catalog/partners.js';
+import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { calendarDay, countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
-import type { CarrierId } from '../../generated/catalog.js';
 import { teamExpressCodeStage, teamExpressStage } from './status.js';
 
 export const PROVIDER = 'Team Express';
@@ -102,18 +101,6 @@ function history($: CheerioAPI, block: Cheerio<AnyNode>): CarrierEvent[] {
 }
 
 /**
- * Whether the number has the partner's shape: one of the partner's detection
- * rules offers it or, for a partner whose rules claim no shape, its own
- * tracking link in the reply opens that number.
- */
-function partnerShape(partner: string, reference: string, link: string): boolean {
-  if ((detectCarrierMatch(reference).candidates as string[]).includes(partner)) return true;
-  if (CARRIER_DEFINITIONS[partner as CarrierId]?.detectionRules.length !== 0) return false;
-  const linked = parseTrackingInput(link);
-  return linked.source === 'link' && linked.carrier === partner && linked.trackingNumber === reference;
-}
-
-/**
  * The partner abroad that an export was handed to, and its forwarding number.
  * The page names the partner only through its "View Details" link, so both
  * stand when that link is one catalog carrier's and the number has that
@@ -125,7 +112,7 @@ function partner(value: Cheerio<AnyNode> | undefined, own: string): Pick<Carrier
   const reference = normalizeTrackingNumber(clean(value.clone().find('a').remove().end().text(), 80)).toUpperCase();
   if (!/^[A-Z0-9]{4,40}$/.test(reference) || reference === own) return {};
   const carrier = carrierIdFromPartner('', link);
-  if (!carrier || carrier === CARRIER || !partnerShape(carrier, reference, link)) return {};
+  if (!carrier || carrier === CARRIER || !hasPartnerShape(carrier, reference, link)) return {};
   return { delivery_carrier: carrier, delivery_tracking_number: reference };
 }
 

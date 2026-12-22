@@ -1,4 +1,6 @@
-import { detectCarrierMatch } from '../detection/index.js';
+import type { CarrierId } from '../../generated/catalog.js';
+import { detectCarrierMatch, parseTrackingInput } from '../detection/index.js';
+import { CARRIER_DEFINITIONS } from './definitions.js';
 
 export { followsPartnerNumbers } from './origins.js';
 
@@ -26,4 +28,24 @@ export function partnerNumberOwner(carrier: string, number: string): string | un
   if (!PARTNER_NUMBER_TRACKERS.has(carrier)) return undefined;
   const detected = detectCarrierMatch(number);
   return detected.confidence === 'high' && detected.carrier !== carrier ? detected.carrier : undefined;
+}
+
+/**
+ * Carriers that track their merchants' own codes. Their rules suggest them for
+ * some of those codes and describe no other, so a number outside the rules can
+ * still be theirs.
+ */
+const MERCHANT_CODE_TRACKERS: ReadonlySet<string> = new Set(['hepsijet']);
+
+/**
+ * Whether a number that a reply gives for a delivery partner has the partner's
+ * shape: one of the partner's detection rules offers it or, for a partner
+ * without rules or one that tracks its merchants' own codes, the partner's own
+ * tracking link in the reply opens that number.
+ */
+export function hasPartnerShape(partner: string, reference: string, link: string): boolean {
+  if ((detectCarrierMatch(reference).candidates as string[]).includes(partner)) return true;
+  if (!MERCHANT_CODE_TRACKERS.has(partner) && CARRIER_DEFINITIONS[partner as CarrierId]?.detectionRules.length !== 0) return false;
+  const linked = parseTrackingInput(link);
+  return linked.source === 'link' && linked.carrier === partner && linked.trackingNumber === reference;
 }

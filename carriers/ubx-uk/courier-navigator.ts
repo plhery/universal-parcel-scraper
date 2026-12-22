@@ -1,8 +1,8 @@
 import { DateTime } from 'luxon';
 import type { AdapterFactory } from '../../core/adapter/index.js';
-import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
-import { detectCarrierMatch, normalizeTrackingNumber, parseTrackingInput } from '../../core/detection/index.js';
+import { hasPartnerShape } from '../../core/catalog/partners.js';
+import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import {
   ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError,
 } from '../../core/errors/index.js';
@@ -123,15 +123,6 @@ function eventOf(tenant: NavigatorTenant, row: unknown): CarrierEvent {
   };
 }
 
-// The carrier is named when the forwarding reference has its shape, or when, for a carrier without
-// number rules, the link the page opens names that carrier for the same number.
-function partnerShape(partner: string, reference: string, link: string): boolean {
-  if ((detectCarrierMatch(reference).candidates as string[]).includes(partner)) return true;
-  if (CARRIER_DEFINITIONS[partner as CarrierId]?.detectionRules.length !== 0) return false;
-  const linked = parseTrackingInput(link);
-  return linked.source === 'link' && linked.carrier === partner && linked.trackingNumber === reference;
-}
-
 /**
  * A job handed to another network: the page shows its `agentref` as the forwarding reference and a
  * button to that network's tracker, the reply's `trackurl` or the one the page keeps for the job's
@@ -144,7 +135,7 @@ function handoff(tenant: NavigatorTenant, job: Record<string, unknown>, own: rea
   const trackurl = clean(job.trackurl, 500);
   const link = (trackurl || listed?.url || '').replace('%agentref%', reference);
   const carrier = trackurl ? carrierIdFromPartner(clean(job.trackurltitle, 80).replace(/^track with\s+/i, ''), link) : listed?.carrier;
-  const named = carrier && carrier !== tenant.carrier && partnerShape(carrier, reference, link);
+  const named = carrier && carrier !== tenant.carrier && hasPartnerShape(carrier, reference, link);
   return {
     ...(named ? { delivery_carrier: carrier } : {}),
     // The number asked or the job's own is no second reference.

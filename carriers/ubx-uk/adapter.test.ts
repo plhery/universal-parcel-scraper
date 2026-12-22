@@ -72,6 +72,9 @@ describe('Courier Navigator tracking search', () => {
     // The reply's own link wins over the page's table.
     expect(linked((job) => { job.link = 'courier::dpd'; job.trackurl = 'https://www.ups.com/track?loc=en_US&trackingNumber=%agentref%'; job.trackurltitle = 'Track with UPS'; }))
       .toMatchObject({ delivery_carrier: 'ups', delivery_tracking_number: '1Z999AA10123456784' });
+    // HepsiJET is only suggested for some of its merchants' codes: its own link names it for another one.
+    expect(linked((job) => { job.agentref = 'SAMPLE000001'; job.trackurl = 'https://www.hepsijet.com/gonderi-takibi/%agentref%'; job.trackurltitle = 'Track with HepsiJET'; }))
+      .toMatchObject({ delivery_carrier: 'hepsijet', delivery_tracking_number: 'SAMPLE000001' });
     // The job's own number is no second reference, and the job's carrier is never its own partner.
     expect(linked((job) => { job.agentref = NUMBER; })).not.toHaveProperty('delivery_tracking_number');
     for (const agentref of ['', 'AB', null, 'A'.repeat(41), 'AB/CD']) expect(linked((job) => { job.agentref = agentref; })).not.toHaveProperty('delivery_tracking_number');

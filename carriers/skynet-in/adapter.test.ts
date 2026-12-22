@@ -141,6 +141,10 @@ describe('Skynet Express India replies', () => {
     expect(partner((result) => { result.carrierUrl = 'https://example.com/track?id=1Z999AA10123456784'; })).toEqual(none);
     expect(partner((result) => { result.carrierUrl = 'javascript:alert(1)'; })).toEqual(none);
     expect(partner((result) => { result.forwarderNo = 'AB12'; })).toEqual(none);
+    // HepsiJET is only suggested for some of its merchants' codes: its own link names it for another one, not for a number the link does not open.
+    expect(partner((result) => { result.forwarderNo = 'SAMPLE000001'; result.carrierUrl = 'https://www.hepsijet.com/gonderi-takibi/SAMPLE000001'; }))
+      .toEqual({ delivery_carrier: 'hepsijet', delivery_tracking_number: 'SAMPLE000001' });
+    expect(partner((result) => { result.forwarderNo = 'SAMPLE000001'; result.carrierUrl = 'https://www.hepsijet.com/gonderi-takibi/SAMPLE000002'; })).toEqual(none);
     expect(partner((result) => { result.carrierUrl = `https://www.skynetww.com/in-en/tracking?awb=${NUMBER}`; })).toEqual(none);
   });
 

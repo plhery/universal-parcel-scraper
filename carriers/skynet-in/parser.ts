@@ -1,6 +1,6 @@
-import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
-import { detectCarrierMatch, normalizeTrackingNumber, parseTrackingInput } from '../../core/detection/index.js';
+import { hasPartnerShape } from '../../core/catalog/partners.js';
+import { normalizeTrackingNumber, parseTrackingInput } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
@@ -9,7 +9,6 @@ import { classifyWording, languageStageStatus, type Stage } from '../../core/sta
 import { calendarDay, countryCode } from '../../core/time/index.js';
 import { clean, cleanScalar, escapeRegExp } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import type { CarrierId } from '../../generated/catalog.js';
 import { skynetInLabel, skynetInStage, statusMap } from './status.js';
 
 export const PROVIDER = 'skynet-in';
@@ -121,17 +120,6 @@ function destinationOf(route: unknown): Pick<CarrierResult, 'destination_country
 }
 
 /**
- * Whether the number has the partner's shape: one of the partner's detection rules offers it or,
- * for a partner whose rules claim no shape, its own tracking link in the reply opens that number.
- */
-function partnerShape(partner: string, reference: string, link: string): boolean {
-  if ((detectCarrierMatch(reference).candidates as string[]).includes(partner)) return true;
-  if (CARRIER_DEFINITIONS[partner as CarrierId]?.detectionRules.length !== 0) return false;
-  const linked = parseTrackingInput(link);
-  return linked.source === 'link' && linked.carrier === partner && linked.trackingNumber === reference;
-}
-
-/**
  * The carrier a shipment was forwarded to, and the number it tracks it under. The page names the
  * carrier only through its "Track on carrier" link, so both stand when that link is one catalog
  * carrier's and the forwarding number, or else the number the link opens, has that carrier's
@@ -145,7 +133,7 @@ function partner(result: Record<string, unknown>, own: string): Pick<CarrierResu
   const linked = parseTrackingInput(link);
   const forwarded = normalizeTrackingNumber(cleanScalar(result.forwarderNo, 64)).toUpperCase();
   const reference = forwarded || (linked.source === 'link' && linked.carrier === carrier ? linked.trackingNumber.toUpperCase() : '');
-  if (!/^[A-Z0-9]{4,40}$/.test(reference) || reference === own || !partnerShape(carrier, reference, link)) return {};
+  if (!/^[A-Z0-9]{4,40}$/.test(reference) || reference === own || !hasPartnerShape(carrier, reference, link)) return {};
   return { delivery_carrier: carrier, delivery_tracking_number: reference };
 }
 

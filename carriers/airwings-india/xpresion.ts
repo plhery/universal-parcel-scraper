@@ -1,8 +1,8 @@
 import { DateTime } from 'luxon';
 import type { AdapterFactory } from '../../core/adapter/index.js';
-import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
-import { detectCarrierMatch, normalizeTrackingNumber, parseTrackingInput } from '../../core/detection/index.js';
+import { hasPartnerShape } from '../../core/catalog/partners.js';
+import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import {
   ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError, TransportError, UpstreamHttpError,
 } from '../../core/errors/index.js';
@@ -126,22 +126,13 @@ function forwardingLink(link: string, reference: string): string {
   return cut < 0 ? link : `${link.slice(0, cut + 1)}${reference}`;
 }
 
-// The partner is named when the number has its shape, or when, for a carrier without number rules,
-// the page's link names that carrier for the same number.
-function partnerShape(partner: string, reference: string, link: string): boolean {
-  if ((detectCarrierMatch(reference).candidates as string[]).includes(partner)) return true;
-  if (CARRIER_DEFINITIONS[partner as CarrierId]?.detectionRules.length !== 0) return false;
-  const linked = parseTrackingInput(link);
-  return linked.source === 'link' && linked.carrier === partner && linked.trackingNumber === reference;
-}
-
 /** The forwarding carrier's number, as the page shows it, and the carrier when its name or link and the number's shape agree. */
 function handoff(tenant: XpresionTenant, shipment: Record<string, unknown>, number: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
   const reference = normalizeTrackingNumber(text(tenant, shipment, tenant.forwarding.number, 64));
   if (!REFERENCE.test(reference) || reference === number) return {};
   const link = forwardingLink(text(tenant, shipment, tenant.forwarding.link, 500), reference);
   const partner = carrierIdFromPartner(text(tenant, shipment, tenant.forwarding.name, 120), link);
-  const named = partner && partner !== tenant.carrier && partnerShape(partner, reference, link);
+  const named = partner && partner !== tenant.carrier && hasPartnerShape(partner, reference, link);
   return { ...(named ? { delivery_carrier: partner } : {}), delivery_tracking_number: reference };
 }
 
