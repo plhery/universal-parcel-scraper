@@ -228,6 +228,44 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of parcels the app tracked whose waybills JS Express's tracker answered whole, with scans on its line to Amazon's warehouses in the United States: JSE, FBA, two letters, ten digits and YQ. 17TRACK names JS Express for them too. No public page shows a whole number in this shape. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "JSELT0929718526YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/js-exp/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "js-express",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. JS Express's own tracker answers it with 19 scans on its way, past customs."
+    },
+    {
+      "number": "JSELE1107280317YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/js-exp/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "js-express",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. JS Express's own tracker answers it with 19 scans on its way, past customs."
     }
   ]
 }

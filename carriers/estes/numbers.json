@@ -324,6 +324,72 @@
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Estes's own tracker answers it with 23 scans to its delivery."
+    },
+    {
+      "number": "228-8365064",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/estes/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Estes's own tracker answers it with 11 scans on its way."
+    },
+    {
+      "number": "0938528835",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/estes/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-express",
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "aramex",
+          "acs-courier",
+          "blue-express",
+          "box-now",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk",
+          "fukuyama",
+          "geniki-taxydromiki"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Estes's own tracker answers it with 11 scans on its way."
     }
   ]
 }

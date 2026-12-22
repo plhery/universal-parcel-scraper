@@ -411,6 +411,44 @@
         ]
       },
       "note": "Made-up number in the shape of a domestic parcel waybill the app tracked, thirteen digits starting 98, which China Post's app service holds behind a contact phone's last four digits and 17TRACK files under China Post. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "LM164110196CN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/china-post/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "china-post",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. China Post's own tracker answers it with 4 scans on its way."
+    },
+    {
+      "number": "LZ511319519CN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/china-ems/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "china-post",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. China Post's own tracker answers it with 4 scans on its way."
     }
   ]
 }

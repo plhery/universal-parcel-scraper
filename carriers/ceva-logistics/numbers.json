@@ -683,6 +683,30 @@
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. CEVA Logistics's own tracker answers it with 2 scans to its receipt."
+    },
+    {
+      "number": "OV91084008",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/ceva-logistics/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "ceva-logistics",
+          "gls-it",
+          "tnt-it"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. CEVA Logistics's own tracker answers it with 17 scans to a failed delivery."
     }
   ]
 }

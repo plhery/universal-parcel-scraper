@@ -112,6 +112,25 @@
         ]
       },
       "note": "A JCY waybill to Puerto Rico in a review of 17TRACK: JCEX's own tracker names it as its waybill and order number, with 17 rows up to the courier's receipt for delivery. Its rows come at clocks a whole number of 4 h 48 min apart, as a script writes them."
+    },
+    {
+      "number": "JCZ1216066463DH",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/jcex/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "jcex",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. JCEX's own tracker answers it with 4 scans to its receipt."
     }
   ]
 }

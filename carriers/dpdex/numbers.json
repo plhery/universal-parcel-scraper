@@ -107,6 +107,25 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. DpdEx's own tracker answers it with 16 scans to its delivery in FR, past customs."
+    },
+    {
+      "number": "DPE00020559336",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/dpdex/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dpdex",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. DpdEx's own tracker answers it with 18 scans to its delivery in GB, past customs."
     }
   ]
 }

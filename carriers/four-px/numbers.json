@@ -459,6 +459,25 @@
         ]
       },
       "note": "Made-up number in the shape of the GLS Spain barcodes on parcels 4PX sends to Spain: 616873 and eight digits, which 4PX's tracker answered for parcels the app tracked. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "4PX3003457666864CN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/4px/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "four-px",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. 4PX's own tracker answers it with 16 scans to its pickup point."
     }
   ]
 }
