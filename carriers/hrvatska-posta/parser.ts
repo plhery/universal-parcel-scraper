@@ -8,7 +8,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
-import { isoTime, postalOfficeZone } from '../../core/time/index.js';
+import { countryCode, isoTime, postalOfficeZone } from '../../core/time/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { clean } from '../../core/transport/index.js';
 import { hrvatskaPostaStage } from './status.js';
@@ -35,6 +35,8 @@ const OFFICE_NUMBER = /^(\d{5})\s+/;
 const LOCKER = /^paketomat/i;
 // A facility abroad comes with its UPU office code before its name ("GBLALA LANGLEY HWDC").
 const FOREIGN_OFFICE = /^([A-Z]{2}[A-Z]{3}[A-Z0-9])\s+\S/;
+// The office abroad whose code names the country an item is sent to.
+const DESTINATION_ARRIVAL = 'item received in destination country';
 const WEIGHT = /^(\d{1,7}) g$/;
 // An item's receipt at the office of exchange, before it is sent on from there.
 const EXCHANGE_STEPS: ReadonlyMap<string, number> = new Map([
@@ -204,6 +206,8 @@ export function parseHrvatskaPosta(html: string, rawNumber: string): CarrierResu
       ? earlier.find(event => event.stage === 'ready_for_pickup')
       : undefined;
   const point = waiting?.location ?? '';
+  const arrival = events.find(event => normalizeStatusWording(event.description!) === DESTINATION_ARRIVAL && FOREIGN_OFFICE.test(event.location ?? ''));
+  const destination = arrival ? countryCode(arrival.location!.slice(0, 2)) : null;
   // The header's value next to its "Weight" label.
   const weights = header.find('span.Text-Style-4').filter((_, node) => clean($(node).text(), 40) === 'Weight');
   const weight = weights.length === 1 ? weightKg(clean(weights.next('span').text(), 40)) : undefined;
@@ -216,6 +220,7 @@ export function parseHrvatskaPosta(html: string, rawNumber: string): CarrierResu
     ...(latest.time ? {} : { last_update_local: latest.local_time! }),
     expected_delivery: null,
     ...(point ? { pickup_point: point } : {}),
+    ...(destination && destination !== 'HR' ? { destination_country: destination } : {}),
     ...(weight ? { weight_kg: weight } : {}),
     events,
   };

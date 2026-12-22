@@ -154,6 +154,18 @@ describe('PTT tracking adapter', () => {
     ]);
   });
 
+  it('names the country whose post took an item in, and no pickup point abroad', () => {
+    const sentTo = (country: string, change: (rows: Row[]) => void = () => {}) => parsePtt(edited('abroad', payload => {
+      for (const row of payload.dongu!) row.IMERK = row.IMERK.replace('Examplestan', country);
+      change(payload.dongu!);
+    }), ABROAD);
+    expect(sentTo('Germany')).toMatchObject({ destination_country: 'DE' });
+    expect(sentTo('Examplestan').destination_country).toBeUndefined();
+    // A foreign row without the incoming leg may be a country the item only passes.
+    expect(sentTo('Germany', rows => { rows.splice(0, rows.length, ...rows.filter(row => !row.ISLEM.includes('(Gelen)'))); }).destination_country).toBeUndefined();
+    expect(sentTo('Germany').pickup_point).toBeUndefined();
+  });
+
   it('orders shuffled movements by clock, keeps equal clocks in PTT’s order and reads clocks without seconds', () => {
     const result = parsePtt(fixture('collected'), COLLECTED);
     const shuffled = edited('collected', payload => { payload.dongu!.reverse(); });

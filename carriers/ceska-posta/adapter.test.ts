@@ -75,6 +75,14 @@ describe('Česká pošta tracking adapter', () => {
       last_status_text: 'The consignment was deposited - addressee not at home.', last_update_local: '2026-03-04' });
   });
 
+  it('names the country an item sent abroad goes to, by its code or as the service writes it', () => {
+    const sentTo = (country: string | null) => parseCeskaPosta(edited('collected', item => { item.attributes.zemeUrceni = country; }), COLLECTED);
+    expect(sentTo('Spain')).toMatchObject({ destination_country: 'ES' });
+    expect(sentTo('Exampleland')).toMatchObject({ destination_country_name: 'Exampleland' });
+    expect(sentTo('Exampleland').destination_country).toBeUndefined();
+    expect(sentTo(null)).not.toHaveProperty('destination_country_name');
+  });
+
   it("reads the delivery code on an item handed to a partner abroad as transit", () => {
     const abroad = parseCeskaPosta(edited('collected', item => {
       item.states.state = item.states.state.map(row => (row.id === '91' ? { ...row, text: 'Handed over to a partner for delivery abroad.' } : row));

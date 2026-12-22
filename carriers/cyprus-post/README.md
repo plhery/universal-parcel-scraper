@@ -44,7 +44,7 @@ numbers are its own and are not tracked here.
 
 Each scan has a wall clock, a country, an office or facility, the UPU's IPS event name in English,
 the next office and extra information. The names mostly end with their leg: `(Otb)` in the posting
-country, `(Inb)` in the destination and `(Domestic)`. The map reads the name without its leg; the
+country, `(Inb)` in the destination, which gives the destination's country, and `(Domestic)`. The map reads the name without its leg; the
 shared wording rules read most of these names as no milestone. Wording the map does not know goes
 to the shared rules. Foreign posts' scans relayed to Cyprus Post use the same names. An item
 received from a customer at an office of exchange (`LARNAKA O/E AIR`) is one a forwarder hands over

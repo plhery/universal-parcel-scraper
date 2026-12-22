@@ -3,7 +3,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } fro
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay, lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { calendarDay } from '../../core/time/index.js';
+import { calendarDay, countryCode } from '../../core/time/index.js';
 import { clean, cleanScalar, textFromHtml } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { ceskaPostaStage, isCeskaPostaNotice, RETURN_STARTS } from './status.js';
@@ -128,6 +128,9 @@ export function parseCeskaPosta(payload: unknown, rawNumber: string): CarrierRes
   const attributes = isRecord(item.attributes) ? item.attributes : {};
   const weight = typeof attributes.weight === 'number' && Number.isFinite(attributes.weight) && attributes.weight > 0 && attributes.weight < 10_000
     ? attributes.weight : null;
+  // The country an item goes to, by its English name.
+  const country = clean(attributes.zemeUrceni, 80);
+  const destination = countryCode(country);
 
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -139,6 +142,7 @@ export function parseCeskaPosta(payload: unknown, rawNumber: string): CarrierRes
     ...(point ? { pickup_point: point } : {}),
     ...collectByDay(returning ? undefined : stage, attributes.ulozeniDo),
     ...(weight ? { weight_kg: weight } : {}),
+    ...(destination ? { destination_country: destination } : country ? { destination_country_name: country } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };

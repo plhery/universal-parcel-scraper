@@ -57,14 +57,16 @@ Scan clocks carry no offset and are kept as local times. Domestic scans are on T
 The events a foreign post relays for an item sent abroad name the country instead of an office,
 and the app gives them three hours after that post's wall clock: it reads the wall clock as UTC,
 as PTT sends its own scans to the postal union, and gives it on Turkey's clock. Kazpost's own
-copies of its scans and PTT's website give the wall clock, which the adapter keeps.
+copies of its scans and PTT's website give the wall clock, which the adapter keeps. The country of
+an incoming event abroad, "(Gelen)" or "(Inb)", is the one the item is sent to.
 
 A scan's place names the office, its unit, the province and the district. A centre's own scans
 give the centre as their unit, whose name ends the centre's, and a district PTT does not have
 reads "null": the unit is kept once and the "null" left out.
 
 The pickup point is the office named by "PTT İŞYERİNDE", where an item waits after a failed
-delivery, while it waits there or once it was collected there. An office holding an item nobody
+delivery, while it waits there or once it was collected there; abroad a scan names only the country,
+so there is none. An office holding an item nobody
 collected, "(MEVKUF)", is an exception. The weight is given in grams and kept in kilograms.
 
 17TRACK relays PTT's statuses in its own English, such as "PTT in the workplace" for "PTT

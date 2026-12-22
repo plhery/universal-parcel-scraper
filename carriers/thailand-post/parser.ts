@@ -4,6 +4,7 @@ import { ChallengeError, InvalidInputError, NotFoundError, RateLimitedError, Sch
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { languageStageStatus, type ClassifiedWording } from '../../core/status/index.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { ACTIVITY, COD_REMITTANCE, FINAL_DELIVERY, OUT_FOR_DELIVERY, thailandPostStage } from './status.js';
@@ -12,6 +13,10 @@ export const PROVIDER = 'Thailand Post';
 const ZONE = 'Asia/Bangkok';
 const MAX_SCANS = 500;
 const MAX_EVENTS = 100;
+// The arrival at the inward office of exchange and the departure from it, which a foreign post reports by its country:
+// "International (France)".
+const INWARD = new Set(['18', '23']);
+const FOREIGN_POST = /^International \((.+)\)$/;
 // Codes whose detail says more than their label: the scan's offices, or the call to the recipient.
 const DETAILED = new Set(['3', '9', '15', '18', '23', '24', '25', '27', '31', '34', '35', '57']);
 // A refusal that asks for a verification, or for a registered API account.
@@ -185,6 +190,8 @@ export function parseThailandPostReply(text: string, requested: string): Carrier
     ? unique.find((row) => row.event.provider_code === FINAL_DELIVERY && row.mapped?.stage === 'delivered') : undefined;
   const delivered = delivery?.event.time;
   const receiver = unique.find((row) => row.addressee)?.addressee;
+  const inward = unique.find(({ event }) => INWARD.has(event.provider_code!) && FOREIGN_POST.test(event.location ?? ''));
+  const destination = inward ? countryCode(FOREIGN_POST.exec(inward.event.location!)![1]) : null;
   return {
     status: current ? languageStageStatus(current.stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
@@ -193,6 +200,7 @@ export function parseThailandPostReply(text: string, requested: string): Carrier
     ...(typeof latest.local_time === 'string' ? { last_update_local: latest.local_time } : {}),
     ...(delivered ? { delivered_at: delivered } : {}),
     expected_delivery: null,
+    ...(destination ? { destination_country: destination } : {}),
     ...(receiver ? { receiver_name: receiver } : {}),
     ...(delivery?.taker ? { signed_by: delivery.taker } : {}),
     events,

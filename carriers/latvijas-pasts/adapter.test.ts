@@ -104,6 +104,18 @@ describe('Latvijas Pasts tracking adapter', () => {
     expect(rows(parseLatvijasPasts(shuffled, ABROAD))).toEqual(rows(result));
   });
 
+  it('names the country whose office of exchange took an item in last, unless that post sent it on', () => {
+    expect(parseLatvijasPasts(JSON.parse(text('abroad')), ABROAD).destination_country).toBe('FR');
+    const transit = (change: (payload: Reply) => void = () => {}) => parseLatvijasPasts(edited('abroad', payload => {
+      const arrival = payload.data![2]!;
+      payload.data!.splice(0, 3, { ...arrival, event_timestamp: '2026-02-18 09:00:00', event_code: '8', event: 'Item sent abroad', country_code: 'DE', country: 'GERMANY' },
+        { ...arrival, event_timestamp: '2026-02-18 08:00:00', country_code: 'DE', country: 'GERMANY' });
+      change(payload);
+    }), ABROAD);
+    expect(transit().destination_country).toBeUndefined();
+    expect(transit(payload => { payload.data!.shift(); }).destination_country).toBe('DE');
+  });
+
   it("reads a shop's item carried through a transit location by its named codes, on local clocks without a place", () => {
     const result = parseLatvijasPasts(JSON.parse(text('transit')), TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
@@ -278,7 +290,8 @@ describe('Latvijas Pasts tracking adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(text('abroad')));
     const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: ABROAD, carrier: 'latvijas-pasts' }, { budgetMs: 3000 });
     expect(answer).toMatchObject({ carrier: 'latvijas-pasts', source: 'latvijas-pasts', result: { current_stage: 'delivered' } });
-    expect(fetcher.mock.calls.every(([url]) => String(url).startsWith(`${LATVIJAS_PASTS_ENDPOINT}?`))).toBe(true);
+    // An item sent abroad is asked of the destination's post too.
+    expect(String(fetcher.mock.calls[0]![0])).toMatch(`${LATVIJAS_PASTS_ENDPOINT}?`);
   });
 
   it('is asked about Latvian S10 codes, which detection leaves with the postal fallback, and keeps its links', () => {

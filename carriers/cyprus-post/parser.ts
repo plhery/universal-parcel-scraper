@@ -24,6 +24,8 @@ const ZONE = 'Asia/Nicosia';
 // An office of exchange ("LARNAKA O/E AIR") takes in the items a forwarder or another post hands over there on their way
 // to the recipient: an acceptance there is a step in transit, not a posting at a counter.
 const OFFICE_OF_EXCHANGE = /\bO\/E\b/i;
+// An IPS event name ends with its leg: the destination's post makes the inbound ones.
+const INBOUND = /\(Inb\)$/;
 const MAX_FIELDS = 12;
 const MAX_ROWS = 500;
 const FIELD_NAME = /^[A-Za-z0-9_]{1,64}$/;
@@ -151,6 +153,8 @@ interface Scan {
   /** The office as a pickup point: its name, then its street or district and postcode. */
   readonly point: string;
   readonly signer: string;
+  /** The country of a scan of the inbound leg, which the destination's post makes. */
+  readonly inbound: string;
 }
 
 /** One history row's cells, as text: time, country, location, event, next office and extra information, one line each. */
@@ -169,7 +173,7 @@ function scanOf(cells: readonly string[]): Scan {
   const note = lines.filter(line => line !== signer).map(line => line.replace(/^-\s+/, '')).join('; ');
   return {
     event: { ...clockOf(clean(cells[0], 40), zone), description: note ? `${description} (${note})` : description, ...(location ? { location } : {}) },
-    wording: description, facility: facility.name, signer,
+    wording: description, facility: facility.name, signer, inbound: INBOUND.test(description) ? country.code ?? '' : '',
     point: [facility.name, [facility.area, facility.postcode].filter(Boolean).join(', ')].filter(Boolean).join('\n'),
   };
 }
@@ -257,6 +261,8 @@ export function parseCyprusPost(html: string, rawNumber: string): CarrierResult 
       : undefined;
   const point = waiting?.point ?? '';
   const signer = stage === 'delivered' ? scans[0]!.signer : '';
+  // The country whose post took the item in, not the issuer's, where one sent back arrives.
+  const destination = scans.find(scan => scan.inbound && scan.inbound !== number.slice(-2))?.inbound;
 
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -266,6 +272,7 @@ export function parseCyprusPost(html: string, rawNumber: string): CarrierResult 
     ...(latest.time ? {} : { last_update_local: latest.local_time! }),
     expected_delivery: null,
     ...(point ? { pickup_point: point } : {}),
+    ...(destination ? { destination_country: destination } : {}),
     ...(signer ? { signed_by: signer } : {}),
     ...(stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     events,

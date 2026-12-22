@@ -60,6 +60,9 @@ which follows its words in brackets, and coordinates that place the recipient, w
 Neither is the contact phone or cash on delivery. The last day to collect (`ulozeniDo`) stays in the
 reply after the item left, so it counts only while it waits.
 
+An international item's answer names the country it goes to (`zemeUrceni`) from its posting on, so
+that country's post can be asked for the rest. A domestic item's leaves it empty.
+
 ## Limitations
 
 The service keeps an item's history for a limited time, after which the item answers like an

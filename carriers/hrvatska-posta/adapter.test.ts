@@ -137,6 +137,12 @@ describe('Hrvatska pošta tracking adapter', () => {
     }
   });
 
+  it('names the country an item sent abroad was received in, by the code of the office that received it', () => {
+    const at = (office: string) => parseHrvatskaPosta(page('abroad').replaceAll('ZZXMPA', office), ABROAD).destination_country;
+    expect(at('DEXMPA')).toBe('DE');
+    for (const office of ['EXAMPLE', 'HRXMPA']) expect(at(office), office).toBeUndefined();
+  });
+
   it('keeps a home scan the autumn change of clocks makes ambiguous as a local time', () => {
     const result = parseHrvatskaPosta(page('locker').replaceAll('05.03.2026', '25.10.2026').replaceAll('10:15:45', '02:30:00'), LOCKER);
     expect(result).toMatchObject({ last_update: null, last_update_local: '2026-10-25T02:30:00' });

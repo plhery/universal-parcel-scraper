@@ -30,7 +30,8 @@ No key, session or browser is needed.
   `International (<country>)`) hold that post's wall clock stored as if it were Bangkok
   time: Japan Post's own record of an inbound item matched them on the clock, not the
   instant. They stay in `local_time` without an offset, and a history that mixes both keeps
-  the service's order, newest first.
+  the service's order, newest first. The office of the scans at the inward office of exchange names
+  the country the item is sent to.
 - Stages come from the scan code, which follows the UPU EMSEVT events in the site's status
   table. A final delivery reads its delivery result: `S` is the addressee's delivery and `L`
   the sender receiving a returned item. The utility code takes its delivery result's

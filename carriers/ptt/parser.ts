@@ -6,6 +6,7 @@ import { lastMovement } from '../../core/result/pickup.js';
 import { movesNothing } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
+import { countryCode } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { pttStage, statusMap } from './status.js';
@@ -26,6 +27,8 @@ const TIME = /^\d{2}:\d{2}(?::\d{2})?$/;
 // Abroad, a scan names the country and marks it as abroad, "(Yurt Disi)".
 const ABROAD = /\(\s*yurt\s*d[ıi][şs][ıi]\s*\)/giu;
 const ABROAD_MARK = /\(\s*yurt\s*d[ıi][şs][ıi]\s*\)/iu;
+// The leg of a relayed event, "incoming" in Turkish or in the postal union's English: the destination's post makes those.
+const INBOUND = /\((?:gelen|inb)\)/iu;
 /**
  * PTT's app gives a foreign post's scan three hours after that post's wall clock: it reads the wall clock as UTC, as
  * PTT sends its own scans to the postal union, and gives it on Turkey's clock (UTC+3 all year). Kazpost's own copies
@@ -128,12 +131,13 @@ export function parsePtt(payload: unknown, rawNumber: string): CarrierResult {
   if (!Array.isArray(rows) || rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'PTT returned an invalid item history');
   if (!rows.length) throw new IndeterminateError(PROVIDER, 'PTT returned no movements for the barcode');
 
-  const scans: { event: CarrierEvent; order: number; wording: string }[] = [];
+  const scans: { event: CarrierEvent; order: number; wording: string; abroad: boolean; inbound: string | null }[] = [];
   const seen = new Set<string>();
   rows.forEach((row, index) => {
     if (!isRecord(row) || typeof row.ISLEM !== 'string') throw new SchemaError(PROVIDER, 'PTT returned an invalid movement');
     const wall = wallClock(clean(row.ITARIH, 16), clean(row.ISAAT, 16));
-    const time = wall && typeof row.IMERK === 'string' && ABROAD_MARK.test(row.IMERK) ? foreignWall(wall) : wall;
+    const abroad = typeof row.IMERK === 'string' && ABROAD_MARK.test(row.IMERK);
+    const time = wall && abroad ? foreignWall(wall) : wall;
     const description = wording(row.ISLEM);
     const staged = stageWording(description);
     if (!time || !staged) throw new SchemaError(PROVIDER, 'PTT returned a movement without a clock or wording');
@@ -145,7 +149,7 @@ export function parsePtt(payload: unknown, rawNumber: string): CarrierResult {
     seen.add(identity);
     // The service numbers its movements in the order it recorded them.
     const sequence = typeof row.siraNo === 'number' && Number.isFinite(row.siraNo) ? row.siraNo : rows.length - index;
-    scans.push({ event, order: sequence, wording: staged });
+    scans.push({ event, order: sequence, wording: staged, abroad, inbound: abroad && INBOUND.test(description) ? countryCode(location) : null });
   });
   // Newest first; equal clocks keep the order PTT recorded them in.
   scans.sort((left, right) => right.event.local_time! > left.event.local_time! ? 1
@@ -168,7 +172,10 @@ export function parsePtt(payload: unknown, rawNumber: string): CarrierResult {
     : stage === 'delivered' && lastMovement(earlier) === 'ready_for_pickup'
       ? earlier.find(event => event.stage === 'ready_for_pickup')
       : undefined;
-  const point = waiting?.location ?? '';
+  // Abroad a scan names the country alone.
+  const point = scans.some(scan => scan.event === waiting && !scan.abroad) ? waiting!.location ?? '' : '';
+  // The country whose post took in an item sent abroad.
+  const destination = scans.find(({ inbound }) => inbound)?.inbound;
   const weight = weightKg(payload.GR);
   const recipient = name(payload.ALICI);
   const signer = stage === 'delivered' ? name(payload.TESALAN) : '';
@@ -181,6 +188,7 @@ export function parsePtt(payload: unknown, rawNumber: string): CarrierResult {
     last_update_local: latest.local_time!,
     expected_delivery: null,
     ...(point ? { pickup_point: point } : {}),
+    ...(destination ? { destination_country: destination } : {}),
     ...(weight ? { weight_kg: weight } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(signer ? { signed_by: signer } : {}),

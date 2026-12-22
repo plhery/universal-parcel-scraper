@@ -56,7 +56,7 @@ is a return.
 
 A Croatian office comes with its five-digit number, its postcode, which goes after its name. A
 parcel locker's number is not a postcode, and only its name is kept. A facility abroad keeps the name and code the page
-shows. Scan clocks carry no offset. A numbered Croatian office's or locker's scan is on Zagreb's
+shows, and the code of the one that received the item in the destination country names that country. Scan clocks carry no offset. A numbered Croatian office's or locker's scan is on Zagreb's
 clock. A scan relayed from abroad is on its facility's clock, which the facility's UPU office
 code (`GBLALA`) settles when it names a country keeping one civil time; Spain and Portugal, whose
 islands keep other clocks, are left out. Other relayed scans, scans without an office and clocks

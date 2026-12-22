@@ -59,6 +59,14 @@ describe('Posta Shqiptare HTTP adapter', () => {
     expect(result.events!.every(event => (event.time === undefined) !== (event.local_time === undefined))).toBe(true);
   });
 
+  it('names the country whose office of exchange took an item in, not the issuer’s', () => {
+    expect(parsePostaShqiptare(fixture('delivered'), KNOWN).destination_country).toBe('AT');
+    const received = (office: string) => parsePostaShqiptare(scan({ description: 'Objekti u pranua ne zyren e shkembimit / ', office }), KNOWN);
+    expect(received('Gjermani').destination_country).toBe('DE');
+    expect(received('Shqiperi').destination_country).toBeUndefined();
+    expect(parsePostaShqiptare(scan({ description: 'Objekti u dergua ne zyren destinacion / ', office: 'Gjermani' }), KNOWN).destination_country).toBeUndefined();
+  });
+
   it('reads winter clocks, a failed delivery abroad and a repeated relayed scan once', () => {
     const result = parsePostaShqiptare(fixture('in-transit'), KNOWN);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', last_update_local: '2026-02-03T10:12:00' });

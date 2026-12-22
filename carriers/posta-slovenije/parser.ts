@@ -116,7 +116,7 @@ function placeOf(row: Record<string, unknown>, country: string | null): string {
  * destination the country of the inward offices, else Slovenia for an item
  * from abroad.
  */
-function countriesOf(rows: readonly Record<string, unknown>[], number: string): (string | null)[] {
+function countriesOf(rows: readonly Record<string, unknown>[], number: string): { countries: (string | null)[]; inward: string | null } {
   const codes = rows.map(row => clean(row.code, 40));
   const offices = rows.map(row => exchangeCountry(row.postalId));
   const side = (events: ReadonlySet<string>): string | null | undefined => {
@@ -127,10 +127,10 @@ function countriesOf(rows: readonly Record<string, unknown>[], number: string): 
   const origin = outward === undefined ? countryCode(number.slice(-2)) : outward;
   const inward = side(DESTINATION_EVENTS);
   const destination = inward === undefined ? (origin && origin !== HOME ? HOME : null) : inward;
-  return rows.map((_, index) => {
+  return { inward: inward ?? null, countries: rows.map((_, index) => {
     const code = codes[index]!;
     return offices[index] ?? (ORIGIN_EVENTS.has(code) ? origin : DESTINATION_EVENTS.has(code) ? destination : HOME);
-  });
+  }) };
 }
 
 /**
@@ -166,7 +166,9 @@ export function parsePostaSlovenije(payload: unknown, rawNumber: string): Carrie
   const rows = result.statuses ?? [];
   if (!Array.isArray(rows) || rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Pošta Slovenije returned an invalid parcel history');
   if (!rows.every(isRecord)) throw new SchemaError(PROVIDER, 'Pošta Slovenije returned an invalid scan');
-  const countries = countriesOf(rows, number);
+  // The inward office of exchange's country is the one the item is sent to; the issuer's own is where it left from.
+  const { countries, inward } = countriesOf(rows, number);
+  const destination = inward && inward !== number.slice(-2) ? inward : null;
 
   const scans: Scan[] = [];
   const seen = new Set<string>();
@@ -232,6 +234,7 @@ export function parsePostaSlovenije(payload: unknown, rawNumber: string): Carrie
     expected_delivery: null,
     ...(stage === 'delivered' && decider.event.time ? { delivered_at: decider.event.time } : {}),
     ...(point ? { pickup_point: point } : {}),
+    ...(destination ? { destination_country: destination } : {}),
     ...(signer ? { signed_by: signer } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     events: events.slice(0, MAX_EVENTS),

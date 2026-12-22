@@ -150,6 +150,21 @@ describe('Pošta Slovenije tracking adapter', () => {
       [undefined, '2026-03-21T10:00:00'], ['2026-03-20T09:00:00+02:00', undefined]]);
   });
 
+  it('names the country whose office of exchange took an item in, not the one it left', () => {
+    expect(parsePostaSlovenije(fixture('abroad'), ABROAD).destination_country).toBe('SI');
+    expect(parsePostaSlovenije(fixture('delivered'), DELIVERED).destination_country).toBeUndefined();
+    const outbound = edited('abroad', payload => {
+      payload.result.parcel.trackingNumber = 'CF900000053SI';
+      const [posting, , departure, arrival] = payload.result.statuses;
+      Object.assign(departure!, { postalId: 'SISMPA' });
+      Object.assign(arrival!, { postalId: 'HRSMPA' });
+      payload.result.statuses = [{ ...posting!, postalId: '9001' }, departure!, arrival!];
+    });
+    expect(parsePostaSlovenije(outbound, 'CF900000053SI').destination_country).toBe('HR');
+    outbound.result.statuses.pop();
+    expect(parsePostaSlovenije(outbound, 'CF900000053SI').destination_country).toBeUndefined();
+  });
+
   it('reads an item sent back after a missed locker pickup as an exception, and its later delivery as a return', () => {
     const result = parsePostaSlovenije(fixture('returned'), RETURNED);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'exception',

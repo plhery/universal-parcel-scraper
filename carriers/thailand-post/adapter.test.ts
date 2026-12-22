@@ -147,6 +147,12 @@ describe('Thailand Post history', () => {
     }
   });
 
+  it('names the country whose office of exchange took the item in', () => {
+    expect(parseThailandPostReply(ABROAD, INTERNATIONAL).destination_country).toBe('FR');
+    const home = parseThailandPostReply(reply(INTERNATIONAL, scans(ABROAD, INTERNATIONAL).slice(4)), INTERNATIONAL);
+    expect(home.destination_country).toBeUndefined();
+  });
+
   it("reads a final delivery to the sender as a return, without a delivery time", () => {
     const returned = scans(DELIVERED, DOMESTIC).map((scan, index) => index === 0 ? { ...scan, dStatusCode: 'L' } : scan);
     const result = parseThailandPostReply(reply(DOMESTIC, returned), DOMESTIC);

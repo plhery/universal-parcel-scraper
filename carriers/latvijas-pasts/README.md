@@ -48,6 +48,8 @@ release, not a return, and "Item accepted for temporary storage" is customs' hol
 abroad before its clearance, not an acceptance. The pickup point is the office that printed the invitation to collect the
 item or sent it by SMS, while it waits there or once it was collected there. A foreign post's arrival at its
 collection point names only the country, so the item waits for collection without a pickup point.
+The last foreign office of exchange to receive an item (30) gives the country it is sent to, unless
+that post sent it on abroad (8).
 
 Clocks carry no offset. A Latvian office's scan is on Riga's clock, and a foreign post's event on
 its country's when the country keeps one zone; other events, and a clock that summer time makes

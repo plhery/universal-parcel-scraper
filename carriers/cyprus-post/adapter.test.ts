@@ -144,6 +144,14 @@ describe('Cyprus Post tracking adapter', () => {
       location: 'EXAMPLE HWDC, Exampleland', stage: 'in_transit', stage_source: 'carrier_map' });
   });
 
+  it('names the country whose post took an item in, not the issuer’s an item sent back reaches', () => {
+    expect(parseCyprusPost(page('abroad'), KNOWN).destination_country).toBe('GB');
+    expect(parseCyprusPost(page('inbound'), INBOUND).destination_country).toBe('CY');
+    expect(parseCyprusPost(page('abroad').replaceAll('United Kingdom of Great Britain and Northern Irela', 'Exampleland'), KNOWN).destination_country).toBeUndefined();
+    const back = page('abroad').replaceAll('United Kingdom of Great Britain and Northern Irela', 'Cyprus');
+    expect(parseCyprusPost(back, KNOWN).destination_country).toBeUndefined();
+  });
+
   it('keeps scans from a country with several clocks, and ambiguous or missing wall clocks, as local times', () => {
     const result = parseCyprusPost(page('inbound'), INBOUND);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', last_update: '2025-10-31T09:27:00+02:00',

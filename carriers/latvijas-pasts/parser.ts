@@ -4,7 +4,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } fro
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { countryTimeZone, isoTime } from '../../core/time/index.js';
+import { countryCode, countryTimeZone, isoTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { latvijasPastsStage } from './status.js';
@@ -26,6 +26,9 @@ const MALFORMED = 'Postal item number entered incorrectly. Please check it and e
 const UNAVAILABLE = 'Postal item specified is not available';
 // An office without an English name comes back as the company's own name, which places nothing.
 const NO_PLACE = /^(?:latvijas )?pasts$/i;
+// "Item arrived at office of exchange" and "Item sent abroad", which a foreign post's events name by its country.
+const EXCHANGE_ARRIVAL = '30';
+const SENT_ABROAD = '8';
 // An office's postcode, which the Latvian names carry.
 const POSTCODE = /,?\s*\b(LV-?\d{4})\b/i;
 
@@ -77,7 +80,7 @@ interface Scan { readonly event: CarrierEvent; readonly wall: string; readonly o
  * answers for the one number the request names.
  */
 export function parseLatvijasPasts(payload: unknown, rawNumber: string): CarrierResult {
-  normalizeLatvijasPastsNumber(rawNumber);
+  const issuer = normalizeLatvijasPastsNumber(rawNumber).slice(-2);
   if (!isRecord(payload)) throw new SchemaError(PROVIDER, 'Latvijas Pasts did not return an item');
   // The tracker shows the history when there is one, else the notice.
   if (!Object.hasOwn(payload, 'data')) {
@@ -134,6 +137,11 @@ export function parseLatvijasPasts(payload: unknown, rawNumber: string): Carrier
     : stage === 'delivered' && lastMovement(events.slice(1)) === 'ready_for_pickup'
       ? scans.slice(1).find(scan => scan.event.stage === 'ready_for_pickup') : undefined;
   const point = waiting?.office ? waiting.event.location ?? '' : '';
+  // The country whose office of exchange took the item in last, unless that one sent it on abroad. The issuer's own
+  // is where it left from.
+  const country = (scan: Scan) => scan.office ? null : countryCode(scan.event.location ?? '');
+  const reached = scans.find(scan => [EXCHANGE_ARRIVAL, SENT_ABROAD].includes(scan.event.provider_code!) && ![null, issuer].includes(country(scan)));
+  const destination = reached?.event.provider_code === EXCHANGE_ARRIVAL ? country(reached) : null;
 
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
@@ -143,6 +151,7 @@ export function parseLatvijasPasts(payload: unknown, rawNumber: string): Carrier
     ...(latest.time ? {} : { last_update_local: latest.local_time! }),
     expected_delivery: null,
     ...(point ? { pickup_point: point } : {}),
+    ...(destination ? { destination_country: destination } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
