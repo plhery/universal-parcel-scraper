@@ -19,6 +19,7 @@
     "town": "Sampletown",
     "county": null,
     "postal_code": "ZZ3 3ZZ",
+    "country_code": "GB",
     "coordinates": { "lat": 53.0, "lon": -2.0 }
   },
   "safe_place_preference": null,
@@ -28,7 +29,7 @@
   "pitstop_geo_lat": 53.01,
   "pitstop_geo_long": -2.01,
   "pitstop_uid": "pitstop_collection",
-  "action_deadline_at": "2026-05-12T18:00:00+01:00",
+  "collection_deadline_at": "2026-05-12T18:00:00+01:00",
   "estimated_arrival_window_start_at": null,
   "estimated_arrival_window_end_at": null,
   "parcel_delivered_at": null,

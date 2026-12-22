@@ -111,10 +111,15 @@ describe('Relay HTTP adapter', () => {
     expect(naive).not.toHaveProperty('expected_delivery_from');
   });
 
-  it('gives a parcel sent for collection its shop', () => {
+  it('gives a parcel sent for collection its shop, until when the shop keeps it and the country it goes to', () => {
     const result = parseRelaytech(fixture('collection'), COLLECTION);
     expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup', expected_delivery: null,
-      pickup_point: 'Example Collection Shop\n12 Sample Parade, Sampletown\nZZ8 8ZZ' });
+      pickup_point: 'Example Collection Shop\n12 Sample Parade, Sampletown\nZZ8 8ZZ', pickup_deadline: '2026-05-12T18:00:00+01:00',
+      destination_country: 'GB' });
+    // A midnight, or a clock without an offset, says the day alone.
+    for (const stated of ['2026-05-12T00:00:00+01:00', '2026-05-12T18:00:00', '2026-05-12']) {
+      expect(parseRelaytech(changed('collection', (shipment) => { shipment.collection_deadline_at = stated; }), COLLECTION).pickup_deadline).toBe('2026-05-12');
+    }
     const collected = parseRelaytech(changed('collection', (shipment) => {
       shipment.delivery_status = 'collected_by_customer';
       shipment.parcel_delivered_at = null;
@@ -122,6 +127,7 @@ describe('Relay HTTP adapter', () => {
     }), COLLECTION);
     expect(collected).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-05-06T17:20:00+01:00',
       pickup_point: expect.stringMatching(/^Example Collection Shop\n/) });
+    expect(collected).not.toHaveProperty('pickup_deadline');
   });
 
   it('keeps an offset-less clock as the wall clock it is, and words a slug', () => {

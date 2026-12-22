@@ -3,8 +3,9 @@ import { DELIVERY_POSTCODE, deliveryPostcodeText } from '../../core/catalog/post
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InputRequiredError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { collectBy, collectByDay } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { explicitOffsetTime, type ParsedTime } from '../../core/time/index.js';
+import { countryCode, explicitOffsetTime, type ParsedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { relaytechMappedStage, relaytechStage } from './status.js';
@@ -128,15 +129,24 @@ function pickupPoint(data: Record<string, unknown>): string | null {
   return lines.filter(Boolean).join('\n');
 }
 
-/** The recipient's address: its street lines, then the town and postcode. */
-function destinationAddress(data: Record<string, unknown>): string {
+/** Until when the shop keeps the parcel, which the page gives beside "The shop can't keep it after that.": an instant, else its day. */
+function keptUntil(data: Record<string, unknown>, stage: Stage | undefined): Pick<CarrierResult, 'pickup_deadline'> {
+  const stated = text(data, 'collection_deadline_at', 64);
+  const at = /[T ]00:00/.test(stated) ? null : explicitOffsetTime(stated);
+  return at ? collectBy(stage, at.iso) : collectByDay(stage, stated);
+}
+
+/** The recipient's address, its street lines, then the town and postcode, and the country it is in. */
+function destinationOf(data: Record<string, unknown>): Pick<CarrierResult, 'receiver_address' | 'destination_country'> {
   const destination = data.destination;
-  if (destination === null || destination === undefined) return '';
+  if (destination === null || destination === undefined) return {};
   if (!isRecord(destination)) throw new SchemaError(PROVIDER, 'Relay returned an invalid destination');
   const street = ['address_line_1', 'address_line_2', 'address_line_3', 'address_line_4']
     .map((key) => text(destination, key, 120)).filter(Boolean).join(', ');
   const town = [text(destination, 'town', 80), text(destination, 'postal_code', 12)].filter(Boolean).join(' ');
-  return [street, town].filter(Boolean).join('\n');
+  const address = [street, town].filter(Boolean).join('\n');
+  const country = countryCode(text(destination, 'country_code', 80));
+  return { ...(address ? { receiver_address: address } : {}), ...(country ? { destination_country: country } : {}) };
 }
 
 /**
@@ -198,7 +208,6 @@ export function parseRelaytech(payload: unknown, raw: string): CarrierResult {
   const deliveredAt = stage === 'delivered'
     ? instant(payload, 'parcel_delivered_at')?.iso ?? (deliveredScan?.time || null) : null;
   const pickup = pickupPoint(payload);
-  const address = destinationAddress(payload);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: source ?? 'carrier_map' } : {}),
@@ -208,7 +217,8 @@ export function parseRelaytech(payload: unknown, raw: string): CarrierResult {
     ...(newest?.local_time ? { last_update_local: newest.local_time } : {}),
     ...estimate(payload, stage, newestInstant),
     ...(pickup ? { pickup_point: pickup } : {}),
-    ...(address ? { receiver_address: address } : {}),
+    ...keptUntil(payload, stage),
+    ...destinationOf(payload),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(events.length ? {} : { summary_only: true }),
     events: events.slice(0, MAX_EVENTS),

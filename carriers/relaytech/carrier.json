@@ -47,7 +47,9 @@
     "eta",
     "eta_window",
     "pickup_point",
-    "delivered_at"
+    "delivered_at",
+    "pickup_deadline",
+    "destination_country"
   ],
   "portal": {
     "url": "https://track.relaytech.co/orders/{trackingNumber}",
@@ -65,7 +67,9 @@
       "recipient_address",
       "delivery_instructions",
       "proof_of_delivery",
-      "coordinates"
+      "coordinates",
+      "pickup_deadline",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -75,7 +79,9 @@
       "eta_window",
       "delivered_at",
       "pickup_point",
-      "recipient_address"
+      "recipient_address",
+      "pickup_deadline",
+      "destination_country"
     ],
     "discarded": [
       "sender_name",

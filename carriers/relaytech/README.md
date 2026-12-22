@@ -37,9 +37,10 @@ collected. Tracked through the lookup its tracking app makes, with the delivery 
 - Today's arrival window becomes the expected delivery while the parcel is on its way and the
   window has not passed its newest scan. Out for delivery without one, the courier's estimate
   stands in. Estimates without an offset are not read.
-- A parcel sent for collection gets its shop as the pickup point. The shop a seller dropped a
-  parcel off at is not one.
-- The recipient's address is read: its street lines, then the town and postcode. A courier's note
+- A parcel sent for collection gets its shop as the pickup point, and `collection_deadline_at`, until
+  when the shop keeps it, as its deadline. The shop a seller dropped a parcel off at is not one.
+- The recipient's address is read: its street lines, then the town and postcode, and its country,
+  the destination. A courier's note
   on a scan, such as where the parcel was left, follows its words in brackets.
 - The address's coordinates, the safe place the recipient asked for with its door codes,
   proof-of-delivery photos and the shipper's name are not kept.
