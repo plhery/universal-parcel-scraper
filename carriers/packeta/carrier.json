@@ -38,7 +38,8 @@
     "sender_name",
     "pickup_point",
     "pickup_deadline",
-    "delivered_at"
+    "delivered_at",
+    "destination_country"
   ],
   "portal": {
     "url": "https://tracking.packeta.com/en/{trackingNumber}",
@@ -63,7 +64,8 @@
       "pickup_deadline",
       "delivered_at",
       "recipient_name",
-      "recipient_address"
+      "recipient_address",
+      "destination_country"
     ],
     "discarded": [
       "signature"

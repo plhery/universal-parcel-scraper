@@ -293,13 +293,14 @@ describe('Packeta response parsing', () => {
   });
 
   it('produces every capability carrier.json declares', () => {
-    expect(CAPABILITIES).toEqual(['history', 'location', 'sender_name', 'pickup_point', 'pickup_deadline', 'delivered_at']);
+    expect(CAPABILITIES).toEqual(['history', 'location', 'sender_name', 'pickup_point', 'pickup_deadline', 'delivered_at', 'destination_country']);
     const result = parsePacketaTrackingResponse({ item: packet() }, TRACKING_NUMBER);
     expect(result.events?.length).toBeGreaterThan(0);
     expect(result.events?.find((event) => event.location)).toMatchObject({ description: 'The parcel is ready for pickup.', location: 'Z-BOX Central 5' });
     expect(result.sender_name).toBe('Example Sender s.r.o.');
     expect(result.pickup_point).toBe('Example Pickup Point, Example Street 1');
     expect(result.delivered_at).toBe('2026-07-07T13:00:00+02:00');
+    expect(parsePacketaTrackingResponse({ item: structuredClone(HANDOFF) }, TRACKING_NUMBER).destination_country).toBe('DE');
     // Packeta keeps the day after the collection.
     const stored = (packetStatusId: string) => parsePacketaTrackingResponse({ item: packet({ packetStatusId, storedUntil: '2026-07-14' }) }, TRACKING_NUMBER);
     expect(stored('3')).not.toHaveProperty('pickup_deadline');
@@ -358,7 +359,7 @@ describe('Packeta hand-off to a delivery partner', () => {
     const result = parsePacketaTrackingResponse({ item: structuredClone(HANDOFF) }, TRACKING_NUMBER);
     expect(result).toMatchObject({
       status: 'in_transit', current_stage: 'in_transit',
-      delivery_carrier: 'dpd-de', delivery_tracking_number: DPD_NUMBER,
+      delivery_carrier: 'dpd-de', delivery_tracking_number: DPD_NUMBER, destination_country: 'DE',
     });
     expect(result).not.toHaveProperty('pickup_point');
     expect(result.events?.map((event) => [event.description, event.stage])).toEqual([
@@ -402,6 +403,32 @@ describe('Packeta hand-off to a delivery partner', () => {
       expect(handedOver([dpd, text])).not.toHaveProperty('delivery_tracking_number');
     }
     expect(handedOver([dpd.replace(DPD_NUMBER, '01234567890129U'), '01234567890129U'])).not.toHaveProperty('delivery_tracking_number');
+  });
+
+  it('names the country of the branch, and a courier given at the registration only where it can be the one that delivers', () => {
+    const assigned = (url: string, number: string, change: Record<string, unknown>) => parsePacketaTrackingResponse({ item: packet({
+      packetStatusId: '31', trackingDetails: [{
+        text: `The parcel has been assigned a tracking number: <a href="${url}${number}" rel="noopener noreferrer">${number}</a> and will soon be handed over to the carrier.`,
+        time: '2026-03-01 06:45:00' }], ...change }) }, TRACKING_NUMBER);
+    const foxpost = ['https://foxpost.hu/en/parcel-tracking?code=', 'CLFOX000000000000001'] as const;
+    const dpd = ['https://tracking.dpd.de/status/en_DE/parcel/', DPD_NUMBER] as const;
+    const box = { courierId: '1', branchAddress: 'HU Fox Post Box' };
+    expect(assigned(...foxpost, box)).toMatchObject({ destination_country: 'HU', delivery_carrier: 'foxpost', delivery_tracking_number: foxpost[1] });
+    // A courier of another country brought the parcel to Packeta, whether a partner or a Packeta point hands it over.
+    const collected = assigned(...dpd, box);
+    expect(collected.destination_country).toBe('HU');
+    expect(collected).not.toHaveProperty('delivery_carrier');
+    const point = assigned(...dpd, { courierId: '0', branchAddress: 'Example Pickup Point, Example Street 1' });
+    for (const field of ['delivery_carrier', 'delivery_tracking_number', 'destination_country']) expect(point).not.toHaveProperty(field);
+    expect(assigned(...foxpost, { ...box, packetStatusId: '5' })).not.toHaveProperty('destination_country');
+  });
+
+  it('names MRW and its number from the link to its old tracker', () => {
+    const result = parsePacketaTrackingResponse({ item: packet({ packetStatusId: '31', courierId: '1', branchAddress: 'ES MRW HD', trackingDetails: [{
+      text: 'The parcel has been handed over to the carrier. Tracking number: <a href="https://www.mrw.es/seguimiento_envios/MRW_resultados_consultas.asp?modo=nacional&amp;envio=99000J000001" rel="noopener noreferrer">99000J000001</a>',
+      time: '2026-03-01 06:45:00' }] }) }, TRACKING_NUMBER);
+    expect(result).toMatchObject({ destination_country: 'ES', delivery_carrier: 'mrw', delivery_tracking_number: '99000J000001' });
+    expect(deliveryHandoff('packeta', TRACKING_NUMBER, result)).toEqual({ carrier: 'mrw', number: '99000J000001', basis: 'partner' });
   });
 
   it('names InPost and its parcel number from its find-parcel link', () => {

@@ -3377,7 +3377,17 @@
     "trackingUrlTemplate": "https://www.mrw.es/seguimiento",
     "trackingSearchUrl": "https://www.mrw.es/seguimiento",
     "helpUrl": "https://www.mrw.es/empresa_mensajeria_urgente/MRW_contacto_paqueteria.asp",
-    "linkRules": [],
+    "linkRules": [
+      {
+        "domains": [
+          "www.mrw.es"
+        ],
+        "pathPattern": "^/seguimiento_envios/MRW_resultados_consultas\\.asp$",
+        "params": [
+          "envio"
+        ]
+      }
+    ],
     "detectionRules": [
       {
         "pattern": "^\\d{12}$",

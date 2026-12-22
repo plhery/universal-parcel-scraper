@@ -51,9 +51,10 @@ after nine digits is CDL's order number.
 - `sender` (merchant) and `branchAddress` (Z-BOX or partner shop) are the sender name and the
   pickup point, `recipientName` and `recipientAddress` the receiver's name and address, when the
   reply has them. The recipient's phone number and the signature are not read.
-- For a parcel a courier brings to the door, `courierId` is `"1"` and `branchAddress` names a
-  home-delivery branch, such as "PL Home Delivery HD", which Packeta's page does not link to.
-  Such a parcel has no pickup point at any stage. Neither has a returned one: its branch is
+- For a parcel another carrier delivers, `courierId` is `"1"` and `branchAddress` names that
+  carrier's branch, such as "PL Home Delivery HD" or "HU Fox Post Box", which Packeta's page does
+  not link to. Such a parcel has no pickup point at any stage; the code its branch opens with is
+  the destination country. The address of Packeta's own points names no country. Neither has a returned one: its branch is
   then a depot or the point it no longer waits at. A delivered parcel keeps the pickup point
   only when its last movement before the delivery made it ready for pickup there.
 - `storedUntil` stays in the reply after the collection, so it is the pickup deadline only while the parcel waits.
@@ -61,6 +62,9 @@ after nine digits is CDL's order number.
 - The reception, the notice of a parcel ready for pickup and the micro-depot arrival end with
   their depot or point, and the depot arrival names its depot within. That place becomes the
   scan's location, and a scan stored with it in the wording keeps its row in the app.
+- The number a parcel is given when it is registered can be the courier's that brings it from
+  the sender, such as ORLEN Paczka's for a parcel from Poland to a point in Hungary. Before the
+  hand-over sentence, a partner is named only when it serves the country of the branch.
 - A courier hand-off sentence links the partner's number to the partner's tracker. The
   wording keeps the number and loses the link; a scan stored with the link keeps its row in
   the app. A host the catalog knows names the partner in `delivery_carrier`, and the number

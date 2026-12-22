@@ -1,5 +1,6 @@
 
 import { accepted, lookupBudget, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
 import { carrierIdsFromPartnerLinks } from '../../core/catalog/hints.js';
 import { detectCarrierMatch } from '../../core/detection/detect.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
@@ -7,9 +8,10 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { collectByDay, lastMovement } from '../../core/result/pickup.js';
-import { zonedTime } from '../../core/time/index.js';
+import { countryCode, zonedTime } from '../../core/time/index.js';
 import { clean, cleanScalar, fetchBounded, parseJsonBytes, UpstreamHttpError, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import type { CarrierId } from '../../generated/catalog.js';
 import { classifyPacketaStatus, packetaEventStage, restatesRegistration } from './status.js';
 import { packetaEventLinks, packetaEventText, packetaPlacedText, type PacketaEventLink } from './text.js';
 
@@ -42,6 +44,7 @@ const SCAN_STANDS: Readonly<Record<string, ClassifiedStatus>> = {
   out_for_delivery: { status: 'out_for_delivery', stage: 'out_for_delivery' },
 };
 const MAX_EVENTS_TO_RETURN = 20;
+const HANDED_OVER = /^The parcel has been handed over to the carrier\b/;
 
 function parsedTime(value: unknown): { iso: string; timestamp: number } | null {
   const raw = clean(value, 32);
@@ -66,6 +69,26 @@ export function normalizePacketaTrackingNumber(raw: string): string {
 export function packetaTrackingUrl(rawTrackingNumber: string): string {
   // Canonical path form: the legacy ?id= form 301-redirects here (verified live).
   return `https://tracking.packeta.com/en/${encodeURIComponent(normalizePacketaTrackingNumber(rawTrackingNumber))}`;
+}
+
+interface PacketaScan { event: CarrierEvent; links: PacketaEventLink[]; timestamp: number }
+
+/** The country of a partner's branch, whose name opens with it: "ES MRW HD", "HU Fox Post Box". */
+function branchCountry(name: unknown): string | null {
+  const code = /^([A-Z]{2}) \S/.exec(clean(name, 300))?.[1];
+  return code ? countryCode(code) : null;
+}
+
+/**
+ * The links that name the partner delivering the parcel. The number a parcel gets when it is registered can be the
+ * courier's that collects it from the sender (ORLEN Paczka, for one to a Packeta point in Hungary), so until Packeta
+ * has handed the parcel over, a link counts only for a partner that serves the country of the branch.
+ */
+function deliveringLinks(scans: readonly PacketaScan[], country: string | null): PacketaEventLink[] {
+  const handedOver = scans.filter(({ event }) => HANDED_OVER.test(event.description)).flatMap(({ links }) => links);
+  if (handedOver.length || !country) return handedOver;
+  return scans.flatMap(({ links }) => links).filter(({ url }) => carrierIdsFromPartnerLinks([url], 'packeta')
+    .some((partner) => CARRIER_DEFINITIONS[partner as CarrierId].countries?.includes(country)));
 }
 
 /**
@@ -106,7 +129,7 @@ export function parsePacketaTrackingResponse(payload: unknown, trackingNumber: s
   if (rawDetails !== undefined && !Array.isArray(rawDetails)) {
     throw new SchemaError('Packeta', 'Packeta returned invalid tracking history');
   }
-  const parsed: Array<{ event: CarrierEvent; links: PacketaEventLink[]; timestamp: number }> = [];
+  const parsed: PacketaScan[] = [];
   const seen = new Set<string>();
   (Array.isArray(rawDetails) ? rawDetails : []).filter(isRecord).slice(0, 500).forEach((rawEvent) => {
     const time = parsedTime(rawEvent.time);
@@ -150,15 +173,20 @@ export function parsePacketaTrackingResponse(payload: unknown, trackingNumber: s
   const ahead = code === ON_THE_WAY ? SCAN_STANDS[String(events[0]?.stage)] : undefined;
   const current: ClassifiedStatus | undefined = ahead ?? classified;
   const statusText = (!ahead && clean(item.packetStatus, 500)) || events[0]?.description || 'Tracking information received';
-  const partner = deliveryPartner(parsed.flatMap(({ links }) => links));
   // branchAddress (Z-BOX/partner shop) is the only pickup signal — Packeta exposes no ETA.
-  // For a parcel a courier brings to the door, courierId is "1" and
-  // branchAddress names a home-delivery branch, which Packeta's own page does
-  // not link to. A returned parcel's branch is a depot or the point it no
+  // For a parcel another carrier delivers, courierId is "1" and branchAddress
+  // names that carrier's branch and its country, no point's address, which
+  // Packeta's own page does not link to. A returned parcel's branch is a depot or the point it no
   // longer waits at, and a delivered one keeps its branch only when its last
   // movement made it ready for pickup there.
   const sender = clean(item.sender, 200) || null;
-  const atPoint = cleanScalar(item.courierId, 8) !== '1' && current?.stage !== 'returned'
+  const byPartner = cleanScalar(item.courierId, 8) === '1';
+  const country = byPartner && current?.stage !== 'returned' ? branchCountry(item.branchAddress) : null;
+  const partner = {
+    ...deliveryPartner(deliveringLinks(parsed, country)),
+    ...(country ? { destination_country: country } : {}),
+  };
+  const atPoint = !byPartner && current?.stage !== 'returned'
     && (current?.stage !== 'delivered' || lastMovement(events) === 'ready_for_pickup');
   const pickupPoint = atPoint ? clean(item.branchAddress, 300) || null : null;
   const deliveredAt = current?.status === 'delivered' ? events[0]?.time ?? null : null;

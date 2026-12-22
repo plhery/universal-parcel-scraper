@@ -48,7 +48,17 @@
     ],
     "unavailable": []
   },
-  "links": [],
+  "links": [
+    {
+      "domains": [
+        "www.mrw.es"
+      ],
+      "pathPattern": "^/seguimiento_envios/MRW_resultados_consultas\\.asp$",
+      "params": [
+        "envio"
+      ]
+    }
+  ],
   "detection": [
     {
       "id": "mrw-1",
