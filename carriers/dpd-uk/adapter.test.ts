@@ -207,6 +207,7 @@ describe('DPD UK public history projection', () => {
     ['Your parcel has been collected from your DPD Pickup Shop', 'delivered'],
     ['Your delivery has been cancelled, please contact Example Merchant for further details', 'exception'],
     ["We missed you. Your driver Sample won’t be back today but we'll be back Thu 05 November with your parcel", 'failed_attempt'],
+    ["We missed you. Your driver won't be back today but you can still rearrange your delivery.", 'failed_attempt'],
   ])('reads the current summary %s', (summary, stage) => {
     const payload = fixture(); payload.detail.data.trackingStatusCurrent = summary;
     expect(project(payload)).toMatchObject({ current_stage: stage, current_stage_source: 'carrier_map' });
@@ -219,6 +220,7 @@ describe('DPD UK public history projection', () => {
     'As requested, your parcel will now be delivered on Mon 2 November 2026 at 9:30.',
     'As requested, your parcel will now be delivered on Mon 2 November 2026',
     'As requested, your parcel will now be delivered',
+    'As requested, your parcel will now be delivered to your DPD Pickup Shop',
     'The parcel will now be delivered on an alternative date as requested'])('gives the notice %s no mapped stage', text => {
     expect(classifyDpdUkWording(text).source).not.toBe('carrier_map');
     expect(statusMapAnswer({ carrier: 'dpd-uk', providerCode: null, description: text }))
@@ -236,8 +238,59 @@ describe('DPD UK public history projection', () => {
       eventText: "We missed you. Your driver won't be back today but we'll be back Thu 08 January with your parcel" };
     payload.history.data = [missed, request, order];
     payload.detail.data.trackingStatusCurrent = missed.eventText;
+    expect(project(payload)).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: '2026-01-08' });
+    missed.eventText = "We missed you. Your driver won't be back today but you can still rearrange your delivery.";
+    payload.detail.data.trackingStatusCurrent = missed.eventText;
     expect(project(payload)).not.toHaveProperty('expected_delivery');
     expect(project()).not.toHaveProperty('expected_delivery');
+  });
+
+  it('expects the parcel in the slot its round names, on the day of that scan', () => {
+    const payload = fixture();
+    const round = { eventDate: '2026-07-07 08:12:00', eventLocation: 'DPD', eventText: 'Your parcel will be with you today between 9:14 and 10:14' };
+    const depot = { eventDate: '2026-07-07 03:40:00', eventLocation: 'DPD', eventText: 'Your parcel is at our depot' };
+    payload.history.data = [round, depot];
+    payload.detail.data.trackingStatusCurrent = round.eventText;
+    expect(project(payload)).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-07-07 09:14–10:14' });
+    round.eventText = 'Your parcel will be with you today';
+    payload.detail.data.trackingStatusCurrent = round.eventText;
+    expect(project(payload)).toMatchObject({ expected_delivery: '2026-07-07' });
+    // Back at the depot, the round is over.
+    payload.history.data = [{ ...depot, eventDate: '2026-07-08 02:10:00' }, round, depot];
+    payload.detail.data.trackingStatusCurrent = depot.eventText;
+    expect(project(payload)).not.toHaveProperty('expected_delivery');
+  });
+
+  it('places the next round a missed one names after New Year', () => {
+    const payload = fixture();
+    const missed = { eventDate: '2026-12-31 15:00:00', eventLocation: 'DPD',
+      eventText: "We missed you. Your driver Sample won't be back today but we'll be back Sat 02 January with your parcel" };
+    payload.history.data = [missed, { eventDate: '2026-12-31 08:12:00', eventLocation: 'DPD', eventText: 'Your parcel will be with you today' }];
+    payload.detail.data.trackingStatusCurrent = missed.eventText;
+    expect(project(payload)).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: '2027-01-02' });
+    // The day before the scan is over, not a year away.
+    missed.eventDate = '2026-10-29 00:05:00';
+    missed.eventText = "We missed you. Your driver Sample won't be back today but we'll be back Wed 28 October with your parcel";
+    payload.detail.data.trackingStatusCurrent = missed.eventText;
+    payload.history.data = [missed];
+    expect(project(payload)).not.toHaveProperty('expected_delivery');
+  });
+
+  it('expects no day once a later notice or the summary overtakes it', () => {
+    const payload = fixture();
+    const round = { eventDate: '2026-07-07 08:12:00', eventLocation: 'DPD', eventText: 'Your parcel will be with you today between 9:14 and 10:14' };
+    for (const eventText of ['There has been a delay with your delivery', 'The parcel will now be delivered on an alternative date as requested',
+      'As requested, your parcel will now be delivered to your DPD Pickup Shop']) {
+      payload.history.data = [{ eventDate: '2026-07-07 11:02:00', eventLocation: 'DPD', eventText }, round];
+      payload.detail.data.trackingStatusCurrent = round.eventText;
+      expect(project(payload), eventText).not.toHaveProperty('expected_delivery');
+    }
+    payload.history.data = [round];
+    expect(project(payload)).toHaveProperty('expected_delivery');
+    for (const summary of ['Your parcel is ready for you to collect at your DPD Pickup Shop', "We have your parcel and it's on its way back to the sender"]) {
+      payload.detail.data.trackingStatusCurrent = summary;
+      expect(project(payload), summary).not.toHaveProperty('expected_delivery');
+    }
   });
 
   it('leaves a delivery wording that names a day without a request open', () => {
