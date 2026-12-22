@@ -27,7 +27,8 @@
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.quick-fort.com/search_kuai_di/search/orderid/{trackingNumber}",
@@ -37,12 +38,14 @@
     "shows": [
       "status",
       "history",
-      "location"
+      "location",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "destination_country"
     ],
     "discarded": [],
     "unavailable": []
