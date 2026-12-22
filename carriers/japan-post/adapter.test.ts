@@ -382,6 +382,24 @@ describe('Japan Post result projection', () => {
     expect(returned.events!.map((event) => event.stage)).toEqual(['returned', 'exception', 'exception', 'exception', 'accepted']);
     expect(back(['Import stopped', 'Return to sender', 'Departure from inward office of exchange']))
       .toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Departure from inward office of exchange' });
+    // Gone astray back to Japan and sent abroad again, or labelled a return and delivered abroad after all.
+    const abroad = (rowsOf: readonly (readonly [string, string])[]) => {
+      const $ = load(fixture());
+      const rows = $('table[summary="履歴情報"] tr').filter((_, row) => $(row).children('td').length === 5);
+      rowsOf.forEach(([label, region], index) => {
+        rows.eq(index + 5 - rowsOf.length).children('td').eq(1).text(label);
+        rows.eq(index + 5 - rowsOf.length).children('td').eq(4).text(region);
+      });
+      return parse($.html(), NUMBER);
+    };
+    const again = abroad([['Arrival at inward office of exchange', 'TOKYO'], ['Dispatch from outward office of exchange', 'TOKYO'],
+      ['Arrival at inward office of exchange', 'GERMANY'], ['Final delivery', 'GERMANY']]);
+    expect(again).toMatchObject({ status: 'delivered', current_stage: 'delivered', destination_country: 'DE' });
+    expect(again.events!.map((event) => event.stage)).toEqual(['delivered', 'in_transit', 'in_transit', 'exception', 'accepted']);
+    expect(abroad([['Returned to Sender', 'GERMANY'], ['Final delivery', 'GERMANY']]))
+      .toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(abroad([['Returned to Sender', 'GERMANY'], ['Dispatch from outward office of exchange', 'GERMANY']]))
+      .toMatchObject({ status: 'exception', current_stage: 'exception' });
     // An item sent to Japan enters it by the same office, on its way to its recipient.
     const $ = load(fixture().replace('CN 000 000 005 JP', 'CN 000 000 005 MT'));
     $('table[summary="履歴情報"] tr').eq(-2).children('td').eq(1).text('Arrival at inward office of exchange');
