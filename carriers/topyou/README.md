@@ -15,7 +15,8 @@ share the layout, TopYou's own tracker answers the sample, and no other carrier'
 filed a parcel of TYZ, two other letters, ten digits and YQ under TopYou, so `topyou-2` suggests
 TopYou for that wider layout at low confidence and recognition asks its tracker. A waybill typed with
 a slip in its closing letters, as Y or Q for YQ, is read with them right, which the tracker knows
-([`letterSlips.ts`](../../core/detection/letterSlips.ts)).
+([`letterSlips.ts`](../../core/detection/letterSlips.ts)), and so is an I or a V typed for the Y of TYZRB
+([`normalize.ts`](../../core/detection/normalize.ts)).
 
 ## Retrieval
 

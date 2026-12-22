@@ -111,6 +111,11 @@
       "id": "thhy-1",
       "pattern": "^AT\\d{10}TH$",
       "confidence": "high"
+    },
+    {
+      "id": "thhy-2",
+      "pattern": "^TH\\d{11}CN$",
+      "confidence": "high"
     }
   ]
 }

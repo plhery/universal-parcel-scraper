@@ -12,6 +12,18 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of the waybills Tianhui Hengyuan's tracker answers, which a Hualei number rule makes. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "TH99999999980CN",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-22",
+      "expect": {
+        "carrier": "thhy",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the second shape of the waybills Tianhui Hengyuan's tracker answers. Its serial sits far beyond the range in use."
     }
   ]
 }

@@ -699,6 +699,17 @@ describe('normalization', () => {
     }
   });
 
+  it('reads an I or a V typed for the Y of a TopYou waybill\'s TYZRB as that Y', () => {
+    for (const typed of ['TIZRB0099999999YQ', 'tvzrb 0099 9999 99 yq']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe('TYZRB0099999999YQ');
+      expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'topyou', confidence: 'high' });
+    }
+    // Another letter, another fifth letter, other opening digits or another length can be another forwarder's.
+    for (const typed of ['TXZRB0099999999YQ', 'TIZRC0099999999YQ', 'TIZRB9999999999YQ', 'TVZRB009999999YQ', 'TVZRB00999999999YQ']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads a zero typed after OMG before thirteen digits as the letter O OMGO\'s waybills hold there', () => {
     for (const typed of ['OMG00000000999999', 'omg0 0000 0009 99999']) {
       expect(normalizeTrackingNumber(typed), typed).toBe('OMGO0000000999999');
