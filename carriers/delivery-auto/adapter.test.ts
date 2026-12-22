@@ -17,6 +17,11 @@ describe('Delivery guest receipts', () => {
     });
   });
 
+  it('reads the status the page writes in Russian', () => {
+    expect(parseDeliveryReceipt(receipt.replace('>ВИДАНА<', '>ВЫДАНА<'), number))
+      .toMatchObject({ current_stage: 'delivered', last_status_text: 'ВЫДАНА' });
+  });
+
   it.each([
     ['', 'not_found'],
     ['1', 'indeterminate'],

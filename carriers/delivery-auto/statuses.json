@@ -9,6 +9,13 @@
       "note": "The receipt has been handed over."
     },
     {
+      "wording": "ВЫДАНА",
+      "stage": "delivered",
+      "language": "ru",
+      "confirmedBy": "live",
+      "note": "The same status in Russian, which the Ukrainian page also shows."
+    },
+    {
       "wording": "Доставляється кур’єром",
       "stage": "out_for_delivery",
       "language": "uk",
