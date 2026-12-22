@@ -4,14 +4,16 @@
     {"code": "IN_TRANSIT", "stage": "in_transit", "confirmedBy": "live", "note": "The page's shortStatus once the parcel has shipped."},
     {"code": "OUT_FOR_DELIVERY", "stage": "out_for_delivery", "confirmedBy": "live", "note": "The page's shortStatus and its progress bar's milestone; the promise reads \"Arriving today\"."},
     {"code": "DELIVERED", "stage": "delivered", "confirmedBy": "live", "note": "The page's shortStatus and its progress bar's milestone; the promise reads \"Delivered\" and the day."},
+    {"code": "AVAILABLE_FOR_PICKUP", "stage": "ready_for_pickup", "confirmedBy": "live", "note": "The page's shortStatus while the parcel waits in a locker or at a pickup point; the progress bar's milestone is DELIVERED and the promise reads \"Delivered\" and the day it got there."},
+    {"code": "PICKED_UP", "stage": "delivered", "confirmedBy": "live", "note": "The page's shortStatus once the parcel is collected; the promise reads \"Collected on\" and the day."},
     {"code": "SHIPPED", "stage": "in_transit", "confirmedBy": "live", "note": "The progress bar's milestone after the order is dispatched."},
     {"code": "RETURNING", "stage": "exception", "confirmedBy": "live", "note": "The page's shortStatus for a parcel going back to Amazon; the promise reads \"Cancelled\"."},
     {"code": "REFUSED_BY_CUSTOMER", "stage": "exception", "confirmedBy": "live", "note": "An exceptionStateIdentifier, with the shortStatus RETURNING: the recipient refused the parcel."},
     {"code": "LOST", "stage": "exception", "confirmedBy": "live", "note": "An exceptionStateIdentifier: the page apologises that the delivery is late and gives no date."},
     {"code": "NO_INFORMATION_AVAILABLE", "unmapped": true, "confirmedBy": "live", "note": "The page's shortStatus when Amazon has no news from the carrier; the progress bar's milestone gives the stage."},
+    {"code": "UNTRACKABLE_STILL_EXPECTED_DELIVERED", "unmapped": true, "confirmedBy": "live", "note": "The page's shortStatus when Amazon can no longer follow the parcel; the promise reads \"Likely delivered\" and the day, and the progress bar's milestone gives the stage."},
     {"code": "EDD_IN_THE_PAST_PRE_FRD", "unmapped": true, "confirmedBy": "live", "note": "An exceptionStateIdentifier once the delivery estimate has passed; the page's status gives the stage."},
     {"code": "ORDER_PLACED", "stage": "registered", "confirmedBy": "prior-art", "note": "A shortStatus an open-source Amazon order tracker maps; not seen on a shared page."},
-    {"code": "SHIPPING_SOON", "stage": "registered", "confirmedBy": "prior-art", "note": "A shortStatus an open-source Amazon order tracker maps; not seen on a shared page."},
-    {"code": "PICKED_UP", "stage": "delivered", "confirmedBy": "prior-art", "note": "A shortStatus an open-source Amazon order tracker maps as collected; not seen on a shared page."}
+    {"code": "SHIPPING_SOON", "stage": "registered", "confirmedBy": "prior-art", "note": "A shortStatus an open-source Amazon order tracker maps; not seen on a shared page."}
   ]
 }

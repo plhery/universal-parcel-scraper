@@ -113,10 +113,12 @@ export function parseAmazonOrder(html: string, token: string, store: string, rea
   const promise = isRecord(state.promise) ? clean(state.promise.promiseMessage, 200) : '';
   const headline = promise || clean($('h1.pt-promise-main-slot').first().text(), 200);
   const carrier = namedCarrier($, store);
+  // The line of a parcel waiting at its pickup point says it was delivered there ("Delivered 21 December").
+  const wording = stage === 'ready_for_pickup' ? 'Ready for pickup' : headline || code || null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: headline || code || null,
+    last_status_text: wording,
     ...(code ? { provider_code: code } : {}),
     summary_only: true,
     last_update: null,

@@ -106,6 +106,20 @@ describe('Amazon shared tracking pages', () => {
     });
   });
 
+  it('reads a parcel waiting at a pickup point as ready for pickup, though its progress bar and promise line say delivered', () => {
+    const read = (status: string, line: string) => parseAmazonOrder(fixture('delivered-by-amazon')
+      .replace('"shortStatus":"DELIVERED"', `"shortStatus":"${status}"`).replace('"promiseMessage":"Delivered 31 October"', `"promiseMessage":"${line}"`), UK, 'co.uk', READ_AT);
+    const waiting = read('AVAILABLE_FOR_PICKUP', 'Delivered 31 October');
+    expect(waiting).toMatchObject({
+      status: 'out_for_delivery', current_stage: 'ready_for_pickup', current_stage_source: 'carrier_map',
+      last_status_text: 'Ready for pickup', provider_code: 'AVAILABLE_FOR_PICKUP', summary_only: true,
+    });
+    expect(waiting).not.toHaveProperty('expected_delivery');
+    expect(read('PICKED_UP', 'Collected on 31 October')).toMatchObject({
+      status: 'delivered', current_stage: 'delivered', last_status_text: 'Collected on 31 October', provider_code: 'PICKED_UP',
+    });
+  });
+
   it('reads the promise line into the delivery day, counted on the page’s own clock and in its language', () => {
     // Half past midnight in Paris is still the 19th in UTC: tomorrow is the 21st.
     expect(parse('colis-prive-in-transit', 'fr', Date.parse('2026-12-19T23:30:00Z'))).toMatchObject({ expected_delivery: '2026-12-21' });

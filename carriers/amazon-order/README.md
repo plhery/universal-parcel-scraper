@@ -56,6 +56,9 @@ which is otherwise only visible in the buyer's account (see [Amazon Logistics](.
   Amazon's LOST page and its passed estimate (`EDD_IN_THE_PAST_PRE_FRD`) withdraw an earlier one.
   Languages whose months the engine names with digits, as Japanese, are read from the day's marks
   ("12月23日").
+- A parcel waiting in a locker or at a pickup point has the status `AVAILABLE_FOR_PICKUP`, while the
+  page's progress bar and promise line already say delivered. The status decides, and the text is
+  "Ready for pickup" in place of the line. The page doesn't say where the parcel waits.
 - A gift's link (`giftView=1&vt=SHARED_GIFT_TRACKING`), which the buyer shares with the gift's
   recipient, opens the same page with `visitTrigger` `SHARED_GIFT_TRACKING`, and stays a gift's.
 - The Share tracking button hands out a short link (`a.co/d/…` for amazon.com, `amzn.eu/d/…`,
