@@ -31,7 +31,8 @@
     "history",
     "location",
     "provider_code",
-    "delivered_at"
+    "delivered_at",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.tnt.it/tracking/getTrack.html?wt=1&consigNos={trackingNumber}",
@@ -48,7 +49,8 @@
       "destination",
       "parcel_count",
       "customer_reference",
-      "signatory"
+      "signatory",
+      "destination_country"
     ],
     "scraped": [
       "status",
@@ -57,7 +59,8 @@
       "delivered_at",
       "provider_code",
       "destination",
-      "signatory"
+      "signatory",
+      "destination_country"
     ],
     "discarded": [
       "origin",

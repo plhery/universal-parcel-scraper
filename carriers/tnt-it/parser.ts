@@ -2,7 +2,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { zonedTime } from '../../core/time/index.js';
+import { countryCode, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { xmlDocument, type XmlNode } from '../../core/transport/xml.js';
 import { normalizeTntItalyNumber } from './number.js';
@@ -70,14 +70,15 @@ function history(consignment: XmlNode): Scan[] {
   return scans.sort((a, b) => b.timestamp - a.timestamp || a.index - b.index);
 }
 
-/** The recipient's name and address, the postcode, town and province on their own line. */
-function recipient(consignment: XmlNode): Pick<CarrierResult, 'receiver_name' | 'receiver_address'> {
+/** The recipient's name and address, the postcode, town and province on their own line, and its country, the destination. */
+function recipient(consignment: XmlNode): Pick<CarrierResult, 'receiver_name' | 'receiver_address' | 'destination_country'> {
   const details = children(consignment, 'ReceiverDetails')[0];
   if (!details) return {};
   const name = field(details, 'RcvName', 160);
   const town = ['RcvZIP', 'RcvTown', 'RcvProvince'].map((part) => field(details, part, 120)).filter(Boolean).join(' ');
   const address = [field(details, 'RcvAddress', 200), town].filter(Boolean).join('\n');
-  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}) };
+  const country = countryCode(field(details, 'RcvCountry', 80));
+  return { ...(name ? { receiver_name: name } : {}), ...(address ? { receiver_address: address } : {}), ...(country ? { destination_country: country } : {}) };
 }
 
 /** Why the tracker answered without a shipment. */

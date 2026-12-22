@@ -67,7 +67,8 @@ describe('TNT Italy HTTP adapter', () => {
     const result = parseTntItaly(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Spedizione consegnata', last_update: '2026-09-04T09:44:00+02:00', delivered_at: '2026-09-04T09:43:00+02:00',
-      signed_by: 'SAMPLE SIGNATORY', receiver_name: 'SAMPLE RECIPIENT', receiver_address: 'VIA CAMPIONE 2\n00000 SAMPLE CITY SN' });
+      signed_by: 'SAMPLE SIGNATORY', receiver_name: 'SAMPLE RECIPIENT', receiver_address: 'VIA CAMPIONE 2\n00000 SAMPLE CITY SN',
+      destination_country: 'IT' });
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage ?? null, event.location ?? null])).toEqual([
       ['2026-09-04T09:44:00+02:00', '90', 'delivered', 'SAMPLE DEPOT NORD'],
       ['2026-09-03T17:20:00+02:00', '20', 'ready_for_pickup', 'SAMPLE DEPOT NORD'],
