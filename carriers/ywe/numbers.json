@@ -68,6 +68,63 @@
         ]
       },
       "note": "Made-up YWE number whose check digit fails."
+    },
+    {
+      "number": "YWE00001948404219",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cjpacket.com/?trackingNumber=CJPBRU1121602214YQ",
+        "date": "2026-12-22",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ywe",
+        "confidence": "high"
+      },
+      "note": "CJ Packet's public tracker names it as the last-mile number of its own parcel, whose public link is the source. Its carrier's tracking answers: in transit through two facilities."
+    },
+    {
+      "number": "YWE00001905241703",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.bestfulfillpacket.com/track?number=BEST46330254211758",
+        "date": "2026-12-22",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ywe",
+        "confidence": "high"
+      },
+      "note": "BestFulfill's public tracker names it as the last-mile number of its own parcel, whose public link is the source. Its carrier's tracking answers: out for delivery."
+    },
+    {
+      "number": "YWE00001613443970",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://tracking.wanbexpress.com/?trackingNumbers=WNBAA0509346171YQ",
+        "date": "2026-12-22",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ywe",
+        "confidence": "high"
+      },
+      "note": "WanbExpress's public tracker names it as the last-mile number of its own parcel, whose public link is the source. Its carrier's tracking answers: delivered."
     }
   ]
 }

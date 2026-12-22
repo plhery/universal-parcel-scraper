@@ -127,6 +127,25 @@
         "confidence": "high"
       },
       "note": "The Wayback Machine holds a capture of the tracker's link with this number. YTO Express's tracker shows the parcel as delivered."
+    },
+    {
+      "number": "YTG006639868126",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.auodexpress.com/user.html#/way-search/B0002823871",
+        "date": "2026-12-22",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "yto",
+        "confidence": "high"
+      },
+      "note": "AUOD's public tracker names it as the last-mile number of its own parcel, whose public link is the source. Its carrier's tracking answers: collected from a parcel locker."
     }
   ]
 }

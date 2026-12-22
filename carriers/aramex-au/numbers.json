@@ -119,6 +119,30 @@
         ]
       },
       "note": "Looked up on Fastway's Australian tracker, now Aramex Australia's, as an archived address shows; the capture holds only the page."
+    },
+    {
+      "number": "MP0095863800",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://shipper.ubismartparcel.com/#/ubi?trackingNos=AU0000005893179",
+        "date": "2026-12-22",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive",
+          "aramex-au",
+          "aramex-nz"
+        ]
+      },
+      "note": "UBI's public tracker names it as the last-mile number of its own parcel, whose public link is the source. Its carrier's tracking answers: delivered."
     }
   ]
 }

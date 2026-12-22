@@ -113,6 +113,51 @@
         "confidence": "high"
       },
       "note": "Synthetic shape of DAI Post's New Zealand numbers, NZC and nine digits, which ePost Global names with a DAI Post tracking link and DAI Post's tracker knows. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "00393580940185237713",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://track.passportglobal.com/PG6255087480AU",
+        "date": "2026-12-22",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dai-post",
+          "swiss-post-cargo",
+          "usps",
+          "nz-post",
+          "dsv"
+        ]
+      },
+      "note": "Passport's public tracker names it as the last-mile number of its own parcel, whose public link is the source. Its carrier's tracking answers: delivered."
+    },
+    {
+      "number": "NZC023174093",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://epgtrack.com/EPG011024032660913",
+        "date": "2026-12-22",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dai-post",
+        "confidence": "high"
+      },
+      "note": "ePost Global's public tracker names it as the last-mile number of its own parcel, whose public link is the source. Its carrier's tracking answers: delivered in New Zealand."
     }
   ]
 }
