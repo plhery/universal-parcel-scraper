@@ -46,6 +46,26 @@ describe('partial carrier answers', () => {
     expect(fillPartialAnswer('ups', NUMBER, withdrawn, history)).toMatchObject({ expected_delivery_withdrawn: true });
   });
 
+  it('give a fuller history who took the parcel and where, beside the copies of their own scans', () => {
+    const delivery = { time: '2026-01-04T12:00:00+01:00', description: 'Item delivered', stage: 'delivered', location: 'AB1 2CD, GB' };
+    const direct = { status: 'delivered', current_stage: 'delivered', last_status_text: 'Item delivered', last_update: delivery.time,
+      receiver_name: 'Example Recipient', receiver_address: 'Example Street 1, AB1 2CD', signed_by: 'EXAMPLE',
+      history_truncated: true, events: [delivery] } satisfies CarrierResult;
+    const copy = { time: '2026-01-04T11:00:00Z', description: 'Delivered', stage: 'delivered' };
+    const relayed = (...events: CarrierEvent[]) => fillPartialAnswer<CarrierResult>('ups', NUMBER, direct, { ...history, status: 'delivered',
+      current_stage: 'delivered', last_status_text: 'Delivered', last_update: copy.time, events: [...events, ...history.events] });
+    expect(relayed(copy)).toMatchObject({ receiver_name: 'Example Recipient', receiver_address: 'Example Street 1, AB1 2CD', signed_by: 'EXAMPLE' });
+    // Only the copy of the scan gains its place, and keeps its own words.
+    expect(relayed(copy)?.events).toEqual([{ ...copy, location: 'AB1 2CD, GB' }, ...history.events]);
+    expect(relayed({ ...copy, location: 'GB' })?.events?.[0]).toHaveProperty('location', 'AB1 2CD, GB');
+    // A place of the provider's own stays, and a scan of another minute or stage is none of the carrier's.
+    expect(relayed({ ...copy, location: 'Example Town' })?.events?.[0]).toHaveProperty('location', 'Example Town');
+    expect(relayed({ ...copy, time: '2026-01-04T11:05:00Z' })?.events?.[0]).not.toHaveProperty('location');
+    expect(relayed({ ...copy, description: 'Out for delivery', stage: 'out_for_delivery' }, copy)?.events?.[0]).not.toHaveProperty('location');
+    // Two copies of one minute may be two scans.
+    expect(relayed(copy, { ...copy, description: 'Delivered to the recipient' })?.events?.[0]).not.toHaveProperty('location');
+  });
+
   it('stand against a history that is no fuller, names another carrier or is behind the carrier', () => {
     expect(fillPartialAnswer('ups', NUMBER, { ...history, history_truncated: true }, history)).toBeNull();
     expect(fillPartialAnswer('ups', NUMBER, summary, { ...history, discovered_carrier: 'fedex' })).toBeNull();

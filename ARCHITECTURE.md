@@ -289,8 +289,9 @@ as with a scan uploaded after the delivery; the carrier's status then stays. An 
 against another stage, or another stage of the same rank, needs a newest scan that is later
 at every reading. Two exceptions can be two problems, so the provider's must be no earlier at
 every reading, as when it relays the carrier's own. The winner takes the carrier's own facts
-it lacks, such as the estimate, destination or weight, and `direct` keeps the carrier's answer
-as it came. Otherwise, even when every fallback fails, the carrier's answer stands. Hosts that
+it lacks, such as the estimate, destination, weight or who took the parcel, and the places the
+carrier gives its scans where the copies of them name none, and `direct` keeps the carrier's
+answer as it came. Otherwise, even when every fallback fails, the carrier's answer stands. Hosts that
 route lookups themselves apply the same rule with `isPartialAnswer` and `fillPartialAnswer`.
 A carrier whose only rows are ones it holds back as written ahead of their clocks answers
 without history, with the reason `written_ahead` and their clocks in `writtenAhead`. A

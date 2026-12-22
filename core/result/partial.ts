@@ -133,12 +133,12 @@ function fuller(answer: ResolvedResult, direct: ResolvedResult, carriers: readon
   return Boolean(ours && theirs && theirs.earliest > ours.latest + SAME_SCAN_MS);
 }
 
-/** What the carrier states about the parcel beside its scans, recipient details aside; each group is kept whole. */
+/** What the carrier states about the parcel beside its scans; each group is kept whole. */
 const CARRIER_FACTS = [
   ['expected_delivery', 'expected_delivery_from', 'expected_delivery_withdrawn'], ['delivery_carrier', 'delivery_tracking_number'],
   ['destination_country', 'destination_country_name'], ['canonical_tracking_number'], ['international_tracking_number'],
   ['shipment_number', 'piece_numbers'],
-  ['sender_name'], ['pickup_point'], ['pickup_deadline'], ['delivered_at'], ['weight_kg'], ['dimensions_text'], ['service_name'], ['import_charges'],
+  ['sender_name'], ['receiver_name'], ['receiver_address'], ['signed_by'], ['pickup_point'], ['pickup_deadline'], ['delivered_at'], ['weight_kg'], ['dimensions_text'], ['service_name'], ['import_charges'],
   ['planned_events'],
 ] as const;
 
@@ -182,6 +182,31 @@ function withCarrierFacts<T extends CarrierResult>(raw: T, answer: ResolvedResul
   return merged as T;
 }
 
+/** Whether `place`, the carrier's, tells more than a copy's: the copy names none, or only its last part ("GB" for "AB1 2CD, GB"). */
+function tellsMore(place: string, copied: unknown): boolean {
+  const bare = typeof copied === 'string' ? copied.trim().toLowerCase() : '';
+  return bare === '' || place.toLowerCase().endsWith(`, ${bare}`);
+}
+
+/**
+ * `raw` with the places the carrier gives its own scans on the copies of them that name none or less: a copy at the
+ * scan's clock (`atClock`) in its stage, one to one. A provider can drop where the carrier says it delivered.
+ */
+function withCarrierPlaces<T extends CarrierResult>(raw: T, answer: ResolvedResult, direct: ResolvedResult): T {
+  const holds = (scan: ResolvedEvent, copy: ResolvedEvent) => copy.stage === scan.stage
+    && [scan.time, scan.local_time].some(clock => typeof clock === 'string' && atClock(copy, clock));
+  const places = new Map<number, string>();
+  for (const scan of direct.events) {
+    const place = scan.location?.trim();
+    if (!place) continue;
+    const copies = answer.events.flatMap((copy, index) => holds(scan, copy) ? [index] : []);
+    const [index] = copies;
+    if (copies.length !== 1 || index === undefined || direct.events.some(other => other !== scan && holds(other, answer.events[index]!))) continue;
+    if (tellsMore(place, answer.events[index]!.location)) places.set(index, place);
+  }
+  return places.size ? { ...raw, events: raw.events!.map((event, index) => places.has(index) ? { ...event, location: places.get(index)! } : event) } : raw;
+}
+
 /** A carrier's answer that holds only its current status or only part of its history. */
 export function isPartialAnswer(result: CarrierResult): boolean {
   return result.summary_only === true || result.history_truncated === true;
@@ -189,7 +214,7 @@ export function isPartialAnswer(result: CarrierResult): boolean {
 
 /**
  * A fallback's answer in place of the carrier's partial one, `direct`, with the carrier's own facts
- * the fallback lacks, or null when the carrier's answer stands. The fallback must hold more scans,
+ * and places of its scans the fallback lacks, or null when the carrier's answer stands. The fallback must hold more scans,
  * name no carrier other than `carrier`, the one the carrier hands the parcel to or the partner it
  * names, or another network of their brand, and not be behind the carrier's state. A checksum-valid S10 number is one postal item for
  * every operator that carries it, so a fallback for it may name any of them. Its copies of the
@@ -203,7 +228,7 @@ export function fillPartialAnswer<T extends CarrierResult>(carrier: string, numb
   const relayed = ahead && withoutOtherCarriers(ahead, owners);
   if (!relayed) return null;
   const theirs = resolveResult(relayed);
-  return fuller(theirs, ours, owners) ? withCarrierFacts(relayed, theirs, ours) : null;
+  return fuller(theirs, ours, owners) ? withCarrierFacts(withCarrierPlaces(relayed, theirs, ours), theirs, ours) : null;
 }
 
 /**
