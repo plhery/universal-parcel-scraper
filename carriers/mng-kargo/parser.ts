@@ -31,6 +31,8 @@ const TAKER = /Teslim Alan\s*[,:]\s*(.+)$/iu;
 // Labels whose sentence gives the reason a delivery did not happen. The sentence of any
 // other label is the page's own explanation, the courier's number or whoever received the parcel.
 const REASONED = new Set(['Teslim Edilemedi', 'Teslimat Denemesi Başarısız', 'Teslimat Denemesi Planlandı']);
+// The title over the address of the pick-up point a parcel arrived at.
+const PICKUP_POINT = 'Gel Al Noktası';
 const TEXT = 3;
 const MAX_ROWS = 200;
 const MAX_EVENTS = 100;
@@ -141,7 +143,7 @@ export function parseMngKargo(html: string, raw: string): CarrierResult {
   if (!rows.length) throw new NoHistoryError(PROVIDER);
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'DHL eCommerce Türkiye returned too many scans');
 
-  const scans: { event: CarrierEvent; day: string; index: number; text: string }[] = [];
+  const scans: { event: CarrierEvent; day: string; index: number; text: string; point: string }[] = [];
   const addresses = new Map<string, string>();
   const seen = new Set<string>();
   rows.each((index, row) => {
@@ -164,7 +166,7 @@ export function parseMngKargo(html: string, raw: string): CarrierResult {
     seen.add(identity);
     const stage = mngKargoStage(description);
     scans.push({ event: { description, ...(courier ? { original_description: text } : {}), local_time: day, ...(location ? { location } : {}),
-      ...(stage ? { stage, stage_source: 'carrier_map' } : {}) }, day, index, text });
+      ...(stage ? { stage, stage_source: 'carrier_map' } : {}) }, day, index, text, point: text === PICKUP_POINT ? address : '' });
   });
   // Newest first, as the page lists them; scans of one day keep the page's order.
   scans.sort((left, right) => right.day > left.day ? 1 : right.day < left.day ? -1 : left.index - right.index);
@@ -182,6 +184,8 @@ export function parseMngKargo(html: string, raw: string): CarrierResult {
   const taker = stage === 'delivered' ? takerOf($) || clean(TAKER.exec(scans[0]!.text)?.[1], 120) : '';
   // After a failed delivery the parcel can wait at the branch its sentence names.
   const branch = stage === 'failed_attempt' && COLLECT.test(scans[0]!.text) ? newest.location ?? '' : '';
+  // The arrival at a pick-up point gives that point's address and no name.
+  const point = branch ? [branch, addresses.get(branch)].filter(Boolean).join('\n') : stage === 'ready_for_pickup' ? scans[0]!.point : '';
 
   return {
     status,
@@ -192,7 +196,7 @@ export function parseMngKargo(html: string, raw: string): CarrierResult {
     expected_delivery: active && estimate && estimate >= newestDay ? estimate : null,
     ...(/\p{L}/u.test(recipient) ? { receiver_name: recipient } : {}),
     ...(/\p{L}/u.test(taker) ? { signed_by: taker } : {}),
-    ...(branch ? { pickup_point: [branch, addresses.get(branch)].filter(Boolean).join('\n') } : {}),
+    ...(point ? { pickup_point: point } : {}),
     events: events.slice(0, MAX_EVENTS),
   };
 }

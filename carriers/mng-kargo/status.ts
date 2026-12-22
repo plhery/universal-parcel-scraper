@@ -19,6 +19,8 @@ export const MNG_KARGO_LABELS: Readonly<Record<string, Stage>> = {
   'Yeni Teslimat Şubesine Doğru Yolda': 'in_transit',
   'Gönderiniz Yeni Teslimat Şubesinde': 'in_transit',
   'Gönderi Dağıtımda': 'out_for_delivery',
+  // Sent to a pick-up point, and arrived there for the recipient to collect.
+  'Gel Al Noktasına Ulaştı': 'ready_for_pickup',
   'Teslim Edildi': 'delivered',
   // "Your shipment is being returned to its sender", under a return number of its own.
   'Gönderi İade Edildi': 'returned',
@@ -33,15 +35,19 @@ export const MNG_KARGO_FAILED_LABELS: readonly string[] = ['Teslim Edilemedi', '
  */
 export const MNG_KARGO_CARRIED_OVER = 'Teslimat Denemesi Planlandı: Devir';
 
+/** The words of a planned attempt's reason that tell the one that just failed: "we could not deliver it, the workplace being closed". */
+const NOT_DELIVERED = normalizeStatusWording('teslim edemedik');
+
 const LABELS = new Map(Object.entries(MNG_KARGO_LABELS).map(([label, stage]) => [normalizeStatusWording(label), stage]));
 const FAILED = MNG_KARGO_FAILED_LABELS.map(label => normalizeStatusWording(label));
 const CARRIED_OVER = normalizeStatusWording(MNG_KARGO_CARRIED_OVER);
+const PLANNED = normalizeStatusWording('Teslimat Denemesi Planlandı: ');
 
 // The courier's number, which the parser adds in brackets after the label.
 const COURIER = /\s*\(kurye: [^()]*\)$/;
 
 function stageOf(wording: string): Stage | undefined {
-  if (wording === CARRIED_OVER) return 'failed_attempt';
+  if (wording === CARRIED_OVER || (wording.startsWith(PLANNED) && wording.includes(NOT_DELIVERED))) return 'failed_attempt';
   if (FAILED.some(label => wording === label || wording.startsWith(`${label}: `))) return 'failed_attempt';
   return LABELS.get(wording.replace(COURIER, ''));
 }
@@ -56,6 +62,6 @@ export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code ? undefined : stageOf(wording)),
   gaps: [{
     wording: normalizeStatusWording('Teslimat Denemesi Planlandı'),
-    note: 'A delivery attempt planned without a reason announces a delivery still to come; only the carried-over one is a failed attempt.',
+    note: 'A delivery attempt planned without a reason announces a delivery still to come; only the carried-over one, or one whose reason says the last could not deliver, is a failed attempt.',
   }],
 };

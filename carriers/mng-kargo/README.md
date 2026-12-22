@@ -28,7 +28,8 @@ through its public tracking page.
   delivery's sentence is its reason, kept whole after the label ("Teslim Edilemedi: Devir").
   When a parcel goes out for delivery, the number the courier may call from follows the label in
   brackets and the sentence is the scan's `original_description`. "Devir" carries the parcel over to the next
-  delivery day; a planned attempt with any other reason has no stage.
+  delivery day; a planned attempt with any other reason has no stage, unless the reason says the
+  last one could not deliver.
 - A scan's place is the delivering branch it names, or the branch its sentence places the
   parcel in. A branch the parcel will leave from or is sent to is not its place.
 - Scans carry a day without a time, kept as a local calendar day. The estimated delivery day is
@@ -37,7 +38,8 @@ through its public tracking page.
   of its own.
 - The recipient's name (`receiver_name`) and who took the parcel (`signed_by`) are read as the
   page shows them, masked. When a failed delivery's sentence sends the recipient to a branch,
-  that branch and the address its arrival scan gives are the `pickup_point`.
+  that branch and the address its arrival scan gives are the `pickup_point`. At a pick-up point
+  ("Gel Al Noktası") it is the address the arrival gives.
 - The sender's details, branch phones, the order number, payment details, parcel count and size,
   and the origin province are not read.
 

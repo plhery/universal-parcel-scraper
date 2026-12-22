@@ -89,6 +89,22 @@
       "note": "Left without a stage: a planned attempt with any reason other than \"Devir\" announces a delivery still to come."
     },
     {
+      "wording": "Teslimat Denemesi Planlandı: Gönderinizi, alıcı iş yerinin kapalı olması sebebi ile teslim edemedik.",
+      "language": "tr",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The courier found the recipient's workplace closed; the sentence goes on with the day the branch tries again."
+    },
+    {
+      "wording": "Gel Al Noktasına Ulaştı",
+      "language": "tr",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "At the pick-up point the parcel was sent to, whose address the scan gives; the page's own state is \"waiting at the branch\"."
+    },
+    {
       "wording": "Teslim Edildi",
       "language": "tr",
       "stage": "delivered",

@@ -99,6 +99,23 @@ describe('DHL eCommerce Türkiye shipment page', () => {
     expect(parseMngKargo(failed, NUMBER)).not.toHaveProperty('signed_by');
   });
 
+  it('gives the address of the pick-up point a parcel arrived at', () => {
+    const arrived = (label: string, title: string) => parseMngKargo(edited('delivered', $ => {
+      $('.rightBox > ul > li').slice(0, 3).remove();
+      const row = $('.rightBox > ul > li').first();
+      row.find('.left .title').text(label);
+      row.children('.right').children('.title').text(title);
+      row.children('.right').children('.desc').remove();
+      row.children('.right').append('<div class="desc"> ÖRNEK MAH. 2. CAD. NO: 3 MERKEZ/ÖRNEKİL </div>');
+    }), NUMBER);
+    const waiting = arrived('Gel Al Noktasına Ulaştı', 'Gel Al Noktası');
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'Gel Al Noktasına Ulaştı', pickup_point: 'ÖRNEK MAH. 2. CAD. NO: 3 MERKEZ/ÖRNEKİL' });
+    expect(waiting.events![0]).not.toHaveProperty('location');
+    // Any other title over an address is not the point's.
+    expect(arrived('Gel Al Noktasına Ulaştı', 'Teslimat Şubesi')).not.toHaveProperty('pickup_point');
+    expect(arrived('Transfer Aşamasında', 'Gel Al Noktası')).not.toHaveProperty('pickup_point');
+  });
+
   it('keeps a failed delivery’s reason whole', () => {
     const page = (sentence: string) => edited('delivered', $ => {
       $('.rightBox > ul > li').slice(0, 2).remove();
@@ -161,13 +178,14 @@ describe('DHL eCommerce Türkiye shipment page', () => {
       .toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
-  it('maps whole labels, a failed delivery whatever its reason, and only the carried-over planned attempt', () => {
+  it('maps whole labels, a failed delivery whatever its reason, and a planned attempt only after one that failed', () => {
     expect(mngKargoStage('toString')).toBeUndefined();
     expect(mngKargoStage('Teslim Edildi')).toBe('delivered');
     expect(mngKargoStage('Teslim Edilemedi: Adres hatalı')).toBe('failed_attempt');
     expect(mngKargoStage('Teslim Edilemediler')).toBeUndefined();
     expect(mngKargoStage('Teslimat Denemesi Planlandı')).toBeUndefined();
     expect(mngKargoStage('Teslimat Denemesi Planlandı: Yarın')).toBeUndefined();
+    expect(mngKargoStage('Teslimat Denemesi Planlandı: Gönderinizi, alıcı iş yerinin kapalı olması sebebi ile teslim edemedik. 05.01.2026 tarihinde ÖRNEK birimi tekrar teslimat denemesi yapacaktır.')).toBe('failed_attempt');
     expect(statusMap.stage(null, normalizeStatusWording('  Gönderi\tDağıtımda '))).toBe('out_for_delivery');
     expect(statusMap.stage('X', normalizeStatusWording('Teslim Edildi'))).toBeUndefined();
     const statuses = JSON.parse(readFileSync(new URL('./statuses.json', import.meta.url), 'utf8')).entries as { wording: string; stage?: string }[];
