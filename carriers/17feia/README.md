@@ -81,7 +81,8 @@ Tracked through the lookup its tracking page makes.
 
 ## Limitations
 
-- No delivery estimate, delivery time, weight, service, sender or recipient.
+- No delivery time, weight, service, sender or recipient. The delivery estimate is only the day a
+  relayed DPD scan names.
 - Box numbers, the order number with a box suffix, are not looked up: the lookup does not answer
   them.
 - Parcels bound for Poland or the Netherlands ride on DPD Germany's labels; once they leave

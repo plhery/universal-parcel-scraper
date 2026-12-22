@@ -213,6 +213,9 @@ first, over HTTP.
 - The API's rescheduled day (`RDD`), else its scheduled day (`SDD`), is the estimate. A
   `deliveryTime` window with a start and an end makes it a slot on that day
   (`YYYY-MM-DD HH:MM–HH:MM`); end of day (`EOD`) and a commit time (`CMT`) leave the day.
+- UPS drops its day when a round fails or is put off, and the scan promises the next business
+  day ("We'll make a second attempt the next business day."). That weekday is the estimate
+  until a later scan ends the round, a change the receiver asked for included.
 - The canary URL is a static PDF so the canary itself is not challenged.
 
 ## Mobile API lead

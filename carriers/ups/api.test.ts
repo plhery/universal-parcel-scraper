@@ -388,6 +388,28 @@ describe('UPS API reply', () => {
     expect(rescheduled.expected_delivery).toBe('2026-08-06');
   });
 
+  it('takes the next business day a failed or put-off round promises when UPS names no day, until a later scan ends it', () => {
+    const MISSED = activity('48', "The receiver was not available for delivery. We'll make a second attempt the next business day.", {}, 'X');
+    const expected = (scans: Item[], deliveryDate: Item[] = []) => parseUPSApiResponse(apiFixture((item) => {
+      item.activity = scans;
+      item.deliveryDate = deliveryDate;
+      delete item.deliveryTime;
+    }), TRACKING_NUMBER).expected_delivery;
+    const next = { date: '20260805', gmtDate: '20260805' };
+    // 4 August 2026 is a Tuesday, 7 August a Friday.
+    expect(expected([MISSED])).toBe('2026-08-05');
+    expect(expected([{ ...MISSED, date: '20260807', gmtDate: '20260807' }])).toBe('2026-08-10');
+    expect(expected([activity('95', 'We are trying to get the security access our driver needs for this delivery. / Your delivery has been rescheduled for the next business day.', {}, 'X')])).toBe('2026-08-05');
+    expect(expected([activity('OT', 'Out For Delivery Today', next), activity('DS', 'Processing at UPS Facility', next), MISSED])).toBe('2026-08-05');
+    expect(expected([MISSED], [{ type: 'RDD', date: '20260806' }])).toBe('2026-08-06');
+    for (const later of [activity('49', 'The receiver was not available at the time of the final delivery attempt.', next, 'X'),
+      activity('HM', 'The package has been redirected and forwarded to the delivery center.'),
+      activity('ZA', 'Delivery to a UPS Access Point™ location is pending.'),
+      activity('DS', 'Processing at UPS Facility', { date: '20260806', gmtDate: '20260806' })]) expect(expected([later, MISSED])).toBeNull();
+    // Uncontrollable events: UPS says when to look again, not when it delivers.
+    expect(expected([activity('C5', 'Uncontrollable events have delayed delivery. Please check back on the next business day for updates.')])).toBeNull();
+  });
+
   it('gives the delivery window on the scheduled day as a slot, and keeps the day otherwise', () => {
     const estimate = (deliveryTime: Item | undefined, deliveryDate: Item[] = [{ type: 'SDD', date: '20260804' }]) =>
       parseUPSApiResponse(apiFixture((item) => { item.deliveryDate = deliveryDate; item.deliveryTime = deliveryTime; }), TRACKING_NUMBER).expected_delivery;

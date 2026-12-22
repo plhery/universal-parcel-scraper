@@ -707,7 +707,7 @@ export function parseUPSTrackingResponse(
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: decider?.description || statusText,
     last_update: newest?.time ?? null,
-    expected_delivery: delivered ? null : expectedDelivery(detail, today),
+    expected_delivery: delivered ? null : expectedDelivery(detail, today) ?? promisedDay(events),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
     ...(country ? { destination_country: country } : {}),
@@ -848,6 +848,36 @@ function apiDeliveryDate(detail: JsonObject, ...types: string[]): string | null 
 const UPGRADE = /^we have upgraded the package as requested\b/i;
 const upgraded = (events: readonly CarrierEvent[]) => events.some((event) => UPGRADE.test(event.description ?? ''));
 
+// The day a round that failed or was put off promises, "We'll make a second attempt the next business day.", as UPS words
+// it with every such code (48, 51, 7A, 7W, 95, G3, KX). The reply names no day then.
+const NEXT_BUSINESS_DAY = /\b(?:(?:re)?attempt|rescheduled)\b.{0,60}\bnext business day\b|\btentative sera faite le jour ouvrable suivant\b/i;
+// The receiver's change after it, whose day UPS does not give: another day, or a UPS Access Point.
+const REDIRECTED = /access point|\brequest|redirected/i;
+
+/**
+ * The business day after the newest scan that promises a delivery then, Monday to Friday, or null once a later scan ends
+ * that round, changes the delivery or comes after that day. Events are newest first.
+ */
+function promisedDay(events: readonly CarrierEvent[]): string | null {
+  let latest = '';
+  for (const { description = '', local_time: local, provider_leg: leg, stage, time } of events) {
+    // UPS states most clocks at the scan's own offset; an instant in UTC does not tell its day there.
+    const day = (local ?? (/Z$/.test(time ?? '') ? '' : time ?? '')).slice(0, 10);
+    if (leg === 'return') return null;
+    if (NEXT_BUSINESS_DAY.test(description)) {
+      if (!day) return null;
+      const next = new Date(`${day}T12:00:00Z`);
+      do next.setUTCDate(next.getUTCDate() + 1);
+      while (next.getUTCDay() === 0 || next.getUTCDay() === 6 || /-(?:12-25|01-01)T/.test(next.toISOString()));
+      const promised = next.toISOString().slice(0, 10);
+      return promised < latest ? null : promised;
+    }
+    if (REDIRECTED.test(description) || (stage !== 'in_transit' && stage !== 'out_for_delivery')) return null;
+    if (day > latest) latest = day;
+  }
+  return null;
+}
+
 const WINDOW_CLOCK = /^([01]\d|2[0-3])([0-5]\d)(?:[0-5]\d)?$/;
 
 /**
@@ -952,7 +982,7 @@ export function parseUPSApiResponse(payload: unknown, trackingNumber: string): C
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: decider?.description || statusText,
     last_update: newest?.time ?? null,
-    expected_delivery: delivered ? null : apiEstimate(detail),
+    expected_delivery: delivered ? null : apiEstimate(detail) ?? promisedDay(events),
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(pickupPoint ? { pickup_point: pickupPoint } : {}),
     ...(waitsThere && isRecord(detail.accessPointInformation) ? collectByDay(stage, detail.accessPointInformation.pickupByDate) : {}),
