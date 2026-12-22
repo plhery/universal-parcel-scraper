@@ -395,6 +395,101 @@
         "confidence": "high"
       },
       "note": "Spanish numeric reference from a review of Ecoscooting. Ecoscooting's tracker returns its history."
+    },
+    {
+      "number": "280300000220096601",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/negligencia-con-paquete-no-ent/9b24223ff89fb0c0d1",
+        "date": "2026-12-02",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ecoscooting",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. Ecoscooting's own tracker shows the parcel returned to its sender after a failed delivery and a wait at a pickup point."
+    },
+    {
+      "number": "CNPRT28555971234010404964",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.deco.proteste.pt/reclamar/todas-as-reclamacoes/encomenda-n-C3-A3o-recebida-e-falta/0aed963696dcb0a676",
+        "date": "2026-11-12",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ecoscooting",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. Ecoscooting's own tracker shows the parcel on its way back to the sender after a failed delivery."
+    },
+    {
+      "number": "CNPRT28250231234010476319",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.deco.proteste.pt/reclamar/todas-as-reclamacoes/encomenda-n-C3-A3o-recebida/6a8e816af7c154a2b5",
+        "date": "2026-10-30",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ecoscooting",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. Ecoscooting's own tracker shows the parcel on its way back to the sender after a failed delivery."
+    },
+    {
+      "number": "CNPRT19905201234010019762",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.deco.proteste.pt/reclamar/todas-as-reclamacoes/duas-encomendas-n-C3-A3o-recebidas/febe03a09bef5ea161",
+        "date": "2026-10-15",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ecoscooting",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. Ecoscooting's own tracker shows the parcel on its way back to the sender after a failed delivery."
+    },
+    {
+      "number": "287700000119754325",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/incompetencia-falta-de-profes/ae7863d00c843d11c7",
+        "date": "2026-12-14",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ecoscooting",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. Ecoscooting's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
     }
   ]
 }

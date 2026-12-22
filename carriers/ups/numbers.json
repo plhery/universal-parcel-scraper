@@ -1302,6 +1302,82 @@
         "confidence": "high"
       },
       "note": "A customer review gives this number. UPS's own tracker shows the parcel as delivered."
+    },
+    {
+      "number": "1Z505CFT0431651227",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.test-achats.be/plainte/plaintes-publiques/ups-claim-reference-c-0399675/fdd5110e1efcfe103b",
+        "date": "2026-12-07",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ups",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. UPS's own tracker shows the parcel stopped by a problem after a stay at customs."
+    },
+    {
+      "number": "1ZJ4489R0409321162",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/secuestro-de-paquete-e-intento/c7843d4911150ead97",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ups",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. UPS's own tracker shows a failed delivery after a stay at customs."
+    },
+    {
+      "number": "1ZFV76490427516625",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/devoluci-C3-B3n-de-un-env-C3-ADo-interna/c3c8e8fcffb409a7d8",
+        "date": "2026-12-15",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ups",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. UPS's own tracker shows the parcel stopped by a problem after a stay at customs."
+    },
+    {
+      "number": "1ZG8R3516806029132",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/paquete-no-entregado-por-direc/8d63f07bc3cb7a957b",
+        "date": "2026-12-03",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ups",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. UPS's own tracker shows the parcel stopped by a problem after a failed delivery."
     }
   ]
 }

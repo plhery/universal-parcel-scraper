@@ -788,6 +788,101 @@
         "confidence": "high"
       },
       "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. Correos's own tracker shows the parcel stopped by a problem after a stay at customs."
+    },
+    {
+      "number": "RV265247865ES",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/indeminizaci-C3-B3n-por-da-C3-B1os-en-tr/f6e3af8e137c4c9c95",
+        "date": "2026-12-03",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "correos-spain",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. Correos's own tracker shows the parcel returned to its sender after a wait at a pickup point."
+    },
+    {
+      "number": "L38MRM9800404750102004N",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/seguro-de-env-C3-ADo-no-aplicado/6984c45ea00d95bb7b",
+        "date": "2026-12-07",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "correos-spain",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. Correos's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
+    },
+    {
+      "number": "PQ6C8N9805385150128034G",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/problema-con-una-entrega/caeb465cdea3771910",
+        "date": "2026-12-15",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "correos-spain",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. Correos's own tracker shows the parcel as delivered after a failed delivery."
+    },
+    {
+      "number": "PQ7NAW071285382V",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/retraso-con-env-C3-ADo-y-falta-de-c/7f4cebb0a9bd16e3e7",
+        "date": "2026-11-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "correos-spain",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. Correos's own tracker shows the parcel under way."
+    },
+    {
+      "number": "L3611H0710080390108070J",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/problema-con-el-reembolso/fc543bf140dcf1d899",
+        "date": "2026-10-28",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "correos-spain",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. Correos's own tracker shows the parcel as delivered."
     }
   ]
 }

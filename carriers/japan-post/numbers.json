@@ -1044,6 +1044,44 @@
         "confidence": "high"
       },
       "note": "A Japan Post tracking link archived by the Wayback Machine. Japan Post's tracker returns its international history."
+    },
+    {
+      "number": "LX329412638JP",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.deco.proteste.pt/reclamar/todas-as-reclamacoes/encomenda-anulada-devolvida/7f62d66a21dd3db98b",
+        "date": "2026-09-08",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "japan-post",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. Japan Post's own tracker shows the parcel returned to its sender after a stay at customs and a reported problem."
+    },
+    {
+      "number": "EN548791196JP",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6af6d8882bdf8d3497c8c56c",
+        "date": "2026-11-13",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "japan-post",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Japan Post's own tracker shows the parcel as delivered after a stay at customs and a reported problem."
     }
   ]
 }

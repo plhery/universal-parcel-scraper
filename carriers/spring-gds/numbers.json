@@ -782,6 +782,25 @@
         "confidence": "high"
       },
       "note": "A customer review gives this number. PostNL's own tracker shows the parcel held at customs."
+    },
+    {
+      "number": "LR295708702NL",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/problemas-de-reembolso-y-factu/68e876a4e3f0d0ec9c",
+        "date": "2026-10-26",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "spring-gds",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. PostNL's own tracker shows a failed delivery after a stay at customs and a reported problem."
     }
   ]
 }

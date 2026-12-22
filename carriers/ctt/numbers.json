@@ -339,6 +339,25 @@
         "confidence": "high"
       },
       "note": "A public complaint gives this number. CTT Portugal's own tracker shows the parcel waiting at a pickup point."
+    },
+    {
+      "number": "DW771056497PT",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.deco.proteste.pt/reclamar/todas-as-reclamacoes/encomenda-entregue-num-local-/944a87c91070894eec",
+        "date": "2026-12-07",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ctt",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. CTT Portugal's own tracker shows the parcel returned to its sender after a failed delivery, a wait at a pickup point and a reported problem."
     }
   ]
 }

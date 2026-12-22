@@ -224,6 +224,74 @@
         "confidence": "none"
       },
       "note": "Made-up number in the shape of a label barcode the app tracked with GLS Italy, whose tracker found the shipment by the number it starts with. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "CE663802501",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/mancata-consegna-pacchi-reiter/9af6234859a037df42",
+        "date": "2026-10-02",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-it"
+        ]
+      },
+      "note": "A public complaint gives this number. GLS Italy's own tracker shows the parcel returned to its sender after a failed delivery and a reported problem."
+    },
+    {
+      "number": "CK662699418",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/mancata-consegna-pacchi-reiter/9af6234859a037df42",
+        "date": "2026-10-02",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-it"
+        ]
+      },
+      "note": "A public complaint gives this number. GLS Italy's own tracker shows the parcel returned to its sender after a failed delivery and a reported problem."
+    },
+    {
+      "number": "R1661892687",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/ritardo-consegna/208e38cbd887ce241a",
+        "date": "2026-11-11",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dtdc",
+          "gls-it",
+          "post-one"
+        ]
+      },
+      "note": "A public complaint gives this number. GLS Italy's own tracker shows the parcel as delivered after a reported problem."
     }
   ]
 }

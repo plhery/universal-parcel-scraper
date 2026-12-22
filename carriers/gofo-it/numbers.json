@@ -256,6 +256,25 @@
         "confidence": "high"
       },
       "note": "A customer review gives this number. GOFO Italy's own tracker shows the parcel as delivered after a failed delivery."
+    },
+    {
+      "number": "GFIT26286110840797",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/mancata-consegna-gestione-ina/71e2960da0f57d2694",
+        "date": "2026-11-04",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "gofo-it",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. GOFO Italy's own tracker shows the parcel as delivered after a reported problem."
     }
   ]
 }

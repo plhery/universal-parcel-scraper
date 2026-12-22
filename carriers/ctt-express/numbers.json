@@ -607,6 +607,63 @@
         "confidence": "high"
       },
       "note": "A customer review gives this number. CTT Express's own tracker shows the parcel under way after a reported problem."
+    },
+    {
+      "number": "0008180008189707501580",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/reclamaci-C3-B3n-E2-80-93-env-C3-ADo-0008180008/997d1ab80daac2551a",
+        "date": "2026-12-10",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ctt-express",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. CTT Express's own tracker shows the parcel stopped by a problem after a wait at a pickup point."
+    },
+    {
+      "number": "0046380046389702243274",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/no-se-entrega-el-paquete/7c90f4b503907226a6",
+        "date": "2026-11-09",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ctt-express",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. CTT Express's own tracker shows the parcel stopped by a problem after a failed delivery."
+    },
+    {
+      "number": "0010000060113173041213",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/no-recibo-mi-paquete/e066d391b0636d8110",
+        "date": "2026-12-13",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ctt-express",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. CTT Express's own tracker shows the parcel stopped by a problem."
     }
   ]
 }

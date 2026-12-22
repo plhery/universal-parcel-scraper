@@ -222,6 +222,33 @@
         ]
       },
       "note": "Vasp Expresso's reply to a DECO PROteste complaint calls it the service of a Kios return to Amazon; the same reply says a sibling service code is not for tracking, so whether these return codes track is unsettled."
+    },
+    {
+      "number": "0429523102402",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.deco.proteste.pt/reclamar/todas-as-reclamacoes/encomenda-retida/deadf8b6105e1364de",
+        "date": "2026-10-13",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-fr",
+          "correos-chile",
+          "yunda",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "A public complaint gives this number. Vasp Expresso's own tracker shows the parcel stopped by a problem after a failed delivery."
     }
   ]
 }

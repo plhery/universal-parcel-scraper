@@ -563,6 +563,25 @@
         "confidence": "high"
       },
       "note": "A customer review gives this number. China Post's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "LZ477630128CN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.deco.proteste.pt/reclamar/todas-as-reclamacoes/iva-calculado-sobre-valor-inco/4ad9b7863e59b86d21",
+        "date": "2026-10-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "china-post",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. China Post's own tracker shows the parcel as delivered after a stay at customs."
     }
   ]
 }

@@ -943,6 +943,104 @@
         ]
       },
       "note": "A public complaint gives this number. Correos Express's own tracker shows the parcel returned to its sender after a reported problem."
+    },
+    {
+      "number": "93333301474748101140046",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/no-atienden-mi-reclamacion-sob/70b7c06a0a9c3498b2",
+        "date": "2026-12-07",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "correos-express"
+        ]
+      },
+      "note": "A public complaint gives this number. Correos Express's own tracker shows the parcel returned to its sender after a failed delivery, a wait at a pickup point and a reported problem."
+    },
+    {
+      "number": "6283000875261714",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/env-C3-ADo-urgente-6283000875261714/01c4323897297cbd97",
+        "date": "2026-12-10",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-ecommerce",
+          "correos-express",
+          "canada-post",
+          "tnt",
+          "evri-uk",
+          "xcargo"
+        ]
+      },
+      "note": "A public complaint gives this number. Correos Express's own tracker shows the parcel stopped by a problem after a failed delivery."
+    },
+    {
+      "number": "32300036575691301036803",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/entrega-de-un-pedido-de-amazon/506fc3cd84214d06ce",
+        "date": "2026-12-15",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "correos-express"
+        ]
+      },
+      "note": "A public complaint gives this number. Correos Express's own tracker shows the parcel stopped by a problem after a wait at a pickup point."
+    },
+    {
+      "number": "3230003526654818",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/paquete-ilocalizable-desde-el-/875d3bebf6eb23418e",
+        "date": "2026-11-10",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-ecommerce",
+          "correos-express",
+          "canada-post",
+          "tnt",
+          "evri-uk",
+          "xcargo"
+        ]
+      },
+      "note": "A public complaint gives this number. Correos Express's own tracker shows the parcel stopped by a problem."
     }
   ]
 }

@@ -693,6 +693,110 @@
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. InPost's own tracker answers it with 2 scans to its receipt."
+    },
+    {
+      "number": "820139117671121017949056",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/rimborso-wallapop/9dfc5691e6f291b009",
+        "date": "2026-11-06",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "inpost",
+          "ciblex",
+          "bpost",
+          "austrian-post",
+          "express-one"
+        ]
+      },
+      "note": "A public complaint gives this number. InPost's own tracker shows the parcel returned to its sender after a wait at a pickup point and a reported problem."
+    },
+    {
+      "number": "800000069681034021846785",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/pacchi-mai-arrivati-da-inpost/f8a1a76a09c33c45d8",
+        "date": "2026-12-15",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "inpost",
+          "ciblex",
+          "bpost",
+          "austrian-post",
+          "express-one"
+        ]
+      },
+      "note": "A public complaint gives this number. InPost's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "800000037620158967600602",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/mancata-consegna/62d2df7a42b5aab306",
+        "date": "2026-10-03",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "inpost",
+          "ciblex",
+          "bpost",
+          "austrian-post",
+          "express-one"
+        ]
+      },
+      "note": "A public complaint gives this number. InPost's own tracker shows the parcel stopped by a problem."
+    },
+    {
+      "number": "800000056663100966597279",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/pacco-bloccato-da-un-mese-pec/497ef7e187d4408af6",
+        "date": "2026-10-01",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "inpost",
+          "ciblex",
+          "bpost",
+          "austrian-post",
+          "express-one"
+        ]
+      },
+      "note": "A public complaint gives this number. InPost's own tracker shows the parcel stopped by a problem."
     }
   ]
 }

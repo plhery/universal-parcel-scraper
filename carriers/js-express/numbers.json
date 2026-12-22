@@ -285,6 +285,25 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. JS Express's own tracker answers it with 20 scans on its way, past customs."
+    },
+    {
+      "number": "JSEKZ3039106855YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/mi-pedido-no-llega-10592/afa9cc86891fc2e053",
+        "date": "2026-12-11",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "js-express",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. JS Express's own tracker shows the parcel stopped by a problem after a stay at customs."
     }
   ]
 }

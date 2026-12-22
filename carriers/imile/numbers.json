@@ -648,6 +648,73 @@
         ]
       },
       "note": "A customer review gives this number. iMile's own tracker shows the parcel as delivered after a stay at customs."
+    },
+    {
+      "number": "IM06010001450395",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/reclamo-formale-e-richiesta-di/8e5c8bb42d971306a5",
+        "date": "2026-11-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "imile",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. iMile's own tracker shows the parcel returned to its sender after a stay at customs and a failed delivery."
+    },
+    {
+      "number": "IM06010001508436",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/reclamo-formale-e-richiesta-di/8e5c8bb42d971306a5",
+        "date": "2026-11-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "imile",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. iMile's own tracker shows the parcel on its way back to the sender after a stay at customs and a failed delivery."
+    },
+    {
+      "number": "6101526080825",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/reclamo-formale-e-richiesta-im/b6a502345b8f48dd54",
+        "date": "2026-10-26",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "imile",
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "korea-post",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "A public complaint gives this number. iMile's own tracker shows the parcel returned to its sender after a failed delivery."
     }
   ]
 }

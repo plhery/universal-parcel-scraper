@@ -562,6 +562,25 @@
         "confidence": "high"
       },
       "note": "A Chinese tracking site lists it among the numbers its visitors asked for lately. bpost's own tracker shows the parcel as delivered after a stay at customs and a reported problem."
+    },
+    {
+      "number": "LE965734963BE",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.test-achats.be/plainte/plaintes-publiques/le-livreur-n'a-pas-sonn-C3-A9/2d52573643aa44f4af",
+        "date": "2026-11-18",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "bpost",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. bpost's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
     }
   ]
 }

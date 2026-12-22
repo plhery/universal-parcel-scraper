@@ -664,6 +664,46 @@
         ]
       },
       "note": "A public complaint gives this number. DPD Portugal's own tracker shows the parcel waiting at a pickup point after a failed delivery."
+    },
+    {
+      "number": "09861930484246",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.deco.proteste.pt/reclamar/todas-as-reclamacoes/servi-C3-A7o-de-entrega-ao-domic-C3-ADli/1c0542eeddd7d95d7c",
+        "date": "2026-10-07",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-pt",
+          "dpd",
+          "dpd-fr",
+          "mondial-relay",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog"
+        ]
+      },
+      "note": "A public complaint gives this number. DPD Portugal's own tracker shows the parcel returned to its sender after a failed delivery."
     }
   ]
 }

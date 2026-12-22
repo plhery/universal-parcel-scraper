@@ -557,6 +557,25 @@
         "confidence": "high"
       },
       "note": "A customer review gives this number. Swiss Post's own tracker shows the parcel returned to its sender after a failed delivery."
+    },
+    {
+      "number": "LS248444468CH",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/pacco-fermo/5539c6a96a61bc53ea",
+        "date": "2026-10-26",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "swiss-post",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. Swiss Post's own tracker shows the parcel as delivered after a stay at customs and a failed delivery."
     }
   ]
 }
