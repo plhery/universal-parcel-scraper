@@ -88,6 +88,16 @@ describe('YYpost HTTP adapter', () => {
     for (const excluded of ['SAMPLEORDER0001', '900000', '800000', 'QGWC', '目的国清关完成']) expect(json).not.toContain(excluded);
   });
 
+  it('reads the parcel China Post brought back to its sender as returned, YYpost’s later delivery too', () => {
+    const history = (rows: Row[]) => parseYypost(changed((item) => { item.details = rows; }), PARCEL);
+    const back = scan('2026-02-13 15:01:00', '示例市, 您的邮件已代签收【原收寄局收】，成功退回至寄件人，如有疑问请电联快递员', '示例市', '');
+    const abroad = scan('2025-12-31 16:39:00', 'Delivered');
+    expect(history([back, abroad])).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'wording:language' });
+    const result = history([scan('2026-08-26 16:24:06', 'Delivered', 'CN'), back, abroad]);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(result.events!.map((event) => event.stage)).toEqual(['returned', 'returned', 'delivered']);
+  });
+
   it('keeps the parcel where it was when the shipment order comes after it left the warehouse', () => {
     const result = parseYypost(changed((item) => {
       item.details = [scan('2026-05-07 17:24:00', 'create, Shipment order created', '', ''), scan('2026-05-06 23:50:00', 'Has left the warehouse', 'SHENZHEN'),

@@ -27,6 +27,9 @@ const FAILED_ATTEMPT = /^delivery failed, your shipment delivery attempt failed 
 // at 【…】". They read as iMile's map reads them, and its delivery day booked moves nothing.
 const IMILE_LEG = /^delivery, (?=\S)/;
 
+// China Post's Chinese sentence as YYpost relays it, after the place and a comma: "广州市, 您的邮件…".
+const CHINA_POST_PLACE = /^[^,，。]{1,40}, (?=\p{Script=Han})/u;
+
 /**
  * The map's stage for a wording, as it came or in `normalizeStatusWording` form, null for one that moves
  * nothing. GOFO's relayed scans keep the support line GOFO appends to some of them, which the map reads without.
@@ -44,7 +47,7 @@ export function yypostStage(wording: string): ClassifiedWording | null {
   const mapped = mappedStage(wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   if (mapped === null) return null;
-  const worded = classifyWording(wording, 'in_transit');
+  const worded = classifyWording(wording.replace(CHINA_POST_PLACE, ''), 'in_transit');
   return worded.source === 'none' ? null : worded;
 }
 

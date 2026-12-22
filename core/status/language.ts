@@ -457,10 +457,10 @@ const ZH_RETURN_TARGET = String.raw`(?:原?寄件人|[发發]件人|寄件方|�
 const ZH_FINAL: ReadonlyArray<readonly [RegExp, Stage]> = [
   // Returned to the sender ("已退回", "已退回寄件人"), delivered back to it ("退回妥投", "退件签收"),
   // signed for by the sender, or a clause saying so after the scan ("已代签收，成功退回至商家",
-  // "已在【…】签收；退回寄件人处"). A centre sending an item back ("【…】退回") and a return under way
+  // "已代签收【原收寄局收】，成功退回至寄件人", "已在【…】签收；退回寄件人处"). A centre sending an item back ("【…】退回") and a return under way
   // ("退回中") are not.
   [new RegExp(String.raw`${ZH_LEAD}已[经經]?被?(?:退回|退[还還]|返[还還]|退件)(?:(?:至|给|給|到)?${ZH_RETURN_TARGET})?${ZH_END}`), 'returned'],
-  [new RegExp(String.raw`${ZH_LEAD}(?:退回|退件|退[还還])件?已?[经經]?(?:妥投|妥收|[签簽]收)${ZH_END}|${ZH_LEAD}(?:${ZH_SIGNED}[，,；;。] ?(?:已[经經]?|成功|已成功)?)?(?:退回|退[还還]|返[还還])(?:至|给|給|到)?${ZH_RETURN_TARGET}${ZH_END}|[签簽]收人 ?(?:是|为|為|[:：]) ?(?:原?寄件人|[发發]件人)`), 'returned'],
+  [new RegExp(String.raw`${ZH_LEAD}(?:退回|退件|退[还還])件?已?[经經]?(?:妥投|妥收|[签簽]收)${ZH_END}|${ZH_LEAD}(?:${ZH_SIGNED}(?:【[^【】]{1,40}】)?[，,；;。] ?(?:已[经經]?|成功|已成功)?)?(?:退回|退[还還]|返[还還])(?:至|给|給|到)?${ZH_RETURN_TARGET}${ZH_END}|[签簽]收人 ?(?:是|为|為|[:：]) ?(?:原?寄件人|[发發]件人)`), 'returned'],
   // Sent back by the pickup point nobody collected the parcel from, after the failed delivery Jumppoint's
   // map words as "派送失敗:由自提點退件".
   [new RegExp(String.raw`${ZH_LEAD}(?:(?:派送|投[递遞]|配送)失[败敗] ?[:：，,]? ?)?由自提[点點]退件${ZH_END}`), 'returned'],

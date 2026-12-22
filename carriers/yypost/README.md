@@ -39,6 +39,9 @@ CN.
   YYpost's, and the parcel's summary status, which repeats the newest scan's, is not read. The
   onward network's shipment order, recorded after the parcel has left the warehouse, is no step
   back.
+- China Post's Chinese sentences come after the place and a comma, and read without it. Once one
+  says the parcel is back with its sender, a delivery YYpost records later is the sender's: the
+  parcel is returned.
 - `channel_hawbcode`, the onward network's number, becomes `delivery_tracking_number`, and the
   hand-off decides who is asked: for a Portuguese `CNPRT` number, Cainiao's last mile there.
 - The tracker's unknown-number answer is a not-found. Its "Parameter error" is a schema

@@ -1645,7 +1645,7 @@ describe('classifyWording', () => {
       // China Post's delivery to a pickup point, naming its delivery office (揽投部) for questions.
       ['您的快件已派送至【示例店】，自提点，请您凭取件码领取快件，如有疑问请电联快递员，揽投部（电话000-00000000），投诉电话。', 'ready_for_pickup'],
       ['已退回', 'returned'], ['已退回寄件人', 'returned'], ['退回寄件人', 'returned'], ['退回妥投', 'returned'], ['退件签收', 'returned'],
-      ['【示例】签收人是寄件人', 'returned'], ['您的邮件已代签收，成功退回至寄件人', 'returned'], ['已签收，退回寄件人', 'returned'],
+      ['【示例】签收人是寄件人', 'returned'], ['您的邮件已代签收，成功退回至寄件人', 'returned'], ['您的邮件已代签收【原收寄局收】，成功退回至寄件人，如有疑问请电联快递员', 'returned'], ['已签收，退回寄件人', 'returned'],
       ['快件已签收，退回至寄件人', 'returned'], ['派送失败，退回寄件人', 'failed_attempt'],
       // A return after the sign-off takes the targets, verbs, prefixes and separators of the rules beside it.
       ['您的邮件已代签收，成功退回至商家', 'returned'], ['已签收，退回卖家', 'returned'], ['已签收，退回寄件网点', 'returned'],

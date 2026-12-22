@@ -85,6 +85,12 @@ export function parseYypost(payload: unknown, raw: string): CarrierResult {
     }
   }
 
+  // Once China Post has brought the parcel back to its sender, a delivery in YYpost's own rows is the sender's.
+  const returned = events.findIndex((event) => event.stage === 'returned');
+  for (const event of events.slice(0, Math.max(returned, 0))) {
+    if (event.stage === 'delivered') event.stage = 'returned';
+  }
+
   const newest = events[0]!;
   // The shipment order the line records once the parcel has left the warehouse is no step back.
   const staged = events.find((event) => event.stage && event.stage !== 'registered') ?? events.find((event) => event.stage);
