@@ -2,9 +2,9 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import vocabulary from '../../data/scan-templates.json' with { type: 'json' };
-import { SCAN_TEMPLATE_KEYS } from '../../generated/scanTemplates.js';
+import { SCAN_TEMPLATE_KEYS, SHARED_SCAN_TEMPLATES } from '../../generated/scanTemplates.js';
 import { normalizeStatusWording } from './statusMap.js';
-import { scanTemplate } from './templates.js';
+import { scanTemplate, sharedWording } from './templates.js';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const templates: Record<string, { stage: string; text: Record<string, string> }> = vocabulary.templates;
@@ -23,6 +23,7 @@ describe('scan templates', () => {
     for (const keys of Object.values(SCAN_TEMPLATE_KEYS)) {
       for (const wording of Object.keys(keys.wordings ?? {})) expect(normalizeStatusWording(wording)).toBe(wording);
     }
+    for (const wording of Object.keys(SHARED_SCAN_TEMPLATES)) expect(sharedWording(wording)).toBe(wording);
   });
 
   it('names only templates the vocabulary holds', () => {
@@ -86,12 +87,42 @@ describe('scan templates', () => {
     expect(scanTemplate('vinted-go', { providerCode: 'delivery/created', description: 'Shipment created' }))
       .toEqual({ id: 'shipment_info_received', language: 'en' });
     // Vinted Go words a sorting centre, a trip to a town and a trip to a point under one code.
-    expect(scanTemplate('vinted-go', { providerCode: 'delivery/in_transit', description: 'Colis arrivé au centre de tri: Lille, FR' })).toBeUndefined();
+    expect(scanTemplate('vinted-go', { providerCode: 'delivery/in_transit', description: 'Colis arrivé au centre de tri: Lille, FR' }))
+      .toEqual({ id: 'at_sorting_center', language: 'fr' });
+    expect(scanTemplate('vinted-go', { providerCode: 'delivery/in_transit', description: 'At sorting center in Lille, FR' }))
+      .toEqual({ id: 'at_sorting_center', language: 'en' });
+    expect(scanTemplate('vinted-go', { providerCode: 'delivery/in_transit', description: 'In transit to Lille, FR' }))
+      .toEqual({ id: 'on_the_way', language: 'en' });
+    expect(scanTemplate('vinted-go', { providerCode: 'delivery/in_transit', description: 'Le colis est en chemin vers le/la consigne' })).toBeUndefined();
   });
 
-  it('names no template for a scan its carrier left out, or another carrier', () => {
+  it('reads a scan that names a place by the words around it', () => {
+    expect(scanTemplate('mondial-relay', { description: 'Colis expédié depuis le site HUB EXEMPLE' }))
+      .toEqual({ id: 'departed_facility', language: 'fr' });
+    expect(scanTemplate('dhl-express', { providerCode: 'DF', description: 'Shipment has departed from a DHL facility LEIPZIG - GERMANY' }))
+      .toEqual({ id: 'departed_facility', language: 'en' });
+    expect(scanTemplate('j-and-t-br', { providerCode: '50', description: 'Saída da encomenda expressa [EXEMPLO-01] enviada para [EXEMPLO-02]' }))
+      .toEqual({ id: 'departed_facility', language: 'pt' });
+    // The pattern is the whole wording, not the start of a longer one.
+    expect(scanTemplate('mondial-relay', { description: 'Votre colis: Colis expédié depuis le site HUB EXEMPLE' })).toBeUndefined();
+  });
+
+  it('reads a wording another carrier\'s entry templates, unless carriers mean different things by it', () => {
+    expect(scanTemplate('la-poste', { description: 'Delivered.' })).toEqual({ id: 'delivered', language: 'en' });
+    expect(scanTemplate('lex-th', { description: 'Out for delivery' })).toEqual({ id: 'out_for_delivery', language: 'en' });
+    // One carrier's "Departure" leaves a warehouse; another's could be a flight's.
+    expect(scanTemplate('kuehne-nagel', { description: 'Departure' })).toEqual({ id: 'departed_facility', language: 'en' });
+    expect(scanTemplate('la-poste', { description: 'Departure' })).toBeUndefined();
+  });
+
+  it('gives every shared wording to a carrier with no record of its own', () => {
+    for (const [wording, [id, language]] of Object.entries(SHARED_SCAN_TEMPLATES)) {
+      expect(scanTemplate('not-a-carrier', { description: wording }), wording).toEqual({ id, language });
+    }
+  });
+
+  it('names no template for a scan no entry templates', () => {
     expect(scanTemplate('js-express', { description: 'During security check operation' })).toBeUndefined();
-    expect(scanTemplate('la-poste', { description: 'Delivered' })).toBeUndefined();
-    expect(scanTemplate('not-a-carrier', { description: 'Delivered' })).toBeUndefined();
+    expect(scanTemplate('la-poste', { description: '' })).toBeUndefined();
   });
 });

@@ -90,10 +90,13 @@ An entry can also name a `template` of [data/scan-templates.json](data/scan-temp
 common scan, such as an arrival at a sorting center, with its text in every language the app
 shows, so a reader of another language reads it in theirs. The template says what the carrier's
 wording says, no more: a wording that adds a fact, such as where it was left, takes a template
-that says it too, or none. The entry keys it by its wording, or by its code when it has no
-wording or one with a placeholder, and needs its `language`. `scanTemplate()` in the app entry
-names a scan's template; `node scripts/generate-scan-templates.mjs` checks the entries and
-indexes them.
+that says it too, or none. The entry needs its `language`. It keys the template by its wording;
+one with a placeholder by the words around it, and one without a wording by its code. The same
+words then take that template with every other carrier, unless the entries that hold them differ
+in template or stage, or the wording is one word that a single carrier's entry templates. When a
+carrier publishes a scan in several languages, each translation is an entry with the same
+template. `scanTemplate()` in the app entry names a scan's template;
+`node scripts/generate-scan-templates.mjs` checks the entries and indexes them.
 
 Some adapter tests replay these entries against the carrier's status map. Wording no carrier
 map covers falls to the shared classifier in [core/status](core/status/wording.ts), which

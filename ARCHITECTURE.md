@@ -792,9 +792,10 @@ row the app stored in the carrier's wording. A wording without known English kee
 
 A common scan can also name a template whose text every language the app shows has
 ([templates.ts](core/status/templates.ts)). `scanTemplate()` in the app entry gives a scan's
-template and the language of the carrier's wording, by provider code and then wording, from the
-entries of the carrier's `statuses.json` that name one, so the app shows the template to a reader
-of another language and the carrier's own words to the rest. The texts are in
+template and the language of the carrier's wording, so the app shows the template to a reader of
+another language and the carrier's own words to the rest. It looks at the entries of the carrier's
+`statuses.json` that name one, by provider code, wording and then the words around a place, and
+last at the wordings that name the same template with other carriers. The texts are in
 [data/scan-templates.json](data/scan-templates.json), which the apps bundle.
 
 A carrier can declare a `statusMap` next to its map in `status.ts`: the stage its map gives

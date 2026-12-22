@@ -61,6 +61,22 @@
         "uk": "Відправник готує посилку"
       }
     },
+    "awaiting_carrier_pickup": {
+      "stage": "registered",
+      "text": {
+        "en": "Waiting for the carrier to pick it up",
+        "de": "Wartet auf Abholung durch den Paketdienst",
+        "fr": "En attente de collecte par le transporteur",
+        "it": "In attesa del ritiro da parte del corriere",
+        "es": "Pendiente de recogida por el transportista",
+        "pt": "À espera de recolha pela transportadora",
+        "pt-br": "Aguardando coleta pela transportadora",
+        "pl": "Oczekuje na odbiór przez kuriera",
+        "ru": "Ожидает передачи в службу доставки",
+        "zh": "等待快递公司揽收",
+        "uk": "Очікує, поки її забере служба доставки"
+      }
+    },
     "picked_up": {
       "stage": "accepted",
       "text": {
@@ -98,15 +114,31 @@
       "text": {
         "en": "Dropped off at a parcel locker",
         "de": "An einem Paketautomaten eingeliefert",
-        "fr": "Déposé dans un casier à colis",
-        "it": "Depositato in un locker",
-        "es": "Depositado en un locker",
-        "pt": "Depositada num cacifo",
-        "pt-br": "Depositada em um locker",
+        "fr": "Déposé par l’expéditeur dans un casier à colis",
+        "it": "Depositato dal mittente in un locker",
+        "es": "Depositado por el remitente en un locker",
+        "pt": "Depositada pelo remetente num cacifo",
+        "pt-br": "Postada em um locker",
         "pl": "Nadana w automacie paczkowym",
         "ru": "Сдана в постамат",
         "zh": "已投入快递柜",
         "uk": "Здана в поштомат"
+      }
+    },
+    "dropped_off_shop": {
+      "stage": "accepted",
+      "text": {
+        "en": "Dropped off at a parcel shop",
+        "de": "In einem Paketshop eingeliefert",
+        "fr": "Déposé par l’expéditeur en point relais",
+        "it": "Depositato dal mittente in un punto di ritiro",
+        "es": "Depositado por el remitente en un punto de recogida",
+        "pt": "Depositada pelo remetente num ponto de recolha",
+        "pt-br": "Postada em um ponto de coleta",
+        "pl": "Nadana w punkcie",
+        "ru": "Сдана в пункт приёма посылок",
+        "zh": "已在包裹代办点交寄",
+        "uk": "Здана в пункт приймання посилок"
       }
     },
     "at_sorting_center": {
@@ -155,6 +187,22 @@
         "ru": "Обработана в сортировочном центре",
         "zh": "已在分拣中心完成处理",
         "uk": "Оброблена в сортувальному центрі"
+      }
+    },
+    "ready_for_transport": {
+      "stage": "in_transit",
+      "text": {
+        "en": "Ready for transport",
+        "de": "Bereit für den Weitertransport",
+        "fr": "Prêt pour la suite de son acheminement",
+        "it": "Pronto per proseguire il viaggio",
+        "es": "Listo para seguir su camino",
+        "pt": "Pronta para seguir viagem",
+        "pt-br": "Pronta para seguir viagem",
+        "pl": "Gotowa do dalszego transportu",
+        "ru": "Готова к дальнейшей отправке",
+        "zh": "等待发往下一站",
+        "uk": "Готова до подальшого відправлення"
       }
     },
     "departed_sorting_center": {
@@ -333,6 +381,22 @@
         "uk": "Імпортне митне оформлення завершено"
       }
     },
+    "customs_cleared": {
+      "stage": "in_transit",
+      "text": {
+        "en": "Customs clearance complete",
+        "de": "Zollabfertigung abgeschlossen",
+        "fr": "Dédouanement terminé",
+        "it": "Sdoganamento completato",
+        "es": "Despacho de aduana completado",
+        "pt": "Desalfandegamento concluído",
+        "pt-br": "Desembaraço aduaneiro concluído",
+        "pl": "Zakończono odprawę celną",
+        "ru": "Таможенное оформление завершено",
+        "zh": "清关完成",
+        "uk": "Митне оформлення завершено"
+      }
+    },
     "customs_warehouse": {
       "stage": "customs",
       "text": {
@@ -349,6 +413,22 @@
         "uk": "Надійшла на митний склад"
       }
     },
+    "in_customs": {
+      "stage": "customs",
+      "text": {
+        "en": "At customs",
+        "de": "Beim Zoll",
+        "fr": "En douane",
+        "it": "In dogana",
+        "es": "En la aduana",
+        "pt": "Na alfândega",
+        "pt-br": "Na alfândega",
+        "pl": "W odprawie celnej",
+        "ru": "На таможне",
+        "zh": "清关中",
+        "uk": "На митниці"
+      }
+    },
     "arrived_origin_airport": {
       "stage": "in_transit",
       "text": {
@@ -363,6 +443,38 @@
         "ru": "Прибыла в аэропорт вылета",
         "zh": "已到达始发机场",
         "uk": "Прибула в аеропорт вильоту"
+      }
+    },
+    "flight_booked": {
+      "stage": "in_transit",
+      "text": {
+        "en": "Flight booked",
+        "de": "Flug gebucht",
+        "fr": "Vol réservé",
+        "it": "Volo prenotato",
+        "es": "Vuelo reservado",
+        "pt": "Voo reservado",
+        "pt-br": "Voo reservado",
+        "pl": "Zarezerwowano lot",
+        "ru": "Рейс забронирован",
+        "zh": "已预订航班",
+        "uk": "Рейс заброньовано"
+      }
+    },
+    "handed_to_airline": {
+      "stage": "in_transit",
+      "text": {
+        "en": "Handed over to the airline",
+        "de": "An die Fluggesellschaft übergeben",
+        "fr": "Remis à la compagnie aérienne",
+        "it": "Affidato alla compagnia aerea",
+        "es": "Traspasado a la aerolínea",
+        "pt": "Passada para a companhia aérea",
+        "pt-br": "Repassada à companhia aérea",
+        "pl": "Przekazana linii lotniczej",
+        "ru": "Передана авиакомпании",
+        "zh": "已移交航空公司",
+        "uk": "Передана авіакомпанії"
       }
     },
     "flight_departed": {
@@ -509,6 +621,22 @@
         "uk": "Передана місцевій службі доставки"
       }
     },
+    "arrived_delivery_depot": {
+      "stage": "in_transit",
+      "text": {
+        "en": "Arrived at the delivery depot",
+        "de": "Im Zustelldepot angekommen",
+        "fr": "Arrivé à l’agence de livraison",
+        "it": "Arrivato alla filiale di consegna",
+        "es": "Llegada al centro de reparto",
+        "pt": "Chegou ao centro de distribuição local",
+        "pt-br": "Chegou à unidade de entrega",
+        "pl": "Dotarła do oddziału doręczającego",
+        "ru": "Прибыла на местный склад службы доставки",
+        "zh": "已到达派送网点",
+        "uk": "Прибула на місцевий склад служби доставки"
+      }
+    },
     "driver_assigned": {
       "stage": "in_transit",
       "text": {
@@ -557,6 +685,54 @@
         "uk": "Передана кур’єру, доставка очікується сьогодні"
       }
     },
+    "delivery_failed": {
+      "stage": "failed_attempt",
+      "text": {
+        "en": "Delivery attempt failed",
+        "de": "Zustellversuch erfolglos",
+        "fr": "Tentative de livraison échouée",
+        "it": "Tentativo di consegna non riuscito",
+        "es": "Intento de entrega fallido",
+        "pt": "Tentativa de entrega sem sucesso",
+        "pt-br": "Tentativa de entrega sem sucesso",
+        "pl": "Nieudana próba doręczenia",
+        "ru": "Неудачная попытка доставки",
+        "zh": "派送未成功",
+        "uk": "Невдала спроба доставки"
+      }
+    },
+    "recipient_absent": {
+      "stage": "failed_attempt",
+      "text": {
+        "en": "Delivery attempted, recipient absent",
+        "de": "Zustellversuch: Empfänger nicht angetroffen",
+        "fr": "Tentative de livraison : destinataire absent",
+        "it": "Tentativo di consegna: destinatario assente",
+        "es": "Intento de entrega: destinatario ausente",
+        "pt": "Tentativa de entrega: destinatário ausente",
+        "pt-br": "Tentativa de entrega: destinatário ausente",
+        "pl": "Próba doręczenia: adresat nieobecny",
+        "ru": "Попытка доставки: получателя не было на месте",
+        "zh": "派送未成功：收件人不在",
+        "uk": "Спроба доставки: отримувача не було на місці"
+      }
+    },
+    "wrong_address": {
+      "stage": "failed_attempt",
+      "text": {
+        "en": "Not delivered: wrong or incomplete address",
+        "de": "Nicht zugestellt: Adresse falsch oder unvollständig",
+        "fr": "Non livré : adresse erronée ou incomplète",
+        "it": "Non consegnato: indirizzo errato o incompleto",
+        "es": "No entregado: dirección incorrecta o incompleta",
+        "pt": "Não entregue: morada incorreta ou incompleta",
+        "pt-br": "Não entregue: endereço incorreto ou incompleto",
+        "pl": "Niedoręczona: błędny lub niepełny adres",
+        "ru": "Не доставлена: адрес неверный или неполный",
+        "zh": "派送未成功：地址有误或不完整",
+        "uk": "Не доставлена: адреса неправильна або неповна"
+      }
+    },
     "ready_for_pickup": {
       "stage": "ready_for_pickup",
       "text": {
@@ -571,6 +747,38 @@
         "ru": "Готова к выдаче",
         "zh": "待取件",
         "uk": "Готова до видачі"
+      }
+    },
+    "ready_at_shop": {
+      "stage": "ready_for_pickup",
+      "text": {
+        "en": "Ready for pickup at a parcel shop",
+        "de": "Abholbereit im Paketshop",
+        "fr": "Prêt à être retiré en point relais",
+        "it": "Disponibile in un punto di ritiro",
+        "es": "Disponible en un punto de recogida",
+        "pt": "Pronta para levantamento num ponto de recolha",
+        "pt-br": "Disponível em um ponto de retirada",
+        "pl": "Gotowa do odbioru w punkcie",
+        "ru": "Готова к получению в пункте выдачи",
+        "zh": "已到代收点，待取件",
+        "uk": "Готова до отримання в пункті видачі"
+      }
+    },
+    "ready_at_locker": {
+      "stage": "ready_for_pickup",
+      "text": {
+        "en": "Ready for pickup at a parcel locker",
+        "de": "Abholbereit am Paketautomaten",
+        "fr": "Prêt à être retiré dans un casier à colis",
+        "it": "Pronto per il ritiro in un locker",
+        "es": "Listo para recoger en un locker",
+        "pt": "Pronta para levantamento num cacifo",
+        "pt-br": "Pronta para retirada em um locker",
+        "pl": "Gotowa do odbioru w automacie paczkowym",
+        "ru": "Готова к выдаче в постамате",
+        "zh": "已到快递柜，待取件",
+        "uk": "Готова до видачі в поштоматі"
       }
     },
     "delivered": {
@@ -635,6 +843,54 @@
         "ru": "Доставлена в почтовый ящик",
         "zh": "已投递至信箱",
         "uk": "Доставлена в поштову скриньку"
+      }
+    },
+    "delivered_neighbor": {
+      "stage": "delivered",
+      "text": {
+        "en": "Delivered to a neighbor",
+        "de": "Bei einem Nachbarn abgegeben",
+        "fr": "Livré chez un voisin",
+        "it": "Consegnato a un vicino",
+        "es": "Entregado a un vecino",
+        "pt": "Entregue a um vizinho",
+        "pt-br": "Entregue a um vizinho",
+        "pl": "Dostarczona do sąsiada",
+        "ru": "Доставлена соседу",
+        "zh": "已由邻居代收",
+        "uk": "Доставлена сусідові"
+      }
+    },
+    "delivered_door": {
+      "stage": "delivered",
+      "text": {
+        "en": "Delivered, left at the door",
+        "de": "Zugestellt, vor der Tür abgelegt",
+        "fr": "Livré devant la porte",
+        "it": "Consegnato davanti alla porta",
+        "es": "Entregado, dejado en la puerta",
+        "pt": "Entregue, deixada à porta",
+        "pt-br": "Entregue, deixada na porta",
+        "pl": "Dostarczona, pozostawiona pod drzwiami",
+        "ru": "Доставлена, оставлена у двери",
+        "zh": "已投递，放在门口",
+        "uk": "Доставлена, залишена біля дверей"
+      }
+    },
+    "returning_to_sender": {
+      "stage": "returned",
+      "text": {
+        "en": "On its way back to the sender",
+        "de": "Auf dem Rückweg zum Absender",
+        "fr": "En retour vers l’expéditeur",
+        "it": "In restituzione al mittente",
+        "es": "En devolución al remitente",
+        "pt": "Em devolução ao remetente",
+        "pt-br": "Em devolução ao remetente",
+        "pl": "W drodze powrotnej do nadawcy",
+        "ru": "Возвращается отправителю",
+        "zh": "正在退回发件人",
+        "uk": "Повертається відправнику"
       }
     }
   }

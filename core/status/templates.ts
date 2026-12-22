@@ -6,7 +6,7 @@
  * language and keep the carrier's own words for a reader of that one.
  */
 import type { CarrierId } from '../../generated/catalog.js';
-import { SCAN_TEMPLATE_KEYS } from '../../generated/scanTemplates.js';
+import { SCAN_TEMPLATE_KEYS, SHARED_SCAN_TEMPLATES } from '../../generated/scanTemplates.js';
 import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import { normalizeStatusWording } from './statusMap.js';
 
@@ -30,16 +30,33 @@ function templateKeys(carrier: string) {
   return adapter && Object.hasOwn(SCAN_TEMPLATE_KEYS, adapter) ? SCAN_TEMPLATE_KEYS[adapter] : undefined;
 }
 
+/** A wording as `SHARED_SCAN_TEMPLATES` keys it: apart from case, spacing and the stop that ends it. */
+export function sharedWording(wording: string): string {
+  return normalizeStatusWording(wording).replace(/[\s.!。]+$/u, '');
+}
+
+const patterns = new Map<string, RegExp>();
+
+function matches(source: string, wording: string): boolean {
+  let pattern = patterns.get(source);
+  if (!pattern) patterns.set(source, pattern = new RegExp(`^${source}$`, 'u'));
+  return pattern.test(wording);
+}
+
 /**
- * The template of a carrier's scan, by its provider code and then its wording, or undefined when its
- * `statuses.json` names none. A carrier that another folder's adapter serves reads that folder's entries.
+ * The template of a carrier's scan, by its provider code and then its wording, or undefined when no
+ * `statuses.json` names one. A carrier that another folder's adapter serves reads that folder's entries. A
+ * wording the carrier's own entries do not template takes the template another carrier's entry gives the same
+ * words, unless carriers mean different things by them.
  */
 export function scanTemplate(carrier: string, scan: TemplatedScan): ScanTemplate | undefined {
   const keys = templateKeys(carrier);
-  if (!keys) return undefined;
   const code = scan.providerCode ? String(scan.providerCode) : '';
   const wording = normalizeStatusWording(scan.description);
-  const found = (code && keys.codes && Object.hasOwn(keys.codes, code) ? keys.codes[code] : undefined)
-    ?? (wording && keys.wordings && Object.hasOwn(keys.wordings, wording) ? keys.wordings[wording] : undefined);
+  const shared = sharedWording(scan.description);
+  const found = (code && keys?.codes && Object.hasOwn(keys.codes, code) ? keys.codes[code] : undefined)
+    ?? (wording && keys?.wordings && Object.hasOwn(keys.wordings, wording) ? keys.wordings[wording] : undefined)
+    ?? Object.entries(keys?.patterns ?? {}).find(([source]) => matches(source, wording))?.[1]
+    ?? (shared && Object.hasOwn(SHARED_SCAN_TEMPLATES, shared) ? SHARED_SCAN_TEMPLATES[shared] : undefined);
   return found ? { id: found[0], language: found[1] } : undefined;
 }

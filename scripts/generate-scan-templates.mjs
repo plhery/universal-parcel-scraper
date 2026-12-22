@@ -4,10 +4,16 @@
  * Generates generated/scanTemplates.ts: the scan templates the carriers' statuses.json entries name, by
  * carrier, keyed by provider code or by wording in `normalizeStatusWording` form, with the wording's language.
  *
- * An entry keys its template by its code when it has one and no wording, or a wording with a placeholder
- * such as <town>; otherwise by its wording, and by its `english` too. data/scan-templates.json holds the
+ * An entry without a wording keys its template by its code. One whose wording has a placeholder, such as
+ * <town>, keys it by the words around it, as a pattern, and by its code too when no other entry gives that
+ * code another scan. The rest key it by their wording, and by its `english`. data/scan-templates.json holds the
  * templates' text in every language. The script fails on a template that is not there, an entry without a
  * language, a stage the template's disagrees with, and two templates for one key of a carrier.
+ *
+ * A template says no more than its wording does, so a wording one carrier's entry templates is the same scan
+ * with any other carrier: those are the shared wordings. A wording whose entries disagree, on the template,
+ * its language or the stage, stays with the carriers that name one, unless two name the same template and
+ * nine carriers in ten give its stage. So does a single word only one carrier's entry templates.
  * `--check` fails when the committed file is stale.
  */
 import { readFileSync, readdirSync, existsSync, writeFileSync } from 'node:fs';
@@ -21,6 +27,14 @@ const read = (file) => JSON.parse(readFileSync(path.join(root, file), 'utf8'));
 /** The same as `normalizeStatusWording` in core/status/statusMap.ts. */
 const normalize = (wording) => wording.toLocaleLowerCase('en-US').trim().split(/\s+/).join(' ').slice(0, 500);
 const placeholder = /<[^>]+>|…/;
+/** A pattern's source: the wording in `normalize` form with something in place of each placeholder. */
+const patternOf = (wording) => normalize(wording).split(placeholder)
+  .map((part) => part.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&')).join('.+');
+/** The same as `sharedWording` in core/status/templates.ts. */
+const shared = (wording) => normalize(wording).replace(/[\s.!。]+$/u, '');
+
+/** A word alone, such as "Departure", which can be a flight's with one carrier and a truck's with another. */
+const oneWord = /^[\p{Script=Latin}\p{Script=Cyrillic}]+$/u;
 
 const { languages, templates } = read('data/scan-templates.json');
 const stages = new Set(read('data/stages.json'));
@@ -37,18 +51,33 @@ for (const [id, template] of Object.entries(templates)) {
 }
 
 const carriers = {};
+/** Every wording of an entry, in `shared` form: its template keys, the carriers that name one, and each carrier's stage. */
+const wordingUse = new Map();
 for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
   const file = `carriers/${folder}/statuses.json`;
   if (!existsSync(path.join(root, file))) continue;
   const codes = new Map();
   const wordings = new Map();
+  const patterns = new Map();
   const add = (keys, key, value, at) => {
     const known = keys.get(key);
     if (known && (known[0] !== value[0] || known[1] !== value[1])) {
       problems.push(`${file} entry ${at}: ${JSON.stringify(key)} is already ${known.join('/')}, not ${value.join('/')}`);
     } else keys.set(key, value);
   };
-  read(file).entries.forEach((entry, at) => {
+  const { entries } = read(file);
+  entries.forEach((entry, at) => {
+    for (const [wording, language] of [[entry.wording, entry.language], [entry.english, 'en']]) {
+      if (!wording || placeholder.test(wording)) continue;
+      const key = shared(wording);
+      const use = wordingUse.get(key) ?? { keys: new Set(), named: new Set(), stages: new Set() };
+      if (entry.template) {
+        use.keys.add(JSON.stringify([entry.template, language]));
+        use.named.add(folder);
+      }
+      if (entry.stage) use.stages.add(`${entry.stage} ${folder}`);
+      wordingUse.set(key, use);
+    }
     if (entry.template === undefined) return;
     const template = templates[entry.template];
     if (!template) return problems.push(`${file} entry ${at}: unknown template ${entry.template}`);
@@ -56,20 +85,38 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
     if (entry.stage && entry.stage !== template.stage) {
       return problems.push(`${file} entry ${at}: stage ${entry.stage}, but ${entry.template} is ${template.stage}`);
     }
-    if (entry.code !== undefined && (!entry.wording || placeholder.test(entry.wording))) {
-      add(codes, String(entry.code), [entry.template, entry.language], at);
-    } else if (entry.wording && !placeholder.test(entry.wording)) {
-      add(wordings, normalize(entry.wording), [entry.template, entry.language], at);
+    const key = [entry.template, entry.language];
+    if (!entry.wording) {
+      if (entry.code === undefined) problems.push(`${file} entry ${at}: a templated entry needs a code or a wording`);
+      else add(codes, String(entry.code), key, at);
+    } else if (placeholder.test(entry.wording)) {
+      const ownCode = entry.code !== undefined && !entries.some((other) => other.code === entry.code
+        && (other.template !== entry.template || other.language !== entry.language));
+      if (ownCode) add(codes, String(entry.code), key, at);
+      const said = entry.wording.split(placeholder).join('').replace(/[^\p{L}]/gu, '');
+      if (said.length > 5) add(patterns, patternOf(entry.wording), key, at);
+      else if (!ownCode) problems.push(`${file} entry ${at}: says too little around its placeholder to be told by its wording`);
+    } else {
+      add(wordings, normalize(entry.wording), key, at);
       if (entry.english) add(wordings, normalize(entry.english), [entry.template, 'en'], at);
-    } else problems.push(`${file} entry ${at}: a templated entry needs a code or a wording without a placeholder`);
+    }
   });
-  if (codes.size || wordings.size) {
+  if (codes.size || wordings.size || patterns.size) {
     carriers[folder] = {
       ...(codes.size ? { codes: Object.fromEntries([...codes].sort(([a], [b]) => a.localeCompare(b))) } : {}),
       ...(wordings.size ? { wordings: Object.fromEntries([...wordings].sort(([a], [b]) => a.localeCompare(b))) } : {}),
+      ...(patterns.size ? { patterns: Object.fromEntries([...patterns].sort(([a], [b]) => a.localeCompare(b))) } : {}),
     };
   }
 }
+const sharedKeys = [...wordingUse].flatMap(([wording, { keys, named, stages: given }]) => {
+  if (!wording || keys.size !== 1 || (named.size < 2 && oneWord.test(wording))) return [];
+  const [template, language] = JSON.parse([...keys][0]);
+  const agreeing = [...given].filter((stage) => stage.split(' ')[0] === templates[template]?.stage).length;
+  const settled = agreeing === given.size || (named.size > 1 && agreeing >= given.size * 0.9);
+  return settled ? [[wording, [template, language]]] : [];
+}).sort(([a], [b]) => a.localeCompare(b));
+
 if (problems.length) throw new Error(`Scan templates:\n${problems.join('\n')}`);
 
 const content = [
@@ -78,10 +125,14 @@ const content = [
   '/** A scan template\'s id and the language of the carrier wording it stands for. */',
   'export type ScanTemplateKey = readonly [template: string, language: string];',
   '',
-  '/** By carrier: the templates its scans take, by provider code and by `normalizeStatusWording` wording. */',
+  '/**',
+  ' * By carrier: the templates its scans take, by provider code, by `normalizeStatusWording` wording and by the',
+  ' * source of a pattern that whole wording matches, for one that names a place.',
+  ' */',
   'export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {',
   '  readonly codes?: Readonly<Record<string, ScanTemplateKey>>;',
   '  readonly wordings?: Readonly<Record<string, ScanTemplateKey>>;',
+  '  readonly patterns?: Readonly<Record<string, ScanTemplateKey>>;',
   '}>> = {',
   ...Object.entries(carriers).flatMap(([carrier, keys]) => [
     `  ${JSON.stringify(carrier)}: {`,
@@ -94,6 +145,11 @@ const content = [
   ]),
   '};',
   '',
+  '/** The templates of wordings that mean the same with any carrier, by `sharedWording` form. */',
+  'export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = {',
+  ...sharedKeys.map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)},`),
+  '};',
+  '',
 ].join('\n');
 
 if (process.argv.includes('--check')) {
@@ -103,5 +159,5 @@ if (process.argv.includes('--check')) {
   console.log('Scan templates are current.');
 } else {
   writeFileSync(outputPath, content);
-  console.log(`Wrote ${outputPath}: ${Object.keys(carriers).length} carriers.`);
+  console.log(`Wrote ${outputPath}: ${Object.keys(carriers).length} carriers, ${sharedKeys.length} shared wordings.`);
 }
