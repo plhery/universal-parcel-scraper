@@ -345,7 +345,8 @@ carrier.
   the scan's own date. A scan after the departure from Poland is a partner post's, on its own
   clock: it is read in the recipient country's zone when the reply names one on a single
   clock, as [Poczta Polska](../../carriers/poczta-polska/README.md)'s adapter reads it, and
-  otherwise keeps 17TRACK's reading.
+  otherwise keeps 17TRACK's reading. On an item another country's post numbered, the scans
+  without a place before the arrival in Poland are that post's, and are read on its clock.
 - FedEx International Connect's leg (carrier key 100222) shows FIC's own scans at its British
   hubs and, from `RECEIVED BY PARTNER CARRIER` on, the scans of the carrier that delivers in the
   recipient's country, without a place and on that carrier's clock. 17TRACK labels them all with

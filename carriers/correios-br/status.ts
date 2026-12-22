@@ -44,6 +44,8 @@ const codes: Record<string, ClassifiedStatus> = {
   'LDI/02': { status: 'in_transit', stage: 'ready_for_pickup' },
   'LDI/03': { status: 'in_transit', stage: 'ready_for_pickup' },
   'FC/82': { status: 'pending', stage: 'registered' },
+  // The sender cancelled the label before posting: nothing comes under this number.
+  'FC/84': { status: 'exception', stage: 'exception' },
   // A missorted item Correios has caught and will forward again.
   'FC/03': { status: 'in_transit', stage: 'in_transit' },
   // A notice that the delivery or the collection may take longer than planned: a delay, and the item is still on its way.

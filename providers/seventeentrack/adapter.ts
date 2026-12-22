@@ -34,6 +34,7 @@ import { correosOriginZone } from '../../carriers/correos-spain/clock.js';
 import { daiPostRelayZone } from '../../carriers/dai-post/clock.js';
 import { DHL_PAKET_ZONE } from '../../carriers/dhl/paket-rows.js';
 import { RECIPIENT_ORDER } from '../../carriers/dhl/status.js';
+import { pocztaPolskaPartnerClock } from '../../carriers/poczta-polska/clock.js';
 import { japanPostCountryZone } from '../../carriers/japan-post/clock.js';
 import { IMPORT, LA_POSTE_COUNTRIES, partnerWall } from '../../carriers/la-poste/clock.js';
 import { HYWL_CHINA_ZONE, hywlInChina } from '../../carriers/hywl/clock.js';
@@ -612,9 +613,20 @@ function recipientCountry(shipment: Record<string, unknown>, address = 'recipien
  * read on Warsaw's clock at its own date. A row after the departure from Poland is a partner post's
  * scan the tracker relays on its own clock: it is read in the recipient country's zone, as Poczta
  * Polska's adapter reads it (carriers/poczta-polska/parser.ts), where 17TRACK names a country on one
- * clock, and otherwise keeps 17TRACK's reading.
+ * clock, and otherwise keeps 17TRACK's reading. On an item another country's post numbered, the rows
+ * without a place before the arrival in Poland are that post's, on its clock: China's posting came
+ * seven hours after China Post's own row of it.
  */
 const POLAND_POST = 16081;
+const POLISH_INWARD = /^arrival at inward office of exchange\b/i;
+
+/** The wall clock of the first scan in Poland on Poland Post's leg of an item from abroad, or '' without one. */
+function polishArrival(events: unknown[]): string {
+  return events.reduce<string>((first, raw) => {
+    const clock = isRecord(raw) && (text(raw.location).trim() || POLISH_INWARD.test(text(raw.description).trim())) ? rawClock(raw) ?? '' : '';
+    return clock && (!first || clock < first) ? clock : first;
+  }, '');
+}
 const POLISH_DEPARTURE = /^departure from poland\b/i;
 
 /** The wall clock of the latest departure from Poland on Poland Post's leg, or '' without one. */
@@ -1183,6 +1195,9 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     const poland = reported.key === POLAND_POST;
     const departed = poland ? polishDeparture(provider.events) : '';
     const partner = poland ? polishPartnerZone(shipment) : null;
+    // The post an item to Poland comes from, whose scans the leg relays until the arrival there.
+    const sendingPost = poland ? pocztaPolskaPartnerClock(number, null)?.zone ?? null : null;
+    const reachedPoland = sendingPost ? polishArrival(provider.events) : '';
     const handedOver = reported.key === FIC ? ficHandover(provider.events) : '';
     const delivering = handedOver ? countryTimeZone(recipientCountry(shipment)) : null;
     const labelled = labelZone(reported);
@@ -1266,7 +1281,8 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
           && !(suhu && SUHU_CHINA.test(text(raw.location).trim()));
       // Poland Post's scan on Warsaw's clock, or a partner's after the departure from Poland on the recipient's.
       const left = poland && departed !== '' && (rawClock(raw) ?? '') > departed;
-      const polish = !poland ? null : left ? partner : 'Europe/Warsaw';
+      const beforePoland = sendingPost && !text(raw.location).trim() && (!reachedPoland || (rawClock(raw) ?? '') < reachedPoland) ? sendingPost : null;
+      const polish = !poland ? null : beforePoland ?? (left ? partner : 'Europe/Warsaw');
       // FIC's partner's scan from the handover on, unless placed in Britain, on the recipient's clock.
       const handed = delivering && (rawClock(raw) ?? '') >= handedOver && locationCountry(raw.location) !== 'GB' ? delivering : null;
       // CTT's scan on the clock its place names, or the paired site's clock for a blank-place acceptance.
@@ -1297,7 +1313,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
         : korean !== undefined ? korean : sent !== undefined ? at(sent, 'place') : copied !== undefined ? at(copied, 'destination') : japanCountry !== undefined ? at(japanCountry, 'place') : mexican ? at(mexican.zone, 'place') : sending !== undefined ? at(sending, 'place') : abroad.has(index) ? abroad.get(index) ?? null
         : exchange ? at(exchangeZone, 'place') : postOffice !== undefined ? at(postOffice, 'place') : arrived ? at(inbound, 'destination') : landed ? at(landed, 'destination') : utc || postnlUtc ? at('UTC', 'carrier') : postnlArrived ? at(postnlArrived, 'destination')
         : aramexZone ? at(aramexZone, 'place') : sdhTown ? at(sdhTown, 'place') : dhlAbroad !== undefined ? at(dhlAbroad, 'place')
-        : polish ? at(polish, left ? 'destination' : 'carrier') : handed ? at(handed, 'destination')
+        : polish ? at(polish, left && !beforePoland ? 'destination' : 'carrier') : handed ? at(handed, 'destination')
         : nz ? at('Pacific/Auckland', 'carrier') : quickRabbit ? at('Europe/Madrid', 'carrier')
         : chile ? at(facilityZone(text(raw.location)), 'place') ?? at('America/Santiago', 'carrier')
         : anjunExpress ? at(anjunExpressZone(text(raw.location)), 'place')

@@ -1627,6 +1627,23 @@ describe('17TRACK result parsing', () => {
     expect(parse17TrackResponse(reply(100999, 'JP'), number).events?.[0]?.time).toBe('2026-07-20T12:25:00.000Z');
   });
 
+  it('reads the sending post\'s scans on Poland Post\'s leg of an item from abroad on that post\'s clock, until the arrival in Poland', () => {
+    const row = (date: string, time: string, description: string, location: string | null = null) => ({ time_iso: `${date}T${time}+01:00`, time_utc: null,
+      time_raw: { date, time, timezone: null }, description, location, stage: null, sub_status: 'InTransit_Other' });
+    const times = (item: string) => parse17TrackResponse({ meta: { code: 200 }, shipments: [{ number: item, code: 200, shipment: {
+      latest_status: { status: 'InTransit' }, shipping_info: { recipient_address: { country: 'PL' } },
+      tracking: { providers: [{ provider: { key: 16081, name: 'Poland Post', country: 'PL' }, events: [
+        row('2026-02-13', '08:00:58', 'In transport'),
+        row('2026-02-12', '18:44:19', 'Arrival at inward office of exchange (Poland)', 'Warszawa'),
+        row('2026-02-04', '16:04:00', 'Item departure'),
+        row('2026-02-02', '17:01:00', 'Posting/collection'),
+      ] }] } } }] }, item).events?.map((event) => [event.time, event.time_zone]);
+    const poland = [['2026-02-13T07:00:58.000Z', 'Europe/Warsaw'], ['2026-02-12T17:44:19.000Z', 'Europe/Warsaw']];
+    expect(times('RR123456785CN')).toEqual([...poland, ['2026-02-04T08:04:00.000Z', 'Asia/Shanghai'], ['2026-02-02T09:01:00.000Z', 'Asia/Shanghai']]);
+    // An item Poland Post numbered was posted there.
+    expect(times('RR123456785PL')).toEqual([...poland, ['2026-02-04T15:04:00.000Z', 'Europe/Warsaw'], ['2026-02-02T16:01:00.000Z', 'Europe/Warsaw']]);
+  });
+
   it('reads the scans FIC relays from its partner carrier on the recipient\'s clock, and its own in Britain on London\'s', () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-26T09:00:00Z') });
     onTestFinished(() => { vi.useRealTimers(); });
