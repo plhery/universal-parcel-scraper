@@ -39,7 +39,8 @@ Tracked through the lookup its help centre's tracking page makes.
   `local_time`.
 - A scan keeps its Spanish wording and its event type (`cod_tipo_evento`), which stages it.
   Deliveries and dispatches worded `al remitente` are the return leg and stage as returned.
-- The location is the facility that scanned, or the branch holding the parcel for collection.
+- The location is the facility that scanned, or the address of the branch holding the parcel for
+  collection, which is the `pickup_point` while the parcel waits there and once it is collected.
 - A scan's remark, `gls_motivo` or `gls_observacion`, follows its wording in brackets, such as
   "Dirección errónea (DIRECCION NO EXISTE)". The route notes `(LOCAL)` and `(RUTA)` are left out.
 - Who took the parcel, `gls_recibe`, is returned as `signed_by` once it is delivered. The recipient,

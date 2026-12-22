@@ -201,6 +201,20 @@ describe('Chilexpress HTTP adapter', () => {
     expect(statusMap.stage(null, normalizeStatusWording('Dirección errónea (DIRECCION NO EXISTE)'))).toBe('failed_attempt');
   });
 
+  it('gives the address of the branch a parcel waits at or was collected from', () => {
+    const held = fixture('returned');
+    const wait = held.ListTracking!.findIndex((row) => row.cod_tipo_evento === 51);
+    expect(parseChilexpress(held, RETURNED)).not.toHaveProperty('pickup_point');
+    const rows = held.ListTracking!.slice(wait);
+    rows[0]!.gls_Destino = 'CALLE EJEMPLO 100 , VILLA EJEMPLO';
+    expect(parseChilexpress({ ...held, ListTracking: rows }, RETURNED)).toMatchObject({ current_stage: 'ready_for_pickup',
+      pickup_point: 'CALLE EJEMPLO 100, VILLA EJEMPLO' });
+    const collected = { ...rows[0]!, cod_tipo_evento: 14, gls_tracking: 'Envío entregado al destinatario', gls_Destino: 'SUCURSAL EJEMPLO',
+      fec_track: '2026-02-14T10:00:00' };
+    expect(parseChilexpress({ ...held, ListTracking: [collected, ...rows] }, RETURNED)).toMatchObject({ current_stage: 'delivered',
+      pickup_point: 'CALLE EJEMPLO 100, VILLA EJEMPLO' });
+  });
+
   it('binds the reply to the whole requested number and rejects malformed replies', () => {
     expect(() => parseChilexpress(fixture('delivered'), '990000000102')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     const mixed = fixture('delivered');

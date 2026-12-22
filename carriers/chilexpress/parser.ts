@@ -164,6 +164,9 @@ export function parseChilexpress(payload: unknown, raw: string): CarrierResult {
   const stage = current?.stage as Stage | undefined;
   // Every scan repeats who took the parcel; a parcel back with its sender was taken by the sender.
   const signer = stage === 'delivered' ? receivers.get(current!) : '';
+  // The scan that leaves the parcel at a branch gives the branch's address; one moved on since no longer waits there.
+  const held = newestFirst.find((event) => event.stage && event.stage !== 'delivered');
+  const point = (stage === 'ready_for_pickup' || stage === 'delivered') && held?.stage === 'ready_for_pickup' ? held.location?.replace(/\s+,/g, ',') : '';
   const service = order ? text(order, 'gls_servicio', 80) : '';
   const weight = measure(order, 'peso');
   const [length, width, height] = ['largo', 'ancho', 'alto'].map((key) => measure(order, key));
@@ -176,6 +179,7 @@ export function parseChilexpress(payload: unknown, raw: string): CarrierResult {
     expected_delivery: stage === 'delivered' || stage === 'returned' ? null : estimate(order),
     ...(signer ? { signed_by: signer } : {}),
     ...recipient(order, rows),
+    ...(point ? { pickup_point: point } : {}),
     ...(service ? { service_name: service } : {}),
     ...(weight ? { weight_kg: weight } : {}),
     ...(length && width && height ? { dimensions_text: `${length} × ${width} × ${height} cm` } : {}),
