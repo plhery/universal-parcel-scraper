@@ -10,8 +10,7 @@
     "more-logistics (www.gzmywl.com)": "More Logistics' certificate chain ends at Let's Encrypt's ISRG Root YR, which Node's root store lacks, so the probe refuses the page that browsers open.",
     "shiva-innovatrix (www.shivaicl.net)": "SHIVA's host name points at an Amazon load balancer that no longer exists, so it resolves to no address.",
     "starintlship (starintlship.top)": "StarinTlship's site, on Hostinger, answers HTTP 404 for every path, its home page included.",
-    "uparcel (www.uparcel.sg)": "Many of uParcel's CloudFront edges, the ones GitHub's runners reach among them, answer HTTP 404 for every path, the home page included, while the others answer 200.",
-    "xuchuan-logistics (xcwl.ltd)": "Xuchuan International Logistics's site accepts no connection in time from any network tried."
+    "uparcel (www.uparcel.sg)": "Many of uParcel's CloudFront edges, the ones GitHub's runners reach among them, answer HTTP 404 for every path, the home page included, while the others answer 200."
   },
   "adapters": {
     "Azerpost live guest tracking > answers a well-formed unknown code with a clean not-found": "Azerpost does not answer connections from data centres, the canary's runner among them, while a home network gets its tracking page.",
