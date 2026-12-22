@@ -14,6 +14,8 @@ tracks its boxes through the tracking page on forexcargo.com.au.
 
 ## Notes
 
+- The server sends its certificate without the intermediate that issued it, which Node does not fetch itself, so
+  the adapter trusts that intermediate for its own requests.
 - History rows carry a date, a time and a status. The times are the office's wall clock and are kept as local
   times; the page does not say whose clock a Philippine row keeps.
 - The tracker answers a reference it holds no box under with a flash error and no box, read as not found. Any

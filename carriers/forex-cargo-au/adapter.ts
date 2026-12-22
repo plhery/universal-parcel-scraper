@@ -5,8 +5,12 @@ import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
+import { trustingIntermediates } from '../../core/transport/intermediates.js';
 import { isRecord } from '../../core/types.js';
 import { FOREX_CARGO_AU_MAX_BYTES, normalizeForexCargoAuNumber, parseForexCargoAu, PROVIDER } from './parser.js';
+import { GLOBALSIGN_R46_ALPHASSL } from './certificate.js';
+
+const trusting = trustingIntermediates([GLOBALSIGN_R46_ALPHASSL]);
 
 /** The tracking page, which a search posts to and which then shows the box. */
 export const FOREX_CARGO_AU_PAGE = 'https://forexcargo.com.au/box-tracking';
@@ -47,14 +51,19 @@ function pageOf(html: string): { version: string; token: string } {
 }
 
 export class ForexCargoAuTracker {
-  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
+  readonly #fetcher: typeof fetch;
+
+  /** The site is read trusting the intermediate its certificate needs, over the global fetch or a host's own fetcher. */
+  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {
+    this.#fetcher = trusting(options.fetcher);
+  }
 
   private async request(url: string, init: RequestInit & { headers: Record<string, string> }, cookies: Map<string, string>, signal: AbortSignal,
     deadline: number): Promise<{ response: Response; text: string }> {
     const { response, bytes } = await fetchBounded(url, { ...init, signal, headers: {
       ...init.headers, 'User-Agent': userAgentOf(this.options.userAgent), ...(cookies.size ? { Cookie: cookieHeader(cookies) } : {}),
     } }, { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(deadline - performance.now())), maxBytes: FOREX_CARGO_AU_MAX_BYTES,
-      redirect: 'manual', fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, 403, 404, ...EXPIRED, 429] });
+      redirect: 'manual', fetcher: this.#fetcher, allowHttpStatuses: [...REDIRECTS, 403, 404, ...EXPIRED, 429] });
     keep(cookies, response);
     const text = decodeText(bytes);
     if (response.status === 429) throw new RateLimitedError(PROVIDER);

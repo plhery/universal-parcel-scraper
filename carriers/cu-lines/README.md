@@ -13,6 +13,10 @@ website's tracking page reads, for a booking, a bill of lading or a container.
      cycle.
 2. `retry` asks once more when a request did not reach CU Lines.
 
+The server sends its certificate without the intermediate that issued it, which Node does not
+fetch itself, so the adapter trusts that intermediate for its own requests. It redirects a request
+whose language it cannot read, such as the `*` that `fetch` sends, so the adapter names one.
+
 No account, cookie, token or CAPTCHA is needed. The website also offers a `/search/getCommon`
 proxy to the same service; it is not used because it fetches whatever address it is given.
 

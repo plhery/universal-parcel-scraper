@@ -10,7 +10,8 @@ token and is redirected to `/loomship/Track/TrackResults?t=WAYBILL&s=<waybill>`.
 that page with one GET and does not follow its redirects. It is rendered on the server and needs
 no account, cookie, token, CAPTCHA or browser. The page's language follows `Accept-Language`, so
 the adapter asks for English. A request that fails to reach Loomis Express is sent once more
-within the budget.
+within the budget. The server sends its certificate without the intermediate that issued it, which
+Node does not fetch itself, so the adapter trusts that intermediate for its own requests.
 
 A known waybill is listed under "Found below waybills:", followed by a block with its scans, newest
 first. Each scan has a date, a clock and a city. An unknown waybill is listed under "Below waybills

@@ -10,13 +10,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "loomis-express",
         "confidence": "high"
       },
-      "note": "Ship24's Loomis Express page gives it as the sample tracking number; it is not described as a live shipment."
+      "note": "Ship24's Loomis Express page gives it as the sample tracking number. The carrier's tracker answers it with a delivered parcel."
     },
     {
       "number": "NET72752673",

@@ -1,14 +1,22 @@
 import { readFileSync } from 'node:fs';
+import { Agent } from 'undici';
 import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { fetchTrusting } from '../../core/transport/https.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, LOOMIS_RESULTS, LoomisExpressTracker, loomisResultsUrl } from './adapter.js';
+import { DIGICERT_G5_TLS } from './certificate.js';
 import { parseLoomis } from './parser.js';
 import { loomisEstimate, loomisScanStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+
+const trusting = vi.hoisted(() => vi.fn<typeof fetch>());
+vi.mock('../../core/transport/https.js', async importOriginal => ({
+  ...await importOriginal<typeof import('../../core/transport/https.js')>(), fetchTrusting: vi.fn(() => trusting),
+}));
 
 const DELIVERED = 'NET10000001';
 const TRANSIT = 'LSHP10000002';
@@ -43,6 +51,18 @@ describe('Loomis Express tracking adapter', () => {
     expect(new Headers(init!.headers).has('cookie')).toBe(false);
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'loomis-express', step: 'direct', outcome: 'ok' }));
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
+  });
+
+  it('trusts the intermediate its chain leaves out, over the global fetch and through a host’s own fetcher', async () => {
+    trusting.mockImplementation(async () => reply(page('delivered')));
+    await expect(new LoomisExpressTracker().fetch(DELIVERED)).resolves.toMatchObject({ status: 'delivered' });
+    expect(fetchTrusting).toHaveBeenCalledWith([DIGICERT_G5_TLS]);
+    expect(trusting).toHaveBeenCalledOnce();
+    const own = vi.fn<typeof fetch>().mockImplementation(async () => reply(page('delivered')));
+    await expect(createTracker({ fetcher: own, providers: [], env: {} }).track({ number: DELIVERED, carrier: 'loomis-express' }))
+      .resolves.toMatchObject({ source: 'loomis-express' });
+    expect((own.mock.calls[0]![1] as { dispatcher?: unknown }).dispatcher).toBeInstanceOf(Agent);
+    expect(trusting).toHaveBeenCalledOnce();
   });
 
   it('reads a delivered waybill newest first, as wall clocks, with the shipment record as a day', () => {

@@ -1,9 +1,17 @@
 import { readFileSync } from 'node:fs';
+import { Agent } from 'undici';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { adapter, FOREX_CARGO_AU_PAGE } from './adapter.js';
+import { fetchTrusting } from '../../core/transport/https.js';
+import { adapter, FOREX_CARGO_AU_PAGE, ForexCargoAuTracker } from './adapter.js';
+import { GLOBALSIGN_R46_ALPHASSL } from './certificate.js';
 import { normalizeForexCargoAuNumber, parseForexCargoAu, wallClock } from './parser.js';
+
+const trusting = vi.hoisted(() => vi.fn<typeof fetch>());
+vi.mock('../../core/transport/https.js', async importOriginal => ({
+  ...await importOriginal<typeof import('../../core/transport/https.js')>(), fetchTrusting: vi.fn(() => trusting),
+}));
 
 const SAMPLE = 'AUS000000';
 const TOKEN = 'synthetic-form-token';
@@ -70,6 +78,17 @@ describe('Forex Cargo Australia tracking adapter', () => {
     expect(showInit).toMatchObject({ method: 'GET', headers: expect.objectContaining({ 'X-Inertia': 'true', 'X-Inertia-Version': VERSION,
       Cookie: 'XSRF-TOKEN=xsrf-1; forex_cargo_australia_session=session-2' }) });
     expect(adapter(environment(fetcher))).toMatchObject({ id: 'forex-cargo-au', recordsSteps: true, steps: ['direct', 'retry'] });
+  });
+
+  it('trusts the intermediate its chain leaves out, over the global fetch and through a host’s own fetcher', async () => {
+    trusting.mockImplementation(flow(() => html(), redirect, () => inertia(fixture('found'))));
+    await expect(new ForexCargoAuTracker().fetch(SAMPLE)).resolves.toMatchObject({ events: expect.any(Array) });
+    expect(fetchTrusting).toHaveBeenCalledWith([GLOBALSIGN_R46_ALPHASSL]);
+    expect(trusting).toHaveBeenCalledTimes(3);
+    const own = flow(() => html(), redirect, () => inertia(fixture('found')));
+    await expect(adapter(environment(own)).track({ number: SAMPLE })).resolves.toMatchObject({ events: expect.any(Array) });
+    expect((own.mock.calls[0]![1] as { dispatcher?: unknown }).dispatcher).toBeInstanceOf(Agent);
+    expect(trusting).toHaveBeenCalledTimes(3);
   });
 
   it('reads the flash for a reference it holds no box under as not found', async () => {

@@ -1,15 +1,23 @@
 import { readFileSync } from 'node:fs';
+import { Agent } from 'undici';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierDefinition } from '../../core/catalog/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
+import { fetchTrusting } from '../../core/transport/https.js';
 import { createTracker } from '../../facade/index.js';
-import { adapter } from './adapter.js';
+import { adapter, CuLinesTracker } from './adapter.js';
+import { GEOTRUST_G2_TLS_CN } from './certificate.js';
 import {
   containerCheckDigit, CU_LINES_API, cuLinesCycles, cuLinesJson, cuLinesLatestCycle, cuLinesMoves, cuLinesQuery, cuLinesResult, cuLinesShipment, MAX_DETAILS,
 } from './parser.js';
 import { cuLinesStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
+
+const trusting = vi.hoisted(() => vi.fn<typeof fetch>());
+vi.mock('../../core/transport/https.js', async importOriginal => ({
+  ...await importOriginal<typeof import('../../core/transport/https.js')>(), fetchTrusting: vi.fn(() => trusting),
+}));
 
 // The public samples, their bookings and the containers CU Lines lists on them. Other numbers are synthetic.
 const SOKHNA = 'CULVSOK2601552';
@@ -241,7 +249,8 @@ describe('CU Lines adapter', () => {
     expect(fetcher.mock.calls.map(([url, init]) => [String(url), init?.method])).toEqual([[CU_LINES_API, 'POST'], [CU_LINES_API, 'POST']]);
     expect(sent(fetcher)).toEqual(['f_cmd=122&cntr_no=CULU6155032', `f_cmd=125&cntr_no=CULU6155032&bkg_no=${HAIPHONG}&cop_no=L2026924828991`]);
     const headers = new Headers(fetcher.mock.calls[0]![1]!.headers);
-    expect([headers.get('content-type'), headers.get('user-agent')]).toEqual(['application/x-www-form-urlencoded; charset=UTF-8', HOST_AGENT]);
+    expect([headers.get('content-type'), headers.get('accept-language'), headers.get('user-agent')])
+      .toEqual(['application/x-www-form-urlencoded; charset=UTF-8', 'en', HOST_AGENT]);
     expect(recorded).toMatchObject([{ step: 'direct', outcome: 'ok' }]);
   });
 
@@ -292,6 +301,17 @@ describe('CU Lines adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('fetch failed')).mockImplementation(fixtures);
     await expect(carrier(fetcher).track({ number: HAIPHONG_CONTAINERS[0]! })).resolves.toMatchObject({ current_stage: 'delivered' });
     expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+
+  it('trusts the intermediate its chain leaves out, over the global fetch and through a host\'s own fetcher', async () => {
+    trusting.mockImplementation(site());
+    await expect(new CuLinesTracker().fetch(HAIPHONG_CONTAINERS[0]!)).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(fetchTrusting).toHaveBeenCalledWith([GEOTRUST_G2_TLS_CN]);
+    const asked = trusting.mock.calls.length;
+    const own = site();
+    await expect(carrier(own).track({ number: HAIPHONG_CONTAINERS[0]! })).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect((own.mock.calls[0]![1] as { dispatcher?: unknown }).dispatcher).toBeInstanceOf(Agent);
+    expect(trusting).toHaveBeenCalledTimes(asked);
   });
 
   it('is asked when the number is filed under CU Lines', async () => {

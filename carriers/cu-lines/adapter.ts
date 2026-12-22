@@ -5,10 +5,14 @@ import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
+import { trustingIntermediates } from '../../core/transport/intermediates.js';
 import {
   CU_LINES_API, CU_LINES_MAX_BYTES, cuLinesCycles, cuLinesJson, cuLinesLatestCycle, cuLinesMoves, cuLinesQuery, cuLinesResult, cuLinesShipment,
   MAX_DETAILS, PROVIDER, type CuLinesForm, type CuLinesQuery, type CuLinesShipment,
 } from './parser.js';
+import { GEOTRUST_G2_TLS_CN } from './certificate.js';
+
+const trusting = trustingIntermediates([GEOTRUST_G2_TLS_CN]);
 
 export { containerCheckDigit, cuLinesQuery, cuLinesResult, cuLinesShipment, CU_LINES_API } from './parser.js';
 export type { CuLinesForm, CuLinesQuery } from './parser.js';
@@ -24,7 +28,12 @@ export interface CuLinesTrackerOptions {
 }
 
 export class CuLinesTracker {
-  constructor(private readonly options: CuLinesTrackerOptions = {}) {}
+  readonly #fetcher: typeof fetch;
+
+  /** The eService is read trusting the intermediate its certificate needs, over the global fetch or a host's own fetcher. */
+  constructor(private readonly options: CuLinesTrackerOptions = {}) {
+    this.#fetcher = trusting(options.fetcher);
+  }
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     context.signal?.throwIfAborted();
@@ -65,13 +74,14 @@ export class CuLinesTracker {
   /**
    * One command of the eService, posted as the tracking page's form. CU Lines answers a number it
    * does not hold in the reply itself, so a missing address is the service gone, not the parcel.
+   * It reads its locale off the language and redirects a request that names none, or fetch's own `*`.
    */
   private async post(form: CuLinesForm, signal: AbortSignal, deadline: number): Promise<unknown> {
     const timeoutMs = Math.max(1, Math.min(REQUEST_LIMIT_MS, Math.floor(deadline - Date.now())));
     const { response, bytes } = await fetchBounded(CU_LINES_API, { method: 'POST', signal, body: new URLSearchParams(form).toString(), headers: {
-      Accept: 'application/json, text/javascript, */*', 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+      Accept: 'application/json, text/javascript, */*', 'Accept-Language': 'en', 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
       'User-Agent': userAgentOf(this.options.userAgent),
-    } }, { provider: PROVIDER, timeoutMs, maxBytes: CU_LINES_MAX_BYTES, fetcher: this.options.fetcher, allowHttpStatuses: [404, 410] });
+    } }, { provider: PROVIDER, timeoutMs, maxBytes: CU_LINES_MAX_BYTES, fetcher: this.#fetcher, allowHttpStatuses: [404, 410] });
     if (!response.ok) throw new TransportError(PROVIDER, 'CU Lines tracking service is unavailable', { status: response.status });
     return cuLinesJson(decodeText(bytes));
   }
