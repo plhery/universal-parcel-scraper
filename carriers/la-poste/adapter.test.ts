@@ -1044,6 +1044,47 @@ describe('La Poste response normalization', () => {
     expect(parseLaPosteTrackingResponse(collected, TRACKING_NUMBER).pickup_deadline).toBeUndefined();
   });
 
+  it('reads the next round a missed parcel is promised as the expected delivery, over an estimate that passed', () => {
+    const missed = (date: string, estimDate = '') => {
+      const data = deliveredFixture();
+      const shipment = data[0]!.shipment;
+      Object.assign(shipment, { isFinal: false, timeline: [], estimDate });
+      shipment.event[1] = { ...shipment.event[1]!, group: 'DISIPPREZ', code: 'MD3', date,
+        label: "Votre colis n'a pas pu vous être remis. Il sera mis en livraison demain (hors dimanche et jours fériés)." };
+      return parseLaPosteTrackingResponse(data, TRACKING_NUMBER);
+    };
+    const thursday = missed('2026-01-08T11:14:50+01:00');
+    expect(thursday).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: '2026-01-09' });
+    expect(thursday).not.toHaveProperty('expected_delivery_withdrawn');
+    // A Saturday, and a Thursday before a holiday.
+    expect(missed('2026-01-10T11:14:50+01:00', '2026-01-10T01:00:00+01:00').expected_delivery).toBe('2026-01-12');
+    expect(missed('2026-12-24T11:14:50+01:00').expected_delivery).toBe('2026-12-26');
+    expect(missed('2026-01-08T11:14:50+01:00', '2026-01-14T01:00:00+01:00').expected_delivery).toBe('2026-01-14');
+  });
+
+  it('reads the scans after a return as the way back once the parcel is in France again or its sender has it', () => {
+    const history = (...rows: Array<[group: string, code: string, label: string, country: string]>) => {
+      const data = deliveredFixture();
+      Object.assign(data[0]!.shipment, { event: rows.map(([group, code, label, country], index) => (
+        { group, code, label, country, order: rows.length - index, date: `2026-01-${String(20 - index).padStart(2, '0')}T10:00:00+01:00` })) });
+      const result = parseLaPosteTrackingResponse(data, TRACKING_NUMBER);
+      return { result, stages: result.events!.map((event) => event.stage) };
+    };
+    const delivered = ['DESLIVD', 'DI1', 'Votre colis est livré.'] as const;
+    const round = ['DISTOU', 'MD1', 'Votre colis est sur son site de distribution. Nous le préparons pour le mettre en livraison.'] as const;
+    const sorted = ['ACHNAT', 'ET1', 'Votre colis est en transit sur nos plateformes logistiques.'] as const;
+    const decided = ['AARIREXP', 'RE1', "Votre colis n'a pas pu être livré, il va être retourné à l'expéditeur."] as const;
+    const abroad = history([...delivered, 'FR'], [...round, 'FR'], [...sorted, 'FR'], [...decided, 'PT'], [...round, 'PT'], [...sorted, 'FR']);
+    expect(abroad.stages).toEqual(['returned', 'exception', 'exception', 'exception', 'out_for_delivery', 'in_transit']);
+    expect(abroad.result).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null });
+    expect(abroad.result.delivered_at).toBeUndefined();
+    const received = history(['DESLREXP', 'DI2', 'Votre envoi a été distribué à son expéditeur suite à un retour.', 'FR'], [...delivered, 'FR'], [...round, 'FR'], [...decided, 'FR']);
+    expect(received.stages).toEqual(['returned', 'returned', 'exception', 'exception']);
+    // Delivered abroad after all, or by the French depot that meant to return it: the recipient has it.
+    expect(history([...delivered, 'PT'], [...decided, 'PT'], [...sorted, 'FR']).result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(history([...delivered, 'FR'], [...round, 'FR'], [...decided, 'FR'], [...sorted, 'FR']).stages).toEqual(['delivered', 'out_for_delivery', 'exception', 'in_transit']);
+  });
+
   it('reads the slot La Poste gives beside its day, whose hours come under another date', () => {
     const waiting = deliveredFixture();
     const shipment = waiting[0]!.shipment;

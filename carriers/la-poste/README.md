@@ -134,6 +134,11 @@ map reads a worded scan as its French, and a scan keeps its identity by its inst
   other return wording are an exception, as the shared rules read a return under way, and only
   `DI2` (groups `DESLREXP` and `DESMDREXP`) or wording that has the sender receive it is returned.
   Apps treat a returned parcel as finished.
+- The scans after `RE1` are the parcel's way back once one of them shows it: the parcel in France again
+  after a return decided abroad, or on its way there (`ACHORI`), or its sender receiving it. Movements and
+  rounds are then an exception and La Poste's ordinary delivery scan is returned. The decision alone does
+  not turn them: a depot's return for a wrong address was followed by the round and the recipient's
+  letter box.
 - Scans in France, its overseas departments and Monaco, whose post La Poste runs,
   keep the feed's timestamp, which carries its offset; impossible dates are
   dropped. That holds for imported tracked mail's arrival and transit in France
@@ -189,6 +194,9 @@ map reads a worded scan as its French, and a scan keeps its identity by its inst
   items carry no country either.
 - `estimHourMin` and `estimHourMax` give some parcels a slot. Their time of day is La Poste's, their
   date is not the delivery's: its page shows the hours beside `estimDate`, and so does the adapter.
+- A missed parcel that "sera mis en livraison demain (hors dimanche et jours fériés)" (`DISIPPREZ`)
+  comes with no `estimDate`, so that day is read from the sentence while the scan is the newest. Only
+  France's holidays on a fixed date are known.
 - The delivery estimate is dropped once the shipment is final or delivered: a
   delivered item can stay non-final with its delivery time as the estimate.
   La Poste stops dating a parcel it still has once that day no longer holds, as

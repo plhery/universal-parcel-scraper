@@ -6,12 +6,14 @@ import { dpdParcelNumber } from '../../core/detection/dpd.js';
 import { CarrierError, InvalidInputError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, ImportCharges } from '../../core/result/index.js';
 import { runSteps, type StepSpec } from '../../core/runner/index.js';
+import type { Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { firstAttemptMs, isNetworkFailure } from '../../core/runner/networkRetry.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { explicitOffsetTime, firstOccurrence, isoTime } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { EXPORTED_LETTER, partnerClock } from './clock.js';
+import { EXPORTED_LETTER, LA_POSTE_COUNTRIES, partnerClock } from './clock.js';
 import { LA_POSTE_LANGUAGES, laPosteWorded } from './language.js';
 import { eventStage, eventStatus, GROUP_STATUSES } from './status.js';
 
@@ -159,6 +161,36 @@ function expectedDelivery(shipment: JsonObject): Pick<CarrierResult, 'expected_d
       ? isoTime(`${day}T${DateTime.fromISO(time, { setZone: true }).setZone(TIMEZONE).toFormat('HH:mm:ss')}`, TIMEZONE)?.iso : undefined;
   });
   return from && to && Date.parse(from) < Date.parse(to) ? { expected_delivery_from: from, expected_delivery: to } : { expected_delivery: day };
+}
+
+// France's holidays on a fixed date. Easter Monday, Ascension Day and Whit Monday are not known.
+const HOLIDAYS = new Set(['01-01', '05-01', '05-08', '07-14', '08-15', '11-01', '11-11', '12-25']);
+
+/**
+ * The next round of a missed parcel, as its scan promises it: "Il sera mis en livraison demain (hors dimanche et jours
+ * fériés)". The feed gives no newer `estimDate` then.
+ */
+function nextRound(scan: CarrierEvent | undefined): string | null {
+  if (scan?.stage !== 'failed_attempt' || !/\bsera mis en livraison demain \(hors dimanche/.test(scan.description ?? '')) return null;
+  const day = expectedDate(scan.time || scan.local_time);
+  if (!day) return null;
+  const next = new Date(`${day}T12:00:00Z`);
+  do next.setUTCDate(next.getUTCDate() + 1); while (next.getUTCDay() === 0 || HOLIDAYS.has(next.toISOString().slice(5, 10)));
+  return next.toISOString().slice(0, 10);
+}
+
+/**
+ * How many of the newest scans are a parcel's way back to its sender: those after La Poste decided to return it (`RE1`),
+ * once a scan shows the way taken, the parcel back in France from abroad or on its way there, or its sender receiving it.
+ * La Poste can still deliver a parcel its own depot meant to return, so the decision alone does not turn the scans after it.
+ */
+function returnScans(events: readonly CarrierEvent[]): number {
+  const decided = events.findIndex((event) => /(?:^|\/)RE1$/.test(event.provider_code ?? ''));
+  const after = events.slice(0, Math.max(0, decided));
+  const country = countryCode(events[decided]?.location);
+  const abroad = country !== '' && !LA_POSTE_COUNTRIES.has(country);
+  return after.some((event) => event.stage === 'returned'
+    || (abroad && (LA_POSTE_COUNTRIES.has(countryCode(event.location)) || (event.provider_code ?? '').startsWith('ACHORI')))) ? after.length : 0;
 }
 
 /** The customs side of an import's charges: duty, import VAT and the overseas departments' dock dues. */
@@ -386,6 +418,8 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
     if (takenOn && event.stage === 'accepted' && /(?:^|\/)PC1$/.test(event.provider_code ?? '')) event.stage = 'in_transit';
     if (event.stage && event.stage !== 'registered') takenOn = true;
   }
+  const goingBack = returnScans(events);
+  for (const event of events.slice(0, goingBack)) if (event.stage) event.stage = returnLegStage(event.stage as Stage);
 
   const timeline = records(shipment.timeline)
     .filter((step) => step.status === true)
@@ -436,8 +470,10 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
     && (depositEnd || shipment.estimDate === undefined || shipment.estimDate === null || shipment.estimDate === '');
   // The feed gives an import's charges as one amount, La Poste's fee included, so only their payment is read here.
   const charged = (number(context.customTax) ?? 0) > 0;
+  const promised = nextRound(latest);
+  const tomorrow = promised && (expectedDate(shipment.estimDate) ?? '') < promised ? promised : null;
   const result: CarrierResult = {
-    status: eventStatus(latestGroup, latestCode, latestLabel, events.length > 0),
+    status: goingBack > current ? 'exception' : eventStatus(latestGroup, latestCode, latestLabel, events.length > 0),
     // The status vocabulary has no pickup or customs value; without the stage
     // the sync would re-read the sentence and fall back to "out for delivery".
     ...(latest?.stage ? { current_stage: latest.stage } : {}),
@@ -445,8 +481,8 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
     last_update: events[0]?.time || (events[0]?.local_time ? null : safeDate(timeline[0]?.date) || null),
     ...(!events[0]?.time && events[0]?.local_time ? { last_update_local: events[0].local_time } : {}),
     // A delivered item can stay non-final with its delivery time as the estimate.
-    ...(undelivered && !depositEnd ? expectedDelivery(shipment) : { expected_delivery: null }),
-    ...(withdrawn ? { expected_delivery_withdrawn: true as const } : {}),
+    ...(tomorrow ? { expected_delivery: tomorrow } : undelivered && !depositEnd ? expectedDelivery(shipment) : { expected_delivery: null }),
+    ...(withdrawn && !tomorrow ? { expected_delivery_withdrawn: true as const } : {}),
     ...(latest?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(sender ? { sender_name: sender } : {}),
     ...(receiverAddress ? { receiver_address: receiverAddress } : {}),
