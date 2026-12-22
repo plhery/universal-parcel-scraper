@@ -48012,12 +48012,32 @@
     "timezone": "Asia/Dubai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "etihad-cargo",
+      "browserRecognitionRank": 123,
+      "localClocks": true,
+      "browser": true
     },
     "canaryUrl": "https://careers.etihad.com/",
-    "trackingSearchUrl": "https://www.etihadcargo.com/en/e-services/shipment-tracking",
-    "linkRules": [],
-    "detectionRules": []
+    "trackingUrlTemplate": "https://www.etihadcargo.com/en/e-services/shipment-tracking?awb={trackingNumber}",
+    "trackingSearchUrl": "https://www.etihadcargo.com/en/e-services/track-shipment",
+    "linkRules": [
+      {
+        "domains": [
+          "etihadcargo.com"
+        ],
+        "pathPattern": "^/[a-z]{2}(?:-[a-z]{2})?/e-services/shipment-tracking/?$",
+        "params": [
+          "awb"
+        ]
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^607\\d{7}[0-6]$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
   },
   "etkin-dagitim": {
     "displayName": "Etkin Dağıtım",

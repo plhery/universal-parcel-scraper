@@ -2,7 +2,7 @@
 
 Some carriers and universal providers only answer a full browser session. This image extends
 [TRAWL](https://github.com/germondai/trawl) with identity-bound capture for DHL Express, FedEx, UPS, USPS, Royal Mail,
-Australia Post, YunExpress, 17TRACK, SF Express, WanbExpress, XPO, Asendia, Correios Brazil, DHL Poland, Magyar Posta, Poste Italiane, SwiftX, China Post, JD Logistics, Ozon, MailAmericas, LBC Express, Evri UK, DPD UK, J&T Express Brazil, Onlog Express, Viettel Post, ZTO, HuaHan, Correos de Costa Rica, DAO, PasarEX, Peddler, Rohlig SUUS Logistics, Onex, Neighbour Express, Magic Trans, APM Logistics, Depo, Gintracom, Easyship, Transglobal Express, Turkon Line, Turkish Cargo, Hapag-Lloyd, Maersk, Biman, Kuwait Post, CDEK, SkyPostal, BEST Express Malaysia, Ghana Post, OCASA, Saia and Air France KLM Cargo. The adapter checks the captured response against
+Australia Post, YunExpress, 17TRACK, SF Express, WanbExpress, XPO, Asendia, Correios Brazil, DHL Poland, Magyar Posta, Poste Italiane, SwiftX, China Post, JD Logistics, Ozon, MailAmericas, LBC Express, Evri UK, DPD UK, J&T Express Brazil, Onlog Express, Viettel Post, ZTO, HuaHan, Correos de Costa Rica, DAO, PasarEX, Peddler, Rohlig SUUS Logistics, Onex, Neighbour Express, Magic Trans, APM Logistics, Depo, Gintracom, Easyship, Transglobal Express, Turkon Line, Turkish Cargo, Hapag-Lloyd, Maersk, Biman, Kuwait Post, CDEK, SkyPostal, BEST Express Malaysia, Ghana Post, OCASA, Saia, Air France KLM Cargo and Etihad Cargo. The adapter checks the captured response against
 the requested parcel. A solved challenge alone is not tracking history.
 
 MailAmericas lets the official page complete its AWS check in a fresh context, then captures
@@ -126,11 +126,12 @@ Turkish Cargo's tracking page reads the waybill from its address and posts its s
 keeps that search's reply only when its body names the whole waybill, and keeps a PerimeterX refusal
 by its status alone, without its tokens; the page does not search again after one. Through a
 request's proxy the helper opens its whole context there.
-Air France KLM Cargo opens the myCargo search page and has the page's script ask for the one waybill.
-Akamai resets that request until it has accepted the visit, which takes the pointer moving on the
-page, and refuses an address for minutes after a few resets. The helper asks once per accepted
-visit, and keeps Akamai's cookies of the last one that got an answer in memory for the next. It
-passes on the waybill's record, or only the status of any other answer.
+Air France KLM Cargo and Etihad Cargo open their tracker's empty search page and have its script ask
+for the one waybill, both through [akamai-visit.mjs](akamai-visit.mjs). Akamai resets that request
+until it has accepted the visit, which takes the pointer moving on the page, and refuses an address
+for minutes after a few resets. The helper asks once per accepted visit, and keeps Akamai's cookies
+of the last one that got an answer in memory for the next. It passes on the waybill's record and
+Etihad's error replies, and only the status of any other answer.
 Speedy opens MySpeedy's English tracker for the number. The page passes its Turnstile check and
 asks the tracking endpoint for the number with its token. The helper keeps that one reply, the
 missing-resource page of a number Speedy does not know, or the 406 of a refused token.

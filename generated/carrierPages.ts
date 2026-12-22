@@ -1272,7 +1272,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"eswatini-post":{"helpUrl":"https://www.eswatinipost.co.sz/"}',
   '"ethiopian-cargo":{"trackingSearchUrl":"https://cargo.ethiopianairlines.com/my-cargo/track-your-shipment","helpUrl":"https://cargo.ethiopianairlines.com/customer-care/contact-us"}',
   '"ethiopian-post":{"trackingSearchUrl":"https://domestictrack.ethio.post/PostGlobal/Track/Track.aspx","helpUrl":"https://ethio.post/contact/"}',
-  '"etihad-cargo":{"trackingSearchUrl":"https://www.etihadcargo.com/en/e-services/shipment-tracking"}',
+  '"etihad-cargo":{"trackingSearchUrl":"https://www.etihadcargo.com/en/e-services/track-shipment"}',
   '"etkin-dagitim":{"trackingSearchUrl":"https://musteri.etkindagitim.com/","helpUrl":"https://www.etkindagitim.com/iletisim/"}',
   '"etomars":{"trackingSearchUrl":"https://cbt.shipnergy.com/Track/Search"}',
   '"ets-express":{"trackingSearchUrl":"https://www.ets-express.com/inquiry.html","helpUrl":"https://www.ets-express.com/contact.html"}',

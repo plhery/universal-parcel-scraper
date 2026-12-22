@@ -27,6 +27,7 @@ RUN /opt/zto-ocr/bin/python -c 'import ddddocr, rapidocr_onnxruntime, cv2, onnxr
 COPY license.mjs /app/packages/tiers/src/utils/license.mjs
 COPY tracking-capture.mjs /app/packages/tiers/src/utils/tracking-capture.mjs
 COPY helper-context.mjs /app/packages/tiers/src/utils/helper-context.mjs
+COPY akamai-visit.mjs /app/packages/tiers/src/utils/akamai-visit.mjs
 COPY legacy-camoufox.mjs /app/packages/tiers/src/utils/legacy-camoufox.mjs
 COPY legacy-camoufox.package.json /opt/legacy-camoufox/package.json
 COPY legacy-camoufox.bun.lock /opt/legacy-camoufox/bun.lock
@@ -67,6 +68,7 @@ COPY best-express-my-browser.mjs /app/packages/tiers/src/utils/best-express-my-b
 COPY ghn-browser.mjs /app/packages/tiers/src/utils/ghn-browser.mjs
 COPY saia-browser.mjs /app/packages/tiers/src/utils/saia-browser.mjs
 COPY air-france-klm-cargo-browser.mjs /app/packages/tiers/src/utils/air-france-klm-cargo-browser.mjs
+COPY etihad-cargo-browser.mjs /app/packages/tiers/src/utils/etihad-cargo-browser.mjs
 COPY inpost-uk-browser.mjs /app/packages/tiers/src/utils/inpost-uk-browser.mjs
 COPY peddler-browser.mjs /app/packages/tiers/src/utils/peddler-browser.mjs
 COPY rohlig-suus-browser.mjs /app/packages/tiers/src/utils/rohlig-suus-browser.mjs

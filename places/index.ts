@@ -1674,7 +1674,7 @@ const AIR_CARGO_CARRIERS: ReadonlySet<string> = new Set([
   'aerolineas-argentinas-cargo', 'aeromexico-cargo', 'air-arabia-cargo', 'air-europa-cargo', 'air-france-klm-cargo', 'air-india-cargo',
   'airasia-cargo', 'alaska-air-cargo', 'aloha-air-cargo', 'asiana-cargo', 'astral-aviation', 'atlas-air-cargo',
   'avianca-cargo', 'cargolux', 'cathay-cargo', 'china-airlines-cargo', 'citilink-cargo', 'copa-airlines-cargo',
-  'emirates-skycargo', 'ethiopian-cargo', 'fits-cargo', 'garuda-indonesia-cargo', 'gulf-air-cargo',
+  'emirates-skycargo', 'ethiopian-cargo', 'etihad-cargo', 'fits-cargo', 'garuda-indonesia-cargo', 'gulf-air-cargo',
   'hainan-airlines-cargo', 'iag-cargo', 'icasa-cargo', 'kalitta-air', 'kenya-airways-cargo', 'korean-air-cargo',
   'kuwait-airways-cargo', 'latam-cargo', 'lot-cargo', 'lufthansa-cargo', 'northern-air-cargo', 'qantas-cargo',
   'qatar-airways-cargo', 'saudia-cargo', 'silk-way-west', 'skyworld-air-cargo', 'southwest-cargo', 'srilankan-cargo',

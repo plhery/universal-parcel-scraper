@@ -1,4 +1,112 @@
 {
   "carrier": "etihad-cargo",
-  "entries": []
+  "entries": [
+    {
+      "code": "BKD",
+      "wording": "Shipment Booked",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "FOH",
+      "wording": "Freight on Hand",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "RCS",
+      "wording": "Received from Shipper / Agent",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "PRE",
+      "wording": "Prepared for loading",
+      "stage": null,
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "The Cargo-IMP code for pieces built up for a flight before it departs, so it keeps the stage before it."
+    },
+    {
+      "code": "MAN",
+      "wording": "Manifested",
+      "stage": null,
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "The Cargo-IMP code for pieces on a flight's manifest before it departs, so it keeps the stage before it."
+    },
+    {
+      "code": "DEP",
+      "wording": "Shipment Departed",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "ARR",
+      "wording": "Shipment Arrived",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "RCF",
+      "wording": "Shipment Received from Flight",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "Unloaded from the flight and checked in at the arrival station."
+    },
+    {
+      "code": "RCT",
+      "wording": "Received from another airline",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "The Cargo-IMP code for goods taken over at a transfer."
+    },
+    {
+      "code": "TFD",
+      "wording": "Transferred to another airline",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "The Cargo-IMP code for goods handed over at a transfer."
+    },
+    {
+      "code": "NFD",
+      "wording": "Notified for Delivery",
+      "stage": "ready_for_pickup",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The consignee is told that the goods can be collected."
+    },
+    {
+      "code": "AWD",
+      "wording": "Documents delivered",
+      "stage": "ready_for_pickup",
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "The Cargo-IMP code for the hand-over of the arrival documents; the goods wait for collection."
+    },
+    {
+      "code": "DLV",
+      "wording": "Delivered",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "A part's delivery delivers the waybill only once all its pieces are delivered."
+    },
+    {
+      "code": "DIS",
+      "wording": "Discrepancy",
+      "stage": null,
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "The Cargo-IMP code for a count or document mismatch at a station; the rest of the waybill moves on, so it keeps the stage before it."
+    }
+  ]
 }

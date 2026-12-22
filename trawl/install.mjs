@@ -97,6 +97,7 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
     waitCloudflare: waitPaxelCloudflare })
   if (carrierPage && saiaBrowserNumber(url, capture)) return await runSaiaBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && airFranceKlmBrowserNumber(url, capture)) return await runAirFranceKlmBrowser({ ...carrierRun, signal: budget.signal })
+  if (carrierPage && etihadBrowserNumber(url, capture)) return await runEtihadBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && inpostUkBrowserNumber(url, capture)) return await runInpostUkBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && peddlerBrowserNumber(url, capture)) return await runPeddlerBrowser({ ...carrierRun, signal: budget.signal })
   if (carrierPage && rohligSuusBrowserNumber(url, capture)) return await runRohligSuusBrowser({ ...carrierRun, signal: budget.signal })
@@ -224,6 +225,7 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
     + 'import { ghnBrowserNumber, runGhnBrowser } from "../utils/ghn-browser.mjs"\n'
     + 'import { saiaBrowserNumber, runSaiaBrowser } from "../utils/saia-browser.mjs"\n'
     + 'import { airFranceKlmBrowserNumber, runAirFranceKlmBrowser } from "../utils/air-france-klm-cargo-browser.mjs"\n'
+    + 'import { etihadBrowserNumber, runEtihadBrowser } from "../utils/etihad-cargo-browser.mjs"\n'
     + 'import { inpostUkBrowserNumber, runInpostUkBrowser } from "../utils/inpost-uk-browser.mjs"\n'
     + 'import { peddlerBrowserNumber, runPeddlerBrowser } from "../utils/peddler-browser.mjs"\n'
     + 'import { rohligSuusBrowserNumber, runRohligSuusBrowser } from "../utils/rohlig-suus-browser.mjs"\n'

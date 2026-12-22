@@ -195,6 +195,7 @@ export const uncheckedSearchPages: Partial<Record<CarrierId, string>> = {
   'emirates-courier-express': 'the tracking field carries the aria-label "Recipient\'s username", left from a page template, which the check reads as a sign-in field',
   'emirates-post': 'emiratespost.ae answers 403 to many networks outside the UAE; an archived copy shows its number field',
   'esbjerg-gods': 'esbjerg-gods.dk keeps its number fields in a hidden panel that its "Track and Trace" button opens, so the check finds no field on load',
+  'etihad-cargo': 'www.etihadcargo.com sits behind Akamai, which refuses scripted connections; a regular browser gets the Track Shipment page with its waybill field',
   ezship: 'the tracker shows its shipment-number field only after its 寄件編號 option is clicked',
   'f2-logistics': 'the Track and Trace page has no field; it links the tracker, which answers plain HTTP only, on port 8088',
   'fare-rata': 'espace-client.farerata.pf is a Flutter app that draws its form on a canvas, with no field in the page until one is tapped',

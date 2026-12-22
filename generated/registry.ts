@@ -864,6 +864,7 @@ import { adapter as estelarExpress } from '../carriers/estelar-express/adapter.j
 import { adapter as estes } from '../carriers/estes/adapter.js';
 import { adapter as estesForwarding } from '../carriers/estes-forwarding/adapter.js';
 import { adapter as ethiopianCargo } from '../carriers/ethiopian-cargo/adapter.js';
+import { adapter as etihadCargo } from '../carriers/etihad-cargo/adapter.js';
 import { adapter as etomars } from '../carriers/etomars/adapter.js';
 import { adapter as etsExpress } from '../carriers/ets-express/adapter.js';
 import { adapter as eudore } from '../carriers/eudore/adapter.js';
@@ -4195,6 +4196,7 @@ export const REGISTRY: RegistryDefinition = {
     "estes": estes,
     "estes-forwarding": estesForwarding,
     "ethiopian-cargo": ethiopianCargo,
+    "etihad-cargo": etihadCargo,
     "etomars": etomars,
     "ets-express": etsExpress,
     "eudore": eudore,
@@ -8106,7 +8108,7 @@ export const REGISTRY: RegistryDefinition = {
     "eteen": "universal",
     "ethiopian-cargo": "ethiopian-cargo",
     "ethiopian-post": "universal",
-    "etihad-cargo": "universal",
+    "etihad-cargo": "etihad-cargo",
     "etkin-dagitim": "universal",
     "etomars": "etomars",
     "ets-express": "ets-express",

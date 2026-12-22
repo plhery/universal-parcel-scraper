@@ -19,18 +19,75 @@
   "timezone": "Asia/Dubai",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "etihad-cargo",
+    "steps": [
+      "trawl"
+    ],
+    "browser": true,
+    "localClocks": true,
+    "browserRecognition": {
+      "rank": 123
+    }
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "weight",
+    "provider_code"
+  ],
   "portal": {
-    "searchUrl": "https://www.etihadcargo.com/en/e-services/shipment-tracking",
+    "url": "https://www.etihadcargo.com/en/e-services/shipment-tracking?awb={trackingNumber}",
+    "searchUrl": "https://www.etihadcargo.com/en/e-services/track-shipment",
     "canaryUrl": "https://careers.etihad.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "flight_schedule",
+      "weight",
+      "origin",
+      "destination",
+      "parcel_count",
+      "contents"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "flight_schedule",
+      "weight"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "parcel_count",
+      "contents"
+    ],
+    "unavailable": [
+      "proof_of_delivery",
+      "recipient_name",
+      "sender_name"
+    ]
   },
-  "links": [],
-  "detection": []
+  "links": [
+    {
+      "domains": [
+        "etihadcargo.com"
+      ],
+      "pathPattern": "^/[a-z]{2}(?:-[a-z]{2})?/e-services/shipment-tracking/?$",
+      "params": [
+        "awb"
+      ]
+    }
+  ],
+  "detection": [
+    {
+      "id": "etihad-cargo-1",
+      "pattern": "^607\\d{7}[0-6]$",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

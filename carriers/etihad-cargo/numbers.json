@@ -2,6 +2,41 @@
   "carrier": "etihad-cargo",
   "records": [
     {
+      "number": "607-54691954",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/poonambudhwar83-design/mayavi-cargo-tracker/commit/4c5ed4eaefa2efb01b96eb9e82679c8c3f5d0baf",
+        "date": "2026-09-12",
+        "dateKind": "commit",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Air cargo",
+        "reportedRole": "A freight tracker's code is tried on this Etihad waybill.",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "etihad-cargo",
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex",
+          "ppl",
+          "speedy"
+        ]
+      },
+      "note": "Etihad Cargo's tracker returns its flights from Delhi over Abu Dhabi to London, and its delivery there."
+    },
+    {
       "number": "607-29698325",
       "role": "shipment",
       "evidence": "official_documentation_example",
@@ -16,6 +51,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "etihad-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -29,7 +65,7 @@
           "speedy"
         ]
       },
-      "note": "Etihad Cargo's ACI customs requirements guide gives this master air waybill in an example consolidation message from Mumbai to Dhaka; an example, not a shipment seen on its tracker, which refuses scripted requests.",
+      "note": "Etihad Cargo's ACI customs requirements guide gives this master air waybill in an example consolidation message from Mumbai to Dhaka; an example, not a shipment seen on its tracker.",
       "quarantine": true
     }
   ]
