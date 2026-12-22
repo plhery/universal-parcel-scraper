@@ -58,7 +58,9 @@ number and air and ocean shipments. A number neither tracker knows stays inconcl
 
 Each row keeps its event code, its English wording with the reasons the page shows, and its
 place, with a postcode as its own part ("Sendertown, 11111, DE"). A hold at the consignee's disposal reads as a pickup waiting, unless its
-reason is a delivery date the consignee changed: the delivery is then still to come. The reply gives most clocks an offset and labels some local clocks Z;
+reason is a delivery date the consignee changed: the delivery is then still to come. A parcel shop
+product's delivery to the terminal is the truck reaching the shop, before the shop has the parcel
+ready to collect. The reply gives most clocks an offset and labels some local clocks Z;
 the page prints each clock as written, and the adapter keeps them as wall clocks. The agreed
 delivery day, else the estimated one, is the delivery estimate until the shipment is delivered.
 The recipient's name and address come from the delivery address, or from the consignee's postcode

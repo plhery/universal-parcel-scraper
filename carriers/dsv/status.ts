@@ -106,12 +106,18 @@ export function dsvCodeStage(code: string): Stage | undefined {
 // A hold at the consignee's disposal whose reason is a delivery day the consignee moved: the delivery is still to come.
 const RESCHEDULED = /\bchanged delivery date\b/i;
 
+// A parcel shop product's delivery "To Customs Terminal/Final Delivery" is the truck handing the parcel to the shop, minutes
+// before the shop has it ready to collect.
+const SHOP_PRODUCT = /parcel\s?shop\b/i;
+const TO_TERMINAL = /\bto customs terminal\b/i;
+
 /**
  * A row's stage from its code and the reasons the page prints beside it, else
  * from the shared wording rules. Wording neither knows stays without a stage,
  * so it remains visible for review.
  */
-export function dsvStage(code: string, wording: string, reasons: readonly string[] = []): ClassifiedWording | null {
+export function dsvStage(code: string, wording: string, reasons: readonly string[] = [], product = ''): ClassifiedWording | null {
+  if (code === 'DLV' && SHOP_PRODUCT.test(product) && reasons.some(reason => TO_TERMINAL.test(reason))) return { stage: 'in_transit', source: 'carrier_map' };
   if (code === 'DIS' && reasons.some(reason => RESCHEDULED.test(reason))) return { stage: 'in_transit', source: 'carrier_map' };
   const mapped = dsvCodeStage(code);
   if (mapped) return { stage: mapped, source: 'carrier_map' };

@@ -378,6 +378,19 @@ describe('DSV former DB Schenker tracker', () => {
     expect(routed).toHaveBeenCalledTimes(3);
   });
 
+  it('reads a parcel shop product reaching the shop as still on its way, and its other deliveries as deliveries', () => {
+    const shop = (product: string, reason: string) => {
+      const payload = json('schenker-land') as Record<string, unknown> & { events: Record<string, unknown>[] };
+      payload.product = product;
+      payload.events.push({ ...payload.events.at(-1), code: 'DLV', date: '2026-05-14T11:41:49+02:00', comment: 'Delivered',
+        reasons: [{ code: 'CT', description: reason }] });
+      return parseDsvSchenkerShipment(payload, STT, LAND_ID).current_stage;
+    };
+    expect(shop('DSVparcel shop', 'To Customs Terminal/Final Delivery')).toBe('in_transit');
+    expect(shop('DSVparcel shop', 'Signed')).toBe('delivered');
+    expect(shop('DSV System', 'To Customs Terminal/Final Delivery')).toBe('delivered');
+  });
+
   it('is offered with low confidence for a long STT under a European country code, and for no other layout', () => {
     for (const number of ['FRABC123456789', 'DEXYZ000000001']) {
       expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dsv'] });
