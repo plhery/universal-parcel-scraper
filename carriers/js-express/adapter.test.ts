@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { finishAdapterAnswer } from '../../core/adapter/run.js';
 import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { recognitionCandidates } from '../../core/catalog/recognition.js';
@@ -391,6 +392,35 @@ describe('JS Express tracking adapter', () => {
     expect(statusMap.stage('DRS', normalizeStatusWording('SHIPMENT IN RETURN TRANSIT'))).toBe('exception');
   });
 
+  it("reads China Post's delivery back to the sender's office, under the delivery code, as returned", () => {
+    const wording = '您的邮件已代签收【原收寄局收】，成功退回至寄件人，如有疑问请电联快递员【电话:】，投诉电话【电话:】。';
+    const back = parseJsExpress(withList([{ ...row('2026-05-09 08:45:00', '太原市', wording), code: 'DSD' } as Row,
+      { ...row('2026-05-09 07:36:00', '太原市', '邮件到达【太原市示例揽投部】'), code: 'OIT' } as Row]), DELIVERED);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map' });
+    expect(back.delivered_at).toBeUndefined();
+    expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'DSD', description: wording })).toEqual({ kind: 'mapped', stage: 'returned' });
+    expect(jsExpressStage('您的邮件已代签收【前台】', 'DSD')).toEqual({ stage: 'delivered', source: 'carrier_map' });
+  });
+
+  it("reads the rows after a courier's own words of a return as the way back, and a round after JS Express's note alone as a new one", () => {
+    const scan = (date: string, address: string, status: string, code: string) => ({ ...row(date, address, status), code }) as Row;
+    const stages = (...rows: Row[]) => parseJsExpress(withList(rows), DELIVERED).events!.map((event) => [event.stage, event.provider_leg]);
+    for (const [wording, code] of [['【AT01】Order delivery failed, returning to sender.', 'DDF'], ['En devolución', 'DRS'],
+      ['Die Rücksendung wurde bei 【Teltow-Fläming】【Berlin HUB】 erfasst.', 'DRS'], ['【Return Center】Arrived.', 'DRS'],
+      ['Alert, Moved, Left no Address -> Your item was returned to the sender on May 7, 2026 at 1:06 pm in SAMPLE TOWN, NJ 00000 because the addressee moved.', 'DDF']] as const) {
+      expect(stages(scan('2026-05-08 23:27:00', 'SAMPLE HUB', 'Departed from facility', 'OIT'), scan('2026-05-07 16:05:00', '', wording, code)), wording)
+        .toEqual([['exception', 'return'], ['exception', undefined]]);
+    }
+    // The courier goes out again where it had been: JS Express's note between two rounds started no return.
+    const [first, note] = [scan('2026-05-04 09:10:00', 'Sample Town', 'Out for Delivery', 'DIG'), scan('2026-05-05 02:27:00', '', 'Return to Sender', 'DRS')];
+    expect(stages(scan('2026-05-08 10:30:00', 'Sample Town', 'Out for Delivery', 'DIG'), note, first))
+      .toEqual([['out_for_delivery', undefined], ['exception', undefined], ['out_for_delivery', undefined]]);
+    // From another place, or after the courier's own words, it stays the way back.
+    expect(stages(scan('2026-05-08 10:30:00', 'Other Town', 'Out for Delivery', 'DIG'), note, first)[0]).toEqual(['exception', 'return']);
+    expect(stages(scan('2026-05-08 10:30:00', 'Sample Town', 'Out for Delivery', 'DIG'), note, scan('2026-05-04 18:06:00', 'Sample Town', 'Return to Sender Processed', 'DRS'), first)[0])
+      .toEqual(['exception', 'return']);
+  });
+
   it("reads the driver's pickup from the parcelshop the parcel waited in as in transit", () => {
     const scan = (date: string, status: string, code: string) => ({ ...row(date, '', status), code });
     const result = parseJsExpress(withList([scan('2026-05-08 10:52:00', 'Picked up by the driver', 'OIT'),
@@ -433,6 +463,10 @@ describe('JS Express tracking adapter', () => {
     expect(result.events![0]).not.toHaveProperty('stage');
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'OIT', description: booked })).toMatchObject({ kind: 'intentional_gap' });
     expect(statusMapAnswer({ carrier: 'js-express', providerCode: 'OIT', description: 'NDR re-delivery audit confirmed' })).toEqual({ kind: 'unknown' });
+    // The day booked is the expected delivery, whatever earlier day the waybill still gives.
+    const waybillDay = withList([scan]);
+    (waybillDay as { data: { estimateArriveTime?: string }[] }).data[0]!.estimateArriveTime = '2030-01-01 12:00:00';
+    expect(finishAdapterAnswer('js-express', parseJsExpress(waybillDay, DELIVERED))).toMatchObject({ expected_delivery: '2030-01-07' });
   });
 
   it("reads USPS's forwarding alert, which names its time, day and town, as the parcel going on", () => {

@@ -219,7 +219,8 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   parcel went out is such a miss, and the courier's hub storing the parcel in the same minute moves nothing.
 - The waybill's `estimateArriveTime` is the expected delivery, its day alone since a clock after
   it names no zone. Straightship's round gives its own day in the town's province instead, while
-  the parcel is on it.
+  the parcel is on it. A later day a courier books in a row's words, as iMile's "Scheduled to 2026-12-09"
+  after a missed delivery, takes its place.
 - Partners' records of the parcel's data move nothing and have no stage. Straightship's "Package
   will be delivered before 9:00pm" is its driver's round, out for delivery, as Straightship's own
   map reads it.
@@ -227,7 +228,10 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   "Return to Sender Processed" or JS Express's "Return to Sender", is an exception: the parcel is
   returned only once a scan has it back with its sender. The rows after it are the way back: a
   move, a round or JS Express's own "Arrived, awaiting collection" is the return under way, an
-  exception, and a delivery is the parcel back with its sender.
+  exception, and a delivery is the parcel back with its sender. JS Express can write its own note
+  while the courier still tries: a round after it from a town the parcel already went out in is a new
+  round. China Post's delivery back to the sender's office comes under the delivery code and is
+  returned by its words.
 - A delivery keeps a clause naming who took the parcel, as iMile's receiver type or a courier's
   "signed by", and is staged without it. The name in it is the signatory, except iMile's types
   that name a place, such as a mailbox. A row stored without the clause is taken over by the

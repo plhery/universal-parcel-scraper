@@ -137,6 +137,10 @@ const RETURNED_TO = /^(ihre sendung ist zu )\[[^\]]*\]( zurückgekehrt\.?)$/;
 // the recipient's refusal: "收件人拒收，投递失败，逾期退回或销毁…".
 const HELD_FOR_RECIPIENT = /^(?:交货异常，投递失败|收件人拒收，投递失败|收件人地址不详或有误，派送失败)，逾期退回或销毁|^unable to access delivery location, delivery failed\. could you please ask the recipient to contact\b/;
 
+// A parcel on its way back: the delivering courier's return centre receiving it ("【Return Center】Arrived."), and USPS's
+// alert that names no attempt ("Alert, Moved, Left no Address -> Your item was returned to the sender on …").
+const SENT_BACK = /^【return center】arrived\b|^alert, .{1,80} -> your item was returned to the sender\b/;
+
 // The posts' IPS scans, which JS Express relays after the office's country in capitals: "CHINA Send item to customs",
 // "PHILIPPINES Enroute to delivery office". China Post's posting there is its receipt of the parcel JS Express
 // collected days before: on its way, not an acceptance.
@@ -157,7 +161,7 @@ const mappedStage = (normalized: string): Stage | undefined =>
     ?? (ORIGIN_PORT.test(normalized) || SEA_LINE.test(normalized) ? 'in_transit' : undefined)
     ?? (ORDER_PLACED.test(normalized) ? 'registered' : undefined)
     ?? (FORWARDED.test(normalized) ? 'in_transit' : undefined)
-    ?? (HELD_FOR_RECIPIENT.test(normalized) ? 'exception' : undefined)
+    ?? (HELD_FOR_RECIPIENT.test(normalized) || SENT_BACK.test(normalized) ? 'exception' : undefined)
     ?? uspsSentenceStage(normalized)
     ?? chinaPostRelayedStage(normalized)
     ?? chinaPostDestinationStage(normalized)
@@ -222,23 +226,28 @@ const CODE_STAGES: ReadonlyMap<string, Stage> = new Map([
 const BARE_IN_TRANSIT = new Set(['collected', 'received', 'picked up', 'parcel received']);
 // USPS's acceptance, after its place, is the last-mile carrier taking over a parcel already on its way under `OIT`.
 const USPS_ACCEPTANCE = /(?:^|, )accepted at usps (?:origin |regional )?facility$/;
+// Under the delivery code, China Post's words for a parcel signed for back at the sender's office.
+const deliveredBack = (wording: string): boolean => /退回/.test(wording) && classifyWording(wording, 'in_transit').stage === 'returned';
 const codeStage = (code: string | null, normalized: string): Stage | undefined => !code ? undefined
   : CODE_STAGES.get(code)
     ?? (code === 'OIT' && (BARE_IN_TRANSIT.has(normalized) || USPS_ACCEPTANCE.test(normalized)) ? 'in_transit' : undefined);
 
 /**
- * A row's stage: the map, else its code, else the shared wording rules, else nothing. A recorded gap has none.
+ * A row's stage: the map, else its code, else the shared wording rules, else nothing. A recorded gap has none. The
+ * delivery code also covers China Post's delivery back to the sender ("您的邮件已代签收【原收寄局收】，成功退回至寄件人"), which
+ * its words tell apart.
  */
 export function jsExpressStage(wording: string, code: string | null = null): ClassifiedWording | null {
   if (isGap(normalizeStatusWording(wording))) return null;
   const mapped = jsExpressMappedStage(wording) ?? codeStage(code, normalizeStatusWording(wording));
+  if (mapped === 'delivered' && code === 'DSD' && deliveredBack(wording)) return { stage: 'returned', source: 'carrier_map' };
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   const worded = classifyWording(wording, 'in_transit');
   return worded.source === 'none' ? null : worded;
 }
 
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => isGap(wording) ? undefined : mappedStage(wording) ?? codeStage(code, wording),
+  stage: (code, wording) => isGap(wording) ? undefined : code === 'DSD' && deliveredBack(wording) ? 'returned' : mappedStage(wording) ?? codeStage(code, wording),
   gaps: GAPS,
   // A gap is one by its wording, whatever code the row carries.
   gapNote: (_code, wording) => GAP_NOTES.get(wording) ?? (REDELIVERY_BOOKED.test(wording) ? REDELIVERY_NOTE : undefined)

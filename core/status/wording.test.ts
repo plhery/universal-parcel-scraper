@@ -1657,6 +1657,7 @@ describe('classifyWording', () => {
       ['【示例】签收人是寄件人', 'returned'], ['您的邮件已代签收，成功退回至寄件人', 'returned'], ['您的邮件已代签收【原收寄局收】，成功退回至寄件人，如有疑问请电联快递员', 'returned'], ['已签收，退回寄件人', 'returned'],
       ['快件已签收，退回至寄件人', 'returned'], ['派送失败，退回寄件人', 'failed_attempt'],
       // A return after the sign-off takes the targets, verbs, prefixes and separators of the rules beside it.
+      ['您的邮件已代签收【原收寄局收】，成功退回至寄件人，如有疑问请电联快递员', 'returned'], ['您的邮件已代签收【前台】，如有疑问请电联快递员', 'delivered'],
       ['您的邮件已代签收，成功退回至商家', 'returned'], ['已签收，退回卖家', 'returned'], ['已签收，退回寄件网点', 'returned'],
       ['已在【示例网点】签收，退回寄件人', 'returned'], ['已由本人签收，退回寄件人', 'returned'], ['您的邮件已代签收，成功退回至寄件人处', 'returned'],
       ['已签收；返还寄件人', 'returned'], ['已簽收。退回賣家', 'returned'], ['退回原寄局', 'returned'],

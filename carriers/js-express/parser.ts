@@ -368,8 +368,10 @@ function roundDay(event: CarrierEvent): string | null {
  * is, and that waybill becomes the canonical number. The delivery photos are
  * not read.
  */
-/** Rows that send the parcel back to its sender. */
-const SENDS_BACK = /\bil va être retourné à l'expéditeur\b|^return to sender(?: processed)?$|^undeliverable: back to sender\b|^shipment in return transit$/;
+/** Rows that send the parcel back to its sender, a site's name in 【】 before the wording or not. */
+const SENDS_BACK = /\bil va être retourné à l'expéditeur\b|^return to sender(?: processed)?$|^undeliverable: back to sender\b|^shipment in return transit$|^en devolución$|^die rücksendung wurde\b|(?:^|】) ?order delivery failed, returning to sender\b|-> your item was returned to the sender\b|^【return center】/;
+/** JS Express's own note of a return, with no place: a day or more after the courier's words, or before any of them. */
+const RETURN_NOTE = /^return to sender$/;
 /** The stages a row on the way back to the sender shows as the return under way. */
 const RETURN_LEG_STAGES: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'customs', 'out_for_delivery', 'ready_for_pickup', 'failed_attempt']);
 
@@ -502,15 +504,25 @@ export function parseJsExpress(payload: unknown, rawNumber: string): CarrierResu
   // Once a row sends the parcel back to its sender, as Colissimo's "Il va être retourné à l'expéditeur", USPS's "Return
   // to Sender Processed", JS Express's "Return to Sender" or a German partner's "UNDELIVERABLE: BACK TO SENDER (CONSIGNEE
   // REFUSED SHIPMENT)", the rows after it are the way back: a move, a round or a wait for collection is the return under
-  // way, an exception, and a delivery is the parcel back with the sender.
+  // way, an exception, and a delivery is the parcel back with the sender. JS Express's own note alone does not settle it:
+  // the courier can still try again, on a round from a place an earlier one left from.
   let returning = false;
+  let noted = false;
+  const rounds = new Set<string>();
   for (const event of [...events].reverse()) {
+    const wording = normalizeStatusWording(event.description ?? '');
+    const place = event.stage === 'out_for_delivery' ? clean(event.location).toLowerCase() : '';
+    if (noted && place && rounds.has(place)) returning = noted = false;
+    if (place && !returning) rounds.add(place);
     if (returning) {
       event.provider_leg = 'return';
       if (event.stage === 'delivered') Object.assign(event, { stage: 'returned', stage_source: 'carrier_map' });
       else if (RETURN_LEG_STAGES.has(event.stage ?? '')) Object.assign(event, { stage: 'exception', stage_source: 'carrier_map' });
     }
-    returning ||= SENDS_BACK.test(normalizeStatusWording(event.description ?? ''));
+    if (SENDS_BACK.test(wording)) {
+      noted = RETURN_NOTE.test(wording) && (noted || !returning);
+      returning = true;
+    }
   }
 
   // The reply's order stands: a history mixes the clocks of several countries.
