@@ -95,7 +95,9 @@ function setup(entry: typeof cases[number], transform = (body: string) => body) 
   }
   if (entry.carrier === 'uniuni') {
     const value = JSON.parse(body);
-    delete value.data.valid_tno[0].spath_list.at(-1).dateTime.ts;
+    const { dateTime } = value.data.valid_tno[0].spath_list.at(-1);
+    delete dateTime.ts;
+    delete dateTime.offsetByGMT;
     body = JSON.stringify(value);
   }
   if (entry.carrier === 'ctt-express') {

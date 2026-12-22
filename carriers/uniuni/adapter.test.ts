@@ -260,9 +260,31 @@ describe('UniUni parcel history', () => {
       .toMatchObject({ local_time: '2026-01-04T13:17:48' });
   });
 
+  it('dates a scan without corrected seconds at the offset UniUni states for its local time', () => {
+    const reference = 'ZZ00CAA0U000000001';
+    const scan = (pathInfo: string, city: string, province: string, dateTime: object) => ({ pathInfo, state: 202, city, province, dateTime });
+    const reply = (...spath_list: object[]) => ({ status: 'SUCCESS', data: { invalid_tno: '',
+      valid_tno: [{ tno: reference, urlType: 'ltian', state: 202, spath_list }] } });
+    const notice = scan('Shipping information received. Your parcel is on its way to UniUni for delivery to you', 'UNI DATA CENTER', '',
+      { timezone: 'America/Toronto', localTime: '2025-12-31 11:48:44', offsetByGMT: -18000 });
+    // A forwarder's scan in New Brunswick, shown on Toronto's clock.
+    const out = scan('Out for delivery', 'Example City NB', '', { timezone: 'America/Toronto', localTime: '2026-01-04 08:34:48', offsetByGMT: -18000 });
+    const west = scan('Parcel received by UniUni', 'Canada/ON/Example City', '', { timezone: 'America/Regina', localTime: '2026-01-03 20:18:03', offsetByGMT: -21600 });
+    const readAt = new Date('2026-01-05T00:00:00Z');
+    const result = parseUniuni(reply(notice, west, out), reference, readAt);
+    expect(result.events?.map((event) => event.time)).toEqual(['2026-01-04T08:34:48-05:00', '2026-01-03T20:18:03-06:00', '2025-12-31T11:48:44-05:00']);
+    expect(result).toMatchObject({ last_update: '2026-01-04T08:34:48-05:00', last_update_local: null });
+    // The data center is no place, and a place written from the country down reads as the others do.
+    expect(normalizeCarrierResult(result).events?.map((event) => event.location ?? null)).toEqual(['Example City NB', 'Example City, ON', null]);
+    const clockOf = (dateTime: object) => parseUniuni(reply({ ...out, dateTime: { ...out.dateTime, ...dateTime } }), reference, readAt).events?.[0];
+    for (const offsetByGMT of ['-18000', -18001, 54_000, null]) expect(clockOf({ offsetByGMT })).toMatchObject({ local_time: '2026-01-04T08:34:48' });
+    expect(clockOf({ localTime: '2026-01-05 08:34:48' })).not.toHaveProperty('time');
+    expect(clockOf({ offsetByGMT: 19_800 })?.time).toBe('2026-01-04T08:34:48+05:30');
+  });
+
   it('preserves an incomplete newest clock without borrowing local-encoded pathTime or an older delivery', () => {
     const value = fixture(); const latest = value.data.valid_tno[0].spath_list.at(-1);
-    delete latest.dateTime.ts;
+    delete latest.dateTime.ts; delete latest.dateTime.offsetByGMT;
     const result = normalizeCarrierResult(parseUniuni(value, NUMBER));
     expect(result).toMatchObject({ status: 'delivered', last_update: null, last_update_local: '2026-01-05T16:00:00' });
     expect(result.events?.[0]).toMatchObject({ local_time: '2026-01-05T16:00:00' });
@@ -368,7 +390,7 @@ describe('UniUni direct retrieval', () => {
     fetcher.mockResolvedValueOnce(new Response(JSON.stringify(fixture())));
     await expect(instance.recognize!(NUMBER)).resolves.toEqual({ known: true, lastActivityAt: '2026-01-05T22:00:00.000Z', finished: true });
     const local = fixture();
-    for (const scan of local.data.valid_tno[0].spath_list) delete scan.dateTime.ts;
+    for (const scan of local.data.valid_tno[0].spath_list) { delete scan.dateTime.ts; delete scan.dateTime.offsetByGMT; }
     fetcher.mockResolvedValueOnce(new Response(JSON.stringify(local)));
     await expect(instance.recognize!(NUMBER)).resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-01-05T16:00:00', finished: true });
     const negative = { status: 'SUCCESS', data: { invalid_tno: NUMBER, valid_tno: [] } };

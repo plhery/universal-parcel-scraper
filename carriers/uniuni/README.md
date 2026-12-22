@@ -15,11 +15,11 @@ identify the whole parcel; master shipments with multiple pieces remain inconclu
 ## Notes
 
 Corrected per-scan seconds provide instants. The older numeric clock field
-encodes local wall time and is excluded. A scan's local clock is always on the
-zone named with it when corrected seconds come too. Without them, a cross-border
-shipper's scan can name another country's zone (London for a scan in Quebec), so
-its local clock becomes an instant only when its state or province keeps that
-clock then, and the reading keeps the list's order against the scans with corrected
+encodes local wall time and is excluded. A cross-border shipper's or a partner's scan has no
+such seconds: its local clock is read at the offset stated with it (`offsetByGMT`), which can be
+Toronto's for a scan in another province. A scan with no offset can name another country's zone
+(London for a scan in Quebec), so its clock becomes an instant only when its state or province
+keeps that clock then. Either reading keeps the list's order against the scans with corrected
 seconds and is not after the lookup. Other scans retain local clocks in provider
 order without advancing freshness. Impossible local dates retain their original
 text. Current status comes from
@@ -31,7 +31,8 @@ A delivery or a failed attempt shows UniUni's detailed sentence (`pathInfo`), af
 summary when the sentence does not hold it, and its address (`pathAddress`) becomes `receiver_address`.
 
 A scan's place is its city and province, UniUni's only field for where it was scanned. The
-province is not added to a city that already ends with it, as `Mississauga ON Canada`. They
+province is not added to a city that already ends with it, as `Mississauga ON Canada`, and
+`Canada/ON/Toronto` reads `Toronto, ON`. `UNI DATA CENTER`, where a shipper's notice is booked, is no place. They
 can name a gateway or a hub's region rather than the warehouse that scanned, so an arrival
 scan can sit hundreds of miles from the delivery round that starts minutes later. The other
 place fields name the destination or the recipient, and never place a scan.

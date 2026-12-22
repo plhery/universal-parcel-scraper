@@ -158,7 +158,7 @@ describe('same-instant identity policies', () => {
     expect(policy?.matches?.(incoming, { ...incoming, description: 'Delivered to: someone@example.com' })).toBe(false);
   });
 
-  it.each(['null', '-', '待补充'])('lets a scan without a place take over its row stored with the placeholder %s', (location) => {
+  it.each(['null', '-', '待补充', 'UNI DATA CENTER'])('lets a scan without a place take over its row stored with the placeholder %s', (location) => {
     const policy = sameInstantIdentityPolicy('gls-de', { supportsScanMatching: true });
     const incoming = { stage: 'in_transit', description: 'In transport', location: '', providerCode: '' };
     expect(policy?.matches?.(incoming, { ...incoming, location })).toBe(true);

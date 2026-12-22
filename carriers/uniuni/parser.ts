@@ -3,7 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
-import { canadaProvinceTimeZone, epochSecondsTime, isoTime, settleGuessedClocks, sharedClockZone, usStateTimeZone, type ParsedTime } from '../../core/time/index.js';
+import { canadaProvinceTimeZone, epochSecondsTime, explicitOffsetTime, isoTime, settleGuessedClocks, sharedClockZone, usStateTimeZone, type ParsedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { uniuniDropOffStage, uniuniPartnerStatus, uniuniStatus } from './status.js';
@@ -60,6 +60,17 @@ function clock(raw: unknown): Pick<CarrierEvent, 'time'> & { local_time?: string
 }
 
 /**
+ * A scan without corrected seconds read at the offset UniUni states for its local time, in seconds. Its older
+ * replies stated none, and then the zone they named was not always the clock's.
+ */
+function statedOffsetTime(raw: unknown, local: string | undefined): ParsedTime | null {
+  if (!local || !isRecord(raw) || typeof raw.offsetByGMT !== 'number' || raw.offsetByGMT % 900 !== 0 || Math.abs(raw.offsetByGMT) > 50_400) return null;
+  const minutes = Math.abs(raw.offsetByGMT) / 60;
+  const digits = (value: number) => String(value).padStart(2, '0');
+  return explicitOffsetTime(`${local}${raw.offsetByGMT < 0 ? '-' : '+'}${digits(Math.floor(minutes / 60))}:${digits(minutes % 60)}`);
+}
+
+/**
  * A scan without corrected seconds read on the zone UniUni names for it, when
  * its province keeps that clock then. A scan with corrected seconds is always
  * on the zone named with it, but a cross-border shipper's can name another
@@ -73,10 +84,14 @@ function namedZoneTime(raw: unknown, province: unknown, local: string | undefine
   return zone ? isoTime(local, zone) : null;
 }
 
+// A forwarder's place written from the country down: "Canada/ON/Toronto".
+const COUNTRY_FIRST = /^Canada\/([A-Z]{2})\/([^/]+)$/;
 const COUNTRY_ENDING = /[\s,]+(?:Canada|CA|United States|USA|US)$/i;
 
 /** A scan's city and province. A forwarder's scans carry both and the country in the city, as "Mississauga ON Canada". */
 function scanPlace(city: string, province: string): string {
+  const parts = COUNTRY_FIRST.exec(city);
+  if (parts) return `${parts[2]!.trim()}, ${parts[1]!}`;
   const ending = city.replace(COUNTRY_ENDING, '').split(/[\s,]+/).slice(1).at(-1);
   return city && province && ending?.toUpperCase() !== province.toUpperCase() ? `${city}, ${province}` : city || province;
 }
@@ -110,7 +125,7 @@ export function parseUniuni(payload: unknown, rawNumber: string, readAt = new Da
   if (!Array.isArray(item.spath_list) || item.spath_list.length > 500) throw new SchemaError(PROVIDER);
   const events: CarrierEvent[] = [];
   const statuses: (ClassifiedStatus | undefined)[] = [];
-  const guesses: (ParsedTime | null)[] = [];
+  const guesses: (ParsedTime | null)[][] = [];
   const seen = new Set<string>();
   let address = '';
   const scans: unknown[] = item.spath_list;
@@ -140,13 +155,13 @@ export function parseUniuni(payload: unknown, rawNumber: string, readAt = new Da
     const key = JSON.stringify(event);
     if (!seen.has(key)) {
       seen.add(key); events.push(event); statuses.push(mapped);
-      guesses.push(namedZoneTime(scan.dateTime, scan.province, read.local_time));
+      guesses.push([statedOffsetTime(scan.dateTime, read.local_time), namedZoneTime(scan.dateTime, scan.province, read.local_time)]);
     }
   }
   if (!events.length) throw new IndeterminateError(PROVIDER, 'UniUni returned no parcel history');
   // That reading stands only in the list's order against the scans with corrected seconds, and not after the lookup.
   settleGuessedClocks(events.map((event, index) => ({
-    known: event.time ? { iso: event.time, timestamp: Date.parse(event.time) } : null, guesses: [guesses[index]!],
+    known: event.time ? { iso: event.time, timestamp: Date.parse(event.time) } : null, guesses: guesses[index]!,
   })), readAt.getTime()).forEach((settled, index) => {
     const event = events[index]!;
     if (event.time || !settled) return;
