@@ -22,6 +22,7 @@ const PARTNERS: ReadonlyMap<string, string> = new Map([
   ['hermes hsi courier', 'hermes-de'],
   ['gls italy', 'gls-it'],
   ['dhl connect', 'dhl'],
+  ['dhl nl', 'dhl-ecommerce-nl'],
   ['spring tracked', 'spring-gds'],
   ['cross border connect speedx', 'speedx'],
   ['mondial point relais delivery pudo', 'mondial-relay'],
@@ -137,6 +138,7 @@ export function parseEvriInternational(html: string, requested: string): EvriInt
   const events: CarrierEvent[] = [];
   const seen = new Set<string>();
   let estimate: string | null = null;
+  let newestLabel = '';
   for (const row of rows.toArray()) {
     const cells = $(row).children('td');
     if (cells.length !== 4 || cells.filter('[colspan], [rowspan]').length) throw new SchemaError(PROVIDER, 'Evri returned an invalid event row');
@@ -144,6 +146,7 @@ export function parseEvriInternational(html: string, requested: string): EvriInt
     const description = clean(cells.eq(1).text(), 500);
     const location = clean(cells.eq(2).text(), 200);
     if (!description) throw new SchemaError(PROVIDER, 'Evri returned an empty event');
+    newestLabel ||= description;
     // Rows come newest first: the newest estimate stands.
     const comment = clean(cells.eq(3).text(), 500);
     estimate ??= commentEstimate(comment);
@@ -156,9 +159,11 @@ export function parseEvriInternational(html: string, requested: string): EvriInt
   }
   // Already newest-first on the portal. Do not sort local clocks across legs.
   const latest = events[0]!;
-  const description = fields.get('Current Status:');
-  if (!description) throw new SchemaError(PROVIDER, 'Evri returned no current status');
-  const status = evriStatus(description);
+  const current = fields.get('Current Status:');
+  if (!current) throw new SchemaError(PROVIDER, 'Evri returned no current status');
+  // The field can stay at "Created" while the parcel moves on: its newest scan then tells more.
+  const ahead = evriStatus(current)?.stage === 'registered' && latest.stage !== undefined;
+  const status = evriStatus(ahead ? newestLabel : current);
   const weight = /^(\d+(?:\.\d+)?)\s*kg$/.exec(fields.get('Weight:') ?? '');
   const finished = ['delivered', 'returned'].includes(status?.stage ?? '') || ['delivered', 'returned'].includes(latest.stage ?? '');
   const weightKg = weight ? Number(weight[1]) : NaN;
@@ -167,7 +172,7 @@ export function parseEvriInternational(html: string, requested: string): EvriInt
   const destination = destinationCountry(receiver);
   const result: CarrierResult = {
     status: status?.status ?? 'unknown', ...(status ? { current_stage: status.stage } : {}),
-    last_status_text: description, last_update: null, last_update_local: latest.local_time,
+    last_status_text: ahead ? latest.description! : current, last_update: null, last_update_local: latest.local_time,
     expected_delivery: finished ? null : estimate,
     ...(Number.isFinite(weightKg) && weightKg > 0 ? { weight_kg: weightKg } : {}),
     ...(destination ? { destination_country: destination } : {}),

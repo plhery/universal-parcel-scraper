@@ -16,6 +16,7 @@ const VERIFIED_WORDING: Readonly<Record<string, Stage>> = {
   'your parcel is at our depot ready for delivery': 'in_transit',
   "your parcel has left our sortation facility and is on it's onwards journey": 'in_transit',
   "there's a delay with your parcel at our sortation facility": 'in_transit',
+  "there's a delay with your parcel": 'in_transit',
   'the parcel has arrived at the delivery depot': 'in_transit',
   'the parcel is in transit to its final destination': 'in_transit',
   // The summary alone, while the history holds no scan after the order record.
@@ -32,6 +33,7 @@ const VERIFIED_WORDING: Readonly<Record<string, Stage>> = {
   // A return under way, or being prepared at the depot: the sender does not have the parcel yet.
   "we have your parcel and it's on its way back to the sender": 'exception',
   "we're preparing to return your parcel to the sender": 'exception',
+  'return to consignor has been requested': 'exception',
   // It names the sender's account (`dpdUkWording`).
   'your parcel is on its way back to the sender': 'exception',
   'we have x-rayed your parcel as part of our normal security procedures': 'in_transit',

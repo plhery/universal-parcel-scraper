@@ -326,6 +326,10 @@ describe('Aramex Australia status vocabulary', () => {
     expect(aramexAuMappedStage('B72', 'Held by customs')).toBeUndefined();
     expect(aramexAuStage('B72', 'Held by customs')).toMatchObject({ stage: 'customs' });
     expect(aramexAuMappedStage('OZS', 'Parcel scanned')).toBeUndefined();
+    // Trouble at the door comes under many codes, and its heading decides.
+    expect(aramexAuMappedStage('U99', 'Unable to deliver')).toBe('failed_attempt');
+    expect(aramexAuMappedStage('U14', 'More information required')).toBe('exception');
+    expect(aramexAuMappedStage('MRP', 'In transit with our freight partners')).toBe('in_transit');
     for (const code of ['constructor', 'toString', 'XYZ', '']) expect(aramexAuMappedStage(code, 'Parcel scanned'), code).toBeUndefined();
     expect(statusMap.stage(null, 'delivered')).toBe('delivered');
     expect(statusMap.stage(null, 'parcel scanned')).toBeUndefined();

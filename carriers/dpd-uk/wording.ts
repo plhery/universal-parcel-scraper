@@ -1,5 +1,5 @@
-// The driver's name after "Your driver", as in "Your driver Sample won't be back today".
-const DRIVER = /\b(your driver)\s+(?!(?:won['’]t|will|is|has|was|tried|couldn['’]t)\b)[^.,;!?]{1,60}?(?=\s+(?:won['’]t|will|is|has|was|tried|couldn['’]t)\b)/gi;
+// The driver's name after "Your driver", as in "Your driver Sample won't be back today" or "Your DPD driver Sample has been delayed".
+const DRIVER = /\b(your (?:dpd )?driver)\s+(?!(?:won['’]t|will|is|has|was|tried|couldn['’]t)\b)[^.,;!?]{1,60}?(?=\s+(?:won['’]t|will|is|has|was|tried|couldn['’]t)\b)/gi;
 
 // Who a delivery was handed to or signed by, after "delivered". A return to the sender names no one.
 const TAKER = /(\bdelivered)\s+(?:to\s+.+|and\s+signed\s+(?:for\s+)?by\s+.+|signed\s+(?:for\s+)?by\s+.+)$/i;
@@ -32,13 +32,14 @@ export function dpdUkWording(sentence: string): string {
 }
 
 // Delivery notices: the notification of a coming delivery, with or without the hour it gives ("between 11:15 and
-// 12:15"), a delay to it or to a sender's parcel, the sender named or left out, and the day and hour, the safe place or
-// the Pickup shop the recipient chose, the day as a universal provider's copy can leave it out, or another day the
-// recipient asked for without naming it.
+// 12:15"), a delay to it, to its driver or to a sender's parcel, the sender named or left out, and the day and hour, the
+// safe place or the Pickup shop the recipient chose, the day as a universal provider's copy can leave it out, or another
+// day the recipient asked for without naming it.
 const HOUR = '(?:[01]?\\d|2[0-3]):[0-5]\\d';
 const NOTICE = new RegExp('^(?:a notification has been sent to advise you when the delivery will take place'
   + `(?: between ${HOUR} and ${HOUR})?`
   + '|there has been a delay with your delivery|there is a delay with your parcel from(?: .{1,80})?'
+  + '|your dpd driver(?: [^.,;!?]{1,60}?)? has been delayed'
   + '|the parcel will now be delivered on an alternative date as requested'
   + '|as requested, your parcel will now be (?:left in your selected safe place'
   + '|delivered(?: to your dpd pickup shop| on [a-z]{3} \\d{1,2} [a-z]+ \\d{4}(?: at (?:[01]?\\d|2[0-3]):[0-5]\\d)?)?))$');

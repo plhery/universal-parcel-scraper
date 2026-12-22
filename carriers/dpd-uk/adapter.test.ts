@@ -249,6 +249,8 @@ describe('DPD UK public history projection', () => {
 
   it.each([
     ['Your parcel is waiting for you at home (left in safe place) at 15:48 on Tue 16 Jun 2026', 'delivered'],
+    ["There's a delay with your parcel", 'in_transit'],
+    ['Return to consignor has been requested', 'exception'],
     ['The parcel has been delivered at 10:52 on Wed 05 Aug 2026', 'delivered'],
     ['In transit', 'in_transit'],
     ['Your parcel will be with you today ', 'out_for_delivery'],
@@ -269,6 +271,7 @@ describe('DPD UK public history projection', () => {
     'There has been a delay with your delivery',
     'There is a delay with your parcel from',
     'There is a delay with your parcel from Example Merchant.',
+    'Your DPD driver Sample has been delayed',
     'As requested, your parcel will now be left in your selected safe place',
     'As requested, your parcel will now be delivered on Mon 2 November 2026 at 9:30.',
     'As requested, your parcel will now be delivered on Mon 2 November 2026',

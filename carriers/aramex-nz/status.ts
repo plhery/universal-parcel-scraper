@@ -1,6 +1,6 @@
 import type { Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
-import { aramexStageMap } from '../aramex-au/status.js';
+import { ARAMEX_TROUBLE, aramexStageMap } from '../aramex-au/status.js';
 
 /**
  * The headings Aramex New Zealand's tracking page shows for its scans, in
@@ -29,6 +29,7 @@ const HEADINGS: Readonly<Record<string, Stage>> = {
   // shared rules.
   'processing center collecting': 'in_transit',
   'delivery from processing center': 'in_transit',
+  ...ARAMEX_TROUBLE,
 };
 
 /**

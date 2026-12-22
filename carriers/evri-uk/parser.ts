@@ -45,8 +45,8 @@ const INFO_POINTS = new Map<string, Stage>([
   ['REDELIVER_WORKDAY_COURIER', 'failed_attempt'],
   ['RECOLLECT_WORKDAY', 'registered'],
   ['POTENTIAL_FRAUD', 'pending'],
-  // The sender asked for the parcel back, after the courier took it out: it goes back, as rail 4's points.
-  ['RETURN_SENDER_REQUESTED', 'exception'],
+  // The sender asked for the parcel back, on its way or after the courier took it out: it goes back, as rail 4's points.
+  ['RETURN_SENDER_REQUESTED', 'exception'], ['STOP_AND_RETURN', 'exception'],
 ]);
 
 function stageOf(stageCode: string, pointCode: string): Stage | undefined {
@@ -184,6 +184,9 @@ export function parseEvriUk(payload: unknown, raw: string, expectedUrn?: string)
   }
   if (!events.some(event => event.time)) throw new IndeterminateError('Evri UK', 'Evri UK returned no dated parcel activity');
   if (events.every(event => event.time)) events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
+  // Evri's "We've collected your parcel" after a courier's round is the parcel on its way again, not the sender's hand-over.
+  const round = events.map(event => event.stage).indexOf('out_for_delivery');
+  for (const event of round < 0 ? [] : events.slice(0, round)) if (event.stage === 'accepted') event.stage = 'in_transit';
   const newest = events[0]!;
   // A notice that moves nothing leaves the stage to the scan before it.
   const current = events.find(event => event.stage !== 'pending') ?? newest;

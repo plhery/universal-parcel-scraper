@@ -283,10 +283,11 @@ describe('Aramex New Zealand status vocabulary', () => {
   it('records every code and heading the map knows with the stage it gives', () => {
     for (const entry of statuses.entries) {
       const wording = ('wording' in entry ? entry.wording : undefined) ?? '';
-      const label = `${entry.code} ${wording}`;
-      expect(aramexNzStage(entry.code, wording), label).toEqual({ stage: entry.stage, source: 'carrier_map' });
-      expect(statusMap.stage(entry.code, normalizeStatusWording(wording)), label).toBe(entry.stage);
-      expect(statusMapAnswer({ carrier: 'aramex-nz', providerCode: entry.code, description: wording || 'Scan' }), label)
+      const code = 'code' in entry && entry.code ? entry.code : '';
+      const label = `${code} ${wording}`;
+      expect(aramexNzStage(code, wording), label).toEqual({ stage: entry.stage, source: 'carrier_map' });
+      expect(statusMap.stage(code, normalizeStatusWording(wording)), label).toBe(entry.stage);
+      expect(statusMapAnswer({ carrier: 'aramex-nz', providerCode: code, description: wording || 'Scan' }), label)
         .toEqual({ kind: 'mapped', stage: entry.stage });
     }
   });

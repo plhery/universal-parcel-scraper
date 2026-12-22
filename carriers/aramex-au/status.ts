@@ -23,6 +23,20 @@ export function aramexStageMap(headings: Readonly<Record<string, Stage>>, groups
 }
 
 /**
+ * The headings either network's page shows where a delivery did not go through,
+ * in `normalizeStatusWording` form. They come under many codes, which the page
+ * scripts file with other notices.
+ */
+export const ARAMEX_TROUBLE: Readonly<Record<string, Stage>> = {
+  'unable to deliver': 'failed_attempt',
+  // The courier left a card and nobody answered it: the parcel waits for the sender's instructions.
+  'no response to calling card': 'failed_attempt',
+  // Aramex cannot go on without an answer from the recipient.
+  'more information required': 'exception',
+  'delivery delayed': 'in_transit',
+};
+
+/**
  * The headings the tracking page shows for its scans, in
  * `normalizeStatusWording` form. A heading decides first: one code can carry
  * several headings, and the page script's code groups lag behind them (it
@@ -48,6 +62,7 @@ const HEADINGS: Readonly<Record<string, Stage>> = {
   onboard: 'out_for_delivery',
   delivered: 'delivered',
   'authority to leave': 'delivered',
+  ...ARAMEX_TROUBLE,
 };
 
 /**
@@ -61,7 +76,9 @@ const GROUPS: readonly (readonly [Stage, readonly string[]])[] = [
   // A scan at a depot, filed under the depot's own code, and the receipt at one.
   ['in_transit', ['CBR', 'TVL', 'BLT', 'TMW', 'TOO', 'DPO', 'GOU', 'SYD', 'MKY', 'DUB', 'UNW', 'BRI', 'MEL', 'BDB', 'NTH', 'GLS',
     'PQQ', 'OAG', 'GFT', 'CCT', 'WGG', 'LAU', 'DAR', 'GFF', 'MYB', 'DDY', 'NWN', 'SUN', 'KLM', 'PER', 'YNG', 'ADL', 'WOL', 'CAP', 'GEE',
-    'CFS', 'NEW', 'TAS', 'GLD', 'CNS', 'ALB', 'BAT', 'BEN', 'PRP', 'TUL', 'KNY', 'RID', 'RIA']],
+    'CFS', 'NEW', 'TAS', 'GLD', 'CNS', 'ALB', 'BAT', 'BEN', 'PRP', 'TUL', 'KNY', 'RID', 'RIA',
+    // Handed to a partner of the regional network.
+    'MRP']],
   ['out_for_delivery', ['ONB', 'RUO']],
   // A calling card: the courier found no one and left the parcel to collect or redeliver.
   ['failed_attempt', ['CAR', 'CC1', 'CC2', 'CC3', 'CC4', 'CC5', 'CC6', 'CCL', 'CCR', 'CCQ']],

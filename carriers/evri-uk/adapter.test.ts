@@ -204,6 +204,7 @@ describe('Evri UK anonymous history', () => {
     ['6_INFO', 'NOT_DELIVERED_BUSINESS_CLOSED', 'failed_attempt', 'exception'],
     ['6_INFO', 'REDELIVER_WORKDAY_COURIER', 'failed_attempt', 'exception'],
     ['6_INFO', 'RETURN_SENDER_REQUESTED', 'exception', 'exception'],
+    ['6_INFO', 'STOP_AND_RETURN', 'exception', 'exception'],
   ])('files rail %s point %s as %s', (stageCode, code, stage, status) => {
     const payload = history();
     payload.results[0].trackingEvents = [scan(stageCode, code, '2026-07-03T11:00:00Z')];
@@ -213,6 +214,15 @@ describe('Evri UK anonymous history', () => {
     // The scan keeps its rail with its tracking point, which the parcel app's review reads.
     const { provider_code: kept, description } = result.events![0]!;
     expect(statusMap.stage(kept ?? null, normalizeStatusWording(description ?? ''))).toBe(stage);
+  });
+
+  it("reads Evri's collection after a courier's round as the parcel on its way again", () => {
+    const payload = history();
+    payload.results[0].trackingEvents = [scan('2', 'COLLECTED_BY_EVRI', '2026-07-03T18:58:00Z'),
+      scan('4_COURIER', 'DELIVERY_1000_1200', '2026-07-03T09:00:00Z'), scan('2', 'COLLECTED_BY_EVRI', '2026-07-01T15:00:00Z')];
+    const result = parseEvriUk(payload, NUMBER, URN);
+    expect(result.current_stage).toBe('in_transit');
+    expect(result.events?.map(event => event.stage)).toEqual(['in_transit', 'out_for_delivery', 'accepted']);
   });
 
   it("reads the notices on Evri's 6_INFO rail: a day without a delivery as transit, a fraud flag as moving nothing", () => {

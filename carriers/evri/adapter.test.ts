@@ -104,6 +104,12 @@ describe('Evri International parser', () => {
     expect(parse(html.replaceAll('Delivery Attempted', label), NUMBER)).toMatchObject({ status, current_stage: stage });
   });
 
+  it('reads the newest scan where the status field stays at "Created"', () => {
+    const page = html.replace(/(<strong>Current Status:<\/strong>\s*)Delivery Attempted/, '$1Created');
+    expect(page).not.toBe(html);
+    expect(parse(page, NUMBER)).toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'Delivery Attempted (No answer at the door)' });
+  });
+
   it('reads the delivery estimate a comment states, and nothing else in the comments', () => {
     const estimated = (comment: string, page = html) => parse(page.replace('<td>CROSSDOCK</td>', `<td>${comment}</td>`), NUMBER);
     expect(estimated('Estimated delivery date is: 10-30-2026').expected_delivery).toBe('2026-10-30');
@@ -161,6 +167,7 @@ describe('Evri International delivery partners', () => {
       .toMatchObject({ delivery_carrier: 'paack', delivery_tracking_number: 'PK000000000000000001' });
     expect(parse(partner('Hermes HSI Courier', 'H1000000000000000003'), NUMBER))
       .toMatchObject({ delivery_carrier: 'hermes-de', delivery_tracking_number: 'H1000000000000000003' });
+    expect(parse(partner('DHL NL', 'JVGL00000000000000000001'), NUMBER)).toMatchObject({ delivery_carrier: 'dhl-ecommerce-nl' });
   });
 
   it('names nobody for an unmapped label, a number of another shape or the Evri barcode again', () => {
