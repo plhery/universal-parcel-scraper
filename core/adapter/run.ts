@@ -2,6 +2,7 @@
  * One registered adapter's lookup, and its answer as every lookup gives it: `trackCarrier()`,
  * `createTracker()`'s direct lookup and its delivery hand-off all run an adapter through here.
  */
+import { readBookedDay } from '../result/booked.js';
 import { normalizeCarrierResult, type CarrierResult } from '../result/index.js';
 import { dueScans } from '../result/due.js';
 import { readLateRegistrations } from '../result/registration.js';
@@ -31,14 +32,14 @@ export interface AdapterLookup {
 
 /**
  * An adapter answer as it leaves the package: normalized, scans copied from USPS worded as its labels,
- * scans the carrier plans held back until they are due, lost letters restored, local clocks dated, repeats and USPS's reworded rounds read once, late registrations
+ * scans the carrier plans held back until they are due, lost letters restored, local clocks dated, repeats and USPS's reworded rounds read once, the day a courier books in a scan's words as the expected delivery, late registrations
  * and an unstaged newest scan read as no step back, and a USPS partner's rows written ahead of the
  * parcel read as its pre-advice.
  */
 export function finishAdapterAnswer(carrier: string, result: unknown, plannedScans = false): CarrierResult {
   const answer = withUspsLabels(normalizeCarrierResult(result));
-  return readNewestStage(readPartnerPreAdvice(carrier, readLateRegistrations(withoutRepeatedScans(readUspsRounds(dateLocalClocks(carrier,
-    restoreLostLetters(plannedScans ? dueScans(answer, carrier, Date.now(), carrierHomeZone(carrier, answer)) : answer), Date.now()))))));
+  return readNewestStage(readPartnerPreAdvice(carrier, readLateRegistrations(withoutRepeatedScans(readBookedDay(readUspsRounds(dateLocalClocks(carrier,
+    restoreLostLetters(plannedScans ? dueScans(answer, carrier, Date.now(), carrierHomeZone(carrier, answer)) : answer), Date.now())))))));
 }
 
 /**

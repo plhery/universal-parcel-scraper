@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+import { finishAdapterAnswer } from '../adapter/run.js';
+import { bookedDeliveryDay } from './booked.js';
+
+const scan = (time: string, description: string, stage?: string, more = {}) => ({ time, description, ...(stage ? { stage, stage_source: 'carrier_map' } : {}), ...more });
+const answer = (events: unknown[], more = {}) => finishAdapterAnswer('yanwen', { stage: 'in_transit', events, ...more }).expected_delivery;
+const BOOKING = scan('2030-01-03T18:40:00+01:00', 'Scheduled to <2030-01-05> .');
+const MISSED = scan('2030-01-03T14:10:00+01:00', 'User not at home', 'failed_attempt');
+
+describe('a delivery day a courier books in its words', () => {
+  it('is read from iMile\'s, SpeedX\'s and a sea line\'s sentences, and from no flight or other plan', () => {
+    for (const wording of ['Shipment is scheduled to [2030-01-05].', 'Scheduled to <2030-01-05> .', 'Scheduled to 2030-01-05 .', 'SAMPLE CENTRE: Shipment is scheduled to [2030-01-05].',
+      'NDR re-delivery audit confirmed,appointment date [2030-01-05]', 'Ndr re-delivery audit confirmed,appointment date [2030-01-05],',
+      'Attempted Delivery: No access. The package is undeliverable and schedule to redelivery. Redelivery is Scheduled on January 5, 2030',
+      '预计派送时间为：2030-01-05，具体以实际派送时间为准。']) expect(bookedDeliveryDay(wording), wording).toBe('2030-01-05');
+    for (const wording of ['Scheduled to depart on the next planned movement', 'Scheduled flight on January 5st', 'Shipment is scheduled to [2030-02-31].', 'Redelivery is Scheduled on Someday 5, 2030',
+      'Origin port warehouse receive，Flight Schedule ETD【HKG】2030-01-05 04:05:13']) expect(bookedDeliveryDay(wording), wording).toBeNull();
+  });
+
+  it('is the expected delivery until an attempt, a problem or an end follows, and in place of an earlier estimate only', () => {
+    expect(answer([BOOKING, MISSED])).toBe('2030-01-05');
+    expect(answer([MISSED, BOOKING])).toBe('2030-01-05');
+    expect(answer([scan('2030-01-04T08:00:00+01:00', 'Arrived at the station', 'in_transit'), BOOKING])).toBe('2030-01-05');
+    expect(answer([scan('2030-01-05T14:10:00+01:00', 'User not at home', 'failed_attempt'), BOOKING])).toBeUndefined();
+    expect(answer([scan('2030-01-06T08:00:00+01:00', 'Arrived at the station', 'in_transit'), BOOKING])).toBeUndefined();
+    expect(answer([BOOKING], { expected_delivery: '2030-01-02' })).toBe('2030-01-05');
+    expect(answer([BOOKING], { expected_delivery: '2030-01-07' })).toBe('2030-01-07');
+    // SpeedX books the day in the failed attempt itself.
+    expect(answer([scan('2030-01-03T14:10:00-05:00', 'Attempted Delivery: No access. Redelivery is Scheduled on January 5, 2030', 'failed_attempt')])).toBe('2030-01-05');
+  });
+});
