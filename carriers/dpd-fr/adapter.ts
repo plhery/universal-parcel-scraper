@@ -294,7 +294,7 @@ export function parseDPDFranceTrackingHtml(html: string, rawTrackingNumber: stri
   // The scans after "Votre colis sera retourné à l'expéditeur" are the way back, and the delivery that ends it is the
   // sender's, unless DPD sent the parcel on to a recipient in the same minute or later.
   const sentBack = parsedEvents.findIndex(({ event }) => isSentBack(comparableText(event.description ?? '')));
-  const sentOn = parsedEvents.some(({ event, timestamp }) => sentBack >= 0 && timestamp >= parsedEvents[sentBack].timestamp
+  const sentOn = parsedEvents.some(({ event, timestamp }) => sentBack >= 0 && timestamp >= parsedEvents[sentBack]!.timestamp
     && isSentOn(comparableText(event.description ?? '')));
   if (!sentOn) for (const row of parsedEvents.slice(0, Math.max(0, sentBack))) {
     const stage = row.event.stage && returnLegStage(row.event.stage as Stage);
