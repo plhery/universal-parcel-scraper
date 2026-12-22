@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { finishAdapterAnswer } from '../../core/adapter/run.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
@@ -196,6 +197,8 @@ describe('SpeedX tracking page', () => {
       .toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-03-21' });
     expect(attempt(note, { eventCode: '57104', category: 'LAST_MILE_ENROUTE', eventDescription: 'Out for Delivery' }))
       .toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-03-19' });
+    expect(finishAdapterAnswer('speedx', attempt(note, { eventCode: '57104', category: 'LAST_MILE_ENROUTE', eventDescription: 'Out for Delivery' })).expected_delivery)
+      .not.toBe('2026-03-21');
     expect(attempt('The package is undeliverable and schedule to redelivery').expected_delivery).toBe('2026-03-19');
   });
 

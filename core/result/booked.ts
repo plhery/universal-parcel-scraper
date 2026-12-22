@@ -45,8 +45,8 @@ const SPENT: ReadonlySet<string> = new Set(['failed_attempt', 'exception', 'read
 
 /**
  * An answer with the day its newest booking names as the expected delivery, while no failed attempt, problem or end has
- * come since and the day is not before the newest scan's. An estimate of the answer's own stays, unless its day is
- * before the booked one.
+ * come since, no round went out on an earlier day, and the day is not before the newest scan's. An estimate of the
+ * answer's own stays, unless its day is before the booked one and had come when the day was booked, or has passed.
  */
 export function readBookedDay(result: CarrierResult): CarrierResult {
   if (result.expected_delivery_withdrawn || !result.events?.some((event) => bookedDeliveryDay(event.description ?? '', clockDay(event)))) return result;
@@ -55,15 +55,21 @@ export function readBookedDay(result: CarrierResult): CarrierResult {
   const at = clocks(result.events);
   const newestFirst = at.includes(null) ? result.events
     : result.events.map((event, index) => ({ event, at: at[index]! })).sort((a, b) => b.at - a.at).map(({ event }) => event);
+  const newest = clockDay(newestFirst[0]!);
+  const own = result.expected_delivery?.slice(0, 10);
+  let round = '';
   for (const event of newestFirst) {
     const day = bookedDeliveryDay(event.description ?? '', clockDay(event));
     if (day) {
-      if (day < clockDay(newestFirst[0]!) || (result.expected_delivery && result.expected_delivery.slice(0, 10) >= day)) return result;
+      if (day < newest || (round && round < day)) return result;
+      if (own && (own >= day || (own > clockDay(event) && own >= newest))) return result;
       const booked = { ...result, expected_delivery: day };
       delete booked.expected_delivery_from;
       return booked;
     }
-    if (event.stage && event.stage_source !== 'none' && SPENT.has(event.stage)) return result;
+    if (!event.stage || event.stage_source === 'none') continue;
+    if (SPENT.has(event.stage)) return result;
+    if (event.stage === 'out_for_delivery') round ||= clockDay(event);
   }
   return result;
 }

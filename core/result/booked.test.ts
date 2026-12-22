@@ -28,6 +28,13 @@ describe('a delivery day a courier books in its words', () => {
     expect(answer([scan('2030-01-06T08:00:00+01:00', 'Arrived at the station', 'in_transit'), BOOKING])).toBeUndefined();
     expect(answer([BOOKING], { expected_delivery: '2030-01-02' })).toBe('2030-01-05');
     expect(answer([BOOKING], { expected_delivery: '2030-01-07' })).toBe('2030-01-07');
+    // An own estimate for a sooner day than the booked one can be the newer word, until it passes.
+    expect(answer([BOOKING], { expected_delivery: '2030-01-04T16:00:00+01:00' })).toBe('2030-01-04T16:00:00+01:00');
+    expect(answer([scan('2030-01-05T08:00:00+01:00', 'Arrived at the station', 'in_transit'), BOOKING], { expected_delivery: '2030-01-04' })).toBe('2030-01-05');
+    expect(answer([BOOKING], { expected_delivery: '2030-01-03' })).toBe('2030-01-05');
+    // A round on the booked day goes with it, one that goes out earlier is the delivery's day itself.
+    expect(answer([scan('2030-01-05T08:00:00+01:00', 'Out for delivery', 'out_for_delivery'), BOOKING])).toBe('2030-01-05');
+    expect(answer([scan('2030-01-04T08:00:00+01:00', 'Out for delivery', 'out_for_delivery'), BOOKING])).toBeUndefined();
     // A day without a year is one within the month after its scan, and none under a scan without a clock.
     expect(answer([scan('2029-12-31T09:22:47+08:00', '邮件于1月1日投递')])).toBe('2030-01-01');
     expect(answer([scan('2030-01-04T09:22:47+08:00', '预计1月5日为您派送，如有疑问可联系派送部门电话')])).toBe('2030-01-05');
