@@ -52,7 +52,8 @@ whom it was handed, and in some countries the house number.
 Preparing a parcel does not mean the carrier has received it, nor does a shipment in transit to GOFO, which the official client also keeps in its announced step. A sorting
 centre taking the parcel in (202) is the acceptance when it is GOFO's first scan in a whole list;
 the same code names later sorting centres, which are in transit. A return to the
-sorting centre after a delivery problem is an exception; the client's return
+sorting centre after a delivery problem is an exception; France's gives its reason only in the
+text under the scan, `Motif : …`, which joins the scan's sentence as a failed delivery's does. The client's return
 category establishes a return to the sender. The service name is retained as
 the carrier supplies it. `expected_delivery` is GOFO's `expectedDeliveryTime`,
 kept as a date until the parcel is delivered or returned. A filled `edtStartTime`
@@ -64,7 +65,7 @@ or `edtEndTime`, which the adapter does not read yet, is named in
 An empty result, or a parcel listed without scans, is a `NoHistoryError`: GOFO
 answers a label not yet scanned and one it never issued alike, so it stays
 inconclusive rather than not-found. Proof images, whether a delivery code was
-asked, the support text under a scan and unrelated references are excluded.
+asked, the rest of the support text under a scan and unrelated references are excluded.
 Weight has no verified unit.
 
 ## Live test

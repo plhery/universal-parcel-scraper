@@ -61,6 +61,15 @@ function scanClock(value: unknown, provider: string): Pick<CarrierEvent, 'time'>
 
 // Whether the driver asked the recipient for a code: "Livré En boîte aux lettres, PIN: Non".
 const PIN_CLAUSE = /\s*,\s*PIN\s*:[^,]*/i;
+// Why the parcel went back to the sorting centre (204) stands only in the support text under France's scan: "Motif :
+// Refus de livraison par le destinataire. Consultez vos e-mails GOFO…". A failed delivery (206) names it in its own
+// sentence, "Livraison échouée, motif : …", and Italy's scans do for both.
+const RETURN_REASON = /^\s*motif\s*:\s*(\p{L}[^.]{0,149}?)\s*(?:\.|$)/iu;
+const REASON_CLAUSE = /\s*,\s*motif\s*:.*$/i;
+
+/** A return to the sorting centre (204) in GOFO France's own sentence, without the reason the adapter adds to it. */
+export const gofoUnreasoned = (description: string): string => description.replace(REASON_CLAUSE, '');
+
 const DELIVERED: Record<GofoRegion, string> = { FR: 'Livré', IT: 'Consegnato', NL: 'Bezorgd', ES: 'Entregado' };
 // GOFO can name a hub by a code rather than a town: "GOFO-" and its province's letters
 // ("GOFO-NA" near Naples), or in Italy the province's letters and the hub's own ("FI-ARS"
@@ -135,8 +144,9 @@ export function parseRegionalGofo(payload: unknown, rawNumber: string, region: G
     if (!code || !wording) throw new SchemaError(provider, 'GOFO returned an incomplete scan');
     const stage = stageOf(code, wording);
     if (code === '205' && stage !== 'delivered') throw new IndeterminateError(provider, 'GOFO returned contradictory delivery wording');
-    // subContent, notices, POD data and unrelated references are not projected.
-    const description = code === '205' ? wording.replace(PIN_CLAUSE, '') : wording;
+    // The rest of subContent, notices, POD data and unrelated references are not projected.
+    const reason = code === '204' && !REASON_CLAUSE.test(wording) ? RETURN_REASON.exec(clean(row.subContent, 500))?.[1] : undefined;
+    const description = code === '205' ? wording.replace(PIN_CLAUSE, '') : reason ? `${wording}, motif : ${reason}` : wording;
     const location = gofoPlace(clean(row.processLocation, 160), region);
     const event: CarrierEvent = { ...scanClock(row.processDate, provider), description, provider_code: code,
       ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };

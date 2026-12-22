@@ -9,6 +9,7 @@ import { gofoItalyStage } from '../gofo-it/status.js';
 import { normalizeGofoNetherlandsNumber, parseGofoNetherlands } from '../gofo-nl/parser.js';
 import { gofoNetherlandsStage } from '../gofo-nl/status.js';
 import { gofoPlace, normalizeGofoFranceNumber, parseGofoFrance, regionalGofoRequestNumber } from './parser.js';
+import { sameInstantIdentityPolicy } from './identity.js';
 import { gofoFranceStage } from './status.js';
 
 const cases = [
@@ -43,6 +44,46 @@ describe('GOFO France acceptance', () => {
     bind(cut);
     item(cut).trackEventCount = 3;
     expect(codes(cut)).toEqual([['200', 'in_transit'], ['202', 'in_transit']]);
+  });
+});
+
+describe('GOFO France reasons', () => {
+  const NUMBER = 'GFFR00000000000019';
+  const scanWith = (row: Record<string, unknown>) => {
+    const value = fixture('fr');
+    item(value).trackEventList[0] = { ...item(value).trackEventList[0], processLocation: '', ...row };
+    bind(value);
+    return parseGofoFrance(value, NUMBER).events?.[0];
+  };
+
+  it('adds the reason a return to the sorting centre gives only in the text under it, as a failed delivery words its own', () => {
+    const back = { processCode: '204', processContent: 'Votre colis a été renvoyé au centre de tri', mainContent: 'Votre colis a été renvoyé au centre de tri' };
+    expect(scanWith({ ...back, subContent: 'Motif : Refus de livraison par le destinataire. Consultez vos e-mails GOFO pour reprogrammer.' }))
+      .toMatchObject({ stage: 'exception', description: 'Votre colis a été renvoyé au centre de tri, motif : Refus de livraison par le destinataire' });
+    expect(scanWith({ ...back, subContent: 'Motif : Adresse incorrecte / Destinataire déménagé' })?.description)
+      .toBe('Votre colis a été renvoyé au centre de tri, motif : Adresse incorrecte / Destinataire déménagé');
+    for (const subContent of [null, '', 'Consultez vos e-mails GOFO.', 'Motif : . Consultez vos e-mails GOFO.', 12]) {
+      expect(scanWith({ ...back, subContent })?.description).toBe(back.mainContent);
+    }
+    // A sentence that names its reason keeps it alone, and the support text under any other scan stays out.
+    const named = `${back.mainContent}, motif : Autre`;
+    expect(scanWith({ ...back, mainContent: named, subContent: 'Motif : Refus de livraison par le destinataire.' })?.description).toBe(named);
+    expect(scanWith({ processCode: '200', mainContent: "Colis en cours d'acheminement", subContent: 'Motif : Autre.' })?.description).toBe("Colis en cours d'acheminement");
+  });
+
+  it('reads a failed delivery as a failed attempt whatever its reason', () => {
+    expect(gofoFranceStage('206', 'Livraison échouée, motif : Coordonnées de contact incorrectes')).toBe('failed_attempt');
+    expect(gofoFranceStage('206', 'Livraison échouée')).toBe('failed_attempt');
+    expect(gofoFranceStage('206', 'Alerte')).toBe('exception');
+  });
+
+  it('lets a return to the sorting centre stored without its reason keep its row', () => {
+    const stored = { stage: 'exception', description: 'Votre colis a été renvoyé au centre de tri', location: '', providerCode: '204' };
+    const incoming = { ...stored, description: `${stored.description}, motif : Refus de livraison par le destinataire` };
+    expect(sameInstantIdentityPolicy.matches?.(incoming, stored)).toBe(true);
+    expect(sameInstantIdentityPolicy.matches?.(incoming, { ...stored, location: 'Example Town' })).toBe(false);
+    expect(sameInstantIdentityPolicy.matches?.(incoming, { ...stored, providerCode: '206' })).toBe(false);
+    expect(sameInstantIdentityPolicy.matches?.(incoming, { ...stored, description: 'Alerte' })).toBe(false);
   });
 });
 
