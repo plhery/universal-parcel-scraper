@@ -10,9 +10,10 @@ function wording(scan: SameInstantScan): string {
   return DEPOT.test(text) ? 'your parcel is at our depot' : text;
 }
 
-/** One scan, by its wording and place. DPD UK's scans have no code. */
+/** One scan, by its wording and place, which a stored one can lack. DPD UK's scans have no code. */
 function sameScan(incoming: SameInstantScan, stored: SameInstantScan): boolean {
-  return wording(incoming) !== '' && wording(incoming) === wording(stored) && incoming.location.trim() === stored.location.trim();
+  return wording(incoming) !== '' && wording(incoming) === wording(stored)
+    && (!stored.location.trim() || incoming.location.trim() === stored.location.trim());
 }
 
 // The round's notice drops the hour it gave for the delivery once the round is over, a depot

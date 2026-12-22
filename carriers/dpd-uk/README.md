@@ -40,8 +40,8 @@ on HTTP.
   it at low confidence and recognition asks DPD UK about it only for a lookup
   from Great Britain, where readers' ten-digit DPD UK parcels come from; a
   universal provider's carrier hint can name it from elsewhere.
-- Each scan row names the DPD network, a partner network abroad or the
-  sender that recorded it, never a place, so events carry no location.
+- Each scan row names who recorded it: the DPD network, a partner network abroad
+  or the sender. Only a partner's row that names its town or country gives a location.
 - The sender is the account that booked the parcel, under the name the page
   shows. A parcel its sender hands in at a Pickup shop, which its order record
   or its drop-off shows, names none: the account did not send it, and on a
@@ -94,16 +94,20 @@ on HTTP.
 - Scan times carry no offset. Scans recorded by `DPD` are on UK time: DPD's
   group tracking service gives the same scans, at the same wall clocks, with
   London's offset. The sender's data record, under the account's display name
-  or `Sender`, comes from the same UK system. Both are dated on
-  `Europe/London`; a time the clocks skip in spring keeps its wall clock, and
+  or `Sender`, comes from the same UK system, as do the rows of `DPD Local` and
+  a Pickup shop's drop-off. All are dated on `Europe/London`; a time the clocks skip in spring keeps its wall clock, and
   a repeated autumn time reads as its first occurrence.
 - A DPD network abroad that the row names with its country ("Dpd (schweiz) Ag")
   records on that country's wall clock: DPD's group service gives the same
   scans with that country's offset. Such a row is read on the country's clock
-  when it keeps one, beside its wall clock. Other partners' and Pickup shops'
-  scans keep their wall clocks in `local_time`, since no source gives their
-  offset. The last update is the newest scan's instant when it has one, else
-  its wall clock.
+  when it keeps one, beside its wall clock.
+- Some partners abroad are named by place: a country alone ("Saudi Arabia"), or
+  the depot town, as Chronopost's in France and Portugal. The place becomes the
+  scan's `location`, and the scan is on the clock there: Chronopost gives the
+  same scans at the same wall clocks. A company's name, or a town elsewhere that
+  can be one, says no place, so its scans keep their wall clocks in
+  `local_time`. The last update is the newest scan's instant when it has one,
+  else its wall clock.
 - History stays in the page's newest-first order. Exact repeated scans are
   collapsed, and only a nonempty history produces a successful result.
 - The detail's `consumer` becomes `receiver_name` and `receiver_address`, except on a

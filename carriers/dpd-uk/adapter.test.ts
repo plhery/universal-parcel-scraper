@@ -4,8 +4,11 @@ import { recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, DpdUkTracker } from './adapter.js';
-import { classifyDpdUkWording, normalizeDpdUkNumber, parseDpdUkHistory, parseDpdUkReference } from './parser.js';
+import { sameInstantIdentityPolicy } from './identity.js';
+import { normalizeDpdUkNumber, parseDpdUkHistory, parseDpdUkReference } from './parser.js';
+import { classifyDpdUkWording } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const NUMBER = '15500000000001';
@@ -31,7 +34,7 @@ describe('DPD UK public history projection', () => {
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE-SYNTHETIC|10000|15500000000001/);
   });
 
-  it('dates DPD and sender records on summer time and keeps partner and Pickup shop clocks local', () => {
+  it('dates DPD, sender and Pickup shop records on summer time and keeps a partner company\'s clocks local', () => {
     const result = project(fixture('partner'));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: null, last_update_local: '2026-08-04T11:20:00' });
     expect(result.delivered_at).toBeUndefined();
@@ -41,7 +44,7 @@ describe('DPD UK public history projection', () => {
       [undefined, '2026-08-04T07:40:00'],
       [undefined, '2026-07-31T03:10:00'],
       ['2026-07-30T04:05:00+01:00', undefined],
-      [undefined, '2026-07-29T18:30:00'],
+      ['2026-07-29T18:30:00+01:00', '2026-07-29T18:30:00'],
       ['2026-07-29T12:15:00+01:00', undefined],
     ]);
     expect(JSON.stringify(result.events)).not.toMatch(/Example|Sender/);
@@ -56,6 +59,45 @@ describe('DPD UK public history projection', () => {
     expect(events[5]).toMatchObject({ time: '2026-07-29T12:15:00+01:00', stage: 'registered' });
     expect(events[4]).toMatchObject({ local_time: '2026-07-29T18:30:00' });
     expect(events[4]?.time).toBeUndefined();
+    // The order record is the UK system's under any name, and a name that is also a town's is no place.
+    payload.history.data[5].eventLocation = 'Paris';
+    expect(project(payload).events![5]).toMatchObject({ time: '2026-07-29T12:15:00+01:00', time_zone: 'Europe/London', stage: 'registered' });
+    expect(project(payload).events![5]).not.toHaveProperty('location');
+  });
+
+  it("places a partner's scans abroad where their rows name a town or a country, and dates them there", () => {
+    const payload = fixture('partner');
+    payload.history.data[0].eventLocation = 'Lyon';
+    payload.history.data[1].eventLocation = 'Lyon';
+    payload.history.data[2].eventLocation = 'Chronopost France, P';
+    const read = dateLocalClocks('dpd-uk', project(payload));
+    expect(read.events!.map(event => [event.location, event.time])).toEqual([
+      ['Lyon, FR', '2026-08-04T11:20:00+02:00'],
+      ['Lyon, FR', '2026-08-04T07:40:00+02:00'],
+      [undefined, '2026-07-31T03:10:00+02:00'],
+      [undefined, '2026-07-30T04:05:00+01:00'],
+      [undefined, '2026-07-29T18:30:00+01:00'],
+      [undefined, '2026-07-29T12:15:00+01:00'],
+    ]);
+    for (const row of payload.history.data.slice(0, 2)) row.eventLocation = 'Saudi Arabia';
+    payload.history.data[2].eventLocation = ' United Kingdom';
+    expect(dateLocalClocks('dpd-uk', project(payload)).events!.slice(0, 3).map(event => [event.location, event.time])).toEqual([
+      ['Saudi Arabia', '2026-08-04T11:20:00+03:00'],
+      ['Saudi Arabia', '2026-08-04T07:40:00+03:00'],
+      ['United Kingdom', '2026-07-31T03:10:00+01:00'],
+    ]);
+  });
+
+  it.each(['Spring', 'Athlone', 'Boston', 'Example Partner Sarl', 'Dpd (nederland) B.v.'])('reads no place in %s, a company\'s name or a namesake', recorder => {
+    const payload = fixture('partner');
+    payload.history.data[0].eventLocation = recorder;
+    expect(project(payload).events![0]).not.toHaveProperty('location');
+  });
+
+  it('matches a scan to its row stored without the place', () => {
+    const scan = { stage: 'delivered', description: 'The parcel has been delivered', location: 'Lyon, FR', providerCode: '' };
+    expect(sameInstantIdentityPolicy.matches!(scan, { ...scan, location: '' })).toBe(true);
+    expect(sameInstantIdentityPolicy.matches!(scan, { ...scan, location: 'Paris, FR' })).toBe(false);
   });
 
   it('dates the newest UK scan as the last update and delivery', () => {
@@ -73,8 +115,7 @@ describe('DPD UK public history projection', () => {
     const result = project(payload);
     expect(result.events![0]).toMatchObject({ time: '2026-08-04T11:20:00+02:00', local_time: '2026-08-04T11:20:00',
       time_zone: 'Europe/Warsaw', time_zone_basis: 'carrier' });
-    expect(result.events![1]).toMatchObject({ local_time: '2026-08-04T07:40:00' });
-    expect(result.events![1]?.time).toBeUndefined();
+    expect(result.events![1]).toMatchObject({ time: '2026-08-04T07:40:00+01:00', local_time: '2026-08-04T07:40:00' });
     expect(result.events![2]).toMatchObject({ time: '2026-07-31T03:10:00+02:00', time_zone: 'Europe/Zurich', time_zone_basis: 'carrier' });
     expect(result).toMatchObject({ last_update: '2026-08-04T11:20:00+02:00', delivered_at: '2026-08-04T11:20:00+02:00' });
   });

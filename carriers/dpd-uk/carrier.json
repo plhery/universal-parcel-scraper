@@ -31,6 +31,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "sender_name"
   ],
   "portal": {
@@ -42,11 +43,13 @@
       "status",
       "history",
       "eta",
+      "location",
       "sender_name"
     ],
     "scraped": [
       "status",
       "history",
+      "location",
       "sender_name",
       "recipient_details"
     ],
@@ -56,9 +59,7 @@
       "delivery_partner_reference",
       "proof_of_delivery_images"
     ],
-    "unavailable": [
-      "location"
-    ]
+    "unavailable": []
   },
   "links": [
     {

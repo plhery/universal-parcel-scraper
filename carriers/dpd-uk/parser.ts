@@ -5,11 +5,12 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { windowEstimate } from '../../core/result/window.js';
-import { classifyWording, languageStageStatus } from '../../core/status/index.js';
+import { languageStageStatus } from '../../core/status/index.js';
 import { explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { dpdNetworkZone } from './clock.js';
+import { dpdNetworkZone, recorderPlace } from './clock.js';
+import { classifyDpdUkWording, COLLECTED } from './status.js';
 import { dpdUkWording, isDpdUkNotice, signerIn, withoutNames } from './wording.js';
 
 export const PROVIDER = 'DPD UK';
@@ -72,57 +73,6 @@ export function validateDpdUkParcel(payload: unknown, number: string, code: stri
   return payload.data;
 }
 
-// DPD UK's own wording, and its partners' on parcels they deliver abroad.
-// Delivery notices and safe-place instructions stay without a stage.
-const VERIFIED_WORDING: Readonly<Record<string, Stage>> = {
-  'your parcel has been delivered': 'delivered',
-  'the parcel has been delivered': 'delivered',
-  'your parcel is waiting for you at home (left in safe place)': 'delivered',
-  'your parcel will be with you today': 'out_for_delivery',
-  'the parcel is on the vehicle for delivery': 'out_for_delivery',
-  'your parcel is at our depot': 'in_transit',
-  'your parcel has arrived at our depot': 'in_transit',
-  'your parcel is at our depot ready for delivery': 'in_transit',
-  "your parcel has left our sortation facility and is on it's onwards journey": 'in_transit',
-  "there's a delay with your parcel at our sortation facility": 'in_transit',
-  'the parcel has arrived at the delivery depot': 'in_transit',
-  'the parcel is in transit to its final destination': 'in_transit',
-  // The summary alone, while the history holds no scan after the order record.
-  'in transit': 'in_transit',
-  'the parcel is undergoing customs clearance': 'customs',
-  'duties and taxes paid': 'customs',
-  // Held until the receiver gives a tax ID or pays the duty.
-  'the parcel is currently being held in customs awaiting tax id or duty payment from the receiver': 'customs',
-  'the parcel has now cleared customs': 'in_transit',
-  "we have your parcel and it's on its way to our depot": 'in_transit',
-  "we have your parcel and it's on its way to you": 'in_transit',
-  "we have your parcel and it's on its way": 'in_transit',
-  'your parcel has arrived at our airport facility in the uk for processing': 'in_transit',
-  // A return under way, or being prepared at the depot: the sender does not have the parcel yet.
-  "we have your parcel and it's on its way back to the sender": 'exception',
-  "we're preparing to return your parcel to the sender": 'exception',
-  'we have x-rayed your parcel as part of our normal security procedures': 'in_transit',
-  "we've received your order details, but have not yet received your parcel": 'registered',
-  "we've received your order details, and we're expecting your parcel shortly": 'registered',
-  'your parcel has been dropped off at a dpd pickup shop': 'accepted',
-  'your parcel is on its way to your dpd pickup shop': 'in_transit',
-  'your parcel is ready for you to collect at your dpd pickup shop': 'ready_for_pickup',
-  'your parcel has been collected from your dpd pickup shop': 'delivered',
-  // The Pickup shop the recipient chose could not take the parcel: the delivery is tried again, at home or another shop.
-  'we were unable to deliver your parcel to your dpd pickup shop': 'failed_attempt',
-  // A partner's Pickup point abroad, as DPD France's: the parcel at the shop and ready there, and the messages saying so.
-  'the parcel has been received at the local pickup point': 'ready_for_pickup',
-  'the parcel is ready to be collected from the local pickup point': 'ready_for_pickup',
-  'we have sent an sms to confirm the parcel is ready to be collected': 'ready_for_pickup',
-  'we have sent an email to confirm the parcel is ready to be collected': 'ready_for_pickup',
-  // A partner's round that could not deliver; the parcel goes out again once the address is settled.
-  'we were unable to deliver the parcel as there was a query with the address': 'failed_attempt',
-};
-
-// A partner's collection: the recipient's from its Pickup point once the parcel was ready there. Its words alone name
-// no one, so elsewhere it keeps no stage.
-export const COLLECTED = 'the parcel has been collected';
-
 // A parcel its sender hands in at a Pickup shop: the order record of a label that waits for it, and
 // the drop-off. The account that booked such a label did not send it; on a return or donation label
 // it is the recipient.
@@ -138,9 +88,6 @@ const BEFORE_DEPOT: ReadonlySet<string | undefined> = new Set([undefined, 'regis
 // DPD's first custody: the driver's collection from the sender. After a drop-off at a Pickup shop it is the
 // collection from the shop, on the way.
 const TO_DEPOT = "we have your parcel and it's on its way to our depot";
-
-// A round that missed the recipient, with the day of the next one or an invitation to choose it.
-const MISSED = /^we missed you\. your driver won't be back today but (?:we'll be back [a-z]{3} \d{1,2} [a-z]+ with your parcel|you can still rearrange your delivery)$/;
 
 // The day the recipient chose, which a later round, collection, return or cancellation overtakes. The hour it can add
 // is left out: the day is what the parcel is expected on.
@@ -191,30 +138,18 @@ function statedEstimate(events: readonly CarrierEvent[]): string | null {
 }
 
 /**
- * A scan's or the current summary's stage. The summary appends the time of its scan, and the
- * round's notice the hour it gives for the delivery.
- */
-export function classifyDpdUkWording(description: string) {
-  const named = withoutNames(description);
-  const wording = dpdUkWording(named);
-  // A sender's cancellation goes on to name the sender to contact.
-  const stage = Object.hasOwn(VERIFIED_WORDING, wording) ? VERIFIED_WORDING[wording]
-    : /^your delivery has been cancelled\b/.test(wording) ? 'exception' : MISSED.test(wording) ? 'failed_attempt' : undefined;
-  if (stage) return { stage, source: 'carrier_map' };
-  // A delivery notice moves nothing, whatever the shared rules read in it, such as a delay.
-  return isDpdUkNotice(named) ? { stage: 'in_transit' as Stage, source: 'none' } : classifyWording(named);
-}
-
-/**
  * DPD's group tracking service gives the scans of DPD's own network with
  * London's offset, at the wall clocks this feed shows. The sender's data
  * record, under the account's display name or `Sender`, comes from the same
- * UK system. A DPD network abroad keeps its country's clock (`dpdNetworkZone`);
- * other partners and Pickup shops may keep another.
+ * UK system. A DPD network abroad keeps its country's clock (`dpdNetworkZone`),
+ * and a partner's scans the clock of the place their row names (`recorderPlace`).
  */
 function onUkClock(recorder: string, sender: string): boolean {
   return recorder === 'DPD' || recorder === 'Sender' || (sender !== '' && recorder === sender);
 }
+
+/** The UK network under its other names, and a Pickup shop's drop-off, which comes before DPD UK's collection. */
+const UK_NETWORK = /^dpd (?:local|online|pickup shop)$/i;
 
 /** A wall clock's instant in a zone, unless the clocks skip it when summer time starts. */
 function zonedTime(local: string, zone: string): string | undefined {
@@ -224,8 +159,11 @@ function zonedTime(local: string, zone: string): string | undefined {
 
 type ClockFields = Partial<Pick<CarrierEvent, 'time' | 'local_time' | 'time_zone' | 'time_zone_basis' | 'provider_time_text'>>;
 
-/** A row's clock: on London's for the UK system's records, on the country's of a DPD network abroad that names it. */
-function clockFields(clock: string, recorder: string, sender: string): ClockFields {
+/**
+ * A row's clock: on London's for the UK system's records, the `order` record under any name among them, and on the
+ * country's of a DPD network abroad that names it.
+ */
+function clockFields(clock: string, recorder: string, sender: string, order: boolean): ClockFields {
   const shape = /^(\d{4}-\d{2}-\d{2})[ T]((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)(Z|[+-]\d{2}:?\d{2})?$/.exec(clock);
   if (!shape) return { provider_time_text: clock };
   const iso = `${shape[1]}T${shape[2]}${shape[3] ?? ''}`;
@@ -236,7 +174,7 @@ function clockFields(clock: string, recorder: string, sender: string): ClockFiel
       const time = zonedTime(local, 'Europe/London');
       return time ? { time } : { local_time: local };
     }
-    const zone = dpdNetworkZone(recorder);
+    const zone = order || UK_NETWORK.test(recorder) ? 'Europe/London' : dpdNetworkZone(recorder);
     const time = zone ? zonedTime(local, zone) : undefined;
     return time ? { time, local_time: local, time_zone: zone!, time_zone_basis: 'carrier' } : { local_time: local };
   }
@@ -265,8 +203,11 @@ export function parseDpdUkHistory(detailPayload: unknown, historyPayload: unknow
     const clock = clean(row.eventDate, 64);
     if (!description || !clock || typeof row.eventDate !== 'string' || row.eventDate.length > 64) throw new SchemaError(PROVIDER, 'DPD UK returned an incomplete scan');
     const classification = classifyDpdUkWording(description);
-    // `eventLocation` names the network or the sender that recorded the scan, not a place.
-    return { description, ...clockFields(clock, clean(row.eventLocation, 120), sender),
+    // `eventLocation` names the network or the sender that recorded the scan, and only a partner's scans abroad by place.
+    const recorder = clean(row.eventLocation, 120);
+    const order = classification.stage === 'registered';
+    const location = order || recorder === sender ? null : recorderPlace(recorder);
+    return { description, ...(location ? { location } : {}), ...clockFields(clock, recorder, sender, order),
       ...(classification.source !== 'none' ? { stage: classification.stage, stage_source: classification.source } : {}) };
   });
   let handedIn = false;

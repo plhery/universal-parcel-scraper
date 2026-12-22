@@ -1,3 +1,4 @@
+import { locatePlace } from '../../places/index.js';
 import { trackingPlace } from '../../places/trackingLocation.js';
 import { countryZones } from '../../places/zones.js';
 
@@ -21,4 +22,22 @@ export function dpdNetworkZone(recorder: string): string | null {
   if (!read.country || read.place) return null;
   const zones = countryZones(read.country);
   return zones.length === 1 ? zones[0]! : null;
+}
+
+// The countries whose Chronopost records its scans under the depot's town. A bare town of another country is as likely
+// a company's name or a namesake: "Spring" is a postal network, "Athlone" a depot in Ireland and a suburb of Cape Town.
+const DEPOT_TOWNS: ReadonlySet<string> = new Set(['FR', 'PT']);
+
+/**
+ * The place a scan row names as its recorder, as DPD UK shows a partner's scans abroad: a country alone ("Saudi
+ * Arabia"), or Chronopost's depot town ("Tremblay En France"), with its country. Null for a network, a Pickup shop or
+ * a company, whose names say no place: "Dpd (nederland) B.v." is not in the American Nederland.
+ */
+export function recorderPlace(recorder: string): string | null {
+  const name = recorder.trim();
+  if (!name || /^dpd\b/i.test(name)) return null;
+  const read = trackingPlace(name);
+  if (read.country) return read.place ? null : name;
+  const place = locatePlace(name);
+  return place?.precision === 'city' && DEPOT_TOWNS.has(place.country) ? `${name}, ${place.country}` : null;
 }
