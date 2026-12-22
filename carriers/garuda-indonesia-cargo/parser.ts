@@ -38,6 +38,10 @@ export function parseIcmsTracking(data: unknown, serial: string, carrier: IcmsCa
   }
   const matchesWaybill = (row: unknown): row is Record<string, unknown> =>
     isRecord(row) && typeof row.AWBNo === 'string' && [serial, prefix + '-' + serial, prefix + serial].includes(row.AWBNo.trim());
+  // The frame says "No Record Found" for a reply whose summary table is empty.
+  if (![data.Table0, data.Table1, data.Table3].some(table => table.length)) {
+    throw new IndeterminateError(id, name + ' has no record of the waybill', { reason: 'portal_not_found' });
+  }
   const summary = data.Table0.find(matchesWaybill);
   if (!summary) throw new IndeterminateError(id, name + ' did not confirm the requested waybill');
 

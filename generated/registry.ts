@@ -2108,6 +2108,7 @@ import { adapter as peruBoxAir } from '../carriers/peru-box-air/adapter.js';
 import { adapter as pfcExpress } from '../carriers/pfc-express/adapter.js';
 import { adapter as pflogistics } from '../carriers/pflogistics/adapter.js';
 import { adapter as phantomCouriers } from '../carriers/phantom-couriers/adapter.js';
+import { adapter as philippineAirlinesCargo } from '../carriers/philippine-airlines-cargo/adapter.js';
 import { adapter as phlpost } from '../carriers/phlpost/adapter.js';
 import { adapter as piaCargo } from '../carriers/pia-cargo/adapter.js';
 import { adapter as pickupMtaani } from '../carriers/pickup-mtaani/adapter.js';
@@ -5426,6 +5427,7 @@ export const REGISTRY: RegistryDefinition = {
     "pfc-express": pfcExpress,
     "pflogistics": pflogistics,
     "phantom-couriers": phantomCouriers,
+    "philippine-airlines-cargo": philippineAirlinesCargo,
     "phlpost": phlpost,
     "pia-cargo": piaCargo,
     "pickup-mtaani": pickupMtaani,
@@ -10160,7 +10162,7 @@ export const REGISTRY: RegistryDefinition = {
     "pgsscm": "universal",
     "phantom-couriers": "phantom-couriers",
     "phd-logistics": "universal",
-    "philippine-airlines-cargo": "universal",
+    "philippine-airlines-cargo": "philippine-airlines-cargo",
     "philippine-span-asia-carrier": "universal",
     "phlpost": "phlpost",
     "phm-group": "universal",

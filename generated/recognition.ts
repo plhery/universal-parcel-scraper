@@ -451,6 +451,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "pengyou": 67,
   "pfc-express": 856,
   "pflogistics": 775,
+  "philippine-airlines-cargo": 127,
   "phlpost": 903,
   "pigeonship": 22,
   "pilot-freight": 572,

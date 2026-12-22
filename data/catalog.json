@@ -107256,12 +107256,20 @@
     "timezone": "Asia/Manila",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "philippine-airlines-cargo",
+      "recognitionRank": 127,
+      "localClocks": true
     },
     "canaryUrl": "https://www.philippineairlines.com/ph/en/cargo.html",
     "trackingSearchUrl": "https://cargo.pal.com.ph/Tracking/AWB",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^079\\d{7}[0-6]$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
   },
   "philippine-span-asia-carrier": {
     "displayName": "Philippine Span Asia Carrier",
