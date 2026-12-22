@@ -6,6 +6,7 @@
  */
 import { classifyWording, type Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { countryCode } from '../../core/time/index.js';
 import { dhlExpressEnglish } from './language.js';
 
 const EXACT: ReadonlyMap<string, Stage> = new Map([
@@ -114,14 +115,15 @@ const facilityCountry = (location: unknown): string => /\s-\s([^-]+)$/.exec(type
 /**
  * Events newest first, a delivery after the return to the shipper being that return's delivery to the shipper. A
  * shipper can send the parcel again under the same waybill: a delivery in another country than its pickup's is the
- * consignee's.
+ * consignee's, unless DHL names another country as the consignee's (`destination`, its ISO code).
  */
-export function withReturnDeliveries<T extends { stage?: string; stage_source?: string }>(events: T[]): T[] {
+export function withReturnDeliveries<T extends { stage?: string; stage_source?: string }>(events: T[], destination?: unknown): T[] {
   let returned = false;
   const country = (event: T | undefined) => facilityCountry((event as { location?: unknown } | undefined)?.location);
   const origin = country([...events].reverse().find((event) => event.stage === 'accepted'));
   return [...events].reverse().map((event) => {
-    const abroad = origin && country(event) && country(event) !== origin;
+    const there = country(event), named = countryCode(there);
+    const abroad = origin && there && there !== origin && !(named && countryCode(destination) && named !== countryCode(destination));
     if (returned && !abroad && event.stage === 'delivered') return { ...event, stage: 'returned', stage_source: 'carrier_map' };
     if (event.stage === 'returned') returned = true;
     return event;

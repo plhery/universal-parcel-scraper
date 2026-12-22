@@ -108,7 +108,11 @@ describe('DHL Express projection', () => {
       { description: 'Returned to shipper', date: 'Monday, October 12, 2026', time: '11:04', location: 'EXAMPLE TOWN - FRANCE' },
       { description: 'Shipment picked up', date: 'Friday, October 09, 2026', time: '17:18', location: 'EXAMPLE TOWN - FRANCE' },
     ];
+    again.results[0]!.consigneeCountryCode = 'AU';
     expect(parse(again, number)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    // In a third country, neither the pickup's nor the consignee's, it is handed back to the shipper's warehouse there.
+    again.results[0]!.consigneeCountryCode = 'NZ';
+    expect(parse(again, number)).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(parse(payload(), number)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     const unified = unifiedPayload();
     unified.shipments[0]!.events.splice(1, 0, { description: 'Returned to shipper', statusCode: 'failure', status: 'RT', timestamp: '2026-10-04T03:04:00+02:00' });

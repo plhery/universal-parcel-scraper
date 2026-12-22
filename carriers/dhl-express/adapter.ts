@@ -140,14 +140,14 @@ function unifiedResult(shipment: Record<string, unknown>): CarrierResult {
       ...(time ? { time } : {}), ...(typeof address.addressLocality === 'string' ? { location: clean(address.addressLocality).slice(0, 300) } : {}),
       ...(typeof row.status === 'string' ? { provider_code: row.status.slice(0, 100) } : {}) };
   };
-  const events = withPieceDeliveries(withPayments(withReturnDeliveries(withCustomsHolds(shipment.events.map(event)))));
-  const status = withPayments(withReturnDeliveries(withCustomsHolds([event(shipment.status), ...events])))[0]!;
+  const destination = isRecord(shipment.destination) && isRecord(shipment.destination.address) ? shipment.destination.address : {};
+  const events = withPieceDeliveries(withPayments(withReturnDeliveries(withCustomsHolds(shipment.events.map(event)), destination.countryCode)));
+  const status = withPayments(withReturnDeliveries(withCustomsHolds([event(shipment.status), ...events]), destination.countryCode))[0]!;
   const current = isDhlExpressNotice(status.description ?? '')
     ? { ...status, stage: events.find((row) => !isDhlExpressNotice(row.description ?? ''))?.stage ?? 'registered', stage_source: 'none' } : status;
   const parcel: CarrierStatus = current.stage === 'delivered' ? 'delivered' : current.stage === 'out_for_delivery' ? 'out_for_delivery'
     : ['exception', 'failed_attempt', 'returned'].includes(current.stage!) ? 'exception'
       : ['pending', 'registered'].includes(current.stage!) ? 'pending' : 'in_transit';
-  const destination = isRecord(shipment.destination) && isRecord(shipment.destination.address) ? shipment.destination.address : {};
   const expected = ['delivered', 'returned'].includes(current.stage!) ? null : estimatedDay(shipment.estimatedTimeOfDelivery);
   // Whom the shipment is for and their street. A destination without a street names DHL's service area, not an address.
   const street = clean(destination.streetAddress, 200);
@@ -229,7 +229,7 @@ export function parse(payload: unknown, raw: string): CarrierResult {
     const location = typeof row.location === 'string' ? clean(row.location).slice(0, 300) : '';
     return { description, ...clock(row.date, row.time, location), ...(typeof row.location === 'string' ? { location } : {}),
       stage: mapped.stage, stage_source: mapped.source };
-  })))));
+  })), shipment.consigneeCountryCode)));
   const current = events[headlineScan(shipment, shipment.checkpoints)]!;
   const status: CarrierStatus = current.stage === 'delivered' ? 'delivered' : current.stage === 'out_for_delivery' ? 'out_for_delivery'
     : ['exception', 'failed_attempt', 'returned'].includes(current.stage!) ? 'exception'
