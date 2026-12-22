@@ -598,6 +598,18 @@ describe('JS Express tracking adapter', () => {
     }
   });
 
+  it("reads La Poste's transit scans to the second on UTC, and its office's scans and transport rows on Paris's clock", () => {
+    const paris = (date: string, address: string, status: string) => ({ ...row(date, address, status), timeZone: '+01:00' });
+    const rows = [paris('2026-01-15 12:35:51', 'EXEMPLE PDC1', 'Delivered'), paris('2026-01-15 03:27:00', 'EXEMPLE MF PPDC', 'Transport to delivery centre'),
+      paris('2026-01-14 14:03:14', 'PITP EXEMPLE', 'Handled by local carrier'), paris('2026-01-13 07:40:30', 'ROISSY HUB BSCC PIC', 'Arrived at destination'),
+      paris('2026-01-12 07:40:30', 'AMS', 'Arrived at destination')];
+    expect(parseJsExpress(waybill(rows, { country: 'France' }), DELIVERED).events!.map((event) => event.time ?? event.local_time)).toEqual([
+      '2026-01-15T12:35:51', '2026-01-15T03:27:00', '2026-01-14T14:03:14Z', '2026-01-13T07:40:30Z', '2026-01-12T07:40:30']);
+    // The same rows as 17TRACK relays them.
+    expect(jsExpressRowZones(rows.map(({ date, address, status }) => ({ local: String(date).replace(' ', 'T'), status: String(status), address: String(address) }))))
+      .toEqual([null, null, 'UTC', 'UTC', null]);
+  });
+
   it("reads the destination courier's sorting before its own scans, and GOFO France's departure relayed, as transit", () => {
     for (const description of [
       'Being processed at local sorting center', 'Sorting completed, awaiting transshipment', 'The package left sorting center',

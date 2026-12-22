@@ -105,6 +105,11 @@ list names it "JS" (the js-exp.com entry), so that name is an alias.
   gives, while the town's clock would put it hours later. The third, also to the second, writes
   its towns "Town,ST", without a space or postal code: its scans, labels included, are on their
   place's clock, as USPS's own tracker gives the same acceptance, arrival and label to the minute.
+- La Poste's arrival in France and its passage through a platform ("Arrived at destination",
+  "Handled by local carrier"), to the second at one of La Poste's sites, are on UTC, though the row
+  states Paris's offset: each comes at the instant La Poste gives the same scan, as in the copies
+  YunExpress and 4PX relay. Transport rows to the minute and the delivery office's scans keep
+  Paris's clock.
 - A row can come without an address but with its country, its province and an offset, as JS
   Express's collection and outbound sorting do. When that country keeps one clock and the offset is
   that clock's, the row is dated at it: it would otherwise take the clock of a scan beside it, at

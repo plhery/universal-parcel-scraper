@@ -101,6 +101,21 @@ export function jsExpressChinaClock(description: string, location: string): stri
   return FLIGHT.test(description) ? null : CHINA_ZONE;
 }
 
+// La Poste's arrival in France and its passage through a platform, as the tracker words them.
+const LA_POSTE_TRANSIT = /^(?:arrived at destination|handled by local carrier|transport to delivery cent(?:re|er))$/i;
+// La Poste's sites as it names them: the hub at Roissy, a platform (PITP, PIC, PFC) and a delivery office (PPDC, PDC1).
+const LA_POSTE_SITE = /(?:^PLATEFORME |\b(?:PITP|PIC|PFC|PPDC|PDC\d*)\b)/;
+
+/**
+ * The clock of La Poste's transit scans, stamped to the second at one of its sites: UTC, whatever offset the row states.
+ * JS Express states Paris's, and each such scan then comes an hour before La Poste's own in winter; YunExpress and 4PX
+ * relay the same digits. The platforms' transport rows, to the minute, and the delivery office's scans are on Paris's
+ * clock. Undefined for another row.
+ */
+export function jsExpressLaPosteClock(local: string, description: string, location: string): string | undefined {
+  return LA_POSTE_TRANSIT.test(description) && LA_POSTE_SITE.test(location) && !local.endsWith(':00') ? 'UTC' : undefined;
+}
+
 // The destination courier's record of the parcel's data, which the tracker files without a place.
 const PARTNER_RECORD = /^data received$/i;
 
