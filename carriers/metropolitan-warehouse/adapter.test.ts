@@ -123,6 +123,21 @@ describe('Metropolitan Warehouse HTTP adapter', () => {
     expect(long.events).toHaveLength(100);
   });
 
+  it('reads the appointment that stands as the expected delivery, a day or a week', () => {
+    const from = (...events: [number, string][]) => parseMetropolitanWarehouse(page('delivered', (rows) => [
+      ...events.map(([EventID, Event], index) => ({ Event, ID: 8000090 - index, EventID, Date: '04/01/2026 10:00 AM', Location: '' })),
+      ...rows.filter((row) => ![54, 86, 43, 44].includes(row.EventID as number))]), DELIVERED);
+    expect(from([43, 'Delivery Scheduled for WEEK OF 04/06/2026'], [44, 'Delivery Appointment Canceled']))
+      .toMatchObject({ current_stage: 'in_transit', expected_delivery_from: '2026-04-06', expected_delivery: '2026-04-12' });
+    const day = from([143, 'First Offered Appointment Date: 04/14/2026'], [46, 'Delivery Rescheduled for 04/08/2026 *'], [43, 'Delivery Scheduled for WEEK OF 04/06/2026']);
+    expect(day).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-04-08' });
+    expect(day).not.toHaveProperty('expected_delivery_from');
+    // A cancelled or missed appointment stands no more, and a delivery needs none.
+    expect(from([44, 'Delivery Appointment Canceled'])).toMatchObject({ expected_delivery: null });
+    expect(from([48, 'Missed Delivery Appointment'], [43, 'Delivery Scheduled for 04/01/2026'])).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: null });
+    expect(parseMetropolitanWarehouse(page('delivered'), DELIVERED)).toMatchObject({ expected_delivery: null });
+  });
+
   it('reads the destination and keeps references, order numbers and the page’s key out of the result', async () => {
     for (const [name, number] of [['in-transit', IN_TRANSIT], ['delivered', DELIVERED]] as const) {
       const result = await carrier(found(name)).track({ number });

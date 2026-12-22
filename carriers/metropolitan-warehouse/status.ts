@@ -26,8 +26,8 @@ const EVENTS: Readonly<Record<string, Stage>> = {
 /** Codes that move nothing: paperwork, the proof of delivery included, and the delivery appointment, a delivery still to come. */
 const QUIET: Readonly<Record<string, string>> = {
   92: 'A document was attached for the pickup; paperwork moves nothing.',
-  43: 'The delivery was scheduled for a week: a delivery still to come.',
-  46: 'The delivery was moved to another week: a delivery still to come.',
+  43: 'The delivery was scheduled for a day or a week, the expected delivery: it moves nothing.',
+  46: 'The delivery was moved to another day or week, the expected delivery: it moves nothing.',
   44: 'The delivery appointment was cancelled, and a new one is scheduled after it; it moves nothing.',
   157: 'The order is ready for its delivery to be scheduled, at the hub that received it: a delivery still to come.',
   39: 'The delivery address was changed while the order waited at the hub that delivers it: a delivery still to come.',

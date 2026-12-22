@@ -2,6 +2,7 @@ import { load } from 'cheerio';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay } from '../../core/time/index.js';
@@ -27,6 +28,10 @@ const CLOCK = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2}) ([AP]M)$/;
 const PLACEHOLDER = /-<[A-Za-z ]{1,40}>-/g;
 // A row's location that names no place.
 const NOT_A_PLACE = /^in transit$/i;
+// The delivery appointment's rows: scheduled (43) and rescheduled (46) name its day or week, cancelled (44) and missed (48) end it.
+const APPOINTMENT: ReadonlySet<string> = new Set(['43', '44', '46', '48']);
+// "Delivery Scheduled for 04/08/2026", "Delivery Rescheduled for WEEK OF 04/06/2026", some with a star at the end.
+const APPOINTED = /^Delivery (?:Res|S)cheduled for (WEEK OF )?(\d{2})\/(\d{2})\/(\d{4})(?: \*)?$/i;
 const POUNDS = /^(\d{1,6}(?:\.\d{1,3})?) lbs?$/i;
 const POUNDS_TO_KG = 0.453_592_37;
 const MAX_ROWS = 500;
@@ -144,6 +149,15 @@ function eventOf(row: unknown): CarrierEvent {
   };
 }
 
+/** The day of the delivery appointment that stands, or the seven days of its week. */
+function appointment(events: readonly CarrierEvent[]): WindowEstimate {
+  const last = events.find((event) => APPOINTMENT.has(event.provider_code ?? ''));
+  const match = APPOINTED.exec(last?.description ?? '');
+  const day = match ? calendarDay(Number(match[4]), Number(match[2]), Number(match[3])) : null;
+  if (!day || !match![1]) return { expected_delivery: day };
+  return windowEstimate(day, new Date(Date.parse(`${day}T00:00:00Z`) + 6 * 86_400_000).toISOString().slice(0, 10));
+}
+
 /** The service level the page names, such as Room of Choice, the order's weight in kilograms and its destination, a town with its state and ZIP code. */
 function details(html: string): Pick<CarrierResult, 'service_name' | 'weight_kg' | 'receiver_address'> {
   const $ = load(html);
@@ -203,7 +217,7 @@ export function parseMetropolitanWarehouse(html: string, raw: string): CarrierRe
     last_status_text: events[0]!.description!,
     last_update: null,
     ...(newest ? { last_update_local: newest.local_time } : {}),
-    expected_delivery: null,
+    ...(stage === 'delivered' || stage === 'returned' ? { expected_delivery: null } : appointment(events)),
     ...details(html),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),

@@ -31,6 +31,9 @@ through the requests the tracker on gomwd.com makes.
   page, not the place of a scan, so no offset is derived from it. The catalog names Central.
 - A row's stage comes from its event code. The paperwork code and the delivery appointment's
   codes move nothing; a code the map does not know takes the shared wording rules.
+- The last appointment row gives the expected delivery: its day, or the seven days of a `WEEK OF` one. A cancelled or
+  missed appointment leaves none until a new one is scheduled. The first date offered to the recipient is only an offer,
+  so it is not read.
 - The tracker writes the receiving hub as `Metro-<Warehouse>-Hub`, a placeholder it leaves
   unfilled; the event reads `Metro-Hub`. A row placed `In Transit` names no place and gets
   none.
@@ -41,7 +44,7 @@ through the requests the tracker on gomwd.com makes.
 
 ## Limitations
 
-- No estimate, no delivery partner and no clock with an offset.
+- No estimate before the delivery is scheduled, no delivery partner and no clock with an offset.
 - Only the history is read, not the progress steps the page draws above it.
 
 ## Numbers
