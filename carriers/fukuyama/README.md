@@ -35,7 +35,7 @@ and delivers from its own branches across Japan. Tracked through its tracking pa
   decides only a state the map does not know. The tracker has no codes; [`status.ts`](status.ts)
   stages the milestones and the states by their wording.
 - The summary's delivery day line (お届け予定日/配達完了日) is the expected delivery until the parcel
-  arrives. A part of the day beside it, as 午前中 for the morning, has no clock and is left out. The
+  arrives, the day passes or its round misses. A part of the day beside it, as 午前中 for the morning, has no clock and is left out. The
   delivery time comes from the delivery row.
 - The parcel count, the branches' phone numbers and addresses and the links to the waybill images
   are not kept.

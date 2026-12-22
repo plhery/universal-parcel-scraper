@@ -72,6 +72,11 @@ describe('Delhivery direct tracking', () => {
     expect(reply('6 Jan 2026, Evening', undefined, { currentFlow: 'Reverse' })).toBeNull();
     // A day before the newest scan has passed.
     expect(reply('1 Jan 2026, Evening')).toBeNull();
+    // So has a missed round's, the depot's scan of the same evening included.
+    const missed = { trackingStates: [{ label: 'On the Way', scans: [
+      { scan: 'Pending', scanNslRemark: 'Delivery attempt missed: Recipient unavailable', scanDateTime: '2026-01-03T12:00:00' },
+      { scan: 'In Transit', scanDateTime: '2026-01-03T13:30:00' }] }] };
+    expect([reply('3 Jan 2026, Evening', undefined, missed), reply('4 Jan 2026, Evening', undefined, missed)]).toEqual([null, '2026-01-04']);
   });
   it('reads a current status given as a token like its words', () => {
     const value = payload(); value.data[0].status = { status: 'IN_TRANSIT', statusDateTime: '2026-01-03T14:00:00' };

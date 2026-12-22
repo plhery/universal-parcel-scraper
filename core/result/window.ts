@@ -6,12 +6,24 @@ export interface WindowEstimate {
 }
 
 /**
- * Whether a day the carrier still names is ahead of its newest scan, made on `scanned`: that day or later, and a later
- * one once the scan is a missed round. A carrier can leave the day it planned on its page after either. Without a
- * scan's day nothing says it has passed.
+ * Whether a day the carrier still names is ahead of its scans, newest first: the newest scan's day or later, and after a
+ * missed round a later day than that round's until another goes out. A carrier can leave the day it planned on its page
+ * after either. `dayOf` gives a scan's day on the recipient's clock; without any scan's day nothing says it has passed.
  */
-export const isDayAhead = (day: string, scanned: string | undefined, missed: boolean): boolean =>
-  !scanned || (missed ? day.slice(0, 10) > scanned.slice(0, 10) : day.slice(0, 10) >= scanned.slice(0, 10));
+export function isDayAhead<Scan extends { stage?: string }>(day: string, newestFirst: readonly Scan[],
+  dayOf: (scan: Scan) => string | null | undefined): boolean {
+  const scanned = newestFirst.map(dayOf).find(Boolean)?.slice(0, 10);
+  const round = newestFirst.find(({ stage }) => stage === 'failed_attempt' || stage === 'out_for_delivery');
+  const missed = round?.stage === 'failed_attempt' ? dayOf(round)?.slice(0, 10) ?? scanned : undefined;
+  const planned = day.slice(0, 10);
+  return (!scanned || planned >= scanned) && (!missed || planned > missed);
+}
+
+/** A day's slot ("2026-11-04 08:00–17:00") while `now`, a wall-clock time as "2026-11-04 12:00", leaves it open; its day alone after. */
+export function openSlot(slot: string, now: string): string {
+  const [, day, end] = /^(\d{4}-\d{2}-\d{2}) \d{2}:\d{2}–(\d{2}:\d{2})$/.exec(slot) ?? [];
+  return day && end && `${day} ${end}` < now ? day : slot;
+}
 
 // A day, a wall-clock time on it, or an instant with its offset: "2026-11-04", "2026-11-04 08:00",
 // "2026-11-04T08:00:00+01:00".

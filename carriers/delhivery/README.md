@@ -61,7 +61,7 @@ Coordinates, references and phone fields are excluded.
 
 Anonymous tracking can expose only the latest undated scan; the website asks for login to
 show more detail. It names no sender. The day of the reply's "Expected Delivery Date" is the
-expected delivery until the parcel arrives or turns back; the part of the day beside it
+expected delivery until the parcel arrives or turns back, the day passes or its round misses; the part of the day beside it
 ("Evening") has no clock and is left out. Freight waybills come through the
 same feed. A freight LR number is another identifier, which the website first resolves to
 its waybill through a separate B2B service; the adapter accepts waybills only.

@@ -23,8 +23,8 @@ acknowledgement follow its label in brackets, and the acknowledgement of the del
 who took the parcel. The page's recipient and delivery address are read too.
 
 The progress card's estimated delivery day ("Tahmini Teslim Tarihi") is the expected delivery until
-the parcel is delivered or its return begins, and not for the day of a missed round. It is printed without a year, so it takes the year that puts it
-nearest the newest scan.
+the parcel is delivered, its return begins, the day passes or its round misses. It is printed without
+a year, so it takes the year that puts it nearest the newest scan.
 
 ## Recognition
 

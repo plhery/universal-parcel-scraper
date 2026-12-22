@@ -40,7 +40,7 @@ describe('Trendyol Express public browser adapter', () => {
     const expected = (html: string) => parseTrendyol(html, NUMBER).expected_delivery;
     expect(expected(estimated('14 Nisan Salı'))).toBe('2026-04-14');
     expect(expected(estimated('2 Ocak Cumartesi', page.replaceAll('.04.2026', '.12.2026').replaceAll('12.12.2026', '30.12.2026')))).toBe('2027-01-02');
-    expect(expected(estimated('29 ARALIK Salı', page.replaceAll('.04.2026', '.01.2027')))).toBe('2026-12-29');
+    expect(expected(estimated('29 ARALIK Salı', page.replaceAll('.04.2026', '.01.2027')))).toBeNull();
     expect(expected(estimated('Yakında'))).toBeNull();
     expect(expected(estimated('31 Nisan Cuma'))).toBeNull();
     expect(expected(estimated('14 Nisan Salı', page.replaceAll('Gönderi Yolda', 'Teslim Edildi')))).toBeNull();
@@ -48,6 +48,10 @@ describe('Trendyol Express public browser adapter', () => {
     expect(expected(estimated('14 Nisan Salı', page.replaceAll('Transfer Merkezinde', 'İade Süreci Başladı')))).toBeNull();
     const missed = page.replaceAll('Gönderi Yolda', 'Tekrar uğrama yapılacak');
     expect([expected(estimated('12 Nisan Pazar', missed)), expected(estimated('13 Nisan Pazartesi', missed))]).toEqual([null, '2026-04-13']);
+    // The depot's scan of the same evening doesn't bring the missed day back, and a day behind the newest scan has passed.
+    const held = page.replaceAll('Transfer Merkezinde', 'Tekrar uğrama yapılacak').replaceAll('11.04.2026', '12.04.2026').replaceAll('09:30', '23:30');
+    expect([expected(estimated('12 Nisan Pazar', held)), expected(estimated('13 Nisan Pazartesi', held))]).toEqual([null, '2026-04-13']);
+    expect(expected(estimated('11 Nisan Cumartesi'))).toBeNull();
   });
 
   it('reads who took a delivered parcel from the acknowledgement on its delivery scan', () => {

@@ -124,6 +124,19 @@ describe('CDEK tracking adapter', () => {
     }), COURIER);
     expect(failed('2026-06-05')).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: null });
     expect(failed('2026-06-06').expected_delivery).toBe('2026-06-06 10:00–14:00');
+    // The scans after a failed visit leave its day passed until the next visit.
+    const back = (code: string) => parseCdek(edited('courier', payload => {
+      payload.data.trackingDetails.flatMap(({ statuses }) => (statuses ?? []).flatMap(({ cityChangelist }) => cityChangelist))
+        .find(({ timestamp }) => timestamp.startsWith('2026-06-05T06:10'))!.code = 'COURIER_DELIVERY_FAILED';
+      payload.data.trackingDetails[2]!.statuses![0]!.cityChangelist.push({ code, name: 'Synthetic scan', timestamp: '2026-06-05T09:10:00.000Z' });
+    }), COURIER).expected_delivery;
+    expect(back('ACCEPTED_AT_COURIER_POINT')).toBeNull();
+    expect(back('PICKED_UP_BY_COURIER')).toBe('2026-06-05 10:00–14:00');
+    // Without an office the day is the city's of the newest scan: 09:10 in Moscow is past the slot in Vladivostok.
+    const east = parseCdek(edited('courier', payload => {
+      Object.assign(payload.data.trackingDetails[2]!.statuses![0]!.city!, { timezoneOffset: '+10:00' });
+    }), COURIER);
+    expect(east.expected_delivery).toBe('2026-06-05');
     const waiting = parseCdek(edited('pickup', payload => { payload.data.trackingDetails.at(-1)!.timestamp = null; }), PICKUP);
     expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', expected_delivery: null });
   });

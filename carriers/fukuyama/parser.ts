@@ -182,7 +182,7 @@ export function parseFukuyama(html: string, raw: string): CarrierResult {
     last_status_text: summary,
     last_update: typeof newest?.time === 'string' ? newest.time : null,
     last_update_local: typeof newest?.local_time === 'string' ? newest.local_time : null,
-    expected_delivery: planned && isDayAhead(planned, newest?.time ?? newest?.local_time, stage === 'failed_attempt') ? planned : null,
+    expected_delivery: planned && isDayAhead(planned, [{ ...newest, ...(stage ? { stage } : {}) }, ...events], (event) => event.time ?? event.local_time) ? planned : null,
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(weight ? { weight_kg: weight } : {}),
     timezone: FUKUYAMA_ZONE,

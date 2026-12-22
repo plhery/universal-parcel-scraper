@@ -106,11 +106,12 @@ describe('Yamato parser', () => {
   });
 
   it('expects the summary\'s planned day, in its slot when it names one, until the parcel arrives or is sent back', () => {
-    const page = (planned: string, wording = '輸送中', now = '2025-12-31T09:00:00Z', third = '依頼受付（再配達）') => {
+    const page = (planned: string, wording = '輸送中', now = '2025-12-31T09:00:00Z', third = '依頼受付（再配達）', missed = false) => {
       const $ = load(fixture());
       $('.tracking-invoice-block-summary .data').last().text(planned);
       $('.tracking-invoice-block-detail li').last().remove();
       $('.tracking-invoice-block-detail li').last().find('.item').text(third);
+      if (missed) $('.tracking-invoice-block-detail li').eq(1).html('<div class="item">持戻（ご不在）</div><div class="date">01月01日 11:00</div><div class="name"></div>');
       $('.tracking-invoice-block-state-title').text(wording);
       return normalizeCarrierResult(parse($.html(), NUMBER, Date.parse(now)));
     };
@@ -122,6 +123,12 @@ describe('Yamato parser', () => {
     expect(page('01/01 18:00-20:00', '持戻（ご不在）', '2026-01-01T12:00:00Z').expected_delivery).toBeUndefined();
     expect(page('01/02', '持戻（ご不在）', '2026-01-01T12:00:00Z').expected_delivery).toBe('2026-01-02');
     expect(page('01/02 14:00-16:00').expected_delivery).toBe('2026-01-02 14:00–16:00');
+    // A new round booked after a missed one can be the same day's; a depot's scan books none.
+    const now = '2026-01-01T12:00:00Z';
+    expect(page('01/01 18:00-20:00', '輸送中', now, undefined, true).expected_delivery).toBe('2026-01-01 18:00–20:00');
+    expect(page('01/01 18:00-20:00', '輸送中', now, '作業店通過', true).expected_delivery).toBeUndefined();
+    // Once its hours have passed the slot is its day alone.
+    expect(page('01/01 08:00-10:00').expected_delivery).toBe('2026-01-01');
     expect(page('01/02 午前中').expected_delivery).toBe('2026-01-02');
     for (const empty of ['-', '', '02/30']) expect(page(empty).expected_delivery).toBeUndefined();
     expect(page('01/02', '配達完了').expected_delivery).toBeUndefined();

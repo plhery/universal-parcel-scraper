@@ -189,11 +189,11 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
   // A freight status can date a later proof-of-delivery audit: its delivered milestone dates the delivery.
   const deliveryTime = deliveredAt ?? updated;
   const day = mapped?.status === 'delivered' || returning ? null : expectedDay(item);
-  const newest = dated[0]?.time ?? updated?.iso;
-  const scanned = newest ? DateTime.fromISO(newest).setZone('Asia/Kolkata').toISODate()! : undefined;
+  const status = { time: updated?.iso, ...(mapped ? { stage: mapped.stage } : {}) };
+  const scanDay = ({ time }: { time?: string | null }) => (time ? DateTime.fromISO(time).setZone('Asia/Kolkata').toISODate() : null);
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: latest && !returning ? events[0]!.description! : withNote(statusWords(description), instructions), last_update: updated?.iso ?? null,
-    expected_delivery: day && isDayAhead(day, scanned, mapped?.stage === 'failed_attempt') ? day : null,
+    expected_delivery: day && isDayAhead(day, [status, ...dated, ...undated], scanDay) ? day : null,
     ...(mapped?.status === 'delivered' && deliveryTime ? { delivered_at: deliveryTime.iso } : {}),
     ...(receiverName ? { receiver_name: receiverName } : {}), ...(receiverAddress ? { receiver_address: receiverAddress } : {}),
     timezone: 'Asia/Kolkata', events: [...dated, ...undated].slice(0, 100) };

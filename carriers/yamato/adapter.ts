@@ -7,7 +7,7 @@ import {
   ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError, UpstreamHttpError,
 } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { isDayAhead, windowEstimate, type WindowEstimate } from '../../core/result/window.js';
+import { isDayAhead, openSlot, windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
@@ -154,9 +154,12 @@ export function parse(html: string, trackingNumber: string, now = Date.now()): C
   // The page keeps the planned day after the delivery, after the parcel is sent back and after a round that missed it.
   const window = returning || current?.stage === 'delivered' || current?.stage === 'returned' ? null
     : plannedDelivery(detail(/^お届け予定日時[：:]?$/), DateTime.fromMillis(now, { zone: ZONE }));
-  const newest = events[0];
-  const scanned = newest?.time ? DateTime.fromISO(newest.time).setZone(ZONE).toISODate()! : newest?.local_time;
-  const planned = window?.expected_delivery && isDayAhead(window.expected_delivery, scanned, current?.stage === 'failed_attempt') ? window : null;
+  const wallOf = ({ time, local_time }: CarrierEvent) => (time ? DateTime.fromISO(time).setZone(ZONE).toFormat('yyyy-MM-dd HH:mm') : local_time);
+  // A round booked again after the missed one can be the same day's.
+  const booked = events.findIndex(({ description }) => description === '依頼受付（再配達）');
+  const since = booked < 0 ? events : events.slice(0, booked + 1);
+  const planned = window?.expected_delivery && isDayAhead(window.expected_delivery, [{ ...events[0], ...(current ? { stage: current.stage } : {}) }, ...since], wallOf)
+    ? { ...window, expected_delivery: openSlot(window.expected_delivery, wallOf(events[0]!) ?? '') } : null;
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
     last_status_text: wording, last_update: events[0]?.time ?? null,
     ...(current?.stage === 'delivered' && events[0]?.stage === 'delivered' && events[0].time ? { delivered_at: events[0].time } : {}),
