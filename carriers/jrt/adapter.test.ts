@@ -399,6 +399,17 @@ describe('JRT tracking adapter', () => {
       .toEqual([['2026-02-13T12:27:09+01:00', 'Europe/Paris', 'carrier']]);
     expect(read('GB', ['2026-02-13 10:23:26', 'Shipment Announced', '']).map((row) => row.slice(0, 3)))
       .toEqual([['2026-02-13T10:23:26+00:00', 'Europe/London', 'carrier']]);
+    // FedEx's scans in its own place form, on the clock there, each listed in Chinese too: on Beijing's clock the plane
+    // would reach Alaska before it left Guangzhou. With a province and commas they are on Beijing's.
+    expect(read('US', ['2026-02-14 09:12:05', '已装上 FedEx 车辆等待递送', 'MASPETH US'], ['2026-02-14 09:12:05', 'On FedEx vehicle for delivery', 'MASPETH US'],
+      ['2026-02-13 22:26:00', 'Arrived at FedEx hub', 'ANCHORAGE US'], ['2026-02-13 22:26:00', '到达FedEx集散中心', 'ANCHORAGE US'],
+      ['2026-02-14 06:05:00', 'Departed FedEx hub', 'GUANGZHOU CN'], ['2026-02-13 03:46:39', '货件信息已发送给 FedEx', '']).map((row) => row.slice(0, 5))).toEqual([
+      ['2026-02-14T09:12:05-05:00', 'America/New_York', 'place', 'On FedEx vehicle for delivery', 'MASPETH US'],
+      ['2026-02-14T06:05:00+08:00', 'Asia/Shanghai', 'place', 'Departed FedEx hub', 'GUANGZHOU CN'],
+      ['2026-02-13T22:26:00-09:00', 'America/Anchorage', 'place', 'Arrived at FedEx hub', 'ANCHORAGE US'],
+      ['2026-02-13T03:46:39+08:00', undefined, undefined, '货件信息已发送给 FedEx', undefined],
+    ]);
+    expect(read('ES', ['2026-02-14 02:30:00', 'Left FedEx origin facility', 'DUIVEN, GL, NL']).map((row) => row[0])).toEqual(['2026-02-14T02:30:00+08:00']);
   });
 
   it('dates USPS’s sentence at the clock and state it names, beside the partner’s row at that minute', () => {

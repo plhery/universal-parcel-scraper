@@ -124,14 +124,18 @@ is needed.
 - DHL loads a parcel "to movement / tour vehicle" for a trunk run as for its round. Straight after
   the destination parcel centre it is the round, out for delivery, unless the record holds DHL's
   export rows: that centre is then the export centre in Germany, and the vehicle crosses the border.
+- FedEx's scans come in two forms. At a town and its country's code ("EXAMPLE TOWN US") they are on
+  FedEx's wall clock there, and each is listed in FedEx's Chinese and in its English, of which the
+  English stays: read on Beijing time, a plane reached Alaska before it left Guangzhou. With a
+  province and commas ("EXAMPLE TOWN, GL, NL") they are on Beijing time, as FedEx's own replies for
+  the same scans show.
 - Other scan times are wall clocks without an offset on the platform's Beijing clock, as
   [GZYL's](../gzyl/README.md) are, and are read on it; a row dated after the lookup is held back.
 
 ## Limitations
 
 A reference stored without its dashes is not found. A wording the map does not hold falls back to
-the shared wording rules. The rows the tracker copies from FedEx, at a place such as "DUIVEN, GL, NL", are
-read on the platform's clock: no FedEx reply has shown which clock they are on. Before the hand-off the record has no DHL number, so DHL's own tracker
+the shared wording rules. Before the hand-off the record has no DHL number, so DHL's own tracker
 cannot follow the parcel yet.
 
 ## Numbers

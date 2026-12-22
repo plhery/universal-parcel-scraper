@@ -163,6 +163,18 @@ const halfStage = (wording: string): Stage | undefined => {
 export const jrtEnglish = (_code: string | null, wording: string, shown: string = wording): string | undefined =>
   WORDINGS.english(jrtScanKey(wording)) ?? jrtEnglishHalf(shown);
 
+// FedEx's scans, which the tracker can list twice at one clock and place: in FedEx's Chinese and in its English.
+const FEDEX_CHINESE: ReadonlyMap<string, string> = new Map(([
+  ['货件信息已发送给 FedEx', 'Shipment information sent to FedEx'], ['已收取', 'Picked up'], ['途中', 'On the way'],
+  ['已离开 FedEx 始发地服务站', 'Left FedEx origin facility'], ['到达FedEx集散中心', 'Arrived at FedEx hub'], ['离开FedEx集散中心', 'Departed FedEx hub'],
+  ['国际货物放行 - 进口', 'International shipment release - Import'], ['抵达目的地分拣中心', 'At destination sort facility'],
+  ['抵达当地 FedEx 服务站', 'At local FedEx facility'], ['已装上 FedEx 车辆等待递送', 'On FedEx vehicle for delivery'], ['已送达', 'Delivered'],
+] as const).map(([chinese, english]) => [normalizeStatusWording(chinese), normalizeStatusWording(english)]));
+
+/** Whether a row in FedEx's Chinese is the scan another row gives in FedEx's English, which stays. A row in Chinese alone is kept. */
+export const repeatsJrtRow = (wording: string, other: string): boolean =>
+  FEDEX_CHINESE.get(normalizeStatusWording(wording)) === normalizeStatusWording(other);
+
 /** Whether a row is one UPS wrote, by its wording or its place in the United States: it is on UPS's wall clock. */
 export const isJrtUpsRow = (wording: string, place: string): boolean => isHualeiUpsRow(wording) || /(?:^|,)\s*US$/.test(place.trim());
 

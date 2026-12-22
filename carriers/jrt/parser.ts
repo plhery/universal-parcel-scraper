@@ -12,7 +12,7 @@ import {
 } from '../gzyl/hualei.js';
 import {
   isJrtDhlGermanRow, isJrtDhlLabel, isJrtDhlRow, isJrtFlightNotice, isJrtJtMexicoRow, isJrtRoyalMailAdvice, isJrtUpsRow, jrtCountryPlace, jrtEnglish,
-  jrtStage,
+  jrtStage, repeatsJrtRow,
 } from './status.js';
 
 export const PROVIDER = 'JRT';
@@ -26,6 +26,14 @@ export const jrtCanadaZone = (place: string): string | null => canadaProvinceTim
 
 export const JRT_ORIGIN = 'http://106.53.64.22:8082';
 
+// FedEx's scan at a town and its country's code, as FedEx's own tracker writes it ("EXAMPLE TOWN US"), on FedEx's wall
+// clock: read on Beijing time, a plane reached Anchorage before it left Guangzhou. With a province and commas
+// ("EXAMPLE TOWN, GL, NL") the same scan is on Beijing time, seven hours after FedEx's own clock in winter.
+const FEDEX_PLACE = /^[A-Z][A-Z .'-]* [A-Z]{2}$/;
+const FEDEX = /\bfedex\b/i;
+const isFedexScan = ({ location }: HualeiRow, rows: readonly HualeiRow[]): boolean =>
+  FEDEX_PLACE.test(location.trim()) && rows.some(({ content }) => FEDEX.test(content));
+
 const BRITISH_CLOCK: HualeiZoneClock = { zone: 'Europe/London', basis: 'carrier' };
 /** A row's clock: the platform's, or that of the delivering carrier the tracker copies the row from. */
 function jrtClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' | HualeiZoneClock | HualeiOffsetClock {
@@ -33,7 +41,7 @@ function jrtClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wal
   if (isJrtDhlLabel(content, location)) return { offset: '+00:00' };
   if (isJrtRoyalMailAdvice(content, location)) return BRITISH_CLOCK;
   return hualeiGofoFranceClock(row) ?? (isJrtUpsRow(content, location) || isHualeiUsPartnerRow(content, location) || isJrtDhlRow(content, location)
-    || isJrtJtMexicoRow(content) || jrtCanadaZone(location) !== null || isHualeiDpdScan(row, rows) ? 'wall' : 'platform');
+    || isJrtJtMexicoRow(content) || jrtCanadaZone(location) !== null || isHualeiDpdScan(row, rows) || isFedexScan(row, rows) ? 'wall' : 'platform');
 }
 
 // Once JRT hands a parcel over, the record's tracking number is the delivering carrier's, as
@@ -43,7 +51,7 @@ function jrtClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wal
 export const JRT: HualeiTenant = {
   carrier: 'jrt', provider: PROVIDER, origin: JRT_ORIGIN, stage: jrtStage, english: jrtEnglish, clock: jrtClock,
   ownNumber: /^JRT\d{10}[A-Z]{2}$/, unlabelledPartners: ['dhl', 'ctt-express'], productPartners: [[/\bFEDEX\b/i, 'fedex']],
-  rowBrand: hualeiDpdRow,
+  rowBrand: hualeiDpdRow, repeats: repeatsJrtRow,
   notice: (_code, wording) => isJrtFlightNotice(wording),
   // 转运中 and 出货 (shipped out): JRT can drop its receipt and departure once the parcel has left, keeping the platform's
   // row and the flight booked, or the row and its note that the shipment's data went to FedEx.
