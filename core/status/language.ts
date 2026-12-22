@@ -543,8 +543,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // GLS's in Spanish: "Los datos del paquete se ingresaron en el sistema informático de GLS; el paquete aún no fue
   // entregado a GLS".
   if (/\bel paquete aun no (?:fue|ha sido) entregado a gls$/.test(text)) return 'registered';
-  // A return delivered is back with the sender ("RTO Delivered", "Return delivered") unless it names a hub or a carrier, and one on its way there is not the
-  // recipient's round ("In consegna al mittente"). A return that failed is no failed delivery to the recipient.
+  // A return delivered is back with the sender ("RTO Delivered", "Return delivered") unless it names a hub or a carrier,
+  // and one on its way there is not the recipient's round ("In consegna al mittente"). A return that failed is no
+  // failed delivery to the recipient.
   if (/^(?:rto|return)(?: (?:consignment|shipment|parcel|package))?(?: (?:is|was|has been))? delivered\b(?! (?:back )?(?:to|at|in(?:to)?|by) (?!(?:the |its |our )?(?:original )?(?:sender|shipper|seller|merchant|customer|consignor|origin|return address)\b))|^in consegna al mittente$/.test(text)) return 'returned';
   if (/^failed to return to (?:the )?(?:seller|sender|shipper)$/.test(text)) return 'exception';
   // Part of a shipment delivered leaves the rest on its way, unless the scan says what became of the rest; "Partially
