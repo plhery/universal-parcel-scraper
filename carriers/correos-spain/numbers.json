@@ -750,6 +750,25 @@
         "confidence": "high"
       },
       "note": "A customer review gives this number. Correos's own tracker shows the parcel as delivered."
+    },
+    {
+      "number": "EJ382691422ES",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/ptt-kargo/il-ici-aktarma",
+        "date": "2026-12-16",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "correos-spain",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. Correos's own tracker shows the parcel as delivered after a stay at customs and a wait at a pickup point."
     }
   ]
 }

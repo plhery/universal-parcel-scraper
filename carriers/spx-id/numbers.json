@@ -306,6 +306,85 @@
         "confidence": "high"
       },
       "note": "A universal tracker has a public page for this number. SPX Express Indonesia's own tracker shows the parcel as delivered after a wait at a pickup point."
+    },
+    {
+      "number": "SPXID060634816775",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://mediakonsumen.com/2026/06/07/surat-pembaca/paket-retur-saya-diputar-putar-pengirimannya-oleh-shopee",
+        "date": "2026-06-07",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "spx-id",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. SPX Express Indonesia's own tracker shows the parcel returned to its sender after a failed delivery."
+    },
+    {
+      "number": "SPXID060025783779",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://mediakonsumen.com/2026/10/04/surat-pembaca/paket-spx-hemat-senilai-rp13-juta-mandek-di-perjalanan-tanpa-update-resi-di-shopee",
+        "date": "2026-10-04",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "spx-id",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. SPX Express Indonesia's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "SPXID063218109863",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://mediakonsumen.com/2026/05/10/surat-pembaca/isi-paket-retur-shopee-diganti-produk-lain",
+        "date": "2026-05-10",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "spx-id",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. SPX Express Indonesia's own tracker shows the parcel on its way back to the sender after a failed delivery."
+    },
+    {
+      "number": "ID2661315633774",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://mediakonsumen.com/2026/08/30/surat-pembaca/paket-hp-rp-4-300-000-dihilangkan-shopee-xpress-saat-retur-dana-ganti-rugi-penjual-ditahan-dan-sengaja-diulur-ulur-oleh-shopee",
+        "date": "2026-08-30",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "spx-id"
+        ]
+      },
+      "note": "A public complaint gives this number. SPX Express Indonesia's own tracker shows the parcel stopped by a problem."
     }
   ]
 }

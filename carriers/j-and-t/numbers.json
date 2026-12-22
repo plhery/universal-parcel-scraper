@@ -464,6 +464,44 @@
       "note": "Customer reports a shipment in the JNT Express category; the reply supplies tracking activity. J&T Indonesia's tracking returns its history."
     },
     {
+      "number": "JY2122717857",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://mediakonsumen.com/2026/12/04/surat-pembaca/paket-cod-tiktok-shop-gagal-kirim-oleh-jt-express-kirim-barang-baru-tapi-kembali-dalam-kondisi-bekas-pakai",
+        "date": "2026-12-04",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "j-and-t",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. J&T Express's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "JY2392306730",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://mediakonsumen.com/2026/12/15/surat-pembaca/paket-diretur-jt-sejak-9-desember-tokopedia-terus-menahan-dana-pengembalian-saya",
+        "date": "2026-12-15",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "j-and-t",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. J&T Express's own tracker shows the parcel returned to its sender."
+    },
+    {
       "number": "JTTH210187157703",
       "role": "shipment",
       "evidence": "public_shipment_report",

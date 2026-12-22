@@ -263,6 +263,175 @@
         "confidence": "high"
       },
       "note": "A complaint on Şikayetvar's PTT Kargo page gives it as an EMS item's tracking number to Montenegro."
+    },
+    {
+      "number": "2755312681901",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/ptt-kargo/il-ici-aktarma",
+        "date": "2026-12-16",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "korea-post",
+          "direct-freight-express",
+          "econt",
+          "fan-courier",
+          "ozon-logistics",
+          "paquetexpress",
+          "ptt"
+        ]
+      },
+      "note": "A public complaint gives this number. PTT's own tracker shows the parcel returned to its sender after a failed delivery and a wait at a pickup point."
+    },
+    {
+      "number": "KP06763501617",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/ptt-kargo/pttnin-bilgilendirme-yapmadan-kargoyu-imha-etmesi-ve-tazmin-talebi",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ptt",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. PTT's own tracker shows the parcel returned to its sender after a failed delivery and a wait at a pickup point."
+    },
+    {
+      "number": "KP06870484537",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/ptt-kargo/ptt-kargo-teslimatinin-gerceklesmemesi-ve-celiskili-aciklamalari",
+        "date": "2026-12-22",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ptt",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. PTT's own tracker shows the parcel returned to its sender after a failed delivery and a wait at a pickup point."
+    },
+    {
+      "number": "KP06257578989",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/ptt-kargo/bahcelievlerde-ptt-kargo-subesinin-tasinmasi-ve-yaya-ulasim-sorunu",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ptt",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. PTT's own tracker shows the parcel on its way back to the sender after a failed delivery."
+    },
+    {
+      "number": "2606373206469",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/ptt-kargo/pttden-gelen-yaniltici-teslimat-bilgisi-ve-kartimin-kaybolmasi",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "ukrposhta",
+          "correos-chile",
+          "yunda",
+          "korea-post",
+          "direct-freight-express",
+          "econt",
+          "fan-courier",
+          "ozon-logistics",
+          "paquetexpress",
+          "ptt"
+        ]
+      },
+      "note": "A public complaint gives this number. PTT's own tracker shows the parcel stopped by a problem after a failed delivery."
+    },
+    {
+      "number": "2784017885659",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/ptt-kargo/ptt-kargo-teslimatinin-gerceklesmemesi-ve-celiskili-aciklamalari",
+        "date": "2026-12-22",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "ukrposhta",
+          "correos-chile",
+          "yunda",
+          "korea-post",
+          "direct-freight-express",
+          "econt",
+          "fan-courier",
+          "ozon-logistics",
+          "paquetexpress",
+          "ptt"
+        ]
+      },
+      "note": "A public complaint gives this number. PTT's own tracker shows the parcel waiting at a pickup point after a failed delivery."
+    },
+    {
+      "number": "KP06884393795",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/ptt-kargo/kirik-cam-kettle-teslimati-icin-kargo-ucreti-iadesi-ve-tazmin-talebi",
+        "date": "2026-12-22",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ptt",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. PTT's own tracker shows the parcel waiting at a pickup point after a failed delivery."
     }
   ]
 }

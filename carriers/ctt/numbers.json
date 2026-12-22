@@ -301,6 +301,44 @@
         "confidence": "high"
       },
       "note": "A customer review gives this number. CTT Portugal's own tracker shows the parcel as delivered after a stay at customs."
+    },
+    {
+      "number": "DU114292540PT",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://portaldaqueixa.com/brands/ctt-expresso/complaints/ctt-expresso-encomenda-nao-entregue-e-sem-informacao-sobre-a-localizacao-1-168217226",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ctt",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. CTT Portugal's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "LL037819120PT",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://portaldaqueixa.com/brands/ctt-expresso/complaints/ctt-expresso-atraso-na-entrega-de-encomenda-internacional-retida-em-centro-operacional-168172126",
+        "date": "2026-12-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ctt",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. CTT Portugal's own tracker shows the parcel waiting at a pickup point."
     }
   ]
 }

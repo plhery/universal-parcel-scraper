@@ -6188,6 +6188,22 @@
     "reason": "iMile's dated waybills sit inside the thirteen-digit space Korea Post's domestic parcels and four other carriers' counters share; the date does not establish ownership, so the number stays a low-confidence suggestion. Aras Kargo's thirteen-digit numbers start with 60 or 65, so its low rule joins them there; recognition asks it first from Turkey. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation."
   },
   {
+    "shape": "60, a day and a year from 24, then six digits, that pass the Ukrposhta check",
+    "carriers": [
+      "correos-chile",
+      "delhivery",
+      "imile",
+      "korea-post",
+      "ukrposhta",
+      "yunda",
+      "aras-kargo",
+      "econt",
+      "paquetexpress",
+      "ozon-logistics"
+    ],
+    "reason": "The number also carries a valid Ukrposhta check digit, so Ukrposhta joins the carriers sharing iMile's dated waybills and Aras Kargo's thirteen digits; the number stays a low-confidence suggestion, which recognition settles."
+  },
+  {
     "shape": "6, a month from January to September, a day and a year from 24, then six digits, that fail the Ukrposhta check, ending 7, 8 or 9",
     "carriers": [
       "correos-chile",
@@ -11052,6 +11068,22 @@
       "econt",
       "paquetexpress",
       "ozon-logistics"
+    ],
+    "reason": "FAN Courier's AWBs are thirteen digits starting with 2 to 5 or 7, inside the space these carriers match broadly; its low rule joins theirs, and recognition asks FAN Courier first from Romania. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation."
+  },
+  {
+    "shape": "13 digits starting with 2 to 5 that pass the Ukrposhta check, ending 7, 8 or 9",
+    "carriers": [
+      "correos-chile",
+      "korea-post",
+      "ukrposhta",
+      "yunda",
+      "fan-courier",
+      "econt",
+      "paquetexpress",
+      "ozon-logistics",
+      "direct-freight-express",
+      "ptt"
     ],
     "reason": "FAN Courier's AWBs are thirteen digits starting with 2 to 5 or 7, inside the space these carriers match broadly; its low rule joins theirs, and recognition asks FAN Courier first from Romania. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation."
   },

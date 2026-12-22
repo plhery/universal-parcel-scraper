@@ -375,6 +375,25 @@
         ]
       },
       "note": "Made-up PX number whose check digit fails, in the shape of a reader's number Poczta Polska's tracker answered with a delivered parcel: detection suggests Poczta Polska first among the carriers whose broad rules fit twelve characters."
+    },
+    {
+      "number": "PX2011441477",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b22627538e8fe655db63828",
+        "date": "2026-12-16",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "poczta-polska",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Poczta Polska's own tracker shows the parcel returned to its sender."
     }
   ]
 }

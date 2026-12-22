@@ -636,6 +636,34 @@
         ]
       },
       "note": "A public complaint gives this number. DPD Portugal's own tracker shows the parcel as delivered after a failed delivery and a reported problem."
+    },
+    {
+      "number": "09633979029694C",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://portaldaqueixa.com/brands/chronopost-portugal/complaints/dpd-encomenda-deixada-num-ponto-de-recolha-sem-tentativa-de-entrega-2-168162226",
+        "date": "2026-12-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-pt",
+          "dpd",
+          "dpd-fr",
+          "chronopost",
+          "dpd-at",
+          "dpd-de",
+          "dpd-uk"
+        ]
+      },
+      "note": "A public complaint gives this number. DPD Portugal's own tracker shows the parcel waiting at a pickup point after a failed delivery."
     }
   ]
 }

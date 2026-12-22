@@ -50,6 +50,25 @@
         "confidence": "high"
       },
       "note": "A Trustpilot review of J&T Express Australia gives this number. J&T Express Australia's tracker shows the parcel out for delivery."
+    },
+    {
+      "number": "JTAU100022307326",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.productreview.com.au/reviews/93a43b35-49c8-59bf-87d5-bb3db9789a29",
+        "date": "2026-12-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "j-and-t-au",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives this number. J&T Express Australia's own tracker shows a failed delivery."
     }
   ]
 }

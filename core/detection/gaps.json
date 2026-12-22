@@ -2268,7 +2268,7 @@
   },
   {
     "carrier": "hepsijet",
-    "pattern": "^(?:ITX|GLV|IPH|OTO|EBHJ)\\d{8,17}$|^HM\\d{16}TR$",
+    "pattern": "^(?:GLV|IPH|OTO|EBHJ|BST|BVO|GCP|TKDP)\\d{8,17}$|^HM\\d{16}TR$|^SPT\\d{14}P\\d$|^TS\\d{11}HJ\\d{3}$",
     "kind": "by_design",
     "reason": "These prefixes belong to the merchants that print the labels, not to HepsiJET."
   },

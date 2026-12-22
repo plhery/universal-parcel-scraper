@@ -248,7 +248,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "hepsijet"
+        ]
       },
       "note": "Customer complaint on Şikayetvar about a HepsiJET parcel whose tracking number it is; the ITX prefix belongs to Inditex store orders."
     },
@@ -267,7 +270,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "hepsijet"
+        ]
       },
       "note": "Customer complaint on Şikayetvar quoting it as the tracking number of a Zara order delivered by HepsiJET."
     },
@@ -365,6 +371,310 @@
         "confidence": "none"
       },
       "note": "Customer complaint on Şikayetvar's HepsiJET page quoting it as the shipment code of a return booked with HepsiJET. HepsiJET's own tracker answers it with 3 scans to a problem on the way."
+    },
+    {
+      "number": "62755349444524",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/hepsijet/hepsiburadada-hasarli-bilgisayar-iade-edildi-tekrar-siparis-ve-1000-tl-kupon-talebi",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "delhivery",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog"
+        ]
+      },
+      "note": "A public complaint gives this number. HepsiJET's own tracker shows the parcel returned to its sender after a failed delivery."
+    },
+    {
+      "number": "62755566835790",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/hepsijet/hepsiburadada-hasarli-bilgisayar-iade-edildi-tekrar-siparis-ve-1000-tl-kupon-talebi",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "mondial-relay",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "delhivery",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog"
+        ]
+      },
+      "note": "A public complaint gives this number. HepsiJET's own tracker shows the parcel returned to its sender after a failed delivery."
+    },
+    {
+      "number": "SPT17970578337043P1",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/hepsijet/hepsijetin-bilgilendirme-yapmadan-paketi-iade-etmesi-1",
+        "date": "2026-12-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "A public complaint gives this number. HepsiJET's own tracker shows the parcel returned to its sender after a failed delivery."
+    },
+    {
+      "number": "BST8535990239",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/hepsijet/hepsijet-kargomun-yanlis-adres-nedeniyle-teslim-edilememesi-ve-iletisim-eksikligi",
+        "date": "2026-12-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "A public complaint gives this number. HepsiJET's own tracker shows the parcel returned to its sender after a failed delivery."
+    },
+    {
+      "number": "NKB213353239",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/hepsijet/yves-rocher-siparisimde-hepsijet-kargo-gecikmesi-ve-teslimat-sorunu",
+        "date": "2026-12-22",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "purolator",
+          "tnt-au"
+        ]
+      },
+      "note": "A public complaint gives this number. HepsiJET's own tracker shows the parcel returned to its sender after a failed delivery."
+    },
+    {
+      "number": "TKDP202610820955",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/hepsijet/hepsijette-teslim-edilmedigi-halde-teslim-edildi-isareti-ve-14390-tl-iade-talebi",
+        "date": "2026-12-22",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "A public complaint gives this number. HepsiJET's own tracker shows the parcel returned to its sender after a failed delivery."
+    },
+    {
+      "number": "BVO1411775048",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/hepsijet/hepsijet-gonderisi-adreste-kimse-yok-iddiasi-ile-teslim-edilmemis",
+        "date": "2026-12-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "A public complaint gives this number. HepsiJET's own tracker shows the parcel on its way back to the sender after a failed delivery."
+    },
+    {
+      "number": "TS23118704144HJ268",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/hepsijet/hepsijetin-bilgilendirme-yapmadan-adreste-yok-gerekcesiyle-dermoeczane-siparisinin-iadesi",
+        "date": "2026-12-18",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "A public complaint gives this number. HepsiJET's own tracker shows the parcel returned to its sender after a failed delivery."
+    },
+    {
+      "number": "CPR1123608039463",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/hepsijet/hepsijetin-paketleme-hatasi-dyson-basliklari-kaybi-ve-tazmin-talebi",
+        "date": "2026-12-18",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "hepsijet"
+        ]
+      },
+      "note": "A public complaint gives this number. HepsiJET's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "CPR1384200675803",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/hepsijet/hepsijet-kuryesinin-randevuya-uymamasi-ve-surekli-gecikme",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "hepsijet"
+        ]
+      },
+      "note": "A public complaint gives this number. HepsiJET's own tracker shows the parcel stopped by a problem."
+    },
+    {
+      "number": "CPR167187692731",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/hepsijet/hepsijet-tabu-home-kargo-teslimati-gecikmesi-ve-sistem-kaydi-silinmesi",
+        "date": "2026-12-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "hepsijet"
+        ]
+      },
+      "note": "A public complaint gives this number. HepsiJET's own tracker shows the parcel as delivered after a failed delivery."
+    },
+    {
+      "number": "GCP1670678415",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/hepsijet/hepsijette-teslimat-gecikmesi-ve-musteri-hizmetlerinden-cevap-almama-1",
+        "date": "2026-12-16",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "A public complaint gives this number. HepsiJET's own tracker shows a customer's return handed to the merchant."
+    },
+    {
+      "number": "ITX471397468560001",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/hepsijet/zara-siparisi-bilgim-disinda-iade-edildi-bilgilendirme-yok",
+        "date": "2026-12-16",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "hepsijet"
+        ]
+      },
+      "note": "A public complaint gives this number. HepsiJET's own tracker shows the parcel returned to its sender."
     }
   ]
 }

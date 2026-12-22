@@ -889,6 +889,60 @@
         ]
       },
       "note": "A customer review gives this number. Correos Express's own tracker shows the parcel returned to its sender after a failed delivery and a reported problem."
+    },
+    {
+      "number": "6330003683256030",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://portaldaqueixa.com/brands/correos-express/complaints/correos-express-portugal-encomenda-encaminhada-para-ponto-de-recolha-sem-tentativa-de-entrega-1-168076926",
+        "date": "2026-12-18",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-ecommerce",
+          "correos-express",
+          "canada-post",
+          "tnt",
+          "evri-uk",
+          "xcargo"
+        ]
+      },
+      "note": "A public complaint gives this number. Correos Express's own tracker shows the parcel waiting at a pickup point after a failed delivery."
+    },
+    {
+      "number": "3205520046338560",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://portaldaqueixa.com/brands/correos-express/complaints/correos-express-portugal-encomenda-retida-por-alegado-problema-com-a-morada-168015726",
+        "date": "2026-12-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-ecommerce",
+          "correos-express",
+          "canada-post",
+          "tnt",
+          "evri-uk",
+          "xcargo"
+        ]
+      },
+      "note": "A public complaint gives this number. Correos Express's own tracker shows the parcel returned to its sender after a reported problem."
     }
   ]
 }

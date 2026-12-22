@@ -359,6 +359,113 @@
         ]
       },
       "note": "A complaint on Şikayetvar's Yurtiçi Kargo page calls it the parcel's tracking number; Yurtiçi Kargo's tracking knows the shipment."
+    },
+    {
+      "number": "103022956334",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/yurtici-kargo/yurtici-kargo-subesinde-uzun-sure-bekleyen-kargolarin-dagitim-tutarsizligi",
+        "date": "2026-12-22",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "dpd-fr",
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "A public complaint gives this number. Yurtiçi Kargo's own tracker shows the parcel stopped by a problem after a failed delivery."
+    },
+    {
+      "number": "213076420467",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/yurtici-kargo/yurtici-kargo-subesinde-kargo-kayip-ve-3000-tl-tazmin-talebi",
+        "date": "2026-12-14",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending",
+          "smsa-express"
+        ]
+      },
+      "note": "A public complaint gives this number. Yurtiçi Kargo's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "192062132240",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/yurtici-kargo/yurtici-kargo-merzifon-tashan-subesinde-teslimat-ihmali-ve-iletisim-sorunlari",
+        "date": "2026-12-22",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "fedex",
+          "dpd-fr",
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "sf-express",
+          "sto",
+          "zto",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sending"
+        ]
+      },
+      "note": "A public complaint gives this number. Yurtiçi Kargo's own tracker shows the parcel returned to its sender."
     }
   ]
 }

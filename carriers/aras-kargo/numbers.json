@@ -301,6 +301,183 @@
       },
       "note": "A complaint on Şikayetvar's Aras Kargo page calls it a tracking number; one digit longer than Aras's thirteen-digit waybills, and Aras's tracker does not find it, so it is kept as quarantined evidence.",
       "quarantine": true
+    },
+    {
+      "number": "6031827643585",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/aras-kargo/aras-kargo-ve-cicek-sepetinden-yaniltici-teslimat-bilgileri-ve-iade-talebi",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "imile",
+          "ukrposhta",
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "korea-post",
+          "aras-kargo",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "A public complaint gives this number. Aras Kargo's own tracker shows the parcel returned to its sender after a failed delivery and a reported problem."
+    },
+    {
+      "number": "6515694466582",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/aras-kargo/aras-kargo-ilac-gonderiminde-geri-donus-ve-cevapsiz-sube-telefonlari-nedeniyle-magduriyet",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "korea-post",
+          "aras-kargo",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "A public complaint gives this number. Aras Kargo's own tracker shows the parcel stopped by a problem after a failed delivery."
+    },
+    {
+      "number": "6530551636290",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/aras-kargo/aras-kargoda-tahmini-teslim-tarihi-asan-ve-kayip-olabilecek-gonderi-icin-aciklama-ve-cozum-talebi",
+        "date": "2026-12-22",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "korea-post",
+          "aras-kargo",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "A public complaint gives this number. Aras Kargo's own tracker shows the parcel stopped by a problem after a failed delivery."
+    },
+    {
+      "number": "6082329423752",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/aras-kargo/aras-kargo-ilac-gonderiminde-geri-donus-ve-cevapsiz-sube-telefonlari-nedeniyle-magduriyet",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "imile",
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "korea-post",
+          "aras-kargo",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "A public complaint gives this number. Aras Kargo's own tracker shows the parcel stopped by a problem after a failed delivery."
+    },
+    {
+      "number": "6551246549585",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/aras-kargo/kargo-gorevlisinin-kimlik-talebi-ve-tehditkar-tutumu",
+        "date": "2026-12-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "korea-post",
+          "aras-kargo",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "A public complaint gives this number. Aras Kargo's own tracker shows a failed delivery."
+    },
+    {
+      "number": "6095540158740",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.sikayetvar.com/aras-kargo/subeden-teslim-alma",
+        "date": "2026-12-15",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "correos-chile",
+          "delhivery",
+          "yunda",
+          "korea-post",
+          "aras-kargo",
+          "econt",
+          "ozon-logistics",
+          "paquetexpress"
+        ]
+      },
+      "note": "A public complaint gives this number. Aras Kargo's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
     }
   ]
 }
