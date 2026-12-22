@@ -91,7 +91,7 @@ export class DhlEcommercePlTracker {
       // A 400 is the portal refusing the proof: nothing was looked up.
       if (response.status !== 200) throw new IndeterminateError(PROVIDER, 'DHL eCommerce Poland returned an inconclusive tracking response');
       const payload = json(bytes);
-      const result = parseDhlEcommercePl(payload, number);
+      const result = parseDhlEcommercePl(payload, number, language);
       // Parsing first establishes the whole submitted number and one shipment.
       const entry: unknown = Array.isArray(payload) ? payload[0] : undefined;
       const shipment: unknown = isRecord(entry) && Array.isArray(entry.shipments) ? entry.shipments[0] : undefined;

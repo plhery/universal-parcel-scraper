@@ -50,6 +50,15 @@ export function dhlEcommercePlStatus(code: string, timelineStep: unknown, text =
   return { description: text || known?.wording || step?.wording || words.charAt(0).toUpperCase() + words.slice(1), ...(stage ? { stage } : {}) };
 }
 
+/**
+ * A return DHL already calls returned while its receipt is still to come: on its way back, in the words and the
+ * language the history page has for one.
+ */
+export function returnOnItsWay(language: 'en' | 'pl'): DhlEcommercePlStatus {
+  return { description: language === 'pl' ? 'Przesyłka w trakcie zwrotu do Nadawcy' : 'Delivery in the way to the Sender',
+    stage: TIMELINE.ReturnToSender!.stage };
+}
+
 export function statusForStage(stage: Stage): CarrierStatus {
   return STATUSES[stage];
 }

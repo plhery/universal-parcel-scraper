@@ -35,6 +35,20 @@ describe('DHL Poland browser history', () => {
     expect(parseDhlPolandHistory(polish, WAYBILL).events?.[0]?.description).toBe('Przesyłka doręczona do Odbiorcy.');
     expect(parseDhlPolandHistory(polish, WAYBILL)).not.toHaveProperty('signed_by');
   });
+  it('holds back the end of a return until its planned time', () => {
+    const payload = history();
+    payload.events[0]!.description = 'The shipment was returned to the Sender.';
+    payload.events[1]!.description = 'The shipment has reached DHL Terminal Example';
+    // 10:15 in Poland is 09:15 UTC.
+    const before = parseDhlPolandHistory(payload, WAYBILL, Date.parse('2026-03-04T09:00:00Z'));
+    expect(before.events?.map(event => event.stage)).toEqual(['in_transit', 'in_transit']);
+    expect(before.last_update_local).toBe('2026-03-04T08:30:00');
+    const after = parseDhlPolandHistory(payload, WAYBILL, Date.parse('2026-03-04T09:12:00Z'));
+    expect(after.events?.[0]).toMatchObject({ stage: 'returned', local_time: '2026-03-04T10:15:00' });
+    // A page with nothing else has no history yet.
+    payload.events.splice(1);
+    expect(() => parseDhlPolandHistory(payload, WAYBILL, Date.parse('2026-03-03T09:00:00Z'))).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
+  });
   it('requires the complete waybill and valid rows, dates and clock readings', () => {
     for (const payload of [{ ...history(), number: '0' + WAYBILL }, { ...history(), number: Number(WAYBILL) },
       { ...history(), events: [null] }, { ...history(), events: [{ ...history().events[0], date: '31.02.2026' }] },

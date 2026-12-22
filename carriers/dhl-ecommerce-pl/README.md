@@ -50,6 +50,11 @@ A return DHL announces after a wrong address abroad is an exception, not the end
 DHL can withdraw it, and the API's status then goes back to `Route`, with the
 parcel on its way to the recipient.
 
+DHL can call a parcel returned to its sender while the receipt time is still to
+come, and the history page then lists the return's end at that time. It is the
+plan, so the parcel reads as on its way back, in the history page's words for
+it, and the scan is held back until its time.
+
 DHL rewords a scan in place: a terminal arrival later gains its planned
 delivery day. History scans carry no code, so the identity policy in
 [identity.ts](identity.ts) lets a scan at the same instant and named place take

@@ -53,6 +53,26 @@ describe('DHL eCommerce Poland parser', () => {
     expect(result).not.toHaveProperty('delivered_at');
   });
 
+  it('reads a receipt still to come as a plan: the return is on its way back, without a time', () => {
+    const payload = clone();
+    Object.assign(shipment(payload), { status: 'TT_DOR_ZWN', timelineStep: 'DeliveredToSender', step: 'The parcel has returned to Sender',
+      receiptDateUtc: '2026-03-09T10:00:00Z', deliveryDateUtc: '2026-03-09T10:00:00Z' });
+    const before = Date.parse('2026-03-08T12:00:00Z');
+    expect(parseDhlEcommercePl(payload, NUMBER, 'en', before)).toMatchObject({ status: 'exception',
+      current_stage: dhlEcommercePlStatus('TT_NEW_CODE', 'ReturnToSender').stage, last_status_text: 'Delivery in the way to the Sender',
+      last_update: null, expected_delivery: null });
+    expect(parseDhlEcommercePl(payload, NUMBER, 'pl', before).last_status_text).toBe('Przesyłka w trakcie zwrotu do Nadawcy');
+    // A clock a few minutes fast is no plan, and once the time has passed the return is over.
+    for (const readAt of ['2026-03-09T09:57:00Z', '2026-03-09T10:30:00Z']) {
+      expect(parseDhlEcommercePl(payload, NUMBER, 'en', Date.parse(readAt))).toMatchObject({ current_stage: 'returned',
+        last_status_text: 'The parcel has returned to Sender', last_update: '2026-03-09T10:00:00Z' });
+    }
+    // A delivery keeps the stage DHL gives it, but not a time that has not come.
+    const delivered = parseDhlEcommercePl(clone(), NUMBER, 'en', Date.parse('2026-03-04T00:00:00Z'));
+    expect(delivered).toMatchObject({ current_stage: 'delivered', last_update: null });
+    expect(delivered).not.toHaveProperty('delivered_at');
+  });
+
   it('reads the same shipment asked for by its waybill, in any letter case', () => {
     const payload = clone();
     payload[0]!.number = WAYBILL;

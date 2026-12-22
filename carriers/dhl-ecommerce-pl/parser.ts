@@ -1,12 +1,13 @@
 import { DateTime } from 'luxon';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import type { Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { dhlEcommercePlStatus, statusForStage } from './status.js';
+import { dhlEcommercePlStatus, returnOnItsWay, statusForStage } from './status.js';
 
 const PROVIDER = 'DHL eCommerce Poland';
 const ZONE = 'Europe/Warsaw';
@@ -72,7 +73,8 @@ function planned(shipment: Record<string, unknown>): WindowEstimate {
   return { expected_delivery: from?.day ?? instant(shipment.deliveryDateUtc)?.day ?? null };
 }
 
-export function parseDhlEcommercePl(payload: unknown, rawNumber: string): CarrierResult {
+/** `language` words what the answer has no sentence for, and `readAt` is when it was read, in milliseconds. */
+export function parseDhlEcommercePl(payload: unknown, rawNumber: string, language: 'en' | 'pl' = 'en', readAt = Date.now()): CarrierResult {
   const number = normalizeDhlEcommercePlNumber(rawNumber);
   if (!Array.isArray(payload)) throw new SchemaError(PROVIDER, 'DHL eCommerce Poland returned an invalid tracking response');
   const entry: unknown = payload[0];
@@ -94,10 +96,14 @@ export function parseDhlEcommercePl(payload: unknown, rawNumber: string): Carrie
   }
   // The sender is the name the portal shows; self-service links stay out of results.
   const sender = clean(shipment.sender, 200);
-  const { description, stage } = dhlEcommercePlStatus(shipment.status, shipment.timelineStep, clean(shipment.title, 200) || clean(shipment.step, 200));
+  const stated = dhlEcommercePlStatus(shipment.status, shipment.timelineStep, clean(shipment.title, 200) || clean(shipment.step, 200));
   // Only a receipt is timed, by the recipient or by the sender a return reached. The posting
   // date is a day, and no other status says when it was reached.
-  const received = stage && FINAL.includes(stage) ? instant(shipment.receiptDateUtc)?.iso : undefined;
+  const receipt = stated.stage && FINAL.includes(stated.stage) ? instant(shipment.receiptDateUtc)?.iso : undefined;
+  // DHL can call a parcel returned a day before its sender gets it, with the planned time as the receipt.
+  const ahead = receipt !== undefined && Date.parse(receipt) > readAt + CLOCK_SKEW_MS;
+  const received = ahead ? undefined : receipt;
+  const { description, stage } = ahead && stated.stage === 'returned' ? returnOnItsWay(language) : stated;
   return {
     status: stage ? statusForStage(stage) : shipment.timelineStep === 'None' ? 'pending' : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
