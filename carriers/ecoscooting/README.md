@@ -59,8 +59,8 @@ The pickup PIN is the pickup code, and the destination's postcode and town are
 the recipient's address. The shop's phone, opening hours and station id are
 never read, nor are coordinates, delivery photos, order identifiers and routing
 features. References
-start with the destination postcode, after any `CN` country prefix, so samples
-and fixtures use zeros there. An 18-digit label is a Spanish postcode, four zeros and
+start with the destination postcode, after any `CN` country prefix, so fixtures
+use zeros there. An 18-digit label is a Spanish postcode, four zeros and
 a nine-digit counter. No other carrier's 18-digit numbers in the corpus follow that
 layout, so detection names Ecoscooting for it. Las Palmas labels, from 35, are the exception:
 Ecoscooting lists them without scans while AliExpress's tracker holds the parcel, so detection
