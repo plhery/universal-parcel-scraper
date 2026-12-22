@@ -44,6 +44,7 @@ export class CorreosExpressTracker {
       return feed;
     };
     const lookup = async (lang: CorreosExpressLanguage, signal: AbortSignal, remainingMs: number): Promise<CorreosExpressRead> => {
+      const deadline = performance.now() + remainingMs;
       const pending = localizador(lang, signal, remainingMs);
       // A form that fails leaves the step once the localizador has settled, so no request outlives the budget.
       const page = await this.form(number, lang, signal, remainingMs - Math.min(FEED_RESERVE_MS, remainingMs / 5))
@@ -57,8 +58,11 @@ export class CorreosExpressTracker {
         // makes that answer a negative.
         if (!(error instanceof NotFoundError)) throw error;
         if ('error' in outcome) throw outcome.error;
-        if (!outcome.feed) throw error;
-        return { result: correosExpressFeedResult(outcome.feed, number, lang), unread: false };
+        // Now and then it has no trace of a shipment it holds, and finds it when asked again.
+        const again = outcome.feed ? outcome : await this.feed(number, lang, signal, deadline - performance.now());
+        signal.throwIfAborted();
+        if ('error' in again || !again.feed) throw error;
+        return { result: correosExpressFeedResult(again.feed, number, lang), unread: false };
       }
     };
     return runSteps({ carrier: 'correos-express', budgetMs: context.budgetMs ?? 15_000, signal: context.signal,

@@ -681,6 +681,22 @@ describe('Correos Express retrieval', () => {
     }
   });
 
+  it('asks the localizador once more before a not-found, since it now and then denies a shipment it holds', async () => {
+    const asked = (...answers: (() => Response)[]) => {
+      const localizador = vi.fn(() => (answers.length > 1 ? answers.shift()! : answers[0]!)());
+      return { localizador, lookup: new CorreosExpressTracker({ fetcher: routed(() => response(negative()), localizador) }).fetch(NUMBER) };
+    };
+    const held = asked(() => json(noTrace()), () => json(feedPayload()));
+    expect(await held.lookup).toMatchObject({ status: 'in_transit', last_update_local: '2026-01-05T18:27:05' });
+    expect(held.localizador).toHaveBeenCalledTimes(2);
+    // A second answer that cannot be read leaves the first, which had no trace.
+    for (const second of [() => json(noTrace()), () => new Response('Unavailable', { status: 503 })]) {
+      const unknown = asked(() => json(noTrace()), second);
+      await expect(unknown.lookup).rejects.toMatchObject({ kind: 'not_found' });
+      expect(unknown.localizador).toHaveBeenCalledTimes(2);
+    }
+  });
+
   it('answers from the localizador when the form fails, and keeps the form failure when it cannot', async () => {
     const steps: StepRecord[] = [];
     const recorder = { step: (step: StepRecord) => steps.push(step), lookup() {} };

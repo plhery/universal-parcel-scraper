@@ -121,8 +121,9 @@ and parcel fields.
 The initial page contains every error message hidden in its markup. A form
 negative requires the server-selected no-history code and the matching request
 echo. The form gives the same negative for a shipment it has forgotten, so it
-is a not-found only when the localizador has no trace of the number either;
-when the localizador cannot be read, its failure is the answer.
+is a not-found only when the localizador has no trace of the number either.
+The localizador now and then denies a shipment it holds, so it is asked once
+more before that. When it cannot be read, its failure is the answer.
 
 The Android app tracks through an account-bound API that needs a client code,
 and its replies carry recipient details, so it is not used.
