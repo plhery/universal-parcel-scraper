@@ -405,6 +405,41 @@ describe('SunYou scan codes and last-mile handoff', () => {
   });
 });
 
+describe('SunYou scan places', () => {
+  const place = (office: string, rest: Record<string, unknown> = {}, dstCountry = 'US') => parseSunYouTrackingResponse({ data: [{
+    orderNo: 'SYGB000000001', displayStatus: '1', has: true, dstCountry,
+    result: { origin: { items: [{ createTime: '2026-08-15 22:41:52', timeZone: '+01:00', eventCode: 'OutForDelivery', content: 'Out For Delivery', office, ...rest }] } },
+  }] }, 'SYGB000000001').events?.[0]?.location;
+
+  it.each([
+    ['US,Miami, FL, US, 33166', { country: 'US', city: 'Miami, FL, US' }, 'US', 'Miami, FL, 33166, US'],
+    ['CA, ON, MISSISSAUGA', { country: 'CA', city: 'MISSISSAUGA' }, 'CA', 'MISSISSAUGA, ON, CA'],
+    ['ANTIOCH, TN 37013', { country: 'US', city: 'ANTIOCH' }, 'US', 'ANTIOCH, TN 37013, US'],
+    ['WEST CHICAGO, IL, US', { country: 'US' }, 'US', 'WEST CHICAGO, IL, US'],
+    ['Machelen, Belgium', { country: 'BE', city: 'Machelen' }, 'BE', 'Machelen, Belgium'],
+    ['Zoersel Mail, 10900, ZOERSEL, 2980', { city: 'Zoersel Mail' }, 'BE', 'Zoersel Mail, ZOERSEL, 2980, BE'],
+    ['Newark', {}, 'US', 'Newark, US'],
+    ['Bulgaria', {}, 'BG', 'Bulgaria'],
+    ['DE', { country: 'DE' }, 'DE', 'DE'],
+    ['Luxembourg, LU', { country: 'LU' }, 'LU', 'Luxembourg, LU'],
+    ['Atlanta, Georgia', { country: 'US' }, 'US', 'Atlanta, Georgia, US'],
+  ])('reads the office %s as town then country', (office, rest, destination, expected) => {
+    expect(place(office, rest, destination)).toBe(expected);
+  });
+
+  it('shows no place for an office number, and none where SunYou names no office', () => {
+    expect(place('1622')).toBe('');
+    expect(place('', { country: 'US' })).toBe('');
+  });
+
+  it('adds the destination to a last-mile scan only', () => {
+    expect(place('Shenzhen', { eventCode: 'InboundScan' })).toBe('Shenzhen');
+    expect(place('Shenzhen', { eventCode: 'InboundScan', country: 'CN' })).toBe('Shenzhen, CN');
+    expect(place('Venlo, Netherlands', { eventCode: 'HandoverLastMile' }, 'BE')).toBe('Venlo, Netherlands');
+    expect(place('Newark', {}, '')).toBe('Newark');
+  });
+});
+
 describe('SunYou stored scans', () => {
   const policy = sameInstantIdentityPolicy('sunyou', { supportsScanMatching: true });
   const stored = { stage: 'in_transit', description: 'Acceptance, Sent To Example Land', location: '', providerCode: '' };
@@ -420,6 +455,11 @@ describe('SunYou stored scans', () => {
     const departed = { stage: 'in_transit', location: '', providerCode: 'Dispatch', description: 'Departed Sunyou Facility, Carrier Tracking Number:  ZZ000000005GB' };
     expect(policy?.matches?.({ ...departed, description: 'Departed Sunyou Facility' }, departed)).toBe(true);
     expect(policy?.matches?.({ ...departed, description: 'Departed Sunyou Facility', providerCode: 'InboundScan' }, departed)).toBe(false);
+  });
+
+  it('lets a scan stored without its place take the place, and keeps two places apart', () => {
+    expect(policy?.matches?.({ ...incoming, location: 'Newark, US' }, stored)).toBe(true);
+    expect(policy?.matches?.({ ...incoming, location: 'Newark, US' }, { ...stored, location: 'Fremont, US' })).toBe(false);
   });
 
   it('keeps other scans apart', () => {

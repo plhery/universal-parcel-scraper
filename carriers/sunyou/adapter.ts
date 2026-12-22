@@ -24,6 +24,7 @@ import { isRecord, type JsonObject } from '../../core/types.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { detectCarrierMatch, isValidS10TrackingNumber } from '../../core/detection/index.js';
 import { CARRIER_DEFINITIONS } from '../../core/catalog/definitions.js';
+import { countryCode } from '../../core/time/index.js';
 import type { CarrierId } from '../../generated/catalog.js';
 import { sunYouWording } from './identity.js';
 import { sunYouEventStatus, sunYouStatus } from './status.js';
@@ -93,6 +94,36 @@ function sunYouEventInstant(event: JsonObject): number {
   return parsed.isValid ? parsed.toMillis() : Number.NEGATIVE_INFINITY;
 }
 
+// The last mile's scans, all made in the country the parcel goes to.
+const LAST_MILE_SCAN = /^(?:HandoverLastMile|LastmileCenter|DeliveryStation|OutForDelivery|ReadyForPickup|Delivered)/;
+
+/**
+ * The office a scan was made at, which SunYou's page shows beside it, as town
+ * then country. Each last-mile carrier words its own: "CA, ON, MISSISSAUGA",
+ * "US,Miami, FL, US, 33166", "ANTIOCH, TN 37013", "Machelen, Belgium", "Milan
+ * center". A bare number is an office no one can place. The country is the
+ * scan's own or, for a last-mile scan without one, the destination.
+ */
+function sunYouPlace(event: JsonObject, destination: string): string {
+  const parts = cleanScalar(event.office, 200).split(',').map((part) => part.trim()).filter(Boolean);
+  if (!parts.some((part) => /\p{L}/u.test(part))) return '';
+  const own = cleanScalar(event.country, 8).toUpperCase();
+  const stated = /^[A-Z]{2}$/.test(own);
+  const country = stated ? own : LAST_MILE_SCAN.test(text(event.eventCode)) ? destination : '';
+  const isCountry = (part: string) => part === country || (part.length > 2 && countryCode(part) === country);
+  const named = country ? parts.filter(isCountry).at(-1) : undefined;
+  const place = country ? parts.filter((part) => !isCountry(part)) : parts;
+  // "Luxembourg, LU" names a town and its country alike.
+  if (!place.length && parts.length > 1) return parts.join(', ');
+  // From the country down to the town, the town is last.
+  if (named && isCountry(parts[0]!) && place.length > 1 && place.at(-1) === cleanScalar(event.city, 100)) place.unshift(place.pop()!);
+  // bpost's offices carry their own number between their name and town: "Zoersel Mail, 10900, ZOERSEL, 2980".
+  if (place.length === 4 && /^\d+$/.test(place[1]!) && /^\d+$/.test(place[3]!)) place.splice(1, 1);
+  // Where the scan states no country, a place that ends with another country's name keeps that one.
+  const elsewhere = !stated && !named && place.length > 1 && place.at(-1)!.length > 2 && countryCode(place.at(-1)) !== null;
+  return [...place, ...(elsewhere ? [] : [named ?? country])].filter(Boolean).join(', ');
+}
+
 /** Unwraps the JSONP envelope the search page receives. */
 export function parseSunYouEnvelope(body: string): unknown {
   const match = JSONP_ENVELOPE.exec(body);
@@ -133,12 +164,14 @@ export function parseSunYouTrackingResponse(value: unknown, trackingNumber: stri
   if (listsNewestFirst(legs.map((event) => ({ time: sunYouEventTime(event) }))) === false) legs.reverse();
   const allEvents = legs.sort((left, right) => sunYouEventInstant(right) - sunYouEventInstant(left));
   const displayed = sunYouStatus(displayStatus);
+  const country = cleanScalar(item.dstCountry, 8).toUpperCase();
+  const destination = /^[A-Z]{2}$/.test(country) ? country : '';
   const events = allEvents.slice(0, MAX_EVENTS_TO_RETURN).map((event, index): CarrierEvent => {
     const code = cleanScalar(event.eventCode, 64);
     const classified = sunYouEventStatus(code) ?? (index === 0 ? displayed : undefined);
     return {
       time: sunYouEventTime(event),
-      location: '',
+      location: sunYouPlace(event, destination),
       description: sunYouWording(text(event.content)),
       ...(code ? { provider_code: code } : {}),
       ...(classified ? { stage: classified.stage } : {}),
@@ -148,8 +181,6 @@ export function parseSunYouTrackingResponse(value: unknown, trackingNumber: stri
   const classified = (newest ? sunYouEventStatus(newest.provider_code ?? '') : undefined) ?? displayed;
   const handoff = comparableIdentifier(item.trackingNumber);
   const delivery = handoff && handoff !== requested && handoff.length <= 40 ? handoff : '';
-  const country = cleanScalar(item.dstCountry, 8).toUpperCase();
-  const destination = /^[A-Z]{2}$/.test(country) ? country : '';
   const partner = delivery ? lastMile(item, delivery, destination) : undefined;
   return {
     status: classified?.status ?? 'in_transit',

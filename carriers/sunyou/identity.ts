@@ -14,13 +14,14 @@ export function sunYouWording(content: string): string {
 // Scans stored before SunYou's event codes were kept have none, and their
 // stage came from their wording or from nothing. They take the code and its
 // stage in place when the wording and place are unchanged; a different code
-// is a different scan.
+// is a different scan. Rows stored before the offices were read have no place
+// and take the scan's.
 function matches(incoming: SameInstantScan, stored: SameInstantScan): boolean {
   const wording = normalized(incoming.description);
   return wording !== '' && Boolean(incoming.providerCode)
     && (!stored.providerCode || stored.providerCode === incoming.providerCode)
     && wording === normalized(stored.description)
-    && normalized(incoming.location) === normalized(stored.location);
+    && (!stored.location.trim() || normalized(incoming.location) === normalized(stored.location));
 }
 
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {

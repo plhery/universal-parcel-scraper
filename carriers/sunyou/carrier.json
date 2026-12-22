@@ -30,6 +30,7 @@
   },
   "capabilities": [
     "history",
+    "location",
     "provider_code",
     "delivered_at",
     "delivery_partner",
@@ -43,11 +44,13 @@
     "shows": [
       "status",
       "history",
+      "location",
       "delivery_partner"
     ],
     "scraped": [
       "status",
       "history",
+      "location",
       "delivery_partner"
     ],
     "discarded": [],

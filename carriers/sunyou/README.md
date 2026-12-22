@@ -40,6 +40,10 @@ for the last mile. This folder covers the journey up to that handoff.
   number's issuer.
 - The departure's wording ends with that reference ("Carrier Tracking Number: …"). It is left
   out of the scan, since the hand-off carries it, and out of a universal provider's copy too.
+- A scan's `office`, which the public page shows beside it, is its place, written as town then
+  country. Offices start with the last mile, and each last-mile carrier words its own, so the
+  country a scan names moves to the end and a last-mile scan without one gets the destination's. An
+  office that is only a number is left out.
 - `delivered_at` is the time of the newest scan when that scan is a delivery.
 - Numbers are `SY` and eleven digits, `SY`, two letters and nine digits (`SYUS`, `SYGB`, `SYRM`,
   `SYAE` and others), or `SY`, three letters and eight digits. `SYMY` numbers seen in archives answer not found.
@@ -51,7 +55,7 @@ for the last mile. This folder covers the journey up to that handoff.
 
 ## Limitations
 
-- Scan locations are not read, and the endpoint has no ETA. At most 20 scans are kept.
+- Scans before the last mile name no place, and the endpoint has no ETA. At most 20 scans are kept.
 - Recent replies put every scan in the origin leg, the last-mile ones included.
 - The recipient's name and address are read when the reply has them; the signature image is not.
 
