@@ -93,6 +93,19 @@ export function isRebooking(value: string): boolean {
   return value.includes('a programme une nouvelle livraison');
 }
 
+/** The parcel sent back to its sender, by its `comparableText` form: the scans after it are the way back. */
+export function isSentBack(value: string): boolean {
+  return value.includes('sera retourne a l expediteur');
+}
+
+/**
+ * The parcel sent on to a recipient after all, by its `comparableText` form: "Votre colis a été réorienté et poursuit
+ * son acheminement", which DPD posts in the same minute as a return it gave up, or a delivery booked again.
+ */
+export function isSentOn(value: string): boolean {
+  return value.includes('a ete reoriente') || isRebooking(value);
+}
+
 /**
  * A notice to the recipient that names no step of its own: of the acceptance, of the parcel on its way (which can
  * come during the round), of the delivery's current step, that the delivery is put off, which comes during the round

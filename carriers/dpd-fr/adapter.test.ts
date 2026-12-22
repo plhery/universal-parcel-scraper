@@ -457,6 +457,27 @@ describe('DPD France rendered tracking', () => {
     ]);
   });
 
+  it('reads the scans after a return as the way back, and the delivery that ends it as the parcel returned', () => {
+    const outboundRows: Row[] = [
+      ['11/12/2025', '10:20', 'Votre colis est livré', 'ALLEMAGNE / Musterstadt (10999)'],
+      ['11/12/2025', '07:05', 'Votre colis est en cours de livraison', 'ALLEMAGNE / Musterstadt (10999)'],
+      ['10/12/2025', '16:00', 'Votre colis est en transit dans notre réseau', 'ALLEMAGNE / Aschaffenburg (10063)'],
+      ['09/12/2025', '14:06', 'Votre colis sera retourné à l’expéditeur', 'Agence DPD de La Crau (283)'],
+      ['08/12/2025', '15:09', 'Le colis a été refusé par le destinataire, car il ne l\'avait pas commandé.', 'Agence DPD de La Crau (283)'],
+      ['08/12/2025', '07:35', 'Votre colis est en cours de livraison', 'Agence DPD de La Crau (283)'],
+    ];
+    const result = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows }), TEST_TRACKING_NUMBER);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', expected_delivery: null });
+    expect(result.delivered_at).toBeUndefined();
+    expect(result.events?.map((event) => event.stage)).toEqual(['returned', 'exception', 'exception', 'returned', 'exception', 'out_for_delivery']);
+
+    // Sent on to a recipient in the minute of the return DPD gave up: the parcel is not on its way back.
+    const sentOn = parseDPDFranceTrackingHtml(trackingFixture({
+      outboundRows: [...outboundRows.slice(0, 3), ['09/12/2025', '14:06', 'Votre colis a été réorienté et poursuit son acheminement', 'Agence DPD de La Crau (283)'], ...outboundRows.slice(3)],
+    }), TEST_TRACKING_NUMBER);
+    expect(sentOn).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2025-12-11T10:20:00+01:00' });
+  });
+
   it('reads the Pickup point its rows link to, and the parcel left there as waiting until it is collected', () => {
     const relay = `<div id="relais" class="hide" style="display:none;"><div class="card mb-2"><div class="card-body">
       <h4 class="card-title">Relais Pickup</h4><div class="row trace-relay-row"><div class="col-md-6 trace-relay-col">
