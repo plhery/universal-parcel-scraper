@@ -20,6 +20,10 @@ const ERP_CLOCK = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})Z$/;
 const CHINA = 'Asia/Shanghai';
 const DEPARTED = /\bflight (?:has |have )?departed\b/i;
 const LEAVING = /\bexport\b|\borigin(?: international)? airport\b|\bcountry of origin\b/i;
+const ARRIVED = /\bflight (?:has |have )?arrived\b|\barriv\w* at (?:the )?destination (?:international )?airport\b/i;
+const LEFT = new RegExp(`${DEPARTED.source}|${LEAVING.source}`, 'i');
+/** No clock of a place a flight from China reaches is further behind China's. */
+const CLOCKS_APART_MS = 16 * 3_600_000;
 
 /** A DayOne parcel number; anything else is not one it issues. */
 export function normalizeDayoneNumber(raw: string): string {
@@ -38,13 +42,20 @@ function erpScan(row: unknown): unknown {
 /**
  * Whether an ERP scan was made in China: up to the first flight's departure or, before one, the last scan of the
  * export or the origin airport. The line's partner writes "Pick up by local carrier at destination port" days before
- * the export, which would put what follows on the clock of the places after the landing.
+ * the export, which would put what follows on the clock of the places after the landing. A landing in the Americas
+ * shows a clock hours before the departure's: it and the scans between the two are not China's.
  */
 function madeInChina(rows: readonly unknown[]): (row: Record<string, unknown>) => boolean {
   const clocks = (pattern: RegExp) => rows.filter(isRecord).filter((row) => pattern.test(rtb56Text(row, 'track_description_en', PROVIDER)))
     .map((row) => rtb56Text(row, 'track_occur_date', PROVIDER, 40)).sort();
-  const last = clocks(DEPARTED)[0] ?? clocks(LEAVING).at(-1) ?? '';
-  return (row) => rtb56Text(row, 'track_occur_date', PROVIDER, 40) <= last;
+  const departed = clocks(DEPARTED)[0];
+  const last = departed ?? clocks(LEAVING).at(-1) ?? '';
+  const digits = (clock: string) => Date.parse(`${clock.replace(' ', 'T')}Z`);
+  const landed = departed && clocks(ARRIVED).find((clock) => clock < departed && digits(departed) - digits(clock) <= CLOCKS_APART_MS);
+  return (row) => {
+    const clock = rtb56Text(row, 'track_occur_date', PROVIDER, 40);
+    return clock <= last && !(landed && clock >= landed && !LEFT.test(rtb56Text(row, 'track_description_en', PROVIDER)));
+  };
 }
 
 /**

@@ -272,6 +272,21 @@ describe('DayOne HTTP adapter', () => {
       '04-15T01:40:00+08:00', '04-14T18:50:00+08:00', '04-13T22:00:00+08:00', '04-13T14:00:00+08:00',
     ]);
     expect(answer.result.events.slice(4).every(({ local_time, time_zone }) => local_time && time_zone === 'Asia/Shanghai')).toBe(true);
+    // A landing in the United States shows a clock hours before the departure's: it is not on China's.
+    body.data[0]!.details = [
+      scan('2026-04-18T09:10:00Z', 'Arrived at sort facility', 'Los Angeles, CA'),
+      scan('2026-04-16T22:30:00Z', 'International flight has departed'),
+      scan('2026-04-16T21:15:00Z', 'Start Customs Clearence', 'Los Angeles, CA'),
+      scan('2026-04-16T20:40:00Z', 'Clearence processing completed - Export'),
+      scan('2026-04-16T19:20:00Z', 'International flight has arrived', 'Los Angeles, CA'),
+      scan('2026-04-14T18:50:00Z', 'Arrived at the origin international airport'),
+    ];
+    const landed = await createTracker({ fetcher, providers: [], env: {} }).track({ number: ERP }, { budgetMs: 3000 });
+    expect(Object.fromEntries(landed.result.events.map(({ time, description }) => [description, time?.slice(5)]))).toEqual({
+      'Arrived at sort facility': '04-18T09:10:00-07:00', 'International flight has departed': '04-16T22:30:00+08:00',
+      'Start Customs Clearence': '04-16T21:15:00-07:00', 'Clearence processing completed - Export': '04-16T20:40:00+08:00',
+      'International flight has arrived': '04-16T19:20:00-07:00', 'Arrived at the origin international airport': '04-14T18:50:00+08:00',
+    });
   });
 
   it('keeps the ERP’s empty answer inconclusive and its unknown number, browser check and changed reply apart', async () => {
