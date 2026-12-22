@@ -1600,7 +1600,7 @@
         }
       ],
       "recognitionRank": 894,
-      "recognitionPattern": "^FV\\d{8}$",
+      "recognitionPattern": "^(?:FV\\d{8}|\\d{10})$",
       "browser": true
     },
     "canaryUrl": "https://www.mondialrelay.fr/suivi-de-colis/",
@@ -1632,8 +1632,13 @@
         "checksum": "mondial-relay"
       },
       {
-        "pattern": "^(?:\\d{8}|\\d{10}|\\d{12})$",
+        "pattern": "^(?:\\d{8}|\\d{12})$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^\\d{10}$",
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
       },
       {
         "pattern": "^FV\\d{8}$",

@@ -49,7 +49,7 @@
     ],
     "recognition": {
       "rank": 894,
-      "pattern": "^FV\\d{8}$"
+      "pattern": "^(?:FV\\d{8}|\\d{10})$"
     },
     "browser": true
   },
@@ -122,8 +122,14 @@
     },
     {
       "id": "mondial-relay-2",
-      "pattern": "^(?:\\d{8}|\\d{10}|\\d{12})$",
+      "pattern": "^(?:\\d{8}|\\d{12})$",
       "confidence": "low"
+    },
+    {
+      "id": "mondial-relay-5",
+      "pattern": "^\\d{10}$",
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
     },
     {
       "id": "mondial-relay-3",

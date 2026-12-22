@@ -147,7 +147,7 @@ describe('InPost Spain tracking page', () => {
     }
   });
 
-  it('recognizes an FV number from the page alone, and asks nothing about Mondial Relay’s own numbers', async () => {
+  it('recognizes an FV number from the page alone, and asks it nothing about Mondial Relay’s own numbers', async () => {
     const fetcher = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(new Response(FIXTURE))
       .mockResolvedValueOnce(new Response(details([], 404)))
@@ -163,13 +163,16 @@ describe('InPost Spain tracking page', () => {
     expect(fetcher).toHaveBeenCalledTimes(3);
   });
 
-  it('is offered and asked for FV and eight digits, and asked about no other number', async () => {
+  it('is offered and asked for FV and eight digits', async () => {
     expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'unknown', confidence: 'low' });
     expect(detectCarrierMatch(NUMBER).candidates).toContain('mondial-relay');
     // GLS Italy's and TNT Italy's two letters and eight digits take the same characters.
     expect(recognitionAskedCarriers(NUMBER)).toEqual(['gls-it', 'mondial-relay', 'tnt-it']);
     for (const number of ['FV9999998', 'FV099999981', 'FW99999981']) expect(detectCarrierMatch(number).candidates, number).not.toContain('mondial-relay');
-    for (const number of ['12345678', '1234567890', '123456789012']) expect(recognitionAskedCarriers(number), number).not.toContain('mondial-relay');
+    // Eight digits need a postcode and twelve the website. Ten are asked of the app, for a lookup from its countries.
+    for (const number of ['12345678', '123456789012']) expect(recognitionAskedCarriers(number, { countryHint: 'FR' }), number).not.toContain('mondial-relay');
+    for (const countryHint of ['FR', 'BE', 'ES', 'LU', 'PT', 'NL']) expect(recognitionAskedCarriers('1234567890', { countryHint }), countryHint).toContain('mondial-relay');
+    for (const countryHint of ['DE', 'US', undefined]) expect(recognitionAskedCarriers('1234567890', { countryHint }), countryHint).not.toContain('mondial-relay');
     vi.useFakeTimers({ now: new Date('2026-10-23T12:00:00Z'), toFake: ['Date'] });
     try {
       const fetcher = vi.fn<typeof fetch>().mockImplementation(async (input) => String(input) === PAGE_URL

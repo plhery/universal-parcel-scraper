@@ -512,12 +512,21 @@ export class MondialRelayTracker {
   }
 
   /**
-   * Only InPost Spain's own numbers are recognized: its page answers each one alone and a number it
-   * does not hold is not found. Mondial Relay's own numbers need a browser or an account.
+   * InPost Spain's numbers are recognized on its page, and ten digits, a brand and a shipment, in the
+   * app, which finds them without a postcode. Any other number needs a postcode or the website's
+   * browser, and so do ten digits without the app's account: they are unknown without a request.
    */
   recognize(rawShipment: string, context: TrackingContext = {}): Promise<Recognition> {
     const inpost = inpostSpainNumber(rawShipment);
-    return recognizeFromLookup(() => this.#inpostSpain(inpost!, context), () => inpost !== null);
+    if (inpost) return recognizeFromLookup(() => this.#inpostSpain(inpost, context));
+    const app = this.#app;
+    const shipment = rawShipment.replace(/[\s.-]/g, '');
+    return recognizeFromLookup(() => takeTurn(this.#serialize, 'Mondial Relay', context, (left) => runSteps({
+      carrier: 'mondial-relay', budgetMs: left.budgetMs ?? this.directTimeoutMs, signal: left.signal, recorder: this.#recorder,
+    }, [{
+      id: 'app',
+      run: ({ signal, remainingMs }) => app!.track({ shipment, postcode: '' }, { signal, timeoutMs: Math.min(remainingMs, this.directTimeoutMs) }),
+    }])), () => app !== null && /^\d{10}$/.test(shipment));
   }
 
   async #lookup(credential: MondialRelayCredential, context: TrackingContext): Promise<CarrierResult> {

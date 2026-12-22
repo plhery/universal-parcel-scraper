@@ -175,6 +175,9 @@ export function parseMondialRelayApp(payload: unknown, uid: string): CarrierResu
   };
 }
 
+/** The app's parcel number: the brand's two digits and the shipment's eight. */
+const isUid = (value: string): boolean => /^\d{10}$/.test(value);
+
 /**
  * The consumer app's backend, signed in as one InPost account. Searching
  * needs no link between that account and the parcel. Requests carry the
@@ -212,12 +215,14 @@ export class MondialRelayAppClient {
         ? { shipmentUid: shipment.length === 8 ? shipment : shipment.slice(2, 10), postcode }
         : { shipmentUid: shipment.slice(0, 10) }, options.signal, left);
       if (!isRecord(search) || !Array.isArray(search.list)) invalid();
-      const matches = search.list.flatMap((entry) => {
-        const uid = isRecord(entry) && isRecord(entry.expedition) ? cleanScalar(entry.expedition.shipmentUid, 16) : '';
-        // The 10-digit UID is the brand followed by the shipment.
-        return /^\d{10}$/.test(uid) && (shipment.length === 8 ? uid.slice(2) === shipment : uid === shipment.slice(0, 10)) ? [uid] : [];
-      });
-      const uids = [...new Set(matches)];
+      const listed = search.list.map((entry) => isRecord(entry) && isRecord(entry.expedition) ? cleanScalar(entry.expedition.shipmentUid, 16) : '');
+      const uids = [...new Set(listed.filter((uid) => isUid(uid) && (shipment.length === 8 ? uid.slice(2) === shipment : uid === shipment.slice(0, 10))))];
+      // No parcel under a brand and shipment is the app's own word, and so is another brand's parcel alone, which it
+      // lists for a brand it does not know. A search with a postcode may have been given the sender's, which only the
+      // website accepts.
+      if (!postcode && !uids.length && listed.every(isUid)) {
+        throw new IndeterminateError('Mondial Relay', 'Mondial Relay app has no parcel under the number', { reason: 'portal_not_found' });
+      }
       if (uids.length !== 1) throw new IndeterminateError('Mondial Relay', 'Mondial Relay app could not single out the shipment');
       const detail = await this.#get('parcels-detail', { shipmentUids: uids[0]!, parcelType: 'received' }, options.signal, left);
       return parseMondialRelayApp(detail, uids[0]!);

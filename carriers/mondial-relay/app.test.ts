@@ -187,6 +187,29 @@ describe('Mondial Relay app service', () => {
     await expect(service({ search: [searched(`55${SHIPMENT}`)] }).track(UID, '')).rejects.toMatchObject({ kind: 'indeterminate' });
   });
 
+  it('recognizes ten digits in the app alone, and no number that needs more than itself', async () => {
+    const searched = (...uids: string[]) => () => json({ list: uids.map(uid => ({ expedition: expedition(uid), delivery: {} })) });
+    const { calls, client } = service({ search: [searched(UID), searched(), searched(`55${SHIPMENT}`), searched(UID, 'odd'), searched('odd'), () => json({ message: 'slow down' }, 429)] });
+    // The website is never read: not for its estimate, and not after a miss.
+    const website = vi.fn<typeof fetch>();
+    const tracker = new MondialRelayTracker({ app: client, trawl: new TrawlClient('https://trawl.example', website), fetcher: website });
+    await expect(tracker.recognize(` ${UID.slice(0, 2)} ${SHIPMENT} `)).resolves.toEqual({ known: true, lastActivityAt: '2026-01-03T06:00:00.000Z' });
+    expect(calls.filter(call => call.url.pathname.endsWith('search')).map(call => Object.fromEntries(call.url.searchParams))).toEqual([{ shipmentUid: UID }]);
+    // No parcel, or only another brand's.
+    await expect(tracker.recognize(UID)).resolves.toEqual({ known: false });
+    await expect(tracker.recognize(UID)).resolves.toEqual({ known: false });
+    await expect(tracker.recognize(UID)).resolves.toMatchObject({ known: true });
+    // A list it cannot read and a refusal are no answer.
+    await expect(tracker.recognize(UID)).rejects.toMatchObject({ kind: 'indeterminate' });
+    await expect(tracker.recognize(UID)).rejects.toMatchObject({ kind: 'rate_limited' });
+    const asked = calls.length;
+    for (const number of [SHIPMENT, `${UID}01`, `${UID}0101`, BARCODE]) await expect(tracker.recognize(number), number).resolves.toEqual({ known: false });
+    // Without the account there is nothing to ask over HTTP.
+    await expect(new MondialRelayTracker({ trawl: null, fetcher: website }).recognize(UID)).resolves.toEqual({ known: false });
+    expect(calls).toHaveLength(asked);
+    expect(website).not.toHaveBeenCalled();
+  });
+
   it('reads the headline, then the history, then the reached milestone', () => {
     expect(parseMondialRelayApp(detail(UID, 'Sample headline'), UID)).toMatchObject({ status: 'out_for_delivery', last_status_text: 'Sample headline' });
     const quiet = detail(UID, 'Sample headline');

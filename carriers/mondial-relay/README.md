@@ -194,11 +194,17 @@ shipment → `SchemaError`.
 - Only `FV` numbers are read there. Random 8-digit numbers mostly answer without
   the postcode, so an answer does not single out a parcel; random `FV` numbers
   do not answer.
-- Recognition asks that page about `FV` numbers alone, and `mondial-relay-3` offers
+- Recognition asks that page about `FV` numbers, and `mondial-relay-3` offers
   Mondial Relay for them at low confidence: GLS Italy's and TNT Italy's two
   letters and eight digits take the same characters. A 404 is unknown; a postcode request or a bot
-  check is no answer. Mondial Relay's own numbers are not recognized, since they
-  need the app or a browser.
+  check is no answer.
+- Recognition asks the app about ten digits, for lookups from the countries the network serves:
+  the app finds a brand and a shipment without a postcode. Many carriers print ten digits, and a
+  busy brand has a parcel under many shipment numbers, so elsewhere an answer would mostly be a
+  stranger's parcel; within the network an old one is set aside as for any carrier. For a brand it
+  does not know the app lists the shipment under another brand, which is no answer to the number.
+  The website is not read, and without the app's account ten digits are only suggested. Eight digits
+  need the postcode, and twelve and fourteen are only suggested too.
 - Lead: a 26-digit label barcode of a parcel for Spain answers on the same page
   without a postcode, with the same coded scans; others answer 404. Barcodes
   stay on the app and the website.
