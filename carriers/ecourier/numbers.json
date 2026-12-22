@@ -2,6 +2,25 @@
   "carrier": "ecourier",
   "records": [
     {
+      "number": "ECR6371385723122423",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.scribd.com/document/869926308/Tracking",
+        "date": "2024-12-24",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ecourier",
+        "confidence": "high"
+      },
+      "note": "A public document about a parcel ordered in December 2024; eCourier's own tracking shows it delivered in Dhaka."
+    },
+    {
       "number": "ECR1030102170392",
       "role": "shipment",
       "evidence": "official_documentation_example",
