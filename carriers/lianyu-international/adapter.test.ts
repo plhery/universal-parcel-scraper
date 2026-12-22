@@ -33,7 +33,7 @@ describe('Lianyu International', () => {
 
   it('names the retail outlet DHL’s row gives while the parcel waits there and once it was collected there', () => {
     const waiting = { stage: 'ready_for_pickup', description: 'The shipment is available for pickup at retail outlet Beispielstr. 12 Musterstadt.' };
-    const read = (...events: CarrierResult['events'] & object) => withRetailOutlet({ events } as CarrierResult).pickup_point;
+    const read = (...events: CarrierResult['events'] & object) => withRetailOutlet({ events }).pickup_point;
     expect(read(waiting, { stage: 'failed_attempt', description: 'The shipment could not be delivered' })).toBe('Beispielstr. 12 Musterstadt');
     expect(read({ stage: 'delivered', description: 'The shipment has been successfully delivered.' }, waiting)).toBe('Beispielstr. 12 Musterstadt');
     // Sent out again, or an outlet the row does not name.
