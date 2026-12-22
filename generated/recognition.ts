@@ -445,6 +445,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "packlink": 981,
   "pactic": 71,
   "pakistan-post": 928,
+  "palletways": 559,
   "pandu-logistics": 683,
   "paperfly": 742,
   "paquetexpress": 35,
