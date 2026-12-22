@@ -115,7 +115,9 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
 const sharedKeys = [...wordingUse].flatMap(([wording, { keys, named, stages: given }]) => {
   if (!wording || keys.size !== 1 || (named.size < 2 && oneWord.test(wording))) return [];
   const [template, language] = JSON.parse([...keys][0]);
-  const agreeing = [...given].filter((stage) => says(templates[template], stage.split(' ')[0])).length;
+  // A carrier that also gives the wording another stage by a code of its own, as on the way back, still agrees.
+  const agree = new Set([...given].filter((stage) => says(templates[template], stage.split(' ')[0])).map((stage) => stage.split(' ')[1]));
+  const agreeing = [...given].filter((stage) => agree.has(stage.split(' ')[1])).length;
   const settled = agreeing === given.size || (named.size > 1 && agreeing >= given.size * 0.9);
   return settled ? [[wording, [template, language]]] : [];
 }).sort(([a], [b]) => a.localeCompare(b));
