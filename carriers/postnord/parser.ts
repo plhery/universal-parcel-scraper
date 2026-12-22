@@ -170,7 +170,7 @@ export function parsePostnord(payload: unknown, number: string): CarrierResult {
   const code = clean(item.status.code, 64);
   // The item stays RETURNED once its return is delivered: the scans from the return on are the way back, and a
   // delivery among them is the sender's.
-  const returnedAt = code === 'RETURNED' ? events.findLastIndex((event) => event.provider_code === 'RETURNED') : -1;
+  const returnedAt = code === 'RETURNED' ? events.map((event) => event.provider_code).lastIndexOf('RETURNED') : -1;
   for (const event of events.slice(0, returnedAt + 1)) {
     Object.assign(event, { provider_leg: 'return', ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}) });
   }

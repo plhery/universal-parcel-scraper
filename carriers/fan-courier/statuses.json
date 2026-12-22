@@ -497,6 +497,15 @@
       "stage": "in_transit",
       "confirmedBy": "bundle",
       "note": "The tracker's status for S65, which it counts as in transit: the parcel leaves Romania with the next transport."
+    },
+    {
+      "code": "S99",
+      "wording": "The AWB was deleted from the database",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Nine days after the parcel was handed in at a delivery point, with no other scan: FAN Courier dropped the waybill, so nothing will be delivered under it."
     }
   ]
 }

@@ -137,7 +137,7 @@
       "wording": "Delivery postponed as requested",
       "language": "en",
       "confirmedBy": "bundle",
-      "note": "State DELIVERY_POSTPONED in the official app. An instruction: it keeps the stage of the scan before it."
+      "note": "State DELIVERY_POSTPONED in the official app. An instruction: it keeps the stage of the scan before it. On the courier's round it ends that round without a delivery, a failed attempt, which the adapter reads from the history."
     },
     {
       "code": "13",

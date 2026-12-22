@@ -152,6 +152,8 @@ describe('J&T Express Middle East HTTP adapter', () => {
         .map(([scanTime, status, statusCode]) => ({ ...first, scanTime, status, statusCode })).reverse();
     }), IN_TRANSIT);
     expect(early.current_stage).toBe('exception');
+    // The order cancelled, once nothing more was tried.
+    expect(statusMap.stage('5', 'cancel the order')).toBe('exception');
   });
 
   it('reads a problem parcel’s reason from the sentence under it, and the day its delivery was put off to', () => {

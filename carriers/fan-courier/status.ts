@@ -43,6 +43,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // return travels back to the sender under its own AWB, so none of these
   // says the sender has it.
   ...each(['S6', 'S7', 'S15', 'S16', 'S33', 'S37', 'S43', 'S50'], 'exception'),
+  // The waybill deleted from FAN Courier's database: nothing is delivered under it.
+  ['S99', 'exception'],
 ]);
 
 /** The stage of one event code, if the map gives it one. */

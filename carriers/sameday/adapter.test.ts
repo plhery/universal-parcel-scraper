@@ -118,6 +118,21 @@ describe('Sameday history', () => {
     expect(parseSamedayHistory(instruction, AWB)).toMatchObject({ status: 'pending', current_stage: 'pending', current_stage_source: 'none' });
   });
 
+  it("reads a delivery postponed on the courier's round as that round's end, and one before it as an instruction", () => {
+    const postponed = (state: number, status: number) => {
+      const value = fixture();
+      const rows = parcelRows(value);
+      const last = rows.at(-1);
+      const time = (day: number) => ({ statusDate: `2026-01-${String(day).padStart(2, '0')}T09:00:00+02:00`, reason: '', reasonId: '' });
+      value.parcelsList[PARCEL] = [{ ...last, ...time(8), statusStateId: state, statusId: status, status: 'Synthetic scan' },
+        { ...last, ...time(9), statusStateId: 12, statusId: 127, status: 'The parcel delivery will take place on another day as requested.' }];
+      return parseSamedayHistory(value, AWB);
+    };
+    expect(postponed(4, 33)).toMatchObject({ current_stage: 'failed_attempt', current_stage_source: 'carrier_map' });
+    expect(postponed(3, 56)).toMatchObject({ current_stage: 'in_transit' });
+    expect(postponed(3, 56).events?.[0]).toMatchObject({ stage: 'in_transit', stage_source: 'none' });
+  });
+
   it('validates scans, drops exact duplicates and bounds the history', () => {
     for (const change of [{ statusDate: '2026-01-05T09:12:40' }, { statusDate: 'yesterday' }, { statusStateId: null },
       { statusId: 'A' }, { status: '', statusState: '' }]) {

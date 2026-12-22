@@ -1,11 +1,11 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { languageStageStatus, type ClassifiedWording } from '../../core/status/index.js';
+import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { samedayCode, samedayStage } from './status.js';
+import { POSTPONED, samedayCode, samedayStage } from './status.js';
 
 export const PROVIDER = 'Sameday';
 const MAX_PARCELS = 200;
@@ -110,13 +110,17 @@ export function parseSamedayHistory(payload: Record<string, unknown>, requested:
   if (payload.isReturn === true) unique[0]!.inReturn = true;
 
   // Oldest first: an instruction keeps the stage the scans before it set,
-  // without becoming the parcel's stage.
+  // without becoming the parcel's stage. A delivery postponed on the round ends it.
   let current: { scan: Scan; stage: ClassifiedWording } | null = null;
+  let before: Stage | undefined;
   for (const row of [...unique].reverse()) {
-    const mapped = samedayStage(row.state, row.status, row.inReturn, row.wording, row.stateWording);
+    const postponed = row.state === POSTPONED && before === 'out_for_delivery';
+    const mapped: ClassifiedWording | null = postponed ? { stage: 'failed_attempt', source: 'carrier_map' }
+      : samedayStage(row.state, row.status, row.inReturn, row.wording, row.stateWording);
     const stage = mapped ?? { stage: current?.stage.stage ?? 'pending', source: 'none' };
     Object.assign(row.event, { stage: stage.stage, stage_source: stage.source });
     if (mapped) current = { scan: row, stage: mapped };
+    before = stage.stage;
   }
   const settled: ClassifiedWording = current?.stage ?? { stage: 'pending', source: 'none' };
   const latest = unique[0]!.event;

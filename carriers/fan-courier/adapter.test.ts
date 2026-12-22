@@ -118,6 +118,8 @@ describe('FAN Courier events', () => {
     expect(fanCourierStage('S65')).toBe('in_transit');
     // The locker was full when the courier came.
     expect(fanCourierStage('S54')).toBe('failed_attempt');
+    // The waybill deleted, with nothing delivered under it.
+    expect(fanCourierStage('S99')).toBe('exception');
     expect(fanCourierStage('S9')).toBe('in_transit');
     expect(statusMap.stage('C1', 'shipment taken over for delivery')).toBe('out_for_delivery');
     expect(statusMap.stage('S43', 'retur')).toBe('exception');

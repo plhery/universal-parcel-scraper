@@ -36,9 +36,13 @@ const STATES: Readonly<Record<string, Stage>> = {
  * Redirection and postponement instructions: ORDER_REDIRECTED (9),
  * DELIVERY_POSTPONED (12) and PARCEL_REDIRECTED_TO_OOH, _TO_ADDRESS and
  * _TO_ANOTHER_OOH (24 to 26). They can come before the pickup and say nothing
- * about where the parcel is, so they keep the stage of the scan before them.
+ * about where the parcel is, so they keep the stage of the scan before them,
+ * but for a postponement on the round: `POSTPONED`.
  */
 export const INSTRUCTIONS: ReadonlySet<string> = new Set(['9', '12', '24', '25', '26']);
+
+/** The delivery postponed. Once the courier has the parcel on the round, it ends that round without a delivery. */
+export const POSTPONED = '12';
 
 // Statuses the app reads before their state: 46 is a completed return and 74 a
 // refusal by the recipient.
@@ -95,7 +99,7 @@ export const statusMap: CarrierStatusMap = {
   },
   gaps: [
     { code: '9', note: 'A redirection order, not a movement: it keeps the stage of the scan before it.' },
-    { code: '12', note: "A delivery postponed at the recipient's request, not a movement: it keeps the stage of the scan before it." },
+    { code: '12', note: "A delivery postponed at the recipient's request, not a movement: it keeps the stage of the scan before it, but on the round, which it ends without a delivery: a failed attempt." },
     { code: '24', note: 'A redirection to a pickup point, not a movement: it keeps the stage of the scan before it.' },
     { code: '25', note: 'A redirection to the address after an easybox could not take the parcel, not a movement: it keeps the stage of the scan before it.' },
     { code: '26', note: 'A redirection to another pickup point, not a movement: it keeps the stage of the scan before it.' },
