@@ -22,7 +22,6 @@
   "capabilities": [],
   "portal": {
     "searchUrl": "https://jupitercourier.co.in/track",
-    "helpUrl": "https://jupitercourier.co.in/contact-us",
     "canaryUrl": "https://jupitercourier.co.in/",
     "shows": [],
     "scraped": [],

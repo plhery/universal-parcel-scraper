@@ -32,7 +32,6 @@
   ],
   "portal": {
     "searchUrl": "https://grtexp.nextsls.com/tracking/app#/tracking",
-    "helpUrl": "https://www.china-grt.com/contact.html",
     "canaryUrl": "https://www.china-grt.com/",
     "shows": [
       "status",

@@ -30,7 +30,6 @@
     "canonical_tracking_number"
   ],
   "portal": {
-    "helpUrl": "https://jecship.com/contact/",
     "canaryUrl": "https://jecship.com/",
     "shows": [
       "status",

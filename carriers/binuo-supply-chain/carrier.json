@@ -36,7 +36,6 @@
   "portal": {
     "url": "http://szjd.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
     "searchUrl": "http://szjd.kingtrans.net/WebTrack",
-    "helpUrl": "http://www.binuologistics.com/zh/about.aspx?classid=0107",
     "shows": [
       "status",
       "history",

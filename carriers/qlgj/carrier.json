@@ -43,7 +43,6 @@
   "portal": {
     "url": "http://www.qlgj168.com:8082/trackIndex.htm?documentCode={trackingNumber}",
     "searchUrl": "http://www.qlgj168.com:8082/trackIndex.htm",
-    "helpUrl": "http://qlgj168.com/kfzx.aspx",
     "shows": [
       "status",
       "history",

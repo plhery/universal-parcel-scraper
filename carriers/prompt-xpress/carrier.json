@@ -33,7 +33,6 @@
   "portal": {
     "url": "https://web.promptxpress.lk/PublicTracking/TrackingStatus?trackingNo={trackingNumber}",
     "searchUrl": "https://web.promptxpress.lk/PublicTracking/TrackingStatus",
-    "helpUrl": "https://promptxpress.lk/ContactUs.aspx",
     "canaryUrl": "https://web.promptxpress.lk/PublicTracking/TrackingStatus",
     "shows": [
       "status",

@@ -8287,7 +8287,7 @@
       "adapter": "universal"
     },
     "trackingSearchUrl": "http://abe.oms.goto56.com/guest-track?companyId=1895399876775129089",
-    "helpUrl": "http://www.abeexp.com/page159",
+    "helpUrl": "http://www.abeexp.com/contact.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -19515,7 +19515,6 @@
       "mode": "automatic",
       "adapter": "universal"
     },
-    "helpUrl": "http://www.bdtpost.com/contact.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -19963,7 +19962,6 @@
       "adapter": "universal"
     },
     "canaryUrl": "https://www.belizepostalservice.gov.bz/",
-    "helpUrl": "https://www.belizepostalservice.gov.bz/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -21355,7 +21353,6 @@
     },
     "trackingUrlTemplate": "http://szjd.kingtrans.net/WebTrack?action=list&language=en&istrack=false&bills={trackingNumber}",
     "trackingSearchUrl": "http://szjd.kingtrans.net/WebTrack",
-    "helpUrl": "http://www.binuologistics.com/zh/about.aspx?classid=0107",
     "linkRules": [
       {
         "domains": [
@@ -23670,7 +23667,6 @@
     },
     "canaryUrl": "https://www.boyuangyl.com/",
     "trackingSearchUrl": "https://www.boyuangyl.com/",
-    "helpUrl": "https://www.boyuangyl.com/lianxiwomen/",
     "linkRules": [
       {
         "domains": [
@@ -51639,7 +51635,6 @@
     },
     "trackingUrlTemplate": "http://47.111.22.87:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://47.111.22.87:8082/trackIndex.htm",
-    "helpUrl": "https://finmaship.com/contact/",
     "linkRules": [
       {
         "domains": [
@@ -60223,7 +60218,6 @@
     },
     "canaryUrl": "https://www.china-grt.com/",
     "trackingSearchUrl": "https://grtexp.nextsls.com/tracking/app#/tracking",
-    "helpUrl": "https://www.china-grt.com/contact.html",
     "linkRules": [],
     "detectionRules": []
   },
@@ -79590,7 +79584,6 @@
     },
     "canaryUrl": "https://jupitercourier.co.in/",
     "trackingSearchUrl": "https://jupitercourier.co.in/track",
-    "helpUrl": "https://jupitercourier.co.in/contact-us",
     "linkRules": [],
     "detectionRules": []
   },
@@ -85190,7 +85183,6 @@
     },
     "canaryUrl": "https://www.lbtxkd.com/",
     "trackingSearchUrl": "https://www.lbtxkd.com/search_kj.aspx",
-    "helpUrl": "https://www.lbtxkd.com/Contact.aspx?ClassID=23",
     "linkRules": [],
     "detectionRules": []
   },
@@ -93221,7 +93213,6 @@
     },
     "trackingUrlTemplate": "http://www.mayiyinfu.com.cn:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://www.mayiyinfu.com.cn:8082/trackIndex.htm",
-    "helpUrl": "http://mayiyinfu.com.cn/contact.html",
     "linkRules": [
       {
         "domains": [
@@ -93960,7 +93951,6 @@
       "adapter": "meihoo-pegasus"
     },
     "canaryUrl": "https://jecship.com/",
-    "helpUrl": "https://jecship.com/contact/",
     "linkRules": [],
     "detectionRules": [
       {
@@ -106602,7 +106592,6 @@
     },
     "trackingUrlTemplate": "http://120.77.149.241:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://120.77.149.241:8082/trackIndex.htm",
-    "helpUrl": "http://szpy56.com/lxwm/",
     "linkRules": [
       {
         "domains": [
@@ -110672,7 +110661,6 @@
     "canaryUrl": "https://web.promptxpress.lk/PublicTracking/TrackingStatus",
     "trackingUrlTemplate": "https://web.promptxpress.lk/PublicTracking/TrackingStatus?trackingNo={trackingNumber}",
     "trackingSearchUrl": "https://web.promptxpress.lk/PublicTracking/TrackingStatus",
-    "helpUrl": "https://promptxpress.lk/ContactUs.aspx",
     "linkRules": [
       {
         "domains": [
@@ -111085,7 +111073,6 @@
     "canaryUrl": "https://pullmancargo.cl/seguimiento",
     "trackingUrlTemplate": "https://pullmancargo.cl/seguimiento/{trackingNumber}",
     "trackingSearchUrl": "https://pullmancargo.cl/seguimiento",
-    "helpUrl": "https://pullmancargo.cl/contacto",
     "linkRules": [
       {
         "domains": [
@@ -112461,7 +112448,6 @@
     },
     "trackingUrlTemplate": "http://www.qlgj168.com:8082/trackIndex.htm?documentCode={trackingNumber}",
     "trackingSearchUrl": "http://www.qlgj168.com:8082/trackIndex.htm",
-    "helpUrl": "http://qlgj168.com/kfzx.aspx",
     "linkRules": [
       {
         "domains": [
@@ -123838,7 +123824,6 @@
     },
     "canaryUrl": "https://oms.showl.com/tracking",
     "trackingSearchUrl": "https://oms.showl.com/tracking",
-    "helpUrl": "https://www.showl.com/contact/",
     "linkRules": [],
     "detectionRules": []
   },
@@ -129583,7 +129568,6 @@
     "canaryUrl": "https://starintlship.top/",
     "trackingUrlTemplate": "https://starintlship.top/waybill-tracking/?action=track&tracknumbers={trackingNumber}",
     "trackingSearchUrl": "https://starintlship.top/waybill-tracking/",
-    "helpUrl": "https://starintlship.top/contact/",
     "linkRules": [
       {
         "domains": [

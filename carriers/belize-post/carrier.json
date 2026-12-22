@@ -22,7 +22,6 @@
   },
   "capabilities": [],
   "portal": {
-    "helpUrl": "https://www.belizepostalservice.gov.bz/",
     "canaryUrl": "https://www.belizepostalservice.gov.bz/",
     "shows": [],
     "scraped": [],
