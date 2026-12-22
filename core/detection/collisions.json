@@ -9313,6 +9313,18 @@
     "reason": "Without hyphens a ten-digit Ozon posting number is fifteen digits, a length these carriers share; the hyphenated print selects Ozon's high-confidence rule. Canada Post's delivery notice cards start with 10 or 15 at this length."
   },
   {
+    "shape": "fifteen digits starting with 153",
+    "carriers": [
+      "brt",
+      "dpd-fr",
+      "ozon-logistics",
+      "yunda",
+      "canada-post",
+      "xpressbees"
+    ],
+    "reason": "Xpressbees' fifteen-digit waybills start with 153, inside the shapes the other carriers' rules take at this length."
+  },
+  {
     "shape": "PL-, six digits, hyphen and five digits",
     "carriers": [
       "la-poste",

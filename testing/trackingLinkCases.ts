@@ -1446,9 +1446,10 @@ const firstCases: TrackingLinkCase[] = [
   { carrier: 'ekart', number: 'FMPP9999999980',
     route: /^https:\/\/ekartlogistics\.com\/ekartlogistics-web\/shipmenttrack\//,
     marker: /Track Your Order|No tracking data available for ID:/i },
+  // The page prefills its field with the waybill in its address and searches it once its check is answered.
   { carrier: 'xpressbees', number: '10009999999980',
-    route: /^https:\/\/shipmentv2\.xpressbees\.com\/orders\/tracking\//,
-    marker: /Enter an AWB number or Order ID to get live shipment updates|Tracking Error: Invalid Awb no/i },
+    route: /^https:\/\/www\.xpressbees\.com\/shipment\/tracking\?awbNo=10009999999980$/,
+    marker: /Track Your Shipment[\s\S]*AWB No\./i },
   { carrier: 'nova-poshta', number: '59099999999980',
     route: /^https:\/\/novaposhta\.ua\/en\/tracking\/\d{14}\/?$/,
     marker: /Track your parcel|We have not found a parcel with this number/i },

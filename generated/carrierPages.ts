@@ -4252,7 +4252,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"xpress-courier-link":{"trackingSearchUrl":"https://xpresscourierlink.com/tracking/","helpUrl":"https://xpresscourierlink.com/contact-us/"}',
   '"xpress-freight-management":{"trackingSearchUrl":"https://xfm.com.au/xpress-track/","helpUrl":"https://xfm.com.au/get-started-with-us/"}',
   '"xpress-logistics-lu":{"trackingSearchUrl":"https://www.xpress-logistics.lu/suivi-colis/","helpUrl":"https://www.xpress-logistics.lu/contact/"}',
-  '"xpressbees":{"trackingSearchUrl":"https://shipmentv2.xpressbees.com/orders/tracking/","helpUrl":"https://www.xpressbees.com/contact-us"}',
+  '"xpressbees":{"trackingSearchUrl":"https://www.xpressbees.com/shipment/tracking","helpUrl":"https://www.xpressbees.com/contact-us"}',
   '"xpressen":{"helpUrl":"https://www.xpressen.dk/kontakt/"}',
   '"xs-express":{"helpUrl":"https://www.xs-exp.com/lxwm"}',
   '"xsb56":{"trackingSearchUrl":"http://www.xsb56.cn/Tracking.shtml","helpUrl":"http://www.xsb56.cn/Preview_332.shtml"}',

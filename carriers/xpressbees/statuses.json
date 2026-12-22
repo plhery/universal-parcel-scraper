@@ -64,20 +64,23 @@
     {
       "wording": "Return to Origin InTransit",
       "language": "en",
-      "stage": "in_transit",
-      "confirmedBy": "live"
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "The way back to the sender."
     },
     {
       "wording": "Return to Origin Out for Delivery",
       "language": "en",
-      "stage": "out_for_delivery",
-      "confirmedBy": "live"
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "The way back to the sender."
     },
     {
       "wording": "RTO Out For Delivery",
       "language": "en",
-      "stage": "out_for_delivery",
-      "confirmedBy": "live"
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "The way back to the sender."
     },
     {
       "wording": "Return Undelivered",
@@ -106,8 +109,62 @@
     {
       "wording": "Reached at Origin",
       "language": "en",
-      "stage": "in_transit",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "The way back to the sender."
+    },
+    {
+      "wording": "Inscan Pending",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "note": "Before the parcel is picked up."
+    },
+    {
+      "wording": "Shipment Picked",
+      "language": "en",
+      "stage": "accepted",
       "confirmedBy": "live"
+    },
+    {
+      "wording": "Undelivered",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Customer not available",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "Door step delivery not attempted",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "note": "The round ended without a visit."
+    },
+    {
+      "wording": "Pickup Done",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "bundle",
+      "note": "A label the tracking page keeps a picture for; not observed."
+    },
+    {
+      "wording": "OutForPickUp",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "bundle",
+      "note": "A label the tracking page keeps a picture for; not observed."
+    },
+    {
+      "wording": "Shipment Damaged",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "bundle",
+      "note": "A label the tracking page keeps a picture for; not observed."
     }
   ]
 }

@@ -655,6 +655,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "xgs": 102,
   "xlcourier": 841,
   "xpo-ltl": 25,
+  "xpressbees": 584,
   "yamato": 14,
   "yatatong": 303,
   "ycs-logistics": 718,

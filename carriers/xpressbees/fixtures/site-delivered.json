@@ -1,0 +1,67 @@
+{
+  "orderId": "",
+  "trackingId": "153702660789506",
+  "orderDate": null,
+  "data": [
+    {
+      "location": "Rudrapur - Rudrapur",
+      "shipmentDate": "Aug 26, 2026 16:57",
+      "isMilestone": true,
+      "label": "Delivered"
+    },
+    {
+      "location": "Rudrapur - Rudrapur",
+      "shipmentDate": "Aug 26, 2026 11:26",
+      "isMilestone": true,
+      "label": "Out for Delivery"
+    },
+    {
+      "location": "Rudrapur - Rudrapur",
+      "shipmentDate": "Aug 24, 2026 18:30",
+      "isMilestone": false,
+      "label": "Door step delivery not attempted"
+    },
+    {
+      "location": "Rudrapur - Rudrapur",
+      "shipmentDate": "Aug 24, 2026 11:11",
+      "isMilestone": false,
+      "label": "Out for Delivery"
+    },
+    {
+      "location": "Rudrapur - Rudrapur",
+      "shipmentDate": "Aug 22, 2026 15:13",
+      "isMilestone": false,
+      "label": "Customer not available"
+    },
+    {
+      "location": "Rudrapur - Rudrapur",
+      "shipmentDate": "Aug 22, 2026 09:31",
+      "isMilestone": false,
+      "label": "Out for Delivery"
+    },
+    {
+      "location": "Rudrapur - Rudrapur",
+      "shipmentDate": "Aug 20, 2026 02:04",
+      "isMilestone": true,
+      "label": "Reached at Destination"
+    },
+    {
+      "location": "DEL/PC2 - Delhi NCR",
+      "shipmentDate": "Aug 18, 2026 23:58",
+      "isMilestone": true,
+      "label": "InTransit"
+    },
+    {
+      "location": "PCK/FBD - Delhi NCR",
+      "shipmentDate": "Aug 18, 2026 17:34",
+      "isMilestone": true,
+      "label": "PickDone"
+    },
+    {
+      "location": "PCK/FBD - Delhi NCR",
+      "shipmentDate": "Aug 18, 2026 11:56",
+      "isMilestone": true,
+      "label": "Data Received"
+    }
+  ]
+}

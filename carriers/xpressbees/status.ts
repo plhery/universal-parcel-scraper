@@ -1,18 +1,24 @@
 import type { Stage } from '../../core/status/index.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
-// Exact states in the official public seller tracking feed.
+// The labels of the tracking page, which keeps a picture for each one it knows, and the states of
+// the seller tracking feed. A movement or a round on the way back to the sender is the return under
+// way, an exception, as `returnLegStage` reads it for other carriers.
 const STAGES: Readonly<Record<string, Stage>> = {
-  'data received': 'registered', 'out for pickup': 'registered', 'pickup scheduled': 'registered',
-  picked: 'accepted', pickdone: 'accepted', 'picked up': 'accepted',
+  'data received': 'registered', 'out for pickup': 'registered', outforpickup: 'registered', 'pickup scheduled': 'registered',
+  'inscan pending': 'registered',
+  picked: 'accepted', pickdone: 'accepted', 'pickup done': 'accepted', 'picked up': 'accepted', 'shipment picked': 'accepted',
   intransit: 'in_transit', 'in transit': 'in_transit', 'reached at destination': 'in_transit',
-  'out for delivery': 'out_for_delivery', delivered: 'delivered',
-  'wrong pincode': 'exception', 'return undelivered': 'failed_attempt', 'rto undelivered': 'failed_attempt',
-  rto: 'exception', 'return to origin': 'exception', 'return to origin intransit': 'in_transit', 'rto in transit': 'in_transit', 'reached at origin': 'in_transit',
-  'return to origin out for delivery': 'out_for_delivery', 'rto out for delivery': 'out_for_delivery',
+  'out for delivery': 'out_for_delivery', delivered: 'delivered', dlvd: 'delivered',
+  undelivered: 'failed_attempt', 'customer not available': 'failed_attempt', 'door step delivery not attempted': 'failed_attempt',
+  'wrong pincode': 'exception', 'shipment damaged': 'exception',
+  'return undelivered': 'failed_attempt', 'rto undelivered': 'failed_attempt',
+  rto: 'exception', 'return to origin': 'exception', 'return to origin intransit': 'exception', 'rto in transit': 'exception', 'reached at origin': 'exception',
+  'return to origin out for delivery': 'exception', 'rto out for delivery': 'exception',
   'rto delivered': 'returned', 'return delivered': 'returned',
 };
 export function xpressbeesStage(raw: string): Stage | undefined {
-  return STAGES[raw.toLowerCase().replace(/[-_]/g, ' ').trim().replace(/\s+/g, ' ')];
+  // The page treats "(HD) Out for Delivery" as the plain round.
+  return STAGES[raw.toLowerCase().replace(/^\s*\(hd\)/, '').replace(/[-_]/g, ' ').trim().replace(/\s+/g, ' ')];
 }
 
 /**

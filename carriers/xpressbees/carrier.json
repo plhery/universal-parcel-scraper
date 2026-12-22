@@ -19,8 +19,14 @@
     "mode": "automatic",
     "adapter": "xpressbees",
     "steps": [
-      "direct"
-    ]
+      "direct",
+      "retry",
+      "seller"
+    ],
+    "recognition": {
+      "rank": 584,
+      "servedCountriesOnly": true
+    }
   },
   "capabilities": [
     "history",
@@ -28,10 +34,10 @@
     "eta"
   ],
   "portal": {
-    "url": "https://shipmentv2.xpressbees.com/orders/tracking/{trackingNumber}",
-    "searchUrl": "https://shipmentv2.xpressbees.com/orders/tracking/",
+    "url": "https://www.xpressbees.com/shipment/tracking?awbNo={trackingNumber}",
+    "searchUrl": "https://www.xpressbees.com/shipment/tracking",
     "helpUrl": "https://www.xpressbees.com/contact-us",
-    "canaryUrl": "https://www.xpressbees.com/track",
+    "canaryUrl": "https://www.xpressbees.com/shipment/tracking",
     "shows": [
       "status",
       "history",
@@ -64,6 +70,8 @@
         "xpressbees.com"
       ],
       "params": [
+        "awbNo",
+        "awb",
         "trackid"
       ]
     }
@@ -72,6 +80,12 @@
     {
       "id": "xpressbees-awb",
       "pattern": "^[19]\\d{13}$",
+      "confidence": "low",
+      "servedCountryLookupsOnly": true
+    },
+    {
+      "id": "xpressbees-15",
+      "pattern": "^153\\d{12}$",
       "confidence": "low"
     }
   ]

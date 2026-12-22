@@ -153100,11 +153100,13 @@
     "timezone": "Asia/Kolkata",
     "tracking": {
       "mode": "automatic",
-      "adapter": "xpressbees"
+      "adapter": "xpressbees",
+      "recognitionRank": 584,
+      "recognitionServedCountriesOnly": true
     },
-    "canaryUrl": "https://www.xpressbees.com/track",
-    "trackingUrlTemplate": "https://shipmentv2.xpressbees.com/orders/tracking/{trackingNumber}",
-    "trackingSearchUrl": "https://shipmentv2.xpressbees.com/orders/tracking/",
+    "canaryUrl": "https://www.xpressbees.com/shipment/tracking",
+    "trackingUrlTemplate": "https://www.xpressbees.com/shipment/tracking?awbNo={trackingNumber}",
+    "trackingSearchUrl": "https://www.xpressbees.com/shipment/tracking",
     "helpUrl": "https://www.xpressbees.com/contact-us",
     "linkRules": [
       {
@@ -153118,6 +153120,8 @@
           "xpressbees.com"
         ],
         "params": [
+          "awbNo",
+          "awb",
           "trackid"
         ]
       }
@@ -153125,6 +153129,11 @@
     "detectionRules": [
       {
         "pattern": "^[19]\\d{13}$",
+        "confidence": "low",
+        "servedCountryLookupsOnly": true
+      },
+      {
+        "pattern": "^153\\d{12}$",
         "confidence": "low"
       }
     ]

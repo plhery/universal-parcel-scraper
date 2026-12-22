@@ -5374,15 +5374,9 @@
   },
   {
     "carrier": "xpressbees",
-    "pattern": "^15\\d{13}$",
-    "kind": "open",
-    "reason": "Reviews of Xpressbees cite fifteen-digit waybills starting 15. Its public tracker needs reCAPTCHA, so the family is not established."
-  },
-  {
-    "carrier": "xpressbees",
     "pattern": "^2\\d{13}$",
     "kind": "open",
-    "reason": "One reverse pickup waybill in a review starts with 2; one sample does not establish the family."
+    "reason": "One reverse pickup waybill in a review starts with 2, and Xpressbees' tracking page shows no scans for it; one sample does not establish the family."
   },
   {
     "carrier": "yadex",

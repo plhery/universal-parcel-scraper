@@ -3779,7 +3779,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"xpress-courier-link":"https://xpresscourierlink.com/tracking/"',
   '"xpress-freight-management":"https://portal.transvirtual.com/Track/33351"',
   '"xpress-logistics-lu":"https://www.xpress-logistics.lu/suivi-colis/"',
-  '"xpressbees":"https://www.xpressbees.com/track"',
+  '"xpressbees":"https://www.xpressbees.com/shipment/tracking"',
   '"xpressen":"https://www.xpressen.dk/"',
   '"xr-logistics":"https://xinransupply.com/"',
   '"xtra-express-logistics":"https://www.xtraexpress.co.uk/"',

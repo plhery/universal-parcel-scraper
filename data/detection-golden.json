@@ -25232,6 +25232,42 @@
     ]
   },
   {
+    "input": "14344968962622",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dpd",
+      "dpd-fr",
+      "chronopost",
+      "ciblex",
+      "hermes-de",
+      "seur",
+      "brt",
+      "delhivery",
+      "dhl-ecommerce-uk",
+      "dpd-at",
+      "dpd-be",
+      "dpd-de",
+      "dpd-group",
+      "dpd-hu",
+      "dpd-nl",
+      "dpd-pl",
+      "dpd-pt",
+      "dpd-uk",
+      "gls-nl",
+      "jadlog",
+      "russian-post",
+      "xpressbees"
+    ],
+    "asked": [
+      "hermes-de",
+      "dpd-be",
+      "dpd",
+      "dpd-nl",
+      "dpd-de"
+    ]
+  },
+  {
     "input": "14370118621613",
     "carrier": "unknown",
     "confidence": "low",
@@ -26116,7 +26152,8 @@
       "brt",
       "canada-post",
       "yunda",
-      "ozon-logistics"
+      "ozon-logistics",
+      "xpressbees"
     ],
     "asked": [
       "brt",
@@ -26154,7 +26191,8 @@
       "brt",
       "canada-post",
       "yunda",
-      "ozon-logistics"
+      "ozon-logistics",
+      "xpressbees"
     ],
     "asked": [
       "brt",

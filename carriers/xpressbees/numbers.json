@@ -9,7 +9,7 @@
         "url": "https://www.trustpilot.com/review/xpressbees.com?page=3"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -36,7 +36,7 @@
           "xpressbees"
         ]
       },
-      "note": "Publicly reported shipment number; its attribution is source evidence, not a permanent live-status oracle."
+      "note": "Fourteen-digit waybill from a review of Xpressbees. Xpressbees' tracking page answers it."
     },
     {
       "number": "10009999999980",
@@ -82,7 +82,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -92,10 +92,11 @@
           "brt",
           "canada-post",
           "yunda",
-          "ozon-logistics"
+          "ozon-logistics",
+          "xpressbees"
         ]
       },
-      "note": "Fifteen-digit waybill from a review of Xpressbees. Not confirmed live: Xpressbees' public tracker needs reCAPTCHA and its seller feed rejects consumer waybills."
+      "note": "Fifteen-digit waybill from a review of Xpressbees. Xpressbees' tracking page answers it."
     },
     {
       "number": "153456560604428",
@@ -118,10 +119,11 @@
           "brt",
           "canada-post",
           "yunda",
-          "ozon-logistics"
+          "ozon-logistics",
+          "xpressbees"
         ]
       },
-      "note": "Fifteen-digit waybill from a review of Xpressbees. Not confirmed live: Xpressbees' public tracker needs reCAPTCHA and its seller feed rejects consumer waybills."
+      "note": "Fifteen-digit waybill from a review of Xpressbees. Not confirmed live: Xpressbees' tracking page shows no scans for it."
     },
     {
       "number": "24319860174166",
@@ -163,7 +165,7 @@
           "russian-post"
         ]
       },
-      "note": "Reverse pickup waybill from a review of Xpressbees. Not confirmed live: Xpressbees' public tracker needs reCAPTCHA and its seller feed rejects consumer waybills."
+      "note": "Reverse pickup waybill from a review of Xpressbees. Not confirmed live: Xpressbees' tracking page shows no scans for it."
     },
     {
       "number": "13409612271959",
@@ -204,7 +206,47 @@
           "xpressbees"
         ]
       },
-      "note": "Waybill from a review of Xpressbees. Not confirmed live: Xpressbees' public tracker needs reCAPTCHA and its seller feed rejects consumer waybills."
+      "note": "Waybill from a review of Xpressbees. Not confirmed live: Xpressbees' tracking page shows no scans for it."
+    },
+    {
+      "number": "14344968962622",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://shipmentv2.xpressbees.com/orders/tracking/14344968962622"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "dpd-fr",
+          "chronopost",
+          "ciblex",
+          "hermes-de",
+          "seur",
+          "brt",
+          "delhivery",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog",
+          "russian-post",
+          "xpressbees"
+        ]
+      },
+      "note": "Fourteen-digit waybill booked on Xpressbees' seller platform. Xpressbees' tracking page answers it too."
     }
   ]
 }

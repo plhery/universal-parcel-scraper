@@ -1,0 +1,140 @@
+{
+  "data": [
+    {
+      "location": "Bhiwandi - Bhiwandi",
+      "shipmentDate": "Jun 09, 2026 13:33",
+      "isMilestone": true,
+      "label": "Return to Origin"
+    },
+    {
+      "location": "Bhiwandi - Bhiwandi",
+      "shipmentDate": "Jun 09, 2026 13:31",
+      "isMilestone": false,
+      "label": "Return to Origin"
+    },
+    {
+      "location": "Bhiwandi - Bhiwandi",
+      "shipmentDate": "Jun 03, 2026 21:27",
+      "isMilestone": true,
+      "label": "Undelivered"
+    },
+    {
+      "location": "Bhiwandi - Bhiwandi",
+      "shipmentDate": "Jun 03, 2026 13:05",
+      "isMilestone": true,
+      "label": "Out for Delivery"
+    },
+    {
+      "location": "Bhiwandi - Bhiwandi",
+      "shipmentDate": "Jun 02, 2026 23:54",
+      "isMilestone": true,
+      "label": "Undelivered"
+    },
+    {
+      "location": "Bhiwandi - Bhiwandi",
+      "shipmentDate": "Jun 02, 2026 14:25",
+      "isMilestone": true,
+      "label": "Out for Delivery"
+    },
+    {
+      "location": "Bhiwandi - Bhiwandi",
+      "shipmentDate": "May 27, 2026 21:06",
+      "isMilestone": true,
+      "label": "Undelivered"
+    },
+    {
+      "location": "Bhiwandi - Bhiwandi",
+      "shipmentDate": "May 26, 2026 08:50",
+      "isMilestone": true,
+      "label": "Out for Delivery"
+    },
+    {
+      "location": "Bhiwandi - Bhiwandi",
+      "shipmentDate": "May 25, 2026 22:42",
+      "isMilestone": true,
+      "label": "Undelivered"
+    },
+    {
+      "location": "Bhiwandi - Bhiwandi",
+      "shipmentDate": "May 23, 2026 14:38",
+      "isMilestone": true,
+      "label": "Out for Delivery"
+    },
+    {
+      "location": "Bhiwandi - Bhiwandi",
+      "shipmentDate": "May 22, 2026 20:38",
+      "isMilestone": true,
+      "label": "Undelivered"
+    },
+    {
+      "location": "Bhiwandi - Bhiwandi",
+      "shipmentDate": "May 21, 2026 10:54",
+      "isMilestone": true,
+      "label": "Out for Delivery"
+    },
+    {
+      "location": "Bhiwandi - Bhiwandi",
+      "shipmentDate": "May 20, 2026 20:42",
+      "isMilestone": true,
+      "label": "Undelivered"
+    },
+    {
+      "location": "Bhiwandi - Bhiwandi",
+      "shipmentDate": "May 20, 2026 16:04",
+      "isMilestone": true,
+      "label": "Out for Delivery"
+    },
+    {
+      "location": "Bhiwandi - Bhiwandi",
+      "shipmentDate": "May 18, 2026 22:27",
+      "isMilestone": true,
+      "label": "Reached at Destination"
+    },
+    {
+      "location": "DEL/PTD - Delhi NCR",
+      "shipmentDate": "May 17, 2026 01:58",
+      "isMilestone": true,
+      "label": "InTransit"
+    },
+    {
+      "location": "DEL/PTD - Delhi NCR",
+      "shipmentDate": "May 16, 2026 20:23",
+      "isMilestone": false,
+      "label": "InTransit"
+    },
+    {
+      "location": "DEL/BDH-TSP - New Delhi",
+      "shipmentDate": "May 16, 2026 09:04",
+      "isMilestone": false,
+      "label": "InTransit"
+    },
+    {
+      "location": "DEL/BDH-TSP - New Delhi",
+      "shipmentDate": "May 16, 2026 08:51",
+      "isMilestone": false,
+      "label": "InTransit"
+    },
+    {
+      "location": "DEL/BDH-TSP - New Delhi",
+      "shipmentDate": "May 15, 2026 17:49",
+      "isMilestone": true,
+      "label": "Shipment Picked"
+    },
+    {
+      "location": "DEL/BDH-TSP - New Delhi",
+      "shipmentDate": "May 15, 2026 16:15",
+      "isMilestone": true,
+      "label": "Inscan Pending"
+    },
+    {
+      "location": "DEL/BDH-TSP - New Delhi",
+      "shipmentDate": "May 15, 2026 08:41",
+      "isMilestone": false,
+      "label": "Inscan Pending"
+    }
+  ],
+  "orderId": "",
+  "trackingId": "94391823031857",
+  "orderType": "",
+  "EDD": "19-05-2026"
+}
