@@ -9,6 +9,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, RateLimitedError,
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
+import { decodeTurboStream } from '../../core/transport/turboStream.js';
 import { isRecord } from '../../core/types.js';
 import { tinikaaStage } from './status.js';
 
@@ -16,15 +17,11 @@ export const PROVIDER = 'Tinikaa';
 export const TINIKAA_MAX_BYTES = 512 * 1024;
 export const ROUTE = 'routes/track';
 const MAX_EVENTS = 200;
-const MAX_DEPTH = 64;
 const CODE = /^[A-Za-z]{2,40}$/;
 // The page's own labels for statuses whose server label it replaces.
 const LABELS: Readonly<Record<string, string>> = {
   Draft: 'Request received', Quoted: 'Fare quoted', AwaitingPayment: 'Booking confirmed', Paid: 'Payment arranged', InTransit: 'On the way',
 };
-// Turbo-stream's stand-ins for values JSON lacks.
-const SPECIAL = new Map<number, unknown>([[-1, undefined], [-2, Number.NaN], [-3, -Infinity], [-4, -0], [-5, null],
-  [-6, Infinity], [-7, undefined]]);
 
 /**
  * A Pick & Drop reference, TIN-PD- and eight letters or digits without O, I, L, 0 or 1, as the page's script checks
@@ -35,54 +32,6 @@ export function normalizeTinikaaNumber(raw: string): string {
   const match = /^TINPD([2-9A-HJKMNP-Z]{8})$/.exec(compact);
   if (!match) throw new InvalidInputError(PROVIDER, `${PROVIDER} references are TIN-PD- and eight letters or digits`);
   return `TIN-PD-${match[1]}`;
-}
-
-const invalid = () => new SchemaError(PROVIDER, `${PROVIDER} returned an invalid tracking page stream`);
-
-/**
- * The first line of a turbo-stream, decoded: objects and arrays hold the indexes of their members, negative indexes
- * stand for values JSON lacks and a typed value is an array headed by its type's name. A date becomes its ISO
- * instant; other typed values, a thrown response or a redirect, keep only their type.
- */
-export function decodeTurboStream(stream: string): unknown {
-  let values: unknown;
-  try { values = JSON.parse(stream.split('\n', 1)[0]!); } catch { throw invalid(); }
-  if (!Array.isArray(values) || !values.length) throw invalid();
-  const table: readonly unknown[] = values;
-  const done = new Map<number, unknown>();
-  const open = new Set<number>();
-  const read = (index: unknown, depth: number): unknown => {
-    if (typeof index !== 'number' || !Number.isInteger(index) || index >= table.length) throw invalid();
-    if (index < 0) {
-      if (!SPECIAL.has(index)) throw invalid();
-      return SPECIAL.get(index);
-    }
-    if (done.has(index)) return done.get(index);
-    if (open.has(index) || depth > MAX_DEPTH) throw invalid();
-    const value = table[index];
-    if (value === null || typeof value !== 'object') {
-      done.set(index, value);
-      return value;
-    }
-    open.add(index);
-    let decoded: unknown;
-    if (Array.isArray(value) && typeof value[0] === 'string') {
-      const instant = value[0] === 'D' && typeof value[1] === 'number' ? new Date(value[1]) : null;
-      decoded = instant && Number.isFinite(instant.getTime()) ? instant.toISOString() : { $type: value[0] };
-    } else if (Array.isArray(value)) {
-      decoded = value.map((member) => read(member, depth + 1));
-    } else {
-      decoded = Object.fromEntries(Object.entries(value).map(([key, member]) => {
-        const name = /^_\d{1,9}$/.test(key) ? table[Number(key.slice(1))] : undefined;
-        if (typeof name !== 'string') throw invalid();
-        return [name, read(member, depth + 1)];
-      }));
-    }
-    open.delete(index);
-    done.set(index, decoded);
-    return decoded;
-  };
-  return read(0, 0);
 }
 
 function code(value: unknown): string {
@@ -116,7 +65,7 @@ function routeData(decoded: unknown): Record<string, unknown> {
 /** The delivery the page shows for the reference asked, its steps newest first. */
 export function parseTinikaaStream(stream: string, raw: string): CarrierResult {
   const reference = normalizeTinikaaNumber(raw);
-  const data = routeData(decodeTurboStream(stream));
+  const data = routeData(decodeTurboStream(stream, PROVIDER));
   if (typeof data.reference !== 'string' || data.reference.toUpperCase() !== reference) {
     throw new SchemaError(PROVIDER, `${PROVIDER} answered for another reference`);
   }

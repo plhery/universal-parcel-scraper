@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { decodeTurboStream } from '../../core/transport/turboStream.js';
 import { adapter, lookupUrl } from './adapter.js';
-import { decodeTurboStream, normalizeTinikaaNumber, parseTinikaaStream } from './parser.js';
+import { normalizeTinikaaNumber, parseTinikaaStream } from './parser.js';
 
 // The synthetic replies' references, and the one the live not-found reply answers.
 const DELIVERED = 'TIN-PD-TEST2345';
@@ -79,7 +80,7 @@ describe('Tinikaa HTTP adapter', () => {
       + '"state","found","tracking",{"_5":13,"_14":15,"_16":17},"TIN-PD-TEST9999","status","Delivered","steps",[]]';
     await expect(track(stream(swapped))).rejects.toMatchObject({ kind: 'schema' });
     const order = swapped.replace('"TIN-PD-TEST9999"', '"TIN-PD-TEST2345"').replace('"steps",[]]', '"parcels",[18],{"_5":6}]');
-    expect(decodeTurboStream(order)).toMatchObject({ 'routes/track': { data: { outcome: { tracking: { parcels: [{ reference: DELIVERED }] } } } } });
+    expect(decodeTurboStream(order, 'Tinikaa')).toMatchObject({ 'routes/track': { data: { outcome: { tracking: { parcels: [{ reference: DELIVERED }] } } } } });
     await expect(track(stream(order))).rejects.toMatchObject({ kind: 'schema' });
   });
 
