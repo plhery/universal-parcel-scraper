@@ -5,7 +5,8 @@ import { IndeterminateError, NoHistoryError, NotFoundError, RateLimitedError, Sc
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
-import { adapter, BIMAN, FREIGHT_AERO_LOOKUP, freightAeroPageUrl, freightAeroWaybill, FreightAeroTracker, parseFreightAero } from './adapter.js';
+import { adapter, BIMAN } from './adapter.js';
+import { FREIGHT_AERO_LOOKUP, freightAeroPageUrl, freightAeroWaybill, FreightAeroTracker, parseFreightAero } from './freightAero.js';
 import numbers from './numbers.json' with { type: 'json' };
 import statuses from './statuses.json' with { type: 'json' };
 import sample from './fixtures/awb-99767220602.json' with { type: 'json' };
@@ -30,7 +31,7 @@ function harness(rows: unknown[] = [capture()], reason = 'freight-aero-reply', u
   return { fetcher, environment, tracker: new FreightAeroTracker(environment, BIMAN) };
 }
 
-describe('Biman Bangladesh Airlines tracker', () => {
+describe('Biman Bangladesh Airlines on freight.aero', () => {
   it('reads a shipment from Dhaka delivered in three parts at Toronto', () => {
     const result = parseFreightAero(body(sample), NUMBER, BIMAN);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
@@ -117,7 +118,7 @@ describe('Biman Bangladesh Airlines tracker', () => {
     expect(JSON.parse(String(h.fetcher.mock.calls[0]?.[1]?.body))).toMatchObject({
       url: `https://www.freight.aero/tracking.asp#${NUMBER}`, skipHttp: true, maxTier: 3,
       captureResponses: ['https://www.freight.aero/tracking_service.asp?uuid=&is_portlet=0'] });
-    expect(adapter(h.environment)).toMatchObject({ id: 'biman-bangladesh', steps: ['trawl'] });
+    expect(adapter(h.environment)).toMatchObject({ id: 'biman-bangladesh', steps: ['direct', 'retry', 'trawl'] });
     const stopped = new AbortController(); stopped.abort();
     await expect(h.tracker.fetch(NUMBER, { signal: stopped.signal })).rejects.toThrow();
     await expect(h.tracker.fetch(NUMBER, { budgetMs: 1000 })).rejects.toMatchObject({ kind: 'budget' });

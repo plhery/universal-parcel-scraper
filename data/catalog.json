@@ -18023,12 +18023,20 @@
     "timezone": "Asia/Baku",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "azerbaijan-airlines-cargo",
+      "recognitionRank": 134,
+      "localClocks": true
     },
     "canaryUrl": "https://track.champ.aero/J2",
     "trackingSearchUrl": "https://track.champ.aero/J2",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^771\\d{7}[0-6]$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
   },
   "azerpost": {
     "displayName": "Azerpost",
@@ -21338,13 +21346,20 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "biman-bangladesh",
+      "recognitionRank": 136,
       "localClocks": true,
       "browser": true
     },
-    "canaryUrl": "https://www.freight.aero/tracking.asp",
-    "trackingSearchUrl": "https://www.freight.aero/tracking.asp",
+    "canaryUrl": "https://track.champ.aero/BG",
+    "trackingSearchUrl": "https://track.champ.aero/BG",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^997\\d{7}[0-6]$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
   },
   "bincheng-international": {
     "displayName": "BCGJ",
@@ -70384,12 +70399,21 @@
     "timezone": "Atlantic/Reykjavik",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "icelandair-cargo",
+      "recognitionRank": 135,
+      "localClocks": true
     },
-    "canaryUrl": "https://www.icelandaircargo.is/en/",
+    "canaryUrl": "https://track.champ.aero/FI",
+    "trackingSearchUrl": "https://track.champ.aero/FI",
     "helpUrl": "https://www.icelandaircargo.is/en/about-us/our-team/",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^108\\d{7}[0-6]$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
   },
   "icl-express": {
     "displayName": "ICL Express",
@@ -83757,13 +83781,21 @@
     "timezone": "Asia/Kuwait",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "kuwait-airways-cargo",
+      "recognitionRank": 132,
+      "localClocks": true
     },
     "canaryUrl": "https://www.kuwaitairways.com/en/cargo/tracking",
     "trackingSearchUrl": "https://www.kuwaitairways.com/en/cargo/tracking",
     "helpUrl": "https://www.kuwaitairways.com/en/cargo/Pages/contactus.aspx",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^229\\d{7}[0-6]$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
   },
   "kuwait-post": {
     "displayName": "Kuwait Post",
@@ -145179,11 +145211,20 @@
     "timezone": "Asia/Ho_Chi_Minh",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "vietnam-airlines-cargo",
+      "recognitionRank": 131,
+      "localClocks": true
     },
-    "canaryUrl": "https://www.vietnamairlines.com/vn/en/",
+    "canaryUrl": "https://track.champ.aero/VN",
+    "trackingSearchUrl": "https://track.champ.aero/VN",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^738\\d{7}[0-6]$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
   },
   "viettel-post": {
     "displayName": "Viettel Post",

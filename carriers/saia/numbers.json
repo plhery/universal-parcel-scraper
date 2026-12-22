@@ -141,6 +141,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "azerbaijan-airlines-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -173,6 +174,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "icelandair-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -267,6 +269,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "azerbaijan-airlines-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -298,6 +301,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "azerbaijan-airlines-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",

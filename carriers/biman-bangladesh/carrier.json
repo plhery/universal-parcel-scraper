@@ -20,37 +20,48 @@
     "mode": "automatic",
     "adapter": "biman-bangladesh",
     "steps": [
+      "direct",
+      "retry",
       "trawl"
     ],
     "browser": true,
-    "localClocks": true
+    "localClocks": true,
+    "recognition": {
+      "rank": 136
+    }
   },
   "capabilities": [
     "history",
-    "location"
+    "location",
+    "weight",
+    "provider_code"
   ],
   "portal": {
-    "searchUrl": "https://www.freight.aero/tracking.asp",
-    "canaryUrl": "https://www.freight.aero/tracking.asp",
+    "searchUrl": "https://track.champ.aero/BG",
+    "canaryUrl": "https://track.champ.aero/BG",
     "shows": [
       "status",
       "history",
       "location",
+      "provider_code",
       "origin",
       "destination",
-      "vehicle",
+      "flight",
+      "parcel_count",
       "weight"
     ],
     "scraped": [
       "status",
       "history",
-      "location"
+      "location",
+      "provider_code",
+      "flight",
+      "parcel_count",
+      "weight"
     ],
     "discarded": [
       "origin",
-      "destination",
-      "vehicle",
-      "weight"
+      "destination"
     ],
     "unavailable": [
       "eta",
@@ -61,5 +72,12 @@
     ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "biman-bangladesh-997",
+      "pattern": "^997\\d{7}[0-6]$",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

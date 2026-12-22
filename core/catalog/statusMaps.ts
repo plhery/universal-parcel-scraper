@@ -1827,6 +1827,7 @@ import { statusMap as yunant } from '../../carriers/yunant/parser.js';
 import { statusMap as zipasgo } from '../../carriers/zipasgo/parser.js';
 import { statusMap as aeromexicoCargo } from '../../carriers/aeromexico-cargo/status.js';
 import { statusMap as aviancaCargo } from '../../carriers/avianca-cargo/status.js';
+import { statusMap as kuwaitAirwaysCargo } from '../../carriers/kuwait-airways-cargo/status.js';
 import { statusMap as unitedAirlinesCargo } from '../../carriers/united-airlines-cargo/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
@@ -1858,7 +1859,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   babyxpress,
   agroxpress,
   'kawan-hantar': kawanHantar,
-  'apm-logistics': apmLogistics, depo, gintracom, 'transglobal-express': transglobalExpress, 'turkon-line': turkonLine, 'hapag-lloyd': hapagLloyd, 'biman-bangladesh': bimanBangladesh, 'tarom-cargo': bimanBangladesh, 'air-algerie-cargo': bimanBangladesh, 'air-astana-cargo': bimanBangladesh, 'pia-cargo': bimanBangladesh, cargolux, cargologic,
+  'apm-logistics': apmLogistics, depo, gintracom, 'transglobal-express': transglobalExpress, 'turkon-line': turkonLine, 'hapag-lloyd': hapagLloyd, 'biman-bangladesh': bimanBangladesh, 'tarom-cargo': bimanBangladesh, 'air-algerie-cargo': bimanBangladesh, 'air-astana-cargo': bimanBangladesh, 'pia-cargo': bimanBangladesh, 'vietnam-airlines-cargo': bimanBangladesh, 'azerbaijan-airlines-cargo': bimanBangladesh, 'icelandair-cargo': bimanBangladesh, cargolux, cargologic,
   'copa-airlines-cargo': copaAirlinesCargo,
   'airasia-cargo': airasiaCargo,
   'daytona-express': daytonaExpress,
@@ -2786,6 +2787,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'sol-express': solExpress,
   'aeromexico-cargo': aeromexicoCargo,
   'avianca-cargo': aviancaCargo,
+  'kuwait-airways-cargo': kuwaitAirwaysCargo,
   'united-airlines-cargo': unitedAirlinesCargo,
 };
 

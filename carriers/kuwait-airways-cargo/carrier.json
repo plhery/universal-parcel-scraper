@@ -17,19 +17,67 @@
   "timezone": "Asia/Kuwait",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "kuwait-airways-cargo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true,
+    "recognition": {
+      "rank": 132
+    }
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "weight",
+    "provider_code"
+  ],
   "portal": {
     "searchUrl": "https://www.kuwaitairways.com/en/cargo/tracking",
     "helpUrl": "https://www.kuwaitairways.com/en/cargo/Pages/contactus.aspx",
     "canaryUrl": "https://www.kuwaitairways.com/en/cargo/tracking",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "origin",
+      "destination",
+      "flight",
+      "parcel_count",
+      "weight",
+      "flight_schedule"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "flight",
+      "weight"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "parcel_count",
+      "flight_schedule"
+    ],
+    "unavailable": [
+      "eta",
+      "offset_timestamps",
+      "proof_of_delivery",
+      "recipient_name",
+      "sender_name"
+    ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "kuwait-airways-cargo-229",
+      "pattern": "^229\\d{7}[0-6]$",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

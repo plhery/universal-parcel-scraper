@@ -19,18 +19,64 @@
   "timezone": "Asia/Baku",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "azerbaijan-airlines-cargo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true,
+    "recognition": {
+      "rank": 134
+    }
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "weight",
+    "provider_code"
+  ],
   "portal": {
     "searchUrl": "https://track.champ.aero/J2",
     "canaryUrl": "https://track.champ.aero/J2",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "origin",
+      "destination",
+      "flight",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "flight",
+      "parcel_count",
+      "weight"
+    ],
+    "discarded": [
+      "origin",
+      "destination"
+    ],
+    "unavailable": [
+      "eta",
+      "offset_timestamps",
+      "proof_of_delivery",
+      "recipient_name",
+      "sender_name"
+    ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "azerbaijan-airlines-cargo-771",
+      "pattern": "^771\\d{7}[0-6]$",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

@@ -1,18 +1,28 @@
 # Vietnam Airlines Cargo
 
-Vietnam Airlines Cargo parcels use enabled universal providers. There is no dedicated adapter.
-
-Vietnam Airlines is the national carrier of Vietnam, based in Hanoi, and its cargo unit carries air freight on its network. ParcelsApp and Track123 list it as Vietnam Airlines Cargo, with its site, www.vietnamairlines.com.
+Vietnam Airlines is Vietnam's national airline, based in Hanoi. Its cargo service carries freight on its flights.
 
 ## Numbers
 
-No public page shows one of its tracking numbers or states their layout, so there is no rule.
+Its air waybills are the prefix 738 and eight digits, the last the first seven's remainder by seven. Enter the whole
+waybill or its serial. Another carrier's eleven digits can begin with 738 too, so detection only suggests the airline,
+and recognition asks its tracker.
 
-## Why there is no adapter
+## How it works
 
-Its cargo pages take an air waybill number, but no public page shows one of its numbers, so no reply has been seen.
+CHAMP's Track & Trace (`https://track.champ.aero/VN`) serves the airline without a CAPTCHA, as it does Biman, so the
+adapter is Biman's [Track & Trace reader](../biman-bangladesh/champTrack.ts) with this airline's code and prefix.
+[Biman's README](../biman-bangladesh/README.md) describes the requests, how each answer is read and the stages.
+
+1. `direct`: opens the airline's page for its session, then asks its lookup for the waybill.
+2. `retry`: the same once more when the first did not reach the tracker.
+
+## Limitations
+
+- The tracker keeps old waybills, and airlines reuse serials: a number can answer with a shipment of years ago.
+- Origin is not kept, and the nature of the goods is not read.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Run `npm run test:carriers:live -- carriers/vietnam-airlines-cargo`. It asks the public sample and an invented waybill.
+Set `VIETNAM_AIRLINES_CARGO_TRACKING_NUMBER` outside the repository for another waybill.

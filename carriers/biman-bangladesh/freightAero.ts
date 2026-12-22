@@ -3,13 +3,13 @@ import {
   BudgetExceededError, ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError,
   SchemaError, TransportError, UpstreamHttpError, UpstreamNetworkError,
 } from '../../core/errors/index.js';
-import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
-import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
 import { TRAWL_TRANSPORT_ALLOWANCE_MS } from '../../core/transport/trawl.js';
 import { isRecord } from '../../core/types.js';
-import { freightAeroStage } from './status.js';
+import { stationClock, waybillHistory, type WaybillMove } from './champHistory.js';
+import { champMove } from './status.js';
 
 /** CHAMP's air cargo tracker, which several airlines link as their own. */
 export const FREIGHT_AERO_PAGE = 'https://www.freight.aero/tracking.asp';
@@ -42,9 +42,8 @@ export function freightAeroWaybill(raw: string, airline: FreightAeroAirline): st
   return `${airline.prefix}-${serial}`;
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 // "13-Jan-2026 03:55", the station's wall clock.
-const CLOCK = /^(\d{1,2})-([A-Z][a-z]{2})-(\d{4}) (\d{2}):(\d{2})$/;
+const CLOCK = /^(\d{1,2})-([A-Z][a-z]{2})-(\d{4}) (\d{2}:\d{2})$/;
 // The station is named in bold with its airport code: "… at <b>Toronto (YYZ)</b>." for an arrival
 // or a delivery, "… from <b>Dhaka Hazrat Shahjalal (DAC)</b> to <b>…</b>" for a booking or a departure.
 const AT = /\bat <b>([^<>]{1,100}\([A-Z]{3}\))<\/b>\.?\s*$/;
@@ -54,24 +53,12 @@ const PIECES = /^(Part|Total) shipment of (\d{1,6}) pieces?\b/;
 const text = (value: unknown): string => typeof value === 'string'
   ? value.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').replace(/ ([.,;:])/g, '$1').trim() : '';
 
-function localTime(value: unknown): string {
-  const match = CLOCK.exec(typeof value === 'string' ? value.trim() : '');
-  const month = match ? MONTHS.indexOf(match[2]!) + 1 : 0;
-  if (!match || !month) return '';
-  const [day, year, hour, minute] = [Number(match[1]), Number(match[3]), Number(match[4]), Number(match[5])];
-  const date = new Date(Date.UTC(year, month - 1, day));
-  if (year < 2001 || year > 2100 || date.getUTCDate() !== day || hour > 23 || minute > 59) return '';
-  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T${match[4]}:${match[5]}:00`;
-}
-
-interface Move { event: CarrierEvent & { local_time: string; description: string }; sequence: number; status: string; pieces?: { whole: boolean; count: number } }
-
-function move(value: unknown, airline: FreightAeroAirline): Move {
+function move(value: unknown, airline: FreightAeroAirline): WaybillMove {
   const row = isRecord(value) ? value : null;
   const status = typeof row?.status === 'string' ? row.status.trim() : '';
   const detail = typeof row?.detail === 'string' ? row.detail : '';
   const sequence = row?.eventSequenceNumber;
-  const local = localTime(row?.eventTime);
+  const local = stationClock(typeof row?.eventTime === 'string' ? CLOCK.exec(row.eventTime.trim()) : null);
   const description = text(detail) || status;
   if (!status || status.length > 100 || !local || typeof sequence !== 'number' || !Number.isSafeInteger(sequence) || sequence < 0) {
     throw new SchemaError(airline.provider, `${airline.name} returned an invalid tracking event`);
@@ -79,7 +66,7 @@ function move(value: unknown, airline: FreightAeroAirline): Move {
   const location = (AT.exec(detail) ?? FROM.exec(detail))?.[1]?.trim();
   const pieces = PIECES.exec(description);
   return {
-    sequence, status,
+    sequence, ...champMove(status),
     ...(pieces ? { pieces: { whole: pieces[1] === 'Total', count: Number(pieces[2]) } } : {}),
     event: { local_time: local, description, ...(location ? { location } : {}), provider_code: status },
   };
@@ -103,40 +90,8 @@ export function parseFreightAero(body: string, waybill: string, airline: Freight
   }
   if (!Array.isArray(row.events) || row.events.length > MAX_EVENTS) throw new SchemaError(airline.provider, `${airline.name} returned an invalid history`);
 
-  // The tracker writes events in the order its stations report them. Their clocks are each
-  // station's own, so the order, not the clocks, says which came last.
-  const moves = row.events.map((value) => move(value, airline)).sort((a, b) => b.sequence - a.sequence || b.event.local_time.localeCompare(a.event.local_time));
-  const seen = new Set<string>();
-  const kept = moves.filter((item) => {
-    const key = JSON.stringify([item.event.local_time, item.event.description, item.event.location ?? '']);
-    return !seen.has(key) && Boolean(seen.add(key));
-  });
-  const first = (statuses: (status: string) => boolean) => Math.min(...kept.filter((item) => statuses(item.status)).map((item) => item.sequence));
-  const received = first((status) => status !== 'Booked'), departed = first((status) => status === 'Departed');
-  for (const item of kept) {
-    let stage = freightAeroStage(item.status);
-    // A booking after the shipment was received moves pieces onto a later flight.
-    if (item.status === 'Booked' && item.sequence > received) stage = item.sequence > departed ? 'in_transit' : 'accepted';
-    if (stage) Object.assign(item.event, { stage, stage_source: 'carrier_map' as const });
-  }
-
-  // A waybill delivered in parts is delivered once its pieces are: until then its latest other stage leads.
   const total = typeof row.totalPieces === 'number' && Number.isSafeInteger(row.totalPieces) ? row.totalPieces : 0;
-  const deliveries = kept.filter((item) => item.event.stage === 'delivered');
-  const whole = deliveries.some((item) => !item.pieces || item.pieces.whole)
-    || (total > 0 && deliveries.reduce((sum, item) => sum + (item.pieces?.count ?? 0), 0) >= total);
-  const staged = kept.filter((item) => item.event.stage);
-  const current = (whole ? staged[0] : staged.find((item) => item.event.stage !== 'delivered') ?? staged[0])?.event.stage as Stage | undefined;
-  const newest = kept[0]!;
-  return {
-    status: current ? languageStageStatus(current) : 'unknown',
-    ...(current ? { current_stage: current, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: newest.event.description,
-    last_update: null,
-    last_update_local: newest.event.local_time,
-    expected_delivery: null,
-    events: kept.map((item) => item.event),
-  };
+  return waybillHistory(row.events.map((value) => move(value, airline)), total);
 }
 
 /** Opens the tracker in the browser service for one waybill and reads the lookup its page posts. */
@@ -148,12 +103,12 @@ export class FreightAeroTracker {
     const waybill = freightAeroWaybill(raw, this.airline);
     return runSteps({ carrier: this.airline.provider, recorder: this.environment.recorder, signal: context.signal,
       budgetMs: context.budgetMs ?? 80_000 + TRAWL_TRANSPORT_ALLOWANCE_MS }, [
-      { id: 'trawl', run: ({ signal, remainingMs }) => this.browser(waybill, signal, remainingMs) },
+      { id: 'trawl', run: ({ signal, remainingMs }) => this.read(waybill, signal, remainingMs) },
     ]);
   }
 
-  // The tracker posts its lookup only from its own page, once its reCAPTCHA checkbox has passed.
-  private async browser(waybill: string, signal: AbortSignal, remainingMs: number): Promise<CarrierResult> {
+  /** One browser lookup: the tracker posts its own only from its page, once its reCAPTCHA checkbox has passed. */
+  async read(waybill: string, signal: AbortSignal, remainingMs: number): Promise<CarrierResult> {
     const { provider, name } = this.airline, trawl = this.environment.trawl;
     if (!trawl) throw new ChallengeError(provider, `${name} needs the browser tracking service`);
     const url = freightAeroPageUrl(waybill);

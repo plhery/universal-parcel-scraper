@@ -17,18 +17,65 @@
   "timezone": "Atlantic/Reykjavik",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "icelandair-cargo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true,
+    "recognition": {
+      "rank": 135
+    }
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "weight",
+    "provider_code"
+  ],
   "portal": {
+    "searchUrl": "https://track.champ.aero/FI",
     "helpUrl": "https://www.icelandaircargo.is/en/about-us/our-team/",
-    "canaryUrl": "https://www.icelandaircargo.is/en/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "canaryUrl": "https://track.champ.aero/FI",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "origin",
+      "destination",
+      "flight",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "flight",
+      "parcel_count",
+      "weight"
+    ],
+    "discarded": [
+      "origin",
+      "destination"
+    ],
+    "unavailable": [
+      "eta",
+      "offset_timestamps",
+      "proof_of_delivery",
+      "recipient_name",
+      "sender_name"
+    ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "icelandair-cargo-108",
+      "pattern": "^108\\d{7}[0-6]$",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

@@ -19191,6 +19191,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "icelandair-cargo",
       "postlogistics",
       "gls-de",
       "gls-ch",
@@ -19203,12 +19204,15 @@
       "mainfreight",
       "nationex"
     ],
+    "preferred": [
+      "icelandair-cargo"
+    ],
     "asked": [
+      "icelandair-cargo",
       "dhl-ecommerce-pl",
       "gls-fr",
       "gls-de",
-      "gls-ch",
-      "postlogistics"
+      "gls-ch"
     ]
   },
   {
@@ -38740,6 +38744,34 @@
     "asked": [
       "tnt",
       "dhl-ecommerce"
+    ]
+  },
+  {
+    "input": "229-18109630",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "kuwait-airways-cargo",
+      "postlogistics",
+      "gls-de",
+      "gls-ch",
+      "gls-fr",
+      "coordinadora",
+      "gls-at",
+      "gls-pl",
+      "mainfreight",
+      "nationex",
+      "ppl"
+    ],
+    "preferred": [
+      "kuwait-airways-cargo"
+    ],
+    "asked": [
+      "kuwait-airways-cargo",
+      "gls-fr",
+      "gls-de",
+      "gls-ch",
+      "postlogistics"
     ]
   },
   {
@@ -79210,6 +79242,34 @@
     ]
   },
   {
+    "input": "738-07922003",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "vietnam-airlines-cargo",
+      "postlogistics",
+      "gls-de",
+      "gls-ch",
+      "gls-fr",
+      "coordinadora",
+      "gls-at",
+      "gls-pl",
+      "mainfreight",
+      "nationex",
+      "ppl"
+    ],
+    "preferred": [
+      "vietnam-airlines-cargo"
+    ],
+    "asked": [
+      "vietnam-airlines-cargo",
+      "gls-fr",
+      "gls-de",
+      "gls-ch",
+      "postlogistics"
+    ]
+  },
+  {
     "input": "738-3044",
     "carrier": "unknown",
     "confidence": "low",
@@ -80222,6 +80282,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "azerbaijan-airlines-cargo",
       "postlogistics",
       "gls-de",
       "gls-ch",
@@ -80233,7 +80294,11 @@
       "nationex",
       "ppl"
     ],
+    "preferred": [
+      "azerbaijan-airlines-cargo"
+    ],
     "asked": [
+      "azerbaijan-airlines-cargo",
       "gls-fr",
       "gls-de",
       "gls-ch",
@@ -80561,6 +80626,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "azerbaijan-airlines-cargo",
       "postlogistics",
       "gls-de",
       "gls-ch",
@@ -80573,12 +80639,15 @@
       "nationex",
       "ppl"
     ],
+    "preferred": [
+      "azerbaijan-airlines-cargo"
+    ],
     "asked": [
+      "azerbaijan-airlines-cargo",
       "dhl-ecommerce-pl",
       "gls-fr",
       "gls-de",
-      "gls-ch",
-      "postlogistics"
+      "gls-ch"
     ]
   },
   {
@@ -80586,6 +80655,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "azerbaijan-airlines-cargo",
       "postlogistics",
       "gls-de",
       "gls-ch",
@@ -80598,7 +80668,11 @@
       "nationex",
       "ppl"
     ],
+    "preferred": [
+      "azerbaijan-airlines-cargo"
+    ],
     "asked": [
+      "azerbaijan-airlines-cargo",
       "gls-fr",
       "gls-de",
       "gls-ch",
@@ -94657,6 +94731,7 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
+      "biman-bangladesh",
       "postlogistics",
       "gls-de",
       "gls-ch",
@@ -94668,7 +94743,11 @@
       "nationex",
       "ppl"
     ],
+    "preferred": [
+      "biman-bangladesh"
+    ],
     "asked": [
+      "biman-bangladesh",
       "gls-fr",
       "gls-de",
       "gls-ch",

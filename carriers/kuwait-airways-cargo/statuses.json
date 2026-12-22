@@ -1,4 +1,91 @@
 {
   "carrier": "kuwait-airways-cargo",
-  "entries": []
+  "entries": [
+    {
+      "code": "BKD",
+      "wording": "Booked",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "The Cargo-IMP code for a confirmed booking."
+    },
+    {
+      "code": "RCS",
+      "wording": "Received from shipper",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "PRE",
+      "wording": "Pre-Manifested on Flight",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The goods are planned on a flight."
+    },
+    {
+      "code": "MAN",
+      "wording": "Manifested on Flight",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The goods are on a flight's manifest."
+    },
+    {
+      "code": "DEP",
+      "wording": "Departed on Flight",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "ARR",
+      "wording": "Arrived on Flight",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "The Cargo-IMP code for a flight's arrival."
+    },
+    {
+      "code": "RCF",
+      "wording": "Received from Flight",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "The Cargo-IMP code for goods unloaded and checked in."
+    },
+    {
+      "code": "TFD",
+      "wording": "Transferred to another airline",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "The Cargo-IMP code for a transfer."
+    },
+    {
+      "code": "NFD",
+      "wording": "Consignee notified",
+      "stage": "ready_for_pickup",
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "The Cargo-IMP code for the notice that the goods can be collected."
+    },
+    {
+      "code": "AWD",
+      "wording": "Documents delivered to consignee",
+      "stage": "ready_for_pickup",
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "The Cargo-IMP code for the hand-over of the arrival documents."
+    },
+    {
+      "code": "DLV",
+      "wording": "Delivered",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "The Cargo-IMP code for the hand-over to the consignee."
+    }
+  ]
 }

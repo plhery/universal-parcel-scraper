@@ -1671,13 +1671,14 @@ function countyIn(
  * code alone: an airline's cargo arm, such as Turkish Cargo, or a sales agent's tracker of the airlines it books.
  */
 const AIR_CARGO_CARRIERS: ReadonlySet<string> = new Set([
-  'aerolineas-argentinas-cargo', 'air-arabia-cargo', 'air-europa-cargo', 'air-india-cargo', 'airasia-cargo',
-  'alaska-air-cargo', 'aloha-air-cargo', 'asiana-cargo', 'astral-aviation', 'atlas-air-cargo', 'cargolux',
-  'china-airlines-cargo', 'citilink-cargo', 'copa-airlines-cargo', 'emirates-skycargo', 'ethiopian-cargo', 'fits-cargo',
-  'garuda-indonesia-cargo', 'hainan-airlines-cargo', 'iag-cargo', 'icasa-cargo', 'kalitta-air', 'kenya-airways-cargo',
-  'korean-air-cargo', 'latam-cargo', 'lot-cargo', 'lufthansa-cargo', 'northern-air-cargo', 'qantas-cargo',
-  'qatar-airways-cargo', 'silk-way-west', 'skyworld-air-cargo', 'southwest-cargo', 'srilankan-cargo', 'swiss-worldcargo',
-  'tap-cargo', 'thai-airways-cargo', 'turkish-cargo', 'virgin-australia-cargo', 'westjet-cargo',
+  'aerolineas-argentinas-cargo', 'aeromexico-cargo', 'air-arabia-cargo', 'air-europa-cargo', 'air-india-cargo',
+  'airasia-cargo', 'alaska-air-cargo', 'aloha-air-cargo', 'asiana-cargo', 'astral-aviation', 'atlas-air-cargo',
+  'avianca-cargo', 'cargolux', 'china-airlines-cargo', 'citilink-cargo', 'copa-airlines-cargo', 'emirates-skycargo',
+  'ethiopian-cargo', 'fits-cargo', 'garuda-indonesia-cargo', 'hainan-airlines-cargo', 'iag-cargo', 'icasa-cargo',
+  'kalitta-air', 'kenya-airways-cargo', 'korean-air-cargo', 'kuwait-airways-cargo', 'latam-cargo', 'lot-cargo',
+  'lufthansa-cargo', 'northern-air-cargo', 'qantas-cargo', 'qatar-airways-cargo', 'silk-way-west',
+  'skyworld-air-cargo', 'southwest-cargo', 'srilankan-cargo', 'swiss-worldcargo', 'tap-cargo', 'thai-airways-cargo',
+  'turkish-cargo', 'united-airlines-cargo', 'virgin-atlantic-cargo', 'virgin-australia-cargo', 'westjet-cargo',
 ]);
 
 /** The airport of an IATA code as carriers write one: three capitals that are no facility word ("HUB"). */

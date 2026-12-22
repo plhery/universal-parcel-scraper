@@ -17,17 +17,64 @@
   "timezone": "Asia/Ho_Chi_Minh",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "vietnam-airlines-cargo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true,
+    "recognition": {
+      "rank": 131
+    }
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "weight",
+    "provider_code"
+  ],
   "portal": {
-    "canaryUrl": "https://www.vietnamairlines.com/vn/en/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "searchUrl": "https://track.champ.aero/VN",
+    "canaryUrl": "https://track.champ.aero/VN",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "origin",
+      "destination",
+      "flight",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "flight",
+      "parcel_count",
+      "weight"
+    ],
+    "discarded": [
+      "origin",
+      "destination"
+    ],
+    "unavailable": [
+      "eta",
+      "offset_timestamps",
+      "proof_of_delivery",
+      "recipient_name",
+      "sender_name"
+    ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "vietnam-airlines-cargo-738",
+      "pattern": "^738\\d{7}[0-6]$",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

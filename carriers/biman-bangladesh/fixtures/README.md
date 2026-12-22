@@ -1,6 +1,9 @@
 # Fixtures
 
-Replies to the tracker's lookup as the browser service passes them on, after
+`champ-99767220602.json` is Track & Trace's reply for the public sample in `numbers.json`, cut down to the fields the
+parser reads.
+
+The others are replies to freight.aero's lookup as the browser service passes them on, after
 [its projection](../../../trawl/freight-aero-browser.mjs) drops weights and the reply's other fields.
 
 - `awb-99767220602.json`: the public sample in `numbers.json`, a consolidated shipment from Dhaka

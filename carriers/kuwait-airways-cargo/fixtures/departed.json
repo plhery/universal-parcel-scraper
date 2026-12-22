@@ -1,0 +1,148 @@
+{
+  "responseCode": "1",
+  "responseText": "",
+  "awbNo": "229-18109630",
+  "origin": "KWI",
+  "destination": "DEL",
+  "pieces": "87",
+  "weight": "2885.0",
+  "currentStatus": "Departed on Flight 2885.0 Kgs on 31-OCT-26 19:07",
+  "routingBox": [
+    {
+      "statusCode1": "RCS",
+      "statusCode2": "DEP",
+      "flightAirPort": "KWI",
+      "pieces": "87",
+      "weight": "2885.0",
+      "eventDate1": "24-OCT-26",
+      "eventTime1": "18:37",
+      "eventDate2": "31-OCT-26",
+      "eventTime2": "19:07",
+      "sequenceNo1": 4,
+      "sequenceNo2": 24
+    },
+    {
+      "statusCode1": "RCF",
+      "statusCode2": "DLV",
+      "flightAirPort": "DEL",
+      "pieces": "87",
+      "weight": "2885.0",
+      "eventDate1": null,
+      "eventTime1": null,
+      "eventDate2": null,
+      "eventTime2": null,
+      "sequenceNo1": 0,
+      "sequenceNo2": 0
+    }
+  ],
+  "segments": [
+    {
+      "sequenceNo": 24,
+      "statusCode": "DEP",
+      "statusMessage": "Departed on Flight",
+      "flightAirPort": "KWI",
+      "eventDate": "31-OCT-26",
+      "eventTime": "19:07",
+      "flightNum": "KU381",
+      "flightDate": "31-OCT-26",
+      "numPieces": "87",
+      "weight": "2885.0"
+    },
+    {
+      "sequenceNo": 23,
+      "statusCode": "MAN",
+      "statusMessage": "Manifested on Flight",
+      "flightAirPort": "KWI",
+      "eventDate": "31-OCT-26",
+      "eventTime": "12:24",
+      "flightNum": "KU381",
+      "flightDate": "31-OCT-26",
+      "numPieces": "55",
+      "weight": "1824.0"
+    },
+    {
+      "sequenceNo": 22,
+      "statusCode": "MAN",
+      "statusMessage": "Manifested on Flight",
+      "flightAirPort": "KWI",
+      "eventDate": "31-OCT-26",
+      "eventTime": "12:24",
+      "flightNum": "KU381",
+      "flightDate": "31-OCT-26",
+      "numPieces": "32",
+      "weight": "1061.0"
+    },
+    {
+      "sequenceNo": 21,
+      "statusCode": "PRE",
+      "statusMessage": "Pre-Manifested on Flight",
+      "flightAirPort": "KWI",
+      "eventDate": "31-OCT-26",
+      "eventTime": "09:56",
+      "flightNum": "KU381",
+      "flightDate": "31-OCT-26",
+      "numPieces": "83",
+      "weight": "2752.0"
+    },
+    {
+      "sequenceNo": 20,
+      "statusCode": "PRE",
+      "statusMessage": "Pre-Manifested on Flight",
+      "flightAirPort": "KWI",
+      "eventDate": "31-OCT-26",
+      "eventTime": "09:56",
+      "flightNum": "KU381",
+      "flightDate": "31-OCT-26",
+      "numPieces": "4",
+      "weight": "133.0"
+    },
+    {
+      "sequenceNo": 18,
+      "statusCode": "PRE",
+      "statusMessage": "Pre-Manifested on Flight",
+      "flightAirPort": "KWI",
+      "eventDate": "30-OCT-26",
+      "eventTime": "13:06",
+      "flightNum": "KU381",
+      "flightDate": "30-OCT-26",
+      "numPieces": "46",
+      "weight": "1525.0"
+    },
+    {
+      "sequenceNo": 17,
+      "statusCode": "MAN",
+      "statusMessage": "Manifested on Flight",
+      "flightAirPort": "KWI",
+      "eventDate": "30-OCT-26",
+      "eventTime": "13:05",
+      "flightNum": "KU381",
+      "flightDate": "30-OCT-26",
+      "numPieces": "41",
+      "weight": "1360.0"
+    },
+    {
+      "sequenceNo": 16,
+      "statusCode": "PRE",
+      "statusMessage": "Pre-Manifested on Flight",
+      "flightAirPort": "KWI",
+      "eventDate": "30-OCT-26",
+      "eventTime": "02:17",
+      "flightNum": "KU381",
+      "flightDate": "30-OCT-26",
+      "numPieces": "87",
+      "weight": "2885.0"
+    },
+    {
+      "sequenceNo": 4,
+      "statusCode": "RCS",
+      "statusMessage": "Received from shipper",
+      "flightAirPort": "KWI",
+      "eventDate": "24-OCT-26",
+      "eventTime": "18:37",
+      "flightNum": "KU381",
+      "flightDate": "26-OCT-26",
+      "numPieces": "87",
+      "weight": "2885.0"
+    }
+  ]
+}

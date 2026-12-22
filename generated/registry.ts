@@ -224,6 +224,7 @@ import { adapter as aviancaCargo } from '../carriers/avianca-cargo/adapter.js';
 import { adapter as axisGlobalFreight } from '../carriers/axis-global-freight/adapter.js';
 import { adapter as aymakan } from '../carriers/aymakan/adapter.js';
 import { adapter as azTraders } from '../carriers/az-traders/adapter.js';
+import { adapter as azerbaijanAirlinesCargo } from '../carriers/azerbaijan-airlines-cargo/adapter.js';
 import { adapter as azerpost } from '../carriers/azerpost/adapter.js';
 import { adapter as azucourier } from '../carriers/azucourier/adapter.js';
 import { adapter as azulCargo } from '../carriers/azul-cargo/adapter.js';
@@ -1359,6 +1360,7 @@ import { adapter as ibuyLogistics } from '../carriers/ibuy-logistics/adapter.js'
 import { adapter as icasaCargo } from '../carriers/icasa-cargo/adapter.js';
 import { adapter as iccCourierGr } from '../carriers/icc-courier-gr/adapter.js';
 import { adapter as iccWorldwide } from '../carriers/icc-worldwide/adapter.js';
+import { adapter as icelandairCargo } from '../carriers/icelandair-cargo/adapter.js';
 import { adapter as icrWorldwide } from '../carriers/icr-worldwide/adapter.js';
 import { adapter as icsCourier } from '../carriers/ics-courier/adapter.js';
 import { adapter as icsCouriersUa } from '../carriers/ics-couriers-ua/adapter.js';
@@ -1629,6 +1631,7 @@ import { adapter as kunyuan } from '../carriers/kunyuan/adapter.js';
 import { adapter as kuqi } from '../carriers/kuqi/adapter.js';
 import { adapter as kurerAs } from '../carriers/kurer-as/adapter.js';
 import { adapter as kurlyNextmile } from '../carriers/kurly-nextmile/adapter.js';
+import { adapter as kuwaitAirwaysCargo } from '../carriers/kuwait-airways-cargo/adapter.js';
 import { adapter as kuwaitPost } from '../carriers/kuwait-post/adapter.js';
 import { adapter as kwickBox } from '../carriers/kwick-box/adapter.js';
 import { adapter as kyaKenyaShipping } from '../carriers/kya-kenya-shipping/adapter.js';
@@ -2901,6 +2904,7 @@ import { adapter as viaCargo } from '../carriers/via-cargo/adapter.js';
 import { adapter as viadireta } from '../carriers/viadireta/adapter.js';
 import { adapter as viapost } from '../carriers/viapost/adapter.js';
 import { adapter as vietAnExpress } from '../carriers/viet-an-express/adapter.js';
+import { adapter as vietnamAirlinesCargo } from '../carriers/vietnam-airlines-cargo/adapter.js';
 import { adapter as viettelPost } from '../carriers/viettel-post/adapter.js';
 import { adapter as vikargo } from '../carriers/vikargo/adapter.js';
 import { adapter as vilaolimpica } from '../carriers/vilaolimpica/adapter.js';
@@ -3546,6 +3550,7 @@ export const REGISTRY: RegistryDefinition = {
     "axis-global-freight": axisGlobalFreight,
     "aymakan": aymakan,
     "az-traders": azTraders,
+    "azerbaijan-airlines-cargo": azerbaijanAirlinesCargo,
     "azerpost": azerpost,
     "azucourier": azucourier,
     "azul-cargo": azulCargo,
@@ -4681,6 +4686,7 @@ export const REGISTRY: RegistryDefinition = {
     "icasa-cargo": icasaCargo,
     "icc-courier-gr": iccCourierGr,
     "icc-worldwide": iccWorldwide,
+    "icelandair-cargo": icelandairCargo,
     "icr-worldwide": icrWorldwide,
     "ics-courier": icsCourier,
     "ics-couriers-ua": icsCouriersUa,
@@ -4951,6 +4957,7 @@ export const REGISTRY: RegistryDefinition = {
     "kuqi": kuqi,
     "kurer-as": kurerAs,
     "kurly-nextmile": kurlyNextmile,
+    "kuwait-airways-cargo": kuwaitAirwaysCargo,
     "kuwait-post": kuwaitPost,
     "kwick-box": kwickBox,
     "kya-kenya-shipping": kyaKenyaShipping,
@@ -6223,6 +6230,7 @@ export const REGISTRY: RegistryDefinition = {
     "viadireta": viadireta,
     "viapost": viapost,
     "viet-an-express": vietAnExpress,
+    "vietnam-airlines-cargo": vietnamAirlinesCargo,
     "viettel-post": viettelPost,
     "vikargo": vikargo,
     "vilaolimpica": vilaolimpica,
@@ -7059,7 +7067,7 @@ export const REGISTRY: RegistryDefinition = {
     "ayt": "universal",
     "az-traders": "az-traders",
     "azems": "universal",
-    "azerbaijan-airlines-cargo": "universal",
+    "azerbaijan-airlines-cargo": "azerbaijan-airlines-cargo",
     "azerpost": "azerpost",
     "azores-airlines-cargo": "universal",
     "azucourier": "azucourier",
@@ -8875,7 +8883,7 @@ export const REGISTRY: RegistryDefinition = {
     "icat-logistics": "universal",
     "icc-courier-gr": "icc-courier-gr",
     "icc-worldwide": "icc-worldwide",
-    "icelandair-cargo": "universal",
+    "icelandair-cargo": "icelandair-cargo",
     "icl-express": "universal",
     "icr-worldwide": "icr-worldwide",
     "ics-courier": "ics-courier",
@@ -9341,7 +9349,7 @@ export const REGISTRY: RegistryDefinition = {
     "kurierzentrale": "universal",
     "kurly-nextmile": "kurly-nextmile",
     "kurume-unso": "universal",
-    "kuwait-airways-cargo": "universal",
+    "kuwait-airways-cargo": "kuwait-airways-cargo",
     "kuwait-post": "kuwait-post",
     "kwai-bon": "universal",
     "kwick-box": "kwick-box",
@@ -11499,7 +11507,7 @@ export const REGISTRY: RegistryDefinition = {
     "victorian-freight-specialists": "universal",
     "viet-an-express": "viet-an-express",
     "vietjet-air-cargo": "universal",
-    "vietnam-airlines-cargo": "universal",
+    "vietnam-airlines-cargo": "vietnam-airlines-cargo",
     "viettel-post": "viettel-post",
     "viewport": "universal",
     "vikargo": "vikargo",

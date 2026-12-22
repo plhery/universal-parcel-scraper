@@ -495,6 +495,8 @@ describe('locatePlace', () => {
     expect(at(['PEK', 'SEA'], { carriers: ['hainan-airlines-cargo'] })[1]).toBe('Seattle–Tacoma International Airport, US');
     expect(at(['CAN', 'YVR'], { carriers: ['hainan-airlines-cargo'], destinationCountry: 'CA' })[0]).toBe('Guangzhou Baiyun International Airport, CN');
     expect(at(['GRU', 'POA'], { carriers: ['latam-cargo'], destinationCountry: 'BR' })[1]).toBe('Porto Alegre-Salgado Filho International Airport, BR');
+    // Kuwait Airways flies the waybill through its hub.
+    expect(at(['LHR', 'KWI', 'DEL'], { carriers: ['kuwait-airways-cargo'], destinationCountry: 'IN' })[1]).toBe('Kuwait International Airport, KW');
     // Another carrier's codes can be its depots': the same route, or a code beside Sydney, is not flown.
     expect(at(['YYZ', 'YYZ', 'IST', 'DEL'], { carriers: ['four-px'], destinationCountry: 'IN' })).toEqual([
       null, null, null, 'Indira Gandhi International Airport, IN',

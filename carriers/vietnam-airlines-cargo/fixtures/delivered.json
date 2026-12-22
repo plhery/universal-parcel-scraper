@@ -1,0 +1,118 @@
+{
+  "success": true,
+  "errorMessage": null,
+  "trackingList": [
+    {
+      "awb": "738-07922003",
+      "origin": "DEL - Delhi Indira Gandhi (IN)",
+      "destination": "HAN - Hanoi Noibai (VN)",
+      "pieces": "27 pcs",
+      "weight": "686.0 Kg",
+      "errorMessage": null,
+      "segmentList": {
+        "DEL": [
+          {
+            "sequence": 1,
+            "airport": "DEL - Delhi Indira Gandhi (IN)",
+            "status": "Booked",
+            "timestamp": "04 Sep 2026 - 21:38",
+            "statusMsg": "20 pieces 650.0 Kg booked on VN980 07SEP26 with status – KK"
+          },
+          {
+            "sequence": 2,
+            "airport": "DEL - Delhi Indira Gandhi (IN)",
+            "status": "Booked",
+            "timestamp": "06 Sep 2026 - 13:46",
+            "statusMsg": "20 pieces 650.0 Kg booked on VN980 09SEP26 with status – KK"
+          },
+          {
+            "sequence": 4,
+            "airport": "DEL - Delhi Indira Gandhi (IN)",
+            "status": "Received from shipper",
+            "timestamp": "13 Sep 2026 - 11:49",
+            "statusMsg": "27 pieces 686.0 Kg received from shipper"
+          },
+          {
+            "sequence": 5,
+            "airport": "DEL - Delhi Indira Gandhi (IN)",
+            "status": "Booked",
+            "timestamp": "13 Sep 2026 - 12:03",
+            "statusMsg": "27 pieces 686.0 Kg booked on VN980 13SEP26 with status – KK"
+          },
+          {
+            "sequence": 6,
+            "airport": "DEL - Delhi Indira Gandhi (IN)",
+            "status": "Booked",
+            "timestamp": "13 Sep 2026 - 12:04",
+            "statusMsg": "27 pieces 686.0 Kg booked on VN986 13SEP26 with status – KK"
+          },
+          {
+            "sequence": 7,
+            "airport": "DEL - Delhi Indira Gandhi (IN)",
+            "status": "Pre-manifested on flight",
+            "timestamp": "13 Sep 2026 - 12:05",
+            "statusMsg": "27 pieces 686.0 Kg pre-manifested on VN986 13SEP26"
+          },
+          {
+            "sequence": 8,
+            "airport": "DEL - Delhi Indira Gandhi (IN)",
+            "status": "Manifested on flight",
+            "timestamp": "13 Sep 2026 - 12:07",
+            "statusMsg": "27 pieces 686.0 Kg manifested on VN986 13SEP26"
+          },
+          {
+            "sequence": 9,
+            "airport": "DEL - Delhi Indira Gandhi (IN)",
+            "status": "Booked",
+            "timestamp": "13 Sep 2026 - 13:06",
+            "statusMsg": "27 pieces 686.0 Kg booked on VN986 13SEP26 with status – KK"
+          },
+          {
+            "sequence": 10,
+            "airport": "DEL - Delhi Indira Gandhi (IN)",
+            "status": "Departed on flight",
+            "timestamp": "13 Sep 2026 - 17:30",
+            "statusMsg": "27 pieces 686.0 Kg departed on VN986 13SEP26"
+          },
+          {
+            "sequence": 11,
+            "airport": "DEL - Delhi Indira Gandhi (IN)",
+            "status": "Departed",
+            "timestamp": "13 Sep 2026 - 17:35",
+            "statusMsg": "27 pieces 686.0 Kg departed on VN986 13SEP26"
+          }
+        ],
+        "HAN": [
+          {
+            "sequence": 3,
+            "airport": "HAN - Hanoi Noibai (VN)",
+            "status": "Booking On Hold",
+            "timestamp": "10 Sep 2026 - 17:13",
+            "statusMsg": "Booking On Hold"
+          },
+          {
+            "sequence": 12,
+            "airport": "HAN - Hanoi Noibai (VN)",
+            "status": "Received from flight",
+            "timestamp": "13 Sep 2026 - 03:06",
+            "statusMsg": "27 pieces 686.0 Kg physically received from VN986 13SEP26"
+          },
+          {
+            "sequence": 13,
+            "airport": "HAN - Hanoi Noibai (VN)",
+            "status": "Consignee/agent notified of arrival",
+            "timestamp": "14 Sep 2026 - 05:05",
+            "statusMsg": "Consignee/Agent notified of arrival - 27 pieces 686.0 Kg"
+          },
+          {
+            "sequence": 14,
+            "airport": "HAN - Hanoi Noibai (VN)",
+            "status": "Delivered",
+            "timestamp": "14 Sep 2026 - 20:52",
+            "statusMsg": "27 pieces 686.0 Kg delivered"
+          }
+        ]
+      }
+    }
+  ]
+}

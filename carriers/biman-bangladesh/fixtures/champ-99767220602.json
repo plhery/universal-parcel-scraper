@@ -1,0 +1,377 @@
+{
+  "success": true,
+  "errorMessage": null,
+  "trackingList": [
+    {
+      "awb": "997-67220602",
+      "origin": "DAC - Dhaka Hazrat Shahjalal (BD)",
+      "destination": "YYZ - Toronto (CA)",
+      "pieces": "1228 pcs",
+      "weight": "2396.0 Kg",
+      "errorMessage": null,
+      "segmentList": {
+        "DAC": [
+          {
+            "sequence": 1,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Booked",
+            "timestamp": "11 Jan 2026 - 19:24",
+            "statusMsg": "0 piece 2396.0 Kg booked on BG305 13JAN26 with status – KK"
+          },
+          {
+            "sequence": 2,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Booked",
+            "timestamp": "12 Jan 2026 - 12:50",
+            "statusMsg": "0 piece 2396.0 Kg booked on BG305 13JAN26 with status – KK"
+          },
+          {
+            "sequence": 3,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Booked",
+            "timestamp": "12 Jan 2026 - 14:51",
+            "statusMsg": "0 piece 2396.0 Kg booked on BG305 13JAN26 with status – KK"
+          },
+          {
+            "sequence": 4,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Booked",
+            "timestamp": "12 Jan 2026 - 16:07",
+            "statusMsg": "0 piece 2396.0 Kg booked on BG305 13JAN26 with status – KK"
+          },
+          {
+            "sequence": 5,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Booked",
+            "timestamp": "12 Jan 2026 - 16:09",
+            "statusMsg": "0 piece 2396.0 Kg booked on BG305 13JAN26 with status – KK"
+          },
+          {
+            "sequence": 6,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Booked",
+            "timestamp": "12 Jan 2026 - 16:55",
+            "statusMsg": "1228 pieces 2396.0 Kg booked on BG305 13JAN26 with status – KK"
+          },
+          {
+            "sequence": 7,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Booked",
+            "timestamp": "12 Jan 2026 - 16:56",
+            "statusMsg": "1228 pieces 2396.0 Kg booked on BG305 13JAN26 with status – KK"
+          },
+          {
+            "sequence": 8,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Received from shipper",
+            "timestamp": "12 Jan 2026 - 16:56",
+            "statusMsg": "1228 pieces 2396.0 Kg received from shipper"
+          },
+          {
+            "sequence": 9,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Booked",
+            "timestamp": "12 Jan 2026 - 16:56",
+            "statusMsg": "1228 pieces 2396.0 Kg booked on BG305 13JAN26 with status – KK"
+          },
+          {
+            "sequence": 10,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Pre-manifested on flight",
+            "timestamp": "12 Jan 2026 - 19:46",
+            "statusMsg": "1228 pieces 2396.0 Kg pre-manifested on BG305 13JAN26"
+          },
+          {
+            "sequence": 11,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Manifested on flight",
+            "timestamp": "12 Jan 2026 - 19:55",
+            "statusMsg": "690 pieces 1346.0 Kg manifested on BG305 13JAN26"
+          },
+          {
+            "sequence": 12,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Manifested on flight",
+            "timestamp": "12 Jan 2026 - 19:55",
+            "statusMsg": "527 pieces 1028.0 Kg manifested on BG305 13JAN26"
+          },
+          {
+            "sequence": 13,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Manifested on flight",
+            "timestamp": "12 Jan 2026 - 19:55",
+            "statusMsg": "11 pieces 22.0 Kg manifested on BG305 13JAN26"
+          },
+          {
+            "sequence": 14,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Departed on flight",
+            "timestamp": "13 Jan 2026 - 03:55",
+            "statusMsg": "393 pieces 704.0 Kg departed on BG305 13JAN26"
+          },
+          {
+            "sequence": 15,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Departed",
+            "timestamp": "13 Jan 2026 - 06:50",
+            "statusMsg": "393 pieces 704.0 Kg departed on BG305 13JAN26"
+          },
+          {
+            "sequence": 16,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Departed",
+            "timestamp": "13 Jan 2026 - 20:50",
+            "statusMsg": "393 pieces 704.0 Kg departed on BG305 13JAN26"
+          },
+          {
+            "sequence": 17,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Booked",
+            "timestamp": "13 Jan 2026 - 20:50",
+            "statusMsg": "835 pieces 1692.0 Kg booked on BG305 15JAN26 with status – KK"
+          },
+          {
+            "sequence": 21,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Booked",
+            "timestamp": "14 Jan 2026 - 10:48",
+            "statusMsg": "835 pieces 1692.0 Kg booked on BG305 15JAN26 with status – KK"
+          },
+          {
+            "sequence": 22,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Booked",
+            "timestamp": "14 Jan 2026 - 10:49",
+            "statusMsg": "835 pieces 1692.0 Kg booked on BG305 15JAN26 with status – KK"
+          },
+          {
+            "sequence": 23,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Booked",
+            "timestamp": "14 Jan 2026 - 10:49",
+            "statusMsg": "835 pieces 1692.0 Kg booked on BG305 15JAN26 with status – KK"
+          },
+          {
+            "sequence": 24,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Pre-manifested on flight",
+            "timestamp": "14 Jan 2026 - 20:21",
+            "statusMsg": "690 pieces 1346.0 Kg pre-manifested on BG305 15JAN26"
+          },
+          {
+            "sequence": 25,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Pre-manifested on flight",
+            "timestamp": "14 Jan 2026 - 20:21",
+            "statusMsg": "145 pieces 346.0 Kg pre-manifested on BG305 15JAN26"
+          },
+          {
+            "sequence": 26,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Manifested on flight",
+            "timestamp": "14 Jan 2026 - 20:35",
+            "statusMsg": "690 pieces 1346.0 Kg manifested on BG305 15JAN26"
+          },
+          {
+            "sequence": 27,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Manifested on flight",
+            "timestamp": "14 Jan 2026 - 20:35",
+            "statusMsg": "145 pieces 346.0 Kg manifested on BG305 15JAN26"
+          },
+          {
+            "sequence": 28,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Departed on flight",
+            "timestamp": "15 Jan 2026 - 03:55",
+            "statusMsg": "707 pieces 1474.0 Kg departed on BG305 15JAN26"
+          },
+          {
+            "sequence": 29,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Departed",
+            "timestamp": "15 Jan 2026 - 06:00",
+            "statusMsg": "707 pieces 1474.0 Kg departed on BG305 15JAN26"
+          },
+          {
+            "sequence": 30,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Departed",
+            "timestamp": "15 Jan 2026 - 18:44",
+            "statusMsg": "707 pieces 1474.0 Kg departed on BG305 15JAN26"
+          },
+          {
+            "sequence": 31,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Booked",
+            "timestamp": "15 Jan 2026 - 18:44",
+            "statusMsg": "128 pieces 218.0 Kg booked on BG305 17JAN26 with status – KK"
+          },
+          {
+            "sequence": 36,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Pre-manifested on flight",
+            "timestamp": "16 Jan 2026 - 19:11",
+            "statusMsg": "128 pieces 218.0 Kg pre-manifested on BG305 17JAN26"
+          },
+          {
+            "sequence": 37,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Manifested on flight",
+            "timestamp": "16 Jan 2026 - 19:11",
+            "statusMsg": "128 pieces 218.0 Kg manifested on BG305 17JAN26"
+          },
+          {
+            "sequence": 42,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Departed on flight",
+            "timestamp": "17 Jan 2026 - 03:55",
+            "statusMsg": "128 pieces 218.0 Kg departed on BG305 17JAN26"
+          },
+          {
+            "sequence": 43,
+            "airport": "DAC - Dhaka Hazrat Shahjalal (BD)",
+            "status": "Departed",
+            "timestamp": "17 Jan 2026 - 09:18",
+            "statusMsg": "128 pieces 218.0 Kg departed on BG305 17JAN26"
+          }
+        ],
+        "YYZ": [
+          {
+            "sequence": 18,
+            "airport": "YYZ - Toronto (CA)",
+            "status": "Arrived",
+            "timestamp": "13 Jan 2026 - 13:55",
+            "statusMsg": "393 pieces 704.0 Kg arrived on BG305 13JAN26"
+          },
+          {
+            "sequence": 19,
+            "airport": "YYZ - Toronto (CA)",
+            "status": "Received from flight",
+            "timestamp": "13 Jan 2026 - 14:55",
+            "statusMsg": "393 pieces 704.0 Kg physically received from BG305 13JAN26"
+          },
+          {
+            "sequence": 20,
+            "airport": "YYZ - Toronto (CA)",
+            "status": "Consignee/agent notified of arrival",
+            "timestamp": "13 Jan 2026 - 17:06",
+            "statusMsg": "Consignee/Agent notified of arrival - 393 pieces 704.0 Kg"
+          },
+          {
+            "sequence": 32,
+            "airport": "YYZ - Toronto (CA)",
+            "status": "Arrived",
+            "timestamp": "15 Jan 2026 - 13:23",
+            "statusMsg": "707 pieces 1474.0 Kg arrived on BG305 15JAN26"
+          },
+          {
+            "sequence": 33,
+            "airport": "YYZ - Toronto (CA)",
+            "status": "Received from flight",
+            "timestamp": "15 Jan 2026 - 14:30",
+            "statusMsg": "707 pieces 1474.0 Kg physically received from BG305 15JAN26"
+          },
+          {
+            "sequence": 34,
+            "airport": "YYZ - Toronto (CA)",
+            "status": "Consignee/agent notified of arrival",
+            "timestamp": "15 Jan 2026 - 16:07",
+            "statusMsg": "Consignee/Agent notified of arrival - 707 pieces 1474.0 Kg"
+          },
+          {
+            "sequence": 35,
+            "airport": "YYZ - Toronto (CA)",
+            "status": "Consignee/agent notified of arrival",
+            "timestamp": "16 Jan 2026 - 01:36",
+            "statusMsg": "Consignee/Agent notified of arrival - 707 pieces 1476.0 Kg"
+          },
+          {
+            "sequence": 38,
+            "airport": "YYZ - Toronto (CA)",
+            "status": "Arrival documents delivered to consignee/agent",
+            "timestamp": "16 Jan 2026 - 16:25",
+            "statusMsg": "Arrival documents delivered to Consignee/Agent - 393 pieces 704.0 Kg"
+          },
+          {
+            "sequence": 39,
+            "airport": "YYZ - Toronto (CA)",
+            "status": "Delivered",
+            "timestamp": "16 Jan 2026 - 16:25",
+            "statusMsg": "393 pieces 704.0 Kg delivered"
+          },
+          {
+            "sequence": 40,
+            "airport": "YYZ - Toronto (CA)",
+            "status": "Arrival documents delivered to consignee/agent",
+            "timestamp": "16 Jan 2026 - 16:26",
+            "statusMsg": "Arrival documents delivered to Consignee/Agent - 707 pieces 1476.0 Kg"
+          },
+          {
+            "sequence": 41,
+            "airport": "YYZ - Toronto (CA)",
+            "status": "Delivered",
+            "timestamp": "16 Jan 2026 - 16:26",
+            "statusMsg": "707 pieces 1476.0 Kg delivered"
+          },
+          {
+            "sequence": 44,
+            "airport": "YYZ - Toronto (CA)",
+            "status": "Arrived",
+            "timestamp": "17 Jan 2026 - 17:39",
+            "statusMsg": "128 pieces 218.0 Kg arrived on BG305 17JAN26"
+          },
+          {
+            "sequence": 47,
+            "airport": "YYZ - Toronto (CA)",
+            "status": "Arrived",
+            "timestamp": "17 Jan 2026 - 17:50",
+            "statusMsg": "128 pieces 218.0 Kg arrived on BG305 17JAN26"
+          },
+          {
+            "sequence": 45,
+            "airport": "YYZ - Toronto (CA)",
+            "status": "Received from flight",
+            "timestamp": "17 Jan 2026 - 17:57",
+            "statusMsg": "128 pieces 218.0 Kg physically received from BG305 17JAN26"
+          },
+          {
+            "sequence": 46,
+            "airport": "YYZ - Toronto (CA)",
+            "status": "Consignee/agent notified of arrival",
+            "timestamp": "17 Jan 2026 - 18:55",
+            "statusMsg": "Consignee/Agent notified of arrival - 128 pieces 218.0 Kg"
+          },
+          {
+            "sequence": 48,
+            "airport": "YYZ - Toronto (CA)",
+            "status": "Received from flight",
+            "timestamp": "17 Jan 2026 - 19:07",
+            "statusMsg": "128 pieces 218.0 Kg physically received from BG305 17JAN26"
+          },
+          {
+            "sequence": 49,
+            "airport": "YYZ - Toronto (CA)",
+            "status": "Consignee/agent notified of arrival",
+            "timestamp": "17 Jan 2026 - 22:43",
+            "statusMsg": "Consignee/Agent notified of arrival - 128 pieces 218.0 Kg"
+          },
+          {
+            "sequence": 50,
+            "airport": "YYZ - Toronto (CA)",
+            "status": "Arrival documents delivered to consignee/agent",
+            "timestamp": "19 Jan 2026 - 16:05",
+            "statusMsg": "Arrival documents delivered to Consignee/Agent - 128 pieces 218.0 Kg"
+          },
+          {
+            "sequence": 51,
+            "airport": "YYZ - Toronto (CA)",
+            "status": "Delivered",
+            "timestamp": "19 Jan 2026 - 16:06",
+            "statusMsg": "128 pieces 218.0 Kg delivered"
+          }
+        ]
+      }
+    }
+  ]
+}
