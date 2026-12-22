@@ -84,6 +84,26 @@ describe('Pošta Srbije tracking adapter', () => {
     expect(home.events![0]).toMatchObject({ location: 'PRIMERNO SELO, 29998' });
   });
 
+  it('names the last country abroad to scan an item sent from Serbia', () => {
+    expect(parsePostaSrbije(answer('abroad'), ABROAD).destination_country).toBe('DE');
+    expect(parsePostaSrbije(answer('abroad', events => { events.splice(0, 3); }), ABROAD).destination_country).toBeUndefined();
+    const foreign = 'CE900000022DE';
+    expect(parsePostaSrbije(answer('abroad', events => { for (const event of events) event.PrijemniBroj = foreign; }), foreign).destination_country).toBeUndefined();
+  });
+
+  it('names the Serbian office an item waits at or was collected from, and none abroad or on a return', () => {
+    const at = (Mesto: string, delivered: boolean, change: (rows: Row[]) => void = () => {}) => parsePostaSrbije(answer('abroad', events => {
+      const notified = { ...events[0]!, DatumKretanja: '2026-07-05T10:20:00', Datum: '05.07.2026 10:20:00', Status: 'Notified', StatusSifra: 'IZ', ApiStatusSifra: 'IZ', Mesto, Potpisnik: '' };
+      events.splice(0, 3, ...(delivered ? [{ ...events[0]!, Mesto }] : []), notified);
+      change(events);
+    }), ABROAD);
+    expect(at('29998 PRIMERNO SELO', false)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'PRIMERNO SELO, 29998' });
+    expect(at('29998 PRIMERNO SELO', true)).toMatchObject({ current_stage: 'delivered', pickup_point: 'PRIMERNO SELO, 29998' });
+    expect(at('DE-DEPRMA', false).pickup_point).toBeUndefined();
+    expect(at('29998 PRIMERNO SELO', false, events => { events[0]!.Retur = 'D'; }).pickup_point).toBeUndefined();
+    expect(parsePostaSrbije(answer('abroad'), ABROAD).pickup_point).toBeUndefined();
+  });
+
   it('keeps the wall clock of a country with several clocks, keeps its postcodes and reads a return to the sender', () => {
     const result = parsePostaSrbije(answer('returned'), RETURNED);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map',

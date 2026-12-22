@@ -45,7 +45,10 @@ office's name, then that postcode, and its events are dated on Belgrade's clock.
 events name its country and an office code; the country is kept, after the code when it is a
 postcode. They come on that country's wall clock, so they are dated on its clock when it keeps one
 and otherwise stay local times. A Serbian office of exchange given by its UPU code is placed in
-Serbia.
+Serbia. The last country abroad to scan an item Pošta Srbije sent is the one it is sent to.
+
+The pickup point is the Serbian office that notified the recipient or holds the item for its counter,
+while it waits there or once it was collected there, unless the item was sent back.
 
 `signed_by` is the name on the delivery's row, except when the item went back to the sender. The
 weight is the one taken at acceptance, in grams, kept in kilograms. The office an event sends the
@@ -57,7 +60,7 @@ The service drops an item's history some time after delivery, after which it ans
 unknown number. An item sent to Serbia from abroad answers under the sending post's number with
 the inward exchange office's and Serbian offices' scans, so a parcel to Serbia is handed to it.
 Post Express shipments were not seen with history, so their coverage is unconfirmed. The answer
-has no delivery estimate or pickup point.
+has no delivery estimate.
 
 ## Links
 

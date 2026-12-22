@@ -21,7 +21,8 @@ tracking page makes.
 ## Notes
 
 - International scans carry the UPU's IPS event names in English, mostly with their leg: `(Otb)`
-  in the posting country, `(Inb)` in Bulgaria. Bulgarian Posts' domestic scans stay in Bulgarian
+  in the posting country, `(Inb)` in the destination, which gives the destination's country.
+  Bulgarian Posts' domestic scans stay in Bulgarian
   whatever language the page asks for. The event and status codes are always zero, so the event
   name sets the stage, and unknown wording goes to the shared rules.
 - `Приемане` is an office's intake, written at each office an item passes, so it is in transit.
@@ -44,7 +45,8 @@ tracking page makes.
   of Bulgarian post offices blank, which the Bulgarian reply fills in, so a blank country counts
   as Bulgaria only for `PS` and a postcode, or an office named in Cyrillic.
 - An office's postcode ends the place, after the country: `ПРИМЕРНО, Bulgaria, 9999`, or
-  `Bulgaria, 9999` for a post office named only by its postcode.
+  `Bulgaria, 9999` for a post office named only by its postcode. The office an item waits at, or was
+  collected from, is its pickup point.
 
 ## Limitations
 
@@ -53,7 +55,7 @@ tracking page makes.
   its arrival.
 - Older items drop out of the tracker's records and then read as not found.
 - Items the page hands to Bulpost, the EMS courier, are inconclusive.
-- The tracker has no ETA, weight, service, origin, destination or recipient.
+- The tracker has no ETA, weight, service, origin or recipient.
 
 ## Numbers
 

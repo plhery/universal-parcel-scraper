@@ -144,6 +144,18 @@ describe('Bulgarian Posts tracking adapter', () => {
     ]);
   });
 
+  it('names the country whose post took an item in, and the office it waits at or was collected from', () => {
+    expect(parseBulgarianPosts(fixture('delivered'), DELIVERED)).toMatchObject({ destination_country: 'BG', pickup_point: 'Bulgaria, 9999' });
+    expect(parseBulgarianPosts(fixture('domestic'), DOMESTIC)).toMatchObject({ pickup_point: 'ОБРАЗЕЦ 7, Bulgaria, 9997' });
+    expect(parseBulgarianPosts(fixture('outbound'), OUTBOUND)).not.toHaveProperty('destination_country');
+    const abroad = (...scans: Row[]) => parseBulgarianPosts({ parcels: [row('2026-05-01T11:48:00', 'BULGARIA, SAMPLE', 'Receive item from customer (Otb)'), ...scans], bulpost: {} }, OUTBOUND);
+    const waiting = abroad(row('2026-05-06T09:00:00', 'GERMANY, ', 'Receive item at collection point for pick-up (Inb)'));
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', destination_country: 'DE' });
+    expect(waiting.pickup_point).toBeUndefined();
+    // Sent back, it is taken in by the post it left from.
+    expect(abroad(row('2026-05-20T09:00:00', 'BULGARIA, SAMPLE LC/AO', 'Receive item at office of exchange (Inb)')).destination_country).toBeUndefined();
+  });
+
   it('dates a repeated autumn hour by its first occurrence and keeps a skipped spring hour as a wall clock', () => {
     const scans = (rows: Row[]) => parseBulgarianPosts({ parcels: rows, bulpost: { is_bulpost: false, html: null } }, DOMESTIC).events!;
     expect(scans([row('2026-10-25T03:30:00', 'БЪЛГАРИЯ, 9999  ПРИМЕРНО', 'Приемане')])[0]).toMatchObject({ time: '2026-10-25T03:30:00+03:00' });

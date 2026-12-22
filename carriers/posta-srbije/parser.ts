@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, countryTimeZone, isoTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
@@ -50,7 +51,7 @@ function embedded(value: unknown, what: string): unknown {
   catch (cause) { throw new SchemaError(PROVIDER, `Pošta Srbije returned invalid ${what}`, { cause }); }
 }
 
-interface Place { readonly location: string; readonly zone: string | null }
+interface Place { readonly location: string; readonly zone: string | null; readonly country?: string }
 
 /**
  * Where an event happened. A Serbian office is its name, then its number,
@@ -60,13 +61,13 @@ interface Place { readonly location: string; readonly zone: string | null }
 function placeOf(value: unknown): Place {
   const place = clean(value, 120);
   const office = OFFICE.exec(place);
-  if (office) return { location: `${office[2]!}, ${office[1]!}`, zone: ZONE };
+  if (office) return { location: `${office[2]!}, ${office[1]!}`, zone: ZONE, country: 'RS' };
   const foreign = FOREIGN.exec(place) ?? (EXCHANGE.test(place) ? ['', 'RS'] : null);
   if (foreign) {
     const code = countryCode(foreign[1]);
     if (!code) return { location: '', zone: null };
     const location = [foreign[2], ENGLISH_REGIONS.of(code) ?? code].filter(Boolean).join(', ');
-    return { location, zone: code === 'RS' ? ZONE : countryTimeZone(code) };
+    return { location, zone: code === 'RS' ? ZONE : countryTimeZone(code), country: code };
   }
   // Any other place keeps its name and its wall clock.
   return { location: place, zone: null };
@@ -99,7 +100,7 @@ function codeOf(row: Record<string, unknown>): string {
   return parts.join(';');
 }
 
-interface Scan { readonly event: CarrierEvent; readonly returned: boolean; readonly weight: number | null; readonly signer: string }
+interface Scan { readonly event: CarrierEvent; readonly returned: boolean; readonly weight: number | null; readonly signer: string; readonly country?: string }
 
 function scanOf(row: unknown, number: string): Scan {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Pošta Srbije returned an invalid event');
@@ -113,7 +114,8 @@ function scanOf(row: unknown, number: string): Scan {
   const weight = typeof row.Masa === 'number' && Number.isInteger(row.Masa) && row.Masa > 0 && row.Masa < 100_000 ? row.Masa : null;
   // Who signed for the item: a delivery's row names them.
   const signer = clean(row.Potpisnik, 100);
-  return { event, returned: clean(row.Retur, 4).toUpperCase() === 'D', weight, signer: /\p{L}/u.test(signer) ? signer : '' };
+  return { event, returned: clean(row.Retur, 4).toUpperCase() === 'D', weight, signer: /\p{L}/u.test(signer) ? signer : '',
+    ...(place.country ? { country: place.country } : {}) };
 }
 
 /** The history of an item the service answered for: its events, newest first. */
@@ -147,6 +149,14 @@ function historyOf(value: unknown, number: string): CarrierResult {
   const events = scans.map(scan => scan.event);
   // After a return the sender signs.
   const signer = stage === 'delivered' ? scans[0]!.signer : '';
+  // The Serbian office an item waits at is its pickup point. A delivered item was collected there when it waited there
+  // last. A return's is the sender's.
+  const waiting = scans.some(scan => scan.returned) ? undefined : stage === 'ready_for_pickup' ? scans[0]
+    : stage === 'delivered' && lastMovement(events.slice(1)) === 'ready_for_pickup'
+      ? scans.find(scan => scan.event.stage === 'ready_for_pickup') : undefined;
+  const point = waiting?.country === 'RS' ? waiting.event.location ?? '' : '';
+  // An item sent abroad reaches the recipient's country last: its post delivers the rest.
+  const destination = number.endsWith('RS') ? scans.find(scan => scan.country && scan.country !== 'RS')?.country : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: newest.stage_source } : {}),
@@ -155,6 +165,8 @@ function historyOf(value: unknown, number: string): CarrierResult {
     ...(newest.time ? {} : { last_update_local: newest.local_time! }),
     expected_delivery: null,
     ...(stage === 'delivered' && newest.time ? { delivered_at: newest.time } : {}),
+    ...(point ? { pickup_point: point } : {}),
+    ...(destination ? { destination_country: destination } : {}),
     ...(signer ? { signed_by: signer } : {}),
     ...(weight ? { weight_kg: weight / 1000 } : {}),
     events: events.slice(0, MAX_EVENTS),
