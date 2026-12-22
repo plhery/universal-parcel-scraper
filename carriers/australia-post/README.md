@@ -41,7 +41,10 @@ passes, and international numbers ending in `AU`. Only a dated record confirms t
      requests, the GET and an app module whose key is not yet known. Images, styles, fonts,
      analytics, chat and account frames are refused, which cuts a read from about 4 MB to about
      0.1 MB. `AUSTRALIA_POST_PROXY_FILTER=off` on the browser service loads whole pages again.
-   - Each lookup gets a fresh browser context that is closed afterwards.
+   - Each lookup gets a fresh browser context that is closed afterwards. Only DataDome's cookie
+     outlives it: a new visitor's first GET is refused and checked for some 5 s, so the browser service
+     sends the cookie of an answered read with the next ones for up to 30 minutes, whatever their
+     route. `AUSTRALIA_POST_KEEP_COOKIE=off` there stops it.
 
 `AUSTRALIA_POST_DATACENTER_PROXY_URLS` (HTTP(S) proxies separated by spaces or commas) and
 `AUSTRALIA_POST_FALLBACK_PROXY_URL` (a residential proxy) opt into more browser reads after a

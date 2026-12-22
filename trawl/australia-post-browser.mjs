@@ -184,14 +184,53 @@ function captureDiagnostics(pageCapture) {
   } catch { return undefined; }
 }
 
-// One line for each read that met a refusal of the tracking request: its kind and how the read ended.
-function reportRefusal(fields) {
-  try { console.warn(JSON.stringify({ level: 'warn', event: 'australia-post.refusal', host: 'auspost.com.au', ...fields })); }
+// One line for each read that met a refusal of the tracking request (`refusal`): its kind and how the read
+// ended. A read that a kept cookie carried past DataDome gets one too (`kept`), so the two can be compared.
+function report(event, fields) {
+  try { console.warn(JSON.stringify({ level: 'warn', event: `australia-post.${event}`, host: 'auspost.com.au', ...fields })); }
   catch { /* Logging never fails a lookup. */ }
 }
 
-/** A fresh context on the leased browser; an injected context retains its proxy and fingerprint. */
-export async function runAustraliaPostBrowser({ url, handle, tier, maxTimeout, capture, installPolicy, openContext, signal,
+/** How long a kept cookie is sent, from the read that earned it. */
+export const VISITOR_MAX_AGE_MS = 30 * 60_000;
+const MAX_VISITORS = 16;
+/**
+ * DataDome's cookies for the browsers it let through, one per user agent: it takes one from another browser with
+ * the same user agent and from another address, so a cookie outlives the pool's browsers and serves every exit.
+ */
+const visitors = new Map();
+
+function visitorOf(userAgent) {
+  const visitor = visitors.get(userAgent);
+  if (visitor && Date.now() - visitor.since < VISITOR_MAX_AGE_MS) return visitor;
+  visitors.delete(userAgent);
+  return undefined;
+}
+
+async function keepVisitor(userAgent, context, { browser, exit, since }) {
+  const cookie = (await context.cookies('https://auspost.com.au/')).find(({ name }) => name === 'datadome');
+  if (!cookie?.value) return;
+  visitors.delete(userAgent);
+  visitors.set(userAgent, { cookie, since, exit, browser: new WeakRef(browser) });
+  if (visitors.size > MAX_VISITORS) visitors.delete(visitors.keys().next().value);
+}
+
+/** At most `ms` for a step the read can do without; undefined when it fails or takes longer. */
+async function briefly(ms, step) {
+  let timer;
+  try { return await Promise.race([step(), new Promise(resolve => { timer = setTimeout(resolve, ms); })]); }
+  catch { return undefined; }
+  finally { clearTimeout(timer); }
+}
+
+/**
+ * A fresh context on the leased browser; an injected context retains its proxy and fingerprint. DataDome refuses a
+ * new visitor's first tracking request and checks the browser for some 5 s, so the cookie of an answered read is sent
+ * with the next ones and dropped once a read with it ends without an answer. `exit` names the route, only to tell
+ * whether a cookie crossed to another one: it is neither logged nor returned.
+ */
+export async function runAustraliaPostBrowser({ url, handle, tier, maxTimeout, capture, installPolicy, openContext, signal, exit,
+  keepsCookie = process.env.AUSTRALIA_POST_KEEP_COOKIE !== 'off',
   locale = process.env.AUSTRALIA_POST_BROWSER_LOCALE || 'de-DE',
   filterProxied = process.env.AUSTRALIA_POST_PROXY_FILTER !== 'off' }) {
   const start = Date.now();
@@ -202,6 +241,10 @@ export async function runAustraliaPostBrowser({ url, handle, tier, maxTimeout, c
   let expired = false;
   let phase = 'validation';
   let outcome = 'error';
+  let answered = false;
+  let userAgent;
+  let visitor;
+  let crossed;
   const remaining = () => Math.max(1, maxTimeout - (Date.now() - start));
   const close = async target => {
     let finished = false;
@@ -239,6 +282,16 @@ export async function runAustraliaPostBrowser({ url, handle, tier, maxTimeout, c
           await page.route('**/*', route => australiaPostProxyAllows(route.request(), url)
             ? route.fallback() : route.abort('blockedbyclient'));
         }
+        if (keepsCookie) {
+          phase = 'cookie_restore';
+          const agent = await briefly(1_000, () => page.evaluate(() => navigator.userAgent));
+          if (typeof agent === 'string' && agent) userAgent = agent;
+          const kept = userAgent ? visitorOf(userAgent) : undefined;
+          if (kept && await briefly(1_000, async () => { await context.addCookies([kept.cookie]); return true; })) {
+            visitor = kept;
+            crossed = { sameBrowser: kept.browser.deref() === handle.browser, sameExit: kept.exit === exit };
+          }
+        }
         phase = 'capture_attachment';
         // DataDome's slider is dragged when the read can still wait for the request it repeats.
         const australiaPostSlider = target => remaining() < SLIDER_MIN_MS ? 'no_time'
@@ -259,6 +312,7 @@ export async function runAustraliaPostBrowser({ url, handle, tier, maxTimeout, c
           html, statusCode: navigation?.status() ?? 0, effectiveUrl: page.url(),
           cookies: [], userAgent: await page.evaluate(() => navigator.userAgent), ...evidence };
         outcome = 'success';
+        answered = captureDiagnostics(pageCapture)?.api.split(',').at(-1) === '200';
         return reply;
       })(),
       new Promise((resolve, reject) => {
@@ -287,10 +341,17 @@ export async function runAustraliaPostBrowser({ url, handle, tier, maxTimeout, c
     if (abort) signal.removeEventListener('abort', abort);
     expired = true;
     const seen = captureDiagnostics(pageCapture);
-    if (seen && seen.refusal !== 'none') {
-      reportRefusal({ status: outcome, phase, proxied: Boolean(openContext), durationMs: Date.now() - start, ...seen });
+    const refused = Boolean(seen && seen.refusal !== 'none');
+    if (refused || visitor) {
+      report(refused ? 'refusal' : 'kept', { status: outcome, phase, proxied: Boolean(openContext), kept: Boolean(visitor), ...crossed,
+        durationMs: Date.now() - start, ...seen });
     }
     await pageCapture?.drain().catch(() => {});
+    if (answered && userAgent) {
+      // A cookie refused and cleared again is a new visitor's; any other keeps the age of the read that earned it.
+      await briefly(500, () => keepVisitor(userAgent, context, { browser: handle.browser, exit,
+        since: visitor && !refused ? visitor.since : Date.now() }));
+    } else if (visitor && visitors.get(userAgent) === visitor) visitors.delete(userAgent);
     if (context) await close(context);
   }
 }

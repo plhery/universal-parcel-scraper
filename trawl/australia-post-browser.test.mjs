@@ -1,6 +1,6 @@
 import { mock, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { australiaPostBrowserRequest, australiaPostProxyAllows, pointerPath, runAustraliaPostBrowser, SLIDER_MIN_MS, solveAustraliaPostSlider } from './australia-post-browser.mjs';
+import { australiaPostBrowserRequest, australiaPostProxyAllows, pointerPath, runAustraliaPostBrowser, SLIDER_MIN_MS, solveAustraliaPostSlider, VISITOR_MAX_AGE_MS } from './australia-post-browser.mjs';
 
 const number = '7T0000000000000000001';
 const url = `https://auspost.com.au/mypost/track/details/${number}`;
@@ -282,7 +282,7 @@ test('a block DataDome holds returns the captured refusal at once, without waiti
     const { durationMs, heldMs, ...fields } = line;
     assert.ok(durationMs < 2000 && heldMs >= 0);
     assert.deepEqual(fields, { level: 'warn', event: 'australia-post.refusal', host: 'auspost.com.au', status: 'success',
-      phase: 'response_metadata', proxied: false, api: '403', report: 'answered', key: 'none', refusal: 'block', ended: 'at_once' });
+      phase: 'response_metadata', proxied: false, kept: false, api: '403', report: 'answered', key: 'none', refusal: 'block', ended: 'at_once' });
     assert.doesNotMatch(log.lines.join('\n'), new RegExp(`${number}|synthetic`));
   } finally { log.restore(); }
 });
@@ -409,5 +409,94 @@ test('a read with too little time left for the slider ends at once on it, and sa
     assert.equal(line.refusal, 'captcha');
     assert.equal(line.slider, 'no_time');
     assert.equal(line.ended, 'slider');
+  } finally { log.restore(); }
+});
+
+// DataDome's cookie, kept from an answered read. Each test has a user agent of its own, as the store outlives a read.
+function visit(userAgent, { cookie = 'earned', ...rest } = {}) {
+  const f = fixture();
+  const evaluate = f.page.evaluate;
+  f.page.evaluate = (callback, args) => args ? evaluate(callback, args) : Promise.resolve(userAgent);
+  f.sent = [];
+  f.context.addCookies = async cookies => { f.sent.push(...cookies); };
+  f.context.cookies = async () => [{ name: 'session', value: 'other' }, { name: 'datadome', value: cookie, domain: '.auspost.com.au', path: '/' }];
+  Object.assign(f.options, rest);
+  return f;
+}
+const refusedVisit = (userAgent, body, rest) => {
+  const f = visit(userAgent, rest);
+  const evaluate = refuseAndHold(f.state, f.emit, body);
+  f.page.evaluate = (callback, args) => args ? evaluate(callback, args) : Promise.resolve(userAgent);
+  return f;
+};
+
+test('the cookie of an answered read goes with the next one of that user agent, in another browser and through another exit', async () => {
+  const first = visit('agent-a', { exit: 'http://user:secret@one.invalid' });
+  const log = warnings();
+  try {
+    assert.equal((await runAustraliaPostBrowser(first.options)).status, 'success');
+    assert.deepEqual(first.sent, []);
+    assert.deepEqual(log.lines, []);
+    const other = visit('agent-b');
+    await runAustraliaPostBrowser(other.options);
+    assert.deepEqual(other.sent, []);
+    const next = visit('agent-a', { cookie: 'renewed', exit: 'http://user:secret@two.invalid' });
+    const result = await runAustraliaPostBrowser(next.options);
+    // The DataDome cookie alone, never the session's own.
+    assert.deepEqual(next.sent.map(({ name, value }) => [name, value]), [['datadome', 'earned']]);
+    const again = visit('agent-a', { exit: 'http://user:secret@two.invalid' });
+    again.options.handle = next.options.handle;
+    next.context.addCookies = again.context.addCookies;
+    await runAustraliaPostBrowser(again.options);
+    assert.deepEqual(again.sent.map(({ value }) => value), ['renewed']);
+    const lines = log.lines.map(text => JSON.parse(text));
+    assert.deepEqual(lines.map(({ event, kept, sameBrowser, sameExit, api: seen, refusal: kind }) => [event, kept, sameBrowser, sameExit, seen, kind]),
+      [['australia-post.kept', true, false, false, '200', 'none'], ['australia-post.kept', true, true, true, '200', 'none']]);
+    assert.deepEqual(result.cookies, []);
+    assert.doesNotMatch(JSON.stringify(result) + log.lines.join('\n'), /earned|renewed|secret|invalid/);
+    assert.doesNotMatch(log.lines.join('\n'), /agent-/);
+  } finally { log.restore(); }
+});
+
+test('a kept cookie is dropped after a read without an answer, or once it is too old', async () => {
+  const log = warnings();
+  const now = Date.now();
+  try {
+    await runAustraliaPostBrowser(visit('agent-c').options);
+    const blocked = refusedVisit('agent-c', refusal('captcha', 'bv'), { maxTimeout: 5000 });
+    await runAustraliaPostBrowser(blocked.options);
+    assert.equal(blocked.sent.length, 1);
+    const line = JSON.parse(log.lines.at(-1));
+    assert.deepEqual([line.event, line.kept, line.refusal], ['australia-post.refusal', true, 'block']);
+    const after = visit('agent-c');
+    await runAustraliaPostBrowser(after.options);
+    assert.deepEqual(after.sent, []);
+    // Reads with the cookie do not make it younger.
+    const clock = mock.method(Date, 'now', () => now + VISITOR_MAX_AGE_MS / 2);
+    try {
+      const young = visit('agent-c');
+      await runAustraliaPostBrowser(young.options);
+      assert.equal(young.sent.length, 1);
+      clock.mock.mockImplementation(() => now + VISITOR_MAX_AGE_MS + 60_000);
+      const old = visit('agent-c');
+      await runAustraliaPostBrowser(old.options);
+      assert.deepEqual(old.sent, []);
+    } finally { clock.mock.restore(); }
+  } finally { log.restore(); }
+});
+
+test('a read goes on as a new visitor when the cookie cannot be used, and keeps none when switched off', async () => {
+  const log = warnings();
+  try {
+    await runAustraliaPostBrowser(visit('agent-d').options);
+    const broken = visit('agent-d');
+    broken.context.addCookies = async () => { throw new Error('PRIVATE'); };
+    assert.equal((await runAustraliaPostBrowser(broken.options)).status, 'success');
+    assert.deepEqual(log.lines, []);
+    const off = visit('agent-e', { keepsCookie: false });
+    await runAustraliaPostBrowser(off.options);
+    const next = visit('agent-e');
+    await runAustraliaPostBrowser(next.options);
+    assert.deepEqual(next.sent, []);
   } finally { log.restore(); }
 });

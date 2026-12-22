@@ -43,7 +43,7 @@ test('AU proxy dispatch honors the supplied network resolver inside the lookup b
   assert.equal(f.state.opens.length, 1); assert.equal(f.state.opens[0].options.proxy, 'http://mapped.invalid:8080');
   assert.equal(f.state.opens[0].options.onCreated, f.handle.noteTemporaryContext);
   assert.equal(f.state.opens[0].options.requestReplacement, f.handle.requestBrowserReplacement);
-  assert.equal(result.options.signal, f.budget.signal);
+  assert.equal(result.options.signal, f.budget.signal); assert.equal(result.options.exit, proxy);
 });
 
 test('proxy resolver failures or missing routes never open an unproxied context', async () => {
@@ -74,7 +74,7 @@ test('new proxy dispatch leaves custom state and readiness on the generic path',
 test('default context creation remains with the original helper', async () => {
   const f = fixture(); const result = await f.run({ proxyUrl: undefined });
   assert.equal(result.helper, true); assert.equal(result.options.openContext, undefined);
-  assert.equal(result.options.signal, undefined); assert.equal(f.state.opens.length, 0);
+  assert.equal(result.options.signal, undefined); assert.equal(result.options.exit, undefined); assert.equal(f.state.opens.length, 0);
 });
 
 test('the dispatch cannot turn a foreign, partial or non-carrier request into an AU lookup', async () => {

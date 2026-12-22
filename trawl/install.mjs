@@ -163,7 +163,7 @@ for (const [file, tier, fresh] of [['2.ts', '2', false], ['browser.ts', 'tier', 
     return await sfExpressSessions.run({ ...carrierRun, signal: budget.signal })
   }
   if (carrierRequest && australiaPostBrowserRequest(url, capture, { proxied: !!proxyUrl })) {
-    return await runAustraliaPostBrowser({ ...carrierRun, ...(proxyUrl ? {
+    return await runAustraliaPostBrowser({ ...carrierRun, exit: proxyUrl, ...(proxyUrl ? {
       signal: budget.signal,
       openContext: async () => {
         const proxy = capture.networkProxy ? await budget.run(async () => capture.networkProxy?.(proxyUrl)) : proxyUrl

@@ -335,6 +335,15 @@ ends it after 5 s. A failed read's reason names the API statuses, whether DataDo
 was answered, whether the key was known, the refusal's kind and what the drag came to. An
 `australia-post.refusal` warning records each refused read: the kind, the drag, how the read ended
 and how long the request was held.
+DataDome refuses a new visitor's first tracking request and checks the browser for some 5 s, so the
+service keeps its `datadome` cookie from an answered read and sends it with the next ones for 30
+minutes. It keeps one per user agent: DataDome takes the cookie from another browser with the same
+user agent and through another exit, and the pool replaces its browsers too often, and spreads the
+reads over too many exits, for a cookie tied to either. A read with it that ends without an answer
+drops it. The cookie stays in this process's memory, out of replies, logs and Redis. An
+`australia-post.kept` warning records each read it carried past the check, and both warnings say
+whether a kept cookie was sent (`kept`) and whether it came from the same browser (`sameBrowser`)
+and exit (`sameExit`).
 Through a proxy its page loads only the document, DataDome's requests, the tracking request and
 an app module whose key the process has not read; everything else is refused to save proxy bytes.
 A request's proxy carries WanbExpress's whole fresh context; through it the helper runs only
@@ -494,9 +503,10 @@ Leave `PROXY_URL` unset: when it is set, TRAWL sends every sessionless `/v1` req
 with no direct fallback, so a proxy outage fails the adapters that solve pages there. A carrier
 that needs a proxy names one in its own request.
 
-`REDIS_URL` configures the session cache. `AUSTRALIA_POST_BROWSER_LOCALE` overrides the
-browser locale for Australia Post, `AUSTRALIA_POST_PROXY_FILTER=off` lets its proxied pages load
-everything, and `FFMPEG_PATH` selects SF Express's PNG decoder.
+`REDIS_URL` configures the session cache. `AUSTRALIA_POST_BROWSER_LOCALE` overrides the browser
+locale for Australia Post, `AUSTRALIA_POST_PROXY_FILTER=off` lets its proxied pages load
+everything, `AUSTRALIA_POST_KEEP_COOKIE=off` makes each of its reads a new visitor's, and
+`FFMPEG_PATH` selects SF Express's PNG decoder.
 
 `BROWSER_SHUTDOWN_DRAIN_MS` lets accepted lookups finish when the container stops; by default
 TRAWL interrupts them. It exits by force 30 seconds after the drain, so give the container a
