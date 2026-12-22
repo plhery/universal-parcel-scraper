@@ -2092,6 +2092,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-21",
       "note": "DHL's row after that repacking: on its way from the parcel centre, not the round."
+    },
+    {
+      "wording": "Due to severe backlogs and staff shortages at the cargo terminal, goods sorting is delayed, resulting in slow cargo pickup. We have urged expedited processing.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The day after the landing, before the line collects the goods for the customs clearance."
     }
   ]
 }

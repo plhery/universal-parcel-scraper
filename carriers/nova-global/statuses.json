@@ -56,6 +56,7 @@
     {"code": "401", "wording": "Customs declaration finished", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Customs clearance finished, which puts the parcel back in transit."},
     {"code": "401", "wording": "Митне декларування завершене", "stage": "in_transit", "language": "uk", "confirmedBy": "live"},
     {"code": "402", "wording": "Parcel require customs clearance", "stage": "customs", "language": "en", "confirmedBy": "live", "note": "Spelt as the tracker prints it."},
+    {"code": "405", "wording": "Порушення митних правил", "stage": "customs", "language": "uk", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Customs found its rules broken. The parcel is still in clearance: the row of the same minute says the clearance is in progress."},
     {"code": "407", "wording": "The documents were submitted for customs clearance", "stage": "customs", "language": "en", "confirmedBy": "live"},
     {"code": "407-1", "wording": "The documents were submitted for customs clearance", "stage": "customs", "language": "en", "confirmedBy": "live"},
     {"code": "410", "wording": "Accompanying documents received", "stage": "customs", "language": "en", "confirmedBy": "live"},

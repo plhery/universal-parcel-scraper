@@ -25,6 +25,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['400', 'customs'], // Customs declaration under way.
   ['401', 'in_transit'], // Customs declaration finished: the parcel is cleared.
   ['402', 'customs'], // The parcel needs customs clearance.
+  ['405', 'customs'], // Customs found its rules broken: the parcel is still in clearance, as the row of the same minute says.
   ['407', 'customs'], // Documents submitted for customs clearance.
   ['407-1', 'customs'],
   ['410', 'customs'], // The documents customs asked for arrived.
