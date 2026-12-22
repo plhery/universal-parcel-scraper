@@ -28,10 +28,12 @@ UPS for exports to North America. Tracked through the lookup its tracking page m
 
 - Each scan's `date` is a wall clock with no zone, and its `timestamp` the instant the tracker
   makes of it by reading every wall clock on Kyiv time; the page shows that instant in a zone
-  the visitor picks. Scans abroad keep the scanning site's own clock, so on that reading a
-  parcel reaches the United States from Germany faster than a flight could. A scan gets the
-  instant only where it reads back to the wall clock in the zone of the country the scan names,
-  which is Ukraine's; every other scan keeps its wall clock.
+  the visitor picks. That instant is right for a parcel bound for Ukraine, its scans abroad
+  included: on the sites' own clocks, its flights from the United States to Poland would take
+  four hours. The scans abroad of an export keep the scanning site's own clock: on Kyiv time, a
+  parcel would reach the United States from Germany faster than a flight could. There a scan
+  gets the instant only where it reads back to the wall clock in the zone of the country it
+  names, which is Ukraine's; every other scan keeps its wall clock.
 - A scan's line starts with the name of its country and a full stop, as in
   `Ukraine.Delivered`. The name becomes the scan's location and the rest its description. The
   scan's `code` stages it, the same in every language.

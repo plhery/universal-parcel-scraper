@@ -4,11 +4,9 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } fro
 import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/result/index.js';
 import type { Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
-import { DateTime } from 'luxon';
-import { explicitOffsetTime, isoTime, zonedTime } from '../../core/time/index.js';
+import { explicitOffsetTime, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { locatePlace, placeTimeZone } from '../../places/index.js';
 import { movementStage, STAGES } from './stages.js';
 
 const PROVIDER = 'Nova Poshta';
@@ -28,22 +26,6 @@ function movementTime(value: unknown): string | undefined {
   // Luxon normalizes impossible offsets; those must remain unresolved.
   return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))$/.test(text)
     ? explicitOffsetTime(text)?.iso : undefined;
-}
-/**
- * The feed states each scan as the instant Nova's tracker makes of the site's wall clock by reading
- * it on Kyiv's clock (carriers/nova-global). A scan its settlement places abroad goes back to that
- * wall clock, read on the place's clock: Nova Global's own rows of the same scans came an hour later
- * in Poland, Czechia and Denmark, seven hours later in New York and six earlier in China. A scan in
- * Ukraine, one no place locates, or a wall clock its zone skips keeps the stated instant.
- */
-const NOVA_CLOCK = 'Europe/Kyiv';
-function abroadClock(time: string, location: string): Pick<CarrierEvent, 'time' | 'local_time' | 'time_zone' | 'time_zone_basis'> | null {
-  const place = location ? locatePlace(location) : null;
-  const zone = place && place.country !== 'UA' ? placeTimeZone(place) : null;
-  if (!zone) return null;
-  const local = DateTime.fromISO(time, { setZone: true }).setZone(NOVA_CLOCK).toFormat("yyyy-MM-dd'T'HH:mm:ss");
-  const read = isoTime(local, zone);
-  return read?.iso ? { local_time: local, time: read.iso, time_zone: zone, time_zone_basis: 'place' } : null;
 }
 function statusOf(stage: string | undefined): CarrierStatus {
   return stage === 'delivered' ? 'delivered' : stage === 'out_for_delivery' ? 'out_for_delivery'
@@ -144,7 +126,7 @@ export function parseNovaPoshtaHistory(payload: unknown, raw: string): CarrierRe
     const mapped = EVENT_STAGES[name] ?? movementStage(code);
     const stage = returning && mapped && TRIP.has(mapped) ? 'returned' : mapped;
     const location = clean(row.settlement_name, 200);
-    const clock = time ? abroadClock(time, location) ?? { time } : timeText ? { provider_time_text: timeText } : {};
+    const clock = time ? { time } : timeText ? { provider_time_text: timeText } : {};
     const event: CarrierEvent = { ...(returning && mapped === 'delivered'
       ? { description: 'Returned to the sender', original_description: description } : { description }),
       provider_code: code, ...clock, ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}),

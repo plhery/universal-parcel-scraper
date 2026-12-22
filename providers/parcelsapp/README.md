@@ -884,10 +884,8 @@ Node alone is enough. The browser step exists for future protocol changes.
   ([Russian Post](../../carriers/russian-post/README.md)) and is read as UTC. Without such a row it
   is the export's own, on Moscow's clock: read as UTC, it came three hours after Russian Post's
   "Released from Russia".
-- Nova Post's scans abroad are the instants Nova's tracker makes of each site's wall clock by
-  reading it on Kyiv's clock ([Nova Global](../../carriers/nova-global/README.md)). Their digits
-  go back to that wall clock and are read on the clock of the place the scan names. A scan in
-  Ukraine, or one no place locates, keeps its instant.
+- Nova Post's dates are the instants [its own feed](../../carriers/nova-poshta/README.md) states,
+  for scans in Ukraine and abroad alike.
 - Speedaf's dates are its sites' wall clocks under a UTC label. Its own feed dates the
   scans up to the departing flight ("Cargo flight departured") on China time and the rest
   on the destination's, and Cainiao's copies of the same scans agree once read that way.

@@ -44,15 +44,20 @@ function country(row: Record<string, unknown>, key: string): string {
   return /^[A-Z]{2}$/.test(code) && countryCode(code) === code ? code : '';
 }
 
+// The clock Nova writes a parcel bound for Ukraine on, abroad too.
+const KYIV = 'Europe/Kyiv';
+
 /**
  * A scan's clock. `date` is a wall clock with no zone, and `timestamp` the
  * instant the tracker makes of it by reading every wall clock on Kyiv time.
- * Scans abroad keep the scanning site's own clock, which that reading
- * misplaces, so the instant counts only where it reads back to the wall
- * clock in the zone of the country the scan names: in practice Ukraine.
- * Every other scan keeps its wall clock.
+ * That is right for a parcel bound for Ukraine, wherever the scan is: on the
+ * sites' own clocks its flights from the United States to Poland would take
+ * four hours. The scans abroad of an export keep the scanning site's own clock,
+ * which that reading misplaces, so there the instant counts only where it reads
+ * back to the wall clock in the zone of the country the scan names: in practice
+ * Ukraine. Every other scan keeps its wall clock.
  */
-function clockOf(row: Record<string, unknown>, place: string): { time: string } | { local_time: string } {
+function clockOf(row: Record<string, unknown>, place: string, inbound: boolean): { time: string } | { local_time: string } {
   const wall = WALL_CLOCK.exec(text(row, 'date', 32));
   const local = wall ? `${wall[1]}-${wall[2]}-${wall[3]}T${wall[4]}:${wall[5]}:${wall[6]}` : '';
   // Parsing in UTC checks the calendar digits only; Luxon rolls 24:00 over, so the clock must read back unchanged.
@@ -60,7 +65,7 @@ function clockOf(row: Record<string, unknown>, place: string): { time: string } 
   if (!wall || !parsed.isValid || parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss") !== local) {
     throw new SchemaError(PROVIDER, 'Nova Global returned an invalid scan time');
   }
-  const zone = place ? countryTimeZone(place) : null;
+  const zone = inbound ? KYIV : place ? countryTimeZone(place) : null;
   const stamp = row.timestamp;
   if (zone && typeof stamp === 'number' && Number.isSafeInteger(stamp) && stamp > 0) {
     const instant = DateTime.fromSeconds(stamp, { zone });
@@ -89,7 +94,7 @@ function wordingOf(status: string, place: string): { description: string; locati
   return { description: status, location: place };
 }
 
-function projectRow(row: unknown): { key: string; event: CarrierEvent } {
+function projectRow(row: unknown, inbound: boolean): { key: string; event: CarrierEvent } {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Nova Global returned an invalid scan');
   const status = text(row, 'status');
   if (!status) throw new SchemaError(PROVIDER, 'Nova Global returned a scan without wording');
@@ -98,7 +103,7 @@ function projectRow(row: unknown): { key: string; event: CarrierEvent } {
   const code = text(row, 'code', 16);
   const staged = novaGlobalStage(code, description);
   const event: CarrierEvent = {
-    ...clockOf(row, place),
+    ...clockOf(row, place, inbound),
     ...(location ? { location } : {}),
     description,
     ...(code ? { provider_code: code } : {}),
@@ -142,10 +147,11 @@ export function parseNovaGlobal(payload: unknown, raw: string): CarrierResult {
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'Nova Global returned a waybill with invalid scans');
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Nova Global returned an oversized history');
 
+  const destination = country(payload, 'to');
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   for (const row of rows) {
-    const scan = projectRow(row);
+    const scan = projectRow(row, destination === 'UA');
     if (seen.has(scan.key)) continue;
     seen.add(scan.key);
     events.push(scan.event);
@@ -155,7 +161,6 @@ export function parseNovaGlobal(payload: unknown, raw: string): CarrierResult {
   const newest = events[0]!;
   const current = events.find((event) => event.stage);
   const stage = current?.stage as Stage | undefined;
-  const destination = country(payload, 'to');
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source! } : {}),

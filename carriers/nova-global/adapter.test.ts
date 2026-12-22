@@ -46,7 +46,7 @@ describe('Nova Global HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('dates the Ukrainian scans, keeps the other clocks local and hands the parcel to Nova Poshta', () => {
+  it('dates every scan of a parcel bound for Ukraine on Kyiv’s clock and hands it to Nova Poshta', () => {
     const result = parseNovaGlobal(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'Delivered', last_update: '2026-04-16T18:12:40+03:00', expected_delivery: null,
@@ -65,21 +65,21 @@ describe('Nova Global HTTP adapter', () => {
         ['2026-04-15T10:12:09+03:00', 'Ukraine', '400', 'customs'],
         ['2026-04-15T10:11:59+03:00', 'Ukraine', '20', 'customs'],
         ['2026-04-14T03:00:00+03:00', 'Ukraine', '55', 'in_transit'],
-        // The tracker reads these on Kyiv time too; the sites abroad keep their own clocks.
-        ['2026-04-10T22:15:31', 'Poland', '54', 'in_transit'],
-        ['2026-04-10T11:40:02', 'Poland', '76', 'in_transit'],
-        ['2026-04-09T03:10:44', 'United States of America', '25', 'in_transit'],
-        ['2026-04-08T01:25:18', 'United States of America', '247', 'in_transit'],
-        ['2026-04-06T22:05:37', 'United States of America', '23', 'in_transit'],
-        ['2026-04-06T22:00:12', null, '1-0', 'registered'],
-        ['2026-04-03T19:48:26', 'United States of America', '14', 'accepted'],
+        // Nova writes the scans abroad on Kyiv's clock too.
+        ['2026-04-10T22:15:31+03:00', 'Poland', '54', 'in_transit'],
+        ['2026-04-10T11:40:02+03:00', 'Poland', '76', 'in_transit'],
+        ['2026-04-09T03:10:44+03:00', 'United States of America', '25', 'in_transit'],
+        ['2026-04-08T01:25:18+03:00', 'United States of America', '247', 'in_transit'],
+        ['2026-04-06T22:05:37+03:00', 'United States of America', '23', 'in_transit'],
+        ['2026-04-06T22:00:12+03:00', null, '1-0', 'registered'],
+        ['2026-04-03T19:48:26+03:00', 'United States of America', '14', 'accepted'],
       ]);
-    expect(result.events!.filter((event) => event.time).every((event) => event.local_time === undefined)).toBe(true);
+    expect(result.events!.every((event) => event.time && event.local_time === undefined)).toBe(true);
     expect(result.events!.at(-2)).toMatchObject({ description: 'Order is processed for delivery to the country of destination' });
     expect(result.events![12]).toMatchObject({ description: 'Shipment left the transit country under customs control' });
   });
 
-  it('reads winter scans at Kyiv’s winter offset, keeps a repeated scan once and hands an export to UPS', () => {
+  it('keeps the site’s clock on an export’s scans abroad, a repeated scan once, and hands it to UPS', () => {
     const result = parseNovaGlobal(fixture('in-transit'), IN_TRANSIT);
     expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Shipment left the transit sorting center', last_update: null, last_update_local: '2026-02-12T06:41:00',
@@ -99,7 +99,7 @@ describe('Nova Global HTTP adapter', () => {
     expect(result.events!.at(-1)).toMatchObject({ local_time: '2026-02-06T20:58:03', provider_code: '1-0', stage: 'registered' });
   });
 
-  it('keeps a wall clock whose instant does not read back to it in Ukraine', () => {
+  it('keeps a wall clock whose instant does not read back to it on Kyiv’s clock', () => {
     const result = parseNovaGlobal(changed('delivered', (body) => {
       body.historyStatus[0]!.timestamp = (body.historyStatus[0]!.timestamp as number) + 3600;
       delete body.historyStatus[1]!.timestamp;
@@ -121,7 +121,7 @@ describe('Nova Global HTTP adapter', () => {
       body.historyStatus[1]!.location = null;
     }), DELIVERED);
     expect(result.events![0]).toMatchObject({ description: 'Poland.Delivered', location: 'UA', stage: 'delivered' });
-    expect(result.events![1]).toMatchObject({ description: 'Ukraine.Delivered to the locker', local_time: '2026-04-16T09:31:05' });
+    expect(result.events![1]).toMatchObject({ description: 'Ukraine.Delivered to the locker', time: '2026-04-16T09:31:05+03:00' });
     expect(result.events![1]).not.toHaveProperty('location');
   });
 
