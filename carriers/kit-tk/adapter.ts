@@ -17,18 +17,24 @@ export const KIT_LOOKUP = `${ORIGIN}/site/trackload_end?send=1`;
 const REDIRECTS = [301, 302, 303, 307, 308];
 // The lookup answers an unknown number with its own HTTP 404; any other is a missing route.
 const GONE = [404, 410];
+const COOKIE_NAME = /^[\w.-]{1,64}$/;
 const COOKIE_VALUE = /^[^\s;,]{1,2048}$/;
+const MAX_COOKIES = 8;
 // Yii's refusal of a token or cookie it did not issue: "Unable to verify your data submission."
 const REFUSED_SESSION = /Не удалось проверить переданные данные|Unable to verify your data submission/i;
 
-/** The page's cookie that holds the other half of its token, named like the token's form field. */
-function sessionCookie(response: Response, name: string): string | null {
+/**
+ * The cookies the page set, one of which holds the other half of its token: the site keeps that half
+ * in its session cookie, whose name it has changed.
+ */
+function sessionCookies(response: Response): string | null {
+  const cookies = new Map<string, string>();
   for (const header of response.headers.getSetCookie()) {
     const pair = header.split(';', 1)[0]!.trim();
     const separator = pair.indexOf('=');
-    if (pair.slice(0, separator) === name && COOKIE_VALUE.test(pair.slice(separator + 1))) return pair;
+    if (COOKIE_NAME.test(pair.slice(0, separator)) && COOKIE_VALUE.test(pair.slice(separator + 1))) cookies.set(pair.slice(0, separator), pair);
   }
-  return null;
+  return cookies.size && cookies.size <= MAX_COOKIES ? [...cookies.values()].join('; ') : null;
 }
 
 function json(body: string): unknown {
@@ -65,7 +71,7 @@ export class KitTracker {
         if (isKitChallenge(html)) throw new ChallengeError(PROVIDER, 'TK KIT answered the tracking page with a browser check');
         throw new SchemaError(PROVIDER, 'TK KIT tracking page carries no lookup token');
       }
-      const cookie = sessionCookie(page.response, csrf.param);
+      const cookie = sessionCookies(page.response);
       if (!cookie) throw new SchemaError(PROVIDER, 'TK KIT tracking page opened no session');
 
       // The page's own request: no captcha answer goes with it.

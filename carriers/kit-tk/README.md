@@ -7,7 +7,8 @@ or a pickup point at the end. Tracked through its tracking page's own lookup.
 ## How it works
 
 1. `direct`: `GET https://tk-kit.ru/tracking` opens a session. The page carries Yii's CSRF
-   token in its `csrf-token` meta tag and sets the `_csrf` cookie the token belongs to. Then
+   token in its `csrf-token` meta tag and sets a cookie that holds the token's other half. The
+   site has changed that cookie's name, so the adapter returns every cookie the page sets. Then
    `POST https://tk-kit.ru/site/trackload_end?send=1` with the form the page's script sends:
    `_csrf`, `TrackLoadForm[track_code]` and `TrackLoadForm[skip_converter]=0`, the token in
    `X-CSRF-Token` and `X-Requested-With: XMLHttpRequest`. The reply is the consignment with

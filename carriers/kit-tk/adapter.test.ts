@@ -14,7 +14,8 @@ const DELIVERED = '0000000001';
 const IN_TRANSIT = '0000000002';
 const UNKNOWN = '0000000009';
 const TOKEN = 'A'.repeat(86) + '==';
-const COOKIE = `_csrf=${'0'.repeat(64)}%3A2%3A%7Bi%3A0%3Bs%3A5%3A%22_csrf%22%3B%7D`;
+/** The session cookie the page sets; the site has named it `_csrf` and `kitprod`. */
+const COOKIE = `kitprod=${'0'.repeat(64)}%3A2%3A%7Bi%3A0%3Bs%3A5%3A%22_csrf%22%3B%7D`;
 
 type Row = Record<string, unknown>;
 type Reply = Row & { status: Row[]; deliveryInfo: Row & { ESubi: Row; EGinf: Row } };
@@ -218,6 +219,13 @@ describe('TK KIT HTTP adapter', () => {
     await expect(lookup('{"track_code":', {})).rejects.toMatchObject({ kind: 'schema' });
     await expect(lookup('Too Many Requests', { status: 429, headers: { 'Content-Type': 'text/plain', 'Retry-After': '10' } }))
       .rejects.toMatchObject({ kind: 'rate_limited', retryAfterMs: 10_000 });
+  });
+
+  it('returns every cookie the page sets, whichever holds the session', async () => {
+    const fetcher = site(() => reply(fixture('delivered')), () => page(text('page.html'), {}, [
+      `${COOKIE}; path=/; HttpOnly`, 'city=1%3A2; path=/', 'broken cookie=1; path=/', 'empty=; path=/']));
+    await expect(carrier(fetcher).track({ number: DELIVERED })).resolves.toMatchObject({ status: 'delivered' });
+    expect(fetcher.mock.calls[1]![1]).toMatchObject({ headers: { Cookie: `${COOKIE}; city=1%3A2` } });
   });
 
   it('reads a tracking page without its token or session as changed, and a bot wall in its place as a challenge', async () => {
