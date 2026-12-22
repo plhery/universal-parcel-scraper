@@ -51,6 +51,7 @@
   ],
   "portal": {
     "url": "https://www.colisprive.com/moncolis/pages/DetailColis.aspx?numColis={trackingNumber}&lang=fr",
+    "postcodeUrl": "https://www.colisprive.com/moncolis/pages/DetailColis.aspx?numColis={trackingNumber}{postcode}&lang=fr",
     "searchUrl": "https://www.colisprive.com/moncolis/pages/DetailColis.aspx",
     "helpUrl": "https://colisprive.fr/aide/mon-colis-a-du-retard/",
     "canaryUrl": "https://www.colisprive.com/moncolis/pages/DetailColis.aspx",

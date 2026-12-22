@@ -55,8 +55,9 @@ claims.
 
 ## Links
 
-The link opens the newer `xdp.co.uk/track/{number}` page with the number filled in; it asks
-for the postcode. Archived links put the consignment in the path of `xdp.co.uk/track/` or in
+With the postcode, the link opens the consignment on `track.php`, the page the adapter reads. Without
+it, it opens the newer `xdp.co.uk/track/{number}` page with the number filled in, which asks for the
+postcode. Archived links put the consignment in the path of `xdp.co.uk/track/` or in
 `c` on `track.php`; only the number is read from them.
 
 ## Limitations

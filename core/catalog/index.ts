@@ -44,6 +44,7 @@ import { ninjaVanTrackingUrl } from '../detection/ninjaVan.js';
 import { normalizeTrackingNumber } from '../detection/normalize.js';
 import { amazonOrdersUrl, amazonShippingUrl } from './amazon.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
+import { colisPrivePostcode } from './postcode.js';
 import type { CarrierDefinition, CarrierInfo, CarrierInputRequirement } from './types.js';
 
 export * from './types.js';
@@ -147,6 +148,12 @@ export function trackingLink(carrierId: CarrierId, template: string | undefined,
   };
   if (carrierId === 'inpost') {
     return (trackingNumber: string, postcode?: string) => inpostUkTrackingUrl(trackingNumber) ?? link(trackingNumber, postcode);
+  }
+  // Colis Privé's page takes the postcode at the end of a 12-character number, without a space or a
+  // country's second letter. A longer number carries its own.
+  if (carrierId === 'colis-prive') {
+    return (trackingNumber: string, postcode?: string) => link(trackingNumber,
+      /^[A-Z0-9]{12}$/.test(normalizeTrackingNumber(trackingNumber)) ? colisPrivePostcode(postcode ?? '') ?? undefined : undefined);
   }
   // Maersk's page knows none of TrackYourParcel's numbers, whose own page opens on its form.
   if (carrierId === 'maersk-ecommerce') {

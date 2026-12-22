@@ -47,6 +47,7 @@
   ],
   "portal": {
     "url": "https://xdp.co.uk/track/{trackingNumber}",
+    "postcodeUrl": "https://xdp.co.uk/track.php?c={trackingNumber}&code={postcode}",
     "searchUrl": "https://xdp.co.uk/track/",
     "helpUrl": "https://xdp.co.uk/contact/",
     "canaryUrl": "https://xdp.co.uk/track/",

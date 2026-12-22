@@ -31,7 +31,8 @@ recipient's postcode.
   postcode at the end of the number, or a bare 12-character number with the
   `postcode` input. A written prefix such as `B-1000` or `LU 1234` becomes the
   letter. The page never opens without the postcode, so a bare number with no
-  postcode is `input_required`.
+  postcode is `input_required`. The catalog link writes the postcode the same way; without
+  one it ends on Colis Privé's home page.
 - An origin that names Colis Privé as its last mile, as Shouwu's relayed notices do, gives neither
   its number nor the postcode, so the hand-off asks Colis Privé only about a number written with
   the postcode after it.

@@ -337,6 +337,19 @@ describe('tracking links', () => {
       .toBe('https://www.post.ch/swisspost-tracking?formattedParcelCodes=RA999999987CH');
   });
 
+  it('ends Colis Privé\'s 12-character number with the postcode, as its page takes it', () => {
+    // Synthetic numbers.
+    const link = (trackingNumber: string, dpdPostcode?: string) =>
+      new URL(parcelTrackingLinks({ carrier: 'colis-prive', trackingNumber, dpdPostcode })[0]!.url!).searchParams.get('numColis');
+    expect(link('AB0000000001', '75001')).toBe('AB000000000175001');
+    expect(link('AB0000000001', 'BE 1000')).toBe('AB0000000001B1000');
+    expect(link('AB0000000001', 'l-1234')).toBe('AB0000000001L1234');
+    expect(link('AB0000000001')).toBe('AB0000000001');
+    // A postcode its page knows no form of stays out, and a number that ends in its own takes no second one.
+    expect(link('AB0000000001', 'SW1A 1AA')).toBe('AB0000000001');
+    expect(link('AB000000000175001', '75001')).toBe('AB000000000175001');
+  });
+
   it('gives a postcode page only beside the carrier\'s own, on its host', () => {
     for (const [id, definition] of Object.entries(CARRIER_DEFINITIONS)) {
       const template = definition.postcodeTrackingUrlTemplate;

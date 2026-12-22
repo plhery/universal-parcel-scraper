@@ -1988,6 +1988,7 @@
     },
     "canaryUrl": "https://www.colisprive.com/moncolis/pages/DetailColis.aspx",
     "trackingUrlTemplate": "https://www.colisprive.com/moncolis/pages/DetailColis.aspx?numColis={trackingNumber}&lang=fr",
+    "postcodeTrackingUrlTemplate": "https://www.colisprive.com/moncolis/pages/DetailColis.aspx?numColis={trackingNumber}{postcode}&lang=fr",
     "trackingSearchUrl": "https://www.colisprive.com/moncolis/pages/DetailColis.aspx",
     "helpUrl": "https://colisprive.fr/aide/mon-colis-a-du-retard/",
     "linkRules": [
@@ -115145,6 +115146,7 @@
     },
     "canaryUrl": "https://relaytech.co/track-order",
     "trackingUrlTemplate": "https://track.relaytech.co/orders/{trackingNumber}",
+    "postcodeTrackingUrlTemplate": "https://track.relaytech.co/orders/{trackingNumber}?pcv={postcode}",
     "trackingSearchUrl": "https://relaytech.co/track-order",
     "helpUrl": "https://www.relaytech.co/track-order-contact-form",
     "linkRules": [
@@ -150456,6 +150458,7 @@
     },
     "canaryUrl": "https://xdp.co.uk/track/",
     "trackingUrlTemplate": "https://xdp.co.uk/track/{trackingNumber}",
+    "postcodeTrackingUrlTemplate": "https://xdp.co.uk/track.php?c={trackingNumber}&code={postcode}",
     "trackingSearchUrl": "https://xdp.co.uk/track/",
     "helpUrl": "https://xdp.co.uk/contact/",
     "linkRules": [

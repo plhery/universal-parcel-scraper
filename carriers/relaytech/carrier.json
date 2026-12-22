@@ -53,6 +53,7 @@
   ],
   "portal": {
     "url": "https://track.relaytech.co/orders/{trackingNumber}",
+    "postcodeUrl": "https://track.relaytech.co/orders/{trackingNumber}?pcv={postcode}",
     "searchUrl": "https://relaytech.co/track-order",
     "helpUrl": "https://www.relaytech.co/track-order-contact-form",
     "canaryUrl": "https://relaytech.co/track-order",
