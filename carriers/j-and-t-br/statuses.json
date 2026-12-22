@@ -257,6 +257,33 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "template": "picked_up"
+    },
+    {
+      "code": "172",
+      "wording": "Retorno-[<unidade>] [<unidade>] O pacote devolvido foi verificado e o esscaneador é [<courier>]",
+      "language": "pt",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The first scan of the way back to the sender, after a failed delivery; J&T opens every line of that way with 'Retorno-'."
+    },
+    {
+      "code": "50",
+      "wording": "Retorno-[<unidade>] Saída da encomenda expressa [<unidade>] enviada para [<unidade>]",
+      "language": "pt",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "A departure on the way back to the sender."
+    },
+    {
+      "code": "90",
+      "wording": "Retorno-[<unidade>] Chegada da encomenda expressa [<unidade>]",
+      "language": "pt",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "An arrival on the way back to the sender."
     }
   ]
 }

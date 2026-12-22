@@ -108,6 +108,30 @@ describe('J&T Brazil guest history', () => {
     expect(moved).toMatchObject({ current_stage: 'in_transit', provider_code: '90' });
     expect(moved.events?.[1]).toMatchObject({ provider_code: '110', stage: 'exception', description: 'Pedidos problemáticos na transferência' });
   });
+  it('reads the scans J&T marks as the way back to the sender as an exception, and the delivery there as returned', () => {
+    const data = fixture();
+    const scan = (code: number, scanTime: string, customerTracking: string) => ({ ...data.data[0].details[0], code, status: 'Em transferencia', customerTracking, scanTime });
+    const outbound = data.data[0].details.slice(1);
+    const back = [scan(92, '2026-01-23 08:10:00', 'Retorno-[EXEMPLOPOLIS] Chegada da encomenda expressa [AG EXEMPLO]'),
+      scan(110, '2026-01-22 09:00:00', 'Retorno-Pedidos.problemáticos.na.transferência.运输问题件'),
+      scan(50, '2026-01-21 19:00:00', 'Retorno-[OUTRA CIDADE] Saída da encomenda expressa [CD OUTRO] enviada para [CD EXEMPLO]'),
+      scan(172, '2026-01-21 12:00:00', 'Retorno-[OUTRA CIDADE] [AG OUTRA] O pacote devolvido foi verificado e o esscaneador é [B***o]')];
+    data.data[0].details = [...back, ...outbound];
+    const result = parseJAndTBr(data, NUMBER);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Retorno-[EXEMPLOPOLIS] Chegada da encomenda expressa [AG EXEMPLO]' });
+    expect(result.events!.slice(0, 5).map((event) => event.stage)).toEqual(['exception', 'exception', 'exception', 'exception', 'out_for_delivery']);
+    // The delivery at the end of it is the parcel back with its sender, whose name is no recipient's signature.
+    for (const line of ['Retorno-[EXEMPLOPOLIS] Pedido entregue para Loja Exemplo', '[EXEMPLOPOLIS] Pedido entregue para Loja Exemplo']) {
+      data.data[0].details = [scan(100, '2026-01-24 10:00:00', line), ...back, ...outbound];
+      const returned = parseJAndTBr(data, NUMBER);
+      expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned' });
+      expect(returned.signed_by).toBeUndefined();
+    }
+    for (const code of ['50', null]) {
+      expect(statusMapAnswer({ carrier: 'j-and-t-br', providerCode: code, description: 'Retorno-[A] Saída da encomenda expressa [A] enviada para [B]' }))
+        .toEqual({ kind: 'mapped', stage: 'exception' });
+    }
+  });
   it("reads the sender's failed collections before J&T collected the parcel as the shipment's record", () => {
     const data = fixture();
     const oldest = data.data[0].details.at(-1);

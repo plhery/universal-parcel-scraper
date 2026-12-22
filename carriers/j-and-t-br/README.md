@@ -27,6 +27,8 @@ unavailable tracking page or browser service is a transport failure. The adapter
 retains every dated milestone and its provider code. Its wall clocks are Brasília time everywhere,
 the western states included, where scans reach the tracker before their wall clock comes round
 on the local one; they are read on Brasília's clock and kept.
+On the way back to the sender, J&T opens each scan's line with "Retorno-". Those movements read as an exception, not as
+the parcel still coming, and a delivery among them, or directly after one, as returned.
 Each scan is worded with the line the tracking page shows for it, its bracketed city becoming
 the place: J&T's status reads "Em transferencia" for every arrival and departure alike, while the
 line names the centres. The rest of the line is kept as J&T writes it: the courier's masked name,

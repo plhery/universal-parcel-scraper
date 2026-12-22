@@ -1,4 +1,5 @@
 import type { Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 const STAGES: Readonly<Record<string, Stage>> = {
   // 110, 172 and 210 are worded "Em transferencia" like 50 and 90. 110 is J&T's problem scan (问题件扫描): its page line
@@ -51,6 +52,11 @@ const pageWording = (text: string): string => normalizeStatusWording(firstSenten
   .replace(/\[[^\]]*\]/g, ' ').replace(/[^\s[\]]*\*{2,}[^\s[\]]*/g, ' '));
 /** The stage a page line states whatever its scan's code says, or undefined when the code decides. */
 export const jAndTBrLineStage = (text: string): Stage | undefined => CUSTOMS_LINES.get(pageWording(text)) ?? PROBLEM_LINES.get(pageWording(text));
+/**
+ * J&T opens the page line of every scan on the way back to the sender with "Retorno-": "Retorno-[DC A] Saída da
+ * encomenda expressa [DC A] enviada para [DC B]", after "Retorno-[A] [B] O pacote devolvido foi verificado …" (172).
+ */
+export const isJAndTBrReturnLeg = (text: string): boolean => /^retorno\s*-/i.test(text.trim());
 const FAILED_COLLECTION = normalizeStatusWording('Falha na coleta');
 /** The problem scan's line for a collection from the sender that failed. */
 export const isJAndTBrFailedCollection = (text: string): boolean => pageWording(text) === FAILED_COLLECTION;
@@ -60,9 +66,11 @@ export const isJAndTBrFailedCollection = (text: string): boolean => pageWording(
  * "Saída da encomenda expressa [CD A] enviada para [CD B]". Without the brackets it opens or ends with J&T's words.
  */
 function wordingStage(wording: string): Stage | undefined {
-  const text = pageWording(wording);
+  const text = pageWording(wording).replace(/^retorno\s*-\s*/, '');
   for (const [words, stage] of WORDINGS) if (text === words || text.startsWith(`${words} `) || text.endsWith(` ${words}`)) return stage;
   return undefined;
 }
-export const statusMap: CarrierStatusMap = { stage: (code, wording) =>
-  jAndTBrLineStage(wording) ?? (code === null ? undefined : jAndTBrStage(code)) ?? wordingStage(wording), gaps: [] };
+export const statusMap: CarrierStatusMap = { stage: (code, wording) => {
+  const stage = jAndTBrLineStage(wording) ?? (code === null ? undefined : jAndTBrStage(code)) ?? wordingStage(wording);
+  return stage && isJAndTBrReturnLeg(wording) ? returnLegStage(stage) : stage;
+}, gaps: [] };
