@@ -47,6 +47,8 @@ digits and N as well: Cainiao's tracker followed such a number from its warehous
 tracker followed such numbers to Israel and South Africa, and Israel Post did not know one yet.
 So is `SH`, twelve digits and `PE`: Cainiao's tracker followed such a number from its warehouse
 in China to Peru.
+So is `DSVP`, a letter and nine digits: Cainiao's tracker followed such numbers from China to
+Israel.
 So is `AENM` and ten digits: Cainiao's tracker followed such a number through export customs in
 China. So is `ZB`, three digits, `LGG` and ten digits: Cainiao's tracker followed such numbers from
 China through import customs to delivery while 17TRACK and ParcelsApp had no history for them.

@@ -249,6 +249,11 @@
       "confidence": "low"
     },
     {
+      "id": "aliexpress-dsvp",
+      "pattern": "^DSVP[A-Z]\\d{9}$",
+      "confidence": "low"
+    },
+    {
       "id": "aliexpress-f",
       "pattern": "^F0{6}\\d{8}$",
       "confidence": "low"

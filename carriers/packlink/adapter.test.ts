@@ -225,7 +225,7 @@ describe('Packlink HTTP adapter', () => {
 
 describe('Packlink references', () => {
   it('are the shape the adapter accepts', () => {
-    for (const number of [DELIVERED, 'FR2025PRO0000000001', 'UN2026COM0000000000']) {
+    for (const number of [DELIVERED, 'FR2025PRO0000000001', 'UN2026COM0000000000', 'IT2026EBAY0010163579']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'packlink', confidence: 'high' });
       expect(normalizePacklinkReference(number)).toBe(number);
     }

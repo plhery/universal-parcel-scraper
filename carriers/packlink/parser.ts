@@ -10,8 +10,8 @@ import { packlinkStage, packlinkWording } from './status.js';
 export const PROVIDER = 'Packlink';
 // A delivered shipment of two parcels is under four kilobytes.
 export const PACKLINK_MAX_BYTES = 512 * 1024;
-// Two letters for the market, the year, COM or PRO and ten digits.
-const REFERENCE = /^[A-Z]{2}20\d{2}(?:COM|PRO)\d{10}$/;
+// Two letters for the market, the year, COM, PRO or EBAY and ten digits.
+const REFERENCE = /^[A-Z]{2}20\d{2}(?:COM|PRO|EBAY)\d{10}$/;
 const CODE = /^[A-Z][A-Z0-9_]{0,63}$/;
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -25,7 +25,7 @@ const MAX_EVENTS = 100;
 /** A Packlink reference, in capitals as the tracker needs it; anything else is not one Packlink issues. */
 export function normalizePacklinkReference(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw).toUpperCase() : '';
-  if (!REFERENCE.test(number)) throw new InvalidInputError(PROVIDER, 'Packlink references are two letters, the year, COM or PRO and ten digits');
+  if (!REFERENCE.test(number)) throw new InvalidInputError(PROVIDER, 'Packlink references are two letters, the year, COM, PRO or EBAY and ten digits');
   return number;
 }
 

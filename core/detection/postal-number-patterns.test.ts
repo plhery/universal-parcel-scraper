@@ -531,12 +531,13 @@ describe('Singapore Post and Canada Post numbers beyond the S10 form', () => {
     expect(recognitionAskedCarriers('7000000000000016')).toContain('canada-post');
   });
 
-  it('suggests Canada Post for delivery notice cards, fifteen digits from 10, asked last for a lookup from another country', () => {
-    const notice = '104000000000001';
-    expect(detectCarrierMatch(notice).candidates).toContain('canada-post');
-    expect(recognitionAskedCarriers(notice, { countryHint: 'CA' })[0]).toBe('canada-post');
-    expect(recognitionAskedCarriers(notice)).toContain('canada-post');
-    expect(outsideCountryLast(notice, 'canada-post', { countryHint: 'DE' })).toBe(true);
+  it('suggests Canada Post for delivery notice cards, fifteen digits from 10 or 15, asked last for a lookup from another country', () => {
+    for (const notice of ['104000000000001', '154000000000001']) {
+      expect(detectCarrierMatch(notice).candidates, notice).toContain('canada-post');
+      expect(recognitionAskedCarriers(notice, { countryHint: 'CA' })[0], notice).toBe('canada-post');
+      expect(recognitionAskedCarriers(notice), notice).toContain('canada-post');
+      expect(outsideCountryLast(notice, 'canada-post', { countryHint: 'DE' }), notice).toBe(true);
+    }
     for (const number of ['114000000000001', '894000000000001', '10400000000001']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('canada-post');
     }

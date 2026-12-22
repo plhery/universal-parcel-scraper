@@ -1399,7 +1399,7 @@
       "ozon-logistics",
       "canada-post"
     ],
-    "reason": "A passing GS1 check digit adds FedEx to BRT, DPD France and Yunda, which accept these numbers without one; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Canada Post's delivery notice cards start with 10 at this length; Canada Post is asked last for a lookup from another country."
+    "reason": "A passing GS1 check digit adds FedEx to BRT, DPD France and Yunda, which accept these numbers without one; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. Canada Post's delivery notice cards start with 10 or 15 at this length; Canada Post is asked last for a lookup from another country."
   },
   {
     "shape": "Fifteen digits starting 00 that pass the GS1 check",
@@ -4092,6 +4092,23 @@
     "reason": "When DPD's check character is a digit, the fifteen-digit rules of BRT, DPD France and Yunda match too, and Chronopost delivers DPD parcels entering France under the same number. Direct tracking must confirm the carrier. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed."
   },
   {
+    "shape": "Fifteen digits starting with 15 that end in their DPD check digit and fail the GS1 check",
+    "carriers": [
+      "brt",
+      "chronopost",
+      "dpd",
+      "dpd-de",
+      "dpd-fr",
+      "dpd-uk",
+      "yunda",
+      "dpd-pt",
+      "ozon-logistics",
+      "dpd-at",
+      "canada-post"
+    ],
+    "reason": "When DPD's check character is a digit, the fifteen-digit rules of BRT, DPD France and Yunda match too, and Chronopost delivers DPD parcels entering France under the same number. Direct tracking must confirm the carrier. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. Canada Post's delivery notice cards start with 10 or 15 at this length; Canada Post is asked last for a lookup from another country."
+  },
+  {
     "shape": "La Poste Smart Data prefix (865, 866, 870, 875, 880 or 885), eleven digits and their check letter",
     "carriers": [
       "chronopost",
@@ -4117,9 +4134,10 @@
       "yunda",
       "dpd-pt",
       "ozon-logistics",
-      "dpd-at"
+      "dpd-at",
+      "canada-post"
     ],
-    "reason": "The fifteen digits also carry a valid FedEx check digit, so FedEx's rule lists FedEx first, ahead of the BRT, DPD France and Yunda fifteen-digit rules. DPD UK's own tracking page published such a number. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed."
+    "reason": "The fifteen digits also carry a valid FedEx check digit, so FedEx's rule lists FedEx first, ahead of the BRT, DPD France and Yunda fifteen-digit rules. DPD UK's own tracking page published such a number. Unseparated Ozon postings also share this length and remain low-confidence candidates requiring direct confirmation. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. Canada Post's delivery notice cards start with 10 or 15 at this length; Canada Post is asked last for a lookup from another country."
   },
   {
     "shape": "Six letters",
@@ -8865,7 +8883,7 @@
       "yunda",
       "canada-post"
     ],
-    "reason": "Without hyphens a ten-digit Ozon posting number is fifteen digits, a length these carriers share; the hyphenated print selects Ozon's high-confidence rule. Canada Post's delivery notice cards start with 10 at this length."
+    "reason": "Without hyphens a ten-digit Ozon posting number is fifteen digits, a length these carriers share; the hyphenated print selects Ozon's high-confidence rule. Canada Post's delivery notice cards start with 10 or 15 at this length."
   },
   {
     "shape": "PL-, six digits, hyphen and five digits",

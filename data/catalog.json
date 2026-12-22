@@ -391,6 +391,10 @@
         "confidence": "low"
       },
       {
+        "pattern": "^DSVP[A-Z]\\d{9}$",
+        "confidence": "low"
+      },
+      {
         "pattern": "^F0{6}\\d{8}$",
         "confidence": "low"
       },
@@ -3972,7 +3976,7 @@
         "checksum": "gs1"
       },
       {
-        "pattern": "^10\\d{13}$",
+        "pattern": "^1[05]\\d{13}$",
         "confidence": "low",
         "servedCountriesOnly": true
       },
@@ -103427,7 +103431,7 @@
     "linkRules": [],
     "detectionRules": [
       {
-        "pattern": "^[A-Z]{2}20\\d{2}(?:COM|PRO)\\d{10}$",
+        "pattern": "^[A-Z]{2}20\\d{2}(?:COM|PRO|EBAY)\\d{10}$",
         "confidence": "high"
       }
     ]

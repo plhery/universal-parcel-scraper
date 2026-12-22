@@ -82,7 +82,7 @@
   "detection": [
     {
       "id": "packlink-1",
-      "pattern": "^[A-Z]{2}20\\d{2}(?:COM|PRO)\\d{10}$",
+      "pattern": "^[A-Z]{2}20\\d{2}(?:COM|PRO|EBAY)\\d{10}$",
       "confidence": "high"
     }
   ]

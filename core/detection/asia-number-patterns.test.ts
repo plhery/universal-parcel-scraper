@@ -107,6 +107,13 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     }
   });
 
+  it('suggests Cainiao alone for DSVP, a letter and nine digits, which its tracker follows to Israel', () => {
+    expect(detectCarrierMatch('DSVPA999999980')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['aliexpress'] });
+    for (const number of ['DSVP9999999980', 'DSVPA99999998', 'DSVPA9999999980', 'DSVQA999999980']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('aliexpress');
+    }
+  });
+
   it('suggests Cainiao alone for HRBC and HRBZ and ten digits, which its tracker answered and Ekart\'s did not know', () => {
     for (const number of ['HRBC9999999980', 'HRBZ9999999990']) {
       expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['aliexpress'] });

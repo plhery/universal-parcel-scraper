@@ -89,7 +89,7 @@
     },
     {
       "id": "canada-post-3",
-      "pattern": "^10\\d{13}$",
+      "pattern": "^1[05]\\d{13}$",
       "confidence": "low",
       "servedCountriesOnly": true
     },

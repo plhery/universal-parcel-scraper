@@ -25359,11 +25359,13 @@
     "candidates": [
       "dpd-fr",
       "brt",
+      "canada-post",
       "yunda",
       "ozon-logistics"
     ],
     "asked": [
-      "brt"
+      "brt",
+      "canada-post"
     ]
   },
   {
@@ -25395,11 +25397,13 @@
     "candidates": [
       "dpd-fr",
       "brt",
+      "canada-post",
       "yunda",
       "ozon-logistics"
     ],
     "asked": [
-      "brt"
+      "brt",
+      "canada-post"
     ]
   },
   {
@@ -25585,6 +25589,7 @@
       "dpd-fr",
       "chronopost",
       "brt",
+      "canada-post",
       "yunda",
       "dpd-at",
       "dpd-de",
@@ -25613,6 +25618,7 @@
       "dpd-fr",
       "chronopost",
       "brt",
+      "canada-post",
       "yunda",
       "dpd-at",
       "dpd-de",
@@ -26147,6 +26153,7 @@
       "fedex",
       "dpd-fr",
       "brt",
+      "canada-post",
       "yunda",
       "ozon-logistics"
     ],
@@ -26154,7 +26161,8 @@
       "fedex"
     ],
     "asked": [
-      "brt"
+      "brt",
+      "canada-post"
     ]
   },
   {
@@ -103450,6 +103458,17 @@
     ]
   },
   {
+    "input": "DSVPA999999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "aliexpress"
+    ],
+    "asked": [
+      "aliexpress"
+    ]
+  },
+  {
     "input": "DT0905255BZNFQ",
     "carrier": "pathao-courier",
     "confidence": "high",
@@ -111550,6 +111569,14 @@
     "carrier": "unknown",
     "confidence": "none",
     "candidates": []
+  },
+  {
+    "input": "IT2026EBAY0010163579",
+    "carrier": "packlink",
+    "confidence": "high",
+    "candidates": [
+      "packlink"
+    ]
   },
   {
     "input": "IT2802143648",

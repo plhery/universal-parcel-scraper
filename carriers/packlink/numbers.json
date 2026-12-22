@@ -59,6 +59,25 @@
       "note": "A public complaint gives it as the Packlink reference of a Spanish shipment Correos Express carried, beside Correos Express's own number."
     },
     {
+      "number": "IT2026EBAY0010163579",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/richiesta-risarcimento-danni-d/f0b34b573a49bdae9d",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "packlink",
+        "confidence": "high"
+      },
+      "note": "A public complaint gives it as the order of a parcel BRT carried, sent with a label bought on eBay. Packlink's tracker answers it with BRT's scans to delivery."
+    },
+    {
       "number": "ES2024COM0000457118",
       "role": "shipment",
       "evidence": "public_shipment_report",
