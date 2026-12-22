@@ -52,7 +52,8 @@ or a browser.
   for the shared wording rules. `statusMap` answers the app's review by code alone, so a code
   staged only by its category is not answered.
 - The page prints each event's wording, then its note. A delivery's note says where the
-  parcel was left.
+  parcel was left. A failed delivery's can name the day it is tried again, which is the
+  expected delivery until the next round.
 - SpeedX can enter a delivery days late. Until then it writes a delay note (`57409`) each night, so a note
   dated after the delivery leaves the parcel delivered.
 - The reply's recipient address is the recipient's town and state, and becomes

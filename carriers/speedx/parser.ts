@@ -174,6 +174,17 @@ function projectScan(row: unknown): { id: string; scan: Scan } {
 // A day, alone or at UTC midnight, as a date is serialized; Flight writes a Date as "$D" and its ISO form.
 const ESTIMATE = /^(?:\$D)?(\d{4})-(\d{2})-(\d{2})(?:T00:00:00(?:\.000)?Z)?$/;
 
+// The day a failed delivery's note says it is tried again: "Redelivery is Scheduled on March 21, 2026".
+const REDELIVERY = /\bRedelivery is Scheduled on ([A-Z][a-z]+ \d{1,2}, \d{4})\b/i;
+
+/** The day the last failed delivery is tried again, until the round that follows it. */
+function redeliveryDay(scans: readonly Scan[]): string | null {
+  const last = scans.find(({ status }) => status && status.stage !== 'in_transit');
+  const day = last?.status?.stage === 'failed_attempt' ? REDELIVERY.exec(last.event.description)?.[1] : undefined;
+  const date = day ? DateTime.fromFormat(day, 'MMMM d, yyyy', { zone: 'UTC', locale: 'en-US' }) : null;
+  return date?.isValid ? date.toISODate() : null;
+}
+
 /** The day of the view's delivery estimate, `edd`; any other form, an instant included, is none. */
 function estimatedDay(value: unknown): string | null {
   const match = typeof value === 'string' ? ESTIMATE.exec(value.trim()) : null;
@@ -268,7 +279,7 @@ export function parseSpeedx(body: string, contentType: string | null, raw: strin
     ...(current ? { current_stage: current.stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.event.description,
     last_update: newest.event.time,
-    expected_delivery: current?.stage === 'delivered' || current?.stage === 'returned' ? null : estimatedDay(data.edd),
+    expected_delivery: current?.stage === 'delivered' || current?.stage === 'returned' ? null : redeliveryDay(scans) ?? estimatedDay(data.edd),
     ...(current?.stage === 'delivered' ? { delivered_at: newest.event.time } : {}),
     ...(/^[A-Z]{2}$/.test(country) ? { destination_country: country } : {}),
     ...(address ? { receiver_address: address } : {}),

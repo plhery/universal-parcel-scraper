@@ -184,6 +184,21 @@ describe('SpeedX tracking page', () => {
     expect(parse(withData((data) => { data.edd = '2026-03-21'; })).expected_delivery).toBeNull();
   });
 
+  it('reads the day a failed delivery is tried again as the expected one, until the next round', () => {
+    const attempt = (note: string, after?: Record<string, unknown>) => parse(withData((data, events) => {
+      data.edd = '2026-03-19';
+      Object.assign(events[0]!, { eventCode: '57614', category: 'LAST_MILE_ATTEMPTED', eventDescription: 'Attempted Delivery: No access', eventSupplementalInfo: note });
+      if (after) events.unshift({ ...events[0], eventId: 'synthetic-after', ts: '2026-03-20T08:00:00.000Z', eventSupplementalInfo: null, ...after });
+    }));
+    const note = 'The package is undeliverable and schedule to redelivery. Redelivery is Scheduled on March 21, 2026';
+    expect(attempt(note)).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: '2026-03-21' });
+    expect(attempt(note, { eventCode: '57102', category: 'LAST_MILE_ENROUTE', eventDescription: 'Processing at Designated Facility' }))
+      .toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-03-21' });
+    expect(attempt(note, { eventCode: '57104', category: 'LAST_MILE_ENROUTE', eventDescription: 'Out for Delivery' }))
+      .toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-03-19' });
+    expect(attempt('The package is undeliverable and schedule to redelivery').expected_delivery).toBe('2026-03-19');
+  });
+
   it('keeps the UTC instant when the scan\'s zone is missing or unknown, and never reads the local clock', () => {
     const result = parse(withData((_data, events) => {
       Object.assign(events[0]!, { timeZone: 'Example/Nowhere' });
