@@ -5,6 +5,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { repairMisreadUtf8 } from '../../core/transport/text.js';
@@ -85,6 +86,10 @@ const CURRENT: Readonly<Record<string, Stage>> = { Delivered: 'delivered', InTra
 // The stages of a parcel not handed on yet: its data, then the sorting centre's receipt.
 const BEFORE_TRANSIT: ReadonlySet<string> = new Set(['registered', 'accepted']);
 
+// The way back: WanbExpress's codes for it, and the Italian last mile's return, filed under a failed delivery's code.
+const RETURN_CODES: ReadonlySet<string> = new Set(['LastMileReadyReturn', 'LastMileReturn', 'LastMileReturnReceive']);
+const SENDS_BACK = /^back to sender for reason: \S/i;
+
 /**
  * A scan's place. The linehaul agent's departure names its role, the courier's label its system
  * ("SYSTEM"), and order data a partner relays before the parcel is handed over, such as the sender
@@ -146,6 +151,8 @@ export function parseWanb(payload: unknown, raw: string): CarrierResult {
   events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
   if (!events.length) throw new IndeterminateError(PROVIDER, 'WanbExpress returned no scans');
   readImileStationReturns(events);
+  // The Italian last mile's scans keep their own codes on the way back.
+  const back = readReturnLeg(events, (event) => RETURN_CODES.has(event.provider_code ?? '') || SENDS_BACK.test(event.description ?? ''));
   if (data.Status != null && typeof data.Status !== 'string') throw new SchemaError(PROVIDER, 'WanbExpress returned an invalid status');
   const current = events.find(event => event.stage);
   const summary = typeof data.Status === 'string' && Object.hasOwn(CURRENT, data.Status) ? CURRENT[data.Status] : undefined;
@@ -153,11 +160,13 @@ export function parseWanb(payload: unknown, raw: string): CarrierResult {
   // further, the newest scan's stage stands.
   const mapped = summary === 'in_transit' && current && events.every(event => !event.stage || BEFORE_TRANSIT.has(event.stage))
     ? undefined : summary;
-  const stage = mapped ?? (current?.stage as Stage | undefined);
+  // The summary does not say whose way it is: on the way back, the newest scan's stage stands.
+  const decided = back && current ? undefined : mapped;
+  const stage = decided ?? (current?.stage as Stage | undefined);
   const address = typeof metadata.ShippingAddress === 'string' ? clean(repairMisreadUtf8(metadata.ShippingAddress), 300) : '';
   const country = (key: string) => typeof metadata[key] === 'string' && /^[A-Z]{2}$/.test(metadata[key]) ? metadata[key] : undefined;
   return { status: stage ? languageStageStatus(stage) : 'unknown', current_stage: stage,
-    current_stage_source: mapped ? 'carrier' : current?.stage_source, events: events.slice(0, 100),
+    current_stage_source: decided ? 'carrier' : current?.stage_source, events: events.slice(0, 100),
     last_status_text: events[0]!.description, last_update: events[0]!.time,
     ...(events.length > 100 ? { history_truncated: true } : {}),
     ...(country('OriginCountryCode') ? { origin_country: country('OriginCountryCode') } : {}),

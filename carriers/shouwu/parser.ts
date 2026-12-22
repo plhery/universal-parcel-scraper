@@ -5,6 +5,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { plannedEvent, plannedEvents, type PlannedEvent } from '../../core/result/planned.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -350,8 +351,8 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
       bound = scan.timestamp;
     }
   }
-  // A delivery after a row that sent the parcel back, as DHL's to a business customer after its return to origin, is
-  // the return delivered to the sender. A row sending it back after the return was delivered, as the line's "Return to
+  // After a row that sent the parcel back, a move or a round is the way back, and a delivery, as DHL's to a business
+  // customer after its return to origin, is the return delivered to the sender. A row sending it back after the return was delivered, as the line's "Return to
   // sender" after DPD's, is that same return.
   let returning = false;
   let returned = false;
@@ -359,7 +360,7 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
     const sendsBack = shouwuSendsBack(event.description!);
     if (returned && sendsBack && event.stage === 'exception') Object.assign(event, { stage: 'returned', stage_source: 'carrier_map' });
     if (sendsBack || (event.stage === 'returned' && event.stage_source === 'carrier_map')) returning = true;
-    else if (returning && event.stage === 'delivered') Object.assign(event, { stage: 'returned', stage_source: 'carrier_map' });
+    else if (returning && event.stage) event.stage = returnLegStage(event.stage as Stage);
     if (event.stage === 'returned') returned = true;
   }
   return { status, country: destination, events: scans.map((scan) => scan.event), newest: scans[0]?.timestamp ?? -Infinity,

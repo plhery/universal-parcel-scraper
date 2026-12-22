@@ -371,6 +371,16 @@ describe('WanbExpress', () => {
     );
     expect(back.events!.map(event => event.stage)).toEqual(['returned', 'returned', 'returned', 'ready_for_pickup', 'failed_attempt']);
     expect(back.current_stage).toBe('returned');
+    // Poste Italiane's scans keep their codes on the way back, and the summary with them.
+    const italian = [point('2031-02-10T09:00:00Z', 'Out for delivery', 'LastMileOutForDelivery'),
+      point('2031-02-11T09:00:00Z', 'Back to Sender for reason: wrong recipient address or address related problem', 'LastMileDeliveryTried'),
+      point('2031-02-12T09:00:00Z', 'Back to sender in transit', 'LastMileReturn'),
+      point('2031-02-13T09:00:00Z', 'Out for delivery', 'LastMileOutForDelivery')];
+    const summarized = (Status: string, ...rows: object[]) => parseWanb({ Succeeded: true, Data: { TrackingNumber: number, Match: 'ParcelId', Status, Metadata: null, TrackPoints: rows } }, number);
+    expect(summarized('OutForDelivery', ...italian)).toMatchObject({ current_stage: 'exception', status: 'exception',
+      events: [{ stage: 'exception' }, { stage: 'returned' }, { stage: 'failed_attempt' }, { stage: 'out_for_delivery' }] });
+    expect(summarized('Delivered', ...italian, point('2031-02-14T09:00:00Z', 'Delivered by post man', 'LastMileDelivered')))
+      .toMatchObject({ current_stage: 'returned', status: 'exception' });
     expect(stages(point('2031-02-01T09:00:00Z', 'Departed USPS Regional Facility'), point('2031-05-01T09:00:00Z', 'Parcel Lost', 'LastMileLost')))
       .toMatchObject({ current_stage: 'exception', events: [{ stage: 'exception' }, {}] });
   });

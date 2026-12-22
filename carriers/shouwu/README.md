@@ -61,7 +61,8 @@ numbers `shouwu-1` offers.
   name no stage. The flight booked for the parcel ("Estimated time of take-off", "Scheduled
   flights", or Shouwu's own row naming the flight's day) is a forecast written before it flies, a
   notice on the stage of the scan before it.
-- A delivery after a row that sends the parcel back, as DHL's "Shipment sent directly from parcel
+- After a row that sends the parcel back, a move or a round is the way back, an exception. A
+  delivery after it, as DHL's "Shipment sent directly from parcel
   center to business customer" after its "Shipment will be returned to origin", is the return
   delivered to the sender: returned, which refines Undelivered and Delivered alike. A row that sends
   the parcel back after its return was delivered, as the line's "Return to sender" after DPD's, is

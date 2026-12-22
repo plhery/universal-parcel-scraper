@@ -1167,8 +1167,14 @@ describe('Shouwu International status vocabulary', () => {
     }), DELIVERED);
     for (const status of ['TRACE_STATUS_FAILED', 'TRACE_STATUS_SIGNED']) {
       expect(parsed(status), status).toMatchObject({ current_stage: 'returned', current_stage_source: 'carrier_map',
-        events: [{ stage: 'returned' }, { stage: 'in_transit' }, { stage: 'exception' }, { stage: 'failed_attempt' }, { stage: 'in_transit' }] });
+        events: [{ stage: 'returned' }, { stage: 'exception' }, { stage: 'exception' }, { stage: 'failed_attempt' }, { stage: 'in_transit' }] });
     }
+    // Before that delivery, the way back is no transit to the recipient, though the tracker calls it In Transit.
+    expect(parseShouwu(changed((rows, order) => {
+      order.traceStatus = 'TRACE_STATUS_ON_THE_WAY';
+      rows.splice(0, rows.length, trace(1776900000, 'Out for delivery.'), trace(1776800000, 'At parcel delivery centre.'),
+        trace(1776700000, 'Shipment will be returned to sender.'), trace(1776600000, 'Unfortunately we have not been able to deliver your parcel.'));
+    }), DELIVERED)).toMatchObject({ current_stage: 'exception', events: [{ stage: 'exception' }, { stage: 'exception' }, { stage: 'exception' }, { stage: 'failed_attempt' }] });
     // Without a return before it, the same row is a delivery to a business recipient.
     expect(shouwuStage('Shipment sent directly from parcel center to business customer')).toEqual({ stage: 'delivered', source: 'carrier_map' });
   });

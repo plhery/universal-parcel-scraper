@@ -10,3 +10,17 @@ const RETURN_MOVEMENT: ReadonlySet<Stage> = new Set<Stage>(['accepted', 'in_tran
 export function returnLegStage(stage: Stage): Stage {
   return stage === 'delivered' ? 'returned' : RETURN_MOVEMENT.has(stage) ? 'exception' : stage;
 }
+
+/**
+ * Reads the staged scans after the first that starts the way back as that way (`returnLegStage`), in place, of a list
+ * newest first. Returns whether the way back started.
+ */
+export function readReturnLeg<Scan extends { stage?: string }>(newestFirst: readonly Scan[], starts: (scan: Scan) => boolean): boolean {
+  let back = false;
+  for (let index = newestFirst.length - 1; index >= 0; index--) {
+    const scan = newestFirst[index]!;
+    if (!back) back = starts(scan);
+    else if (scan.stage) scan.stage = returnLegStage(scan.stage as Stage);
+  }
+  return back;
+}

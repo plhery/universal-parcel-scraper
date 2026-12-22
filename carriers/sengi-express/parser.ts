@@ -4,11 +4,15 @@ import { InvalidInputError, NotFoundError, SchemaError } from '../../core/errors
 import { leadingScan } from '../../core/result/unstaged.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { isRecord } from '../../core/types.js';
 import { statusMap, sengiExpressStage } from './status.js';
 
 export const PROVIDER = 'Sengi Express';
 export const SENGI_MAX_BYTES = 256 * 1024;
+
+// Poste Italiane sending back a parcel it could not deliver, with its reason: "Back to Sender for reason: …".
+const SENDS_BACK = /^back to sender\b/i;
 
 /** An SDA waybill Sengi gives a parcel for Italy before SDA knows it, in either layout: the shapes recognition asks about. */
 export const SENGI_SDA_WAYBILL = /^(?:\d{3}C\d{8}F|[139]C\d{4}[A-Z]\d{6})$/;
@@ -78,6 +82,8 @@ export function parseSengiExpress(payload: unknown, raw: string): CarrierResult 
   if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'Sengi Express returned malformed rows');
   if (!rows.length) throw new NotFoundError(PROVIDER);
   const events = rows.map((row) => scan(row, number)).reverse();
+  // Poste Italiane's scans keep their words on the way back.
+  readReturnLeg(events, (event) => SENDS_BACK.test(event.description ?? ''));
   const latest = events[0]!;
   const staged = leadingScan(events, statusMap);
   const stage = staged?.stage as Stage | undefined;

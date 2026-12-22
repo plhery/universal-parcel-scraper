@@ -160,6 +160,16 @@ describe('Sengi Express recognition', () => {
   });
 });
 
+it("reads Poste Italiane's scans after it sent the parcel back as the way back to the sender", () => {
+  const row = (eventCode: string, description: string, day: string) => ({ description, eventCode, eventTime: `2026-03-${day}T08:00:00`, timeZone: 1, location: 'Torino', channelCode: 'PI' });
+  const history = [row('200', 'Out for delivery', '20'), row('400', 'Back to Sender for reason: wrong recipient address or address related problem', '21'),
+    row('101', 'In transit along Poste Italiane’s logistic network', '22')];
+  const read = (rows: object[]) => parseSengiExpress({ [NUMBER]: rows }, NUMBER);
+  expect(read(history)).toMatchObject({ status: 'exception', current_stage: 'exception',
+    events: [{ stage: 'exception' }, { stage: 'exception' }, { stage: 'out_for_delivery' }] });
+  expect(read([...history, row('300', 'Delivered by post man', '25')])).toMatchObject({ current_stage: 'returned', events: [{ stage: 'returned' }, {}, {}, {}] });
+});
+
 describe('Sengi Express status map', () => {
   it("answers Sengi's code and wordings", () => {
     const answer = (providerCode: string | null, description: string) => statusMapAnswer({ carrier: 'sengi-express', providerCode, description });
