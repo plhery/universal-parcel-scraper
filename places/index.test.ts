@@ -70,6 +70,16 @@ describe('locatePlace', () => {
     expect(place('HILLAH, NC', ['US'])).toMatchObject({ country: 'US', precision: 'country', region: 'NC' });
     expect(place('METRO OH DISTRIBUTION CENTER', ['US'])).toMatchObject({ country: 'US', precision: 'country', region: 'OH' });
     expect(place('TAMPA FL DISTRIBUTION CENTER', ['US'])).toMatchObject({ country: 'US', name: 'Tampa' });
+    // USPS's centre is in the state it writes on a parcel nothing puts in the United States too: no Metro in Indonesia.
+    for (const countries of [[], ['CN'], ['US']]) {
+      expect(place('METRO NY DISTRIBUTION CENTER', countries)).toMatchObject({ country: 'US', precision: 'country', region: 'NY' });
+      expect(place('Metro Ny Distribution Center', countries)).toMatchObject({ country: 'US', precision: 'country', region: 'NY' });
+      expect(place('NORTH BAY CA DISTRIBUTION CENTER', countries)).toMatchObject({ country: 'US', precision: 'country', region: 'CA' });
+      expect(place('Albany Ny Distribution Center', countries)).toMatchObject({ country: 'US', name: 'Albany' });
+      expect(place('GREENSBORO NC PACKAGE SORTING CENTER', countries)).toMatchObject({ country: 'US', name: 'Greensboro' });
+    }
+    expect(place('NORTH BAY CA DISTRIBUTION CENTER', ['CA'])).toMatchObject({ country: 'CA', name: 'North Bay' });
+    expect(place('CATANO PR DISTRIBUTION CENTER', [])).toMatchObject({ country: 'PR', name: 'Cataño' });
     expect(place('Kingston, ON', ['US', 'CA'])).toMatchObject({ country: 'CA', name: 'Kingston' });
     // A Mexican state as US freight carriers print it, though Canada has a province of those letters:
     // Monterrey in Nuevo León, not Newfoundland. Sonora keeps its own clock.

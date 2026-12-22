@@ -52,6 +52,7 @@
   { "country": "AU", "names": ["悉尼"], "town": "Sydney", "latitude": -33.868, "longitude": 151.207, "source": "https://www.geonames.org/2147714" },
   { "country": "KZ", "names": ["阿拉木图"], "town": "Almaty", "latitude": 43.252, "longitude": 76.912, "source": "https://www.geonames.org/1526384" },
   { "country": "CN", "names": ["新郑国际机场"], "town": "Zhengzhou", "airport": "CGO" },
+  { "country": "US", "admin1": "CA", "carriers": ["dealersend"], "names": ["Vernon"], "town": "Vernon", "latitude": 34.004, "longitude": -118.23, "source": "https://en.wikipedia.org/wiki/Vernon,_California" },
   { "country": "US", "admin1": "CA", "names": ["Vernon"], "town": "Vernon", "latitude": 34.004, "longitude": -118.23, "source": "https://en.wikipedia.org/wiki/Vernon,_California" },
   { "country": "US", "admin1": "CO", "names": ["Montbello"], "town": "Denver", "site": "Montbello", "latitude": 39.784, "longitude": -104.831, "source": "https://www.openstreetmap.org/way/628478649" },
   { "country": "US", "admin1": "MO", "names": ["North Riverfront"], "town": "St. Louis", "site": "North Riverfront", "latitude": 38.699, "longitude": -90.218, "source": "https://www.openstreetmap.org/relation/9674651" },

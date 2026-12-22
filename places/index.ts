@@ -883,6 +883,27 @@ function namesRegionOf(data: Gazetteer, text: string, country: string): boolean 
   return end > 0 && (data.regions.get(words.slice(0, end).map((token) => token.key).join(' ')) ?? []).some((region) => region.country === country);
 }
 
+// USPS's name for a centre: its town or part of a state, the state's letters and what the centre does ("METRO NY
+// DISTRIBUTION CENTER", "GREENSBORO NC PACKAGE SORTING CENTER"). Copies of it write it in title case.
+const US_CENTRE = /^(\p{L}[\p{L} .'-]*?)\s+([A-Z]{2})\s+(?:(?:international|network|package)\s+)?(?:distribution|processing|sorting)\s+center(?:\s+annex)?$/iu;
+
+/**
+ * USPS's centre in the state it writes: "METRO NY" is no Metro in Indonesia, and "NORTH BAY CA" is California's, not
+ * Ontario's. Letters that are a country's too are that country's on a parcel for it and not for the United States.
+ */
+function usCentre(text: string, hints: PlaceHints): Located | null {
+  const [, town = '', code = ''] = US_CENTRE.exec(text) ?? [];
+  const state = code.toUpperCase();
+  const context = hints.countries ?? [];
+  if (!town || !usStateTimeZone(state) || (context.includes(state) && !context.includes('US'))) return null;
+  const inside = locate(`${town}, ${state}, US`, { ...hints, countries: ['US'] });
+  if (inside?.place.country !== 'US') return null;
+  // A state alone is taken for one when nothing else reads the letters: Puerto Rico's towns are not in a state.
+  const stateOnly = inside.place.region === state
+    && (context.includes('US') || text === text.toUpperCase() || !gazetteer().countries.has(state));
+  return inside.place.precision === 'city' || stateOnly ? inside : null;
+}
+
 /** `split` reads a country the text names apart from its town; without it the whole text is the town's. */
 function locate(location: string | null | undefined, hints: PlaceHints, split = true): Located | null {
   // Chinese feeds part a place with a full-width comma ("，China"): read as a comma, not as a town's name (China, Maine).
@@ -891,6 +912,8 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   if (!text || militaryPostOffice(text)) return null;
   const facility = facilityPlace(text);
   if (facility) return { place: facility, text: true };
+  const centre = usCentre(text, hints);
+  if (centre) return centre;
   const zip = zipCodePlace(text, hints.countries ?? []);
   if (zip) return { place: zip, text: true };
   const data = gazetteer();
