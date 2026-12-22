@@ -120,7 +120,7 @@ function stageInpostScans(scans: readonly InpostScan[], code: string, wording: s
   for (const entry of [...parsed].reverse()) {
     if (!entry.classified && keepsInpostStage(entry.code) && before) {
       entry.classified = before;
-      entry.event.stage = before.stage;
+      Object.assign(entry.event, { stage: before.stage, stage_source: 'none' });
     }
     before = entry.classified ?? before;
   }
@@ -203,7 +203,7 @@ export function parseInpostHubReply(payload: unknown, requested: string): Carrie
   // scan, so the answer is partial and a fuller provider history may replace it.
   const ukCreationOnly = INPOST_UK_NUMBER.test(requested) && current.stage === 'registered'
     && parsed.every((entry) => entry.classified?.stage === 'registered');
-  const delivery = current.status === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
+  const delivery = current.status === 'delivered' ? events.find((event) => event.stage === 'delivered' && event.stage_source !== 'none') : undefined;
   // The name the hub gives for a delivery's signature; an image or a link is not one.
   const signature = clean(payload.signature, 121);
   const signedBy = current.status === 'delivered' && signature.length <= 120 && /\p{L}/u.test(signature)
@@ -234,7 +234,7 @@ export function inpostUkResult(parcel: InpostUkParcel): CarrierResult {
   const text = parcel.statusTitle || parcel.statusDescription || events[0]?.description || 'Tracking information received';
   const destination = parcel.destinationCountry ? { destination_country: parcel.destinationCountry } : {};
   if (!current) return { status: 'unknown', last_status_text: text, last_update: events[0]?.time ?? null, expected_delivery: null, ...destination, events };
-  const delivery = current.status === 'delivered' ? events.find((event) => event.stage === 'delivered') : undefined;
+  const delivery = current.status === 'delivered' ? events.find((event) => event.stage === 'delivered' && event.stage_source !== 'none') : undefined;
   return {
     status: current.status,
     current_stage: current.stage,

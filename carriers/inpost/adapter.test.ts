@@ -96,6 +96,14 @@ describe('InPost response parsing', () => {
     expect(result).toMatchObject({ delivered_at: '2026-05-04T10:00:00+02:00', destination_country: 'DE' });
   });
 
+  it('dates a delivery by its scan, not by a notice after it', () => {
+    const notice = { status: 'INF.9014', statusTitle: 'Delivery on a new day', datetime: '2026-05-05T10:00:00+02:00' };
+    const result = parseInpostTrackingResponse(parcel({ status: 'INF.9014', statusTitle: 'Delivery on a new day',
+      trackingDetails: [...DELIVERED.trackingDetails as Record<string, unknown>[], notice] }), TRACKING_NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-05-04T10:00:00+02:00' });
+    expect(result.events!.slice(0, 2)).toEqual([expect.objectContaining({ stage: 'delivered', stage_source: 'none' }), expect.not.objectContaining({ stage_source: 'none' })]);
+  });
+
   it('keeps scans of one instant in the carrier\'s order', () => {
     const trackingDetails = (DELIVERED.trackingDetails as Record<string, unknown>[])
       .map((scan) => (scan.status === 'LMD.1004' ? { ...scan, datetime: '2026-05-02T12:00:00+02:00' } : scan));

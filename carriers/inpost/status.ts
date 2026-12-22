@@ -74,7 +74,7 @@ const TRACKING_STATUS: Record<string, ClassifiedStatus> = {
   'EOL.1003': { status: 'delivered', stage: 'delivered' },
   // InPost UK's delivery to a neighbour.
   'EOL.1004': { status: 'delivered', stage: 'delivered' },
-  // The parcel is definitively missing, damaged, destroyed or cancelled: the hub words them all
+  // Published as the parcel definitively missing, damaged, destroyed or cancelled. The hub words the first two
   // "Delivery issue, contact us", weeks after the last scan and without a round.
   'EOL.9001': { status: 'exception', stage: 'exception' },
   'EOL.9002': { status: 'exception', stage: 'exception' },
