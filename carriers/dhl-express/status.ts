@@ -34,6 +34,8 @@ const EXACT: ReadonlyMap<string, Stage> = new Map([
   ['shipment is on hold', 'exception'],
   // DHL needs more of the consignee's details, such as a fuller address, before it can deliver.
   ['further consignee information needed', 'exception'],
+  // DHL waits for a call before a parcel it put on hold moves again.
+  ['please contact dhl', 'exception'],
   ['delivered', 'delivered'],
   // Sent back: the shipper, not the consignee, has the parcel.
   ['returned to shipper', 'returned'],

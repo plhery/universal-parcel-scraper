@@ -84,6 +84,8 @@ const PHRASES: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['clearance finished, shipment already uploaded to the truck, will be send to warehouse as soon', 'in_transit'],
   // The round put off, with no attempt reported.
   ['unforeseen circumstances', 'in_transit'],
+  // Put off for want of drivers, too.
+  ['da lack of capacity', 'in_transit'],
   // The driver is named before the parcel leaves the centre; the misspelling is iMile's, the German centres spell it right.
   ['your order has assigned delivery drvier', 'in_transit'],
   ['your order has assigned delivery driver', 'in_transit'],
@@ -108,11 +110,16 @@ const PHRASES: ReadonlyMap<string, Stage | null> = new Map<string, Stage | null>
   ['traffic, strike, bad weather', 'failed_attempt'],
   ['user not at home', 'failed_attempt'],
   ['consignee not at home', 'failed_attempt'],
+  // The business was closed when the round reached it.
+  ['the company/store is closed', 'failed_attempt'],
+  // Nobody collected the parcel from its pickup point, and the driver took it back.
+  ["your parcel's self-pickup failed. the driver has retrieved the parcel", 'failed_attempt'],
   ['wrong address', 'failed_attempt'],
   // The same reason with iMile's detail in brackets, after the round out for delivery.
   ['wrong address(insufficient address details)', 'failed_attempt'],
-  // Its wrong-address reasons opening with "WA-": the postal code or the house number is wrong.
+  // Its wrong-address reasons opening with "WA-": the postal code, the street or the house number is wrong.
   ['wa-incorrect postal code', 'failed_attempt'],
+  ['wa-incorrect street name', 'failed_attempt'],
   ['wa-incorrect house number', 'failed_attempt'],
   ['<bad address>', 'failed_attempt'],
   // The recipient refused the parcel at the door.

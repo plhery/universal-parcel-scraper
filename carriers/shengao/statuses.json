@@ -188,6 +188,7 @@
     {"wording": "清关完成待交服务商（The customs clearance has been completed and is awaiting delivery to the service provider）", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Released, and waiting for the hand-over to the delivering carrier."},
     {"wording": "货物已送交服务商（The goods have been delivered to the service provider）", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The hand-over to the delivering carrier: not a delivery to the recipient."},
     {"wording": "The shipment has been loaded onto the delivery vehicle. Delivery is expected to take place today.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "out_for_delivery", "note": "DHL's round, copied by the line."},
-    {"wording": "The shipment has been successfully delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivered", "note": "DHL's delivery, copied by the line."}
+    {"wording": "The shipment has been successfully delivered", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivered", "note": "DHL's delivery, copied by the line."},
+    {"wording": "Goods have been received", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A partner's receipt after the line's own acceptance: the parcel on its way."}
   ]
 }

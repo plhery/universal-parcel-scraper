@@ -547,6 +547,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "template": "departed_facility"
+    },
+    {
+      "code": "SS",
+      "wording": "Please contact DHL",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "After \"Shipment is on hold\": DHL waits for the sender or the recipient to call before the parcel moves."
     }
   ]
 }

@@ -36,6 +36,7 @@ const RELAYED: ReadonlyMap<string, Stage> = new Map([
   ['已出库,货物离开操作中心', 'in_transit'],
   // A line's warehouse taking the parcel in after TSJY's dispatch, and sending it on, in Chinese and English.
   ['货物已入库 origin scan', 'in_transit'],
+  ['已收到包裹 package received', 'in_transit'],
   ['货物出库 left origin facility.', 'in_transit'],
   // That line's parcel on its way, hours after its warehouse sent it on, in Chinese and English.
   ['你的包裹转运中 your parcel is in transit', 'in_transit'],

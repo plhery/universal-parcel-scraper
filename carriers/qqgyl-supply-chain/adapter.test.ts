@@ -158,10 +158,15 @@ describe('QQGYL Supply Chain tracking lookup', () => {
     for (const wording of ['Factory shipment operation', 'QQGYL The goods have been sent to the next station.', 'Cargo outbound scanning']) {
       expect(qqgylSupplyChainStage(wording), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });
     }
-    expect(statusMap.stage(null, 'delivered')).toBeUndefined();
+    // A partner line's English rows, in any capitals.
+    for (const [wording, stage] of [['Shipment information received', 'registered'], ['Arrived At Import Airport', 'in_transit'], ['Released from import customs', 'in_transit'],
+      ['Out for delivery with the courier', 'out_for_delivery'], ['Delivered', 'delivered']]) {
+      expect(qqgylSupplyChainStage(wording!), wording).toEqual({ stage, source: 'carrier_map' });
+    }
+    expect(statusMap.stage(null, 'delivered to a neighbour')).toBeUndefined();
     expect(statusMap.gaps).toEqual([]);
     expect(qqgylSupplyChainStage('Shipment not yet received or processed')).toMatchObject({ stage: 'registered' });
-    expect(qqgylSupplyChainStage('Delivered')).toEqual({ stage: 'delivered', source: 'wording:language' });
+    expect(qqgylSupplyChainStage('Delivered, front door')).toEqual({ stage: 'delivered', source: 'wording:language' });
     expect(qqgylSupplyChainStage('示例记录')).toBeNull();
   });
 });

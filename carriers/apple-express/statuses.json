@@ -32,6 +32,9 @@
     {"wording": "Delivery notification email sent", "language": "en", "confirmedBy": "portal", "note": "A notification in older archived replies of the tracker's own API, after the delivery scan. It moves nothing."},
     {"code": "7", "wording": "Cancelled", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "The order state the tracking page's script names Cancelled; the page then shows the cancellation instead of the history."},
     {"code": "14", "wording": "ReturntoOrigin", "stage": "returned", "language": "en", "confirmedBy": "bundle", "note": "An order state the tracking page's script names."},
-    {"code": "29", "wording": "PackageLost", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "An order state the tracking page's script names."}
+    {"code": "29", "wording": "PackageLost", "stage": "exception", "language": "en", "confirmedBy": "bundle", "note": "An order state the tracking page's script names."},
+    {"wording": "Exception - Business Closed", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The driver found the business closed. A sentence in brackets promises another attempt on the next delivery day."},
+    {"wording": "Exception - No Answer", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "recipient_absent", "note": "Nobody was home. A sentence in brackets promises another attempt on the next delivery day."},
+    {"wording": "Returned", "language": "en", "stage": "returned", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The parcel could not be delivered and the shipper has it back, as the sentence in brackets says."}
   ]
 }

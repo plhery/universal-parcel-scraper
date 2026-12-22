@@ -3038,6 +3038,58 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "Swiss Post, relayed: its sorting centre sending the item on."
+    },
+    {
+      "wording": "Undeliverable - Apartment No Answer",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "recipient_absent",
+      "note": "A last mile in Canada, relayed: nobody answered at the apartment, and another round follows."
+    },
+    {
+      "wording": "Undeliverable - Business Not Open",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "A last mile in Canada, relayed: the business was closed, and another round follows."
+    },
+    {
+      "wording": "Out for Delivery Second Attempt",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "out_for_delivery",
+      "note": "A last mile in Canada, relayed: the round after a missed one."
+    },
+    {
+      "wording": "On Hold",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "A last mile in Canada, relayed: the parcel kept back at its depot."
+    },
+    {
+      "wording": "Arrival at the collection/delivery point",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_delivery_depot",
+      "note": "A delivering post's office receiving the item, before its round or its pickup notice."
+    },
+    {
+      "wording": "Event of delivery: arrival at post office",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_delivery_depot",
+      "note": "A delivering post's office receiving the item, before its round or its pickup notice."
     }
   ]
 }

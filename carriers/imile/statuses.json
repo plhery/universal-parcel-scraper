@@ -128,6 +128,10 @@
     {"wording": "Tarea de entrega asignada al mensajero.", "language": "es", "english": "Dispatch task assigned to DA.", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The Spanish, for a reader of Spanish.", "template": "driver_assigned"},
     {"wording": "Paquete para entregar.", "language": "es", "english": "Shipment out for delivery.", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The Spanish, for a reader of Spanish.", "template": "out_for_delivery"},
     {"wording": "Pacote em Rota de Entrega.", "language": "pt", "english": "Shipment out for delivery.", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The Portuguese, for a reader of Portuguese.", "template": "out_for_delivery"},
-    {"wording": "Tu paquete ha sido entregado con éxito.", "language": "es", "english": "Delivered.", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The Spanish, for a reader of Spanish.", "template": "delivered"}
+    {"wording": "Tu paquete ha sido entregado con éxito.", "language": "es", "english": "Delivered.", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The Spanish, for a reader of Spanish.", "template": "delivered"},
+    {"code": "1003", "wording": "The company/store is closed", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The driver's reason: the business was closed when the round reached it."},
+    {"code": "1003", "wording": "WA-Incorrect Street Name", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "wrong_address", "note": "A driver's wrong-address reason: the street name is wrong."},
+    {"code": "1003", "wording": "DA Lack of capacity", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The round put off for want of drivers, with no attempt at the door."},
+    {"code": "1003", "wording": "Your parcel's self-pickup failed. The driver has retrieved the parcel.", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The recipient did not collect the parcel, and the driver took it back from the pickup point."}
   ]
 }

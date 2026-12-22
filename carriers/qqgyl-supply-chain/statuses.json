@@ -32,6 +32,162 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "The export line's scan as the parcel leaves its warehouse."
+    },
+    {
+      "wording": "Shipment information received",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "shipment_info_received",
+      "note": "The order's data, before the line has the parcel."
+    },
+    {
+      "wording": "Factory shipment operation",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The line's warehouse working on the parcel after taking it in."
+    },
+    {
+      "wording": "Cargo Outbound scanning",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The parcel scanned out of the warehouse."
+    },
+    {
+      "wording": "QQGYL The goods have been sent to the next station.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The warehouse sending the parcel on."
+    },
+    {
+      "wording": "Shipment Processed",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "processing_at_facility",
+      "note": "Processed at a facility of the line."
+    },
+    {
+      "wording": "Shipment arrived at facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_facility",
+      "note": "A facility of the line."
+    },
+    {
+      "wording": "Depart From Local Facility",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "departed_facility",
+      "note": "The parcel leaving that facility."
+    },
+    {
+      "wording": "Arrived Export Airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_origin_airport",
+      "note": "The airport the flight leaves from."
+    },
+    {
+      "wording": "Released From Export Customs",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "export_customs_cleared",
+      "note": "The export clearance done."
+    },
+    {
+      "wording": "Shipment Departed From Original Country",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "departed_origin_country",
+      "note": "The flight out."
+    },
+    {
+      "wording": "Arrived At Transit Airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The airport the flight stops at."
+    },
+    {
+      "wording": "Shipment Depart From Transit Airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The connecting flight leaving."
+    },
+    {
+      "wording": "Arrived at Import Airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_destination_airport",
+      "note": "The landing in the destination country, before its customs."
+    },
+    {
+      "wording": "Released From Import Customs",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "import_customs_cleared",
+      "note": "The import clearance done."
+    },
+    {
+      "wording": "Processed at the sorting center",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "processed_sorting_center",
+      "note": "The delivering carrier's sorting centre."
+    },
+    {
+      "wording": "Arrived in your region",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The delivering carrier's site near the recipient, before the round."
+    },
+    {
+      "wording": "Out for delivery with the courier",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "out_for_delivery",
+      "note": "The round."
+    },
+    {
+      "wording": "Delivered",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "delivered",
+      "note": "The delivery."
     }
   ]
 }

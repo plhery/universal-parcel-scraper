@@ -471,6 +471,14 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Item received at OE (OE)', { status: 'in_transit', stage: 'in_transit' }],
   ['Item has left OE for domestic channels (OE)', { status: 'in_transit', stage: 'in_transit' }],
   ['Sorting - forwarding', { status: 'in_transit', stage: 'in_transit' }],
+  // A last mile's rounds in Canada that found nobody home or the business closed, its next round, and the parcel kept back.
+  ['Undeliverable - Apartment No Answer', { status: 'exception', stage: 'failed_attempt' }],
+  ['Undeliverable - Business Not Open', { status: 'exception', stage: 'failed_attempt' }],
+  ['Out for Delivery Second Attempt', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  ['On Hold', { status: 'exception', stage: 'exception' }],
+  // A delivering post's office receiving the item, before its round or its pickup notice.
+  ['Arrival at the collection/delivery point', { status: 'in_transit', stage: 'in_transit' }],
+  ['Event of delivery: arrival at post office', { status: 'in_transit', stage: 'in_transit' }],
 ]);
 
 // Yanwen files each parcel under a category its status filter names:

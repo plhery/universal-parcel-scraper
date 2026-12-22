@@ -501,6 +501,13 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['持戻り', FAILED_ATTEMPT],
   ['保管中', { status: 'in_transit', stage: 'in_transit' }],
   ['再配達受付', { status: 'in_transit', stage: 'in_transit' }],
+  // A last mile's terminals in Sweden, then its truck handing the parcel to the agent the recipient collects it from, which
+  // has it ready minutes later. That hand-over's label covers a customs terminal too: no clearance, which was done days before.
+  ['Collected', { status: 'in_transit', stage: 'in_transit' }],
+  ['Arrived', { status: 'in_transit', stage: 'in_transit' }],
+  ['Departed', { status: 'in_transit', stage: 'in_transit' }],
+  ['Delivered, To Customs Terminal/Final Delivery', { status: 'in_transit', stage: 'in_transit' }],
+  ['Ready for pick up', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   // Czech Post's parcel kept at the post office after a round that found nobody in, with its code 82.
   ['82 - Uložena - adresát nezastižen', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
 ];
@@ -525,6 +532,8 @@ const PATTERNS: ReadonlyArray<readonly [RegExp, ClassifiedStatus]> = [
   // GOFO's failed round of any type followed by its promise of another delivery, beside its Italian row with code 206:
   // "Delivery failed, type: Force majeure. We will arrange another delivery as soon as possible, …".
   [/^delivery failed, type: ?[^.]{1,80}\. we will arrange another delivery\b/, FAILED_ATTEMPT],
+  // Its round that failed on the recipient's contact details, with its request to correct them from an e-mail it sent.
+  [/^delivery failed, type: ?incorrect contact information\. please check the email from gofo\b/, FAILED_ATTEMPT],
   [/^your shipment delivery attempt failed(?: \[[^\]]{1,200}\])?$/, FAILED_ATTEMPT],
   [/^your item has been accepted in \S.* depot$/, { status: 'in_transit', stage: 'in_transit' }],
   // A last mile's hub receiving the parcel for the depot that delivers it, named in the wording.

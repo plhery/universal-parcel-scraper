@@ -30,7 +30,12 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Delivered - Left at door', 'delivered'],
   // The driver could not get into the building; the parcel goes out again.
   ['Exception - No Buzz Code', 'failed_attempt'],
+  // The business was closed, or nobody was home: another attempt follows on the next delivery day.
+  ['Exception - Business Closed', 'failed_attempt'],
+  ['Exception - No Answer', 'failed_attempt'],
   ['Return to Shipper', 'returned'],
+  // The shipper has the parcel back, after the sentence in brackets about the delivery that failed.
+  ['Returned', 'returned'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 
 /**

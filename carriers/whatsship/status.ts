@@ -29,6 +29,9 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['INBOUND_CCA', 'in_transit'],
   // The parcel ready to leave the facility after its import clearance.
   ['READY_FOR_OUTBOUND', 'in_transit'],
+  // The delivering post taking the parcel over from the line, days after the flight, and its round that failed.
+  ['CARRIER_PICKUP', 'in_transit'],
+  ['DELIVERY_FAILURE', 'failed_attempt'],
 ]);
 
 // Rows under the catch-all code OTHER, by their wording: the sender's dispatch to the origin facility and its booking,

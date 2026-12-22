@@ -11,6 +11,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['PRT', 'accepted'], // IN PARTENZA TWS: TWS's first scan before the parcel leaves.
   ['THE', 'in_transit'], // IN TRANSITO
   ['PPP', 'in_transit'], // PARTITA: left the branch.
+  ['ANG', 'in_transit'], // ARRIVATA FILIALE: at a branch.
   ['HBS', 'in_transit'], // IN TRANSITO HUB
   ['GGG', 'out_for_delivery'], // IN CONSEGNA (MATT): the morning round.
   ['POM', 'out_for_delivery'], // IN CONSEGNA (POM): the afternoon round.
@@ -27,6 +28,7 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['IN PARTENZA TWS', 'accepted'],
   ['IN TRANSITO', 'in_transit'],
   ['PARTITA', 'in_transit'],
+  ['ARRIVATA FILIALE', 'in_transit'],
   ['IN TRANSITO HUB', 'in_transit'],
   ['IN CONSEGNA (MATT)', 'out_for_delivery'],
   ['IN CONSEGNA (POM)', 'out_for_delivery'],

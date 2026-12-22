@@ -15,6 +15,7 @@
     {"code": "029", "wording": "CONSEGNE PARTICOLARI", "language": "it", "confirmedBy": "live", "unmapped": true, "note": "Logged after a round that delivered nothing, without saying what happened or what comes next."},
     {"code": "SVO", "wording": "SVINCOLATA ONLINE", "stage": "in_transit", "language": "it", "confirmedBy": "live", "note": "The recipient released the held parcel online; it went out for delivery again."},
     {"code": "000", "wording": "CONSEGNATA", "stage": "delivered", "language": "it", "confirmedBy": "live", "note": "The scan names the signer beside it."},
-    {"wording": "in giacenza", "stage": "exception", "language": "it", "confirmedBy": "source", "note": "A complaint says TWS's tracking showed the parcel held at a depot after no delivery took place."}
+    {"wording": "in giacenza", "stage": "exception", "language": "it", "confirmedBy": "source", "note": "A complaint says TWS's tracking showed the parcel held at a depot after no delivery took place."},
+    {"code": "ANG", "wording": "ARRIVATA FILIALE", "language": "it", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility", "note": "The parcel at a branch, before its round."}
   ]
 }

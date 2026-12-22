@@ -5,6 +5,7 @@
     {"wording": "A carrier delay has occurred.", "language": "en", "confirmedBy": "live", "unmapped": true, "firstSeen": "2026-10-31", "note": "A delay between Amazon's facility scans: not a movement, so the row keeps the stage of the one before it."},
     {"wording": "Package left the courier facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Amazon's carrier facility sending the parcel on."},
     {"wording": "Package arrived at the final delivery station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_delivery_depot", "note": "The station the round leaves from, the night before it."},
-    {"wording": "Out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "out_for_delivery", "note": "The round."}
+    {"wording": "Out for delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "out_for_delivery", "note": "The round."},
+    {"wording": "Package delivered.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivered", "note": "The delivery."}
   ]
 }
