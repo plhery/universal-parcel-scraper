@@ -2294,7 +2294,7 @@ describe("universal providers' answers", () => {
       ['Origin Post is Preparing Shipment', 'registered'], ['Item posted abroad', 'accepted'],
       ['Item forwarded to destination country', 'in_transit'], ['Has been given to local carrier', 'in_transit'],
       ['Internet Access', 'in_transit'], ['Item redirected', 'in_transit'],
-      ['您的快件已由示例揽收完成', 'accepted'], ['您的快件已揽收完成。', 'accepted'], ['您的快件已拦截成功，正在退回寄件人', 'returned'],
+      ['您的快件已由示例揽收完成', 'accepted'], ['您的快件已揽收完成。', 'accepted'], ['您的快件已拦截成功，正在退回寄件人', 'exception'],
       ['已与收件人约定新的派送时间（2026-11-05），待再次派送，快递员电话：0000', 'in_transit'],
       ['已预报货件.', 'registered'], ['货件已揽收.', 'accepted'], ['订单创建Order Created', 'registered'],
       ['【ATD】大船启航，船名航次：EXAMPLE VESSEL/001S', 'in_transit'],

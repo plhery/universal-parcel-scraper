@@ -402,7 +402,7 @@ describe('China Post trace projection', () => {
         { ...base, operationCode: '485', operation: '境外进口互换局留存', stateDesc: '到达境外目的地', orgCode: 'JP', orgName: '日本', time: '2026-09-01 23:05:00' },
         { ...base, operationCode: '486', operation: '送交境外进口海关', stateDesc: '清关中', orgCode: 'JP', orgName: '日本', time: '2026-09-02 08:59:00' },
         { ...base, operationCode: '493', operation: '境外进口海关留存待验(等待提交给边境机构/安全部门)', stateDesc: '清关中', orgCode: 'JP', orgName: '日本', time: '2026-09-02 09:00:00' },
-        { ...base, operationCode: '562', operation: '需支付税款和/或关税', stateDesc: '运送中', orgCode: 'JP', orgName: '日本', time: '2026-09-02 17:02:00' },
+        { ...base, operationCode: '562', operation: '需支付税款和/或关税', stateDesc: '运送中', orgCode: '', orgName: '', time: '2026-09-02 17:02:00' },
         { ...base, operationCode: '487', operation: '寄达地海关允许进口', stateDesc: '运送中', orgCode: 'JP', orgName: '日本', time: '2026-09-02 17:03:00' },
         { ...base, operationCode: '460', operation: '离开【日本】处理中心', stateDesc: '运送中', orgCode: 'JP', orgName: '日本', time: '2026-09-02 17:04:00' },
         { ...base, operationCode: '538', operation: '已送交承运商', stateDesc: '运送中', orgCode: 'JP', orgName: '日本', time: '2026-09-02 18:20:00' },

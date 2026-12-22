@@ -21,6 +21,9 @@ describe('recipient actions', () => {
     expect(recipientAction('Approved by import customs abroad, taxes or duties to pay')).toBe('duties');
     expect(recipientAction('需支付税款和/或关税')).toBe('duties');
     expect(recipientAction('Taxes or duties to pay')).toBe('duties');
+    expect(recipientAction('On hold awaiting for payment of shipment related fees')).toBe('duties');
+    expect(recipientAction('Import customs clearance delay.Customs duties payment requested')).toBe('duties');
+    expect(recipientAction('Customs taxation.Please pay the tax follow the guidance provided by customs agent')).toBe('duties');
     expect(recipientAction('Waiting for shipment documents from the customer')).toBe('documents');
     expect(recipientAction('The shipment is currently under customs clearance process and awaiting duty\\tax payment from the customer')).toBe('duties');
     expect(recipientAction('Retained at distribution office : awaiting payment - addressee contacted')).toBe('duties');
@@ -61,6 +64,7 @@ describe('recipient actions', () => {
       'aramex duties: The shipment is currently under customs clearance process and awaiting duty\\tax payment from the customer',
       'buffalo-ex duties: Customs VAT and duty can be paid now, please pay in time',
       'correios-br tax_id: Necessidade de informar CPF/CNPJ do destinatário',
+      'dhl-express duties: On hold awaiting for payment of shipment related fees',
       'landmark-global duties: Retained at distribution office : awaiting payment - addressee contacted',
       'mailamericas duties: Proceso demorado: Retenido hasta pago de impuestos',
       'omniva duties: Shipment customs payment req reminder',

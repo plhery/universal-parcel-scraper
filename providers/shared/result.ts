@@ -937,10 +937,9 @@ function providerWordingStage(description: string): Stage | undefined {
   if (/^已预报货件[.。]?$|^订单创建\s*order created[.!]?$/iu.test(value)) return 'registered';
   if (/^货件已揽收[.。]?$/u.test(value)) return 'accepted';
   // JD's domestic tracker, as ParcelsApp relays it without the codes JD's own map reads: collected, with or without its
-  // courier's name, a new round agreed with the recipient, and a parcel stopped on its way and sent back to its sender.
+  // courier's name, and a new round agreed with the recipient.
   if (/^您的快件已(?:由[^，,。；;]{1,40})?揽收完成[.。]?$/u.test(value)) return 'accepted';
   if (/^已与收件人约定新的派送时间(?:（[^（）]{1,40}）|\([^()]{1,40}\))?[，,]待再次派送/u.test(value)) return 'in_transit';
-  if (/^您的快件已拦截成功[，,]正在退回寄件人[.。]?$/u.test(value)) return 'returned';
   if (/^【atd】\s*大船启航|^【口岸拆包】\s*deconsolidation has been done\b|^【已推送澳洲服务商】\s*shipping information approved[.!]?$/iu.test(value)) return 'in_transit';
   // InPost Spain's labels, as Mondial Relay's map reads them by their codes: the label registered, collected, and at
   // the last depot before the Punto Pack or locker shows it ready.

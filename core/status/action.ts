@@ -33,10 +33,15 @@ const WORDINGS: readonly (readonly [RegExp, RecipientAction])[] = [
   [/^a notification of additional payment for customs declaration has been sent$/, 'duties'],
   [/^reminder of additional payment for a customs declaration$/, 'duties'],
   [/^shipment customs payment req reminder$/, 'duties'],
-  // China Post's import customs abroad approving the item with its taxes or duties to pay, or those alone, in Chinese
-  // and in the English it is shown in.
+  // China Post's import customs abroad approving the item with its taxes or duties to pay, in Chinese and in
+  // the English it is shown in.
   [/^(?:境外进口海关批准，)?需支付税款和\/或关税$/u, 'duties'],
   [/^(?:approved by import customs abroad, )?taxes or duties to pay$/, 'duties'],
+  // DHL Express, holding a shipment until its duties and taxes are paid, in the English every language of its feed is read in.
+  [/^on hold awaiting for payment of shipment related fees$/, 'duties'],
+  // AliExpress, for import customs abroad, and the same step as its delivery partner words it.
+  [/^import customs clearance delay\. ?customs duties payment requested$/, 'duties'],
+  [/^customs taxation\. ?please pay the tax follow the guidance provided by customs agent$/, 'duties'],
   // SMSA Express, Saudi Post and BUFFALO.
   [/^shipment on hold at customs - waiting to complete payment to customs$/, 'duties'],
   [/^waiting for customs payment$/, 'duties'],
