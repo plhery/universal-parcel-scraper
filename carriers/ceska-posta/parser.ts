@@ -3,6 +3,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } fro
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay, lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { calendarDay, countryCode } from '../../core/time/index.js';
 import { clean, cleanScalar, textFromHtml } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -94,8 +95,8 @@ export function parseCeskaPosta(payload: unknown, rawNumber: string): CarrierRes
   // reversed; the tracking page lists them the same way.
   scans.sort((left, right) => right.row.day.localeCompare(left.row.day) || right.row.index - left.row.index);
 
-  // Oldest first: a notice keeps the stage of the row before it, and a
-  // delivery after the item was sent back reaches the sender.
+  // Oldest first: a notice keeps the stage of the row before it, and the rows
+  // after the item was sent back are its way back, which ends with its sender.
   let returning = false;
   let previous: Stage | undefined;
   for (const { event, row } of [...scans].reverse()) {
@@ -105,7 +106,7 @@ export function parseCeskaPosta(payload: unknown, rawNumber: string): CarrierRes
       continue;
     }
     const classified = ceskaPostaStage(row.code, row.text);
-    const stage = classified?.stage === 'delivered' && returning ? 'returned' : classified?.stage;
+    const stage = classified && returning ? returnLegStage(classified.stage) : classified?.stage;
     if (stage) Object.assign(event, { stage, stage_source: classified!.source });
     previous = stage;
   }

@@ -181,6 +181,12 @@ describe('Pošta Slovenije tracking adapter', () => {
     expect(back).toMatchObject({ status: 'exception', current_stage: 'returned', last_update: '2026-02-24T10:00:00Z' });
     expect(back.delivered_at).toBeUndefined();
     expect(back.pickup_point).toBeUndefined();
+    // The round that takes it to its sender is the way back, not a new delivery to the recipient.
+    const round = parsePostaSlovenije(edited('returned', payload => {
+      const out = payload.result.statuses.find(row => row.code === 'N')!;
+      payload.result.statuses.push({ ...out, statusDateTime: '2026-02-24T06:00:00Z' });
+    }), RETURNED);
+    expect(round).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: expect.stringContaining('out for doorstep delivery') });
   });
 
   it('names the post office an item waits at, and the one it was collected from', () => {

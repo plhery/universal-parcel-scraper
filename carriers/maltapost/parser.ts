@@ -6,6 +6,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { isoTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -139,7 +140,8 @@ export function parseMaltaPost(payload: unknown, rawNumber: string): CarrierResu
   scans.sort((left, right) => (right.key > left.key ? 1 : right.key < left.key ? -1 : 0));
 
   // Oldest first: a notice, a hold or a forwarding keeps the stage of the scan
-  // before it, and a delivery after the item was sent back reaches the sender.
+  // before it. After the item was sent back its scans are the way back, which
+  // ends with its sender.
   let returning = false;
   let previous: Scan | undefined;
   for (const scan of [...scans].reverse()) {
@@ -154,7 +156,7 @@ export function parseMaltaPost(payload: unknown, rawNumber: string): CarrierResu
     }
     if (returnsToSender(code)) returning = true;
     const classified = maltaPostStage(code, event.description!);
-    const stage = classified?.stage === 'delivered' && returning ? 'returned' : classified?.stage;
+    const stage = classified && returning ? returnLegStage(classified.stage) : classified?.stage;
     if (stage) {
       Object.assign(event, { stage, stage_source: classified!.source });
       scan.origin = scan;

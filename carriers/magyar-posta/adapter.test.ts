@@ -126,6 +126,11 @@ describe('Magyar Posta result page', () => {
     const result = parseMagyarPosta(html, PARCEL);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(result.events!.slice(0, 3).map(event => event.stage)).toEqual(['returned', 'returned', 'returned']);
+    // Until then its scans are the way back.
+    const travelling = edit(html, $ => {
+      $('div.more_details_container').append(rowFor('2', '2', 'Küldemény előkészítése szállításhoz', '2026. 04. 30. 11:40', ''));
+    });
+    expect(parseMagyarPosta(travelling, PARCEL)).toMatchObject({ status: 'exception' });
   });
 
   it('tells a missing number from other answers', () => {

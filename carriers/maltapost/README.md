@@ -38,8 +38,8 @@ too.
 Each scan carries a UPU event code, MaltaPost's wording, a clock and a place. After a hold or a
 failed delivery it also carries a reason and an action; both follow the wording, as on the
 tracking page, and the action joins the provider code, because it decides what happens next. A
-failed delivery whose action sends the item back is a return, and a later delivery reaches the
-sender. A reason that only points at the action is left out. Codes the map does not know go to the
+failed delivery whose action sends the item back is a return: its later movements are the way back, an
+exception, and a later delivery reaches the sender. A reason that only points at the action is left out. Codes the map does not know go to the
 shared wording rules.
 
 The recipient's own steps (a customs declaration or a payment submitted online), holds at the

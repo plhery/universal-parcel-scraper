@@ -51,7 +51,8 @@ Rows of one day come oldest first, and the days are not always in order. The ada
 newest day first and reverses each day's rows, as the tracking page does. Days are kept as local
 calendar days.
 
-After a code that sends the item back, a delivery is the sender's and reads as returned. The
+After a code that sends the item back, its movements are the way back, an exception, and a delivery is the
+sender's and reads as returned. The
 pickup point is the post office or Balíkovna point named by the row that made the item ready for
 collection, while it waits there or once it was collected there, unless the item was sent back.
 

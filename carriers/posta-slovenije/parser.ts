@@ -4,6 +4,7 @@ import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/e
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { countryCode, countryTimeZone, explicitOffsetTime, isoTime, type ParsedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -190,8 +191,8 @@ export function parsePostaSlovenije(payload: unknown, rawNumber: string): Carrie
   // tracker orders them; scans at the same clock follow the reply's order, reversed.
   scans.sort((left, right) => right.at - left.at || right.index - left.index);
 
-  // Oldest first: a delivery after the item was sent back reaches its sender, and a notice keeps the stage of the
-  // scan before it.
+  // Oldest first: the scans after the item was sent back are its way back, which ends with its sender, and a notice
+  // keeps the stage of the scan before it.
   let returning = false;
   let previous: Stage | undefined;
   for (const scan of [...scans].reverse()) {
@@ -203,7 +204,7 @@ export function parsePostaSlovenije(payload: unknown, rawNumber: string): Carrie
     const classified = postaSlovenijeStage(scan.code, description);
     if (startsReturn(scan.code, description)) returning = true;
     if (!classified) continue;
-    const stage: Stage = classified.stage === 'delivered' && returning ? 'returned' : classified.stage;
+    const stage: Stage = returning ? returnLegStage(classified.stage) : classified.stage;
     Object.assign(scan.event, { stage, stage_source: classified.source });
     previous = stage;
   }

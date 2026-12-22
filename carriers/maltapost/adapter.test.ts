@@ -109,6 +109,11 @@ describe('MaltaPost tracking adapter', () => {
       payload.movements!.unshift({ ...payload.movements![0]!, code: 'EMI', description: 'Item delivered/collected by recipient', date: '2026-04-20T10:00:00' });
     });
     expect(parseMaltaPost(back, RETURNED)).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Item delivered/collected by recipient' });
+    // Its departure from Malta is the way back.
+    const leaving = edited('returned', payload => {
+      payload.movements!.unshift({ ...payload.movements![0]!, code: 'EMC', description: 'Item departed from outward office of exchange', date: '2026-04-09T10:00:00' });
+    });
+    expect(parseMaltaPost(leaving, RETURNED)).toMatchObject({ status: 'exception', current_stage: 'exception' });
   });
 
   it('names the post office an item waits at, and the one it was collected from', () => {

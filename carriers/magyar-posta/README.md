@@ -78,7 +78,7 @@ opening a browser.
   `provider_code`. The wording refines it, following
   Magyar Posta's [event list](https://www.posta.hu/static/internet/download/Nyomkovetesi_esemenyek.pdf):
   an item announced by its sender is registered, an undeliverable item on its way back is
-  returned, and a delivery after a return is the return's end. Category 4 has no stage of its own.
+  returned, its scans after that are the way back, an exception, and a delivery is the return's end. Category 4 has no stage of its own.
 - Cash-on-delivery settlements with the sender come after the delivery and move nothing, so they
   are left out. Repeated delivery rows count once, and so does a scan listed again under a minute
   later without its place.

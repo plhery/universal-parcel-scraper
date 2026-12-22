@@ -3,6 +3,7 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } fro
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -75,7 +76,8 @@ export function parsePostaRomana(payload: unknown, rawNumber: string, readAt = D
   scans.sort((left, right) => left.timestamp - right.timestamp || left.index - right.index);
 
   // An acceptance once the item moved is its sender's post taking it back, and
-  // a delivery once it was sent back reaches its sender. The office an item
+  // its scans once it was sent back are the way back, which ends with its
+  // sender. The office an item
   // waits at goes on processing it there: it still waits. Another post's item
   // goes back abroad, so a delivery round or a pickup notice in Romania after
   // its return takes it to its recipient after all: the return was called off.
@@ -89,7 +91,7 @@ export function parsePostaRomana(payload: unknown, rawNumber: string, readAt = D
     let stage: Stage = classified.stage;
     if (stage === 'accepted' && moved) stage = 'in_transit';
     if (inbound && (stage === 'out_for_delivery' || stage === 'ready_for_pickup')) returning = false;
-    if (stage === 'delivered' && returning) stage = 'returned';
+    if (returning) stage = returnLegStage(stage);
     // The processing keeps the stage of the notice before it, with no source of its own.
     const kept = waitingAt !== undefined && waitingAt === event.location && isPostaRomanaProcessing(event.description!);
     if (kept) stage = 'ready_for_pickup';

@@ -99,7 +99,7 @@ describe('Česká pošta tracking adapter', () => {
     expect(result.pickup_point).toBeUndefined();
     expect(rows(result)).toEqual([
       ['2026-02-11', '9V', 'returned', 'carrier_map', 'Depo Example 704, 99907'],
-      ['2026-02-10', '51', 'in_transit', 'carrier_map', 'Depo Example 704, 99907'],
+      ['2026-02-10', '51', 'exception', 'carrier_map', 'Depo Example 704, 99907'],
       ['2026-02-09', 'P3', 'exception', 'carrier_map', 'Example Town Box Sample Street, 99906'],
       ['2026-02-06', '43', 'ready_for_pickup', 'none', null],
       ['2026-02-05', '43', 'ready_for_pickup', 'none', null],

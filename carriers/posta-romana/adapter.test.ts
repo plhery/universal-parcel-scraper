@@ -92,12 +92,13 @@ describe('Poșta Română tracking adapter', () => {
     expect(result.events!.map(event => [event.time, event.description, event.stage])).toEqual([
       ['2026-03-25T10:02:00+02:00', 'Predat la destinatar', 'returned'],
       ['2026-03-23T09:36:00+02:00', 'Programat pentru predare incepand cu aceasta data', 'ready_for_pickup'],
-      ['2026-03-23T09:35:00+02:00', 'In prelucrare', 'in_transit'],
-      ['2026-03-21T16:06:00+02:00', 'In transport', 'in_transit'],
+      // The scans after the return are the way back.
+      ['2026-03-23T09:35:00+02:00', 'In prelucrare', 'exception'],
+      ['2026-03-21T16:06:00+02:00', 'In transport', 'exception'],
       // Taken back at the exchange office: a movement, not a new acceptance.
-      ['2026-03-21T01:11:00+02:00', 'Primit de la expeditor', 'in_transit'],
+      ['2026-03-21T01:11:00+02:00', 'Primit de la expeditor', 'exception'],
       // Equal clocks keep the reply's order.
-      ['2026-03-21T00:18:00+02:00', 'In prelucrare', 'in_transit'],
+      ['2026-03-21T00:18:00+02:00', 'In prelucrare', 'exception'],
       ['2026-03-21T00:18:00+02:00', 'Returnat catre expeditor', 'returned'],
       ['2026-03-19T21:26:00+02:00', 'Sosit in Romania', 'in_transit'],
       ['2026-03-02T13:59:00+02:00', 'Expediat din Romania', 'in_transit'],
@@ -106,7 +107,7 @@ describe('Poșta Română tracking adapter', () => {
       ['2026-02-27T01:25:00+02:00', 'In prelucrare', 'in_transit'],
     ]);
     const travelling = edited('returned', payload => { payload.details.splice(9); });
-    expect(parsePostaRomana(travelling, RETURNED)).toMatchObject({ status: 'in_transit', last_status_text: 'In transport' });
+    expect(parsePostaRomana(travelling, RETURNED)).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'In transport' });
   });
 
   it('reads mail from abroad delivered after a round that follows its return scan as delivered', () => {
