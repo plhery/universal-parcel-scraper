@@ -134,6 +134,8 @@ const CODELESS: ReadonlyMap<string, Stage> = new Map(([
   ['parcel received at sorting centre.', 'in_transit'],
   ['parcel processed at sorting centre.', 'in_transit'],
   ['flight arrived', 'in_transit'],
+  // The same line's transit facility sending the parcel on, after the export declaration.
+  ['parcel departure in transit facility, parcel departure', 'in_transit'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage] as const));
 
 // The place a row of the feed numbered G26 and 950 names in brackets before its wording.
