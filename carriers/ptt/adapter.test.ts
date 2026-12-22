@@ -330,5 +330,7 @@ describe('PTT status vocabulary', () => {
     expect(statusMapAnswer({ carrier: 'ptt', description: 'PTT İŞYERİNDE' })).toEqual({ kind: 'mapped', stage: 'ready_for_pickup' });
     // The item signed over to whoever carries it on to the next office.
     expect(statusMapAnswer({ carrier: 'ptt', description: 'Zimmet Edildi' })).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    expect(pttScanStage('Zimmet Alındı')).toBe('in_transit');
+    expect(pttScanStage('Gonderi teslim merkezinde alindi (Gelen) Receive item at delivery office (Inb)')).toBe('in_transit');
   });
 });

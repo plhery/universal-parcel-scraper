@@ -50,8 +50,8 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
   // "Sevk Edildi" alone: dispatched from a PTT site.
   [/^sevk edildi$/, 'in_transit'],
   // "Zimmet Edildi" alone: the item signed over to whoever carries it on, after it was sent on from an office and
-  // before the next office records its bag.
-  [/^zimmet edildi$/, 'in_transit'],
+  // before the next office records its bag. "Zimmet Alındı" is that other side taking it.
+  [/^zimmet (?:edildi|alindi)$/, 'in_transit'],
   // "Cihet Hazırlama Listesine Eklendi": put on a delivery route's list at the delivering office, before the postman takes it.
   [/\bcihet hazirlama listesine eklendi\b/, 'in_transit'],
   // The exchange office's "Gonderi yurt disina sevk edildi (Giden)": an outgoing item sent on to the destination country.
@@ -68,6 +68,8 @@ const RULES: readonly (readonly [RegExp, Stage])[] = [
   // "Gonderi aktarma merkezine alindi (Gelen) Receive item at sorting centre (Inb)": that post's sorting centre receiving
   // it on the way to the recipient.
   [/\baktarma merkezine alindi\b/, 'in_transit'],
+  // "Gonderi teslim merkezinde alindi (Gelen) Receive item at delivery office (Inb)": the office that delivers it has it.
+  [/\bteslim merkezinde alindi\b/, 'in_transit'],
   // "Send item out of sorting centre (Inb)", the UPU's event in English alone: that sorting centre sending it on.
   [/^send item out of sorting centre \(inb\)$/, 'in_transit'],
 ];
