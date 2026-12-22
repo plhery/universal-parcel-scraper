@@ -1022,7 +1022,7 @@ describe('wave eight courier rules', () => {
   it('names HuaHan for HHW, two letters, ten digits and YQ', () => {
     expect(detectCarrierMatch('HHWAB9999999980YQ')).toMatchObject({ carrier: 'huahan', confidence: 'high' });
     expect(carrierIdFromName('Huanhan Logistics')).toBe('huahan');
-    for (const number of ['HHWAB000000001YQ', 'HHWA0000000001YQ', 'HHXAB0000000001YQ', 'HHWAB0000000001YX']) {
+    for (const number of ['HHWAB000000001YQ', 'HHWA0000000001YQ', 'HHXAB0000000001YQ', 'HHWAB0000000001ZX']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('huahan');
       expect(detectCarrierMatch(number).carrier, number).not.toBe('huahan');
     }
@@ -1038,7 +1038,7 @@ describe('wave eight courier rules', () => {
 
   it('names AnserX for BTY, CN, ten digits and YQ', () => {
     expect(detectCarrierMatch('BTYCN0000000001YQ')).toMatchObject({ carrier: 'anserx', confidence: 'high' });
-    for (const number of ['BTYCN000000001YQ', 'BTYUS0000000001YQ', 'BTXCN0000000001YQ', 'BTYCN0000000001YX']) {
+    for (const number of ['BTYCN000000001YQ', 'BTYUS0000000001YQ', 'BTXCN0000000001YQ', 'BTYCN0000000001ZX']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('anserx');
       expect(detectCarrierMatch(number).carrier, number).not.toBe('anserx');
     }
@@ -1522,6 +1522,17 @@ describe('PostPlus shipment numbers', () => {
     }
     for (const number of ['POST99999999990', 'POST9999999999990', 'POSTA99999999990', 'PST999999999990', 'POST99999999999X']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('postplus');
+    }
+  });
+});
+
+describe('In Time Croatia shipment numbers', () => {
+  it('names In Time for HR20 and ten digits, and only that layout', () => {
+    for (const number of ['HR209999999990', 'hr20 9999 9999 90']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'intime-hr', confidence: 'high' });
+    }
+    for (const number of ['HR999999999990', 'HR20999999999', 'HR2099999999990', 'HRA209999999990', '209999999990', 'SI209999999990']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('intime-hr');
     }
   });
 });

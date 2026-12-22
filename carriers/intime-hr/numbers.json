@@ -13,8 +13,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "intime-hr",
+        "confidence": "high"
       },
       "note": "TrackShip's Intime Express page gives it as a tracking number example. In Time's tracking API answers it as a domestic parcel picked up in Rijeka and delivered the next day."
     }

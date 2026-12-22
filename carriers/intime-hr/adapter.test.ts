@@ -68,6 +68,16 @@ describe('In Time Croatia shipment numbers', () => {
     expect(() => parseInTime({ error: 'Missing or invalid tracking number' }, number, 400)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
+  it('recognizes a shipment the API holds, and not one it does not hold', async () => {
+    const held = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(delivered));
+    await expect(tracker(held).recognize!(number)).resolves.toMatchObject({ known: true });
+    const missing = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(fixture('not-found.json'), { status: 404 }));
+    await expect(tracker(missing).recognize!('HR990000000017')).resolves.toEqual({ known: false });
+    const refused = vi.fn<typeof fetch>();
+    await expect(tracker(refused).recognize!('HR16047626')).resolves.toEqual({ known: false });
+    expect(refused).not.toHaveBeenCalled();
+  });
+
   it('reads a shipment without rows as listed', () => {
     expect(() => parseInTime(withEvents([]), number)).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'listed' }));
   });

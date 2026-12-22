@@ -24,8 +24,9 @@ is.
 
 ## Numbers
 
-The tracking form gives HR and twelve digits as its example, and the adapter takes that shape only.
-No detection rule claims it yet, so a lookup asks In Time when the user picks it.
+Its numbers are HR and twelve digits. The tracking form's example and the shipments seen open their
+digits with 20, no other carrier's rule takes the shape, and In Time's API answers such shipments, so
+`intime-hr-1` names In Time for them with high confidence.
 
 ## Limitations
 

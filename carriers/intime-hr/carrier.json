@@ -69,5 +69,11 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "intime-hr-1",
+      "pattern": "^HR20\\d{10}$",
+      "confidence": "high"
+    }
+  ]
 }

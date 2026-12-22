@@ -72421,7 +72421,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^HR20\\d{10}$",
+        "confidence": "high"
+      }
+    ]
   },
   "intrapost": {
     "displayName": "Intrapost",
