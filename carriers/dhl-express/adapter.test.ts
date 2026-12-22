@@ -134,6 +134,29 @@ describe('DHL Express projection', () => {
     ];
     expect(parse(waiting, number).events?.map((event) => event.stage)).toEqual(['in_transit', 'in_transit', 'in_transit']);
   });
+  it('keeps a payment of the fees on the stage before it, or in customs when it ends a hold there', () => {
+    const paid = 'Payment is received and recorded for shipment related fees';
+    const day = (description: string, date: string, time: string) => ({ description, date, time, location: 'EXAMPLE CITY - SWITZERLAND' });
+    const web = payload();
+    web.results[0]!.checkpoints = [
+      day(paid, 'Tuesday, October 13, 2026', '12:24'),
+      day('Shipment is out with courier for delivery', 'Tuesday, October 13, 2026', '10:01'),
+      day('Clearance processing complete at EXAMPLE CITY - SWITZERLAND', 'Monday, October 12, 2026', '10:26'),
+      day(paid, 'Monday, October 12, 2026', '09:40'),
+      day('Shipment is on hold', 'Monday, October 12, 2026', '08:50'),
+      day('Processed at EXAMPLE HUB - GERMANY', 'Sunday, October 11, 2026', '23:10'),
+      day(paid, 'Saturday, October 10, 2026', '18:02'),
+      day('Shipment picked up', 'Saturday, October 10, 2026', '16:30'),
+    ];
+    const result = parse(web, number);
+    expect(result).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', last_status_text: paid });
+    expect(result.events?.map((event) => event.stage)).toEqual(['out_for_delivery', 'out_for_delivery', 'in_transit', 'customs', 'exception', 'in_transit', 'accepted', 'accepted']);
+    const unified = unifiedPayload();
+    const payment = { description: paid, statusCode: 'transit', status: 'PY', timestamp: '2026-10-05T13:20:00-04:00' };
+    unified.shipments[0]!.status = payment;
+    unified.shipments[0]!.events = [payment, ...unified.shipments[0]!.events.slice(1)] as typeof unified.shipments[0]['events'];
+    expect(parseUnified(unified, number)).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+  });
   it('keeps a clearance note after a customs hold in customs, whichever of the minute’s two scans DHL lists first', () => {
     const ahead = 'Customs clearance status updated. Note - The Customs clearance process may start while the shipment is in transit to the destination.';
     const pair = [

@@ -17,7 +17,7 @@ const EXACT: ReadonlyMap<string, Stage> = new Map([
   // A clearance step without its outcome: the parcel is still in customs.
   ['clearance event', 'customs'],
   // The recipient owes duties or fees, which hold the parcel until they are paid; then they are paid,
-  // and the clearance they held up completes next.
+  // and the clearance they held up completes next. Paid at another time, they move nothing (`withPayments`).
   ['on hold awaiting for payment of shipment related fees', 'customs'],
   ['payment is received and recorded for shipment related fees', 'customs'],
   ['shipment is in transit to destination', 'in_transit'],
@@ -116,6 +116,23 @@ export function withReturnDeliveries<T extends { stage?: string; stage_source?: 
     if (event.stage === 'returned') returned = true;
     return event;
   }).reverse();
+}
+
+const PAID = 'payment is received and recorded for shipment related fees';
+const HELD: ReadonlySet<string | undefined> = new Set(['customs', 'exception', 'failed_attempt']);
+
+/**
+ * Events newest first, a payment of the fees keeping the stage of the scan before it. It ends a wait in customs, whose
+ * clearance completes next, but the recipient can also pay before the parcel leaves or once the courier has it.
+ */
+export function withPayments<T extends { description?: string; stage?: string }>(events: T[]): T[] {
+  const read = [...events];
+  for (let index = read.length - 1; index >= 0; index--) {
+    if ((read[index]!.description ?? '').replace(/\s+/g, ' ').trim().toLowerCase() !== PAID) continue;
+    const before = read.slice(index + 1).find((event) => !isDhlExpressNotice(event.description ?? ''))?.stage;
+    if (before && !HELD.has(before)) read[index] = { ...read[index]!, stage: before };
+  }
+  return read;
 }
 
 const ON_HOLD = 'shipment is on hold';

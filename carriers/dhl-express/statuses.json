@@ -252,7 +252,7 @@
       "stage": "customs",
       "confirmedBy": "live",
       "firstSeen": "2026-10-19",
-      "note": "The recipient's duties or fees are paid between clearance updates; the parcel stays in customs until the clearance completes. The unified feed codes it PY, which stages it in any wording."
+      "note": "The recipient's duties or fees are paid between clearance updates; the parcel stays in customs until the clearance completes. Paid before the parcel leaves, on its way or once the courier has it, it keeps the stage of the scan before it. The unified feed codes it PY, which stages it in any wording."
     },
     {
       "code": "SA",
