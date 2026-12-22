@@ -24,6 +24,19 @@
       "stage": "in_transit",
       "language": "zh",
       "confirmedBy": "portal"
+    },
+    {
+      "wording": "派件",
+      "stage": "out_for_delivery",
+      "language": "zh",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "签收",
+      "stage": "delivered",
+      "language": "zh",
+      "confirmedBy": "live",
+      "note": "Delivered once the scan says no piece is left to sign for (\"剩余0件未签\"); a part of the pieces moves nothing."
     }
   ]
 }

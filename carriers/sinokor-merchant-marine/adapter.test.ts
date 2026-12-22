@@ -21,10 +21,12 @@ it('checks the bill through the site and reads its dated tracking table', async 
     `https://ebiz.sinokor.co.kr/Tracking?blno=${number}`,
   ]);
   expect(result).toMatchObject({
-    status: 'in_transit', last_status_text: 'Return (1/1)', last_update_local: '2019-04-15T12:00',
+    status: 'delivered', last_status_text: 'Return (1/1)', last_update_local: '2019-04-15T12:00',
   });
   expect(result.events).toHaveLength(7);
-  expect(result.events?.[0]).not.toHaveProperty('stage');
+  expect(result.events?.filter(event => event.description === 'Return (1/1)').map(event => event.stage)).toEqual(['delivered', 'accepted']);
+  // A bill's containers come back one by one: the cargo is delivered with the last.
+  expect(parseTracking(history.replaceAll('Return (1/1)', 'Return (1/2)'), number)).toMatchObject({ status: 'in_transit' });
   expect(result.events?.[2]).toMatchObject({ location: 'CAT LAI', description: 'Arrival', stage: 'in_transit' });
 });
 

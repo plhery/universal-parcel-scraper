@@ -26,6 +26,21 @@ it('looks up an exact bill and combines repeated scans across its containers', a
   expect(result.events?.some(scan => scan.location === 'CHATTOGRAM')).toBe(false);
 });
 
+it('reads a bill as delivered once every container came back empty from the consignee', () => {
+  type Milestone = { type: string; timestamp: string; isEstimate: boolean };
+  type Reply = { billOfLadings: { id: string; containers: { milestones: Milestone[] }[] }[] };
+  const reply = JSON.parse(fixture('ningbo-to-chattogram')) as Reply;
+  const containers = reply.billOfLadings.filter(bill => bill.id === ningbo!.number).flatMap(bill => bill.containers);
+  const add = (container: { milestones: Milestone[] }, type: string, timestamp: string) => {
+    container.milestones = [...container.milestones.filter(milestone => !milestone.isEstimate), { type, timestamp, isEstimate: false }];
+  };
+  for (const container of containers) add(container, 'SentToConsignee', '2026-11-28T07:41:00+06:00');
+  add(containers[0]!, 'ReceivedFromConsignee', '2026-11-30T11:38:00+06:00');
+  expect(parseTracking(reply, ningbo!.number)).toMatchObject({ current_stage: 'in_transit' });
+  for (const container of containers.slice(1)) add(container, 'ReceivedFromConsignee', '2026-12-01T12:30:00+06:00');
+  expect(parseTracking(reply, ningbo!.number)).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Received from consignee' });
+});
+
 it('leaves estimated scans out even when their planned date has passed', () => {
   const result = parseTracking(JSON.parse(fixture('qingdao-to-chattogram')), qingdao!.number);
   expect(result).toMatchObject({ status: 'pending', last_status_text: 'Sent to shipper' });

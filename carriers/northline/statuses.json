@@ -9,6 +9,12 @@
     {"code": "601", "wording": "Depot Arrival", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "At the destination depot, also when a delivery run brings the freight back."},
     {"code": "701", "wording": "Out For Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
     {"code": "851", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live"},
-    {"wording": "Dest Depot", "stage": "in_transit", "language": "en", "confirmedBy": "portal", "note": "A step of the tracker's progress rail, read from its script (DestDepot); the milestones say Depot Arrival."}
+    {"code": "1", "wording": "Booking Received", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "Of a consignment another system sent in, like the other one-digit values."},
+    {"code": "2", "wording": "Send Depot", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "At the sending depot."},
+    {"code": "4", "wording": "Loaded", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "5", "wording": "In Transit", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "6", "wording": "On Delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
+    {"code": "7", "wording": "Dest Depot", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "At the destination depot, also when a delivery run brings the freight back."},
+    {"code": "8", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live"}
   ]
 }

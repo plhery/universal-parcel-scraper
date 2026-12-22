@@ -10,8 +10,8 @@ its cookies and challenge, with at most two fresh puzzles inside its deadline. T
 `sharp` and `onnxruntime-web` peers are needed for OCR; providers remain available if it cannot run.
 
 The reply must identify one whole waybill. Main and child-consignment scans retain their
-local clocks and wording. Unknown scan types remain unresolved; child activity alone does
-not establish whole-consignment delivery. Empty successful results use the official view's
+local clocks and wording. Unknown scan types remain unresolved. A sign-off is a delivery
+once its text leaves no piece to sign for; a part of the pieces does not establish it. Empty successful results use the official view's
 not-found contract. Address, count and attachment fields are omitted.
 
 The supported numeric shape overlaps other carriers and supplies no automatic recognition.

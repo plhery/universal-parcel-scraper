@@ -25,9 +25,10 @@
     {
       "code": "ERET",
       "wording": "Empty container returned",
-      "stage": null,
+      "stage": "delivered",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "note": "The consignee returned the container empty: the cargo is out of it."
     }
   ]
 }

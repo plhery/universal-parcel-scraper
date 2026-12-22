@@ -27,10 +27,10 @@ it('shares the guest form timestamp with the bound container request', async () 
     module: 'TrackContStatus', refNo: number, n: 'visitor-form-state', timestamp: state.searchParams.get('timestamp'),
   });
   expect(result).toMatchObject({
-    status: 'in_transit', last_status_text: 'I/B Empty Container Returned', last_update_local: '2024-03-29T08:34:00',
+    status: 'delivered', last_status_text: 'I/B Empty Container Returned', last_update_local: '2024-03-29T08:34:00',
   });
   expect(result.events).toHaveLength(6);
-  expect(result.events?.[0]).not.toHaveProperty('stage');
+  expect(result.events?.[0]).toMatchObject({ stage: 'delivered' });
   expect(result.events?.[1]).toMatchObject({ location: 'NAVEGANTES', stage: 'in_transit' });
   expect(result.events?.[4]).toMatchObject({ location: 'SHEKOU', stage: 'accepted' });
   expect(result.events?.every(event => event.time === undefined)).toBe(true);

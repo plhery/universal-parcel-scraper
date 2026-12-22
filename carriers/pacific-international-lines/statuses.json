@@ -34,8 +34,9 @@
     {
       "wording": "I/B Empty Container Returned",
       "language": "en",
-      "stage": null,
-      "confirmedBy": "live"
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "The consignee returned the container empty: the cargo is out of it."
     }
   ]
 }

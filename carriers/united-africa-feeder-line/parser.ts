@@ -2,7 +2,7 @@ import { load } from 'cheerio';
 import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
-import { languageStageStatus } from '../../core/status/index.js';
+import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { scanStage } from './status.js';
 
 export const provider = 'united-africa-feeder-line';
@@ -28,7 +28,7 @@ export function parseTracking(body: string, booking: string): CarrierResult {
   }
 
   const containers = new Set(labels.get('Booked Containers:')?.toUpperCase().match(/[A-Z]{4}\d{7}/g) ?? []);
-  const events = results.find('.table-responsive:has(h5 strong)').toArray().flatMap(section => {
+  const histories = results.find('.table-responsive:has(h5 strong)').toArray().map(section => {
     if (!containers.has($(section).find('h5 strong').text().trim().toUpperCase())) {
       throw new SchemaError(provider, 'UAFL listed a movement table for equipment outside the booking');
     }
@@ -49,13 +49,19 @@ export function parseTracking(body: string, booking: string): CarrierResult {
         ...(stage && { stage, stage_source: 'carrier_map' }),
       };
     });
-  }).sort((left, right) => right.local_time.localeCompare(left.local_time));
+  });
+  const events = histories.flat().sort((left, right) => right.local_time.localeCompare(left.local_time));
 
   const latest = events[0];
   if (!latest) throw new IndeterminateError(provider, 'UAFL listed the booking without dated container movements', { reason: 'listed' });
+  // The booking's containers move apart: it is delivered once every one is back empty.
+  const back = (history: readonly { local_time: string; stage?: Stage }[]) => [...history]
+    .sort((left, right) => right.local_time.localeCompare(left.local_time))[0]?.stage === 'delivered';
+  const open = histories.length !== containers.size || !histories.every(back);
+  const stage = latest.stage === 'delivered' && open ? 'in_transit' : latest.stage;
   return {
-    status: latest.stage ? languageStageStatus(latest.stage) : 'unknown',
-    ...(latest.stage && { current_stage: latest.stage, current_stage_source: 'carrier_map' }),
+    status: stage ? languageStageStatus(stage) : 'unknown',
+    ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
     last_status_text: latest.description,
     last_update_local: latest.local_time,
     events,

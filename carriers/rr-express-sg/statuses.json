@@ -5,6 +5,6 @@
     {"code": "3", "wording": "In Transit to Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
     {"code": "15", "wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live"},
     {"code": "18", "wording": "Delivery Attempted - No One Available/Home", "language": "en", "stage": "failed_attempt", "confirmedBy": "live"},
-    {"code": "45", "wording": "Shipment Returned to Sending Station", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "Seen after a failed attempt as RR’s last scan of a parcel another GETOnline courier then delivered: it went back to that courier. The wording also fits a return to the sender."}
+    {"code": "45", "wording": "Shipment Returned to Sending Station", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Back at the courier RR had it from, which can still deliver it; seen after a failed attempt as RR’s last scan. The wording also fits a return to the sender."}
   ]
 }

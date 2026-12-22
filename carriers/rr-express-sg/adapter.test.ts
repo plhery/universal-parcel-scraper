@@ -25,7 +25,7 @@ describe('RR Express HTTP adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(fixture('returned')));
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
     await expect(new RrExpressTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' }).fetch(' 7119 5241 1623 ', { budgetMs: 1000.5 }))
-      .resolves.toMatchObject({ current_stage: 'failed_attempt' });
+      .resolves.toMatchObject({ current_stage: 'in_transit' });
     expect(fetcher).toHaveBeenCalledTimes(1);
     const [url, init] = fetcher.mock.calls[0]!;
     expect(String(url)).toBe(`${RR_EXPRESS_TRACKER}?stid=rr&cn=${RETURNED}`);
@@ -36,12 +36,12 @@ describe('RR Express HTTP adapter', () => {
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
 
-  it('dates the scans on Singapore’s clock and leaves the hand-back after a failed attempt without a stage', () => {
+  it('dates the scans on Singapore’s clock and reads the hand-back after a failed attempt as a movement', () => {
     const result = parseRrExpress(fixture('returned'), RETURNED);
-    expect(result).toMatchObject({ current_stage: 'failed_attempt', current_stage_source: 'carrier_map',
+    expect(result).toMatchObject({ current_stage: 'in_transit', current_stage_source: 'carrier_map',
       last_status_text: 'Shipment Returned to Sending Station', last_update: '2021-12-29T09:21:00+08:00', expected_delivery: null, destination_country: 'SG' });
     expect(result.events!.map((event) => [event.time, event.provider_code, event.stage ?? null, event.location, event.description])).toEqual([
-      ['2021-12-29T09:21:00+08:00', '45', null, 'SINGAPORE', 'Shipment Returned to Sending Station'],
+      ['2021-12-29T09:21:00+08:00', '45', 'in_transit', 'SINGAPORE', 'Shipment Returned to Sending Station'],
       ['2021-12-28T13:46:00+08:00', '18', 'failed_attempt', 'SINGAPORE', 'Delivery Attempted - No One Available/Home'],
       ['2021-12-28T08:04:00+08:00', '15', 'out_for_delivery', 'SINGAPORE', 'Out for Delivery'],
       ['2021-12-27T17:30:00+08:00', '3', 'in_transit', 'SINGAPORE', 'In Transit to Hub'],
@@ -94,7 +94,7 @@ describe('RR Express HTTP adapter', () => {
   it('sends a read that did not reach the tracker once more', async () => {
     const fetcher = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('fetch failed'))
       .mockResolvedValueOnce(reply(fixture('returned')));
-    await expect(carrier(fetcher).track({ number: RETURNED }, { budgetMs: 2000 })).resolves.toMatchObject({ current_stage: 'failed_attempt' });
+    await expect(carrier(fetcher).track({ number: RETURNED }, { budgetMs: 2000 })).resolves.toMatchObject({ current_stage: 'in_transit' });
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
@@ -121,7 +121,7 @@ describe('RR Express HTTP adapter', () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(fixture('returned')));
     const tracker = createTracker({ fetcher, providers: [], env: {} });
     await expect(tracker.track({ number: RETURNED, carrier: 'rr-express-sg' }, { budgetMs: 3000 }))
-      .resolves.toMatchObject({ carrier: 'rr-express-sg', source: 'rr-express-sg', result: { current_stage: 'failed_attempt' } });
+      .resolves.toMatchObject({ carrier: 'rr-express-sg', source: 'rr-express-sg', result: { current_stage: 'in_transit' } });
     expect(fetcher.mock.calls.some(([url]) => String(url).startsWith(RR_EXPRESS_TRACKER))).toBe(true);
   });
 });

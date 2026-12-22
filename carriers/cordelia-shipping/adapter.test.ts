@@ -21,10 +21,10 @@ it.each([
     `https://erp.cordelialine.com/cordelia/${endpoint}${number}`, expect.any(Object),
   );
   expect(result).toMatchObject({
-    last_status_text: 'Empty container received from consignee', last_update_local: latest, status: 'in_transit',
+    last_status_text: 'Empty container received from consignee', last_update_local: latest, status: 'delivered',
   });
   expect(result.events?.map(event => event.provider_code)).toEqual(['RVC', 'STC', 'DHF']);
-  expect(result.events?.[0]).not.toHaveProperty('stage');
+  expect(result.events?.[0]).toMatchObject({ stage: 'delivered' });
 });
 
 it('distinguishes a missing bill, a rejected container and a reference mismatch', () => {

@@ -18,6 +18,14 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['601', 'in_transit'],
   ['701', 'out_for_delivery'],
   ['851', 'delivered'],
+  // The values of a consignment another system sent in.
+  ['1', 'registered'], // Booking Received.
+  ['2', 'accepted'], // Send Depot.
+  ['4', 'in_transit'], // Loaded.
+  ['5', 'in_transit'], // In Transit.
+  ['6', 'out_for_delivery'], // On Delivery.
+  ['7', 'in_transit'], // Dest Depot.
+  ['8', 'delivered'],
 ]);
 
 /** The stage Northline's status values give a value. */

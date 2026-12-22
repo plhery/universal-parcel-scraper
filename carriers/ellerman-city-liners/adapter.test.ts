@@ -17,10 +17,10 @@ it('searches the Ellerman widget for the exact container and reads its movement 
   expect(fetcher).toHaveBeenCalledExactlyOnceWith(
     `https://api.orcapayments.app/container_tracking?q=${number}&company_id=5`, expect.any(Object));
   expect(result).toMatchObject({
-    status: 'in_transit', last_update_local: '2024-08-27T13:09:00', last_status_text: 'Empty container returned',
+    status: 'delivered', last_update_local: '2024-08-27T13:09:00', last_status_text: 'Empty container returned',
   });
   expect(result.events).toHaveLength(4);
-  expect(result.events?.[0]).not.toHaveProperty('stage');
+  expect(result.events?.[0]).toMatchObject({ stage: 'delivered' });
   expect(result.events?.[1]).toMatchObject({ stage: 'in_transit', provider_code: 'OUTG', location: 'NEWARK(PNCT) F577' });
   expect(result.events?.[3]).not.toHaveProperty('location');
 });

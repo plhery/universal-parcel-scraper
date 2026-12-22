@@ -48,7 +48,7 @@ export function parseBestFreightCn(payload: unknown, raw: string): CarrierResult
     if (!isRecord(item)) throw new SchemaError(PROVIDER, 'BEST Freight China returned an invalid scan');
     const local = localClock(item.time), type = field(item.scanType, 100), description = field(item.memo, 2000);
     if (!type || !description || /[<>]/.test(description)) throw new SchemaError(PROVIDER, 'BEST Freight China returned no scan wording');
-    const stage = bestFreightCnStage(type);
+    const stage = bestFreightCnStage(type, description);
     const event: CarrierEvent = { local_time: local, description, ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
     const key = JSON.stringify([type, event]);
     if (!seen.has(key)) { seen.add(key); events.push(event); }

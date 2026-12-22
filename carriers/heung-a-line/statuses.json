@@ -9,9 +9,10 @@
     },
     {
       "wording": "Return (1/1)",
-      "stage": null,
+      "stage": "delivered",
       "language": "en",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "note": "After an arrival, the consignee returned the container empty: the cargo is out of it. Before any departure, the shipper brought it loaded to the terminal, and it is accepted."
     },
     {
       "wording": "Surrendered",

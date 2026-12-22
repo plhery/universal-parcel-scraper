@@ -13,6 +13,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { calendarDay, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
@@ -38,6 +39,8 @@ const OWN_OPERATOR = /^Pošte Srpske\b/;
 const BLOCKED = /<title>\s*(?:Request Rejected|Access Denied|Attention Required|Just a moment|Web Page Blocked|Bot Verification)|requested URL was rejected|_cf_chl_opt|cf-turnstile|g-recaptcha/i;
 // The page's event names, with the stage each gives (statuses.json). Others take the shared wording rules.
 const STAGES: ReadonlyMap<string, Stage> = new Map(statuses.entries.map((entry) => [normalizeStatusWording(entry.wording), entry.stage as Stage]));
+// The office sends the item back: it is on its way to the sender from this row on.
+const SENT_BACK = /\breturned to sender\b/i;
 const STATUS_MAP: CarrierStatusMap = { stage: (_code, wording) => STAGES.get(wording), gaps: [] };
 
 /** Pošte Srpske's answer for one number, and whether one of its own offices or exchanges scanned the item. */
@@ -101,6 +104,7 @@ export function parsePosteSrpskePage(html: string, raw: string): PosteSrpskeAnsw
   const seen = new Set<string>();
   const kept: { event: CarrierEvent; index: number }[] = [];
   let scannedByPosteSrpske = false;
+  let returning = false;
   for (const row of rows) {
     const source = $(row).attr('data-source');
     const cells = $(row).children('td');
@@ -125,10 +129,12 @@ export function parsePosteSrpskePage(html: string, raw: string): PosteSrpskeAnsw
     const key = JSON.stringify([times.time ?? times.local_time, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
+    returning ||= SENT_BACK.test(description);
     const mapped = STAGES.get(normalizeStatusWording(description));
     const worded = mapped ? undefined : classifyWording(description, 'in_transit');
-    const staged = mapped ? { stage: mapped, stage_source: 'carrier_map' }
+    const read = mapped ? { stage: mapped, stage_source: 'carrier_map' }
       : worded!.source !== 'none' ? { stage: worded!.stage, stage_source: worded!.source } : {};
+    const staged = returning ? { ...read, ...(read.stage ? { stage: returnLegStage(read.stage) } : {}), provider_leg: 'return' } : read;
     kept.push({ index: kept.length, event: {
       ...times, description, ...(location ? { location } : {}), ...(code ? { provider_code: code } : {}), ...staged,
     } });

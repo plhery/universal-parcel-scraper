@@ -6,7 +6,7 @@ Select Ellerman City Liners explicitly and enter a container number. Ellerman pu
 
 The adapter uses the widget's guest container search for Ellerman and checks the equipment number on every movement. It preserves the printed local time, carrier status code and movement location. It reads actual movement rows and leaves the vessel schedule out of the history.
 
-A container can sail repeatedly under different bookings. The tracker can show a movement from a different sailing than the paperwork used to identify the container. Terminal gate-out counts as transit. Empty return stays in the history without implying cargo delivery.
+A container can sail repeatedly under different bookings. The tracker can show a movement from a different sailing than the paperwork used to identify the container. Terminal gate-out counts as transit. The empty container's return is the cargo's delivery: the consignee has emptied it.
 
 ## Testing
 

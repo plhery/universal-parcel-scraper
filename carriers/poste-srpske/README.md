@@ -30,8 +30,8 @@ express items at home and abroad.
 - The tracker also shows the other Bosnian posts' scans: each domestic row marks its operator (`PS` for Pošte
   Srpske, `BH` for BH Pošta), and an international row names it. Recognition claims an item only when one of
   Pošte Srpske's offices or exchanges scanned it.
-- A row saying the item was returned to its sender is staged as returned, though later rows can follow it on
-  the way back.
+- A row saying the item was returned to its sender is the office sending it back: that row and the ones after it
+  are a return on its way, and only a delivery after it makes the item returned.
 - No delivery estimate, weight, service or proof of delivery.
 
 ## Numbers

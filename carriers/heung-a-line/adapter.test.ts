@@ -21,10 +21,10 @@ it('checks the bill and returns the dated cargo history', async () => {
     `https://ebiz.heungaline.com/Tracking?blno=${number}`,
   ]);
   expect(result).toMatchObject({
-    status: 'in_transit', last_status_text: 'Return (1/1)', last_update_local: '2025-01-07T08:11',
+    status: 'delivered', last_status_text: 'Return (1/1)', last_update_local: '2025-01-07T08:11',
   });
   expect(result.events).toHaveLength(9);
-  expect(result.events?.[0]).not.toHaveProperty('stage');
+  expect(result.events?.filter(event => event.description === 'Return (1/1)').map(event => event.stage)).toEqual(['delivered', 'accepted']);
   expect(result.events?.[2]).toMatchObject({ location: 'BPTS', description: 'Arrival', stage: 'in_transit' });
 });
 

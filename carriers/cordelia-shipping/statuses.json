@@ -21,9 +21,9 @@
       "code": "RVC",
       "wording": "Delivered",
       "language": "en",
-      "stage": null,
+      "stage": "delivered",
       "confirmedBy": "live",
-      "note": "The guest summary displays Delivered. The CORDIS movement table describes RVC as empty equipment received from the consignee."
+      "note": "The guest summary displays Delivered. The CORDIS movement table describes RVC as empty equipment received from the consignee: the cargo is out of it."
     }
   ]
 }

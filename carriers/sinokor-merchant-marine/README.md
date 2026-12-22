@@ -6,7 +6,7 @@ Select Sinokor Merchant Marine explicitly and enter the complete Sinokor bill of
 
 The adapter checks the booking through the public tracking form and then reads its tracking table. It verifies the returned bill field and any sea waybill reference in the table. It preserves the carrier's actual dated events and their printed local times.
 
-Port departure and arrival count as transit. Sinokor uses the same pickup and return text for different equipment movements at origin and destination, so those scans remain unstaged. Scheduled vessel movements are excluded.
+Port departure and arrival count as transit. Sinokor uses the same pickup and return text at origin and destination. A return before any departure is the loaded container brought to the terminal, and one after an arrival the container the consignee emptied: the cargo is delivered once the last of the bill's containers is back. Pickups remain unstaged. Scheduled vessel movements are excluded.
 
 ## Testing
 

@@ -2,6 +2,7 @@ import { load } from 'cheerio';
 import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import { languageStageStatus } from '../../core/status/index.js';
 import { isRecord } from '../../core/types.js';
 import { scanStage } from './status.js';
 
@@ -57,17 +58,16 @@ export function parseTracking(body: string, number: string): CarrierResult {
     if (!local || !DateTime.fromISO(local, { zone: 'utc' }).isValid) {
       throw new SchemaError(provider, 'Heung-A returned an invalid event clock');
     }
-    const stage = scanStage(description);
-    return [{
-      local_time: local, description, ...(location && { location }),
-      ...(stage && { stage, stage_source: 'carrier_map' }),
-    }];
-  }).reverse().sort((left, right) => right.local_time.localeCompare(left.local_time));
+    return [{ local_time: local, description, ...(location && { location }) }];
+  }).reverse().sort((left, right) => right.local_time.localeCompare(left.local_time)).map((event, index, all) => {
+    const stage = scanStage(event.description, all.slice(index + 1).map(earlier => earlier.description));
+    return { ...event, ...(stage && { stage, stage_source: 'carrier_map' }) };
+  });
   const latest = events[0];
   if (!latest) throw new IndeterminateError(provider, 'Heung-A listed the booking without actual movements', { reason: 'listed' });
   const stage = events.find(event => event.stage)?.stage;
   return {
-    status: stage ?? 'unknown',
+    status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
     last_status_text: latest.description, last_update_local: latest.local_time, events,
   };

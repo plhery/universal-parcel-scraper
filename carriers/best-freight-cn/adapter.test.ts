@@ -50,6 +50,17 @@ describe('BEST China freight guest tracking', () => {
     const empty = fixture(); empty.data[0].detailList = []; empty.data[0].traceList = [];
     expect(() => parseBestFreightCn(empty, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
+  it('reads the delivery round and the sign-off that leaves no piece', () => {
+    const p = fixture();
+    const [first] = p.data[0].detailList;
+    p.data[0].detailList.unshift({ ...first, scanType: '签收', time: '2026-11-20 16:44:26', memo: '本次签收(13/13)，剩余0件未签。' },
+      { ...first, scanType: '派件', time: '2026-11-20 16:43:28', memo: '快件在【厦门】做了派件' });
+    const r = parseBestFreightCn(p, NUMBER);
+    expect(r).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update_local: '2026-11-20T16:44:26' });
+    expect(r.events![1]).toMatchObject({ stage: 'out_for_delivery' });
+    p.data[0].detailList[0].memo = '本次签收(12/13)，剩余1件未签。';
+    expect(parseBestFreightCn(p, NUMBER).events![0]).not.toHaveProperty('stage');
+  });
   it('never treats a child sign-off or unfamiliar latest type as whole-consignment delivery', () => {
     const p = fixture(); p.data[0].traceList[0].scanType = '签收'; p.data[0].traceList[0].memo = '部分货物已签收';
     const r = parseBestFreightCn(p, NUMBER);

@@ -28,14 +28,16 @@
     {
       "wording": "RECEIVED EMPTY",
       "language": "en",
-      "stage": null,
-      "confirmedBy": "live"
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "The consignee returned the container empty: the cargo is out of it."
     },
     {
       "wording": "SENT TO SHIPPER",
       "language": "en",
-      "stage": null,
-      "confirmedBy": "live"
+      "stage": "registered",
+      "confirmedBy": "live",
+      "note": "An empty container for the shipper to load."
     }
   ]
 }

@@ -9,7 +9,7 @@ const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`
 const number = numbers.records[0]!.number;
 const history = fixture('history');
 
-it('looks up physical equipment and returns the movement dates without a delivery inference', async () => {
+it('looks up physical equipment and reads the empty return as the cargo’s delivery', async () => {
   const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response(history));
   const tracker = adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
   const result = await tracker.track({ number });
@@ -18,10 +18,9 @@ it('looks up physical equipment and returns the movement dates without a deliver
     expect.objectContaining({ method: 'POST', body: new URLSearchParams({ billno: '', cntr: number }) }),
   );
   expect(result).toMatchObject({
-    status: 'unknown', last_status_text: 'RETURN BY CONSIGNEE', last_update_local: '2026-11-07T11:38:00',
+    status: 'delivered', last_status_text: 'RETURN BY CONSIGNEE', last_update_local: '2026-11-07T11:38:00',
   });
   expect(result.events).toHaveLength(16);
-  expect(result.events?.[0]?.stage).toBeUndefined();
   expect(result.events?.find(event => event.provider_code === 'DTC')).toMatchObject({ stage: 'in_transit', location: 'USLAX' });
 });
 

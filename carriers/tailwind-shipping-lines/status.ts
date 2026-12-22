@@ -9,4 +9,7 @@ export const movements: ReadonlyMap<string, Movement> = new Map([
   ['DischargeTranshipmentFull', { description: 'Discharged full', stage: 'in_transit' }],
   ['LoadTranshipmentFull', { description: 'Loaded on vessel', stage: 'in_transit' }],
   ['DischargeFull', { description: 'Discharged full', stage: 'in_transit' }],
+  ['SentToConsignee', { description: 'Sent to consignee', stage: 'in_transit' }],
+  // The consignee sent the container back empty: the cargo is out of it.
+  ['ReceivedFromConsignee', { description: 'Received from consignee', stage: 'delivered' }],
 ]);

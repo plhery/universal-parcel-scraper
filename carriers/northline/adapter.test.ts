@@ -126,6 +126,17 @@ describe('Northline HTTP adapter', () => {
     expect(result.events![0]).toMatchObject({ provider_code: '701' });
   });
 
+  it('stages the one-digit values of a consignment another system sent in', () => {
+    const steps = [['1', 'Booking Received'], ['2', 'Send Depot'], ['4', 'Loaded'], ['5', 'In Transit'], ['7', 'Dest Depot'], ['6', 'On Delivery'], ['8', 'Delivered']] as const;
+    const result = parseNorthline(changed('delivered', (data) => {
+      const row = data.milestoneHistory[0]!;
+      Object.assign(data, { statusValue: 8, statusName: 'Delivered' });
+      data.milestoneHistory = steps.map(([value, wording], index) => ({ ...row, updatedOn: `2025-12-0${index + 1}T09:00:00Z`, newStatusValue: Number(value), newStatusText: wording })).reverse();
+    }), DELIVERED);
+    expect(result.events!.map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'in_transit', 'in_transit', 'accepted', 'registered']);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+  });
+
   it('reads an unknown number as not found and the service’s own refusal as inconclusive', async () => {
     expect(() => parseNorthline(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     // A request without a device id, or with one the service does not take.

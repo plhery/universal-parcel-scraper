@@ -57,7 +57,10 @@ export function parseTracking(data: unknown, number: string): CarrierResult {
   if (!latest) {
     throw new IndeterminateError(provider, 'Tailwind Shipping Lines listed the freight without completed movements', { reason: 'listed' });
   }
-  const stage = histories.every(history => history[0]?.stage === latest.stage) ? latest.stage : undefined;
+  // A bill's containers move apart: it is delivered once every one is back empty, and until then its stage is the
+  // one the others share.
+  const open = histories.map(history => history[0]).filter(event => event?.stage !== 'delivered');
+  const stage = !open.length ? 'delivered' as const : open.every(event => event?.stage === open[0]?.stage) ? open[0]?.stage : undefined;
   const sameStatus = histories.every(history => history[0]?.provider_code === latest.provider_code);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',

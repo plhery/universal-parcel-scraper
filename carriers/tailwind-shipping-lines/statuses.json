@@ -35,6 +35,27 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "note": "Loaded on vessel at the transshipment port."
+    },
+    {
+      "wording": "DischargeFull",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Discharged full at the destination port."
+    },
+    {
+      "wording": "SentToConsignee",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The loaded container left the terminal for the consignee."
+    },
+    {
+      "wording": "ReceivedFromConsignee",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "The consignee returned the container empty: the cargo is out of it."
     }
   ]
 }

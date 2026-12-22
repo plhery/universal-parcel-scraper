@@ -41,8 +41,9 @@
       "code": "RBC",
       "wording": "RETURN BY CONSIGNEE",
       "language": "en",
-      "stage": null,
-      "confirmedBy": "live"
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "The consignee returned the container empty: the cargo is out of it."
     },
     {
       "code": "LSI",

@@ -27,8 +27,8 @@ Frontier Force hosts for it under the member id `stid=rr`. Tracked through that 
 - The tracker answers more than whole numbers, so the adapter sends only eight to twenty letters
   and digits, the shapes SkyNet's network prints.
 - Each scan's clock is the station's wall clock to the minute, dated on Singapore's clock.
-- The event number stages a scan. A return to the sending station moves nothing: it also fits a
-  return to the sender.
+- The event number stages a scan. A return to the sending station is a movement, back to the courier RR
+  had the parcel from, though it also fits a return to the sender.
 - The service type and the sender's reference are not kept.
 
 ## Limitations

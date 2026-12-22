@@ -9,6 +9,6 @@
     {"wording": "The item arrived inbound and dispatched from the Office of Exchange", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "An item from abroad passed the office of exchange."},
     {"wording": "The item arrived in the post office", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The item reached the delivery post office."},
     {"wording": "The item in delivery process", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "note": "The item out with the postman."},
-    {"wording": "The item returned to sender", "stage": "returned", "language": "en", "confirmedBy": "live", "note": "The delivery office sent the item back to its sender."}
+    {"wording": "The item returned to sender", "stage": "exception", "language": "en", "confirmedBy": "live", "note": "The delivery office sends the item back to its sender: the return starts, and the rows after it are on the way back."}
   ]
 }
