@@ -73,7 +73,7 @@
       "weight_kg": 0.90718474,
       "dimensions_text": "12 × 8 × 5 in",
       "receiver_name": "Private Recipient",
-      "receiver_address": "Example Address",
+      "receiver_address": "Example Address\nExample City, CA 00000",
       "signed_by": "Private signature",
       "events": [
         {
@@ -96,7 +96,8 @@
           "provider_code": "EXRL",
           "stage": "registered"
         }
-      ]
+      ],
+      "destination_country": "US"
     }
   },
   "blue-dart/delivered.html/": {
@@ -1227,10 +1228,9 @@
         },
         {
           "description": "Ready for pickup",
-          "original_description": "【示例市】Synthetic courier 13000000001, recipient Synthetic recipient, address Synthetic address",
+          "original_description": "【代收点】您的快件已暂存至示例驿站，地址：示例路1号，请及时领取签收，如有取件码问题或找不到包裹等问题，请电联站点：13000000002，快递员：示例员(13000000001)，如您未收到此快递，网点电话：010-00000000，投诉电话：13000000003",
           "provider_code": "待取件",
           "time": "2026-01-03T12:00:00+08:00",
-          "location": "示例市",
           "stage": "ready_for_pickup"
         },
         {
@@ -1257,7 +1257,8 @@
           "location": "示例市",
           "stage": "accepted"
         }
-      ]
+      ],
+      "pickup_point": "示例驿站\n示例路1号"
     }
   },
   "ems/positive.html/": {
@@ -1492,33 +1493,33 @@
       "status": "in_transit",
       "current_stage": "in_transit",
       "last_status_text": "Item arrived at delivery office",
-      "last_update": "2026-02-23T09:20:00+08:00",
+      "last_update": "2026-02-23T09:20:00+06:00",
       "last_update_local": "2026-02-23T09:20:00",
       "expected_delivery": null,
       "events": [
         {
           "local_time": "2026-02-23T09:20:00",
-          "time": "2026-02-23T09:20:00+08:00",
-          "time_zone": "Asia/Kuala_Lumpur",
-          "time_zone_basis": "carrier",
+          "time": "2026-02-23T09:20:00+06:00",
+          "time_zone": "Asia/Dhaka",
+          "time_zone_basis": "destination",
           "description": "Item arrived at delivery office",
           "stage": "in_transit",
           "provider_code": "EMG"
         },
         {
           "local_time": "2026-02-22T15:46:00",
-          "time": "2026-02-22T15:46:00+08:00",
-          "time_zone": "Asia/Kuala_Lumpur",
-          "time_zone_basis": "carrier",
+          "time": "2026-02-22T15:46:00+06:00",
+          "time_zone": "Asia/Dhaka",
+          "time_zone_basis": "destination",
           "description": "Your parcel is being transported to the next facility",
           "stage": "in_transit",
           "provider_code": "TN035"
         },
         {
           "local_time": "2026-02-22T10:43:00",
-          "time": "2026-02-22T10:43:00+08:00",
-          "time_zone": "Asia/Kuala_Lumpur",
-          "time_zone_basis": "carrier",
+          "time": "2026-02-22T10:43:00+06:00",
+          "time_zone": "Asia/Dhaka",
+          "time_zone_basis": "destination",
           "description": "Your parcel has arrived at destination facility for Processing",
           "stage": "in_transit",
           "provider_code": "TN030"
@@ -1541,7 +1542,8 @@
           "stage": "in_transit",
           "provider_code": "TN001"
         }
-      ]
+      ],
+      "destination_country": "BD"
     }
   },
   "canpar/delivered.json/": {
