@@ -232,8 +232,9 @@ describe('Lingdong International tracking adapter', () => {
   it('keeps each UPS scan once, in UPS’s English, and a scan copied in Chinese alone on UPS’s wall clock at its town', () => {
     const payload = structuredClone(fixture('track')) as Array<{ data: Array<{ trackDetails: Array<Record<string, string>> }> }>;
     const details = payload[0]!.data[0]!.trackDetails;
+    // Written down in one batch, after the scans.
     const row = (content: string, location: string, date: string) => ({ ...details[0]!, track_content: content, track_kind: '',
-      track_location: location, track_date: date, track_createdate: date });
+      track_location: location, track_date: date, track_createdate: '2026-03-06 22:05:00' });
     // The tracker copies UPS's scans in Chinese on UPS's wall clock, and in UPS's English on Beijing time, after UPS's category
     // or not: read on Beijing time, the Chinese copies came 13 hours early.
     details.unshift(
