@@ -1607,6 +1607,16 @@ describe('the detection engine', () => {
     expect(parseTrackingInput(input)).toMatchObject({ trackingNumber: number, source: 'text' });
   });
 
+  it('leaves out what a copy button says beside the number selected with it', () => {
+    for (const input of ['01234567890128Copied!', '01234567890128COPIED', '01234567890128 Copied', '0123 4567 8901 28 Kopiert']) {
+      expect(parseTrackingInput(input), input).toMatchObject({ source: 'number', carrier: 'unknown', candidates: parseTrackingInput('01234567890128').candidates });
+      expect(parseTrackingInput(input).trackingNumber.replace(/ /g, ''), input).toBe('01234567890128');
+    }
+    expect(parseTrackingInput('RR123456785DECopied')).toMatchObject({ trackingNumber: 'RR123456785DE', confidence: 'high' });
+    // The word alone, or before a number, copies none.
+    expect(parseTrackingInput('Copied!')).toMatchObject({ trackingNumber: '', source: 'none' });
+  });
+
   it('leaves out a tracking word pasted onto a number only when a carrier confidently claims the rest', () => {
     for (const input of ['SuiviJRT0000000001MM', 'SUIVIJRT0000000001MM', 'Suivi:JRT0000000001MM', 'trackingJRT0000000001MM']) {
       expect(parseTrackingInput(input), input).toMatchObject({ trackingNumber: 'JRT0000000001MM', carrier: 'jrt', confidence: 'high' });

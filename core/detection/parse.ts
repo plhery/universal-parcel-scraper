@@ -146,6 +146,8 @@ const LABEL = new RegExp('^(?:\\p{L}+(?:\\s+|-))?(?:(?:\\p{L}*(?:code|nummer)|nu
 const GLUED_TRACKING_WORD = new RegExp(`^(?:${TRACKED})[.:#_-]*(?=\\p{L})`, 'iu');
 // The same word after the number, as a shop's "Tracking" link beside it copies: "YWE…Tracking".
 const TRAILING_TRACKING_WORD = new RegExp(`[.:#_-]*(?:${TRACKED})$`, 'iu');
+// What a page's copy button says once pressed, selected with the number beside it: "01234567890128Copied!".
+const COPIED = /(?<=\d[A-Z]{0,3})\s*(?:copied|copié|kopiert|copiado|copiato|gekopieerd|skopiowano)!?$/iu;
 // A label of another number: an order's, a customer's, an invoice's, a phone's or a voucher's.
 const OTHER_NUMBER = /order|bestell|auftrag|commande|pedido|ordine|zam[oó]wieni|kunden|customer|client|rechnung|invoice|factur|telefon|phone|gutschein|voucher|coupon|rabatt|promo/iu;
 // A word among the groups of an entry. The letters a number prints apart are
@@ -161,8 +163,9 @@ const holdsWord = (entry: string) => /\s/.test(entry) && WORD.test(entry);
  * colis 12345678" holds no number whole. A label of an order's or a phone's
  * number names no tracking number, and a date after a label is no number.
  */
-function numberEnteredWhole(input: string): { number: string; labelled: boolean } | undefined {
-  if (input.includes('://') || isHostName(input)) return undefined;
+function numberEnteredWhole(entry: string): { number: string; labelled: boolean } | undefined {
+  if (entry.includes('://') || isHostName(entry)) return undefined;
+  const input = entry.replace(COPIED, '');
   const alternatives = input.split(/\s+/).reduce<string[]>((groups, word) => {
     if (ALTERNATIVE.test(word)) groups.push('');
     else groups[groups.length - 1] += word;
