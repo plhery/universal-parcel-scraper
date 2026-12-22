@@ -20,7 +20,7 @@ const RSC = 'text/x-component';
 const HEAD = '0:{"a":"$@1","f":"","b":"SyntheticBuild0001"}';
 const text = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 type Row = Record<string, unknown>;
-type Result = { dataInfo: Row; history: Row[] };
+type Result = { dataInfo: Row; history: Row[]; access?: string };
 const rows = (name: string) => text(name).trimEnd().split('\n');
 const resultOf = (name: string) => JSON.parse(rows(name).find(row => row.startsWith('1:'))!.slice(2)) as Result;
 const flight = (result: unknown, ...extra: string[]) => `${[HEAD, `1:${JSON.stringify(result)}`, ...extra].join('\n')}\n`;
@@ -71,9 +71,19 @@ describe('TracX Logis tracking adapter', () => {
     ]);
     expect(result.events!.every(event => event.local_time === undefined && event.stage_source === 'carrier_map')).toBe(true);
     expect(result).not.toHaveProperty('last_update_local');
-    // The recipient's masked name is read; the order's reference, the internal parcel number, the courier per scan and the flight details stay out.
-    expect(result.receiver_name).toBe('Sample R**');
-    expect(JSON.stringify(result)).not.toMatch(/SAMPLE-ORDER|KRJP|"Sagawa"|Tracxlogis"|Scheduled|SAMPLE-A|오후/);
+    expect(result).not.toHaveProperty('history_truncated');
+    // The courier per scan and the flight details stay out.
+    expect(JSON.stringify(result)).not.toMatch(/"Sagawa"|Tracxlogis"|Scheduled|SAMPLE-A|오후/);
+  });
+
+  it('says the history is partial when the tracker keeps it for whoever gives the recipient’s phone digits', () => {
+    const locked = parse(edited('delivered.rsc', (summary, history, result) => {
+      history.length = 1;
+      result.access = 'locked';
+      delete summary.RouteGeo;
+    }), DELIVERED);
+    expect(locked).toMatchObject({ status: 'delivered', delivered_at: '2026-04-12T05:10:00Z', history_truncated: true, delivery_carrier: 'sagawa' });
+    expect(locked.events).toHaveLength(1);
   });
 
   it('reads a K-Packet parcel in transit, whose Korea Post number goes to the destination’s post', async () => {
@@ -179,11 +189,12 @@ describe('TracX Logis tracking adapter', () => {
     const lookup = (body: string, status = 200, type = RSC) => carrier(vi.fn<typeof fetch>().mockResolvedValue(reply(body, status, type)))
       .track({ number: UNKNOWN });
     await expect(lookup(text('not-found.rsc'))).rejects.toMatchObject({ kind: 'not_found' });
-    // A known parcel without scans, and a summary with only some fields, are not a missing parcel.
+    // A known parcel without scans, and an empty answer that says anything of the parcel, are not a missing parcel.
     await expect(lookup(edited('in-transit.rsc', (summary, history) => { history.length = 0; summary.ShippingNo = UNKNOWN; })))
       .rejects.toMatchObject({ kind: 'indeterminate' });
-    await expect(lookup(edited('not-found.rsc', (summary) => { summary.InputNo = UNKNOWN; })))
-      .rejects.toMatchObject({ kind: 'schema' });
+    for (const answer of [{ history: [], access: 'locked' }, { history: [], dataInfo: null }, { history: [], dataInfo: {} }]) {
+      await expect(lookup(flight(answer)), JSON.stringify(answer)).rejects.toMatchObject({ kind: 'schema' });
+    }
     await expect(lookup(`${HEAD}\n1:E{"digest":"1234567890"}\n`)).rejects.toMatchObject({ kind: 'indeterminate' });
     await expect(lookup(`${HEAD}\n1:E{"digest":"NEXT_REDIRECT;replace;/;307;"}\n`)).rejects.toMatchObject({ kind: 'schema' });
     await expect(lookup(`${HEAD}\n1:E{"digest":"NEXT_HTTP_ERROR_FALLBACK;404"}\n`)).rejects.toMatchObject({ kind: 'schema' });
@@ -458,6 +469,8 @@ describe('TracX Logis action discovery', () => {
   it('lists the view’s chunks across the page’s streamed pieces, binds only the history lookup’s id and reads a few chunks at most', async () => {
     const page = text('page.html');
     expect(viewChunks(page, TRACX_PAGE)).toEqual(['a01', 'a02', 'a03', 'a04', 'a05'].map(chunkUrl));
+    // A view whose list gives the paths themselves is read the same way.
+    expect(viewChunks(page.replace('\\"$a\\"', '\\"/_next/static/chunks/0000000000000a03.js\\"'), TRACX_PAGE)).toEqual(['a01', 'a02', 'a03', 'a04', 'a05'].map(chunkUrl));
     // Without the view's row, the page's own module scripts, never polyfills or another origin's.
     expect(viewChunks(page.replace(/TrackingContent/g, 'OtherContent'), TRACX_PAGE)).toEqual(['b01', 'a01', 'a02', 'a03'].map(chunkUrl));
     expect(lookupActionId(text('view-chunk.js'))).toBe(FRESH);

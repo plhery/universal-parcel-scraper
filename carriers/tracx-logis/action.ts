@@ -11,8 +11,11 @@ export const MAX_CHUNKS = 8;
 
 const SCRIPT = /<script\b([^>]*)>/gi;
 const SOURCE = /\bsrc\s*=\s*["']([^"'<>]+)["']/i;
-const CHUNK_PATH = /\/_next\/static\/chunks\/[\w.-]+\.js/g;
-// The tracking view's client module, with the chunks it loads, in the page's own server components.
+const CHUNK_PATH = /\/_next\/static\/chunks\/[\w.-]+\.js/;
+// The tracking view's client module, with the chunks it loads, in the page's own server components:
+// each a path, or `$14` for the row that holds the path.
+const LISTED = /\\*"([^"\\]+)\\*"/g;
+const PATH_ROW = /(?:\\n|")([0-9a-f]{1,8}):\\*"(\/_next\/static\/chunks\/[\w.-]+\.js)\\*"/g;
 const VIEW = /I\[\d+,\[([^\]]{0,8000})\],\\*"TrackingContent\\*"\]/;
 // The page streams its server components in pieces, which can split a row.
 const PIECE_BREAK = /"\]\)<\/script><script\b[^>]*>self\.__next_f\.push\(\[1,"/g;
@@ -28,8 +31,11 @@ export type ChunkReader = (url: string) => Promise<string>;
  */
 export function viewChunks(html: string, page: string): string[] {
   const origin = new URL(page).origin;
-  const listed = VIEW.exec(html.replace(PIECE_BREAK, ''))?.[1];
-  const paths = listed !== undefined ? [...listed.matchAll(CHUNK_PATH)].map(([path]) => path)
+  const stream = html.replace(PIECE_BREAK, '');
+  const listed = VIEW.exec(stream)?.[1];
+  const rows = new Map([...stream.matchAll(PATH_ROW)].map(([, id = '', path = '']) => [id, path]));
+  const paths = listed !== undefined
+    ? [...listed.matchAll(LISTED)].flatMap(([, item = '']) => (item.startsWith('$') ? rows.get(item.slice(1)) : CHUNK_PATH.exec(item)?.[0]) ?? [])
     : [...html.matchAll(SCRIPT)].map(([, attributes = '']) => attributes).filter(attributes => !/\bnomodule\b/i.test(attributes))
       .flatMap(attributes => SOURCE.exec(attributes)?.[1] ?? []);
   const chunks: string[] = [];

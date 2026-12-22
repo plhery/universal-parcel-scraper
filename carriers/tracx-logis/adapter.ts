@@ -16,7 +16,7 @@ export const TRACX_PAGE = `${ORIGIN}/tracking`;
  * visitor's page carries the same one until the site is built again; when the
  * tracker no longer knows it, the lookup reads the current one from the page.
  */
-export const TRACX_ACTION = '406dae20d6d6ebbae5417f417519605f84915781b6';
+export const TRACX_ACTION = '6099f95f0a3245f4f5662266dbf6597092a94c91c0';
 // The page is about a hundred kilobytes, and each of its chunks under a hundred.
 const PAGE_MAX_BYTES = 600_000;
 const CHUNK_MAX_BYTES = 600_000;
@@ -88,7 +88,7 @@ export class TracxTracker {
   }
 
   private async post(number: string, action: string, signal: AbortSignal, deadline: number): Promise<CarrierResult> {
-    // The page calls its action with the number typed in, as a one-item argument list.
+    // The page calls its action with the number typed in, and with the recipient's phone digits once a visitor gave them.
     const { response, bytes } = await fetchBounded(TRACX_PAGE, { method: 'POST', signal, headers: {
       Accept: 'text/x-component', 'Content-Type': 'text/plain;charset=UTF-8', 'Next-Action': action,
       // The site refuses, with an empty 403, an action whose request names no origin.

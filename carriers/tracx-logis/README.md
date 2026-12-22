@@ -22,11 +22,14 @@ Tracked through the lookup its tracking page makes.
    budget. The first try, and the `action` step, get half of what is left.
 
 - The reply is a React Server Components stream whose row 0 names the row holding the result:
-  `dataInfo`, the parcel's summary, and `history`, its scans. An unknown number comes back with
-  every summary field null and no scans, which is not found. A known parcel without scans is
+  `dataInfo`, the parcel's summary, `history`, its scans, and `access`. An unknown number comes
+  back with an empty `history` alone, which is not found. A known parcel without scans is
   inconclusive, and so is an error row in place of the result; a Next redirect there is a moved
   route. A 403 or a browser check is a challenge, a 429 a rate limit, and a redirect, a plain
   404, 409, 405 or 410 a moved route.
+- An `access` of `locked` gives the newest scan alone. The page asks for the last digits of the
+  recipient's phone before it shows the others; the adapter does not send them, and marks the
+  history as partial. It is common on parcels already delivered.
 - The tracker also finds a parcel by its delivery company's number or its internal parcel
   number, so the summary's `ShippingNo` must be the whole number asked. Recognition makes the
   same request.
@@ -49,13 +52,12 @@ Tracked through the lookup its tracking page makes.
   carrier's and that carrier's rules fit the number: Sagawa, as `Sagawa` or `JD Sagawa`, Japan
   Post, Yamato, and the Korean couriers its site names. K-Packet names no carrier; its Korea Post
   number goes to the destination's post.
-- The recipient's name, masked as the page shows it, becomes `receiver_name`. The order
-  reference, the internal parcel number, the courier in charge of each scan and the scans'
-  details, which list flight times in each airport's clock, are not kept.
+- The courier in charge of each scan and the scans' details, which list flight times in each
+  airport's clock, are not kept.
 
 ## Limitations
 
-- No ETA, weight, service, sender, address or proof of delivery.
+- No ETA, weight, service, sender, recipient, address or proof of delivery.
 - Some older parcels show only their order record, while the older Qxpress lookup still has
   their history. The page shows the same, and the adapter follows it.
 - The page also asks `getTrackingInfoList` for the delivery company's tracking link and split

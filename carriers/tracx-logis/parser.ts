@@ -21,8 +21,6 @@ const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,7})?Z$/;
 const CHALLENGE = /<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)|_cf_chl_opt|cf-turnstile|challenge-platform|awswaf|captcha/i;
 /** Next's notFound() and redirect() travel as error rows, and mean the route changed. */
 const NEXT_CONTROL = /^(?:NEXT_NOT_FOUND$|NEXT_HTTP_ERROR_FALLBACK;|NEXT_REDIRECT;)/;
-// The fields of the parcel's summary; every one is null for a number the tracker does not know.
-const SUMMARY_FIELDS = ['ShippingNo', 'DeliveryNo', 'TrackingNo', 'InputNo', 'LastmileShippingCompany', 'StartNationCd', 'DeliveryNationCd'];
 
 /**
  * The tracker no longer has the action the request named: it answered with
@@ -215,22 +213,21 @@ function projectScan(row: Record<string, unknown>): { key: string; timestamp: nu
 
 /**
  * The result of the tracking page's `getTrackingHistory` action for one
- * number: `dataInfo`, the parcel's summary, and `history`, its scans. A
- * number the tracker does not know comes back with every summary field null
- * and no scans. The tracker also finds a parcel by its last-mile or delivery
- * number, so the parcel counts only when its own number is the one asked.
- * The recipient's name, masked as the page shows it, is read. The order's
- * reference, the courier in charge of each scan and a scan's details, flight
- * times in several local clocks, are left out.
+ * number: `dataInfo`, the parcel's summary, `history`, its scans, and
+ * `access`. A number the tracker does not know has neither summary nor scans.
+ * An `access` of `locked` means the scans hold the newest one alone: the page
+ * shows the rest after the last digits of the recipient's phone, which the
+ * lookup does not ask for. The tracker also finds a parcel by its last-mile or
+ * delivery number, so the parcel counts only when its own number is the one
+ * asked. The courier in charge of each scan and a scan's details, flight times
+ * in several local clocks, are left out.
  */
 export function parseTracx(payload: unknown, raw: string): CarrierResult {
   const number = normalizeTracxNumber(raw);
-  if (!isRecord(payload) || !isRecord(payload.dataInfo) || !Array.isArray(payload.history)) {
-    throw new SchemaError(PROVIDER, 'TracX Logis returned an invalid envelope');
-  }
-  const summary = payload.dataInfo;
-  const rows = payload.history;
-  if (rows.length === 0 && SUMMARY_FIELDS.every(key => summary[key] === null)) throw new NotFoundError(PROVIDER);
+  if (!isRecord(payload) || !Array.isArray(payload.history)) throw new SchemaError(PROVIDER, 'TracX Logis returned an invalid envelope');
+  const { dataInfo: summary, history: rows, access } = payload;
+  if (summary === undefined && access === undefined && rows.length === 0) throw new NotFoundError(PROVIDER);
+  if (!isRecord(summary)) throw new SchemaError(PROVIDER, 'TracX Logis returned an invalid envelope');
   const shipping = text(summary, 'ShippingNo', 64);
   if (!shipping) throw new SchemaError(PROVIDER, 'TracX Logis returned a parcel without its number');
   if (normalizeTrackingNumber(shipping) !== number) throw new IndeterminateError(PROVIDER, 'TracX Logis answered for another parcel');
@@ -254,7 +251,6 @@ export function parseTracx(payload: unknown, raw: string): CarrierResult {
   const staged = events.find(event => event.stage);
   const stage = staged?.stage as Stage | undefined;
   const destination = text(summary, 'DeliveryNationCd', 8).toUpperCase();
-  const recipient = clean(summary.Recipient, 80);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source ?? 'carrier_map' } : {}),
@@ -263,9 +259,8 @@ export function parseTracx(payload: unknown, raw: string): CarrierResult {
     expected_delivery: null,
     ...(stage === 'delivered' ? { delivered_at: staged!.time! } : {}),
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),
-    ...(recipient ? { receiver_name: recipient } : {}),
     ...tracxHandoff(text(summary, 'LastmileShippingCompany', 80), text(summary, 'TrackingNo', 64), number),
     events: events.slice(0, MAX_EVENTS),
-    ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
+    ...(events.length > MAX_EVENTS || access === 'locked' ? { history_truncated: true } : {}),
   };
 }
