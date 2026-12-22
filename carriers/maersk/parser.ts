@@ -230,12 +230,15 @@ export function maerskResult(reply: unknown, query: MaerskQuery): CarrierResult 
   }
   const newest = events[0]!;
   const stage = currentStage(histories);
+  // The terminal or depot the shipment is bound for, which a container's own record names too.
+  const bound = query.kind === 'container' ? containers[0]!.destination : reply.destination;
+  const country = isRecord(bound) ? countryCode(text(bound, 'country_code', 4)) : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: newest.description ?? null,
     ...(newest.time ? { last_update: newest.time } : { last_update: null, last_update_local: newest.local_time! }),
-    expected_delivery: null, ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}), events: events.slice(0, MAX_EVENTS),
+    expected_delivery: null, ...(country ? { destination_country: country } : {}), ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}), events: events.slice(0, MAX_EVENTS),
     ...(planned.length ? { planned_events: planned } : {}),
   };
 }

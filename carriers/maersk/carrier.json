@@ -32,7 +32,8 @@
   "capabilities": [
     "history",
     "location",
-    "provider_code"
+    "provider_code",
+    "destination_country"
   ],
   "portal": {
     "url": "https://www.maersk.com/tracking/{trackingNumber}",
@@ -46,14 +47,16 @@
       "origin",
       "destination",
       "vehicle",
-      "eta"
+      "eta",
+      "destination_country"
     ],
     "scraped": [
       "status",
       "history",
       "location",
       "provider_code",
-      "eta"
+      "eta",
+      "destination_country"
     ],
     "discarded": [
       "origin",

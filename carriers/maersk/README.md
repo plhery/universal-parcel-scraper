@@ -36,6 +36,7 @@ or CAPTCHA is needed.
   after the container moved, at a port it reached by rail or truck, is transit.
 - A bill's containers move apart. The bill is delivered once every container is returned;
   until then the latest open stage leads. Moves the containers share are kept once.
+- The destination country is the one of the terminal or depot the shipment is bound for.
 - Moves Maersk still expects are planned steps. Rows the page leaves out, such as the trucker's
   pickup and drop, are not read; neither are vessels, voyages, sizes or the parties.
 

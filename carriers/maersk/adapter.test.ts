@@ -46,7 +46,7 @@ describe('Maersk tracking replies', () => {
   it('reads a bill\'s container moves newest first, with the instant of each wall clock whose place keeps one zone', () => {
     const result = read(BILL);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
-      last_status_text: 'Empty container return', last_update: '2026-10-09T07:02:00-04:00', expected_delivery: null });
+      last_status_text: 'Empty container return', last_update: '2026-10-09T07:02:00-04:00', expected_delivery: null, destination_country: 'US' });
     expect(result).not.toHaveProperty('planned_events');
     expect(rows(result)).toEqual([
       ['2026-10-09T07:02:00-04:00', '2026-10-09T07:02:00', 'CONTAINER-RETURN', 'Empty container return', NEWARK, 'delivered'],
@@ -85,7 +85,7 @@ describe('Maersk tracking replies', () => {
       ['2026-09-11T19:48:00-05:00', 'CONTAINER-ARRIVAL', 'Vessel arrival', CARTAGENA],
     ]);
     const feeder = read(FEEDER);
-    expect(feeder).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-10-01T08:35:00-04:00' });
+    expect(feeder).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-10-01T08:35:00-04:00', destination_country: 'PR' });
     expect(feeder.events).toHaveLength(28);
     expect(feeder.events[0]).toMatchObject({ time_zone: 'America/Puerto_Rico', location: SAN_JUAN });
     expect(rows(feeder).slice(9, 12).map(([time, , code, description, location]) => [time, code, description, location])).toEqual([
