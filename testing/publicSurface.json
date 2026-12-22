@@ -382,7 +382,8 @@
       "trackingPlace",
       "universalCarrierHints",
       "withoutChineseMobiles",
-      "withoutMinuteCopies"
+      "withoutMinuteCopies",
+      "withoutPlacelessCopies"
     ],
     "types": [
       "LinkAddress",

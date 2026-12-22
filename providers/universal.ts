@@ -28,7 +28,7 @@ import { namesOneOf, parcelOwners } from '../core/result/partial.js';
 import { readLateRegistrations } from '../core/result/registration.js';
 import { readPartnerPreAdvice } from '../places/preAdvice.js';
 import { readLateAcceptances } from './shared/acceptance.js';
-import { withoutMinuteCopies, withoutRepeatedScans } from '../core/result/repeats.js';
+import { withoutMinuteCopies, withoutPlacelessCopies, withoutRepeatedScans } from '../core/result/repeats.js';
 import { readBookedDay } from '../core/result/booked.js';
 import { readRoundHours, readUspsRounds } from '../core/result/round.js';
 import { withUspsLabels } from '../core/result/uspsSentence.js';
@@ -237,7 +237,8 @@ export class UniversalTracker {
     const history = readBookedDay(readRoundHours(readUspsRounds(withoutMinuteCopies(withoutScriptCopies(
       withUspsLabels(withScopedWording(withOneWording(result, source), source)), source)))));
     return withReturnTrip(readLateAcceptances(readPartnerPreAdvice(carrier,
-      readLateRegistrations(withoutRepeatedScans(history, { distinguishCodes: true })))), carrier);
+      readLateRegistrations(withoutPlacelessCopies(withoutRepeatedScans(history, { distinguishCodes: true }),
+        { distinguishCodes: true })))), carrier);
   }
 
   /** One provider adapter, built from this tracker's environment. */

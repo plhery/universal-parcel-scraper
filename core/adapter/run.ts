@@ -6,7 +6,7 @@ import { readBookedDay } from '../result/booked.js';
 import { normalizeCarrierResult, type CarrierResult } from '../result/index.js';
 import { dueScans } from '../result/due.js';
 import { readLateRegistrations } from '../result/registration.js';
-import { withoutRepeatedScans } from '../result/repeats.js';
+import { withoutPlacelessCopies, withoutRepeatedScans } from '../result/repeats.js';
 import { readRoundHours, readUspsRounds } from '../result/round.js';
 import { withUspsLabels } from '../result/uspsSentence.js';
 import { readNewestStage } from '../result/unstaged.js';
@@ -38,8 +38,8 @@ export interface AdapterLookup {
  */
 export function finishAdapterAnswer(carrier: string, result: unknown, plannedScans = false): CarrierResult {
   const answer = withUspsLabels(normalizeCarrierResult(result));
-  return readNewestStage(readPartnerPreAdvice(carrier, readLateRegistrations(withoutRepeatedScans(readBookedDay(readRoundHours(readUspsRounds(dateLocalClocks(carrier,
-    restoreLostLetters(plannedScans ? dueScans(answer, carrier, Date.now(), carrierHomeZone(carrier, answer)) : answer), Date.now()))))))));
+  return readNewestStage(readPartnerPreAdvice(carrier, readLateRegistrations(withoutPlacelessCopies(withoutRepeatedScans(readBookedDay(readRoundHours(readUspsRounds(dateLocalClocks(carrier,
+    restoreLostLetters(plannedScans ? dueScans(answer, carrier, Date.now(), carrierHomeZone(carrier, answer)) : answer), Date.now())))))))));
 }
 
 /**

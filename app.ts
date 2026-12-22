@@ -20,7 +20,7 @@ export { relayedWordingStage, statusMapAnswer, type ObservedStatus, type StatusM
 export { normalizeStatusWording } from './core/status/statusMap.js';
 export { scanTemplate, type ScanTemplate, type TemplatedScan } from './core/status/templates.js';
 export { scopedWordingStage, type WordingScope } from './core/status/scoped.js';
-export { withoutMinuteCopies } from './core/result/repeats.js';
+export { withoutMinuteCopies, withoutPlacelessCopies } from './core/result/repeats.js';
 export { withoutChineseMobiles } from './core/result/phone.js';
 export { SWISS_POST_GLOBAL_STATUSES } from './carriers/swiss-post/status.js';
 export {

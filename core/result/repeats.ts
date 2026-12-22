@@ -104,6 +104,43 @@ export function withoutMinuteCopies(result: CarrierResult): CarrierResult {
   }) };
 }
 
+/**
+ * One scan an answer lists twice in one minute, once with its place and once without (Chronopost's
+ * delivery, to the second at the depot and again to the minute). The copy without the place is left
+ * out. Both need the same stage and the same wording apart from case, spacing and a remark in
+ * brackets after the placed one's ("Livraison effectuée (Colis remis contre signature)"), and a
+ * match unique both ways: a line without a place beside two offices' scans could be either's, and
+ * stays. A scan at a place is never left out, nor is one dated by day. `distinguishCodes` is as in
+ * `withoutRepeatedScans`: a carrier can write one delivery under two codes (Omniva).
+ */
+export function withoutPlacelessCopies(result: CarrierResult, { distinguishCodes = false } = {}): CarrierResult {
+  const events: unknown[] = Array.isArray(result.events) ? result.events : [];
+  if (events.length < 2) return result;
+  const at = clocks(events);
+  const scans = events.map((event, index) => {
+    const record = isRecord(event) ? event : {};
+    return { index, minute: at[index] === null ? null : Math.floor(at[index]! / MINUTE_MS), wording: text(record.description),
+      stage: text(record.stage), placed: comparablePlace(record.location) !== '',
+      code: typeof record.provider_code === 'string' ? record.provider_code : '' };
+  }).filter((scan) => scan.minute !== null && scan.wording);
+  const copies = (bare: typeof scans[number], full: typeof scans[number]) => !bare.placed && full.placed && bare.minute === full.minute
+    && (bare.wording === full.wording || full.wording.startsWith(`${bare.wording} (`)) && bare.stage === full.stage
+    && (!distinguishCodes || !bare.code || !full.code || bare.code === full.code);
+  const merged = new Map<number, number>();
+  for (const bare of scans) {
+    const placed = scans.filter((full) => copies(bare, full));
+    if (placed.length === 1 && scans.filter((other) => copies(other, placed[0]!)).length === 1) merged.set(placed[0]!.index, bare.index);
+  }
+  if (!merged.size) return result;
+  const listed = events as CarrierEvent[];
+  const left = new Set(merged.values());
+  return { ...result, events: listed.flatMap((event, index) => {
+    if (left.has(index)) return [];
+    const code = merged.has(index) && !event.provider_code ? listed[merged.get(index)!]!.provider_code : undefined;
+    return [code ? { ...event, provider_code: code } : event];
+  }) };
+}
+
 const clockKey = (event: CarrierEvent): string => {
   if (typeof event.time === 'string') {
     const at = Date.parse(event.time);

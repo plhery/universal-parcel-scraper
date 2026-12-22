@@ -3,7 +3,7 @@ import type { AdapterRegistry } from '../adapter/index.js';
 import { trackCarrier } from '../adapter/track.js';
 import { UniversalTracker } from '../../providers/universal.js';
 import type { CarrierEvent, CarrierResult } from './index.js';
-import { withoutMinuteCopies, withoutRepeatedScans, withoutShortenedScans } from './repeats.js';
+import { withoutMinuteCopies, withoutPlacelessCopies, withoutRepeatedScans, withoutShortenedScans } from './repeats.js';
 
 const scan = (time: string, description: string, stage = 'in_transit', more: Partial<CarrierEvent> = {}): CarrierEvent =>
   ({ time, description, stage, stage_source: 'carrier_map', ...more });
@@ -122,6 +122,69 @@ describe('withoutMinuteCopies', () => {
     const tracker = new UniversalTracker({ providers: ['Ship24'], fetcher: vi.fn<typeof fetch>(), browserLookup });
     expect((await tracker.fetchSource('Ship24', 'ZZ12340678900')).events!.map((event) => `${event.time} ${event.location ?? ''}`))
       .toEqual(['2030-01-10T07:54:10Z EXAMPLE TOWN', '2030-01-10T07:50:00Z ']);
+  });
+});
+
+describe('withoutPlacelessCopies', () => {
+  const placed = scan('2030-01-10T10:05:30Z', 'Livraison effectuée', 'delivered', { location: 'EXAMPLE DEPOT', provider_code: 'D' });
+  const bare = scan('2030-01-10T10:05:00Z', 'Livraison effectuée', 'delivered', { provider_code: 'D' });
+
+  it('keeps the copy with the place, whichever comes first or is dated later', () => {
+    expect(withoutPlacelessCopies(result([placed, bare])).events).toEqual([placed]);
+    expect(withoutPlacelessCopies(result([bare, placed])).events).toEqual([placed]);
+    const later = { ...bare, time: '2030-01-10T10:05:58Z', description: 'livraison  effectuée', location: ' - ' };
+    const once = withoutPlacelessCopies(result([later, placed]));
+    expect(once.events).toEqual([placed]);
+    expect(withoutPlacelessCopies(once)).toBe(once);
+    // The placed copy's remark in brackets is no other wording; one on the bare copy alone would be lost.
+    const remark = { ...placed, description: 'Livraison effectuée (Colis remis contre signature)' };
+    expect(withoutPlacelessCopies(result([remark, bare])).events).toEqual([remark]);
+    const lost = result([placed, { ...bare, description: 'Livraison effectuée (Colis remis contre signature)' }]);
+    expect(withoutPlacelessCopies(lost)).toBe(lost);
+    // The code only the copy carries stays.
+    const uncoded = { ...placed, provider_code: undefined };
+    expect(withoutPlacelessCopies(result([uncoded, bare])).events).toEqual([{ ...uncoded, provider_code: 'D' }]);
+    const local = { local_time: '2030-01-10T09:04:12', description: 'Delivered', stage: 'delivered' };
+    expect(withoutPlacelessCopies(result([local, { ...local, location: 'Example Town' }])).events).toEqual([{ ...local, location: 'Example Town' }]);
+  });
+
+  it('ignores a carrier’s own codes, and keeps a provider’s apart', () => {
+    const other = result([placed, { ...bare, provider_code: 'EMI' }]);
+    expect(withoutPlacelessCopies(other).events).toEqual([placed]);
+    expect(withoutPlacelessCopies(other, { distinguishCodes: true })).toBe(other);
+  });
+
+  it('keeps two rounds, two places, and every scan it cannot pair one to one', () => {
+    const round = scan('2030-01-10T07:05:10Z', 'Out for delivery', 'out_for_delivery', { location: 'Example Depot' });
+    for (const events of [
+      // Another round, minutes or hours later.
+      [{ ...round, time: '2030-01-10T14:05:10Z', location: undefined }, round],
+      [{ ...round, time: '2030-01-10T07:06:00Z', location: undefined }, round],
+      // Two offices in one minute, alone or beside a line that could be either's.
+      [placed, { ...placed, location: 'OTHER DEPOT' }],
+      [placed, bare, { ...placed, location: 'OTHER DEPOT' }],
+      [placed, bare, { ...bare, time: '2030-01-10T10:05:20Z' }],
+      // Other words or stage, no place on either, or a day alone.
+      [placed, { ...bare, description: 'Colis remis' }],
+      [{ ...placed, description: 'Livraison effectuée demain (sauf imprévu)' }, bare],
+      [placed, { ...bare, stage: 'in_transit' }],
+      [{ ...placed, location: undefined }, bare],
+      [{ local_time: '2030-01-10', description: 'En tránsito', stage: 'in_transit', location: 'EXAMPLE TOWN' },
+        { local_time: '2030-01-10', description: 'En tránsito', stage: 'in_transit' }],
+    ] as CarrierEvent[][]) {
+      const answer = result(events);
+      expect(withoutPlacelessCopies(answer), JSON.stringify(events)).toBe(answer);
+    }
+  });
+
+  it("reads every adapter's and provider's answer so", async () => {
+    const events = [{ ...bare, time: '2030-01-10T10:05:41Z' }, placed];
+    const registry = { for: () => ({ steps: ['direct'], recordsSteps: true, track: async () => result(events) }) } as unknown as AdapterRegistry;
+    expect((await trackCarrier('chronopost', { number: 'XX000000000FR' }, { registry, universal: {} as UniversalTracker })).events?.map(({ location }) => location))
+      .toEqual(['EXAMPLE DEPOT']);
+    const browserLookup = vi.fn().mockResolvedValue(result(events));
+    const tracker = new UniversalTracker({ providers: ['Ship24'], fetcher: vi.fn<typeof fetch>(), browserLookup });
+    expect((await tracker.fetchSource('Ship24', 'ZZ12340678900')).events).toHaveLength(1);
   });
 });
 
