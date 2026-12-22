@@ -52926,7 +52926,7 @@
     ],
     "detectionRules": [
       {
-        "pattern": "^TH\\d{4}[0-9A-Z]{6,7}[A-Z]$",
+        "pattern": "^TH\\d{4}[0-9A-Z]{6,7}[A-Z]\\d?$",
         "confidence": "low"
       }
     ]

@@ -641,6 +641,16 @@ describe('wave seven South-East Asian courier rules', () => {
     expect(detectCarrierMatch('IDA000000000001').candidates ?? []).not.toContain('idexpress');
   });
 
+  it("suggests Flash Express for its Thai waybills with or without the digit after their last letter", () => {
+    for (const number of ['TH00000AAAA0A', 'TH00000AAAA0A0', 'TH00000AAAAA0A', 'TH00000AAAAA0A0']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['flash-express'] });
+      expect(recognitionCandidates(number).map(candidate => candidate.carrier), number).toContain('flash-express');
+    }
+    for (const number of ['TH00000AAAAA0A00', 'TH00000AAAAA00', 'TH00000AAA0A0', 'XTH00000AAAAA0A0']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('flash-express');
+    }
+  });
+
   it('names the Pickupp network its region suffix shows', () => {
     expect(detectCarrierMatch('PU000000000001HK')).toMatchObject({ carrier: 'pickupp', confidence: 'high', candidates: ['pickupp'] });
     expect(detectCarrierMatch('PU000000000001SG')).toMatchObject({ carrier: 'pickupp-sg', confidence: 'high', candidates: ['pickupp-sg'] });

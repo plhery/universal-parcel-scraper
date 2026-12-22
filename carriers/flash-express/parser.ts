@@ -10,8 +10,8 @@ import { flashExpressStage } from './status.js';
 export const PROVIDER = 'Flash Express';
 // A long history is a few dozen kilobytes.
 export const FLASH_EXPRESS_MAX_BYTES = 512 * 1024;
-// `TH`, four digits, six or seven letters and digits and a letter; a return
-// waybill adds a digit.
+// `TH`, four digits, six or seven letters and digits and a letter; many
+// numbers, return waybills among them, add a digit.
 const NUMBER = /^TH\d{4}[0-9A-Z]{6,7}[A-Z]\d?$/;
 const WALL_CLOCK = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 // Thailand keeps one offset all year; the scans are on its clock.

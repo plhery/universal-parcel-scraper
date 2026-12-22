@@ -308,6 +308,50 @@
         ]
       },
       "note": "A domestic parcel a Pantip topic in Flash Express's tag reports. Flash Express's tracker returned its delivered history."
+    },
+    {
+      "number": "TH01128FSAN03B1",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260521193539/https://flashexpress.com/en/fle/tracking?se=TH01128FSAN03B1",
+        "date": "2026-05-21",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "flash-express"
+        ]
+      },
+      "note": "A tracking link to Flash Express's own tracker that the Internet Archive captured. The number ends in a digit after its letter. Flash Express's tracker no longer finds it."
+    },
+    {
+      "number": "TH01168JBTSC6A1",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260403201955/https://www.flashexpress.com/fle/tracking?se=TH01168JBTSC6A1",
+        "date": "2026-04-03",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "candidate"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "flash-express"
+        ]
+      },
+      "note": "A tracking link to Flash Express's own tracker that the Internet Archive captured. The number ends in a digit after its letter. Flash Express's tracker no longer finds it."
     }
   ]
 }

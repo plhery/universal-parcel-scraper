@@ -50,11 +50,10 @@ Home agents that take in parcels. Tracked through the lookup its tracking page m
 ## Numbers
 
 Thai tracking numbers start with `TH`, then four digits and seven or eight letters and digits,
-ending with a letter. A low-confidence rule suggests Flash Express for that layout, since other
-Thai networks also print `TH` numbers; recognition asks the tracker. A rarer form with a
-trailing digit after the final letter, which Flash uses for return waybills, stays unclaimed,
-but the adapter tracks it when the parcel is filed under Flash Express. The samples and their
-sources are in [`numbers.json`](numbers.json).
+ending with a letter. Many add one digit after that letter; Flash's return waybills have it too.
+A low-confidence rule suggests Flash Express for both layouts, since other Thai networks also
+print `TH` numbers; recognition asks the tracker. The samples and their sources are in
+[`numbers.json`](numbers.json).
 
 ## Links
 
