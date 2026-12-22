@@ -74,6 +74,9 @@ function parcelOf(payload: unknown): Record<string, unknown> | null {
 
 interface Scan { readonly event: CarrierEvent; readonly state: string; readonly at: number; readonly index: number }
 
+/** An SSCC or shipment number under Helthjem's own GS1 company prefix. */
+const OWN_NUMBER = /^\d?7072476\d{10}$/;
+
 const MONTHS = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
 // Code 113 books the parcel on a night round: "Planlagt levering natt til 24. oktober!".
 const NIGHT = new RegExp(`\\bnatt til (\\d{1,2})\\. (${MONTHS.join('|')})\\b`, 'i');
@@ -111,10 +114,10 @@ export function parseHelthjem(payload: unknown, rawNumber: string): CarrierResul
   const parcel = parcelOf(payload);
   if (!parcel) throw new NotFoundError(PROVIDER);
   const named = [parcel.trackingNumber, parcel.shipmentNumber].map(value => withoutSsccPrefix(clean(value, 40)));
-  // A home delivery sent on to a pickup point is relabelled: the reply names the new label, while
-  // the number asked still finds the parcel and comes back as its reference.
+  // A parcel relabelled on its way, as a home delivery sent on to a pickup point is: the reply names the new
+  // label, while the number asked still finds the parcel and comes back as its reference.
   const relabelled = !named.includes(identifier);
-  if (relabelled && clean(parcel.parcelReference, 40) !== reference) throw new SchemaError(PROVIDER, 'Helthjem answered for a different parcel');
+  if (relabelled && (!named.some(Boolean) || clean(parcel.parcelReference, 40) !== reference)) throw new SchemaError(PROVIDER, 'Helthjem answered for a different parcel');
 
   const rows = parcel.events ?? [];
   if (!Array.isArray(rows) || rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Helthjem returned an invalid parcel history');
@@ -142,7 +145,9 @@ export function parseHelthjem(payload: unknown, rawNumber: string): CarrierResul
     seen.add(identity);
     scans.push({ event, state: rowState, at: at.timestamp, index });
   });
-  if (relabelled && !TO_POINT.has(state) && !scans.some(scan => TO_POINT.has(scan.state) || /\bhentested\b/i.test(scan.event.description ?? ''))) {
+  // A number Helthjem issued finds only its own parcel, relabelled at a terminal for any reason. Another's needs the
+  // way to the pickup point as evidence.
+  if (relabelled && !OWN_NUMBER.test(identifier) && !TO_POINT.has(state) && !scans.some(scan => TO_POINT.has(scan.state) || /\bhentested\b/i.test(scan.event.description ?? ''))) {
     throw new SchemaError(PROVIDER, 'Helthjem answered for a different parcel');
   }
   // Newest first; scans at the same instant keep the reply's order.

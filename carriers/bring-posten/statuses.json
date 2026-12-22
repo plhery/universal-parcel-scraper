@@ -75,7 +75,7 @@
       "code": "RETURN",
       "wording": "RETURN",
       "language": "en",
-      "stage": "in_transit",
+      "stage": "exception",
       "confirmedBy": "live",
       "note": "Return transport; the return leg starts here."
     },

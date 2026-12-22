@@ -185,13 +185,17 @@ const LATE_UPLOADS = new Set(['459', '460', '461', '489']);
 
 /**
  * The scan that sets the current status: the newest, unless a delivery is
- * followed only by inbound processing scans of the destination's own offices.
+ * followed only by inbound processing scans of the destination's own offices, or
+ * by the arrival at their pickup point no later than the delivery: a post can
+ * upload the collection and the arrival with one clock, the arrival last.
  * Any other scan counts as newer: a state label is coarser than its scan (an
  * attempt can read 运送中), and export customs there starts a way back.
  */
 function currentScan(scans: readonly Scan[]): Scan {
   const delivered = scans.findIndex(({ status }) => status?.stage === 'delivered');
-  const late = delivered > 0 && scans.slice(0, delivered).every(({ code, atDestination }) => atDestination && LATE_UPLOADS.has(code));
+  const at = scans[delivered]?.event.local_time ?? '';
+  const late = delivered > 0 && scans.slice(0, delivered).every(({ code, status, event, atDestination }) => atDestination
+    && (LATE_UPLOADS.has(code) || (status?.stage === 'ready_for_pickup' && Boolean(event.local_time) && event.local_time! <= at)));
   return scans[late ? delivered : 0]!;
 }
 

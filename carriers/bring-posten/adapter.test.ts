@@ -98,8 +98,13 @@ describe('Bring consumer parcel projection', () => {
   it('distinguishes return transport and returned delivery without trusting a return flag alone', () => {
     const value = payload(); latest(value, { status: 'RETURN' }); parcel(value).domain.currentStatus = 'EN_ROUTE_RETURN';
     parcel(value).domain.returnData.isReturned = true;
-    expect(parseBring(value, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(parseBring(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception' });
     expect(parseBring(value, NUMBER)).not.toHaveProperty('delivered_at');
+    // A round after it takes the parcel to its sender.
+    const round = structuredClone(value); latest(round, { status: 'TRANSPORT_TO_RECIPIENT' });
+    parcel(round).eventSet.splice(1, 0, { ...parcel(value).eventSet[0] });
+    expect(parseBring(round, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(parseBring(round, NUMBER).events?.slice(0, 2).map((event) => event.stage)).toEqual(['exception', 'exception']);
     latest(value, { status: 'DELIVERED_SENDER' }); parcel(value).domain.currentStatus = 'DELIVERED_RETURN';
     expect(parseBring(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(parseBring(value, NUMBER).events?.[0]).toMatchObject({ provider_leg: 'return', stage: 'returned' });

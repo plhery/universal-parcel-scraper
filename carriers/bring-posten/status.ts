@@ -6,14 +6,15 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 const groups: Array<[string[], ClassifiedStatus]> = [
   [['PRE_NOTIFIED', 'READY_FROM_SENDER', 'DELIVERY_ORDERED'], { status: 'pending', stage: 'registered' }],
   [['HANDED_IN', 'COLLECTED', 'COURIER_PICK_UP', 'PICKUP_FROM_MAILBOX'], { status: 'in_transit', stage: 'accepted' }],
-  [['TERMINAL', 'INTERNATIONAL', 'IN_TRANSIT', 'RETURN'], { status: 'in_transit', stage: 'in_transit' }],
+  [['TERMINAL', 'INTERNATIONAL', 'IN_TRANSIT'], { status: 'in_transit', stage: 'in_transit' }],
   [['CUSTOMS'], { status: 'in_transit', stage: 'customs' }],
   [['TRANSPORT_TO_RECIPIENT'], { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   [['READY_FOR_PICKUP'], { status: 'in_transit', stage: 'ready_for_pickup' }],
   [['DELIVERED'], { status: 'delivered', stage: 'delivered' }],
   [['DELIVERED_SENDER'], { status: 'exception', stage: 'returned' }],
   [['ATTEMPTED_DELIVERY'], { status: 'exception', stage: 'failed_attempt' }],
-  [['DEVIATION', 'DELIVERY_CANCELLED'], { status: 'exception', stage: 'exception' }],
+  // On its way back to its sender, not back yet: DELIVERED_SENDER ends the return.
+  [['RETURN', 'DEVIATION', 'DELIVERY_CANCELLED'], { status: 'exception', stage: 'exception' }],
 ];
 const codes = new Map(groups.flatMap(([names, status]) => names.map(name => [name, status] as const)));
 

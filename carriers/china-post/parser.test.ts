@@ -330,6 +330,9 @@ describe('China Post trace projection', () => {
       expect(parseChinaPostTraces(late({ operationCode }), NUMBER), operationCode).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     }
     expect(parseChinaPostTraces(late({ orgCode: '', orgName: '哥伦比亚' }), NUMBER)).toMatchObject({ status: 'delivered' });
+    // Nor does the arrival at their pickup point with the delivery's own clock: the item was collected.
+    expect(parseChinaPostTraces(late({ operationCode: '491', operation: '到达境外自提点', time: '2026-08-26 16:19:00' }), NUMBER))
+      .toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered' });
     // Any other newer scan sets the status: a return, an attempt, another
     // delivery round, a scan outside the destination, export customs on the
     // way back, a code staged only by its state label, or one without a stage.

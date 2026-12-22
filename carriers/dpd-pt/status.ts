@@ -42,6 +42,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['413', 'exception'],
   ['419', 'exception'],
   ['420', 'exception'],
+  ['412', 'exception'], // Found damaged at the depot, which holds it (410).
   // Back with the sender, unless later scans still move the parcel: the parser
   // then reads the return under way.
   ['611', 'returned'],

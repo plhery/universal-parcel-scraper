@@ -253,10 +253,30 @@ describe('PostNord direct tracking', () => {
     expect(() => parsePostnord(tooMany, NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
   });
 
+  it('reads the scans after a return as the way back, and its delivery as the parcel returned', () => {
+    const scan = (day: number, status: string, eventDescription: string) => ({ eventDescription, eventTime: `2026-02-0${day}T08:00:00.000Z`, status,
+      location: { countryCode: 'DK', locationType: 'HUB', name: 'EXAMPLE DEPOT' } });
+    const way = [scan(1, 'EN_ROUTE', 'The delivery of the shipment item is in progress.'), scan(2, 'RETURNED', 'The shipment item will be returned.'),
+      scan(3, 'EN_ROUTE', 'The shipment item is under transportation.'), scan(4, 'EN_ROUTE', 'The delivery of the shipment item is in progress.')];
+    const value = payload(); value.items[0].events = way;
+    value.items[0].status = { code: 'RETURNED', header: 'The shipment item is being returned to the sender' };
+    const going = parsePostnord(value, NUMBER);
+    expect(going).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'The shipment item is being returned to the sender' });
+    expect(going.events?.map((event) => [event.stage, event.provider_leg])).toEqual([['exception', 'return'], ['exception', 'return'], ['exception', 'return'], ['out_for_delivery', undefined]]);
+    way.push(scan(5, 'DELIVERED', 'The shipment item has been delivered.'));
+    const back = parsePostnord(value, NUMBER);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(back.events?.[0]).toMatchObject({ stage: 'returned', provider_leg: 'return' });
+    expect(back).not.toHaveProperty('delivered_at');
+    // Delivered to the recipient after all: the item's own state says so.
+    value.items[0].status = { code: 'DELIVERED', header: 'The shipment item has been delivered to the recipient' };
+    expect(parsePostnord(value, NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+  });
+
   it.each([
     ['AVAILABLE_FOR_DELIVERY', 'The shipment item has been delivered to a service point.', 'in_transit', 'ready_for_pickup'],
     ['DELIVERY_IMPOSSIBLE', 'Delivery was not possible.', 'exception', 'failed_attempt'],
-    ['RETURNED', 'Returned', 'exception', 'returned'],
+    ['RETURNED', 'The shipment item is being returned to the sender', 'exception', 'exception'],
     ['CUSTOMS_STOPPED_VAT', 'Stopped', 'exception', 'customs'],
     ['EN_ROUTE', 'The delivery of the shipment item is in progress.', 'out_for_delivery', 'out_for_delivery'],
     ['OTHER', 'The shipment item has been loaded.', 'in_transit', 'in_transit'],

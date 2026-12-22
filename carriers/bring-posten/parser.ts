@@ -4,6 +4,8 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } fr
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay } from '../../core/result/pickup.js';
 import { calendarDay, countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
+import type { Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { clean, cleanScalar, textFromHtml } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { bringDescription, bringStatus, bringWording } from './status.js';
@@ -163,14 +165,17 @@ export function parseBring(payload: unknown, rawNumber: string): CarrierResult {
     labels.set(event, bringWording(row.status, cause));
   }
   const currentCause = text(summary.lmCauseCode, 8);
-  const current = bringStatus(String(summary.status), currentCause, sentenceOf(summary));
+  const said = bringStatus(String(summary.status), currentCause, sentenceOf(summary));
   const currentRow = parcel.eventSet.findIndex(row => isRecord(row) && SUMMARY_KEYS.every(key => summary[key] === row[key]));
   const currentClock = rowClock(summary, currentRow);
   let returning = false;
   for (const event of [...events].reverse()) {
     if (event.provider_code === 'RETURN' || event.provider_code === 'DELIVERED_SENDER') returning = true;
-    if (returning) event.provider_leg = 'return';
+    if (returning) Object.assign(event, { provider_leg: 'return', ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}) });
   }
+  // On the way back the summary's scan is part of the return too.
+  const current = said && events[currentRow]?.provider_leg === 'return'
+    ? { status: 'exception' as const, stage: returnLegStage(said.stage) } : said;
   const seen = new Set<string>();
   const unique = events.filter(event => { const key = JSON.stringify({ ...event, description: labels.get(event) }); if (seen.has(key)) return false; seen.add(key); return true; });
   const weight = parcel.weightInKgs;

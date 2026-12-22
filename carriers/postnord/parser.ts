@@ -7,7 +7,8 @@ import { listsNewestFirst } from '../../core/result/order.js';
 import { countryTimeZone, explicitOffsetTime, mislabeledLocalTime, mislabeledWallTime, type ParsedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import type { ClassifiedStatus } from '../../core/status/index.js';
+import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { classifyPostnordStatus, isPostnordAdministrativeEvent } from './status.js';
 
 // A consignment's own id: a GS1 Global Shipment Identification Number, 17 digits.
@@ -167,13 +168,20 @@ export function parsePostnord(payload: unknown, number: string): CarrierResult {
   scans.sort((a, b) => b.timestamp - a.timestamp);
   const events = scans.map((scan) => scan.event);
   const code = clean(item.status.code, 64);
+  // The item stays RETURNED once its return is delivered: the scans from the return on are the way back, and a
+  // delivery among them is the sender's.
+  const returnedAt = code === 'RETURNED' ? events.findLastIndex((event) => event.provider_code === 'RETURNED') : -1;
+  for (const event of events.slice(0, returnedAt + 1)) {
+    Object.assign(event, { provider_leg: 'return', ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}) });
+  }
+  const back = events.slice(0, returnedAt + 1).some((event) => event.stage === 'returned');
   const header = clean(item.status.header, 500);
   // EN_ROUTE's heading, "The shipment item is under transportation", labels every
   // milestone of the code, a drop-off by the sender among them: the newest scan
   // names the milestone.
   const newest = code === 'EN_ROUTE' && header.replace(/\.$/, '') === 'The shipment item is under transportation'
     && scans[0]!.mapped && EN_ROUTE_STAGES.has(scans[0]!.mapped.stage) ? scans[0]!.mapped : undefined;
-  const mapped = newest ?? classifyPostnordStatus(code, header);
+  const mapped: ClassifiedStatus | undefined = back ? { status: 'exception', stage: 'returned' } : newest ?? classifyPostnordStatus(code, header);
   const measurements = Array.isArray(item.measurements) ? item.measurements.filter(isRecord) : [];
   const measured = (name: string, units: string[]) => {
     const values = measurements.filter((measurement) => measurement.name === name && typeof measurement.value === 'number'

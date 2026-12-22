@@ -226,11 +226,17 @@ describe('Helthjem tracking adapter', () => {
     expect(parseHelthjem(JSON.parse(text('delivered')), DELIVERED)).not.toHaveProperty('canonical_tracking_number');
     expect(parseHelthjem(edited('pickup', parcel => { parcel.trackingNumber = '370724769990000069'; parcel.shipmentNumber = '70724763999000067'; }), PICKUP))
       .toMatchObject({ current_stage: 'ready_for_pickup' });
-    // Without a scan on the way to a pickup point, or with another number echoed, it is another parcel.
-    for (const change of [
-      (parcel: Parcel) => { relabelled(parcel); parcel.events = parcel.events.slice(1); },
-      (parcel: Parcel) => { relabelled(parcel); parcel.parcelReference = '370724769990000069'; },
-    ]) expect(() => parseHelthjem(edited('delivered', change), DELIVERED)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    // A number of Helthjem's own relabelled at a terminal, without a word of a pickup point, is still that parcel.
+    expect(parseHelthjem(edited('delivered', parcel => { parcel.trackingNumber = '370724769990000069'; parcel.shipmentNumber = '70724763999000067'; }), DELIVERED))
+      .toMatchObject({ current_stage: 'delivered', canonical_tracking_number: '370724769990000069' });
+    // Another issuer's number without a scan on the way to a pickup point, or any number not echoed, is another parcel.
+    const foreign = '370722199990000011';
+    const echoed = (parcel: Parcel) => { relabelled(parcel); parcel.parcelReference = foreign; };
+    expect(parseHelthjem(edited('delivered', echoed), foreign)).toMatchObject({ canonical_tracking_number: '370724769990000069' });
+    expect(() => parseHelthjem(edited('delivered', parcel => { echoed(parcel); parcel.events = parcel.events.slice(1); }), foreign))
+      .toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseHelthjem(edited('delivered', parcel => { relabelled(parcel); parcel.parcelReference = '370724769990000069'; }), DELIVERED))
+      .toThrow(expect.objectContaining({ kind: 'schema' }));
     for (const change of [
       (parcel: Parcel) => { delete parcel.trackingNumber; delete parcel.shipmentNumber; },
       (parcel: Parcel) => { parcel.events[0]!.createdAt = '2026-03-12T03:41:20'; },

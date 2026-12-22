@@ -147,7 +147,8 @@ The newest scan sets the status, with one exception. Like the web preview, the
 guest window can show a destination office's inbound processing scan above the
 delivery, uploaded after the item was delivered: arrival at or departure from
 its processing centre, departure from a transit office, or arrival at the
-delivery office. Such scans do not undo a delivered scan: the parcel stays
+delivery office. The arrival at a pickup point counts too when its clock is not after
+the delivery's. Such scans do not undo a delivered scan: the parcel stays
 delivered under the delivery's text, while the events keep the service's order
 and `last_update_local` keeps the newest scan's clock. Any other newer scan sets
 the status, including one whose code is staged only by its coarse state label
