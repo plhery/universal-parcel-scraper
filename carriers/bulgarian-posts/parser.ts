@@ -18,8 +18,11 @@ const MAX_ROWS = 500;
 const CLOCK = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,7})?$/;
 // Thirteen letters and digits starting PS: e-packages and domestic items, as the page describes them.
 const DOMESTIC = /^PS[0-9A-Z]{11}$/;
-// The tracker's answer to a code it cannot read: one row on an empty date.
+// The tracker's answers without a scan are one row on an empty date: the code is wrong, or its service
+// letters are of an item it does not track ("only a registered item is tracked").
+const EMPTY_DATE = /^0001-/;
 const WRONG_CODE = 'Грешен код на пратката';
+const NOT_TRACKED = /^Пратката не подлежи на проследяване/;
 // An IPS event name ends with its leg: the destination's post makes the inbound ones.
 const INBOUND = /\(Inb\)$/;
 const BULGARIA = new Set(['BULGARIA', 'БЪЛГАРИЯ']);
@@ -128,9 +131,12 @@ export function parseBulgarianPosts(payload: unknown, rawNumber: string): Carrie
   if (!rows.length) throw new NotFoundError(PROVIDER);
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Bulgarian Posts returned an oversized history');
   const first: unknown = rows[0];
-  if (isRecord(first) && first.event_name === WRONG_CODE && typeof first.date_reg === 'string' && first.date_reg.startsWith('0001-')) {
-    if (rows.length !== 1) throw new SchemaError(PROVIDER, 'Bulgarian Posts returned scans beside its wrong-code answer');
-    throw new InvalidInputError(PROVIDER, 'Bulgarian Posts says the code is wrong', { reason: 'wrong_number' });
+  if (rows.length === 1 && isRecord(first) && EMPTY_DATE.test(text(first, 'date_reg', 40))) {
+    const answer = text(first, 'event_name', 200);
+    if (answer === WRONG_CODE) throw new InvalidInputError(PROVIDER, 'Bulgarian Posts says the code is wrong', { reason: 'wrong_number' });
+    if (NOT_TRACKED.test(answer)) {
+      throw new IndeterminateError(PROVIDER, 'Bulgarian Posts does not track this item type', { reason: 'tracking_withheld' });
+    }
   }
 
   const seen = new Set<string>();

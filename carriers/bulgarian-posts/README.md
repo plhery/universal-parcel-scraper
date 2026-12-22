@@ -13,7 +13,10 @@ tracking page makes.
 - The reply's `parcels` holds the scans, oldest first. It does not name the item: the path holds
   the whole code, and the tracker matches only whole codes. An empty list is the page's empty
   table, which is not found. A code the tracker cannot read gets one row, `Грешен код на
-  пратката` on an empty date, which is invalid input. When `bulpost.is_bulpost` is set the page
+  пратката` on an empty date, which is invalid input. An S10 code whose service letters it does
+  not follow, such as `B` or `U` for ordinary mail, gets one saying that only registered items are
+  tracked, whether or not the item exists: inconclusive, with the reason `tracking_withheld`. When
+  `bulpost.is_bulpost` is set the page
   shows the item on Bulpost's own page instead, which the adapter reads as inconclusive.
 - A 429 is a rate limit. A 403 or a firewall page is a challenge. A 404 or a redirect is a moved
   route. Recognition makes the same request.

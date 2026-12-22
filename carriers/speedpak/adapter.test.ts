@@ -45,6 +45,16 @@ describe('SpeedPAK response projection', () => {
       .toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
+  it('lists a waybill announced without a scan', () => {
+    for (const traces of [undefined, null, []]) {
+      const payload = fixture();
+      if (traces === undefined) delete payload.result.waybills[0].traces; else payload.result.waybills[0].traces = traces;
+      expect(() => parseSpeedpak(payload, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'listed' }));
+    }
+    const payload = fixture(); payload.result.waybills[0].traces = {};
+    expect(() => parseSpeedpak(payload, NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
+  });
+
   it('keeps an unresolved newest clock without borrowing an older instant', () => {
     const payload = fixture(); payload.result.waybills[0].traces[0].oprTimestamp = 'unknown';
     const result = parseSpeedpak(payload, NUMBER);

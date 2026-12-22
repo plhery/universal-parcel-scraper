@@ -219,9 +219,11 @@ describe('Bulgarian Posts tracking adapter', () => {
     expect(resultHasUpdate(first)).toBe(true);
   });
 
-  it('reads the tracker’s empty list as missing, its wrong-code answer as invalid input and Bulpost’s items as inconclusive', async () => {
+  it('reads the tracker’s empty list as missing, its wrong-code answer as invalid input, and an item type it does not track and Bulpost’s items as inconclusive', async () => {
     expect(() => parseBulgarianPosts(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parseBulgarianPosts(fixture('wrong-code'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
+    expect(() => parseBulgarianPosts(fixture('not-tracked'), UNKNOWN))
+      .toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'tracking_withheld' }));
     expect(() => parseBulgarianPosts(edited('delivered', payload => { payload.bulpost.is_bulpost = true; }), DELIVERED))
       .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     const lookup = (body: string, status = 200, type?: string) => carrier(vi.fn<typeof fetch>().mockResolvedValue(reply(body, status, type)))
@@ -250,6 +252,8 @@ describe('Bulgarian Posts tracking adapter', () => {
       edited('delivered', reply => { reply.parcels[1]!.office_name = 7; }),
       edited('delivered', reply => { reply.parcels[1]!.status_name = { text: 'Sample' }; }),
       edited('wrong-code', reply => { reply.parcels.push(fixture('outbound').parcels[0]!); }),
+      edited('not-tracked', reply => { reply.parcels.push(fixture('outbound').parcels[0]!); }),
+      edited('not-tracked', reply => { reply.parcels[0]!.event_name = 'Примерен отговор'; }),
       edited('delivered', reply => { reply.parcels = Array.from({ length: 501 }, () => reply.parcels[0]!); })]) {
       expect(() => parseBulgarianPosts(payload, DELIVERED), JSON.stringify(payload).slice(0, 120)).toThrow(expect.objectContaining({ kind: 'schema' }));
     }

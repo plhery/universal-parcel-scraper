@@ -12,5 +12,6 @@ status code, its detail and an empty note, then the `bulpost` flag and its empty
 - `domestic.json`: domestic scans, in Bulgarian, waiting at a post office for collection.
 - `not-found.json`: the reply for a number the tracker holds nothing for.
 - `wrong-code.json`: the reply for a code the tracker cannot read.
+- `not-tracked.json`: the reply for an S10 code whose service letters the tracker does not follow.
 
 Numbers, offices, postcodes, towns and clocks are invented.

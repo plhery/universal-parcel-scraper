@@ -4,7 +4,7 @@ Tracks Orange Connex SpeedPAK cross-border shipments through the public website'
 
 ## How it works
 
-1. `direct`: POST one number and the English locale to the website's tracking service. The returned waybill must match the requested number before any history is retained.
+1. `direct`: POST one number and the English locale to the website's tracking service. The returned waybill must match the requested number before any history is retained. One announced and not scanned yet comes without a trace: SpeedPAK knows the number, and there is no history to show.
 
 The carrier provides epoch timestamps for scans, so cross-border events keep their instants without imposing a China timezone. A partner's scan it relays under a zero offset keeps the partner's wall clock: PostNL's collection at the airport came an hour after PostNL's own feed puts it. Such a scan at a place in a country of one clock is read on that clock, and a row stored at the UTC reading takes the new instant. A parcel SpeedPAK hands to bpost is the exception: it relays bpost's scans, and La Poste's after them, under zero at their UTC instant, as La Poste's own times with their offsets show, so they keep the instant it gives.
 

@@ -1,6 +1,6 @@
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
-import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, countryTimeZone, epochMillisTime, zonedTime } from '../../core/time/index.js';
@@ -58,11 +58,13 @@ export function parseSpeedpak(payload: unknown, rawNumber: string): CarrierResul
   if (result.waybills.length !== 1 || result.notExistsTrackingNumbers.length) throw new SchemaError(PROVIDER, 'SpeedPAK returned ambiguous shipments');
   const shipment: unknown = result.waybills[0];
   if (!isRecord(shipment) || clean(shipment.trackingNumber) !== number) throw new SchemaError(PROVIDER, 'SpeedPAK returned a different shipment');
-  if (!Array.isArray(shipment.traces) || shipment.traces.length > 1000) throw new SchemaError(PROVIDER, 'SpeedPAK returned an invalid history');
-  if (!shipment.traces.length) throw new IndeterminateError(PROVIDER, 'SpeedPAK returned no shipment activity');
+  // A waybill announced and not scanned yet comes without the field.
+  const traces: unknown = shipment.traces ?? [];
+  if (!Array.isArray(traces) || traces.length > 1000) throw new SchemaError(PROVIDER, 'SpeedPAK returned an invalid history');
+  if (!traces.length) throw new NoHistoryError(PROVIDER, 'SpeedPAK lists the parcel without a scan', { reason: 'listed' });
   const events: CarrierEvent[] = [];
   const handoffs = new Map<string, string>();
-  for (const row of shipment.traces) {
+  for (const row of traces) {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'SpeedPAK returned an invalid history row');
     for (const text of [clean(row.eventDesc), clean(row.eventDescCn)].map(withoutRoutingPrefix)) {
       const handoff = HANDOFF.exec(text);
@@ -71,7 +73,7 @@ export function parseSpeedpak(payload: unknown, rawNumber: string): CarrierResul
   }
   const partners = new Set(handoffs.values());
   const utc = partners.size > 0 && [...partners].every(name => UTC_RELAYS.has(carrierIdFromPartner(name) ?? ''));
-  for (const row of shipment.traces as Record<string, unknown>[]) {
+  for (const row of traces as Record<string, unknown>[]) {
     const description = withoutRoutingPrefix(clean(row.eventDesc));
     if (!description) throw new SchemaError(PROVIDER, 'SpeedPAK returned an empty scan description');
     const mapped = speedpakScanStatus(description, clean(row.eventDescCn));
