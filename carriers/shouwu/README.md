@@ -94,6 +94,12 @@ numbers `shouwu-1` offers.
   `time` on Beijing's clock. The airline's rows under an airport's code (`TRACE_TYPE_HEAD`) and the
   delivering partners' rows are wall clocks: a flight from Shanghai to Amsterdam would otherwise
   last five hours, and La Poste's and DHL's rounds would start at night.
+- Another agent's flight, clearance and hand-over rows, under an airport's code or without a place,
+  are wall clocks that go into the back office like the airline's, and it writes them a day later.
+  Its flight gives it away: read at the epochs, it leaves Guangzhou at 03:23 and lands at Amsterdam
+  at 07:51, four hours later. Once a flight to a country five hours or more from Beijing's clock
+  would land less than nine hours after it left China, the agent's rows from the landing on keep
+  their wall clock, but those whose write time shows that they are the epoch's instant.
 - The Spanish last mile's rows in the agent's feed, in capitals and without a place, as "IN
   DELIVERY", carry UTC's wall clock, which went into the back office as Beijing's: its manifest
   record comes eight hours to the second before Shouwu's receipt of the order data. They give

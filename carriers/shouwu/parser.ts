@@ -45,6 +45,12 @@ const AGENT_MILESTONE = /^Shipment (?:arrived in the destination country|(?:star
 // The last of them stands for the hand-over to the last mile, an hour or two after the clearance and a day or more
 // before any delivery: not the round. The round's own row names its place, or a sentence after a pipe.
 const HANDED_TO_LAST_MILE = 'Shipment is out for delivery';
+// An agent's flight out of China and its landing abroad, and the shortest such a flight takes.
+const FLIGHT_OUT = /\bflight (?:departure|departed|has departed)\b|\bdeparted from (?:export )?airport\b/i;
+const FLIGHT_IN = /\bflight (?:arrival|arrived|has arrived)\b|\barrived (?:at airport of destination|at destination airport|in the destination country)\b/i;
+const SHORTEST_FLIGHT_S = 9 * 3600;
+// How far from Beijing's clock a country lies for that flight to reach it.
+const FAR_MINUTES = 5 * 60;
 const MAX_ENTRIES = 20;
 // How far a write time may stray from the clocks it is compared with.
 const CLOCK_SLACK_S = 600;
@@ -115,6 +121,20 @@ function onEpoch(row: Record<string, unknown>, description: string, location: st
   return AIRPORT_CODE.test(location) && text(row, 'traceType', 64) === 'TRACE_TYPE_TAIL';
 }
 
+/** Whether a row read at its epoch is an agent's own, not iMile's or a note written in China. */
+function isAgents(description: string): boolean {
+  return !IMILE_CENTRE.test(description) && !REASON.test(description) && !CHINESE_NOTE.test(description);
+}
+
+/**
+ * Whether a provider's copy of a row, which gives its epoch and neither its feed nor its write time, is read on
+ * its place's clock: one placed outside China, but iMile's and a note written in China.
+ */
+export function shouwuCopyAbroad(location: string, description: string): boolean {
+  const named = location.trim();
+  return named !== '' && !/\p{Script=Han}|\bchina\b|^cn\b/iu.test(named) && isAgents(description.trim());
+}
+
 /** Whether a row is an agent's hand-over to the last mile, though it speaks of the round. */
 function handedToLastMile(row: Record<string, unknown>, description: string): boolean {
   return description === HANDED_TO_LAST_MILE && !text(row, 'traceLocation', 120) && text(row, 'traceType', 64) === 'TRACE_TYPE_TAIL';
@@ -150,6 +170,28 @@ function earliestWallInstant(wall: string, location: string, destination: string
   const named = COUNTRY_CODE.test(location) ? countryZones(location) : [];
   const zones = named.length ? named : (!location || COUNTRY_CODE.test(location)) && destination ? countryZones(destination) : [];
   return zones.length ? Math.min(...zones.map((zone) => firstOccurrence(DateTime.fromISO(wall, { zone })).toSeconds())) : null;
+}
+
+/**
+ * From when an agent's rows abroad are their place's wall clock though rows like them are the epoch's
+ * instant (`onEpoch`): its flight's landing, once the epochs would have it land in Europe or America
+ * less than nine hours after it left China. Infinity without one.
+ */
+function landingOnWall(rows: readonly { row: Record<string, unknown>; clock: { seconds: number; wall: string } | null; description: string }[],
+  destination: string): number {
+  const zones = destination ? countryZones(destination) : [];
+  let from = Infinity;
+  if (!zones.length) return from;
+  const agent = rows.filter(({ row, clock }) => clock && text(row, 'traceType', 64) === 'TRACE_TYPE_TAIL')
+    .map(({ row, clock, description }) => ({ row, clock: clock!, description }));
+  const departures = agent.filter(({ description }) => FLIGHT_OUT.test(description)).map(({ clock }) => clock.seconds);
+  for (const { row, clock, description } of agent) {
+    if (!FLIGHT_IN.test(description) || writtenBeforeWallClock(row, clock, '', destination)) continue;
+    const left = Math.max(...departures.filter((seconds) => seconds < clock.seconds));
+    const far = zones.every((zone) => Math.abs(DateTime.fromSeconds(clock.seconds, { zone }).offset - 480) >= FAR_MINUTES);
+    if (far && clock.seconds - left < SHORTEST_FLIGHT_S) from = Math.min(from, clock.seconds);
+  }
+  return from;
 }
 
 /**
@@ -216,6 +258,7 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
   // The reply can list one scan twice, with its place and without: the copy without a place is left out.
   const placed = new Set(read.filter(({ clock, location }) => clock && location)
     .map(({ clock, description }) => JSON.stringify([clock!.seconds, description])));
+  const landed = landingOnWall(read, destination);
   for (const { row, clock, description, location, clockPlace } of read) {
     // A row without wording or a time places nothing.
     if (!clock || !description) continue;
@@ -227,7 +270,8 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
     scans.push({ timestamp: clock.seconds, clockPlace, event: {
       local_time: clock.wall,
       ...(onUtcWall(row, description, clockPlace, destination) ? onUtc(clock.wall)
-        : onEpoch(row, description, clockPlace) || writtenBeforeWallClock(row, clock, clockPlace, destination) ? onBackOffice(clock.seconds) : {}),
+        : (onEpoch(row, description, clockPlace) && !(clock.seconds >= landed && isAgents(description) && !writtenBeforeWallClock(row, clock, '', destination)))
+          || writtenBeforeWallClock(row, clock, clockPlace, destination) ? onBackOffice(clock.seconds) : {}),
       ...(location ? { location } : {}),
       description,
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),

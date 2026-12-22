@@ -37,6 +37,7 @@ import { RECIPIENT_ORDER } from '../../carriers/dhl/status.js';
 import { japanPostCountryZone } from '../../carriers/japan-post/clock.js';
 import { IMPORT, LA_POSTE_COUNTRIES, partnerWall } from '../../carriers/la-poste/clock.js';
 import { HYWL_CHINA_ZONE, hywlInChina } from '../../carriers/hywl/clock.js';
+import { shouwuCopyAbroad } from '../../carriers/shouwu/parser.js';
 import { firstLineInChina } from '../../carriers/first-line/clock.js';
 import { SEVENTEENFEIA_HOME_ZONE, seventeenFeiaCopyZone } from '../../carriers/17feia/clock.js';
 import { quickFortRow } from '../../carriers/quick-fort/row.js';
@@ -327,6 +328,14 @@ const OCK = 191596;
  * China keeps 17TRACK's reading.
  */
 const SUHU = 191030;
+
+/**
+ * 17TRACK's carrier 190436, SWE, is Shouwu International, whose back office reads every scan's wall clock on Beijing
+ * time. 17TRACK shows the epoch so made under +08:00: read as labeled, a landing at Amsterdam at 07:41 came four hours
+ * after the departure from Shanghai. As Shouwu's adapter reads them, a row placed abroad keeps its wall clock
+ * (`shouwuCopyAbroad`), and any other keeps 17TRACK's reading.
+ */
+const SHOUWU = 190436;
 const SUHU_HOME_ZONE = 'Asia/Shanghai';
 const SUHU_CHINA = /\bchina\b|^cn$/i;
 
@@ -1148,6 +1157,7 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
     const huahanRelay = huahan && !huahanLandmarkRelay(huahanRows) ? huahanRelayZones(huahanRows, huahanBound) : [];
     const firstLine = reported.key === FIRST_LINE || reported.key === OCK;
     const suhu = reported.key === SUHU;
+    const shouwu = reported.key === SHOUWU;
     const jsZones = reported.key === JS_EXPRESS && provider.events.length <= MAX_EVENTS ? jsExpressRowZones(provider.events.map((raw: unknown) => (
       isRecord(raw) ? { local: rawClock(raw) ?? '', status: text(raw.description), address: text(raw.location) } : { local: '', status: '', address: '' }))) : [];
     const daiPost = reported.key === DAI_POST;
@@ -1250,9 +1260,10 @@ export function parse17TrackResponse(payload: unknown, trackingNumber: string, p
         : juxiFeed[index] && juxiAbroad ? zonedWall(raw, juxiAbroad) : null;
       // JS Express's row on the clock its own adapter reads it on, whatever offset it states.
       const jsZone = jsZones[index] ?? null;
-      // A FIRST LINE, OCK or Suhu row at the destination, on its facility's wall clock.
-      const firstLineAbroad = (firstLine || suhu) && text(raw.location).trim() !== '' && !firstLineInChina(text(raw.location))
-        && !(suhu && SUHU_CHINA.test(text(raw.location).trim()));
+      // A FIRST LINE, OCK, Suhu or Shouwu row at the destination, on its facility's wall clock.
+      const firstLineAbroad = shouwu ? shouwuCopyAbroad(text(raw.location), text(raw.description))
+        : (firstLine || suhu) && text(raw.location).trim() !== '' && !firstLineInChina(text(raw.location))
+          && !(suhu && SUHU_CHINA.test(text(raw.location).trim()));
       // Poland Post's scan on Warsaw's clock, or a partner's after the departure from Poland on the recipient's.
       const left = poland && departed !== '' && (rawClock(raw) ?? '') > departed;
       const polish = !poland ? null : left ? partner : 'Europe/Warsaw';

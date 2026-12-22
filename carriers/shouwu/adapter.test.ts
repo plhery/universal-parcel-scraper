@@ -591,6 +591,33 @@ describe('Shouwu International HTTP adapter', () => {
     expect(answer.result.last_update).toBe('2026-04-13T07:30:00+08:00');
   });
 
+  it('reads an agent’s rows abroad on their place’s clock once its flight would land hours too early on Beijing’s', async () => {
+    // Live shape: an agent's flight left Guangzhou at 03:23 and landed at Amsterdam at 07:51, which no flight does in four hours.
+    const times = async (traces: Row[], country = 'ES') => {
+      const flown = changed((rows, order) => { order.countryCodeTwo = country; rows.splice(0, rows.length, ...traces); });
+      const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => (String(url) === SHOUWU_API
+        ? reply(JSON.stringify(flown)) : new Response('', { status: 503 })));
+      const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: DELIVERED, carrier: 'shouwu' }, { budgetMs: 3000 });
+      return answer.result.events.map((event) => [event.time, event.time_zone_basis]);
+    };
+    const landing = 1775951460; // 12 April 2026, 07:51 on Beijing's clock.
+    const flight = [trace(landing + 12 * 3600, 'Customs clearance has been completed', 'AMS'),
+      trace(landing + 3900, 'NOA received', 'AMS'), trace(landing, 'Flight arrival', 'AMS'), trace(landing - 16080, 'Flight departure', 'CAN')];
+    expect(await times(flight)).toEqual([['2026-04-12T19:51:00+02:00', 'place'], ['2026-04-12T08:56:00+02:00', 'place'],
+      ['2026-04-12T07:51:00+02:00', 'place'], ['2026-04-12T03:23:00+08:00', 'carrier']]);
+    // Its milestones without a place follow the flight too.
+    expect(await times([trace(landing + 20 * 3600, 'Shipment started the customs clearance process at destination'),
+      trace(landing, 'Shipment arrived in the destination country'), trace(landing - 16080, 'Shipment of Flight departure', 'SZX')])).toEqual([
+      ['2026-04-13T03:51:00+02:00', 'destination'], ['2026-04-12T07:51:00+02:00', 'destination'], ['2026-04-12T03:23:00+08:00', 'carrier']]);
+    // Rows written before that clock, a flight long enough on Beijing's, and one to a country near China keep the epoch's instant.
+    const early = flight.map((row) => ({ ...row, createTs: (row.traceTime as number) + 60 }));
+    expect((await times(early)).map(([, basis]) => basis)).toEqual(['carrier', 'carrier', 'carrier', 'carrier']);
+    expect((await times([...flight.slice(0, 3), trace(landing - 12 * 3600, 'Flight departure', 'CAN')])).map(([, basis]) => basis))
+      .toEqual(['carrier', 'carrier', 'carrier', 'carrier']);
+    expect((await times(flight.map((row) => ({ ...row, traceLocation: row.traceLocation === 'AMS' ? 'NRT' : 'CAN' })), 'JP')).map(([, basis]) => basis))
+      .toEqual(['carrier', 'carrier', 'carrier', 'carrier']);
+  });
+
   it('keeps the epoch as the instant of a row under a country\'s code or without a place that was written before its wall clock there', async () => {
     // Live shape: a flight's arrival under US, written five hours after its epoch, read on New York's clock came thirteen hours after it.
     const written = changed((traces, order) => {

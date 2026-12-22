@@ -309,6 +309,10 @@ carrier.
   [Suhu adapter](../../carriers/suhu/README.md) keeps it; a row in China keeps 17TRACK's reading.
   A row without a place takes the clock Suhu's own answer is dated on: from the flight's landing
   on, the destination's, where `+08:00` had Poste Italiane's first scan seven hours early.
+- Shouwu International (carrier key 190436, `SWE`) gets the same `+08:00` on every row, since its
+  back office reads each scan's wall clock on Beijing time. A row placed abroad keeps its wall
+  clock in `local_time`, as the [Shouwu adapter](../../carriers/shouwu/README.md) keeps it, but
+  iMile's rows and the notes written in China, whose `+08:00` is right.
 - DAI Post's leg (carrier key 100790) shows the tracker's clocks, each the scan's local time,
   and 17TRACK puts one offset on all of them: `+01:00` on a parcel from London, on its
   Singapore and Brisbane scans too. A scan is read as the

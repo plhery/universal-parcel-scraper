@@ -978,6 +978,23 @@ describe('17TRACK result parsing', () => {
       '2026-05-10T10:42:00.000Z', '2026-05-09T14:08:45.000Z', '2026-05-07T21:00:45.000Z']);
   });
 
+  it("keeps the wall clocks of Shouwu's rows abroad, but iMile's and the notes written in China", () => {
+    const row = (date: string, time: string, description: string, location: string) => ({
+      time_iso: `${date}T${time}+08:00`, time_utc: null, time_raw: { date, time, timezone: '+08:00' },
+      description, location, stage: null, sub_status: 'InTransit_Other' });
+    const parsed = parse17TrackResponse({ meta: { code: 200 }, shipments: [{ number, code: 200,
+      shipment: { latest_status: { status: 'InTransit' }, tracking: { providers: [{ provider: { key: 190436, name: 'SWE', country: 'CN' }, events: [
+        row('2026-05-15', '07:30:00', '【ROM 10】Shipment out for delivery.', 'IT'),
+        row('2026-05-13', '12:02:00', 'Custom clearance completed', 'AMS'),
+        row('2026-05-12', '07:41:00', 'Arrived at airport of Destination', 'AMS'),
+        row('2026-05-12', '03:42:00', 'Departed from export airport', 'Shanghai, China'),
+        row('2026-05-11', '20:48:30', 'Arrival processing center', 'CN,SWE Sample Sort Facility'),
+      ] }] } } }] }, number);
+    expect(parsed.events?.map((event) => event.time ?? `local ${event.local_time}`)).toEqual([
+      '2026-05-14T23:30:00.000Z', 'local 2026-05-13T12:02:00', 'local 2026-05-12T07:41:00',
+      '2026-05-11T19:42:00.000Z', '2026-05-11T12:48:30.000Z']);
+  });
+
   it("reads Suhu's rows without a place on the destination's clock from the landing on, as Suhu's own answer is dated", () => {
     // 17TRACK labels them with Beijing's +08:00: so read, Poste Italiane's first scan came seven hours early.
     const row = (date: string, time: string, description: string, location = '') => ({
