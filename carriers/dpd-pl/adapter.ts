@@ -7,7 +7,7 @@ import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/inde
 import { ChronopostTracker } from '../chronopost/adapter.js';
 import { DPDTracker } from '../dpd/adapter.js';
 import { DPD_FRANCE_UNIT } from '../dpd-fr/adapter.js';
-import { normalizeDpdPlNumber, parseDpdPl, PROVIDER, validateDpdPlBootstrap } from './parser.js';
+import { continuedDpdPl, normalizeDpdPlNumber, parseDpdPl, PROVIDER, validateDpdPlBootstrap } from './parser.js';
 import { dpdPlEnglish, isDpdPlExport, isDpdPlReturnStart } from './status.js';
 
 const ORIGIN = 'https://tracktrace.dpd.com.pl';
@@ -31,6 +31,15 @@ export type DpdPlOnwardLookup = (number: string, context: TrackingContext) => Pr
 
 /** Whether DPD's group-wide guest service places an exported parcel at a French delivery depot or past it. */
 export type DpdPlFranceLookup = (number: string, context: TrackingContext) => Promise<boolean>;
+
+/** How many new addresses one lookup follows a parcel to. */
+const READDRESSES = 3;
+
+/** The number a parcel sent on to a new address goes on under. */
+function readdressedTo(result: CarrierResult): string | undefined {
+  const next = result.delivery_carrier === 'dpd-pl' ? result.delivery_tracking_number : undefined;
+  return next && (WAYBILL.test(next) || PARCEL.test(next)) ? next : undefined;
+}
 
 /** The session the search page opens. It holds the page's language, which the lookup answers in. */
 function sessionCookie(response: Response): string {
@@ -57,7 +66,8 @@ export class DpdPlTracker {
    * newest scan sends it outside Poland is asked of Chronopost, which is
    * named as the delivery carrier when it holds the parcel. Otherwise an
    * exported parcel still on its way names DPD France as its delivery carrier
-   * when DPD's group service places it at a French delivery depot.
+   * when DPD's group service places it at a French delivery depot. A parcel
+   * sent on to a new address is followed under its new number.
    */
   fetch(raw: string, context: TrackingContext = {}, language: DpdPlLanguage = 'en') {
     const number = normalizeDpdPlNumber(raw);
@@ -67,8 +77,10 @@ export class DpdPlTracker {
       [{ id: 'direct', run: async ({ signal, remainingMs }) => {
         signal.throwIfAborted();
         const deadline = performance.now() + remainingMs;
+        // Set back once the first history is read: a later lookup that hangs leaves time to give that history.
+        let readBy = deadline;
         const read = async (path: string, init: RequestInit & { headers?: Record<string, string> } = {}) => {
-          const left = deadline - performance.now();
+          const left = readBy - performance.now();
           if (left <= 0) throw new BudgetExceededError(PROVIDER, budgetMs);
           signal.throwIfAborted();
           const headers = { ...init.headers, 'User-Agent': userAgentOf(this.options.userAgent) };
@@ -76,53 +88,69 @@ export class DpdPlTracker {
             provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(left)), maxBytes: 1_000_000,
             redirect: 'manual', allowHttpStatuses: [301, 302, 303, 307, 308, 404, 410], fetcher: this.options.fetcher,
           });
-          if (performance.now() >= deadline) throw new BudgetExceededError(PROVIDER, budgetMs);
+          if (performance.now() >= readBy) throw new BudgetExceededError(PROVIDER, budgetMs);
           signal.throwIfAborted();
           // A missing page or a redirect says nothing about the parcel.
           if (response.status !== 200) throw new IndeterminateError(PROVIDER, 'DPD Poland tracking is unavailable');
           return { response, html: decodeText(bytes) };
         };
-        const lookup = async (lang: DpdPlLanguage) => {
+        const lookup = async (lang: DpdPlLanguage, asked = number) => {
           const page = await read(`${LANGUAGES[lang]}/findParcel`);
           validateDpdPlBootstrap(page.html);
           const reply = await read(`${LANGUAGES[lang]}/findPackage`, {
-            method: 'POST', body: new URLSearchParams({ q: number, typ: '1' }),
+            method: 'POST', body: new URLSearchParams({ q: asked, typ: '1' }),
             headers: { Cookie: sessionCookie(page.response), 'X-Requested-With': 'XMLHttpRequest' },
           });
-          return parseDpdPl(reply.html, number);
+          return parseDpdPl(reply.html, asked);
         };
-        const first = await lookup(language);
-        // A Polish wording the map cannot read in English may be a scan only the English wording stages.
-        const result = language === 'pl' && !first.events?.every(event => dpdPlEnglish(event.description ?? ''))
-          ? await lookup('en').catch(() => {
-            context.signal?.throwIfAborted();
-            return first;
-          })
-          : first;
+        const inLanguage = async (asked?: string) => {
+          const first = await lookup(language, asked);
+          // A Polish wording the map cannot read in English may be a scan only the English wording stages.
+          return language === 'pl' && !first.events?.every(event => dpdPlEnglish(event.description ?? ''))
+            ? await lookup('en', asked).catch(() => {
+              context.signal?.throwIfAborted();
+              return first;
+            })
+            : first;
+        };
+        let result = await inLanguage();
+        readBy = deadline - ONWARD_RESERVE_MS;
+        // A parcel sent on to a new address goes on under a new number here, which can be sent on in turn.
+        const followed = new Set([number]);
+        for (let next = readdressedTo(result); next && !followed.has(next) && followed.size <= READDRESSES; next = readdressedTo(result)) {
+          const later = await inLanguage(next).catch(() => {
+            signal.throwIfAborted();
+            return null;
+          });
+          if (!later) break;
+          followed.add(next);
+          result = continuedDpdPl(result, later);
+        }
         const events = result.events ?? [];
-        if (!PARCEL.test(number) || !events.some(event => isDpdPlExport(event.description ?? ''))) return result;
+        const current = [...followed].at(-1)!;
+        if (!PARCEL.test(current) || !events.some(event => isDpdPlExport(event.description ?? ''))) return result;
         const left = () => Math.floor(deadline - performance.now() - ONWARD_RESERVE_MS);
         // DPD Poland's page can end at the export scan while Chronopost goes on
         // with a parcel it delivers in France under the same fourteen digits.
         // Other DPD units hold none of its later scans, and Chronopost holds
         // no record of a parcel it does not deliver.
         if (onward && isDpdPlExport(events[0]?.description ?? '') && left() > 0) {
-          const leg = await onward(number, { signal, budgetMs: left() }).catch(() => {
+          const leg = await onward(current, { signal, budgetMs: left() }).catch(() => {
             signal.throwIfAborted();
             return null;
           });
-          if (leg?.events?.length) return { ...result, delivery_carrier: 'chronopost', delivery_tracking_number: number };
+          if (leg?.events?.length) return { ...result, delivery_carrier: 'chronopost', delivery_tracking_number: current };
         }
         // For a parcel DPD France delivers, this page and DPD's group service follow DPD France's
         // trace page late, its delivery included. The group service places the parcel at a
         // French delivery depot; a parcel delivered or on its way back needs no other tracker.
         if (!france || ['delivered', 'returned'].includes(result.current_stage ?? '')
           || events.some(event => isDpdPlReturnStart(event.description ?? '')) || left() <= 0) return result;
-        const french = await france(number, { signal, budgetMs: left() }).catch(() => {
+        const french = await france(current, { signal, budgetMs: left() }).catch(() => {
           signal.throwIfAborted();
           return false;
         });
-        return french ? { ...result, delivery_carrier: 'dpd-fr', delivery_tracking_number: number } : result;
+        return french ? { ...result, delivery_carrier: 'dpd-fr', delivery_tracking_number: current } : result;
       } }, {
         id: 'group',
         enabled: Boolean(group) && WAYBILL.test(number),

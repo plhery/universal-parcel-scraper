@@ -204,6 +204,10 @@ describe('DPD Poland direct tracking', () => {
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Parcel return' });
     expect(result.events?.map(event => event.stage)).toEqual(['returned', 'exception', 'accepted', 'registered']);
     expect(JSON.stringify(result)).not.toContain('9999000000003L');
+    // The return itself can still be scanned under the first number, as the way back.
+    const back = parseDpdPl(history(['2026-07-05', '02:00:00', 'Sent outside Poland', 'ZZ2'], ['2026-07-04', '10:00:00', 'Parcel return', 'ZZ1'],
+      ['2026-07-02', '10:00:00', 'Parcel collected by courier', '']), NUMBER);
+    expect(back.events?.map(event => event.stage)).toEqual(['exception', 'returned', 'accepted']);
     // The Polish page's return reads alike, on the page and in a provider's copy.
     const polish = parseDpdPl(history(['2026-07-04', '10:00:00', 'Zwrot przesyłki', 'ZZ1'], ['2026-07-02', '10:00:00', 'Parcel collected by courier', '']), NUMBER);
     expect(polish).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Zwrot przesyłki' });
@@ -240,6 +244,44 @@ describe('DPD Poland direct tracking', () => {
     for (const wording of ['Return of an export shipment', 'Zwrot przesyłki exportowej']) {
       expect(statusMapAnswer({ carrier: 'dpd-pl', providerCode: null, description: wording }), wording).toEqual({ kind: 'mapped', stage: 'returned' });
     }
+  });
+
+  it("keeps a parcel delivered when the pickup point's intake or the end of its wait is logged after the delivery", () => {
+    const delivered: [string, string, string, string][] = [['2026-07-03', '13:22:32', 'Parcel delivered<br>Recipient:&nbsp;J......E', 'ZZ1'],
+      ['2026-07-03', '07:31:00', 'Parcel dispatched to be collected by pickup point', 'ZZ1'], ['2026-07-02', '16:06:39', 'Parcel collected by courier', '']];
+    for (const late of ['Parcel collected by pickup point', 'Waiting for pickup timeout']) {
+      const result = parseDpdPl(history(['2026-07-03', '13:23:14', late, ''], ...delivered), NUMBER);
+      expect(result, late).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Parcel delivered',
+        delivered_at: '2026-07-03T13:22:32+02:00', signed_by: 'J......E' });
+      expect(result.events?.[0]).toMatchObject({ description: late, stage: 'delivered', stage_source: 'none' });
+    }
+    // A point the scan names holds the parcel, and one never delivered waits or has waited.
+    expect(parseDpdPl(history(['2026-07-04', '10:00:00', 'Parcel collected by pickup point<br>Pickup Point: <a href="#" title="Example Street 1">Example Shop</a>', '/PL99001'],
+      ...delivered), NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Example Shop\nExample Street 1' });
+    expect(parseDpdPl(history(['2026-07-08', '00:31:05', 'Waiting for pickup timeout', ''], ['2026-07-03', '13:23:14', 'Parcel collected by pickup point', '']), NUMBER))
+      .toMatchObject({ current_stage: 'exception' });
+  });
+
+  it("gives the destination and the number a parcel sent abroad goes on under, and names the DPD network that delivers there", () => {
+    const renamed = (country: string, number: string): [string, string, string, string] => ['2026-07-04', '06:26:32',
+      `Sent outside Poland with new tracking number<br>Destination country:&nbsp;${country}<br>New parcel number:&nbsp;${number}`, 'ZZ2'];
+    const collected: [string, string, string, string] = ['2026-07-02', '16:06:39', 'Parcel collected by courier', ''];
+    for (const [country, carrier] of [['BG', 'speedy'], ['GR', 'dpd-gr']] as const) {
+      const result = normalizeCarrierResult(parseDpdPl(history(['2026-07-06', '09:00:00', 'Parcel received by DPD depot', ''], renamed(country, '60000000001'), collected), NUMBER));
+      expect(result).toMatchObject({ current_stage: 'in_transit', destination_country: country, delivery_tracking_number: '60000000001', delivery_carrier: carrier });
+      expect(deliveryHandoff('dpd-pl', NUMBER, result)).toEqual({ carrier, number: '60000000001', basis: 'partner' });
+      expect(result.events?.[1]?.description).toBe('Sent outside Poland with new tracking number');
+    }
+    // Another country, or a number that is not the network's waybill, is given without a carrier.
+    for (const [country, number] of [['LT', '60000000001'], ['BG', '60000000001002']] as const) {
+      const result = parseDpdPl(history(renamed(country, number), collected), NUMBER);
+      expect(result).toMatchObject({ destination_country: country, delivery_tracking_number: number });
+      expect(result).not.toHaveProperty('delivery_carrier');
+    }
+    // Once delivered, no other tracker is needed.
+    const delivered = parseDpdPl(history(['2026-07-08', '09:00:00', 'Parcel delivered', ''], renamed('BG', '60000000001'), collected), NUMBER);
+    expect(delivered).toMatchObject({ current_stage: 'delivered', destination_country: 'BG', delivery_tracking_number: '60000000001' });
+    expect(delivered).not.toHaveProperty('delivery_carrier');
   });
 
   it('keeps new wording unstaged and never derives an older delivery or a foreign clock', () => {
@@ -501,6 +543,56 @@ describe('DPD Poland in Polish', () => {
     // At one instant, a notice and a movement stay apart.
     expect(policy.matches!(fromPolish[0]!, fromEnglish[1]!)).toBe(false);
     expect(policy.matches!({ ...fromPolish[1]!, description: 'Zwrot przesyłki' }, fromEnglish[1]!)).toBe(false);
+  });
+});
+
+describe('DPD Poland parcels sent on to a new address', () => {
+  const THIRD = '9999000000003U';
+  const own = (number: string, ...rows: [string, string, string, string][]) => history(...rows).replaceAll(NUMBER, number);
+  const readdressed = (number: string, next: string, day: string, ...rest: [string, string, string, string][]) => own(number,
+    [day, '10:43:30', 'Parcel readdressed according to instructions<br>New parcel number:&nbsp;<a href="./parcelDetails?p1=NEXT" class="underline">NEXT</a>', 'ZZ1'],
+    ...rest).replaceAll('NEXT', next);
+  const collected = (day: string): [string, string, string, string][] => [[day, '12:05:00', 'Mail notification', 'XX1'], [day, '12:01:09', 'Parcel collected by courier', ''],
+    [day, '08:00:00', 'Registered parcel data, parcel not dispatched yet', '']];
+  const pages = (answers: Record<string, string>) => vi.fn<typeof fetch>(async (url, init) => {
+    if (new URL(String(url)).pathname.endsWith('/findParcel')) return page();
+    return reply(answers[new URLSearchParams(String(init?.body)).get('q')!] ?? 'unavailable');
+  });
+
+  it('follows the parcel under each new number, as one history', async () => {
+    const fetcher = pages({ [NUMBER]: readdressed(NUMBER, SECOND, '2026-07-02', ...collected('2026-07-01')),
+      [SECOND]: readdressed(SECOND, THIRD, '2026-07-04', ...collected('2026-07-03')),
+      [THIRD]: own(THIRD, ['2026-07-06', '09:00:00', 'Parcel delivered<br>Recipient: JANE EXAMPLE', 'ZZ1'], ...collected('2026-07-05')) });
+    const result = normalizeCarrierResult(await new DpdPlTracker({ fetcher }).fetch(NUMBER));
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-07-06T09:00:00+02:00', signed_by: 'JANE EXAMPLE',
+      delivery_carrier: 'dpd-pl', delivery_tracking_number: THIRD });
+    expect(result.events?.map(event => event.stage)).toEqual(['delivered', 'in_transit', 'in_transit', 'in_transit',
+      'in_transit', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'accepted', 'accepted', 'registered']);
+    expect(deliveryHandoff('dpd-pl', NUMBER, result)).toBeNull();
+  });
+
+  it('keeps what it read when the new number has no history yet, and never follows a number twice', async () => {
+    const first = readdressed(NUMBER, SECOND, '2026-07-02', ...collected('2026-07-01'));
+    const result = await new DpdPlTracker({ fetcher: pages({ [NUMBER]: first, [SECOND]: absent(SECOND) }) }).fetch(NUMBER);
+    expect(result).toEqual(parseDpdPl(first, NUMBER));
+    expect(result).toMatchObject({ current_stage: 'in_transit', delivery_tracking_number: SECOND });
+    const circling = pages({ [NUMBER]: first, [SECOND]: readdressed(SECOND, NUMBER, '2026-07-04', ...collected('2026-07-03')) });
+    expect((await new DpdPlTracker({ fetcher: circling }).fetch(NUMBER)).events).toHaveLength(8);
+    expect(circling).toHaveBeenCalledTimes(4);
+  });
+
+  it('gives the first history when the lookup of the new number hangs, and still stops when the caller does', async () => {
+    const first = readdressed(NUMBER, SECOND, '2026-07-02', ...collected('2026-07-01'));
+    const hanging = () => {
+      const answers = [page(), reply(first)];
+      return vi.fn<typeof fetch>(async (_url, init) => answers.shift() ?? await new Promise<Response>((_, reject) => {
+        init!.signal!.addEventListener('abort', () => { reject(init!.signal!.reason as Error); }, { once: true });
+      }));
+    };
+    expect(await new DpdPlTracker({ fetcher: hanging() }).fetch(NUMBER, { budgetMs: 700 })).toEqual(parseDpdPl(first, NUMBER));
+    const caller = new AbortController();
+    setTimeout(() => { caller.abort(new Error('synthetic cancellation')); }, 50);
+    await expect(new DpdPlTracker({ fetcher: hanging() }).fetch(NUMBER, { budgetMs: 5_000, signal: caller.signal })).rejects.toThrow('synthetic cancellation');
   });
 });
 

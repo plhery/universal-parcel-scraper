@@ -30,6 +30,11 @@ within the same budget. When it places the parcel at a French delivery depot,
 the result names [DPD France](../dpd-fr/README.md) as the delivery carrier
 under the same number.
 
+A parcel readdressed to a new address goes on in this tracker under a new
+number, which its last scan gives, and can be readdressed again. The `direct`
+step follows it, within its budget, and gives one history under the number
+asked; `delivery_tracking_number` holds the number the parcel now has.
+
 ## Notes
 
 - Thirteen digits and a letter is DPD Poland's own waybill, so detection
@@ -74,7 +79,18 @@ under the same number.
   is not kept.
 - "Return to the sender" starts the way back without a new number: the moves
   and rounds after it are the return under way, an exception, and a delivery
-  is the parcel back with its sender.
+  is the parcel back with its sender. Moves scanned after a return that has a
+  new number read the same way.
+- A pickup point's system can log its intake, or the end of the wait there,
+  after the delivery: such a scan names no point, and the parcel stays
+  delivered.
+- "Sent outside Poland with new tracking number" names the destination country
+  and the number the parcel has there: they are `destination_country` and
+  `delivery_tracking_number`, with [Speedy](../speedy/README.md), DPD's network
+  in Bulgaria, or [DPD Greece](../dpd-gr/README.md) as the delivery carrier
+  until the parcel is delivered. The page still goes on with the scans abroad.
+  The link under a plain "Sent outside Poland" is DPD's group page, the same
+  for every country, so it names no destination.
 - A description is the scan's first line. The line under a delivery names who
   took the parcel (`signed_by`), and the scan that puts a parcel at a pickup
   point links to the point, whose name and address give `pickup_point`. Other
@@ -113,7 +129,7 @@ Reference, dispatch code and order number searches are not supported. Depot
 codes are not places, so events carry no location. The parcel's other packages
 are not read, and the page shows no estimate, sender or weight. It shows more
 of the parcel for the recipient's postcode and a CAPTCHA, which are not sent. Apart from Chronopost and DPD France, the
-destination country's own DPD tracker is not named.
+destination country's own DPD tracker is named only for a parcel given a new number there.
 
 ## Testing
 

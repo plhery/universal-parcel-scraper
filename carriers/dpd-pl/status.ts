@@ -19,12 +19,12 @@ export const DPD_PL_SCANS: Readonly<Record<string, Stage>> = {
   'Parcel dropped-off in pickup point': 'accepted',
   'Parcel received by DPD depot': 'in_transit',
   'Sent outside Poland': 'in_transit',
-  // The parcel handed to a partner abroad under a number of the partner's own: it goes on, out of this tracker's sight.
+  // The parcel handed to the destination's DPD network under a number of its own.
   'Sent outside Poland with new tracking number': 'in_transit',
   // A short hold at a depot, seen before a pickup point run.
   'Parcel stored in depot': 'in_transit',
   'Redirection to other depot': 'in_transit',
-  // The new address the recipient gave taken on: the parcel goes on to it.
+  // The new address the recipient gave taken on: the parcel goes on to it, under a new number.
   'Parcel readdressed according to instructions': 'in_transit',
   'Parcel dispatched to be collected by pickup point': 'in_transit',
   'Parcel dispatched to be delivered': 'out_for_delivery',
@@ -125,11 +125,25 @@ export function isDpdPlCollection(wording: string): boolean {
   return COLLECTION_KEYS.has(english(wording));
 }
 
-const RETURN_STARTS = new Set(['Return to the sender', 'Return of an export shipment'].map(normalizeStatusWording));
+const RETURN_STARTS = new Set(['Return to the sender', 'Return of an export shipment', 'Parcel return'].map(normalizeStatusWording));
 
 /** A scan that starts the parcel's way back to its sender, after which its moves are the return. */
 export function isDpdPlReturnStart(wording: string): boolean {
   return RETURN_STARTS.has(english(wording));
+}
+
+const READDRESS = normalizeStatusWording('Parcel readdressed according to instructions');
+
+/** The scan that sends the parcel on to a new address, under a new number. */
+export function isDpdPlReaddress(wording: string): boolean {
+  return english(wording) === READDRESS;
+}
+
+const POINT_SCANS = new Set(['Parcel collected by pickup point', 'Waiting for pickup timeout'].map(normalizeStatusWording));
+
+/** A pickup point's intake of a parcel, or the end of its wait there. */
+export function isDpdPlPointScan(wording: string): boolean {
+  return POINT_SCANS.has(english(wording));
 }
 
 export function isDpdPlNotice(wording: string): boolean {

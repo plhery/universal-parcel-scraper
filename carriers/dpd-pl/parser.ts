@@ -6,7 +6,9 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
-import { dpdPlScanStage, isDpdPlCollection, isDpdPlNotice, isDpdPlReturnStart } from './status.js';
+import {
+  dpdPlScanStage, isDpdPlCollection, isDpdPlNotice, isDpdPlPointScan, isDpdPlReaddress, isDpdPlReturnStart,
+} from './status.js';
 
 export const PROVIDER = 'DPD Poland';
 
@@ -50,6 +52,14 @@ const text = (value: string | undefined, max = 200) => clean(value, max);
 // The name on the line under a delivery, in English and in Polish.
 const TAKEN_BY = /^(?:Recipient|Odbiorca)\s*:\s*(.+)$/i;
 
+// The number a parcel goes on under, in the lines below the scan that gives it: "New parcel number: <number>", and for a
+// parcel sent abroad "Destination country: BG" before it. The Polish page's words for both scans have not been seen, and
+// it is then asked for in English.
+const NEW_NUMBER = /\bNew parcel number:\s*([A-Z0-9]{8,20})\b/;
+const DESTINATION = /\bDestination country:\s*([A-Z]{2})\b/;
+// DPD's own network in the countries seen, whose waybills have eleven digits. Speedy is DPD in Bulgaria.
+const PARTNERS: Readonly<Record<string, string>> = { BG: 'speedy', GR: 'dpd-gr' };
+
 interface Described {
   /** The first line up to a colon: the words the map stages. */
   wording: string;
@@ -59,6 +69,10 @@ interface Described {
   takenBy: string;
   /** The pickup point the lines below link to: its name, then the address the link's title holds. */
   point: string;
+  /** The number the parcel goes on under from this scan. */
+  renamed: string;
+  /** The country a parcel sent abroad under that number goes to. */
+  destination: string;
 }
 
 /** A description's first line, the scan's own words, and what the lines below it name. */
@@ -69,10 +83,12 @@ function described(html: string): Described {
   const link = below('a[title]').first();
   const name = text(link.text(), 120);
   const address = text(link.attr('title'), 200);
+  const lines = text(load(html.slice(first.length).replace(/<br\b[^>]*>/gi, ' '), null, false).root().text(), 300);
   return {
     wording: line.replace(/\s*:.*$/, ''), line: /[<>@]/.test(line) ? line.replace(/\s*:.*$/, '') : line,
     takenBy: TAKEN_BY.exec(text(below.root().text()))?.[1] ?? '',
     point: name ? [name, address === name ? '' : address].filter(Boolean).join('\n') : '',
+    renamed: NEW_NUMBER.exec(lines)?.[1] ?? '', destination: DESTINATION.exec(lines)?.[1] ?? '',
   };
 }
 
@@ -124,18 +140,18 @@ export function parseDpdPl(html: string, raw: string): CarrierResult {
   const rows = table.find('tbody > tr');
   if (!rows.length) throw new IndeterminateError(PROVIDER, 'DPD Poland returned empty parcel history');
   if (rows.length > 500) throw new SchemaError(PROVIDER, 'DPD Poland returned too many scans');
-  const scans: { wording: string; takenBy: string; point: string; event: CarrierEvent }[] = [];
+  const scans: (Omit<Described, 'line'> & { event: CarrierEvent })[] = [];
   const seen = new Set<string>();
   for (const row of rows.toArray()) {
     const cells = $(row).children('td');
     if (cells.length !== 4) throw new SchemaError(PROVIDER, 'DPD Poland history columns changed');
     const day = text(cells.eq(0).text(), 16);
     const time = text(cells.eq(1).text(), 16);
-    const { wording, line, takenBy, point } = described(cells.eq(2).html() ?? '');
+    const { line, ...scan } = described(cells.eq(2).html() ?? '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !/^\d{2}:\d{2}:\d{2}$/.test(time)) {
       throw new SchemaError(PROVIDER, 'DPD Poland returned an invalid scan');
     }
-    if (!WORDING.test(wording)) continue;
+    if (!WORDING.test(scan.wording)) continue;
     // A Polish depot or pickup point keeps Polish time. Rows without one, as
     // the parcel's registration and another country's scans, have no
     // established zone.
@@ -149,20 +165,25 @@ export function parseDpdPl(html: string, raw: string): CarrierResult {
     const identity = JSON.stringify(event);
     if (seen.has(identity)) continue;
     seen.add(identity);
-    scans.push({ wording, takenBy, point, event });
+    scans.push({ ...scan, event });
   }
   // Oldest first: a collection accepts the parcel unless an earlier scan
   // already moved it, and a notice keeps the stage of the scan before it.
   // Once the return starts, a move or a round is the return under way and a
-  // delivery is the parcel back with its sender.
+  // delivery is the parcel back with its sender. A pickup point's own system
+  // can log its intake, or the end of the wait there, after the delivery that
+  // ended it: the parcel stays delivered.
   let previous: Stage | undefined;
   let moved = false;
   let returning = false;
-  for (const { wording, event } of [...scans].reverse()) {
-    if (isDpdPlNotice(wording)) {
+  let decider: (typeof scans)[number] | undefined;
+  for (const scan of [...scans].reverse()) {
+    const { wording, event } = scan;
+    if (isDpdPlNotice(wording) || (previous === 'delivered' && isDpdPlPointScan(wording) && !scan.point)) {
       Object.assign(event, { stage: previous ?? 'registered', stage_source: 'none' });
       continue;
     }
+    decider = scan;
     let stage: Stage | undefined = isDpdPlCollection(wording) ? (moved ? 'in_transit' : 'accepted') : dpdPlScanStage(wording);
     if (returning && stage === 'delivered') stage = 'returned';
     else if (returning && RETURN_LEG_STAGES.has(stage ?? '')) stage = 'exception';
@@ -173,20 +194,43 @@ export function parseDpdPl(html: string, raw: string): CarrierResult {
     moved ||= stage !== 'registered';
   }
   const events = scans.map(scan => scan.event);
-  const decider = scans.find(scan => !isDpdPlNotice(scan.wording))?.event;
   if (!decider) throw new IndeterminateError(PROVIDER, 'DPD Poland returned no parcel scans');
-  const stage = decider.stage as Stage | undefined;
+  const stage = decider.event.stage as Stage | undefined;
   const latest = events[0]!;
   // The delivery names who took the parcel; the scan that put it at a pickup point links to the point.
-  const signer = stage === 'delivered' ? scans.find(scan => scan.event === decider)?.takenBy : '';
+  const signer = stage === 'delivered' ? decider.takenBy : '';
   const point = stage === 'ready_for_pickup' || stage === 'delivered'
     ? scans.find(scan => scan.event.stage === 'ready_for_pickup' && scan.event.stage_source === 'carrier_map')?.point : '';
+  // A parcel sent on to a new address goes on in this tracker under a new number, and its history here ends with that
+  // scan. One sent abroad under a new number is the destination's DPD network's from there.
+  const readdressed = isDpdPlReaddress(decider.wording) ? decider.renamed : '';
+  const abroad = scans.find(scan => scan.destination);
+  const partner = abroad && /^6\d{10}$/.test(abroad.renamed) && !returning && stage !== 'delivered' ? PARTNERS[abroad.destination] : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage } : {}),
-    last_status_text: decider.description ?? null, last_update: latest.time ?? null,
+    last_status_text: decider.event.description ?? null, last_update: latest.time ?? null,
     ...(latest.time ? {} : { last_update_local: latest.local_time }),
-    ...(stage === 'delivered' && decider.time ? { delivered_at: decider.time } : {}),
+    ...(stage === 'delivered' && decider.event.time ? { delivered_at: decider.event.time } : {}),
     ...(signer ? { signed_by: signer } : {}), ...(point ? { pickup_point: point } : {}),
+    ...(abroad ? { destination_country: abroad.destination, ...(abroad.renamed ? { delivery_tracking_number: abroad.renamed } : {}),
+      ...(partner ? { delivery_carrier: partner } : {}) } : {}),
+    ...(readdressed ? { delivery_carrier: 'dpd-pl', delivery_tracking_number: readdressed } : {}),
+    events: events.slice(0, 100),
+  };
+}
+
+/**
+ * The whole history of a parcel that went on under a new number, `later` being that number's. The parcel had moved by
+ * then, so the new number's registration and collection are neither its first step nor its acceptance.
+ */
+export function continuedDpdPl(earlier: CarrierResult, later: CarrierResult): CarrierResult {
+  const moving = (stage: string | undefined) => stage === 'registered' || stage === 'accepted' ? 'in_transit' : stage;
+  const stage = moving(later.current_stage ?? undefined) as Stage | undefined;
+  const events = [...(later.events ?? []).map(event => event.stage ? { ...event, stage: moving(event.stage)! } : event), ...earlier.events ?? []];
+  const { delivery_carrier, delivery_tracking_number } = later.delivery_tracking_number ? later : earlier;
+  return {
+    ...later, ...(stage ? { status: languageStageStatus(stage), current_stage: stage } : {}),
+    ...(delivery_carrier ? { delivery_carrier } : {}), ...(delivery_tracking_number ? { delivery_tracking_number } : {}),
     events: events.slice(0, 100),
   };
 }
