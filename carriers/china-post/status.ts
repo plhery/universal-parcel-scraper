@@ -36,6 +36,8 @@ const CODES: Readonly<Record<string, ClassifiedStatus>> = {
   // Presented to import customs abroad (送交境外进口海关), and held there for inspection (境外进口海关留存待验).
   '486': CUSTOMS,
   '493': CUSTOMS,
+  // Its taxes or duties to pay before import customs release it (需支付税款和/或关税).
+  '562': CUSTOMS,
   // Closed into an export dispatch at an exchange office (已出口直封).
   '423': IN_TRANSIT,
   // A centre sending the item back to be dealt with before it is dispatched again, as after a failed security
@@ -175,6 +177,7 @@ const LABELS: ReadonlyArray<readonly [label: string, english: string]> = [
   ['境外进口海关留存待验', 'Held by import customs abroad for inspection'],
   // Import customs abroad approved the item, its taxes or duties still to pay.
   ['境外进口海关批准，需支付税款和/或关税', 'Approved by import customs abroad, taxes or duties to pay'],
+  ['需支付税款和/或关税', 'Taxes or duties to pay'],
   ['境外进口互换局留存', 'Held at the import office of exchange abroad'],
   ['寄达地海关允许进口', 'Import allowed by destination customs'],
   // The declaration the EU's customs ask for before the item reaches it, and their approval.
@@ -308,7 +311,7 @@ const RELAYED_STAGES: ReadonlyArray<readonly [RegExp, Stage]> = [
   [/^送交境外进口海关$/u, 'customs'],
   [/^境外进口海关留存待验(?:[(（][^()（）]*[)）])?$/u, 'customs'],
   // Approved by import customs abroad, held until its taxes or duties are paid.
-  [/^境外进口海关批准，需支付税款和\/或关税$/u, 'customs'],
+  [/^(?:境外进口海关批准，)?需支付税款和\/或关税$/u, 'customs'],
   [/^寄达地海关允许进口$/u, 'in_transit'],
   [/^境外进口海关放行$/u, 'in_transit'],
 ];
@@ -325,7 +328,7 @@ export function chinaPostRelayedStage(wording: string): Stage | undefined {
 // Those that bracket a place count when it is a country: the departure from the processing centre, the
 // arrival at the delivery office, the round and the delivery.
 const DESTINATION_LABELS = new Set(['到达寄达地', '到达寄达地处理中心', '送交境外进口海关', '境外进口海关留存待验', '寄达地海关允许进口', '境外进口海关放行',
-  '境外进口海关批准，需支付税款和/或关税', '境外海关批准进口，但需转关清关']);
+  '境外进口海关批准，需支付税款和/或关税', '需支付税款和/或关税', '境外海关批准进口，但需转关清关']);
 const DESTINATION_PLACED_LABELS = new Set(['离开…处理中心', '已到达…投递局', '…安排投递', '…已妥投']);
 
 /** Whether a label, as a forwarder's feed relays it, is one of the destination post's own scans. */

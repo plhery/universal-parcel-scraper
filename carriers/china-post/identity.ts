@@ -20,7 +20,8 @@ function countryInEnglish(incoming: SameInstantScan, stored: SameInstantScan): b
     && (!incoming.providerCode || !stored.providerCode || incoming.providerCode === stored.providerCode));
 }
 
+// The destination's customs asking for its taxes (562) was once read on China's clock.
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
-  ...translated,
+  ...translated, relabelledFrom: 'Asia/Shanghai',
   matches: (incoming, stored) => translated.matches!(incoming, stored) || countryInEnglish(incoming, stored),
 };

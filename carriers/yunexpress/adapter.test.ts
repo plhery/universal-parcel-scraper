@@ -727,7 +727,7 @@ describe('YunExpress captured response projection', () => {
     const payload = fixture();
     const item = payload.ResultList[0];
     const rows = item.TrackData.ProcessGroupList.flatMap((group: { ProcessDetailList: { ProcessContent: string }[] }) => group.ProcessDetailList);
-    ['配達中----見本営業所', '輸送中----見本中継センター', '集荷----見本営業所', 'Delivered to local carrier----', 'Clearance processing completed - Import----',
+    ['配達中----見本営業所', '保管中----見本営業所', '集荷----見本営業所', 'Delivered to local carrier----', 'Clearance processing completed - Import----',
       'International flight has arrived----'].forEach((content, at) => { rows[at].ProcessContent = content; });
     Object.assign(item.TrackInfo, { DestinationCountryCode: 'JP', DestAirport: 'KIX' });
     Object.assign(item.TrackInfo.LastTrackEvent, { ProcessContent: '配達中', ProcessLocation: '見本営業所', GmtProcessTimezone: 'GMT+09:00' });

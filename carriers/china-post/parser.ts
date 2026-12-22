@@ -126,12 +126,12 @@ function zoned(local: string, zone: string): { time: string; time_zone: string }
 // The destination post's scans the app copies on that post's wall clock, to the
 // minute of the post's or UPU's own: arrival in the country (516), at its processing centre (459),
 // the import office of exchange's hold (485, a minute after that arrival),
-// presentation to import customs (486), customs' hold (493) and release (487),
+// presentation to import customs (486), customs' hold (493), taxes or duties to pay (562) and release (487),
 // departure from the processing centre (460), arrival at the delivery office
 // (461), out for delivery (462), delivery (463), a failed delivery attempt
 // (542), arrival at and departure from a transit office (488, 489), arrival at a
 // pickup point (491) and the handover to the carrier that flies the item on (538).
-const DESTINATION_CLOCK = new Set(['516', '459', '460', '461', '462', '463', '485', '486', '487', '488', '489', '491', '493', '538', '542']);
+const DESTINATION_CLOCK = new Set(['516', '459', '460', '461', '462', '463', '485', '486', '487', '488', '489', '491', '493', '538', '542', '562']);
 
 /** The item handed back to its sender (您的邮件已代签收…成功退回至寄件人). */
 const RETURNED_TO_SENDER = '711';

@@ -168,10 +168,10 @@ that leaves less than five hours since the departure before it, too short for th
 that landing is a stop on the way. The app copies the destination post's
 own scans on that post's wall clock, to the minute of the post's own record or
 UPU's: arrival in the country, arrival at and departure from its processing centre, the import office of
-exchange's hold, import customs' presentation, hold and release, arrivals at the
+exchange's hold, import customs' presentation, hold, charges to pay and release, arrivals at the
 delivery office, rounds, deliveries, failed attempts, arrivals at and departures from a transit
 office, arrivals at a pickup point and the handover to the carrier that flies the item on (codes
-516, 459 to 463, 485 to 489, 491, 493, 538 and 542). Those keep the wall clock alone, which the shared clock step dates by
+516, 459 to 463, 485 to 489, 491, 493, 538, 542 and 562). Those keep the wall clock alone, which the shared clock step dates by
 the destination it names. The web preview dates the destination post's scans
 on China's clock too: on that post's own, a delivery or a round would fall after
 the preview showed it. Because one history mixes these clocks, the catalog

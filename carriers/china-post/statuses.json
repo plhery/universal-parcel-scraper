@@ -120,6 +120,13 @@
       "note": "Scan code (operationCode). 境外进口海关留存待验 (held by import customs abroad for inspection)."
     },
     {
+      "code": "562",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Scan code (operationCode). 需支付税款和/或关税 (taxes or duties to pay), minutes after import customs' hold, on the destination's clock."
+    },
+    {
       "code": "488",
       "stage": "in_transit",
       "confirmedBy": "live",

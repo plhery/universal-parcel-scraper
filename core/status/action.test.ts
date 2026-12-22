@@ -19,6 +19,8 @@ describe('recipient actions', () => {
       .toBe('duties');
     expect(recipientAction('境外进口海关批准，需支付税款和/或关税')).toBe('duties');
     expect(recipientAction('Approved by import customs abroad, taxes or duties to pay')).toBe('duties');
+    expect(recipientAction('需支付税款和/或关税')).toBe('duties');
+    expect(recipientAction('Taxes or duties to pay')).toBe('duties');
     expect(recipientAction('Waiting for shipment documents from the customer')).toBe('documents');
     expect(recipientAction('The shipment is currently under customs clearance process and awaiting duty\\tax payment from the customer')).toBe('duties');
     expect(recipientAction('Retained at distribution office : awaiting payment - addressee contacted')).toBe('duties');

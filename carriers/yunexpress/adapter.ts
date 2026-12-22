@@ -153,12 +153,12 @@ function dateArrivalAirport(events: CarrierEvent[], airport: unknown, country: s
   });
 }
 
-// A Japanese courier's wording without kana: 集荷, 輸送中, 配達中. China Post writes 输 and 达.
-const JAPANESE_COURIER = /集荷|[輸達営]/u;
+// A Japanese courier's wording without kana, 集荷, 輸送中, 配達中 or 保管中, or its office, …営業所. China Post writes 输 and 达.
+const JAPANESE_COURIER = /集荷|保管中|[輸達営]/u;
 
 /** A scan China Post relays in Chinese; a line with kana or hangul, or in Japan's own characters, is a partner's. */
-function chinaPostRelay(description: string): boolean {
-  return /\p{Script=Han}/u.test(description) && !JAPANESE_COURIER.test(description)
+function chinaPostRelay(description: string, location = ''): boolean {
+  return /\p{Script=Han}/u.test(description) && !JAPANESE_COURIER.test(`${description} ${location}`)
     && !/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(description);
 }
 
@@ -172,7 +172,7 @@ function chinaPostRelay(description: string): boolean {
 function dateChinaPostScans(events: CarrierEvent[], destination: string): CarrierEvent[] {
   const zone = /^[A-Z]{2}$/.test(destination) && !hasSeveralClocks(destination) ? mainZone(destination) : null;
   return events.map((event) => {
-    if (event.time || !event.local_time || !chinaPostRelay(event.description ?? '')) return event;
+    if (event.time || !event.local_time || !chinaPostRelay(event.description ?? '', event.location)) return event;
     if (!chinaPostDestinationScan(event.description ?? '')) {
       return { ...event, time: eventClock(event.local_time, '+08:00').time, time_zone: ORIGIN_ZONE, time_zone_basis: 'carrier' };
     }
