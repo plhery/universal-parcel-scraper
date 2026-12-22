@@ -20,6 +20,10 @@ export default defineConfig(
       // An abort reason is the caller's own value, passed on as it is.
       '@typescript-eslint/prefer-promise-reject-errors': ['error', { allowThrowingAny: true, allowThrowingUnknown: true }],
     } },
+  // cheerio's own load takes a page of any depth.
+  { files: ['**/*.ts'], ignores: ['**/*.test.ts', 'core/transport/html.ts'], rules: {
+    '@typescript-eslint/no-restricted-imports': ['error', { paths: [{ name: 'cheerio', message: 'Take load and its types from core/transport/html.js, which bounds the depth of a page.' }] }],
+  } },
   // Luxon reads a wall time the clocks repeat by the season the code runs in.
   { files: ['**/*.ts'], ignores: ['**/*.test.ts', 'core/time/**'], rules: {
     'no-restricted-syntax': ['error', {
