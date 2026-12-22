@@ -564,7 +564,7 @@ describe('classifyWording', () => {
 
   it('reads a customs hold as customs and a customs problem as an exception', () => {
     for (const wording of [
-      'Held by customs', 'Held by Custom', 'Shipment held at customs', 'Parcel on hold at customs', 'Customs hold',
+      'Held by customs', 'Held by Custom', 'Shipment held at customs', 'Parcel on hold at customs', 'Customs hold', 'The shipment is held for customs clearance',
       'Detained by customs', 'Colis retenu en douane', 'Vom Zoll zurückgehalten', 'Fermo in dogana', 'Retenido en aduana',
       'Retido na alfândega', 'Przesyłka zatrzymana przez urząd celny',
       // UPS's customs broker, which it calls the clearing agency.
@@ -1476,7 +1476,17 @@ describe('classifyWording', () => {
       ['Parcel was dropped off at the parcel shop', 'accepted'], ['create, Shipment order created', 'registered'],
       ['Create. Shipment order created', 'registered'], ['Handover to airline', 'in_transit'],
       ['Shipping Order Created.', 'registered'], ['Parcel received by in ORD01.', 'in_transit'], ['到达收货点', 'accepted'],
-      ['快件电子信息已经收到', 'registered'], ['中国邮政已收取快件', 'in_transit'],
+      ['快件电子信息已经收到', 'registered'], ['货物电子信息已经收到', 'registered'], ['货物离开操作中心', 'in_transit'], ['已出库,货物离开操作中心', 'in_transit'], ['Delivery to local courier company', 'in_transit'], ['Cleared from Customs', 'in_transit'], ['Not yet cleared from customs', 'customs'],
+      ['Package is missing', 'exception'], ['Export Scan', 'in_transit'], ['Export Released', 'in_transit'],
+      ['抵达待拆板', 'in_transit'], ['拆板中', 'in_transit'], ['中国邮政已收取邮件', 'accepted'], ['邮件已在【示例揽收部】完成分拣，准备发出', 'in_transit'],
+      ['邮件离开【示例揽收部】，正在发往【示例国际】', 'in_transit'], ['邮件离开【示例市国际互换局】，正在发往下一站', 'in_transit'], ['【示例市国际互换局】已出口直封', 'in_transit'],
+      ['送交出口海关', 'customs'], ['已交承运商运输', 'in_transit'], ['航空公司接收', 'in_transit'], ['航空公司启运', 'in_transit'], ['飞机进港', 'in_transit'],
+      ['到达寄达地', 'in_transit'], ['到达寄达地处理中心', 'in_transit'], ['【SAMPLETON】已到达。', 'in_transit'], ['【SAMPLETON】包裹已发往【】。', 'in_transit'],
+      ['【Sample center】包裹已派出。', 'in_transit'], ['【Sample center】已收到货物。', 'in_transit'], ['<派件失败>', 'failed_attempt'], ['<客户拒收>', 'failed_attempt'],
+      ['已成功下单', 'registered'], ['Forwarded -> Your item was forwarded to a different address at 2:34 pm in SAMPLETON, CA.', 'in_transit'],
+      ['Tracking number allocated to parcel, The sender has allocated a tracking number to your parcel.', 'registered'],
+      ['Cleared for import, Your item has been cleared for import into its destination country', 'in_transit'], ['Parcel received by NJC01.', 'in_transit'],
+      ['The Shipment has been mailed and is awaiting scanning', 'in_transit'], ['中国邮政已收取快件', 'in_transit'],
       // UPS's label notice in Chinese, as ParcelsApp relays it.
       ['发件人已创建标签，但是 UPS 尚未收到包裹。', 'registered'],
       ['邮件到达投递点【zz sample town 00000】', 'in_transit'], ['邮件到达【示例市国际互换局】', 'in_transit'], ['邮件到达处理中心【示例】', 'in_transit'],
@@ -1518,6 +1528,24 @@ describe('classifyWording', () => {
       ['运输中', 'in_transit'], ['包裹运输途中', 'in_transit'],
       // Chunghwa Post's line taking the item on its way, the bag closed for dispatch and the export, in traditional characters.
       ['承運商已承攬，運輸途中', 'in_transit'], ['封發', 'in_transit'], ['出口', 'in_transit'],
+      // SF Express's and China Post's way between two sites, as forwarders relay the domestic leg.
+      ['快件离开 【示例转运中心】，已在发往 【样例店】 的路上', 'in_transit'], ['快件离开【示例市快件处理中心】，正在发往下一站', 'in_transit'],
+      ['快件已在【示例市国际快件营业部】完成分拣，准备发出', 'in_transit'], ['您的快件正途经【示例市】', 'in_transit'],
+      ['快件开始长途运输，两站距离1234KM', 'in_transit'], ['快件正在安全运输中，两站距离1234KM', 'in_transit'],
+      ['车辆正在长途运输中，车辆临近【示例市】，距离下一站约【123】KM', 'in_transit'],
+      ['我们正在为您的快件分配最合适的快递员，请您稍等', 'in_transit'], ['顺丰速运 已收取快件，您的期待，我们定竭诚守护，不负所托', 'accepted'],
+      ['您的快件已派送至本人', 'delivered'],
+      // Yunda's scans with the city before them.
+      ['【示例市】示例区东部公司 已揽收', 'accepted'], ['【示例市】已到达 示例分拨交付中心', 'in_transit'],
+      ['【示例市】已离开 示例分拨交付中心 发往 示例区东部公司', 'in_transit'], ['【示例市】从 示例分拨交付中心 转运到 样例创海分拨', 'in_transit'],
+      ['【示例市】已到达 示例驿站', 'ready_for_pickup'],
+      // A road freight line's depots and round, and a forwarder's flight.
+      ['已进行到货扫描', 'in_transit'], ['已进行卸车扫描，上一站是【示例分拨中心】', 'in_transit'], ['装车完成，下一站【示例分拨中心】', 'in_transit'],
+      ['车辆到达【示例分拨中心】', 'in_transit'], ['货物在【示例分拨中心】扫描，正发往【样例】', 'in_transit'], ['为您派件', 'out_for_delivery'],
+      ['已离港', 'in_transit'], ['航班抵达中国【示例市】', 'in_transit'], ['快递派送完毕已签收（배송완료）', 'delivered'],
+      // An ocean container back empty at the line's depot, the cargo out of it.
+      ['Empty container returned', 'delivered'], ['Empty Container Returned from Customer', 'delivered'],
+      ['Empty Container Returned to Carrier at Destination', 'delivered'],
       ['Пошиљка примљена у пошти', 'accepted'], ['Пошиљка отпремљена из поште', 'in_transit'],
       ['Пошиљка отпремљена у иностранство - ИЗВОЗ', 'in_transit'], ['Parcel in terminal handling', 'in_transit'],
       ['Parcel in warehouse handling', 'in_transit'], ['Start Customs Clearence', 'customs'],

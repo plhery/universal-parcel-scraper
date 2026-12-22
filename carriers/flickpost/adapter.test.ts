@@ -40,6 +40,9 @@ describe('Flickpost history and ownership', () => {
     expect(() => parseFlickpost(page(scans().slice(0, 2)), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'unsupported_service' }));
     const result = parseFlickpost(page([origin], { number: OWN }), OWN);
     expect(result.current_stage).toBe('registered');
+    // Its postal route's words, one of them read otherwise by the shared rules.
+    expect(['Item delivered', 'Release from customs clearance (Import)', 'Held by customs (Import)', 'Request received.'].map(flickpostStage))
+      .toEqual(['delivered', 'in_transit', 'customs', 'registered']);
     expect(result.events).toHaveLength(1);
   });
 

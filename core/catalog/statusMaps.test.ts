@@ -1685,6 +1685,7 @@ describe('status map answers', () => {
     expect(answer('asendia', 'B8', 'Customs released')).toEqual(mapped('in_transit'));
     expect(answer('asendia', 'MA', 'Pre-Shipment, USPS Awaiting Item')).toEqual(mapped('registered'));
     expect(answer('asendia', 'FP05', 'It’s happening, your parcel will be delivered today. Get ready!')).toEqual(mapped('out_for_delivery'));
+    expect(answer('asendia', null, 'airline misroute – under investigation with airline')).toEqual(mapped('exception'));
     expect(answer('asendia', null, 'Your parcel is ready for pick up')).toEqual(mapped('ready_for_pickup'));
     expect(answer('asendia', null, 'Information received')).toEqual(mapped('registered'));
     expect(answer('asendia', null, 'Delivered')).toEqual(mapped('delivered'));

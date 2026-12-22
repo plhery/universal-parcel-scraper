@@ -58,8 +58,9 @@
     {
       "wording": "Empty Container Returned to Carrier at Destination",
       "language": "en",
-      "stage": null,
-      "confirmedBy": "live"
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "The consignee has emptied the container and brought it back, so the cargo is delivered."
     },
     {
       "wording": "Picked up at Final Destination for Delivery",

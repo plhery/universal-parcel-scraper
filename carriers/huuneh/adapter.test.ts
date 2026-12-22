@@ -49,8 +49,8 @@ describe('Huuneh tracking page', () => {
     const result = parseHuuneh(fixture('delivered').replace('Delivered\t', 'Reassigned\t'), NUMBER);
     expect(result.events![0]).toMatchObject({ description: 'Reassigned: The shipment has been delivered' });
     expect(result.events![0]).not.toHaveProperty('stage');
-    // A newer scan without a stage does not undo the round, as it would a delivery.
-    expect(result).toMatchObject({ current_stage: 'out_for_delivery', current_stage_source: 'carrier_map',
+    // Its words tell of a delivery, which leads over the round the map knows.
+    expect(result).toMatchObject({ current_stage: 'delivered', current_stage_source: 'wording:language',
       last_status_text: 'Reassigned: The shipment has been delivered' });
   });
 

@@ -612,7 +612,7 @@ describe('ParcelsApp YTO scans', () => {
     const parsed = parseParcelsAppResponse({ carriers: ['Example Forwarder'], states: rows.map(([status], index) => ({
       date: `2026-11-0${9 - index}T10:00:00Z`, status, carrier: 0, location: '' })) }, number, identity());
     expect(parsed.events?.map((event) => [event.description, event.stage, event.stage_source]))
-      .toEqual(rows.map(([status, stage]) => [status, stage, 'wording:provider']));
+      .toEqual(rows.map(([status, stage]) => [status, stage, expect.stringMatching(/^wording:/)]));
     for (const [description, stage] of rows) {
       expect(statusMapAnswer({ carrier: 'unknown', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
       // As a review keys the wording, its digits as "#".

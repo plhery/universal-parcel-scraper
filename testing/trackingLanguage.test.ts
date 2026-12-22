@@ -137,7 +137,7 @@ describe('intuitive language contrasts', () => {
   // GENERATED phrasings around the bare word "delivered": handoffs, pickup
   // points, returns, forecasts and negations must not read as a delivery.
   it.each([
-    ['Delivered to airline', 'in_transit'],
+    ['Delivered to airline', 'in_transit'], ['Package delivered to final mile carrier', 'in_transit'],
     ['Parcel delivered to courier', 'in_transit'],
     ['Delivered to last mile supplier', 'in_transit'],
     ['Delivered to the carrier for transport', 'in_transit'],

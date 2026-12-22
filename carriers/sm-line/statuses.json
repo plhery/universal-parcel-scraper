@@ -61,9 +61,9 @@
     {
       "wording": "Empty Container Returned from Customer",
       "language": "en",
-      "stage": null,
+      "stage": "delivered",
       "confirmedBy": "live",
-      "note": "Return of empty equipment. This movement does not identify a cargo handover."
+      "note": "The consignee has emptied the container and brought it back, so the cargo is delivered."
     }
   ]
 }

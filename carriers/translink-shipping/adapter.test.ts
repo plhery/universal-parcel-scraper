@@ -44,13 +44,13 @@ it('leaves the carrier’s blue estimates out of confirmed scans', () => {
   expect(result.last_status_text).toBe('Carrier and Customs Released');
 });
 
-it('keeps a transshipment gate-out in transit and stages the final delivery dispatch', () => {
+it('keeps a transshipment gate-out in transit and reads the empty container back as delivered', () => {
   const result = parseTracking(fixture('transshipment'), numbers.records[1]!.number.slice(4));
   expect(result).toMatchObject({
-    status: 'out_for_delivery', current_stage: 'out_for_delivery', last_update_local: '2026-11-05',
+    status: 'delivered', current_stage: 'delivered', last_update_local: '2026-11-05',
   });
   expect(result.events).toHaveLength(27);
-  expect(result.events?.[0]).not.toHaveProperty('stage');
+  expect(result.events?.[0]).toMatchObject({ stage: 'delivered' });
   expect(result.events?.[1]).toMatchObject({
     description: 'Picked up at Final Destination for Delivery', location: 'Edmonton, AB', stage: 'out_for_delivery',
   });

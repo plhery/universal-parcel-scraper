@@ -29,11 +29,11 @@ it('submits the whole bill and reads the returned container movements', async ()
   expect(Object.fromEntries(detail?.[1]?.body as URLSearchParams))
     .toMatchObject({ f_cmd: '125', cntr_no: 'SMCU1140862', bkg_no: unprefixed, cop_no: movementId });
   expect(result).toMatchObject({
-    status: 'in_transit', current_stage: 'in_transit', last_status_text: 'Empty Container Returned from Customer',
+    status: 'delivered', current_stage: 'delivered', last_status_text: 'Empty Container Returned from Customer',
     last_update_local: '2026-09-16T18:53',
   });
   expect(result.events).toHaveLength(10);
-  expect(result.events?.[0]).not.toHaveProperty('stage');
+  expect(result.events?.[0]).toMatchObject({ stage: 'delivered' });
   expect(result.events?.[1]).toMatchObject({ local_time: '2026-09-14T10:19', location: 'LONG BEACH, CA, UNITED STATES', stage: 'in_transit' });
   expect(result.events?.[8]).toMatchObject({ provider_code: 'FOTMAD', stage: 'accepted' });
   expect(result.events?.every(event => event.time === undefined)).toBe(true);

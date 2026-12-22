@@ -59,8 +59,8 @@ describe('Shianda Express', () => {
     expect(result.events!.map(({ local_time: local, description, stage }) => [local, description, stage])).toEqual([
       ['2026-09-27T12:48', '【示例市】您的快件已投递', 'delivered'],
       ['2026-09-27T07:40', '【示例市】示例区东部公司 快递员 正在为您派送', 'out_for_delivery'],
-      ['2026-09-27T07:39', '【示例市】已到达 示例区东部公司', undefined],
-      ['2026-09-26T10:39', '【示例市】示例区示例公司 已揽收', undefined],
+      ['2026-09-27T07:39', '【示例市】已到达 示例区东部公司', 'in_transit'],
+      ['2026-09-26T10:39', '【示例市】示例区示例公司 已揽收', 'accepted'],
       ['2026-09-24', '货物到达目的地海关，包裹进入清关流程', 'in_transit'],
       ['2026-09-20', '已接收到订单', undefined],
     ]);

@@ -22,7 +22,9 @@ const transit = new Set([
   'out gate to consignee',
 ]);
 
-export function scanStage(description: string): 'in_transit' | 'out_for_delivery' | undefined {
+export function scanStage(description: string): 'in_transit' | 'out_for_delivery' | 'delivered' | undefined {
   if (description === 'Picked up at Final Destination for Delivery') return 'out_for_delivery';
+  // The consignee has emptied the container and brought it back.
+  if (description === 'Empty Container Returned to Carrier at Destination') return 'delivered';
   return transit.has(description.toLowerCase()) ? 'in_transit' : undefined;
 }

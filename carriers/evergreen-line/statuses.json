@@ -8,6 +8,6 @@
     { "wording": "Transship container loaded on vessel", "language": "en", "stage": "in_transit", "confirmedBy": "live" },
     { "wording": "Discharged (FCL)", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Discharge alone does not establish cargo release." },
     { "wording": "Pick-up by merchant haulage", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "Handover of the laden container to the merchant's haulier, ending Evergreen's carriage." },
-    { "wording": "Empty container returned", "language": "en", "stage": null, "confirmedBy": "live", "note": "Return of empty equipment after the cargo handover." }
+    { "wording": "Empty container returned", "language": "en", "stage": "delivered", "confirmedBy": "live", "note": "The consignee has emptied the container and brought it back, so the cargo is delivered." }
   ]
 }

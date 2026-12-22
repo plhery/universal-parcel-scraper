@@ -36,7 +36,7 @@ describe('Evergreen Line', () => {
       last_status_text: 'Empty container returned', last_update_local: '2026-11-06',
     });
     expect(result.events).toHaveLength(8);
-    expect(result.events?.[0]).not.toHaveProperty('stage');
+    expect(result.events?.[0]).toMatchObject({ stage: 'delivered' });
     expect(result.events?.[1]).toMatchObject({
       local_time: '2026-11-05', description: 'Pick-up by merchant haulage', location: 'BOSTON, MA (US)', stage: 'delivered',
     });

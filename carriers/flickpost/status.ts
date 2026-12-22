@@ -6,6 +6,18 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ["En route to destination's port of entry", 'in_transit'], ['Departed connecting facility', 'in_transit'],
   ['Package in transit', 'in_transit'], ['Processed At Hub', 'in_transit'], ['Arrived At Hub', 'in_transit'],
   ['Request Received', 'registered'],
+  // The postal route's own scans.
+  ['Item delivered', 'delivered'],
+  ['Item arrived at delivery office', 'in_transit'],
+  ['Release from customs clearance (Import)', 'in_transit'],
+  ['Dispatch out to domestic location', 'in_transit'],
+  ['Held by customs (Import)', 'customs'],
+  // The carrier's own text, its closing bracket missing.
+  ['Clearance by Postal for customs inspection (Import', 'customs'],
+  ['International arrival - awaiting clearance', 'customs'],
+  ['Cleared and awaiting international departure', 'in_transit'],
+  ['Item posted over the counter', 'accepted'],
+  ['Pickup scheduled', 'registered'], ['Request received.', 'registered'],
 ].map(([wording, stage]) => [normalizeStatusWording(wording!), stage as Stage]));
 
 export function flickpostStage(wording: string): Stage | undefined {

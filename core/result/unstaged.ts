@@ -1,5 +1,5 @@
 import { STAGES, type Stage } from '#catalog';
-import { languageStageStatus } from '../status/index.js';
+import { languageStageStatus, trackingLanguageStage } from '../status/index.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
 import type { CarrierEvent, CarrierResult } from './index.js';
 import { listsNewestFirst, scanTime } from './order.js';
@@ -43,12 +43,16 @@ export function movesNothing(event: CarrierEvent, map: CarrierStatusMap): boolea
  * else the newest staged scan no newer scan may have undone (`newestStagedScan`), so a newer scan
  * without a stage undoes a delivery. A notice the carrier's map says moves nothing (`movesNothing`)
  * is passed over and a delivery stands under it; with only such notices, the newest staged one leads.
+ * A newest scan the map does not know but whose words tell of a delivery sets the stage with those words:
+ * an older scan would leave a delivered parcel on its way.
  */
 export function leadingScan(newestFirst: readonly CarrierEvent[], map: CarrierStatusMap): CarrierEvent | undefined {
   const moving = newestFirst.filter((event) => !movesNothing(event, map));
   const lead = moving[0];
   if (!lead) return newestFirst.find((event) => event.stage);
-  return lead.stage ? lead : newestStagedScan(moving) ?? undefined;
+  if (lead.stage) return lead;
+  if (trackingLanguageStage(lead.description ?? '') === 'delivered') return { ...lead, stage: 'delivered', stage_source: 'wording:language' };
+  return newestStagedScan(moving) ?? undefined;
 }
 
 /**

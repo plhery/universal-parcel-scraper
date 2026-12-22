@@ -140,7 +140,7 @@ describe('7 Hours Express tracking adapter', () => {
 describe('7 Hours Express replies', () => {
   it('reads the rows newest first by their wall clocks, rows of one clock in the reverse of the reply’s order', () => {
     expect(parseSevenHours(JSON.parse(ROWS), OTHER)).toEqual({
-      status: 'unknown', last_status_text: 'Synthetic delivered', last_update: null, last_update_local: '2026-11-20T16:05', expected_delivery: null,
+      status: 'delivered', current_stage: 'delivered', current_stage_source: 'wording:language', last_status_text: 'Synthetic delivered', last_update: null, last_update_local: '2026-11-20T16:05', expected_delivery: null,
       events: [
         { local_time: '2026-11-20T16:05', location: 'Example City - Door', description: 'Synthetic delivered' },
         { local_time: '2026-11-20T13:40', description: 'Synthetic loaded on vehicle (Gate code 0000)' },

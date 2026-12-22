@@ -96,6 +96,72 @@
       "stage": "registered",
       "language": "en",
       "confirmedBy": "portal"
+    },
+    {
+      "wording": "Item delivered",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "portal"
+    },
+    {
+      "wording": "Item arrived at delivery office",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "portal"
+    },
+    {
+      "wording": "Release from customs clearance (Import)",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "portal"
+    },
+    {
+      "wording": "Dispatch out to domestic location",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "portal"
+    },
+    {
+      "wording": "Held by customs (Import)",
+      "stage": "customs",
+      "language": "en",
+      "confirmedBy": "portal"
+    },
+    {
+      "wording": "Clearance by Postal for customs inspection (Import",
+      "stage": "customs",
+      "language": "en",
+      "confirmedBy": "portal"
+    },
+    {
+      "wording": "International arrival - awaiting clearance",
+      "stage": "customs",
+      "language": "en",
+      "confirmedBy": "portal"
+    },
+    {
+      "wording": "Cleared and awaiting international departure",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "portal"
+    },
+    {
+      "wording": "Item posted over the counter",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "portal"
+    },
+    {
+      "wording": "Pickup scheduled",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "portal"
+    },
+    {
+      "wording": "Request received.",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "portal"
     }
   ]
 }

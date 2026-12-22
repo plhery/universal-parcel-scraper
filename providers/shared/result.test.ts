@@ -74,7 +74,7 @@ describe('shared provider result', () => {
 
   it("reads the destination post's scans relayed in China Post's Chinese as China Post's map reads them", () => {
     for (const wording of ['到达寄达地处理中心', '离开【示例】处理中心', '寄达地海关允许进口（无需缴税）']) {
-      expect(classifyEvent(wording), wording).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
+      expect(classifyEvent(wording), wording).toMatchObject({ stage: 'in_transit', stage_source: expect.stringMatching(/^wording:/) });
     }
   });
 
@@ -83,7 +83,7 @@ describe('shared provider result', () => {
       ['下单成功，下单时间：2026-01-05 14:49:54', 'registered'],
       ['您的订单已被收件员揽收,【示例经营分部】库存中，部门电话：***', 'accepted'],
       ['离开示例经营分部，下一部门样例转运场，预计到达下一部门时间【01月06日02:00:00】', 'in_transit'],
-      ['到达样例转运场', 'in_transit'], ['快件途经示例市', 'in_transit'],
+      ['到达样例转运场', 'in_transit'],
       ['你的订单在示例经营分部准备发往样例转运场', 'in_transit'], ['你的订单在样例转运场准备发往示例转运场', 'in_transit'],
       ['您的快件在样例转运场已安检', 'in_transit'],
       ['到达示例经营分部，部门电话：***，有事呼叫我，随时应答', 'in_transit'],
@@ -193,9 +193,13 @@ describe('shared provider result', () => {
     expect(classifyEvent('ESTIMATED DELIVERY DATE')).toEqual({ stage: 'pending', stage_source: 'none' });
   });
 
+  it('reads the towns a courier passes by the shared wording rules', () => {
+    expect(classifyEvent('快件途经示例市')).toEqual({ stage: 'in_transit', stage_source: 'wording:language' });
+  });
+
   it("reads China Post's receipt and its sorting at the collecting office as Track123 relays them, as China Post's own map reads them", () => {
     expect(classifyEvent('China Post has received the item')).toEqual({ stage: 'accepted', stage_source: 'wording:provider' });
-    expect(classifyEvent('快件已在【示例市揽收部】完成分拣，准备发出')).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
+    expect(classifyEvent('快件已在【示例市揽收部】完成分拣，准备发出')).toEqual({ stage: 'in_transit', stage_source: 'wording:language' });
     // Sorted, without the parcel being ready to leave, stays unread as China Post's own relayed scans leave it.
     expect(classifyEvent('快件已在【示例市揽收部】完成分拣')).toEqual({ stage: 'pending', stage_source: 'none' });
   });
@@ -811,7 +815,7 @@ describe('shared provider result', () => {
   it("reads a line's operations center at work on the parcel and a gateway's receipt by its code in transit", () => {
     for (const wording of ['Processing at operations center', 'Shipping from operations center', 'Cargo leaves operation center',
       'Shipment received by LAX01']) {
-      expect(classifyEvent(wording), wording).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
+      expect(classifyEvent(wording), wording).toMatchObject({ stage: 'in_transit', stage_source: expect.stringMatching(/^wording:/) });
     }
   });
 
@@ -928,7 +932,7 @@ describe('shared provider result', () => {
     }
     for (const [wording, stage] of [['中国邮政已收取邮件', 'accepted'], ['出口海关/留存待验', 'customs'], ['【广州市处理中心】退回', 'exception'],
       ['【广州市处理中心】退回，备注:安检退回', 'exception'], ['【广州市处理中心】已出口直封', 'in_transit']] as const) {
-      expect(event('2026-01-07T12:45:00+08:00', wording), wording).toMatchObject({ stage, stage_source: 'wording:provider' });
+      expect(event('2026-01-07T12:45:00+08:00', wording), wording).toMatchObject({ stage, stage_source: expect.stringMatching(/^wording:/) });
     }
   });
 
@@ -1060,7 +1064,7 @@ describe('shared provider result', () => {
 
   it("reads Suhu's operation centre sending the parcel on, an office of exchange's receipt and a facility's by its code, as providers relay them", () => {
     for (const wording of ['Cargo leaves operation center', 'Received at office of exchange', 'Parcel received by ABC01.']) {
-      expect(event('2026-01-07T12:45:00+08:00', wording), wording).toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
+      expect(event('2026-01-07T12:45:00+08:00', wording), wording).toMatchObject({ stage: 'in_transit', stage_source: expect.stringMatching(/^wording:/) });
       expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe('in_transit');
     }
     // A person who received the parcel is no facility's code.

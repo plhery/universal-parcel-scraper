@@ -44,6 +44,14 @@ describe('leadingScan', () => {
     expect(leadingScan([scan('2026-01-05T09:00:00Z', 'A new code'), transit], map)).toBe(transit);
   });
 
+  it('leads with a delivery told in words the map does not know', () => {
+    const transit = scan('2026-01-03T09:00:00Z', 'In transit', 'in_transit');
+    const told = scan('2026-01-04T15:00:00Z', 'SAMPLETON, CA, US,Delivered, DELIVERED');
+    expect(leadingScan([told, transit], map)).toEqual({ ...told, stage: 'delivered', stage_source: 'wording:language' });
+    // A return or any other stage read in words leaves the parcel to the map.
+    expect(leadingScan([scan('2026-01-04T15:00:00Z', 'Out for delivery'), transit], map)).toBe(transit);
+  });
+
   it('leads with the newest staged notice when only notices came', () => {
     const pending = scan('2026-01-05T09:00:00Z', 'Awaiting delivery to an access point', 'pending');
     expect(leadingScan([scan('2026-01-06T09:00:00Z', 'EXPECTED DELIVERY DATE UPDATED'), pending], map)).toBe(pending);

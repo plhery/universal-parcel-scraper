@@ -265,7 +265,7 @@ const CUSTOMS_RELEASED = new RegExp([
   String.raw`^(?:(?:import|export) )?customs clearance and (?:customs )?release$`,
   // The release as one word, as providers relay a line's clearance row on a parcel bound for Germany: "Cleared".
   String.raw`^cleared$`,
-  String.raw`customs (?:(?:import|export) )?(?:cleared|(?:has |have )?released)|\bcustoms[.:] released$|\bcustoms (?:release|inspection|examination|check|control) (?:has been |was |is )?(?:granted|completed?|finished|done|passed)\b|\bcleared (?:through |by |the )?${CUSTOMS_SIDE}customs\b`,
+  String.raw`customs (?:(?:import|export) )?(?:cleared|(?:has |have )?released)|\bcustoms[.:] released$|\bcustoms (?:release|inspection|examination|check|control) (?:has been |was |is )?(?:granted|completed?|finished|done|passed)\b|\bcleared (?:through |by |from |the )?${CUSTOMS_SIDE}customs\b`,
   String.raw`formalites.*(?:terminee|achevee)|dedouanement.*(?:termine|acheve)|fin du dedouanement|\bdedouanement (?:(?:du colis|de (?:votre |l'|ce )?(?:colis|envoi)) )?(?:(?:a ete|est) )?(?:effectue|realise|reussi|valide|finalise)e?s?\b|\bdedouane(?:e|s|es)?\b|libere.*(?:douane|autorite)|douane.*libere|\bsorti(?:e|s|es)? de (?:la )?douane\b`,
   String.raw`zollabfertigung.*abgeschlossen|(?:zoll|behorde).*freigegeben|\bverzollt\b|\b(?:verzollung|zollabfertigung|zollkontrolle|zollprufung|zollformalitaten)\b${SENTENCE}*?\b(?:abgeschlossen|erledigt|beendet)\b|\b(?:verzollung|zollfreigabe) (?:ist |wurde )?(?:erfolgt|erteilt)\b(?! durch)|\b(?:den zoll|das zolllager|die zollstelle|das zollamt) verlassen\b`,
   String.raw`sdoganamento.*completato|completamento.*sdoganamento|svincolat.*(?:dogana|autorita)|\bsdoganat[oaie]\b|\bsdoganamento\b${SENTENCE}*?\b(?:effettuato|concluso|avvenuto|terminato|ultimato)\b|\bsvincolo (?:doganale )?(?:e )?(?:avvenuto|effettuato|concesso|completato|ottenuto)\b|\busci(?:to|ta|ti|te) dalla dogana\b|\bcontrollo doganale (?:e )?(?:superato|completato|concluso|terminato)\b`,
@@ -327,7 +327,7 @@ const EXPORT_CLEARANCE_UNDER_WAY = new RegExp([
 /** Customs holding, inspecting or detaining a parcel, which an export clearance under way does not end. */
 const EXPORT_HOLD = /\b(?:held|hold|holding|detain\w*|retain\w*|inspect\w*|examin\w*|seiz\w*|confiscat\w*)\b|\b(?:customs )?clearance (?:has )?failed\b|查验|扣留|扣押|滞留|留存/;
 /** A parcel customs holds, detains or retains, in each language. */
-const CUSTOMS_HOLD = new RegExp(String.raw`\bcustoms (?:hold|detention)\b|\b(?:held|on hold|detained|retained) (?:by|in|at) (?:the )?${CUSTOMS_SIDE}customs?\b|retenu en douane|vom zoll zuruckgehalten|fermo in dogana|retenido en aduana|retido na alfandega|zatrzyman[ay] przez (?:urzad celny|cel)`);
+const CUSTOMS_HOLD = new RegExp(String.raw`\bcustoms (?:hold|detention)\b|\b(?:held|on hold|detained|retained) (?:by|in|at|for) (?:the )?${CUSTOMS_SIDE}customs?\b|retenu en douane|vom zoll zuruckgehalten|fermo in dogana|retenido en aduana|retido na alfandega|zatrzyman[ay] przez (?:urzad celny|cel)`);
 /** Import charges named on a scan: duties, import taxes or customs fees. */
 const IMPORT_CHARGES = String.raw`(?:(?:import |customs )?dut(?:y|ies)(?: and (?:import )?tax(?:es)?)?|import tax(?:es)?|customs (?:charges|fees))`;
 /** A parcel kept until the recipient pays its import charges: "held until duties and taxes are paid". */
@@ -422,10 +422,10 @@ const WAYBILL_CREATED = /^(?:the |your |a |new )?(?:(?:air ?|e )?way ?bill|awb|(
 const SENDER_READY = /^and (?:the |your )?(?:package|parcel|shipment|item) is (?:now )?ready for (?:collection|pick-?up) or (?:mailing|posting|drop-?off)$/;
 /**
  * A shipment, order or label cancelled, and nothing else in the scan, in each
- * language and Turkish ("İptal Edildi"). A cancelled return, pickup or hold,
+ * language and Turkish ("İptal Edildi"), or with Česká pošta's reason after it. A cancelled return, pickup or hold,
  * which lets the parcel go on, is not one.
  */
-const CANCELLED = new RegExp(String.raw`^(?:(?:the |your |this )?(?:shipment|parcel|package|order|consignment|item|delivery|(?:shipping )?label|envoi|colis|commande|livraison|sendung|paket|auftrag|bestellung|lieferung|spedizione|pacco|ordine|consegna|envio|paquete|pedido|entrega|encomenda|objeto|przesylka|paczka|zamowienie|gonderi|kargo|siparis) )?(?:(?:has been|was|is|a ete|est|wurde|ist|e stat[oa]|e|ha sido|fue|foi|zostal[ao]?) )?(?:cancell?ed|annulee?s?|storniert|annulliert|annullat[oa]|cancelad[oa]|anulad[oa]|anulowan[aeoy]|iptal edildi)$`);
+const CANCELLED = new RegExp(String.raw`^(?:(?:the |your |this )?(?:shipment|parcel|package|order|consignment|item|delivery|(?:shipping )?label|envoi|colis|commande|livraison|sendung|paket|auftrag|bestellung|lieferung|spedizione|pacco|ordine|consegna|envio|paquete|pedido|entrega|encomenda|objeto|przesylka|paczka|zamowienie|gonderi|kargo|siparis) )?(?:(?:has been|was|is|a ete|est|wurde|ist|e stat[oa]|e|ha sido|fue|foi|zostal[ao]?) )?(?:cancell?ed|annulee?s?|storniert|annulliert|annullat[oa]|cancelad[oa]|anulad[oa]|anulowan[aeoy]|iptal edildi)(?: expired time limit for data acceptance)?$`);
 
 // The goods JD names before its parcels: fresh food (生鲜) and cold-chain medicines (医药冷链).
 const ZH_GOODS = String.raw`(?:生[鲜鮮]|[医醫][药藥]冷[链鏈])`;
@@ -447,6 +447,8 @@ const ZH_COLLECTION_PLACE = String.raw`(?:快[递遞]柜|快[递遞]櫃|智能�
 const ZH_PICKUP_PLACE = String.raw`(?:${ZH_COLLECTION_PLACE}|服[务務]站)`;
 // An arrival at the place the brackets name, "抵达【…】", unless that place is a pickup point.
 const ZH_ARRIVED_AT = new RegExp(String.raw`^抵[达達] ?【(?![^【】]*${ZH_PICKUP_PLACE})[^【】]{1,80}】$`);
+// Yunda's movement with the city in brackets before it: "【…】已到达 …", "【…】已离开 … 发往 …", "【…】从 … 转运到 …".
+const ZH_CITY_SCAN = /^【[^【】]{1,80}】 ?(?:已到[达達] ?[^，,。；;（(]{2,60}$|已[离離][开開] ?[^，,。；;（(]{2,60}? ?[发發]往 ?|[从從] ?[^，,。；;（(]{2,60}? ?[转轉][运運]到 ?)/;
 // Signed for, by the recipient or someone for them: "已签收", "已由本人签收", "已在【…】签收", "他人代收".
 const ZH_SIGNED = String.raw`(?:已[经經]?被?|已由|已在【[^【】]{0,80}】)?(?:${ZH_SIGNER}代?)?(?:成功)?(?:妥投|妥收|[签簽]收|代[签簽]收?|代收)(?:成功)?`;
 // Sent back to the sender's side: the sender, its office or the seller, with or without "处".
@@ -524,6 +526,10 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // booked in at the delivering depot before the round.
   if (/^left the hub$|^delivery booked in$/.test(text)) return 'in_transit';
   // A line's parcel found again after it went missing, the line chasing the delivering carrier to handle it: on its way.
+  // UPS's export scan and the export clearance, as lines relay them before the flight, and a parcel landed whose pallet waits
+  // to be broken down or is.
+  // And a parcel handed to the post abroad, before its first scan there.
+  if (/^export scan$|^抵达待拆板$|^拆板中$|^export released$|^the shipment has been mailed and is awaiting scanning$/.test(text)) return 'in_transit';
   if (/^missing (?:item|parcel|package) found urging the carrier to process the goods$/.test(text)) return 'in_transit';
   // DHL's air leg of a parcel sent abroad, as ParcelsApp relays it beside the parcel's preparation for air transport
   // and its flight: the shipment booked onto an aircraft is on its way.
@@ -662,7 +668,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Carrier-reported problems that are neither a missed attempt nor a return.
   if (text.split(/[.;!?](?=\s|$)/).some((sentence) => PICKUP_PLACE_CLOSED.test(sentence) && !PLACE_CONDITION.test(sentence))) return 'exception';
   if (/\b(?:damaged|broken in transit)\b|endommag|avarie|deterior|beschadigt|danneggiat|danad[oa]|danificad|uszkodzon/.test(text)) return 'exception';
-  if (/\b(?:parcel|package|shipment|item) (?:has been|was|is) lost\b|\blost (?:in transit|package|parcel|shipment)?\b|colis perdu|envoi perdu|\begare(?:e|s|es)?\b|verloren|verlust der sendung|smarrit|(?:paquete|envio) perdid|extraviad|zagubion|zaginion/.test(text)) return 'exception';
+  if (/\b(?:parcel|package|shipment|item) (?:has been|was|is) lost\b|^(?:the |your )?(?:parcel|package|shipment|item) (?:has gone|went|was|is) missing\.?$|\blost (?:in transit|package|parcel|shipment)?\b|colis perdu|envoi perdu|\begare(?:e|s|es)?\b|verloren|verlust der sendung|smarrit|(?:paquete|envio) perdid|extraviad|zagubion|zaginion/.test(text)) return 'exception';
   if (/refused by (?:the )?(?:recipient|consignee)|\brefused\b|rejected by (?:the )?recipient|refus(?:e|ee)? par le destinataire|refus du destinataire|(?:colis|envoi|pli) refuse|annahme verweigert|verweigert|rifiutat|rechazad|recusad|odmowa przyjecia|odmowiono przyjecia/.test(text)) return 'exception';
   if (/address (?:incomplete|incorrect|invalid|insufficient|unknown)|(?:incorrect|incomplete|insufficient|wrong|invalid|non[- ]?existent) addres|(?:updated|correct(?:ed)?|complete) (?:delivery )?address (?:is )?(?:required|needed)|address(?:ee)? (?:unknown|cannot be located)|recipient unknown|adresse (?:incorrecte|incomplete|erronee|invalide|inconnue)|destinataire inconnu|(?:adresse|anschrift) (?:unvollstandig|falsch|unbekannt)|empfanger unbekannt|indirizzo (?:errato|incompleto|insufficiente|sconosciuto)|destinatario sconosciuto|direccion (?:incorrecta|incompleta|erronea|desconocida)|destinatario desconocido|endereco (?:incorreto|incompleto|errado|desconhecido)|destinatario desconhecido|adres (?:niepelny|nieprawidlowy|bledny)|nieznany adresat/.test(text)) return 'exception';
   if (CUSTOMS_PROBLEM_ENDED.test(text)) return 'in_transit';
@@ -725,7 +731,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (!collected && /(?<!\b(?:sera|seran|serao|ser|sea|seja|for|siendo|sendo) )\bentregad[oa]s? (?:en|a|al) (?:el |la |un |una |su |tu )?(?:punto (?:de )?(?:recogida|conveniencia)|punto concertado|pudo|punto (?:pack|celeritas|collectt|nacex|inpost|dpd|gls|seur|mrw|ups|correos)|locker|taquilla|consigna|citypaq|parcel ?shop|buzon inteligente)\b|(?<!\b(?:sera|serao|ser|seja|for|sendo) )\bentregues? (?:no|num|na|numa|em|ao|a) (?:ponto (?:de )?(?:recolha|levantamento|pickup|entrega|conveniencia)|pudo|ponto (?:ctt|dpd|gls|inpost|ups|payshop)|cacifo|locker|loja ctt|payshop)\b/.test(text)) return 'ready_for_pickup';
   // USPS's delivery to a mail agent, which it files as delivered ("Delivered to Agent, Left with Individual").
   if (/^delivered to agent,? left with individual\b/.test(text)) return 'delivered';
-  if (/delivered to (?:the |a |an |our )?(?:local |destination |final |next |onward |last mile )?(?:carrier|courier|service provider|last mile (?:supplier|provider|partner)|airline|air carrier|airport|hub|depot|terminal|forwarder|(?:handling )?agent|(?:logistics|transport(?:ation)?|shipping|delivery|courier) (?:company|provider|partner|agent|service)|sorting (?:center|centre|facility)|(?:processing |distribution |transit |delivery |logistics )?(?:center|centre|facility)|post office(?! box)|postal (?:operator|service|office|agent)|destination country)\b|delivered to (?:the )?(?:\w+ )?(?:post|poste|posta)\b(?! box| office box)|delivered to (?:dhl|dpd|gls|ups|fedex|usps|tnt|hermes|evri|colissimo|chronopost|quickpac|planzer)\b|handed (?:over )?to (?:the |a |an |our )?(?:local |last mile )?delivery partner|handed (?:over )?to (?:the |an )?(?:airline|air carrier)s?\b|en cours de livraison (?:au|en|vers (?:le|un|votre)) (?:point (?:de )?retrait|point relais|relais|consigne)|livre au transporteur|remis au transporteur local|an den lokalen zusteller ubergeben|consegnat[oa] al (?:corriere|vettore|trasportatore)/.test(text)) return 'in_transit';
+  if (/delivered to (?:the |a |an |our )?(?:local |destination |final |next |onward |(?:last|final) mile )?(?:carrier|courier|service provider|last mile (?:supplier|provider|partner)|airline|air carrier|airport|hub|depot|terminal|forwarder|(?:handling )?agent|(?:logistics|transport(?:ation)?|shipping|delivery|courier) (?:company|provider|partner|agent|service)|sorting (?:center|centre|facility)|(?:processing |distribution |transit |delivery |logistics )?(?:center|centre|facility)|post office(?! box)|postal (?:operator|service|office|agent)|destination country)\b|delivered to (?:the )?(?:\w+ )?(?:post|poste|posta)\b(?! box| office box)|delivered to (?:dhl|dpd|gls|ups|fedex|usps|tnt|hermes|evri|colissimo|chronopost|quickpac|planzer)\b|handed (?:over )?to (?:the |a |an |our )?(?:local |last mile )?delivery partner|handed (?:over )?to (?:the |an )?(?:airline|air carrier)s?\b|en cours de livraison (?:au|en|vers (?:le|un|votre)) (?:point (?:de )?retrait|point relais|relais|consigne)|livre au transporteur|remis au transporteur local|an den lokalen zusteller ubergeben|consegnat[oa] al (?:corriere|vettore|trasportatore)/.test(text)) return 'in_transit';
   // A hand-over to the last-mile partner's regional centre, as 4PX relays iMile's: "Shipment delivered to iMile RDC or
   // lastmile vendor".
   if (/delivered to (?:the |a |an |our )?(?:[\w-]+ )?(?:rdc|regional distribution cent(?:er|re)|last[ -]?mile (?:vendor|carrier|courier|partner|provider|agent))\b/.test(text)) return 'in_transit';
@@ -812,8 +818,10 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Paquetexpress's label made through its web services or online ("Documentación En Línea"), with the account that made it
   // after "por", as providers relay it.
   if (/^documentacion (?:de servicios web|en linea)(?: por \S.*)?$/.test(text)) return 'registered';
-  // The rtb56 trackers' first line, the parcel's electronic data received, as providers relay it.
-  if (/^快件电子信息已经?收到/.test(text)) return 'registered';
+  // The warehouse's departure on the Hualei platform, whatever tenant writes it: "货物离开操作中心", "已出库,货物离开操作中心".
+  if (/^(?:已出库[,，] ?)?货物离开操作中心[。.]?$/.test(text)) return 'in_transit';
+  // The first line of the rtb56 trackers and of the Hualei platform's, the parcel's or the goods' electronic data received.
+  if (/^(?:快件|货物)电子信息已经?收到/.test(text)) return 'registered';
   // An order made, or its data received, before any carrier has the parcel, as providers relay a Chinese seller's or
   // forwarder's first line: "物流订单已创建", "订单信息已收到".
   if (/^(?:物流)?[订訂]单(?:信息)?已(?:经)?(?:创建|生成|收到)[。.]?$/.test(text)) return 'registered';
@@ -1003,9 +1011,27 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // consolidator took first it is a hand-over on the way, so it reads in transit and never moves a
   // parcel back, as YunExpress's and PFC Express's maps read China Post's receipt of mail.
   if (/^中国邮政 ?已收取快件$/.test(text)) return 'in_transit';
+  // Its receipt of a mail item is the acceptance, as its own tracker's map reads it; a line that took the parcel first
+  // keeps it on the way with its own map.
+  if (/^中国邮政 ?已收取邮件$/.test(text)) return 'accepted';
   // China Post's arrival at the office it names in brackets, a processing centre or the delivery office, abroad too,
   // as providers relay it with no carrier: in transit, as YunExpress's, PFC Express's and DHLink's maps read it.
   if (/^邮件到达(?:处理中心|投递点)? ?【[^【】]{1,80}】$/.test(text)) return 'in_transit';
+  // Its later scans in its own Chinese, as many lines and providers copy them: sorted at an office, sent on to the next,
+  // sealed at the office of exchange, with the carrier and its aircraft, landed, and at the destination and its
+  // processing centre: in transit; the hand-over to the export customs is at customs. The lines' own maps agree.
+  if (/^邮件已在 ?【[^【】]{1,80}】 ?完成分拣[，,] ?准备发出$|^邮件离开 ?【[^【】]{1,80}】[，,] ?(?:正在|已|即将)发往(?:下一站|【[^【】]{1,80}】)$|^【[^【】]{1,80}】 ?已出口直封$|^已交承运商运输$|^航空公司(?:接收|启运)$|^飞机进港$|^到达寄达地(?:处理中心)?$/.test(text)) return 'in_transit';
+  if (/^送交出口海关$/.test(text)) return 'customs';
+  // A last mile's rows a line writes in Chinese after the centre in brackets, as DpdEx's to Italy: taken in, sent out, sent
+  // on to a centre it may leave unnamed, and arrived; then a failed round and a refusal in angle brackets.
+  if (/^【[^【】]{1,60}】(?:已收到货物|已到达|包裹已派出|包裹已发往【[^【】]{0,60}】)。?$/.test(text)) return 'in_transit';
+  if (/^<(?:派件失败|客户拒收)>$/.test(text)) return 'failed_attempt';
+  // The order placed, before any scan: "已成功下单".
+  if (/^已成功下单[。.]?$/.test(text)) return 'registered';
+  // USPS's forwarding with its explanation after an arrow, and NZ Post's allocated number and import clearance with theirs.
+  if (/^forwarded ?> ?your item was forwarded to a different address\b/.test(text)) return 'in_transit';
+  if (/^tracking number allocated to parcel(?:, the sender has allocated a tracking number to your parcel)?$/.test(text)) return 'registered';
+  if (/^cleared for import(?:, your item has been cleared for import into its destination country)?$/.test(text)) return 'in_transit';
   // China Post handing the item to the carrier that flies it abroad, as Track123 relays it: "送交承运商".
   if (/^送交承运商$/.test(text)) return 'in_transit';
   // JD Express's collection from the sender, as providers relay it with no carrier, its slogan and the start of
@@ -1048,6 +1074,30 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // Chunghwa Post's labels in traditional characters, as ParcelsApp relays them: the line taking the item on its way
   // ("承運商已承攬，運輸途中"), the bag closed for dispatch ("封發") and the export ("出口").
   if (/^承[运運]商已承[揽攬][，,] ?[运運][输輸]途中$|^封[发發]$|^出口$/.test(text)) return 'in_transit';
+  // The domestic leg in China as forwarders relay it, its couriers' own words and no stage with them. SF Express and
+  // China Post between two sites: the departure with the site it goes to, the sorting done before one, the towns passed
+  // and the long haul with the distance left; then SF choosing its courier, not yet on the round.
+  if (/^(?:[您你]的)?快件[离離][开開] ?【[^【】]{1,80}】 ?[，,] ?(?:已在|正在|即将|即將|准备|準備)?[发發]往/.test(text)) return 'in_transit';
+  if (/^(?:[您你]的)?快件已在 ?【[^【】]{1,80}】 ?完成分[拣揀][，,] ?[准準][备備][发發]出/.test(text)) return 'in_transit';
+  if (/^(?:[您你]的)?快件正?途[经經]/.test(text)) return 'in_transit';
+  if (/^(?:快件[开開]始[长長]途运[输輸]|快件正在安全运[输輸]中|[车車][辆輛]正在[长長]途运[输輸]中)(?:$|[，,。])/.test(text)) return 'in_transit';
+  if (/^我们正在为您的快件分配最合适的快递员(?:$|[，,。])/.test(text)) return 'in_transit';
+  if (/^顺丰速运 ?已收取快件(?:$|[，,。])/.test(text)) return 'accepted';
+  if (/^(?:[您你]的)?快件已派送至本人(?:$|[，,。])/.test(text)) return 'delivered';
+  // Yunda's scans, the city in brackets before them: the collection by a site, the arrival, the departure and the
+  // transfer to the next site. A pickup point it arrives at is read above.
+  if (/^【[^【】]{1,80}】 ?[^，,。；;（(【】\s]{2,40} 已(?:揽收|攬收)$/.test(text)) return 'accepted';
+  if (ZH_CITY_SCAN.test(text)) return 'in_transit';
+  // A road freight line's scans at its depots, the way between them, and its round.
+  if (/^已进行(?:到货|卸车|装车)扫描(?:$|[，,。])|^装车完成[，,] ?下一站|^车辆已?(?:到达|离开) ?【|^货物在 ?【[^【】]{1,80}】 ?扫描[，,] ?正?发往/.test(text)) return 'in_transit';
+  if (/^为您派件$/.test(text)) return 'out_for_delivery';
+  // A forwarder's flight, landed in China or gone from the airport abroad.
+  if (/^已离港$|^航班抵达中国(?:$|[ ，,。【])/.test(text)) return 'in_transit';
+  // Hanrun's delivery, its Korean after it.
+  if (/^快递派送完毕已签收(?:$|[（(])/.test(text)) return 'delivered';
+  // An ocean container back empty at the line's depot: the consignee has taken the cargo out, so the goods are
+  // delivered, not returned.
+  if (/^empty container returned\b/.test(text)) return 'delivered';
   // Pošte Srpske's rows in Serbian Cyrillic, as universal providers relay them for an international postal item: the item
   // taken in at a post office, dispatched from it and sent abroad on export ("… у иностранство - ИЗВОЗ").
   if (/^пошиљка примљена у пошти$/.test(text)) return 'accepted';
@@ -1093,8 +1143,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // gateway after customs.
   if (/^la spedizione (?:e'|e) regolarmente partita$|^tendered to (?:the )?international gateway$/.test(text)) return 'in_transit';
   // A cross-border line handing the parcel to the destination's courier, as ParcelsApp relays SkyPostal's row: the
-  // delivering carrier's scans follow.
-  if (/^tendered to (?:the )?local carrier$/.test(text)) return 'in_transit';
+  // delivering carrier's scans follow. The Hualei platform's lines to Latin America word it "Delivery to local courier
+  // company", days before the delivery.
+  if (/^tendered to (?:the )?local carrier$|^delivery to local courier company$/.test(text)) return 'in_transit';
   // Singapore Post's despatch abroad (DO), as ParcelsApp relays it with the destination's country code.
   if (/^despatched to overseas(?: \(country code: [a-z]{2}\))?$/.test(text)) return 'in_transit';
   // Landmark Global's hub abroad receiving the parcel after it crossed the border, as providers relay it:
@@ -1137,7 +1188,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // A partner network taking the parcel over mid-journey, as ParcelsApp relays it between a post's export
   // scans and the destination's freight scans, and a line's US hub after the flight ("Parcel received by in
   // JFK01.").
-  if (/^(?:(?:the |your )?(?:item|parcel|package|shipment) )?(?:(?:has been|was) )?received by (?:the |a |our )?partner carrier$|^(?:(?:the |your )?(?:item|parcel|package|shipment) )?received by in [a-z]{3}\d{2}\.?$/.test(text)) return 'in_transit';
+  if (/^(?:(?:the |your )?(?:item|parcel|package|shipment) )?(?:(?:has been|was) )?received by (?:the |a |our )?partner carrier$|^(?:(?:the |your )?(?:item|parcel|package|shipment) )?received by (?:in )?[a-z]{3}\d{2}\.?$/.test(text)) return 'in_transit';
   // MeiHoo Pegasus's scans at its operation centre, as 17TRACK relays them after the order: the centre handling
   // the package's data, which does not say it has the parcel, then the parcel about to leave the centre. The
   // Hualei platform's lines word the departure "Goods leave the operation center", and DHLink's lines through
