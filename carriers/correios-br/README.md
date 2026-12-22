@@ -15,7 +15,9 @@ form token and the Turnstile answer, refuses the old query with HTTP 405 and a r
 with HTTP 403. The direct step stops at a page showing Turnstile, and the `trawl` step asks the
 browser service. It opens the portal's share link, `index.php?objetos=`, which fills in the
 number, waits for Turnstile's token, clicking its checkbox once the widget has a size, and
-searches with Enter, which needs no cursor. The tracker's versioned scripts and styles are kept
+searches with Enter, which needs no cursor. When Turnstile fails the page says so under the widget;
+ten seconds later, without a token, the read ends as a challenge and leaves the caller the time to
+ask a provider. The tracker's versioned scripts and styles are kept
 between lookups, as a browser cache would keep them.
 The service keeps only the reply whose request carried the whole number, the same
 JSON the direct query read. The helper names its failures apart: a browser closed under the read
@@ -39,7 +41,7 @@ service's own window has no turn free. Whether Correios answers through a datace
 untested, not refused; set the variable once a few reads through it return their replies. A host that
 keeps adapters' holds (`keepAdapterHolds`) keeps the window, and the direct step's rest, across
 restarts. Fixed `correios.verification` diagnostics
-record token receipt, submission, response counts, HTTP statuses, widget clicks, whether the read
+record token receipt or refusal, submission, response counts, HTTP statuses, widget clicks, whether the read
 went through the proxy and when the page loaded, the token arrived and the reply came, without the number, token or response body. A response diagnostic is not a claim that its history parsed.
 
 ## Notes

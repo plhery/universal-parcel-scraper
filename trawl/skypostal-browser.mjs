@@ -237,6 +237,8 @@ export async function runSkypostalBrowser({ url, capture, handle, tier, maxTimeo
         break;
       }
       if (Date.now() - start > 6000 && nudges < 3 && Date.now() - lastNudge > 6000) await nudge();
+      // A token follows its click within seconds: three clicks without one are a refusal, and the caller keeps its time.
+      else if (nudges >= 3 && Date.now() - lastNudge > 8000) return result();
       await page.waitForTimeout(Math.min(250, left()));
     }
     while (accepting && !expired && !done && !wantSummary) await page.waitForTimeout(Math.min(250, left()));

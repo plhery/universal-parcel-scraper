@@ -156,3 +156,23 @@ test('keeps a refused summary\'s status without its page, and a widget that give
   assert.deepEqual(JSON.parse(unfinished.capturedResponses[0].body).summary, { status: 0, error: 'verification_unfinished', data: null });
   assert.equal(stalled.state.clicked, 1); assert.equal(stalled.state.closed, 1);
 });
+
+test('gives up on a widget that gives no token after its last click', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+  const active = fixture({ maxTimeout: 90_000 }), clicks = [];
+  const { newContext } = active.options.handle.browser;
+  active.options.handle.browser.newContext = async () => {
+    const context = await newContext(), page = await context.newPage();
+    const element = { boundingBox: async () => ({ x: 10, y: 10, width: 300, height: 65 }) };
+    page.frames = () => [{ url: () => 'https://challenges.cloudflare.com/turnstile', parentFrame: () => page.mainFrame(), frameElement: async () => element }];
+    page.mouse = { click: async () => { clicks.push(Date.now() - 1_000_000); } };
+    page.waitForTimeout = async ms => { t.mock.timers.tick(ms); };
+    return { ...context, newPage: async () => page };
+  };
+  active.state.token = '';
+  const result = await runSkypostalBrowser(active.options);
+  assert.equal(result.reason, 'skypostal-verification_unfinished');
+  assert.deepEqual(result.capturedResponses, []);
+  assert.equal(clicks.length, 3); assert.equal(active.state.clicked, 0);
+  assert.ok(result.durationMs < 30_000, String(result.durationMs));
+});

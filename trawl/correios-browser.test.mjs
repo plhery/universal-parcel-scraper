@@ -22,7 +22,7 @@ function fixture({ value = body } = {}) {
   const page = { on: (name, fn) => { handlers[name] = fn; }, off: name => { delete handlers[name]; }, route: async () => {},
     goto: async () => ({ status: () => 200 }),
     locator: selector => ({
-      count: async () => selector.includes('cf-turnstile') ? state.widget : 1,
+      count: async () => selector.includes('cf-turnstile') ? state.widget : selector.includes('.mensagem') ? Number(state.refused?.() ?? false) : 1,
       inputValue: async () => selector === '#objeto' ? state.field : typeof state.token === 'function' ? state.token() : state.token,
       fill: async value => { state.filled.push(value); state.field = value; },
       press: async () => { state.searches++; handlers.response(response(200, value)); },
@@ -117,6 +117,30 @@ test('a widget frame without a size yet is tried again at the next poll, not aft
   assert.deepEqual(clicks, [1_002_000]);
   assert.equal(active.state.diagnostics[0].clicks, 1);
   assert.equal(active.state.diagnostics[0].tokenMs, 3000);
+});
+
+test('gives a widget Turnstile fails ten more seconds, then leaves the caller its time', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+  const lookup = async token => {
+    const active = fixture(), start = Date.now();
+    active.options.maxTimeout = 60_000;
+    active.state.token = () => Date.now() >= start + token ? 'PRIVATE' : '';
+    active.state.refused = () => Date.now() >= start + 4_000 && Date.now() < start + token;
+    active.page.frames = () => [{ url: () => 'https://challenges.cloudflare.com/turnstile', locator: () => ({ first: () => ({ isVisible: async () => true, click: async () => {} }) }) }];
+    active.page.waitForTimeout = async ms => { t.mock.timers.tick(ms); };
+    const result = await runCorreiosBrowser(active.options);
+    return { result, state: active.state, diagnostic: active.state.diagnostics[0] };
+  };
+  const refused = await lookup(Infinity);
+  assert.equal(refused.result.status, 'success'); assert.equal(refused.result.statusCode, 200);
+  assert.deepEqual(refused.result.capturedResponses, []);
+  assert.equal(refused.state.searches, 0); assert.equal(refused.state.closed, 1);
+  assert.equal(refused.diagnostic.nativeOutcome, 'refused'); assert.equal(refused.diagnostic.outcome, 'not_submitted');
+  assert.ok(refused.diagnostic.durationMs > 14_000 && refused.diagnostic.durationMs < 15_000, String(refused.diagnostic.durationMs));
+  // A later run of the widget may still pass.
+  const late = await lookup(12_000);
+  assert.equal(late.result.capturedResponses.length, 1);
+  assert.equal(late.diagnostic.nativeOutcome, 'token_received');
 });
 
 test('serves only the tracker\'s versioned scripts and styles from earlier lookups', async () => {

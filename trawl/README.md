@@ -20,7 +20,7 @@ The page owns its nonce, timing header and single-use token; only selected track
 the context. An unfinished widget remains a challenge.
 
 SkyPostal opens its tracker with the number in the address and presses Search once the page's
-Turnstile widget holds a token. The page seals its lookup and the reply with a passphrase its script
+Turnstile widget holds a token. Three clicks on its checkbox without a token end the lookup as a challenge. The page seals its lookup and the reply with a passphrase its script
 gives every visitor; the helper opens the request to keep only the single lookup of the whole number,
 and opens the reply to pass on the scans' fields the adapter reads, without the token, the visitor's
 details or the proof of delivery. A refusal keeps its status and no page. When the scans carry only

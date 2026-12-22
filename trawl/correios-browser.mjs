@@ -5,6 +5,9 @@ const ORIGIN = 'https://rastreamento.correios.com.br';
 const PAGE = `${ORIGIN}/app/index.php`;
 const API = `${ORIGIN}/app/resultado.php`;
 const MAX_BODY = 1_000_000;
+// Nearly every token comes within seven seconds of the page. A widget Turnstile fails runs again by itself
+// some seconds later; past this long after the page's first word of a failure it has not been seen to pass.
+const AFTER_REFUSAL_MS = 10_000;
 // The tracker's versioned scripts and styles: its server takes over a second for each, and a
 // fresh context would read them all again before the page can show its form.
 const kept = keptFiles({ match: /^https:\/\/rastreamento\.correios\.com\.br\/(?:static|lib|core\/templates|app)\/[\w./-]{1,200}\.(?:js|css)(?:\?[\w.]{1,20})?$/,
@@ -76,7 +79,7 @@ export async function runCorreiosBrowser({ url, capture, handle, tier, maxTimeou
   const start = Date.now();
   let page, onResponse;
   let expired = false, accepting = true, statusCode = 0, widget = false, searched = false, tokenReceived = false, timedOut = false;
-  let responseCount = 0, totalBytes = 0, lastClick = 0, pendingBodies = 0, clicks = 0;
+  let responseCount = 0, totalBytes = 0, lastClick = 0, pendingBodies = 0, clicks = 0, refusedAt = 0;
   // Phase offsets from the start, for the diagnostic; a phase that was not reached stays null.
   const marks = { loadMs: null, tokenMs: null, replyMs: null };
   const mark = name => { marks[name] ??= Date.now() - start; };
@@ -176,6 +179,12 @@ export async function runCorreiosBrowser({ url, capture, handle, tier, maxTimeou
           searched = true;
           break;
         }
+        // The page writes a line under the widget when Turnstile fails, and clears it with a token.
+        if (widget && !refusedAt && await page.locator('#form-rastreamento .campo:has(#captcha) .mensagem:not(:empty)').count().catch(() => 0) > 0) {
+          refusedAt = Date.now();
+        }
+        // A lookup given up on early leaves its caller the time to ask someone else.
+        if (refusedAt && Date.now() - refusedAt > AFTER_REFUSAL_MS) break;
         if (widget && Date.now() - loaded > 1000 && Date.now() - lastClick > 3000) await nudge();
         await page.waitForTimeout(Math.min(250, remaining()));
       }
@@ -192,7 +201,7 @@ export async function runCorreiosBrowser({ url, capture, handle, tier, maxTimeou
   } finally {
     const last = entries.at(-1);
     try {
-      onVerification({ nativeOutcome: tokenReceived ? 'token_received' : widget ? 'waiting' : 'not_started',
+      onVerification({ nativeOutcome: tokenReceived ? 'token_received' : refusedAt ? 'refused' : widget ? 'waiting' : 'not_started',
         searched, responses: entries.length, pending: pendingBodies,
         pageStatus: Number.isInteger(statusCode) && statusCode >= 100 && statusCode <= 599 ? statusCode : 0,
         apiStatus: Number.isInteger(last?.status) && last.status >= 100 && last.status <= 599 ? last.status : 0,
