@@ -420,6 +420,17 @@ describe('ParcelsApp YTO scans', () => {
     ]);
   });
 
+  it("reads SupCourier's rows as instants, as WANBExpress's rows of the same scans show", () => {
+    // Shape of ParcelsApp's copy of a SupCourier parcel WANBExpress carries: the same scan under both names, WANBExpress's
+    // on China's clock. On New York's clock, the catalog's, SupCourier's would come five hours after it.
+    const parsed = parseParcelsAppResponse({ carriers: ['SupCourier', 'WANBExpress'], destination: 'Germany', states: [
+      { date: '2026-12-11T10:20:30Z', status: 'Parcel Data Received', location: '', carrier: 1 },
+      { date: '2026-12-11T02:20:30Z', status: 'Shipment information received', location: '', carrier: 0 },
+    ] }, number, identity());
+    const instants = (parsed.events ?? []).map(({ time }) => typeof time === 'string' ? new Date(time).toISOString() : time);
+    expect(new Set(instants)).toEqual(new Set(['2026-12-11T02:20:30.000Z']));
+  });
+
   it("reads Passport's UTC label as Passport's page does, and Parcel Right's digits as its wall clock", () => {
     // Shape of ParcelsApp's copy of a Passport parcel into Queensland: Passport's own steps and the Parcel Right scans it
     // converts carry Passport's UTC digits; Parcel Right's own rows carry its local clock under the same label.
