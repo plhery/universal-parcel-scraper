@@ -10,6 +10,7 @@ import { countryCode, countryTimeZone, isoTime } from '../../core/time/index.js'
 import { clean } from '../../core/transport/text.js';
 import { airportTimeZone, locatePlace } from '../../places/index.js';
 import { chinaClock } from '../china-post/parser.js';
+import { chinaPostCountry, chinaPostDestinationRows, chinaPostLabelPlace } from '../china-post/status.js';
 import { takesendStage, takesendStatusStage } from './status.js';
 
 export const PROVIDER = 'Take Send';
@@ -76,6 +77,20 @@ function scanClock(local: string, place: string): Pick<CarrierEvent, 'local_time
   return time ? { local_time: local, time: time.iso, time_zone: zone!, time_zone_basis: 'place' } : { local_time: local };
 }
 
+/**
+ * The clock of a scan the destination's post made, which China Post copies in Chinese at that post's digits
+ * (`chinaPostDestinationRows`): read on Beijing's, Spain's arrival came seven hours before China Post's own copy of it.
+ * The country the scan names in 【】 dates it, else the record's. China Post writes the United States' on Beijing's clock.
+ */
+function destinationPostClock(local: string, wording: string, destination: string | null): ReturnType<typeof scanClock> {
+  const named = chinaPostCountry(chinaPostLabelPlace(wording) ?? '');
+  const country = named ?? destination;
+  if (country === 'US') return chinaClock(local);
+  const zone = country ? countryTimeZone(country) : null;
+  const time = zone ? isoTime(local, zone) : null;
+  return time ? { local_time: local, time: time.iso, time_zone: zone!, time_zone_basis: named ? 'place' : 'destination' } : { local_time: local };
+}
+
 const airportAt = (place: string): string | null => (/^[A-Z]{3}$/.test(place) ? airportTimeZone(place) : null);
 
 /** Whether a scan's place is out of mainland China: an airport's code, or a place in another country. */
@@ -119,18 +134,24 @@ export function parseTakesend(xml: string, raw: string, readAt = Date.now()): Ca
   // after the hand-over in Paris): read on Beijing's clock they came seven hours before the same scans with their offset.
   // They keep the wall clock, for the facade to date by the scan before them. A record of the shipment's data placed abroad
   // is not the parcel there.
+  const worded = (item: Cheerio<Element>): string => attribute(item, 'intro') || attribute(item, 'statusnameus') || attribute(item, 'statusname');
   const landed = items.toArray().map((element) => $(element)).filter((item) => abroad(attribute(item, 'place', 200))
-    && takesendStage(attribute(item, 'intro') || attribute(item, 'statusnameus') || attribute(item, 'statusname'))?.stage !== 'registered')
+    && takesendStage(worded(item))?.stage !== 'registered')
     .map((item) => clock(attribute(item, 'sdate', 32))).sort()[0];
-  const rows: CarrierEvent[] = items.toArray().map((element) => {
+  const country = countryCode(attribute(track, 'country', 80));
+  const postAbroad = chinaPostDestinationRows(items.toArray().map((element) => $(element))
+    .map((item) => ({ wording: worded(item), wall: Date.parse(`${clock(attribute(item, 'sdate', 32))}Z`) })));
+  const rows: CarrierEvent[] = items.toArray().map((element, index) => {
     const item = $(element);
-    const description = attribute(item, 'intro') || attribute(item, 'statusnameus') || attribute(item, 'statusname');
+    const description = worded(item);
     if (!description) throw new SchemaError(PROVIDER, 'Take Send returned an empty scan');
     const place = attribute(item, 'place', 200);
     const staged = takesendStage(description);
     const local = clock(attribute(item, 'sdate', 32));
     const deliverer = !place && landed !== undefined && local > landed && !/\p{Script=Han}/u.test(description);
-    return { ...(deliverer ? { local_time: local } : scanClock(local, place)), description,
+    const dated = !place && postAbroad.has(index) ? destinationPostClock(local, description, country)
+      : deliverer ? { local_time: local } : scanClock(local, place);
+    return { ...dated, description,
       ...(place && !OWN_NAME.test(place) ? { location: place } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
   });
@@ -145,7 +166,6 @@ export function parseTakesend(xml: string, raw: string, readAt = Date.now()): Ca
   const latest = takesendStage(newest.description!);
   const summary = takesendStatusStage(attribute(track, 'trackstatus', 8));
   const current = latest ?? (summary ? { stage: summary, source: 'carrier_map' as const } : null);
-  const country = countryCode(attribute(track, 'country', 80));
   return { status: current ? languageStageStatus(current.stage) : 'unknown',
     ...(current ? { current_stage: current.stage, current_stage_source: current.source } : {}),
     last_status_text: newest.description!, last_update: newest.time ?? null,

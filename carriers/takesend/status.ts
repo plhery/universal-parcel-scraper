@@ -1,5 +1,6 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
+import { chinaPostDestinationStage, chinaPostRelayedStage } from '../china-post/status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 interface Entry { readonly code?: string; readonly wording?: string; readonly stage?: string; readonly note?: string }
@@ -30,12 +31,18 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => !
 const NOTICES: ReadonlyMap<string, string> = new Map(ENTRIES.filter((entry) => !entry.code && entry.wording && !entry.stage)
   .map((entry) => [wordingKey(entry.wording!), entry.note!]));
 
+/** The map's stage for a scan's wording: its own, else China Post's for a scan of an item it carries, relayed in Chinese. */
+function wordingStage(wording: string): Stage | undefined {
+  const key = wordingKey(wording);
+  return WORDINGS.get(key) ?? (NOTICES.has(key) ? undefined : chinaPostRelayedStage(wording) ?? chinaPostDestinationStage(wording));
+}
+
 /** The stage of a record's `trackstatus`, or undefined for a code that names none. */
 export const takesendStatusStage = (code: string): Stage | undefined => CODES.get(code);
 
 /** A scan's stage: the map, else the shared wording rules, else nothing. */
 export function takesendStage(wording: string): ClassifiedWording | null {
-  const mapped = WORDINGS.get(wordingKey(wording));
+  const mapped = wordingStage(wording);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   if (NOTICES.has(wordingKey(wording))) return null;
   const worded = classifyWording(wording, 'in_transit');
@@ -44,7 +51,7 @@ export function takesendStage(wording: string): ClassifiedWording | null {
 
 /** What the map says about a record's code or a scan's wording. */
 export const statusMap: CarrierStatusMap = {
-  stage: (code, wording) => (code ? CODES.get(code) : WORDINGS.get(wordingKey(wording))),
+  stage: (code, wording) => (code ? CODES.get(code) : wordingStage(wording)),
   gaps: ENTRIES.filter((entry) => entry.code && !entry.stage).map((entry) => ({ code: entry.code!, note: entry.note! })),
   gapNote: (code, wording) => (code === null ? NOTICES.get(wordingKey(wording)) : undefined),
 };

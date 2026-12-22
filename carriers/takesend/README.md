@@ -30,7 +30,11 @@ office): on Beijing's clock, an arrival in Virginia came thirteen hours before a
 -05:00. A country with one clock dates them; the United States' wall clock is left to the shared
 clock stage, which dates it by the town or on the destination's. So are the rows in English without a
 place once a scan abroad came before them ("Arrived processing center"): they are the delivering
-network's, and the same scans with their offset have the same digits. The airline's
+network's, and the same scans with their offset have the same digits. On a line China Post carries,
+the tracker relays China Post's scans in Chinese, which China Post's map stages, and China Post copies
+the destination post's own at that post's wall clock: Spain's arrival came seven hours before China
+Post's own copy of it on Beijing's. The country such a scan names dates it, else the record's; China
+Post writes the United States' on Beijing's clock. The airline's
 "Shipment Ready for Pick-up" is its cargo ready for the line's agent at the destination airport,
 before customs: the parcel is still in transit. The tracker can list a flight's arrival before the
 flight lands. A row dated after the read is no scan: it is kept as a planned step and its clock

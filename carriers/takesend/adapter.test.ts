@@ -107,6 +107,25 @@ describe('Take Send HTTP adapter', () => {
     expect(early!.time).toBe('2026-12-05T09:00:00+08:00');
   });
 
+  it('reads China Post’s copies of the destination post’s scans on that post’s clock and by China Post’s map', () => {
+    const row = (index: string, sdate: string, intro: string) =>
+      `<trackitem index="trackitem_0_${index}" sdate="${sdate}" place="" intro="${intro}" statusname="" statusnameus="" />`;
+    const rows = row('0', '2026-12-09 18:20:00', '离开【西班牙】处理中心') + row('a', '2026-12-09 12:05:00', '寄达地海关允许进口')
+      + row('b', '2026-12-09 12:00:00', '境外进口海关留存待验(等待提交给边境机构/安全部门)') + row('c', '2026-12-09 11:30:00', '送交境外进口海关')
+      + row('d', '2026-12-08 21:10:00', '到达寄达地') + row('e', '2026-12-07 03:07:27', '航空公司启运');
+    const read = (country: string) => parseTakesend(fixture('in-transit').replace('UNITED STATES', country)
+      .replace(/<trackitem index="trackitem_0_0"[^>]*\/>/, rows), NUMBER).events!.slice(0, 6)
+      .map((event) => [event.time ?? event.local_time, event.time_zone_basis, event.stage]);
+    expect(read('SPAIN')).toEqual([
+      ['2026-12-09T18:20:00+01:00', 'place', 'in_transit'], ['2026-12-09T12:05:00+01:00', 'destination', 'in_transit'],
+      ['2026-12-09T12:00:00+01:00', 'destination', 'customs'], ['2026-12-09T11:30:00+01:00', 'destination', 'customs'],
+      ['2026-12-08T21:10:00+01:00', 'destination', 'in_transit'], ['2026-12-07T03:07:27+08:00', 'carrier', 'in_transit'],
+    ]);
+    // A country of several clocks keeps the wall clock; China Post writes the United States' on Beijing's.
+    expect(read('BRAZIL')[1]).toEqual(['2026-12-09T12:05:00', undefined, 'in_transit']);
+    expect(read('UNITED STATES')[1]).toEqual(['2026-12-09T12:05:00+08:00', 'carrier', 'in_transit']);
+  });
+
   it('has its rows in the United States dated on the destination’s clock', () => {
     const abroad = fixture('in-transit').replace(/(<trackitem index="trackitem_0_0")[^>]*\/>/, '$1 sdate="2026-09-08 12:40:00" place="US" intro="Arrived at destination airport" statusname="" statusnameus="" />'
       + '<trackitem index="trackitem_0_b" sdate="2026-09-07 08:30:00" place="HK" intro="Next stop destination airport" statusname="" statusnameus="" />');
