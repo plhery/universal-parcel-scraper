@@ -22,13 +22,24 @@ const WORDINGS: readonly (readonly [RegExp, RecipientAction])[] = [
   // Correios, and its English as ParcelsApp and 17TRACK relay it.
   [/^necessidade de informar (?:o )?cpf\/cnpj do destinatario$/, 'tax_id'],
   [/^need to inform (?:the )?recipient'?s cpf\/cnpj$/, 'tax_id'],
+  // Correios, for the import's taxes and its own handling fee ("despacho postal"), and for what customs asks after its inspection.
+  [/^importacao autorizada pela autoridade competente - aguardando pagamento$/, 'duties'],
+  [/^(?:liberado sem tributacao\. )?aguardando pagamento do despacho postal(?: ate \d{2}\/\d{2}\/\d{4})?$/, 'duties'],
+  [/^necessidade de apresentar documentacao ou complementar informacao$/, 'documents'],
   // UPS B5, 7F and OQ, as relayed.
   [/^importer's consumer or business identification number is required for clearance\. awaiting information from the customer$/, 'tax_id'],
   [/^duties or taxes are due on this package$/, 'duties'],
   [/^your package is being held until duties and taxes are paid(?:\. awaiting customer action)?$/, 'duties'],
   // La Poste's customs release that leaves the duties and taxes to the recipient, paid online or at
   // the door (`DO2` under `AARTAXDOU`).
-  [/^les formalites d'importation de votre envoi sont terminees et il sera livre contre paiement de droits et taxes de douane$/, 'duties'],
+  [/^les formalites d'importation de votre (?:envoi|colis) sont terminees et il sera livre contre paiement de droits et taxes de douane$/, 'duties'],
+  [/^the import procedures for your shipment are complete and it will be delivered upon payment of customs duties and taxes$/, 'duties'],
+  // Royal Mail, USPS and MaltaPost, for an item they hold until its addressee pays.
+  [/^held as customs fee to pay$/, 'duties'],
+  [/^payment of charges - item being held, addressee being notified$/, 'duties'],
+  [/^item held at inbound mail sorting centre\. awaiting payment of charges\. unsuccessful attempt-recipient notified$/, 'duties'],
+  // DHL eCommerce, which sends the recipient the ways to pay.
+  [/^duty\/tax assessed for package, awaiting payment\. please check your email for payment options$/, 'duties'],
   // Omniva's payment requests for a customs declaration.
   [/^a notification of additional payment for customs declaration has been sent$/, 'duties'],
   [/^reminder of additional payment for a customs declaration$/, 'duties'],

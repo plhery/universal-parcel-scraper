@@ -19,6 +19,16 @@ describe('recipient actions', () => {
       .toBe('duties');
     expect(recipientAction('境外进口海关批准，需支付税款和/或关税')).toBe('duties');
     expect(recipientAction('Approved by import customs abroad, taxes or duties to pay')).toBe('duties');
+    for (const wording of [
+      'Les formalités d’importation de votre colis sont terminées et il sera livré contre paiement de droits et taxes de douane.',
+      'The import procedures for your shipment are complete and it will be delivered upon payment of customs duties and taxes.',
+      'Importação autorizada pela autoridade competente - aguardando pagamento',
+      'Aguardando pagamento do despacho postal até 01/10/2021', 'Liberado sem tributação. Aguardando pagamento do despacho postal',
+      'Held as Customs fee to pay', 'Payment of charges - Item being held, addressee being notified',
+      'Item held at inbound mail sorting centre. Awaiting payment of charges. Unsuccessful attempt-Recipient notified',
+      'DUTY/TAX ASSESSED FOR PACKAGE, AWAITING PAYMENT. PLEASE CHECK YOUR EMAIL FOR PAYMENT OPTIONS.',
+    ]) expect(recipientAction(wording), wording).toBe('duties');
+    expect(recipientAction('Necessidade de apresentar documentação ou complementar informação')).toBe('documents');
     expect(recipientAction('需支付税款和/或关税')).toBe('duties');
     expect(recipientAction('Taxes or duties to pay')).toBe('duties');
     expect(recipientAction('On hold awaiting for payment of shipment related fees')).toBe('duties');
@@ -64,16 +74,23 @@ describe('recipient actions', () => {
       'aramex duties: The shipment is currently under customs clearance process and awaiting duty\\tax payment from the customer',
       'buffalo-ex duties: Customs VAT and duty can be paid now, please pay in time',
       'correios-br tax_id: Necessidade de informar CPF/CNPJ do destinatário',
+      'correios-br documents: Necessidade de apresentar documentação ou complementar informação',
+      'correios-br duties: Importação autorizada pela autoridade competente - aguardando pagamento',
+      'dhl-ecommerce duties: DUTY/TAX ASSESSED FOR PACKAGE, AWAITING PAYMENT. PLEASE CHECK YOUR EMAIL FOR PAYMENT OPTIONS.',
       'dhl-express duties: On hold awaiting for payment of shipment related fees',
       'landmark-global duties: Retained at distribution office : awaiting payment - addressee contacted',
       'mailamericas duties: Proceso demorado: Retenido hasta pago de impuestos',
+      'maltapost duties: Item held at inbound mail sorting centre. Awaiting payment of charges. Unsuccessful attempt-Recipient notified',
       'omniva duties: Shipment customs payment req reminder',
       'omniva duties: A notification of additional payment for customs declaration has been sent',
       'omniva duties: Reminder of additional payment for a customs declaration',
+      'runbail duties: Liberado sem tributação. Aguardando pagamento do despacho postal',
+      'runbail duties: Aguardando pagamento do despacho postal',
       'saudi-post documents: Waiting for shipment documents from the customer',
       'saudi-post duties: Waiting for customs payment',
       'smsa-express duties: Shipment On Hold At Customs - Waiting To Complete Payment To Customs',
       'smsa-express documents: Delivery on Hold - Waiting Customs Info/Invoice Completion',
+      'usps duties: Payment of charges - Item being held, addressee being notified',
     ]);
   });
 });
