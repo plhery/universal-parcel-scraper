@@ -197,6 +197,25 @@ describe('ePost Global HTTP adapter', () => {
     ]);
   });
 
+  it('reads DPD’s way back to the sender once a parcel sent back leaves the depot', () => {
+    const [SENT_BACK, HUB, LINE_HAUL, DEPOT, ROUND, DONE] = [['06', 'Parcel returned due to an exception (e.g. an invalid address).'],
+      ['10', 'Parcel is sorted and consolidated at a hub, between sending and destination depot.'], ['20', 'Parcel loaded for transport between depots.'],
+      ['02', 'Inbound parcel / first scan at destination depot.'], ['03', 'Driver’s departure from the destination depot for the delivery of the parcel.'],
+      ['13', 'Delivered']] as const;
+    const stages = (...scans: (readonly [string, string])[]) => {
+      const result = parseEpostGlobal(rewrite('spring-delivered', (details) => {
+        const row = details.Events[0]!;
+        details.Events = scans.map(([ECode, Event], index) => ({ ...row, ECode, Event, EventDT: `2026-03-${10 + index}T08:00:00`, Loc: '' })).reverse();
+      }), SPRING);
+      return [result.current_stage, ...result.events!.map((event) => event.stage).reverse()];
+    };
+    expect(stages(DEPOT, SENT_BACK, HUB, LINE_HAUL, DEPOT, ROUND, DONE))
+      .toEqual(['returned', 'in_transit', 'exception', 'exception', 'exception', 'exception', 'exception', 'returned']);
+    // A new round from the same depot goes on to the recipient.
+    expect(stages(DEPOT, SENT_BACK, ROUND, DONE)).toEqual(['delivered', 'in_transit', 'exception', 'out_for_delivery', 'delivered']);
+    expect(stages(SENT_BACK, ROUND, LINE_HAUL, DONE)).toEqual(['delivered', 'exception', 'out_for_delivery', 'in_transit', 'delivered']);
+  });
+
   it('does not step back to a partner’s announcement after the parcel was shipped', () => {
     const result = parseEpostGlobal(rewrite('royal-mail-in-transit', (details) => {
       details.Events.splice(0, 2);

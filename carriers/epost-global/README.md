@@ -37,6 +37,9 @@ it on ppxtrack.com, so that name counts as ePost Global's.
   pickup at the local facility" comes in the minute of the destination airport's receipt and a day
   before customs clear the shipment: the forwarder's pickup there, read in transit, not the
   recipient's.
+- After DPD's "Parcel returned due to an exception" (06), a hub or line-haul scan without a new
+  round is the parcel on its way back: the later movements read as a return under way and the
+  delivery as returned, as DPD's own tracker says.
 - "Shipment in Transit to the ePost Global Processing Center" follows the shipping data by a
   minute on every parcel that has it: it is the label, not a scan. The shared wording rules read
   a universal provider's copy of it the same way.

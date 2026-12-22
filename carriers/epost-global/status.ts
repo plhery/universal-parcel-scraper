@@ -135,8 +135,8 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['shipment has been assigned to an upcoming transit route', 'in_transit'],
   ['shipment has been received at the destination airport facility', 'in_transit'],
   ['shipment is available for pickup at the local facility', 'in_transit'],
-  // GLS's network, its scan codes 02 to 20: the first depot, the line haul, the hub and the destination depot, where a
-  // parcel can wait for the next day's round, then the round, and the parcel back at the depot, not yet with its sender.
+  // DPD's European network, its scan codes 02 to 20: the first depot, the line haul, the hub and the destination depot,
+  // where a parcel can wait for the next day's round, then the round, and the parcel sent back, not yet with its sender.
   ['inbound / first scan when the parcel arrives at sending/first depot.', 'in_transit'],
   ['parcel loaded for transport between depots.', 'in_transit'],
   ['parcel is sorted and consolidated at a hub, between sending and destination depot.', 'in_transit'],
@@ -149,6 +149,26 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['information sent to customs', 'customs'],
   ['item is cleared by customs', 'in_transit'],
 ]);
+
+// DPD's scan code 06 and the two scans that take a parcel out of a depot, the line haul (20) and the hub (10).
+const DPD_SENT_BACK = 'parcel returned due to an exception (e.g. an invalid address).';
+const DPD_BETWEEN_DEPOTS: ReadonlySet<string> = new Set(['parcel loaded for transport between depots.',
+  'parcel is sorted and consolidated at a hub, between sending and destination depot.']);
+
+/**
+ * How many of a history's scans, oldest first, come before DPD takes the parcel back to its sender: DPD sends it back (06)
+ * and it leaves the depot for its hub or the line haul with no new round. All of them when it does neither. DPD's own
+ * tracker says "Return to sender" there, and ePost Global's rows go on as if to a recipient.
+ */
+export function epostGlobalScansBeforeReturn(wordings: readonly string[]): number {
+  let sentBack = false;
+  for (const [index, wording] of wordings.map(normalizeStatusWording).entries()) {
+    if (wording === DPD_SENT_BACK) sentBack = true;
+    else if (sentBack && DPD_BETWEEN_DEPOTS.has(wording)) return index;
+    else if (STAGES.get(wording) === 'out_for_delivery') sentBack = false;
+  }
+  return wordings.length;
+}
 
 // The handover a minute after shipping: "In transit to {service} tracking #: {number}".
 const HANDED_OVER = /^in transit (?:to|via) \S.* tracking ?#:/;

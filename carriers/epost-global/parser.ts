@@ -6,11 +6,12 @@ import { USPS_ROUTING_BARCODE, uspsPackageIdentifier } from '../../core/detectio
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { firstOccurrence, usStateTimeZone } from '../../core/time/index.js';
 import { cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { postnlRecordZone } from '../spring-gds/adapter.js';
-import { EPOST_GLOBAL_DPD_ZONE, EPOST_GLOBAL_GLS_ZONE, EPOST_GLOBAL_ROYAL_MAIL_ZONE, epostGlobalFacilityScan, epostGlobalNotice, epostGlobalOwnRow, epostGlobalStage } from './status.js';
+import { EPOST_GLOBAL_DPD_ZONE, EPOST_GLOBAL_GLS_ZONE, EPOST_GLOBAL_ROYAL_MAIL_ZONE, epostGlobalFacilityScan, epostGlobalNotice, epostGlobalOwnRow, epostGlobalScansBeforeReturn, epostGlobalStage } from './status.js';
 
 export const PROVIDER = 'ePost Global';
 // A delivered parcel's reply is up to a hundred kilobytes: its history twice,
@@ -213,7 +214,9 @@ export function parseEpostGlobal(html: string, raw: string): CarrierResult {
   // partner's, not its acceptance.
   let moved = false;
   let before: Stage = 'registered';
-  for (const event of [...events].reverse()) {
+  const oldestFirst = [...events].reverse();
+  const outbound = epostGlobalScansBeforeReturn(oldestFirst.map((event) => event.description!));
+  for (const [index, event] of oldestFirst.entries()) {
     // A notice keeps the stage of the row before it.
     if (epostGlobalNotice(event.description!, event.provider_code)) {
       delete event.location;
@@ -223,6 +226,7 @@ export function parseEpostGlobal(html: string, raw: string): CarrierResult {
     const stage = event.stage as Stage | undefined;
     if (stage === 'accepted' && moved) Object.assign(event, { stage: 'in_transit', stage_source: 'carrier_map' });
     if (stage && !['registered', 'accepted', 'exception'].includes(stage)) moved = true;
+    if (stage && index >= outbound) Object.assign(event, { stage: returnLegStage(stage), stage_source: 'carrier_map' });
     if (event.stage) before = event.stage as Stage;
   }
   const newest = events[0]!;
