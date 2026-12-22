@@ -88,8 +88,14 @@ const PORTUGUESE: Record<string, string> = {
   'EL PERIODO DE RECOGIDA DEL ENVIO EN EL PUNTO DE CONVENIENCIA SELECCIONADO HA FINALIZADO Y SE PROCEDERA A SU DEVOLUCION A ORIGEN':
     'O PRAZO PARA RETIRADA DA REMESSA NO PONTO DE CONVENIÊNCIA SELECIONADO TERMINOU E ELA SERÁ DEVOLVIDA À SUA ORIGEM',
   'NUEVO REPARTO': 'EM REDISTRIBUIÇÃO',
+  'CAMBIO DE DESTINO': 'MUDANÇA DE DESTINO',
 };
-const SPANISH: ReadonlyMap<string, string> = new Map(Object.entries(PORTUGUESE).map(([spanish, portuguese]) => [key(portuguese), spanish]));
+const SPANISH: ReadonlyMap<string, string> = new Map([
+  ...Object.entries(PORTUGUESE).map(([spanish, portuguese]): [string, string] => [key(portuguese), spanish]),
+  // The page's other labels for two of them.
+  ['A CAMINHO DO DESTINO', 'EN RUTA A LOCALIDAD DE DESTINO'],
+  ['DISPONIVEL NO PONTO ACORDADO', 'DISPONIBLE EN PUNTO DE CONVENIENCIA'],
+]);
 
 /** A label in the form comparable across languages: the Spanish label's, for a Portuguese one. */
 const spanishKey = (label: string) => {
@@ -129,6 +135,28 @@ export function correosExpressSituationKey(label: string): string {
   return name === 'ESTACIONADO' ? key(FAILED_ROUND) : name;
 }
 
+const TO_POINT_ES = /^tu env[ií]o est[aá] en reparto hacia el punto de conveniencia\b/iu;
+const TO_POINT_PT = /^o seu envio est[aá] a caminho do ponto de conveni[eê]ncia\b/iu;
+const PROBLEM_PT = /^detet[aá]mos um problema com o seu envio\b/iu;
+
+/**
+ * The label of the situation a form row stands for: the one it opens with, unless what follows tells it from the other
+ * situations the form writes under that label. Both pages show the drop at the pickup point, the localizador's
+ * "Entregado en PUDO", as a delivery round towards the point. The Portuguese page shows a new round after a failed one
+ * as a delivery round, and the parcel parked once the round failed as one in the warehouse, both with the problem
+ * found. A parcel at the depot whose incident Correos Express is solving with the sender is in its hands, as "EN
+ * GESTIÓN" is.
+ */
+export function correosExpressRowLabel(label: string, text: string): string {
+  const name = key(label);
+  if (name === 'EN REPARTO' && TO_POINT_ES.test(text)) return 'ENTREGADO EN PUNTO DE CONVENIENCIA';
+  if (name === 'EM DISTRIBUICAO' && TO_POINT_PT.test(text)) return PORTUGUESE['ENTREGADO EN PUNTO DE CONVENIENCIA']!;
+  if (name === 'EM DISTRIBUICAO' && PROBLEM_PT.test(text)) return PORTUGUESE['NUEVO REPARTO']!;
+  if (name === 'EM ARMAZEM' && PROBLEM_PT.test(text)) return FAILED_ROUND_PT;
+  if (name === 'EN DESTINO' && /\btrabajando junto con el remitente para resolverla\b/iu.test(text)) return 'EN GESTIÓN';
+  return label;
+}
+
 /** Whether a label is a failed round's fixed opening, in either language. */
 export function isCorreosExpressFailedRound(label: string): boolean {
   return label === FAILED_ROUND || label === FAILED_ROUND_PT;
@@ -138,14 +166,16 @@ export function isCorreosExpressFailedRound(label: string): boolean {
  * The label a scan's description opens with: the description is the label,
  * then any fixed explanation. A failed round's note opens with its fixed
  * opening, which the Portuguese localizador words its own way. A delivery
- * stored as "Delivered" stands for ENTREGADO.
+ * stored as "Delivered" stands for ENTREGADO. What follows a label can tell
+ * which situation it stands for (`correosExpressRowLabel`).
  */
 export function correosExpressDescriptionLabel(description: string): string {
   const text = description.replace(/\s+/g, ' ').trim();
   if (text.toLowerCase() === 'delivered') return 'ENTREGADO';
   if (/^su env[ií]o no ha podido ser entregado\b/iu.test(text)) return FAILED_ROUND;
   if (/^(?:não foi poss[ií]vel entregar o seu envio|o seu envio não pôde ser entregue)\b/iu.test(text)) return FAILED_ROUND_PT;
-  return text.split('.')[0]!.trim();
+  const label = text.split('.')[0]!;
+  return correosExpressRowLabel(label.trim(), text.slice(label.length + 1).trim());
 }
 
 export function classifyCorreosExpressDescription(description: string): ClassifiedStatus | undefined {

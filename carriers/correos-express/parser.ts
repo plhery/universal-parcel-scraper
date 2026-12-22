@@ -9,12 +9,14 @@ import { calendarDay, firstOccurrence, regionHasTown } from '../../core/time/ind
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import {
-  FAILED_ROUND, FAILED_ROUND_PT, classifyCorreosExpressStatus, correosExpressCodeLabel, correosExpressDescriptionLabel, correosExpressSituationKey,
+  FAILED_ROUND, FAILED_ROUND_PT, classifyCorreosExpressStatus, correosExpressCodeLabel, correosExpressDescriptionLabel, correosExpressRowLabel, correosExpressSituationKey,
   isCorreosExpressCode, isCorreosExpressFailedRound, type CorreosExpressLanguage,
 } from './status.js';
 
 const PROVIDER = 'Correos Express';
-const MONTHS: Record<string, number> = { ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8, sep: 9, oct: 10, nov: 11, dic: 12 };
+/** The estimate's months, in Spanish and in Portuguese. */
+const MONTHS: Record<string, number> = { ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8, sep: 9, oct: 10, nov: 11, dic: 12,
+  jan: 1, fev: 2, mai: 5, set: 9, out: 10, dez: 12 };
 /** The form's no-history message, in Spanish and in Portuguese. */
 const NO_HISTORY: ReadonlySet<string> = new Set(['Lo sentimos, no se ha encontrado ningún envío con el número indicado.',
   'Desculpe, não foi encontrado nenhum envio com o número indicado.']);
@@ -81,7 +83,28 @@ const EXPLANATIONS: readonly string[] = [
   'Su envío ya está disponible en el punto de conveniencia seleccionado para poder ser recogido',
   'Tiempo de recogida finalizado en Punto de Conveniencia',
   'Tu envío está disponible para que lo recojas en el punto indicado',
+  'Hemos recibido la información de tu envíos',
+  'Te informaremos cuando lo tengamos en nuestras instalaciones',
+  'Tu envío está en camino hacia el destino',
+  'Tu envío ha llegado a las instalaciones de destino',
+  'Seguimos avanzando para su entrega',
+  'Tu envío está en reparto para entregarse en la fecha prevista',
+  'Tu envío está en reparto hacia el punto de conveniencia seleccionado',
+  'Tu envío ha sido entregado',
+  'Gracias por confiar en Correos Express',
+  'Hemos detectado una incidencia con tu envío',
   // The Portuguese form's.
+  'Recebemos as informações do seu envio',
+  'Informaremos quando o tivermos nas nossas instalações',
+  'O seu envio está a caminho do destino',
+  'O seu envio chegou à instalação de destino',
+  'Continuamos a avançar para a sua entrega',
+  'O seu envio está em distribuição para ser entregue na data prevista',
+  'O seu envio está a caminho do ponto de conveniência selecionado',
+  'O seu envio está disponível para recolha no ponto indicado',
+  'O seu envio foi entregue',
+  'Obrigado por confiar na Correos Express',
+  'Detetámos um problema com o seu envio',
   'Já recebemos as informações do seu envio, em breve teremos a sua mercadoria na nossa posse',
   'Se precisar de informações adicionais, entre em contato com o expedidor',
   'Seu envio está em trânsito para a localidade destino nos nossos veículos',
@@ -124,15 +147,15 @@ const EXPLANATIONS: readonly string[] = [
 
 /**
  * The fixed sentences a text opens with, each ended by a period, and what it
- * goes on with after them. The Portuguese form can leave the period out before
- * the next text, which then opens with a capital.
+ * goes on with after them. The form can leave the period out before the next
+ * text, as a pickup point's name, which then opens with a capital.
  */
 export function explained(text: string): { sentences: string; rest: string } {
   let rest = text.normalize('NFC').replace(/­/g, '').replace(/\s+/g, ' ').replace(/^[.\s]+/, '');
   const kept: string[] = [];
   while (rest) {
     const sentence = EXPLANATIONS.find((candidate) => rest.startsWith(candidate)
-      && (rest.length === candidate.length || rest[candidate.length] === '.' || /^\p{Lu}/u.test(rest.slice(candidate.length))));
+      && (rest.length === candidate.length || rest[candidate.length] === '.' || /^\s*\p{Lu}/u.test(rest.slice(candidate.length))));
     if (!sentence) break;
     kept.push(`${sentence}.`);
     rest = rest.slice(sentence.length).replace(/^[.\s]+/, '');
@@ -142,11 +165,17 @@ export function explained(text: string): { sentences: string; rest: string } {
 
 /** The fixed sentences that end where the form names the pickup point. */
 const AT_POINT = /(?:recogerlo|punto indicado|poder ser recogido|retirá-la|para retirada)\.$/;
+/** Those that end where it can name the network of points first: "PUNTOS CORREOS. EJEMPLO CALLE MAYOR 1". */
+const TO_POINT = /(?:punto de conveniencia seleccionado|ponto de conveniência selecionado)\.$/;
 
-/** The pickup point the form writes after them: its name, then its address on a line of its own. */
+const NETWORK = /^PUNTOS CORREOS\.\s+/i;
+
+/** The pickup point the form writes after them: its name, then its address on a line of its own when the form parts them. */
 function namedPoint({ explanation, note = '' }: Scan): string | undefined {
-  if (!note || !AT_POINT.test(explanation)) return undefined;
-  const [name, ...address] = note.replace(/[.\s]+$/, '').split(/\.\s+/);
+  const onTheWay = TO_POINT.test(explanation);
+  if (!note || !(onTheWay || AT_POINT.test(explanation))) return undefined;
+  const written = note.replace(/[.\s]+$/, '');
+  const [name, ...address] = (onTheWay ? written.replace(NETWORK, '') : written).split(/\.\s+/);
   return [name, address.join('. ')].filter(Boolean).join('\n');
 }
 
@@ -249,7 +278,10 @@ export function parseCorreosExpressFeed(payload: unknown, raw: string): CorreosE
  */
 interface Scan {
   event: CarrierEvent;
+  /** The label of its situation. */
   label: string;
+  /** The label the row prints, when it stands for another situation. */
+  printed?: string;
   explanation: string;
   mapped: ClassifiedStatus | undefined;
   note?: string;
@@ -262,7 +294,7 @@ interface Scan {
  * Such a row keeps its wording as its original one, which no stage is read
  * from.
  */
-function described({ event, label, explanation, mapped, note, wording }: Scan): CarrierEvent {
+function described({ event, label: situation, printed: label = situation, explanation, mapped, note, wording }: Scan): CarrierEvent {
   if (!mapped) return { description: 'Tracking update', ...(wording ? { original_description: wording } : {}), ...event };
   const said = [explanation, note].filter(Boolean).join(' ');
   // A failed round's reason opens with the label, the carrier's fixed one and the form's own alike: the form's own stands.
@@ -376,7 +408,9 @@ const admission = (scan: Scan) => correosExpressSituationKey(scan.label).startsW
  * mainland Portugal's on Lisbon's. The head office keeps Madrid's clock, which
  * settles its scans when every depot the parcel passed is Spain's. It records
  * the pre-advice, which the form can name after the destination depot: that row
- * keeps the head office's clock too. An admission is recorded by the depot that
+ * keeps the head office's clock too. A change of destination, which customer
+ * service records in Madrid and the form names after the depot that holds the
+ * parcel, is on Madrid's clock whatever that depot. An admission is recorded by the depot that
  * admits the parcel, which neither its row, naming the sender's town, nor the
  * scan beside it, which can name the hub the parcel is sent to, need name; the
  * scans of its minute are dated only when all their places keep one clock.
@@ -386,11 +420,12 @@ const admission = (scan: Scan) => correosExpressSituationKey(scan.label).startsW
 function dated(scans: Scan[]): Scan[] {
   const central = (scan: Scan) => placeKey(scan.event.location ?? '') === HEAD_OFFICE;
   const preAdvice = (scan: Scan) => correosExpressSituationKey(scan.label) === 'INFORMADO';
+  const redirected = (scan: Scan) => correosExpressSituationKey(scan.label) === 'CAMBIO DE DESTINO';
   const spain = (zone: string | null) => zone === MADRID || zone === CANARY;
   const headOffice = scans.every((scan) => !scan.event.location || admission(scan) || central(scan)
     || spain(placeZone(scan.event.location))) ? MADRID : null;
   const zoneOf = (scan: Scan) => (!scan.event.location ? null
-    : central(scan) || (preAdvice(scan) && headOffice) ? headOffice : placeZone(scan.event.location));
+    : redirected(scan) ? MADRID : central(scan) || (preAdvice(scan) && headOffice) ? headOffice : placeZone(scan.event.location));
   const admitted = new Set(scans.filter(admission).map(minute));
   return scans.map((scan) => {
     const { local_time: wall, ...event } = scan.event;
@@ -463,6 +498,8 @@ export function readCorreosExpress(html: string, raw: string, feed?: CorreosExpr
   const rows = tables.find('tbody tr');
   if (!rows.length) throw new IndeterminateError(PROVIDER, 'Correos Express returned an empty history');
   if (rows.length > MAX_SCANS) throw new SchemaError(PROVIDER, 'Correos Express returned too many scans');
+  // The localizador names a label's shipment; the form may name it too, and then both must agree.
+  const bound = feed && (feed.shipment === number || (shipment ? feed.shipment === shipment : isLabelShipment(number, feed.shipment)));
   const scans: Scan[] = [];
   const seen = new Set<string>();
   let unread = false;
@@ -478,26 +515,31 @@ export function readCorreosExpress(html: string, raw: string, feed?: CorreosExpr
     // fixed phrase and then gives the reason. A row whose label is unknown
     // keeps its whole wording as its original one.
     const failed = FAILED_NOTE.test(rawStatus);
-    const label = failed ? (language === 'pt' ? FAILED_ROUND_PT : FAILED_ROUND) : rawStatus.split('.')[0]!.trim();
-    const { sentences: explanation, rest: note } = explained(failed ? rawStatus : rawStatus.slice(rawStatus.indexOf('.') + 1 || rawStatus.length));
+    const printed = failed ? (language === 'pt' ? FAILED_ROUND_PT : FAILED_ROUND) : rawStatus.split('.')[0]!.trim();
+    const text = (failed ? rawStatus : rawStatus.slice(rawStatus.indexOf('.') + 1 || rawStatus.length)).trim();
+    const { sentences: explanation, rest: note } = explained(text);
     const clock = scanClock(cells.eq(0).text());
     const location = clean(cells.eq(1).text(), 200);
+    let label = failed ? printed : correosExpressRowLabel(printed, text);
+    // The Portuguese page words the failed round (X09) and the parcel kept in the warehouse after it (X10) alike.
+    if (label === FAILED_ROUND_PT && label !== printed && bound) {
+      const codes = feed.scans.filter((scan) => scan.code && scan.local_time.slice(0, 16) === clock.local_time?.slice(0, 16)).map((scan) => scan.code!.slice(0, 3));
+      if (codes.includes('X10') && !codes.includes('X09')) label = printed;
+    }
     const mapped = classifyCorreosExpressStatus(label);
     const key = `${clock.local_time ?? clock.provider_time_text ?? ''}\u0000${rawStatus}\u0000${location}`;
     if (seen.has(key)) continue;
     seen.add(key);
     unread ||= !mapped && label !== '';
-    scans.push({ label, explanation: mapped ? explanation : '', mapped,
+    scans.push({ label, ...(label === printed ? {} : { printed }), explanation: mapped ? explanation : '', mapped,
       ...(mapped ? { note: failed && note.replace(FAILED_NOTE, '').replace(/[.\s]/g, '') === '' ? '' : note } : { wording: rawStatus }),
       event: { ...(mapped ? { provider_status: label, stage: mapped.stage } : {}), ...clock, ...(location ? { location } : {}) } });
   }
-  // The localizador names a label's shipment; the form may name it too, and then both must agree.
-  const bound = feed && (feed.shipment === number || (shipment ? feed.shipment === shipment : isLabelShipment(number, feed.shipment)));
   const events = dated(bound ? enrich(scans, feed, language) : scans).map(described);
   const latest = events[0]!;
   const mapped = latestStatus(latest);
-  // The estimate is read in Spanish only: how the Portuguese page words one is not known.
-  const estimate = language === 'es' ? /Entrega prevista:\s*[\p{L}]+,?\s+(\d{1,2})\s+([\p{L}]{3})\s+(\d{4})/iu.exec(heading.text()) : null;
+  // "Martes, 22 Dic 2026", or "Terça-feira, 22 Dez 2026" on the Portuguese page.
+  const estimate = /Entrega prevista:\s*[\p{L}-]+,?\s+(\d{1,2})\s+([\p{L}]{3})\s+(\d{4})/iu.exec(heading.text());
   const month = estimate && MONTHS[estimate[2]!.toLowerCase()];
   const day = estimate && month ? calendarDay(Number(estimate[3]), month, Number(estimate[1])) : null;
   // An instant is written in its scan's zone, so it opens with the scan's own day.

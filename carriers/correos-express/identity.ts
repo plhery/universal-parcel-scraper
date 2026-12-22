@@ -16,6 +16,8 @@ const NEUTRAL = 'TRACKING UPDATE';
 // to the minute and at its town, are one scan, whichever was stored first. A
 // neutral row takes a label only at its own place: the localizador also lists
 // scans the form leaves out, which would leave the form's row two candidates.
+// A row stored with its label alone takes the words the form writes after it,
+// also when they tell which other situation the label stands for.
 function matches(incoming: SameInstantScan, stored: SameInstantScan): boolean {
   const location = normalized(incoming.location), savedLocation = normalized(stored.location);
   if (location !== savedLocation && location && savedLocation) return false;
@@ -24,6 +26,7 @@ function matches(incoming: SameInstantScan, stored: SameInstantScan): boolean {
   if (wording === normalized(stored.description)) return true;
   if (classifyCorreosExpressDescription(incoming.description) === undefined) return false;
   if (normalized(stored.description) === NEUTRAL) return location === savedLocation;
+  if (normalized(stored.description) === normalized(incoming.description.split('.')[0]!)) return true;
   const situation = (scan: SameInstantScan) => correosExpressSituationKey(correosExpressDescriptionLabel(scan.description));
   return situation(incoming) === situation(stored);
 }

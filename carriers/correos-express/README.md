@@ -33,9 +33,10 @@ with `codIdioma=PT`; any other asks both in Spanish (`codIdioma=ES`). The locali
 the form, which gives the localities, does not. The status map reads both
 languages. A Portuguese page with a label the map does not read is asked for
 again in Spanish, and stands if that fails. A localizador scan whose situation
-the map has no Portuguese label for keeps its Spanish one. Only the Spanish
-page's delivery estimate is read. A scan stored in one language takes the
-other's wording in place, at the same instant and place. A scan the
+the map has no Portuguese label for keeps its Spanish one. The delivery estimate
+is read on both pages. A scan stored in one language takes the
+other's wording in place, at the same instant and place, and one stored with its
+label alone takes the words after it. A scan the
 localizador gives alone and the form's row of its situation, less than a
 minute apart, are one scan whichever was stored first, so an answer from
 either source does not repeat the other's scans. A scan stored under the
@@ -80,7 +81,9 @@ province (`DOS HERMANAS - SEVILLA`). The head office (`CENTRAL`), which records
 the pre-advice, keeps Madrid's clock, so its scans are dated when every depot of
 the parcel is Spain's. The form can name the pre-advice after the destination
 depot instead; that row keeps the head office's clock, as a pre-advice for an
-island depot shows before the islands' clock reaches its time. An admission row
+island depot shows before the islands' clock reaches its time. A change of
+destination, which customer service records in Madrid and the form names after the
+depot that holds the parcel, is on Madrid's clock at a Portuguese depot too. An admission row
 names the sender's town rather than the admitting depot, and the scan of its
 minute can name the hub the parcel leaves for, so that minute is dated only when
 all its places keep one clock. Scans of the Azores, whose clock no archived page
@@ -98,10 +101,15 @@ A scan's description is its recognized label, the fixed sentences the
 carrier explains each situation with and whatever else the form writes after
 them, such as a courier's note or a pickup point's name and address. The point
 is also the `pickup_point` while the parcel is on its way to its shelf or waits
-there. A failed delivery round has no label, only a note that opens with
+there; the form can name its network first (`PUNTOS CORREOS`), which is left out. A failed delivery round has no label, only a note that opens with
 "Su envío no ha podido ser entregado" ("Não foi possivel entregar o seu envio")
 and then gives the reason; it is a failed attempt. The stage is read from the
-label. Other scans with missing or
+label, and the page prints a few of them for two situations that only the
+sentence after them, or the localizador's code, tells apart: `EN REPARTO` also
+for the drop at a pickup point, `EN DESTINO` also for an incident being solved
+with the sender, and in Portuguese `EM DISTRIBUIÇÃO` and `EM ARMAZÉM` also for
+the new round and the failed one that the Spanish page labels apart. Such a row
+is read as the situation it tells and keeps its printed words. Other scans with missing or
 unrecognized labels are described as neutral tracking updates, so an older
 delivery does not become current; their wording is their original one. The
 delivery PIN is read as the pickup code,

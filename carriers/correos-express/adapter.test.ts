@@ -446,6 +446,20 @@ describe('Correos Express scan clocks', () => {
   });
 });
 
+describe('Correos Express change of destination', () => {
+  it('keeps the head office\'s clock, whatever depot the form names', () => {
+    const clocks = (place: string) => parseCorreosExpress(edit($ => {
+      const cells = $('tbody tr').first().find('td');
+      cells.eq(0).text('30/11/2026 16:45'); cells.eq(1).text(place); cells.eq(2).text('CAMBIO DE DESTINO');
+      const before = $('tbody tr').eq(1).find('td');
+      before.eq(0).text('30/11/2026 15:44'); before.eq(1).text(place); before.eq(2).text('ESTACIONADO');
+    }), NUMBER).events!.slice(0, 2).map(({ time, local_time }) => time ?? local_time);
+    // A parcel a Portuguese depot holds: the head office's clock is an hour ahead of the depot's.
+    expect(clocks('BRAGA')).toEqual(['2026-11-30T16:45:00+01:00', '2026-11-30T15:44:00+00:00']);
+    expect(clocks('LAS PALMAS')).toEqual(['2026-11-30T16:45:00+01:00', '2026-11-30T15:44:00+00:00']);
+  });
+});
+
 describe('Correos Express history from the Correos localizador', () => {
   it('gives the form scans situation codes and fixed explanations, keeping the minute the form shows', () => {
     const result = normalizeCarrierResult(parseCorreosExpress(explained, NUMBER, feed));
@@ -795,16 +809,15 @@ describe('Correos Express in Portuguese', () => {
     expect(() => parseCorreosExpress(negativePt, NUMBER)).toThrowError(expect.objectContaining({ kind: 'not_found' }));
   });
 
-  it('labels the Portuguese localizador\'s scans as the Portuguese page does, and a situation it has not shown in Spanish', () => {
-    for (const situation of ['01', '02', '04', '06', '08', '09', '10', '11', '12', '13', '17', '38', '39']) {
+  it('labels the Portuguese localizador\'s scans as the Portuguese page does', () => {
+    for (const situation of ['01', '02', '04', '06', '08', '09', '10', '11', '12', '13', '14', '17', '38', '39']) {
       const label = correosExpressCodeLabel(`X${situation}0000V`, 'pt')!;
       expect(classifyCorreosExpressStatus(label), situation).toEqual(classifyCorreosExpressStatus(correosExpressCodeLabel(`X${situation}0000V`)!));
     }
-    expect(correosExpressCodeLabel('X140000V', 'pt')).toBe('CAMBIO DE DESTINO');
     const result = normalizeCarrierResult(parseCorreosExpress(portuguese, NUMBER, portugueseFeed));
     expect(result.events?.slice(3, 7).map(({ time, local_time, provider_code, stage, description }) => [time ?? local_time, provider_code, stage, description])).toEqual([
       ['2026-01-15T11:00:05', 'X080000V', 'out_for_delivery', IN_DELIVERY],
-      ['2026-01-15T10:30:00', 'X140000V', 'in_transit', 'CAMBIO DE DESTINO. Llamar al portal 2'],
+      ['2026-01-15T10:30:00', 'X140000V', 'in_transit', 'MUDANÇA DE DESTINO. Llamar al portal 2'],
       ['2026-01-15T09:45:00+01:00', 'X090060R', 'failed_attempt', 'Não foi possivel entregar o seu envio porque o edifício está fechado. Se desejar pode levantá-lo na delegação'],
       ['2026-01-15T07:30:00+01:00', undefined, 'out_for_delivery', 'EM DISTRIBUIÇÃO. Seu envio encontra-se em distribuição. Será entregue na data prevista.'],
     ]);
@@ -812,7 +825,7 @@ describe('Correos Express in Portuguese', () => {
     expect(shared(result)).not.toContain('PRIVATE_SYNTHETIC');
     const alone = normalizeCarrierResult(correosExpressFeedResult(portugueseFeed, NUMBER, 'pt'));
     expect(alone).toMatchObject({ status: 'out_for_delivery', last_status_text: IN_DELIVERY });
-    expect(alone.events?.map(event => event.description)).toEqual([IN_DELIVERY, 'CAMBIO DE DESTINO. Llamar al portal 2', NOT_DELIVERED,
+    expect(alone.events?.map(event => event.description)).toEqual([IN_DELIVERY, 'MUDANÇA DE DESTINO. Llamar al portal 2', NOT_DELIVERED,
       'NO DESTINO. O seu envio está nas nossas instalações de destino e estamos a classificá-lo. Recebê-lo-á na data de entrega prevista.']);
     expect(statusMap.stage(null, normalizeStatusWording(NOT_DELIVERED))).toBe('failed_attempt');
   });
@@ -867,6 +880,91 @@ describe('Correos Express in Portuguese', () => {
     const note = answering(edit($ => $('tbody tr').eq(1).find('td').last().text('. Acceso cortado'), portuguese), () => response(failedRound));
     expect((await adapter(environment(note)).track({ number: NUMBER, language: 'pt' })).events?.[1]).toMatchObject({ description: 'Tracking update' });
     expect(urls(note).filter(url => !url.startsWith(FEED))).toEqual([FORM_PT]);
+  });
+});
+
+describe('Correos Express pages that speak to the recipient', () => {
+  const page = (source: string, rows: [string, string][], estimate = '') => edit($ => {
+    const row = $('tbody tr').first();
+    $('tbody').html(rows.map(([clock, text]) => {
+      const cells = row.clone().find('td');
+      cells.eq(0).text(clock); cells.eq(1).text('VALENCIA'); cells.eq(2).text(text);
+      return `<tr>${cells.toArray().map(cell => $.html(cell)).join('')}</tr>`;
+    }).join(''));
+    const heading = $('h3.status');
+    if (estimate) heading.html(`${$.html(heading.find('.shipping'))}Entrega prevista: ${estimate}`);
+  }, source);
+  const scan = (local_time: string, code: string, explanation: string) => ({ local_time, code, explanation });
+  const localizador: CorreosExpressFeed = { shipment: NUMBER, scans: [
+    scan('2026-12-01T04:56:50', 'X060000V', EXPLAINED.EN_DESTINO), scan('2026-12-01T09:59:39', 'X080000V', 'Su envío se encuentra en reparto.'),
+    scan('2026-12-01T16:13:06', 'X090060R', EXPLAINED.ADDRESS), scan('2026-12-01T16:14:01', 'X380000V', ''), scan('2026-12-01T16:14:46', 'X390000V', ''),
+  ] };
+  const read = (html: string, feed?: CorreosExpressFeed) => normalizeCarrierResult(parseCorreosExpress(html, NUMBER, feed));
+  const stages = (result: CarrierResult) => result.events?.map(({ stage, provider_code }) => [stage, provider_code]);
+  const SPANISH: [string, string][] = [
+    ['Mar 01/12/2026 16:14', 'DISPONIBLE EN PUNTO DE CONVENIENCIA. Tu envío está disponible para que lo recojas en el punto indicado.'],
+    ['Mar 01/12/2026 16:14', 'EN REPARTO. Tu envío está en reparto hacia el punto de conveniencia seleccionado PUNTOS CORREOS. LIBRERIA EJEMPLO CALLE EJEMPLO 1'],
+    ['Mar 01/12/2026 16:13', 'ESTACIONADO. Hemos detectado una incidencia con tu envío. No ha sido posible localizar al destinatario durante el intento de entrega.'],
+    ['Mar 01/12/2026 09:59', 'EN REPARTO. Tu envío está en reparto para entregarse en la fecha prevista.'],
+    ['Mar 01/12/2026 04:56', 'EN DESTINO. Tu envío ha llegado a las instalaciones de destino. Seguimos avanzando para su entrega.'],
+  ];
+  const PORTUGUESE: [string, string][] = [
+    ['Ter 01/12/2026 16:14', 'DISPONÍVEL NO PONTO ACORDADO. O seu envio está disponível para recolha no ponto indicado.'],
+    ['Ter 01/12/2026 16:14', 'EM DISTRIBUIÇÃO. O seu envio está a caminho do ponto de conveniência selecionado PUNTOS CORREOS. LIBRERIA EJEMPLO CALLE EJEMPLO 1'],
+    ['Ter 01/12/2026 16:13', 'EM ARMAZÉM. Detetámos um problema com o seu envio. Não foi possível localizar o destinatário durante a tentativa de entrega.'],
+    ['Ter 01/12/2026 09:59', 'EM DISTRIBUIÇÃO. O seu envio está em distribuição para ser entregue na data prevista.'],
+    ['Ter 01/12/2026 04:56', 'NO DESTINO. O seu envio chegou à instalação de destino. Continuamos a avançar para a sua entrega.'],
+  ];
+
+  it('reads the drop at the pickup point, the point and the failed round alike in both languages, in the page\'s words', () => {
+    for (const [source, rows] of [[html, SPANISH], [portuguese, PORTUGUESE]] as const) {
+      const result = read(page(source, rows), localizador);
+      expect(result).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup', pickup_point: 'LIBRERIA EJEMPLO CALLE EJEMPLO 1' });
+      expect(stages(result)).toEqual([['ready_for_pickup', 'X390000V'], ['in_transit', 'X380000V'], ['failed_attempt', 'X090060R'],
+        ['out_for_delivery', 'X080000V'], ['in_transit', 'X060000V']]);
+      expect(stages(read(page(source, rows)))?.map(([stage]) => stage)).toEqual(['ready_for_pickup', 'in_transit', 'failed_attempt', 'out_for_delivery', 'in_transit']);
+      expect(result.events?.map(event => event.description)).toEqual(rows.map(([, text]) => text.replace('ado PUNTOS', 'ado. PUNTOS')));
+      for (const { description, stage } of result.events!) expect(statusMap.stage(null, normalizeStatusWording(description!)), description).toBe(stage);
+    }
+  });
+
+  it("keeps the point's name when the form writes no network before it", () => {
+    const point = (text: string) => read(page(html, [['Mar 01/12/2026 16:14', `EN REPARTO. Tu envío está en reparto hacia el punto de conveniencia seleccionado ${text}`]])).pickup_point;
+    expect(point('LIBRERIA EJEMPLO. CALLE EJEMPLO 1')).toBe('LIBRERIA EJEMPLO\nCALLE EJEMPLO 1');
+    expect(point('PUNTOS CORREOS. LIBRERIA EJEMPLO. CALLE EJEMPLO 1')).toBe('LIBRERIA EJEMPLO\nCALLE EJEMPLO 1');
+  });
+
+  it('reads a new round, a warehouse and a new destination on the Portuguese page', () => {
+    const problem = 'Detetámos um problema com o seu envio. Não foi possível localizar o destinatário durante a tentativa de entrega.';
+    const rows: [string, string][] = [['Qua 02/12/2026 10:00', 'MUDANÇA DE DESTINO. A incidência já foi gerida e o envio está a avançar novamente.'],
+      ['Ter 01/12/2026 20:11', `EM DISTRIBUIÇÃO. ${problem}`], ['Ter 01/12/2026 19:45', `EM ARMAZÉM. ${problem}`],
+      ['Ter 01/12/2026 16:55', 'A CAMINHO DO DESTINO. O seu envio está a caminho do destino. Continuamos a avançar para a sua entrega.']];
+    expect(stages(read(page(portuguese, rows)))?.map(([stage]) => stage)).toEqual(['in_transit', 'in_transit', 'failed_attempt', 'in_transit']);
+    // The localizador tells the parcel kept in the warehouse from the failed round before it.
+    const coded = { shipment: NUMBER, scans: [scan('2026-12-01T19:45:19', 'X100060R', ''), scan('2026-12-01T20:11:31', 'X110060V', '')] };
+    expect(stages(read(page(portuguese, rows), coded))).toEqual([['in_transit', undefined], ['in_transit', 'X110060V'], ['exception', 'X100060R'], ['in_transit', undefined]]);
+  });
+
+  it('reads an incident being solved with the sender as an exception, and another one at the depot by its label', () => {
+    const incident = (reason: string) => read(page(html, [['Lun 21/12/2026 11:14', `EN DESTINO. Hemos detectado una incidencia con tu envío. ${reason}`]]));
+    expect(incident('Estamos trabajando junto con el remitente para resolverla. Te informaremos en cuanto dispongamos de novedades.'))
+      .toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(incident('La entrega está asociada a una concertación flexible.')).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+  });
+
+  it('reads the delivery estimate in both languages', () => {
+    for (const [source, row, day] of [[html, SPANISH[4]!, 'Miércoles, 02 Dic 2026'], [portuguese, PORTUGUESE[4]!, 'Quarta-feira, 02 Dez 2026']] as const) {
+      expect(read(page(source, [row], day))).toMatchObject({ status: 'in_transit', expected_delivery: '2026-12-02' });
+    }
+  });
+
+  it('lets a row stored with its label alone take the words after it', () => {
+    const policy = sameInstantIdentityPolicy('correos-express', { supportsScanMatching: true })!;
+    const stored = (description: string, stage: string) => ({ description, stage, location: 'VALENCIA', providerCode: '' });
+    expect(policy.matches!(stored(SPANISH[1]![1], 'in_transit'), stored('EN REPARTO', 'out_for_delivery'))).toBe(true);
+    expect(policy.matches!(stored(SPANISH[1]![1], 'in_transit'), stored('ENTREGADO EN PUNTO DE CONVENIENCIA', 'in_transit'))).toBe(true);
+    expect(policy.matches!(stored(SPANISH[1]![1], 'in_transit'), stored(SPANISH[3]![1], 'out_for_delivery'))).toBe(false);
+    expect(policy.matches!(stored(PORTUGUESE[2]![1], 'failed_attempt'), stored(SPANISH[2]![1], 'failed_attempt'))).toBe(true);
   });
 });
 
