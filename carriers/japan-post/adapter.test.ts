@@ -86,6 +86,12 @@ describe('Japan Post result projection', () => {
     expect(statusMap.stage(null, 'absence. attempted delivery. (example reason)')).toBe('failed_attempt');
     row.eq(2).text('Absence. Attempted delivery.');
     expect(parse($.html(), '000000000005').last_status_text).toBe('Absence. Attempted delivery.');
+    // A held item's period comes as a heading, with its value or without one.
+    row.eq(1).text('Retention');
+    row.eq(2).text('Retention period:');
+    expect(parse($.html(), '000000000005').last_status_text).toBe('Retention');
+    row.eq(2).text('Retention period: 09/10/2026');
+    expect(parse($.html(), '000000000005').last_status_text).toBe('Retention (Retention period: 09/10/2026)');
   });
 
   it.each([

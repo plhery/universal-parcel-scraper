@@ -139,8 +139,9 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     const label = clean(cells.eq(1).text(), 500);
     if (!label) throw new SchemaError(PROVIDER, 'Japan Post returned an empty event');
     // The Details column: what the post adds to the label, such as why an item was not delivered.
+    // A label of its own without a value ("Retention period:") says nothing.
     const details = clean(cells.eq(2).text(), 300);
-    const description = details && details !== label ? `${label} (${details})` : label;
+    const description = details && details !== label && !/[:：]$/.test(details) ? `${label} (${details})` : label;
     const region = clean(cells.eq(4).text(), 100);
     const office = clean(cells.eq(3).text(), 150);
     const location = [office, region, clean(postalCode.text(), 20)].filter(Boolean).join(', ');

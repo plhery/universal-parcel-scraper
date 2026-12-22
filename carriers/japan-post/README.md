@@ -31,8 +31,8 @@ from Japan. Detection leaves `U`-prefixed numbers ending `JP` out.
 - During system maintenance the portal answers every number with HTTP 200 and a page titled
   `メンテナンス中`; it reads as maintenance, never as an absent item.
 - History rows come in pairs: the event row, then the office's postal code, which ends the scan's
-  place. What the free-form details column adds follows the label in brackets; the stage is the
-  label's. Office contacts are discarded.
+  place. What the free-form details column adds follows the label in brackets, unless it is a heading
+  without its value ("Retention period:"); the stage is the label's. Office contacts are discarded.
 - The history header labels overseas scans as local time: a scan abroad carries the clock of the
   post that made it, as Singapore Post's, Ukrposhta's and Canada Post's offsets for the same scans
   show. Every event keeps its wall clock in `local_time`. A UTC `time` is added only when the row's
