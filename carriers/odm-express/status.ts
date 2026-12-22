@@ -14,7 +14,7 @@ const STAGES: readonly (readonly [RegExp, Stage])[] = [
   // Unloaded at a branch or distribution centre, which the row names.
   [/^recibida en\b/, 'in_transit'],
   [/^en ruta de reparto\b/, 'out_for_delivery'],
-  // The delivery, then the scan of its signed receipt, at the same second.
+  // The delivery, then the scan of its signed receipt.
   [/^c\.?\s?p\.? entregada\b/, 'delivered'],
   [/^entregado\b/, 'delivered'],
 ];

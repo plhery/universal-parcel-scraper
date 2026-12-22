@@ -5061,9 +5061,9 @@ const laterCases: TrackingLinkCase[] = [
     route: /^https:\/\/intellitrack\.courierit\.co\.za\/\?SearchString=CDM999999990$/,
     marker: /Enter a waybill to view the latest status/i },
   // The server draws the result page for the guide in its address and names an unknown one in its notice.
-  { carrier: 'odm-express', number: 'P9999999',
-    route: /^https:\/\/odmexpress\.com\.mx\/rastreo-2\/\?rastreo_fall=P9999999$/,
-    marker: /El número de guía P9999999 no existe o es incorrecto/ },
+  { carrier: 'odm-express', number: 'P999999999',
+    route: /^https:\/\/odmexpress\.com\.mx\/rastreo\/\?rastreo_fall=P999999999$/,
+    marker: /No encontramos movimientos para P999999999/ },
   // The page reads the folio from its address, with its hyphens, and draws the guide's panels around it.
   { carrier: 'tiui', number: '99-99-9999',
     route: /^https:\/\/tiuiamigo\.tiui\.mx\/rastreo\/99-99-9999$/,

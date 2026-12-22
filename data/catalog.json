@@ -101035,7 +101035,7 @@
       "localClocks": true
     },
     "canaryUrl": "https://odmexpress.com.mx/",
-    "trackingUrlTemplate": "https://odmexpress.com.mx/rastreo-2/?rastreo_fall={trackingNumber}",
+    "trackingUrlTemplate": "https://odmexpress.com.mx/rastreo/?rastreo_fall={trackingNumber}",
     "trackingSearchUrl": "https://odmexpress.com.mx/rastreo/",
     "helpUrl": "https://odmexpress.com.mx/contacto/",
     "linkRules": [
@@ -101044,7 +101044,7 @@
           "odmexpress.com.mx",
           "www.odmexpress.com.mx"
         ],
-        "pathPattern": "^/rastreo-2/?$",
+        "pathPattern": "^/rastreo(?:-2)?/?$",
         "params": [
           "rastreo_fall"
         ]

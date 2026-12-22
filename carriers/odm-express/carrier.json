@@ -25,7 +25,7 @@
     "history"
   ],
   "portal": {
-    "url": "https://odmexpress.com.mx/rastreo-2/?rastreo_fall={trackingNumber}",
+    "url": "https://odmexpress.com.mx/rastreo/?rastreo_fall={trackingNumber}",
     "searchUrl": "https://odmexpress.com.mx/rastreo/",
     "helpUrl": "https://odmexpress.com.mx/contacto/",
     "canaryUrl": "https://odmexpress.com.mx/",
@@ -55,7 +55,7 @@
         "odmexpress.com.mx",
         "www.odmexpress.com.mx"
       ],
-      "pathPattern": "^/rastreo-2/?$",
+      "pathPattern": "^/rastreo(?:-2)?/?$",
       "params": [
         "rastreo_fall"
       ]

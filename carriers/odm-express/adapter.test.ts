@@ -14,7 +14,9 @@ import statuses from './statuses.json' with { type: 'json' };
 // The public sample, whose page the delivered fixture keeps.
 const DELIVERED = numbers.records[0]!.number;
 const PADDED = DELIVERED.replace(/^([A-Z])(\d+)$/, (_, letter: string, serial: string) => `${letter}${serial.padStart(9, '0')}`);
-const UNKNOWN = 'P9999999';
+const UNKNOWN = 'P999999999';
+const READ_AT = Date.parse('2026-12-22T07:00:00Z');
+const ROWS = 'ol.odm-track-events > li';
 const html = (name: string) => readFileSync(new URL(`./fixtures/${name}.html`, import.meta.url), 'utf8');
 const delivered = html('delivered');
 const absent = html('not-found');
@@ -29,19 +31,19 @@ const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_REC
 
 describe('ODM Express tracking adapter', () => {
   it('reads a delivered guide\'s rows, newest first, on the branches\' wall clocks', () => {
-    const result = normalizeCarrierResult(parseOdm(delivered, DELIVERED));
+    const result = normalizeCarrierResult(parseOdm(delivered, DELIVERED, READ_AT));
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
       last_status_text: 'ENTREGADO, ACUSE SCANNEADO', last_update: null, expected_delivery: null });
     expect(result.events!.map((event) => [event.local_time, event.description, event.location ?? null, event.stage])).toEqual([
-      ['2025-05-07T14:37:01', 'ENTREGADO, ACUSE SCANNEADO', null, 'delivered'],
-      ['2025-05-07T14:37:01', 'CP ENTREGADA', null, 'delivered'],
-      ['2025-05-03T09:34:47', 'EN RUTA DE REPARTO', null, 'out_for_delivery'],
-      ['2025-05-03T09:17:50', 'RECIBIDA EN : CEDIS LEON, GTO, ORIGEN : CEDIS VALLEJO', 'CEDIS LEON, GTO', 'in_transit'],
-      ['2025-05-02T23:03:59', 'TRASL. A : HILARIO MEDINA, GTO, unidad: 71 OMNICARGA', null, 'in_transit'],
-      ['2025-05-02T09:16:42', 'RECIBIDA EN : CEDIS VALLEJO, ORIGEN : CEDIS CHIHUAHUA CHI', 'CEDIS VALLEJO', 'in_transit'],
-      ['2025-04-30T07:33:44', 'TRASL. A : CEDIS VALLEJO, unidad: R1248 OMNICARGA', null, 'in_transit'],
-      ['2025-04-29T12:33:15', 'TRASL. A : CHIHUAHUA, unidad: 1255 OMNIBUS', null, 'in_transit'],
-      ['2025-04-29T11:48:01', 'C.P. DOCUMENTADA', null, 'accepted'],
+      ['2025-05-07T14:37:00', 'ENTREGADO, ACUSE SCANNEADO', null, 'delivered'],
+      ['2025-05-07T14:37:00', 'CP ENTREGADA', null, 'delivered'],
+      ['2025-05-03T09:34:00', 'EN RUTA DE REPARTO', null, 'out_for_delivery'],
+      ['2025-05-03T09:17:00', 'RECIBIDA EN : CEDIS LEON, GTO, ORIGEN : CEDIS VALLEJO', 'CEDIS LEON, GTO', 'in_transit'],
+      ['2025-05-02T23:03:00', 'TRASL. A : HILARIO MEDINA, GTO, unidad: 71 OMNICARGA', null, 'in_transit'],
+      ['2025-05-02T09:16:00', 'RECIBIDA EN : CEDIS VALLEJO, ORIGEN : CEDIS CHIHUAHUA CHI', 'CEDIS VALLEJO', 'in_transit'],
+      ['2025-04-30T07:33:00', 'TRASL. A : CEDIS VALLEJO, unidad: R1248 OMNICARGA', null, 'in_transit'],
+      ['2025-04-29T12:33:00', 'TRASL. A : CHIHUAHUA, unidad: 1255 OMNIBUS', null, 'in_transit'],
+      ['2025-04-29T11:48:00', 'C.P. DOCUMENTADA', null, 'accepted'],
     ]);
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
     // The people the rows name, the route references and the receipt stay out.
@@ -56,50 +58,64 @@ describe('ODM Express tracking adapter', () => {
       .toBe('RECIBIDA EN : CEDIS VALLEJO, ORIGEN : CEDIS CHIHUAHUA CHI');
   });
 
-  it('asks the page for the guide as typed, padded or not', async () => {
+  it('takes the year from the delivery row that writes its day in full, else from the read', () => {
+    const dates = (body: string, at = READ_AT) => parseOdm(body, DELIVERED, at).events!.map((event) => event.local_time!.slice(0, 10));
+    const plain = edit(($) => { $(ROWS).eq(1).children('small').text('CP ENTREGADA'); });
+    expect(dates(plain).at(0)).toBe('2026-05-07');
+    expect(dates(plain, Date.parse('2026-05-06T20:00:00Z')).at(0)).toBe('2026-05-07');
+    expect(dates(plain, Date.parse('2026-05-05T20:00:00Z')).at(0)).toBe('2025-05-07');
+    // The receipt's scan and the rows before the delivery stay on their side of it across New Year.
+    const turn = edit(($) => {
+      const clock = (index: number, text: string) => $(ROWS).eq(index).children('p').text(text);
+      clock(0, '20 feb · 12:05 a. m.');
+      clock(1, '2 ene · 12:30 p. m.');
+      $(ROWS).eq(1).children('small').text('CP ENTREGADA, 02/01/2025 RECIBIO: SAMPLE');
+      clock(2, '31 dic · 9:34 a. m.');
+      $(ROWS).slice(3).remove();
+    });
+    expect(parseOdm(turn, DELIVERED, READ_AT).events!.map((event) => event.local_time))
+      .toEqual(['2025-02-20T00:05:00', '2025-01-02T12:30:00', '2024-12-31T09:34:00']);
+  });
+
+  it('asks the page for the guide padded to nine digits, however it was typed', async () => {
     const fetcher = vi.fn<typeof fetch>(async () => reply());
     await expect(carrier(fetcher).track({ number: ` ${DELIVERED.toLowerCase()} ` })).resolves.toMatchObject({ status: 'delivered' });
-    expect(fetcher.mock.calls.map(([url]) => String(url))).toEqual([`${ODM_TRACKING}?rastreo_fall=${DELIVERED}`]);
-    expect(odmTrackingUrl(PADDED)).toBe(`https://odmexpress.com.mx/rastreo-2/?rastreo_fall=${PADDED}`);
-    const padded = delivered.replaceAll(`<td>${DELIVERED}</td>`, `<td>${PADDED}</td>`);
-    expect(parseOdm(padded, PADDED)).toMatchObject({ status: 'delivered' });
+    await expect(carrier(fetcher).track({ number: PADDED })).resolves.toMatchObject({ status: 'delivered' });
+    expect(new Set(fetcher.mock.calls.map(([url]) => String(url)))).toEqual(new Set([`${ODM_TRACKING}?rastreo_fall=${PADDED}`]));
+    expect(odmTrackingUrl(DELIVERED)).toBe(`https://odmexpress.com.mx/rastreo/?rastreo_fall=${PADDED}`);
   });
 
   it('keeps an observation neither map knows without a stage', () => {
-    const unknown = edit(($) => { $('tr.rastreorow').slice(1).remove(); $('tr.rastreorow').children('td').eq(3).text('CAMBIO DE PLAZA'); });
-    const result = parseOdm(unknown, DELIVERED);
-    expect(result).toMatchObject({ status: 'unknown', last_status_text: 'CAMBIO DE PLAZA', last_update_local: '2025-04-29T11:48:01' });
+    const unknown = edit(($) => { $(ROWS).slice(1).remove(); $(ROWS).children('small').text('CAMBIO DE PLAZA'); });
+    const result = parseOdm(unknown, DELIVERED, READ_AT);
+    expect(result).toMatchObject({ status: 'unknown', last_status_text: 'CAMBIO DE PLAZA', last_update_local: '2026-05-07T14:37:00' });
     expect(result).not.toHaveProperty('current_stage');
     expect(result.events![0]).not.toHaveProperty('stage');
   });
 
   it('answers not found only when the notice names the guide asked', async () => {
     expect(() => parseOdm(absent, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
-    expect(() => parseOdm(absent, 'P9999998')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(() => parseOdm(absent, 'P999999998')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    const refused = edit(($) => { $('#odm-guia-error').text('La guía está incompleta. Faltan 2 números.'); }, absent);
+    expect(() => parseOdm(refused, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     await expect(carrier(vi.fn<typeof fetch>(async () => reply(absent))).track({ number: UNKNOWN }))
       .rejects.toMatchObject({ kind: 'not_found' });
   });
 
-  it('reads the notice from its cell, however much of the page the open table takes in ahead of it', () => {
-    const footer = `<p>${'Atención a clientes de lunes a viernes. '.repeat(40)}</p>`;
-    const page = absent.replace('</body>', `${footer}</body>`);
-    expect(load(page)('#resultados_rastreo').text().indexOf('no existe')).toBeGreaterThan(1000);
-    expect(() => parseOdm(page, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
-  });
-
-  it('rejects rows for another guide as inconclusive', () => {
-    const other = edit(($) => { $('tr.rastreorow').eq(3).children('td').first().text('P325591'); });
+  it('rejects a card for another guide, or several, as inconclusive', () => {
+    const other = edit(($) => { $('.odm-track-status strong').text('GUÍA P000325591'); });
     expect(() => parseOdm(other, DELIVERED)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    const two = edit(($) => { $('article').after($('article').clone()); });
+    expect(() => parseOdm(two, DELIVERED)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
-  it('fails on a page without its table, or a row without its day and clock, instead of guessing', () => {
+  it('fails on a page without its history, or a row without its day and clock, instead of guessing', () => {
     expect(() => parseOdm('<html><body><p>Mantenimiento</p></body></html>', DELIVERED)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    const noRows = edit(($) => { $('tr.rastreorow').remove(); });
-    expect(() => parseOdm(noRows, DELIVERED)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    const badDay = edit(($) => { $('tr.rastreorow').first().children('td').eq(1).text('2025-02-30 00:00:00'); });
-    expect(() => parseOdm(badDay, DELIVERED)).toThrow(expect.objectContaining({ kind: 'schema' }));
-    const badClock = edit(($) => { $('tr.rastreorow').first().children('td').eq(2).text('25:00:00'); });
-    expect(() => parseOdm(badClock, DELIVERED)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseOdm(edit(($) => { $(ROWS).remove(); }), DELIVERED)).toThrow(expect.objectContaining({ kind: 'schema' }));
+    for (const clock of ['30 feb · 2:37 p. m.', '7 foo · 2:37 p. m.', '7 may · 14:37 p. m.', '7 may', '']) {
+      const bad = edit(($) => { $(ROWS).eq(3).children('p').text(clock); });
+      expect(() => parseOdm(bad, DELIVERED), clock).toThrow(expect.objectContaining({ kind: 'schema' }));
+    }
   });
 
   it('keeps a browser check or a refusal apart from a missing guide', async () => {

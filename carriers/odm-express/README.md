@@ -6,22 +6,31 @@ and sends shipments abroad. Its site is odmexpress.com.mx.
 
 ## Retrieval
 
-One GET of the result page `/rastreo-2/?rastreo_fall=<guide>`, which draws the answer on the
-server without a session. It lists the guide's rows oldest first: the day, the clock of the
-branch that scanned it and an observation. Every row repeats the guide, which must be the one
-asked; an unknown guide gets a notice that names it.
+One GET of the result page `/rastreo/?rastreo_fall=<guide>`, which draws the answer on the
+server without a session: a card that names the guide, which must be the one asked, and its
+movements, newest first, each with a heading, a day and clock and the branch's observation. An
+unknown guide gets a notice that names it. The former page `/rastreo-2/` redirects here and loses
+the guide on the way.
+
+The observation is the scan. The heading above it groups more coarsely: every distribution centre
+on the way is "En sucursal destino".
+
+The days come without a year. A delivery row writes its day in full, and the other rows take the
+year that keeps the page's order around it. A guide without a delivery reads as the latest year
+that is not ahead of the read, so an undelivered guide older than a year is dated too late.
 
 The clocks carry no zone and ODM's branches run on several of Mexico's, so each scan keeps its
 wall clock. A row received at a distribution centre names it, which becomes the scan's place.
 The observations also name the bus or route a guide went on, the employee who documented it,
 the courier on the round and whoever took the delivery; the adapter keeps the bus and drops the
-references and the people. A delivered guide links the scanned receipt, which is not read.
+references and the people. The scanned receipt of a delivered guide is not read.
 
 ## Numbers
 
-A guide is a letter and its serial. The page's examples have seven digits, the scanned receipt
-pads the serial to nine, and the tracker answers either form. Many carriers print a letter and
-a few digits, so there is no detection rule: select ODM Express or open its tracking link.
+A guide is a letter and its serial. Labels print seven digits, and the tracker takes the serial
+padded to nine, so the adapter pads it. The tracking link needs the nine digits typed. Many
+carriers print a letter and a few digits, so there is no detection rule: select ODM Express or
+open its tracking link.
 
 ## Testing
 

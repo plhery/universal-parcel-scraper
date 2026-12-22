@@ -8,7 +8,7 @@ import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/inde
 import { normalizeOdmGuide, ODM_MAX_BYTES, parseOdm, PROVIDER } from './parser.js';
 
 /** ODM's result page, which reads the guide from its address and draws the answer on the server. */
-export const ODM_TRACKING = 'https://odmexpress.com.mx/rastreo-2/';
+export const ODM_TRACKING = 'https://odmexpress.com.mx/rastreo/';
 const REDIRECTS = [301, 302, 303, 307, 308];
 
 /** The result page for one guide, as ODM's tracking form opens it. */

@@ -2,61 +2,90 @@
 <html lang="es-MX">
 <head>
 <meta charset="UTF-8" />
-<title>Resultados del Rastreo &#8211; ODM Express</title>
+<title>Rastreo &#8211; ODM Express</title>
 </head>
-<body class="page-template-default page">
-<div class="container_inner default_template_holder clearfix page_container_inner" >
-<p>Por favor ingrese tu número de guía en la casilla de rastreo. En caso de tener varias guías, ingrésalas separadas por coma (ej.<strong> R1234567, E7654321</strong>).</p>
-<p>&nbsp;</p>
-<p>&nbsp;</p>
-<div id="resultados_rastreo"><table width="770"><tr>
-                                        <th width="15%">GUIA</th>
-                                        <th width="15%">FECHA</th>
-                                        <th width="15%">HORA</th>
-                                        <th width="55%">OBSERVACIONES</th></tr><tr class='rastreorow'>
-                                                <td>P325590</td>
-                                                <td>2025-04-29 00:00:00</td>
-                                                <td>11:48:01</td>
-                                                <td>C.P. DOCUMENTADA POR USUARIO :SAMPLEUSER</td></tr><tr class='rastreorow'>
-                                                <td>P325590</td>
-                                                <td>2025-04-29 00:00:00</td>
-                                                <td>12:33:15</td>
-                                                <td>[Guia: 21974] TRASL. A : CHIHUAHUA, unidad: 1255  OMNIBUS</td></tr><tr class='rastreorow'>
-                                                <td>P325590</td>
-                                                <td>2025-04-30 00:00:00</td>
-                                                <td>07:33:44</td>
-                                                <td>[Guia: 18427] TRASL. A : CEDIS VALLEJO, unidad: R1248  OMNICARGA</td></tr><tr class='rastreorow'>
-                                                <td>P325590</td>
-                                                <td>2025-05-02 00:00:00</td>
-                                                <td>09:16:42</td>
-                                                <td> RECIBIDA EN : CEDIS VALLEJO, [Guia Paq.: 18427] ORIGEN : CEDIS CHIHUAHUA CHI</td></tr><tr class='rastreorow'>
-                                                <td>P325590</td>
-                                                <td>2025-05-02 00:00:00</td>
-                                                <td>23:03:59</td>
-                                                <td>[Guia: 77430015] TRASL. A : HILARIO MEDINA, GTO, unidad: 71  OMNICARGA</td></tr><tr class='rastreorow'>
-                                                <td>P325590</td>
-                                                <td>2025-05-03 00:00:00</td>
-                                                <td>09:17:50</td>
-                                                <td> RECIBIDA EN : CEDIS LEON, GTO, [Guia Paq.: 77430015] ORIGEN : CEDIS VALLEJO</td></tr><tr class='rastreorow'>
-                                                <td>P325590</td>
-                                                <td>2025-05-03 00:00:00</td>
-                                                <td>09:34:47</td>
-                                                <td>[Guia: 1307567] :  EN RUTA DE REPARTO, MENSAJERO : SAMPLE COURIER</td></tr><tr class='rastreorow'>
-                                                <td>P325590</td>
-                                                <td>2025-05-07 00:00:00</td>
-                                                <td>14:37:01</td>
-                                                <td>CP ENTREGADA, 07/05/2025 RECIBIO: firma .</td></tr><tr class='rastreorow'>
-                                                <td>P325590</td>
-                                                <td>2025-05-07 00:00:00</td>
-                                                <td>14:37:01</td>
-                                                <td>ENTREGADO, ACUSE SCANNEADO</td></tr><tr>
-                                        <td colspan="4" align="center"><div style="text-align:center;"><a href="/wp-content/uploads/acuses/P000000000.jpg" target="_blank" onClick="window.open(this.href, this.target, 'width=600,height=600'); return false;" class="linkbarra">Ver Recibo</a></td>
-				</tr><tr><td colspan="4" align="center"><span class="acusetext">Da click en ver recibo para descargar acuse</span></div></td></tr></div>
-<p style="text-align: right;"><em>  </em></p>
-<p>&nbsp;</p>
-<p>&nbsp;</p>
-<p><strong><em>Si tienes algún problema para rastrear tu envío o alguna duda sobre la información desplegada, por favor comunícate directamente a la plaza dónde se documentó el envío. Estamos para servirte.<br />
-</em><em><a title="Contacto" href="https://odmexpress.com.mx/contacto/">Visita la sección de Contacto</a><a title="Contacto" href="https://odmexpress.com.mx/contacto/">.</a></em></strong></p>
-</div>
+<body>
+<section class="odm-tracking" aria-label="Rastreo de envíos">
+<form class="odm-track-card odm-track-search" action="https://odmexpress.com.mx/rastreo/" method="get">
+                                    <h2>Rastreo de envíos</h2>
+            <label for="odm-guia">Número de guía</label>
+            <div class="odm-track-searchrow">
+                <input id="odm-guia" type="text" name="rastreo_fall" value="P000325590" maxlength="80" placeholder="Ej. E000000000" required autocomplete="off" spellcheck="false" aria-describedby="odm-guia-ayuda">
+                <button class="button" type="submit">Rastrear envío</button>
+            </div>
+                        <p id="odm-guia-ayuda">Una letra y nueve números. Para varias guías, sepáralas con comas.</p>
+                    </form>
+                    <article class="odm-track-shipment">
+                <section class="odm-track-card">
+                    <div class="odm-track-status"><strong>GUÍA P000325590</strong><span class="is-delivered">Entregado</span></div>
+                    <h2>Tu envío fue entregado</h2>
+                                            <p>7 may · 2:37 p. m.</p>
+                                                                                                <dl class="odm-track-route">
+                                                            <div><dt>Origen</dt><dd>CEDIS VALLEJO</dd></div>
+                                                            <div><dt>Destino</dt><dd>CEDIS LEON, GTO, [Guia Paq.: 77430015]</dd></div>
+                                                    </dl>
+                                                <ol class="odm-track-stages" aria-label="Etapas registradas">
+                                                    <li class="is-recorded">
+                                <span class="odm-track-step" aria-hidden="true">✓</span>
+                                <strong>Documentado</strong>
+                                <small>29 abr · 11:48 a. m.</small>
+                            </li>
+                                                    <li class="is-recorded">
+                                <span class="odm-track-step" aria-hidden="true">✓</span>
+                                <strong>En tránsito</strong>
+                                <small>3 may · 9:34 a. m.</small>
+                            </li>
+                                                    <li class="is-recorded">
+                                <span class="odm-track-step" aria-hidden="true">✓</span>
+                                <strong>En sucursal destino</strong>
+                                <small>3 may · 9:17 a. m.</small>
+                            </li>
+                                                    <li class="is-recorded is-current" aria-current="step">
+                                <span class="odm-track-step" aria-hidden="true">✓</span>
+                                <strong>Entregado</strong>
+                                <small>7 may · 2:37 p. m.</small>
+                            </li>
+                                                </ol>
+                                    </section>
+                                <div class="odm-track-details">
+                    <section class="odm-track-card">
+                        <h3>Historial de movimientos <small>9 movimientos</small></h3>
+                                                <ol class="odm-track-events">                            <li><strong>Entregado</strong>
+                                <p>7 may · 2:37 p. m.</p>
+                                <small>ENTREGADO, ACUSE SCANNEADO</small>                                                            </li>
+                                                    <li><strong>Entregado</strong>
+                                <p>7 may · 2:37 p. m.</p>
+                                <small>CP ENTREGADA, 07/05/2025 RECIBIO: SAMPLE RECEIVER</small>                                                            </li>
+                                                    <li><strong>En tránsito</strong>
+                                <p>3 may · 9:34 a. m.</p>
+                                <small>[Guia: 1307567] :  EN RUTA DE REPARTO, MENSAJERO : SAMPLE COURIER</small>                                                            </li>
+                                                    <li><strong>En sucursal destino</strong>
+                                <p>3 may · 9:17 a. m.</p>
+                                <small>RECIBIDA EN : CEDIS LEON, GTO, [Guia Paq.: 77430015] ORIGEN : CEDIS VALLEJO</small>                                                            </li>
+                                                    <li><strong>En tránsito</strong>
+                                <p>2 may · 11:03 p. m.</p>
+                                <small>[Guia: 77430015] TRASL. A : HILARIO MEDINA, GTO, unidad: 71  OMNICARGA</small>                                                            </li>
+                                                    <li><strong>En sucursal destino</strong>
+                                <p>2 may · 9:16 a. m.</p>
+                                <small>RECIBIDA EN : CEDIS VALLEJO, [Guia Paq.: 18427] ORIGEN : CEDIS CHIHUAHUA CHI</small>                                                            </li>
+                                                    <li><strong>En tránsito</strong>
+                                <p>30 abr · 7:33 a. m.</p>
+                                <small>[Guia: 18427] TRASL. A : CEDIS VALLEJO, unidad: R1248  OMNICARGA</small>                                                            </li>
+                                                    <li><strong>En tránsito</strong>
+                                <p>29 abr · 12:33 p. m.</p>
+                                <small>[Guia: 21974] TRASL. A : CHIHUAHUA, unidad: 1255  OMNIBUS</small>                                                            </li>
+                                                    <li><strong>Documentado</strong>
+                                <p>29 abr · 11:48 a. m.</p>
+                                <small>C.P. DOCUMENTADA POR USUARIO :SAMPLEUSER</small>                                                            </li>
+                        </ol>
+                                            </section>
+                    <aside>
+                        <section class="odm-track-card odm-track-proof">
+                                                        <h3>Comprobante de entrega</h3>
+                                                        <p>El sistema registró un comprobante, pero todavía no se pudo recuperar el archivo.</p>                        </section>
+                        <section class="odm-track-card odm-track-help"><h3>¿Necesitas ayuda?</h3><p>Ten a la mano tu número de guía.</p><a class="button secondary" href="https://wa.me/525519550220">Hablar por WhatsApp</a></section>                    </aside>
+                </div>
+                            </article>
+            </section>
 </body>
 </html>
