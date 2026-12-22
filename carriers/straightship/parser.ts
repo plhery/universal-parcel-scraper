@@ -24,6 +24,10 @@ const CLOCK_SKEW_MS = 15 * 60_000;
 const PLACE = /^(.*\S) \(((?:[^()\d@]|\([^()\d@]+\))+, [A-Z]{2})\)$/;
 // A firewall or bot check's page, which can come back with HTTP 200.
 const BLOCKED = /_cf_chl_opt|cf-turnstile|g-recaptcha|h-captcha|_Incapsula_Resource|<title>\s*(?:Just a moment|Attention Required|Access Denied|Request Rejected)/i;
+// The round's own deadline, "Package will be delivered before 9:00pm", on the recipient's clock.
+const ROUND = /^Package will be delivered before (\d{1,2}):(\d{2}) ?([ap])m$/i;
+// Canada's middle zone. A round's scan, in the daytime anywhere in Canada, falls on the same day there.
+const MIDDLE_ZONE = 'America/Winnipeg';
 const MAX_ROWS = 300;
 const MAX_EVENTS = 100;
 
@@ -62,6 +66,15 @@ function rowOf(cells: Cheerio<Element>, index: number): Row | null {
   const city = text(cells.eq(2), 80);
   const location = place ? place[2]! : city;
   return { wall: wallClock(text(cells.eq(0), 40)), description: place ? place[1]! : wording, location, index };
+}
+
+/** The day and hour the round a parcel is out on ends by, "2026-10-15 21:00". */
+function roundDeadline(scan: CarrierEvent | undefined): string | null {
+  const round = scan?.stage === 'out_for_delivery' ? ROUND.exec(scan.description ?? '') : null;
+  if (!round || Number(round[1]) > 12) return null;
+  const hour = Number(round[1]) % 12 + (round[3]!.toLowerCase() === 'p' ? 12 : 0);
+  const day = scan!.time ? DateTime.fromISO(scan!.time).setZone(MIDDLE_ZONE).toISODate() : scan!.local_time!.slice(0, 10);
+  return `${day} ${String(hour).padStart(2, '0')}:${round[2]}`;
 }
 
 /** The value the summary table gives a label, such as `Tracking ID`. */
@@ -147,7 +160,7 @@ export function parseStraightship(html: string, rawNumber: string, now = Date.no
     last_status_text: newest.description ?? null,
     last_update: typeof newest.time === 'string' ? newest.time : null,
     ...(typeof newest.local_time === 'string' ? { last_update_local: newest.local_time } : {}),
-    expected_delivery: null,
+    expected_delivery: roundDeadline(scanned),
     ...(stage === 'delivered' && typeof scanned!.time === 'string' ? { delivered_at: scanned!.time } : {}),
     events,
     ...(scans.length > MAX_EVENTS ? { history_truncated: true } : {}),

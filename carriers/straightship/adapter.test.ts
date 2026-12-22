@@ -149,6 +149,19 @@ describe('Straightship HTTP adapter', () => {
     expect(policy.matches!(incoming, { ...incoming, location: 'Testville, NB' })).toBe(false);
   });
 
+  it('takes the hour a round promises, on the day of its scan in Canada, while the parcel is out', () => {
+    const round = (clock: string) => row(clock, 'Package will be delivered before 9:00pm (Sampleton, BC)', 'Sampleton');
+    const expected = (rows: string, now = NOW) => parseStraightship(withRows(rows), IN_TRANSIT, now).expected_delivery;
+    expect(expected(round('2026-10-16 16:05:00'))).toBe('2026-10-16 21:00');
+    // An evening scan is already the next day in UTC.
+    expect(expected(round('2026-10-17 01:30:00'))).toBe('2026-10-16 21:00');
+    // Clocks the page shows without a zone are the day they name.
+    expect(expected(round('2026-10-16 16:05:00'), Date.parse('2026-10-16T12:00:00Z'))).toBe('2026-10-16 21:00');
+    for (const next of ['Attempted Delivery', 'Delivery is in progress (Sampleton, BC)', 'Delivered']) {
+      expect(expected(round('2026-10-16 16:05:00') + row('2026-10-17 02:30:00', next)), next).toBeNull();
+    }
+  });
+
   it('skips a row without wording and a repeated row, keeps a City that is an address; leaves unknown wording unstaged', () => {
     const result = parseStraightship(withRows(row('2026-10-16 10:00:00', 'Synthetic note', 'Sampleton')
       + row('2026-10-16 09:00:00', 'Package will be delivered before 9:00pm', '1 Sample St')
