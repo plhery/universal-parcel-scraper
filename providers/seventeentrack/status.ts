@@ -45,6 +45,43 @@ const LINE_HAUL = new RegExp(['^in transport\\.?$', '\\boffice of exchange\\b', 
   '^delivered to the local post office for delivery\\.?$', "^we['’]re processing your parcel at our hub\\.?$",
   "^your parcel is at the delivery depot and we['’]ll let you know when it['’]s out for delivery\\.?$"].join('|'), 'i');
 
+// A leg of the journey itself, in words that tell no round, failure, pickup point or delivery: a flight, the arrival in
+// the country, a facility at work, import customs released abroad. 17TRACK keeps the main status of the scan before it
+// on such rows until a scan sets another one, and it can take that status from a single word: "Airline Handover
+// Exception" is filed as a failed delivery, and so are the flight's departure and arrival after it.
+const JOURNEY = new RegExp([
+  '^(?:(?:the |your )?(?:package|parcel|shipment|item) is )?in transit\\.?$', '^delay in transit\\.?$',
+  '^processing at (?:designated|transit|destination|sort) facility\\.?$',
+  '^(?:arrived at|departed from) (?:the )?(?:origin|destination|transit) airport\\.?$', '^arrived? (?:in|at) the destination country\\.?$',
+  '^arrived? (?:at )?(?:the )?(?:warehouse|transit ?hub)\\.?$', '^arriving at [^,]{1,40}, and wait for delivery\\.?$',
+  '^arriv(?:al|ed) at (?:the )?processing cent(?:er|re)\\.?$', '^境外进口海关放行$'].join('|'), 'i');
+/** The stages 17TRACK's main status carries over to the legs that follow. */
+const CARRIED_OVER: ReadonlySet<Stage> = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
+// 17TRACK's copy of a wording after itself: "Delay in transit(中文:Delay in transit)".
+const COPY = /\(中文[:：][^()]*\)$/;
+
+/** Whether a scan filed under the code of the round, a failed delivery, the pickup point or the delivery is worded as a leg of the journey. */
+export function endCodeOnJourney(code: string, description = ''): boolean {
+  const mapped = SUB_STAGES[code];
+  return mapped !== undefined && CARRIED_OVER.has(mapped) && JOURNEY.test(description.trim().replace(COPY, '').trim());
+}
+
+// The airline or customs holding a parcel up, which 17TRACK files as a failed delivery for the word "exception".
+const HANDOVER_EXCEPTION = /^(?:airline handover|flight|airport|customs(?: clearance)?) exception\.?$/i;
+
+/** Whether a scan filed as a failed delivery is worded as a problem before the last mile. */
+export function failureCodeBeforeLastMile(code: string, description = ''): boolean {
+  return SUB_STAGES[code] === 'failed_attempt' && HANDOVER_EXCEPTION.test(description.trim());
+}
+
+/** What the generic transit code hides: a round, a failed delivery or a pickup point its wording names. */
+const NAMED_IN_TRANSIT: ReadonlySet<Stage> = new Set(['out_for_delivery', 'failed_attempt', 'ready_for_pickup']);
+
+/** Whether a scan under 17TRACK's generic transit takes the stage of its wording, which names the last mile's own step. */
+export function wordedOnGenericTransit(code: string, worded: Stage | undefined): worded is Stage {
+  return code === 'InTransit_Other' && worded !== undefined && NAMED_IN_TRANSIT.has(worded);
+}
+
 /** Whether a scan filed under the delivery round's code is worded as a leg between offices. */
 export function roundCodeOnLineHaul(code: string, description = ''): boolean {
   return SUB_STAGES[code] === 'out_for_delivery' && LINE_HAUL.test(description.trim());

@@ -13,7 +13,7 @@
  */
 import { CHRONOPOST_NOTIFICATION } from '../carriers/chronopost/status.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../core/status/statusMap.js';
-import { returnLeg, roundCodeOnLineHaul, seaForecastOnRoundCode, subStatusStage } from './seventeentrack/status.js';
+import { endCodeOnJourney, failureCodeBeforeLastMile, returnLeg, roundCodeOnLineHaul, seaForecastOnRoundCode, subStatusStage } from './seventeentrack/status.js';
 import { classifyEvent, eventStage, LOCAL_POST_NUMBER, relayedRowLeftOut } from './shared/result.js';
 
 /** Relayed wording that names no step of its own, and why: the app's review closes it as left out. */
@@ -149,7 +149,8 @@ export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => {
     if (!code && RECEIVED_BY_CARRIER.test(wording)) return undefined;
     // A leg between offices 17TRACK files under the delivery round's code, as its own reading of the history does.
-    if (code && roundCodeOnLineHaul(code, wording)) return 'in_transit';
+    if (code && (roundCodeOnLineHaul(code, wording) || endCodeOnJourney(code, wording))) return 'in_transit';
+    if (code && failureCodeBeforeLastMile(code, wording)) return 'exception';
     const worded = eventStage(wording);
     if (code && returnLeg(code, worded)) return undefined;
     return (code ? subStatusStage(code, classifyEvent(wording).stage, wording) : undefined) ?? worded;

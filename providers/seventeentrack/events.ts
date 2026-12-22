@@ -4,7 +4,10 @@ import { EXPLICIT_OFFSET_PATTERN } from '../../core/time/index.js';
 import type { Stage } from '../../generated/catalog.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { classifyEvent, event, eventStage, isMessageRow, place, text } from '../shared/result.js';
-import { deliveryCodeAtPickupPoint, deliveryCodeOnLeg, returnLeg, roundCodeOnLineHaul, SUB_STAGES, subStatusStage } from './status.js';
+import {
+  deliveryCodeAtPickupPoint, deliveryCodeOnLeg, endCodeOnJourney, failureCodeBeforeLastMile, returnLeg, roundCodeOnLineHaul, SUB_STAGES,
+  subStatusStage, wordedOnGenericTransit,
+} from './status.js';
 import { chineseFinalStage, nonterminalEnglishReturn } from '../../core/status/language.js';
 import { chinaPostRelayedStage } from '../../carriers/china-post/status.js';
 import { shouwuStage } from '../../carriers/shouwu/status.js';
@@ -72,9 +75,13 @@ export function seventeenTrackEvent(raw: JsonObject, operator: JsonObject, place
   const shouwu = operator.reporting_carrier_key === SHOUWU && parsed.stage === 'in_transit' ? shouwuStage(parsed.description ?? '') : null;
   if (shouwu?.source === 'carrier_map' && shouwu.stage === 'accepted') Object.assign(parsed, { stage: 'accepted', stage_source: 'carrier_map' });
   // Its wording, not the code of the delivery round or of the delivery, stages a leg between offices.
-  if (roundCodeOnLineHaul(code, parsed.description) || deliveryCodeOnLeg(code, parsed.description)) {
+  if (roundCodeOnLineHaul(code, parsed.description) || deliveryCodeOnLeg(code, parsed.description) || endCodeOnJourney(code, parsed.description)) {
     Object.assign(parsed, { stage: 'in_transit', stage_source: 'wording:language' });
   }
+  if (failureCodeBeforeLastMile(code, parsed.description)) Object.assign(parsed, { stage: 'exception', stage_source: 'wording:language' });
+  // Generic transit names no step: the round, the failed delivery or the pickup point its wording names is the scan's.
+  const named = parsed.stage_source === 'carrier_map' ? eventStage(parsed.description ?? '') : undefined;
+  if (wordedOnGenericTransit(code, named)) Object.assign(parsed, { stage: named, stage_source: 'wording:language' });
   // JS Express's feed files every row from its warehouse on under the delivery round's code, a sea line's sailing and
   // customs clearance included: JS Express's map stages such a row, else its wording, else 17TRACK's generic transit.
   // A row the map records as moving nothing, such as the line's forecast of a sailing, has no stage.
@@ -86,14 +93,10 @@ export function seventeenTrackEvent(raw: JsonObject, operator: JsonObject, place
   }
   // Nor does the delivery's code stage a drop at a pickup point: the parcel waits there for its recipient.
   if (deliveryCodeAtPickupPoint(code, parsed.description)) Object.assign(parsed, { stage: 'ready_for_pickup', stage_source: 'wording:language' });
-  // 17TRACK's generic transit bucket loses Swiss Post's delivery-round scan, and
-  // its "Registered", the sender's data before Swiss Post has the item, as its
-  // own REGISTERED status reads. Refine only that operator's precise native
-  // labels; keep their original code.
-  if (code === 'InTransit_Other' && operator.reporting_carrier === 'Swiss Post') {
-    const label = text(raw.description).toLowerCase();
-    if (label === 'loading into delivery vehicle') parsed.stage = 'out_for_delivery';
-    else if (label === 'registered') parsed.stage = 'registered';
+  // Swiss Post's "Registered" under generic transit is the sender's data before Swiss Post has the item, as its own
+  // REGISTERED status reads. Refine only that operator's precise label; keep its original code.
+  if (code === 'InTransit_Other' && operator.reporting_carrier === 'Swiss Post' && text(raw.description).toLowerCase() === 'registered') {
+    parsed.stage = 'registered';
   }
   const timeRaw = isRecord(raw.time_raw) ? raw.time_raw : null;
   // `address` is never read: it can be the recipient's street.

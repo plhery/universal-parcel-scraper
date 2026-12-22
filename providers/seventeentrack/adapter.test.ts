@@ -159,6 +159,40 @@ describe('17TRACK result parsing', () => {
       .toMatchObject({ stage: 'in_transit' });
   });
 
+  it('reads a leg of the journey in transit, whatever main status 17TRACK carried over to it from the scan before', () => {
+    // First Line's airline problem is filed as a failed delivery, and so are the flight's scans after it.
+    const flight = parse17TrackResponse(postalHistory([postalScan('DeliveryFailure_Other', 'Airline Handover Exception'),
+      postalScan('DeliveryFailure_Other', 'Departed from Origin Airport'), postalScan('DeliveryFailure_Other', 'Arrived at Destination Airport'),
+      postalScan('DeliveryFailure_Other', 'In transit')]), number).events ?? [];
+    expect(flight.map(({ description, stage }) => [description, stage]).sort()).toEqual([['Airline Handover Exception', 'exception'],
+      ['Arrived at Destination Airport', 'in_transit'], ['Departed from Origin Airport', 'in_transit'], ['In transit', 'in_transit']]);
+    for (const [code, description] of [['OutForDelivery_Other', 'Arrive in the destination country'], ['OutForDelivery_Other', '境外进口海关放行'],
+      ['OutForDelivery_Other', 'Processing at Designated Facility(中文:Processing at Designated Facility)'], ['OutForDelivery_Other', 'ARRIVE TRANSITHUB'],
+      ['OutForDelivery_Other', 'Delay in transit(中文:Delay in transit)'], ['OutForDelivery_Other', 'The package is in transit'],
+      ['AvailableForPickup_Other', 'Arrival at processing center'], ['Delivered_Other', 'Arriving at Sample Town, and wait for delivery']] as const) {
+      expect(parse17TrackResponse(postalHistory([postalScan(code, description)]), number).events?.[0], description)
+        .toMatchObject({ stage: 'in_transit', stage_source: 'wording:language' });
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: code, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
+    // The code still stages what its wording leaves open, and a real failure, round or delivery.
+    for (const [code, description, stage] of [['DeliveryFailure_Other', 'Delivery exception', 'failed_attempt'], ['OutForDelivery_Other', 'Shipment Data Processed', 'out_for_delivery'],
+      ['AvailableForPickup_Other', 'Arrived at Post Office', 'ready_for_pickup'], ['Delivered_Other', 'Delivered to Agent, Left with Individual', 'delivered']] as const) {
+      expect(parse17TrackResponse(postalHistory([postalScan(code, description)]), number).events?.[0], description).toMatchObject({ stage });
+    }
+  });
+
+  it('reads the round and the failed delivery a scan names under generic transit', () => {
+    for (const [description, stage] of [['The shipment has been loaded onto the delivery vehicle. Delivery is expected to take place today.', 'out_for_delivery'],
+      ['In consegna, in data', 'out_for_delivery'], ['In consegna, consegna non andata a buon fine per destinatario assente', 'failed_attempt']] as const) {
+      expect(parse17TrackResponse(postalHistory([postalScan('InTransit_Other', description)]), number).events?.[0], description)
+        .toMatchObject({ stage, stage_source: 'wording:language' });
+    }
+    // A forwarder's vehicle loaded between two centres, and a later leg's pick-up, stay in transit.
+    for (const description of ['Loaded on Vehicle', 'Exceptional Parcel Returned']) {
+      expect(parse17TrackResponse(postalHistory([postalScan('InTransit_Other', description)]), number).events?.[0], description).toMatchObject({ stage: 'in_transit' });
+    }
+  });
+
   it("reads Qiaojie International Logistics's facility scans filed under the delivery round's code in transit", () => {
     for (const description of ['Parcel received by Transit Facility.', 'Parcel departed from Transit Facility.',
       'Parcel received by Destination Facility.', 'Parcel departed from Facility.']) {
@@ -241,14 +275,14 @@ describe('17TRACK result parsing', () => {
       .current_stage).toBe('in_transit');
   });
 
-  it('refines Swiss Post vehicle loading without reclassifying other operators or future wording', () => {
+  it("reads Swiss Post's vehicle loading as the round, as the shared rules read any operator's, and leaves future wording in transit", () => {
     const payload = postalHistory([postalScan('InTransit_Other', 'Loading into delivery vehicle')]);
     const shipment = payload.shipments[0]!.shipment as { tracking: { providers: Array<{ provider: { name: string }; events: unknown[] }> } };
     shipment.tracking.providers[0]!.provider = { name: 'Swiss Post' };
     expect(parse17TrackResponse(payload, number)).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery',
       events: [{ stage: 'out_for_delivery', provider_code: 'InTransit_Other' }] });
     shipment.tracking.providers[0]!.provider = { name: 'Other postal operator' };
-    expect(parse17TrackResponse(payload, number).current_stage).toBe('in_transit');
+    expect(parse17TrackResponse(payload, number).current_stage).toBe('out_for_delivery');
     shipment.tracking.providers[0]!.provider = { name: 'Swiss Post' };
     shipment.tracking.providers[0]!.events = [postalScan('InTransit_Other', 'Will be loaded into delivery vehicle')];
     expect(parse17TrackResponse(payload, number).current_stage).toBe('in_transit');
