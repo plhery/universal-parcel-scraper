@@ -28,12 +28,13 @@ export function dpdUkWording(sentence: string): string {
 }
 
 // Delivery notices: the notification of a coming delivery, with or without the hour it gives ("between 11:15 and
-// 12:15"), a delay to it, and the day and hour, the safe place or the Pickup shop the recipient chose, the day as a
-// universal provider's copy can leave it out, or another day the recipient asked for without naming it.
+// 12:15"), a delay to it or to a sender's parcel, the sender named or left out, and the day and hour, the safe place or
+// the Pickup shop the recipient chose, the day as a universal provider's copy can leave it out, or another day the
+// recipient asked for without naming it.
 const HOUR = '(?:[01]?\\d|2[0-3]):[0-5]\\d';
 const NOTICE = new RegExp('^(?:a notification has been sent to advise you when the delivery will take place'
   + `(?: between ${HOUR} and ${HOUR})?`
-  + '|there has been a delay with your delivery'
+  + '|there has been a delay with your delivery|there is a delay with your parcel from(?: .{1,80})?'
   + '|the parcel will now be delivered on an alternative date as requested'
   + '|as requested, your parcel will now be (?:left in your selected safe place'
   + '|delivered(?: to your dpd pickup shop| on [a-z]{3} \\d{1,2} [a-z]+ \\d{4}(?: at (?:[01]?\\d|2[0-3]):[0-5]\\d)?)?))$');

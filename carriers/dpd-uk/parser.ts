@@ -99,7 +99,7 @@ const OVERTAKING: ReadonlySet<string | undefined> = new Set(['delivered', 'out_f
 const ROUND = /^your parcel will be with you today(?: between (\d{1,2}:\d{2}) and (\d{1,2}:\d{2}))?$/;
 const NEXT_ROUND = /\bwe'll be back [a-z]{3} (\d{1,2}) ([a-z]+) with your parcel$/;
 // Notices that put the day stated before them in doubt: a delay, another day chosen without naming it, a Pickup shop.
-const DAY_OVER = /^(?:there has been a delay with your delivery|the parcel will now be delivered on an alternative date as requested|as requested, your parcel will now be delivered to your dpd pickup shop)$/;
+const DAY_OVER = /^(?:there has been a delay with your delivery|there is a delay with your parcel from(?: .{1,80})?|the parcel will now be delivered on an alternative date as requested|as requested, your parcel will now be delivered to your dpd pickup shop)$/;
 // Where a parcel is no longer expected, whatever its scans said before.
 const PAST_ESTIMATE: ReadonlySet<string | undefined> = new Set(['delivered', 'ready_for_pickup', 'exception', 'returned']);
 

@@ -6,7 +6,8 @@
       "stage": "customs",
       "language": "en",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "in_customs"
     },
     {
       "wording": "Clearance processing completed - Import",
@@ -22,7 +23,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-22",
-      "note": "The release after an import inspection: the customs stage ends."
+      "note": "The release after an import inspection: the customs stage ends.",
+      "template": "import_customs_cleared"
     },
     {
       "wording": "Collected at Cargo Terminal",
@@ -118,7 +120,8 @@
       "stage": "accepted",
       "language": "en",
       "confirmedBy": "live",
-      "firstSeen": "2026-09-28"
+      "firstSeen": "2026-09-28",
+      "template": "picked_up"
     },
     {
       "wording": "Shipment information received",
@@ -134,7 +137,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-26",
-      "note": "The sender's order reaching YunExpress, before the parcel does."
+      "note": "The sender's order reaching YunExpress, before the parcel does.",
+      "template": "shipment_info_received"
     },
     {
       "wording": "The order has been deleted",
@@ -157,7 +161,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-04"
+      "firstSeen": "2026-10-04",
+      "template": "arrived_sorting_center"
     },
     {
       "wording": "Arrived at the sorting center",
@@ -172,7 +177,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-04"
+      "firstSeen": "2026-10-04",
+      "template": "departed_sorting_center"
     },
     {
       "wording": "Package departed from sorting center",
@@ -188,7 +194,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-04",
-      "note": "GOFO is the last-mile carrier named in the scan."
+      "note": "GOFO is the last-mile carrier named in the scan.",
+      "template": "arrived_facility"
     },
     {
       "wording": "The driver is out for delivery",
@@ -369,7 +376,8 @@
       "stage": "in_transit",
       "language": "en",
       "confirmedBy": "live",
-      "firstSeen": "2026-10-08"
+      "firstSeen": "2026-10-08",
+      "template": "ready_for_transport"
     },
     {
       "wording": "Departed from facility",
@@ -1137,7 +1145,8 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
-      "note": "Relayed from GOFO: its line haul between facilities, without the next one."
+      "note": "Relayed from GOFO: its line haul between facilities, without the next one.",
+      "template": "on_the_way"
     },
     {
       "wording": "中国邮政已收取邮件",
@@ -1609,6 +1618,13 @@
     {"wording": "We have delivered your item and left at your front door, please contact your local Regional Franchisee for any enquiries", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Aramex New Zealand's longer copy of its delivery, at the door, as SXW Express relays it."},
     {"wording": "Your parcel has been delivered by your local courier driver based at … Depot. Any questions? Please contact us", "stage": "delivered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Aramex New Zealand's delivery with the courier's depot, as SXW Express relays it: its pattern covers any depot."},
     {"wording": "Received by Australia Post for transportation to processing facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Australia Post taking the parcel over after the flight, as YunExpress relays it."},
-    {"wording": "Item processed at sorting facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Australia Post's sorting, as its own map reads it."}
+    {"wording": "Item processed at sorting facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Australia Post's sorting, as its own map reads it."},
+    {"wording": "Hub inbound", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_facility", "note": "Express One Hungary's hub taking the parcel in."},
+    {"wording": "Hub outbound", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "departed_facility", "note": "The same hub sending it on."},
+    {"wording": "Delivery depot inbound", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_delivery_depot", "note": "The depot of its round taking it in."},
+    {"wording": "Delivery tour scan", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "out_for_delivery", "note": "Express One Hungary's round."},
+    {"wording": "Shipment rerouted to pick up point/parcel locker for the given day via FlexDel surface", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The recipient chose a pickup point on the page of the delivery notice: the parcel goes there with the round."},
+    {"wording": "EXOshop took from the driver", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The pickup shop taking the parcel from the courier, minutes before its hand-over row."},
+    {"wording": "Handover to EXOshop", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "ready_at_shop", "note": "The parcel left at the pickup shop, before the recipient collects it."}
   ]
 }

@@ -483,6 +483,15 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // Australia Post's rows on a parcel handed to it.
   ['Received by Australia Post for transportation to processing facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Item processed at sorting facility', { status: 'in_transit', stage: 'in_transit' }],
+  // Express One Hungary's hub, depot and round, then the pickup shop the recipient chose on the page of the delivery
+  // notice: the round takes the parcel there, the shop takes it from the driver, and the recipient collects it.
+  ['Hub inbound', { status: 'in_transit', stage: 'in_transit' }],
+  ['Hub outbound', { status: 'in_transit', stage: 'in_transit' }],
+  ['Delivery depot inbound', { status: 'in_transit', stage: 'in_transit' }],
+  ['Delivery tour scan', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  ['Shipment rerouted to pick up point/parcel locker for the given day via FlexDel surface', { status: 'in_transit', stage: 'in_transit' }],
+  ['EXOshop took from the driver', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
+  ['Handover to EXOshop', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
 ];
 
 /**
@@ -595,6 +604,7 @@ const NOTICES = new Map(([
   ['REMINDER EMAIL SENT FAILED', 'A reminder that failed to send, not a movement: the parcel keeps the stage it had.'],
   ['Scheduled delivery date', 'A note of the delivery day, not a movement: the parcel keeps the stage it had.'],
   ['Expected delivery date updated', "Canada Post's note of a new delivery day, not a movement: the parcel keeps the stage it had."],
+  ['Consignee e-mail address changed, Flex Del', "Express One Hungary's note of the recipient's new e-mail address, not a movement: the parcel keeps the stage it had."],
   ['POD available', "DPD's proof of the scan before it, a delivery or a failed attempt: the parcel keeps the stage it had."],
   ['The recipient has selected a retail outlet as the new delivery address.', "DHL Paket's record of the recipient's choice of an outlet, not a movement: the parcel keeps the stage it had."],
   ['Status updated', "A relayed row that names no step, beside the last mile's label and the sea leg: not a movement, so the parcel keeps the stage it had."],

@@ -257,6 +257,8 @@ describe('DPD UK public history projection', () => {
   it.each(['A notification has been sent to advise you when the delivery will take place',
     'A notification has been sent to advise you when the delivery will take place between 11:15 and 12:15',
     'There has been a delay with your delivery',
+    'There is a delay with your parcel from',
+    'There is a delay with your parcel from Example Merchant.',
     'As requested, your parcel will now be left in your selected safe place',
     'As requested, your parcel will now be delivered on Mon 2 November 2026 at 9:30.',
     'As requested, your parcel will now be delivered on Mon 2 November 2026',
@@ -320,7 +322,8 @@ describe('DPD UK public history projection', () => {
   it('expects no day once a later notice or the summary overtakes it', () => {
     const payload = fixture();
     const round = { eventDate: '2026-07-07 08:12:00', eventLocation: 'DPD', eventText: 'Your parcel will be with you today between 9:14 and 10:14' };
-    for (const eventText of ['There has been a delay with your delivery', 'The parcel will now be delivered on an alternative date as requested',
+    for (const eventText of ['There has been a delay with your delivery', 'There is a delay with your parcel from Example Merchant',
+      'The parcel will now be delivered on an alternative date as requested',
       'As requested, your parcel will now be delivered to your DPD Pickup Shop']) {
       payload.history.data = [{ eventDate: '2026-07-07 11:02:00', eventLocation: 'DPD', eventText }, round];
       payload.detail.data.trackingStatusCurrent = round.eventText;

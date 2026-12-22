@@ -17,8 +17,8 @@
     {"wording": "Loaded on Delivery Vehicle", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "UPS's code OF, out for delivery in UPS's own map."},
     {"wording": "Out For Delivery Today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-03", "note": "UPS's code OT, out for delivery in UPS's own map."},
     {"wording": "Label Created, Shipper created a label, UPS has not received the package yet.", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The same label row of UPS's in UPS's English."},
-    {"code": "ARRIVAL", "wording": "Shipment arrived at facility", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The first scan in Lingdong's hands, at its Shenzhen warehouse."},
-    {"code": "SHIPMENT", "wording": "Shipment departed from facility", "language": "en", "stage": "in_transit", "confirmedBy": "live"},
+    {"code": "ARRIVAL", "wording": "Shipment arrived at facility", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "The first scan in Lingdong's hands, at its Shenzhen warehouse.", "template": "received_by_carrier"},
+    {"code": "SHIPMENT", "wording": "Shipment departed from facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "template": "departed_facility"},
     {"wording": "Customs export clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "Export clearance in China, the day after the warehouse's departure and before the flight."},
     {"wording": "Package handed over to airline", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The hand-over to the airline, an hour after the export clearance."},
     {"wording": "预计…航班/Flight scheduled for …", "language": "zh", "stage": null, "confirmedBy": "live", "note": "The flight booked for the parcel, after it leaves the warehouse; the flight's day, month.day and in English, is read as an ellipsis. A forecast, not a movement, so the parcel keeps the stage of the scan before it."},
@@ -152,6 +152,7 @@
     {"wording": "由于澳邮系统问题 扫描延迟，已经催促处理", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The line's note that Australia Post's scans are late after the hand-over to it: the parcel is on its way."},
     {"wording": "DELIVERED TO SAFE PLACE", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The UK courier leaving the parcel in a safe place at the address, copied in capitals under \"GB\", an hour after its round."},
     {"wording": "Votre colis est pris en charge par Colis Privé. Il va être expédié vers notre agence régionale de distribution.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Colis Privé's row, copied by the line, that it took the parcel in and sends it to its regional depot: the parcel came from the line, so this is the journey going on."},
-    {"wording": "Votre colis est arrivé sur notre agence régionale de distribution.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Colis Privé's row, copied by the line, that the parcel reached the regional depot, before its round."}
+    {"wording": "Votre colis est arrivé sur notre agence régionale de distribution.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Colis Privé's row, copied by the line, that the parcel reached the regional depot, before its round."},
+    {"wording": "Shipment not yet received or processed", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "awaiting_carrier_pickup", "note": "The delivery partner's answer while it holds only the parcel's data."}
   ]
 }

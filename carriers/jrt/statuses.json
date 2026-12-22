@@ -379,7 +379,8 @@
       "language": "en",
       "stage": "customs",
       "confirmedBy": "live",
-      "note": "The same row in English alone: collected from the airport, import clearance under way."
+      "note": "The same row in English alone: collected from the airport, import clearance under way.",
+      "template": "in_customs"
     },
     {
       "wording": "清关完成，卡车发运 Customs clearance completed; truck dispatched.",
@@ -670,7 +671,8 @@
       "wording": "Customs clearance completed",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "import_customs_cleared"
     },
     {
       "wording": "Customs clearance completed, awaiting shipment",
@@ -751,7 +753,8 @@
       "wording": "The flight has arrived and is awaiting dismantling",
       "language": "en",
       "stage": "in_transit",
-      "confirmedBy": "live"
+      "confirmedBy": "live",
+      "template": "flight_landed"
     },
     {
       "wording": "The NOA has been received",
@@ -1114,7 +1117,8 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-11-01"
+      "firstSeen": "2026-11-01",
+      "template": "arrived_origin_airport"
     },
     {
       "wording": "Domestic customs clearance completed",
@@ -1122,14 +1126,16 @@
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-11-01",
-      "note": "Export clearance in China, before the flight."
+      "note": "Export clearance in China, before the flight.",
+      "template": "export_customs_cleared"
     },
     {
       "wording": "Cargo handed over to the airline",
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-11-01"
+      "firstSeen": "2026-11-01",
+      "template": "handed_to_airline"
     },
     {
       "wording": "Estimated departure is …",
@@ -1152,14 +1158,16 @@
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-11-01"
+      "firstSeen": "2026-11-01",
+      "template": "flight_departed"
     },
     {
       "wording": "Arrived at Destinated Airport",
       "language": "en",
       "stage": "in_transit",
       "confirmedBy": "live",
-      "firstSeen": "2026-11-01"
+      "firstSeen": "2026-11-01",
+      "template": "arrived_destination_airport"
     },
     {
       "wording": "Arrived at customs clearance warehouse",
@@ -2157,6 +2165,63 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "The day after the landing, before the line collects the goods for the customs clearance."
+    },
+    {
+      "code": "ARRIVAL",
+      "wording": "Arrived at the receiving point",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "received_by_carrier"
+    },
+    {
+      "wording": "Goods delivered to airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_origin_airport"
+    },
+    {
+      "wording": "Cargo delivered to airport, pending flight arrangement",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_origin_airport"
+    },
+    {
+      "wording": "Flight landing, dismantling board in progress",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "flight_landed"
+    },
+    {
+      "wording": "Delivered to service provider",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "handed_to_local_carrier"
+    },
+    {
+      "wording": "Cleared customs",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "customs_cleared"
+    },
+    {
+      "wording": "Arrived at destination airport",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "template": "arrived_destination_airport"
     }
   ]
 }

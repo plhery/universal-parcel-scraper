@@ -4,8 +4,8 @@
     {"wording": "Waybill created. Tracking will update upon carrier receipt.", "stage": "registered", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The waybill's data, the record's first row, before the warehouse in Shenzhen takes the parcel in: a record of data, not a movement."},
     {"wording": "Ground handling and cargo sorting in progress", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-10", "note": "The cargo handled and sorted at the airport on the way."},
     {"wording": "create, Shipment order created", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The onward network's shipment order, recorded once the parcel has left the warehouse."},
-    {"wording": "Has been put into storage", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Taken into YYpost's warehouse in Shenzhen."},
-    {"wording": "Has left the warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"wording": "Has been put into storage", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "Taken into YYpost's warehouse in Shenzhen.", "template": "received_by_carrier"},
+    {"wording": "Has left the warehouse", "stage": "in_transit", "language": "en", "confirmedBy": "live", "template": "departed_facility"},
     {"wording": "Export customs clearance completed", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Handover to airline", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
     {"wording": "Flight departure", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
@@ -32,6 +32,7 @@
     {"wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "The delivery after iMile's last-mile scans."},
     {"wording": "Arrived at GOFO Regional Destination Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-04", "note": "GOFO, the last-mile partner, receiving the parcel at its regional facility: before its round, not the delivery."},
     {"wording": "Delivery Failed, Your shipment delivery attempt failed [Recipient not at home]", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The French last mile's failed attempt: nobody at home."},
-    {"wording": "Delivery Failed, Your shipment delivery attempt failed [Unable to contact recipient]", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The French last mile's failed attempt: the courier could not reach the recipient."}
+    {"wording": "Delivery Failed, Your shipment delivery attempt failed [Unable to contact recipient]", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The French last mile's failed attempt: the courier could not reach the recipient."},
+    {"wording": "Delivery attempt failed", "language": "en", "stage": "failed_attempt", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "delivery_failed", "note": "The last mile's failed attempt, its reason not given."}
   ]
 }
