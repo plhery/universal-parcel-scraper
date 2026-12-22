@@ -621,6 +621,22 @@
         "uk": "Передана місцевій службі доставки"
       }
     },
+    "handed_over_vinted_app": {
+      "stage": "in_transit",
+      "text": {
+        "en": "Handed over for transport to the destination country; tracking continues in the Vinted app",
+        "de": "Für den Transport ins Zielland übergeben; weitere Verfolgung in der Vinted-App",
+        "fr": "Remis pour le transport vers le pays de destination ; la suite du suivi est dans l’application Vinted",
+        "it": "Affidato per il trasporto verso il paese di destinazione; il tracciamento prosegue nell’app Vinted",
+        "es": "Traspasado para el transporte al país de destino; el seguimiento continúa en la aplicación de Vinted",
+        "pt": "Passada para o transporte até ao país de destino; o seguimento continua na aplicação Vinted",
+        "pt-br": "Repassada para o transporte ao país de destino; o rastreamento continua no aplicativo da Vinted",
+        "pl": "Przekazana do transportu do kraju przeznaczenia; dalsze śledzenie w aplikacji Vinted",
+        "ru": "Передана для перевозки в страну назначения; дальнейшее отслеживание — в приложении Vinted",
+        "zh": "已移交，正运往目的国；后续物流请在 Vinted 应用中查看",
+        "uk": "Передана для перевезення до країни призначення; подальше відстеження — у застосунку Vinted"
+      }
+    },
     "arrived_delivery_depot": {
       "stage": "in_transit",
       "text": {

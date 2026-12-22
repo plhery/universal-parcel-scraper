@@ -102,7 +102,8 @@
       "language": "pl",
       "confirmedBy": "live",
       "firstSeen": "2026-10-11",
-      "note": "Handed over to another country's carrier, with the code and short category of a parcel waiting for pickup; the wording decides. A collection by the customer followed."
+      "note": "Handed over to another country's carrier, with the code and short category of a parcel waiting for pickup; the wording decides. A collection by the customer followed.",
+      "template": "handed_over_vinted_app"
     },
     {
       "code": "690",
@@ -111,7 +112,8 @@
       "language": "pl",
       "confirmedBy": "live",
       "firstSeen": "2026-12-09",
-      "note": "The transport to the destination country Vinted organises has started and ORLEN has finished with the parcel, under the code and short category of a parcel waiting for pickup; the wording decides."
+      "note": "The transport to the destination country Vinted organises has started and ORLEN has finished with the parcel, under the code and short category of a parcel waiting for pickup; the wording decides.",
+      "template": "handed_over_vinted_app"
     },
     {
       "code": "690",
@@ -120,7 +122,8 @@
       "language": "pl",
       "confirmedBy": "live",
       "firstSeen": "2026-10-12",
-      "note": "The parcel is in another country: the hand-over abroad in a shorter sentence, under the same code."
+      "note": "The parcel is in another country: the hand-over abroad in a shorter sentence, under the same code.",
+      "template": "departed_origin_country"
     },
     {
       "code": "1000",

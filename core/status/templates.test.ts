@@ -76,6 +76,14 @@ describe('scan templates', () => {
     expect(scanTemplate('posta-romana', { description: 'In transport' })).toEqual({ id: 'on_the_way', language: 'ro' });
   });
 
+  it('reads ORLEN Paczka\'s hand-over abroad, which only the Vinted app follows, apart from the pickup its code also says', () => {
+    expect(scanTemplate('orlen-paczka', { providerCode: '690',
+      description: 'Paczka przekazana do przewoźnika w innym kraju. Dalszą drogę możesz śledzić w aplikacji Vinted' }))
+      .toEqual({ id: 'handed_over_vinted_app', language: 'pl' });
+    expect(scanTemplate('orlen-paczka', { providerCode: '690', description: 'Twoja paczka czeka na odbiór w punkcie' })?.id)
+      .not.toBe('handed_over_vinted_app');
+  });
+
   it('reads a scan by a code whose entry has no wording', () => {
     expect(scanTemplate('ups', { providerCode: 'AR', description: 'Arrived at Facility' }))
       .toEqual({ id: 'arrived_facility', language: 'en' });
