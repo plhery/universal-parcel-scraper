@@ -8,6 +8,8 @@ import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/resu
 import { unreadEstimates } from '../../core/result/unread.js';
 import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { withNetworkRetry } from '../../core/runner/networkRetry.js';
+import type { Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { countryCode, firstOccurrence } from '../../core/time/index.js';
 import { cleanScalar, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
@@ -495,6 +497,18 @@ function parseEvents(parcel: JsonObject): ParsedEvent[] {
   return parsed.slice(0, MAX_EVENTS_TO_RETURN);
 }
 
+/**
+ * The scans of a parcel GLS flags as a return: from the row that sends it back ("The parcel has been returned to
+ * sender.") on, they carry it to its sender, and the delivery is there. Without that row, the newest delivery is.
+ */
+function markReturnLeg(newestFirst: ParsedEvent[]): void {
+  const start = newestFirst.findIndex(({ event }) => event.stage === 'returned');
+  const leg = start < 0 ? newestFirst.filter(({ event }) => event.stage === 'delivered').slice(0, 1) : newestFirst.slice(0, start);
+  for (const entry of leg) {
+    if (entry.event.stage) Object.assign(entry, { status: 'exception', event: { ...entry.event, stage: returnLegStage(entry.event.stage as Stage) } });
+  }
+}
+
 // A date in the arrival text: "20-Jun-2026", "20/06/2026", "20.06.2026".
 const ARRIVAL_DATE = /\b(\d{1,2}[-/.][A-Za-z]{3}|\d{1,2}[-/.]\d{1,2})[-/.](\d{4})\b/;
 
@@ -592,6 +606,7 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
     || withoutPointer(plainText(progress.statusText))
     || plainText(current?.imageText);
   const parsedEvents = parseEvents(parcel);
+  if (isReturnParcel(parcel)) markReturnLeg(parsedEvents);
   const events = parsedEvents.map(({ event }) => event);
   const latestKnownEvent = parsedEvents.find((event) => event.status !== 'unknown');
   // Newest history wording outranks a stale progress-bar heading (locker

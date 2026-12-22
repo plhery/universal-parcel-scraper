@@ -526,6 +526,23 @@ describe('GLS Switzerland response normalization', () => {
     expect(read.events?.map((event) => event.stage)).toEqual(['exception', 'registered', 'registered']);
   });
 
+  it('carries a flagged return back to its sender in its scans too', () => {
+    const read = (history: JsonObject[], bar: JsonObject = { statusInfo: 'DELIVERED', retourFlag: true }) => parseGLSSwitzerlandTrackingResponse(
+      { tuNo: OFFICIAL_TEST_PARCEL_NUMBER, progressBar: bar, history }, OFFICIAL_TEST_PARCEL_NUMBER);
+    const delivered = { date: '2026-06-19', time: '09:40:11', evtDscr: 'The parcel has been delivered.' };
+    const round = { date: '2026-06-19', time: '05:59:01', evtDscr: 'The parcel is expected to be delivered during the day.' };
+    const back = { date: '2026-06-16', time: '04:10:39', evtDscr: 'The parcel has been returned to sender.' };
+    const out = [{ date: '2026-06-09', time: '16:52:29', evtDscr: 'The parcel could not be delivered as the consignee was absent.' },
+      { date: '2026-06-09', time: '06:21:50', evtDscr: 'The parcel is expected to be delivered during the day.' }];
+    const result = read([delivered, round, back, ...out]);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(result.events?.map((event) => event.stage)).toEqual(['returned', 'exception', 'returned', 'failed_attempt', 'out_for_delivery']);
+    // Without the row that sends it back, its delivery is still the sender's.
+    expect(read([delivered, ...out]).events?.map((event) => event.stage)).toEqual(['returned', 'failed_attempt', 'out_for_delivery']);
+    // A parcel GLS does not flag was delivered.
+    expect(read([delivered, ...out], { statusInfo: 'DELIVERED' }).events?.[0]?.stage).toBe('delivered');
+  });
+
   it('reads a parcel GLS has not been handed as registered when no code names the stage', () => {
     const result = parseGLSSwitzerlandTrackingResponse({
       tuNo: OFFICIAL_TEST_PARCEL_NUMBER,
