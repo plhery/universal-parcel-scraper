@@ -572,6 +572,26 @@ describe('YunExpress captured response projection', () => {
     expect(result.events?.[7]!.time_zone).not.toBe('Asia/Shanghai');
   });
 
+  it("dates the export clearance and the flight out on the clock of the origin's steps when a notice abroad comes between them", () => {
+    const leaving = (origin: string) => {
+      const payload = placing({ ...Object.fromEntries([8, 9, 10, 11, 12].map((at) => [at, origin])), 5: '', 6: '', 7: 'Auckland' });
+      const rows = payload.ResultList[0].TrackData.ProcessGroupList.flatMap((group: { ProcessDetailList: { ProcessContent: string }[] }) => group.ProcessDetailList);
+      rows[8]!.ProcessContent = `Arrived at the origin international airport----${origin}`;
+      rows[7]!.ProcessContent = 'Your parcel has been electronically submitted to New Zealand Post.----Auckland';
+      // Listed after the flight out, though the clearance came first.
+      rows[6]!.ProcessContent = 'International flight has departed';
+      rows[5]!.ProcessContent = 'Clearence processing completed - Export';
+      return parse(payload, NUMBER).events!.filter(({ description }) => /Export$|departed$/.test(description!));
+    };
+    for (const [origin, zone] of [['Mainland China, CN', 'Asia/Shanghai'], ['HONG KONG, HK', 'Asia/Hong_Kong']] as const) {
+      const events = leaving(origin);
+      expect(events).toHaveLength(2);
+      for (const event of events) expect(event).toMatchObject({ time: `${event.local_time}+08:00`, time_zone: zone, time_zone_basis: 'neighbour' });
+    }
+    // Another origin's clock is the facade's to read.
+    for (const event of leaving('BANGKOK, TH')) expect(event.time).toBeUndefined();
+  });
+
   it("dates the destination leg on the latest scan's stated offset when none of its rows names a place", () => {
     const payload = placing({ 0: '', 1: '', 2: '', 3: '' });
     const info = payload.ResultList[0].TrackInfo;

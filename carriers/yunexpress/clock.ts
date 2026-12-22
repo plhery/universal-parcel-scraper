@@ -9,6 +9,9 @@ const originZone = (location: string): string | null => ORIGIN_PLACES.find(([pla
 const ARRIVAL = 'international flight has arrived';
 // The flight out, in either of YunExpress's wordings.
 const DEPARTURES = new Set(['international flight has departed', 'departed from airport']);
+const EXPORT_CUSTOMS = /\s-\s?export$/;
+// "Arrived at origin facility", "Arrived at the origin international airport", "The country of origin commences customs declaration."
+const ORIGIN_STEP = /\borigin\b/;
 /**
  * The destination's import customs rows ("… - Import") and the start of its clearance, which come
  * on the clock of the airport the flight lands at, never China's: the start comes an hour before
@@ -23,16 +26,19 @@ export const YUNEXPRESS_IMPORT_CUSTOMS = /\s-\s?import$|^start customs clear[ae]
  * +08:00, and read on the destination's clock the flight would land hours too soon. Its export
  * clearance and flight out from Hong Kong, unplaced, had the digits its own feed dates +08:00.
  * Import customs rows are not China's, and lend no place: a destination that clears the parcel
- * before it flies lists that clearance, at its own airport, among China's rows.
+ * before it flies lists that clearance, at its own airport, among China's rows. The export
+ * clearance and the flight out take the place of the origin's own steps first: a broker's or a
+ * delivering carrier's notice abroad, written before the parcel flies, can come between them.
  */
 export function yunExpressOriginLeg(rows: readonly { location: string; wording: string }[]): (string | null)[] {
   const words = rows.map(({ wording }) => wording.replace(/\s+/g, ' ').trim().toLowerCase());
   const arrival = words.lastIndexOf(ARRIVAL);
-  const start = rows.findIndex((row, at) => at > arrival && (originZone(row.location) || DEPARTURES.has(words[at]!)));
+  const leaves = (at: number) => DEPARTURES.has(words[at]!) || EXPORT_CUSTOMS.test(words[at]!);
+  const start = rows.findIndex((row, at) => at > arrival && (originZone(row.location) || leaves(at)));
   return rows.map((row, at) => {
     if (start < 0 || at < start || row.location || YUNEXPRESS_IMPORT_CUSTOMS.test(words[at]!)) return null;
     const placeOf = (other: number) => YUNEXPRESS_IMPORT_CUSTOMS.test(words[other]!) ? '' : rows[other]!.location;
-    let place = '';
+    let place = leaves(at) ? rows.find((other, older) => older > at && other.location && ORIGIN_STEP.test(words[older]!))?.location ?? '' : '';
     for (let older = at + 1; !place && older < rows.length; older += 1) place = placeOf(older);
     for (let newer = at - 1; !place && newer >= start; newer -= 1) place = placeOf(newer);
     return originZone(place);
