@@ -14,8 +14,12 @@ export const DAYONE_MAX_BYTES = RTB56_MAX_BYTES;
 const NUMBER = /^DOT\d{16}$/;
 const REFERENCE = /^[A-Z0-9]{4,40}$/;
 const MAX_EVENTS = 100;
-// The ERP's scan clock: China's wall clock, written as if it were UTC.
+// The ERP's scan clock: the wall clock of the scan's place, written as if it were UTC.
 const ERP_CLOCK = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})Z$/;
+
+const CHINA = 'Asia/Shanghai';
+const DEPARTED = /\bflight (?:has |have )?departed\b/i;
+const LEAVING = /\bexport\b|\borigin(?: international)? airport\b|\bcountry of origin\b/i;
 
 /** A DayOne parcel number; anything else is not one it issues. */
 export function normalizeDayoneNumber(raw: string): string {
@@ -32,6 +36,18 @@ function erpScan(row: unknown): unknown {
 }
 
 /**
+ * Whether an ERP scan was made in China: up to the first flight's departure or, before one, the last scan of the
+ * export or the origin airport. The line's partner writes "Pick up by local carrier at destination port" days before
+ * the export, which would put what follows on the clock of the places after the landing.
+ */
+function madeInChina(rows: readonly unknown[]): (row: Record<string, unknown>) => boolean {
+  const clocks = (pattern: RegExp) => rows.filter(isRecord).filter((row) => pattern.test(rtb56Text(row, 'track_description_en', PROVIDER)))
+    .map((row) => rtb56Text(row, 'track_occur_date', PROVIDER, 40)).sort();
+  const last = clocks(DEPARTED)[0] ?? clocks(LEAVING).at(-1) ?? '';
+  return (row) => rtb56Text(row, 'track_occur_date', PROVIDER, 40) <= last;
+}
+
+/**
  * The reply of the tracker's `Service.ashx` lookup for one number: `data`
  * holds an entry per number, with its summary status as a code and the
  * network's scans, newest wall clock first, each with the offset of its
@@ -41,13 +57,15 @@ function erpScan(row: unknown): unknown {
  * `signatory_name` is who took it; the merchant's order reference and the
  * proof of delivery are not read.
  * With `erp`, the reply is the ERP's for a DOT1 number: the same shape as
- * JSON, without offsets, its clocks China's wall clocks marked as UTC.
+ * JSON, without offsets, its clocks wall clocks marked as UTC: China's until
+ * the parcel flies out, then the clock of the scan's place.
  */
-export function parseDayone(payload: unknown, raw: string, { erp = false }: { erp?: boolean } = {}): CarrierResult {
+export function parseDayone(payload: unknown, raw: string, { erp = false, readAt = Date.now() }: { erp?: boolean; readAt?: number } = {}): CarrierResult {
   const number = normalizeDayoneNumber(raw);
-  const { item, rows } = rtb56Entry(payload, number, PROVIDER);
+  const { item, rows: listed } = rtb56Entry(payload, number, PROVIDER);
+  const rows = erp ? listed.map(erpScan) : listed;
   const events = erp
-    ? rtb56Scans(rows.map(erpScan), PROVIDER, dayoneStage, { offsets: false })
+    ? rtb56Scans(rows, PROVIDER, dayoneStage, { offsets: false, zone: { name: CHINA, readAt, dates: madeInChina(rows) } })
     : rtb56Scans(rows, PROVIDER, dayoneStage, { offsets: true });
   const newest = events[0]!;
   // The destination post's manifest, relayed after the parcel moved, is no step back. The

@@ -250,6 +250,30 @@ describe('DayOne HTTP adapter', () => {
     expect(result).not.toHaveProperty('destination_country');
   });
 
+  it('dates the ERP’s scans up to the flight on China’s clock, past a pickup its partner writes ahead of the export, and leaves the network’s to their places', async () => {
+    const body = JSON.parse(text('erp')) as Reply;
+    const scan = (track_occur_date: string, wording: string, track_location = '') =>
+      ({ ...body.data[0]!.details[0]!, track_occur_date, track_location, track_description: wording, track_description_en: wording });
+    body.data[0]!.details = [
+      scan('2026-04-20T11:20:00Z', 'Delivered', 'Milano'),
+      scan('2026-04-19T14:10:00Z', 'Arrived at sorting center', 'Milano'),
+      scan('2026-04-17T09:00:00Z', 'Start Customs Clearence'),
+      scan('2026-04-16T17:00:00Z', 'International flight has arrived'),
+      scan('2026-04-16T07:00:00Z', 'International flight has departed'),
+      scan('2026-04-15T01:40:00Z', 'Clearence processing completed - Export'),
+      scan('2026-04-14T18:50:00Z', 'Arrived at the origin international airport'),
+      scan('2026-04-13T22:00:00Z', 'Pick up by local carrier at destination port'),
+      scan('2026-04-13T14:00:00Z', 'Arrived at origin facility'),
+    ];
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(JSON.stringify(body)));
+    const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: ERP }, { budgetMs: 3000 });
+    expect(answer.result.events.map(({ time }) => time?.slice(5))).toEqual([
+      '04-20T11:20:00+02:00', '04-19T14:10:00+02:00', '04-17T09:00:00+02:00', '04-16T17:00:00+02:00', '04-16T07:00:00+08:00',
+      '04-15T01:40:00+08:00', '04-14T18:50:00+08:00', '04-13T22:00:00+08:00', '04-13T14:00:00+08:00',
+    ]);
+    expect(answer.result.events.slice(4).every(({ local_time, time_zone }) => local_time && time_zone === 'Asia/Shanghai')).toBe(true);
+  });
+
   it('keeps the ERP’s empty answer inconclusive and its unknown number, browser check and changed reply apart', async () => {
     const lookup = (body: string, init?: ResponseInit) => carrier(vi.fn<typeof fetch>().mockResolvedValue(reply(body, init))).track({ number: ERP });
     const erp = () => JSON.parse(text('erp')) as Reply;

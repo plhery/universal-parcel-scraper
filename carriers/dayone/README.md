@@ -41,9 +41,11 @@ also without a cookie or account. Its JSON has the same shape as `Service.ashx`'
 - The tracker's unknown-number answer is a not-found. Its "Parameter error" is a schema
   failure and any other refusal is inconclusive. Redirects, 404s and browser checks are never
   read as a missing parcel.
-- The ERP's scans state no offset, and their clocks end in `Z` though they are China's wall
-  clocks: the same scans from other sources stand eight hours earlier in UTC. They are kept as
-  wall clocks.
+- The ERP's scans state no offset, and their clocks end in `Z` though they are wall clocks: the
+  same scans from other sources stand eight hours earlier in UTC while the parcel is in China, and
+  the delivering network's keep the hours of its towns. The scans up to the flight's departure are
+  dated on China's clock, whatever they say: the line's partner can write a pickup "at destination
+  port" days before the export. Those after it stay wall clocks.
 - The ERP answers an empty body for a number it holds nothing under, and has for numbers it
   later answered, so an empty answer is inconclusive, with the reason `portal_not_found`.
 - Who signed is `signed_by` once the parcel is delivered, and places keep their postcodes. The
@@ -52,8 +54,7 @@ also without a cookie or account. Its JSON has the same shape as `Service.ashx`'
 ## Limitations
 
 DOT numbers with another digit after DOT have no lookup on the page, so they are inconclusive
-for the adapter and left to the providers. The ERP's scans after the parcel left China have not
-been seen, so whose clock they keep is unknown.
+for the adapter and left to the providers.
 
 ## Links
 
