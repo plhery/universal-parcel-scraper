@@ -659,6 +659,19 @@ describe('Poste Italiane response parsing', () => {
     }
   });
 
+  it('withdraws the estimate once a delay takes the place of its day', () => {
+    const DELAYED = 'La consegna ha subìto un ritardo. Stiamo facendo il possibile affinché la tua spedizione arrivi al più presto';
+    const read = (dataPrevistaConsegna: string, statoLavorazione: string, stato = '3') => parsePosteItalianeTrackingResponse(parcel({ stato, dataPrevistaConsegna,
+      listaMovimenti: [{ dataOra: 1767225600000, statoLavorazione, luogo: 'NAPOLI (NA)', flagRitorno: false }] }), TRACKING_NUMBER);
+    expect(read(DELAYED, 'la spedizione è in transito')).toMatchObject({ current_stage: 'in_transit', expected_delivery: null, expected_delivery_withdrawn: true });
+    expect(read('Consegna prevista entro Venerdì 2 Gennaio 2026', 'la spedizione è in transito')).toMatchObject({ expected_delivery: '2026-01-02' });
+    // On the round the day is known again, and a delivery needs none.
+    const round = read(DELAYED, 'la spedizione è in consegna', '4');
+    expect(round).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-01-01' });
+    expect(round).not.toHaveProperty('expected_delivery_withdrawn');
+    expect(read(DELAYED, 'la spedizione è stata consegnata', '5')).not.toHaveProperty('expected_delivery_withdrawn');
+  });
+
   it('reads the addressee, their address and who signed, and never retains sender, weight or estimate-source data', () => {
     const result = parsePosteItalianeTrackingResponse(parcel({
       nombre_cliente: 'Example Customer',

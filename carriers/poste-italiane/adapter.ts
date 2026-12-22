@@ -78,6 +78,12 @@ function expectedDeliveryDay(value: unknown): string | null {
   return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : null;
 }
 
+/** The day `dataPrevistaConsegna` gives, or its withdrawal: Poste puts "La consegna ha subìto un ritardo. …" in the day's place. */
+function deliveryEstimate(value: unknown): Pick<CarrierResult, 'expected_delivery' | 'expected_delivery_withdrawn'> {
+  const delayed = typeof value === 'string' && /^\s*la consegna ha sub[iìí]to un ritardo\b/i.test(value.normalize('NFC'));
+  return delayed ? { expected_delivery: null, expected_delivery_withdrawn: true } : { expected_delivery: expectedDeliveryDay(value) };
+}
+
 /**
  * dataOra is epoch milliseconds (numbers, occasionally numeric strings).
  * `core/time`'s epochMillisTime suppresses milliseconds in its ISO output;
@@ -390,7 +396,7 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
         status: 'unknown',
         last_status_text: events[0]!.description,
         last_update: events[0]?.time ?? null,
-        expected_delivery: expectedDeliveryDay(payload.dataPrevistaConsegna),
+        ...deliveryEstimate(payload.dataPrevistaConsegna),
         ...facts,
         events,
       };
@@ -401,7 +407,7 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
         current_stage: 'registered',
         last_status_text: 'Tracking information received',
         last_update: null,
-        expected_delivery: expectedDeliveryDay(payload.dataPrevistaConsegna),
+        ...deliveryEstimate(payload.dataPrevistaConsegna),
         ...facts,
         events,
       };
@@ -425,7 +431,7 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
     current_stage: latest.classified!.stage,
     last_status_text: latest.event.description,
     last_update: latest.event.time ?? null,
-    expected_delivery: final ? null : round ?? expectedDeliveryDay(payload.dataPrevistaConsegna),
+    ...(final ? { expected_delivery: null } : round ? { expected_delivery: round } : deliveryEstimate(payload.dataPrevistaConsegna)),
     ...facts,
     ...(latest.classified!.stage === 'delivered' ? signerOf(payload) : {}),
     ...(heldAt ? { pickup_point: heldAt } : pickupPoint(latest)),
