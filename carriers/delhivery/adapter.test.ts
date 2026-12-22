@@ -57,6 +57,20 @@ describe('Delhivery direct tracking', () => {
     expect(() => parseDelhivery({ statusCode: 200, data: [], message: 'invalid AWB or very old package' }, NUMBER))
       .toThrowError(expect.objectContaining({ kind: 'not_found' }));
   });
+  it('expects the day the reply names until the parcel arrives or is sent back', () => {
+    const reply = (deliveryDate: string, label = 'Expected Delivery Date', extra: Record<string, unknown> = {}) => {
+      const value = payload();
+      Object.assign(value.data[0], { deliveryDate, deliveryDateText_v1: label, currentFlow: 'Forward',
+        status: { ...value.data[0].status, status: 'IN_TRANSIT', statusType: 'UD' }, ...extra });
+      return parseDelhivery(value, NUMBER).expected_delivery;
+    };
+    expect(reply('6 Jan 2026, Evening')).toBe('2026-01-06');
+    expect(reply('06 Jan 2026')).toBe('2026-01-06');
+    for (const text of ['31 Feb 2026, Evening', '6 Jan, Evening', '']) expect(reply(text)).toBeNull();
+    expect(reply('3 Jan 2026, Afternoon', 'Delivered on')).toBeNull();
+    expect(reply('6 Jan 2026, Evening', undefined, { status: payload().data[0].status })).toBeNull();
+    expect(reply('6 Jan 2026, Evening', undefined, { currentFlow: 'Reverse' })).toBeNull();
+  });
   it('reads a current status given as a token like its words', () => {
     const value = payload(); value.data[0].status = { status: 'IN_TRANSIT', statusDateTime: '2026-01-03T14:00:00' };
     const result = parseDelhivery(value, NUMBER);

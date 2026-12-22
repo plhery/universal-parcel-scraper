@@ -39,6 +39,16 @@ function milestoneTime(value: string, status: ParsedTime | null): ParsedTime | n
   return null;
 }
 
+/** The day of an "Expected Delivery Date", which the reply writes "27 Dec 2026, Evening": the part of the day is no clock. */
+function expectedDay(item: Record<string, unknown>): string | null {
+  if (!/^expected\b/i.test(clean(item.deliveryDateText_v1, 80))) return null;
+  const match = /^(\d{1,2}) ([A-Z][a-z]{2}) (\d{4})(?:,|$)/.exec(clean(item.deliveryDate, 64));
+  const month = match ? MONTHS.indexOf(match[2]!) : -1;
+  if (!match || month < 0) return null;
+  const date = new Date(Date.UTC(Number(match[3]), month, Number(match[1])));
+  return date.getUTCMonth() === month ? date.toISOString().slice(0, 10) : null;
+}
+
 export function normalizeDelhiveryNumber(raw: string): string {
   const number = raw.replace(/[\s.-]/g, '');
   if (!/^\d{13,14}$/.test(number)) throw new InvalidInputError('Delhivery', 'Delhivery requires a thirteen- or fourteen-digit waybill');
@@ -177,7 +187,8 @@ export function parseDelhivery(payload: unknown, number: string): CarrierResult 
   // A freight status can date a later proof-of-delivery audit: its delivered milestone dates the delivery.
   const deliveryTime = deliveredAt ?? updated;
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
-    last_status_text: latest && !returning ? events[0]!.description! : withNote(statusWords(description), instructions), last_update: updated?.iso ?? null, expected_delivery: null,
+    last_status_text: latest && !returning ? events[0]!.description! : withNote(statusWords(description), instructions), last_update: updated?.iso ?? null,
+    expected_delivery: mapped?.status === 'delivered' || returning ? null : expectedDay(item),
     ...(mapped?.status === 'delivered' && deliveryTime ? { delivered_at: deliveryTime.iso } : {}),
     ...(receiverName ? { receiver_name: receiverName } : {}), ...(receiverAddress ? { receiver_address: receiverAddress } : {}),
     timezone: 'Asia/Kolkata', events: [...dated, ...undated].slice(0, 100) };
