@@ -1006,7 +1006,9 @@ describe('JRT tracking adapter', () => {
     expect(jrtEnglish(null, normalizeStatusWording('货件信息已发送给 FedEx'), '货件信息已发送给 FedEx')).toBeUndefined();
     expect(jrtEnglish(null, normalizeStatusWording('Delivery, Your order has arrived at 【示例站】'))).toBeUndefined();
     for (const [row, english] of [['货物已交机场,等待航班安排中', 'Cargo delivered to airport, pending flight arrangement'],
-      ['航站发起提货通知', 'The airport terminal issued a pickup notice'], ['国内清关完成', 'Export customs clearance completed in China']]) {
+      ['航站发起提货通知', 'The airport terminal issued a pickup notice'], ['国内清关完成', 'Export customs clearance completed in China'],
+      ['清关完成', 'Customs clearance completed'], ['货物发往香港', 'Goods sent to Hong Kong'], ['货物过港中', 'Goods crossing into Hong Kong'],
+      ['货物已经过港', 'Goods passed through Hong Kong'], ['重新过港', 'Crossing into Hong Kong again']]) {
       expect(answer(row!), row).toEqual({ kind: 'mapped', stage: 'in_transit' });
       expect(jrtEnglish(null, normalizeStatusWording(row!)), row).toBe(english);
     }

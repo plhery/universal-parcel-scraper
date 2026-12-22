@@ -69,8 +69,8 @@ const SPANISH_FLIGHT = /^(se espera que el vuelo salga hacia )[^\d…]{1,40}?( e
 const FLIGHT_EN_ROUTE = /^(the flight is en route to the airport in )[^\d…]{1,40}$/;
 // The parcel on its way to the destination: "During transportation to Spain".
 const TRANSPORTED_TO = /^(during transportation to )[^\d…]{1,40}$/;
-// JRT's own row of the goods sent on to a place it names in Chinese, "货物发往示例港", besides the airport's row it lists whole.
-const SENT_TO = /^(货物发往)(?!机场$)[\u3400-\u9fff]{1,8}$/;
+// JRT's own row of the goods sent on to a place it names in Chinese, "货物发往示例港", besides the airport's and Hong Kong's rows, listed whole.
+const SENT_TO = /^(货物发往)(?!(?:机场|香港)$)[\u3400-\u9fff]{1,8}$/;
 // On its road line to Europe, the entry into the European Union names the country and town in Chinese: "已入欧盟，<country><town>".
 const ENTERED_EU = /^(已入欧盟[，,] ?)[\u3400-\u9fff]{1,16}$/;
 // Before that, a row can name only the town in Kazakhstan the parcel has reached, after the country: "哈萨克斯坦<town>".

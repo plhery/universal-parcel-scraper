@@ -868,6 +868,15 @@
       "note": "On its way to the airport of departure, before the airport's own rows."
     },
     {
+      "wording": "货物发往香港",
+      "language": "zh",
+      "english": "Goods sent to Hong Kong",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "On the way to Hong Kong, before the crossing and the flight."
+    },
+    {
       "wording": "货物发往…",
       "language": "zh",
       "stage": "in_transit",
@@ -1952,6 +1961,7 @@
     {
       "wording": "航班起飞，以实际抵达为准",
       "language": "zh",
+      "english": "Flight departed, actual arrival to be confirmed",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
@@ -1960,10 +1970,21 @@
     {
       "wording": "货物已经过港",
       "language": "zh",
+      "english": "Goods passed through Hong Kong",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
       "note": "The goods through Hong Kong, after their dispatch there."
+    },
+    {
+      "wording": "清关完成",
+      "language": "zh",
+      "english": "Customs clearance completed",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The destination's clearance done, hours after the goods were collected from the airport and before the delivery carrier takes them.",
+      "template": "import_customs_cleared"
     },
     {
       "wording": "已送达",
@@ -2024,6 +2045,7 @@
     {
       "wording": "货物过港中",
       "language": "zh",
+      "english": "Goods crossing into Hong Kong",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
@@ -2032,6 +2054,7 @@
     {
       "wording": "中港查验，已退场",
       "language": "zh",
+      "english": "Inspection at the Hong Kong border, truck left the crossing",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
@@ -2040,6 +2063,7 @@
     {
       "wording": "中港查验，等待退场",
       "language": "zh",
+      "english": "Inspection at the Hong Kong border, truck waiting to leave the crossing",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-20",
@@ -2048,6 +2072,7 @@
     {
       "wording": "重新过港",
       "language": "zh",
+      "english": "Crossing into Hong Kong again",
       "stage": "in_transit",
       "confirmedBy": "live",
       "firstSeen": "2026-12-13",
