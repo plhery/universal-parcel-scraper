@@ -7,7 +7,7 @@ import { detectCarrierMatch } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
-import { languageStageStatus, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
+import { languageStageStatus, type ClassifiedStatus } from '../../core/status/index.js';
 import { readReturnLeg, returnLegStage } from '../../core/status/returnLeg.js';
 import { countryCode, explicitOffsetTime, EXPLICIT_OFFSET_PATTERN, firstOccurrence } from '../../core/time/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';

@@ -4,7 +4,7 @@ import { DateTime } from 'luxon';
 import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
-import { languageStageStatus, type ClassifiedStatus, type Stage } from '../../core/status/index.js';
+import { languageStageStatus, type ClassifiedStatus } from '../../core/status/index.js';
 import { returnLegStage } from '../../core/status/returnLeg.js';
 import { isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -189,13 +189,13 @@ function deliveryEstimate(shipment: Record<string, unknown>, readAt: number): Pi
   return { expected_delivery: placeholder || estimate.timestamp <= readAt ? null : estimate.iso };
 }
 
-/** Parse the anonymous Taiwan routes endpoint, never a logged-in waybill detail. */
 /** What a status says once SF turned the parcel back to its sender. */
 const onTheWayBack = ({ stage }: ClassifiedStatus): ClassifiedStatus => {
   const back = returnLegStage(stage);
   return { stage: back, status: languageStageStatus(back) };
 };
 
+/** Parse the anonymous Taiwan routes endpoint, never a logged-in waybill detail. */
 export function parse(payload: unknown, trackingNumber: string, readAt = Date.now()): CarrierResult {
   const number = normalizeSfExpressNumber(trackingNumber);
   if (!isRecord(payload)) throw new SchemaError(PROVIDER);
