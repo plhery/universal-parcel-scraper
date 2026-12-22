@@ -297,6 +297,30 @@
       "note": "Customs cleared mail from abroad without charges."
     },
     {
+      "wording": "Customs cleared : authorized",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The clearance, at the export from the sending country as at the import."
+    },
+    {
+      "wording": "Item presented to customs for control",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "At the arrival in the destination country, minutes before customs keep the parcel."
+    },
+    {
+      "wording": "Retained at customs : awaiting information from addressee",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Customs keep the parcel until the addressee answers."
+    },
+    {
       "wording": "Departure to distribution network",
       "language": "en",
       "stage": "in_transit",

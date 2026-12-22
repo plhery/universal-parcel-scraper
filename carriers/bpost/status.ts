@@ -63,6 +63,10 @@ const WORDINGS: Record<string, ClassifiedStatus> = {
   // without charges before it leaves for the national network.
   'Awaiting presentation to Customs': { status: 'in_transit', stage: 'customs' },
   'No extra costs': { status: 'in_transit', stage: 'in_transit' },
+  // The clearance at the export and at the import, and the destination post's hold until the addressee answers.
+  'Customs cleared : authorized': { status: 'in_transit', stage: 'in_transit' },
+  'Item presented to customs for control': { status: 'in_transit', stage: 'customs' },
+  'Retained at customs : awaiting information from addressee': { status: 'in_transit', stage: 'customs' },
   'Departure to distribution network': { status: 'in_transit', stage: 'in_transit' },
   'Parcel is handled': { status: 'in_transit', stage: 'in_transit' },
   'Arrival at facilities': { status: 'in_transit', stage: 'in_transit' },

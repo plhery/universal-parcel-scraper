@@ -578,6 +578,14 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "The recipient asked for the parcel to go to a service point."
+    },
+    {
+      "wording": "Item held - Damaged - Sender contacted - Awaiting reply",
+      "stage": "exception",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The destination post keeps a damaged item until the sender answers."
     }
   ]
 }
