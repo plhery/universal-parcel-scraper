@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import { adapter, NZ_COURIERS_API, NzCouriersTracker } from './adapter.js';
@@ -233,8 +235,18 @@ describe('New Zealand Couriers HTTP adapter', () => {
       expect(fetcher).toHaveBeenCalledTimes(1);
     });
 
-  it('declares no recognition', () => {
-    expect(carrier(vi.fn<typeof fetch>()).recognize).toBeUndefined();
+  it('is suggested after DAI Post for NZC and nine digits, and recognizes the labels its own network picked up', async () => {
+    const number = 'NZC999999998';
+    expect(detectCarrierMatch(number)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['dai-post', 'nz-couriers'], preferred: ['dai-post'] });
+    expect(recognitionAskedCarriers(number)).toEqual(['dai-post', 'nz-couriers']);
+    for (const other of ['NZC99999999', 'NZC9999999988', 'ZZ01234567', '521440236']) expect(recognitionAskedCarriers(other), other).not.toContain('nz-couriers');
+    const found = (network: string) => vi.fn<typeof fetch>().mockImplementation(async () => reply(changed('delivered', (body, scans) => {
+      body.shortConsignmentId = number;
+      for (const scan of scans) scan.carrierName = network;
+    })));
+    await expect(carrier(found('NZCouriers')).recognize!(number)).resolves.toMatchObject({ known: true });
+    await expect(carrier(found('PostHaste')).recognize!(number)).resolves.toEqual({ known: false });
+    await expect(carrier(vi.fn<typeof fetch>().mockImplementation(async () => empty())).recognize!(number)).resolves.toEqual({ known: false });
   });
 
   it('rejects numbers the tracker does not read and pre-aborted lookups without a request', async () => {

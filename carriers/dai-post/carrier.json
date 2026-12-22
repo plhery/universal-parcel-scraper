@@ -96,7 +96,8 @@
     {
       "id": "dai-post-1",
       "pattern": "^NZC\\d{9}$",
-      "confidence": "high"
+      "confidence": "low",
+      "preferred": true
     },
     {
       "id": "dai-post-2",

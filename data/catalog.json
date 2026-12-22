@@ -36043,7 +36043,8 @@
     "detectionRules": [
       {
         "pattern": "^NZC\\d{9}$",
-        "confidence": "high"
+        "confidence": "low",
+        "preferred": true
       },
       {
         "pattern": "^0039358094\\d{10}$",
@@ -48300,6 +48301,8 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "eurodis",
+      "recognitionRank": 500,
+      "recognitionPattern": "^(?:158|563)\\d{21}$",
       "localClocks": true
     },
     "canaryUrl": "https://eurodis.com/track-trace",
@@ -48316,7 +48319,13 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^(?:158|563)\\d{21}$",
+        "confidence": "low",
+        "lastResort": true
+      }
+    ]
   },
   "euroexpress-ba": {
     "displayName": "EuroExpress",
@@ -100825,7 +100834,9 @@
           "placeholder": "https://receiver.nzcouriers.co.nz/?consignmentid=CU..…",
           "help": "The link in the shipping email names the sender's account, which some parcels need to be found."
         }
-      ]
+      ],
+      "recognitionRank": 589,
+      "recognitionPattern": "^NZC\\d{9}$"
     },
     "canaryUrl": "https://nzcouriers.co.nz/tools/track-a-parcel/",
     "trackingUrlTemplate": "https://nzcouriers.co.nz/track?query={trackingNumber}",
@@ -100877,7 +100888,12 @@
         "query": "(?:^|&)(?:consignmentid|track|query|consignment_id_ref|consignment_id|label_number)=(?:CU\\.\\.)?([^&.]+)(?=[.&]|$)"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^NZC\\d{9}$",
+        "confidence": "low"
+      }
+    ]
   },
   "nzt-logistics": {
     "displayName": "NZT Logistics",

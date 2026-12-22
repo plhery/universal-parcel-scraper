@@ -4,6 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
+import { NZ_COURIERS_API } from '../nz-couriers/adapter.js';
 import { adapter, DAI_POST_TRACK_URL, DaiPostTracker } from './adapter.js';
 import { flightRows, parseDaiPost } from './parser.js';
 import { daiPostStage, statusMap } from './status.js';
@@ -228,11 +229,15 @@ describe('DAI Post HTTP adapter', () => {
     expect(fetcher.mock.calls.every(([, init]) => init?.signal?.aborted)).toBe(true);
   });
 
-  it('routes an NZC number to the adapter by detection', async () => {
-    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(bytes('delivered')));
-    const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: DELIVERED }, { budgetMs: 3000 });
+  it('is asked about an NZC number beside New Zealand Couriers, whose labels carry it, and takes the parcels it knows', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async (url) => String(url).startsWith(DAI_POST_TRACK_URL)
+      ? reply(bytes('delivered')) : new Response(null, { status: 204 }));
+    // Recognition takes a delivered parcel only for the weeks after its last scan.
+    vi.useFakeTimers({ now: new Date('2026-03-05T00:00:00Z'), toFake: ['Date'] });
+    const answer = await createTracker({ fetcher, providers: [], env: {} }).track({ number: DELIVERED }, { budgetMs: 3000 })
+      .finally(() => vi.useRealTimers());
     expect(answer).toMatchObject({ carrier: 'dai-post', source: 'dai-post', result: { current_stage: 'delivered' } });
-    expect(fetcher.mock.calls.every(([url]) => String(url).startsWith(DAI_POST_TRACK_URL))).toBe(true);
+    expect(new Set(fetcher.mock.calls.map(([url]) => new URL(String(url)).host))).toEqual(new Set([new URL(DAI_POST_TRACK_URL).host, new URL(NZ_COURIERS_API).host]));
   });
 });
 

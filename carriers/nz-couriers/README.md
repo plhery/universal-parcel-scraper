@@ -32,10 +32,10 @@ Couriers use them under their own names.
   or of letters and digits; with a link, that account must be the link's.
 - A customer printed label's consignment number is found only under the network that issued
   it, so one asked under another Freightways network reads as not found.
-- Recognition is off. The lookup tells a known consignment from an unknown one, but other
-  carriers share eight and nine digits and SSCCs, Post Haste prints the same ticket layout,
-  and the lookup answers for Freightways' other networks too, so a known answer would not show
-  that a number is New Zealand Couriers'.
+- Recognition asks only about `NZC` and nine digits, and takes a consignment whose first scan is
+  New Zealand Couriers' own. Other carriers share eight and nine digits and SSCCs, Post Haste
+  prints the same ticket layout, and the lookup answers for Freightways' other networks too, so
+  a known answer for those would not show that a number is New Zealand Couriers'.
 
 ## Notes
 
@@ -79,8 +79,9 @@ space. Charge labels carry eight digits and international consignments nine. Cus
 labels pair the sender's account number with a consignment number, so they are not kept. The
 track-a-parcel page gives the samples, and archived lookups on the tracker give the tickets.
 Post Haste, another Freightways brand, prints tickets in the same layout, and eight or nine
-digits are shared by many carriers, so no rule claims them. Nor does one claim a consignment
-number: New Zealand Couriers'
+digits are shared by many carriers, so no rule claims them. `nz-couriers-1` suggests the carrier
+for `NZC` and nine digits, a label [DAI Post](../dai-post/README.md) prints on its imports too and
+is listed first for. No rule claims other consignment numbers: New Zealand Couriers'
 [integration guide](https://help.nzcouriers.co.nz/how-to-integrate-tracking-onto-your-website)
 calls it the customer's own identifier, and other carriers' consignments share its letters and
 digits.

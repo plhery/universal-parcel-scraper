@@ -101,6 +101,7 @@
           "inpost",
           "bpost",
           "austrian-post",
+          "eurodis",
           "express-one"
         ]
       },
@@ -154,10 +155,31 @@
           "inpost",
           "bpost",
           "austrian-post",
+          "eurodis",
           "express-one"
         ]
       },
       "note": "A collo barcode on an archived EURODIS result page: sent from the Netherlands to Hungary, in transit through Germany."
+    },
+    {
+      "number": "563099999999999999999980",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-22",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "ciblex",
+          "inpost",
+          "bpost",
+          "austrian-post",
+          "eurodis",
+          "express-one"
+        ]
+      },
+      "note": "Made-up barcode in the layout of parcels EURODIS's tracker answered: 563 and twenty-one digits."
     }
   ]
 }

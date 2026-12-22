@@ -68,11 +68,12 @@ EURODIS's tracker asks for a 24-digit collo barcode or a thirteen-digit EURODIS 
 Some members put letters in front of the barcode, as on Slovak parcels, so the adapter takes 24
 letters and digits. A sample result on EURODIS's own results page and archived result pages
 show both layouts. Austrian Post's tracker follows the barcodes of parcels it sends abroad
-through EURODIS, and `austrian-post-3` suggests Austrian Post for 24 digits. Both layouts are
-lengths that several carriers' rules take, so no rule claims them for EURODIS, detection does
-not offer it and preflight never asks it; the adapter declares no recognition. A lookup reaches
-it when the caller names EURODIS or opens one of its links. The entry names the network that
-universal providers report.
+through EURODIS, and Express One's its own. Several carriers take 24 digits, so `eurodis-1`
+suggests EURODIS only for those from 158 or 563, as its members print, and as a last resort:
+recognition asks EURODIS once the members have missed the number. When Express One knows it
+too, the parcel is EURODIS's, whose page holds the journey between the members. No rule
+claims thirteen digits, so a lookup of a shipment number reaches the adapter when the caller
+names EURODIS or opens one of its links.
 
 ## Links
 

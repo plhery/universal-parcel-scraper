@@ -27103,6 +27103,7 @@
       "inpost",
       "bpost",
       "austrian-post",
+      "eurodis",
       "express-one"
     ],
     "asked": [
@@ -27119,6 +27120,7 @@
       "inpost",
       "bpost",
       "austrian-post",
+      "eurodis",
       "express-one"
     ],
     "asked": [
@@ -27135,6 +27137,7 @@
       "inpost",
       "bpost",
       "austrian-post",
+      "eurodis",
       "express-one"
     ],
     "asked": [
@@ -27151,6 +27154,7 @@
       "inpost",
       "bpost",
       "austrian-post",
+      "eurodis",
       "express-one"
     ],
     "asked": [
@@ -27167,6 +27171,7 @@
       "inpost",
       "bpost",
       "austrian-post",
+      "eurodis",
       "express-one"
     ],
     "asked": [
@@ -27183,6 +27188,7 @@
       "inpost",
       "bpost",
       "austrian-post",
+      "eurodis",
       "express-one"
     ],
     "asked": [
@@ -27199,6 +27205,7 @@
       "inpost",
       "bpost",
       "austrian-post",
+      "eurodis",
       "express-one"
     ],
     "asked": [
@@ -27215,6 +27222,7 @@
       "inpost",
       "bpost",
       "austrian-post",
+      "eurodis",
       "express-one"
     ],
     "asked": [
@@ -27231,6 +27239,7 @@
       "inpost",
       "bpost",
       "austrian-post",
+      "eurodis",
       "express-one"
     ],
     "asked": [
@@ -27247,6 +27256,7 @@
       "inpost",
       "bpost",
       "austrian-post",
+      "eurodis",
       "express-one"
     ],
     "asked": [
@@ -27263,6 +27273,7 @@
       "inpost",
       "bpost",
       "austrian-post",
+      "eurodis",
       "express-one"
     ],
     "asked": [
@@ -27279,6 +27290,7 @@
       "inpost",
       "bpost",
       "austrian-post",
+      "eurodis",
       "express-one"
     ],
     "asked": [
@@ -66821,6 +66833,23 @@
       "gls-ch",
       "poste-italiane",
       "brt"
+    ]
+  },
+  {
+    "input": "563099999999999999999980",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "ciblex",
+      "inpost",
+      "bpost",
+      "austrian-post",
+      "eurodis",
+      "express-one"
+    ],
+    "asked": [
+      "austrian-post",
+      "inpost"
     ]
   },
   {
@@ -124621,50 +124650,114 @@
   },
   {
     "input": "NZC008714112",
-    "carrier": "dai-post",
-    "confidence": "high",
+    "carrier": "unknown",
+    "confidence": "low",
     "candidates": [
+      "dai-post",
+      "nz-couriers"
+    ],
+    "preferred": [
       "dai-post"
+    ],
+    "asked": [
+      "dai-post",
+      "nz-couriers"
     ]
   },
   {
     "input": "NZC008875436",
-    "carrier": "dai-post",
-    "confidence": "high",
+    "carrier": "unknown",
+    "confidence": "low",
     "candidates": [
+      "dai-post",
+      "nz-couriers"
+    ],
+    "preferred": [
       "dai-post"
+    ],
+    "asked": [
+      "dai-post",
+      "nz-couriers"
     ]
   },
   {
     "input": "NZC009314454",
-    "carrier": "dai-post",
-    "confidence": "high",
+    "carrier": "unknown",
+    "confidence": "low",
     "candidates": [
+      "dai-post",
+      "nz-couriers"
+    ],
+    "preferred": [
       "dai-post"
+    ],
+    "asked": [
+      "dai-post",
+      "nz-couriers"
     ]
   },
   {
     "input": "NZC019456323",
-    "carrier": "dai-post",
-    "confidence": "high",
+    "carrier": "unknown",
+    "confidence": "low",
     "candidates": [
+      "dai-post",
+      "nz-couriers"
+    ],
+    "preferred": [
       "dai-post"
+    ],
+    "asked": [
+      "dai-post",
+      "nz-couriers"
     ]
   },
   {
     "input": "NZC023174093",
-    "carrier": "dai-post",
-    "confidence": "high",
+    "carrier": "unknown",
+    "confidence": "low",
     "candidates": [
+      "dai-post",
+      "nz-couriers"
+    ],
+    "preferred": [
       "dai-post"
+    ],
+    "asked": [
+      "dai-post",
+      "nz-couriers"
     ]
   },
   {
     "input": "NZC999999980",
-    "carrier": "dai-post",
-    "confidence": "high",
+    "carrier": "unknown",
+    "confidence": "low",
     "candidates": [
+      "dai-post",
+      "nz-couriers"
+    ],
+    "preferred": [
       "dai-post"
+    ],
+    "asked": [
+      "dai-post",
+      "nz-couriers"
+    ]
+  },
+  {
+    "input": "NZC999999998",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dai-post",
+      "nz-couriers"
+    ],
+    "preferred": [
+      "dai-post"
+    ],
+    "asked": [
+      "dai-post",
+      "nz-couriers"
     ]
   },
   {

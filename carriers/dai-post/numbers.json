@@ -109,8 +109,12 @@
       "derivedFrom": "observed_request",
       "shapeConfirmed": "2026-10-13",
       "expect": {
-        "carrier": "dai-post",
-        "confidence": "high"
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dai-post",
+          "nz-couriers"
+        ]
       },
       "note": "Synthetic shape of DAI Post's New Zealand numbers, NZC and nine digits, which ePost Global names with a DAI Post tracking link and DAI Post's tracker knows. Its serial sits far beyond the range in use."
     },
@@ -154,8 +158,12 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "dai-post",
-        "confidence": "high"
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dai-post",
+          "nz-couriers"
+        ]
       },
       "note": "ePost Global's public tracker names it as the last-mile number of its own parcel, whose public link is the source. Its carrier's tracking answers: delivered in New Zealand."
     }

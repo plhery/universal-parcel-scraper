@@ -208,6 +208,22 @@
         ]
       },
       "note": "A courier ticket looked up on New Zealand Couriers' own tracker, as an archived address shows; the capture was not opened."
+    },
+    {
+      "number": "NZC999999998",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-22",
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dai-post",
+          "nz-couriers"
+        ]
+      },
+      "note": "Made-up number in the layout of a parcel New Zealand Couriers' lookup followed from its own pickup to delivery: NZC and nine digits."
     }
   ]
 }

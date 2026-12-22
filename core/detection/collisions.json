@@ -2310,6 +2310,18 @@
     "reason": "Ciblex full label barcodes share the 24-digit space with bpost, InPost and the EURODIS barcodes Austrian Post sends abroad; native recognition must establish the carrier."
   },
   {
+    "shape": "Twenty-four digits starting 158 or 563",
+    "carriers": [
+      "austrian-post",
+      "bpost",
+      "ciblex",
+      "inpost",
+      "express-one",
+      "eurodis"
+    ],
+    "reason": "The barcodes EURODIS's members print, which its tracker follows abroad, among the 24-digit layouts of Austrian Post, Express One, bpost, InPost and Ciblex. EURODIS's rule is a last resort: recognition asks it only once the others have missed the number."
+  },
+  {
     "shape": "9{24}",
     "carriers": [
       "austrian-post",
@@ -11699,5 +11711,13 @@
       "first-line"
     ],
     "reason": "3PE Express, a line of the 1ST group, numbers its parcels so, and its tracker answers them. FIRST LINE's tracker holds a few of them too."
+  },
+  {
+    "shape": "NZC and nine digits",
+    "carriers": [
+      "dai-post",
+      "nz-couriers"
+    ],
+    "reason": "New Zealand Couriers' labels, which DAI Post prints on its parcels to New Zealand and follows from abroad. DAI Post's rule lists it first; recognition asks both, and New Zealand Couriers knows only the labels its own network picked up."
   }
 ]

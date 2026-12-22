@@ -3,8 +3,8 @@
 The native adapter reads the public GoSweetSpot page at `track.fgmailconnect.co.nz/?id=…`.
 It supports the verified single-parcel inbound import labels and their GSS/account aliases. The requested
 reference, heading and separate tracking identities must agree. An `NZC` label's shipment must identify
-FG International's customs and final-mile handover leg; a partner-only page is insufficient. DAI Post
-keeps detection of those labels, and recognition does not ask about them.
+FG International's customs and final-mile handover leg; a partner-only page is insufficient. DAI Post,
+whose labels these imports carry, is suggested first for them, and recognition does not ask this page.
 
 Imports labelled for Post Haste, `PHC` and nine digits, are read from the day the label is allocated
 abroad, before the page shows a forwarding marker or a customs leg, and through Post Haste's delivery.

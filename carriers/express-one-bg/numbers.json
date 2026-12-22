@@ -71,6 +71,7 @@
           "inpost",
           "bpost",
           "austrian-post",
+          "eurodis",
           "express-one"
         ]
       },
@@ -97,6 +98,7 @@
           "inpost",
           "bpost",
           "austrian-post",
+          "eurodis",
           "express-one"
         ]
       },
@@ -123,6 +125,7 @@
           "inpost",
           "bpost",
           "austrian-post",
+          "eurodis",
           "express-one"
         ]
       },

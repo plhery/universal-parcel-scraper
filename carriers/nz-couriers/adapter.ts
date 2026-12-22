@@ -13,4 +13,5 @@ export class NzCouriersTracker extends FreightwaysTracker {
   constructor(options: ConstructorParameters<typeof FreightwaysTracker>[1] = {}) { super(NEW_ZEALAND_COURIERS, options); }
 }
 
-export const adapter = freightwaysAdapter(NEW_ZEALAND_COURIERS);
+// A found consignment counts as New Zealand Couriers' only when its own network picked it up.
+export const adapter = freightwaysAdapter(NEW_ZEALAND_COURIERS, { recognizes: true });

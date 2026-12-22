@@ -40,7 +40,7 @@ describe('Freightways Global inbound history', () => {
     expect(() => parseFreightwaysGlobal('<h3>Search</h3><p>No results found</p>', NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate', reason: 'expired_or_unknown' }));
     expect(() => parseFreightwaysGlobal(fixture() + '<p>No results found</p>', NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(statusMapAnswer({ carrier: 'freightways-global', description: 'Customs Data received – shipment on route to destination country' })).toMatchObject({ kind: 'intentional_gap' });
-    expect(detectCarrierMatch(NUMBER).carrier).toBe('dai-post');
+    expect(detectCarrierMatch(NUMBER)).toMatchObject({ candidates: ['dai-post', 'nz-couriers'], preferred: ['dai-post'] });
     expect(recognitionCandidates(NUMBER).map(item => item.carrier)).not.toContain('freightways-global');
   });
   it('validates beyond the projection cap, keeps the recipient a scan names and stages it without them', () => {

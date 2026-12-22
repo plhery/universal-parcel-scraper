@@ -1648,7 +1648,7 @@
     "carrier": "eurodis",
     "pattern": "^\\d{24}$",
     "kind": "collision",
-    "reason": "EURODIS collo barcodes are 24 digits, the length Austrian Post, trans-o-flex, bpost, InPost, Ciblex and Express One use, and Austrian Post's tracker follows the barcodes of parcels it sends abroad through EURODIS."
+    "reason": "EURODIS collo barcodes are 24 digits, the length Austrian Post, trans-o-flex, bpost, InPost, Ciblex and Express One use; only those from 158 or 563, as its members' parcels carry, have a rule."
   },
   {
     "carrier": "euroexpress-ba",
@@ -5672,7 +5672,7 @@
   {
     "carrier": "freightways-global",
     "kind": "by_design",
-    "reason": "Freightways Global's NZC imports are DAI Post's labels, which dai-post-1 names, and its older exports carried layouts other carriers print, so only its PHC labels and GSS aliases suggest it, in New Zealand."
+    "reason": "Freightways Global's NZC imports are DAI Post's labels, which dai-post-1 suggests first, and its older exports carried layouts other carriers print, so only its PHC labels and GSS aliases suggest it, in New Zealand."
   },
   {
     "carrier": "hitch",

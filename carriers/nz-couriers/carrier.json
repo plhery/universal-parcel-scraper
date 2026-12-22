@@ -22,6 +22,10 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 589,
+      "pattern": "^NZC\\d{9}$"
+    },
     "requirements": [
       {
         "field": "trackingUrl",
@@ -128,5 +132,11 @@
       "query": "(?:^|&)(?:consignmentid|track|query|consignment_id_ref|consignment_id|label_number)=(?:CU\\.\\.)?([^&.]+)(?=[.&]|$)"
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "nz-couriers-1",
+      "pattern": "^NZC\\d{9}$",
+      "confidence": "low"
+    }
+  ]
 }

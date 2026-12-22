@@ -22,6 +22,10 @@
       "direct",
       "retry"
     ],
+    "recognition": {
+      "rank": 500,
+      "pattern": "^(?:158|563)\\d{21}$"
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -88,5 +92,12 @@
       ]
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "eurodis-1",
+      "pattern": "^(?:158|563)\\d{21}$",
+      "confidence": "low",
+      "lastResort": true
+    }
+  ]
 }

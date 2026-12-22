@@ -4,8 +4,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../app.js';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
+import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { relayedWordingStage } from '../../core/catalog/statusMaps.js';
-import { parseTrackingInput } from '../../core/detection/index.js';
+import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { dateLocalClocks } from '../../places/clocks.js';
@@ -223,6 +224,19 @@ describe('EURODIS direct tracking', () => {
       .toMatchObject({ trackingNumber: BARCODE, carrier: 'eurodis', source: 'link' });
   });
 
+  it('is asked last about the barcodes its members print, and holds the journey when a member knows one too', async () => {
+    for (const number of ['158099999999999999999980', '563099999999999999999980']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+      expect(detectCarrierMatch(number).candidates, number).toContain('eurodis');
+      expect(recognitionAskedCarriers(number), number).not.toContain('eurodis');
+      expect(recognitionCandidates(number).find(candidate => candidate.carrier === 'eurodis'), number).toMatchObject({ lastResort: true, origin: true });
+    }
+    for (const other of [BARCODE, SHIPMENT, '15809999999999999999998']) expect(detectCarrierMatch(other).candidates, other).not.toContain('eurodis');
+    const asked = (body: string) => adapter(environment(vi.fn<typeof fetch>().mockImplementation(async () => reply(body)))).recognize!(BARCODE);
+    await expect(asked(delivered)).resolves.toMatchObject({ known: true });
+    await expect(asked(absent)).resolves.toEqual({ known: false });
+  });
+
   it('asks the page once for a barcode and posts its form for a shipment number, with no session', async () => {
     const fetcher = vi.fn<typeof fetch>(async (url, init): Promise<Response> => {
       expect(init).toMatchObject({ redirect: 'manual' });
@@ -241,7 +255,6 @@ describe('EURODIS direct tracking', () => {
       return reply();
     });
     const instance = adapter(environment(fetcher));
-    expect(instance.recognize).toBeUndefined();
     expect(await instance.track({ number: ` ${BARCODE} ` })).toMatchObject({ status: 'delivered' });
     expect(await instance.track({ number: SHIPMENT })).toMatchObject({ status: 'delivered' });
     expect(fetcher).toHaveBeenCalledTimes(2);

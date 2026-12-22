@@ -22,6 +22,8 @@ export function followsPartnerNumbers(carrier: string): boolean {
 const PARTNER_NUMBER_SHAPES: ReadonlyMap<string, RegExp> = new Map([
   // Emile's barcodes on the parcels 4PX hands over to it in Canada.
   ['four-px', /^EM\d{16}CA$/],
+  // The barcodes of the network's members, which EURODIS's page follows from one member to the other.
+  ['eurodis', /^(?:158|563)\d{21}$/],
   // Post Haste's labels on imports, which Freightways Global's page reads from the day they are allocated abroad.
   ['freightways-global', /^PHC\d{9}$/],
 ]);

@@ -15,8 +15,12 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "dai-post",
-        "confidence": "high"
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dai-post",
+          "nz-couriers"
+        ]
       },
       "note": "An archived lookup on Freightways Global's own tracker shows this import cleared through customs and handed to NZ Couriers for delivery; its tracker still finds it."
     },
@@ -34,8 +38,12 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "dai-post",
-        "confidence": "high"
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dai-post",
+          "nz-couriers"
+        ]
       },
       "note": "An archived lookup on Freightways Global's own tracker shows this import cleared through customs and handed to NZ Couriers for delivery."
     },
@@ -53,8 +61,12 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "dai-post",
-        "confidence": "high"
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dai-post",
+          "nz-couriers"
+        ]
       },
       "note": "An archived lookup on Freightways Global's own tracker shows this import cleared through customs and handed to NZ Couriers for delivery."
     },
@@ -72,8 +84,12 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "dai-post",
-        "confidence": "high"
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dai-post",
+          "nz-couriers"
+        ]
       },
       "note": "An archived lookup on Freightways Global's own tracker shows this import cleared through customs and handed to NZ Couriers for delivery."
     },
