@@ -68,7 +68,7 @@ function isPostponementNotice(value: string): boolean {
  * The notice of the delivery's planned day, by its `comparableText` form: "La livraison de votre colis est programmée
  * <day>", where DPD can leave its template's "Date" in place of the day.
  */
-function isScheduleNotice(value: string): boolean {
+export function isScheduleNotice(value: string): boolean {
   return value.includes('la livraison de votre colis est programmee');
 }
 
@@ -78,6 +78,14 @@ function isScheduleNotice(value: string): boolean {
  */
 export function isPutOffByAWorkingDay(value: string): boolean {
   return value.includes('est reportee d un jour ouvre');
+}
+
+/**
+ * The round that did not deliver and says the next one comes "au prochain jour ouvré", by its `comparableText` form, as
+ * "Votre livraison n'a pas pu être réalisée ce jour, elle est reprogrammée au prochain jour ouvré".
+ */
+export function isTriedAgainNextWorkingDay(value: string): boolean {
+  return value.includes('est reprogrammee au prochain jour ouvre');
 }
 
 /** The recipient's booking of a new day, by its `comparableText` form. */
@@ -115,6 +123,9 @@ export function classifyStatus(description: string): ClassifiedStatus {
     'refuse',
     'perdu',
     'en attente de vos instructions',
+    // "Votre livraison est en attente d'une prise de rendez-vous : reprogrammez votre livraison maintenant": held at the
+    // delivery depot until the recipient books a day.
+    'en attente d une prise de rendez vous',
     // "L'adresse de livraison nécessite un complément d'informations de la part de l'expéditeur": the parcel waits
     // until the sender completes the address.
     'necessite un complement d information',

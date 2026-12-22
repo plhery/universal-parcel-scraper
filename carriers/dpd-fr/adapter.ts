@@ -15,7 +15,7 @@ import { clean, decodeText, fetchBounded, type TrawlClient } from '../../core/tr
 import { DPDTracker } from '../dpd/adapter.js';
 import { isDeliveryStatusCell } from './identity.js';
 import { DPD_FRANCE_LANGUAGES, dpdFranceWorded } from './language.js';
-import { classifyStatus, comparableText, includesAny, isPutOffByAWorkingDay, isRebooking, isRecipientNotice, statusMap } from './status.js';
+import { classifyStatus, comparableText, includesAny, isPutOffByAWorkingDay, isRebooking, isRecipientNotice, isScheduleNotice, isTriedAgainNextWorkingDay, statusMap } from './status.js';
 
 // Protocol provenance:
 // - DPD France publishes a server-rendered recipient page rather than a
@@ -94,10 +94,14 @@ function expectedDeliveryDate(value: string): string | null {
   return parsed ? parsed.iso.slice(0, 10) : null;
 }
 
-/** The recipient's booking names its day: "… a programmé une nouvelle livraison à son adresse pour le 09.03.2026". */
+/**
+ * The day a row names: the recipient's booking ("… a programmé une nouvelle livraison à son adresse pour le
+ * 09.03.2026") or the notice of the planned day ("La livraison de votre colis est programmée au 09.03.2026").
+ */
 function bookedDeliveryDate(description: string): string | null {
   const value = comparableText(description);
-  const match = isRebooking(value) ? / pour le (\d{2}) (\d{2}) (\d{4})$/.exec(value) : null;
+  const match = isRebooking(value) ? / pour le (\d{2}) (\d{2}) (\d{4})$/.exec(value)
+    : isScheduleNotice(value) ? / programmee (?:au|le|pour le) (\d{2}) (\d{2}) (\d{4})$/.exec(value) : null;
   return match ? calendarDay(Number(match[3]), Number(match[2]), Number(match[1])) : null;
 }
 
@@ -303,14 +307,18 @@ export function parseDPDFranceTrackingHtml(html: string, rawTrackingNumber: stri
     .filter(({ label }) => includesAny(label, ['livraison prevue', 'date de livraison prevue']))
     .map(({ value }) => expectedDeliveryDate(value))
     .find(Boolean) ?? null;
-  // A booking newer than every other recognized row names the day the recipient chose, over the details block's.
-  // A delivery put off by a working day as the newest one, which DPD posts on the day it planned, moves to the next
-  // weekday, unless the recipient's newest booking or the details block names a later day.
-  const putOffOn = latest && isPutOffByAWorkingDay(comparableText(latest.event.description ?? ''))
+  // A booking or a planned day newer than every other recognized row names the day, over the details block's.
+  // A delivery put off by a working day as the newest one, which DPD posts on the day it planned, and a round that says
+  // the next one comes the next working day move to the next weekday, unless the recipient's newest booking or the
+  // details block names a later day.
+  const latestWording = comparableText(latest?.event.description ?? '');
+  const triedAgain = isTriedAgainNextWorkingDay(latestWording);
+  const putOffOn = latest && (triedAgain || isPutOffByAWorkingDay(latestWording))
     ? /^\d{4}-\d{2}-\d{2}/.exec(latest.event.time ?? '')?.[0] : undefined;
   const planned = putOffOn ? parsedEvents.map(({ event }) => bookedDeliveryDate(event.description ?? '')).find(Boolean) ?? detailsDay : null;
   const expectedDelivery = putOffOn ? [nextWorkingDay(putOffOn), planned].filter((day): day is string => !!day).sort().at(-1)!
-    : (latest ? bookedDeliveryDate(latest.event.description ?? '') : null) ?? detailsDay;
+    : parsedEvents.slice(0, latest ? parsedEvents.indexOf(latest) + 1 : undefined)
+      .map(({ event }) => bookedDeliveryDate(event.description ?? '')).find(Boolean) ?? detailsDay;
   const weight = details
     .filter(({ label }) => label.startsWith('poids'))
     .map(({ value }) => weightKg(value))
@@ -326,7 +334,7 @@ export function parseDPDFranceTrackingHtml(html: string, rawTrackingNumber: stri
     ...(currentStage ? { current_stage: currentStage } : {}),
     last_status_text: lastStatusText,
     last_update: events[0]?.time ?? null,
-    expected_delivery: ['delivered', 'exception'].includes(status) ? null : expectedDelivery,
+    expected_delivery: status === 'delivered' || (status === 'exception' && !triedAgain) ? null : expectedDelivery,
     ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     ...(relay ? { pickup_point: relay } : {}),
     ...(weight !== null ? { weight_kg: weight } : {}),

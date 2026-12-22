@@ -138,7 +138,10 @@ row as its French, so a row read in two languages keeps one row.
   put off by a working day ("La livraison de votre colis est reportée d'un jour ouvré à
   cause d'une erreur d'acheminement"), which DPD posts on the day it planned, the expected
   delivery is the next weekday, or a later day already booked or given; DPD names no new
-  day, and public holidays are not known. `delivered_at` is the newest delivery row of a delivered parcel.
+  day, and public holidays are not known. A round that says the next one comes "au prochain
+  jour ouvré" gives the next weekday the same way. The notice of the planned day ("La livraison
+  de votre colis est programmée au 09.03.2026") gives its day until a newer row.
+  `delivered_at` is the newest delivery row of a delivered parcel.
 - "Poids du colis" in the details block, when the page lists it, is the weight.
 
 ## Rejected approaches

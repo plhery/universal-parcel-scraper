@@ -393,6 +393,14 @@
       "note": "Earlier trace pages: a parcel held until the sender says what to do, alone or after a refusal."
     },
     {
+      "wording": "en attente d une prise de rendez vous",
+      "language": "fr",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-18",
+      "note": "\"Votre livraison est en attente d'une prise de rendez-vous : reprogrammez votre livraison maintenant\": held at the delivery depot until the recipient books a day."
+    },
+    {
       "wording": "necessite un complement d information",
       "language": "fr",
       "stage": "exception",

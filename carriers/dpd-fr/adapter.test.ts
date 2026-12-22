@@ -309,6 +309,13 @@ describe('DPD France rendered tracking', () => {
     ];
     const result = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: rows }), TEST_TRACKING_NUMBER);
     expect(result.events?.map((event) => [event.stage, event.stage_source])).toEqual([['in_transit', 'none'], ['in_transit', undefined]]);
+    // Until the round, the notice's own day stands over the details block's, which the template's word does not name.
+    expect(result.expected_delivery).toBe('2026-01-24');
+    const named: typeof rows = [[rows[0]![0], rows[0]![1], 'La livraison de votre colis est programmée au 06.03.2026', rows[0]![3]], rows[1]!];
+    expect(parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: named }), TEST_TRACKING_NUMBER))
+      .toMatchObject({ status: 'in_transit', expected_delivery: '2026-03-06' });
+    expect(parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: [['06/03/2026', '07:10', 'Votre colis est en cours de livraison', rows[0]![3]], ...named] }), TEST_TRACKING_NUMBER))
+      .toMatchObject({ status: 'out_for_delivery', expected_delivery: '2026-01-24' });
     const notice = normalizeStatusWording('La livraison de votre colis est programmée Date');
     expect(statusMap.stage(null, notice)).toBeUndefined();
     expect(statusMap.gapNote?.(null, notice)).toMatch(/planned day.*keeps the stage/);
@@ -355,9 +362,15 @@ describe('DPD France rendered tracking', () => {
     expect(booked.events?.map((event) => [event.stage, event.stage_source])).toEqual([
       ['in_transit', undefined], ['failed_attempt', 'none'], ['failed_attempt', undefined], ['out_for_delivery', undefined],
     ]);
-    // Before the booking, the round that did not deliver is the parcel's state, with no day.
+    // Before the booking, the round that did not deliver is the parcel's state, with the next working day it names:
+    // the 5th is a Thursday.
     const failed = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: rows.slice(1) }), TEST_TRACKING_NUMBER);
-    expect(failed).toMatchObject({ status: 'exception', expected_delivery: null });
+    expect(failed).toMatchObject({ status: 'exception', current_stage: 'failed_attempt', expected_delivery: '2026-03-06' });
+    // One that asks the recipient to choose the day names none.
+    const absent = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: [
+      ['05/03/2026', '17:02', "Votre colis n'a pas pu être livré, car le destinataire était absent : reprogrammez votre livraison maintenant", 'Agence DPD de Exemple (998)'], rows[3]!,
+    ] }), TEST_TRACKING_NUMBER);
+    expect(absent).toMatchObject({ status: 'exception', expected_delivery: null });
     // A newer scan than the booking takes over, and with it the details block's day, if any.
     const moved = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: [
       ['09/03/2026', '07:10', 'Votre colis est en cours de livraison', 'Agence DPD de Exemple (998)'], ...rows,
@@ -397,6 +410,11 @@ describe('DPD France rendered tracking', () => {
     expect(result.expected_delivery).toBe('2026-01-24');
     expect(delivered).toMatchObject({ status: 'delivered', delivered_at: '2026-01-23T12:45:00+01:00' });
     expect(result).not.toHaveProperty('delivered_at');
+  });
+
+  it('reads a parcel held until the recipient books a day as an exception', () => {
+    const wording = "Votre livraison est en attente d'une prise de rendez-vous : reprogrammez votre livraison maintenant";
+    expect(classifyStatus(wording)).toEqual({ status: 'exception', stage: 'exception' });
   });
 
   it('reads the shorter rows and the weight of earlier trace pages', () => {
