@@ -17,16 +17,25 @@ const DAY_FIRST = /^your parcel is estimated to be delivered on: ?(?:[a-z]+, ?)?
 // SpeedX's, at the end of the attempt it follows: "… Redelivery is Scheduled on May 20, 2026"; FedEx's, "Delivery option
 // requested, Appointment Date May 20, 2026 and Time 04:00 PM Set".
 const NAMED_MONTH = /\bredelivery is scheduled on ([a-z]{3})[a-z]* (\d{1,2}), (\d{4})\.?$|\bappointment date ([a-z]{3})[a-z]* (\d{1,2}), (\d{4}) and time \d{1,2}:\d{2} ?[ap]m set$/i;
+// Without a year: China Post's notice of the day before, "邮件于5月20日投递", and Deppon's "预计5月20日为您派送，…".
+const YEARLESS = /^邮件于(\d{1,2})月(\d{1,2})日投递$|^预计(\d{1,2})月(\d{1,2})日为您派送(?:[，,。]|$)/u;
+const MONTH_MS = 31 * 86_400_000;
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
-/** The delivery day a scan's words book, or null. */
-export function bookedDeliveryDay(description: string): string | null {
+/** The delivery day a scan's words book, or null. A day without a year is one within the month after the scan's, `scanned`. */
+export function bookedDeliveryDay(description: string, scanned = ''): string | null {
   const words = description.trim().replace(/\s+/g, ' ');
   const found = (pattern: RegExp) => (pattern.exec(words) ?? []).slice(1).filter(Boolean);
   const [year, month, day] = found(BOOKED);
   if (year) return calendarDay(Number(year), Number(month), Number(day));
   const [date, inMonth, ofYear] = found(DAY_FIRST);
   if (date) return calendarDay(Number(ofYear), Number(inMonth), Number(date));
+  const [ofMonth, dated] = found(YEARLESS);
+  if (ofMonth) {
+    const from = Number(scanned.slice(0, 4));
+    const ahead = (date: string | null) => date !== null && date >= scanned && Date.parse(date) - Date.parse(scanned) <= MONTH_MS;
+    return from ? [from, from + 1].map((ofScan) => calendarDay(ofScan, Number(ofMonth), Number(dated))).find(ahead) ?? null : null;
+  }
   const [name, on, inYear] = found(NAMED_MONTH);
   return name ? calendarDay(Number(inYear), MONTHS.indexOf(name.toLowerCase()) + 1, Number(on)) : null;
 }
@@ -40,14 +49,14 @@ const SPENT: ReadonlySet<string> = new Set(['failed_attempt', 'exception', 'read
  * before the booked one.
  */
 export function readBookedDay(result: CarrierResult): CarrierResult {
-  if (result.expected_delivery_withdrawn || !result.events?.some((event) => bookedDeliveryDay(event.description ?? ''))) return result;
+  if (result.expected_delivery_withdrawn || !result.events?.some((event) => bookedDeliveryDay(event.description ?? '', clockDay(event)))) return result;
   if (result.current_stage === 'delivered' || result.current_stage === 'returned') return result;
   // By clock where every scan has one, else as listed: an adapter lists its newest scan first.
   const at = clocks(result.events);
   const newestFirst = at.includes(null) ? result.events
     : result.events.map((event, index) => ({ event, at: at[index]! })).sort((a, b) => b.at - a.at).map(({ event }) => event);
   for (const event of newestFirst) {
-    const day = bookedDeliveryDay(event.description ?? '');
+    const day = bookedDeliveryDay(event.description ?? '', clockDay(event));
     if (day) {
       if (day < clockDay(newestFirst[0]!) || (result.expected_delivery && result.expected_delivery.slice(0, 10) >= day)) return result;
       const booked = { ...result, expected_delivery: day };
