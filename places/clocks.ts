@@ -121,7 +121,9 @@ function destinationZone(carrier: string, country: string, home: string | null):
  * the scans that follow its leg. The scan keeps `local_time` and gains
  * `time`, `time_zone` and `time_zone_basis`. `last_update_local` gives a
  * missing `last_update` the same way. Scans dated by their day alone and
- * offset-less `time` values are left as they are. With `readAt`, the time of
+ * offset-less `time` values are left as they are. A scan its zone would date
+ * after its platform wrote it down (`written_at`) is on the carrier's home clock,
+ * when that dates it before. With `readAt`, the time of
  * the read, a zone that would date a scan more than a few minutes after it is
  * not the scan's clock, and the scan keeps its wall clock alone.
  */
@@ -219,11 +221,18 @@ export function dateLocalClocks(carrier: string, result: CarrierResult, readAt?:
     if (destination) return destination;
     return home ? { zone: home, basis: 'carrier' } : null;
   };
+  // A platform writes a scan down after it happened (`written_at`). One its zone would date after that is on the carrier's own
+  // clock, when that one fits: a forwarder's landing in New York written two hours after it on Beijing's clock.
+  const recorded = (event: CarrierEvent, zone: Zoned): Zoned => {
+    const written = instant(event.written_at);
+    const fits = (name: string) => firstOccurrence(DateTime.fromISO(text(event.local_time), { zone: name })).toMillis() <= written! + CLOCK_SKEW_MS;
+    return written !== null && home && !fits(zone.zone) && fits(home) ? { zone: home, basis: 'carrier' } : zone;
+  };
   const zones = new Map<CarrierEvent, Zoned>();
   scans.forEach((event, at) => {
     if (!walled(event)) return;
     const zone = zoneAt(at);
-    if (zone) zones.set(event, zone);
+    if (zone) zones.set(event, recorded(event, zone));
   });
   const at = (local: string, zone: string) => {
     const time = firstOccurrence(DateTime.fromISO(local, { zone }));

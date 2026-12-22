@@ -587,6 +587,17 @@ describe('dateLocalClocks', () => {
     expect(dateLocalClocks('china-post', result).last_update).toBe('2026-10-20T09:00:00+02:00');
   });
 
+  it('dates a scan written down before its place’s clock would have it on the carrier’s own clock, when that fits', () => {
+    const scan = (local_time: string, written_at?: string) => ({ local_time, description: 'Arriving at the destination airport', location: 'New York',
+      stage: 'in_transit' as const, ...(written_at ? { written_at } : {}) });
+    const zoneFor = (event: CarrierEvent) => dated(dateLocalClocks('hua-express', { status: 'in_transit', destination_country: 'US', events: [event] }).events![0]);
+    expect(zoneFor(scan('2026-03-10T08:55:00', '2026-03-10T10:44:13+08:00'))).toEqual(['2026-03-10T08:55:00+08:00', 'Asia/Shanghai', 'carrier']);
+    // Written after the scan on either clock, ahead of it on both, or with no writing time: the place decides.
+    for (const written of ['2026-03-11T09:00:00+08:00', '2026-03-10T07:00:00+08:00', undefined]) {
+      expect(zoneFor(scan('2026-03-10T08:55:00', written)), written).toEqual(['2026-03-10T08:55:00-04:00', 'America/New_York', 'place']);
+    }
+  });
+
   it('lends the zone a carrier read from a scan’s place to the scans around it, as a place’s own', () => {
     const site = { local_time: '2026-01-10T07:03:46', time: '2026-01-10T07:03:46-08:00', time_zone: 'America/Los_Angeles', description: 'Out for Delivery',
       location: 'LA_ZZZ Warehouse', stage: 'out_for_delivery' };

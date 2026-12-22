@@ -313,7 +313,9 @@ or as the destination, keeps the carrier's home clock when it is one of them: GL
 scans read on Pacific time, not on the Eastern time most of the US keeps. The scan keeps `local_time` and gains `time`,
 `time_zone` and `time_zone_basis` (`place`, `neighbour`, `destination` or `carrier`). Given the read
 time, `dateLocalClocks(carrier, result, readAt)` leaves a scan its wall clock alone when the zone
-would date it more than a few minutes after the read: that zone is not the scan's clock. Node lookups
+would date it more than a few minutes after the read: that zone is not the scan's clock. A scan its zone would date
+after its platform wrote it down (`written_at`, which the Hualei trackers give) is on the carrier's home clock instead,
+when that one fits: a Chinese forwarder's staff note the landing in New York on Beijing's. Node lookups
 through `trackCarrier()` and `createTracker()` apply it to a carrier's own answer at the time of the
 read. Scans dated by their
 day alone keep it; `carrierHomeZone(carrier, result)` gives the home clock a host can start
