@@ -50,8 +50,9 @@ export function readBookedDay(result: CarrierResult): CarrierResult {
     const day = bookedDeliveryDay(event.description ?? '');
     if (day) {
       if (day < clockDay(newestFirst[0]!) || (result.expected_delivery && result.expected_delivery.slice(0, 10) >= day)) return result;
-      const { expected_delivery_from: _opened, ...rest } = result;
-      return { ...rest, expected_delivery: day };
+      const booked = { ...result, expected_delivery: day };
+      delete booked.expected_delivery_from;
+      return booked;
     }
     if (event.stage && event.stage_source !== 'none' && SPENT.has(event.stage)) return result;
   }

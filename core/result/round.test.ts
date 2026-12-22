@@ -46,4 +46,19 @@ describe('a USPS round a line copies', () => {
       expect(matches?.(row('Out for Delivery'), row(BETWEEN, 'OTHER CITY, NY')), carrier).toBe(false);
     }
   });
+
+  it('takes the hours another courier\'s round names, on its scan\'s day there, while the parcel is still on it', () => {
+    const out = (time: string, description: string) => ({ time, description, stage: 'out_for_delivery' });
+    const INPOST = 'Your parcel is with one of our drivers for delivery (due between 12:52 - 14:52)';
+    const expected = (events: unknown[], more = {}) => answer(events, more).expected_delivery;
+    expect(expected([out('2026-12-11T17:21:20+08:00', INPOST)])).toBe('2026-12-11 12:52–14:52');
+    expect(expected([out('2026-12-18T11:32:00+00:00', 'Your local courier will deliver your parcel between 9:30 and 14:30 today')])).toBe('2026-12-18 09:30–14:30');
+    expect(expected([out('2026-12-18T11:32:00+00:00', "We're sorry we've had to reschedule your delivery. Your courier now estimates they'll deliver between 12:30 and 14:30 today")]))
+      .toBe('2026-12-18 12:30–14:30');
+    expect(expected([out('2026-12-18T01:06:04Z', 'Package will be delivered before 9:00pm (Sampleton, ON)')])).toBe('2026-12-17 21:00');
+    // An estimate of the answer's own, a scan since, and a scan dated after the hours it names.
+    expect(expected([out('2026-12-11T09:21:20+00:00', INPOST)], { expected_delivery: '2026-12-12' })).toBe('2026-12-12');
+    expect(expected([{ time: '2026-12-11T13:21:20+00:00', description: 'Delivered', stage: 'delivered' }, out('2026-12-11T09:21:20+00:00', INPOST)], { stage: 'delivered' })).toBeUndefined();
+    expect(expected([out('2026-12-11T17:21:20+00:00', INPOST)])).toBeUndefined();
+  });
 });

@@ -1,6 +1,7 @@
 /**
- * USPS's round as feeds that relay its scans word it: the delivery it promises, and one round read once.
+ * A courier's round as feeds that relay its scans word it: the delivery it promises, and one USPS round read once.
  */
+import { DateTime } from 'luxon';
 import type { CarrierEvent, CarrierResult } from './index.js';
 import { clocks } from './registration.js';
 import { comparablePlace } from './repeats.js';
@@ -64,4 +65,36 @@ export function readUspsRounds(result: CarrierResult): CarrierResult {
   const promised = round && result.expected_delivery == null && !result.expected_delivery_withdrawn
     && last.every((event) => event === round || sameUspsRound(event, round)) ? uspsRoundDelivery(words(round), clock.slice(0, 10)) : null;
   return events.length === listed.length && !promised ? result : { ...result, events, ...(promised ? { expected_delivery: promised } : {}) };
+}
+
+// The hours other couriers' rounds name, with a zone that keeps the scan's day on the round's clock: InPost's and Yodel's
+// "Your parcel is with one of our drivers for delivery (due between 12:52 - 14:52)" and Evri's "Your local courier will
+// deliver your parcel between 14:00 and 16:00 today" in the United Kingdom, Straightship's "Package will be delivered
+// before 9:00pm (Sampleton, ON)" in Canada, whose middle zone has a daytime scan of either coast on its own day.
+const HOURS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/^your parcel is with one of our drivers for delivery \(due between (\d{1,2}:\d{2}) ?- ?(\d{1,2}:\d{2})\)$/i, 'Europe/London'],
+  [/^(?:we're sorry we've had to reschedule your delivery\. )?your (?:local )?courier (?:will|now estimates they'll|estimates they'll)(?: now)? deliver (?:your parcel )?between (\d{1,2}:\d{2}) and (\d{1,2}:\d{2}) today(?:\.|$)/i, 'Europe/London'],
+  [/^package will be delivered before (\d{1,2}:\d{2} ?[ap]m)(?: \(.*\))?$/i, 'America/Winnipeg'],
+];
+
+/**
+ * An answer whose newest scan is a round that names its hours, with them as the expected delivery on that scan's day. An
+ * estimate of its own stays, and a scan later than the hours it names is dated on another clock.
+ */
+export function readRoundHours(result: CarrierResult): CarrierResult {
+  if (result.expected_delivery != null || result.expected_delivery_withdrawn || !result.events) return result;
+  const at = clocks(result.events);
+  const newest = Math.max(...at.map((clock) => clock ?? -Infinity));
+  const last = result.events.filter((_, index) => at[index] === newest);
+  if (!last.length || last.some((event) => event.stage !== 'out_for_delivery')) return result;
+  for (const [pattern, zone] of HOURS) {
+    const round = last.find((event) => pattern.test(words(event)));
+    if (!round) continue;
+    const [first, second] = pattern.exec(words(round))!.slice(1).map((hour) => clock24(hour) ?? hour.padStart(5, '0'));
+    const scanned = round.time ? DateTime.fromISO(round.time).setZone(zone) : DateTime.fromISO(round.local_time ?? '');
+    const until = second ?? first!;
+    if (!scanned.isValid || scanned.toFormat('HH:mm') > until || (second && first! >= second)) return result;
+    return { ...result, expected_delivery: `${scanned.toISODate()} ${second ? `${first}–${second}` : until}` };
+  }
+  return result;
 }

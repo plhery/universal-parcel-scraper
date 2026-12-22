@@ -7,7 +7,7 @@ import { normalizeCarrierResult, type CarrierResult } from '../result/index.js';
 import { dueScans } from '../result/due.js';
 import { readLateRegistrations } from '../result/registration.js';
 import { withoutRepeatedScans } from '../result/repeats.js';
-import { readUspsRounds } from '../result/round.js';
+import { readRoundHours, readUspsRounds } from '../result/round.js';
 import { withUspsLabels } from '../result/uspsSentence.js';
 import { readNewestStage } from '../result/unstaged.js';
 import { runSteps } from '../runner/index.js';
@@ -32,14 +32,14 @@ export interface AdapterLookup {
 
 /**
  * An adapter answer as it leaves the package: normalized, scans copied from USPS worded as its labels,
- * scans the carrier plans held back until they are due, lost letters restored, local clocks dated, repeats and USPS's reworded rounds read once, the day a courier books in a scan's words as the expected delivery, late registrations
+ * scans the carrier plans held back until they are due, lost letters restored, local clocks dated, repeats and USPS's reworded rounds read once, the hours a courier's round names or the day it books in a scan's words as the expected delivery, late registrations
  * and an unstaged newest scan read as no step back, and a USPS partner's rows written ahead of the
  * parcel read as its pre-advice.
  */
 export function finishAdapterAnswer(carrier: string, result: unknown, plannedScans = false): CarrierResult {
   const answer = withUspsLabels(normalizeCarrierResult(result));
-  return readNewestStage(readPartnerPreAdvice(carrier, readLateRegistrations(withoutRepeatedScans(readBookedDay(readUspsRounds(dateLocalClocks(carrier,
-    restoreLostLetters(plannedScans ? dueScans(answer, carrier, Date.now(), carrierHomeZone(carrier, answer)) : answer), Date.now())))))));
+  return readNewestStage(readPartnerPreAdvice(carrier, readLateRegistrations(withoutRepeatedScans(readBookedDay(readRoundHours(readUspsRounds(dateLocalClocks(carrier,
+    restoreLostLetters(plannedScans ? dueScans(answer, carrier, Date.now(), carrierHomeZone(carrier, answer)) : answer), Date.now()))))))));
 }
 
 /**

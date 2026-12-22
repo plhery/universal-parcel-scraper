@@ -30,7 +30,7 @@ import { readPartnerPreAdvice } from '../places/preAdvice.js';
 import { readLateAcceptances } from './shared/acceptance.js';
 import { withoutMinuteCopies, withoutRepeatedScans } from '../core/result/repeats.js';
 import { readBookedDay } from '../core/result/booked.js';
-import { readUspsRounds } from '../core/result/round.js';
+import { readRoundHours, readUspsRounds } from '../core/result/round.js';
 import { withUspsLabels } from '../core/result/uspsSentence.js';
 import { NOOP_RECORDER } from '../core/telemetry/index.js';
 import { TrawlClient } from '../core/transport/index.js';
@@ -234,7 +234,8 @@ export class UniversalTracker {
     if (number.length <= SHORT_NUMBER_LENGTH && !carriersParcel(result, carrier!, number)) {
       throw new NoHistoryError(source, `${source} names another carrier, or none, for a number this short`, { reason: 'unattributed_history' });
     }
-    const history = readBookedDay(readUspsRounds(withoutMinuteCopies(withoutScriptCopies(withUspsLabels(withScopedWording(withOneWording(result, source), source)), source))));
+    const history = readBookedDay(readRoundHours(readUspsRounds(withoutMinuteCopies(withoutScriptCopies(
+      withUspsLabels(withScopedWording(withOneWording(result, source), source)), source)))));
     return withReturnTrip(readLateAcceptances(readPartnerPreAdvice(carrier,
       readLateRegistrations(withoutRepeatedScans(history, { distinguishCodes: true })))), carrier);
   }

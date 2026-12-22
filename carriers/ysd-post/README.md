@@ -46,8 +46,8 @@ reads as [GZYL's README](../gzyl/README.md) describes. The site's own tracking b
 
 ## Limitations
 
-No delivery estimate or weight. The tracking page shows the recipient's name; the interface the
-adapter reads does not.
+No weight, and no delivery estimate but the hour a Straightship round names. The tracking page
+shows the recipient's name; the interface the adapter reads does not.
 
 ## Numbers
 
