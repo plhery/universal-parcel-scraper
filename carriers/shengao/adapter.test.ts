@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { load } from 'cheerio';
 import { describe, expect, it, vi } from 'vitest';
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
@@ -90,6 +91,21 @@ describe('SHENGAO tracking adapter', () => {
     expect(() => parseShengaoPage(page('page-unknown'), UNKNOWN, READ_AT)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     // The page for one number never settles another.
     expect(() => parseShengaoPage(page('page-unknown'), NUMBER, READ_AT)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+  });
+
+  it('reads the page of a parcel shown under the shipper’s reference alone, which echoes the one number it was asked', () => {
+    const $ = load(page('page-unknown'));
+    $('input#codes').attr('value', `${UNKNOWN}\n`);
+    $('.div_cont .danhao').text(`【${REFERENCE}】运单信息 件数:【1】`);
+    const [reference, country, clock] = $('.menu_ ul').eq(1).children('li').toArray();
+    $(reference).attr('title', REFERENCE).text(REFERENCE); $(country).text('GB'); $(clock).text('2026-03-01 20:28:00');
+    $('.div_cont').append('<div class="difmeam"><table><tr><td>2026-03-01 20:28:00</td><td></td><td>货物电子信息已经收到</td></tr></table></div>');
+    const shown = $.html();
+    expect(parseShengaoPage(shown, UNKNOWN, READ_AT)).toMatchObject({ current_stage: 'registered', destination_country: 'GB', events: [{ time: '2026-03-01T20:28:00+08:00' }] });
+    // The number is SHENGAO's own; another shipment's page, or one that echoes two numbers, names no parcel.
+    expect(() => parseShengaoPage(shown, NUMBER, READ_AT)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    $('input#codes').attr('value', `${UNKNOWN}\n${NUMBER}`);
+    expect(() => parseShengaoPage($.html(), UNKNOWN, READ_AT)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 
   it('refuses a number the tracker cannot be asked for without a request', async () => {

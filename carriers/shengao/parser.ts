@@ -25,7 +25,7 @@ export function shengaoClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platf
 /** SHENGAO's own tenant of the Hualei platform. */
 export const SHENGAO: HualeiTenant = {
   carrier: 'shengao', provider: PROVIDER, origin: SHENGAO_ORIGIN, stage: shengaoStage, english: shengaoEnglish,
-  clock: shengaoClock, notice: (_code, wording) => isShengaoNotice(wording),
+  clock: shengaoClock, notice: (_code, wording) => isShengaoNotice(wording), ownNumber: /^SA\d{10}GJ$/,
 };
 
 /** The line drops a word of JFK's city: "Arrived at US NY York John F. Kennedy International Airport", at "York". */

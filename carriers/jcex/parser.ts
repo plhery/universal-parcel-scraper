@@ -392,6 +392,8 @@ function shipmentFor(data: unknown, number: string): Record<string, unknown> {
   const matching = data.filter((entry) => normalizeTrackingNumber(text(entry, 'number', 64)) === number);
   if (matching.length !== 1) throw new IndeterminateError(PROVIDER, 'JCEX did not answer for the number once');
   const content = matching[0]!.content;
+  // A number JCEX does not hold comes back without a shipment.
+  if (content === null) throw new NotFoundError(PROVIDER);
   if (!isRecord(content)) throw new SchemaError(PROVIDER, 'JCEX returned a shipment without its content');
   return content;
 }
@@ -400,7 +402,7 @@ function shipmentFor(data: unknown, number: string): Record<string, unknown> {
  * The reply of `POST /api/track/tracking`, the lookup track.jcex.com makes:
  * one entry per number asked, its shipment under `content` with JCEX's
  * waybill and order numbers, its status and its scans, mostly newest first.
- * An unknown number comes back without either number; a waybill JCEX has
+ * An unknown number comes back with no shipment or with one without either number; a waybill JCEX has
  * printed but not scanned has them and no scans. The shipment's reference and
  * its other numbers are not read.
  */

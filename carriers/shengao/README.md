@@ -11,7 +11,9 @@ status map.
 1. `direct`: one GET to `selectTrack.htm?documentCode=<number>` on the tracker at
    `www.shengaoguojiwuliu.com:8082`, which the site's tracking box posts to, then, when the
    interface holds no row for the number, one POST of the same `documentCode` to the tracking page
-   `trackIndex.htm`, which settles not-found ([hualei.ts](../gzyl/hualei.ts)).
+   `trackIndex.htm`, which settles not-found ([hualei.ts](../gzyl/hualei.ts)). For a parcel only
+   announced, the page can show the shipper's reference alone: it then answers the one number
+   its form echoes.
 2. `retry`: the same read once more after a request fails to reach the tracker or hangs.
 
 The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser is needed.

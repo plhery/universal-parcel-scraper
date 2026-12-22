@@ -150,7 +150,8 @@ export function parseCne(payload: unknown, raw: string): CarrierResult {
   const number = normalizeCneNumber(raw);
   if (!isRecord(payload) || typeof payload.ReturnValue !== 'number') throw new SchemaError(PROVIDER, 'CNE returned an invalid envelope');
   if (payload.ReturnValue !== 1) {
-    if (payload.ReturnValue === 0 && payload.cMess === '订单不存在'
+    // The website answers a number CNE does not hold with -5555 and the number itself, or with 0.
+    if ((payload.ReturnValue === 0 && payload.cMess === '订单不存在' || payload.ReturnValue === -5555 && payload.cMess === `查询的号码不存在:【${number}】`)
       && payload.Response_Info === undefined && payload.trackingEventList === undefined) throw new NotFoundError(PROVIDER);
     throw new IndeterminateError(PROVIDER, 'CNE did not complete the lookup');
   }

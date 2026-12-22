@@ -38,7 +38,9 @@ describe('CNE response projection', () => {
 
   it('distinguishes the exact absent-order reply from rejections and contradictory negatives', () => {
     expect(() => parseCne({ ReturnValue: 0, cMess: '订单不存在' }, NUMBER)).toThrow(expect.objectContaining({ kind: 'not_found' }));
-    for (const payload of [{ ReturnValue: -5555, cMess: '' }, { ReturnValue: 0, cMess: 'busy' },
+    const unknown = { ReturnValue: -5555, cMess: `查询的号码不存在:【${NUMBER}】`, lastMileSupplier: { enName: 'CNE Express', code: 'CNE' } };
+    expect(() => parseCne(unknown, NUMBER)).toThrow(expect.objectContaining({ kind: 'not_found' }));
+    for (const payload of [{ ReturnValue: -5555, cMess: '' }, { ...unknown, cMess: '查询的号码不存在:【3A5V999999999】' }, { ReturnValue: 0, cMess: 'busy' },
       { ReturnValue: 0, cMess: '订单不存在', Response_Info: fixture().Response_Info }]) {
       expect(() => parseCne(payload, NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     }

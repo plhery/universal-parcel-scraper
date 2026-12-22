@@ -4,7 +4,7 @@ Direct tracking for CNE cross-border shipments. Detection selects CNE for its `3
 
 ## Retrieval
 
-One anonymous request to the public website API. Its WebAssembly signing reduces to MD5 with a public client prefix and the website's timestamp inputs, so retrieval does not need browser execution. The parser requires a matching source tracking number and nonempty movement history. The echoed `Number_t` is either that number or, once CNE names the last-mile supplier, the transfer number the supplier tracks.
+One anonymous request to the public website API. Its WebAssembly signing reduces to MD5 with a public client prefix and the website's timestamp inputs, so retrieval does not need browser execution. The parser requires a matching source tracking number and nonempty movement history. The echoed `Number_t` is either that number or, once CNE names the last-mile supplier, the transfer number the supplier tracks. CNE says that it does not hold a number in two ways, one of them naming the number: both are not found.
 
 ## Interpretation
 

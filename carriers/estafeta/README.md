@@ -39,7 +39,8 @@ as when the hub marks the parcel fragile minutes after such a delay; that mark
 is a notice, and the parcel keeps its stage. The history can leave out the
 step's scan of the day the summary dates, such as the parcel's arrival at the
 office that then holds it. The summary is then accepted when a notice holding the parcel
-follows its clock on that day. The summary can also name a step the history does
+follows its clock on that day, or, when the history leaves out the step's whole
+day, when every scan after it is such a notice. The summary can also name a step the history does
 not list yet, after its newest scan, such as the parcel waiting at the office
 minutes after the scan that sent it there. A known step short of delivery then
 stands as the newest scan, on the summary's clock, without the link to the
@@ -49,8 +50,9 @@ not caught up with that scan yet.
 
 The summary names who took a delivered parcel (`Recibió`, `signed_by`) and the
 postcode of the scan it dates, which that scan's town gains. Signatures, proof
-images and report actions are excluded. Scheduled-date controls retain dates
-after delivery and are omitted.
+images and report actions are excluded. The day Estafeta schedules the delivery
+for is the expected delivery until it is over: the page keeps it after the
+delivery, and when the parcel is late.
 
 Recognition makes the same lookup. It is asked first for a parcel in Mexico, and for any other
 only when a provider names Estafeta, since ten bare digits are printed elsewhere too

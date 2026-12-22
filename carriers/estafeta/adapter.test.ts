@@ -179,6 +179,22 @@ describe('Estafeta bound history', () => {
     notice.last().text('En proceso de entrega a domicilio');
     expect(() => parseEstafetaHistory($.html(), summary)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
+  it('accepts a step whose whole day the history leaves out when only notices follow it, and gives the day the delivery is scheduled for', () => {
+    // The transit scan of the 3rd is on the summary alone: the history goes from the 2nd to the notices of the 4th.
+    const $ = load(historyHtml());
+    $('.historyEventRow').eq(1).children('.col-xs-2').text('02/01/2026');
+    for (const row of $('.historyEventRow').first().find('.eventInfo').toArray()) $(row).children().last().text('Pendiente programación para salida a ruta (Ver fecha programada de entrega )');
+    const summary = { ...lookup(), state: 'En Tránsito', latestClock: '08:01', latestDate: '03/01/2026' };
+    expect(parseEstafetaHistory($.html(), summary)).toMatchObject({ current_stage: 'in_transit', last_update_local: '2026-01-04T12:00:00', expected_delivery: '2026-01-05' });
+    // A day already over is no estimate, and neither is one kept after the delivery.
+    expect(parseEstafetaHistory($.html(), { ...summary, scheduled: '2026-01-03' }).expected_delivery).toBeNull();
+    expect(lookup().scheduled).toBe('2026-01-05');
+    expect(parseEstafetaHistory(historyHtml(), lookup()).expected_delivery).toBeNull();
+    // Not before every scan, nor with another step after it.
+    expect(() => parseEstafetaHistory($.html(), { ...summary, latestDate: '01/01/2026' })).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    $('.eventInfo').eq(1).children().last().text('En proceso de entrega a domicilio');
+    expect(() => parseEstafetaHistory($.html(), summary)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+  });
   it('accepts a held summary dating the newest scan, the hub\'s mark that the parcel is fragile after a delay on the road', () => {
     const $ = load(historyHtml());
     const [mark, delay] = $('.historyEventRow').first().find('.eventInfo').toArray().map((row) => $(row).children());

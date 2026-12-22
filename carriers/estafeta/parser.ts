@@ -22,6 +22,8 @@ export interface EstafetaLookup {
   registered?: string;
   // Set when the summary shows the current step in red: the parcel is held back after that step's scan.
   held?: true;
+  // The day Estafeta schedules the delivery for, as an ISO date.
+  scheduled?: string;
 }
 
 const LABEL_ONLY = 'la guia ha sido generada sin embargo el envio aun no es depositado en estafeta';
@@ -85,9 +87,11 @@ export function parseEstafetaLookup(html: string, rawNumber: string): EstafetaLo
   const received = cards.find('.shipmentInfoDiv p').filter((_, node) => /^Recibió:/.test(clean($(node).text())));
   const receiver = received.length === 1 ? clean(received.children('.fontBold').text(), 120) : '';
   const place = /^(\d{5}), (\S.*)$/.exec(parts[2] ?? '');
+  const dates = cards.find('.shipmentInfoDiv .scheduledDate');
+  const scheduled = dates.length === 1 ? clock(clean(dates.text(), 40), '00:00').local_time?.slice(0, 10) : undefined;
   return { number, guide, state: clean(step.text(), 200), latestClock: parts[0]!, latestDate: parts[1]!, ...(service ? { service } : {}),
     ...(/\p{L}/u.test(receiver) ? { receiver } : {}), ...(place ? { place: { postcode: place[1]!, town: place[2]! } } : {}),
-    ...(state.is('.fontColorError') ? { held: true as const } : {}) };
+    ...(state.is('.fontColorError') ? { held: true as const } : {}), ...(scheduled ? { scheduled } : {}) };
 }
 
 // A label-only guide has no scans yet, so the notice stands alone as its status.
@@ -174,7 +178,12 @@ export function parseEstafetaHistory(html: string, lookup: EstafetaLookup): Carr
   const summaryStep = estafetaStatus(lookup.state);
   const summaryTime = clock(lookup.latestDate, lookup.latestClock).local_time;
   const newestTime = scans[0] ? clock(scans[0].day, scans[0].clock).local_time : undefined;
-  const matched = stepScanMissing || dated(scans[0]) || (holding && dated(scans.find(ofStep)));
+  // It can leave out the step's whole day: then only notices follow the summary's clock, and an older scan comes before it.
+  const instants = scans.map(({ day, clock: time }) => clock(day, time).local_time);
+  const stepDayMissing = holding && summaryTime !== undefined && instants.every((at) => at !== undefined && at.slice(0, 10) !== summaryTime.slice(0, 10))
+    && instants.some((at) => at! < summaryTime) && instants.some((at) => at! > summaryTime)
+    && scans.every(({ description }, index) => instants[index]! < summaryTime || estafetaNotice(description));
+  const matched = stepScanMissing || stepDayMissing || dated(scans[0]) || (holding && dated(scans.find(ofStep)));
   const ahead = !matched && summaryStep !== undefined && summaryStep.stage !== 'delivered' && !scans.some(ofStep)
     && summaryTime !== undefined && newestTime !== undefined && summaryTime > newestTime;
   // The summary can date a later transit scan the history does not list yet, while the newest scan listed is that same
@@ -190,8 +199,11 @@ export function parseEstafetaHistory(html: string, lookup: EstafetaLookup): Carr
   const current = estafetaStatus(String(latest.description));
   const summary = estafetaStatus(lookup.state);
   if ((current?.stage === 'delivered' || summary?.stage === 'delivered') && current?.stage !== summary?.stage) throw new IndeterminateError('Estafeta', 'Estafeta returned inconsistent delivery evidence');
+  // The scheduled day stays on the page after the delivery and when the parcel is late: it stands while it is not over.
+  const scheduled = lookup.scheduled && current?.stage !== 'delivered' && current?.stage !== 'returned' && lookup.scheduled >= (latest.local_time ?? '').slice(0, 10)
+    ? lookup.scheduled : null;
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
-    last_status_text: latest.description, last_update: null, last_update_local: latest.local_time ?? null, expected_delivery: null,
+    last_status_text: latest.description, last_update: null, last_update_local: latest.local_time ?? null, expected_delivery: scheduled,
     ...(lookup.service ? { service_name: lookup.service } : {}), ...(lookup.receiver && current?.stage === 'delivered' ? { signed_by: lookup.receiver } : {}),
     ...(lookup.number !== lookup.guide ? { canonical_tracking_number: lookup.guide } : {}), events: events.slice(0, 100) };
 }

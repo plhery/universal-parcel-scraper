@@ -21,8 +21,8 @@ Tracked through the lookup its tracking page makes.
    failed to connect too, otherwise at the CDN.
 
 - The shipment counts only when its waybill or order number is the one asked.
-- An unknown number comes back with neither number and the status `NotFound`. A waybill JCEX
-  has printed but not scanned comes back with its numbers, the same status and no rows: it has
+- An unknown number comes back without a shipment, or with neither number and the status
+  `NotFound`. A waybill JCEX has printed but not scanned comes back with its numbers, the same status and no rows: it has
   no history yet. Any other refusal is inconclusive.
 - Redirects are not followed, and a bot check in place of the reply is a challenge.
 - Some wordings and places come with quotes and ampersands escaped for HTML ("scanned &amp;
