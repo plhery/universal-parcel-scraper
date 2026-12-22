@@ -478,6 +478,9 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   ['On Board - The parcel is on board the courier vehicle', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['We have delivered your item and left in your letterbox, please contact your local Regional Franchisee for any enquiries', { status: 'delivered', stage: 'delivered' }],
   ['We have delivered your item and left at your front door, please contact your local Regional Franchisee for any enquiries', { status: 'delivered', stage: 'delivered' }],
+  // Australia Post's rows on a parcel handed to it.
+  ['Received by Australia Post for transportation to processing facility', { status: 'in_transit', stage: 'in_transit' }],
+  ['Item processed at sorting facility', { status: 'in_transit', stage: 'in_transit' }],
 ];
 
 /**

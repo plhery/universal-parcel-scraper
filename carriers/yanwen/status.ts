@@ -450,6 +450,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   // Canada Post putting a missorted item back on its way, as its own map reads it, and another courier's round.
   ['Item re-routed due to processing error; possible delay', { status: 'exception', stage: 'exception' }],
   ['Out for delivery with our courier', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  ['Item has been presented to Canada Border Services Agency for customs review', { status: 'in_transit', stage: 'customs' }],
+  ['Detained by local customs for inspection', { status: 'in_transit', stage: 'customs' }],
 ]);
 
 // Yanwen files each parcel under a category its status filter names:
