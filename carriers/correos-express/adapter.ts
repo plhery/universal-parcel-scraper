@@ -4,7 +4,8 @@ import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
 import {
-  correosExpressFeedResult, normalizeCorreosExpressNumber, parseCorreosExpressFeed, readCorreosExpress, type CorreosExpressFeed, type CorreosExpressRead,
+  correosExpressFeedResult, normalizeCorreosExpressNumber, parseCorreosExpressFeed, readCorreosExpress, UntiedShipmentError,
+  type CorreosExpressFeed, type CorreosExpressRead,
 } from './parser.js';
 import type { CorreosExpressLanguage } from './status.js';
 
@@ -56,12 +57,15 @@ export class CorreosExpressTracker {
         // The form forgets a shipment some time after delivery and then answers as it
         // does for a number it never had. Only the localizador having no trace either
         // makes that answer a negative.
-        if (!(error instanceof NotFoundError)) throw error;
+        const untied = error instanceof UntiedShipmentError && 'feed' in outcome;
+        if (!untied && !(error instanceof NotFoundError)) throw error;
         if ('error' in outcome) throw outcome.error;
-        // Now and then it has no trace of a shipment it holds, and finds it when asked again.
+        // Now and then it has no trace of a shipment it holds, and finds it when asked again. A twelve-digit shipment
+        // the form names is the label's only once it does.
         const again = outcome.feed ? outcome : await this.feed(number, lang, signal, deadline - performance.now());
         signal.throwIfAborted();
         if ('error' in again || !again.feed) throw error;
+        if (untied) return readCorreosExpress(page, number, again.feed);
         return { result: correosExpressFeedResult(again.feed, number, lang), unread: false };
       }
     };

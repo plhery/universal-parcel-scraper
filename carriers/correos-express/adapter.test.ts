@@ -170,17 +170,40 @@ describe('Correos Express direct tracking', () => {
     // The form takes twelve digits for a sender's reference too, so the shipment's number is not one to ask for.
     expect(result.canonical_tracking_number).toBeUndefined();
     expect(correosExpressFeedResult(tied, LABEL).canonical_tracking_number).toBeUndefined();
-    // Another label's list, no list, another shipment, no trace, or a label whose check digit fails tie nothing.
-    for (const payload of [feedPayload((envelope) => { envelope.codEnvio = TWELVE; envelope.enviosAsociados = []; }),
+    // The form can show the label's own number while the localizador names the shipment.
+    const own = parseCorreosExpress(edit($ => { $('h3.status .shipping > span').text(LABEL); $('#shippingNumber').val(LABEL); }), LABEL, tied);
+    expect(own.events!.map((event) => event.provider_code)).toEqual(result.events!.map((event) => event.provider_code));
+    // Another label's list, no list, another shipment, or a label whose check digit fails tie nothing.
+    for (const payload of [feedPayload((envelope) => { envelope.codEnvio = TWELVE; envelope.enviosAsociados = [{ codEnvio: '99000000000000002999993' }]; }),
+      feedPayload((envelope) => { envelope.codEnvio = TWELVE; envelope.enviosAsociados = []; }),
       feedPayload((envelope) => { envelope.codEnvio = '99000000003'; })]) {
       expect(() => parseCorreosExpressFeed(payload, LABEL)).toThrowError(expect.objectContaining({ kind: 'schema' }));
     }
     expect(() => parseCorreosExpressFeed(listed, '99000000000000002999993')).toThrowError(expect.objectContaining({ kind: 'schema' }));
-    for (const other of [{ ...tied, shipment: '990000000004' }, null]) {
-      expect(() => parseCorreosExpress(page, LABEL, other)).toThrowError(expect.objectContaining({ kind: 'schema' }));
+    expect(() => parseCorreosExpress(page, LABEL, { ...tied, shipment: '990000000004' })).toThrowError(expect.objectContaining({ kind: 'schema' }));
+    // The localizador did not answer or has no trace: nothing says whose shipment it is.
+    for (const silent of [undefined, null]) {
+      expect(() => parseCorreosExpress(page, LABEL, silent)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
     }
-    // The localizador did not answer: nothing says whose shipment it is.
-    expect(() => parseCorreosExpress(page, LABEL)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
+  });
+
+  it('asks the localizador once more about a twelve-digit shipment the form names', async () => {
+    const page = edit($ => { $('h3.status .shipping > span').text('990000000003'); $('#shippingNumber').val(LABEL); });
+    const listed = () => json(feedPayload((envelope) => { envelope.codEnvio = '990000000003'; }));
+    const lookup = (...answers: (() => Response)[]) => {
+      const localizador = vi.fn(() => (answers.length > 1 ? answers.shift()! : answers[0]!)());
+      return { localizador, result: new CorreosExpressTracker({ fetcher: routed(() => response(page), localizador) }).fetch(LABEL) };
+    };
+    const first = lookup(listed);
+    expect(await first.result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(first.localizador).toHaveBeenCalledTimes(1);
+    const second = lookup(() => json(noTrace(LABEL)), listed);
+    expect(await second.result).toEqual(await lookup(listed).result);
+    expect(second.localizador).toHaveBeenCalledTimes(2);
+    const never = lookup(() => json(noTrace(LABEL)));
+    await expect(never.result).rejects.toMatchObject({ kind: 'indeterminate' });
+    expect(never.localizador).toHaveBeenCalledTimes(2);
+    await expect(lookup(() => new Response('Busy', { status: 429 })).result).rejects.toMatchObject({ kind: 'indeterminate' });
   });
 
   it('reads an incident in customer service and the end of the pickup period', () => {

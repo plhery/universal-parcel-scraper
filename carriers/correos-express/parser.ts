@@ -208,6 +208,14 @@ function isTwelveDigitShipment(number: string, shipment: string | undefined): bo
   return number.length === 23 && hasGs1CheckDigit(number) && /^\d{12}$/.test(shipment ?? '');
 }
 
+/** The form names a twelve-digit shipment and the localizador has yet to say whether the label is one of its parcels. */
+export class UntiedShipmentError extends IndeterminateError {
+  constructor() {
+    super(PROVIDER, 'Correos Express named a shipment the localizador has not tied to the label');
+    this.name = 'UntiedShipmentError';
+  }
+}
+
 /** The shipment a label belongs to, under the number this adapter takes: it is not asked for a twelve-digit one. */
 function canonical(shipment: string): { canonical_tracking_number?: string } {
   return shipment.length === 16 ? { canonical_tracking_number: shipment } : {};
@@ -504,8 +512,9 @@ export function readCorreosExpress(html: string, raw: string, feed?: CorreosExpr
   if (tables.length !== 1 || heading.length !== 1 || heading.find('.shipping').length !== 1 || identities.length !== 1
     || (identities[0] !== number && !shipment)
     || $('#shippingNumber').length !== 1 || $('#shippingNumber').val() !== number) {
-    // Without the localizador's reply, nothing says whether the label is one of that shipment's parcels.
-    if (twelve && feed === undefined) throw new IndeterminateError(PROVIDER, 'Correos Express named a shipment the localizador has not tied to the label');
+    // Without the localizador's reply, or while it has no trace, nothing says whether the label is one of that
+    // shipment's parcels.
+    if (twelve && !feed) throw new UntiedShipmentError();
     throw new SchemaError(PROVIDER, 'Correos Express returned a different or ambiguous shipment');
   }
   const headers = tables.find('thead th').map((_, node) => clean($(node).text(), 64)).get().join('|');
@@ -515,7 +524,8 @@ export function readCorreosExpress(html: string, raw: string, feed?: CorreosExpr
   if (!rows.length) throw new IndeterminateError(PROVIDER, 'Correos Express returned an empty history');
   if (rows.length > MAX_SCANS) throw new SchemaError(PROVIDER, 'Correos Express returned too many scans');
   // The localizador names a label's shipment; the form may name it too, and then both must agree.
-  const bound = feed && (feed.shipment === number || (shipment ? feed.shipment === shipment : isLabelShipment(number, feed.shipment)));
+  const bound = feed && (feed.shipment === number || (shipment ? feed.shipment === shipment
+    : isLabelShipment(number, feed.shipment) || isTwelveDigitShipment(number, feed.shipment)));
   const scans: Scan[] = [];
   const seen = new Set<string>();
   let unread = false;
