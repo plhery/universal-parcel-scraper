@@ -87,7 +87,7 @@ function datedRows(rows: readonly Row[], now: number): string[] {
   const stated = Math.max(0, rows.findIndex((row) => row.year !== undefined));
   const days: string[] = [];
   days[stated] = rows[stated]!.year === undefined ? latest(rows[stated]!, now + DAY_MS)
-    : dayIn(rows[stated]!, [rows[stated]!.year!], () => true);
+    : dayIn(rows[stated]!, [rows[stated]!.year], () => true);
   for (let index = stated + 1; index < rows.length; index += 1) days[index] = latest(rows[index]!, midnight(days[index - 1]!) + DISORDER_MS);
   for (let index = stated - 1; index >= 0; index -= 1) days[index] = earliest(rows[index]!, midnight(days[index + 1]!) - DISORDER_MS);
   return days;
