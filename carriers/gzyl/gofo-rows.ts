@@ -62,6 +62,17 @@ const UPS_ROWS = new Set(['发件人已创建标签，但是 UPS 尚未收到包
 /** Whether a row is one of UPS's that a tracker copies in Chinese, by its wording: it is on UPS's wall clock. */
 export const isHualeiUpsRow = (wording: string): boolean => UPS_ROWS.has(normalizeStatusWording(wording));
 
+// SwiftX's first hub in the United States, which opens its scans, and those scans, each at a hub's or warehouse's town.
+const SWIFTX_FIRST_HUB = /^arrived at origin hub$/i;
+const SWIFTX_SCAN = /^(?:(?:arrived at|departed) (?:origin|destination) hub|arrived at warehouse|out for delivery|delivered)\.?$/i;
+/**
+ * Whether a row is one of SwiftX's scans that a tracker copies under a town alone ("SAMPLETOWN"), on the town's wall
+ * clock: on Beijing's, its rounds would leave in the evening and its hubs would send their trucks in the afternoon.
+ */
+export const isHualeiSwiftxRow = ({ clock, content, location, written }: HualeiRow, rows: readonly HualeiRow[]): boolean =>
+  location.trim() !== '' && SWIFTX_SCAN.test(content.trim()) && rows.some((row) => SWIFTX_FIRST_HUB.test(row.content.trim()))
+  && !writtenBeforeUsScan(clock, written);
+
 /** The result with the wall clocks `zoneOf` places dated in that zone, and the newest scan's instant as the last update. */
 export function dateWallClocks(result: CarrierResult, zoneOf: (event: CarrierEvent) => { zone: string; basis: 'carrier' | 'place' | 'destination' } | null): CarrierResult {
   const placed = (event: CarrierEvent) => (!event.time && event.local_time ? zoneOf(event) : null);

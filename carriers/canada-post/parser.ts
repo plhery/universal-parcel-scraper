@@ -86,6 +86,9 @@ function calendarDate(value: unknown): string | null {
 // arrived at the delivery office in the destination country.
 const EXCHANGE_SCANS = new Set(['4000', '4100', '4202', '4310', '4311', '4330', '4400', '4450', '4600']);
 
+/** "Expected delivery date updated". */
+const DATE_NOTICE = '1200';
+
 /**
  * The clock of a scan whose offset is not its own: one in another country, or
  * an exchange scan with no Canadian province. Canada Post labels them -05:00
@@ -97,8 +100,12 @@ const EXCHANGE_SCANS = new Set(['4000', '4100', '4202', '4310', '4311', '4330', 
  * Such a scan is read on its country's single clock; elsewhere it keeps
  * Canada Post's offset, the last guess: hours off, but the reply keeps its
  * instant. Null for a scan whose offset stands.
+ *
+ * The notice of a new delivery date is written in Ottawa just after midnight there, under the
+ * offset of the parcel's place: at Richmond's label it came two hours after it was first read.
  */
 function relayedClock(code: string, country: string, region: string): { zone: string | null } | null {
+  if (code === DATE_NOTICE) return { zone: 'America/Toronto' };
   const abroad = country !== '' && country !== 'CA';
   if (!abroad && (!EXCHANGE_SCANS.has(code) || (country === 'CA' && region))) return null;
   return { zone: abroad ? countryTimeZone(country) : null };

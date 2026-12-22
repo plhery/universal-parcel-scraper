@@ -358,7 +358,7 @@ describe('DHL mobile API', () => {
       events: [{ stage: 'delivered', local_time: '2026-10-05T15:06:00' }, { stage: 'out_for_delivery' }, { stage: 'accepted' }] });
     expect(JSON.stringify(result)).not.toMatch(/PRIVATE|private|signature|signatory|pIds|counter|pieces/);
   });
-  it('gives the day the estimate ends at the destination, from the UTC clock the request asks for', () => {
+  it('gives the day the estimate ends at the destination, or its guaranteed hour, from the UTC clock the request asks for', () => {
     const estimated = (eddDate: unknown, eddTime: unknown, delivered = false) => {
       const data = mobilePayload();
       if (!delivered) data[0]!.checkpoints.shift();
@@ -376,8 +376,14 @@ describe('DHL mobile API', () => {
       expect(result.expected_delivery).toBeNull();
       expect(result).not.toHaveProperty('unread_estimates');
     }
-    // A clock that ends no day is named, not guessed.
-    expect(estimated('2026-12-23', '11:00 am')).toMatchObject({ expected_delivery: null, unread_estimates: ['eddDate', 'eddTime'] });
+    // The guaranteed hour of a service: 10:30 and noon in Paris, 9:00 in Mumbai.
+    for (const [time, at] of [['09:30 am', '09:30'], ['11:00 am', '11:00'], ['03:30 am', '03:30']]) {
+      const result = estimated('2026-12-22', time);
+      expect(result.expected_delivery).toBe(`2026-12-22T${at}:00Z`);
+      expect(result).not.toHaveProperty('unread_estimates');
+    }
+    // Another clock is named, not guessed.
+    expect(estimated('2026-12-23', '11:07 am')).toMatchObject({ expected_delivery: null, unread_estimates: ['eddDate', 'eddTime'] });
     expect(estimated('2026-12-23', '')).toMatchObject({ expected_delivery: null, unread_estimates: ['eddDate'] });
     expect(estimated('2026-12-23', '04:59 am', true)).toMatchObject({ status: 'delivered', expected_delivery: null });
   });

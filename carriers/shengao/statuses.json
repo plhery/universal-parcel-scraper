@@ -65,7 +65,7 @@
     {"wording": "起飞", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The flight taking off with the parcel."},
     {"wording": "Package in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The line's row for the parcel on its way."},
     {"wording": "The package is in transit", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-19", "note": "The line's row for the parcel on its way, in other words."},
-    {"wording": "departed origin hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "The line's hub in China sending the parcel on."},
+    {"wording": "departed origin hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-20", "note": "SwiftX's first hub in the United States sending the parcel on."},
     {"wording": "Arrived at … Airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "An arrival at the airport it names, read as an ellipsis: on the way."},
     {"wording": "Due to be delivered today", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-07", "note": "The UK courier's row on the morning of the delivery day, after the local delivery company took the parcel: on its round."},
     {"wording": "Delivered to Safeplace", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-08", "note": "The UK courier leaving the parcel in the safe place the recipient named: delivered."},
@@ -178,6 +178,7 @@
     {"wording": "已配载航班预计…号起飞", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The parcel loaded for the flight, with the day it is expected to leave on: its pattern covers any day."},
     {"wording": "Your item customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The destination's customs releasing the parcel at its airport."},
     {"wording": "Your item arrived at US … warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The line's warehouse in the United States, by its state and city, after the customs release: its pattern covers any warehouse."},
+    {"wording": "Arrived At Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "SwiftX's last-mile warehouse, after its destination hub and before the round."},
     {"wording": "Arrived at Origin Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The delivering partner's first hub in the destination country, days after the line's hand-over to it: not China's."}
   ]
 }

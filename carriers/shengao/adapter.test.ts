@@ -258,6 +258,27 @@ describe('SHENGAO tracking adapter', () => {
     ]);
   });
 
+  it('keeps SwiftX’s scans in the United States on their towns’ wall clocks, once its first hub took the parcel', () => {
+    const payload = fixture('track');
+    const record = payload[0].data[0];
+    const template = record.trackDetails.at(-1);
+    const read = (...rows: Array<[string, string, string, string]>) => {
+      record.trackDetails = rows.map(([date, written, content, location], index) => ({ ...template, track_id: String(index + 1), track_date: date,
+        track_createdate: written, track_content: content, track_kind: '', track_location: location }));
+      Object.assign(record, { trackContent: rows[0]![2], trackDate: rows[0]![0], trackLocation: rows[0]![3], consigneeCountry: 'US' });
+      return parseShengaoTrack(payload, NUMBER, Date.parse('2026-03-15T00:00:00Z'))!.events!.map(({ time, local_time, stage }) => [time ?? local_time, stage]);
+    };
+    const warehouse: [string, string, string, string] = ['2026-03-12 07:05:07', '2026-03-13 10:00:00', 'Arrived At Warehouse', 'BENSENVILLE'];
+    expect(read(['2026-03-12 08:16:29', '2026-03-13 10:00:00', 'Out for Delivery', 'BENSENVILLE'], warehouse,
+      // Written too soon after its digits for a US clock.
+      ['2026-03-11 14:05:46', '2026-03-11 20:00:00', 'Arrived at Destination Hub', 'BENSENVILLE'],
+      ['2026-03-10 11:27:32', '2026-03-13 10:00:00', 'Arrived at Origin Hub', 'LINDEN'],
+      ['2026-03-09 16:45:23', '2026-03-09 16:45:30', 'In Transit to Service Provider', 'Brooklyn'])).toEqual([
+      ['2026-03-12T08:16:29', 'out_for_delivery'], ['2026-03-12T07:05:07', 'in_transit'], ['2026-03-11T14:05:46+08:00', 'in_transit'],
+      ['2026-03-10T11:27:32', 'in_transit'], ['2026-03-09T16:45:23+08:00', 'in_transit']]);
+    expect(read(warehouse)).toEqual([['2026-03-12T07:05:07+08:00', 'in_transit']]);
+  });
+
   it('keeps Royal Mail’s, La Poste’s and the final deliverer’s clocks, and leaves an office’s rows without GB on Beijing’s', () => {
     const read = (country: string, ...rows: Array<[string, string, string]>) => {
       const payload = fixture('track');

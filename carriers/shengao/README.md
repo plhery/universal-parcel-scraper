@@ -39,7 +39,8 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
   platform writes them days later, and on Beijing's clock a round that left its station in the
   afternoon would deliver in the middle of the night, so they keep GOFO's wall clock, dated on the
   zone GOFO gives the station or by the place. One written less than twelve hours after its clock
-  stays on Beijing's.
+  stays on Beijing's. SwiftX's hub, warehouse, round and delivery scans, placed at a town alone, keep the
+  town's clock too.
 - The record's product name is the service name. Records name no channel or transfer number, so
   no delivering carrier is handed over. The tracker also finds a parcel by the shipper's
   reference, and then names the SHENGAO number.

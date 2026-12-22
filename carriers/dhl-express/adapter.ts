@@ -185,14 +185,18 @@ function headlineScan(shipment: Record<string, unknown>, rows: readonly unknown[
 const DAY_END_MINUTES: ReadonlySet<number> = new Set([59, 29, 14, 44]);
 
 /**
- * The day of the mobile API's delivery estimate, the global page's day. `eddDate` and `eddTime` are one instant at the
- * offset the request states (`timezoneOffset`), UTC: the end of the day at the destination, whose zone the reply does
- * not name. "2026-12-23" and "04:59 am" end the 22nd in New York, "2026-12-29" and "12:59 pm" the 29th in Sydney. New
- * Zealand's day ends first, at 10:59 am. A clock that ends no day is left unread.
+ * The mobile API's delivery estimate. `eddDate` and `eddTime` are one instant at the offset the request states
+ * (`timezoneOffset`), UTC. Most are the end of the day at the destination, whose zone the reply does not name, and give
+ * the global page's day: "2026-12-23" and "04:59 am" end the 22nd in New York, "2026-12-29" and "12:59 pm" the 29th in
+ * Sydney. New Zealand's day ends first, at 10:59 am. A service with a guaranteed hour (9:00, 10:30 or 12:00) gives that
+ * hour, on a quarter of the UTC hour everywhere: "09:30 am" is 10:30 in Paris. It stays an instant. Another clock is
+ * left unread.
  */
-function estimatedDayEnd(date: unknown, time: unknown): string | null {
-  const end = DateTime.fromFormat(`${clean(date, 20)} ${clean(time, 20)}`, 'yyyy-MM-dd h:mm a', { zone: 'utc', locale: 'en' });
-  return end.isValid && DAY_END_MINUTES.has(end.minute) ? end.minus({ hours: 10, minutes: 59 }).toISODate() : null;
+function mobileEstimate(date: unknown, time: unknown): string | null {
+  const at = DateTime.fromFormat(`${clean(date, 20)} ${clean(time, 20)}`, 'yyyy-MM-dd h:mm a', { zone: 'utc', locale: 'en' });
+  if (!at.isValid) return null;
+  if (DAY_END_MINUTES.has(at.minute)) return at.minus({ hours: 10, minutes: 59 }).toISODate();
+  return at.minute % 15 === 0 ? at.toISO({ suppressMilliseconds: true }) : null;
 }
 
 /**
@@ -230,7 +234,7 @@ export function parse(payload: unknown, raw: string): CarrierResult {
   const status: CarrierStatus = current.stage === 'delivered' ? 'delivered' : current.stage === 'out_for_delivery' ? 'out_for_delivery'
     : ['exception', 'failed_attempt', 'returned'].includes(current.stage!) ? 'exception'
       : ['pending', 'registered'].includes(current.stage!) ? 'pending' : 'in_transit';
-  const estimate = estimatedDayEnd(shipment.eddDate, shipment.eddTime);
+  const estimate = mobileEstimate(shipment.eddDate, shipment.eddTime);
   const signatory = current.stage === 'delivered' && isRecord(shipment.signature) ? clean(shipment.signature.signatory, 120) : '';
   return { status, current_stage: current.stage, current_stage_source: current.stage_source,
     last_status_text: current.description, last_update: current.time ?? null,

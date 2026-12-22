@@ -598,6 +598,14 @@ describe('Canada Post scan vocabulary', () => {
     expect(result.events?.[0]).not.toHaveProperty('stage');
   });
 
+  it("reads the notice of a new delivery date on Ottawa's clock, whatever its place's label", () => {
+    // Live shape: two notices written a minute or two after midnight in Ottawa came labelled -07:00 and -06:00.
+    const p = moving();
+    p.events.unshift({ cd: '1200', descEn: 'Expected delivery date updated', type: 'Info', datetime: { date: '2026-12-22', time: '00:01:00', zoneOffset: '-07:00' },
+      locationAddr: { city: 'SAMPLE TOWN', regionCd: 'BC', countryCd: 'CA' } });
+    expect(parse(p, MOVING_NUMBER).events?.[0]).toMatchObject({ time: '2026-12-22T00:01:00-05:00', location: 'SAMPLE TOWN, BC' });
+  });
+
   it('names the sender the tracking page shows, and nothing masked', () => {
     const p = delivered(); p.custNm = '  Example Shop Ltd ';
     expect(parse(p).sender_name).toBe('Example Shop Ltd');

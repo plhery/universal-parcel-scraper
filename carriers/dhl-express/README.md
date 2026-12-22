@@ -77,8 +77,9 @@ service's HTTP 500.
 The tracking API and the global page give DHL's delivery estimate (`estimatedTimeOfDelivery`),
 kept as its day until the shipment is delivered or returned. The mobile API gives the same
 estimate as `eddDate` and `eddTime`, the instant the day ends at the destination, on the UTC
-clock the request asks for (`timezoneOffset`). `direct` reads the destination's day from it; a
-clock that ends no day is named in `unread_estimates`.
+clock the request asks for (`timezoneOffset`). `direct` reads the destination's day from it. A
+service with a guaranteed hour, such as 10:30, gives that hour instead, which stays an instant;
+any other clock is named in `unread_estimates`.
 
 Checkpoints are worded in the reader's language for a reader of French, German, Spanish or
 Italian. The mobile API words them for its `languageCd` and the global page for its `language`;

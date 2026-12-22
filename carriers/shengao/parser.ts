@@ -1,6 +1,6 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { hualeiBritishClock, hualeiColissimoClock, isHualeiDelivererScan } from '../gzyl/europe-rows.js';
-import { dateHualeiGofoRows, isHualeiUsPartnerRow, writtenBeforeUsScan } from '../gzyl/gofo-rows.js';
+import { dateHualeiGofoRows, isHualeiSwiftxRow, isHualeiUsPartnerRow, writtenBeforeUsScan } from '../gzyl/gofo-rows.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
 import { isShengaoNotice, shengaoEnglish, shengaoStage } from './status.js';
 
@@ -13,13 +13,14 @@ export const SHENGAO_ORIGIN = 'http://www.shengaoguojiwuliu.com:8082';
  * would still be ahead of the writing. GOFO's rows in the United States, under a town and its state's code, keep GOFO's
  * wall clock, which `dateHualeiGofoRows` dates: read on Beijing's, a round that left its station in the afternoon would
  * deliver in the middle of the night. One the platform wrote less than twelve hours after its clock is on Beijing's.
+ * SwiftX's scans there, under a town alone, keep their town's wall clock too.
  * Royal Mail's rows under "GB" and La Poste's are on their own clocks too, and the deliverer's without a place, after
  * the hand-over to it, on the destination's. Royal Mail's rows at an office alone ("Sample DO") are on Beijing's.
  */
 export function shengaoClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' | HualeiZoneClock {
   const { clock, content, location, written } = row;
   if (isHualeiUsPartnerRow(content, location)) return writtenBeforeUsScan(clock, written) ? 'platform' : 'wall';
-  return hualeiBritishClock(row) ?? hualeiColissimoClock(row) ?? (isHualeiDelivererScan(row, rows) ? 'wall' : 'platform');
+  return hualeiBritishClock(row) ?? hualeiColissimoClock(row) ?? (isHualeiDelivererScan(row, rows) || isHualeiSwiftxRow(row, rows) ? 'wall' : 'platform');
 }
 
 /** SHENGAO's own tenant of the Hualei platform. */
