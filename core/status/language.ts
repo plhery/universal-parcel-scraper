@@ -507,18 +507,18 @@ export function chineseFinalStage(text: string): Stage | undefined {
 /** The traditional characters of the plain freight scans below, by their simplified form. */
 const ZH_SIMPLIFIED: Readonly<Record<string, string>> = {
   飛: '飞', 達: '达', 離: '离', 開: '开', 裝: '装', 櫃: '柜', 倉: '仓', 庫: '库', 貨: '货', 轉: '转', 運: '运', 關: '关', 報: '报',
-  預: '预', 單: '单', 訂: '订', 創: '创', 異: '异', 丟: '丢', 銷: '销', 毀: '毁', 發: '发', 國: '国', 際: '际', 機: '机', 場: '场', 進: '进',
+  單: '单', 訂: '订', 創: '创', 異: '异', 丟: '丢', 銷: '销', 毀: '毁', 發: '发', 國: '国', 際: '际', 機: '机', 場: '场', 進: '进',
   環: '环', 節: '节', 輸: '输', 設: '设', 驗: '验', 攔: '拦', 戶: '户', 啟: '启', 攬: '揽', 後: '后',
 };
 /**
  * The plain scans of Chinese forwarders' air, sea and rail lines, whole and with nothing but English after them
  * ("已装柜 Container loading"), in the stage the maps of unrelated lines give each: many forwarders share a tracking
  * platform on which their staff type these words, and only some have a map of their own. A forecast ("预计…开船"), a
- * delay or a container rolled to a later vessel moves nothing, and a scan that lines read differently ("已入仓",
- * "已提货") stays unread.
+ * delay or a container rolled to a later vessel moves nothing, and a scan that lines read differently ("已预报",
+ * "已入仓", "已提货") stays unread.
  */
 const ZH_FREIGHT: ReadonlyArray<readonly [RegExp, Stage]> = ([
-  ['已?(?:下单|预报)|订单创建|运单创建成功', 'registered'],
+  ['已?下单|订单创建|运单创建成功', 'registered'],
   ['已取件|货物揽收成功|开单入库', 'accepted'],
   // The flight, the vessel or the train, and the container's own way.
   ['(?:干线)?航班已?(?:起飞|飞|到达|抵达|落地|离港)|已?起飞|已?落地', 'in_transit'],

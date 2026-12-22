@@ -255,7 +255,7 @@ describe('Shouwu International HTTP adapter', () => {
       ['2026-04-13T14:20:00', 'EXAMPLE GATEWAY', 'Customs clearance completed', 'in_transit'],
       ['2026-04-12T18:41:09', 'Shanghai', 'Departed from origin airport', 'in_transit'],
       // The scan listed twice counts once.
-      ['2026-04-11T10:00:12', '上海', '已出库', undefined],
+      ['2026-04-11T10:00:12', '上海', '已出库', 'in_transit'],
       ['2026-04-10T17:30:45', '100 Sample Road', '已入库', 'accepted'],
       ['2026-04-10T11:12:00', undefined, 'Sample Status Note', undefined],
     ]);

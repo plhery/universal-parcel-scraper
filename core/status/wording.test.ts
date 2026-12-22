@@ -1915,7 +1915,7 @@ it.each([
 
 it.each([
   // Freight steps that unrelated forwarders' maps agree on, whole or with English after them, in simplified or traditional characters.
-  ['已下单', 'registered'], ['已预报', 'registered'], ['货物揽收成功', 'accepted'], ['开单入库', 'accepted'],
+  ['已下单', 'registered'], ['货物揽收成功', 'accepted'], ['开单入库', 'accepted'],
   ['航班起飞', 'in_transit'], ['航班已飞', 'in_transit'], ['干线航班起飞', 'in_transit'], ['航班落地', 'in_transit'], ['航班已抵達', 'in_transit'],
   ['已装柜 F223-Container loading', 'in_transit'], ['已裝櫃', 'in_transit'], ['已开船 Vessel Departured,OBD: 2026-02-28', 'in_transit'], ['已到港。', 'in_transit'],
   ['待提柜 Prepare to pick up container', 'in_transit'], ['已出仓 Out of the warehouse', 'in_transit'], ['已出库', 'in_transit'], ['转运中', 'in_transit'],
@@ -1930,7 +1930,7 @@ it.each([
 
 it.each([
   // A forecast, a delay or a container rolled to a later vessel moves nothing, and lines read these differently.
-  '预计明天开船', '推迟开船 ETD delay to 2026/02/19', '船司甩柜 Change of Vessel To SAMPLE', '待审核', '已入仓', '已提货', '已取消预约', '已出库待取件',
+  '预计明天开船', '推迟开船 ETD delay to 2026/02/19', '船司甩柜 Change of Vessel To SAMPLE', '待审核', '已预报', '已入仓', '已提货', '已取消预约', '已出库待取件',
 ])('leaves the freight wording %s unread', (wording) => {
   expect(classifyWording(wording, 'pending').source).toBe('none');
 });
