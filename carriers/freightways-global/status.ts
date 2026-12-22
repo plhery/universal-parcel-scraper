@@ -3,7 +3,8 @@ import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status
 
 const WORDS = new Map<string, Stage>([
   ['delivered', 'delivered'], ['on courier vehicle for delivery', 'out_for_delivery'],
-  ['your parcel is in transit to delivery depot', 'in_transit'], ['picked up', 'accepted'],
+  // The delivering courier takes the import up after customs and the hand-over to it, and scans its bin at the depot.
+  ['your parcel is in transit to delivery depot', 'in_transit'], ['picked up', 'in_transit'], ['cbin internal code only', 'in_transit'],
   ['handed over to final mile carrier.', 'in_transit'], ['customs cleared in nz', 'in_transit'],
   ['tracking number allocated & order ready', 'registered'],
 ]);

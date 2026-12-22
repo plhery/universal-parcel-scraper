@@ -1,3 +1,4 @@
+import { isFreightwaysGlobalLabel } from '../../core/detection/freightwaysGlobal.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -26,6 +27,7 @@ const COUNTRY = /^[A-Z]{2}$/;
 const NO_ORDER = '无订单信息';
 const BEIJING = 'Asia/Shanghai';
 const SYDNEY = 'Australia/Sydney';
+const AUCKLAND = 'Pacific/Auckland';
 // A scan abroad worded with its centre in brackets: "【Example center】Received.".
 const BRACKETED = /^【[^】]+】/;
 // SwiftX's numbers, and its own sites as Techlink relays them: "LAX HUB", "SFO STATION", "LA_SFO Warehouse", a hub's
@@ -90,7 +92,8 @@ function swiftxSiteZone(location: string): string | null {
  * too ("Your parcel has been delivered.") is not J&T's (`jAndTAu` false).
  * SwiftX's scans at its own sites in the United States are on the site's clock, as on SwiftX's
  * tracker, which states each site's offset: read on one clock, its scans at Pacific sites reached
- * Techlink's tracker three hours later than those at Atlantic sites. A scan
+ * Techlink's tracker three hours later than those at Atlantic sites. The scans in New Zealand of an
+ * import Freightways Global clears are its page's, landing included, on New Zealand's clock. A scan
  * anywhere else keeps its wall clock.
  */
 function scan(row: unknown, number: string, jAndTAu: boolean): CarrierEvent {
@@ -103,16 +106,18 @@ function scan(row: unknown, number: string, jAndTAu: boolean): CarrierEvent {
   if (!description) throw new SchemaError(PROVIDER, 'Techlink returned a scan without its wording');
   const local = wallClock(text(row, 'actual_time', 40) || text(row, 'create_date', 40));
   const location = text(row, 'location', 120);
-  const own = location === 'CN' || (!location && text(row, 'track_code', 64) === 'InfoReceived') || BRACKETED.test(description)
-    || code === AIRPORT_ARRIVAL;
+  const lastMile = normalizeTrackingNumber(text(row, 'lm_track_num', 200));
+  const freightways = location === 'NZ' && isFreightwaysGlobalLabel(lastMile) ? isoTime(local, AUCKLAND)?.iso : null;
+  const own = !freightways && (location === 'CN' || (!location && text(row, 'track_code', 64) === 'InfoReceived') || BRACKETED.test(description)
+    || code === AIRPORT_ARRIVAL);
   const time = own ? isoTime(local, BEIJING)?.iso : null;
   const sydney = !own && jAndTAu && text(row, 'receive_country', 8) === 'AU' && jAndTAuRelayedStage(description) ? isoTime(local, SYDNEY)?.iso : null;
-  const site = !own && text(row, 'receive_country', 8) === 'US' && SWIFTX_NUMBER.test(normalizeTrackingNumber(text(row, 'lm_track_num', 200)))
+  const site = !own && text(row, 'receive_country', 8) === 'US' && SWIFTX_NUMBER.test(lastMile)
     ? swiftxSiteZone(location) : null;
   const sited = site ? isoTime(local, site)?.iso : null;
   const staged = techlinkStage(code, description);
   return {
-    ...(time ? { time } : sydney ? { local_time: local, time: sydney, time_zone: SYDNEY, time_zone_basis: 'carrier' }
+    ...(time ? { time } : freightways ? { local_time: local, time: freightways, time_zone: AUCKLAND, time_zone_basis: 'carrier' } : sydney ? { local_time: local, time: sydney, time_zone: SYDNEY, time_zone_basis: 'carrier' }
       : sited ? { local_time: local, time: sited, time_zone: site!, time_zone_basis: 'place' } : { local_time: local }),
     description,
     ...(location ? { location: place(location) } : {}),
@@ -169,8 +174,10 @@ export function parseTechlink(payload: unknown, raw: string): CarrierResult {
     ...(newest.time ? {} : { last_update_local: newest.local_time }),
     expected_delivery: null,
     ...(COUNTRY.test(destination) ? { destination_country: destination } : {}),
-    // The delivering carrier's number, when the scans carry one; the reply does not name the carrier.
-    ...(partners.size === 1 && PARTNER_NUMBER.test(partner!) ? { delivery_tracking_number: partner! } : {}),
+    // The delivering carrier's number, when the scans carry one; the reply does not name the carrier. An import into
+    // New Zealand under a courier's label there is Freightways Global's, whose page holds it before and after that courier does.
+    ...(partners.size === 1 && PARTNER_NUMBER.test(partner!) ? { delivery_tracking_number: partner!,
+      ...(destination === 'NZ' && isFreightwaysGlobalLabel(partner!) ? { delivery_carrier: 'freightways-global' as const } : {}) } : {}),
     events,
   };
 }

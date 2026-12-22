@@ -112,7 +112,8 @@ networks the reference then picks one of: Yanwen names itself beside YWE's site
 for YWE's references. UPS hands its lightest parcels to USPS under a USPS
 package number, which goes to USPS, as UPS's own tracker hands it. Without notes,
 a scan place that starts with a carrier's name ("iMile Köln DC Center") names
-the partner on the same terms. Contact numbers and the
+the partner on the same terms, and an `NZC` or `PHC` label bound for New Zealand
+goes to Freightways Global, whose page shows the scans Yanwen relays and later ones. Contact numbers and the
 customer's order number are not read. Scan locations keep the town and region, then a
 Canadian postcode or a US ZIP code as a part of its own ("EXAMPLE TOWN, ZZ, 00000"). A partner's "Not Available", bare
 "AA", a code of one or two digits and the partner's own name ("INPOST") are no

@@ -21,7 +21,13 @@
     },
     {
       "wording": "Picked up",
-      "stage": "accepted",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "portal"
+    },
+    {
+      "wording": "CBIN Internal Code Only",
+      "stage": "in_transit",
       "language": "en",
       "confirmedBy": "portal"
     },

@@ -19,8 +19,9 @@ label is not this carrier's. Recognition reads a search that finds no shipment a
 All history rows are read, including the hidden parcel-detail rows used for identity checks.
 Delivery photos are dropped from the scan they sit in. Customs-data notices are administrative. A scan's wording and place are kept as the page shows them,
 up to a link; a scan is staged without the recipient, signatory or phone number its wording names, and the
-signatory of a delivery is `signed_by`. Scan clocks stay local in source order, except the label's allocation:
-the page places it at the sender's town abroad and writes it on its own New Zealand clock. Service duration
+signatory of a delivery is `signed_by`. Every row is on the page's own New Zealand clock, the label's allocation
+and the customs data it places at the sender's town abroad too: Yanwen and Techlink state the same rows at those
+instants. The delivering courier's pickup follows customs and the hand-over to it, so it is transit. Service duration
 and the page's delivery date are not an ETA. Account links, per-parcel barcodes and freeform
 references are omitted: these imported labels need sender-account context at NZ Couriers, so no
 bare-number partner lookup is inferred. Empty search results remain inconclusive because histories

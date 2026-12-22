@@ -452,6 +452,11 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Out for delivery with our courier', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Item has been presented to Canada Border Services Agency for customs review', { status: 'in_transit', stage: 'customs' }],
   ['Detained by local customs for inspection', { status: 'in_transit', stage: 'customs' }],
+  // Freightways Global's rows in New Zealand, as its own map reads them.
+  ['Customs cleared in NZ', { status: 'in_transit', stage: 'in_transit' }],
+  ['Handed over to final mile carrier.', { status: 'in_transit', stage: 'in_transit' }],
+  ['Your parcel is in transit to delivery depot', { status: 'in_transit', stage: 'in_transit' }],
+  ['CBIN Internal Code Only', { status: 'in_transit', stage: 'in_transit' }],
 ]);
 
 // Yanwen files each parcel under a category its status filter names:

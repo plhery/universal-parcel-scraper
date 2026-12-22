@@ -425,11 +425,14 @@ describe('Australia Post status codes and places', () => {
     const passed = journey('AU', [onboard], 'In transit', { ...range, timeWindow: { ...slot, passedWindow: true } });
     expect(passed.expected_delivery).toBe('2026-06-10');
     expect(passed).not.toHaveProperty('expected_delivery_from');
-    // A countdown on the run, and whether it runs on time, are not read yet.
-    expect(journey('AU', [onboard], 'In transit', { timeWindow: { ...slot, stopsAway: 4, minutesAway: 25, onTimeStatus: 'SAMPLE' } }))
+    // A countdown on the run is not read yet. At zero it names no time, as the word for a late run does not.
+    expect(journey('AU', [onboard], 'In transit', { timeWindow: { ...slot, stopsAway: 4, minutesAway: 25, onTimeStatus: 'Late' } }))
       .toMatchObject({ expected_delivery: '2026-06-10T11:45:12+10:00',
-        unread_estimates: ['timeWindow.minutesAway', 'timeWindow.stopsAway', 'timeWindow.onTimeStatus'],
-        unread_estimate_values: { 'timeWindow.minutesAway': 25, 'timeWindow.stopsAway': 4, 'timeWindow.onTimeStatus': 'SAMPLE' } });
+        unread_estimates: ['timeWindow.minutesAway', 'timeWindow.stopsAway'],
+        unread_estimate_values: { 'timeWindow.minutesAway': 25, 'timeWindow.stopsAway': 4 } });
+    const late = journey('AU', [onboard], 'In transit', { timeWindow: { ...slot, stopsAway: 0, minutesAway: 0, onTimeStatus: 'Late' } });
+    expect(late.expected_delivery).toBe('2026-06-10T11:45:12+10:00');
+    expect(late).not.toHaveProperty('unread_estimates');
   });
 
   it('names a slot in another shape, and a range in a shape it does not read, as estimates it does not read yet', () => {

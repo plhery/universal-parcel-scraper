@@ -13,14 +13,14 @@ import { freightwaysGlobalUrl, OtherShipperJobError, parseFreightwaysGlobal } fr
 const NUMBER = 'NZC974682511', GSS = 'GSS97468251036814', ACCOUNT = '0004321-' + NUMBER;
 const fixture = () => readFileSync(new URL('./fixtures/tracking.html', import.meta.url), 'utf8');
 describe('Freightways Global inbound history', () => {
-  it('binds whole aliases and its own forwarding leg while preserving local scan clocks', () => {
+  it('binds whole aliases and its own forwarding leg with every scan on the page\'s New Zealand clock', () => {
     const result = parseFreightwaysGlobal(fixture(), NUMBER);
-    expect(result).toMatchObject({ current_stage: 'delivered', last_update: null, last_update_local: '2026-07-04T10:54:00', weight_kg: 1.25, destination_country: 'NZ' });
+    expect(result).toMatchObject({ current_stage: 'delivered', last_update: '2026-07-04T10:54:00+12:00', weight_kg: 1.25, destination_country: 'NZ' });
     expect(result.events).toHaveLength(7);
     expect(result.events!.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'in_transit', undefined, undefined, 'registered']);
-    // Only the label's allocation, which the page writes on its own clock wherever the sender is, has an instant.
-    expect(result.events!.map(event => event.time)).toEqual([...Array<undefined>(6).fill(undefined), '2026-07-03T05:20:00+12:00']);
-    expect(result.events!.every(event => event.local_time)).toBe(true);
+    // The label's allocation too, which the page places at the sender's town abroad.
+    expect(result.events!.at(-1)!.time).toBe('2026-07-03T05:20:00+12:00');
+    expect(result.events!.every(event => event.time!.endsWith('+12:00') && event.time_zone === 'Pacific/Auckland' && event.time_zone_basis === 'carrier')).toBe(true);
     expect(JSON.stringify(result)).not.toContain('PRIVATE'); expect(JSON.stringify(result)).not.toContain(NUMBER + '01');
     expect(result).not.toHaveProperty('delivery_tracking_number'); expect(result).not.toHaveProperty('delivery_carrier');
     expect(deliveryHandoff('freightways-global', NUMBER, result)).toBeNull();
@@ -62,18 +62,20 @@ describe('Freightways Global inbound history', () => {
     const LABEL = 'PHC999000107', html = readFileSync(new URL('./fixtures/post-haste.html', import.meta.url), 'utf8');
     const result = parseFreightwaysGlobal(html, LABEL);
     expect(result).toMatchObject({ status: 'pending', current_stage: 'registered', last_status_text: 'Tracking number allocated & order ready',
-      last_update: '2026-12-09T00:20:00+13:00', last_update_local: '2026-12-09T00:20:00', service_name: '2 Day Inter Island', weight_kg: 2.4, destination_country: 'NZ' });
-    expect(result.events).toEqual([{ time: '2026-12-09T00:20:00+13:00', time_zone: 'Pacific/Auckland', time_zone_basis: 'carrier', local_time: '2026-12-09T00:20:00', description: 'Tracking number allocated & order ready', location: 'SHAANXI', stage: 'registered', stage_source: 'carrier_map' }]);
+      last_update: '2026-12-09T00:20:00+13:00', service_name: '2 Day Inter Island', weight_kg: 2.4, destination_country: 'NZ' });
+    expect(result.events).toEqual([{ time: '2026-12-09T00:20:00+13:00', time_zone: 'Pacific/Auckland', time_zone_basis: 'carrier', description: 'Tracking number allocated & order ready', location: 'SHAANXI', stage: 'registered', stage_source: 'carrier_map' }]);
     for (const alias of ['GSS99900010700001', '0004321PHC999000107']) expect(parseFreightwaysGlobal(html, alias)).toMatchObject({ canonical_tracking_number: LABEL, events: result.events });
     expect(freightwaysGlobalUrl('0004321PHC999000107')).toContain('id=0004321-PHC999000107');
     const photo = '<div class="event-attachments"><div class="thumbnail"><a href="https://example.invalid/photo"><span class="thumbnail-view-icon">+</span></a><img src="https://example.invalid/photo" alt="Photo"></div></div>';
     const scan = (time: string, activity: string, location: string, carrier = '') => `<tr><td>&nbsp;</td><td class="time">${time}</td><td> ${activity} </td><td>${location}</td><td>${carrier && `<a href="https://example.invalid/PRIVATE">${carrier}</a>`}</td></tr><tr class="detaillines"><td>&nbsp;</td><td>PHC99900010701 (Parcel# 1)</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr>`;
     const delivered = html.replace('<tbody>', '<tbody><tr><td colspan="5">Tuesday, 15 December 2026</td></tr>' + scan('9:47 am', 'Delivered ' + photo, 'CHRISTCHURCH (CHC)', 'Post Haste')
       + scan('8:21 am', 'On courier vehicle for delivery', 'CHRISTCHURCH (CHC)', 'Post Haste') + '<tr><td colspan="5">Monday, 14 December 2026</td></tr>'
+      + scan('6:13 pm', 'CBIN Internal Code Only', 'WLG Depot Scanner (WLG)') + scan('5:11 pm', 'Picked up', 'Airport (AKL)')
       + scan('3:23 pm', 'Handed over to final mile carrier.', 'NZ') + scan('3:22 pm', 'Customs cleared in NZ', 'NZ'));
     const after = parseFreightwaysGlobal(delivered, LABEL);
-    expect(after).toMatchObject({ status: 'delivered', last_status_text: 'Delivered', last_update_local: '2026-12-15T09:47:00' });
-    expect(after.events!.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'in_transit', 'registered']);
+    expect(after).toMatchObject({ status: 'delivered', last_status_text: 'Delivered', last_update: '2026-12-15T09:47:00+13:00' });
+    // The courier takes the parcel up after customs and the hand-over to it: no acceptance.
+    expect(after.events!.map(event => event.stage)).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'in_transit', 'in_transit', 'in_transit', 'registered']);
     expect(JSON.stringify(after)).not.toContain('PRIVATE'); expect(JSON.stringify(after)).not.toContain('example.invalid');
     expect(() => parseFreightwaysGlobal(html.replace('PHC99900010701', 'PHC99900010801'), LABEL)).toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseFreightwaysGlobal(html.replace('<br>0004321-PHC999000107', '<br>0004321-NZC999000107'), LABEL)).toThrow(expect.objectContaining({ kind: 'schema' }));

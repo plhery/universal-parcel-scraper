@@ -29,8 +29,7 @@
     "recognition": {
       "rank": 668,
       "pattern": "^(?:\\d{0,12}PHC\\d{9}|GSS\\d{14})$"
-    },
-    "localClocks": true
+    }
   },
   "capabilities": [
     "history",

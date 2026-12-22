@@ -175,6 +175,27 @@ describe('Techlink HTTP adapter', () => {
     }
   });
 
+  it("reads an import Freightways Global clears in New Zealand as its page does: the clock, the courier's round and the hand-off", () => {
+    const bound = (lastMile: string, country = 'NZ') => changed((scans) => {
+      for (const scan of scans) Object.assign(scan, { receive_country: country, lm_track_num: lastMile });
+      const row = (code: string, clock: string, description: string) => ({ ...scans.at(-1)!, track_code: code.split('_')[0], track_sub_code: code, track_name: '',
+        actual_time: clock, create_date: clock, location: country, description });
+      scans.unshift(row('InTransit_Other', '2026-01-09 07:46:00', 'On Board, Scanned in area Example Bay / Example Parkby Courier 1.Couriers home branch is East Example'),
+        row('InfoReceived_Online', '2026-01-08 15:10:00', 'Pickup, Picked up in area Airportby Courier 1.Couriers home branch is Example'),
+        row('InTransit_Arrival', '2026-01-08 13:10:00', 'Arrive at the destination airport'));
+    });
+    const result = normalizeCarrierResult(parseTechlink(bound('PHC999000107'), IN_TRANSIT));
+    expect(result).toMatchObject({ status: 'out_for_delivery', delivery_tracking_number: 'PHC999000107', delivery_carrier: 'freightways-global' });
+    // The landing is the page's customs clearance, two hours before the courier takes the parcel up.
+    expect(result.events!.slice(0, 3).map(({ time, stage, time_zone_basis }) => [time, stage, time_zone_basis])).toEqual([
+      ['2026-01-09T07:46:00+13:00', 'out_for_delivery', 'carrier'], ['2026-01-08T15:10:00+13:00', 'in_transit', 'carrier'], ['2026-01-08T13:10:00+13:00', 'in_transit', 'carrier']]);
+    expect(deliveryHandoff('techlink', IN_TRANSIT, result)).toMatchObject({ carrier: 'freightways-global', number: 'PHC999000107' });
+    // Another courier's number in New Zealand leaves the landing on Techlink's clock, and the label elsewhere names no carrier.
+    expect(normalizeCarrierResult(parseTechlink(bound('RR000000005NZ'), IN_TRANSIT)).events!.find((event) => event.provider_code === 'InTransit_Arrival')!.time)
+      .toBe('2026-01-08T13:10:00+08:00');
+    expect(parseTechlink(bound('PHC999000107', 'CA'), IN_TRANSIT)).not.toHaveProperty('delivery_carrier');
+  });
+
   it('falls back to the Chinese wording and leaves out a last-mile number that is missing or not one', () => {
     const result = parseTechlink(changed((scans) => {
       for (const scan of scans) Object.assign(scan, { description: '', lm_track_num: '' });

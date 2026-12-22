@@ -20,8 +20,8 @@ ships some of its parcels on Techlink's line. Tracked through the lookup its tra
   the wall clock in `actual_time`, a place given as a country code, both countries and the
   last-mile number.
 - A code ending in `_Other` stands for a family. Abroad its rows are the delivering partner's
-  scans in the partner's words: iMile's in Italy, J&T Express Australia's, and YWE's, SpeedX's,
-  SwiftX's and USPS's in the United States. USPS's come with its own sentence after an arrow
+  scans in the partner's words: iMile's in Italy, J&T Express Australia's, YWE's, SpeedX's,
+  SwiftX's and USPS's in the United States, and the round of Freightways' couriers in New Zealand. USPS's come with its own sentence after an arrow
   ("Arrived at USPS Facility -> Your item arrived at …"), and USPS's map reads the scan before
   it. SwiftX's failed delivery comes with the driver's note and SwiftX's help line after it, and
   SwiftX's map reads the failure before the note. Their own maps read such a row whatever centre or reason it names, and the sentence
@@ -44,10 +44,13 @@ ships some of its parcels on Techlink's line. Tracked through the lookup its tra
   code ("LAX HUB", "LA_SFO Warehouse"), are on that airport's clock, as SwiftX's tracker states
   each site's offset: read on one clock, scans at Pacific sites reached Techlink's tracker three
   hours later than those at Atlantic sites. A site whose code is no airport's and a recipient's
-  town follow the scans around them. Any other scan keeps `local_time`.
+  town follow the scans around them. The scans in New Zealand of an import Freightways Global clears,
+  labelled `NZC` or `PHC` and nine digits, are on New Zealand's clock, the landing too: they are the
+  rows of its page, whose customs clearance is what Techlink calls the arrival. Any other scan keeps `local_time`.
 - The last-mile number is returned as `delivery_tracking_number` with the destination country.
   The reply does not name the carrier; the shared hand-off proposes the destination's post or
-  the carrier whose numbers have that shape.
+  the carrier whose numbers have that shape. An `NZC` or `PHC` label bound for New Zealand goes to
+  Freightways Global, whose page follows it from the label to the delivery.
 
 ## Limitations
 

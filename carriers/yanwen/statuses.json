@@ -1770,6 +1770,10 @@
     {"wording": "Scheduled for delivery", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "A round planned, not started."},
     {"wording": "Out for delivery with our courier", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The round."},
     {"wording": "Item has been presented to Canada Border Services Agency for customs review", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Canada Post's row, as its own map reads it."},
-    {"wording": "Detained by local customs for inspection", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The destination's customs keeping the parcel to look at it: a step of the clearance, not a refusal."}
+    {"wording": "Detained by local customs for inspection", "language": "en", "stage": "customs", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The destination's customs keeping the parcel to look at it: a step of the clearance, not a refusal."},
+    {"wording": "Customs cleared in NZ", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Freightways Global's row, as its own map reads it: customs let the parcel go."},
+    {"wording": "Handed over to final mile carrier.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Freightways Global's hand-over to the delivering courier in New Zealand, a minute after customs."},
+    {"wording": "Your parcel is in transit to delivery depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The delivering courier's move to the depot of the round."},
+    {"wording": "CBIN Internal Code Only", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The depot scanner's bin scan, a day before any round."}
   ]
 }

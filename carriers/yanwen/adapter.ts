@@ -4,6 +4,7 @@ import { load } from 'cheerio';
 import { DateTime } from 'luxon';
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
 import { brandCarrierIds, carrierIdFromName, carrierIdFromPartner, carrierIdsFromPartnerSite } from '../../core/catalog/hints.js';
+import { isFreightwaysGlobalLabel } from '../../core/detection/freightwaysGlobal.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { uspsPackageIdentifier } from '../../core/detection/usps.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
@@ -79,13 +80,17 @@ function placeCarrier(place: string): string | undefined {
  * networks the reference then chooses among: Yanwen names itself beside YWE's
  * site for YWE's references. UPS hands a parcel to the U.S. Postal Service
  * under a USPS package number, as UPS's own tracker says. Without notes, a
- * partner's scans can name it by their place.
+ * partner's scans can name it by their place, and an import into New Zealand
+ * under a courier's label there is Freightways Global's.
  */
-function distributor(notes: string[], reference: string, places: string[]): string | undefined {
+function distributor(notes: string[], reference: string, places: string[], country: string): string | undefined {
   const field = (label: string) => notes.find((line) => line.startsWith(`${label}: `))?.slice(label.length + 2).trim() ?? '';
   const name = field('Distributor');
   const site = field('Distributor Website');
-  if (!name && !site) return offering(places.flatMap((place) => placeCarrier(place) ?? []), reference);
+  if (!name && !site) {
+    return offering(places.flatMap((place) => placeCarrier(place) ?? []), reference)
+      ?? (country === 'NZ' && isFreightwaysGlobalLabel(reference) ? 'freightways-global' : undefined);
+  }
   const carrier = carrierIdFromPartner(name, site && !/^[a-z][a-z0-9+.-]*:\/\//i.test(site) ? `https://${site}` : site);
   if (carrier === 'ups' && uspsPackageIdentifier(reference) === reference) return 'usps';
   const named = name ? carrierIdFromName(name) : undefined;
@@ -326,7 +331,7 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     if (parcel !== number && deliveryNumber !== number) throw new SchemaError('Yanwen', 'Yanwen returned a different or ambiguous shipment (another last-mile number)');
     const handoff = deliveryNumber !== number && /^[A-Z0-9]{4,40}$/.test(deliveryNumber) ? deliveryNumber : '';
     const notes = block.find('.addNotes p').toArray().map((line) => clean($(line).text(), 300));
-    const partner = handoff ? distributor(notes, handoff, events.flatMap((event) => event.location || [])) : undefined;
+    const partner = handoff ? distributor(notes, handoff, events.flatMap((event) => event.location || []), country) : undefined;
     results.push({ status, ...(stage ? { current_stage: stage } : {}),
       last_status_text: (yanwenCodeOnly(latest.description ?? '') ? heading : latest).description, last_update: latest.time ?? null,
       ...(typeof latest.local_time === 'string' ? { last_update_local: latest.local_time } : {}),

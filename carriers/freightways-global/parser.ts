@@ -11,11 +11,10 @@ import { freightwaysGlobalStage } from './status.js';
 
 export const PROVIDER = 'Freightways Global';
 /**
- * The page writes the label's allocation on its own New Zealand clock and places it at the sender's town abroad: read
- * on China's clock, one from Shaanxi was still ahead of the lookup that showed it, while New Zealand's puts it seconds
- * after the origin's own row of the parcel's data.
+ * The page writes every row on its own New Zealand clock, the label's allocation and the customs data too, which it
+ * places at the sender's town abroad: Yanwen and Techlink state the same rows of the same parcels at those instants,
+ * and read on China's clock they came hours after the lookup that showed them.
  */
-const ALLOCATED = 'Tracking number allocated & order ready';
 const PAGE_ZONE = 'Pacific/Auckland';
 /** GoSweetSpot runs the page and numbers other shippers' jobs as it numbers these imports: one shown without an import label is not Freightways Global's. */
 export class OtherShipperJobError extends NoHistoryError {
@@ -106,9 +105,9 @@ export function parseFreightwaysGlobal(html: string, raw: string): CarrierResult
     signedBy ||= signer;
     const stage = freightwaysGlobalStage(null, staged), location = place(cells.eq(3).text());
     clearance ||= description === 'Customs cleared in NZ'; handover ||= description === 'Handed over to final mile carrier.';
-    const wall = time.toFormat("yyyy-MM-dd'T'HH:mm:ss");
-    const instant = description === ALLOCATED ? firstOccurrence(DateTime.fromISO(wall, { zone: PAGE_ZONE })).toISO({ suppressMilliseconds: true }) : null;
-    const event: CarrierEvent = { ...(instant ? { time: instant, time_zone: PAGE_ZONE, time_zone_basis: 'carrier' } : {}), local_time: wall, description,
+    const instant = firstOccurrence(DateTime.fromISO(time.toFormat("yyyy-MM-dd'T'HH:mm:ss"), { zone: PAGE_ZONE })).toISO({ suppressMilliseconds: true });
+    if (!instant) throw new SchemaError(PROVIDER, 'Freightways Global returned an invalid local clock');
+    const event: CarrierEvent = { time: instant, time_zone: PAGE_ZONE, time_zone_basis: 'carrier', description,
       ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
     const key = JSON.stringify(event); if (!seen.has(key)) { seen.add(key); events.push(event); }
   }
@@ -121,7 +120,7 @@ export function parseFreightwaysGlobal(html: string, raw: string): CarrierResult
   if (!weight || Number(weight[1]) > 1_000_000) throw new SchemaError(PROVIDER, 'Freightways Global returned an invalid mass');
   // Detail-row barcodes require a sender account at NZ Couriers. They are not bare guest lookup references.
   return { status: stage ? languageStageStatus(stage) : 'unknown', ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
-    last_status_text: newest.description, last_update: newest.time ?? null, last_update_local: newest.local_time, expected_delivery: null,
+    last_status_text: newest.description, last_update: newest.time ?? null, expected_delivery: null,
     ...(stage === 'delivered' && signedBy ? { signed_by: signedBy } : {}),
     service_name: service, weight_kg: Number(weight[1]), destination_country: 'NZ',
     ...(number !== labels[0] ? { canonical_tracking_number: labels[0] } : {}),

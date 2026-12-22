@@ -104,7 +104,7 @@ const NULL_TAIL = /(?<=\S)\s*[,，]\s*null$/i;
  */
 export function hualeiShownPlace(value: string, options: HualeiTextOptions = {}): string {
   const place = hualeiPlace(value, options);
-  const whole = trimmed(restored(value, options).replace(SIGNATORY, ''), 200);
+  const whole = trimmed(restored(value, options).replace(SIGNATORY, ''), 200).replace(ITALIAN_DEPOT, '');
   if (place === whole || (!place && hualeiScanText(value, 200, options))) return place;
   return whole.split(/[,，]/).flatMap((part) => {
     const text = part.trim();

@@ -179,6 +179,24 @@ describe('Yanwen result projection', () => {
     expect(scanned('Köln DC Center').delivery_carrier).toBeUndefined();
   });
 
+  it("hands an import into New Zealand under a courier's label to Freightways Global, unless the notes name another", () => {
+    const bound = (country: string, notes = '') => {
+      const $ = load(fixture());
+      $('.cx_top_nr').each((_, element) => {
+        const columns = $(element).children('.colFlex');
+        columns.eq(1).html('NZC999000107<a></a>'); columns.eq(3).text(country);
+      });
+      $('.cx_lb').append(notes);
+      return parse($.html(), NUMBER);
+    };
+    expect(bound('NZ')).toMatchObject({ destination_country: 'NZ', delivery_carrier: 'freightways-global', delivery_tracking_number: 'NZC999000107' });
+    expect(bound('AU').delivery_carrier).toBeUndefined();
+    expect(bound('NZ', '<div class="addNotes"><p>Distributor: Example Post</p></div>').delivery_carrier).toBeUndefined();
+    for (const wording of ['Customs cleared in NZ', 'Handed over to final mile carrier.', 'Your parcel is in transit to delivery depot', 'CBIN Internal Code Only']) {
+      expect(yanwenStatus(wording), wording).toMatchObject({ stage: 'in_transit' });
+    }
+  });
+
   it('gives a postcode its own part of a scan\'s place, and keeps PINs and door numbers in the wording', () => {
     const $ = load(fixture());
     $('.czhaodl').each((_, timeline) => {

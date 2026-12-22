@@ -54648,8 +54648,7 @@
       "mode": "automatic",
       "adapter": "freightways-global",
       "recognitionRank": 668,
-      "recognitionPattern": "^(?:\\d{0,12}PHC\\d{9}|GSS\\d{14})$",
-      "localClocks": true
+      "recognitionPattern": "^(?:\\d{0,12}PHC\\d{9}|GSS\\d{14})$"
     },
     "canaryUrl": "https://freightwaysglobal.co.nz/",
     "trackingUrlTemplate": "https://track.fgmailconnect.co.nz/?id={trackingNumber}",

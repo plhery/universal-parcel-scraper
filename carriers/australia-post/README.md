@@ -218,9 +218,10 @@ key alone does not clear a DataDome challenge; browser verification stays in its
   `estimatedDeliveryDateRange`, from its `fromDate` to its `toDate`; else the day
   `deliveredByDateISO` names. It holds until the parcel is delivered, returned or waits for
   collection. The range can be gone once the parcel is on board, and the slot is the newer, finer
-  word. A slot whose `passedWindow` is set keeps its day alone. The run's `minutesAway`,
-  `stopsAway` and `onTimeStatus`, and a slot or range in another shape, are named in
-  `unread_estimates`, the run's three with their values in `unread_estimate_values`.
+  word. A slot whose `passedWindow` is set keeps its day alone. The run's countdown in `minutesAway`
+  and `stopsAway`, and a slot or range in another shape, are named in `unread_estimates`, the
+  countdown with its values in `unread_estimate_values`. A countdown of zero, and `onTimeStatus`
+  ("Late"), name no time and are left out.
 - A delivery keeps Australia Post's words, such as "Delivered - Left in a safe place"; a name after
   "signed by" in them is `signed_by`. The `addressee`, street and postcode of the address block become
   `receiver_name` and `receiver_address` when the reply fills them.
