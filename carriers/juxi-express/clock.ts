@@ -22,6 +22,8 @@ const OWN_MILESTONES = new Set([
 const ECHO = /[(（]中文[:：]/u;
 // A US place as a delivering carrier's own feed writes it: a town, a state's code and a ZIP code ("St Paul, MN 55114").
 const FEED_PLACE = /,\s*[A-Z]{2}\s+\d{5}(?:-\d{4})?$/;
+// A Royal Mail office as its scans are placed, whose locality the gazetteer may not know ("GB SAMPLE DO").
+const BRITISH_OFFICE = /^GB\s+\p{L}/u;
 
 /**
  * Which rows of a Juxi Express history are the delivering carrier's own feed, which 17TRACK relays
@@ -56,7 +58,8 @@ export function juxiExpressFeedRows(rows: readonly { location: string; wording: 
  * Undefined for Juxi's own rows: in China, with no place, with a place that only repeats the wording
  * ("Customs clearance in progress"), with a place Juxi names by a region's and a country's codes, at
  * the destination's airport or customs with the country's code alone (`OWN_MILESTONES`), or with one
- * the gazetteer does not find. Juxi's order and station rows at a US station name it so,
+ * the gazetteer does not find, except a Royal Mail office under "GB": on Beijing's clock its round
+ * would leave before midnight and deliver before three in the morning. Juxi's order and station rows at a US station name it so,
  * and on the state's clock a station's receipt and departure came hours after the check that
  * first returned them; on Beijing's they came before it.
  */
@@ -67,6 +70,7 @@ export function juxiExpressAbroadZone(location: string, wording: string, destina
   if (!location.trim() || WORDING_KEY(location) === WORDING_KEY(wording) || OWN_PLACE.test(location.trim())
     || (/^[A-Z]{2}$/.test(location.trim()) && OWN_MILESTONES.has(WORDING_KEY(wording)))) return undefined;
   const found = locatePlace(location, { countries: bound ? [bound] : [], carriers: ['juxi-express'] });
+  if (!found && BRITISH_OFFICE.test(location.trim())) return countryTimeZone('GB');
   if (!found || HOME.has(found.country)) return undefined;
   return found.precision === 'country' && !found.region ? countryTimeZone(found.country) : placeTimeZone(found);
 }

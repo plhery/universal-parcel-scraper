@@ -6,6 +6,8 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import { airportTimeZone, locatePlace } from '../../places/index.js';
+import { keepsZone } from '../../places/zones.js';
 import { chunghwaPostReturnStage, chunghwaPostStage, EXPECTED_ARRIVAL, EXPORT_CANCELLED, EXPORTED } from './status.js';
 
 export const PROVIDER = 'Chunghwa Post';
@@ -49,10 +51,34 @@ function ownBranch(row: Record<string, unknown>): boolean {
   return /^(?:\d{6}|TW[A-Z]{4})$/.test(branch) && !abroad;
 }
 
-/** A wall clock of Chunghwa Post's own branch: Taiwan keeps one zone, without daylight saving. */
-function taiwanInstant(wall: string): string | undefined {
-  const placed = firstOccurrence(DateTime.fromISO(wall, { zone: TAIWAN }));
+function instant(wall: string, zone: string): string | undefined {
+  const placed = firstOccurrence(DateTime.fromISO(wall, { zone }));
   return placed.isValid ? placed.toUTC().toISO({ suppressMilliseconds: true }) ?? undefined : undefined;
+}
+/** A wall clock of Chunghwa Post's own branch: Taiwan keeps one zone, without daylight saving. */
+const taiwanInstant = (wall: string): string | undefined => instant(wall, TAIWAN);
+
+// An office of exchange by its UPU code: the country, its airport or city, and a letter ("USLAXA").
+const EXCHANGE_OFFICE = /^([A-Z]{2})([A-Z]{3})[A-Z]$/;
+const officeCode = (row: Record<string, unknown>) => EXCHANGE_OFFICE.exec(typeof row.BRHNO === 'string' ? row.BRHNO.trim() : '');
+
+/**
+ * The clock of a scan at another post's office of exchange, whose code names its airport. The scan's place says
+ * the country alone, which leaves the United States, Canada or Australia between several clocks.
+ */
+function officeZone(row: Record<string, unknown>): string | null {
+  const [, country, city] = officeCode(row) ?? [];
+  const zone = city ? airportTimeZone(city) : null;
+  return zone && keepsZone(country!, zone) ? zone : null;
+}
+
+// A scan in the destination country, whose office names it: "到達寄達國互換局", "到達寄達地互換局".
+const AT_DESTINATION = /寄達[國地]/u;
+/** The destination country, which the newest scan at an office there names; null before one. */
+function destination(rows: readonly Record<string, unknown>[], own: readonly boolean[]): string | null {
+  const at = rows.findIndex((row) => AT_DESTINATION.test(text(row, 'STATUS')));
+  if (at < 0) return null;
+  return own[at] ? 'TW' : officeCode(rows[at]!)?.[1] ?? locatePlace(text(rows[at]!, 'BRHNAT', 100))?.country ?? null;
 }
 
 /**
@@ -130,10 +156,11 @@ function parseHistory(payload: unknown, raw: string, requireCaptcha: boolean): C
     const classified = chunghwaPostStage(description);
     const location = text(row, 'BRHNAT', 100);
     const localTime = clock(row.DATIME);
-    // A scan abroad is on that country's local clock, as the tracker's notes say, so it keeps its wall clock.
+    // A scan abroad is on that country's local clock, as the tracker's notes say: an office of exchange's, or its wall clock alone.
     own.push(ownBranch(row));
-    const time = own.at(-1) ? taiwanInstant(localTime) : undefined;
-    const event: CarrierEvent = { ...(time ? { time } : {}), local_time: localTime, description, provider_code: code, ...(location ? { location } : {}),
+    const zone = own.at(-1) ? null : officeZone(row);
+    const time = own.at(-1) ? taiwanInstant(localTime) : zone ? instant(localTime, zone) : undefined;
+    const event: CarrierEvent = { ...(time ? { time } : {}), local_time: localTime, ...(time && zone ? { time_zone: zone, time_zone_basis: 'place' as const } : {}), description, provider_code: code, ...(location ? { location } : {}),
       ...(classified ? { stage: classified.stage, stage_source: classified.source } : {}) };
     const reason = clean(row['REASON-E'], 200);
     if (reason && classified && REASONED.has(classified.stage)) reasons.set(event, reason);
@@ -144,13 +171,14 @@ function parseHistory(payload: unknown, raw: string, requireCaptcha: boolean): C
   });
   returnLeg(events, own);
   for (const [event, reason] of reasons) event.description = `${event.description} (${reason})`;
+  const bound = destination(host.ITEM as Record<string, unknown>[], own);
   const newest = events[0]!;
   const taker = newest.stage === 'delivered' ? takers.get(newest) : undefined;
   const stage = newest.stage as Stage | undefined;
   return { status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: newest.stage_source ?? 'carrier_map' } : {}),
     provider_code: newest.provider_code!, last_status_text: newest.description!, last_update: newest.time ?? null,
-    last_update_local: newest.local_time!, expected_delivery: null, ...(taker ? { signed_by: taker } : {}), events: events.slice(0, 100),
+    last_update_local: newest.local_time!, expected_delivery: null, ...(bound ? { destination_country: bound } : {}), ...(taker ? { signed_by: taker } : {}), events: events.slice(0, 100),
     ...(events.length > 100 ? { history_truncated: true } : {}) };
 }
 

@@ -488,6 +488,10 @@ describe('locatePlace', () => {
     expect(place('新郑国际机场')).toMatchObject({ country: 'CN', name: 'Zhengzhou', site: 'Zhengzhou Xinzheng International Airport' });
     // Taiwan as Chinese posts write it, as part of China or in its formal characters.
     for (const location of ['中国台湾', '臺灣']) expect(place(location), location).toMatchObject({ precision: 'country', country: 'TW' });
+    // Countries by the names Chunghwa Post writes.
+    for (const [location, country] of [['英國及北愛爾蘭', 'GB'], ['大陸地區', 'CN'], ['韓國', 'KR'], ['澳大利亞', 'AU']] as const) {
+      expect(place(location), location).toMatchObject({ precision: 'country', country });
+    }
     // A site abroad by its Chinese name with its English in brackets, which can open with the country's code.
     expect(place('比利时示例航空站点（BE Liege Example Team）', ['FR'])).toMatchObject({ country: 'BE', name: 'Liege' });
     expect(place('比利时示例关务站(Belgium Antwerp Example)', ['FR'])).toMatchObject({ country: 'BE', name: 'Antwerp' });

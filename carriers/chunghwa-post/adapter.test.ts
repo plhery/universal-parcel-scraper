@@ -1,6 +1,7 @@
 import sharp from 'sharp';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
+import { dateLocalClocks } from '../../places/clocks.js';
 import { adapter, ChunghwaPostTracker, normalizeChunghwaPostNumber, parseChunghwaPost } from './adapter.js';
 import { ChunghwaPostOcr } from './ocr.js';
 import { statusMap } from './status.js';
@@ -68,6 +69,31 @@ describe('Chunghwa Post international tracking', () => {
     // An item still in Taiwan is dated by its newest scan.
     items.splice(0, 2);
     expect(parseChunghwaPost(payload, NUMBER)).toMatchObject({ last_update: '2026-01-02T10:43:19Z', last_update_local: '2026-01-02T18:43:19' });
+  });
+
+  it("dates a scan at another post's office of exchange on the clock its code names, and the delivery after it on the destination's", () => {
+    const read = (items: Record<string, unknown>[]) => {
+      const payload = fixture();
+      (payload[0]!.body.host_rs as { ITEM: unknown[] }).ITEM = items;
+      return parseChunghwaPost(payload, NUMBER);
+    };
+    const exported = { EVCODE: 'C', STATUS: '已出口－資料詳如右方', DATIME: '20260102184319', BRHNAT: '國際航空郵件科', BRHNO: 'TWXXXB', POST_URL: '' };
+    const delivered = { EVCODE: 'I', STATUS: '投遞成功', DATIME: '20260106144700', BRHNAT: '', BRHNO: '', POST_URL: '' };
+    const abroad = (country: string, office: string) => ({ EVCODE: 'D', STATUS: '到達寄達國互換局', DATIME: '20260104101100', BRHNAT: country, BRHNO: office, POST_URL: 'https://post.example/' });
+    const american = read([delivered, abroad('美國', 'USLAXA'), exported]);
+    expect(american.destination_country).toBe('US');
+    expect(american.events![1]).toMatchObject({ time: '2026-01-04T18:11:00Z', local_time: '2026-01-04T10:11:00', time_zone: 'America/Los_Angeles', time_zone_basis: 'place' });
+    expect(american.events![0]).not.toHaveProperty('time');
+    expect(dateLocalClocks('chunghwa-post', american).events![0]).toMatchObject({ time: '2026-01-06T14:47:00-08:00', time_zone_basis: 'neighbour' });
+    // A code that names no airport of its country leaves the clock to the country, which the scan's place names.
+    const british = read([delivered, abroad('英國及北愛爾蘭', '000001'), exported]);
+    expect(british).toMatchObject({ destination_country: 'GB' });
+    expect(dateLocalClocks('chunghwa-post', british).events!.map((event) => event.time_zone)).toEqual(['Europe/London', 'Europe/London', undefined]);
+    const nameless = dateLocalClocks('chunghwa-post', read([delivered, abroad('美國', 'USZZZA'), exported]));
+    expect(nameless.events!.map((event) => event.time_zone)).toEqual(['America/New_York', 'America/New_York', undefined]);
+    // An item from abroad reaches its destination at Chunghwa Post's own office; one on its way names none yet.
+    expect(read([{ ...exported, STATUS: '到達寄達國互換局' }]).destination_country).toBe('TW');
+    expect(read([exported])).not.toHaveProperty('destination_country');
   });
 
   it('stages the international scans by their wording', () => {

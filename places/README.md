@@ -68,8 +68,9 @@ placesForEvents(['Härkingen', 'Zürich'], { carriers: ['swiss-post'] });
   code opening it naming the town's country ("…航空站点（BE Liege …）").
 - A larger town of a country written in Cyrillic, Greek or Thai also matches by its names in
   that script ("Тюмень", "ΑΘΗΝΑ", "เชียงใหม่"). Thai's vowel and tone marks are part of its words.
-- A country also goes by its Chinese or Japanese name ("日本"), and Taiwan as Chinese posts
-  write it, as part of China ("中国台湾") or in its formal characters ("臺灣").
+- A country also goes by its Chinese or Japanese name ("日本"), Taiwan as Chinese posts write
+  it, as part of China ("中国台湾") or in its formal characters ("臺灣"), and a few others as
+  Chunghwa Post does ("英國及北愛爾蘭").
 - A smaller town in the same region that ends the part of the text a city begins, within
   30 km of the city, is the carrier's site there: "TORINO MONCALIERI (999)" is in Moncalieri.
   So is one the city follows alone in brackets, within 100 km: "Kerpen (Köln)" is in Kerpen.

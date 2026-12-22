@@ -35,8 +35,8 @@ const text = (value: unknown): string => typeof value === 'string' ? value.trim(
 // country of destination", as Hualei's lines write it), and in Russian one of or in it, as Kazpost's "Прибыло в учреждение
 // обмена страны назначения—Arrived at the destination country's office of exchange", or one that arrived in it;
 // not one sent to it ("Отправлено в страну назначения") or on the way to its border.
-const LANDED = /\b(?:landed|landing|import(?:ed)?|inward)\b|\bflight\b.*\barriv|\barriv(?:e|ed|es|al)\b.*\b(?:destination|clearance port|discharge port|in country)\b|\bdestination\b.*\barriv(?:e|ed|es|al)\b|\bat (?:the )?destination (?:port|airport)\b|\bin (?:the )?(?:country of destination|destination country)\b|到达境外|寄达|目的地|目的国|进口|落地|(?:в стране|страны) назначения|(?:прибыл|привез|поступил)\S*\s+в страну назначения/i;
-const NOT_LANDED = /\b(?:estimated|expected|scheduled|planned|eta|will arrive|origin|export)\b|\bawait(?:s|ing)?(?: the| its)? arrival\b|\b(?:taken|took|takes) off\b|预计|出口|始发|待抵达|起飞|на пути/i;
+const LANDED = /\b(?:landed|landing|import(?:ed)?|inward)\b|\bflight\b.*\barriv|\barriv(?:e|ed|es|al)\b.*\b(?:destination|clearance port|discharge port|in country)\b|\bdestination\b.*\barriv(?:e|ed|es|al)\b|\bat (?:the )?destination (?:port|airport)\b|\bin (?:the )?(?:country of destination|destination country)\b|到达境外|寄达|寄達|目的地|目的国|目的國|进口|進口|落地|(?:в стране|страны) назначения|(?:прибыл|привез|поступил)\S*\s+в страну назначения/i;
+const NOT_LANDED = /\b(?:estimated|expected|scheduled|planned|eta|will arrive|origin|export)\b|\bawait(?:s|ing)?(?: the| its)? arrival\b|\b(?:taken|took|takes) off\b|预计|預計|出口|始发|待抵达|起飞|на пути/i;
 const landed = (event: CarrierEvent): boolean => {
   const description = text(event.description);
   return LANDED.test(description) && !NOT_LANDED.test(description);

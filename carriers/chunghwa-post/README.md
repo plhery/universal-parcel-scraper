@@ -41,9 +41,11 @@ Scan times carry no zone. A scan made by one of Chunghwa Post's own branches is 
 `Asia/Taipei`: Taiwan keeps one zone without daylight saving. The branch is read as the
 official client reads it: a branch code of digits or a `TW` office of exchange, on a row that
 links no other post's website. The tracker's notes say a scan in the destination country is
-on that country's local time, so a row abroad, which names the country and links its post,
-keeps its wall clock in `local_time`, as does a row whose branch code is missing or of another
-form.
+on that country's local time. A row at an office of exchange abroad is dated on the clock of the
+airport its UPU code names (`USLAXA`), as the place it states is the country alone; another row
+abroad, which names the country and links its post, keeps its wall clock in `local_time`, as does
+a row whose branch code is missing or of another form. The destination country is that of the
+newest scan at an office of the 寄達國, which also settles the clock of a delivery without a place.
 
 UC letter post comes back in a shorter list of a status, a country and a clock for each row. A row
 in Taiwan, or naming no country, is dated on `Asia/Taipei`; a row naming another country keeps its
@@ -90,7 +92,7 @@ notes say thirteen posts, the United States', the United Kingdom's and France's 
 no longer give online tracking of registered letters.
 A return to the sender after an unsuccessful delivery abroad shows only in its remark, which the
 adapter does not read.
-Scans abroad have no instant, so an item that has left Taiwan has a wall clock as its last update.
+Most scans abroad have no instant, so an item that has left Taiwan often has a wall clock as its last update.
 ParcelsApp relays a scan as the office and the status in one label, with the follow-up column
 after them when it is empty. The status is read by this map and the office becomes the place; a
 label with a follow-up in words stays unread, since the follow-up can send the item elsewhere.
