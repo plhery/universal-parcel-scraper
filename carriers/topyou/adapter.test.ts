@@ -180,6 +180,20 @@ describe('TopYou HTTP adapter', () => {
     ]);
   });
 
+  it('reads CTT Express’s label and sentence it relays stated +08:00 on a UTC wall clock', () => {
+    // CTT Express dates its "Enviado" 01:15:20.487Z; TopYou relays it as 01:15:20 "+08:00".
+    const relayed = changed('in-transit', (track) => {
+      const last = track.trackInfo!.at(-1)!;
+      track.trackInfo!.push(
+        { ...last, id: '900008', changeDate: '2026/04/18 01:15:20', location: null, record: 'Enviado, Tu envío está en camino', status: '15' },
+        { ...last, id: '900009', changeDate: '2026/04/18 07:02:57', timeZone: '+00:00', location: null, record: 'En reparto, Tu envío se entregará hoy', status: '20' });
+    });
+    expect(scans(parseTopyou(relayed, IN_TRANSIT)).slice(0, 2)).toEqual([
+      ['2026-04-18T07:02:57Z', '20', 'out_for_delivery'],
+      ['2026-04-18T01:15:20Z', '15', 'in_transit'],
+    ]);
+  });
+
   it('reads GOFO’s scans it relays stated +08:00 on UTC wall clocks, and its own first-mile sorting scans on China’s', () => {
     // GOFO dates its arrival in the recipient's region 04:47:57Z; TopYou relays it as 04:47:57 "+08:00".
     const relayed = changed('in-transit', (track) => {

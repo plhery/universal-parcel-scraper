@@ -67,8 +67,9 @@ const UTC_MILESTONE = /^shipment (?:is out for delivery|delivered to customer)$/
  * (USPS's), or on a UTC wall clock under another offset: GOFO's scans in
  * France and Italy, stated +01:00, came an hour before GOFO's own instants
  * for them, and iMile's in Germany and GOFO's in the Netherlands, stated
- * +08:00 like TopYou's own, eight hours before iMile's and GOFO's. DHL's in
- * Germany, La Poste's and GOFO's in Italy stated +08:00 match those carriers'
+ * +08:00 like TopYou's own, eight hours before iMile's and GOFO's, as did
+ * CTT Express's in Spain. DHL's in Germany, La Poste's and GOFO's in Italy
+ * stated +08:00 match those carriers'
  * own instants read as UTC too. So a scan relayed from any of them is read as
  * UTC whatever it states, and so is TopYou's own hand-over to the delivery
  * carrier and its delivery. The delivery carrier's "Delivered ." is on a UTC

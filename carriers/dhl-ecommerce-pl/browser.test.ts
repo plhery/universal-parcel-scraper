@@ -111,6 +111,7 @@ describe('DHL Poland browser history', () => {
       ['The shipment has reached DHL terminal in Example.', 'Przesyłka dotarła do oddziału nadawczego DHL Parcel Example.', 'accepted'],
       ['The shipment has reached DHL terminal in .', 'Przesyłka dotarła do oddziału nadawczego DHL Parcel .', 'accepted'],
       ['The shipment has reached DHL Terminal Example (branch in Sample)', 'Przesyłka dotarła do oddziału DHL eCommerce Example (z siedzibą w Samplu).', 'in_transit'],
+      ['The shipment has reached DHL Terminal', 'Przesyłka dotarła do oddziału DHL eCommerce .', 'in_transit'],
       ['The shipment has reached DHL Terminal. Delivery to the Recipient is expected on the next working day.',
         'Przesyłka dotarła do oddziału DHL eCommerce. Doręczenie do Odbiorcy planowane jest w kolejnym dniu roboczym.', 'in_transit'],
       ['The shipment has reached DHL Terminal Example. Delivery to the Recipient is expected today. Delivery hours: from 17:00 to 22:00.',
