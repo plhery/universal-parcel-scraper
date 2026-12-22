@@ -51,6 +51,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "auexpress": 299,
   "austrian-post": 830,
   "averitt": 921,
+  "avianca-cargo": 126,
   "aymakan": 942,
   "bangladesh-post": 909,
   "barid-al-maghrib": 901,

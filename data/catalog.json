@@ -17714,12 +17714,20 @@
     "timezone": "America/Bogota",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "avianca-cargo",
+      "recognitionRank": 126
     },
     "canaryUrl": "https://www.aviancacargo.com/index.aspx",
+    "trackingSearchUrl": "https://cargoapps.aviancacargo.com/#/e-tracking",
     "helpUrl": "https://www.aviancacargo.com/eng/cus/contact.aspx",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^729\\d{7}[0-6]$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
   },
   "avianca-cargo-mexico": {
     "displayName": "Avianca Cargo México",

@@ -219,6 +219,7 @@ import { adapter as austway } from '../carriers/austway/adapter.js';
 import { adapter as avaLogistics } from '../carriers/ava-logistics/adapter.js';
 import { adapter as averitt } from '../carriers/averitt/adapter.js';
 import { adapter as avfast } from '../carriers/avfast/adapter.js';
+import { adapter as aviancaCargo } from '../carriers/avianca-cargo/adapter.js';
 import { adapter as axisGlobalFreight } from '../carriers/axis-global-freight/adapter.js';
 import { adapter as aymakan } from '../carriers/aymakan/adapter.js';
 import { adapter as azTraders } from '../carriers/az-traders/adapter.js';
@@ -3536,6 +3537,7 @@ export const REGISTRY: RegistryDefinition = {
     "ava-logistics": avaLogistics,
     "averitt": averitt,
     "avfast": avfast,
+    "avianca-cargo": aviancaCargo,
     "axis-global-freight": axisGlobalFreight,
     "aymakan": aymakan,
     "az-traders": azTraders,
@@ -7040,7 +7042,7 @@ export const REGISTRY: RegistryDefinition = {
     "ave-logistics": "universal",
     "averitt": "averitt",
     "avfast": "avfast",
-    "avianca-cargo": "universal",
+    "avianca-cargo": "avianca-cargo",
     "avianca-cargo-mexico": "universal",
     "avis-logistics": "universal",
     "axfba": "universal",

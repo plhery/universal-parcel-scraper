@@ -1,4 +1,15 @@
 {
   "carrier": "avianca-cargo",
-  "entries": []
+  "entries": [
+    {"code": "BKD", "wording": "Booked", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "A flight is booked for the waybill, before the goods are handed over or again after."},
+    {"code": "FOH", "wording": "Freight On Hand", "stage": "accepted", "language": "en", "confirmedBy": "live", "note": "The goods are in the airline's warehouse at origin."},
+    {"code": "RCS", "wording": "Received From Shipper", "stage": "accepted", "language": "en", "confirmedBy": "bundle", "note": "The tracker words it \"Cargo and documents are received and accepted.\""},
+    {"code": "RCT", "wording": "Received", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Taken over from another airline that flew the first leg."},
+    {"code": "MAN", "wording": "Manifested", "stage": null, "language": "en", "confirmedBy": "live", "note": "A flight manifest records an assignment before the departure, so it keeps the stage before it."},
+    {"code": "DEP", "wording": "Departed", "stage": "in_transit", "language": "en", "confirmedBy": "bundle"},
+    {"code": "ARR", "wording": "Arrived", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "The flight landed; the goods are still to be unloaded."},
+    {"code": "RCF", "wording": "Received From Flight", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The station took the goods off the flight; the tracker words it \"Cargo has arrived in the cargo bay\"."},
+    {"code": "AWD", "wording": "Documents Delivered", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "The papers were handed over, before or after the goods, so it keeps the stage before it."},
+    {"code": "DLV", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "bundle"}
+  ]
 }

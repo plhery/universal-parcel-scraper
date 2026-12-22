@@ -1,5 +1,39 @@
 {
   "carrier": "avianca-cargo",
-  "gap": "No public page shows an Avianca Cargo number.",
-  "records": []
+  "records": [
+    {
+      "number": "729-40466532",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20230620223327/https://avianca-icargo.ibsplc.aero/icargoportal/portal/trackshipments?fragments=trackPanel",
+        "date": "2023-06-20",
+        "access": "full_page",
+        "dateKind": "capture"
+      },
+      "context": {
+        "service": "Air cargo",
+        "reportedRole": "shipment_tracking",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "avianca-cargo",
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex",
+          "ppl"
+        ]
+      },
+      "note": "A page of Avianca Cargo's former tracking portal, archived by the Wayback Machine, shows this waybill's milestones from Los Angeles towards Bogotá. The tracker no longer keeps it."
+    }
+  ]
 }

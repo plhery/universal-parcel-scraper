@@ -1,0 +1,561 @@
+{
+ "responseDto": {
+  "response": "OK",
+  "message": "La consulta se realizo de forma exitosa"
+ },
+ "totalRecords": 1,
+ "businessDto": [
+  {
+   "requestID": "00000000-0000-0000-0000-000000000000",
+   "shipment_summary": {
+    "awb": "729-99999992",
+    "origin": "MDE",
+    "destination": "MIA",
+    "stated_pieces": 4,
+    "stated_weight": 86.0,
+    "shipment_description": "GENERAL CARGO",
+    "product": "GEN",
+    "booking_status": "CFM",
+    "special_handling_codes": [
+     "GEN"
+    ],
+    "latest_acceptance_time": "2026-03-13T16:10:00-05:00",
+    "latest_acceptance_time_local": "Mar 13 / 2026, 16:10",
+    "latest_acceptance_time_utc": "Mar 13 / 2026, 21:10",
+    "flights": [
+     {
+      "flight_carrier": "QT",
+      "flight_number": "4041",
+      "departure_date": "2026-03-13T22:10:00-05:00",
+      "departure_date_local": "Mar 13 / 2026, 22:10",
+      "departure_date_utc": "Mar 14 / 2026, 03:10",
+      "arrival_date": "2026-03-14T03:35:00-04:00",
+      "arrival_date_local": "Mar 14 / 2026, 03:35",
+      "arrival_date_utc": "Mar 14 / 2026, 07:35",
+      "departure_airport": "MDE",
+      "arrival_airport": "MIA",
+      "booking_status": "CFM",
+      "flight_pieces": 4,
+      "flight_weight": 86.0,
+      "flight_volume": 0.4,
+      "truck_flight": false,
+      "aircraft_type": "33F"
+     }
+    ],
+    "unit_of_measure": {
+     "weight": "K",
+     "volume": "M"
+    }
+   },
+   "shipment_history": [
+    {
+     "status": "Documents Delivered",
+     "airport_code": "MIA",
+     "transaction_date": "2026-03-16T14:32:00-04:00",
+     "transaction_date_local": "Mar 16 / 2026, 14:32",
+     "transaction_date_utc": "Mar 16 / 2026, 18:32",
+     "pieces": 4,
+     "weight": 86.0,
+     "uld_number": [
+      ""
+     ],
+     "segment_origin": null,
+     "segment_destination": null,
+     "flight_number": null,
+     "flight_departure_date": null,
+     "flight_departure_date_utc": "",
+     "flight_departure_date_local": "",
+     "flight_arrival_date": null,
+     "flight_arrival_date_utc": "",
+     "flight_arrival_date_local": ""
+    },
+    {
+     "status": "Delivered",
+     "airport_code": "MIA",
+     "transaction_date": "2026-03-16T14:20:00-04:00",
+     "transaction_date_local": "Mar 16 / 2026, 14:20",
+     "transaction_date_utc": "Mar 16 / 2026, 18:20",
+     "pieces": 3,
+     "weight": 64.5,
+     "uld_number": [
+      ""
+     ],
+     "segment_origin": null,
+     "segment_destination": null,
+     "flight_number": null,
+     "flight_departure_date": null,
+     "flight_departure_date_utc": "",
+     "flight_departure_date_local": "",
+     "flight_arrival_date": null,
+     "flight_arrival_date_utc": "",
+     "flight_arrival_date_local": ""
+    },
+    {
+     "status": "Arrived",
+     "airport_code": "MIA",
+     "transaction_date": "2026-03-14T03:28:00-04:00",
+     "transaction_date_local": "Mar 14 / 2026, 03:28",
+     "transaction_date_utc": "Mar 14 / 2026, 07:28",
+     "pieces": 4,
+     "weight": 86.0,
+     "uld_number": [
+      ""
+     ],
+     "segment_origin": "MDE",
+     "segment_destination": "MIA",
+     "flight_number": "QT4041",
+     "flight_departure_date": "2026-03-13T22:10:00-05:00",
+     "flight_departure_date_utc": "Mar 14 / 2026, 03:10",
+     "flight_departure_date_local": "Mar 13 / 2026, 22:10",
+     "flight_arrival_date": "2026-03-14T03:35:00-04:00",
+     "flight_arrival_date_utc": "Mar 14 / 2026, 07:35",
+     "flight_arrival_date_local": "Mar 14 / 2026, 03:35"
+    },
+    {
+     "status": "Departed",
+     "airport_code": "MDE",
+     "transaction_date": "2026-03-13T22:31:00-05:00",
+     "transaction_date_local": "Mar 13 / 2026, 22:31",
+     "transaction_date_utc": "Mar 14 / 2026, 03:31",
+     "pieces": 4,
+     "weight": 86.0,
+     "uld_number": [
+      ""
+     ],
+     "segment_origin": "MDE",
+     "segment_destination": "MIA",
+     "flight_number": "QT4041",
+     "flight_departure_date": "2026-03-13T22:10:00-05:00",
+     "flight_departure_date_utc": "Mar 14 / 2026, 03:10",
+     "flight_departure_date_local": "Mar 13 / 2026, 22:10",
+     "flight_arrival_date": "2026-03-14T03:35:00-04:00",
+     "flight_arrival_date_utc": "Mar 14 / 2026, 07:35",
+     "flight_arrival_date_local": "Mar 14 / 2026, 03:35"
+    },
+    {
+     "status": "Manifested",
+     "airport_code": "MDE",
+     "transaction_date": "2026-03-13T19:47:00-05:00",
+     "transaction_date_local": "Mar 13 / 2026, 19:47",
+     "transaction_date_utc": "Mar 14 / 2026, 00:47",
+     "pieces": 4,
+     "weight": 86.0,
+     "uld_number": [
+      "PMC00000QT",
+      ""
+     ],
+     "segment_origin": "MDE",
+     "segment_destination": "MIA",
+     "flight_number": "QT4041",
+     "flight_departure_date": "2026-03-13T22:10:00-05:00",
+     "flight_departure_date_utc": "Mar 14 / 2026, 03:10",
+     "flight_departure_date_local": "Mar 13 / 2026, 22:10",
+     "flight_arrival_date": "2026-03-14T03:35:00-04:00",
+     "flight_arrival_date_utc": "Mar 14 / 2026, 07:35",
+     "flight_arrival_date_local": "Mar 14 / 2026, 03:35"
+    },
+    {
+     "status": "Received From Flight",
+     "airport_code": "MIA",
+     "transaction_date": "2026-03-14T06:50:00-04:00",
+     "transaction_date_local": "Mar 14 / 2026, 06:50",
+     "transaction_date_utc": "Mar 14 / 2026, 10:50",
+     "pieces": 4,
+     "weight": 86.0,
+     "uld_number": [
+      ""
+     ],
+     "segment_origin": "MDE",
+     "segment_destination": "MIA",
+     "flight_number": "QT4041",
+     "flight_departure_date": "2026-03-13T22:10:00-05:00",
+     "flight_departure_date_utc": "Mar 14 / 2026, 03:10",
+     "flight_departure_date_local": "Mar 13 / 2026, 22:10",
+     "flight_arrival_date": "2026-03-14T03:35:00-04:00",
+     "flight_arrival_date_utc": "Mar 14 / 2026, 07:35",
+     "flight_arrival_date_local": "Mar 14 / 2026, 03:35"
+    },
+    {
+     "status": "Received From Shipper",
+     "airport_code": "MDE",
+     "transaction_date": "2026-03-12T17:25:00-05:00",
+     "transaction_date_local": "Mar 12 / 2026, 17:25",
+     "transaction_date_utc": "Mar 12 / 2026, 22:25",
+     "pieces": 4,
+     "weight": 86.0,
+     "uld_number": [
+      ""
+     ],
+     "segment_origin": null,
+     "segment_destination": null,
+     "flight_number": null,
+     "flight_departure_date": null,
+     "flight_departure_date_utc": "",
+     "flight_departure_date_local": "",
+     "flight_arrival_date": null,
+     "flight_arrival_date_utc": "",
+     "flight_arrival_date_local": ""
+    },
+    {
+     "status": "Freight On Hand",
+     "airport_code": "MDE",
+     "transaction_date": "2026-03-12T16:40:00-05:00",
+     "transaction_date_local": "Mar 12 / 2026, 16:40",
+     "transaction_date_utc": "Mar 12 / 2026, 21:40",
+     "pieces": 4,
+     "weight": 86.0,
+     "uld_number": [
+      ""
+     ],
+     "segment_origin": null,
+     "segment_destination": null,
+     "flight_number": null,
+     "flight_departure_date": null,
+     "flight_departure_date_utc": "",
+     "flight_departure_date_local": "",
+     "flight_arrival_date": null,
+     "flight_arrival_date_utc": "",
+     "flight_arrival_date_local": ""
+    },
+    {
+     "status": "Booked",
+     "airport_code": "MDE",
+     "transaction_date": "2026-03-10T09:12:00-05:00",
+     "transaction_date_local": "Mar 10 / 2026, 09:12",
+     "transaction_date_utc": "Mar 10 / 2026, 14:12",
+     "pieces": 4,
+     "weight": 86.0,
+     "uld_number": [
+      ""
+     ],
+     "segment_origin": "MDE",
+     "segment_destination": "MIA",
+     "flight_number": "QT4041",
+     "flight_departure_date": "2026-03-13T22:10:00-05:00",
+     "flight_departure_date_utc": "Mar 14 / 2026, 03:10",
+     "flight_departure_date_local": "Mar 13 / 2026, 22:10",
+     "flight_arrival_date": "2026-03-14T03:35:00-04:00",
+     "flight_arrival_date_utc": "Mar 14 / 2026, 07:35",
+     "flight_arrival_date_local": "Mar 14 / 2026, 03:35"
+    }
+   ],
+   "shipment_summary_complete": {
+    "awb": "729-99999992",
+    "origin": "MDE",
+    "destination": "MIA",
+    "stated_pieces": 4,
+    "stated_weight": 86.0,
+    "shipment_description": "GENERAL CARGO",
+    "product": "GEN",
+    "booking_status": "CFM",
+    "special_handling_codes": [
+     "GEN"
+    ],
+    "latest_acceptance_time": "2026-03-13T16:10:00-05:00",
+    "latest_acceptance_time_local": "Mar 13 / 2026, 16:10",
+    "latest_acceptance_time_utc": "Mar 13 / 2026, 21:10",
+    "flights": [
+     {
+      "flight_carrier": "QT",
+      "flight_number": "4041",
+      "departure_date": "2026-03-13T22:10:00-05:00",
+      "departure_date_local": "Mar 13 / 2026, 22:10",
+      "departure_date_utc": "Mar 14 / 2026, 03:10",
+      "arrival_date": "2026-03-14T03:35:00-04:00",
+      "arrival_date_local": "Mar 14 / 2026, 03:35",
+      "arrival_date_utc": "Mar 14 / 2026, 07:35",
+      "departure_airport": "MDE",
+      "arrival_airport": "MIA",
+      "booking_status": "CFM",
+      "flight_pieces": 4,
+      "flight_weight": 86.0,
+      "flight_volume": 0.4,
+      "truck_flight": false,
+      "aircraft_type": "33F"
+     }
+    ],
+    "unit_of_measure": {
+     "weight": "K",
+     "volume": "M"
+    }
+   },
+   "shipment_history_complete": [
+    {
+     "status": "Booked",
+     "airport_code": "MDE",
+     "transaction_date": "2026-03-10T09:12:00-05:00",
+     "transaction_date_local": "Mar 10 / 2026, 09:12",
+     "transaction_date_utc": "Mar 10 / 2026, 14:12",
+     "pieces": 4,
+     "weight": 86.0,
+     "uld_number": [
+      ""
+     ],
+     "segment_origin": "MDE",
+     "segment_destination": "MIA",
+     "flight_number": "QT4041",
+     "flight_departure_date": "2026-03-13T22:10:00-05:00",
+     "flight_departure_date_utc": "Mar 14 / 2026, 03:10",
+     "flight_departure_date_local": "Mar 13 / 2026, 22:10",
+     "flight_arrival_date": "2026-03-14T03:35:00-04:00",
+     "flight_arrival_date_utc": "Mar 14 / 2026, 07:35",
+     "flight_arrival_date_local": "Mar 14 / 2026, 03:35"
+    },
+    {
+     "status": "Freight On Hand",
+     "airport_code": "MDE",
+     "transaction_date": "2026-03-12T16:40:00-05:00",
+     "transaction_date_local": "Mar 12 / 2026, 16:40",
+     "transaction_date_utc": "Mar 12 / 2026, 21:40",
+     "pieces": 4,
+     "weight": 86.0,
+     "uld_number": [
+      ""
+     ],
+     "segment_origin": null,
+     "segment_destination": null,
+     "flight_number": null,
+     "flight_departure_date": null,
+     "flight_departure_date_utc": "",
+     "flight_departure_date_local": "",
+     "flight_arrival_date": null,
+     "flight_arrival_date_utc": "",
+     "flight_arrival_date_local": ""
+    },
+    {
+     "status": "Received From Shipper",
+     "airport_code": "MDE",
+     "transaction_date": "2026-03-12T17:25:00-05:00",
+     "transaction_date_local": "Mar 12 / 2026, 17:25",
+     "transaction_date_utc": "Mar 12 / 2026, 22:25",
+     "pieces": 4,
+     "weight": 86.0,
+     "uld_number": [
+      ""
+     ],
+     "segment_origin": null,
+     "segment_destination": null,
+     "flight_number": null,
+     "flight_departure_date": null,
+     "flight_departure_date_utc": "",
+     "flight_departure_date_local": "",
+     "flight_arrival_date": null,
+     "flight_arrival_date_utc": "",
+     "flight_arrival_date_local": ""
+    },
+    {
+     "status": "Received From Flight",
+     "airport_code": "MIA",
+     "transaction_date": "2026-03-13T11:00:00-04:00",
+     "transaction_date_local": "Mar 13 / 2026, 11:00",
+     "transaction_date_utc": "Mar 13 / 2026, 15:00",
+     "pieces": 4,
+     "weight": 86.0,
+     "uld_number": [
+      ""
+     ],
+     "segment_origin": "MDE",
+     "segment_destination": "MIA",
+     "flight_number": "QT4041",
+     "flight_departure_date": "2026-03-13T22:10:00-05:00",
+     "flight_departure_date_utc": "Mar 14 / 2026, 03:10",
+     "flight_departure_date_local": "Mar 13 / 2026, 22:10",
+     "flight_arrival_date": "2026-03-14T03:35:00-04:00",
+     "flight_arrival_date_utc": "Mar 14 / 2026, 07:35",
+     "flight_arrival_date_local": "Mar 14 / 2026, 03:35"
+    },
+    {
+     "status": "Manifested",
+     "airport_code": "MDE",
+     "transaction_date": "2026-03-13T18:02:00-05:00",
+     "transaction_date_local": "Mar 13 / 2026, 18:02",
+     "transaction_date_utc": "Mar 13 / 2026, 23:02",
+     "pieces": 4,
+     "weight": 86.0,
+     "uld_number": [
+      "PMC00000QT",
+      ""
+     ],
+     "segment_origin": "MDE",
+     "segment_destination": "MIA",
+     "flight_number": "QT4041",
+     "flight_departure_date": "2026-03-13T22:10:00-05:00",
+     "flight_departure_date_utc": "Mar 14 / 2026, 03:10",
+     "flight_departure_date_local": "Mar 13 / 2026, 22:10",
+     "flight_arrival_date": "2026-03-14T03:35:00-04:00",
+     "flight_arrival_date_utc": "Mar 14 / 2026, 07:35",
+     "flight_arrival_date_local": "Mar 14 / 2026, 03:35"
+    },
+    {
+     "status": "Manifested",
+     "airport_code": "MDE",
+     "transaction_date": "2026-03-13T19:47:00-05:00",
+     "transaction_date_local": "Mar 13 / 2026, 19:47",
+     "transaction_date_utc": "Mar 14 / 2026, 00:47",
+     "pieces": 4,
+     "weight": 86.0,
+     "uld_number": [
+      "PMC00000QT",
+      ""
+     ],
+     "segment_origin": "MDE",
+     "segment_destination": "MIA",
+     "flight_number": "QT4041",
+     "flight_departure_date": "2026-03-13T22:10:00-05:00",
+     "flight_departure_date_utc": "Mar 14 / 2026, 03:10",
+     "flight_departure_date_local": "Mar 13 / 2026, 22:10",
+     "flight_arrival_date": "2026-03-14T03:35:00-04:00",
+     "flight_arrival_date_utc": "Mar 14 / 2026, 07:35",
+     "flight_arrival_date_local": "Mar 14 / 2026, 03:35"
+    },
+    {
+     "status": "Received From Flight",
+     "airport_code": "MIA",
+     "transaction_date": "2026-03-13T21:05:00-04:00",
+     "transaction_date_local": "Mar 13 / 2026, 21:05",
+     "transaction_date_utc": "Mar 14 / 2026, 01:05",
+     "pieces": -4,
+     "weight": -86.0,
+     "uld_number": [
+      ""
+     ],
+     "segment_origin": "MDE",
+     "segment_destination": "MIA",
+     "flight_number": "QT4041",
+     "flight_departure_date": "2026-03-13T22:10:00-05:00",
+     "flight_departure_date_utc": "Mar 14 / 2026, 03:10",
+     "flight_departure_date_local": "Mar 13 / 2026, 22:10",
+     "flight_arrival_date": "2026-03-14T03:35:00-04:00",
+     "flight_arrival_date_utc": "Mar 14 / 2026, 07:35",
+     "flight_arrival_date_local": "Mar 14 / 2026, 03:35"
+    },
+    {
+     "status": "Departed",
+     "airport_code": "MDE",
+     "transaction_date": "2026-03-13T22:31:00-05:00",
+     "transaction_date_local": "Mar 13 / 2026, 22:31",
+     "transaction_date_utc": "Mar 14 / 2026, 03:31",
+     "pieces": 4,
+     "weight": 86.0,
+     "uld_number": [
+      ""
+     ],
+     "segment_origin": "MDE",
+     "segment_destination": "MIA",
+     "flight_number": "QT4041",
+     "flight_departure_date": "2026-03-13T22:10:00-05:00",
+     "flight_departure_date_utc": "Mar 14 / 2026, 03:10",
+     "flight_departure_date_local": "Mar 13 / 2026, 22:10",
+     "flight_arrival_date": "2026-03-14T03:35:00-04:00",
+     "flight_arrival_date_utc": "Mar 14 / 2026, 07:35",
+     "flight_arrival_date_local": "Mar 14 / 2026, 03:35"
+    },
+    {
+     "status": "Arrived",
+     "airport_code": "MIA",
+     "transaction_date": "2026-03-14T03:28:00-04:00",
+     "transaction_date_local": "Mar 14 / 2026, 03:28",
+     "transaction_date_utc": "Mar 14 / 2026, 07:28",
+     "pieces": 4,
+     "weight": 86.0,
+     "uld_number": [
+      ""
+     ],
+     "segment_origin": "MDE",
+     "segment_destination": "MIA",
+     "flight_number": "QT4041",
+     "flight_departure_date": "2026-03-13T22:10:00-05:00",
+     "flight_departure_date_utc": "Mar 14 / 2026, 03:10",
+     "flight_departure_date_local": "Mar 13 / 2026, 22:10",
+     "flight_arrival_date": "2026-03-14T03:35:00-04:00",
+     "flight_arrival_date_utc": "Mar 14 / 2026, 07:35",
+     "flight_arrival_date_local": "Mar 14 / 2026, 03:35"
+    },
+    {
+     "status": "Received From Flight",
+     "airport_code": "MIA",
+     "transaction_date": "2026-03-14T06:50:00-04:00",
+     "transaction_date_local": "Mar 14 / 2026, 06:50",
+     "transaction_date_utc": "Mar 14 / 2026, 10:50",
+     "pieces": 4,
+     "weight": 86.0,
+     "uld_number": [
+      ""
+     ],
+     "segment_origin": "MDE",
+     "segment_destination": "MIA",
+     "flight_number": "QT4041",
+     "flight_departure_date": "2026-03-13T22:10:00-05:00",
+     "flight_departure_date_utc": "Mar 14 / 2026, 03:10",
+     "flight_departure_date_local": "Mar 13 / 2026, 22:10",
+     "flight_arrival_date": "2026-03-14T03:35:00-04:00",
+     "flight_arrival_date_utc": "Mar 14 / 2026, 07:35",
+     "flight_arrival_date_local": "Mar 14 / 2026, 03:35"
+    },
+    {
+     "status": "Delivered",
+     "airport_code": "MIA",
+     "transaction_date": "2026-03-16T10:15:00-04:00",
+     "transaction_date_local": "Mar 16 / 2026, 10:15",
+     "transaction_date_utc": "Mar 16 / 2026, 14:15",
+     "pieces": 1,
+     "weight": 21.5,
+     "uld_number": [
+      ""
+     ],
+     "segment_origin": null,
+     "segment_destination": null,
+     "flight_number": null,
+     "flight_departure_date": null,
+     "flight_departure_date_utc": "",
+     "flight_departure_date_local": "",
+     "flight_arrival_date": null,
+     "flight_arrival_date_utc": "",
+     "flight_arrival_date_local": ""
+    },
+    {
+     "status": "Delivered",
+     "airport_code": "MIA",
+     "transaction_date": "2026-03-16T14:20:00-04:00",
+     "transaction_date_local": "Mar 16 / 2026, 14:20",
+     "transaction_date_utc": "Mar 16 / 2026, 18:20",
+     "pieces": 3,
+     "weight": 64.5,
+     "uld_number": [
+      ""
+     ],
+     "segment_origin": null,
+     "segment_destination": null,
+     "flight_number": null,
+     "flight_departure_date": null,
+     "flight_departure_date_utc": "",
+     "flight_departure_date_local": "",
+     "flight_arrival_date": null,
+     "flight_arrival_date_utc": "",
+     "flight_arrival_date_local": ""
+    },
+    {
+     "status": "Documents Delivered",
+     "airport_code": "MIA",
+     "transaction_date": "2026-03-16T14:32:00-04:00",
+     "transaction_date_local": "Mar 16 / 2026, 14:32",
+     "transaction_date_utc": "Mar 16 / 2026, 18:32",
+     "pieces": 4,
+     "weight": 86.0,
+     "uld_number": [
+      ""
+     ],
+     "segment_origin": null,
+     "segment_destination": null,
+     "flight_number": null,
+     "flight_departure_date": null,
+     "flight_departure_date_utc": "",
+     "flight_departure_date_local": "",
+     "flight_arrival_date": null,
+     "flight_arrival_date_utc": "",
+     "flight_arrival_date_local": ""
+    }
+   ]
+  }
+ ]
+}

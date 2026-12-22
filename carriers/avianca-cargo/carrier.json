@@ -18,18 +18,60 @@
   "timezone": "America/Bogota",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "avianca-cargo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "recognition": {
+      "rank": 126
+    }
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "offset_timestamps",
+    "provider_code",
+    "weight",
+    "delivered_at"
+  ],
   "portal": {
+    "searchUrl": "https://cargoapps.aviancacargo.com/#/e-tracking",
     "helpUrl": "https://www.aviancacargo.com/eng/cus/contact.aspx",
     "canaryUrl": "https://www.aviancacargo.com/index.aspx",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "weight",
+      "origin",
+      "destination",
+      "parcel_count",
+      "flight_schedule",
+      "shipment_contents"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "weight"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "parcel_count",
+      "flight_schedule",
+      "shipment_contents"
+    ],
     "unavailable": []
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "avianca-cargo-729",
+      "pattern": "^729\\d{7}[0-6]$",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

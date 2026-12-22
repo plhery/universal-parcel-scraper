@@ -439,7 +439,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"ave-logistics":{"helpUrl":"https://avelogistics.ca/pages/contact"}',
   '"averitt":{"trackingSearchUrl":"https://www.averitt.com/","helpUrl":"https://www.averitt.com/contact/customer-service"}',
   '"avfast":{"trackingSearchUrl":"https://avfast.pt/pt/tracking"}',
-  '"avianca-cargo":{"helpUrl":"https://www.aviancacargo.com/eng/cus/contact.aspx"}',
+  '"avianca-cargo":{"trackingSearchUrl":"https://cargoapps.aviancacargo.com/#/e-tracking","helpUrl":"https://www.aviancacargo.com/eng/cus/contact.aspx"}',
   '"avianca-cargo-mexico":{"trackingSearchUrl":"https://www.aviancacargomexico.com/icargoauportal/portal/loginFlow"}',
   '"avis-logistics":{"trackingSearchUrl":"https://avislogistics.kz/","helpUrl":"https://avislogistics.kz/pages/contacts/"}',
   '"axis-global-freight":{"trackingSearchUrl":"https://axis-uk.couriernavigator-secure.com/tracking","helpUrl":"https://agfs.world/"}',
