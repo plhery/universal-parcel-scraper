@@ -34,8 +34,8 @@ const parse = (body: string, number: string, type: string | null = RSC) => parse
 const reply = (body: string, status = 200, type = RSC) => new Response(body, { status, headers: { 'Content-Type': type } });
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 const CHECK = '<!DOCTYPE html><html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={}</script></body></html>';
-const UNKNOWN_ACTION = () => new Response('Server action not found.',
-  { status: 404, headers: { 'Content-Type': 'text/plain', 'x-nextjs-action-not-found': '1' } });
+const UNKNOWN_ACTION = (status = 404) => new Response('Server action not found.',
+  { status, headers: { 'Content-Type': 'text/plain', 'x-nextjs-action-not-found': '1' } });
 
 describe('TracX Logis tracking adapter', () => {
   it('calls the tracking page’s server action for the whole number once, as the page does, through the supplied transport', async () => {
@@ -47,7 +47,8 @@ describe('TracX Logis tracking adapter', () => {
     const [url, init] = fetcher.mock.calls[0]!;
     expect(String(url)).toBe(TRACX_PAGE);
     expect(init).toMatchObject({ method: 'POST', redirect: 'manual', signal: expect.any(AbortSignal), body: JSON.stringify([DELIVERED]),
-      headers: { Accept: RSC, 'Content-Type': 'text/plain;charset=UTF-8', 'Next-Action': TRACX_ACTION, 'User-Agent': 'SyntheticHost/1.0' } });
+      headers: { Accept: RSC, 'Content-Type': 'text/plain;charset=UTF-8', 'Next-Action': TRACX_ACTION, Origin: 'https://www.tracxlogis.com', Referer: TRACX_PAGE,
+        'User-Agent': 'SyntheticHost/1.0' } });
     expect(recorder.step).toHaveBeenCalledWith(expect.objectContaining({ carrier: 'tracx-logis', step: 'direct', outcome: 'ok' }));
     expect(recorder.lookup).toHaveBeenCalledTimes(1);
   });
@@ -257,7 +258,12 @@ describe('TracX Logis tracking adapter', () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
-  it.each([[403, 'challenge'], [429, 'rate_limited'], [302, 'transport'], [404, 'transport'], [405, 'transport'], [410, 'transport'],
+  it('reads the refusal of an old action with HTTP 409 as one it no longer has', async () => {
+    const renewed = site({ unknown: () => UNKNOWN_ACTION(409) });
+    await expect(carrier(renewed.fetcher).track({ number: DELIVERED })).resolves.toMatchObject({ status: 'delivered' });
+  });
+
+  it.each([[403, 'challenge'], [429, 'rate_limited'], [302, 'transport'], [404, 'transport'], [405, 'transport'], [409, 'transport'], [410, 'transport'],
     [500, 'indeterminate'], [503, 'maintenance']] as const)(
     'keeps HTTP %s as %s during retrieval and recognition, without a retry', async (status, kind) => {
       const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply(text('not-found.rsc'), status));

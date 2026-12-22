@@ -9,8 +9,9 @@ Tracked through the lookup its tracking page makes.
 
 1. `direct`: one `POST https://www.tracxlogis.com/tracking` with the header
    `Next-Action: {id}` and the body `["{number}"]`, as the page calls its `getTrackingHistory`
-   server action. It needs no account, cookie, token, key or browser.
-2. `action`: when the tracker no longer has the id, Next answers HTTP 404 with
+   server action. It needs no account, cookie, token, key or browser. The request names the
+   page as its `Origin`: the site refuses one without, with an empty 403.
+2. `action`: when the tracker no longer has the id, it answers HTTP 409 or 404 with
    `x-nextjs-action-not-found`, or the page itself. The adapter then reads the page, takes the
    chunks its streamed server components list for the tracking view, and reads them from the
    last one back, eight at most and each with a size limit, until one binds an id to
@@ -25,7 +26,7 @@ Tracked through the lookup its tracking page makes.
   every summary field null and no scans, which is not found. A known parcel without scans is
   inconclusive, and so is an error row in place of the result; a Next redirect there is a moved
   route. A 403 or a browser check is a challenge, a 429 a rate limit, and a redirect, a plain
-  404, a 405 or a 410 a moved route.
+  404, 409, 405 or 410 a moved route.
 - The tracker also finds a parcel by its delivery company's number or its internal parcel
   number, so the summary's `ShippingNo` must be the whole number asked. Recognition makes the
   same request.

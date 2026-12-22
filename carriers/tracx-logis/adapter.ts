@@ -8,8 +8,9 @@ import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/inde
 import { discoverActionId } from './action.js';
 import { isChallengePage, normalizeTracxNumber, parseTracx, PROVIDER, readActionReply, TRACX_MAX_BYTES, UnknownActionError } from './parser.js';
 
+const ORIGIN = 'https://www.tracxlogis.com';
 /** The tracking page, whose server actions look a parcel up. */
-export const TRACX_PAGE = 'https://www.tracxlogis.com/tracking';
+export const TRACX_PAGE = `${ORIGIN}/tracking`;
 /**
  * The id of the page's `getTrackingHistory` action, tried first. Every
  * visitor's page carries the same one until the site is built again; when the
@@ -24,6 +25,7 @@ const ACTION_TTL_MS = 6 * 3_600_000;
 const REDIRECTS = [301, 302, 303, 307, 308];
 const UNAVAILABLE = [405, 410];
 const NOT_FOUND = 404;
+const CONFLICT = 409;
 
 export class TracxTracker {
   // An id the page named and the tracker then answered, for the lookups after it.
@@ -89,16 +91,17 @@ export class TracxTracker {
     // The page calls its action with the number typed in, as a one-item argument list.
     const { response, bytes } = await fetchBounded(TRACX_PAGE, { method: 'POST', signal, headers: {
       Accept: 'text/x-component', 'Content-Type': 'text/plain;charset=UTF-8', 'Next-Action': action,
-      'User-Agent': userAgentOf(this.options.userAgent),
+      // The site refuses, with an empty 403, an action whose request names no origin.
+      Origin: ORIGIN, Referer: TRACX_PAGE, 'User-Agent': userAgentOf(this.options.userAgent),
     }, body: JSON.stringify([number]) }, { provider: PROVIDER, timeoutMs: timeLeft(deadline), maxBytes: TRACX_MAX_BYTES,
-      redirect: 'manual', fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, 403, NOT_FOUND, ...UNAVAILABLE] });
-    // Next answers an action it does not have with 404 and this header.
+      redirect: 'manual', fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, 403, NOT_FOUND, CONFLICT, ...UNAVAILABLE] });
+    // An action the site does not have is a 404 or, from its newer server, a 409 with this header.
     if (response.headers.has('x-nextjs-action-not-found')) throw new UnknownActionError();
     if (response.status === 403) {
       if (isChallengePage(decodeText(bytes))) throw new ChallengeError(PROVIDER, 'TracX Logis answered with a browser check');
       throw new ChallengeError(PROVIDER, 'TracX Logis refused the lookup', { status: 403 });
     }
-    if (REDIRECTS.includes(response.status) || response.status === NOT_FOUND || UNAVAILABLE.includes(response.status)) {
+    if (REDIRECTS.includes(response.status) || [NOT_FOUND, CONFLICT, ...UNAVAILABLE].includes(response.status)) {
       throw new TransportError(PROVIDER, 'TracX Logis tracking lookup is unavailable', { status: response.status });
     }
     return parseTracx(readActionReply(bytes, response.headers.get('content-type')), number);
