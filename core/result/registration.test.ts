@@ -136,6 +136,24 @@ describe('late registrations', () => {
     expect(readLateRegistrations(result(before, { status: 'pending', current_stage: 'registered' }))).toMatchObject({ current_stage: 'in_transit' });
   });
 
+  it('gives a notice that kept registered from a late registration the stage the parcel had', () => {
+    const events = [
+      scan('2026-12-18T03:38:00Z', 'Estimated departure is December 20th', 'registered', 'none'),
+      scan('2026-12-15T12:15:00Z', 'The instruction data for this shipment have been provided by the sender', 'registered', 'carrier_map'),
+      scan('2026-12-15T03:31:00Z', 'Cargo handed over to the airline', 'in_transit', 'carrier_map'),
+      scan('2026-12-14T09:08:20Z', 'Order data updated', 'registered', 'none'),
+      scan('2026-12-14T09:08:00Z', 'Arrived at the receiving point', 'accepted', 'carrier_map'),
+      scan('2026-12-12T08:02:00Z', 'Order notice', 'registered', 'none'),
+    ];
+    const answer = readLateRegistrations(result(events, { status: 'pending', current_stage: 'registered', current_stage_source: 'carrier_map' }));
+    expect(stages(answer).map(([, stage, source]) => [stage, source])).toEqual([['in_transit', 'none'], ['in_transit', 'carrier_map'],
+      ['in_transit', 'carrier_map'], ['registered', 'none'], ['accepted', 'carrier_map'], ['registered', 'none']]);
+    expect(answer).toMatchObject({ current_stage: 'in_transit' });
+    // After an acceptance alone, a registration and a notice after it read in transit too.
+    expect(stages(readLateRegistrations(result([events[0]!, events[1]!, events[4]!]))).map(([, stage]) => stage)).toEqual(['in_transit', 'in_transit', 'accepted']);
+    expect(readLateRegistrations(answer)).toEqual(answer);
+  });
+
   it('reads a result the same a second time', () => {
     const events = [scan('2030-01-12T10:00:00Z', 'Shipping label created', 'registered'), scan('2030-01-11T10:00:00Z', 'Departed', 'in_transit'),
       scan('2030-01-11T09:00:00Z', 'Shipment information received', 'registered'), scan('2030-01-10T10:00:00Z', 'Picked up', 'accepted')];

@@ -39,6 +39,9 @@ export function clocks(events: readonly unknown[]): (number | null)[] {
   });
 }
 
+/** A notice without a stage of its own that shows `registered`, the stage of the scan before it in the carrier's list. */
+const keptRegistered = (event: unknown): boolean => isRecord(event) && event.stage === 'registered' && event.stage_source === 'none';
+
 /**
  * A registration (a label created, data received, a pre-advice) dated after a scan that moved
  * the parcel, such as a partner's label or a line's order row written once the parcel is on its
@@ -51,7 +54,8 @@ export function clocks(events: readonly unknown[]): (number | null)[] {
  * it, such as a delivery the carrier withdrew. An acceptance advances to transit for a later
  * partner registration once the first movement's minute has passed. A late registration that repeats one from
  * before the movement word for word, under the same code, is that registration told again: a notice on the stage
- * the parcel had, with no source of its own.
+ * the parcel had, with no source of its own. So is a notice a carrier's map leaves without a stage of its own
+ * (`stage_source` none) that kept `registered` from such a late registration before it.
  */
 export function readLateRegistrations(result: CarrierResult): CarrierResult {
   const events: unknown[] = Array.isArray(result.events) ? result.events : [];
@@ -74,6 +78,9 @@ export function readLateRegistrations(result: CarrierResult): CarrierResult {
     while (end < order.length && at[order[end]!] === at[order[start]!]) end++;
     const together = order.slice(start, end);
     for (const index of together) {
+      if (late.size && at[index]! - movedAt! > SAME_MOMENT_MS && keptRegistered(events[index])) {
+        echoes.set(index, state === 'accepted' && settled.size ? 'in_transit' : state);
+      }
       if (read[index] !== 'registered') continue;
       if (movedAt === null) {
         registered.add(key(events[index]));
@@ -92,7 +99,7 @@ export function readLateRegistrations(result: CarrierResult): CarrierResult {
   }
   if (!late.size) return result;
   const newest = order.filter(index => at[index] === at[order.at(-1)!]);
-  const headline = result.current_stage === 'registered' && newest.some(index => late.has(index))
+  const headline = result.current_stage === 'registered' && newest.some(index => late.has(index) || echoes.has(index))
     && newest.every(index => read[index] !== 'registered' || late.has(index));
   const stage = state === 'accepted' && newest.some(index => settled.has(index)) ? 'in_transit' : state;
   const echo = (index: number) => echoes.has(index) ? { stage: echoes.get(index)!, stage_source: 'none' } : undefined;
