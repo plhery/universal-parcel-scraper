@@ -63,6 +63,9 @@ from Japan. Detection leaves `U`-prefixed numbers ending `JP` out.
 - A delivery stays the item's status when later rows are not a return or another problem: a
   destination post can log its customs system returning the item an hour after its "Final delivery".
   `last_update` still follows the newest row.
+- An item its own post has back is on its way to the sender: from "Return to sender", or its arrival at an
+  inward office of exchange in the country that issued its number, the later rows read as that way back and
+  the "Final delivery" there as returned.
 - Prior art: [BINM7MD/jp-post-api](https://github.com/BINM7MD/jp-post-api) (MIT) uses the same
   endpoint and row pairing.
 

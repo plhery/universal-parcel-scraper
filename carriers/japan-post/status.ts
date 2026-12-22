@@ -40,6 +40,8 @@ const STATUS = new Map<string, ClassifiedStatus>([
   ['Import stopped', { status: 'exception', stage: 'exception' }],
   ['Item into sorting centre', { status: 'in_transit', stage: 'in_transit' }],
   ['Returned to Sender', { status: 'exception', stage: 'returned' }],
+  // The way back starts in the sender's own country, whose post then delivers the item to them.
+  ['Return to sender', { status: 'exception', stage: 'exception' }],
   ['Arrival', { status: 'in_transit', stage: 'in_transit' }],
   ['Dispatched from Exchange Office', { status: 'in_transit', stage: 'in_transit' }],
   ['Transported in bond', { status: 'in_transit', stage: 'customs' }],

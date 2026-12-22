@@ -365,6 +365,30 @@ describe('Japan Post result projection', () => {
     expect(result.events?.[0]!.stage).toBeUndefined();
   });
 
+  it('reads the rows of an item its own post has back as its way to the sender', () => {
+    // Refused abroad, back at an office of exchange in Japan, then delivered to the sender.
+    const back = (labels: readonly string[]) => {
+      const $ = load(fixture());
+      const rows = $('table[summary="履歴情報"] tr').filter((_, row) => $(row).children('td').length === 5);
+      labels.forEach((label, index) => {
+        rows.eq(index + 5 - labels.length).children('td').eq(1).text(label);
+        if (index > 0) rows.eq(index + 5 - labels.length).children('td').eq(4).text('KANAGAWA');
+      });
+      return parse($.html(), NUMBER);
+    };
+    const returned = back(['Import stopped', 'Arrival at inward office of exchange', 'Departure from inward office of exchange', 'Final delivery']);
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Final delivery' });
+    expect(returned.delivered_at).toBeUndefined();
+    expect(returned.events!.map((event) => event.stage)).toEqual(['returned', 'exception', 'exception', 'exception', 'accepted']);
+    expect(back(['Import stopped', 'Return to sender', 'Departure from inward office of exchange']))
+      .toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Departure from inward office of exchange' });
+    // An item sent to Japan enters it by the same office, on its way to its recipient.
+    const $ = load(fixture().replace('CN 000 000 005 JP', 'CN 000 000 005 MT'));
+    $('table[summary="履歴情報"] tr').eq(-2).children('td').eq(1).text('Arrival at inward office of exchange');
+    $('table[summary="履歴情報"] tr').eq(-2).children('td').eq(4).text('KANAGAWA');
+    expect(parse($.html(), 'CN000000005MT')).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+  });
+
   it('deduplicates exact scans and bounds returned history', () => {
     const $ = load(fixture());
     const history = $('table[summary="履歴情報"] tbody');

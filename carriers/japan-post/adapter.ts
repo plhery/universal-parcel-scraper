@@ -10,6 +10,8 @@ import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, firstOccurrence } from '../../core/time/index.js';
 import { japanPostCountry, japanPostRegionZone } from './clock.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
+import type { Stage } from '../../core/status/index.js';
+import { readReturnLeg } from '../../core/status/returnLeg.js';
 import { japanPostStatus } from './status.js';
 
 const PROVIDER = 'Japan Post';
@@ -23,6 +25,12 @@ const MAX_RESPONSE_BYTES = 1_000_000;
 function rowZone(region: string, office: string): string | null {
   return japanPostRegionZone(region, office) ?? null;
 }
+
+// The labels that start an item's way back to its sender, the scans after them included.
+const SENT_BACK = /^return(?:ed)? to sender$/i;
+// The office of exchange an item enters its destination by. In the country that issued its number, it has the item back.
+const INWARD_OFFICE = /^arrival at inward office of exchange$/i;
+const PROBLEM_STAGES: ReadonlySet<string> = new Set<Stage>(['exception', 'failed_attempt', 'returned']);
 
 // The labels only the post that delivers an item writes: its office of exchange, its import customs, its delivery
 // office and the delivery itself. The country such a row names is the destination, unless it is the issuer's own,
@@ -125,6 +133,8 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
 
   const events: CarrierEvent[] = [];
   let destination: string | null = null;
+  // The rows after which the item is on its way back to its sender.
+  const sentBack = new Set<CarrierEvent>();
   // Each row's stage and status come from its label, without the details shown after it.
   const labels = new Map<CarrierEvent, string>();
   for (let index = 0; index < rows.length; index += 2) {
@@ -153,9 +163,12 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
       ...(location ? { location } : {}), ...(status ? { stage: status.stage } : {}) };
     labels.set(event, label);
     events.push(event);
-    if (DESTINATION_ROW.test(label)) {
-      const country = japanPostCountry(region);
-      if (country && country !== number.slice(-2)) destination = country;
+    const country = DESTINATION_ROW.test(label) ? japanPostCountry(region) : null;
+    if (country && country !== number.slice(-2)) destination = country;
+    if (SENT_BACK.test(label)) sentBack.add(event);
+    if (INWARD_OFFICE.test(label) && country === number.slice(-2)) {
+      event.stage = 'exception';
+      sentBack.add(event);
     }
   }
   // The carrier presents oldest first. Preserve its sequence when some scans
@@ -167,14 +180,17 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     seen.add(key);
     return true;
   });
+  readReturnLeg(latestFirst, (event) => sentBack.has(event));
   const latest = latestFirst[0]!;
   // A delivery stands against the destination post's rows after it, such as
   // its customs system returning the item an hour after the delivery; only a
   // return or another problem says more.
   const delivery = latestFirst.findIndex((event) => event.stage === 'delivered');
   const current = delivery > 0 && latestFirst.slice(0, delivery)
-    .every((event) => japanPostStatus(labels.get(event)!)?.status !== 'exception') ? latestFirst[delivery]! : latest;
-  const status = japanPostStatus(labels.get(current)!);
+    .every((event) => !PROBLEM_STAGES.has(event.stage ?? '')) ? latestFirst[delivery]! : latest;
+  const mapped = japanPostStatus(labels.get(current)!);
+  // On the way back, the scan's own stage is no longer its label's.
+  const status = mapped && current.stage && current.stage !== mapped.stage ? { status: 'exception' as const, stage: current.stage as Stage } : mapped;
   const settled = status && (status.status === 'exception' || ['delivered', 'returned', 'ready_for_pickup'].includes(status.stage));
   // The class of goods is the Japan Post service the item travels under: Yu-Pack, or EMS or Parcel abroad.
   const service = clean(fields.get('Class of goods'), 80);

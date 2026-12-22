@@ -260,6 +260,13 @@
       "confirmedBy": "portal",
       "firstSeen": "2026-10-20",
       "note": "Seen in an archived capture of Japan Post's tracker, followed by a dispatch from the outward office of exchange abroad."
+    },
+    {
+      "wording": "Return to sender",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "At the office of exchange of the country that issued the number, after the import was stopped abroad: the sender's post then delivers the item to them."
     }
   ]
 }
