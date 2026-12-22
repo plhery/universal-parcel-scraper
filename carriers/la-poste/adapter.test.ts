@@ -1045,10 +1045,10 @@ describe('La Poste response normalization', () => {
   });
 
   it('reads the next round a missed parcel is promised as the expected delivery, over an estimate that passed', () => {
-    const missed = (date: string, estimDate = '') => {
+    const missed = (date: string, estimDate = '', isFinal = false) => {
       const data = deliveredFixture();
       const shipment = data[0]!.shipment;
-      Object.assign(shipment, { isFinal: false, timeline: [], estimDate });
+      Object.assign(shipment, { isFinal, timeline: [], estimDate });
       shipment.event[1] = { ...shipment.event[1]!, group: 'DISIPPREZ', code: 'MD3', date,
         label: "Votre colis n'a pas pu vous être remis. Il sera mis en livraison demain (hors dimanche et jours fériés)." };
       return parseLaPosteTrackingResponse(data, TRACKING_NUMBER);
@@ -1060,6 +1060,8 @@ describe('La Poste response normalization', () => {
     expect(missed('2026-01-10T11:14:50+01:00', '2026-01-10T01:00:00+01:00').expected_delivery).toBe('2026-01-12');
     expect(missed('2026-12-24T11:14:50+01:00').expected_delivery).toBe('2026-12-26');
     expect(missed('2026-01-08T11:14:50+01:00', '2026-01-14T01:00:00+01:00').expected_delivery).toBe('2026-01-14');
+    // La Poste is done with the parcel.
+    expect(missed('2026-01-08T11:14:50+01:00', '', true).expected_delivery).toBeNull();
   });
 
   it('reads the scans after a return as the way back once the parcel is in France again or its sender has it', () => {
@@ -1080,6 +1082,15 @@ describe('La Poste response normalization', () => {
     expect(abroad.result.delivered_at).toBeUndefined();
     const received = history(['DESLREXP', 'DI2', 'Votre envoi a été distribué à son expéditeur suite à un retour.', 'FR'], [...delivered, 'FR'], [...round, 'FR'], [...decided, 'FR']);
     expect(received.stages).toEqual(['returned', 'returned', 'exception', 'exception']);
+    // Decided abroad and again in France: the way back starts at the first.
+    expect(history([...delivered, 'FR'], [...decided, 'FR'], [...sorted, 'FR'], [...decided, 'PT'], [...sorted, 'FR']).stages)
+      .toEqual(['returned', 'exception', 'exception', 'exception', 'in_transit']);
+    // An import refused at its origin, or on the way, that left again: France is where its recipient is.
+    for (const country of ['CN', 'LV']) {
+      const imported = history([...delivered, 'FR'], [...round, 'FR'], [...sorted, 'FR'], [...decided, country], [...sorted, 'CN']);
+      expect(imported.stages).toEqual(['delivered', 'out_for_delivery', 'in_transit', 'exception', 'in_transit']);
+      expect(imported.result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    }
     // Delivered abroad after all, or by the French depot that meant to return it: the recipient has it.
     expect(history([...delivered, 'PT'], [...decided, 'PT'], [...sorted, 'FR']).result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     expect(history([...delivered, 'FR'], [...round, 'FR'], [...decided, 'FR'], [...sorted, 'FR']).stages).toEqual(['delivered', 'out_for_delivery', 'exception', 'in_transit']);

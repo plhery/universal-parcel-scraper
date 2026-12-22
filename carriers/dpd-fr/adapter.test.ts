@@ -471,11 +471,43 @@ describe('DPD France rendered tracking', () => {
     expect(result.delivered_at).toBeUndefined();
     expect(result.events?.map((event) => event.stage)).toEqual(['returned', 'exception', 'exception', 'returned', 'exception', 'out_for_delivery']);
 
-    // Sent on to a recipient in the minute of the return DPD gave up: the parcel is not on its way back.
-    const sentOn = parseDPDFranceTrackingHtml(trackingFixture({
-      outboundRows: [...outboundRows.slice(0, 3), ['09/12/2025', '14:06', 'Votre colis a été réorienté et poursuit son acheminement', 'Agence DPD de La Crau (283)'], ...outboundRows.slice(3)],
+    // Returned twice on its way: it starts at the first.
+    const twice = parseDPDFranceTrackingHtml(trackingFixture({
+      outboundRows: [...outboundRows.slice(0, 2), ['10/12/2025', '18:00', 'Votre colis sera retourné à l’expéditeur', 'Centre de tri DPD de Beaune (121)'], ...outboundRows.slice(2)],
     }), TEST_TRACKING_NUMBER);
-    expect(sentOn).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2025-12-11T10:20:00+01:00' });
+    expect(twice.events?.map((event) => event.stage)).toEqual(['returned', 'exception', 'returned', 'exception', 'returned', 'exception', 'out_for_delivery']);
+  });
+
+  it('keeps a parcel its recipient gets after all out of the way back', () => {
+    const returning: Row[] = [
+      ['09/12/2025', '14:06', 'Votre colis sera retourné à l’expéditeur', 'Agence DPD de La Crau (283)'],
+      ['08/12/2025', '07:35', 'Votre colis est en cours de livraison', 'Agence DPD de La Crau (283)'],
+    ];
+    const elsewhere: Row[] = [
+      ['11/12/2025', '10:20', 'Votre colis est livré', 'Agence DPD de Fresnes (94)'],
+      ['11/12/2025', '07:05', 'Votre colis est en cours de livraison', 'Agence DPD de Fresnes (94)'],
+    ];
+    const sameDepot: Row[] = [
+      ['11/12/2025', '10:20', 'Votre colis est livré', 'Agence DPD de La Crau (283)'],
+      ['11/12/2025', '07:05', 'Votre colis est en cours de livraison', 'Agence DPD de La Crau (283)'],
+    ];
+    // Sent on in the minute of the return DPD gave up, or changed later by the recipient or the sender.
+    for (const [clock, words] of [
+      ['14:06', 'Votre colis a été réorienté et poursuit son acheminement'],
+      ['16:10', 'Les instructions de livraison ont bien été prises en compte. L\'adresse de livraison a été complétée ou modifiée.'],
+      ['16:10', 'Les instructions de livraison transmises par l\'expéditeur ont bien été prises en compte'],
+      ['16:10', 'Votre colis sera livré le 11/12/2025 suite à une prise de rendez-vous'],
+    ] as const) {
+      const sentOn = parseDPDFranceTrackingHtml(trackingFixture({ outboundRows: [...elsewhere, ['09/12/2025', clock, words, ''], ...returning] }), TEST_TRACKING_NUMBER);
+      expect(sentOn, words).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2025-12-11T10:20:00+01:00' });
+      expect(sentOn.events?.[1]?.stage, words).toBe('out_for_delivery');
+    }
+    // Delivered or handed over by the depot that meant to return it.
+    for (const outboundRows of [[...sameDepot, ...returning],
+      [['11/12/2025', '10:20', 'Votre colis est livré . Colis retiré sur présentation du QR code', 'Agence DPD de La Crau (283)'],
+        ['10/12/2025', '09:00', 'Votre colis est disponible au retrait dans votre agence DPD', 'Agence DPD de La Crau (283)'], ...returning]] as Row[][]) {
+      expect(parseDPDFranceTrackingHtml(trackingFixture({ outboundRows }), TEST_TRACKING_NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    }
   });
 
   it('reads the Pickup point its rows link to, and the parcel left there as waiting until it is collected', () => {

@@ -86,10 +86,12 @@ row as its French, so a row read in two languages keeps one row.
 - Rule order matters: returns, then incidents, then delivery. "votre colis sera
   retourné à l'expéditeur" would otherwise match a delivery rule, and "nous
   avons reçu une réclamation" would look like movement.
-- The rows after "Votre colis sera retourné à l'expéditeur" are the way back: movements and rounds read
-  `exception` and the delivery that ends them `returned`, with the wordings of any other parcel. A parcel
-  DPD sends on in the same minute or later ("Votre colis a été réorienté et poursuit son acheminement", a
-  new booking) goes to a recipient after all, and its rows keep their stages.
+- The rows after "Votre colis sera retourné à l'expéditeur" are the way back once the parcel is scanned at
+  another depot than the one that returns it: movements and rounds read `exception` and the delivery that
+  ends them `returned`, with the wordings of any other parcel. A parcel DPD sends on in the same minute or
+  later ("Votre colis a été réorienté et poursuit son acheminement", a new booking, address, appointment or
+  instruction) goes to a recipient after all, as does one its returning depot delivers or hands over: their
+  rows keep their stages.
 - "retard" maps to `failed_attempt`, as does a round that did not deliver ("Nous n'avons pas pu
   livrer votre colis", "Votre livraison n'a pas pu être réalisée ce jour, elle est reprogrammée au
   prochain jour ouvré"); "réclamation" and "enquête est ouverte" to `exception`. A delay on the way

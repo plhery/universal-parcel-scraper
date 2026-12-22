@@ -181,16 +181,26 @@ function nextRound(scan: CarrierEvent | undefined): string | null {
 
 /**
  * How many of the newest scans are a parcel's way back to its sender: those after La Poste decided to return it (`RE1`),
- * once a scan shows the way taken, the parcel back in France from abroad or on its way there, or its sender receiving it.
- * La Poste can still deliver a parcel its own depot meant to return, so the decision alone does not turn the scans after it.
+ * once a scan shows the way taken: a parcel that had left France back there from abroad or on its way, or its sender
+ * receiving it. La Poste can still deliver a parcel its own depot meant to return, and an import refused at its origin
+ * can leave again, so the decision alone does not turn the scans after it.
  */
 function returnScans(events: readonly CarrierEvent[]): number {
-  const decided = events.findIndex((event) => /(?:^|\/)RE1$/.test(event.provider_code ?? ''));
-  const after = events.slice(0, Math.max(0, decided));
-  const country = countryCode(events[decided]?.location);
-  const abroad = country !== '' && !LA_POSTE_COUNTRIES.has(country);
-  return after.some((event) => event.stage === 'returned'
-    || (abroad && (LA_POSTE_COUNTRIES.has(countryCode(event.location)) || (event.provider_code ?? '').startsWith('ACHORI')))) ? after.length : 0;
+  const isDecision = (event: CarrierEvent) => /(?:^|\/)RE1$/.test(event.provider_code ?? '');
+  const received = events.findIndex((event) => event.stage === 'returned');
+  const decision = received < 0 ? -1 : events.findIndex((event, index) => index > received && isDecision(event));
+  // Oldest first: the scan in France, the decision abroad and the scan that brings the parcel back.
+  let left = false;
+  let decided = -1;
+  for (let index = events.length - 1; index >= 0; index--) {
+    const event = events[index]!;
+    const country = countryCode(event.location);
+    const home = LA_POSTE_COUNTRIES.has(country);
+    if (decided >= 0 && (home || (event.provider_code ?? '').startsWith('ACHORI'))) return Math.max(decided, decision);
+    if (left && !home && country !== '' && isDecision(event)) decided = index;
+    left ||= home;
+  }
+  return Math.max(0, decision);
 }
 
 /** The customs side of an import's charges: duty, import VAT and the overseas departments' dock dues. */
@@ -470,7 +480,7 @@ function parseShipment(payload: unknown, trackingNumber: string): { result: Carr
     && (depositEnd || shipment.estimDate === undefined || shipment.estimDate === null || shipment.estimDate === '');
   // The feed gives an import's charges as one amount, La Poste's fee included, so only their payment is read here.
   const charged = (number(context.customTax) ?? 0) > 0;
-  const promised = nextRound(latest);
+  const promised = undelivered ? nextRound(latest) : null;
   const tomorrow = promised && (expectedDate(shipment.estimDate) ?? '') < promised ? promised : null;
   const result: CarrierResult = {
     status: goingBack > current ? 'exception' : eventStatus(latestGroup, latestCode, latestLabel, events.length > 0),

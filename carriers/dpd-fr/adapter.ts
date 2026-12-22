@@ -188,6 +188,24 @@ function shownNumber(digits: string): string {
   return /^250\d{13}$/.test(digits) && hasGs1CheckDigit(digits) ? digits.slice(0, 15) : digits;
 }
 
+/** The number of the depot a scan names, "Agence DPD de La Crau (283)". */
+function depotOf(location: string | undefined): string | undefined {
+  return /\((\d{1,5})\)$/.exec(location ?? '')?.[1];
+}
+
+/**
+ * How many of the newest rows, given newest first, are the way back to the sender: those after "Votre colis sera
+ * retourné à l'expéditeur" that nobody took back since, once the parcel is scanned at another depot than the one that
+ * returns it. DPD can still deliver from its own depot a parcel it meant to return, so the notice alone turns nothing.
+ */
+function wayBack(rows: ReadonlyArray<{ event: CarrierEvent; timestamp: number }>): number {
+  const sentOn = rows.find(({ event }) => isSentOn(comparableText(event.description ?? '')))?.timestamp ?? -Infinity;
+  const start = rows.reduce((oldest, { event, timestamp }, index) => (
+    timestamp > sentOn && isSentBack(comparableText(event.description ?? '')) ? index : oldest), 0);
+  const depot = depotOf(rows[start]?.event.location);
+  return depot && rows.slice(0, start).some(({ event }) => ![undefined, depot].includes(depotOf(event.location))) ? start : 0;
+}
+
 /**
  * The trace page for one number. Another DPD unit's number for a parcel DPD France delivers is
  * answered under DPD France's own: the page binds the requested number to its outbound tab
@@ -266,7 +284,7 @@ export function parseDPDFranceTrackingHtml(html: string, rawTrackingNumber: stri
     // Wording the map does not recognize carries no stage: the sync's
     // classifier decides, and the row still stays visible in the history.
     const mapped = classified.status !== 'unknown';
-    const depotNumber = /\((\d{1,4})\)$/.exec(location)?.[1];
+    const depotNumber = depotOf(location);
     const point = depot && depotNumber && Number(depotNumber) === depot.number ? depot.point : null;
     parsedEvents.push({
       event: {
@@ -291,12 +309,7 @@ export function parseDPDFranceTrackingHtml(html: string, rawTrackingNumber: stri
     if (isRecipientNotice(comparableText(event.description ?? ''))) Object.assign(event, { stage: previous ?? 'registered', stage_source: 'none' });
     else if (event.stage) previous = event.stage as Stage;
   }
-  // The scans after "Votre colis sera retourné à l'expéditeur" are the way back, and the delivery that ends it is the
-  // sender's, unless DPD sent the parcel on to a recipient in the same minute or later.
-  const sentBack = parsedEvents.findIndex(({ event }) => isSentBack(comparableText(event.description ?? '')));
-  const sentOn = parsedEvents.some(({ event, timestamp }) => sentBack >= 0 && timestamp >= parsedEvents[sentBack]!.timestamp
-    && isSentOn(comparableText(event.description ?? '')));
-  if (!sentOn) for (const row of parsedEvents.slice(0, Math.max(0, sentBack))) {
+  for (const row of parsedEvents.slice(0, wayBack(parsedEvents))) {
     const stage = row.event.stage && returnLegStage(row.event.stage as Stage);
     if (!stage || stage === row.event.stage) continue;
     row.event.stage = stage;

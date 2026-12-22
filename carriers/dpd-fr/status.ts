@@ -100,10 +100,13 @@ export function isSentBack(value: string): boolean {
 
 /**
  * The parcel sent on to a recipient after all, by its `comparableText` form: "Votre colis a été réorienté et poursuit
- * son acheminement", which DPD posts in the same minute as a return it gave up, or a delivery booked again.
+ * son acheminement", which DPD posts in the same minute as a return it gave up, or a delivery whose day, address,
+ * appointment or instructions the recipient or the sender changed.
  */
 export function isSentOn(value: string): boolean {
-  return value.includes('a ete reoriente') || isRebooking(value);
+  return isRebooking(value)
+    || includesAny(value, ['a ete reoriente', 'adresse de livraison a ete completee', 'prise de rendez vous'])
+    || (value.includes('instructions de livraison') && value.includes('prises en compte'));
 }
 
 /**
