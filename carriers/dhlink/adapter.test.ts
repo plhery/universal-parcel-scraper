@@ -440,13 +440,24 @@ describe('DHLink HTTP adapter', () => {
       ['2026-03-10T10:20:00+08:00', null]]);
     expect(gofoTimes([row('2026-03-10 09:00:00', '2026-03-11 14:00:00', 'Sampleville,GA,US', 'Out for Delivery')])).toEqual([
       ['2026-03-10T09:00:00-04:00', 'Sampleville, GA, US']]);
-    // The one that writes a space before the state is on Beijing's clock.
-    expect(gofoTimes(gofo.map((scan) => ({ ...scan, place: String(scan.place).replace(/^Detroit,MI|^Melrose Park/, (town) => (town === 'Detroit,MI'
-      ? 'Detroit, MI' : 'Melrose Park, IL')) }))).map(([time]) => time)).toEqual([
+    // The one that writes a space before the state is on Beijing's clock, once a row was recorded before its town's
+    // clock struck. With none so early, it is the line's only feed, on its towns' clocks.
+    const spaced = gofo.map((scan) => ({ ...scan, place: String(scan.place).replace(/^Detroit,MI|^Melrose Park/, (town) => (town === 'Detroit,MI'
+      ? 'Detroit, MI' : 'Melrose Park, IL')) }));
+    expect(gofoTimes([{ ...spaced[0]!, createDate: '2026-03-11 01:10:00' }, ...spaced.slice(1)]).map(([time]) => time)).toEqual([
       '2026-03-10T22:47:13+08:00', '2026-03-10T22:30:02+08:00', '2026-03-10T10:56:40+08:00', '2026-03-10T10:20:00+08:00']);
+    expect(gofoTimes(spaced)).toEqual([['2026-03-10T22:47:13-04:00', 'Detroit, MI, US'], ['2026-03-10T22:30:02-04:00', null],
+      ['2026-03-10T10:56:40-05:00', 'Melrose Park, IL, US'], ['2026-03-10T10:20:00+08:00', null]]);
+    // That feed words GOFO's truck to the next hub as the round, which starts at the delivery station.
+    expect(timeline(relayed([row('2026-03-10 07:40:00', '2026-03-11 14:00:00', 'Sampleville, GA,US', 'Out for delivery'),
+      row('2026-03-10 07:10:00', '2026-03-11 14:00:00', 'Sampleville, GA,US', 'Arrived at GOFO Delivery Station'),
+      row('2026-03-10 04:20:00', '2026-03-11 14:00:00', 'Sampleville, GA,US', 'Out for delivery'),
+      row('2026-03-09 21:30:00', '2026-03-11 14:00:00', 'Sampletown, GA,US', 'Departed GOFO Regional Hub')], 'US', 'GFUS99000000000001').events)
+      .map(([time, , stage]) => [time, stage])).toEqual([['2026-03-10T07:40:00-04:00', 'out_for_delivery'], ['2026-03-10T07:10:00-04:00', 'in_transit'],
+      ['2026-03-10T04:20:00-04:00', 'in_transit'], ['2026-03-09T21:30:00-04:00', 'in_transit']]);
     // One scan from both feeds is one row, and the rows are in the order of their instants. DHLink's pending delivery
     // gives way to GOFO's own words for the same scan, at its fuller place.
-    const both = [row('2026-03-11 02:00:00', '2026-03-12 14:00:00', 'Sampleville, GA,US', 'Departed GOFO Regional Hub'),
+    const both = [row('2026-03-11 02:00:00', '2026-03-11 03:10:00', 'Sampleville, GA,US', 'Departed GOFO Regional Hub'),
       { ...row('2026-03-10 23:30:00', '2026-03-12 14:00:00', 'Sampleville, GA,US', 'Out for delivery'), nodeCode: 'DE002', nodeName: 'Pending delivery' },
       row('2026-03-10 14:00:00', '2026-03-12 14:00:00', 'Sampleville,GA,US', 'Departed GOFO Regional Hub'),
       row('2026-03-10 11:30:00', '2026-03-12 14:00:00', 'Sampleville,GA,US', 'In Transit to Next Facility'),
@@ -497,7 +508,7 @@ describe('DHLink HTTP adapter', () => {
     const cleared = row('2026-03-10 13:55:22', '2026-03-11 10:02:00', 'none', 'Customs import clearance completed, awaiting pickup by local carrier');
     expect(timeline(relayed([cleared, pickup('SAMPLEVILLE,IL,US')], 'US', 'GFUS99000000000001').events)).toEqual([
       ['2026-03-10T11:38:05-05:00', 'TQ001', 'in_transit', 'SAMPLEVILLE, IL, US'], ['2026-03-10T13:55:22+08:00', null, 'in_transit', null]]);
-    expect(relayed([pickup('SAMPLEVILLE, IL,US')], 'US', 'GFUS99000000000001').last_update).toBe('2026-03-10T11:38:05+08:00');
+    expect(relayed([pickup('SAMPLEVILLE, IL,US', '2026-03-10 14:00:00')], 'US', 'GFUS99000000000001').last_update).toBe('2026-03-10T11:38:05+08:00');
     // A state split between zones leaves the wall clock, and a pickup recorded before its hub's clock struck is on Beijing time.
     expect(relayed([pickup('SAMPLEVILLE,IN,US')], 'US', 'GFUS99000000000001'))
       .toMatchObject({ last_update: null, last_update_local: '2026-03-10T11:38:05' });

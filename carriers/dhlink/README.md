@@ -114,8 +114,11 @@ page makes.
   copies of GOFO's scans come from two feeds, on two clocks. How the row writes its town tells them
   apart, as GOFO's own times for the same scans show: a space before the state ("TOWN, ST,US") is
   Beijing time, and no space or no state ("TOWN,ST,US", "TOWN,US") GOFO's digits, on the clock of the
-  state or of the station, as GOFO's adapter reads it. DHLink's node rows at such a town follow the
-  same rule. So do the rows of the landing, which name the airport's town: read on Beijing time, a
+  state or of the station, as GOFO's adapter reads it. A parcel can have the first writing alone, with GOFO's
+  digits. DHLink records the Beijing feed within hours, before the town's clock strikes the same
+  digits, so when it recorded no such row that early, they are all on their towns' clocks. That feed also words
+  GOFO's truck from one hub to the next as "Out for delivery"; straight after a hub's departure it is
+  transit. DHLink's node rows at such a town follow the same rule. So do the rows of the landing, which name the airport's town: read on Beijing time, a
   flight from Shanghai would reach Chicago in ten minutes. GOFO's label is on Pacific time, and a scan without a place
   after the first station row on the clock of the station row nearest it. A town whose clock neither
   its state nor GOFO's stations tell keeps its wall clock. One scan from both feeds is one row; where DHLink's

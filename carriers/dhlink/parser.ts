@@ -79,7 +79,7 @@ const LINK = /(?:signature[:：]?\s*)?https?:\/\/\S+/gi;
  * `beijingClock` marks a partner whose scans DHLink relays on its own
  * Beijing clock rather than the scan's, and `townClock` one whose line also
  * has rows on their US town's clock, told by how the row writes the town
- * (`usTown`). `scanZone` gives the clock the partner keeps at such a town, or
+ * (`usTown`) and when DHLink recorded it (`spacedTownsLocal`). `scanZone` gives the clock the partner keeps at such a town, or
  * for a wording without a place, which wins over Beijing's.
  * `townsOnBeijing` marks a partner whose scans, the rows that name a town, are on
  * Beijing's clock while DHLink's own rows of the line keep the destination's.
@@ -215,8 +215,8 @@ const US_TOWN = /^([^,;]{3,}?)(?:,( *)([A-Z]{2}))?, *US$/;
 
 /**
  * The US town of a row's place. The feeds of one line write it differently and keep different clocks: the one that
- * puts a space before the state writes Beijing's, the others the town's own, as GOFO's own scans at the same towns
- * show on every row of both.
+ * puts a space before the state writes Beijing's, unless `spacedTownsLocal` shows otherwise, the others the town's own,
+ * as GOFO's own scans at the same towns show.
  */
 function usTown(place: string): UsTown | null {
   const [, name, space, state] = US_TOWN.exec(place) ?? [];
@@ -258,6 +258,29 @@ function recordedAt(row: Record<string, unknown>): number | null {
 const PACTIC_ROW = /^(?:data received; data transferred and received by carrier|arrived to hu hub|linehaul transit; parcel has entered the linehaul network)\b/i;
 const PACTIC_ZONE = 'Europe/Budapest';
 
+/** Whether a scan's clock had struck in a zone when DHLink recorded it. */
+function struck(scan: Scan, zone: string): boolean {
+  const time = isoTime(scan.stamp, zone);
+  return time !== null && time.timestamp <= scan.recorded + CLOCK_SKEW_MS;
+}
+
+/** The zone of a US town by its state, unless the state spans several, or by the landings' towns. */
+const townZone = ({ name, state }: UsTown): string | null =>
+  (state && !SPLIT_STATES.has(state) ? usStateTimeZone(state) : null) ?? LANDING_ZONES.get(name.toLowerCase()) ?? null;
+
+/**
+ * Whether the rows that put a space before their town's state are on the town's clock after all: a line can have that
+ * feed alone, with GOFO's digits. DHLink records the feed on Beijing's clock within hours of a scan, before the town's
+ * clock strikes the same digits, so one row recorded that early puts them all on Beijing's.
+ */
+function spacedTownsLocal(scans: readonly Scan[], scanZone: ((town: string, description: string) => string | null) | undefined): boolean {
+  return scans.every((scan) => {
+    if (!scan.town || scan.town.local || scan.china) return true;
+    const zone = scanZone?.(scan.town.name, scan.event.description ?? '') ?? townZone(scan.town);
+    return (zone ? [zone] : countryZones('US')).some((each) => struck(scan, each));
+  });
+}
+
 /**
  * The zone a scan's clock keeps, where DHLink's record shows it. Places in
  * China and every row of a parcel whose last leg relays on Beijing time keep
@@ -269,15 +292,11 @@ const PACTIC_ZONE = 'Europe/Budapest';
  * outside China keeps the partner's clock (`partner`) when it has struck.
  */
 function scanZone(scan: Scan, destination: string, beijingClock: boolean, partner: string | null, townClock: boolean): string | null {
-  const fits = (zone: string) => {
-    const time = isoTime(scan.stamp, zone);
-    return time !== null && time.timestamp <= scan.recorded + CLOCK_SKEW_MS;
-  };
+  const fits = (zone: string) => struck(scan, zone);
   if (PACTIC_ROW.test(scan.event.description ?? '')) return fits(PACTIC_ZONE) ? PACTIC_ZONE : null;
   if (!scan.china && partner && fits(partner)) return partner;
   if (!scan.china && townClock && scan.town?.local) {
-    const { name, state } = scan.town;
-    const zone = (state && !SPLIT_STATES.has(state) ? usStateTimeZone(state) : null) ?? LANDING_ZONES.get(name.toLowerCase());
+    const zone = townZone(scan.town);
     if (zone && fits(zone)) return zone;
     // A town whose clock the row does not say keeps its wall clock, unless no US clock had struck when it was recorded.
     if (!zone && countryZones('US').some(fits)) return null;
@@ -386,6 +405,9 @@ function shownWords(scan: Scan, description: string, location: string): Pick<Car
 const DAY_MS = 86_400_000;
 // DHL's words for a failed attempt that takes the parcel to a shop, where it waits for the recipient.
 const TO_THE_SHOP = /\bpickup information will follow\b/i;
+// GOFO's truck leaving a hub in the US, and the words of DHLink's pending delivery.
+const HUB_DEPARTURE = /^departed gofo regional hub\b/i;
+const PENDING_WORDS = /^out for delivery\.?$/i;
 // The partner's last depot before its round: DHL's delivery base, GOFO's regional facility in Europe.
 const LAST_DEPOT = /\bprocessed in the delivery base\b|^arrived at gofo regional destination facility\b/i;
 // Stages after a delivery's node that say the partner still has the parcel, or delivers it later.
@@ -531,6 +553,9 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
   const last = lastLeg(entry);
   // A parcel whose tracking number is the partner's own keeps the clock a parcel with no known last leg has.
   const partner = partnerOf(entry, tracking);
+  if (last?.leg.townClock && spacedTownsLocal([...scans.values()], last.leg.scanZone)) {
+    for (const { town } of scans.values()) if (town) town.local = true;
+  }
   // Newest first, as the tracking page lists them; the clocks sort as written.
   const dated = [...scans.values()].sort((left, right) => (left.stamp < right.stamp ? 1 : left.stamp > right.stamp ? -1 : 0))
     .map((scan) => {
@@ -661,6 +686,13 @@ export function parseDhlink(payload: unknown, raw: string, readAt = Date.now()):
     if (event.provider_code === PENDING_DELIVERY && !worded.has(event)
       && (dhlinkRound(events.slice(index + 1)) || LAST_DEPOT.test(events[index + 1]?.description ?? ''))) {
       Object.assign(event, { stage: 'out_for_delivery', stage_source: 'carrier_map' });
+    }
+  });
+  // DHLink words GOFO's truck between two hubs as its pending delivery without the node, too: the round starts at the
+  // delivery station, not at a hub's departure.
+  events.forEach((event, index) => {
+    if (!event.provider_code && PENDING_WORDS.test(event.description ?? '') && HUB_DEPARTURE.test(events[index + 1]?.description ?? '')) {
+      Object.assign(event, { stage: 'in_transit', stage_source: 'carrier_map' });
     }
   });
   // Without that row, the scans around a delivery's node can show that it was none.
