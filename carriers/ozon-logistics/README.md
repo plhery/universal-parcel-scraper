@@ -18,7 +18,8 @@ recognition is a separate opt-in phase and retains the confirmed history.
 
 The API includes the timeline hidden behind the page's expansion control. Scan timestamps keep
 their stated offsets and equal-time events retain their order. Phantom progress rows are display
-placeholders, not scans. Delivery estimates are calendar dates. Pickup and courier deliveries
+placeholders, not scans. Delivery estimates are calendar dates; the reply
+keeps them after the parcel has arrived, the adapter does not. Pickup and courier deliveries
 share the `Received` event; the adapter follows the page's delivery-type wording.
 
 The [Ozon Android app](https://play.google.com/store/apps/details?id=ru.ozon.app.android)

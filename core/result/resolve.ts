@@ -2,6 +2,7 @@ import { STAGES, type Stage } from '#catalog';
 import { classifyWording } from '../status/index.js';
 import { explicitOffsetTime } from '../time/index.js';
 import { normalizeCarrierResult, type CarrierEvent, type CarrierResult } from './index.js';
+import { endEstimate, isFinalStage } from './final.js';
 import { readLateRegistrations } from './registration.js';
 import { newestStagedScan } from './unstaged.js';
 
@@ -76,5 +77,6 @@ export function resolveResult(input: unknown): ResolvedResult {
   });
   const resolved: ResolvedResult = { ...result, ...(current ? { current_stage: current } : {}), events };
   if (current !== 'ready_for_pickup') delete resolved.pickup_deadline;
+  if (isFinalStage(current)) endEstimate(resolved);
   return resolved;
 }

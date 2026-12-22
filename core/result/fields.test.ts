@@ -102,6 +102,19 @@ describe('result completeness flags', () => {
   });
 });
 
+describe('an estimate', () => {
+  const estimate = { expected_delivery: '2026-01-08', expected_delivery_from: '2026-01-05' };
+  it('ends with the delivery or the return, stated or read from the wording', () => {
+    const ended = (result: object) => {
+      expect(result).toMatchObject({ expected_delivery: null });
+      expect(result).not.toHaveProperty('expected_delivery_from');
+    };
+    for (const stage of ['delivered', 'returned']) ended(normalizeCarrierResult({ current_stage: stage, ...estimate, events: [] }));
+    for (const text of ['Delivered', 'Returned to sender']) ended(resolveResult({ status: 'in_transit', last_status_text: text, ...estimate, events: [] }));
+    expect(normalizeCarrierResult({ current_stage: 'ready_for_pickup', ...estimate, events: [] })).toMatchObject(estimate);
+  });
+});
+
 describe('a withdrawn estimate', () => {
   it('stands only as true beside no estimate', () => {
     expect(normalizeCarrierResult({ expected_delivery: null, expected_delivery_withdrawn: true, events: [] }))

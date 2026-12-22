@@ -13,6 +13,7 @@ import { eventTimestamp } from '../time/result.js';
 import type { Stage } from '../../generated/catalog.js';
 import type { CarrierEvent, CarrierResult } from './index.js';
 import { withoutEvents } from './due.js';
+import { endEstimate, isFinalStage } from './final.js';
 import { deliveredToDoor } from './pickup.js';
 import { resolveResult, type ResolvedEvent, type ResolvedResult } from './resolve.js';
 
@@ -24,7 +25,6 @@ export const PROGRESS: Partial<Record<Stage, number>> = {
   pending: 0, registered: 1, accepted: 2, in_transit: 3, customs: 3,
   out_for_delivery: 4, failed_attempt: 4, ready_for_pickup: 4, delivered: 5, returned: 5,
 };
-const FINAL_STAGES = new Set(['delivered', 'returned']);
 
 /** A provider relaying the carrier's newest scan can drop its seconds. */
 const SAME_SCAN_MS = 60_000;
@@ -127,7 +127,7 @@ function fuller(answer: ResolvedResult, direct: ResolvedResult, carriers: readon
   if (was === undefined || (now === was && now !== 'exception')) return true;
   const from = PROGRESS[was as Stage];
   const to = PROGRESS[now as Stage];
-  if (FINAL_STAGES.has(was)) return from !== undefined && to !== undefined && to < from && reached(answer, direct, was);
+  if (isFinalStage(was)) return from !== undefined && to !== undefined && to < from && reached(answer, direct, was);
   if (from !== undefined && to !== undefined && from !== to) return to > from;
   if (now === was) return Boolean(ours && theirs && theirs.earliest + SAME_SCAN_MS >= ours.latest);
   return Boolean(ours && theirs && theirs.earliest > ours.latest + SAME_SCAN_MS);
@@ -153,7 +153,7 @@ const CARRIER_STATE = ['status', 'current_stage', 'current_stage_source', 'last_
 function withCarrierFacts<T extends CarrierResult>(raw: T, answer: ResolvedResult, direct: ResolvedResult): T {
   const merged: CarrierResult = { ...raw };
   let stage = answer.current_stage;
-  if (FINAL_STAGES.has(direct.current_stage ?? '') && answer.current_stage !== direct.current_stage) {
+  if (isFinalStage(direct.current_stage) && answer.current_stage !== direct.current_stage) {
     for (const field of CARRIER_STATE) {
       if (direct[field] === undefined) delete merged[field];
       else Object.assign(merged, { [field]: direct[field] });
@@ -161,10 +161,7 @@ function withCarrierFacts<T extends CarrierResult>(raw: T, answer: ResolvedResul
     stage = direct.current_stage;
   }
   // Nor does the provider's own estimate.
-  if (FINAL_STAGES.has(stage ?? '')) {
-    if (merged.expected_delivery != null) merged.expected_delivery = null;
-    delete merged.expected_delivery_from;
-  }
+  if (isFinalStage(stage)) endEstimate(merged);
   if (direct.expected_delivery_withdrawn && answer.expected_delivery) {
     const withdrawal = newestSpan(direct);
     const provider = newestSpan(answer);
@@ -175,7 +172,7 @@ function withCarrierFacts<T extends CarrierResult>(raw: T, answer: ResolvedResul
     }
   }
   for (const group of CARRIER_FACTS) {
-    if (group[0] === 'expected_delivery' && FINAL_STAGES.has(stage ?? '')) continue;
+    if (group[0] === 'expected_delivery' && isFinalStage(stage)) continue;
     if (group[0] === 'pickup_deadline' && stage !== 'ready_for_pickup') continue;
     if (group[0] === 'pickup_point' && deliveredToDoor({ ...answer, current_stage: stage })) continue;
     if (group.every(field => answer[field] == null) && group.some(field => direct[field] != null)) {

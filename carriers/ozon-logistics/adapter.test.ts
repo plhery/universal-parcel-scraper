@@ -27,8 +27,7 @@ const carrier = (fetcher: typeof fetch, browser = true) => adapter({ env: {}, re
 describe('Ozon guest tracking', () => {
   it('preserves the full timeline, explicit offsets, tied scan order and date estimates', () => {
     const result = parseOzon(found());
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2031-04-07T13:00:00Z',
-      expected_delivery_from: '2031-04-05', expected_delivery: '2031-04-08' });
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2031-04-07T13:00:00Z' });
     expect(result.events).toHaveLength(5);
     expect(result.events![0]).toMatchObject({ provider_code: 'Received', description: 'Заказ получен в пункте выдачи.' });
     expect(result.events![1]).toMatchObject({ provider_code: 'AvailableForPickup', tie_order: 1 });
@@ -39,6 +38,12 @@ describe('Ozon guest tracking', () => {
     expect(normalizeOzonNumber('014827163520481')).toBe('0148271635-2048-1');
     expect(CARRIERS['ozon-logistics'].trackingUrl!(digits)).toBe(`https://tracking.ozon.ru/?track=${number}`);
     expect(CARRIERS['ozon-logistics'].trackingUrl!('PL-123456-shop')).toContain('PL-123456-shop');
+  });
+
+  it('gives its estimate until the parcel waits for its recipient', () => {
+    const upTo = (rows: number) => parseOzon({ ...found(), items: found().items.slice(0, rows) });
+    expect(upTo(4)).toMatchObject({ current_stage: 'in_transit', expected_delivery_from: '2031-04-05', expected_delivery: '2031-04-08' });
+    for (const rows of [5, 6]) for (const field of ['expected_delivery', 'expected_delivery_from']) expect(upTo(rows)).not.toHaveProperty(field);
   });
 
   it('distinguishes courier delivery, unknown events, local clocks and malformed replies', () => {

@@ -56,11 +56,13 @@ export function parseOzon(payload: unknown): CarrierResult {
   const stage = latest.stage;
   const status: CarrierStatus = stage === 'delivered' ? 'delivered' : stage === 'exception' ? 'exception'
     : stage === 'ready_for_pickup' ? 'out_for_delivery' : stage === 'registered' ? 'pending' : stage ? 'in_transit' : 'unknown';
-  // These are calendar-day estimates in the tracker, not scheduled scan instants.
+  // These are calendar-day estimates in the tracker, not scheduled scan instants. The reply keeps them
+  // once the parcel waits at its pickup point, is received or has failed.
+  const ended = ['ready_for_pickup', 'delivered', 'returned', 'exception'].includes(stage ?? '');
   const day = (value: unknown): string | undefined => typeof value === 'string' && explicitOffsetTime(value) ? value.slice(0, 10) : undefined;
   return { status, ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: latest.description, ...(latest.time ? { last_update: latest.time } : {}),
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
     ...(stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
-    expected_delivery_from: day(payload.deliveryDateBegin), expected_delivery: day(payload.deliveryDateEnd), events };
+    ...(ended ? {} : { expected_delivery_from: day(payload.deliveryDateBegin), expected_delivery: day(payload.deliveryDateEnd) }), events };
 }

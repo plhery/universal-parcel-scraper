@@ -13,6 +13,7 @@ import { isRecord, type JsonObject } from '../types.js';
 import { CARRIER_CATALOG, STAGES } from '#catalog';
 import { normalizeTrackingNumber } from '../detection/normalize.js';
 import { USPS_ROUTING_BARCODE, uspsPackageIdentifier } from '../detection/usps.js';
+import { endEstimate, isFinalStage } from './final.js';
 import { deliveredToDoor, isPickupDeadline } from './pickup.js';
 import { namesEmail, withoutEmail } from './email.js';
 import { namesNoPlace } from './noPlace.js';
@@ -315,6 +316,7 @@ export function normalizeCarrierResult(value: unknown): CarrierResult {
   if (normalized.expected_delivery_from != null && !windowOpens(normalized.expected_delivery_from, normalized.expected_delivery)) {
     delete normalized.expected_delivery_from;
   }
+  if (isFinalStage(normalized.current_stage ?? normalized.status)) endEstimate(normalized);
   const weight = normalized.weight_kg;
   if (weight != null && (typeof weight !== 'number' || !Number.isFinite(weight) || weight < 0)) {
     throw new TypeError('The carrier adapter returned an invalid parcel weight');
