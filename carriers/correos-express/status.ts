@@ -18,9 +18,10 @@ const labels: Record<string, ClassifiedStatus> = {
   'EN REPARTO': { status: 'out_for_delivery', stage: 'out_for_delivery' },
   // The fixed opening the parser keeps from an unlabelled failed round.
   'SU ENVIO NO HA PODIDO SER ENTREGADO': { status: 'exception', stage: 'failed_attempt' },
-  // At the chosen pickup point, but the carrier says the collection
-  // instructions are still to come; the next scan makes it available.
-  'ENTREGADO EN PUNTO DE CONVENIENCIA': { status: 'in_transit', stage: 'in_transit' },
+  // Left at the chosen pickup point, but the carrier says the collection
+  // instructions are still to come, and its form can show the same scan as EN
+  // REPARTO towards that point; the next scan, within the hour, makes it available.
+  'ENTREGADO EN PUNTO DE CONVENIENCIA': { status: 'out_for_delivery', stage: 'out_for_delivery' },
   'DISPONIBLE EN PUNTO DE CONVENIENCIA': { status: 'in_transit', stage: 'ready_for_pickup' },
   // Left at a pickup point agreed with the recipient, whose explanation says it is there to collect.
   'ENTREGADO EN PUNTO CONCERTADO': { status: 'in_transit', stage: 'ready_for_pickup' },
@@ -147,8 +148,8 @@ const PROBLEM_PT = /^detet[aá]mos um problema com o seu envio\b/iu;
  * situations the form writes under that label. Both pages show the drop at the pickup point, the localizador's
  * "Entregado en PUDO", as a delivery round towards the point. The Portuguese page shows a new round after a failed one
  * as a delivery round, and the parcel parked once the round failed as one in the warehouse, both with the problem
- * found. A parcel at the depot whose incident Correos Express is solving with the sender is in its hands, as "EN
- * GESTIÓN" is.
+ * found. A parcel at the depot whose incident Correos Express is solving with the sender, or which waits for the
+ * delivery to be arranged with its address, is in its hands, as "EN GESTIÓN" is.
  */
 export function correosExpressRowLabel(label: string, text: string): string {
   const name = key(label);
@@ -156,7 +157,7 @@ export function correosExpressRowLabel(label: string, text: string): string {
   if (name === 'EM DISTRIBUICAO' && TO_POINT_PT.test(text)) return PORTUGUESE['ENTREGADO EN PUNTO DE CONVENIENCIA']!;
   if (name === 'EM DISTRIBUICAO' && PROBLEM_PT.test(text)) return PORTUGUESE['NUEVO REPARTO']!;
   if (name === 'EM ARMAZEM' && PROBLEM_PT.test(text)) return FAILED_ROUND_PT;
-  if (name === 'EN DESTINO' && /\btrabajando junto con el remitente para resolverla\b/iu.test(text)) return 'EN GESTIÓN';
+  if (name === 'EN DESTINO' && /\btrabajando junto con el remitente para resolverla\b|\brequiere coordinaci[oó]n previa\b/iu.test(text)) return 'EN GESTIÓN';
   return label;
 }
 

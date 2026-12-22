@@ -235,7 +235,7 @@ describe('Correos Express direct tracking', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'ENTREGADO. Su envío está entregado.',
       last_update: '2026-01-16T17:40:00+01:00', delivered_at: '2026-01-16T17:40:00+01:00', expected_delivery: null,
       signed_by: 'Jane Example' });
-    expect(result.events?.map(event => event.stage)).toEqual(['delivered', 'ready_for_pickup', 'in_transit', 'failed_attempt',
+    expect(result.events?.map(event => event.stage)).toEqual(['delivered', 'ready_for_pickup', 'out_for_delivery', 'failed_attempt',
       'out_for_delivery', 'in_transit', 'in_transit', 'accepted', 'registered']);
     expect(result.events?.[2]!.description).toBe('ENTREGADO EN PUNTO DE CONVENIENCIA. Su envío se encuentra en el punto de conveniencia seleccionado y en breve recibirá las instrucciones para recogerlo. LIBRERIA EJEMPLO. CALLE EJEMPLO 1, 99999 VALENCIA');
     expect(result.events?.[3]).toEqual({ description: 'Su envío no ha podido ser entregado por cierre del edificio. Si lo desea puede recogerlo en la delegación.',
@@ -854,7 +854,7 @@ describe('Correos Express in Portuguese', () => {
       ['EN REPARTO', 'EM DISTRIBUIÇÃO', 'out_for_delivery'],
       [EXPLAINED.ADDRESS, 'Não foi possivel entregar o seu envio porque a morada de destino está incompleta ou incorreta.', 'failed_attempt'],
       [FAILED_ROUND, NOT_DELIVERED, 'failed_attempt'],
-      ['ENTREGADO EN PUNTO DE CONVENIENCIA', 'ENTREGUE EM PONTO DE CONVENIÊNCIA', 'in_transit'],
+      ['ENTREGADO EN PUNTO DE CONVENIENCIA', 'ENTREGUE EM PONTO DE CONVENIÊNCIA', 'out_for_delivery'],
       ['NUEVO REPARTO. Concertación entrega flexible.', 'EM REDISTRIBUIÇÃO. Acordo entrega flexível.', 'in_transit'],
     ] as const) {
       expect(policy.matches!(scan(translated, stage), scan(spanish, stage)), translated).toBe(true);
@@ -936,9 +936,9 @@ describe('Correos Express pages that speak to the recipient', () => {
     for (const [source, rows] of [[html, SPANISH], [portuguese, PORTUGUESE]] as const) {
       const result = read(page(source, rows), localizador);
       expect(result).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup', pickup_point: 'LIBRERIA EJEMPLO CALLE EJEMPLO 1' });
-      expect(stages(result)).toEqual([['ready_for_pickup', 'X390000V'], ['in_transit', 'X380000V'], ['failed_attempt', 'X090060R'],
+      expect(stages(result)).toEqual([['ready_for_pickup', 'X390000V'], ['out_for_delivery', 'X380000V'], ['failed_attempt', 'X090060R'],
         ['out_for_delivery', 'X080000V'], ['in_transit', 'X060000V']]);
-      expect(stages(read(page(source, rows)))?.map(([stage]) => stage)).toEqual(['ready_for_pickup', 'in_transit', 'failed_attempt', 'out_for_delivery', 'in_transit']);
+      expect(stages(read(page(source, rows)))?.map(([stage]) => stage)).toEqual(['ready_for_pickup', 'out_for_delivery', 'failed_attempt', 'out_for_delivery', 'in_transit']);
       expect(result.events?.map(event => event.description)).toEqual(rows.map(([, text]) => text.replace('ado PUNTOS', 'ado. PUNTOS')));
       for (const { description, stage } of result.events!) expect(statusMap.stage(null, normalizeStatusWording(description!)), description).toBe(stage);
     }
@@ -961,10 +961,11 @@ describe('Correos Express pages that speak to the recipient', () => {
     expect(stages(read(page(portuguese, rows), coded))).toEqual([['in_transit', undefined], ['in_transit', 'X110060V'], ['exception', 'X100060R'], ['in_transit', undefined]]);
   });
 
-  it('reads an incident being solved with the sender as an exception, and another one at the depot by its label', () => {
+  it('reads an incident being solved with the sender, or a delivery to arrange first, as an exception, and another one at the depot by its label', () => {
     const incident = (reason: string) => read(page(html, [['Lun 21/12/2026 11:14', `EN DESTINO. Hemos detectado una incidencia con tu envío. ${reason}`]]));
     expect(incident('Estamos trabajando junto con el remitente para resolverla. Te informaremos en cuanto dispongamos de novedades.'))
       .toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(incident('La entrega requiere coordinación previa con el punto de destino.')).toMatchObject({ status: 'exception', current_stage: 'exception' });
     expect(incident('La entrega está asociada a una concertación flexible.')).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
   });
 

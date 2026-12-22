@@ -107,9 +107,11 @@ and then gives the reason; it is a failed attempt. The stage is read from the
 label, and the page prints a few of them for two situations that only the
 sentence after them, or the localizador's code, tells apart: `EN REPARTO` also
 for the drop at a pickup point, `EN DESTINO` also for an incident being solved
-with the sender, and in Portuguese `EM DISTRIBUIÇÃO` and `EM ARMAZÉM` also for
+with the sender and a delivery to arrange first, and in Portuguese `EM DISTRIBUIÇÃO` and `EM ARMAZÉM` also for
 the new round and the failed one that the Spanish page labels apart. Such a row
-is read as the situation it tells and keeps its printed words. Other scans with missing or
+is read as the situation it tells and keeps its printed words. The drop at a
+pickup point stays out for delivery, as the page words it, until the parcel is
+available there. Other scans with missing or
 unrecognized labels are described as neutral tracking updates, so an older
 delivery does not become current; their wording is their original one. The
 delivery PIN is read as the pickup code,
