@@ -637,6 +637,25 @@
         "confidence": "high"
       },
       "note": "A customer review gives this number. MRW's own tracker shows the parcel as delivered after a reported problem."
+    },
+    {
+      "number": "02692H785720",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69eba881b1ecf6fc0979e6fa",
+        "date": "2026-04-24",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "mrw",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. MRW's own tracker shows its current status alone: returned to its sender."
     }
   ]
 }

@@ -282,6 +282,31 @@
         "confidence": "high"
       },
       "note": "The Internet Archive holds the tracker's link with this number. Helthjem's own tracker shows the parcel as delivered after a wait at a pickup point."
+    },
+    {
+      "number": "70724763591879511",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ad84a0d475239105d64d272",
+        "date": "2026-10-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "bring-posten",
+          "dhl-ecommerce",
+          "colis-prive",
+          "postnord"
+        ]
+      },
+      "note": "A customer review gives this number. Helthjem's own tracker answers it under the parcel's new label and shows it as delivered."
     }
   ]
 }

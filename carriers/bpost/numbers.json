@@ -524,6 +524,25 @@
         "confidence": "high"
       },
       "note": "Landmark Global's public tracker names it as the last-mile number of its own parcel, whose public link is the source. Its carrier's tracking answers: delivered in Colombia, then sorted there under the line for return labels."
+    },
+    {
+      "number": "CD146531952BE",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6adc8e0427cff608549b41ad",
+        "date": "2026-10-24",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "bpost",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. bpost's own tracker shows the parcel returned to its sender after a failed delivery."
     }
   ]
 }

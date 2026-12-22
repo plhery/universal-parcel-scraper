@@ -706,6 +706,25 @@
         ]
       },
       "note": "Made-up number in the shape of parcels for Spain that PostNL's international tracker answered: 78 and twenty digits. InPost Spain, which delivered them, answers them too. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "LA361440052NL",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6aacccb83fca2ed590d64ef4",
+        "date": "2026-09-18",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "spring-gds",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. PostNL's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
     }
   ]
 }

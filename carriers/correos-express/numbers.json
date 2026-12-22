@@ -862,6 +862,33 @@
         ]
       },
       "note": "A customer review gives this number. Correos Express's own tracker shows the parcel as delivered after a failed delivery."
+    },
+    {
+      "number": "3230003513378970",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6af5d6cd9636c5cf85ac12df",
+        "date": "2026-11-12",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-ecommerce",
+          "correos-express",
+          "canada-post",
+          "tnt",
+          "evri-uk",
+          "xcargo"
+        ]
+      },
+      "note": "A customer review gives this number. Correos Express's own tracker shows the parcel returned to its sender after a failed delivery and a reported problem."
     }
   ]
 }

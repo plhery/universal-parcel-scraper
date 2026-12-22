@@ -1007,6 +1007,63 @@
         ]
       },
       "note": "Fails the barcode check digit. An archived reply of Hermes Germany's tracking API resolves it to three luggage pieces under their own barcodes: a luggage order number, which detection leaves out."
+    },
+    {
+      "number": "H1000845341637601040",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6adb5a9a3606a17219e0fad4",
+        "date": "2026-10-23",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "hermes-de",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Hermes Germany's own tracker shows the parcel stopped by a problem after a failed delivery."
+    },
+    {
+      "number": "H1023700192920002047",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6aca54afe4f5a0eb855ac362",
+        "date": "2026-10-10",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "hermes-de",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Hermes Germany's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "H1023730046826202024",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b0d85b7ce47b7ba69b7d904",
+        "date": "2026-11-30",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "hermes-de",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Hermes Germany's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
     }
   ]
 }

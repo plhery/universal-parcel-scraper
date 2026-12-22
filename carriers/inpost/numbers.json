@@ -542,6 +542,136 @@
       "note": "InPost's own tracking API answered for it, as an archived reply shows: an Allegro locker parcel, delivered."
     },
     {
+      "number": "800000051697018966161338",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b26873e8557c6d8b5d9a5f9",
+        "date": "2026-12-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "inpost",
+          "ciblex",
+          "bpost",
+          "austrian-post",
+          "express-one"
+        ]
+      },
+      "note": "A customer review gives this number. InPost's own tracker shows the parcel, too big for its locker, on its way back to the sender."
+    },
+    {
+      "number": "800000066634145960521426",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b283acb8afafde49fe67346",
+        "date": "2026-12-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "inpost",
+          "ciblex",
+          "bpost",
+          "austrian-post",
+          "express-one"
+        ]
+      },
+      "note": "A customer review gives this number. InPost's own tracker shows the parcel waiting at a pickup point."
+    },
+    {
+      "number": "800000066634170963136806",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b283acb8afafde49fe67346",
+        "date": "2026-12-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "inpost",
+          "ciblex",
+          "bpost",
+          "austrian-post",
+          "express-one"
+        ]
+      },
+      "note": "A customer review gives this number. InPost's own tracker shows the parcel waiting at a pickup point."
+    },
+    {
+      "number": "800000034600176960754453",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a5969a5902c670059cc9229",
+        "date": "2026-07-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "inpost",
+          "ciblex",
+          "bpost",
+          "austrian-post",
+          "express-one"
+        ]
+      },
+      "note": "A customer review gives this number. InPost's own tracker shows a failed delivery."
+    },
+    {
+      "number": "800000079600139565128921",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b071e2d17a064e11e681d95",
+        "date": "2026-11-25",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "inpost",
+          "ciblex",
+          "bpost",
+          "austrian-post",
+          "express-one"
+        ]
+      },
+      "note": "A customer review gives this number. InPost's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
+    },
+    {
       "number": "JJD0002219970801212",
       "role": "shipment",
       "evidence": "public_shipment_report",

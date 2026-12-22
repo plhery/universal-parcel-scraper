@@ -139,6 +139,44 @@
         "confidence": "high"
       },
       "note": "A customer review gives this number. J&T Express Germany's own tracker shows the parcel on its way back to the sender after a failed delivery."
+    },
+    {
+      "number": "JTDE900000182753",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6aed8b1fe5f03185a5bcdd2f",
+        "date": "2026-11-06",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "j-and-t-de",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. J&T Express Germany's own tracker shows the parcel returned to its sender after a failed delivery."
+    },
+    {
+      "number": "JTDE100032158285",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a9c08c7c545dd95bb85fe10",
+        "date": "2026-09-05",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "j-and-t-de",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. J&T Express Germany's own tracker shows the parcel returned to its sender after a failed delivery."
     }
   ]
 }

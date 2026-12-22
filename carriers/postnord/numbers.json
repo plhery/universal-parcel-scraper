@@ -420,6 +420,86 @@
         "confidence": "high"
       },
       "note": "The Internet Archive holds the tracker's link with this number. PostNord's own tracker shows the parcel as delivered after a stay at customs."
+    },
+    {
+      "number": "00073215400625863723",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a4e5f8ce7a45f3be8f7afa1",
+        "date": "2026-07-08",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postnord",
+          "swiss-post-cargo",
+          "usps",
+          "nz-post",
+          "dsv",
+          "matkahuolto"
+        ]
+      },
+      "note": "A customer review gives this number. PostNord's own tracker shows the parcel returned to its sender after a wait at a pickup point."
+    },
+    {
+      "number": "00157125270458375800",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a8d849889852cff5abb56a4",
+        "date": "2026-08-25",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postnord",
+          "swiss-post-cargo",
+          "usps",
+          "nz-post",
+          "dsv"
+        ]
+      },
+      "note": "A customer review gives this number. PostNord's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "00573132902030537242",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ae8c65a267d4dce702a5fd3",
+        "date": "2026-11-02",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "postnord",
+          "swiss-post-cargo",
+          "usps",
+          "nz-post",
+          "dsv",
+          "matkahuolto"
+        ]
+      },
+      "note": "A customer review gives this number. PostNord's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
     }
   ]
 }

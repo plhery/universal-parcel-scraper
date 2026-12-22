@@ -489,6 +489,44 @@
       "note": "A shop-tracking service's page for the carrier gives it as its example. China Post's own tracker answers it with 4 scans on its way."
     },
     {
+      "number": "CP545948385CN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/697baeb816987c23edef0c8b",
+        "date": "2026-01-29",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "china-post",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. China Post's own tracker shows the parcel as delivered after a wait at a pickup point."
+    },
+    {
+      "number": "CP545948399CN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/697baeb816987c23edef0c8b",
+        "date": "2026-01-29",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "china-post",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. China Post's own tracker shows the parcel as delivered after a wait at a pickup point."
+    },
+    {
       "number": "LZ506718147CN",
       "role": "shipment",
       "evidence": "public_shipment_report",

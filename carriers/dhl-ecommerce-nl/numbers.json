@@ -645,6 +645,25 @@
       "note": "The Internet Archive holds the tracker's link with this number. DHL eCommerce Netherlands's own tracker shows the parcel as delivered."
     },
     {
+      "number": "JVGL06160923001635120840",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69c29ee4d84dc4c5e4d0e141",
+        "date": "2026-03-24",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dhl-ecommerce-nl",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. DHL eCommerce Netherlands's own tracker shows the parcel on its way back to the sender."
+    },
+    {
       "number": "3SABCM107764408",
       "role": "shipment",
       "evidence": "public_shipment_report",

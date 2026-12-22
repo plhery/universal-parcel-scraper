@@ -628,6 +628,133 @@
         ]
       },
       "note": "A customer review gives this number. Bring's own tracker shows the parcel as delivered after a wait at a pickup point and a reported problem."
+    },
+    {
+      "number": "370722152428883877",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a1d360e159998d9a419f2cc",
+        "date": "2026-06-01",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "bring-posten",
+          "bpost",
+          "ecoscooting",
+          "gls-es"
+        ]
+      },
+      "note": "A customer review gives this number. Bring's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "370722152501588606",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a444d98f6e64a1033e6b5d3",
+        "date": "2026-07-01",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "bring-posten",
+          "bpost",
+          "ecoscooting",
+          "gls-es"
+        ]
+      },
+      "note": "A customer review gives this number. Bring's own tracker shows the parcel recalled by its sender after a wait at a pickup point."
+    },
+    {
+      "number": "370722152516036291",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a8c410cccbc7faa1652ed41",
+        "date": "2026-08-24",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "bring-posten",
+          "bpost",
+          "ecoscooting",
+          "gls-es"
+        ]
+      },
+      "note": "A customer review gives this number. Bring's own tracker shows the parcel recalled by its sender after a wait at a pickup point."
+    },
+    {
+      "number": "373165008138894585",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b129e9a9668dddcb2132892",
+        "date": "2026-12-04",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "bring-posten",
+          "bpost",
+          "ecoscooting",
+          "gls-es",
+          "matkahuolto"
+        ]
+      },
+      "note": "A customer review gives this number. Bring's own tracker shows the parcel as delivered after a failed delivery, a wait at a pickup point and a reported problem."
+    },
+    {
+      "number": "373165008131991588",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b0bffd468c12d1e9e0f31c0",
+        "date": "2026-11-29",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "bring-posten",
+          "bpost",
+          "ecoscooting",
+          "gls-es",
+          "matkahuolto"
+        ]
+      },
+      "note": "A customer review gives this number. Bring's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
     }
   ]
 }
