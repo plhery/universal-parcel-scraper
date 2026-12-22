@@ -179,6 +179,8 @@
     {"wording": "Your item customs clearance completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The destination's customs releasing the parcel at its airport."},
     {"wording": "Your item arrived at US … warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The line's warehouse in the United States, by its state and city, after the customs release: its pattern covers any warehouse."},
     {"wording": "Arrived At Warehouse", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "SwiftX's last-mile warehouse, after its destination hub and before the round."},
-    {"wording": "Arrived at Origin Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The delivering partner's first hub in the destination country, days after the line's hand-over to it: not China's."}
+    {"wording": "Arrived at Origin Hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The delivering partner's first hub in the destination country, days after the line's hand-over to it: not China's."},
+    {"wording": "Delivered to Safe Place", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Royal Mail's delivery to the safe place the recipient named, after the delivery office's round."},
+    {"wording": "The international shipment has been processed in the parcel center of origin", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "DHL's first sort in Germany, after the line's hand-over in the Netherlands: DHL calls the centre that takes the parcel in its parcel center of origin."}
   ]
 }
