@@ -19,10 +19,14 @@ steps of their own, so the logs show which one waited.
 
 The response must repeat the complete ECMS identifier in its shipment summary
 and every scan. The parser keeps the full event sequence, status codes, locations
-and a named delivery partner. The sender's manifest (`EVENT_101`, `EVENT_104`) is data
-reaching ECMS's station before the parcel, so it names no place. A partner reference is retained only from that
-partner's relayed scans when they agree. Merchant references and payment links
-are discarded.
+and the delivering carrier. The sender's manifest (`EVENT_101`, `EVENT_104`) is data
+reaching ECMS's station before the parcel, so it names no place. Merchant references and
+payment links are discarded.
+
+ECMS's page shows the delivering carrier's number beside one scan, the one `ytoTracking` repeats,
+and its name when `vendorConfig` has one. Lotte's and DPD Switzerland's parcels have no such name,
+so the feed's (`source`) gives it. Taiwan's "ACS" is not the Greek carrier of that name and is
+left out, as are Maersk's B2C Europe and the Australian feeds, whose numbers no adapter reads.
 
 ECMS names a country in full. A partner's relayed scan gives the destination's
 two-letter code instead, also after a town it passes abroad ("Almere, BG" on a parcel
@@ -33,13 +37,17 @@ none of the destination's, so the place names the town alone.
 and the offset stays exactly as supplied, including fixed standard offsets in summer. ECMS
 writes its own scans' wall clocks from their instant with the station's offset, so read at
 that offset they land on the second the API records them, also where the offset is not the
-place's civil one. A `timeZone` of zero marks the relayed partners' scans, SpeedX's and
-MICOM's, whose `operatorTime` is the instant: SpeedX's own copies state the same second with
-the place's offset, and read on the place's clock the scan would fall after ECMS recorded it.
-Those scans carry the instant alone. Taiwan's delivery partner also states zero but writes its
-wall clock: read as the instant, its scans would fall hours after ECMS recorded them
-(`createDateTime`). A feed with such a scan keeps its offset-zero scans' wall clocks alone, and
-their place dates them. The API's ingestion clock is not a scan timestamp.
+place's civil one. A `timeZone` of zero marks a partner's relayed scans.
+SpeedX's, MICOM's and MBS's give the instant: SpeedX's own copies state the same second with the
+place's offset, and MBS's arrival notice falls on the minute the terminal's scan states with
+Switzerland's. Read on the place's clock, a SpeedX scan would fall after ECMS recorded it
+(`createDateTime`). Those scans carry the instant alone. The other feeds write their facility's wall
+clock there, as Canada Post's, DPD Switzerland's, Lotte's and Poste Italiane's own scans show, so
+their scans keep the wall clock and their place dates them. The API's ingestion clock is not a scan timestamp.
+
+ECMS words a partner's scan by its own event. DPD Switzerland's arrivals at its depot come under
+the event for the delivery round, so those keep DPD's wording.
+
 A flight row can give the flight's day alone at midnight sharp, recorded hours later; it keeps
 that day. Most flight rows carry a clock, so the catalog does not mark ECMS as giving day-only
 scans by design.

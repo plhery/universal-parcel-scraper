@@ -39,10 +39,11 @@ describe('ECMS history', () => {
     expect(isPartialAnswer(result)).toBe(false);
   });
 
-  it("keeps the wall clocks of a partner feed whose offset-zero scans would postdate ECMS's record", () => {
+  it("keeps the wall clocks of a partner feed that states offset zero, SpeedX's, MICOM's and MBS's apart", () => {
     const data = fixture();
     const order = data.orderInfo[0]!;
     order.consigneeCountry = 'TW';
+    order.vendorConfig = { name: 'ACS', url: 'PRIVATE' };
     const taiwan = { source: 'dc_tw.acs', countryEnName: 'TW' };
     // Delivered at 11:57 in Taiwan, recorded at 05:08 UTC; the morning's round, recorded before 11:56 UTC.
     Object.assign(order.baseInfo, taiwan, { operatorTime: Date.UTC(2026, 10, 20, 11, 57), createDateTime: Date.UTC(2026, 10, 20, 5, 8, 21) });
@@ -56,8 +57,55 @@ describe('ECMS history', () => {
     expect(result.events![0]).not.toHaveProperty('time');
     expect(result.events![1]).not.toHaveProperty('time');
     expect(dateLocalClocks('ecms-express', result).events![0]).toMatchObject({ time: '2026-11-20T11:57:00+08:00', time_zone: 'Asia/Taipei' });
-    // SpeedX's feed, whose instants precede their record, stays as it was.
+    // SpeedX's feed gives instants.
     expect(parseEcmsExpress(fixture(), NUMBER).events![0]).toMatchObject({ time: '2026-07-04T14:10:00Z' });
+    expect(result).not.toHaveProperty('delivery_carrier');
+  });
+
+  it("reads MBS's arrival notice as the instant the terminal's own scan states", () => {
+    const data = fixture(), order = data.orderInfo[0]!;
+    const notice = { ...row(), eventCode: 'S06N616', eventDescription: 'Arriving notification received from terminal', countryEnName: 'CH' };
+    order.infoList = [{ ...notice, source: 'dc_PN_MBS', cityEnName: '', operatorTime: Date.UTC(2026, 10, 24, 13, 13) },
+      { ...notice, source: 'FLIGHT', cityEnName: 'Zurich', operatorTime: Date.UTC(2026, 10, 24, 14, 13), timeZone: 1 }];
+    expect(parseEcmsExpress({ ...data, orderInfo: [{ ...order, consigneeCountry: 'CH' }] }, NUMBER).events!.map(event => event.time))
+      .toEqual(['2026-11-24T13:13:00Z', '2026-11-24T14:13:00+01:00']);
+  });
+
+  it("reads Canada Post's relayed scan on its place's clock, although it precedes ECMS's record", () => {
+    const data = fixture();
+    const order = data.orderInfo[0]!;
+    order.consigneeCountry = 'CA';
+    order.vendorConfig = { name: 'CPC', url: 'PRIVATE' };
+    const relayed = { ...row(), source: 'dc_pn_ca_ubi', cityEnName: 'YYZ', countryEnName: 'CA', orderCode: '7000000000000001',
+      operatorTime: Date.UTC(2026, 11, 7, 15, 51), createDateTime: Date.UTC(2026, 11, 8, 1, 3) };
+    order.baseInfo = relayed;
+    order.infoList[0] = relayed;
+    const result = parseEcmsExpress({ ...data, orderInfo: [{ ...order, ytoTracking: relayed }] }, NUMBER);
+    expect(result).toMatchObject({ last_update: null, last_update_local: '2026-12-07T15:51:00',
+      delivery_carrier: 'canada-post', delivery_tracking_number: '7000000000000001' });
+    expect(dateLocalClocks('ecms-express', result).events![0]).toMatchObject({ time: '2026-12-07T15:51:00-05:00' });
+  });
+
+  it('names the delivering carrier and its number from the scan ECMS marks, whatever the feed is called', () => {
+    for (const [vendor, source, code, carrier] of [
+      [{ name: 'IMILE', url: '' }, 'dc_pn_imile-mx', '6000000000001', 'imile'], [{ name: '中通', url: '' }, 'dc_zto', '70000000000001', 'zto'],
+      [{ name: 'Poste Italiane', url: '' }, 'dc_pn_sengi', '5A0000B000001', 'poste-italiane'],
+      [null, 'dc_PN_LOTTE Delivery', '300000000001', 'lotte-global'], [null, 'dc_PN_DPD-CH', '06080000000001', 'dpd'],
+    ] as const) {
+      const [order] = fixture().orderInfo, marked = { ...row(), source, orderCode: code };
+      const read = (ytoTracking?: unknown) => parseEcmsExpress({ ...fixture(), orderInfo: [{ ...order, vendorConfig: vendor, ytoTracking,
+        infoList: [marked, { ...row(), source: 'OMSBUSINESS', orderCode: NUMBER }] }] }, NUMBER);
+      expect(read(marked), source).toMatchObject({ delivery_carrier: carrier, delivery_tracking_number: code });
+      expect(read(), source).toMatchObject({ delivery_carrier: carrier, delivery_tracking_number: code });
+    }
+    const unnamed = { ...fixture().orderInfo[0]!, vendorConfig: null, infoList: [{ ...row(), source: 'dc_PN_B2C_Maersk' }] };
+    expect(parseEcmsExpress({ ...fixture(), orderInfo: [unnamed] }, NUMBER)).not.toHaveProperty('delivery_carrier');
+  });
+
+  it("reads DPD Switzerland's arrival at its depot as such, not as ECMS's round", () => {
+    const data = fixture();
+    data.orderInfo[0]!.infoList[0] = { ...row(), source: 'dc_PN_DPD-CH', eventCode: 'EVENT_302', eventDescription: 'Shipment is out for delivery.', customDescription: 'At parcel delivery centre.' };
+    expect(parseEcmsExpress(data, NUMBER).events![0]).toMatchObject({ description: 'At parcel delivery centre.', stage: 'in_transit', stage_source: 'carrier_map' });
   });
 
   it("leaves out the destination's code after a partner's town abroad, keeping it after the destination's own", () => {

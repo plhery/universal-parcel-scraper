@@ -5,6 +5,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
+import type { CarrierId } from '../../generated/catalog.js';
 import { locatePlace } from '../../places/index.js';
 import { ecmsExpressStage } from './status.js';
 
@@ -37,24 +38,42 @@ function identity(row: Record<string, unknown>, number: string): void {
   }
 }
 
-// A partner's feed stating offset zero gives the instant (SpeedX, MICOM) unless one of its scans would then fall after
-// ECMS recorded it (`createDateTime`, an instant): Taiwan's delivery partner writes its wall clock there, hours ahead.
-const RECORDING_SLACK_MS = 10 * 60_000;
+// SpeedX's, MICOM's and MBS's relayed scans state offset zero and give the instant: MBS's arrival notice at Zurich
+// falls on the minute the terminal's own scan states with +01:00. Every other partner's feed that states zero writes
+// its facility's wall clock: read as the instant, Canada Post's scans fall five hours early and DPD Switzerland's an
+// hour late.
+const INSTANT_FEED = /^dc_(?:pn_)?(?:speedx|micom|mbs)\b/i;
 
-/** The feeds, by `source`, whose offset-zero scans give a wall clock rather than the instant. */
-function wallClockFeeds(rows: readonly unknown[]): Set<string> {
-  const feeds = new Set<string>();
-  for (const row of rows) {
-    if (isRecord(row) && row.timeZone === 0 && typeof row.operatorTime === 'number' && typeof row.createDateTime === 'number'
-      && row.operatorTime > row.createDateTime + RECORDING_SLACK_MS) feeds.add(typeof row.source === 'string' ? row.source : '');
-  }
-  return feeds;
+// The partners `vendorConfig` names in their own way, and those only a scan's `source` names.
+const VENDORS: Readonly<Record<string, CarrierId>> = { cpc: 'canada-post' };
+const FEEDS: Readonly<Record<string, CarrierId>> = { 'dc_pn_lotte delivery': 'lotte-global', 'dc_pn_dpd-ch': 'dpd' };
+
+/**
+ * The delivering carrier and its number, which ECMS's own page shows beside the scan `ytoTracking` repeats.
+ * "ACS" is Taiwan's delivery company there, which has no adapter; the catalog's ACS is the Greek one.
+ */
+function lastMile(shipment: Record<string, unknown>, scans: readonly unknown[], number: string, destination: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
+  const relayed = scans.filter((row): row is Record<string, unknown> => isRecord(row) && /^dc_/i.test(text(row, 'source')));
+  const marked = isRecord(shipment.ytoTracking) ? [shipment.ytoTracking] : relayed;
+  const vendor = isRecord(shipment.vendorConfig) && typeof shipment.vendorConfig.name === 'string' ? shipment.vendorConfig.name.trim() : '';
+  const partner = VENDORS[vendor.toLowerCase()] ?? marked.map(row => FEEDS[text(row, 'source').toLowerCase()]).find(Boolean)
+    ?? (vendor && !(destination === 'TW' && /^acs$/i.test(vendor)) ? carrierIdFromPartner(vendor) : undefined);
+  if (!partner || partner === 'ecms-express') return {};
+  const references = [...new Set(marked.map(row => row.orderCode))];
+  const reference = references.length === 1 && typeof references[0] === 'string' ? references[0].trim() : '';
+  return { delivery_carrier: partner,
+    ...(/^[A-Z0-9]{4,40}$/.test(reference) && reference !== number ? { delivery_tracking_number: reference } : {}) };
 }
 
-function scan(row: unknown, number: string, walled: ReadonlySet<string>, destination: string): CarrierEvent {
+// DPD Switzerland's "At parcel delivery centre." reaches ECMS's page as "Shipment is out for delivery.", hours before the round.
+const AT_DEPOT = /^At parcel delivery centre\.?$/i;
+
+function scan(row: unknown, number: string, destination: string): CarrierEvent {
   if (!isRecord(row)) throw new SchemaError(PROVIDER, 'ECMS returned an invalid scan');
   identity(row, number);
-  const code = text(row, 'eventCode', 40), description = text(row, 'eventDescription') || text(row, 'customDescription');
+  const code = text(row, 'eventCode', 40), own = row.customDescription;
+  const atDepot = code === 'EVENT_302' && typeof own === 'string' && AT_DEPOT.test(own.trim());
+  const description = (atDepot ? '' : text(row, 'eventDescription')) || text(row, 'customDescription');
   if (!code || !description) throw new SchemaError(PROVIDER, 'ECMS returned no scan status');
   const clock = row.operatorTime;
   if (typeof clock !== 'number' || !Number.isSafeInteger(clock) || clock < 946684800000 || clock > 4102444800000) {
@@ -67,9 +86,9 @@ function scan(row: unknown, number: string, walled: ReadonlySet<string>, destina
     throw new SchemaError(PROVIDER, 'ECMS returned an invalid scan offset');
   }
   // A wall-clock feed's zero is no offset: its scans keep their wall clock alone, which their place dates.
-  const offset = stated === 0 && walled.has(typeof row.source === 'string' ? row.source : '') ? undefined : stated;
-  // Zero gives the instant itself, in UTC: the relayed partners' scans carry it, and read in their
-  // place they would fall after ECMS recorded them. They have no wall clock of their own here.
+  const offset = stated === 0 && !INSTANT_FEED.test(text(row, 'source')) ? undefined : stated;
+  // Zero gives the instant itself, in UTC: read in their place, those scans would fall after ECMS
+  // recorded them. They have no wall clock of their own here.
   // Preserve nonzero stated offsets, including fixed standard offsets in summer, without replacing
   // them with DST.
   const minutes = typeof offset === 'number' ? Math.abs(offset * 60) : 0;
@@ -109,25 +128,15 @@ export function parseEcmsExpress(payload: unknown, raw: string): CarrierResult {
   identity(shipment.baseInfo, number);
   if (!Array.isArray(shipment.infoList) || shipment.infoList.length > 500) throw new SchemaError(PROVIDER, 'ECMS returned an invalid history');
   if (!shipment.infoList.length) throw new NoHistoryError(PROVIDER);
-  const walled = wallClockFeeds([...(shipment.infoList as unknown[]), shipment.baseInfo]);
   const destination = text(shipment, 'consigneeCountry', 80).toUpperCase();
-  const events = shipment.infoList.map(row => scan(row, number, walled, destination));
-  const newest = scan(shipment.baseInfo, number, walled, destination);
+  const events = shipment.infoList.map(row => scan(row, number, destination));
+  const newest = scan(shipment.baseInfo, number, destination);
   const classified = ecmsExpressStage(newest.provider_code!, newest.description!);
-  const partner = isRecord(shipment.vendorConfig) && typeof shipment.vendorConfig.name === 'string'
-    ? carrierIdFromPartner(shipment.vendorConfig.name) : undefined;
-  const references = partner ? [...new Set(shipment.infoList.flatMap(row => {
-    if (!isRecord(row) || typeof row.source !== 'string' || !row.source.startsWith('dc_')
-      || carrierIdFromPartner(row.source.replace(/^dc_(?:PN_)?/, '')) !== partner
-      || typeof row.orderCode !== 'string' || !/^[A-Z0-9]{4,40}$/.test(row.orderCode) || row.orderCode === number) return [];
-    return [row.orderCode];
-  }))] : [];
   return { status: classified ? languageStageStatus(classified.stage) : 'unknown',
     ...(classified ? { current_stage: classified.stage, current_stage_source: classified.source } : {}),
     provider_code: newest.provider_code!, last_status_text: newest.description!, last_update: newest.time ?? null,
     ...(newest.local_time ? { last_update_local: newest.local_time } : {}), expected_delivery: null, events: events.slice(0, 100),
     ...(events.length > 100 ? { history_truncated: true } : {}),
     ...(/^[A-Z]{2}$/.test(destination) ? { destination_country: destination } : {}),
-    ...(partner && partner !== 'ecms-express' ? { delivery_carrier: partner,
-      ...(references.length === 1 ? { delivery_tracking_number: references[0]! } : {}) } : {}) };
+    ...lastMile(shipment, shipment.infoList, number, destination) };
 }
