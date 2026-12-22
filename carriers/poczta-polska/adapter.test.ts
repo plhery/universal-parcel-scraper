@@ -250,13 +250,13 @@ describe('Poczta Polska identity-bound scans', () => {
       scan('P_PZL', 'In transport', 'TR', '2026-01-14T04:00:00', 'Transshipment'),
       scan('P_WD', 'In delivery', 'DOR', '2026-01-14T08:00:00', 'Sending Office')];
     const travelling = normalizeCarrierResult(parsePocztaPolska(value, NUMBER));
-    expect(travelling).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
+    expect(travelling).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'In delivery' });
     expect(travelling.events?.[0]).toMatchObject({ provider_leg: 'return' });
     value.mailInfo.events.push(scan('P_D', 'Final delivery', 'DO', '2026-01-14T14:00:00', 'Sending Office'));
     const result = normalizeCarrierResult(parsePocztaPolska(value, NUMBER));
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Final delivery' });
     expect(result).not.toHaveProperty('delivered_at');
-    expect(result.events?.map(event => event.stage)).toEqual(['returned', 'out_for_delivery', 'in_transit', 'returned',
+    expect(result.events?.map(event => event.stage)).toEqual(['returned', 'exception', 'exception', 'returned',
       'ready_for_pickup', 'failed_attempt', 'out_for_delivery', 'accepted']);
     expect(result.events?.map(event => event.provider_leg ?? null)).toEqual(['return', 'return', 'return', 'return',
       null, null, null, null]);
@@ -267,6 +267,30 @@ describe('Poczta Polska identity-bound scans', () => {
     const back = parsePocztaPolska(unnamed, NUMBER);
     expect(back).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(back.events?.[1]).not.toHaveProperty('stage');
+  });
+
+  it('reads an item sent abroad that enters Poland again as on its way back, without a return scan', () => {
+    const value = payload();
+    Object.assign(value.mailInfo, { dispatchCountryCode: 'PL', recipientCountryCode: 'DE' });
+    value.mailInfo.events = [scan('P_NAD', 'Posting/collection', 'NA', '2026-01-04T12:00:00'),
+      scan('P_WYPL', 'Departure from Poland', 'WYPL', '2026-01-05T02:00:00'),
+      scan('P_WD', 'In delivery', 'DOR', '2026-01-08T08:00:00'),
+      scan('P_WEPL', 'Arrival at inward office of exchange (Poland)', 'TR', '2026-01-20T23:00:00'),
+      scan('P_WD', 'In delivery', 'DOR', '2026-01-22T08:00:00'),
+      scan('P_KWD', 'Ready for pick-up at the Post Office', 'ODB', '2026-01-22T16:00:00')];
+    const waiting = parsePocztaPolska(value, NUMBER);
+    expect(waiting).toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup' });
+    value.mailInfo.events.push(scan('P_OWU', 'Collected at the post office', 'OP', '2026-01-25T15:00:00'));
+    const result = normalizeCarrierResult(parsePocztaPolska(value, NUMBER));
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Collected at the post office' });
+    expect(result).not.toHaveProperty('delivered_at');
+    expect(result.events?.map(event => event.stage)).toEqual(['returned', 'ready_for_pickup', 'exception', 'exception',
+      'out_for_delivery', 'in_transit', 'accepted']);
+    // An item from abroad enters Poland on its way to its recipient, and so does one that never left.
+    value.mailInfo.recipientCountryCode = 'PL';
+    expect(parsePocztaPolska(value, NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    Object.assign(value.mailInfo, { recipientCountryCode: 'DE', events: value.mailInfo.events.filter((event: { code: string }) => event.code !== 'P_WYPL') });
+    expect(parsePocztaPolska(value, NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
   });
 
   it('marks customs handling and keeps only a two-letter destination country', () => {

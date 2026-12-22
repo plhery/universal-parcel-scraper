@@ -2,12 +2,14 @@ import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import type { Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { pocztaPolskaPartnerClock, type PocztaPolskaPartnerClock } from './clock.js';
 import { isPocztaPolskaSystemOffice } from './identity.js';
-import { classifyPocztaPolskaStatus, settlesPocztaPolskaDuty, startsPocztaPolskaReturn } from './status.js';
+import { classifyPocztaPolskaStatus, entersPoland, leavesPoland, settlesPocztaPolskaDuty, startsPocztaPolskaReturn } from './status.js';
 
 export function normalizePocztaPolskaNumber(raw: string): string {
   const number = raw.toUpperCase().replace(/\s/g, '');
@@ -92,8 +94,13 @@ export function parsePocztaPolska(payload: unknown, number: string): CarrierResu
     throw new IndeterminateError('poczta-polska', 'Poczta Polska grouped consignments require parcel-level history');
   }
   // Source rows run oldest first. A return scan turns the rest of the trip
-  // around: movement stays movement, and a final delivery is the sender's.
+  // around: its scans are the return under way, and a final delivery is the
+  // sender's. An item sent abroad that enters Poland again after it left is on
+  // its way back too, also when no scan says so.
   let returning = false;
+  const sentAbroad = item.dispatchCountryCode === 'PL' && typeof item.recipientCountryCode === 'string'
+    && /^(?!PL$)[A-Z]{2}$/.test(item.recipientCountryCode);
+  let left = false;
   const partner = pocztaPolskaPartnerClock(requested, item.recipientCountryCode);
   const offices = new Map<CarrierEvent, unknown>();
   const projected = item.events.map((raw): CarrierEvent => {
@@ -105,8 +112,10 @@ export function parsePocztaPolska(payload: unknown, number: string): CarrierResu
     const office = isRecord(raw.postOffice) ? clean(raw.postOffice.name, 160) : '';
     const location = isPocztaPolskaSystemOffice(office) ? '' : office;
     const mapped = classifyPocztaPolskaStatus(code);
-    if (startsPocztaPolskaReturn(code, isRecord(raw.state) ? clean(raw.state.code, 16) : '')) returning = true;
-    const stage = returning && mapped?.stage === 'delivered' ? 'returned' : mapped?.stage;
+    if (startsPocztaPolskaReturn(code, isRecord(raw.state) ? clean(raw.state.code, 16) : '')
+      || (sentAbroad && left && entersPoland(code))) returning = true;
+    left ||= leavesPoland(code);
+    const stage = returning && mapped ? returnLegStage(mapped.stage) : mapped?.stage;
     const event: CarrierEvent = { ...eventClock(raw.time, polishOffice(raw.postOffice), partner), description, provider_code: code,
       ...(location ? { location } : {}), ...(stage ? { stage } : {}), ...(returning ? { provider_leg: 'return' } : {}) };
     offices.set(event, raw.postOffice);
@@ -123,8 +132,8 @@ export function parsePocztaPolska(payload: unknown, number: string): CarrierResu
     seen.add(key); return true;
   });
   const latest = events.find(event => !settlesPocztaPolskaDuty(event.provider_code!)) ?? events[0]!;
-  const current = latest.stage === 'returned' ? { status: 'exception' as const, stage: 'returned' }
-    : classifyPocztaPolskaStatus(latest.provider_code!);
+  const mapped = classifyPocztaPolskaStatus(latest.provider_code!);
+  const current = mapped && latest.stage && latest.stage !== mapped.stage ? { status: 'exception' as const, stage: latest.stage } : mapped;
   const weight = item.weight;
   const country = item.recipientCountryCode;
   const service = clean(item.typeOfMailName, 80);

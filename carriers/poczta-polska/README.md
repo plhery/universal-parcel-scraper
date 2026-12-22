@@ -50,7 +50,10 @@ defines them. An attempted delivery (`P_ND`) can carry the broader “in deliver
 state as its name, so that state does not override the scan. A forwarding after an attempt
 (`P_NDD`) is the item leaving the office for another round, the attempt having its own row. The one
 state read on its own is “returned”: from that scan on, the item travels back,
-and a final delivery means the sender has it again. Weight is provided in
+its movements and rounds are the return under way, an exception, and a final delivery means
+the sender has it again. So does an item sent abroad from its arrival at Poland's office of
+exchange (`P_WEPL`) after it left (`P_WYPL`): the post abroad can send it back without a return
+scan here. Weight is provided in
 kilograms. Office names provide locations, except those that name a system or a unit with
 no address: the transshipment terminal of a scan in transport, the sender platform and the
 international postal system. A scan stored with one keeps its row. The office holding an item for

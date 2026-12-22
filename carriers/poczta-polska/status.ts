@@ -58,7 +58,8 @@ export function classifyPocztaPolskaStatus(code: string): ClassifiedStatus | und
 
 /**
  * What the map says about one scan: its code, as the adapter reads it. On the way back to the
- * sender the adapter reads a delivery as the return, which the code alone does not show.
+ * sender the adapter reads a delivery as the return and a movement as the return under way, which the
+ * code alone does not show.
  */
 export const statusMap: CarrierStatusMap = { stage: (code) => (code ? classifyPocztaPolskaStatus(code)?.stage : undefined), gaps: [] };
 
@@ -68,6 +69,16 @@ export const statusMap: CarrierStatusMap = { stage: (code) => (code ? classifyPo
  */
 export function startsPocztaPolskaReturn(code: string, state: string): boolean {
   return code === 'P_NDZ' || state === 'ZW';
+}
+
+/** An item's departure from Poland. */
+export function leavesPoland(code: string): boolean {
+  return code === 'P_WYPL';
+}
+
+/** An item's arrival at Poland's office of exchange. */
+export function entersPoland(code: string): boolean {
+  return code === 'P_WEPL';
 }
 
 /**
