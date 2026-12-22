@@ -47,6 +47,20 @@ describe('The Courier Guy native product references', () => {
     expect(() => parseCourierGuy(arbitrary, 'ALIAS001')).toThrowError(expect.objectContaining({ kind: 'schema' }));
   });
 
+  it('binds the label Amazon puts on a South African parcel to the shipment it is the custom reference of', () => {
+    const label = 'T000000000001';
+    const value = payload();
+    Object.assign(value.shipments[0], { custom_tracking_reference: label, parcel_tracking_references: [label], parcel_count: 1 });
+    const result = normalizeCarrierResult(parseCourierGuy(value, label));
+    expect(result).toMatchObject({ status: 'delivered', canonical_tracking_number: NUMBER });
+    expect(result.events).toEqual(normalizeCarrierResult(parseCourierGuy(value, NUMBER)).events);
+    for (const other of ['T000000000002', 'T0000000000012', 'T00000000000']) {
+      expect(() => parseCourierGuy(value, other), other).toThrowError(expect.objectContaining({ kind: 'schema' }));
+    }
+    value.shipments[0].custom_tracking_reference = null;
+    expect(() => parseCourierGuy(value, label)).toThrowError(expect.objectContaining({ kind: 'schema' }));
+  });
+
   it('retains a cancelled precollection booking without inventing a missing piece count', () => {
     const value = productPayload('collection-cancelled');
     const result = parseCourierGuy(value, 'DD000001');

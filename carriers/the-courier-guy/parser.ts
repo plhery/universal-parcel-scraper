@@ -43,6 +43,10 @@ function estimate(shipment: Record<string, unknown>, stage: Stage | undefined, e
   return windowEstimate(start?.iso, end?.iso);
 }
 
+// The printed product reference, and the label Amazon puts on its South African parcels. Either names a
+// shipment only as its own whole custom reference: a customer writes anything else there.
+const CUSTOM_REFERENCE = /^(?:(?:DD|LD|LL)-[A-Z0-9]{6}|T00\d{10})$/;
+
 export function parseCourierGuy(payload: unknown, rawNumber: string): CarrierResult {
   const number = normalizeCourierGuyNumber(rawNumber);
   if (!isRecord(payload) || !Array.isArray(payload.shipments)) throw new SchemaError('The Courier Guy');
@@ -52,7 +56,7 @@ export function parseCourierGuy(payload: unknown, rawNumber: string): CarrierRes
   if (!isRecord(shipment) || shipment.provider_id !== 7
     || typeof shipment.short_tracking_reference !== 'string' || !/^[A-Z0-9]{5,40}$/.test(shipment.short_tracking_reference)
     || (shipment.short_tracking_reference !== number
-      && (!/^(?:DD|LD|LL)-[A-Z0-9]{6}$/.test(number) || shipment.custom_tracking_reference !== number))) {
+      && (!CUSTOM_REFERENCE.test(number) || shipment.custom_tracking_reference !== number))) {
     throw new SchemaError('The Courier Guy', 'Different carrier or shipment reference');
   }
   if (typeof shipment.status !== 'string' || !/^[a-z0-9-]{1,64}$/.test(shipment.status)

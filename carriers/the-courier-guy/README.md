@@ -11,8 +11,10 @@ One bounded GET uses the provider identity resolved by the
 The Courier Guy and the exact shipment reference, or explicitly bind the printed
 product reference (`DD-`, `LD-` or the locker-to-locker `LL-`) to one canonical
 shipment. The product separator is required by the native API and restored after
-generic input normalization. Only the endpoint's explicit, reference-bound absence
-reply proves a missing shipment.
+generic input normalization. A parcel from Amazon's South African store carries
+Amazon's own label, `T00` and ten digits: it counts when it is the shipment's whole
+custom reference. Amazon's page names the carrier, so no rule offers that shape.
+Only the endpoint's explicit, reference-bound absence reply proves a missing shipment.
 
 Enter `DD`, `LD` and `LL` references without the dash. The shared input check
 rejects a dashed reference made only of letters before the adapter sees it.
