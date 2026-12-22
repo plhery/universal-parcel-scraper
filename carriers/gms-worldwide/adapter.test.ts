@@ -48,6 +48,17 @@ describe('GMS Worldwide Express HTTP adapter', () => {
     expect(String(fetcher.mock.calls[1]![0])).toBe(`${GMS_API}?cnno=${DELIVERED}`);
   });
 
+  it('names each receiver of a delivery entered more than once, and nobody for a bare “sign”', () => {
+    const signed = (status: unknown) => {
+      const body = fixture('delivered') as { Order: Record<string, unknown> };
+      body.Order.Status = status;
+      return parseGms(body, DELIVERED).signed_by;
+    };
+    expect(signed(['SAMPLE PERSON,0000000000', 'SAMPLE PERSON', 'OTHER PERSON'])).toBe('SAMPLE PERSON, OTHER PERSON');
+    expect(signed(['sign', 'sign'])).toBeUndefined();
+    expect(() => signed([{ name: 'SAMPLE PERSON' }])).toThrow(expect.objectContaining({ kind: 'schema' }));
+  });
+
   it('keeps the number, the scans on India’s clock and their offices, the consignee’s address and the receiver', () => {
     const result = parseGms(fixture('delivered'), DELIVERED);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',

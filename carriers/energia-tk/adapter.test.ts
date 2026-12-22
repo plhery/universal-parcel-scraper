@@ -154,6 +154,39 @@ describe('TK Energia HTTP adapter', () => {
     await expect(lookup('')).rejects.toMatchObject({ kind: 'indeterminate' });
   });
 
+  describe('behind the site’s cookie check', () => {
+    const page = readFileSync(new URL('./fixtures/check.html', import.meta.url), 'utf8');
+    const url = `${ENERGIA_API}?documentNumber=${DELIVERED}`;
+    const check = (body = page, cookie = '__js_p_=563,1800,0,0,0; Path=/') => new Response(body,
+      { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Set-Cookie': cookie } });
+    const passed = () => new Response('', { status: 302, headers: { Location: url, 'Set-Cookie': '__hash_=0123abcd; Max-Age=1800; Path=/' } });
+    const tracker = (fetcher: typeof fetch) => new EnergiaTracker({ fetcher, userAgent: 'SyntheticHost/1.0 (test)', checkPauseMs: 0 });
+    const cookies = (fetcher: ReturnType<typeof vi.fn<typeof fetch>>) =>
+      fetcher.mock.calls.map(([, init]) => (init!.headers as Record<string, string>).Cookie);
+
+    it('sends the cookies its script sets, then the one it is given for them', async () => {
+      const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(check()).mockResolvedValueOnce(passed()).mockResolvedValueOnce(reply(fixture('delivered')));
+      await expect(tracker(fetcher).fetch(DELIVERED)).resolves.toMatchObject({ current_stage: 'delivered' });
+      expect(fetcher.mock.calls.map(([address]) => String(address))).toEqual([url, url, url]);
+      const answer = '__js_p_=563,1800,0,0,0; __jhash_=1057; __jua_=SyntheticHost%2F1.0%20%28test%29';
+      expect(cookies(fetcher)).toEqual([undefined, answer, `${answer}; __hash_=0123abcd`]);
+    });
+
+    it('counts a check that comes back, or one with another sum, as a challenge', async () => {
+      const again = vi.fn<typeof fetch>().mockImplementation(async () => check());
+      await expect(tracker(again).fetch(DELIVERED)).rejects.toMatchObject({ kind: 'challenge' });
+      expect(again).toHaveBeenCalledTimes(2);
+      for (const reply of [() => check(page.replace('1677696', '1677697')), () => check(page, 'other=1; Path=/')]) {
+        const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => reply());
+        await expect(tracker(fetcher).fetch(DELIVERED)).rejects.toMatchObject({ kind: 'challenge' });
+        expect(fetcher).toHaveBeenCalledTimes(1);
+      }
+      const elsewhere = vi.fn<typeof fetch>().mockResolvedValueOnce(check())
+        .mockResolvedValueOnce(new Response('', { status: 302, headers: { Location: 'https://nrg-tk.pro/' } }));
+      await expect(tracker(elsewhere).fetch(DELIVERED)).rejects.toMatchObject({ kind: 'transport' });
+    });
+  });
+
   it.each([[429, 'rate_limited'], [500, 'indeterminate'], [502, 'indeterminate'], [503, 'maintenance']] as const)(
     'preserves HTTP %s as %s during retrieval and recognition', async (status, kind) => {
       const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => new Response('', { status }));

@@ -11,12 +11,12 @@ The app's guest search is the SOAP 1.2 operation `buscarEstadoEnvio2` of the
 does, with search type `T` (a tracking number) and the postcode and device id left empty. No
 account, key, cookie, CAPTCHA or browser is needed.
 
-A known number returns the shipment's agencies, its consignment note, a state code with its
-Spanish wording, the shipping day and the network's target day. The reply is accepted when its
-consignment note and one of its two agencies make up the requested number. An unknown number
-gets an empty reply, which is the only missing shipment. A nil reply (a search the service could
-not run), SOAP faults, Imperva block pages, rate limits and other HTTP errors keep their own
-failure kinds. Recognition uses the same lookup.
+A known number returns the shipment's agencies, its consignment note, a state code with its Spanish
+wording, the shipping day and the network's target day. The reply is accepted when its consignment
+note and one of its two agencies make up the requested number. An unknown number gets an empty
+reply, which is the only missing shipment. A nil reply (a search the service could not run), SOAP
+faults, the gateway's own "500 Invalid Path" page, Imperva block pages, rate limits and other HTTP
+errors keep their own failure kinds. Recognition uses the same lookup.
 
 ## Numbers
 

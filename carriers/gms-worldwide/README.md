@@ -43,7 +43,8 @@ lookup.
   delivery's wording keeps whom it names after "to" or "by", and its stage is read from the
   words before them. Every wording loses phone numbers.
 - The consignee's address and PIN code are kept, and on a delivery the receiver the reply's
-  `Status` names, without their phone.
+  `Status` names, without their phone. It is a list when the delivery was entered twice, and a
+  bare `sign` names nobody.
 
 ## Limitations
 

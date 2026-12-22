@@ -1,5 +1,5 @@
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
-import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
@@ -16,6 +16,8 @@ const ENTITIES = 'http://entidades.recursos.envialiamobileservice.dinaprise.com/
 const MAX_RETURNS = 20;
 // Imperva fronts the service host.
 const BLOCKED = /_Incapsula_Resource|Incapsula incident|<title>\s*(?:Request Rejected|Access Denied)/i;
+// The gateway's HTTP 200 page when the service behind it is not there.
+const UNROUTED = /500 Invalid Path|Cannot find message dispatcher/i;
 
 /**
  * The official app searches a tracking number only when it has sixteen characters: the
@@ -58,6 +60,7 @@ export function parseEnvialiaStatusXml(xml: string, rawNumber: string): CarrierR
   const root = xmlDocument(xml, ENVIALIA_MAX_BYTES);
   if (!root || root.name !== 'Envelope' || root.uri !== SOAP) {
     if (BLOCKED.test(xml.slice(0, 64_000))) throw new ChallengeError(PROVIDER, 'Envialia answered with a block page');
+    if (UNROUTED.test(xml.slice(0, 1000))) throw new TransportError(PROVIDER, 'Envialia tracking service is unavailable');
     throw new SchemaError(PROVIDER, 'Envialia returned invalid tracking XML');
   }
   const bodies = children(root, 'Body', SOAP);

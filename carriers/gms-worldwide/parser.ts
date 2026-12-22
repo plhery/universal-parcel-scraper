@@ -31,6 +31,7 @@ const PHONE = /(?<!\d)\+?\d(?:[\s().-]{0,2}\d){8,}(?!\d)/g;
 const PIN_CODE = /\d{6}/;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
+const MAX_RECEIVERS = 5;
 
 /** A GMS consignment number: nine digits. Anything else is not one GMS issues. */
 export function normalizeGmsNumber(raw: string): string {
@@ -52,6 +53,17 @@ function text(value: unknown, what: string, maxLength = 300): string {
 /** A wording without phone numbers. */
 export function gmsWording(wording: string): string {
   return clean(wording.replace(PHONE, ''), 200).replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g, '');
+}
+
+/**
+ * A delivered consignment's receiver, from `Status`: their name and phone,
+ * comma-separated, or a list when the delivery was entered more than once.
+ * A bare "sign" says there is a signature, not whose.
+ */
+function receiverName(status: unknown): string {
+  const entries = Array.isArray(status) ? status.slice(0, MAX_RECEIVERS) : [status];
+  const names = entries.map((entry) => gmsWording(text(entry, 'receiver', 200))).filter((name) => name && !/^sign(?:ed)?$/i.test(name));
+  return [...new Set(names)].join(', ');
 }
 
 /** A wording's stage, read without whom a delivery names. */
@@ -152,9 +164,8 @@ export function parseGms(payload: unknown, raw: string): CarrierResult {
   const address = [text(order.ConsigneeAddress, 'consignee address'), text(order.ConsigneePincode, 'consignee PIN code', 16)]
     .filter(Boolean).join('\n');
   const receiver = address ? { receiver_address: address } : {};
-  // A delivered consignment's receiver and their phone, comma-separated.
   const receivedBy = (stage: Stage | undefined) => {
-    const name = stage === 'delivered' ? gmsWording(text(order.Status, 'receiver', 200)) : '';
+    const name = stage === 'delivered' ? receiverName(order.Status) : '';
     return name ? { signed_by: name } : {};
   };
   if (!events.length) {

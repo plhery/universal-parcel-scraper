@@ -1,3 +1,4 @@
+import { setTimeout as delay } from 'node:timers/promises';
 import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError, IndeterminateError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
@@ -6,11 +7,14 @@ import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { answerEnergiaCheck, energiaCheckCookies, isEnergiaCheck } from './check.js';
 import { ENERGIA_MAX_BYTES, energiaDocumentNumber, parseEnergia, PROVIDER } from './parser.js';
 
 /** The lookup nrg-tk.pro's tracking page makes for the receipt number in its address or form. */
 export const ENERGIA_API = 'https://nrg-tk.pro/rest/waybills/states';
 const REDIRECTS = [301, 302, 303, 307, 308];
+// The guard's page waits a second before it asks again, and its cookies do not count when sent much sooner.
+const CHECK_PAUSE_MS = 1000;
 // Bot checks a CDN or firewall could put in place of the reply.
 const CHALLENGE = /<title>\s*(?:Just a moment|Attention Required|Access Denied|DDoS-Guard)|_cf_chl_opt|cf-turnstile|ddos-guard|qrator|captcha/i;
 
@@ -18,7 +22,7 @@ function json(body: string): unknown {
   try {
     return JSON.parse(body);
   } catch (cause) {
-    if (CHALLENGE.test(body.slice(0, 64_000))) throw new ChallengeError(PROVIDER, 'TK Energia answered with a browser check', { cause });
+    if (isEnergiaCheck(body) || CHALLENGE.test(body.slice(0, 64_000))) throw new ChallengeError(PROVIDER, 'TK Energia answered with a browser check', { cause });
     throw new SchemaError(PROVIDER, 'TK Energia returned a reply that is not JSON', { cause });
   }
 }
@@ -33,20 +37,38 @@ function maybeJson(body: string): unknown {
 }
 
 export class EnergiaTracker {
-  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string } = {}) {}
+  constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string; checkPauseMs?: number } = {}) {}
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const number = energiaDocumentNumber(raw);
     const url = `${ENERGIA_API}?${new URLSearchParams({ documentNumber: number }).toString()}`;
-    const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
+    const userAgent = userAgentOf(this.options.userAgent);
+    const ask = async (cookies: ReadonlyMap<string, string>, signal: AbortSignal, timeoutMs: number) => {
       const { response, bytes } = await fetchBounded(url, { method: 'GET', signal, headers: {
-        Accept: 'application/json', 'User-Agent': userAgentOf(this.options.userAgent),
+        Accept: 'application/json', 'User-Agent': userAgent,
+        ...(cookies.size ? { Cookie: [...cookies].map(([name, value]) => `${name}=${value}`).join('; ') } : {}),
       } }, { provider: PROVIDER, timeoutMs: Math.max(1, Math.floor(timeoutMs)), maxBytes: ENERGIA_MAX_BYTES, redirect: 'manual',
         fetcher: this.options.fetcher, allowHttpStatuses: [...REDIRECTS, 400, 403, 404, 410] });
+      return { response, body: decodeText(bytes).replace(/^\uFEFF/, '').trim() };
+    };
+    /** The lookup's reply, past the guard's cookie check when it stands in the way. */
+    const reply = async (signal: AbortSignal, timeoutMs: number) => {
+      const deadline = performance.now() + timeoutMs;
+      const first = await ask(new Map(), signal, timeoutMs);
+      if (first.response.status !== 200 || !isEnergiaCheck(first.body)) return first;
+      const cookies = answerEnergiaCheck(first.body, energiaCheckCookies(first.response), userAgent);
+      await delay(this.options.checkPauseMs ?? CHECK_PAUSE_MS, undefined, { signal });
+      const passed = await ask(cookies, signal, deadline - performance.now());
+      // Cookies that count are answered with one more and a redirect to the same address.
+      const location = passed.response.headers.get('location');
+      if (!REDIRECTS.includes(passed.response.status) || !location || new URL(location, url).href !== url) return passed;
+      return ask(energiaCheckCookies(passed.response, cookies), signal, deadline - performance.now());
+    };
+    const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
+      const { response, body } = await reply(signal, timeoutMs);
       if (REDIRECTS.includes(response.status) || response.status === 410) {
         throw new TransportError(PROVIDER, 'TK Energia tracking lookup is unavailable', { status: response.status });
       }
-      const body = decodeText(bytes).replace(/^\uFEFF/, '').trim();
       const payload = response.status === 200 ? undefined : maybeJson(body);
       // The tracker's backend refuses a path it does not serve with its own JSON error.
       if (response.status === 403) {

@@ -24,13 +24,13 @@ makes.
 ## Notes
 
 - The milestones are the page's progress steps, such as "Tu envío está en movimiento.", each with
-  a location and a wall clock. Their titles set the stage; the sentence under a known title is
+  a location and a clock. Their titles set the stage; the sentence under a known title is
   fixed and left out, and another title keeps it. The record's current state, such as
   "ENTREGADA DIGITALIZADA EN …" with its code, is a scan of its own unless a milestone has its
   clock. Code `13` is a delivery whose proof is filed.
-- The clocks have no offset. Envía delivers within Colombia, which keeps one zone without
-  daylight saving, and its delivery and out-for-delivery clocks fall in Colombian working hours,
-  so scans are returned at `-05:00`. A clock at midnight is a date given without its time of day,
+- The clocks are UTC, and scans are returned in Bogotá time, `-05:00`: that gives the delivery
+  hour the record states apart as `horaEntrega`. A clock without a zone, as the service wrote them
+  before, is read as Bogotá's own. Midnight in Bogotá is a date given without its time of day,
   such as the guía's creation, and stays a `local_time` date.
 - The record's `eta` is the expected delivery day until the guía is delivered, and its
   `serviceType` the service name.

@@ -111,6 +111,8 @@ describe('Envialia app status adapter', () => {
       ['<html><head><title>Request Rejected</title></head><body>Request unsuccessful. Incapsula incident ID: 0-0</body></html>', 'challenge'],
       ['<html><script src="/_Incapsula_Resource?SWJIYLWA=0"></script></html>', 'challenge'],
       ['<html>Maintenance</html>', 'schema'],
+      // The gateway's page, HTTP 200, when the service behind it is gone.
+      ['<font size="7">500 Invalid Path</font><br />Cannot find message dispatcher. Maybe there is no message component configured for the requested path?', 'transport'],
       [text('not-found').replace('buscarEstadoEnvio2Response', 'buscarEstadoEnvioResponse').replace('buscarEstadoEnvio2Response', 'buscarEstadoEnvioResponse'), 'schema'],
       [text('not-found').replace('http://www.w3.org/2003/05/soap-envelope', 'http://schemas.xmlsoap.org/soap/envelope/'), 'schema'],
     ] as const) {

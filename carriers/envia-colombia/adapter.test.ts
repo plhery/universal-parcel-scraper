@@ -130,7 +130,7 @@ describe('Envía HTTP adapter', () => {
       (body: Reply) => { body.data.codEstado = { code: '13' }; },
       (body: Reply) => { body.data.estadoActual = ['ENTREGADA']; },
       (body: Reply) => { body.data.date = '14/05/2026 15:42'; },
-      (body: Reply) => { body.data.date = '2026-05-14T15:42:00Z'; },
+      (body: Reply) => { body.data.date = '2026-02-30T15:42:00Z'; },
     ]) {
       expect(() => parse('delivered', DELIVERED, undefined, changed('delivered-record', change))).toThrow(expect.objectContaining({ kind: 'schema' }));
     }
@@ -151,11 +151,17 @@ describe('Envía HTTP adapter', () => {
     // A history the service refuses after finding the record is no answer either way.
     expect(() => parse('delivered', DELIVERED, { success: false, message: null, errors: [], data: null }))
       .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
-    // An estimate in another form is left out; fractions of a second are read.
+    // An estimate in another form is left out.
     expect(parse('in-transit', IN_TRANSIT, undefined, changed('in-transit-record', (body) => { body.data.eta = '2026-10-09'; })))
       .toMatchObject({ expected_delivery: null });
-    expect(parse('delivered', DELIVERED, changed('delivered-history', (body) => { body.data[0]!.date = '2026-05-14T15:42:00.000'; })).events![0])
-      .toMatchObject({ time: '2026-05-14T15:42:00-05:00' });
+  });
+
+  it('reads a clock without a zone, as the service wrote them before, as Bogotá’s own', () => {
+    const wall = (body: Reply) => {
+      Object.assign(body.data[0]!, { date: '2026-05-14T15:42:00.000' });
+      Object.assign(body.data[3]!, { date: '2026-05-12T00:00:00' });
+    };
+    expect(parse('delivered', DELIVERED, changed('delivered-history', wall))).toEqual(parse('delivered', DELIVERED));
   });
 
   it('binds the record and every milestone to the guía asked for', () => {

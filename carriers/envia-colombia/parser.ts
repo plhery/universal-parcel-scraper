@@ -13,12 +13,13 @@ export const PROVIDER = 'Envía';
 // A guía's record and its milestones take a few kilobytes.
 export const ENVIA_MAX_BYTES = 256 * 1024;
 const NUMBER = /^\d{12}$/;
-// A wall clock to the second, written without an offset.
-const CLOCK = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})(?:\.\d{1,7})?$/;
+// A clock to the second: UTC with its Z, or a wall clock without an offset, as the service wrote it before.
+const CLOCK = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})(?:\.\d{1,7})?(Z)?$/;
 // The estimate, as the page shows it: day, month and year.
 const ETA = /^(\d{2})\/(\d{2})\/(\d{4})$/;
 // Envía delivers within Colombia, which keeps one zone without daylight saving.
 const ZONE = 'America/Bogota';
+const WALL = "yyyy-MM-dd'T'HH:mm:ss";
 // The answer for a guía the service does not know, which the page reports as no tracking information.
 const NOT_FOUND = 'no se encontró información para la guía especificada';
 const MAX_ROWS = 200;
@@ -49,20 +50,20 @@ function bind(row: Record<string, unknown>, number: string): void {
 interface Clock { time?: string; local_time?: string; at: number; wall: string }
 
 /**
- * A wall clock read in Bogotá time: the out-for-delivery and delivery times
- * the reply gives fall in Colombian working hours. Midnight is a date given
- * without its time of day, and stays a date.
+ * A clock in Bogotá time. A UTC one is an instant, and gives the hour the
+ * record's own delivery time states. One without an offset is read as Bogotá's
+ * wall clock: its out-for-delivery and delivery times fall in Colombian working
+ * hours. Midnight in Bogotá is a date given without its time of day, and stays a date.
  */
 function clock(value: string): Clock {
   const match = CLOCK.exec(value);
-  const wall = match ? `${match[1]}T${match[2]}` : '';
-  // UTC only checks the calendar fields. Luxon rolls 24:00 over to the next day.
-  const checked = DateTime.fromISO(wall, { zone: 'UTC' });
-  if (!match || !checked.isValid || checked.toFormat("yyyy-MM-dd'T'HH:mm:ss") !== wall) {
-    throw new SchemaError(PROVIDER, 'Envía returned an invalid time');
-  }
-  const zoned = firstOccurrence(DateTime.fromISO(wall, { zone: ZONE }));
-  if (match[2] === '00:00:00') return { local_time: match[1]!, at: zoned.toMillis(), wall };
+  const written = match ? `${match[1]}T${match[2]}` : '';
+  // UTC checks the calendar fields. Luxon rolls 24:00 over to the next day.
+  const checked = DateTime.fromISO(written, { zone: 'UTC' });
+  if (!match || !checked.isValid || checked.toFormat(WALL) !== written) throw new SchemaError(PROVIDER, 'Envía returned an invalid time');
+  const zoned = match[3] ? checked.setZone(ZONE) : firstOccurrence(DateTime.fromISO(written, { zone: ZONE }));
+  const wall = zoned.toFormat(WALL);
+  if (wall.endsWith('T00:00:00')) return { local_time: wall.slice(0, 10), at: zoned.toMillis(), wall };
   return { time: zoned.toISO({ suppressMilliseconds: true })!, at: zoned.toMillis(), wall };
 }
 

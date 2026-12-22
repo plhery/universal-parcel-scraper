@@ -7,11 +7,15 @@ delivery as options. Tracked through the lookup its tracking page makes.
 ## How it works
 
 1. `direct`: one `GET https://nrg-tk.pro/rest/waybills/states?documentNumber={number}`, as the
-   tracking page's script sends it. It needs no cookie, token, key or browser. The JSON reply has
-   the receipt's route, weight, delivery window and current states.
+   tracking page's script sends it. It needs no account, key or browser. The JSON reply has the
+   receipt's route, weight, delivery window and current states.
 2. `retry`: one more try when the request fails to reach the site or hangs. The first try gets
    half of the budget.
 
+- The site's guard can answer the first request with a page whose script works out one cookie
+  from another and loads the address again after a second. The adapter makes the same sum, waits
+  the same second and follows the one redirect that adds the guard's own cookie. A page with
+  another sum, or one that comes back, is a challenge.
 - The service knows a receipt only with its dash. Consumers pass the number without it, so the
   adapter puts the dash back before the last seven digits.
 - An unknown receipt is HTTP 404 with a `NOT_FOUND` reply naming the number. Another 404, a

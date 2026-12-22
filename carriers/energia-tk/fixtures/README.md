@@ -7,4 +7,6 @@ in the carrier's replies. `in-transit.json` is a consignment of three places spl
 transit warehouse and a rail trip. `not-found.json` is the 404 reply for a receipt Energia
 does not know.
 
+`check.html` is the page of the site's guard, cut to the script that sets the two cookies.
+
 Numbers, names, places, coordinates, prices and clocks are invented.
