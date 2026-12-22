@@ -42,3 +42,24 @@ export function correosOriginZone(number: string, scan: { code: string } | { wor
   const country = origin ? foreignOrigin(number) : null;
   return country ? countryTimeZone(country) : undefined;
 }
+
+/**
+ * The country of the unit abroad a scan names (`codired`): an office of exchange by its six-character code, which opens
+ * with its country (`FRROIC`), or a British delivery office by its postcode. Null for Spain's units and for another
+ * post's own office numbers, which name none.
+ */
+export function correosUnitCountry(unit: unknown): string | null {
+  const code = typeof unit === 'string' ? unit.trim().toUpperCase() : '';
+  if (/^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/.test(code)) return 'GB';
+  const country = /^[A-Z]{5}[A-Z\d]$/.test(code) ? countryCode(code.slice(0, 2)) : null;
+  return country && country !== 'ES' && country !== 'ZZ' ? country : null;
+}
+
+/**
+ * The clock of the destination post's scans on an item Spain sent to `destination`: they carry that post's wall clock,
+ * as Royal Mail's own scans have the same minutes on London time. Undefined when the destination is unknown or keeps
+ * several clocks: the scans stay on Madrid's, the last guess.
+ */
+export function correosDestinationZone(destination: string | null): string | undefined {
+  return (destination && countryTimeZone(destination)) || undefined;
+}

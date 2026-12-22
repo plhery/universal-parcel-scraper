@@ -1,15 +1,16 @@
 
 import { lookupBudget, readerLanguage, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { isCorreosSpainExpeditionCode } from '../../core/detection/correosSpain.js';
+import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { zonedTime } from '../../core/time/index.js';
 import { clean, cleanScalar, fetchBounded, parseJsonBytes, UpstreamHttpError, userAgentOf } from '../../core/transport/index.js';
-import { isRecord } from '../../core/types.js';
+import { isRecord, type JsonObject } from '../../core/types.js';
 import { isCorreosExpressCode } from '../correos-express/status.js';
-import { CORREOS_HOME_ZONE, correosOriginZone } from './clock.js';
+import { CORREOS_HOME_ZONE, correosDestinationZone, correosOriginZone, correosUnitCountry } from './clock.js';
 import { classifyCorreosSpainStatus, correosSpainEnglishSummary, startsCorreosSpainReturn } from './status.js';
 
 // Protocol provenance:
@@ -26,6 +27,7 @@ import { classifyCorreosSpainStatus, correosSpainEnglishSummary, startsCorreosSp
 const TRACKING_ENDPOINT = 'https://localizador.correos.es/canonico/eventos_envio_servicio';
 // The localizador only knows parcel codes. The public tracker's own search
 // names the parcels of an expedition code, and answers 204 for an unknown one.
+// It also gives each scan's unit, which names the country of an item sent abroad.
 const EXPEDITION_ENDPOINT = 'https://api1.correos.es/digital-services/searchengines/api/v1/envios';
 // The office locator's search on correos.es, keyless like the tracker's. It
 // places free text and lists the offices around that place.
@@ -36,6 +38,9 @@ const OFFICE_TIMEOUT_MS = 3_000;
 const MAX_REMEMBERED_OFFICES = 500;
 /** Metres around the place an office's name points to: ten kilometres reach a city's branches from its centre. */
 const OFFICE_SEARCH_RADIUS_M = 10_000;
+/** The search answers within a second too, and an item's destination does not change. */
+const DESTINATION_TIMEOUT_MS = 3_000;
+const MAX_REMEMBERED_DESTINATIONS = 500;
 const DEFAULT_TIMEOUT_MS = 15_000;
 /** `fetchBounded` repeats a request that failed in transit once, after this pause. */
 const TRANSIENT_RETRY_DELAY_MS = 1_000;
@@ -48,19 +53,20 @@ const STAMP_FORMAT = 'dd/MM/yyyy HH:mm:ss';
  * When a scan happened. Correos splits it into fecEvento (DD/MM/YYYY) and
  * horEvento (HH:MM:SS, midnight when absent), a wall clock, read in Spanish
  * time: Europe/Madrid, the Canary Islands' units included. An origin post's
- * scans on an item from abroad have that post's wall clock (clock.ts): they
- * are read in `origin`, its zone, or kept as a wall clock when `origin` is
- * null, as the post's country keeps several. `timestamp` orders the scans, on
- * Madrid's reading for a wall clock.
+ * scans on an item from abroad, and the destination post's on an item sent
+ * abroad, have that post's wall clock (clock.ts): they are read in `zone`,
+ * its own, or kept as a wall clock when `zone` is null, as the post's country
+ * keeps several. `timestamp` orders the scans, on Madrid's reading for a wall
+ * clock.
  */
-function parsedTime(dateValue: unknown, timeValue: unknown, origin: string | null | undefined): { time?: string; local_time?: string; timestamp: number } | null {
+function parsedTime(dateValue: unknown, timeValue: unknown, zone: string | null | undefined): { time?: string; local_time?: string; timestamp: number } | null {
   const date = clean(dateValue, 16);
   if (!date) return null;
   const clock = clean(timeValue, 16) || '00:00:00';
   const stamp = `${date} ${clock}`;
   const home = zonedTime(stamp, STAMP_FORMAT, CORREOS_HOME_ZONE, { locale: 'es-ES' });
-  if (!home || origin === undefined) return home && { time: home.iso, timestamp: home.timestamp };
-  const placed = origin ? zonedTime(stamp, STAMP_FORMAT, origin, { locale: 'es-ES' }) : null;
+  if (!home || zone === undefined) return home && { time: home.iso, timestamp: home.timestamp };
+  const placed = zone ? zonedTime(stamp, STAMP_FORMAT, zone, { locale: 'es-ES' }) : null;
   if (placed) return { time: placed.iso, timestamp: placed.timestamp };
   const [day, month, year] = date.split('/');
   return { local_time: `${year}-${month}-${day}T${clock}`, timestamp: home.timestamp };
@@ -128,17 +134,60 @@ function signerName(value: unknown): string {
   return /\p{L}{2}/u.test(name) && /^[\p{L}\p{M}*][\p{L}\p{M}*.,'’ºª -]*$/u.test(name) ? name : '';
 }
 
+const eventCode = (rawEvent: JsonObject) => clean(rawEvent.codEvento, 32).toLocaleUpperCase('en-US');
+
+/**
+ * The scans of an item Spain sent abroad that its destination post made: from customs to the delivery, after the item
+ * left Spain's exchange office and before a return starts.
+ */
+function destinationScans(rows: readonly JsonObject[], requested: string): Set<JsonObject> {
+  const found = new Set<JsonObject>();
+  if (!requested.endsWith('ES') || !isValidS10TrackingNumber(requested)) return found;
+  const dated = rows.map((row) => ({ row, timestamp: parsedTime(row.fecEvento, row.horEvento, undefined)?.timestamp ?? Number.NaN }))
+    .filter(({ timestamp }) => Number.isFinite(timestamp)).sort((left, right) => left.timestamp - right.timestamp);
+  let left = false;
+  for (const { row } of dated) {
+    const scan = eventCode(row);
+    if (startsCorreosSpainReturn(scan) || classifyCorreosSpainStatus(scan)?.stage === 'returned') break;
+    if (scan === 'C010000V') left = true;
+    else if (left && /^[EFGHIP]/.test(scan)) found.add(row);
+  }
+  return found;
+}
+
+/** The reply's shipment, in a single-element array, or bare as some error bodies come. */
+const envelopeOf = (payload: unknown): unknown => (Array.isArray(payload) ? payload[0] : payload);
+
+const scanRows = (envelope: JsonObject): JsonObject[] => (Array.isArray(envelope.eventos) ? envelope.eventos : []).filter(isRecord).slice(0, 500);
+
+/** The country the search's reply gives a unit of, for a scan among `scans`, or null. */
+function searchedDestination(payload: unknown, parcel: string, scans: ReadonlySet<JsonObject>): string | null {
+  const shipments: unknown = isRecord(payload) ? payload.shipment : undefined;
+  const shipment = (Array.isArray(shipments) ? shipments : []).filter(isRecord).find((candidate) => code(candidate.shipmentCode) === parcel);
+  // The search gives no event code: a scan is known by its date and time.
+  const moment = (day: unknown, hour: unknown) => `${clean(day, 16)} ${clean(hour, 16)}`;
+  const abroad = new Set([...scans].map((row) => moment(row.fecEvento, row.horEvento)));
+  const rows = (Array.isArray(shipment?.events) ? shipment.events : []).filter(isRecord);
+  for (const row of rows) {
+    const country = abroad.has(moment(row.eventDate, row.eventTime)) ? correosUnitCountry(row.codired) : null;
+    if (country) return country;
+  }
+  return null;
+}
+
 /** `expeditionCode` binds a parcel found through its expedition to that expedition. */
 export function parseCorreosSpainTrackingResponse(payload: unknown, trackingNumber: string, expeditionCode?: string): CarrierResult {
   return parseTracking(payload, trackingNumber, expeditionCode).result;
 }
 
-/** `office` is the unit code of the office the result names as its pickup point, else empty. */
-function parseTracking(payload: unknown, trackingNumber: string, expeditionCode?: string): { result: CarrierResult; office: string } {
+/**
+ * `office` is the unit code of the office the result names as its pickup point, else empty. `destination` is the
+ * country of an item sent abroad, when known.
+ */
+function parseTracking(payload: unknown, trackingNumber: string, expeditionCode?: string, destination: string | null = null):
+{ result: CarrierResult; office: string } {
   const requested = normalizeCorreosSpainTrackingNumber(trackingNumber);
-  // The endpoint answers a single-element array; bare objects are accepted too
-  // since some error bodies come back unwrapped.
-  const envelope: unknown = Array.isArray(payload) ? payload[0] : payload;
+  const envelope = envelopeOf(payload);
   if (!isRecord(envelope)) throw new SchemaError('Correos', 'Correos returned an invalid tracking response');
   const returned = code(envelope.codEnvio);
   if (!returned) throw new SchemaError('Correos', 'Correos did not return a shipment identifier');
@@ -166,18 +215,20 @@ function parseTracking(payload: unknown, trackingNumber: string, expeditionCode?
   if (rawEvents !== undefined && !Array.isArray(rawEvents)) {
     throw new SchemaError('Correos', 'Correos returned invalid tracking history');
   }
-  const parsed: Array<{ event: CarrierEvent; classified: ClassifiedStatus | undefined; timestamp: number }> = [];
+  const parsed: Array<{ event: CarrierEvent; classified: ClassifiedStatus | undefined; timestamp: number; row: JsonObject }> = [];
   const seen = new Set<string>();
-  const rows = (Array.isArray(rawEvents) ? rawEvents : []).filter(isRecord).slice(0, 500);
-  const codes = rows.map((rawEvent) => clean(rawEvent.codEvento, 32).toLocaleUpperCase('en-US')).filter(Boolean);
+  const rows = scanRows(envelope);
+  const codes = rows.map(eventCode).filter(Boolean);
+  const abroad = destinationScans(rows, requested);
   // codired is the unit holding the parcel, whose address the office locator gives.
   const officeCode = cleanScalar(envelope.codired, 16);
   rows.forEach((rawEvent) => {
-    const code = clean(rawEvent.codEvento, 32).toLocaleUpperCase('en-US');
+    const code = eventCode(rawEvent);
     // desTextoResumen is worded in the language codIdioma names. A code the
     // reply leaves without one, as the English does HI10002V, takes its English.
     const description = clean(rawEvent.desTextoResumen, 500) || correosSpainEnglishSummary(code) || code;
-    const time = parsedTime(rawEvent.fecEvento, rawEvent.horEvento, correosOriginZone(requested, { code }));
+    const time = parsedTime(rawEvent.fecEvento, rawEvent.horEvento,
+      abroad.has(rawEvent) ? correosDestinationZone(destination) : correosOriginZone(requested, { code }));
     if (!time || !description) return;
     const identity = `${time.time ?? time.local_time}\u0000${description}\u0000${code}`;
     if (seen.has(identity)) return;
@@ -196,6 +247,7 @@ function parseTracking(payload: unknown, trackingNumber: string, expeditionCode?
       },
       classified,
       timestamp: time.timestamp,
+      row: rawEvent,
     });
   });
   // The localizador serves the whole Correos group. Correos's own codes carry letters: an
@@ -246,13 +298,16 @@ function parseTracking(payload: unknown, trackingNumber: string, expeditionCode?
   const address = clean(envelope.direccion_cliente, 300);
   const signer = signerName(envelope.firma_receptor);
   const extras = {
+    ...(destination ? { destination_country: destination } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),
     ...(address ? { receiver_address: address } : {}),
     ...(signer && latest?.event.stage === 'delivered' ? { signed_by: signer } : {}),
     ...(weightKg != null ? { weight_kg: weightKg } : {}),
     ...(dimensionsText ? { dimensions_text: dimensionsText } : {}),
   };
-  const waiting = latest?.event.stage === 'ready_for_pickup' && office;
+  // Correos names the unit from its own table: another post's office number there is a Spanish unit's name.
+  const foreignUnit = Boolean(latest) && abroad.has(latest!.row) && /^\d+$/.test(officeCode);
+  const waiting = latest?.event.stage === 'ready_for_pickup' && !foreignUnit && office;
   const pickupExtras = waiting ? { pickup_point: office } : {};
   const pickupOffice = waiting && /^\d{1,16}$/.test(officeCode) ? officeCode : '';
   if (!latest) {
@@ -315,6 +370,8 @@ export class CorreosSpainTracker {
   private readonly userAgent: string;
   /** An office's address does not change. */
   private readonly offices = new Map<string, string>();
+  /** The country an item sent abroad was found bound for. */
+  private readonly destinations = new Map<string, string>();
 
   constructor(options: { timeoutMs?: number; fetcher?: typeof fetch; userAgent?: string } = {}) {
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -329,8 +386,9 @@ export class CorreosSpainTracker {
   async fetch(rawTrackingNumber: string, context: TrackingContext = {}, language: CorreosSpainLanguage = 'EN'): Promise<CarrierResult> {
     const trackingNumber = normalizeCorreosSpainTrackingNumber(rawTrackingNumber);
     const expedition = isCorreosSpainExpeditionCode(trackingNumber);
-    // The default budget covers each request, its pause and its one transient retry, and the office's address.
-    const budget = lookupBudget(context, (expedition ? 2 : 1) * (2 * this.timeoutMs + TRANSIENT_RETRY_DELAY_MS) + OFFICE_TIMEOUT_MS);
+    // The default budget covers each request, its pause and its one transient retry, and the office's address or the destination.
+    const budget = lookupBudget(context, (expedition ? 2 : 1) * (2 * this.timeoutMs + TRANSIENT_RETRY_DELAY_MS)
+      + Math.max(OFFICE_TIMEOUT_MS, DESTINATION_TIMEOUT_MS));
     const request = async (url: string) => {
       const { response, bytes } = await fetchBounded(url, {
         signal: budget.signal,
@@ -361,14 +419,45 @@ export class CorreosSpainTracker {
     const { bytes } = await request(`${TRACKING_ENDPOINT}/${encodeURIComponent(parcel)}`
       + `?codAplicacion=60&codCanal=3&codIdioma=${language}&indUltEvento=N`);
     // A code the search returns as its own parcel is tracked as any parcel code.
-    const { result, office } = parseTracking(parseJsonBytes(bytes, 'Correos tracking'), parcel,
-      parcel === trackingNumber ? undefined : trackingNumber);
+    const payload = parseJsonBytes(bytes, 'Correos tracking');
+    const destination = await this.destination(payload, parcel, budget.signal, budget.remainingMs());
+    const { result, office } = parseTracking(payload, parcel, parcel === trackingNumber ? undefined : trackingNumber, destination);
     // The localizador names the office holding the parcel without its address, which the office locator adds.
     if (office && result.pickup_point) {
       const address = await this.officeAddress(office, result.pickup_point, budget.signal, budget.remainingMs());
       if (address) result.pickup_point = `${result.pickup_point}\n${address}`;
     }
     return result;
+  }
+
+  /**
+   * The country an item Spain sent abroad goes to, once its destination post scanned it: the localizador names the unit
+   * of the newest scan alone, and the public tracker's search each scan's.
+   */
+  private async destination(payload: unknown, parcel: string, signal: AbortSignal, remainingMs: number): Promise<string | null> {
+    const envelope = envelopeOf(payload);
+    if (!isRecord(envelope) || code(envelope.codEnvio) !== parcel) return null;
+    const scans = destinationScans(scanRows(envelope), parcel);
+    if (!scans.size) return null;
+    const known = this.destinations.get(parcel);
+    if (known) return known;
+    let country = correosUnitCountry(envelope.codired);
+    const timeoutMs = Math.floor(Math.min(DESTINATION_TIMEOUT_MS, remainingMs / 2));
+    if (!country && timeoutMs >= 1) {
+      try {
+        const { bytes } = await fetchBounded(`${EXPEDITION_ENDPOINT}?${new URLSearchParams({ text: parcel, language: 'ES' })}`, {
+          signal,
+          headers: { Accept: 'application/json, text/plain, */*', 'Accept-Language': 'en-US,en;q=0.9', 'User-Agent': this.userAgent },
+        }, { provider: 'Correos search', timeoutMs, maxBytes: MAX_RESPONSE_BYTES, fetcher: this.fetcher });
+        country = searchedDestination(parseJsonBytes(bytes, 'Correos search'), parcel, scans);
+      } catch {
+        signal.throwIfAborted();
+      }
+    }
+    if (!country) return null;
+    if (this.destinations.size >= MAX_REMEMBERED_DESTINATIONS) this.destinations.delete(this.destinations.keys().next().value!);
+    this.destinations.set(parcel, country);
+    return country;
   }
 
   /**

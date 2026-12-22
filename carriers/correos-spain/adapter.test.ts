@@ -12,7 +12,7 @@ import {
   CorreosSpainTracker,
   adapter,
 } from './adapter.js';
-import { correosOriginZone } from './clock.js';
+import { correosOriginZone, correosUnitCountry } from './clock.js';
 import { classifyCorreosSpainStatus, statusMap } from './status.js';
 
 // All identifiers and timestamps below are synthetic. Event codes and Spanish
@@ -315,6 +315,11 @@ describe('Correos Spain response parsing', () => {
     }
   });
 
+  it('names the country of a unit abroad by its exchange office code or its British postcode', () => {
+    expect(['FRROIC', 'gbcvta', 'AA9 9AA', 'AA99 9AA', 'ESMADB', 'ZZABCD', '133110', '2780001', '', null].map(correosUnitCountry))
+      .toEqual(['FR', 'GB', 'GB', 'GB', null, null, null, null, null, null]);
+  });
+
   it("tells relayed copies of an origin post's scans by Correos's summaries", () => {
     const zone = (wording: string, number = 'RR123456785IN') => correosOriginZone(number, { wording });
     expect(zone('En oficina de cambio')).toBe('Asia/Kolkata');
@@ -569,6 +574,73 @@ describe('Correos Spain pickup office address', () => {
       throw new DOMException('aborted', 'AbortError');
     }, controller.signal);
     await expect(held.result).rejects.toThrow();
+  });
+});
+
+describe('Correos Spain items sent abroad', () => {
+  const NUMBER = 'RR123456785ES';
+  const SEARCH = 'https://api1.correos.es/digital-services/searchengines/api/v1/envios?';
+  const departed = [
+    event('A010000V', '26/11/2026', '16:40:08', 'Accepted'),
+    event('C010000V', '30/11/2026', '19:11:17', 'Leaving the Exchange Office'),
+  ];
+  const arrived = event('F010000V', '05/12/2026', '04:34:00', 'Leaving the destination Exchange Office');
+  const round = event('H250000V', '05/12/2026', '07:36:00', 'In delivery');
+  const abroad = (eventos: unknown[], overrides: Record<string, unknown> = {}) => [envelope({ codEnvio: NUMBER, eventos, codired: '133110', ...overrides })];
+  const searched = (units: ReadonlyArray<readonly [Record<string, unknown>, string]>) => ({ shipment: [{ shipmentCode: NUMBER,
+    events: units.map(([row, codired]) => ({ eventDate: row.fecEvento, eventTime: row.horEvento, codired })) }] });
+  const lookup = async (data: unknown, search: () => Response, lookups = 1) => {
+    const fetcher = vi.fn<typeof fetch>(async (url) => (String(url).startsWith(SEARCH) ? search() : response(data)));
+    const tracker = new CorreosSpainTracker({ timeoutMs: 1_000, fetcher });
+    let result = await tracker.fetch(NUMBER);
+    for (let count = 1; count < lookups; count += 1) result = await tracker.fetch(NUMBER);
+    return { result, searches: fetcher.mock.calls.filter(([url]) => String(url).startsWith(SEARCH)).length };
+  };
+  const times = (result: { events?: Array<{ time?: string }> }) => result.events?.map((item) => item.time);
+
+  it("finds the destination by its scans' units, and reads them on its clock", async () => {
+    const units = searched([[departed[1]!, 'ESMADB'], [arrived, 'GBCVTA'], [round, '']]);
+    const { result, searches } = await lookup(abroad([...departed, arrived, round]), () => response(units), 2);
+    expect(result).toMatchObject({ destination_country: 'GB', current_stage: 'out_for_delivery' });
+    expect(times(result)).toEqual(['2026-12-05T07:36:00+00:00', '2026-12-05T04:34:00+00:00',
+      '2026-11-30T19:11:17+01:00', '2026-11-26T16:40:08+01:00']);
+    // The destination is remembered.
+    expect(searches).toBe(1);
+  });
+
+  it('reads the newest scan\'s unit first, and asks nothing before the item is abroad or on an item from abroad', async () => {
+    const named = await lookup(abroad([...departed, round], { codired: 'AA99 9AA' }), () => response({}));
+    expect(named).toMatchObject({ searches: 0, result: { destination_country: 'GB' } });
+    const waiting = await lookup(abroad(departed, { codired: 'ESMADB' }), () => response({}));
+    expect(waiting.searches).toBe(0);
+    expect(waiting.result).not.toHaveProperty('destination_country');
+    const imported = parseCorreosSpainTrackingResponse(abroad([...departed, arrived], { codEnvio: 'RR123456785IN' }), 'RR123456785IN');
+    expect(imported).not.toHaveProperty('destination_country');
+  });
+
+  it.each([
+    ['names no unit abroad', () => response(searched([[arrived, '133110'], [departed[1]!, 'FRROIC']]))],
+    ['lists another shipment', () => response({ shipment: [{ shipmentCode: 'RR123456794ES', events: [] }] })],
+    ['fails', () => new Response('', { status: 500 })],
+  ])("keeps Madrid's clock when the search %s", async (_, search) => {
+    const { result } = await lookup(abroad([...departed, arrived]), search);
+    expect(result).not.toHaveProperty('destination_country');
+    expect(times(result)?.[0]).toBe('2026-12-05T04:34:00+01:00');
+  });
+
+  it('keeps the scans of a destination with several clocks, and of a return, on Madrid\'s', async () => {
+    const toUnitedStates = await lookup(abroad([...departed, arrived]), () => response(searched([[arrived, 'USJFKA']])));
+    expect(toUnitedStates.result).toMatchObject({ destination_country: 'US', last_update: '2026-12-05T04:34:00+01:00' });
+    const back = [event('E150000R', '06/12/2026', '10:00:00', 'Import cancelled'), event('F010000V', '15/12/2026', '10:00:00', 'Leaving')];
+    const returned = await lookup(abroad([...departed, arrived, ...back]), () => response(searched([[arrived, 'GBCVTA']])));
+    expect(times(returned.result)?.slice(0, 3)).toEqual(['2026-12-15T10:00:00+01:00', '2026-12-06T10:00:00+01:00', '2026-12-05T04:34:00+00:00']);
+  });
+
+  it("names no pickup point after another post's office number, which is a Spanish unit's in Correos's table", async () => {
+    const held = [...departed, arrived, event('H01C120V', '05/12/2026', '13:12:00', 'In delivery')];
+    const foreign = await lookup(abroad(held, { nom_codired: 'OFICINA EXAMPLE' }), () => response(searched([[arrived, 'FRROIC']])));
+    expect(foreign.result).toMatchObject({ current_stage: 'ready_for_pickup', destination_country: 'FR' });
+    expect(foreign.result.pickup_point).toBeUndefined();
   });
 });
 

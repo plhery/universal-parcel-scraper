@@ -33,6 +33,11 @@ Correos de Chile (`correos-chile`) are separate carriers.
    It gets at most three seconds and half of the time left; any failure leaves the name alone. A
    tracker remembers the addresses it has read.
 
+   Once the destination post has scanned an item sent abroad, its country is that of the unit the
+   envelope gives the newest scan (`codired`), else of the units the keyless search above gives each
+   scan: an office of exchange opens with its country (`FRROIC`), and a British delivery office is
+   its postcode. The search has the same limits, and a tracker remembers the answer.
+
 ## Notes
 
 - Detection covers checksum-valid `…ES` S10 numbers, `PR` + 15 digits + `C`, and the
@@ -56,6 +61,12 @@ Correos de Chile (`correos-chile`) are separate carriers.
   `core/detection/correosSpain.ts`. A sum cannot see two characters swapped.
 - An expedition of several parcels is inconclusive: one parcel's history does not describe the
   others. Each parcel can still be tracked by its own code.
+- On an item sent abroad, the destination post's scans, after it left Spain's exchange office
+  (`C010000V`) and before a return, carry that post's wall clock: Royal Mail's own scans have the
+  same minutes on London time. They are read on the destination's clock when it keeps one and is
+  known, else on Madrid's.
+- Another post's office number in `codired` can be a Spanish unit's in Correos's table: the name
+  beside it is then no pickup point.
 - The search endpoint is not used for history. Its events carry Spanish text and a phase but no
   `codEvento`, the only field the status map reads.
 - Only `codEvento` is mapped, never the `desTextoResumen` prose. Each event keeps it as
@@ -137,8 +148,7 @@ Correos de Chile (`correos-chile`) are separate carriers.
   street, postcode and town, but answers 401 without the client keys correos.es sends, and no
   agreement covers those.
 - An office the locator does not place within 10 km of its name keeps its name alone.
-- On an item bound abroad, the destination post's scans (`F010000V` to the delivery) are read as
-  Madrid time too: the reply does not name the destination.
+- Until the destination post scans an item sent abroad, nothing names its destination.
 
 ## Testing
 
