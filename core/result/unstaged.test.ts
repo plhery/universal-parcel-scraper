@@ -30,6 +30,8 @@ describe('leadingScan', () => {
       expect(movesNothing(notice, map), notice.description).toBe(true);
       expect(leadingScan([notice, delivered], map), notice.description).toBe(delivered);
     }
+    // Canada Post's delivery photo, which forwarders relay, is such a notice in every map.
+    expect(leadingScan([scan('2026-01-04T15:00:00Z', 'Photo available'), delivered], { stage: () => undefined, gaps: [] })).toBe(delivered);
   });
 
   it('lets a newer scan the map does not know undo a delivery or a return, and leads with a staged newest scan', () => {

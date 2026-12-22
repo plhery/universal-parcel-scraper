@@ -28,6 +28,9 @@ export function newestStagedScan(events: readonly CarrierEvent[]): CarrierEvent 
   return scan.stage === 'delivered' || scan.stage === 'returned' ? null : scan;
 }
 
+/** Canada Post's delivery photo, which forwarders' trackers relay as a row of its own at the delivery's second. */
+const RELAYED_PHOTO = 'photo available';
+
 /**
  * Whether a carrier's map says a scan moves nothing: it maps it as pending, or leaves it without a
  * stage on purpose (`statusGapNote`), as a notice that keeps the stage of the scan before it.
@@ -35,7 +38,7 @@ export function newestStagedScan(events: readonly CarrierEvent[]): CarrierEvent 
 export function movesNothing(event: CarrierEvent, map: CarrierStatusMap): boolean {
   if (event.stage) return event.stage === 'pending';
   const wording = normalizeStatusWording(event.description ?? '');
-  return wording !== '' && statusGapNote(map, event.provider_code ?? null, wording) !== undefined;
+  return wording === RELAYED_PHOTO || wording !== '' && statusGapNote(map, event.provider_code ?? null, wording) !== undefined;
 }
 
 /**

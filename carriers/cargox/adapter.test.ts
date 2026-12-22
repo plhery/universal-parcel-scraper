@@ -20,6 +20,9 @@ describe('Cargo X public tracking', () => {
 
   it('distinguishes an unknown shipment from a mismatched result or browser check', () => {
     expect(() => parseCargoX(fixture('unknown'), NUMBER, 404)).toThrowError(expect.objectContaining({ kind: 'not_found' }));
+    // The page of an old shipment, whose tracking link Cargo X has closed.
+    const expired = fixture('unknown').replace('Gönderi <span class="text-t-vurgu">bulunamadı.</span>', 'Bağlantının <span class="text-t-vurgu">süresi doldu.</span>');
+    expect(() => parseCargoX(expired, NUMBER, 404)).toThrowError(expect.objectContaining({ kind: 'indeterminate', reason: 'portal_not_found' }));
     expect(() => parseCargoX(fixture('delivered'), 'KAR0000000', 200)).toThrowError(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseCargoX(fixture('delivered').replace('>KAR2662560</span>', '>KAR0000000</span>'), NUMBER, 200))
       .toThrowError(expect.objectContaining({ reason: 'listed' }));

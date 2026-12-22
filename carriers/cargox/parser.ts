@@ -1,5 +1,5 @@
 import { load } from 'cheerio';
-import { ChallengeError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -9,6 +9,8 @@ import { statusMap } from './status.js';
 
 export const PROVIDER = 'Cargo X';
 export const MISSING_SHIPMENT = 'Gönderi bulunamadı.';
+/** The page of a shipment whose tracking link Cargo X has closed: "Bağlantının süresi doldu.". */
+export const EXPIRED_LINK = 'Bağlantının süresi doldu.';
 const HISTORY = 'Parçalı gönderi hareketleri';
 const PIECE_NUMBER = 'Parça takip numarası';
 const MAX_EVENTS = 100;
@@ -25,8 +27,12 @@ export function parseCargoX(html: string, number: string, status: number): Carri
   if (/_cf_chl_opt|cf-challenge|cf-error-details|<title>\s*(?:Just a moment|Attention Required|Access Denied)/i.test(html)) {
     throw new ChallengeError(PROVIDER);
   }
-  if (status === 404 && title === 'Gönderi takibi | Cargo X' && clean($('main h1').text(), 120) === MISSING_SHIPMENT) {
-    throw new NotFoundError(PROVIDER);
+  if (status === 404 && title === 'Gönderi takibi | Cargo X') {
+    const heading = clean($('main h1').text(), 120);
+    if (heading === MISSING_SHIPMENT) throw new NotFoundError(PROVIDER);
+    if (heading === EXPIRED_LINK) {
+      throw new IndeterminateError(PROVIDER, 'Cargo X no longer shows this shipment', { reason: 'portal_not_found' });
+    }
   }
   if (status !== 200 || title !== `Gönderi ${number} | Cargo X`) {
     throw new SchemaError(PROVIDER, 'Cargo X did not identify the requested shipment');

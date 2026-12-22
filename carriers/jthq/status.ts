@@ -35,5 +35,5 @@ export function jthqStage(wording: string): ClassifiedWording | null {
 /** The map reads the scans' wording; a code decides nothing. */
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => mappedStage(wording),
-  gaps: [],
+  gaps: [{ wording: 'photo available', note: "Canada Post's delivery photo, copied beside the delivery's scan: it moves nothing." }],
 };

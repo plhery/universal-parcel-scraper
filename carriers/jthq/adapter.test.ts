@@ -80,6 +80,15 @@ describe('JTHQ tracking lookup', () => {
     expect(result.events!.find(({ description }) => description === 'Customs clearance in progress')).toMatchObject({ time: '2026-11-22T09:00:00+08:00' });
   });
 
+  it("keeps the delivery under Canada Post's photo of it, a row of the same second", () => {
+    const text = fixture('canada-post') as { data: Array<{ details: Array<Record<string, unknown>> }> };
+    const row = (track_description: string) => ({ ...text.data[0]!.details[0], track_occur_date: '2026-11-24 14:59:43', track_code: '', track_description, track_description_en: track_description });
+    text.data[0]!.details.unshift(row('Photo available'), row('Delivered'));
+    const result = parseJthq(text, CANADA);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update: '2026-11-24T14:59:43-05:00' });
+    expect(result.events![0]).not.toHaveProperty('stage');
+  });
+
   it('reads the line to the United States, delivered by USPS, its places with their postcodes', () => {
     const result = parseJthq(fixture('usps'), US);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered, In/At Mailbox',

@@ -8,7 +8,8 @@ Cargo X is an e-commerce parcel carrier in Turkey. Earlier Scotty courier parcel
 The [public form](https://www.cargox.com.tr/) sends the shipment number as a barcode
 to the Cargo X tracking host. The adapter follows one redirect on that host and requires
 the shipment page and the piece history to name the requested number. The tracking host's
-shipment-not-found page identifies an unknown number.
+shipment-not-found page identifies an unknown number. Its expired-link page stands for an old
+shipment it no longer shows, which rules nothing out.
 
 The scan table gives Turkish status wordings, branch names and local clocks in Turkey's
 time zone. The adapter reads the history for the matching piece. A shipment with separate
