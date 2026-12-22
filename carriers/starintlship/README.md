@@ -9,7 +9,8 @@ start in Hong Kong. 17TRACK lists it as StarinTiship.
 
 No public page shows a whole number. The parcels universal providers filed under the carrier, in
 several destination countries, all had `DHHL`, eight digits and `CN`, and no other carrier uses
-that prefix, so a high rule names the carrier for that shape.
+that prefix, so a high rule names the carrier for that shape. A letter too many or too few in the
+closing `CN` is read as `CN` ([`letterSlips.ts`](../../core/detection/letterSlips.ts)).
 
 ## Why there is no adapter
 

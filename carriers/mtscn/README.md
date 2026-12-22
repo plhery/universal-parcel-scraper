@@ -56,7 +56,8 @@ a private shipping agent called MTS, and Meiteshun's tracker answers every one o
 of N, the order's date and time and seven digits, which the app tracked, came back as Meiteshun's
 own waybills, so `mtscn-2` suggests Meiteshun for that shape and preflight asks its tracker.
 A waybill typed with a letter O among its digits is read with a zero, which the tracker knows,
-and one typed without FS, its A or its S gets it back: the tracker finds no waybill without it.
+and one typed without FS, its A or its S, or with another slip in those letters
+([`letterSlips.ts`](../../core/detection/letterSlips.ts)), gets them back: the tracker finds no waybill without them.
 One typed ATMS, with its M and T swapped, reads as AMTS, the only way the tracker knows it.
 
 ## Testing

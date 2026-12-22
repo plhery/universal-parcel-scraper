@@ -14,7 +14,7 @@
       "note": "Made-up number in the shape of a parcel the app tracked, which a universal provider filed under GZXH. Its serial sits far beyond the range in use."
     },
     {
-      "number": "GZXH9999999980Y",
+      "number": "GZXH9999999970Y",
       "role": "shipment",
       "evidence": "synthetic",
       "derivedFrom": "donated_real",
@@ -26,7 +26,7 @@
       "note": "Made-up number in the layout of a waybill a reader typed without its last letter, which Xinghe Freight's tracker answered once the Q was back. Its serial sits far beyond the range in use."
     },
     {
-      "number": "GZXH9999999980YZ",
+      "number": "GZXH9999999960YZ",
       "role": "shipment",
       "evidence": "synthetic",
       "derivedFrom": "donated_real",

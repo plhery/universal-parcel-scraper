@@ -74,7 +74,7 @@ describe('Yusuda tracking adapter', () => {
     expect(carrier.portal).not.toHaveProperty('canaryUrl');
     expect(carrier.links).toEqual([]);
     expect(detectCarrierMatch('SYD9900000017YQ')).toMatchObject({ carrier: 'yusuda', confidence: 'high' });
-    for (const near of ['SYD990000001YQ', 'SYD99000000170YQ', 'SYD9900000017Y']) expect(detectCarrierMatch(near).carrier, near).not.toBe('yusuda');
+    for (const near of ['SYD990000001YQ', 'SYD99000000170YQ', 'SYD9900000017']) expect(detectCarrierMatch(near).carrier, near).not.toBe('yusuda');
   });
 
   it('suggests Yusuda for the references its tracker holds and asks it in recognition', () => {

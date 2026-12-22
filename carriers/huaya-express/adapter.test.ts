@@ -25,7 +25,7 @@ const environment = (fetcher: typeof fetch) => ({ fetcher, recorder: NOOP_RECORD
 describe('Huaya Express numbers', () => {
   it('names Huaya Express for HYYT, twelve digits and GZ only', () => {
     expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'huaya-express', confidence: 'high' });
-    for (const other of ['HYYT99000000001GZ', 'HYYT9900000000001GZ', 'HYYT990000000001SZ', 'HYT990000000001GZ', 'HYYT990000000001GZX']) {
+    for (const other of ['HYYT99000000001GZ', 'HYYT9900000000001GZ', 'HYYT990000000001SZ', 'HYT990000000001SZ', 'HYYT990000000001XZG']) {
       const match = detectCarrierMatch(other);
       expect([match.carrier, ...(match.candidates ?? [])], other).not.toContain('huaya-express');
     }

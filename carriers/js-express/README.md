@@ -250,8 +250,8 @@ warehouses, `FBA` comes before the two letters; the tracker answers those waybil
 claims both layouts and the adapter takes nothing else. A
 letter O typed among the ten digits is a zero, and a zero typed for the second letter is the
 letter O: the tracker knows such a waybill only as JS Express writes it, and
-`normalizeTrackingNumber` reads it so. So is a waybill typed with `QY` for its last two letters,
-which no carrier issues: it is read with `YQ`. Readers also type one digit too few or too
+`normalizeTrackingNumber` reads it so. So is a waybill typed with a slip in its last two
+letters, as `QY` or `Y`, which no carrier issues: it is read with `YQ` ([`letterSlips.ts`](../../core/detection/letterSlips.ts)). Readers also type one digit too few or too
 many, and have added the whole waybill minutes later, or leave out one of its two letters. The
 tracker holds no such waybill, so the adapter refuses it before asking. Since `JSE` is JS
 Express's own, `js-express-mistyped` names JS Express for it, and the refusal tells the reader to

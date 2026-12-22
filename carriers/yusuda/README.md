@@ -37,7 +37,8 @@ No public source shows a whole Yusuda number. A parcel a universal provider file
 has `SYD`, ten digits and `YQ`, the layout of forwarders on the Hualei platform, which open their
 waybills with their own code. Yusuda's tracker holds such parcels under the whole number and names
 their service "SYD全球通" (SYD Global). The rule names Yusuda with high confidence; the corpus holds
-a made-up number in that shape.
+a made-up number in that shape. A waybill typed with a slip in its closing letters, as Y for YQ, is
+read with them right ([`letterSlips.ts`](../../core/detection/letterSlips.ts)).
 
 Readers also add a reference of XM, a digit, four letters or digits with at least one letter, and
 six digits. Yusuda's tracker holds most of those the app has asked it about, with the order's

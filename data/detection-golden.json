@@ -118811,7 +118811,15 @@
     ]
   },
   {
-    "input": "GZXH9999999980Y",
+    "input": "GZXH9999999960YZ",
+    "carrier": "xinghe-freight",
+    "confidence": "high",
+    "candidates": [
+      "xinghe-freight"
+    ]
+  },
+  {
+    "input": "GZXH9999999970Y",
     "carrier": "xinghe-freight",
     "confidence": "high",
     "candidates": [
@@ -118820,14 +118828,6 @@
   },
   {
     "input": "GZXH9999999980YQ",
-    "carrier": "xinghe-freight",
-    "confidence": "high",
-    "candidates": [
-      "xinghe-freight"
-    ]
-  },
-  {
-    "input": "GZXH9999999980YZ",
     "carrier": "xinghe-freight",
     "confidence": "high",
     "candidates": [
@@ -131129,6 +131129,14 @@
   },
   {
     "input": "NUDE5002652677EX",
+    "carrier": "xyl-ships",
+    "confidence": "high",
+    "candidates": [
+      "xyl-ships"
+    ]
+  },
+  {
+    "input": "NUDE999999980EX",
     "carrier": "xyl-ships",
     "confidence": "high",
     "candidates": [
@@ -149167,6 +149175,14 @@
     ]
   },
   {
+    "input": "XLWL99999999980EXP",
+    "carrier": "xyl-ships",
+    "confidence": "high",
+    "candidates": [
+      "xyl-ships"
+    ]
+  },
+  {
     "input": "XM5PQ00000038",
     "carrier": "unknown",
     "confidence": "low",
@@ -151775,7 +151791,23 @@
     ]
   },
   {
+    "input": "ZHPHD26010199980ML",
+    "carrier": "techlink",
+    "confidence": "high",
+    "candidates": [
+      "techlink"
+    ]
+  },
+  {
     "input": "ZHPHD260101999980ML",
+    "carrier": "techlink",
+    "confidence": "high",
+    "candidates": [
+      "techlink"
+    ]
+  },
+  {
+    "input": "ZHPHD2601019999980ML",
     "carrier": "techlink",
     "confidence": "high",
     "candidates": [

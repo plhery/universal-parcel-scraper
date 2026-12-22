@@ -50,6 +50,30 @@
         "confidence": "high"
       },
       "note": "The page gives a CJ Packet parcel as its example, and CJ Packet's public tracker names this as that parcel's waybill. Techlink's own tracker answers it with five scans on its way to the airport."
+    },
+    {
+      "number": "ZHPHD26010199980ML",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-22",
+      "expect": {
+        "carrier": "techlink",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the layout of waybills readers typed a digit short: ZHPHD, eleven digits and ML. Techlink's waybills have twelve digits, and the adapter refuses it before asking: the reader checks the number."
+    },
+    {
+      "number": "ZHPHD2601019999980ML",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-22",
+      "expect": {
+        "carrier": "techlink",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the layout of a waybill typed with a digit too many: ZHPHD, thirteen digits and ML. Techlink's waybills have twelve digits, so the adapter refuses it before asking."
     }
   ]
 }

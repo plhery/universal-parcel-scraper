@@ -94,7 +94,8 @@ known from the platform.
 ## Numbers
 
 Huaya Express's waybills are HYYT, twelve digits and GZ: the forwarder's initials, the ones in its
-domain, and Guangzhou's. No other carrier issues the layout, so the rule has high confidence. The
+domain, and Guangzhou's. No other carrier issues the layout, so the rule has high confidence. HYTY
+for HYYT is a slip no carrier issues either, and is read as HYYT ([`letterSlips.ts`](../../core/detection/letterSlips.ts)). The
 corpus holds a made-up number in the shape of a parcel a universal provider files under the
 forwarder.
 

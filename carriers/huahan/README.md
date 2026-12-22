@@ -99,7 +99,8 @@ to the destination carrier's scans.
 
 HuaHan waybills are `HHW`, two letters, ten digits and `YQ`. Its API documentation describes
 that layout, which detection and the adapter accept. A zero typed for the line's second letter
-is read as the letter O (`normalizeTrackingNumber`). Postal and partner references are
+is read as the letter O (`normalizeTrackingNumber`), and a slip in the closing `YQ` as `YQ`
+([`letterSlips.ts`](../../core/detection/letterSlips.ts)). Postal and partner references are
 outside this adapter's scope.
 
 ## Limitations

@@ -648,7 +648,7 @@ describe('normalization', () => {
     }
     // The prefix keeps its letters, and anything off Meiteshun's length or ending stays as typed.
     for (const typed of ['AMTSO9999999FS', 'AMTSO999999999FS', 'AMTSO99999999FX', 'AMTXO99999999FS', 'AMTS09999999',
-      'AMTS0999999999', 'AMTX099999999', 'AMTS099999999F']) {
+      'AMTS0999999999', 'AMTX099999999']) {
       expect(normalizeTrackingNumber(typed), typed).toBe(typed);
     }
   });
@@ -694,7 +694,7 @@ describe('normalization', () => {
     }
     // The prefix keeps its letters, and anything off TopYou's length or ending stays as typed.
     for (const typed of ['TYZRBO9999999YQ', 'TYZRBO9999999999YQ', 'TYZRBO99999999YX', 'TYZSBO99999999YQ', 'TYZR0O99999999YQ',
-      'TYZRB0099999999Y', 'TYZRBOO9999999YQ']) {
+      'TYZRB0099999999YAB', 'TYZRBOO9999999YQ']) {
       expect(normalizeTrackingNumber(typed), typed).toBe(typed);
     }
   });
@@ -706,28 +706,6 @@ describe('normalization', () => {
     }
     // Anything off OMGO's length, or another digit after OMG, stays as typed.
     for (const typed of ['OMG0000000099999', 'OMG000000000999999', 'OMGO0000000999999', 'OMG10000000999999']) {
-      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
-    }
-  });
-
-  it('reads SWENC before a Shouwu waybill\'s twelve digits and YQ as the SWECN it opens with', () => {
-    for (const typed of ['SWENC999999999970YQ', 'swenc 9999 9999 9970 yq']) {
-      expect(normalizeTrackingNumber(typed), typed).toBe('SWECN999999999970YQ');
-      expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'shouwu', confidence: 'high' });
-    }
-    // Anything off Shouwu's length or ending, or another order of its letters, stays as typed.
-    for (const typed of ['SWENC99999999980YQ', 'SWENC9999999999980YQ', 'SWENC999999999980YX', 'SWNEC999999999980YQ']) {
-      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
-    }
-  });
-
-  it('reads Y and another letter after a Shouwu waybill\'s twelve digits as the YQ it ends with', () => {
-    for (const typed of ['SWECN999999999960YO', 'swecn 9999 9999 9960 yo', 'SWECN999999999960YK']) {
-      expect(normalizeTrackingNumber(typed), typed).toBe('SWECN999999999960YQ');
-      expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'shouwu', confidence: 'high' });
-    }
-    // Anything off Shouwu's length or prefix, or another ending, stays as typed.
-    for (const typed of ['SWECN99999999960YO', 'SWECN9999999999960YO', 'SWECN999999999960ZQ', 'SWEHK999999999960YO']) {
       expect(normalizeTrackingNumber(typed), typed).toBe(typed);
     }
   });

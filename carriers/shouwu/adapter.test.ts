@@ -426,7 +426,7 @@ describe('Shouwu International HTTP adapter', () => {
   it('reads only the tracker’s empty answer as not found, and only the entries naming the whole number asked', () => {
     expect(() => parseShouwu(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     // The reply names another number only.
-    for (const number of [OTHER, `${DELIVERED}1`, DELIVERED.slice(1), '']) {
+    for (const number of [OTHER, `${DELIVERED}1`, DELIVERED.slice(2), '']) {
       expect(() => parseShouwu(changed((_traces, order) => { order.orderNo = number; }), DELIVERED), number)
         .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     }

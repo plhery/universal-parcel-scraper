@@ -15,6 +15,7 @@ export const XYL_SHIPS_ENDPOINT = 'https://siking-track.com/api/tracking/';
 export function normalizeXylShipsNumber(raw: string): string {
   const number = normalizeTrackingNumber(raw);
   if (!/^[A-Z0-9]{6,40}$/.test(number)) throw new InvalidInputError(PROVIDER, 'XYL-Ships needs a whole tracking number');
+  if (/^(?:NUDE|XLWL)(?!\d{10}(?!\d))/.test(number)) throw new InvalidInputError(PROVIDER, 'XYL-Ships waybills have ten digits after NUDE or XLWL');
   return number;
 }
 

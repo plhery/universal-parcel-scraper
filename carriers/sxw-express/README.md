@@ -97,6 +97,7 @@ HTTP recognition does not ask it.
 No public source shows a whole SXW Express number. Its waybills have `SXW` and twelve digits;
 the corpus holds a made-up number in that shape. `SXW` is the company's own code, the one
 17TRACK files it under, so the rule names SXW Express with high confidence.
+A letter typed after the twelve digits is left out ([`letterSlips.ts`](../../core/detection/letterSlips.ts)).
 
 ## Links
 

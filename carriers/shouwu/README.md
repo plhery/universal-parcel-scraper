@@ -7,9 +7,9 @@ it SWE. The adapter reads the lookup its tracking page asks.
 
 Its waybills are SWECN, twelve digits and YQ. The twelve digits open with the date. A parcel a
 universal provider filed under SWE has that layout and Shouwu's own tracker answers it, and no
-other carrier's rule takes it, so `shouwu-1` has high confidence. A waybill typed with SWENC
-for SWECN is read with SWECN, and one with another letter for its closing Q is read with the Q, which the
-tracker knows.
+other carrier's rule takes it, so `shouwu-1` has high confidence. All its letters are Shouwu's own, so
+a waybill typed with a slip in them, as SWENC for SWECN or Y for YQ, is read with its letters right
+([`letterSlips.ts`](../../core/detection/letterSlips.ts)): the tracker knows it only so.
 
 Readers also type a digit or two too few, or one too many. The tracker holds no such waybill,
 so the adapter refuses it before asking. Since SWECN is Shouwu's own, `shouwu-mistyped` names

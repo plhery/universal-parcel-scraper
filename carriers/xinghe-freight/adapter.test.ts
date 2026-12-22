@@ -49,10 +49,10 @@ describe('Xinghe Freight tracking adapter', () => {
     }
     expect(xingheFreightNumber('gzxh 9999999980 y')).toBe(NUMBER);
     expect(xingheFreightNumber('gzxh 9999999980 yw')).toBe(NUMBER);
-    for (const number of [NUMBER, 'GZXH9999999980X', 'GZXH9999999980ZQ', 'GZXH9999999980YQQ', 'GZXH9999999980Y1']) {
+    for (const number of [NUMBER, 'GZXH9999999980X', 'GZXH9999999980ZX', 'GZXH9999999980YQQQ', 'GZXH9999999980Y1']) {
       expect(xingheFreightNumber(number), number).toBe(number);
     }
-    for (const number of ['GZXH9999999980ZQ', 'GZXH9999999980YQQ', 'GZXH999999998YZ', 'GZXH9999999980Y1']) {
+    for (const number of ['GZXH9999999980ZX', 'GZXH9999999980YQQQ', 'GZXH999999998YZ', 'GZXH9999999980Y1']) {
       expect(detectCarrierMatch(number).carrier, number).not.toBe('xinghe-freight');
     }
   });

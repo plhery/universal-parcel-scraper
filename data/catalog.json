@@ -134835,6 +134835,10 @@
       {
         "pattern": "^ZHPHD\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{6}ML$",
         "confidence": "high"
+      },
+      {
+        "pattern": "^ZHPHD(?:\\d{11}|\\d{13})ML$",
+        "confidence": "high"
       }
     ]
   },
@@ -151396,14 +151400,6 @@
         "confidence": "high"
       },
       {
-        "pattern": "^GZXH\\d{10}Y$",
-        "confidence": "high"
-      },
-      {
-        "pattern": "^GZXH\\d{10}Y[A-PR-Z]$",
-        "confidence": "high"
-      },
-      {
         "pattern": "^GZXH(?:\\d{9}|\\d{11})YQ?$",
         "confidence": "high"
       }
@@ -153884,6 +153880,10 @@
       },
       {
         "pattern": "^STKQ\\d{10}DH$",
+        "confidence": "high"
+      },
+      {
+        "pattern": "^(?:NUDE|XLWL)(?:\\d{9}|\\d{11})EXP?$",
         "confidence": "high"
       }
     ]

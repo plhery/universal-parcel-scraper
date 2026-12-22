@@ -70,6 +70,11 @@
       "id": "techlink-1",
       "pattern": "^ZHPHD\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{6}ML$",
       "confidence": "high"
+    },
+    {
+      "id": "techlink-mistyped",
+      "pattern": "^ZHPHD(?:\\d{11}|\\d{13})ML$",
+      "confidence": "high"
     }
   ]
 }

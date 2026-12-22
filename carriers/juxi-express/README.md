@@ -16,7 +16,8 @@ and Juxi Express's old tracker ran on that platform. A sample on ParcelPanel's J
 and parcels a universal provider files under SHJX share the layout. Juxi issues them, so both rules name Juxi: `juxi-express-2` for
 the lines coded `YI`, `ZO`, `US` and `ZI` after JXC, and `juxi-express-1` for the others. Readers
 type the line's I or O as a 1 or a 0; no carrier issues JXC, a letter and eleven digits, so the
-number reads with the letter.
+number reads with the letter. A slip in the closing YQ, as a lone Y, is read as YQ too
+([`letterSlips.ts`](../../core/detection/letterSlips.ts)).
 Parcels the universal providers file under Juxi Express or SHJX also open with JXO and two letters,
 with the same ten digits and YQ, and every such parcel the app tracked was Juxi's. JX Express,
 another forwarder, also opens its name with JX, but no page shows its numbers and no parcel of

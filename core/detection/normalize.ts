@@ -8,6 +8,7 @@ import { CARRIER_DEFINITIONS } from '../catalog/definitions.js';
 import { australiaPostBarcodeArticleId } from './australiaPost.js';
 import { CHECKSUMS } from './checksums.js';
 import { dpdShipmentParcel } from './dpd.js';
+import { withLettersRight } from './letterSlips.js';
 import { restsOnCheckDigit, ruleFits } from './rules.js';
 import { noLimitShipmentNumber } from './noLimit.js';
 import { hasS10CheckDigit } from './s10CheckDigit.js';
@@ -106,11 +107,9 @@ function hasCheckedShape(number: string): boolean {
  * which the tracker knows only as AMTS. TopYou's TYZR waybills, a fifth letter, ten digits and YQ, open
  * their digits with two zeros, so a letter O among the digits is a zero typed as a letter, and a
  * letter O before eight digits stands for those two zeros: no carrier issues TYZR, two letters and
- * nine or eight digits before YQ, and TopYou's tracker knows the number with the zeros. Nor does any carrier
- * issue SWENC, twelve digits and YQ: it is a Shouwu waybill, SWECN, twelve digits and YQ,
- * with its fourth and fifth letters swapped, and Shouwu's tracker knows it with SWECN. Nor does any
- * carrier issue SWECN, twelve digits, Y and another letter than Q: it is a Shouwu waybill whose Q was
- * read as that letter, and Shouwu's tracker knows it with YQ. YWE's
+ * nine or eight digits before YQ, and TopYou's tracker knows the number with the zeros. A waybill whose
+ * letters are all one forwarder's own, as Shouwu's SWECN, twelve digits and YQ, typed with a slip in those
+ * letters (SWENC, or Y for YQ) reads with them right (letterSlips.ts). YWE's
  * waybills hold fourteen digits after YWE, and its public numbers open with zeros, so a letter O
  * among them is a zero typed as a letter, and a letter J one of its ones read as a letter: no
  * carrier issues YWE with a letter among fourteen digits, and YWE's tracker knows the number with
@@ -202,8 +201,8 @@ export function normalizeTrackingNumber(raw: string): string {
   if (topYou?.[2]!.includes('O')) return `${topYou[1]}${topYou[2]!.replace(/O/g, '0')}YQ`;
   const topYouZeros = /^(TYZR[A-Z])O(\d{8})YQ$/.exec(value);
   if (topYouZeros) return `${topYouZeros[1]}00${topYouZeros[2]}YQ`;
-  if (/^SWENC\d{12}YQ$/.test(value)) return `SWECN${value.slice(5)}`;
-  if (/^SWECN\d{12}Y[A-PR-Z]$/.test(value)) return `${value.slice(0, 17)}YQ`;
+  const lettersRight = withLettersRight(value);
+  if (lettersRight) return lettersRight;
   const ywe = /^YWE([\dOJ]{14})$/.exec(value);
   if (ywe && /[OJ]/.test(ywe[1]!)) return `YWE${ywe[1]!.replace(/O/g, '0').replace(/J/g, '1')}`;
   const yweShort = /^YWE(0001\d{9})$/.exec(value)?.[1];

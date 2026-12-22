@@ -285,7 +285,7 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     }
     // A prefix no other catalog forwarder uses, or another's code a digit short, is left to the user.
     for (const number of ['ABCDE0000000001YQ', 'WNBZZ000000001YQ', 'JSWNB0000000001YQ',
-      'JXCYT000000001YQ', 'JXCY0000000001YQ', 'JXCYT0000000001Y', 'FARZZ000000001YQ', 'FARZ0000000001YQ',
+      'JXCYT000000001YQ', 'JXCY0000000001YQ', 'FARZZ000000001YQ', 'FARZ0000000001YQ',
       'LONGM000000001YQ', 'LONGA0000000001YQ']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', candidates: [] });
     }
@@ -336,9 +336,13 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
   it('names Techlink for its dated ZHPHD waybills ending in ML', () => {
     expect(detectCarrierMatch('ZHPHD260101999980ML')).toMatchObject({ carrier: 'techlink', confidence: 'high', candidates: ['techlink'] });
     expect(detectCarrierMatch('zhphd 260101 000001 ml')).toMatchObject({ carrier: 'techlink', confidence: 'high' });
-    // A month or day that cannot be a date, another prefix or ending, or a digit too many or too few is no Techlink waybill.
+    // A digit too many or too few names Techlink too (techlink-mistyped), for its adapter to refuse.
+    for (const number of ['ZHPHD26010100001ML', 'ZHPHD2601010000001ML']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'techlink', confidence: 'high' });
+    }
+    // A month or day that cannot be a date, another prefix or ending, or two digits off is no Techlink waybill.
     for (const number of ['ZHPHD261301000001ML', 'ZHPHD260132000001ML', 'ZHPHX260101000001ML', 'ZHPHD260101000001MX',
-      'ZHPHD26010100001ML', 'ZHPHD2601010000001ML', 'CJPHD260101000001ML']) {
+      'ZHPHD2601010001ML', 'ZHPHD26010100000001ML', 'CJPHD260101000001ML']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('techlink');
     }
   });
@@ -582,7 +586,7 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
     for (const number of ['JXOUM999999990YQ', 'JXOU9999999901YQ', 'JXOUM9999999901Y', 'JX0UM9999999901YQ']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('juxi-express');
     }
-    for (const number of ['JXCZO000000001YQ', 'JXCZ0000000001YQ', 'JXCZO0000000001Y', 'JXDZO0000000001YQ', 'JXC1T0000000001YQ']) {
+    for (const number of ['JXCZO000000001YQ', 'JXCZ0000000001YQ', 'JXDZO0000000001YQ', 'JXC1T0000000001YQ']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('dhlink');
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('juxi-express');
     }
@@ -743,9 +747,9 @@ describe('Chinese fulfilment warehouse numbers', () => {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'xinghe-freight', confidence: 'high' });
     }
     // A digit short or long names Xinghe too (xinghe-freight-mistyped), for its adapter to refuse, and another
-    // letter for the Q (xinghe-freight-last-letter), which its adapter asks with the Q in its place.
+    // letter for the Q is read as the Q.
     expect(detectCarrierMatch('GZXH0000000017YT')).toMatchObject({ carrier: 'xinghe-freight', confidence: 'high' });
-    for (const number of ['GZXH00000017YQ', 'GZXH000000000017YQ', 'GZYL0000000017YQ', 'GZXH0000000017TQ', 'GZXH0000000017YQT']) {
+    for (const number of ['GZXH00000017YQ', 'GZXH000000000017YQ', 'GZYL0000000017YQ', 'GZXH0000000017TQ', 'GZXH0000000017YQTT']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('xinghe-freight');
     }
   });
@@ -2042,7 +2046,7 @@ describe('Xinghe Freight waybills typed without their last letter or a digit off
     for (const number of ['GZXH9999999980Y', 'GZXH9999999980YQ', 'GZXH999999998Y', 'GZXH999999990YQ', 'GZXH99999999800Y', 'GZXH99999999800YQ']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'xinghe-freight', confidence: 'high' });
     }
-    for (const number of ['GZXH99999999Y', 'GZXH999999999800YQ', 'GZXH9999999980Q', 'GZXY9999999980Y']) {
+    for (const number of ['GZXH99999999Y', 'GZXH999999999800YQ', 'GZXH999999998Q', 'GZXY9999999980Y']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('xinghe-freight');
     }
   });

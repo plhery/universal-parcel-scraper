@@ -37,6 +37,10 @@ tracker, and 17TRACK files them under FXYL, so a third high rule takes them. So 
 ten digits and EX, and of STKQ, ten digits and DH, the initials of the tracker's host: two more high
 rules take them.
 
+Readers also type a NUDE or XLWL waybill a digit short or long. The adapter refuses such a number
+before asking, and `xyl-ships-mistyped` names XYL-Ships for it, so the refusal tells the reader to
+check the number.
+
 ## Limitations
 
 The whole history follows a template. The tracker's service describes its interface at

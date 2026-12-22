@@ -262,6 +262,30 @@
         "confidence": "high"
       },
       "note": "A Trustpilot review of 17TRACK gives this number. XYL-Ships's tracker lists its route template's rows up to a delivery; no other carrier's rule takes the shape."
+    },
+    {
+      "number": "NUDE999999980EX",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-22",
+      "expect": {
+        "carrier": "xyl-ships",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the layout of waybills readers typed a digit short: NUDE, nine digits and EX. XYL-Ships's waybills have ten digits, so the adapter refuses it before asking, so the reader checks the number."
+    },
+    {
+      "number": "XLWL99999999980EXP",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-22",
+      "expect": {
+        "carrier": "xyl-ships",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the layout of a waybill typed with a digit too many: XLWL, eleven digits and EXP. XYL-Ships's waybills have ten digits, so the adapter refuses it before asking."
     }
   ]
 }

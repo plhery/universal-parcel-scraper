@@ -62,7 +62,10 @@ ships some of its parcels on Techlink's line. Tracked through the lookup its tra
 Its waybills are ZHPHD, the date as six digits, six more digits and ML. A sample on TrackShip's
 Techlink page and parcels Techlink's tracker answered share the layout, and no other carrier's
 rule takes it, so `techlink-1` has high confidence. CJ Packet's tracker finds such a parcel
-too, under its own CJ Packet number, so CJ Packet's adapter does not take it.
+too, under its own CJ Packet number, so CJ Packet's adapter does not take it. Readers also type a
+digit too few or too many: the adapter refuses such a number before asking, and since ZHPHD is
+Techlink's own, `techlink-mistyped` names Techlink for it, so the refusal tells the reader to check
+the number.
 
 ## Links
 

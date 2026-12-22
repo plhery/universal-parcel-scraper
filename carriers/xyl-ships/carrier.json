@@ -81,6 +81,11 @@
       "id": "xyl-ships-5",
       "pattern": "^STKQ\\d{10}DH$",
       "confidence": "high"
+    },
+    {
+      "id": "xyl-ships-mistyped",
+      "pattern": "^(?:NUDE|XLWL)(?:\\d{9}|\\d{11})EXP?$",
+      "confidence": "high"
     }
   ]
 }
