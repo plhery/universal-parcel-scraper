@@ -60,8 +60,8 @@ upstream error.
   number names it as "Netherlands parcel number": with a postcode the parcel is
   read there, and a detail that does not name it, or a refusal, stays inconclusive.
 - Swiss Post last mile: when the overview names owner `DELIVERY`/`CH01`, the
-  result carries `delivery_carrier: 'swiss-post'`. The detail response omits
-  the owner, so the overview's reference is merged back in.
+  result carries `delivery_carrier: 'swiss-post'`. The detail can leave
+  it out, so the overview's reference is merged back in.
 - The code of the detail's `DELIVERY` owner starts with the country the parcel is delivered in, from
   the pre-advice on: that is the destination, except on the way back to the sender.
 - Status comes from the progress-bar code, then the newest classified event.
