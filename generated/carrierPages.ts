@@ -3297,7 +3297,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"sat-ukraine":{"trackingSearchUrl":"https://www.sat.ua/tracking/","helpUrl":"https://www.sat.ua/f-a-q/"}',
   '"satco-express":{"trackingSearchUrl":"https://satcoexpress.co.tz/track"}',
   '"saudi-post":{"trackingSearchUrl":"https://splonline.com.sa/en/","helpUrl":"https://splonline.com.sa/en/customer-service/"}',
-  '"saudia-cargo":{"trackingSearchUrl":"https://www.saudiacargo.com/en/digital-services?tab=trackShipment","helpUrl":"https://www.saudiacargo.com/en/customer-care/contact"}',
+  '"saudia-cargo":{"trackingSearchUrl":"https://sal.sa/trackshipment","helpUrl":"https://www.saudiacargo.com/en/customer-care/contact"}',
   '"savar-express":{"trackingSearchUrl":"https://www.savarexpress.com.pe/rastrea-un-envio/","helpUrl":"https://www.savarexpress.com.pe/contactanos/"}',
   '"savino-del-bene":{"trackingSearchUrl":"https://www.savinodelbene.com/"}',
   '"sbd-supply-chain":{"helpUrl":"https://www.dgsbd-scm.com/index/contact.html"}',

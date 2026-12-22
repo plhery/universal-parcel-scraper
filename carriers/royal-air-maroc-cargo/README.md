@@ -10,7 +10,7 @@ No public page shows one of its tracking numbers or states their layout, so ther
 
 ## Why there is no adapter
 
-Its cargo tracking is a waybill lookup on a shared Champ Cargo trace page, and no public page shows one of its numbers, so no reply has been seen.
+[CHAMP's history page](https://ebooking.champ.aero/trace/trace.asp) knows the airline as `AT` and answers without a CAPTCHA when asked with a customer's site name, as [Gulf Air's adapter](../gulf-air-cargo/README.md) does. No public page shows one of its air waybills, so no found reply has been seen.
 
 ## Testing
 

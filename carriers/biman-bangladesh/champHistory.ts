@@ -22,6 +22,18 @@ export function stationClock(match: RegExpExecArray | null): string {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}T${match[4]}:00`;
 }
 
+/** A milestone of goods in several flight parts or containers lists each of them: they are one scan of all their pieces. */
+export function joinParts(moves: readonly WaybillMove[]): WaybillMove[] {
+  const joined = new Map<string, WaybillMove>();
+  for (const move of moves) {
+    const key = JSON.stringify([move.event.provider_code, move.event.description, move.event.local_time, move.event.location]);
+    const held = joined.get(key);
+    if (held?.pieces && move.pieces) held.pieces = { whole: held.pieces.whole || move.pieces.whole, count: held.pieces.count + move.pieces.count };
+    if (!held) joined.set(key, { ...move });
+  }
+  return [...joined.values()];
+}
+
 /** The waybill's history from its events and its total of pieces, 0 when the tracker gives none. */
 export function waybillHistory(events: readonly WaybillMove[], total: number): CarrierResult {
   // The tracker writes events in the order its stations report them. Their clocks are each

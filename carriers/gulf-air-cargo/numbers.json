@@ -1,5 +1,38 @@
 {
   "carrier": "gulf-air-cargo",
-  "gap": "No public page shows a Gulf Air Cargo air waybill.",
-  "records": []
+  "records": [
+    {
+      "number": "072-95056371",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/poonambudhwar83-design/mayavi-cargo-tracker/commit/456c62e55cc8dd7ac3fcd888be415f3aeec70749",
+        "date": "2026-12-22",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Air cargo",
+        "reportedRole": "A test of a freight tracker reads this Gulf Air waybill's history from Delhi over Bahrain to Dubai.",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gulf-air-cargo",
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex"
+        ]
+      },
+      "note": "CHAMP's history page returns its flights from Delhi over Bahrain to Dubai."
+    }
+  ]
 }

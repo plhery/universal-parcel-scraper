@@ -8,10 +8,10 @@ const number = process.env.KUWAIT_AIRWAYS_CARGO_TRACKING_NUMBER ?? numbers.recor
 
 describe('Kuwait Airways Cargo live retrieval', () => {
   it('reads the stations of a waybill with providers disabled', async () => {
-    const answer = await createTracker({ providers: [] }).track({ number: number!, carrier: 'kuwait-airways-cargo' });
+    const answer = await createTracker({ providers: [] }).track({ number: number, carrier: 'kuwait-airways-cargo' });
     expect(answer).toMatchObject({ carrier: 'kuwait-airways-cargo', source: 'kuwait-airways-cargo' });
-    expect(answer.result.events!.length).toBeGreaterThan(0);
-    expect(answer.result.events!.every((event) => event.description && event.location && event.provider_code)).toBe(true);
+    expect(answer.result.events.length).toBeGreaterThan(0);
+    expect(answer.result.events.every((event) => event.description && event.location && event.provider_code)).toBe(true);
   }, 45_000);
 
   it('answers a waybill it does not hold as not found', async () => {

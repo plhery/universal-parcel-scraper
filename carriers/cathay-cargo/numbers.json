@@ -1,5 +1,71 @@
 {
   "carrier": "cathay-cargo",
-  "gap": "No public page shows a Cathay Cargo number.",
-  "records": []
+  "records": [
+    {
+      "number": "160-80651760",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.ordertracker.com/couriers/cathay-pacific-cargo",
+        "date": "2026-12-22",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Air cargo",
+        "reportedRole": "A tracking site gives it as an example of a Cathay Pacific Cargo number.",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "cathay-cargo",
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex"
+        ]
+      },
+      "note": "The airline's Hong Kong terminal returns its acceptance and its flight to Manila."
+    },
+    {
+      "number": "160-18860310",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/poonambudhwar83-design/mayavi-cargo-tracker/commit/ef5e8a1a5ef4616bf326513e93162b9e2c1aab62",
+        "date": "2026-12-22",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Air cargo",
+        "reportedRole": "A test of a freight tracker reads this Cathay waybill.",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "cathay-cargo",
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex"
+        ]
+      },
+      "note": "The airline's Hong Kong terminal returns its acceptance and its flight to Delhi."
+    }
+  ]
 }

@@ -10,7 +10,7 @@ Its tracking form takes EgyptAir's prefix 077 and an eight-digit air waybill who
 
 ## Why there is no adapter
 
-Its tracking form opens freight.aero's tracker, which asks for a reCAPTCHA, and no public page shows one of its air waybills.
+Its tracking form opens freight.aero's tracker, which asks for a reCAPTCHA. [CHAMP's history page](https://ebooking.champ.aero/trace/trace.asp) knows the airline as `MS` and answers without a CAPTCHA when asked with a customer's site name, as [Gulf Air's adapter](../gulf-air-cargo/README.md) does. No public page shows one of its air waybills, so no found reply has been seen.
 
 ## Testing
 

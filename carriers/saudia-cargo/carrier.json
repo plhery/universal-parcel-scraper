@@ -17,19 +17,66 @@
   "timezone": "Asia/Riyadh",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "saudia-cargo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true,
+    "recognition": {
+      "rank": 137
+    }
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "weight",
+    "provider_code"
+  ],
   "portal": {
-    "searchUrl": "https://www.saudiacargo.com/en/digital-services?tab=trackShipment",
+    "searchUrl": "https://sal.sa/trackshipment",
     "helpUrl": "https://www.saudiacargo.com/en/customer-care/contact",
-    "canaryUrl": "https://www.saudiacargo.com/en",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "canaryUrl": "https://sal.sa/trackshipment",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "origin",
+      "destination",
+      "flight",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "flight",
+      "weight"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "parcel_count"
+    ],
+    "unavailable": [
+      "eta",
+      "offset_timestamps",
+      "proof_of_delivery",
+      "recipient_name",
+      "sender_name"
+    ],
+    "url": "https://sal.sa/trackshipment?trackId={trackingNumber}"
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "saudia-cargo-065",
+      "pattern": "^065\\d{7}[0-6]$",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

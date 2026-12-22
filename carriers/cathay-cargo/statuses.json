@@ -1,4 +1,51 @@
 {
   "carrier": "cathay-cargo",
-  "entries": []
+  "entries": [
+    {
+      "code": "RCS",
+      "wording": "Received from Shipper",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "DEP",
+      "wording": "Departure Flight",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "ARR",
+      "wording": "Arrival Flight",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "Cargo-IMP's code for a flight's arrival."
+    },
+    {
+      "code": "RCF",
+      "wording": "Received from Flight",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "Cargo-IMP's code for goods unloaded and checked in."
+    },
+    {
+      "code": "NFD",
+      "wording": "Consignee Notified",
+      "stage": "ready_for_pickup",
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "Cargo-IMP's code for a notice that the goods can be collected."
+    },
+    {
+      "code": "DLV",
+      "wording": "Delivered",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "Cargo-IMP's code for the hand-over to the consignee or their agent."
+    }
+  ]
 }

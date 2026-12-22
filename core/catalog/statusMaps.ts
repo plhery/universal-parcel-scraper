@@ -1828,6 +1828,9 @@ import { statusMap as zipasgo } from '../../carriers/zipasgo/parser.js';
 import { statusMap as aeromexicoCargo } from '../../carriers/aeromexico-cargo/status.js';
 import { statusMap as aviancaCargo } from '../../carriers/avianca-cargo/status.js';
 import { statusMap as kuwaitAirwaysCargo } from '../../carriers/kuwait-airways-cargo/status.js';
+import { statusMap as cathayCargo } from '../../carriers/cathay-cargo/status.js';
+import { statusMap as gulfAirCargo } from '../../carriers/gulf-air-cargo/status.js';
+import { statusMap as saudiaCargo } from '../../carriers/saudia-cargo/status.js';
 import { statusMap as unitedAirlinesCargo } from '../../carriers/united-airlines-cargo/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
@@ -1886,7 +1889,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   warp,
   'atc-logistical': atcLogistical,
   'china-airlines-cargo': chinaAirlinesCargo,
-  'air-india-cargo': chinaAirlinesCargo,
+  'air-india-cargo': srilankanCargo,
   'air-arabia-cargo': airArabiaCargo,
   airmia,
   'wochi-international': wochiInternational,
@@ -2788,6 +2791,9 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'aeromexico-cargo': aeromexicoCargo,
   'avianca-cargo': aviancaCargo,
   'kuwait-airways-cargo': kuwaitAirwaysCargo,
+  'cathay-cargo': cathayCargo,
+  'gulf-air-cargo': gulfAirCargo,
+  'saudia-cargo': saudiaCargo,
   'united-airlines-cargo': unitedAirlinesCargo,
 };
 

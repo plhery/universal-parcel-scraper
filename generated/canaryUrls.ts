@@ -2968,7 +2968,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"sat-ukraine":"https://www.sat.ua/tracking/"',
   '"satco-express":"https://satcoexpress.co.tz/track"',
   '"saudi-post":"https://splonline.com.sa/en/"',
-  '"saudia-cargo":"https://www.saudiacargo.com/en"',
+  '"saudia-cargo":"https://sal.sa/trackshipment"',
   '"savar-express":"https://www.savarexpress.com.pe/rastrea-un-envio/"',
   '"savino-del-bene":"https://webapps.cloud.savinodelbene.com/webtng/tracking/fastTrackingView.xhtml"',
   '"sbd-supply-chain":"https://www.dgsbd-scm.com/"',

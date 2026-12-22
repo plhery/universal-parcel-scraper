@@ -1,5 +1,42 @@
 {
   "carrier": "air-india-cargo",
-  "gap": "No public page shows an Air India Cargo number.",
-  "records": []
+  "records": [
+    {
+      "number": "098-30448456",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/poonambudhwar83-design/mayavi-cargo-tracker/commit/63d681942edf3ff8c190412eaf1ec7167668d774",
+        "date": "2026-12-22",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Air cargo",
+        "reportedRole": "A test of a freight tracker reads this Air India waybill.",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "air-india-cargo",
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "blue-dart",
+          "japan-post",
+          "aramex",
+          "coordinadora",
+          "fukuyama",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex"
+        ]
+      },
+      "note": "The airline's guest portal returns its journey from Abu Dhabi to Delhi on two flights."
+    }
+  ]
 }

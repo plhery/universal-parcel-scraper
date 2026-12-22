@@ -1,4 +1,82 @@
 {
   "carrier": "gulf-air-cargo",
-  "entries": []
+  "entries": [
+    {
+      "code": "freight and documents received from shipper",
+      "wording": "freight and documents received from shipper",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "At a transfer airport, after a flight, the goods are on their way."
+    },
+    {
+      "code": "prepared for loading",
+      "wording": "prepared for loading",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "manifested",
+      "wording": "manifested",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "departed",
+      "wording": "departed",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "arrived",
+      "wording": "arrived",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "CHAMP's word for a flight's arrival."
+    },
+    {
+      "code": "received on flight",
+      "wording": "received on flight",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "Unloaded from the flight and checked in."
+    },
+    {
+      "code": "discrepancy",
+      "wording": "discrepancy",
+      "stage": null,
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "Pieces counted at an airport differ from the flight's manifest, so it keeps the stage before it."
+    },
+    {
+      "code": "consignee",
+      "wording": "consignee",
+      "stage": "ready_for_pickup",
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "The consignee or their agent has notice that the goods can be collected."
+    },
+    {
+      "code": "arrival documentation delivered",
+      "wording": "arrival documentation delivered",
+      "stage": "ready_for_pickup",
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "CHAMP's words for the hand-over of the arrival documents."
+    },
+    {
+      "code": "delivered",
+      "wording": "delivered",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "CHAMP's word for the hand-over to the consignee."
+    }
+  ]
 }

@@ -10,7 +10,7 @@ Its air waybills are the prefix 831, which [IATA's accounting code list](https:/
 
 ## Why there is no adapter
 
-Its cargo page links to freight.aero's tracker, which no longer lists Croatia Airlines.
+Its cargo page links to freight.aero's tracker, which no longer lists Croatia Airlines. [CHAMP's history page](https://ebooking.champ.aero/trace/trace.asp) knows the airline as `OU` and answers without a CAPTCHA when asked with a customer's site name, as [Gulf Air's adapter](../gulf-air-cargo/README.md) does. No public page shows one of its air waybills, so no found reply has been seen.
 
 ## Testing
 

@@ -1,0 +1,415 @@
+{
+ "data": {
+  "GetShipmentActivityByAwb": {
+   "items": [
+    {
+     "event": "NFD",
+     "pieces": 6,
+     "airport_code": "DEL",
+     "event_time": "03 Nov 2026, 18:50:20",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-11-03"
+     }
+    },
+    {
+     "event": "RCF",
+     "pieces": 6,
+     "airport_code": "DEL",
+     "event_time": "03 Nov 2026, 18:50:20",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-11-03"
+     }
+    },
+    {
+     "event": "ARR",
+     "pieces": 6,
+     "airport_code": "DEL",
+     "event_time": "03 Nov 2026, 17:25:00",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-11-03"
+     }
+    },
+    {
+     "event": "ARR",
+     "pieces": 6,
+     "airport_code": "DEL",
+     "event_time": "03 Nov 2026, 17:12:00",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-11-03"
+     }
+    },
+    {
+     "event": "BKD",
+     "pieces": 35,
+     "airport_code": "DEL",
+     "event_time": "03 Nov 2026, 16:39:32",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-11-01"
+     }
+    },
+    {
+     "event": "BKD",
+     "pieces": 6,
+     "airport_code": "DEL",
+     "event_time": "03 Nov 2026, 16:39:32",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-11-03"
+     }
+    },
+    {
+     "event": "DEP",
+     "pieces": 6,
+     "airport_code": "AUH",
+     "event_time": "03 Nov 2026, 12:04:01",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-11-03"
+     }
+    },
+    {
+     "event": "DEP",
+     "pieces": 6,
+     "airport_code": "AUH",
+     "event_time": "03 Nov 2026, 12:30:31",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-11-03"
+     }
+    },
+    {
+     "event": "MAN",
+     "pieces": 6,
+     "airport_code": "AUH",
+     "event_time": "03 Nov 2026, 11:55:00",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-11-03"
+     }
+    },
+    {
+     "event": "PRE",
+     "pieces": 6,
+     "airport_code": "AUH",
+     "event_time": "03 Nov 2026, 11:55:00",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-11-03"
+     }
+    },
+    {
+     "event": "NFD",
+     "pieces": 35,
+     "airport_code": "DEL",
+     "event_time": "02 Nov 2026, 06:48:32",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-11-01"
+     }
+    },
+    {
+     "event": "RCF",
+     "pieces": 35,
+     "airport_code": "DEL",
+     "event_time": "02 Nov 2026, 06:48:32",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-11-01"
+     }
+    },
+    {
+     "event": "ARR",
+     "pieces": 35,
+     "airport_code": "DEL",
+     "event_time": "01 Nov 2026, 17:03:00",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-11-01"
+     }
+    },
+    {
+     "event": "ARR",
+     "pieces": 35,
+     "airport_code": "DEL",
+     "event_time": "01 Nov 2026, 16:56:00",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-11-01"
+     }
+    },
+    {
+     "event": "BKD",
+     "pieces": 6,
+     "airport_code": "DEL",
+     "event_time": "01 Nov 2026, 14:55:05",
+     "flight": {
+      "flight_carrier_code": "AI",
+      "flight_number": null,
+      "flight_date": "2026-10-28"
+     }
+    },
+    {
+     "event": "BKD",
+     "pieces": 35,
+     "airport_code": "DEL",
+     "event_time": "01 Nov 2026, 14:55:05",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-11-01"
+     }
+    },
+    {
+     "event": "DEP",
+     "pieces": 35,
+     "airport_code": "AUH",
+     "event_time": "01 Nov 2026, 11:55:00",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-11-01"
+     }
+    },
+    {
+     "event": "DIS",
+     "pieces": 6,
+     "airport_code": "AUH",
+     "event_time": "01 Nov 2026, 12:35:00",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-11-01"
+     }
+    },
+    {
+     "event": "DEP",
+     "pieces": 41,
+     "airport_code": "AUH",
+     "event_time": "01 Nov 2026, 12:10:21",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-11-01"
+     }
+    },
+    {
+     "event": "MAN",
+     "pieces": 41,
+     "airport_code": "AUH",
+     "event_time": "01 Nov 2026, 11:55:00",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-11-01"
+     }
+    },
+    {
+     "event": "PRE",
+     "pieces": 41,
+     "airport_code": "AUH",
+     "event_time": "01 Nov 2026, 11:55:00",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-11-01"
+     }
+    },
+    {
+     "event": "DIS",
+     "pieces": 6,
+     "airport_code": "AUH",
+     "event_time": "30 Oct 2026, 15:24:00",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-10-30"
+     }
+    },
+    {
+     "event": "DIS",
+     "pieces": 15,
+     "airport_code": "AUH",
+     "event_time": "30 Oct 2026, 15:23:00",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-10-30"
+     }
+    },
+    {
+     "event": "DIS",
+     "pieces": 20,
+     "airport_code": "AUH",
+     "event_time": "30 Oct 2026, 15:23:00",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-10-30"
+     }
+    },
+    {
+     "event": "DEP",
+     "pieces": 41,
+     "airport_code": "AUH",
+     "event_time": "30 Oct 2026, 14:10:54",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-10-30"
+     }
+    },
+    {
+     "event": "MAN",
+     "pieces": 41,
+     "airport_code": "AUH",
+     "event_time": "30 Oct 2026, 11:55:00",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-10-30"
+     }
+    },
+    {
+     "event": "PRE",
+     "pieces": 41,
+     "airport_code": "AUH",
+     "event_time": "30 Oct 2026, 11:55:00",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-10-30"
+     }
+    },
+    {
+     "event": "BKD",
+     "pieces": 41,
+     "airport_code": "DEL",
+     "event_time": "28 Oct 2026, 16:25:36",
+     "flight": {
+      "flight_carrier_code": "AI",
+      "flight_number": null,
+      "flight_date": "2026-10-28"
+     }
+    },
+    {
+     "event": "DIS",
+     "pieces": 41,
+     "airport_code": "AUH",
+     "event_time": "28 Oct 2026, 06:33:00",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-10-28"
+     }
+    },
+    {
+     "event": "EXE",
+     "pieces": 41,
+     "airport_code": "AUH",
+     "event_time": "27 Oct 2026, 01:10:44",
+     "flight": {
+      "flight_carrier_code": null,
+      "flight_number": null,
+      "flight_date": null
+     }
+    },
+    {
+     "event": "RCS",
+     "pieces": 41,
+     "airport_code": "AUH",
+     "event_time": "27 Oct 2026, 01:10:43",
+     "flight": {
+      "flight_carrier_code": null,
+      "flight_number": null,
+      "flight_date": null
+     }
+    },
+    {
+     "event": "FOH",
+     "pieces": 41,
+     "airport_code": "AUH",
+     "event_time": "27 Oct 2026, 01:10:43",
+     "flight": {
+      "flight_carrier_code": null,
+      "flight_number": null,
+      "flight_date": null
+     }
+    },
+    {
+     "event": "PRE",
+     "pieces": 41,
+     "airport_code": "AUH",
+     "event_time": "28 Oct 2026, 11:55:00",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-10-28"
+     }
+    },
+    {
+     "event": "FOH",
+     "pieces": 41,
+     "airport_code": "AUH",
+     "event_time": "27 Oct 2026, 01:04:00",
+     "flight": {
+      "flight_carrier_code": null,
+      "flight_number": null,
+      "flight_date": null
+     }
+    },
+    {
+     "event": "BKD",
+     "pieces": 41,
+     "airport_code": "AUH",
+     "event_time": "26 Oct 2026, 18:36:48",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-10-28"
+     }
+    },
+    {
+     "event": "EXE",
+     "pieces": 41,
+     "airport_code": "AUH",
+     "event_time": "26 Oct 2026, 18:36:28",
+     "flight": {
+      "flight_carrier_code": null,
+      "flight_number": null,
+      "flight_date": null
+     }
+    },
+    {
+     "event": "BKD",
+     "pieces": 41,
+     "airport_code": "AUH",
+     "event_time": "26 Oct 2026, 18:35:33",
+     "flight": {
+      "flight_carrier_code": "IX",
+      "flight_number": "0124",
+      "flight_date": "2026-10-28"
+     }
+    }
+   ]
+  }
+ }
+}

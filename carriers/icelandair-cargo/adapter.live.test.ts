@@ -9,8 +9,8 @@ describe('Icelandair Cargo live retrieval', () => {
   it.skipIf(!number)('reads the stations of a waybill with providers disabled', async () => {
     const answer = await createTracker({ providers: [] }).track({ number: number!, carrier: 'icelandair-cargo' });
     expect(answer).toMatchObject({ carrier: 'icelandair-cargo', source: 'icelandair-cargo' });
-    expect(answer.result.events!.length).toBeGreaterThan(0);
-    expect(answer.result.events!.every((event) => event.description && event.location && event.provider_code)).toBe(true);
+    expect(answer.result.events.length).toBeGreaterThan(0);
+    expect(answer.result.events.every((event) => event.description && event.location && event.provider_code)).toBe(true);
   }, 45_000);
 
   it('answers a waybill it does not hold as not found', async () => {

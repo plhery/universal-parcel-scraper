@@ -10,26 +10,29 @@ Air India Cargo is the cargo division of Air India, India's flag carrier in the 
 
 ## Notes
 
-- The portal is the same iCargo product as China Airlines Cargo's, so the adapter uses its client, reading and
-  activity codes in [icargoNeo.ts](../china-airlines-cargo/icargoNeo.ts). See the
+- The portal is the same iCargo product as China Airlines Cargo's, so the adapter uses its client and reading in
+  [icargoNeo.ts](../china-airlines-cargo/icargoNeo.ts). See the
   [China Airlines Cargo README](../china-airlines-cargo/README.md) for how it merges rows, books later legs and
-  completes a delivery.
+  completes a delivery. The activity codes are read as in SriLankan Cargo's
+  [statuses.json](../srilankan-cargo/statuses.json).
 - The gateway asks for the waybill as eleven digits without a hyphen. An unknown waybill comes back with no
   shipment and no activity, the only not-found.
 
 ## Limitations
 
-- No Air India shipment has been seen, so the found layout and any activity code of Air India's own rest on the
-  platform's other tenants. The live check covers the guest session and the not-found answer.
-- Select Air India Cargo and enter the full air waybill. Every airline uses the same waybill format, so detection
-  does not offer it.
+- Goods can travel in parts. The stage is the newest activity's, so it can be ready for pickup while a part has not
+  landed.
+- The public sample ends with the notice to the consignee, so deliveries rest on the platform's other tenants.
 
 ## Numbers
 
-Its air waybills are the prefix 098, which [IATA's accounting code list](https://www.iata.org/globalassets/iata/services/financial-services/sis/member-list/b16-ispa-attachment-f.pdf) gives Air India, and an eight-digit serial whose last digit is the first seven modulo 7. No public page shows one, so there is no rule and the corpus holds no sample.
+Its air waybills are the prefix 098, which
+[IATA's list](https://www.iata.org/globalassets/iata/services/financial-services/sis/member-list/b16-ispa-attachment-f.pdf)
+gives Air India, and an eight-digit serial whose last digit is the first seven modulo 7. Enter the whole waybill or its
+serial. Another carrier's eleven digits can begin with 098 too, so detection only suggests the airline, and recognition
+asks the portal.
 
 ## Testing
 
-```sh
-AIR_INDIA_CARGO_TRACKING_NUMBER=… AIR_INDIA_CARGO_UNKNOWN_NUMBER=… npm run test:carriers:live -- carriers/air-india-cargo
-```
+Run `npm run test:carriers:live -- carriers/air-india-cargo`. It asks the public sample and an invented waybill. Set
+`AIR_INDIA_CARGO_TRACKING_NUMBER` outside the repository for another.

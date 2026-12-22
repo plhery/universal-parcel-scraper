@@ -10562,13 +10562,20 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "air-india-cargo",
+      "recognitionRank": 141,
       "localClocks": true
     },
     "canaryUrl": "https://aicargoportal.airindia.com/icargoneoportal/app/main/",
     "trackingUrlTemplate": "https://cargo.airindia.com/in/en/track-shipment.html",
     "trackingSearchUrl": "https://cargo.airindia.com/in/en/track-shipment.html",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^098\\d{7}[0-6]$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
   },
   "air-inuit": {
     "displayName": "Air Inuit",
@@ -26878,13 +26885,21 @@
     "timezone": "Asia/Hong_Kong",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "cathay-cargo",
+      "recognitionRank": 139,
+      "localClocks": true
     },
     "canaryUrl": "https://www.cathaycargo.com/en-us/home.html",
     "trackingSearchUrl": "https://www.cathaycargo.com/en-us/track-and-trace.html",
     "helpUrl": "https://www.cathaycargo.com/en-us/help-and-support/enquiry-form.html",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^160\\d{7}[0-6]$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
   },
   "cathedis": {
     "displayName": "Cathedis",
@@ -61582,12 +61597,21 @@
     "timezone": "Asia/Bahrain",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "gulf-air-cargo",
+      "recognitionRank": 138,
+      "localClocks": true
     },
     "canaryUrl": "https://www.gulfair.com/cargo",
+    "trackingUrlTemplate": "https://ebooking.champ.aero/trace/trace.asp?Carrier=GF&Shipment_text={trackingNumber}&Header=no&Site=GulfAir",
     "trackingSearchUrl": "https://ebooking.champ.aero/webtracking/gf/tracking.asp",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^072\\d{7}[0-6]$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
   },
   "guoo-logistics": {
     "displayName": "GUOO Logistics",
@@ -119497,13 +119521,22 @@
     "timezone": "Asia/Riyadh",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "saudia-cargo",
+      "recognitionRank": 137,
+      "localClocks": true
     },
-    "canaryUrl": "https://www.saudiacargo.com/en",
-    "trackingSearchUrl": "https://www.saudiacargo.com/en/digital-services?tab=trackShipment",
+    "canaryUrl": "https://sal.sa/trackshipment",
+    "trackingUrlTemplate": "https://sal.sa/trackshipment?trackId={trackingNumber}",
+    "trackingSearchUrl": "https://sal.sa/trackshipment",
     "helpUrl": "https://www.saudiacargo.com/en/customer-care/contact",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^065\\d{7}[0-6]$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
   },
   "savar-express": {
     "displayName": "SAVAR Express",

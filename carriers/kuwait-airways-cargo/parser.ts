@@ -9,7 +9,7 @@ import { hasMod7CheckDigit } from '../../core/detection/numericChecksums.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { stationClock, waybillHistory, type WaybillMove } from '../biman-bangladesh/champHistory.js';
+import { joinParts, stationClock, waybillHistory, type WaybillMove } from '../biman-bangladesh/champHistory.js';
 import { kuwaitStage, kuwaitWording } from './status.js';
 
 export const PROVIDER = 'kuwait-airways-cargo';
@@ -47,18 +47,6 @@ function readMove(fields: { code: unknown; wording: unknown; flight?: unknown; d
     sequence: fields.sequence, ...(stage ? { stage } : {}), ...(kind ? { kind } : {}), ...(count ? { pieces: { whole: false, count } } : {}),
     event: { local_time: local, description: flight && / flight$/i.test(wording) ? `${wording} ${flight}` : wording, ...(/^[A-Z]{3}$/.test(station) ? { location: station } : {}), provider_code: code },
   };
-}
-
-/** One milestone of several flight parts lists each part: they are one scan of all their pieces. */
-function joinParts(moves: readonly WaybillMove[]): WaybillMove[] {
-  const joined = new Map<string, WaybillMove>();
-  for (const move of moves) {
-    const key = JSON.stringify([move.event.provider_code, move.event.description, move.event.local_time, move.event.location]);
-    const held = joined.get(key);
-    if (held?.pieces && move.pieces) held.pieces = { whole: false, count: held.pieces.count + move.pieces.count };
-    if (!held) joined.set(key, move);
-  }
-  return [...joined.values()];
 }
 
 /** Reads the lookup's reply for one serial. */

@@ -18,18 +18,65 @@
   "timezone": "Asia/Bahrain",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "gulf-air-cargo",
+    "steps": [
+      "direct",
+      "retry"
+    ],
+    "localClocks": true,
+    "recognition": {
+      "rank": 138
+    }
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "weight",
+    "provider_code"
+  ],
   "portal": {
     "searchUrl": "https://ebooking.champ.aero/webtracking/gf/tracking.asp",
     "canaryUrl": "https://www.gulfair.com/cargo",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "origin",
+      "destination",
+      "flight",
+      "parcel_count",
+      "weight"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "flight",
+      "weight"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "parcel_count"
+    ],
+    "unavailable": [
+      "eta",
+      "offset_timestamps",
+      "proof_of_delivery",
+      "recipient_name",
+      "sender_name"
+    ],
+    "url": "https://ebooking.champ.aero/trace/trace.asp?Carrier=GF&Shipment_text={trackingNumber}&Header=no&Site=GulfAir"
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "gulf-air-cargo-072",
+      "pattern": "^072\\d{7}[0-6]$",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

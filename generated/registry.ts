@@ -405,6 +405,7 @@ import { adapter as casellaExpress } from '../carriers/casella-express/adapter.j
 import { adapter as castleParcels } from '../carriers/castle-parcels/adapter.js';
 import { adapter as castores } from '../carriers/castores/adapter.js';
 import { adapter as categorinauta } from '../carriers/categorinauta/adapter.js';
+import { adapter as cathayCargo } from '../carriers/cathay-cargo/adapter.js';
 import { adapter as cathedis } from '../carriers/cathedis/adapter.js';
 import { adapter as cautcurier } from '../carriers/cautcurier/adapter.js';
 import { adapter as cblLogistica } from '../carriers/cbl-logistica/adapter.js';
@@ -1146,6 +1147,7 @@ import { adapter as guangzhouMeihuan } from '../carriers/guangzhou-meihuan/adapt
 import { adapter as guanyuGlobal } from '../carriers/guanyu-global/adapter.js';
 import { adapter as guatex } from '../carriers/guatex/adapter.js';
 import { adapter as gudeSupplyChain } from '../carriers/gude-supply-chain/adapter.js';
+import { adapter as gulfAirCargo } from '../carriers/gulf-air-cargo/adapter.js';
 import { adapter as gyjjwl } from '../carriers/gyjjwl/adapter.js';
 import { adapter as gzfst } from '../carriers/gzfst/adapter.js';
 import { adapter as gzyl } from '../carriers/gzyl/adapter.js';
@@ -2369,6 +2371,7 @@ import { adapter as sapxExpress } from '../carriers/sapx-express/adapter.js';
 import { adapter as sarjakContainerLines } from '../carriers/sarjak-container-lines/adapter.js';
 import { adapter as satUkraine } from '../carriers/sat-ukraine/adapter.js';
 import { adapter as saudiPost } from '../carriers/saudi-post/adapter.js';
+import { adapter as saudiaCargo } from '../carriers/saudia-cargo/adapter.js';
 import { adapter as sbsSokuhai } from '../carriers/sbs-sokuhai/adapter.js';
 import { adapter as scanGlobalLogistics } from '../carriers/scan-global-logistics/adapter.js';
 import { adapter as schoeni } from '../carriers/schoeni/adapter.js';
@@ -3731,6 +3734,7 @@ export const REGISTRY: RegistryDefinition = {
     "castle-parcels": castleParcels,
     "castores": castores,
     "categorinauta": categorinauta,
+    "cathay-cargo": cathayCargo,
     "cathedis": cathedis,
     "cautcurier": cautcurier,
     "cbl-logistica": cblLogistica,
@@ -4472,6 +4476,7 @@ export const REGISTRY: RegistryDefinition = {
     "guanyu-global": guanyuGlobal,
     "guatex": guatex,
     "gude-supply-chain": gudeSupplyChain,
+    "gulf-air-cargo": gulfAirCargo,
     "gyjjwl": gyjjwl,
     "gzfst": gzfst,
     "gzyl": gzyl,
@@ -5695,6 +5700,7 @@ export const REGISTRY: RegistryDefinition = {
     "sarjak-container-lines": sarjakContainerLines,
     "sat-ukraine": satUkraine,
     "saudi-post": saudiPost,
+    "saudia-cargo": saudiaCargo,
     "sbs-sokuhai": sbsSokuhai,
     "scan-global-logistics": scanGlobalLogistics,
     "schoeni": schoeni,
@@ -7375,7 +7381,7 @@ export const REGISTRY: RegistryDefinition = {
     "castle-parcels": "castle-parcels",
     "castores": "castores",
     "categorinauta": "categorinauta",
-    "cathay-cargo": "universal",
+    "cathay-cargo": "cathay-cargo",
     "cathedis": "cathedis",
     "cautcurier": "cautcurier",
     "cayman-airways": "universal",
@@ -8564,7 +8570,7 @@ export const REGISTRY: RegistryDefinition = {
     "guexp": "universal",
     "guinea-post": "universal",
     "guisnel": "universal",
-    "gulf-air-cargo": "universal",
+    "gulf-air-cargo": "gulf-air-cargo",
     "guoo-logistics": "universal",
     "guyana-post": "universal",
     "gx-airlines": "universal",
@@ -10596,7 +10602,7 @@ export const REGISTRY: RegistryDefinition = {
     "sat-ukraine": "sat-ukraine",
     "satco-express": "universal",
     "saudi-post": "saudi-post",
-    "saudia-cargo": "universal",
+    "saudia-cargo": "saudia-cargo",
     "savar-express": "universal",
     "savino-del-bene": "universal",
     "sbd-supply-chain": "universal",

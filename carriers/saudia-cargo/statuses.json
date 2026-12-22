@@ -1,4 +1,90 @@
 {
   "carrier": "saudia-cargo",
-  "entries": []
+  "entries": [
+    {
+      "code": "RCS",
+      "wording": "Your shipment has been accepted and ready for Carriage",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "MAN",
+      "wording": "Your Shipment planned to be shipped to aircraft",
+      "stage": null,
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The goods are planned on a flight, which can change, so it keeps the stage before it."
+    },
+    {
+      "code": "DIS",
+      "wording": "Your Shipment is not loaded to flight",
+      "stage": null,
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The goods stay at the airport for a later flight, so it keeps the stage before it."
+    },
+    {
+      "code": "FOW",
+      "wording": "Your shipment has been onloaded from SAL warehouse to aircraft",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "DEP",
+      "wording": "Aircraft departured from",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The airport's code ends the sentence."
+    },
+    {
+      "code": "ARR",
+      "wording": "Aircraft arrived at",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The airport's code ends the sentence."
+    },
+    {
+      "code": "RCF",
+      "wording": "Your Shipment has been processed and ready for Custom Clearance",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The Cargo-IMP code for goods unloaded and checked in, at a transfer airport too."
+    },
+    {
+      "code": "FIW",
+      "wording": "Your shipment has been offloaded from aircraft to SAL Warehouse",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "NFD",
+      "wording": "Consignee notified",
+      "stage": "ready_for_pickup",
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "The Cargo-IMP code for the notice that the goods can be collected."
+    },
+    {
+      "code": "AWD",
+      "wording": "Documents delivered to consignee",
+      "stage": "ready_for_pickup",
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "The Cargo-IMP code for the hand-over of the arrival documents."
+    },
+    {
+      "code": "DLV",
+      "wording": "Delivered",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "prior-art",
+      "note": "The Cargo-IMP code for the hand-over to the consignee, after which the handler's page counts the shipment as complete."
+    }
+  ]
 }

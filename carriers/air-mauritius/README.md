@@ -10,7 +10,7 @@ No public page shows one of its air waybill numbers or states their layout, so t
 
 ## Why there is no adapter
 
-Its cargo page links to a 'Track your shipment' tool, but no public page shows one of its numbers, so no reply has been seen.
+Its cargo page links to a 'Track your shipment' tool. [CHAMP's history page](https://ebooking.champ.aero/trace/trace.asp) knows the airline as `MK` and answers without a CAPTCHA when asked with a customer's site name, as [Gulf Air's adapter](../gulf-air-cargo/README.md) does. No public page shows one of its air waybills, so no found reply has been seen.
 
 ## Testing
 

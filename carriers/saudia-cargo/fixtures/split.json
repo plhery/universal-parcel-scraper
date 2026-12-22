@@ -1,0 +1,206 @@
+{
+  "success": true,
+  "message": {
+    "Awb": "065-11493661",
+    "Origin": "DMM",
+    "Destination": "DEL",
+    "TotalPieces": 99,
+    "TotalWeight": 2565.0,
+    "TotalVolume": 9.504,
+    "Product": "COU",
+    "Parts": [
+      {
+        "AWB_DLV_SEQ": 0,
+        "Events": [
+          {
+            "Carrier": "SV",
+            "Flight_Number": "760",
+            "Pieces": 99,
+            "Weight": 2565.0,
+            "Status": "RCS",
+            "Remarks": "READY FOR CARRIAGE",
+            "DateTime_LT": "10/21/2026 6:28:00 PM",
+            "Airport": "DMM",
+            "Message": "Your shipment has been accepted and ready for Carriage"
+          },
+          {
+            "Carrier": "SV",
+            "Flight_Number": "760",
+            "Pieces": 49,
+            "Weight": 1147.0,
+            "Status": "MAN",
+            "Remarks": null,
+            "DateTime_LT": "10/23/2026 12:59:00 PM",
+            "Airport": "DMM",
+            "Message": "Your Shipment planned to be shipped to aircraft"
+          },
+          {
+            "Carrier": "SV",
+            "Flight_Number": "760",
+            "Pieces": 50,
+            "Weight": 1418.0,
+            "Status": "MAN",
+            "Remarks": null,
+            "DateTime_LT": "10/23/2026 12:59:00 PM",
+            "Airport": "DMM",
+            "Message": "Your Shipment planned to be shipped to aircraft"
+          },
+          {
+            "Carrier": "SV",
+            "Flight_Number": "760",
+            "Pieces": 49,
+            "Weight": 1147.0,
+            "Status": "FOW",
+            "Remarks": "Handover ULD to Ramp Handler",
+            "DateTime_LT": "10/24/2026 6:25:00 AM",
+            "Airport": "DMM",
+            "Message": "Your shipment has been onloaded from SAL warehouse to aircraft"
+          },
+          {
+            "Carrier": "SV",
+            "Flight_Number": "760",
+            "Pieces": 50,
+            "Weight": 1418.0,
+            "Status": "FOW",
+            "Remarks": "Handover ULD to Ramp Handler",
+            "DateTime_LT": "10/24/2026 6:26:00 AM",
+            "Airport": "DMM",
+            "Message": "Your shipment has been onloaded from SAL warehouse to aircraft"
+          },
+          {
+            "Carrier": "SV",
+            "Flight_Number": "760",
+            "Pieces": 49,
+            "Weight": 1147.0,
+            "Status": "DEP",
+            "Remarks": null,
+            "DateTime_LT": "10/24/2026 11:20:00 AM",
+            "Airport": "DMM",
+            "Message": "Aircraft departured from DMM"
+          },
+          {
+            "Carrier": "SV",
+            "Flight_Number": "760",
+            "Pieces": 49,
+            "Weight": 1147.0,
+            "Status": "ARR",
+            "Remarks": null,
+            "DateTime_LT": "10/24/2026 5:16:00 PM",
+            "Airport": "DEL",
+            "Message": "Aircraft arrived at DEL"
+          },
+          {
+            "Carrier": "SV",
+            "Flight_Number": "1125",
+            "Pieces": 50,
+            "Weight": 1418.0,
+            "Status": "MAN",
+            "Remarks": null,
+            "DateTime_LT": "10/24/2026 5:59:00 PM",
+            "Airport": "DMM",
+            "Message": "Your Shipment planned to be shipped to aircraft"
+          },
+          {
+            "Carrier": "SV",
+            "Flight_Number": "1125",
+            "Pieces": 50,
+            "Weight": 1418.0,
+            "Status": "FOW",
+            "Remarks": "Handover ULD to Ramp Handler",
+            "DateTime_LT": "10/24/2026 6:29:00 PM",
+            "Airport": "DMM",
+            "Message": "Your shipment has been onloaded from SAL warehouse to aircraft"
+          },
+          {
+            "Carrier": "SV",
+            "Flight_Number": "1125",
+            "Pieces": 50,
+            "Weight": 1418.0,
+            "Status": "DEP",
+            "Remarks": null,
+            "DateTime_LT": "10/24/2026 10:48:00 PM",
+            "Airport": "DMM",
+            "Message": "Aircraft departured from DMM"
+          },
+          {
+            "Carrier": "SV",
+            "Flight_Number": "1125",
+            "Pieces": 50,
+            "Weight": 1418.0,
+            "Status": "ARR",
+            "Remarks": null,
+            "DateTime_LT": "10/24/2026 11:55:00 PM",
+            "Airport": "JED",
+            "Message": "Aircraft arrived at JED"
+          },
+          {
+            "Carrier": "SV",
+            "Flight_Number": "1125",
+            "Pieces": 50,
+            "Weight": 1418.0,
+            "Status": "FIW",
+            "Remarks": "Accept ULD from Ramp Handler",
+            "DateTime_LT": "10/25/2026 8:09:00 AM",
+            "Airport": "JED",
+            "Message": "Your shipment has been offloaded from aircraft to SAL Warehouse"
+          },
+          {
+            "Carrier": "SV",
+            "Flight_Number": "1125",
+            "Pieces": 50,
+            "Weight": 1418.0,
+            "Status": "RCF",
+            "Remarks": null,
+            "DateTime_LT": "10/25/2026 11:08:00 AM",
+            "Airport": "JED",
+            "Message": "Your Shipment has been processed and ready for Custom Clearance"
+          },
+          {
+            "Carrier": "SV",
+            "Flight_Number": "758",
+            "Pieces": 50,
+            "Weight": 1418.0,
+            "Status": "MAN",
+            "Remarks": null,
+            "DateTime_LT": "11/9/2026 4:03:00 AM",
+            "Airport": "JED",
+            "Message": "Your Shipment planned to be shipped to aircraft"
+          },
+          {
+            "Carrier": "SV",
+            "Flight_Number": "758",
+            "Pieces": 50,
+            "Weight": 1418.0,
+            "Status": "FOW",
+            "Remarks": "Handover ULD to Ramp Handler",
+            "DateTime_LT": "11/9/2026 5:26:00 AM",
+            "Airport": "JED",
+            "Message": "Your shipment has been onloaded from SAL warehouse to aircraft"
+          },
+          {
+            "Carrier": "SV",
+            "Flight_Number": "758",
+            "Pieces": 50,
+            "Weight": 1418.0,
+            "Status": "DEP",
+            "Remarks": null,
+            "DateTime_LT": "11/9/2026 1:43:00 PM",
+            "Airport": "JED",
+            "Message": "Aircraft departured from JED"
+          },
+          {
+            "Carrier": "SV",
+            "Flight_Number": "758",
+            "Pieces": 50,
+            "Weight": 1418.0,
+            "Status": "ARR",
+            "Remarks": null,
+            "DateTime_LT": "11/9/2026 7:56:00 PM",
+            "Airport": "DEL",
+            "Message": "Aircraft arrived at DEL"
+          }
+        ]
+      }
+    ]
+  }
+}

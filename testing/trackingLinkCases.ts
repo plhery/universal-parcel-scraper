@@ -7062,6 +7062,13 @@ const laterCases: TrackingLinkCase[] = [
   { carrier: 'equick', number: 'EQKZZ0000000199YQ',
     route: /^http:\/\/www\.equick\.cn\/#\/support\/supportWay\?nums=EQKZZ0000000199YQ$/,
     marker: /暂无物流信息/ },
+  // CHAMP's page writes the waybill with its hyphen beside its notice.
+  { carrier: 'gulf-air-cargo', number: '07299999992',
+    route: /^https:\/\/ebooking\.champ\.aero\/trace\/trace\.asp\?Carrier=GF&Shipment_text=07299999992&Header=no&Site=GulfAir$/,
+    marker: /Could not find AWB 072-99999992/, forwarding: { notFound: /Could not find AWB 072-99999992/ } },
+  { carrier: 'saudia-cargo', number: '06599999992',
+    route: /^https:\/\/sal\.sa\/trackshipment\?trackId=06599999992$/i,
+    marker: /make sure to write the full AWB number/ },
 ];
 
 /**

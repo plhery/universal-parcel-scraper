@@ -153,10 +153,10 @@ type BrowserRead = (waybill: string, signal: AbortSignal, remainingMs: number) =
 const REQUEST_MS = 12_000;
 
 /** The adapter of an airline whose Track & Trace page CHAMP serves without a CAPTCHA. `browser` takes over if it asks for one. */
-export function createChampTrackAdapter(airline: FreightAeroAirline, browser?: (environment: AdapterEnvironment) => BrowserRead): AdapterFactory {
+export function createChampTrackAdapter(airline: FreightAeroAirline, browser?: (environment: AdapterEnvironment) => BrowserRead | null): AdapterFactory {
   return (environment) => {
     const read = (waybill: string, signal: AbortSignal, timeoutMs: number) => readChampTrack(waybill, airline, environment, signal, Math.min(REQUEST_MS, timeoutMs));
-    const inBrowser = browser && environment.trawl ? browser(environment) : null;
+    const inBrowser = browser?.(environment) ?? null;
     const track = async (raw: string, context: TrackingContext = {}, fallback = inBrowser): Promise<CarrierResult> => {
       context.signal?.throwIfAborted();
       const waybill = freightAeroWaybill(raw, airline);
