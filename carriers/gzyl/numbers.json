@@ -46,6 +46,25 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of the parcels the app tracked in GZYL's YL738 series, which GZYL's own tracker answered every time. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "YL7388143306YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ac4cafef85ee8a634708c9d",
+        "date": "2026-10-06",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "gzyl",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of 17TRACK gives this number. GZYL's tracker lists its route template's rows."
     }
   ]
 }

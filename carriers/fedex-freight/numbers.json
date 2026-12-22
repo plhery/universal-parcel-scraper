@@ -12,7 +12,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -35,7 +35,7 @@
           "geniki-taxydromiki"
         ]
       },
-      "note": "An archived lookup on FedEx Freight's own tracking app carries this PRO with the FedEx Freight qualifier; the capture holds only the loading shell, so the history was not visible."
+      "note": "An archived lookup on FedEx Freight's own tracking app carries this PRO with the FedEx Freight qualifier; the capture holds only the loading shell, so the history was not visible. The carrier's own tracker answers it with 13 scans, the last its delivery."
     }
   ]
 }

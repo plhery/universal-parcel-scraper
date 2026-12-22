@@ -12,7 +12,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -25,7 +25,7 @@
           "loggi"
         ]
       },
-      "note": "A buyer quoted this reference in a review of Bob Go; Bob Go's tracking service answers it with a delivered history."
+      "note": "A buyer quoted this reference in a review of Bob Go; Bob Go's tracking service answers it with a delivered history. Bob Go's own tracker answers it with 11 scans to its delivery."
     },
     {
       "number": "BOBRQ7KXZM",

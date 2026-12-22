@@ -304,6 +304,82 @@
         "confidence": "high"
       },
       "note": "TrackShip's LuWei page gives it as a tracking code example. CJ Packet's tracker knows it, on the LuWei Ordinary US service from Yiwu to a USPS delivery."
+    },
+    {
+      "number": "CJPBRU1121602214YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/cj-dropshipping/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "cj-packet",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. CJ Packet's own tracker answers it with 11 scans on its way."
+    },
+    {
+      "number": "CJPBRU6121602651YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/cj-dropshipping/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "cj-packet",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. CJ Packet's own tracker answers it with 5 scans on its way."
+    },
+    {
+      "number": "CJPBFE1221600119YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/cj-dropshipping/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "cj-packet",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. CJ Packet's own tracker answers it and holds only its label."
+    },
+    {
+      "number": "CJPBAK9121600374YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/cj-dropshipping/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "cj-packet",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. CJ Packet's own tracker answers it with 5 scans on its way."
     }
   ]
 }

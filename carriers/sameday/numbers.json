@@ -12,7 +12,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -21,7 +21,7 @@
           "sameday"
         ]
       },
-      "note": "A review on Sameday's Trustpilot page gives it as the AWB."
+      "note": "A review on Sameday's Trustpilot page gives it as the AWB. Sameday's tracker shows the parcel as sent back."
     },
     {
       "number": "1SDY241067423",
@@ -54,7 +54,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -63,7 +63,7 @@
           "sameday"
         ]
       },
-      "note": "ParcelPanel's Sameday page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Sameday page offered it as a sample to try on 11 Oct 2026. Sameday's tracker shows the parcel as delivered."
     },
     {
       "number": "1ONBLN542412765",
@@ -76,7 +76,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -85,7 +85,7 @@
           "sameday"
         ]
       },
-      "note": "ParcelPanel's Sameday page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Sameday page offered it as a sample to try on 11 Oct 2026. Sameday's tracker shows the parcel as delivered."
     },
     {
       "number": "1UKT24539785752",
@@ -98,7 +98,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -107,7 +107,7 @@
           "sameday"
         ]
       },
-      "note": "ParcelPanel's Sameday page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Sameday page offered it as a sample to try on 11 Oct 2026. Sameday's tracker shows the parcel as delivered."
     },
     {
       "number": "1ONBLN542027516",
@@ -120,7 +120,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -129,7 +129,7 @@
           "sameday"
         ]
       },
-      "note": "ParcelPanel's Sameday page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Sameday page offered it as a sample to try on 11 Oct 2026. Sameday's tracker shows the parcel as delivered."
     },
     {
       "number": "1ONBLN542507899",
@@ -142,7 +142,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -151,7 +151,7 @@
           "sameday"
         ]
       },
-      "note": "ParcelPanel's Sameday page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Sameday page offered it as a sample to try on 11 Oct 2026. Sameday's tracker shows the parcel as delivered."
     },
     {
       "number": "1ONBLN542425395",
@@ -164,7 +164,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -173,7 +173,7 @@
           "sameday"
         ]
       },
-      "note": "ParcelPanel's Sameday page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Sameday page offered it as a sample to try on 11 Oct 2026. Sameday's tracker shows the parcel as delivered."
     },
     {
       "number": "1ONBLN542406400",
@@ -186,7 +186,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -195,7 +195,7 @@
           "sameday"
         ]
       },
-      "note": "ParcelPanel's Sameday page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Sameday page offered it as a sample to try on 11 Oct 2026. Sameday's tracker shows the parcel as delivered."
     },
     {
       "number": "1UKT24542815740",
@@ -208,7 +208,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -217,7 +217,7 @@
           "sameday"
         ]
       },
-      "note": "ParcelPanel's Sameday page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Sameday page offered it as a sample to try on 11 Oct 2026. Sameday's tracker shows the parcel as delivered."
     },
     {
       "number": "1SDY241067423001",

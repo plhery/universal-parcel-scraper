@@ -25,7 +25,10 @@
         "carrier": "china-post",
         "confidence": "high"
       },
-      "note": "Publicly reported shipment number; the attribution was not independently verified. The source calls it a China Post EMS parcel; detection selects China Post."
+      "note": "Publicly reported shipment number; the attribution was not independently verified. The source calls it a China Post EMS parcel; detection selects China Post. EMS's own tracker answers it with 7 scans to a problem on the way.",
+      "context": {
+        "assessment": "confirmed"
+      }
     },
     {
       "number": "EW999999987FR",

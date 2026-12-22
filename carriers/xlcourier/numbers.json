@@ -38,6 +38,25 @@
         "confidence": "high"
       },
       "note": "ParcelPanel's XL Courier page offers it to try. XLCourier's tracker knows it."
+    },
+    {
+      "number": "XLC44311459816",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://urlscan.io/result/01a2802d-55cc-71ba-88e4-920a11fa8efc/",
+        "date": "2026-12-16",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "xlcourier",
+        "confidence": "high"
+      },
+      "note": "urlscan.io holds a capture of the tracker's link with this number. XL Courier's tracker shows the parcel as delivered."
     }
   ]
 }

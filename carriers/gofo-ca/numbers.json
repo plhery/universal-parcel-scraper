@@ -19,6 +19,44 @@
         "confidence": "high"
       },
       "note": "A GOFO Canada tracking link archived by the Wayback Machine. GOFO Canada's tracker returns its history."
+    },
+    {
+      "number": "GFCA01087691315456",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://urlscan.io/result/01a26a9f-98f0-7491-942a-6e2aa93b2b39/",
+        "date": "2026-12-12",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "gofo-ca",
+        "confidence": "high"
+      },
+      "note": "urlscan.io holds a capture of the tracker's link with this number. GOFO Canada's tracker shows the parcel as delivered."
+    },
+    {
+      "number": "GFCA01088564824320",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261217165924/https://www.gofo.com/ca/track?searchID=GFCA01088564824320&webTime=1797526758064",
+        "date": "2026-12-17",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "gofo-ca",
+        "confidence": "high"
+      },
+      "note": "The Wayback Machine holds a capture of the tracker's link with this number. GOFO Canada's tracker shows the parcel as delivered."
     }
   ]
 }

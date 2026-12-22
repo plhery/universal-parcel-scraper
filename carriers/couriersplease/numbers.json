@@ -226,13 +226,13 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "couriersplease",
         "confidence": "high"
       },
-      "note": "Looked up on CouriersPlease's own tracker, as an archived address shows; the page draws the history with script, so the capture was not opened."
+      "note": "Looked up on CouriersPlease's own tracker, as an archived address shows. CouriersPlease's tracker shows the parcel as delivered."
     },
     {
       "number": "CPBUR3Z0074806",
@@ -264,13 +264,13 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "couriersplease",
         "confidence": "high"
       },
-      "note": "Looked up on CouriersPlease's own tracker, as an archived address shows; the page draws the history with script, so the capture was not opened."
+      "note": "Looked up on CouriersPlease's own tracker, as an archived address shows. CouriersPlease's tracker shows the parcel as delivered."
     },
     {
       "number": "18801329299",
@@ -302,6 +302,44 @@
         ]
       },
       "note": "Looked up on CouriersPlease's own tracker, as an archived address shows; the capture was not opened. Eleven digits; nothing shows the tracker knew it, so it may be another carrier's number."
+    },
+    {
+      "number": "CPBPD7C0003924",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ad45f3286ecc2a61ff91019",
+        "date": "2026-10-18",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "couriersplease",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of CouriersPlease gives this number. CouriersPlease's tracker shows the parcel as delivered."
+    },
+    {
+      "number": "CPWI9990032756901",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6adad76bf0e8600d7e181ebd",
+        "date": "2026-10-23",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "couriersplease",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of CouriersPlease gives this number. CouriersPlease's tracker shows the parcel as delivered."
     }
   ]
 }

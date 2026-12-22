@@ -199,6 +199,74 @@
         ]
       },
       "note": "The Recent Comments list on the courier's consumercomplaints.in page quotes it as the tracking number of a parcel lost on its way from Delhi; the complaint body masks it."
+    },
+    {
+      "number": "1910599455",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/shreeanjanicourier/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "cargus",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk",
+          "gls-es",
+          "gls-sk"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Shree Anjani Courier's own tracker answers it with 4 scans on its way."
+    },
+    {
+      "number": "1910602771",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/shreeanjanicourier/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl",
+          "mondial-relay",
+          "relais-colis",
+          "estafeta",
+          "packeta",
+          "box-now",
+          "cargus",
+          "dhl-ecommerce-es",
+          "dhl-freight",
+          "dpd-ie",
+          "dpd-uk",
+          "gls-es",
+          "gls-sk"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Shree Anjani Courier's own tracker answers it with 5 scans to its delivery."
     }
   ]
 }

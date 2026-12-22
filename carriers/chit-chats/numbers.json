@@ -49,7 +49,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -58,7 +58,7 @@
           "chit-chats"
         ]
       },
-      "note": "ParcelPanel's Chit Chats page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Chit Chats page offered it as a sample to try on 11 Oct 2026. Chit Chats's own tracker answers it with 12 scans to its delivery."
     },
     {
       "number": "N4Q5C3N7D6",
@@ -71,7 +71,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -80,7 +80,7 @@
           "chit-chats"
         ]
       },
-      "note": "ParcelPanel's Chit Chats page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Chit Chats page offered it as a sample to try on 11 Oct 2026. Chit Chats's own tracker answers it with 25 scans to its delivery."
     },
     {
       "number": "S2D59P0E2G",
@@ -93,7 +93,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -102,7 +102,7 @@
           "chit-chats"
         ]
       },
-      "note": "ParcelPanel's Chit Chats page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Chit Chats page offered it as a sample to try on 11 Oct 2026. Chit Chats's own tracker answers it with 26 scans to its delivery."
     },
     {
       "number": "B4V92N472B",
@@ -115,7 +115,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -124,7 +124,7 @@
           "chit-chats"
         ]
       },
-      "note": "ParcelPanel's Chit Chats page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Chit Chats page offered it as a sample to try on 11 Oct 2026. Chit Chats's own tracker answers it with 16 scans to its delivery."
     },
     {
       "number": "R3J6E5S56N",
@@ -137,7 +137,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -146,7 +146,7 @@
           "chit-chats"
         ]
       },
-      "note": "ParcelPanel's Chit Chats page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Chit Chats page offered it as a sample to try on 11 Oct 2026. Chit Chats's own tracker answers it with 37 scans to its delivery."
     },
     {
       "number": "Y2N3Y4N6K5",
@@ -159,7 +159,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -168,7 +168,7 @@
           "chit-chats"
         ]
       },
-      "note": "ParcelPanel's Chit Chats page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Chit Chats page offered it as a sample to try on 11 Oct 2026. Chit Chats's own tracker answers it with 32 scans to its delivery."
     },
     {
       "number": "B1F1B9A0I3",
@@ -181,7 +181,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -190,7 +190,7 @@
           "chit-chats"
         ]
       },
-      "note": "ParcelPanel's Chit Chats page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Chit Chats page offered it as a sample to try on 11 Oct 2026. Chit Chats's own tracker answers it with 34 scans to its delivery."
     },
     {
       "number": "Z214X74S3E",
@@ -203,7 +203,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -212,7 +212,7 @@
           "chit-chats"
         ]
       },
-      "note": "ParcelPanel's Chit Chats page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Chit Chats page offered it as a sample to try on 11 Oct 2026. Chit Chats's own tracker answers it with 32 scans to its delivery."
     },
     {
       "number": "P69J9H0Z03",
@@ -225,7 +225,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -234,7 +234,7 @@
           "chit-chats"
         ]
       },
-      "note": "ParcelPanel's Chit Chats page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Chit Chats page offered it as a sample to try on 11 Oct 2026. Chit Chats's own tracker answers it with 25 scans to its delivery."
     },
     {
       "number": "P2Q5J87J96",

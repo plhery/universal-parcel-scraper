@@ -126,13 +126,13 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "latvijas-pasts",
         "confidence": "high"
       },
-      "note": "Looked up on Latvijas Pasts' own tracker, as an archived address shows; the capture was not opened."
+      "note": "Looked up on Latvijas Pasts' own tracker, as an archived address shows; the capture was not opened. The carrier's own tracker answers it with 10 scans, the last its delivery."
     },
     {
       "number": "rs072786167lv",
@@ -164,13 +164,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "latvijas-pasts",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Latvia Post page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Latvia Post page offered it as a sample to try on 11 Oct 2026. Latvijas Pasts's own tracker answers it with 12 scans to its delivery."
     },
     {
       "number": "LY075711110LV",
@@ -183,13 +183,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "latvijas-pasts",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Latvia Post page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Latvia Post page offered it as a sample to try on 11 Oct 2026. Latvijas Pasts's own tracker answers it with 12 scans to its delivery."
     },
     {
       "number": "LY075573930LV",
@@ -202,13 +202,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "latvijas-pasts",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Latvia Post page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Latvia Post page offered it as a sample to try on 11 Oct 2026. Latvijas Pasts's own tracker answers it with 17 scans to its delivery."
     },
     {
       "number": "LY075712163LV",
@@ -221,13 +221,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "latvijas-pasts",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Latvia Post page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Latvia Post page offered it as a sample to try on 11 Oct 2026. Latvijas Pasts's own tracker answers it with 11 scans to its delivery."
     },
     {
       "number": "LY075313991LV",
@@ -240,13 +240,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "latvijas-pasts",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Latvia Post page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Latvia Post page offered it as a sample to try on 11 Oct 2026. Latvijas Pasts's own tracker answers it with 7 scans to its delivery."
     },
     {
       "number": "LY075722673LV",
@@ -259,13 +259,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "latvijas-pasts",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Latvia Post page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Latvia Post page offered it as a sample to try on 11 Oct 2026. Latvijas Pasts's own tracker answers it with 5 scans on its way."
     },
     {
       "number": "LY075718360LV",
@@ -278,13 +278,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "latvijas-pasts",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Latvia Post page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Latvia Post page offered it as a sample to try on 11 Oct 2026. Latvijas Pasts's own tracker answers it with 9 scans to its delivery."
     },
     {
       "number": "LP011278387DK",

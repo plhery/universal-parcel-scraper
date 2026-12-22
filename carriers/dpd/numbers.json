@@ -33,6 +33,166 @@
         ]
       },
       "note": "Publicly reported shipment number; the attribution was not independently verified. The source attributes it to DPD, which stays one candidate among several."
+    },
+    {
+      "number": "84150005792564",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/dpd/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-cn",
+          "dpd",
+          "mondial-relay",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "delhivery",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. DPD Switzerland's own tracker answers it with 1 scan to its receipt."
+    },
+    {
+      "number": "01497102921173",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/dpd/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-de",
+          "dpd",
+          "dpd-fr",
+          "mondial-relay",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. DPD Switzerland's own tracker answers it with 4 scans to a failed delivery."
+    },
+    {
+      "number": "05113005153645",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/dpd/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "dpd-fr",
+          "mondial-relay",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. DPD Switzerland's own tracker answers it with 5 scans to its delivery."
+    },
+    {
+      "number": "01497102924226",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/dpd/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-de",
+          "dpd",
+          "dpd-fr",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. DPD Switzerland's own tracker answers it with 2 scans on its way."
     }
   ]
 }

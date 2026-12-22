@@ -221,13 +221,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "l-post",
         "confidence": "high"
       },
-      "note": "L-POST's own API manual for partners gives this number as the parcel number its order-creation and status methods return."
+      "note": "L-POST's own API manual for partners gives this number as the parcel number its order-creation and status methods return. The carrier's own tracker answers it with the sender's data."
     },
     {
       "number": "ABC93372693",

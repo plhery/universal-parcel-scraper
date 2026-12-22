@@ -105,12 +105,13 @@
         "dateKind": "capture"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "an-post",
         "confidence": "high"
-      }
+      },
+      "note": "The carrier's own tracker answers it with 1 scan, the last the sender's data."
     },
     {
       "number": "LJ243135898IE",
@@ -142,12 +143,13 @@
         "dateKind": "capture"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "an-post",
         "confidence": "high"
-      }
+      },
+      "note": "The carrier's own tracker answers it with 6 scans, the last its delivery."
     },
     {
       "number": "AW656677641IE",
@@ -160,12 +162,13 @@
         "dateKind": "capture"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "an-post",
         "confidence": "high"
-      }
+      },
+      "note": "The carrier's own tracker answers it with 6 scans, the last its delivery."
     },
     {
       "number": "RL046314589IE",
@@ -178,12 +181,13 @@
         "dateKind": "capture"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "an-post",
         "confidence": "high"
-      }
+      },
+      "note": "The carrier's own tracker answers it with 5 scans, the last its delivery."
     },
     {
       "number": "TP289004151IE",
@@ -491,6 +495,63 @@
         ]
       },
       "note": "Invented placeholder used as a shape check: AIE and eight digits, a sender's reference from a postage label that An Post's tracker finds as such. Its serial is all zeros, far from the numbers in use."
+    },
+    {
+      "number": "CB291961726IE",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/an-post/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "an-post",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. An Post's own tracker answers it with 6 scans to its delivery."
+    },
+    {
+      "number": "LX535500306IE",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/an-post/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "an-post",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. An Post's own tracker answers it with 7 scans on its way."
+    },
+    {
+      "number": "LK818596470IE",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/an-post/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "an-post",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. An Post's own tracker answers it with 5 scans to its delivery."
     }
   ]
 }

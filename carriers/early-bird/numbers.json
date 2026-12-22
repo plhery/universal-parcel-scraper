@@ -320,7 +320,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -335,7 +335,7 @@
           "matkahuolto"
         ]
       },
-      "note": "Looked up on Early Bird's own tracker, as an archived address shows; the capture was not opened."
+      "note": "Looked up on Early Bird's own tracker, as an archived address shows; the capture was not opened. The carrier's own tracker answers it with 5 scans, the last its delivery."
     },
     {
       "number": "00373402216195216754",

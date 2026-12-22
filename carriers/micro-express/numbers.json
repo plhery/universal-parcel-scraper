@@ -12,13 +12,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "micro-express",
         "confidence": "high"
       },
-      "note": "A customer review of the courier gives this as the tracking number of a parcel shown as delivered and left in a safe place, and says the customer emailed Micro Express about it."
+      "note": "A customer review of the courier gives this as the tracking number of a parcel shown as delivered and left in a safe place, and says the customer emailed Micro Express about it. Micro Express's tracker shows the parcel as delivered."
     },
     {
       "number": "ME1733273110661CZL",
@@ -31,13 +31,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "micro-express",
         "confidence": "high"
       },
-      "note": "A customer review on Trustpilot's Micro Express profile quotes this as the reference of a delivery the customer complained about to the courier."
+      "note": "A customer review on Trustpilot's Micro Express profile quotes this as the reference of a delivery the customer complained about to the courier. Micro Express's tracker shows the parcel as delivered."
     },
     {
       "number": "ME 17628555026497EB",

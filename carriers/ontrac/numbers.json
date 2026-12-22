@@ -52,7 +52,10 @@
         "carrier": "ontrac",
         "confidence": "high"
       },
-      "note": "Publicly reported shipment number; the attribution was not independently verified."
+      "note": "Publicly reported shipment number. OnTrac's own tracker answers it with 14 scans to its delivery.",
+      "context": {
+        "assessment": "confirmed"
+      }
     },
     {
       "number": "1LSCXVE0058631Y",
@@ -490,6 +493,63 @@
         ]
       },
       "note": "Made-up SHEIN package number, C, the order date and eight digits, whose last digit passes OnTrac's check. OnTrac's C rule leaves SHEIN's dated numbers to the SHEIN rules."
+    },
+    {
+      "number": "1LSD9Z5001STEGQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/lasership/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ontrac",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. OnTrac's own tracker answers it with 9 scans to its delivery."
+    },
+    {
+      "number": "1LSD9Z5001T4ML7",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/lasership/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ontrac",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. OnTrac's own tracker answers it with 6 scans to its delivery."
+    },
+    {
+      "number": "1LSD9Z5001T4QUU",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/lasership/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ontrac",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. OnTrac's own tracker answers it with 6 scans to its delivery."
     }
   ]
 }

@@ -6,11 +6,12 @@ Beishangtong (广州北上通供应链有限公司) is a Guangzhou forwarder in 
 
 ## Numbers
 
-No public page shows one of its tracking numbers or states their layout, so there is no rule.
+One public number is known, `BST`, ten digits and `US`, bound for Mexico. One parcel does not settle a layout, so there is no rule.
 
 ## Why there is no adapter
 
-Its tracking goes to the Hualei (华磊) tracker on 119.29.157.172:8082, the catalog's jhgj host, which shows recipients' names, and no public page shows one of its numbers.
+Its tracking goes to the Hualei (华磊) tracker on 119.29.157.172:8082, the catalog's jhgj host, which answers its
+number: [JHGJ's](../jhgj/README.md) reader would serve it under this carrier once parcels call for one.
 
 ## Testing
 

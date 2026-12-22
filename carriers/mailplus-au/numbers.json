@@ -12,7 +12,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -21,7 +21,7 @@
           "mailplus-au"
         ]
       },
-      "note": "MailPlus's own tracker shows this as the example in its tracking ID field, and its tracking page on mailplus.com.au leads to the same field."
+      "note": "MailPlus's own tracker shows this as the example in its tracking ID field, and its tracking page on mailplus.com.au leads to the same field. The carrier's own tracker answers it with 11 scans, the last its delivery."
     },
     {
       "number": "MPXL509571",

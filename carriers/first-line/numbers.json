@@ -96,6 +96,25 @@
         "confidence": "high"
       },
       "note": "An archived tracking page. FIRST LINE's tracker does not know it, so it may belong to another of the group's forwarders."
+    },
+    {
+      "number": "1ST16338052723",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/1st-agent/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "first-line",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. FIRST LINE's own tracker answers it with 19 scans on its way."
     }
   ]
 }

@@ -69,7 +69,7 @@ describe('Kuaiyitong tracking lookup', () => {
       ['2026-04-09T21:40:00', 'LOS ANGELES, CA', 'Arrived at USPS Regional Facility', 'in_transit'],
       ['2026-04-07T03:15:00', 'LOS ANGELES', 'Customs clearance completed', 'in_transit'],
       ['2026-04-05T23:50:00', 'YIWU', 'Flight departed', 'in_transit'],
-      ['2026-04-04T18:30:00', 'YIWU', '货物离开操作中心', undefined],
+      ['2026-04-04T18:30:00', 'YIWU', '货物离开操作中心', 'in_transit'],
       ['2026-04-03T15:20:00', 'YIWU', 'Shipment received at warehouse', 'accepted'],
       ['2026-04-02T10:05:00', undefined, 'Shipment information received', 'registered'],
     ]);
@@ -97,8 +97,8 @@ describe('Kuaiyitong tracking lookup', () => {
     for (const channel of ['', null, NUMBER, 'https://example.invalid/x']) {
       expect(onward(channel), String(channel)).not.toHaveProperty('delivery_tracking_number');
     }
-    const unread = parseKuaiyitong(changed((reply) => { reply.data[0]!.details = [reply.data[0]!.details[5]!]; }), NUMBER);
-    expect(unread).toMatchObject({ status: 'unknown', last_status_text: '货物离开操作中心' });
+    const unread = parseKuaiyitong(changed((reply) => { reply.data[0]!.details = [{ ...reply.data[0]!.details[5]!, track_description_en: '示例记录' }]; }), NUMBER);
+    expect(unread).toMatchObject({ status: 'unknown', last_status_text: '示例记录' });
     expect(unread).not.toHaveProperty('current_stage');
     expect(parseKuaiyitong(changed((reply) => { reply.data[0]!.destination_country = ''; }), NUMBER)).not.toHaveProperty('destination_country');
   });
@@ -155,6 +155,6 @@ describe('Kuaiyitong tracking lookup', () => {
     expect(KUAIYITONG_MAP.stage(null, 'delivered')).toBeUndefined();
     expect(KUAIYITONG_MAP.gaps).toEqual([]);
     expect(kuaiyitongStage('Delivered')).toEqual({ stage: 'delivered', source: 'wording:language' });
-    expect(kuaiyitongStage('货物离开操作中心')).toBeNull();
+    expect(kuaiyitongStage('示例记录')).toBeNull();
   });
 });

@@ -31,13 +31,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "intl-post",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Luxembourg Post page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Luxembourg Post page offered it as a sample to try on 11 Oct 2026. POST Luxembourg's own tracker answers it with 10 scans to its delivery."
     },
     {
       "number": "CP107626018LU",
@@ -50,13 +50,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "intl-post",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Luxembourg Post page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Luxembourg Post page offered it as a sample to try on 11 Oct 2026. POST Luxembourg's own tracker answers it with 5 scans to its delivery."
     },
     {
       "number": "CP107626021LU",
@@ -69,13 +69,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "intl-post",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Luxembourg Post page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Luxembourg Post page offered it as a sample to try on 11 Oct 2026. POST Luxembourg's own tracker answers it with 5 scans to its delivery."
     },
     {
       "number": "CP107392785LU",
@@ -107,13 +107,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "intl-post",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Luxembourg Post page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Luxembourg Post page offered it as a sample to try on 11 Oct 2026. POST Luxembourg's own tracker answers it with 6 scans to its delivery."
     },
     {
       "number": "CP107637695LU",
@@ -126,13 +126,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "intl-post",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Luxembourg Post page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Luxembourg Post page offered it as a sample to try on 11 Oct 2026. POST Luxembourg's own tracker answers it with 8 scans to its delivery."
     },
     {
       "number": "CP107637713LU",
@@ -145,13 +145,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "intl-post",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Luxembourg Post page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Luxembourg Post page offered it as a sample to try on 11 Oct 2026. POST Luxembourg's own tracker answers it with 8 scans to its delivery."
     }
   ]
 }

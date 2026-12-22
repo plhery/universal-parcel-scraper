@@ -100,7 +100,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -109,7 +109,7 @@
           "flash-express-ph"
         ]
       },
-      "note": "An archived lookup on Flash Express Philippines' own tracker, typed in mixed case; the capture was opened, but the page loads the history by script, so the history was not visible."
+      "note": "An archived lookup on Flash Express Philippines' own tracker, typed in mixed case; the capture was opened, but the page loads the history by script, so the history was not visible. The carrier's own tracker answers it with 14 scans, the last its delivery."
     },
     {
       "number": "P17277HCAEAM",
@@ -144,7 +144,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -153,7 +153,7 @@
           "flash-express-ph"
         ]
       },
-      "note": "A review on Flash Express Philippines' Trustpilot page gives it as the number of a Shopee delivery."
+      "note": "A review on Flash Express Philippines' Trustpilot page gives it as the number of a Shopee delivery. The carrier's own tracker answers it with 21 scans, the last its return to the sender."
     },
     {
       "number": "P0403MU8DHEAF",
@@ -166,7 +166,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -175,7 +175,7 @@
           "flash-express-ph"
         ]
       },
-      "note": "A review on Flash Express Philippines' Trustpilot page gives it as a parcel recorded as a failed delivery."
+      "note": "A review on Flash Express Philippines' Trustpilot page gives it as a parcel recorded as a failed delivery. The carrier's own tracker answers it with 22 scans, the last its return to the sender."
     }
   ]
 }

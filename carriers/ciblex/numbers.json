@@ -73,7 +73,10 @@
           "express-one"
         ]
       },
-      "note": "Publicly reported full label barcode; the native parcel lookup accepts it unchanged. The shape remains ambiguous pending matching history."
+      "note": "Publicly reported full label barcode; the native parcel lookup accepts it unchanged. The carrier's own tracker answers it with 7 scans, the last its delivery.",
+      "context": {
+        "assessment": "confirmed"
+      }
     },
     {
       "number": "560815852502035613344150",
@@ -94,7 +97,10 @@
           "express-one"
         ]
       },
-      "note": "Publicly reported full label barcode; the native parcel lookup accepts it unchanged. The shape remains ambiguous pending matching history."
+      "note": "Publicly reported full label barcode; the native parcel lookup accepts it unchanged. The carrier's own tracker answers it with 7 scans, the last its delivery.",
+      "context": {
+        "assessment": "confirmed"
+      }
     }
   ]
 }

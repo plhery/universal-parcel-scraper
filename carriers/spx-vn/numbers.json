@@ -172,6 +172,25 @@
         ]
       },
       "note": "SPX Express Vietnam's own order endpoint returned it as the SLS number of an SPXVN parcel, in an archived reply that shows the history."
+    },
+    {
+      "number": "SPXVN06615068023C",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/spx-vn/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "spx-vn",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. SPX Express Vietnam's own tracker answers it with 12 scans to its delivery."
     }
   ]
 }

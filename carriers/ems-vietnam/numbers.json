@@ -70,13 +70,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "intl-post",
         "confidence": "high"
       },
-      "note": "One of the two numbers EMS Vietnam's tracking page shows as its example for looking up several items at once."
+      "note": "One of the two numbers EMS Vietnam's tracking page shows as its example for looking up several items at once. The carrier's own tracker answers it with 22 scans, the last its delivery."
     },
     {
       "number": "EI125556888VN",

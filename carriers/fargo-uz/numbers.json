@@ -143,13 +143,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "Example in the placeholder of Fargo's own tracking field, which asks for a track ID or order number."
+      "note": "Example in the placeholder of Fargo's own tracking field, which asks for a track ID or order number. The carrier's own tracker answers it with 8 scans, the last its delivery."
     }
   ]
 }

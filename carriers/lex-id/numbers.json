@@ -101,7 +101,10 @@
         "carrier": "lex-id",
         "confidence": "high"
       },
-      "note": "A buyer's letter on a consumer complaints site gives this as the waybill of a Lazada order that Lazada Express cancelled as undeliverable."
+      "note": "A buyer's letter on a consumer complaints site gives this as the waybill of a Lazada order that Lazada Express cancelled as undeliverable. The carrier's own tracker answers it with its return to the sender.",
+      "context": {
+        "assessment": "confirmed"
+      }
     }
   ]
 }

@@ -32,6 +32,25 @@
         ]
       },
       "note": "A customer asking where this parcel is says the shipping company is FEIMA. Its check digit is not a UPU one. Feima's tracker no longer holds it, so the attribution is unconfirmed."
+    },
+    {
+      "number": "FM6635766097CN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6aedbc37a511268bffad7a43",
+        "date": "2026-11-06",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "feima",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of 17TRACK gives this number. Feima's tracker shows the parcel in transit."
     }
   ]
 }

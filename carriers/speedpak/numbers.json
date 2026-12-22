@@ -130,6 +130,82 @@
         "confidence": "high"
       },
       "note": "A ParcelsApp tracking page archived by the Wayback Machine. SpeedPAK's tracker returns its history: delivered in Portugal after a PostNL hand-off."
+    },
+    {
+      "number": "ES1003327515636DH0102060200N",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/speedpak/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "speedpak",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. SpeedPAK's own tracker answers it with 3 scans on its way."
+    },
+    {
+      "number": "ES1003327510129SP0102028200N",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/speedpak/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "speedpak",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. SpeedPAK's own tracker answers it with 3 scans on its way."
+    },
+    {
+      "number": "ES1003314410690SP0102035900N",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/speedpak/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "speedpak",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. SpeedPAK's own tracker answers it with 23 scans to its pickup point."
+    },
+    {
+      "number": "ES1003328807521SX0101242500N",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/speedpak/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "speedpak",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. SpeedPAK's own tracker answers it and holds only its label."
     }
   ]
 }

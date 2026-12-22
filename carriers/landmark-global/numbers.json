@@ -502,6 +502,63 @@
         ]
       },
       "note": "Made-up number in the shape of bpost's customs barcode on parcels Landmark Global carried to Denmark, Germany and Argentina, which Landmark's tracker found by its LTN. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "LE276564890BE",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/landmark-global/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "bpost",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Landmark Global's own tracker answers it with 3 scans on its way."
+    },
+    {
+      "number": "LTN509353849N1",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/landmark-global/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "landmark-global",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Landmark Global's own tracker answers it with 17 scans to its delivery in CA, past customs."
+    },
+    {
+      "number": "SPXDFW154300218982",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/landmark-global/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "speedx",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Landmark Global's own tracker answers it with 3 scans on its way."
     }
   ]
 }

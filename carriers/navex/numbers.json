@@ -12,7 +12,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -34,7 +34,7 @@
           "sending"
         ]
       },
-      "note": "Navex's tracking page gives this number as the example in its search field; the tracker answers it with a real parcel's history."
+      "note": "Navex's tracking page gives this number as the example in its search field; the tracker answers it with a real parcel's history. The carrier's own tracker answers it with 13 scans, the last its return to the sender."
     }
   ]
 }

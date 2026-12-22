@@ -12,13 +12,13 @@
         "dateKind": "capture"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "paack",
         "confidence": "high"
       },
-      "note": "The Carrier Tracking number on an Evri International parcel whose archived GlobalEco page names Paack 48H as its carrier. Paack's own page needs the delivery postcode, so it was not checked there."
+      "note": "The Carrier Tracking number on an Evri International parcel whose archived GlobalEco page names Paack 48H as its carrier. Paack's own page needs the delivery postcode, so it was not checked there. The carrier's own tracker answers it with 10 scans, the last its delivery."
     },
     {
       "number": "PK415000000000221343",

@@ -145,6 +145,56 @@
         ]
       },
       "note": "An archived link to Roadrunner's PRO results page, captured as a redirect to the current host; the capture was not opened."
+    },
+    {
+      "number": "585694243",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/rrts/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-ie",
+          "jadlog",
+          "nationex",
+          "shipentegra"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Roadrunner's own tracker answers it with 8 scans to its delivery."
+    },
+    {
+      "number": "556188597",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/rrts/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "tnt",
+          "dpd-ie",
+          "jadlog",
+          "nationex"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. Roadrunner's own tracker answers it with 14 scans to its delivery."
     }
   ]
 }

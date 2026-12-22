@@ -104,7 +104,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -122,7 +122,7 @@
           "dpd-uk"
         ]
       },
-      "note": "A Voxya complaint against Madhur Courier Service gives it as the consignment number of a Jodhpur to Jaipur courier handed to the wrong person."
+      "note": "A Voxya complaint against Madhur Courier Service gives it as the consignment number of a Jodhpur to Jaipur courier handed to the wrong person. The carrier's own tracker answers it with 2 scans, the parcel on its way."
     }
   ]
 }

@@ -1,6 +1,5 @@
 {
   "carrier": "xinghe-freight",
-  "gap": "No public page shows a whole Xinghe Freight tracking number.",
   "records": [
     {
       "number": "GZXH9999999980YQ",
@@ -49,6 +48,25 @@
         "confidence": "high"
       },
       "note": "Made-up number in the layout of waybills readers typed a digit short: GZXH, nine digits and YQ. The adapter refuses it before asking, so the reader checks the number."
+    },
+    {
+      "number": "GZXH5382566504YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b183236ff490803b0fe5042",
+        "date": "2026-12-08",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "xinghe-freight",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of 17TRACK gives this number. Xinghe Freight's tracker lists its route template's rows."
     }
   ]
 }

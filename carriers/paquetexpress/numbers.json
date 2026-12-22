@@ -717,7 +717,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -741,7 +741,7 @@
           "sending"
         ]
       },
-      "note": "ParcelPanel's Paquet Express page offered it as a sample to try on 13 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Paquet Express page offered it as a sample to try on 13 Oct 2026. Paquetexpress's own tracker answers it with 14 scans to its delivery."
     },
     {
       "number": "031254268564",
@@ -754,7 +754,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -777,7 +777,7 @@
           "sending"
         ]
       },
-      "note": "ParcelPanel's Paquet Express page offered it as a sample to try on 13 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Paquet Express page offered it as a sample to try on 13 Oct 2026. Paquetexpress's own tracker answers it with 12 scans to its delivery."
     },
     {
       "number": "9014254368769",
@@ -816,7 +816,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -838,7 +838,7 @@
           "sending"
         ]
       },
-      "note": "ParcelPanel's Paquet Express page offered it as a sample to try on 13 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Paquet Express page offered it as a sample to try on 13 Oct 2026. Paquetexpress's own tracker answers it with 11 scans to its delivery."
     },
     {
       "number": "031254036273",

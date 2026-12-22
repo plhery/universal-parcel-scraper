@@ -46,13 +46,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "zeleris",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Zeleris page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Zeleris page offered it as a sample to try on 11 Oct 2026. Zeleris's own tracker answers it with 3 scans to its delivery."
     },
     {
       "number": "133D45A4157464717M",
@@ -65,13 +65,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "zeleris",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Zeleris page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Zeleris page offered it as a sample to try on 11 Oct 2026. Zeleris's own tracker answers it with 3 scans to its delivery."
     },
     {
       "number": "17696324157456073W",
@@ -84,13 +84,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "zeleris",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Zeleris page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Zeleris page offered it as a sample to try on 11 Oct 2026. Zeleris's own tracker answers it with 4 scans to its delivery."
     },
     {
       "number": "146E72A4157456066C",
@@ -103,13 +103,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "zeleris",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Zeleris page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Zeleris page offered it as a sample to try on 11 Oct 2026. Zeleris's own tracker answers it with 4 scans to its delivery."
     },
     {
       "number": "1933C2E4157556132A",
@@ -122,13 +122,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "zeleris",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Zeleris page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Zeleris page offered it as a sample to try on 11 Oct 2026. Zeleris's own tracker answers it with 3 scans to its delivery."
     },
     {
       "number": "10DAC494157451262E",
@@ -141,13 +141,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "zeleris",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Zeleris page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Zeleris page offered it as a sample to try on 11 Oct 2026. Zeleris's own tracker answers it with 3 scans to its delivery."
     },
     {
       "number": "11735B14157451241M",
@@ -160,13 +160,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "zeleris",
         "confidence": "high"
       },
-      "note": "ParcelPanel's Zeleris page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's Zeleris page offered it as a sample to try on 11 Oct 2026. Zeleris's own tracker answers it with 3 scans to its delivery."
     },
     {
       "number": "1CB966BC114204104P",

@@ -151,7 +151,7 @@ describe('YSD Post tracking adapter', () => {
       ['Package Received with Origin Scan warehouse (Sampleton, ON)', 'in_transit'], ['Package is received at a Straightship station (Sampleton, ON)', 'in_transit'],
       ['Package will be delivered before 9:00pm (Sampleton, ON)', 'out_for_delivery'],
       ['Delivery in progress-Address Issue (please e-mail to make arrangement)', 'exception'], ['Shipment Address error has been corrected', 'in_transit'],
-      ['Delivery Not Completed', 'failed_attempt'], ['Package is being returned to shipper', 'returned']] as const) {
+      ['Delivery Not Completed', 'failed_attempt'], ['Package is being returned to shipper', 'exception']] as const) {
       expect(statusMapAnswer({ carrier: 'ysd-post', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage });
     }
     // YanWen's, iMile's and SpeedX's records of the last-mile number keep the stage of the scan before them, whatever number they name.

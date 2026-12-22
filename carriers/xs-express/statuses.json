@@ -28,6 +28,11 @@
     {"wording": "Parcel is leaving Airport, Parcel Leaving Port", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The flight leaving."},
     {"wording": "InTransit, Parcel is leaving Airport, Parcel Leaving Port", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-15", "note": "The same departure with the partner's status name before it."},
     {"wording": "Parcel arrives at Airport, Parcel Arrival", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The flight landing at the destination, days after its departure."},
-    {"wording": "InTransit, Parcel arrives at Airport, Parcel Arrival", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The same landing with the partner's status name before it."}
+    {"wording": "InTransit, Parcel arrives at Airport, Parcel Arrival", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-16", "note": "The same landing with the partner's status name before it."},
+    {"wording": "Shipment arrived at the distribution center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22"},
+    {"wording": "Shipment departed from the distribution center", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22"},
+    {"wording": "Shipment handed over to the airline", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22"},
+    {"wording": "Shipment departed from the airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22"},
+    {"wording": "Shipment arrived in the destination country", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22"}
   ]
 }

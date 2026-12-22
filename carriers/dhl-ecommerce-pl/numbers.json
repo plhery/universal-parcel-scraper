@@ -242,7 +242,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -261,7 +261,7 @@
           "ppl"
         ]
       },
-      "note": "Looked up on DHL Poland's own tracker, as an archived address shows; the capture was not opened."
+      "note": "Looked up on DHL Poland's own tracker, as an archived address shows; the capture was not opened. The carrier's own tracker answers it with its delivery."
     }
   ]
 }

@@ -167,7 +167,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -191,7 +191,7 @@
           "sending"
         ]
       },
-      "note": "Looked up on PEC's own tracker, as an archived address shows; the capture was not opened."
+      "note": "Looked up on PEC's own tracker, as an archived address shows; the capture was not opened. The carrier's own tracker answers it with 4 scans, the last its delivery."
     },
     {
       "number": "780358293544",

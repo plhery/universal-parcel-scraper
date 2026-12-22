@@ -145,13 +145,13 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "foxpost",
         "confidence": "high"
       },
-      "note": "Looked up on Foxpost's own tracker, as an archived address shows; the capture was not opened."
+      "note": "Looked up on Foxpost's own tracker, as an archived address shows. Foxpost's tracker shows the parcel as delivered."
     },
     {
       "number": "CLFOX174643778819062",
@@ -164,13 +164,13 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "foxpost",
         "confidence": "high"
       },
-      "note": "Looked up on Foxpost's own tracker, as an archived address shows; the capture was not opened."
+      "note": "Looked up on Foxpost's own tracker, as an archived address shows. Foxpost's tracker shows the parcel as delivered."
     },
     {
       "number": "CLFOX176608578672482",
@@ -183,13 +183,13 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "foxpost",
         "confidence": "high"
       },
-      "note": "Looked up on Foxpost's own tracker, as an archived address shows; the capture was not opened."
+      "note": "Looked up on Foxpost's own tracker, as an archived address shows. Foxpost's tracker shows the parcel as sent back."
     },
     {
       "number": "CLFOX177407554097379",
@@ -202,13 +202,13 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "foxpost",
         "confidence": "high"
       },
-      "note": "Looked up on Foxpost's own tracker, as an archived address shows; the capture was not opened."
+      "note": "Looked up on Foxpost's own tracker, as an archived address shows. Foxpost's tracker shows the parcel as delivered."
     },
     {
       "number": "CLFOX178681399069475",
@@ -221,13 +221,13 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "foxpost",
         "confidence": "high"
       },
-      "note": "Looked up on Foxpost's own tracker, as an archived address shows; the capture was not opened."
+      "note": "Looked up on Foxpost's own tracker, as an archived address shows. Foxpost's tracker shows the parcel as delivered."
     },
     {
       "number": "6663999999982",

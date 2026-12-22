@@ -59,7 +59,7 @@ describe('Xingqian Logistics tracking adapter', () => {
     expect(events.every((event) => !event.time && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(String(event.local_time)))).toBe(true);
     expect(events.map((event) => [event.description, event.stage ?? null])).toEqual([
       ['Delivered', 'delivered'], ['Out for delivery', 'out_for_delivery'], ['Customs clearance in progress', 'customs'],
-      ['Flight has taken off', 'in_transit'], ['货物离开操作中心', null], ['到达收货点', 'accepted'], ['货物电子信息已经收到', null],
+      ['Flight has taken off', 'in_transit'], ['货物离开操作中心', 'in_transit'], ['到达收货点', 'accepted'], ['货物电子信息已经收到', 'registered'],
     ]);
     expect(events[0]).toMatchObject({ local_time: '2026-03-14T10:05:00', location: 'LOS ANGELES, CA, US', written_at: '2026-03-15T01:12:40+08:00' });
     expect(events.find((event) => event.provider_code === 'ARRIVAL')).toMatchObject({ location: '广州', stage_source: 'wording:language' });

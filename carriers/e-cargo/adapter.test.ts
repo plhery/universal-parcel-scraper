@@ -40,7 +40,7 @@ describe('e-Cargo tracker', () => {
     expect(result.events!.map((event) => [event.local_time, event.description, event.stage ?? null])).toEqual([
       ['2030-03-06T14:32:00', 'Delivered', 'delivered'],
       ['2030-03-06T08:10:00', 'Out for Delivery', 'out_for_delivery'],
-      ['2030-03-05T11:00:00', 'Cleared from Customs', 'customs'],
+      ['2030-03-05T11:00:00', 'Cleared from Customs', 'in_transit'],
       ['2030-03-04T06:45:00', 'Arrived at Destination', 'in_transit'],
       ['2030-03-03T13:05:00', 'התרה מוקדמת', null],
       ['2030-03-02T10:20:00', 'Created', 'registered'],

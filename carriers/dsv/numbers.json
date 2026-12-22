@@ -277,6 +277,32 @@
         ]
       },
       "note": "Made-up number in the layout of a shipment the app followed that myDSV's search found: DSV and seven digits. No public page shows a whole number in this shape. Its digits sit far beyond the range in use."
+    },
+    {
+      "number": "573313432313453790",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/dsv/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "bpost",
+          "ecoscooting",
+          "bring-posten",
+          "gls-es",
+          "matkahuolto"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. DSV's own tracker answers it and holds only its label."
     }
   ]
 }

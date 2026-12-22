@@ -359,6 +359,82 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of a parcel the app followed: GDSP and eleven digits, which GDEX's app search answered with its scans and a universal tracker listed as GDEX's. No public page shows a whole number in this shape. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "MY37395830605",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/gdex/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "gdex",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. GDEX's own tracker answers it with 11 scans to its delivery."
+    },
+    {
+      "number": "MY37396598298",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/gdex/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "gdex",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. GDEX's own tracker answers it with 5 scans on its way."
+    },
+    {
+      "number": "MY37396466033",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/gdex/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "gdex",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. GDEX's own tracker answers it with 6 scans on its way."
+    },
+    {
+      "number": "MY37396343424",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/gdex/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "gdex",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. GDEX's own tracker answers it with 8 scans to its delivery."
     }
   ]
 }

@@ -69,7 +69,7 @@ describe('Shouzheng Supply Chain tracking lookup', () => {
       ['2026-04-09T21:40:00', 'LOS ANGELES, CA', 'Arrived at USPS Regional Facility', 'in_transit'],
       ['2026-04-07T03:15:00', 'LOS ANGELES', 'Customs clearance completed', 'in_transit'],
       ['2026-04-05T23:50:00', 'SHENZHEN', 'Flight departed', 'in_transit'],
-      ['2026-04-04T18:30:00', 'SHENZHEN', '货物离开操作中心', undefined],
+      ['2026-04-04T18:30:00', 'SHENZHEN', '货物离开操作中心', 'in_transit'],
       ['2026-04-03T15:20:00', 'SHENZHEN', 'Shipment received at warehouse', 'accepted'],
       ['2026-04-02T10:05:00', undefined, 'Shipment information received', 'registered'],
     ]);
@@ -97,8 +97,8 @@ describe('Shouzheng Supply Chain tracking lookup', () => {
     for (const channel of ['', null, NUMBER, 'https://example.invalid/x']) {
       expect(onward(channel), String(channel)).not.toHaveProperty('delivery_tracking_number');
     }
-    const unread = parseShouzhengSupplyChain(changed((reply) => { reply.data[0]!.details = [reply.data[0]!.details[5]!]; }), NUMBER);
-    expect(unread).toMatchObject({ status: 'unknown', last_status_text: '货物离开操作中心' });
+    const unread = parseShouzhengSupplyChain(changed((reply) => { reply.data[0]!.details = [{ ...reply.data[0]!.details[5]!, track_description_en: '示例记录' }]; }), NUMBER);
+    expect(unread).toMatchObject({ status: 'unknown', last_status_text: '示例记录' });
     expect(unread).not.toHaveProperty('current_stage');
     expect(parseShouzhengSupplyChain(changed((reply) => { reply.data[0]!.destination_country = ''; }), NUMBER)).not.toHaveProperty('destination_country');
   });
@@ -155,6 +155,6 @@ describe('Shouzheng Supply Chain tracking lookup', () => {
     expect(SHOUZHENG_SUPPLY_CHAIN_MAP.stage(null, 'delivered')).toBeUndefined();
     expect(SHOUZHENG_SUPPLY_CHAIN_MAP.gaps).toEqual([]);
     expect(shouzhengSupplyChainStage('Delivered')).toEqual({ stage: 'delivered', source: 'wording:language' });
-    expect(shouzhengSupplyChainStage('货物离开操作中心')).toBeNull();
+    expect(shouzhengSupplyChainStage('示例记录')).toBeNull();
   });
 });

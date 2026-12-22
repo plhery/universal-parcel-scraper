@@ -27,7 +27,10 @@
         "carrier": "thailand-post",
         "confidence": "high"
       },
-      "note": "Publicly reported shipment number; the attribution was not independently verified. Domestic item."
+      "note": "Publicly reported shipment number; the attribution was not independently verified. Domestic item. Thailand Post's tracker shows the parcel as delivered.",
+      "context": {
+        "assessment": "confirmed"
+      }
     },
     {
       "number": "EE174466720TH",

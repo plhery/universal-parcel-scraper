@@ -39,7 +39,10 @@
         "carrier": "uniuni",
         "confidence": "high"
       },
-      "note": "Publicly reported shipment number with identity-bound history in the official anonymous feed."
+      "note": "Publicly reported shipment number with identity-bound history in the official anonymous feed. The carrier's own tracker answers it with 6 scans, the last its delivery.",
+      "context": {
+        "assessment": "confirmed"
+      }
     },
     {
       "number": "UUS5B60564241706199",
@@ -66,7 +69,10 @@
         "carrier": "uniuni",
         "confidence": "high"
       },
-      "note": "Publicly reported shipment number with identity-bound history in the official anonymous feed."
+      "note": "Publicly reported shipment number with identity-bound history in the official anonymous feed. The carrier's own tracker answers it with 6 scans, the last its delivery.",
+      "context": {
+        "assessment": "confirmed"
+      }
     },
     {
       "number": "UUS61T1260957452967",
@@ -449,6 +455,69 @@
         "confidence": "high"
       },
       "note": "The tracking ID example in UniUni's seller-platform tracking API documentation, whose schema requires UR and 17 digits."
+    },
+    {
+      "number": "U000166497448719",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/uni/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "uniuni"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. UniUni's own tracker answers it with 5 scans to its delivery in CA."
+    },
+    {
+      "number": "U000164903439664",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/uni/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "uniuni"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. UniUni's own tracker answers it with 6 scans to its delivery in CA."
+    },
+    {
+      "number": "GV26CAA0U094603785",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/uni/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "jiayou",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. UniUni's own tracker answers it and holds only its label."
     }
   ]
 }

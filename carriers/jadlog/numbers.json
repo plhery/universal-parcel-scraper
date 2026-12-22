@@ -12,7 +12,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -40,7 +40,7 @@
           "xpressbees"
         ]
       },
-      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows; the capture was not opened."
+      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows. Jadlog's tracker shows the parcel as delivered."
     },
     {
       "number": "10082584431303",
@@ -53,7 +53,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -80,7 +80,7 @@
           "xpressbees"
         ]
       },
-      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows; the capture was not opened."
+      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows. Jadlog's tracker shows the parcel as delivered."
     },
     {
       "number": "10082584456362",
@@ -93,7 +93,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -120,7 +120,7 @@
           "xpressbees"
         ]
       },
-      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows; the capture holds the form behind its CAPTCHA, not the parcel."
+      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows; the capture holds the form behind its CAPTCHA, not the parcel. Jadlog's tracker shows the parcel as delivered."
     },
     {
       "number": "10082584653526",
@@ -133,7 +133,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -160,7 +160,7 @@
           "xpressbees"
         ]
       },
-      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows; the capture was not opened."
+      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows. Jadlog's tracker shows the parcel as delivered."
     },
     {
       "number": "10082584983121",
@@ -173,7 +173,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -200,7 +200,7 @@
           "xpressbees"
         ]
       },
-      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows; the capture was not opened."
+      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows. Jadlog's tracker shows the parcel as delivered."
     },
     {
       "number": "10089270128353",
@@ -213,7 +213,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -240,7 +240,7 @@
           "xpressbees"
         ]
       },
-      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows; the capture was not opened."
+      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows. Jadlog's tracker shows the parcel as delivered."
     },
     {
       "number": "10089640255445",
@@ -253,7 +253,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -280,7 +280,7 @@
           "xpressbees"
         ]
       },
-      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows; the capture was not opened."
+      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows. Jadlog's tracker shows the parcel as delivered."
     },
     {
       "number": "10089832620205",
@@ -293,7 +293,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -321,7 +321,7 @@
           "xpressbees"
         ]
       },
-      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows; the capture was not opened."
+      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows. Jadlog's tracker shows the parcel as delivered."
     },
     {
       "number": "18116000207316",
@@ -334,7 +334,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -362,7 +362,7 @@
           "xpressbees"
         ]
       },
-      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows; the capture was not opened."
+      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows. Jadlog's tracker shows the parcel as delivered."
     },
     {
       "number": "18128500124181",
@@ -375,7 +375,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -404,7 +404,7 @@
           "xpressbees"
         ]
       },
-      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows; the capture was not opened."
+      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows. Jadlog's tracker shows the parcel as delivered."
     },
     {
       "number": "18203500045327",
@@ -417,7 +417,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -444,7 +444,7 @@
           "xpressbees"
         ]
       },
-      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows; the capture was not opened."
+      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows. Jadlog's tracker shows the parcel as delivered."
     },
     {
       "number": "18208300464547",
@@ -457,7 +457,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -485,7 +485,7 @@
           "xpressbees"
         ]
       },
-      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows; the capture was not opened."
+      "note": "Sent as the cte field, which Jadlog's API documentation calls its tracking number, to Jadlog's own tracking form, as an archived address shows. Jadlog's tracker shows the parcel as delivered."
     },
     {
       "number": "515688407",

@@ -1,5 +1,24 @@
 {
   "carrier": "westward-logistics",
-  "gap": "No public page shows a Westward Logistics number.",
-  "records": []
+  "records": [
+    {
+      "number": "GZX8387398085CT",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69f8d68569b2923c723d9b4a",
+        "date": "2026-05-04",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "In a review of TrackingMore whose shopper names a Guangzhou forwarder: the Hualei tracker Westward Logistics' site links answers it, delivered in Mexico."
+    }
+  ]
 }

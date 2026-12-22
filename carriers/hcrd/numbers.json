@@ -76,6 +76,25 @@
         "confidence": "high"
       },
       "note": "Another example the same page showed. HCRD's tracker answers it with a parcel on its HC-FEDEX4 line to the United States that holds only the platform's scripted rows so far."
+    },
+    {
+      "number": "HC0003107295RD",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/hcrd/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "hcrd",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. HCRD's own tracker answers it with 1 scan on its way."
     }
   ]
 }

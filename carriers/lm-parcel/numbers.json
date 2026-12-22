@@ -50,6 +50,106 @@
         ]
       },
       "note": "An example label in LM Parcel's API document, stored on its test environment."
+    },
+    {
+      "number": "LM0068364283",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/lmparcel/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive",
+          "aramex-au",
+          "aramex-nz",
+          "lm-parcel"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. LM Parcel's own tracker answers it with 25 scans to its delivery in US, past customs."
+    },
+    {
+      "number": "LM0069426943",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/lmparcel/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive",
+          "aramex-au",
+          "aramex-nz",
+          "lm-parcel"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. LM Parcel's own tracker answers it with 4 scans on its way."
+    },
+    {
+      "number": "LM0069426971",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/lmparcel/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive",
+          "aramex-au",
+          "aramex-nz",
+          "lm-parcel"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. LM Parcel's own tracker answers it with 4 scans on its way."
+    },
+    {
+      "number": "LM0069426956",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/lmparcel/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive",
+          "aramex-au",
+          "aramex-nz",
+          "lm-parcel"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. LM Parcel's own tracker answers it with 4 scans on its way."
     }
   ]
 }

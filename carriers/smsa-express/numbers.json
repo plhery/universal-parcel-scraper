@@ -482,7 +482,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -504,7 +504,7 @@
           "smsa-express"
         ]
       },
-      "note": "Looked up on SMSA's own tracker, as an archived address shows; the capture was not opened."
+      "note": "Looked up on SMSA's own tracker, as an archived address shows. SMSA Express's own tracker answers it with 16 scans to its delivery."
     },
     {
       "number": "290019315792",

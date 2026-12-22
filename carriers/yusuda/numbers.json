@@ -1,6 +1,5 @@
 {
   "carrier": "yusuda",
-  "gap": "No public page shows a whole Yusuda tracking number.",
   "records": [
     {
       "number": "SYD9900000017YQ",
@@ -44,6 +43,82 @@
         ]
       },
       "note": "Made-up reference in the layout of a number a reader added that Yusuda's tracker holds: XM, a digit, two letters and eight digits. The tracker answered it with the order's registration. Its letters and digits are not theirs."
+    },
+    {
+      "number": "SYD8382676994YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b183236ff490803b0fe5042",
+        "date": "2026-12-08",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "yusuda",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of 17TRACK gives this number. Yusuda's tracker lists its route template's rows."
+    },
+    {
+      "number": "SYD8382693408YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b2560cccf3975b4f7078c4c",
+        "date": "2026-12-18",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "yusuda",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of 17TRACK gives this number. Yusuda's tracker lists its route template's rows."
+    },
+    {
+      "number": "SYD8382727352YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b183236ff490803b0fe5042",
+        "date": "2026-12-08",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "yusuda",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of 17TRACK gives this number. Yusuda's tracker lists its route template's rows."
+    },
+    {
+      "number": "SYD8382821034YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b183236ff490803b0fe5042",
+        "date": "2026-12-08",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "yusuda",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of 17TRACK gives this number. Yusuda's tracker lists its route template's rows."
     }
   ]
 }

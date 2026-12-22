@@ -29,7 +29,7 @@ describe('DK Logistics', () => {
       ['2026-03-04T11:20:00', undefined, 'Delivered', 'delivered'],
       ['2026-03-04T08:15:00', 'EXAMPLE CITY', 'OUT FOR DELIVERY', 'out_for_delivery'],
       ['2026-03-03T02:56:00', 'KOELN (COLOGNE)', 'LOCATION SCAN', undefined],
-      ['2026-03-02T18:01:00', 'TALLINN', 'EXPORT SCAN', undefined],
+      ['2026-03-02T18:01:00', 'TALLINN', 'EXPORT SCAN', 'in_transit'],
       ['2026-03-02', 'Tallinn, Estonia', 'Pick-up', 'accepted'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_update_local: '2026-03-04T11:20:00' });

@@ -302,7 +302,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -318,7 +318,7 @@
           "paquetexpress"
         ]
       },
-      "note": "Looked up on Econt's own tracker, as an archived address shows; the capture was not opened."
+      "note": "Looked up on Econt's own tracker, as an archived address shows. Econt's tracker shows the parcel as delivered."
     },
     {
       "number": "1080110716496",
@@ -331,7 +331,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -347,7 +347,7 @@
           "paquetexpress"
         ]
       },
-      "note": "Looked up on Econt's own tracker, as an archived address shows; the capture was not opened."
+      "note": "Looked up on Econt's own tracker, as an archived address shows. Econt's tracker shows the parcel as delivered."
     }
   ]
 }

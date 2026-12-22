@@ -240,6 +240,96 @@
         ]
       },
       "note": "Made-up SSCC under Team Global Express's GS1 company prefix, with a valid check digit, in the shape of an Australian parcel the app followed whose number UBI's tracker answered. No public page shows a whole number in this shape. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "AU0000006430491",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/ubi-logistics/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "ubi-smart-parcel"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. UBI Smart Parcel's own tracker answers it with 4 scans to its receipt."
+    },
+    {
+      "number": "AU0000006413394",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/ubi-logistics/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "ubi-smart-parcel"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. UBI Smart Parcel's own tracker answers it with 10 scans on its way."
+    },
+    {
+      "number": "MP0101655200",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/ubi-logistics/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "colis-prive",
+          "aramex-au",
+          "aramex-nz"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. UBI Smart Parcel's own tracker answers it and holds only its label."
+    },
+    {
+      "number": "AU0000006336372",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/ubi-logistics/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "ubi-smart-parcel"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. UBI Smart Parcel's own tracker answers it with 12 scans on its way."
     }
   ]
 }

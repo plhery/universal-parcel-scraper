@@ -74,7 +74,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -91,7 +91,7 @@
           "dpd-uk"
         ]
       },
-      "note": "ParcelPanel's BOX NOW page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's BOX NOW page offered it as a sample to try on 11 Oct 2026. BOX NOW's tracker shows the parcel as delivered."
     },
     {
       "number": "4800816927",
@@ -104,7 +104,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -122,7 +122,7 @@
           "dpd-uk"
         ]
       },
-      "note": "ParcelPanel's BOX NOW page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's BOX NOW page offered it as a sample to try on 11 Oct 2026. BOX NOW's tracker shows the parcel as delivered."
     },
     {
       "number": "7306391873",
@@ -135,7 +135,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -153,7 +153,7 @@
           "dpd-uk"
         ]
       },
-      "note": "ParcelPanel's BOX NOW page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's BOX NOW page offered it as a sample to try on 11 Oct 2026. BOX NOW's tracker shows the parcel as delivered."
     },
     {
       "number": "3104802026",
@@ -166,7 +166,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -184,7 +184,7 @@
           "dpd-uk"
         ]
       },
-      "note": "ParcelPanel's BOX NOW page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's BOX NOW page offered it as a sample to try on 11 Oct 2026. BOX NOW's tracker shows the parcel as delivered."
     },
     {
       "number": "1718380617",
@@ -197,7 +197,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -217,7 +217,7 @@
           "gls-es"
         ]
       },
-      "note": "ParcelPanel's BOX NOW page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's BOX NOW page offered it as a sample to try on 11 Oct 2026. BOX NOW's tracker shows the parcel as delivered."
     },
     {
       "number": "2113678564",
@@ -230,7 +230,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -248,7 +248,7 @@
           "dpd-uk"
         ]
       },
-      "note": "ParcelPanel's BOX NOW page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's BOX NOW page offered it as a sample to try on 11 Oct 2026. BOX NOW's tracker shows the parcel as delivered."
     },
     {
       "number": "9279847391",
@@ -261,7 +261,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -279,7 +279,7 @@
           "dpd-uk"
         ]
       },
-      "note": "ParcelPanel's BOX NOW page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's BOX NOW page offered it as a sample to try on 11 Oct 2026. BOX NOW's tracker shows the parcel as delivered."
     },
     {
       "number": "2389015477",
@@ -292,7 +292,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -310,7 +310,7 @@
           "dpd-uk"
         ]
       },
-      "note": "ParcelPanel's BOX NOW page offered it as a sample to try on 11 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's BOX NOW page offered it as a sample to try on 11 Oct 2026. BOX NOW's tracker shows the parcel as delivered."
     },
     {
       "number": "2732371451",
@@ -552,7 +552,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -570,7 +570,7 @@
           "dpd-uk"
         ]
       },
-      "note": "Looked up on BOX NOW's own tracker, as an archived address shows; the capture was not opened."
+      "note": "Looked up on BOX NOW's own tracker, as an archived address shows. BOX NOW's tracker shows the parcel as delivered."
     },
     {
       "number": "1535506591",

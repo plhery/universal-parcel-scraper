@@ -374,6 +374,62 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-17",
       "note": "The last-mile carrier taking the parcel in, two days after the destination's import release: on its way, not the round."
+    },
+    {
+      "wording": "Order processed by shipper",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The shipper's order, two days before the pickup."
+    },
+    {
+      "wording": "Closure posting list",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The posting list closed at the origin's airport, after the departure."
+    },
+    {
+      "wording": "Pick up by local carrier at destination port",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The destination's carrier taking the batch over at the port of arrival, before the postal scans."
+    },
+    {
+      "wording": "International shipment release - Import",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The destination's customs letting the batch go, as the export release does at the origin."
+    },
+    {
+      "wording": "Item accepted from customs office",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The destination post taking the item over from customs: it moves on."
+    },
+    {
+      "wording": "Item received at OE (OE)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The destination post's office of exchange, at the minute it takes the item over from customs: not the sender's hand-over."
+    },
+    {
+      "wording": "Item has left OE for domestic channels (OE)",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "From the office of exchange into the destination post's own network."
     }
   ]
 }

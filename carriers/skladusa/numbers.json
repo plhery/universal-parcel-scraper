@@ -18,7 +18,10 @@
           "skladusa"
         ]
       },
-      "note": "A screenshot in SkladUSA's knowledge base shows this system tracking number in an order list."
+      "note": "A screenshot in SkladUSA's knowledge base shows this system tracking number in an order list. The carrier's own tracker answers it with 1 scan, the last the sender's data.",
+      "context": {
+        "assessment": "confirmed"
+      }
     },
     {
       "number": "SK1003769022UA",

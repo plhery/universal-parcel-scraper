@@ -12,7 +12,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -21,7 +21,7 @@
           "gls-it"
         ]
       },
-      "note": "DYPAQ's public API documentation, linked from its integration page, uses this guía in its tracking request; the tracker answers it with a delivered history."
+      "note": "DYPAQ's public API documentation, linked from its integration page, uses this guía in its tracking request; the tracker answers it with a delivered history. The carrier's own tracker answers it with 6 scans, the last its delivery."
     }
   ]
 }

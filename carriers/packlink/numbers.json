@@ -50,13 +50,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "packlink",
         "confidence": "high"
       },
-      "note": "A public complaint gives it as the Packlink reference of a Spanish shipment Correos Express carried, beside Correos Express's own number."
+      "note": "A public complaint gives it as the Packlink reference of a Spanish shipment Correos Express carried, beside Correos Express's own number. Packlink's tracker shows the parcel as delivered."
     },
     {
       "number": "IT2026EBAY0010163579",

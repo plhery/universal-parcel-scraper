@@ -70,13 +70,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "Customer complaint on Şikayetvar's HepsiJET page quoting it as the tracking code of a parcel sent with HepsiJET."
+      "note": "Customer complaint on Şikayetvar's HepsiJET page quoting it as the tracking code of a parcel sent with HepsiJET. HepsiJET's own tracker answers it with 5 scans to its receipt."
     },
     {
       "number": "G5R6ICGIASHJ",
@@ -89,13 +89,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "ParcelPanel's HepsiJET page offered it as a sample to try on 13 Oct 2026; it is not described as a live shipment."
+      "note": "ParcelPanel's HepsiJET page offered it as a sample to try on 13 Oct 2026. HepsiJET's own tracker answers it with 5 scans to its delivery."
     },
     {
       "number": "KJET3254146NG9BT",
@@ -127,7 +127,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -156,7 +156,7 @@
           "russian-post"
         ]
       },
-      "note": "Customer complaint on Şikayetvar's HepsiJET page quoting it as the tracking number of a shipment sent with HepsiJET."
+      "note": "Customer complaint on Şikayetvar's HepsiJET page quoting it as the tracking number of a shipment sent with HepsiJET. HepsiJET's own tracker answers it with 5 scans to its delivery."
     },
     {
       "number": "62754288185606",
@@ -210,7 +210,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -231,7 +231,7 @@
           "sending"
         ]
       },
-      "note": "Customer complaint on Şikayetvar's HepsiJET page quoting it as the tracking number of a return sent with HepsiJET, next to a separate order number."
+      "note": "Customer complaint on Şikayetvar's HepsiJET page quoting it as the tracking number of a return sent with HepsiJET, next to a separate order number. HepsiJET's own tracker answers it with 5 scans to its receipt."
     },
     {
       "number": "ITX471170031880001",
@@ -339,13 +339,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "Customer complaint on Şikayetvar's HepsiJET page quoting it as the tracking number of a web-shop order handed to HepsiJET."
+      "note": "Customer complaint on Şikayetvar's HepsiJET page quoting it as the tracking number of a web-shop order handed to HepsiJET. HepsiJET's own tracker answers it with 3 scans on its way."
     },
     {
       "number": "ebhj1007321078",
@@ -358,13 +358,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "Customer complaint on Şikayetvar's HepsiJET page quoting it as the shipment code of a return booked with HepsiJET."
+      "note": "Customer complaint on Şikayetvar's HepsiJET page quoting it as the shipment code of a return booked with HepsiJET. HepsiJET's own tracker answers it with 3 scans to a problem on the way."
     }
   ]
 }

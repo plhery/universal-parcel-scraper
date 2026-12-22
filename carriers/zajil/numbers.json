@@ -114,7 +114,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -133,7 +133,7 @@
           "speedy"
         ]
       },
-      "note": "Archived lookup on Zajil's own tracker; the capture was not opened (the tracker is a script page), so the history was not visible."
+      "note": "Archived lookup on Zajil's own tracker; the capture was not opened (the tracker is a script page), so the history was not visible. The carrier's own tracker answers it with 1 scan, the last its delivery."
     },
     {
       "number": "61607446241",
@@ -146,7 +146,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -165,7 +165,7 @@
           "speedy"
         ]
       },
-      "note": "Archived lookup on Zajil's own tracker; the opened capture is the script page shell, so the history was not visible."
+      "note": "Archived lookup on Zajil's own tracker; the opened capture is the script page shell, so the history was not visible. The carrier's own tracker answers it with 1 scan, the last its delivery."
     },
     {
       "number": "52117691005",

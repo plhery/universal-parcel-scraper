@@ -92,7 +92,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -120,7 +120,7 @@
           "xpressbees"
         ]
       },
-      "note": "An archived lookup on Sundarban's own tracking page with this CN number; the page loads the history separately, so the capture shows none and was not opened."
+      "note": "An archived lookup on Sundarban's own tracking page with this CN number; the page loads the history separately, so the capture shows none and was not opened. The carrier's own tracker answers it with 6 scans, the last its delivery."
     },
     {
       "number": "70179000005963",

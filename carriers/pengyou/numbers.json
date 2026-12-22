@@ -1,6 +1,5 @@
 {
   "carrier": "pengyou",
-  "gap": "No public page shows a whole Pengyou tracking number.",
   "records": [
     {
       "number": "ZZZ999999980PY",
@@ -71,6 +70,44 @@
         ]
       },
       "note": "Made-up AMS number whose nine digits fail the S10 check digit."
+    },
+    {
+      "number": "ZXA300190413PY",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69787a0398e289e0dc2c7424",
+        "date": "2026-01-27",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "pengyou",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of 17TRACK gives this number. Pengyou's tracker lists its route template's rows."
+    },
+    {
+      "number": "ZXA301196372PY",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b1970b0a453cae1ee450c02",
+        "date": "2026-12-09",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "pengyou",
+        "confidence": "high"
+      },
+      "note": "A Trustpilot review of 17TRACK gives this number. Pengyou's tracker lists its route template's rows."
     }
   ]
 }

@@ -79,7 +79,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -88,7 +88,7 @@
           "australia-post"
         ]
       },
-      "note": "A review on SEKO Logistics' Trustpilot page gives it as the SEKO shipping number."
+      "note": "A review on SEKO Logistics' Trustpilot page gives it as the SEKO shipping number. The carrier's own tracker answers it with 6 scans, the last its delivery."
     },
     {
       "number": "THUMA4869178",
@@ -101,13 +101,13 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "An archived lookup on SEKO's own tracking page; the capture was not opened."
+      "note": "An archived lookup on SEKO's own tracking page; the capture was not opened. The carrier's own tracker answers it with 8 scans, the last its delivery."
     },
     {
       "number": "074630712",

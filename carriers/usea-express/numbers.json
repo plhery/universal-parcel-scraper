@@ -12,13 +12,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "Placeholder of the number field on USEA's own tracking page, beside another of the same layout; it was not looked up."
+      "note": "Placeholder of the number field on USEA's own tracking page, beside another of the same layout; it was not looked up. The carrier's own tracker answers it with 4 scans, the last its delivery."
     },
     {
       "number": "USEA61727189496419",
@@ -31,13 +31,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
         "confidence": "none"
       },
-      "note": "Placeholder of the number field on USEA's own tracking page, beside another of the same layout; it was not looked up."
+      "note": "Placeholder of the number field on USEA's own tracking page, beside another of the same layout; it was not looked up. The carrier's own tracker answers it with 4 scans, the last its delivery."
     }
   ]
 }

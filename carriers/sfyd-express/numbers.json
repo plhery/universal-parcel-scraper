@@ -19,6 +19,63 @@
         "confidence": "high"
       },
       "note": "The example tracking number on a tracking directory's SFYD Express page. SFYD's lookup answers it with a parcel from Shenzhen handed to USPS in the United States."
+    },
+    {
+      "number": "SFYD26553146728",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/sfydexpress/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "sfyd-express",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. SFYD Express's own tracker answers it with 9 scans on its way."
+    },
+    {
+      "number": "SFYD26491460647",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/sfydexpress/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "sfyd-express",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. SFYD Express's own tracker answers it with 7 scans on its way."
+    },
+    {
+      "number": "SFYD26349609369",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/sfydexpress/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "sfyd-express",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. SFYD Express's own tracker answers it with 5 scans on its way."
     }
   ]
 }

@@ -349,6 +349,44 @@
         "confidence": "high"
       },
       "note": "A Shopee Express Philippines tracking page archived by the Wayback Machine, together with the carrier's reply showing its history. The tracker no longer returns it."
+    },
+    {
+      "number": "SPEPH06573799744C",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/spx-ph/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "spx-ph",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. SPX Express Philippines's own tracker answers it and holds only its label."
+    },
+    {
+      "number": "SPEPH06096883132C",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/spx-ph/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "spx-ph",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. SPX Express Philippines's own tracker answers it and holds only its label."
     }
   ]
 }

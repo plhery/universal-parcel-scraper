@@ -162,7 +162,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -174,7 +174,7 @@
           "ozon-logistics"
         ]
       },
-      "note": "Looked up on Andreani's own tracker, as an archived address shows; the capture was not opened."
+      "note": "Looked up on Andreani's own tracker, as an archived address shows; the capture was not opened. The carrier's own tracker answers it with 7 scans, the last its delivery."
     },
     {
       "number": "360003120388530",
@@ -187,7 +187,7 @@
         "access": "indexed_excerpt"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -199,7 +199,7 @@
           "ozon-logistics"
         ]
       },
-      "note": "Looked up on Andreani's own tracker, as an archived address shows; the capture was not opened."
+      "note": "Looked up on Andreani's own tracker, as an archived address shows. Andreani's own tracker answers it with 4 scans to its delivery."
     },
     {
       "number": "360000052777000",

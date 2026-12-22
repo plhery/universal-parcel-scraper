@@ -46,6 +46,98 @@
         ]
       },
       "note": "The example the same page showed later; the page's sample rotates. HGD's tracker answers it with a parcel for the United States, handed to the airline."
+    },
+    {
+      "number": "HGDGY1910940028YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/hgd/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhlink",
+          "hgd"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. HGD International's own tracker answers it with 7 scans on its way."
+    },
+    {
+      "number": "HGDGY1910937110YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/hgd/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhlink",
+          "hgd"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. HGD International's own tracker answers it with 7 scans on its way."
+    },
+    {
+      "number": "HGDGY1910937141YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/hgd/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhlink",
+          "hgd"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. HGD International's own tracker answers it with 8 scans on its way."
+    },
+    {
+      "number": "HGDGY1910956462YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/hgd/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhlink",
+          "hgd"
+        ]
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. HGD International's own tracker answers it with 3 scans on its way."
     }
   ]
 }

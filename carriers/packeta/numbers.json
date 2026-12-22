@@ -78,14 +78,14 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate",
+        "assessment": "confirmed",
         "reportedRole": "reported_shipment"
       },
       "expect": {
         "carrier": "packeta",
         "confidence": "high"
       },
-      "note": "Shipment number in delayed-parcel report."
+      "note": "Shipment number in delayed-parcel report. The carrier's own tracker answers it with 6 scans, the last its delivery."
     },
     {
       "number": "Z3746700432",

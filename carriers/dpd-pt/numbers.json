@@ -229,7 +229,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -260,7 +260,7 @@
           "xpressbees"
         ]
       },
-      "note": "A Portal da Queixa complaint about DPD gives this parcel number and quotes its tracking's failed-attempt reason."
+      "note": "A Portal da Queixa complaint about DPD gives this parcel number and quotes its tracking's failed-attempt reason. The carrier's own tracker answers it with 24 scans, the last a failed delivery."
     },
     {
       "number": "09648884000507E",
@@ -273,7 +273,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -288,7 +288,7 @@
           "dpd-uk"
         ]
       },
-      "note": "A Portal da Queixa complaint names DPD Portugal and this parcel number, with its check letter."
+      "note": "A Portal da Queixa complaint names DPD Portugal and this parcel number, with its check letter. The carrier's own tracker answers it with 10 scans, the last its return to the sender."
     },
     {
       "number": "28840153003282",
@@ -301,7 +301,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -328,7 +328,7 @@
           "jadlog"
         ]
       },
-      "note": "A Portal da Queixa complaint about DPD Portugal's delivery of two parcels gives this number for one of them."
+      "note": "A Portal da Queixa complaint about DPD Portugal's delivery of two parcels gives this number for one of them. The carrier's own tracker answers it with 2 scans, the last its delivery."
     },
     {
       "number": "83288127766585",
@@ -341,7 +341,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -368,7 +368,7 @@
           "jadlog"
         ]
       },
-      "note": "DPD's reply to a Portal da Queixa complaint names this waybill for the return it collected."
+      "note": "DPD's reply to a Portal da Queixa complaint names this waybill for the return it collected. DPD Portugal's own tracker answers it with 9 scans to its delivery."
     },
     {
       "number": "09853970275121E",
@@ -381,7 +381,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -396,7 +396,7 @@
           "dpd-uk"
         ]
       },
-      "note": "A Portal da Queixa complaint about a Vinted parcel sent with DPD Pickup in Portugal gives this shipping code."
+      "note": "A Portal da Queixa complaint about a Vinted parcel sent with DPD Pickup in Portugal gives this shipping code. DPD Portugal's own tracker answers it with 7 scans to its delivery."
     },
     {
       "number": "09871188269207E",
@@ -409,7 +409,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -424,7 +424,7 @@
           "dpd-uk"
         ]
       },
-      "note": "A Portal da Queixa complaint gives this parcel number and DPD's reply says the parcel went out for delivery and was diverted from a full locker."
+      "note": "A Portal da Queixa complaint gives this parcel number and DPD's reply says the parcel went out for delivery and was diverted from a full locker. DPD Portugal's own tracker answers it with 6 scans to its delivery."
     },
     {
       "number": "88837165311674",
@@ -437,7 +437,7 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "unknown",
@@ -464,7 +464,7 @@
           "jadlog"
         ]
       },
-      "note": "DPD's reply to a Portal da Queixa complaint says the parcel with this waybill was delivered to the address the sender gave."
+      "note": "DPD's reply to a Portal da Queixa complaint says the parcel with this waybill was delivered to the address the sender gave. DPD Portugal's own tracker answers it with 4 scans to its delivery."
     },
     {
       "number": "09841373001531R",

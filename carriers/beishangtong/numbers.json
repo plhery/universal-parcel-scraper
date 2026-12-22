@@ -1,5 +1,24 @@
 {
   "carrier": "beishangtong",
-  "gap": "No public page shows a Beishangtong number.",
-  "records": []
+  "records": [
+    {
+      "number": "BST2387242168US",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69eaa81cd8695659ca392c03",
+        "date": "2026-04-24",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "none"
+      },
+      "note": "In a review of 17TRACK by a shopper in Latin America: the Hualei tracker Beishangtong's site links answers it under its customer code HMCP-BST, delivered in Mexico."
+    }
+  ]
 }

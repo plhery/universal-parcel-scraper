@@ -183,13 +183,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "intl-post",
         "confidence": "high"
       },
-      "note": "Looked up on Uzbekistan Post's own tracker at uz.post, as an archived address shows; the capture holds only the page shell, which loads history by script, so the history is not visible. Its UZ suffix names Uzbekistan Post as the issuing post."
+      "note": "Looked up on Uzbekistan Post's own tracker at uz.post, as an archived address shows; the capture holds only the page shell, which loads history by script, so the history is not visible. Its UZ suffix names Uzbekistan Post as the issuing post. Uzbekistan Post's own tracker answers it with 16 scans to its delivery."
     },
     {
       "number": "CI152320192UZ",
@@ -202,13 +202,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "intl-post",
         "confidence": "high"
       },
-      "note": "A tracking reply from tracking.pochta.uz saved as a test snapshot in a public open-source repository; it shows the item's Uzbekistan Post history."
+      "note": "A tracking reply from tracking.pochta.uz saved as a test snapshot in a public open-source repository; it shows the item's Uzbekistan Post history. The carrier's own tracker answers it with 16 scans, the last its delivery."
     },
     {
       "number": "RB202475265UZ",
@@ -221,13 +221,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "intl-post",
         "confidence": "high"
       },
-      "note": "A tracking reply from tracking.pochta.uz saved as a test snapshot in a public open-source repository; it shows the item's Uzbekistan Post history."
+      "note": "A tracking reply from tracking.pochta.uz saved as a test snapshot in a public open-source repository; it shows the item's Uzbekistan Post history. The carrier's own tracker answers it with 21 scans, the last its delivery."
     },
     {
       "number": "RD108155709UZ",
@@ -240,13 +240,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "intl-post",
         "confidence": "high"
       },
-      "note": "A tracking reply from tracking.pochta.uz saved as a test snapshot in a public open-source repository; it shows the item's Uzbekistan Post history."
+      "note": "A tracking reply from tracking.pochta.uz saved as a test snapshot in a public open-source repository; it shows the item's Uzbekistan Post history. The carrier's own tracker answers it with 37 scans, the last its delivery."
     },
     {
       "number": "RP196765354UZ",
@@ -259,13 +259,13 @@
         "access": "full_page"
       },
       "context": {
-        "assessment": "candidate"
+        "assessment": "confirmed"
       },
       "expect": {
         "carrier": "intl-post",
         "confidence": "high"
       },
-      "note": "A tracking reply from tracking.pochta.uz saved as a test snapshot in a public open-source repository; it shows the item's Uzbekistan Post history."
+      "note": "A tracking reply from tracking.pochta.uz saved as a test snapshot in a public open-source repository; it shows the item's Uzbekistan Post history. The carrier's own tracker answers it with 14 scans, the parcel on its way."
     }
   ]
 }

@@ -31,6 +31,44 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of the parcel the app tracked, which YYpost's tracker answered and China Post's had no record of. Its S10 check digit passes. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "YY257525893CN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/yypost/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "yypost",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. YYpost's own tracker answers it with 13 scans on its way, past customs."
+    },
+    {
+      "number": "YY257406825CN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/yypost/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "yypost",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. YYpost's own tracker answers it with 8 scans on its way, past customs."
     }
   ]
 }
