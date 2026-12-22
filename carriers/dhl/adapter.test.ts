@@ -883,6 +883,25 @@ describe('DHL public tracking normalization', () => {
       .toMatchObject({ current_stage: 'in_transit', expected_delivery: null });
   });
 
+  it('expects a parcel on the next working day once DHL announces another round after a failed attempt', () => {
+    const read = (scan: string, datum: string, status = scan, dated = datum, ort = '') => parseDHLTrackingResponse(shipment({
+      zustellung: {}, zielland: ort || 'Germany', sendungsverlauf: { status, datumAktuellerStatus: dated, fortschritt: 4, events: [
+        { datum: '2026-12-10T08:32:00+01:00', status: 'The shipment has been loaded onto the delivery vehicle. Delivery is expected to take place today.', ort },
+        { datum, status: scan, ort },
+      ] },
+    }), NUMBER);
+    const again = 'Your shipment could not be delivered today. We will try again on the next working day.';
+    // Friday: Saturday in Germany, Monday where a partner delivers abroad.
+    expect(read(again, '2026-12-11T15:02:00+01:00')).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: '2026-12-12' });
+    const missed = 'The recipient was not present. Please find more information here.';
+    const summary = 'Delivery not possible - new delivery attempt the next working day.';
+    expect(read(missed, '2026-12-11T10:00:00+01:00', summary, undefined, 'Spain')).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: '2026-12-14' });
+    expect(read("Delivery is scheduled for the next working day at the recipient's request.", '2026-12-15T10:00:00+01:00')).toMatchObject({ expected_delivery: '2026-12-16' });
+    // A summary DHL left behind a later scan announces nothing, nor does a parcel that goes to a retail outlet.
+    expect(read(missed, '2026-12-15T10:00:00+01:00', summary, '2026-12-14T10:00:00+01:00').expected_delivery).toBeNull();
+    expect(read('Delivery not possible. Forwarding in postal retail outlet', '2026-12-15T10:00:00+01:00').expected_delivery).toBeNull();
+  });
+
   it('expects a letter on the day its letter centre sends it out, the newest one named', () => {
     const read = (...events: Record<string, unknown>[]) => parseDHLTrackingResponse(shipment({ zustellung: {}, sendungsverlauf: { fortschritt: 2, events } }), NUMBER);
     const german = { datum: '2026-12-04T10:11:00+01:00', status: 'Ihre Sendung wurde am 04.12.2026 in unserem Logistikzentrum Hamm bearbeitet und geht am 05.12.2026 in die Zustellung.' };

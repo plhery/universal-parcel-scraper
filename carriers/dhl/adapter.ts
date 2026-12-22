@@ -46,7 +46,7 @@ import {
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { withoutPartnerLink } from './identity.js';
 import {
-  agreedSlot, announcesRound, BOOKED_OPTION, bookedDay, keepsStage, letterRoundDay, movedParcel, preAdvice, putOffToNextDay, RECIPIENT_ORDER,
+  agreedSlot, announcesRound, BOOKED_OPTION, bookedDay, keepsStage, letterRoundDay, movedParcel, nextDayRound, preAdvice, RECIPIENT_ORDER,
   returnTrip, stageForText, statusForStage, storageEnded,
 } from './status.js';
 
@@ -153,12 +153,12 @@ function scannedDelivery(events: readonly CarrierEvent[]): Pick<CarrierResult, '
 }
 
 /**
- * The first German working day after a day: Monday to Saturday, as DHL delivers parcels. Public holidays are not
- * known, so they count as working days.
+ * The first working day after a day: Monday to Saturday in Germany, as DHL delivers parcels, Monday to Friday where a
+ * partner delivers them abroad. Public holidays are not known, so they count as working days.
  */
-function nextWorkingDay(day: string): string {
+function nextWorkingDay(day: string, abroad: boolean): string {
   const date = new Date(`${day}T12:00:00Z`);
-  do date.setUTCDate(date.getUTCDate() + 1); while (date.getUTCDay() === 0);
+  do date.setUTCDate(date.getUTCDate() + 1); while (date.getUTCDay() === 0 || (abroad && date.getUTCDay() === 6));
   return date.toISOString().slice(0, 10);
 }
 
@@ -455,11 +455,13 @@ export function parseDHLTrackingResponse(payload: unknown, trackingNumber: strin
   const newest = events[0];
   // A round DHL missed for its own reasons, or a parcel it left for the next one, as the newest scan puts the delivery
   // off to the next working day: the day DHL planned no longer stands, though its reply can still carry that day's
-  // window, unless DHL or the recipient names a later one.
-  const missedAt = !finished && newest && putOffToNextDay(newest.description ?? '') ? millis(kept[0]?.time) : 0;
+  // window, unless DHL or the recipient names a later one. So does the round DHL announces after a failed attempt, in that
+  // scan or in the summary it dates with it.
+  const announced = [newest?.description ?? '', stated ? currentText : ''].some(nextDayRound);
+  const missedAt = !finished && newest && announced ? millis(kept[0]?.time) : 0;
   const missedOn = missedAt ? DateTime.fromMillis(missedAt, { zone: TIMEZONE }).toISODate() : null;
   const planned = window.expected_delivery ?? (finished ? null : booked);
-  const putOff = missedOn && !(planned && planned.slice(0, 10) > missedOn) ? nextWorkingDay(missedOn) : null;
+  const putOff = missedOn && !(planned && planned.slice(0, 10) > missedOn) ? nextWorkingDay(missedOn, Boolean(countries[0] && countries[0] !== 'DE')) : null;
   // The status DHL dates as its newest scan abroad keeps that scan's wall clock, and in a history dated
   // by the day, that scan's day. One DHL dates as the origin post's newest step takes that step's time.
   const relayed = newest?.time_zone && stated && DateTime.fromISO(stated, { setZone: true }).toFormat("yyyy-MM-dd'T'HH:mm:ss") === newest.local_time

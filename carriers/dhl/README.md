@@ -191,7 +191,9 @@ how a consumer learns that DHL holds one behind a postcode.
   public holidays are not known) is the expected delivery: the window DHL planned for the
   missed round, which its reply can still carry, no longer stands. A later day DHL or the
   recipient names stays. DHL's summary over it, "Zustellversuch am nächsten Werktag", announces that round and
-  heads a failed attempt at the door as well, so it takes the stage of the newest scan.
+  heads a failed attempt at the door as well, so it takes the stage of the newest scan. After a failed attempt, a round DHL
+  announces for the next working day ("We will try again on the next working day", or the summary "new delivery attempt the
+  next working day") is the expected delivery too. Where a partner delivers abroad, that day is Monday to Friday.
 - A return started or under way is returned, as is a return delivered to the sender. DHL then
   keeps scanning the parcel on its way back, in its parcel centres: the moves after the latest
   return start are returned too, and the parcel gets no delivery date. A round, a failed

@@ -127,6 +127,17 @@ export function putOffToNextDay(text: string): boolean {
     || /\beinstellung in packstation nicht möglich\b.*\bam nächsten werktag\b|\bsendung wurde zurückgestellt\b.*\bam nächsten werktag\b|\bshipment has been postponed\b.*\bon the next working day\b/is.test(text);
 }
 
+/**
+ * The next round DHL announces for the next working day: a delivery it puts off, one after a failed attempt ("Your shipment
+ * could not be delivered today. We will try again on the next working day.", its summary "Delivery not possible - new
+ * delivery attempt the next working day.", "Zustellversuch am nächsten Werktag"), or one the recipient asked for ("Delivery
+ * is scheduled for the next working day at the recipient's request.").
+ */
+export function nextDayRound(text: string): boolean {
+  return putOffToNextDay(text)
+    || /\bdelivery attempt (?:on )?the next (?:working|business) day\b|\btry again on the next (?:working|business) day\b|\bdelivery is scheduled for the next (?:working|business) day\b|\bzustellversuch\b[^.]*\bam nächsten werktag\b/i.test(text);
+}
+
 /** A parcel left uncollected past its storage period ("Lagerfrist überschritten"): DHL takes it back to the sender next. */
 export function storageEnded(text: string): boolean {
   return /^lagerfrist überschritten\b|\bnot (?:been )?picked up\b[^.]*\bstorage period\b|\blagerfrist nicht\b[^.]*\babgeholt\b/i.test(text.trim());
