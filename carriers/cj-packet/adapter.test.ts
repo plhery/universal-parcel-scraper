@@ -193,6 +193,7 @@ describe('CJ Packet HTTP adapter', () => {
     expect(handoff((shipment) => { shipment.lastTrackNumber = null; })).toEqual([null, null]);
     expect(handoff((shipment) => { shipment.lastTrackNumber = IN_TRANSIT; })).toEqual([null, null]);
     expect(handoff((shipment) => { shipment.lastTrackNumber = 'S-0'; })).toEqual([null, null]);
+    expect(handoff((shipment) => { shipment.lastTrackNumber = 'Updating'; })).toEqual([null, null]);
   });
 
   it('reads an unknown number as not found and a failed lookup as inconclusive', () => {

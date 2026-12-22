@@ -14,8 +14,10 @@ import {
   glsSwitzerlandTrackingUrl,
   normalizeGLSSwitzerlandPostcode,
   normalizeGLSSwitzerlandTrackingNumber,
+  parseGLSParcel,
   parseGLSSwitzerlandTrackingResponse,
 } from './adapter.js';
+import type { CarrierResult } from '../../core/result/index.js';
 import { statusGapNote } from '../../core/status/statusMap.js';
 import { glsSwitzerlandStatus, statusMap } from './status.js';
 
@@ -125,6 +127,7 @@ describe('GLS Switzerland response normalization', () => {
         last_status_text: 'The parcel has been delivered.',
         last_update: null,
         expected_delivery: null,
+        delivered_at: '2026-06-19T10:59:00+02:00',
         timezone: 'Europe/Zurich',
         events: [],
       });
@@ -669,6 +672,15 @@ describe('GLS Switzerland tracker', () => {
     for (const parcel of statusless.tuStatus as JsonObject[]) parcel.progressBar = { level: 0, statusBar: [] };
     fetcher.mockResolvedValueOnce(Response.json(statusless));
     await expect(tracker.fetch(OFFICIAL_TEST_PARCEL_NUMBER)).rejects.toMatchObject({ kind: 'input_required', field: 'postcode' });
+  });
+
+  it("dates a delivery the overview tells without a scan by GLS's own words, and leaves other wordings undated", () => {
+    const told = (value: string, statusInfo = 'DELIVERED'): CarrierResult => parseGLSParcel({ tuNo: OFFICIAL_TEST_PARCEL_NUMBER,
+      progressBar: { statusInfo }, arrivalTime: { name: 'Delivered on:', value } });
+    expect(told('15-Dec-2026 at 15:23 o`clock')).toMatchObject({ status: 'delivered', delivered_at: '2026-12-15T15:23:00+01:00', expected_delivery: null, events: [] });
+    expect(told('07-Oct-2026 at 09:49 o`clock')).toMatchObject({ delivered_at: '2026-10-07T09:49:00+02:00' });
+    for (const value of ['', '15-Dec-2026', '32-Dec-2026 at 15:23 o`clock']) expect(told(value)).not.toHaveProperty('delivered_at');
+    expect(told('15-Dec-2026 at 15:23 o`clock', 'DELIVEREDPS')).not.toHaveProperty('delivered_at');
   });
 
   it('sends a request that hangs once more, inside the budget', async () => {

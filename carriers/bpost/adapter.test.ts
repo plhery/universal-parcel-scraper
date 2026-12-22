@@ -225,6 +225,18 @@ describe('bpost direct history', () => {
     expect(parseBpost(announced, NUMBER)).toMatchObject({ status: 'pending', current_stage: 'registered' });
   });
 
+  it("keeps a parcel delivered abroad delivered under the post there's later sorting, which comes as a return label's", () => {
+    const abroad = payload();
+    const scan = (date: string, description: string) => ({ date, time: '10:00', location: { locationName: 'Example', countryCode: 'CO' }, key: { EN: { description } } });
+    const sorted = 'The return item has been sorted and will be made available for the sender';
+    Object.assign(abroad.items[0], { receiver: { countryCode: 'CO' }, events: [scan('2026-01-20', sorted), scan('2026-01-05', 'Item delivered'), scan('2026-01-04', sorted)] });
+    expect(parseBpost(abroad, NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Item delivered',
+      events: [{ stage: 'delivered', stage_source: 'none' }, { stage: 'delivered' }, { stage: 'in_transit' }] });
+    // Another scan after the delivery speaks for itself.
+    abroad.items[0].events.unshift(scan('2026-01-21', 'Item has passed a checkpoint'));
+    expect(parseBpost(abroad, NUMBER)).toMatchObject({ current_stage: 'in_transit' });
+  });
+
   it('keeps pickup availability, unrecognized scans and return delivery distinct', () => {
     const pickup = payload(); pickup.items[0].events.shift();
     expect(parseBpost(pickup, NUMBER)).toMatchObject({ status: 'in_transit', current_stage: 'ready_for_pickup', pickup_point: POINT });

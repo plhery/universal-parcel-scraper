@@ -467,6 +467,63 @@
         "confidence": "high"
       },
       "note": "A parcel from the United Kingdom quoted in a review of bpost while it waited for customs clearance. bpost's tracker answers for it under the same number, from Landmark Global's pre-advice through customs to the letterbox."
+    },
+    {
+      "number": "LE274208944BE",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://sypost.net/search?orderNo=SYBE009645518",
+        "date": "2026-12-22",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "bpost",
+        "confidence": "high"
+      },
+      "note": "Sunyou's public tracker names it as the last-mile number of its own parcel, whose public link is the source. Its carrier's tracking answers: held at a distribution center for missing information, then sorted."
+    },
+    {
+      "number": "EC275164184BE",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://track.landmarkglobal.com/?search=LTN509353849N1",
+        "date": "2026-12-22",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "bpost",
+        "confidence": "high"
+      },
+      "note": "Landmark Global's public tracker names it as the last-mile number of its own parcel, whose public link is the source. Its carrier's tracking answers: delivered in Canada after a customs hold for the addressee's information."
+    },
+    {
+      "number": "LE259372634BE",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://track.landmarkglobal.com/?search=LTN480634985",
+        "date": "2026-12-22",
+        "dateKind": "accessed",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "bpost",
+        "confidence": "high"
+      },
+      "note": "Landmark Global's public tracker names it as the last-mile number of its own parcel, whose public link is the source. Its carrier's tracking answers: delivered in Colombia, then sorted there under the line for return labels."
     }
   ]
 }

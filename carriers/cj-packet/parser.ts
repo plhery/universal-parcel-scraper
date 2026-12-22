@@ -94,14 +94,14 @@ function projectRow(row: Record<string, unknown>): { key: string; event: Carrier
 }
 
 /**
- * The destination courier's number from the reply's last-mile field, and
- * that courier when the reply names one the catalog knows whose rules fit
- * the number. A USPS routing barcode gives its package identifier.
+ * The destination courier's number from the reply's last-mile field, which reads
+ * "Updating" until the courier has given one, and that courier when the reply names
+ * one the catalog knows whose rules fit the number. A USPS routing barcode gives its package identifier.
  */
 function handoff(shipment: Record<string, unknown>, number: string): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
   const compact = normalizeTrackingNumber(text(shipment, 'lastTrackNumber', 64)).toUpperCase();
   const reference = USPS_ROUTING_BARCODE.test(compact) ? uspsPackageIdentifier(compact) ?? '' : compact;
-  if (!/^[A-Z0-9]{4,40}$/.test(reference) || reference === number) return {};
+  if (!/^(?=.*\d)[A-Z0-9]{4,40}$/.test(reference) || reference === number) return {};
   const partner = carrierIdFromPartner(text(shipment, 'providerEnName', 80), text(shipment, 'providerUrl', 500));
   const named = partner && partner !== 'cj-packet' && (detectCarrierMatch(reference).candidates as string[]).includes(partner);
   return { ...(named ? { delivery_carrier: partner } : {}), delivery_tracking_number: reference };

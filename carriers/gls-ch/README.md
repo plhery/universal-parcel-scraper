@@ -126,8 +126,9 @@ upstream error.
   `Europe/Zurich` (gls-de relabels the timezone only).
 - The estimate is the `arrivalTime` text: a day, that day's slot ("20-Jun-2026, 09:30 - 11:45")
   or a range of days. It is dropped once the parcel is delivered, in exception or at a
-  ParcelShop, where the same field holds the moment it came there. `infos` names GLS's product,
-  the service.
+  ParcelShop, where the same field holds the moment it came there. Without the postcode GLS lists
+  no scan, and that field ("15-Dec-2026 at 15:23 o`clock") dates the delivery, on the scans' clock.
+  `infos` names GLS's product, the service.
 - GLS keeps showing a slot it missed, such as "20-Jun-2026, 11:00 - 12:00" while the parcel
   reaches a parcel centre that evening. A scan after the slot's end, or after its day while the
   parcel is out for delivery, withdraws the estimate (`expected_delivery_withdrawn`): a round still

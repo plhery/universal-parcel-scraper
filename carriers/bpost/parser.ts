@@ -100,6 +100,8 @@ function brusselsTime(local: string): string {
 const NOT_PLACES: ReadonlySet<string> = new Set(['LCI', 'PSM IN PARCELS']);
 /** The announcement of a parcel, Landmark Global's among them. */
 const ANNOUNCEMENT = /^item is announced\b/i;
+/** bpost's line for a return label's parcel, sorted on its way to the shop. */
+const RETURN_SORTED = 'The return item has been sorted and will be made available for the sender';
 
 /** A location name bpost's feed gives, or nothing when it is no place. */
 export const bpostPlaceName = (name: string): string => (NOT_PLACES.has(name.replace(/\s+/g, ' ').trim().toUpperCase()) ? '' : name);
@@ -202,7 +204,13 @@ export function parseBpost(payload: unknown, number: string): CarrierResult {
     delete event.location;
     Object.assign(event, { stage: 'registered', stage_source: 'none' });
   }
-  const latest = events[0]!;
+  // The post abroad's own sorting comes under bpost's line for a return label's parcel, also on a parcel bpost does not
+  // call a return, and up to weeks after its delivery: that parcel stays delivered.
+  const abroad = item.retourOrBackToSender !== true && destination !== 'BE';
+  for (const event of events.slice(0, abroad ? Math.max(events.findIndex(({ stage }) => stage === 'delivered'), 0) : 0)) {
+    if (event.description === RETURN_SORTED) Object.assign(event, { stage: 'delivered', stage_source: 'none' });
+  }
+  const latest = events.find((event) => event.stage !== 'delivered' || event.stage_source !== 'none')!;
   const notice = latest.stage_source === 'none';
   const mapped = notice ? { status: 'pending' as const, stage: 'registered' as const } : classifyBpostStatus(latest.description!);
   const current = returnDelivery && mapped?.stage === 'delivered' ? { status: 'exception' as const, stage: 'returned' as const } : mapped;

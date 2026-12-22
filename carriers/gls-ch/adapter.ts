@@ -540,6 +540,12 @@ function expectedDelivery(parcel: JsonObject): ArrivalEstimate | null {
     slotEndsAt: slotEnd.isValid ? Math.min(slotEnd.toMillis(), dayEndsAt) : dayEndsAt };
 }
 
+/** When the overview, which lists no scan, says the parcel was delivered: "15-Dec-2026 at 15:23 o`clock", on the scans' clock. */
+function deliveredOn(parcel: JsonObject): string | undefined {
+  const [, day, clock] = arrivalText(parcel).match(/^(\d{1,2}-[A-Za-z]{3}-\d{4}) at (\d{1,2}:\d{2})\b/) ?? [];
+  return day && clock ? parseEventTime(day, clock)?.iso : undefined;
+}
+
 /** A round still out after its slot has ended comes later that day: the day is what is left of the estimate. */
 function openEstimate(estimate: ArrivalEstimate, newestScan: string | undefined): WindowEstimate {
   const scannedAt = newestScan ? Date.parse(newestScan) : NaN;
@@ -625,6 +631,7 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
   const weight = parcelWeight(parcel);
   const pickup = stage === 'ready_for_pickup' && shop ? { pickup_point: shop } : {};
   const product = productName(parcel);
+  const deliveredAt = status === 'delivered' ? events[0]?.time ?? (events.length ? undefined : deliveredOn(parcel)) : undefined;
   return {
     status,
     canonical_tracking_number: normalizedResponseIdentifier(parcel.tuNo),
@@ -641,7 +648,7 @@ export function parseGLSParcel(parcel: JsonObject): CarrierResult {
     ...recipientOf(parcel, status === 'delivered'),
     ...(weight != null ? { weight_kg: weight } : {}),
     ...(product ? { service_name: product } : {}),
-    ...(status === 'delivered' && events[0]?.time ? { delivered_at: events[0].time } : {}),
+    ...(deliveredAt ? { delivered_at: deliveredAt } : {}),
     events,
   };
 }
