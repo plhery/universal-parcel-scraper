@@ -70,18 +70,25 @@ const SPANISH_CAPITALS = new Set([
   'Soria', 'Tarragona', 'Teruel', 'Toledo', 'Valencia', 'València', 'Valladolid', 'Vitoria', 'Vitoria-Gasteiz',
   'Zamora', 'Zaragoza', 'Ceuta', 'Melilla',
 ].map(townKey));
+/**
+ * Towns that are no capital but hold a CTT Express hub, named bare the same way: Alcantarilla, by
+ * Murcia. CTT Express's own tracker dates the shipment record there an hour before CTT's digits in
+ * winter, to the second. Portugal's town is spelt Alcantarilha.
+ */
+const CTT_EXPRESS_HUB_TOWNS = new Set(['Alcantarilla'].map(townKey));
 /** The Canary Islands' two capitals, an hour behind the mainland. */
 const CANARY_CAPITALS = new Set(['Las Palmas', 'Las Palmas de Gran Canaria', 'Santa Cruz de Tenerife'].map(townKey));
 
 /**
- * The clock of a Spanish provincial capital a location names bare, unless the parcel's
+ * The clock of a Spanish provincial capital or hub town a location names bare, unless the parcel's
  * `countries` include one besides Spain and Portugal, where a town of that name may lie.
  */
 function spanishTownZone(location: string, countries: readonly (string | null)[]): string | null {
   if (countries.some((country) => country && country !== 'ES' && country !== 'PT')) return null;
   const town = townKey(location);
   if (!town || !/^[\p{L} .'-]+$/u.test(location.trim())) return null;
-  return CANARY_CAPITALS.has(town) ? 'Atlantic/Canary' : SPANISH_CAPITALS.has(town) ? 'Europe/Madrid' : null;
+  if (CANARY_CAPITALS.has(town)) return 'Atlantic/Canary';
+  return SPANISH_CAPITALS.has(town) || CTT_EXPRESS_HUB_TOWNS.has(town) ? 'Europe/Madrid' : null;
 }
 
 /** Whether a location names one of CTT Express's agencies, not one of CTT's own sites. */
@@ -90,7 +97,7 @@ export function isCttExpressAgency(location: string): boolean {
   return CTT_EXPRESS_CENTRE.test(location) || (CTT_EXPRESS_AGENCY.test(location) && !CTT_SITE.test(location));
 }
 
-/** The zone of a CTT Express agency or a bare Spanish capital on this route. */
+/** The zone of a CTT Express agency, or of a bare Spanish capital or hub town, on this route. */
 export function agencyZone(location: string, countries: readonly (string | null)[]): string | null {
   return isCttExpressAgency(location) ? 'Europe/Madrid' : spanishTownZone(location, countries);
 }
@@ -116,7 +123,7 @@ export function officeCountry(location: string): string | null {
  * The clock a CTT scan's location itself names: the country of the office of
  * exchange leading it, when that is Portugal or one of `countries` (the
  * parcel's), Madrid's for one of CTT Express's agencies, a Spanish provincial
- * capital's, else Portugal's for one of CTT's own sites. Null when the location
+ * capital's or hub town's, else Portugal's for one of CTT's own sites. Null when the location
  * does not say. Providers' copies of CTT's scans keep CTT's digits, so they take
  * the same clocks.
  */

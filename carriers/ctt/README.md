@@ -70,12 +70,15 @@ carrier.
     CTT Express's centres even when their name starts `C.O.`, as CTT's own do. Under that kind,
     `CO` without stops before a Portuguese town is one of CTT's own centres, on Portugal's
     clock: CTT Express's own tracker dates the round and the delivery there at CTT's digits.
-  - A scan placed by a Spanish provincial capital's bare name, such as the shipment record
-    CTT Express sends, its hand-over or a delivery round in Spain, is on that town's clock:
-    Madrid's, or the Canary Islands' for their two capitals. CTT Express's own tracker dates
-    the record and its dispatch an hour before CTT's digits in winter, to the second. A
-    parcel bound to another country, where a town of that name may lie, keeps that
-    country's clock.
+  - A scan placed by the bare name of a Spanish provincial capital, or of Alcantarilla, where
+    CTT Express has a hub, such as the shipment record CTT Express sends, its hand-over or a
+    delivery round in Spain, is on that town's clock: Madrid's, or the Canary Islands' for
+    their two capitals. CTT Express's own tracker dates the record and its dispatch an hour
+    before CTT's digits in winter, to the second. A parcel bound to another country, where a
+    town of that name may lie, keeps that country's clock.
+  - CTT Express's shipment record can also come with no place, or with a bare number for one.
+    Nothing in the reply then tells it from CTT's own record of the information, so it stays
+    on Portugal's clock.
   - The acceptance CTT records with no place up to a minute before a scan at an agency or
     such a town uses that site's clock.
   - Any other scan is CTT's, on Portugal's clock.

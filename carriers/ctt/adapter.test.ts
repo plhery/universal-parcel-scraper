@@ -237,6 +237,9 @@ describe('CTT response parsing', () => {
       expect(scanAt('2026-11-02T09:15:30Z', 'Valladolid', 'EMZ')).toBe('2026-11-02T09:15:30+01:00');
       expect(scanAt('2026-11-02T09:15:30Z', 'Las Palmas de Gran Canaria')).toBe('2026-11-02T09:15:30+00:00');
       expect(scanAt('2026-08-02T09:15:30Z', 'Santa Cruz de Tenerife')).toBe('2026-08-02T09:15:30+01:00');
+      // CTT Express's hub by Murcia is no capital; Portugal's town is spelt otherwise.
+      expect(scanAt('2026-11-02T09:15:30Z', 'Alcantarilla', 'EMO')).toBe('2026-11-02T09:15:30+01:00');
+      expect(scanAt('2026-11-02T09:15:30Z', 'Alcantarilha', 'EMO')).toBe('2026-11-02T09:15:30+00:00');
       // A Portuguese town stays on Lisbon's clock, and a capital's name on a parcel bound elsewhere keeps that country's.
       expect(scanAt('2026-11-02T09:15:30Z', 'Example')).toBe('2026-11-02T09:15:30+00:00');
       expect(scanAt('2026-11-02T09:15:30Z', 'Valencia', 'EMI', 'VE')).toBe('2026-11-02T09:15:30-04:00');
