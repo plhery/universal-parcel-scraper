@@ -132442,6 +132442,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "swiss-worldcargo",
+      "recognitionRank": 143,
       "localClocks": true
     },
     "canaryUrl": "https://offerandorder.swissworldcargo.com/app/offerandorder/",
@@ -133713,6 +133714,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "tap-cargo",
+      "recognitionRank": 142,
       "localClocks": true
     },
     "canaryUrl": "https://www.tapcargo.com/pt",

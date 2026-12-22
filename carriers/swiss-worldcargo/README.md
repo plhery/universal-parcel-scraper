@@ -9,6 +9,8 @@ Zurich and Geneva.
 
 Its air waybills are the prefix 724 and eight digits, the last the first seven's remainder by seven. Enter the whole
 waybill or its serial. Public ones are in [numbers.json](numbers.json).
+Eleven digits are also GLS's and other carriers', so detection suggests SWISS first at low confidence, for a last digit
+that can be the check digit, and recognition asks the lookup, which confirms the waybill.
 
 ## How it works
 
