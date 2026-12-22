@@ -4314,6 +4314,10 @@
       {
         "pattern": "^SPRCA\\d{11}$",
         "confidence": "low"
+      },
+      {
+        "pattern": "^JY\\d{2}9V\\d{2}[A-Z]\\d{9}$",
+        "confidence": "low"
       }
     ]
   },

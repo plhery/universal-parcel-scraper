@@ -63,6 +63,14 @@ describe('SpeedPAK response projection', () => {
     expect(result.events?.[0]?.time).toBeUndefined();
   });
 
+  it('hands an eBay parcel for Canada to UniUni under its JY reference', () => {
+    const payload = fixture();
+    for (const trace of payload.result.waybills[0].traces) {
+      if (String(trace.eventDesc).startsWith('LM Carrier')) trace.eventDesc = 'LM Carrier: [UNIUNI] , LM tracking No.: [JY009V00B999999980]';
+    }
+    expect(parseSpeedpak(payload, NUMBER)).toMatchObject({ delivery_carrier: 'uniuni', delivery_tracking_number: 'JY009V00B999999980' });
+  });
+
   it('does not route from conflicting or unlabelled downstream references', () => {
     const payload = fixture(); payload.result.waybills[0].traces.push({ eventDesc: 'LM Carrier: [Uni Uni] , LM tracking No.：[UUS00T1111111111111]' });
     expect(parseSpeedpak(payload, NUMBER).delivery_tracking_number).toBeUndefined();

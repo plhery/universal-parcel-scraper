@@ -64,7 +64,8 @@ JiaYou's, so another shipper's is only suggested for UniUni. Those for the
 United States carry `USA0` instead; no public sample shows one, but UniUni's tracker
 follows them. JiaYou also writes `JY`, two digits, `CA`, two digits, `A` and nine
 digits; JiaYou's tracker and UniUni's follow those, and they suggest JiaYou, then
-UniUni. A Canadian shipper's references of `N`, two
+UniUni. SpeedPAK hands eBay's parcels for Canada to UniUni under `JY`, two digits, `9V`,
+two digits, a letter and nine digits, which suggest UniUni alone. A Canadian shipper's references of `N`, two
 digits, `T` or `E`, a digit, `D` and ten digits reach both UniUni and Neighbour Express:
 UniUni's tracker lists them with the shipper's notice and Neighbour Express's with
 its first row, so they suggest both. Another Canadian shipper's references, `SPRCA` and

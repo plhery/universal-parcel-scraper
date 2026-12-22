@@ -76,6 +76,15 @@ describe('UniUni confirmed parcel formats', () => {
     }
   });
 
+  it("suggests UniUni for SpeedPAK's JY references with 9V, and lets recognition ask its tracker", () => {
+    expect(detectCarrierMatch('JY009V00B999999980')).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['uniuni'] });
+    expect(normalizeUniuniRecognitionNumber('jy009v00b 999999980')).toBe('JY009V00B999999980');
+    for (const number of ['JY009V00999999980', 'JY009V00B99999998', 'GV009V00B999999980', 'JY009W00B999999980']) {
+      expect(detectCarrierMatch(number).candidates).not.toContain('uniuni');
+      expect(() => normalizeUniuniRecognitionNumber(number)).toThrow();
+    }
+  });
+
   it("suggests UniUni for a Canadian shipper's SPRCA and eleven digits, and lets recognition ask its tracker", () => {
     const rule = metadata.detection.find((candidate: { id: string }) => candidate.id === 'uniuni-11');
     expect(rule.confidence).toBe('low');
