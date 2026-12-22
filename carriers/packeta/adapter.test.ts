@@ -393,6 +393,9 @@ describe('Packeta hand-off to a delivery partner', () => {
     }
     expect(handedOver([`https://tracking.packeta.com/en_GB/?id=${TRACKING_NUMBER}`, TRACKING_NUMBER]).events?.[0]?.description)
       .toBe(`The parcel has been handed over to the carrier. Tracking number: ${TRACKING_NUMBER}`);
+    // Pošta Slovenije's old tracker, which Packeta still links, names it.
+    const slovenia = handedOver(['https://sledenje.posta.si/Default.aspx?lang=en&amp;tn=CA123456785SI&amp;guid=EXAMPLE', 'CA123456785SI']);
+    expect(deliveryHandoff('packeta', TRACKING_NUMBER, slovenia)).toEqual({ carrier: 'posta-slovenije', number: 'CA123456785SI', basis: 'partner' });
     // A number the link does not hold, or DPD's rules do not offer, is not DPD's reference.
     for (const text of ['01234567890129U', '0123456789012']) {
       expect(handedOver([dpd, text])).toEqual(expect.objectContaining({ delivery_carrier: 'dpd-de' }));

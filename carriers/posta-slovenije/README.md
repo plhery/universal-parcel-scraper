@@ -65,7 +65,8 @@ relay. The reply has no delivery estimate or weight.
 ## Links
 
 The tracker moved from `sledenje.posta.si` to the MojaPošta app, whose script reads a number from
-`?trackingNumber=` on `moja.posta.si/tracking`.
+`?trackingNumber=` on `moja.posta.si/tracking`. Partners still link the old one with `?tn=`: Packeta
+does for the parcels it hands to Pošta Slovenije, and that link names the carrier.
 
 ## Live test
 

@@ -109470,6 +109470,15 @@
         "params": [
           "trackingNumber"
         ]
+      },
+      {
+        "domains": [
+          "sledenje.posta.si"
+        ],
+        "pathPattern": "^/(?:default\\.aspx)?$",
+        "params": [
+          "tn"
+        ]
       }
     ],
     "detectionRules": [
