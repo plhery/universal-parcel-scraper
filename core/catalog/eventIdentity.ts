@@ -115,6 +115,7 @@ import { sameInstantIdentityPolicy as zto } from '../../carriers/zto/identity.js
 import { sameInstantIdentityPolicy as ztoInternational } from '../../carriers/zto-international/identity.js';
 import { sameInstantIdentityPolicy as universal } from '../../providers/shared/app.js';
 import { namesEmail, withoutEmail } from '../result/email.js';
+import { plainWords } from '../result/plainWords.js';
 import { namesNoPlace } from '../result/noPlace.js';
 import { sameUspsRound } from '../result/round.js';
 import { uspsLabelled } from '../result/uspsSentence.js';
@@ -205,18 +206,19 @@ function wallClockPolicy(sourceCarrierId: string, policy: SameInstantIdentityPol
 }
 
 /**
- * A stored scan as a release that drops e-mail addresses and placeholder places and words a copied USPS
- * scan as its label reads it: its words without an address or USPS's sentence, and no place for one naming
+ * A stored scan as a release that drops HTML, e-mail addresses and placeholder places and words a copied USPS
+ * scan as its label reads it: its words without tags, an address or USPS's sentence, and no place for one naming
  * an address or none. None when it changes nothing.
  */
 function asResultsRead(scan: SameInstantScan): SameInstantScan | undefined {
-  const words = withoutEmail(scan.description), place = scan.location && (namesEmail(scan.location) || namesNoPlace(scan.location)) ? '' : scan.location;
+  const words = withoutEmail(plainWords(scan.description)), town = plainWords(scan.location);
+  const place = town && (namesEmail(town) || namesNoPlace(town)) ? '' : town;
   const { description, location } = uspsLabelled(words, place) ?? { description: words, location: place };
   return description === scan.description && location === scan.location ? undefined : { ...scan, description, location };
 }
 
 /**
- * Results drop the e-mail addresses scan words and places name, a place such as "null", and the sentence
+ * Results drop the HTML and the e-mail addresses scan words and places hold, a place such as "null", and the sentence
  * after a copied USPS scan's label. A scan takes over the row an earlier release stored with one when it
  * has the row's wording and place without it, or as its source's policy would match the row without it. A copied
  * USPS round takes over the row stored with another delivery promised, or with none.

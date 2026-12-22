@@ -1492,8 +1492,8 @@ describe('same-instant identity policies', () => {
       { ...stored, description: 'We&#39;re sorry, the receiver was not available.' },
       { ...stored, location: 'ANOTHER CITY, US' },
     ]) expect(policy?.matches?.(incoming, different)).toBe(false);
-    // Without a code on the new scan, its stage must still agree.
-    expect(policy?.matches?.({ ...incoming, providerCode: '' }, stored)).toBe(false);
-    expect(policy?.matches?.({ ...incoming, stage: 'unknown' }, stored)).toBe(false);
+    // Results decode every carrier's words, so a scan without its code has the row's own words and place, whatever its stage.
+    expect(policy?.matches?.({ ...incoming, providerCode: '' }, stored)).toBe(true);
+    expect(policy?.matches?.({ ...incoming, providerCode: '' }, { ...stored, description: incoming.description })).toBe(false);
   });
 });

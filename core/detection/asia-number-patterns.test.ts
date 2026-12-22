@@ -578,12 +578,12 @@ describe('prefixed Asian shipment references and shared numeric formats', () => 
       expect(detectCarrierMatch(number).carrier, number).toBe('pargo');
       expect([...recognitionCandidates(number), ...recognitionCandidates(number, { phase: 'browser' })], number).toEqual([]);
     }
-    // Juxi's JXO waybills name it too: every parcel of the shape was Juxi's.
-    for (const number of ['JXOUM9999999901YQ', 'JXOYI9999999901YQ']) {
+    // Juxi's JXO and JXU waybills name it too: every parcel of the shape was Juxi's.
+    for (const number of ['JXOUM9999999901YQ', 'JXOYI9999999901YQ', 'JXUSB9999999902YQ']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'juxi-express', confidence: 'high' });
       expect(recognitionAskedCarriers(number), number).toEqual([]);
     }
-    for (const number of ['JXOUM999999990YQ', 'JXOU9999999901YQ', 'JXOUM9999999901Y', 'JX0UM9999999901YQ']) {
+    for (const number of ['JXUSB999999990YQ', 'JXDSB9999999902YQ', 'JXOUM999999990YQ', 'JXOU9999999901YQ', 'JXOUM9999999901Y', 'JX0UM9999999901YQ']) {
       expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('juxi-express');
     }
     for (const number of ['JXCZO000000001YQ', 'JXCZ0000000001YQ', 'JXDZO0000000001YQ', 'JXC1T0000000001YQ']) {

@@ -32,6 +32,7 @@ import { withoutMinuteCopies, withoutPlacelessCopies, withoutRepeatedScans } fro
 import { readBookedDay } from '../core/result/booked.js';
 import { readRoundHours, readUspsRounds } from '../core/result/round.js';
 import { withUspsLabels } from '../core/result/uspsSentence.js';
+import { withPlainWords } from '../core/result/plainWords.js';
 import { NOOP_RECORDER } from '../core/telemetry/index.js';
 import { TrawlClient } from '../core/transport/index.js';
 import { adapter as parcelsAppAdapter } from './parcelsapp/adapter.js';
@@ -235,7 +236,7 @@ export class UniversalTracker {
       throw new NoHistoryError(source, `${source} names another carrier, or none, for a number this short`, { reason: 'unattributed_history' });
     }
     const history = readBookedDay(readRoundHours(readUspsRounds(withoutMinuteCopies(withoutScriptCopies(
-      withUspsLabels(withScopedWording(withOneWording(result, source), source)), source)))));
+      withUspsLabels(withScopedWording(withOneWording(withPlainWords(result), source), source)), source)))));
     return withStoppedParcel(withReturnTrip(readLateAcceptances(readPartnerPreAdvice(carrier,
       readLateRegistrations(withoutPlacelessCopies(withoutRepeatedScans(history, { distinguishCodes: true }),
         { distinguishCodes: true })))), carrier));

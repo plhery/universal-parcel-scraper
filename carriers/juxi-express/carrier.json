@@ -47,7 +47,7 @@
     },
     {
       "id": "juxi-express-3",
-      "pattern": "^JXO[A-Z]{2}\\d{10}YQ$",
+      "pattern": "^JX[OU][A-Z]{2}\\d{10}YQ$",
       "confidence": "high"
     }
   ]

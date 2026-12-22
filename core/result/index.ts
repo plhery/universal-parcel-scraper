@@ -22,6 +22,7 @@ import { withTieOrder } from './order.js';
 import { windowOpens, writtenWindow } from './window.js';
 import { MAX_UNREAD_ESTIMATES, UNREAD_ESTIMATE_FIELD, unreadEstimateValue } from './unread.js';
 import { plannedEvents, type PlannedEvent } from './planned.js';
+import { withPlainWords } from './plainWords.js';
 
 export type { PlannedEvent } from './planned.js';
 
@@ -287,7 +288,7 @@ function pieceNumbers(value: unknown): string[] | null {
 
 export function normalizeCarrierResult(value: unknown): CarrierResult {
   if (!isRecord(value)) throw new TypeError('The carrier adapter returned an invalid response');
-  const normalized: CarrierResult = { ...value };
+  const normalized: CarrierResult = withPlainWords(value);
   normalized.status = typeof value.status === 'string' && STATUSES.has(value.status as CarrierStatus)
     ? value.status as CarrierStatus
     : 'unknown';

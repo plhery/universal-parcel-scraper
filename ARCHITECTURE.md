@@ -426,6 +426,10 @@ is not there. A scan that names one keeps it in its words when the carrier write
 adapter shows a scan under a short label or in English, the carrier's whole text goes in the event's
 `original_description`. The sender's contact details and the staff numbers of a carrier's system answer
 nothing and stay out, and a result has no field for a photo or a signature image.
+A result's words are plain text ([plainWords.ts](core/result/plainWords.ts)): where a feed hands on
+its web page's HTML, the tags go and the entities are read, while a carrier's own angle brackets
+("<Route Diversion>") stay. DHL's bracketed link to the destination post's tracker goes too, and so
+does the sentence that announces a link the feed gives apart, whichever carrier copies them.
 Result normalization drops an e-mail address from scan words, places and `last_status_text`,
 with the "to" or brackets around it: it says nothing about the parcel, and a scan's words go
 wherever the history is shown. It also gives a USPS scan that a line or a provider copies with the
@@ -917,9 +921,9 @@ different offsets on one scan's wall clock: a scan takes over the row showing it
 under another offset, by location and wording. Every carrier's policy that compares scan evidence
 has it, and a carrier with no policy of its own gets one that matches only that way, so a scan a
 release reads on a better clock takes over its stored row; for a carrier flagged
-`tracking.localClocks` it also matches the same wording and location at the same instant. A scan takes over the row an earlier release stored with an e-mail address
-as its source's policy would match the row without it, and by the same wording and location
-without it. A policy's `matchWithinMinute` serves a source whose feeds
+`tracking.localClocks` it also matches the same wording and location at the same instant. A scan takes over the row an earlier release stored with HTML or an e-mail address
+as its source's policy would match the row without them, and by the same wording and location
+without them. A policy's `matchWithinMinute` serves a source whose feeds
 date one scan apart, one to the minute and one to the second, in their own wording: a scan
 takes over a row less than a minute away that the policy's comparison accepts, as DPD
 Germany's app service and guest API do, or Chronopost's service and the La Poste feed
