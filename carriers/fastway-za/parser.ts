@@ -5,7 +5,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { fastwayCodeStage, HANDOVER_WORDING } from './status.js';
+import { fastwayScanStage, HANDOVER_WORDING } from './status.js';
 
 export const PROVIDER = 'Fastway South Africa';
 export const CALLBACK = 'parcelTracking';
@@ -79,7 +79,7 @@ export function parseFastwayReply(body: string, number: string): CarrierResult {
   let inNetwork = false;
   const events: Scan[] = [...scans.values()].sort((a, b) => a.local_time.localeCompare(b.local_time)).map(scan => {
     const code = scan.provider_code;
-    let stage = fastwayCodeStage(code);
+    let stage = fastwayScanStage(code, scan.description);
     // A pickup can also be an internal handoff after the parcel reaches a depot.
     if (code === 'PPP' && inNetwork) stage = 'in_transit';
     // A regional "signature obtained" scan alone can be the on-forwarder's receipt.

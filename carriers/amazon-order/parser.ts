@@ -43,6 +43,10 @@ function sharedToken(state: Record<string, unknown>): string | undefined {
 
 const text = (value: unknown) => (typeof value === 'string' && value !== 'NOT_APPLICABLE' ? clean(value, 80) : '') || undefined;
 
+// Amazon's South African page says "Aramex Australia" for the parcels Fastway South Africa, Aramex's franchise
+// there, scans; Aramex Australia knows none of them.
+const STORE_CARRIERS: Readonly<Record<string, Readonly<Record<string, string>>>> = { 'co.za': { 'aramex-au': 'fastway-za' } };
+
 /**
  * The third-party carrier the page says delivers the parcel ("Delivery By
  * COLIS PRIVE", "Enviado con Correos Express"). The heading's words before the
@@ -60,7 +64,7 @@ function namedCarrier($: CheerioAPI, store: string): string | undefined {
   for (let size = Math.min(words.length - 1, 4); size > 0; size--) {
     const name = words.slice(-size).join(' ');
     const carrier = carrierIdFromName(name) ?? (country ? carrierIdFromName(`${name} ${country}`) : undefined);
-    if (carrier && carrier !== 'unknown' && !carrier.startsWith('amazon')) return carrier;
+    if (carrier && carrier !== 'unknown' && !carrier.startsWith('amazon')) return STORE_CARRIERS[store]?.[carrier] ?? carrier;
   }
   return undefined;
 }

@@ -89,7 +89,12 @@ describe('Amazon shared tracking pages', () => {
     const amazon = parse('delivered-by-amazon', 'co.uk');
     expect(amazon).toMatchObject({ current_stage: 'delivered', last_status_text: 'Delivered 31 October' });
     expect(amazon).not.toHaveProperty('delivery_carrier');
-    expect(parse('ctt-es', 'es')).not.toHaveProperty('delivery_carrier');
+    const named = (name: string, store: string) => parseAmazonOrder(fixture('ctt-es').replace('CTT ES', name), /shareToken=([0-9a-f-]{36})/.exec(fixture('ctt-es'))![1]!, store, READ_AT);
+    expect(named('CTT ES', 'es')).toMatchObject({ delivery_carrier: 'ctt-express' });
+    expect(named('Example Courier', 'es')).not.toHaveProperty('delivery_carrier');
+    // Amazon's South African page names the wrong Aramex.
+    expect(named('Aramex Australia', 'co.za')).toMatchObject({ delivery_carrier: 'fastway-za' });
+    expect(named('Aramex Australia', 'com.au')).toMatchObject({ delivery_carrier: 'aramex-au' });
   });
 
   it("lets an exception override the status, and the milestone stand in when Amazon has no news", () => {

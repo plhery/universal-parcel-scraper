@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
 import { parseFastwayReply } from './parser.js';
+import { statusMap } from './status.js';
 
 // The two public labels cited in numbers.json, with the page's executable scripts omitted.
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.txt`, import.meta.url), 'utf8');
@@ -26,6 +27,13 @@ describe('Fastway South Africa tracking', () => {
     expect(result.events?.filter(scan => scan.stage === 'delivered')).toHaveLength(1);
     expect(result.events).toContainEqual(expect.objectContaining({ stage: 'failed_attempt', provider_code: 'FD3' }));
     expect(result.events?.at(-1)?.stage).toBe('accepted');
+  });
+
+  it('reads a linehaul between two depots by its wording, since its code is the depot it goes to', () => {
+    const wording = "Your parcel is currently in transit between our &#39;Johannesburg&#39; and &#39;Pretoria&#39; depots.";
+    const moved = delivered.replace('Your parcel has been delivered and signed for.', wording).replace(/data-scanstatus=(\\?["'])YES\1/, 'data-scanstatus=$1PRY$1');
+    expect(parseFastwayReply(moved, 'D60012157810')).toMatchObject({ current_stage: 'in_transit', last_status_text: "Your parcel is currently in transit between our 'Johannesburg' and 'Pretoria' depots." });
+    expect(statusMap.stage('PRY', 'Your parcel is at our depot.')).toBeUndefined();
   });
 
   it('preserves a regional signature wording without calling it delivered', () => {

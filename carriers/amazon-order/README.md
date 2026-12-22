@@ -33,7 +33,9 @@ which is otherwise only visible in the buyer's account (see [Amazon Logistics](.
 - The page names a third-party carrier ("Delivery By COLIS PRIVE", "Enviado con Correos
   Express") but never its tracking number. The name becomes `delivery_carrier` when the
   catalog knows the words ending the heading, alone or with the store's country; Amazon's own
-  delivery and a seller's name are never one. Without a number there is no hand-off.
+  delivery and a seller's name are never one. Without a number there is no hand-off. On the
+  South African store "Aramex Australia" is [Fastway South Africa](../fastway-za/README.md), whose
+  tracker holds those parcels.
 - `catalog.tracking.linkToken` keeps the token from every universal provider: it is the key to
   the page, not a number a carrier prints. Errors carry no request address for the same reason.
 - An unknown or expired token is redirected to the order history and its sign-in: the lookup
