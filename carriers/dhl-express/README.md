@@ -169,7 +169,9 @@ depart on the next planned movement" is that routine wait, in transit; a hold al
 problem. Holds are read before the notes, so a note after a customs hold stays in customs
 whichever of the minute's two scans DHL lists first.
 A delivery after "Returned to shipper" hands the parcel back to the shipper, so it is the
-return's end, `returned`, rather than the consignee's delivery.
+return's end, `returned`, rather than the consignee's delivery, unless it is in another country
+than the pickup: the shipper then sent the parcel again under the same waybill. For the same
+reason the scans after a return keep their stages.
 
 ## Limits
 

@@ -101,6 +101,14 @@ describe('DHL Express projection', () => {
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map', last_status_text: 'Delivered' });
     expect(result.signed_by).toBeUndefined();
     expect(result.events?.map((event) => event.stage)).toEqual(['returned', 'returned', 'exception', 'accepted']);
+    // Sent again under the same waybill, the parcel reaches its consignee, in another country than the pickup's.
+    const again = payload();
+    again.results[0]!.checkpoints = [
+      { description: 'Delivered', date: 'Tuesday, October 13, 2026', time: '13:13', location: 'SAMPLE CITY - AUSTRALIA' },
+      { description: 'Returned to shipper', date: 'Monday, October 12, 2026', time: '11:04', location: 'EXAMPLE TOWN - FRANCE' },
+      { description: 'Shipment picked up', date: 'Friday, October 09, 2026', time: '17:18', location: 'EXAMPLE TOWN - FRANCE' },
+    ];
+    expect(parse(again, number)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     expect(parse(payload(), number)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     const unified = unifiedPayload();
     unified.shipments[0]!.events.splice(1, 0, { description: 'Returned to shipper', statusCode: 'failure', status: 'RT', timestamp: '2026-10-04T03:04:00+02:00' });

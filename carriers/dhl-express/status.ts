@@ -108,11 +108,21 @@ export function withPieceDeliveries<T extends { description?: string; stage?: st
   return read;
 }
 
-/** Events newest first, a delivery after the return to the shipper being that return's delivery to the shipper. */
+// The country a facility's name ends with: "PORT MELBOURNE - AUSTRALIA".
+const facilityCountry = (location: unknown): string => /\s-\s([^-]+)$/.exec(typeof location === 'string' ? location.trim() : '')?.[1]?.trim().toLowerCase() ?? '';
+
+/**
+ * Events newest first, a delivery after the return to the shipper being that return's delivery to the shipper. A
+ * shipper can send the parcel again under the same waybill: a delivery in another country than its pickup's is the
+ * consignee's.
+ */
 export function withReturnDeliveries<T extends { stage?: string; stage_source?: string }>(events: T[]): T[] {
   let returned = false;
+  const country = (event: T | undefined) => facilityCountry((event as { location?: unknown } | undefined)?.location);
+  const origin = country([...events].reverse().find((event) => event.stage === 'accepted'));
   return [...events].reverse().map((event) => {
-    if (returned && event.stage === 'delivered') return { ...event, stage: 'returned', stage_source: 'carrier_map' };
+    const abroad = origin && country(event) && country(event) !== origin;
+    if (returned && !abroad && event.stage === 'delivered') return { ...event, stage: 'returned', stage_source: 'carrier_map' };
     if (event.stage === 'returned') returned = true;
     return event;
   }).reverse();
