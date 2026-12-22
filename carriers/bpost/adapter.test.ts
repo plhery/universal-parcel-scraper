@@ -49,6 +49,13 @@ describe('bpost direct history', () => {
     expect(parseBpost(multiple, NUMBER).status).toBe('delivered');
   });
 
+  it("finds a parcel from abroad by its sender's barcode, which its item names", () => {
+    const abroad = payload(); Object.assign(abroad.items[0], { itemCode: 'EA123456785BE', searchCode: NUMBER, senderBarcode: NUMBER });
+    expect(parseBpost(abroad, NUMBER).status).toBe('delivered');
+    abroad.items[0].senderBarcode = OTHER;
+    expect(() => parseBpost(abroad, NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
+  });
+
   it('accepts only the explicit batch negative and leaves other errors inconclusive', () => {
     expect(() => parseBpost({ error: 'NO_DATA_FOUND' }, NUMBER)).toThrowError(expect.objectContaining({ kind: 'not_found' }));
     for (const value of [{ error: 'NO_DATA_FOUND', items: [] }, { error: 'INVALID_POSTAL_CODE' }, { error: 'MAINTENANCE' }]) {

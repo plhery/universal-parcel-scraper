@@ -46,7 +46,8 @@ function eventTime(raw: string): string {
 
 /**
  * Dates an item's scans in Korea, given newest first, on Korea's one clock: those of an item posted
- * in Korea until it leaves, before any scan of the post that delivers it (clock.ts). Korean offices'
+ * in Korea until it leaves, before any scan of the post that delivers it, and those of an item posted
+ * abroad from its arrival in Korea on (clock.ts). Korean offices'
  * names can be a namesake's abroad, such as a township's that a district of Dhaka shares, so the place
  * does not date them.
  */

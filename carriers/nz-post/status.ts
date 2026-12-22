@@ -11,6 +11,10 @@ const CODES: Record<string, ClassifiedStatus> = {
   '8': { status: 'in_transit', stage: 'in_transit' },
   '58': { status: 'in_transit', stage: 'in_transit' },
   '40': { status: 'exception', stage: 'exception' },
+  // "Returned to origin", which NZ Post explains as "The item will be returned to sender": the way back starts.
+  '6043': { status: 'exception', stage: 'exception' },
+  // An item for abroad picked up from its sender.
+  '6022': { status: 'in_transit', stage: 'accepted' },
 };
 const DELIVERED = new Set(['22', '5022', '6033', '5207', '4014']);
 const DELIVERY = new Set(['5322', '32', '35', '5045', '5323', '6032', '6035']);
@@ -23,6 +27,8 @@ const REGISTERED = new Set(['5303', '6908']);
 // 5214 is another code for the international arrival 591 records; 5341 leaves the parcel at its depot for the courier's run.
 const MOVEMENT = new Set(['142', '144', '591', '595', '5002', '5007', '5015', '5017', '5020', '5023', '5041', '5042',
   '5064', '5199', '5213', '5214', '5280', '5282', '5283', '5284', '5285', '5292', '5360', '6025', '6028', '6049',
+  // An item for abroad at the outbound depot, and its flight being planned there.
+  '6057', '6058',
   '5341', '6054', '6063', '6068', '6069', '6071']);
 // The border agency's hold, the item presented to it after its arrival, the Ministry of Health's
 // Medsafe assessment of medicines it holds at the border, and the item presented for assessment there.

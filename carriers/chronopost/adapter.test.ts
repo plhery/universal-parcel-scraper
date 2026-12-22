@@ -316,6 +316,8 @@ describe('Chronopost direct tracking', () => {
     ['S', 'Colis non connecté', 'in_transit'],
     ['S', 'Retard probable', 'in_transit'],
     ['S', 'Colis retardé', 'in_transit'],
+    // An X-ray screening on the way abroad, before customs releases the parcel.
+    ['S', 'Colis retardé : contrôle rayon X', 'in_transit'],
     ['S', 'Colis non connecté : retard probable de 24h', 'in_transit'],
     ['R', 'Colis en retour expéditeur', 'exception'],
     ['FI', "Fin d'instance", 'exception'],

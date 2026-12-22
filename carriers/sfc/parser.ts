@@ -46,8 +46,8 @@ function text(row: Record<string, unknown>, key: string, maxLength = 500): strin
 // J&T Express Mexico's delivery, the partner's text of a delivery scan, names who took the parcel.
 const SIGNER = /La persona que recibió el envío\s*【([^【】]+)】/iu;
 // The scan that names the courier SFC hands the parcel to, then its number,
-// its phone numbers and its website.
-const HANDOVER = /^Last mile courier\s*=>\s*(.+?)\.?\s+Tracking No\.?\s*:\s*([A-Z\d-]{4,40})(?![A-Z\d-])/i;
+// its phone numbers and its website. SFC also writes it within its delivery notice.
+const HANDOVER = /^(?:Delivery notice\s*[(（]\s*)?Last mile courier\s*=>?\s*(.+?)\.?\s+Tracking No\.?\s*:\s*([A-Z\d-]{4,40})(?![A-Z\d-])/i;
 const WEBSITE = /\bTracking website\s*:\s*(https?:\/\/[^\s<>"'()]+)/i;
 
 interface Handover { name: string; number: string; website: string }

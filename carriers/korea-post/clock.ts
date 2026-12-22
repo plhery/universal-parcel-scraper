@@ -1,10 +1,12 @@
 import { countryCode } from '../../core/time/index.js';
 
 /**
- * The Korean leg of an international item posted in Korea, its number ending in KR: its scans until the last one
- * that takes it out of Korea, before any scan of the post that delivers it. Korea Post dates them on Korea's one
- * clock, and the adapter reads them so rather than by their places: some Korean offices share a name with a town
- * abroad, and some are written as codes ("KG." and the office) whose letters a reader would take for a country.
+ * The Korean leg of an international item. One posted in Korea, its number ending in KR: its scans until the last one
+ * that takes it out of Korea, before any scan of the post that delivers it, and all of them when Korea Post delivers
+ * it itself. One posted abroad: its scans from its arrival at Korea's office of exchange on. Korea Post dates them on
+ * Korea's one clock, and the adapter reads them so rather than by their places: some Korean offices share a name with
+ * a town abroad, and some are written as codes ("KG.", "GH." or "CN." and the office) whose letters a reader would
+ * take for a country.
  * Ship24 and 17TRACK relay the same rows with the same wordings, newest first.
  */
 
@@ -14,12 +16,22 @@ const DEPARTURES = new Set(['Handed over to a transport company', 'Received by A
 const ABROAD = new Set(['Arrival at Destination Airport', 'Delivered to Destination Post', 'Arrival at inward office of exchange',
   'Ready for customs clearance', 'Unsuccessful delivery', 'Delivery complete']);
 
+/** The scan with which an item from abroad enters Korea. */
+const ENTRY = 'Arrival at inward office of exchange';
+/** The morning's scan of the office that delivers in Korea. A post abroad relays none like it. */
+const KOREAN_ROUND = 'Delivery preparation';
+
 export const KOREA_ZONE = 'Asia/Seoul';
 
 /** For each scan of a history given newest first, whether Korea Post dates it on Korea's clock. */
 export function koreanLeg(descriptions: readonly string[], number: string): boolean[] {
-  const statuses = descriptions.map((description) => description.trim());
-  if (!number.trim().toUpperCase().endsWith('KR')) return statuses.map(() => false);
+  // A failed delivery goes on with its reason in brackets.
+  const statuses = descriptions.map((description) => description.trim().replace(/\s*\(.*$/, ''));
+  if (!number.trim().toUpperCase().endsWith('KR')) {
+    const entry = statuses.lastIndexOf(ENTRY);
+    return statuses.map((_, index) => index <= entry);
+  }
+  if (statuses.includes(KOREAN_ROUND) && !statuses.some((status) => DEPARTURES.has(status) || status === ENTRY)) return statuses.map(() => true);
   let end = statuses.length;
   while (end > 0 && !ABROAD.has(statuses[end - 1]!)) end -= 1;
   let leg = end;

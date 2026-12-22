@@ -77,8 +77,8 @@ describe('Hrvatska pošta tracking adapter', () => {
     // The repeated office scan appears once.
     expect(rows(result)).toEqual([
       ['2026-03-18T06:49:48+01:00', 'Item delivered to sender', 'PRIMJERGRAD, 99000', 'returned'],
-      ['2026-03-18T06:49:13+01:00', 'Item can be picked up at the Post Office', 'PRIMJERGRAD, 99000', 'ready_for_pickup'],
-      ['2026-03-17T07:31:20+01:00', 'Item returned to sender', 'PRIMJERGRAD-ISTOK, 99119', 'returned'],
+      ['2026-03-18T06:49:13+01:00', 'Item can be picked up at the Post Office', 'PRIMJERGRAD, 99000', 'exception'],
+      ['2026-03-17T07:31:20+01:00', 'Item returned to sender', 'PRIMJERGRAD-ISTOK, 99119', 'exception'],
       ['2026-03-17T07:31:19+01:00', 'Item not delivered', 'PRIMJERGRAD-ISTOK, 99119', 'failed_attempt'],
       ['2026-03-10T07:34:28+01:00', 'Item can be picked up at the Post Office', 'PRIMJERGRAD-ISTOK, 99119', 'ready_for_pickup'],
       ['2026-03-09T09:40:22+01:00', 'Delivery attempt', 'PRIMJERGRAD, 99104', 'failed_attempt'],
@@ -87,6 +87,11 @@ describe('Hrvatska pošta tracking adapter', () => {
       ['2026-03-06T12:20:28', 'Item announced', undefined, 'registered'],
       ['2026-03-06T12:16:03+01:00', 'Item announced', 'PRIMJERGRAD, 99000', 'registered'],
     ]);
+    expect(result.events?.map((event) => event.provider_leg)).toEqual(['return', 'return', 'return', ...Array(7).fill(undefined)]);
+    // Until then, the item on its way back, or waiting for its sender at the office, is an exception.
+    const back = parseHrvatskaPosta(without(page('returned'), 'Item delivered to sender'), RETURNED);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(back.pickup_point).toBeUndefined();
     // A delivery once the item is on its way back reaches its sender.
     const plain = parseHrvatskaPosta(page('returned').replace('>Item delivered to sender<', '>Item delivered<'), RETURNED);
     expect(plain).toMatchObject({ current_stage: 'returned', last_status_text: 'Item delivered' });
@@ -154,7 +159,9 @@ describe('Hrvatska pošta tracking adapter', () => {
   });
 
   it('stages the destination\'s relayed customs scans by the map', () => {
-    for (const [wording, stage] of [['Item sent to Customs', 'customs'], ['Item returned from Customs', 'in_transit']] as const) {
+    for (const [wording, stage] of [['Item sent to Customs', 'customs'], ['Item returned from Customs', 'in_transit'],
+      ['Item held at exchange office', 'in_transit'], ['Retention period expired', 'exception'],
+      ['The shipment has been picked up at parcelstation by courier', 'in_transit']] as const) {
       const result = parseHrvatskaPosta(page('locker').replace('>Item delivered<', `>${wording}<`), LOCKER);
       expect(result, wording).toMatchObject({ current_stage: stage, current_stage_source: 'carrier_map' });
     }

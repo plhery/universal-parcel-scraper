@@ -97,7 +97,11 @@ function relayedWallCountry(raw: Record<string, unknown>, rawTime: string, desti
 }
 
 export function parsePostnord(payload: unknown, number: string): CarrierResult {
-  const requested = normalizePostnordNumber(number);
+  const asked = normalizePostnordNumber(number);
+  // A DPD parcel number typed with a check digit after it is answered by its fourteen digits alone. The whole number is
+  // asked all the same: PostNord has numbers of its own of that length.
+  const dpd = dpdParcelNumber(asked);
+  const requested = dpd && isRecord(payload) && payload.actualReturnedId === dpd ? dpd : asked;
   // `actualReturnedId` repeats the number asked. `shipmentId` is the consignment's own id: the number itself for
   // a single parcel, a 17-digit GSIN when the sender booked a consignment, whose parcels carry their SSCCs.
   if (!isRecord(payload) || typeof payload.shipmentId !== 'string' || !/^[0-9A-Z]{8,35}$/.test(payload.shipmentId)

@@ -10,7 +10,7 @@ export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   matches: (incoming, stored) => {
     if (incoming.description === '') return false;
     const sentence = packetaEventText(stored.description);
-    if (incoming.location === stored.location) return incoming.description === sentence;
+    if (incoming.location === stored.location.replace(/&amp;/g, '&')) return incoming.description === sentence;
     const placed = packetaPlacedText(sentence);
     return stored.location === '' && incoming.location === placed.location && incoming.description === placed.description;
   },

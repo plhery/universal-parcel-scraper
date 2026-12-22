@@ -81,6 +81,8 @@ const EVENT_STATUS: Record<string, ClassifiedStatus> = {
   // "Estacionado": held at the delivery unit, waiting for the sender's instructions.
   'M01E320R': { status: 'exception', stage: 'exception' },
   'EOL.9001': { status: 'exception', stage: 'failed_attempt' },
+  // "Archived": Correos stores the parcel after it could not give it back to its sender either.
+  'L040000R': { status: 'exception', stage: 'exception' },
   // Sent back at the sender's or the recipient's request.
   'O140000V': { status: 'exception', stage: 'exception' },
   // Observed live on public parcels in the number corpus.

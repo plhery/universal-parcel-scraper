@@ -42,7 +42,7 @@ const SCAN_STAGE: Readonly<Record<string, Stage>> = {
   '4000': 'accepted', '4100': 'in_transit', '4202': 'in_transit', '0700': 'customs', '0800': 'customs', '0802': 'customs',
   '0909': 'in_transit', '0910': 'in_transit', '4500': 'in_transit',
   '8901': 'in_transit', '4310': 'in_transit', '4311': 'in_transit', '4330': 'customs', '4400': 'customs',
-  '4450': 'in_transit', '4600': 'in_transit',
+  '4450': 'in_transit', '4600': 'in_transit', '4950': 'in_transit',
 };
 
 export function canadaPostScanStage(code: string, description = ''): Stage | null {

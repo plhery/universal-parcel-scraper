@@ -49,12 +49,18 @@ describe('NZ Post exact-reference projection', () => {
     // A movement's description adds nothing to its status.
     expect(parseNzPost(payload(), NUMBER).events?.map(event => event.description).slice(1))
       .toEqual(['With courier for delivery', 'Processed at depot', 'Collected from sender', 'Tracking number allocated to parcel']);
+    // A courier's delivery ends with a support link, in HTML, which is no part of what happened.
+    const courier = 'Your parcel has been delivered by your local courier driver based at Example Depot and signed for by "J EXAMPLE".';
+    const link = ' Any questions? Please <a href="https://www.nzpost.co.nz/contact-support/assistance/parcels">contact us</a>';
+    expect(last({ description: courier + link }).last_status_text).toBe(`Delivered (${courier})`);
     // The scan takes over the row stored under its short status.
     const { matches } = sameInstantIdentityPolicy('nz-post', { supportsScanMatching: true })!;
     const stored = { stage: 'delivered', description: 'Delivered', location: 'Example Depot', providerCode: '22' };
     expect(matches!({ ...stored, description: 'Delivered (Left at the front door)' }, stored)).toBe(true);
     expect(matches!({ ...stored, description: 'Delivered (Left at the front door)', location: 'Other Depot' }, stored)).toBe(false);
     expect(matches!({ ...stored, description: 'Delivered (Left at the front door)', providerCode: '5022' }, stored)).toBe(false);
+    expect(matches!({ ...stored, description: `Delivered (${courier})` }, { ...stored, description: `Delivered (${courier}${link})` })).toBe(true);
+    expect(matches!({ ...stored, description: 'Delivered (Left at the front door)' }, { ...stored, description: `Delivered (${courier}${link})` })).toBe(false);
   });
 
   it('rejects unrelated, duplicated or expanded references and malformed envelopes', () => {
@@ -264,6 +270,8 @@ describe('NZ Post courier labels and international mail', () => {
     // Presented for border assessment, after that assessment and a second presentation for clearance.
     expect(classifyNzPostStatus('5186')).toEqual({ status: 'in_transit', stage: 'customs' });
     expect(classifyNzPostStatus('6908')).toEqual({ status: 'pending', stage: 'registered' });
+    // An item for abroad: picked up, at the outbound depot, its flight planned, then sent back to its sender.
+    expect(['6022', '6057', '6058', '6043'].map(code => classifyNzPostStatus(code)?.stage)).toEqual(['accepted', 'in_transit', 'in_transit', 'exception']);
     // A carded parcel handed over to an outlet is not yet ready for collection.
     expect(classifyNzPostStatus('144')).toEqual({ status: 'in_transit', stage: 'in_transit' });
   });

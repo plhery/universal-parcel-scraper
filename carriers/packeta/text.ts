@@ -10,9 +10,9 @@ export interface PacketaEventLink {
   text: string;
 }
 
-/** The sentence as Packeta's page shows it: each link keeps its text, and no markup is left. */
+/** The sentence as Packeta's page shows it: each link keeps its text, no markup is left, and a point's "&" is a plain one. */
 export function packetaEventText(raw: string): string {
-  return raw.slice(0, MAX_TEXT_LENGTH).replace(LINK, '$2').replace(/<[^>]*>/g, ' ')
+  return raw.slice(0, MAX_TEXT_LENGTH).replace(LINK, '$2').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ').trim().slice(0, 500);
 }
 

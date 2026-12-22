@@ -7,11 +7,12 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { lastMovement } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { countryCode, isoTime, postalOfficeZone } from '../../core/time/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { clean } from '../../core/transport/index.js';
-import { hrvatskaPostaStage } from './status.js';
+import { hrvatskaPostaStage, isHrvatskaPostaReturn } from './status.js';
 
 export const PROVIDER = 'Hrvatska pošta';
 // A page with a long history is a few dozen kilobytes.
@@ -182,7 +183,7 @@ export function parseHrvatskaPosta(html: string, rawNumber: string): CarrierResu
   const events = scans.map(({ event }) => event);
 
   // Oldest first: an acceptance after the item moved on is a facility abroad
-  // receiving it, and a delivery once it was sent back reaches its sender.
+  // receiving it, and the scans once it was sent back are its way to its sender, whose delivery ends it.
   let moved = false;
   let returning = false;
   for (const event of [...events].reverse()) {
@@ -190,10 +191,10 @@ export function parseHrvatskaPosta(html: string, rawNumber: string): CarrierResu
     if (!classified) continue;
     let stage: Stage = classified.stage;
     if (stage === 'accepted' && moved) stage = 'in_transit';
-    if (stage === 'delivered' && returning) stage = 'returned';
+    if (isHrvatskaPostaReturn(event.description!)) returning = true;
+    if (returning) stage = returnLegStage(stage);
     if (stage !== 'registered' && stage !== 'accepted') moved = true;
-    if (stage === 'returned') returning = true;
-    Object.assign(event, { stage, stage_source: classified.source });
+    Object.assign(event, { stage, stage_source: classified.source, ...(returning || stage === 'returned' ? { provider_leg: 'return' } : {}) });
   }
 
   const latest = events[0]!;

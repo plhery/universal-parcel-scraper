@@ -442,6 +442,16 @@ describe('4PX result projection', () => {
     ['FPX_D_SASPS', 'Parcel was handed over to pickup parcel shop_shop', 'out_for_delivery', 'ready_for_pickup', 'carrier_map'],
     ['FPX_D_SD', 'In transit', 'in_transit', 'in_transit', 'carrier_map'],
     ['FPX_D_SD', 'Scheduled for delivery', 'out_for_delivery', 'out_for_delivery', 'carrier_map'],
+    // The line into China, from its Hong Kong warehouse to the courier's round.
+    ['FPX_O_IR', '  您的订单信息已收到', 'pending', 'registered', 'carrier_map'],
+    ['', '中国香港仓库  您的订单信息已收到', 'pending', 'registered', 'carrier_map'],
+    ['FPX_F_AF', '中国香港仓库  您的包裹已揽收入库，等待出库中', 'in_transit', 'accepted', 'carrier_map'],
+    ['FPX_C_INS', '中国香港仓库  库内查验完成', 'in_transit', 'in_transit', 'carrier_map'],
+    ['FPX_C_PP', 'Picking the operating point', 'pending', 'registered', 'carrier_map'],
+    ['FPX_M_GXLS', '干线物流服务商已提货，您的包裹正在安排干线运输', 'in_transit', 'in_transit', 'carrier_map'],
+    ['FPX_M_LD', '香港  您的包裹干线陆运已出发', 'in_transit', 'in_transit', 'carrier_map'],
+    ['FPX_M_LA', '您的包裹干线陆运已到达', 'in_transit', 'in_transit', 'carrier_map'],
+    ['FPX_D_OFD', '【示例市】示例公司 快递员 正在为您派送', 'out_for_delivery', 'out_for_delivery', 'carrier_map'],
     // Sagawa's round in Japan, under a code no source documents.
     ['FPX_D_FAD', '配達中', 'out_for_delivery', 'out_for_delivery', 'carrier_map'],
     // A Swedish partner's facility, depot and round, in English.

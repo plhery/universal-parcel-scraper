@@ -495,7 +495,7 @@ describe('Yanwen result projection', () => {
       ['【示例国】派送到中心仓', 'in_transit'], ['【Sample INT】已做收件扫描，收件员是【Sa******】', 'in_transit'],
       ['快件在【Sample INT】装车,正发往【SAMPLE DC】', 'in_transit'], ['快件到达分拨中心【SAMPLE DC】', 'in_transit'],
       ['Received NOA', 'in_transit'], ['Vehicle Arrives at the cargo terminal', 'in_transit'], ['Inbound', 'in_transit'],
-      ['Local Courier Pickup', 'in_transit'], ['In Transit to Next Facility, Arriving Late', 'in_transit']] as const) {
+      ['Local Courier Pickup', 'in_transit'], ['Parcel Pickup', 'in_transit'], ['Delivery Scan', 'out_for_delivery'], ['In Transit to Next Facility, Arriving Late', 'in_transit']] as const) {
       expect(yanwenStatus(wording)?.stage, wording).toBe(stage);
       expect(statusMap.stage(null, normalizeStatusWording(wording)), wording).toBe(stage);
     }

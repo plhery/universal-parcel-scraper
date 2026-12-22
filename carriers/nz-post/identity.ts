@@ -7,6 +7,11 @@ export function isNzPostPlaceholderLocation(location: string): boolean {
   return normalized(location) === '(location not available)';
 }
 
+/** A delivery's description without the support link NZ Post ends it with, in HTML: "Any questions? Please <a …>contact us</a>". */
+export function withoutContactLink(description: string): string {
+  return description.replace(/\s*Any questions\? Please <a\b[^<>]*>contact us<\/a>\.?/i, '');
+}
+
 // International scans stored with the shared classifier's stage, or none, take
 // the stage of their EDIFACT code in place, and a stored placeholder depot is
 // dropped. The code and wording must agree; conflicting places stay separate.
@@ -14,10 +19,11 @@ export function isNzPostPlaceholderLocation(location: string): boolean {
 // description follows it in brackets.
 function matches(incoming: SameInstantScan, stored: SameInstantScan): boolean {
   const wording = normalized(incoming.description);
+  const saved = normalized(withoutContactLink(stored.description));
   const location = normalized(incoming.location);
   const savedLocation = normalized(stored.location);
   return Boolean(wording) && Boolean(incoming.providerCode) && incoming.providerCode === stored.providerCode
-    && (wording === normalized(stored.description) || wording.replace(/ \(.*\)$/, '') === normalized(stored.description))
+    && (wording === saved || wording.replace(/ \(.*\)$/, '') === saved)
     && (location === savedLocation || (!location && isNzPostPlaceholderLocation(savedLocation)));
 }
 

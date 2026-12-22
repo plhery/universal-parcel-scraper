@@ -548,6 +548,15 @@
       "note": "Listed on Canada Post's tracking statuses page (https://www.canadapost-postescanada.ca/cpc/en/support/kb/tracking/tracking-statuses.page). The package arrived at a post office and is ready to be picked up."
     },
     {
+      "code": "4950",
+      "wording": "International item has been forwarded onwards to destination",
+      "stage": "in_transit",
+      "note": "Sent on from the country it crossed, days after it arrived there.",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
       "code": "2300",
       "wording": "Shipment picked up by Canada Post",
       "language": "en",

@@ -5,6 +5,8 @@ import { DPD_DE_DAY_ANNOUNCEMENT } from '../dpd-de/status.js';
 const CODES = new Map<string, ClassifiedStatus>([
   ['FPX_S_OK', { status: 'delivered', stage: 'delivered' }],
   ['FPX_D_SD', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
+  // Yunda's courier setting out with the parcel, on 4PX's line into China.
+  ['FPX_D_OFD', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   // A partner's driver left the parcel at a pickup shop, or the shop took it over.
   ['FPX_D_SASPS', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],
   ['FPX_D_FD', { status: 'exception', stage: 'failed_attempt' }],
@@ -24,6 +26,20 @@ const CODES = new Map<string, ClassifiedStatus>([
   // 4PX's operation point packing an order from its warehouse for the carrier that collects it next, minutes before
   // that carrier's pickup: the parcel is not on its way yet, as the shared rule reads ParcelsApp's copy.
   ['FPX_C_RDFF', { status: 'pending', stage: 'registered' }],
+  // The same operation point picking the order for that packing.
+  ['FPX_C_PP', { status: 'pending', stage: 'registered' }],
+  // The line into China: its Hong Kong warehouse takes the parcel in and checks it, the road haul to the Chinese port
+  // collects it, leaves and arrives, and customs releases it to the courier that delivers it.
+  ['FPX_F_AF', { status: 'in_transit', stage: 'accepted' }],
+  ['FPX_C_INS', { status: 'in_transit', stage: 'in_transit' }],
+  ['FPX_M_GXLS', { status: 'in_transit', stage: 'in_transit' }],
+  ['FPX_M_LD', { status: 'in_transit', stage: 'in_transit' }],
+  ['FPX_M_LA', { status: 'in_transit', stage: 'in_transit' }],
+  ['FPX_I_CPC', { status: 'in_transit', stage: 'in_transit' }],
+  // China Post's arrivals at its centres and departures from them, relayed on that line.
+  ['FPX_L_GNZZ', { status: 'in_transit', stage: 'in_transit' }],
+  ['FPX_L_003', { status: 'in_transit', stage: 'in_transit' }],
+  ['FPX_M_SDFA', { status: 'in_transit', stage: 'in_transit' }],
   ['FPX_L_SC', { status: 'in_transit', stage: 'accepted' }],
   ['FPX_C_SPLS', { status: 'in_transit', stage: 'accepted' }],
   ['FPX_C_SPQS', { status: 'in_transit', stage: 'accepted' }],
@@ -96,6 +112,9 @@ const RESTAGED: ReadonlyMap<string, Stage> = new Map([['FPX_D_SD\u0000in transit
 // with the sender. 4PX writes the ô as "?". It comes without a code, or under a code that relays a partner's step.
 const COLISSIMO_LABEL = ['votre colissimo va bientôt nous être confié ! il est en cours de préparation chez votre expéditeur.',
   'votre colissimo va bient?t nous être confié ! il est en cours de préparation chez votre expéditeur.'];
+// The order's data received, on the line into China, with its Hong Kong warehouse first or without: the parcel is not
+// there yet. It comes under FPX_O_IR or without a code.
+const ORDER_RECEIVED = ['您的订单信息已收到', '中国香港仓库 您的订单信息已收到'];
 // These codes relay whatever step a partner reported, from a label to an
 // arrival in the destination country, so the wording decides the stage.
 // FPX_O_IRD, which no source documents, carries a US partner's scans for USPS.
@@ -119,7 +138,7 @@ const WORDED = new Set(['FPX_O_IR', 'FPX_O_IRI', 'FPX_O_IRD']);
 // still at 4PX's facility, before the flight: on its way, not the parcel's acceptance, which 4PX's own pickup was.
 // PostNord's arrival in Sweden comes under them in its own words, after 4PX's partner sent the parcel on from Belgium.
 // GLS Spain's "Grabado" is its record of the parcel's data.
-const WORDING: ReadonlyMap<string, Stage> = new Map([...COLISSIMO_LABEL.map((wording) => [wording, 'registered'] as const),
+const WORDING: ReadonlyMap<string, Stage> = new Map([...[...COLISSIMO_LABEL, ...ORDER_RECEIVED].map((wording) => [wording, 'registered'] as const),
   ['waybill generated', 'registered'], ['order data transmitted', 'registered'],
   ['label creation', 'registered'], ['label created', 'registered'], ['shipping label created', 'registered'], ['manifest created', 'in_transit'], ['parcel arrival notified', 'registered'],
   ['shipment info received', 'registered'], ['order submited.', 'registered'], ['tracking number allocated & order ready', 'registered'],
@@ -180,7 +199,7 @@ const UNCODED: ReadonlyMap<string, Stage> = new Map([
   ['shipment info received', 'registered'],
   // The shipment's electronic data received, in Chinese: the same notice.
   ['货物电子信息已经收到', 'registered'],
-  ...COLISSIMO_LABEL.map((wording) => [wording, 'registered'] as const),
+  ...[...COLISSIMO_LABEL, ...ORDER_RECEIVED].map((wording) => [wording, 'registered'] as const),
   // Export clearance started, a routine step before the flight and 4PX's coded release ("Export customs clearance
   // complete"): the parcel goes on its way, held by no customs.
   ['export customs clearance started', 'in_transit'],

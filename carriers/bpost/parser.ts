@@ -140,7 +140,9 @@ export function parseBpost(payload: unknown, number: string): CarrierResult {
   if (payload.error === 'NO_DATA_FOUND' && !Object.hasOwn(payload, 'items')) throw new NotFoundError('bpost');
   if (payload.error) throw new IndeterminateError('bpost', 'bpost returned an unrecognized lookup error');
   if (!Array.isArray(payload.items) || payload.items.length > 100 || !payload.items.every(isRecord)) throw new SchemaError('bpost');
-  const matches = payload.items.filter((item) => item.itemCode === requested && item.searchCode === requested);
+  // A parcel from abroad is also found by its sender's barcode, which its item then names beside bpost's own.
+  const matches = payload.items.filter((item) => item.searchCode === requested
+    && (item.itemCode === requested || item.senderBarcode === requested));
   if (matches.length !== 1) throw new SchemaError('bpost', 'bpost did not return one matching parcel barcode');
   const item = matches[0]!;
   if (!Array.isArray(item.events) || item.events.length > 500) throw new SchemaError('bpost');

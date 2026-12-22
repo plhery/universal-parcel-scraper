@@ -19,6 +19,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['arrive at international airport', 'in_transit'],
   ['flight departure from international airport to abroad', 'in_transit'],
   ['arrived at destination airport', 'in_transit'],
+  // The flight's departure and landing on a line that words them so, each at its airport's code.
+  ['flight date', 'in_transit'],
+  ['land date', 'in_transit'],
   // Export clearance in China, after the parcel left SFC's warehouse: a routine step before the flight, not a hold.
   ['shipment started the customs clearance process at origin', 'in_transit'],
   ['start import customs clearance', 'customs'],

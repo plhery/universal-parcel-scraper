@@ -497,6 +497,9 @@ describe('Packeta hand-off to a delivery partner', () => {
   });
 
   it('reads the depot or point a sentence names as its place, and keeps a row stored with it in the sentence', () => {
+    expect(parsePacketaTrackingResponse({ item: packet({ trackingDetails: [
+      { text: 'The parcel is ready for pickup. Example Mall, Click &amp; Service', time: '2026-07-04 10:00:00' },
+    ] }) }, TRACKING_NUMBER).events?.[0]?.location).toBe('Example Mall, Click & Service');
     const result = parsePacketaTrackingResponse({ item: packet({ trackingDetails: [
       { text: 'The parcel has arrived at the micro-depot. Example-West, Example Lane 7/1', time: '2026-07-07 05:00:00' },
       { text: 'Your parcel has arrived at the depot Example-East, Example Street 2/4. We’re now preparing it for delivery.', time: '2026-07-06 05:00:00' },
@@ -513,6 +516,8 @@ describe('Packeta hand-off to a delivery partner', () => {
     const incoming = { stage: 'in_transit', description: 'We have successfully received the parcel for transport.', location: 'DEPO Example, Example Street', providerCode: '' };
     const stored = { ...incoming, description: `${incoming.description} DEPO Example, Example Street`, location: '' };
     expect(policy?.matches?.(incoming, stored)).toBe(true);
+    // A point's "&" was stored as the HTML entity Packeta writes it with.
+    expect(policy?.matches?.({ ...incoming, location: 'Example & Co' }, { ...incoming, location: 'Example &amp; Co' })).toBe(true);
     expect(policy?.matches?.(incoming, { ...stored, description: `${incoming.description} DEPO Other` })).toBe(false);
     const arrival = { ...incoming, description: 'Your parcel has arrived at the depot. We’re now preparing it for delivery.', location: 'Example-East' };
     expect(policy?.matches?.(arrival, { ...arrival, description: 'Your parcel has arrived at the depot Example-East. We’re now preparing it for delivery.', location: '' })).toBe(true);

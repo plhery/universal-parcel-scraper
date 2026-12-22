@@ -373,6 +373,14 @@ describe('PostNord direct tracking', () => {
     for (const invalid of ['123', 'RR000000006SE', `${NUMBER}?id=other`, '09990000000005X']) expect(() => normalizePostnordNumber(invalid)).toThrow(InvalidInputError);
   });
 
+  it('reads a DPD parcel asked with the check digit its label prints after it, which PostNord answers by its fourteen digits', () => {
+    const dpd = payload(); Object.assign(dpd, { shipmentId: '09990000000001', actualReturnedId: '09990000000001' });
+    dpd.items[0].itemId = '09990000000001';
+    const asked = '099900000000018';
+    expect(parsePostnord(dpd, asked).status).toBe(parsePostnord(payload(), NUMBER).status);
+    expect(() => parsePostnord(dpd, '099900000000019')).toThrowError(expect.objectContaining({ kind: 'schema' }));
+  });
+
   it('requires the observed negative schema and keeps challenges, throttling and outages distinct', async () => {
     const fetcher = vi.fn<typeof fetch>();
     const tracker = new PostnordTracker({ fetcher });

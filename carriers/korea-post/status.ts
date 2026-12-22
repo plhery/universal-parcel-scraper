@@ -19,6 +19,8 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Ready for customs clearance', { status: 'in_transit', stage: 'customs' }],
   // Customs let the item go: it moves on.
   ['Released from Customs', { status: 'in_transit', stage: 'in_transit' }],
+  // The delivering office's morning scan, minutes or hours before the delivery, as 배달준비 is on the domestic page.
+  ['Delivery preparation', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Unsuccessful delivery', { status: 'exception', stage: 'failed_attempt' }],
   ['Delivery complete', { status: 'delivered', stage: 'delivered' }],
   // Domestic wording.

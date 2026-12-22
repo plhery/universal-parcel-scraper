@@ -633,6 +633,10 @@ describe('Ship24 feeds that relabel the carrier\'s wall clock', () => {
     // "KG." is Korea Post's code for an office in Korea, not Kyrgyzstan.
     expect(feed('kpost-tracking', 'Korea Post', scans, {}, 'RR123456785KR')).toEqual(['local 2026-12-10T08:06:00',
       '2026-10-20T23:23:00.000Z', '2026-10-20T02:59:00.000Z', '2026-10-20T01:15:00.000Z']);
+    // An item from China is on Korea's clock from its arrival there: "CN." is an office in Korea too.
+    expect(feed('kpost-tracking', 'Korea Post', [['2026-12-14T11:59:00', 'CN.EXAMPLE', 'Delivery complete'],
+      ['2026-12-10T13:41:00', 'INTERNATIONAL POST OFFICE', 'Arrival at inward office of exchange']], {}, 'RR123456785CN'))
+      .toEqual(['2026-12-14T02:59:00.000Z', '2026-12-10T04:41:00.000Z']);
   });
 
   it('keeps the stage before LM Parcel\'s record of the last-mile number, as its own map does', () => {

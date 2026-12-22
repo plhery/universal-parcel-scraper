@@ -126,6 +126,14 @@
       "note": "Customs letting the item go, hours after the flight landed and before the inward office of exchange sends it on."
     },
     {
+      "wording": "Delivery preparation",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The delivering office's scan on the morning of the round, before the delivery or the failed attempt of that day, as 배달준비 is on the domestic page."
+    },
+    {
       "wording": "Unsuccessful delivery",
       "language": "en",
       "stage": "failed_attempt",

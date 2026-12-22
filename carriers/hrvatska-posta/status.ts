@@ -1,13 +1,18 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
+const RETURN_START = 'item returned to sender';
+
+/** Whether a scan sends the item back to its sender. */
+export const isHrvatskaPostaReturn = (wording: string): boolean => normalizeStatusWording(wording) === RETURN_START;
+
 /**
  * The English wording of Hrvatska pošta's tracker, which the adapter asks
  * for. The scans carry no code. An item waiting at a post office or in a
- * parcel locker is ready for pickup, and one handed back to its sender, or
- * on its way back, is returned.
+ * parcel locker is ready for pickup. One on its way back to its sender is an
+ * exception, and returned once its sender has it.
  */
-const STAGES: ReadonlyMap<string, Stage> = new Map([
+const STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // The sender entered the item's data; Hrvatska pošta does not have it yet.
   ['item announced', 'registered'],
   ['item received', 'accepted'],
@@ -20,6 +25,8 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   // holding it before the delivery round.
   ['item sent from exchange office', 'in_transit'],
   ['item held at post office', 'in_transit'],
+  // The office of exchange abroad keeping the item for customs, which the next scan sends it to.
+  ['item held at exchange office', 'in_transit'],
   // The destination's customs, relayed: the item presented to customs and handed back after it.
   ['item sent to customs', 'customs'],
   ['item returned from customs', 'in_transit'],
@@ -30,9 +37,13 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['item not delivered', 'failed_attempt'],
   ['item can be picked up at the post office', 'ready_for_pickup'],
   ['the shipment has been handed over to the parcelstation', 'ready_for_pickup'],
+  // Left uncollected in the locker, then taken out of it by the courier, before it goes back to its sender.
+  ['retention period expired', 'exception'],
+  ['the shipment has been picked up at parcelstation by courier', 'in_transit'],
   ['item delivered', 'delivered'],
   ['item delivered to sender', 'returned'],
-  ['item returned to sender', 'returned'],
+  // The way back starts: the item reaches its sender with a delivery after it.
+  [RETURN_START, 'exception'],
 ]);
 
 /** The stage the map gives Hrvatska pošta's wording, if it knows it. */
@@ -50,7 +61,7 @@ export function hrvatskaPostaScan(label: string): { stage: Stage; wording: strin
   if (!stage) return undefined;
   const key = normalizeStatusWording(label);
   return { stage, wording: label.trim(), ...(key === 'item received' ? { receipt: true as const } : {}),
-    ...(key === 'item returned to sender' ? { returnLeg: true as const } : {}) };
+    ...(key === RETURN_START ? { returnLeg: true as const } : {}) };
 }
 
 /**

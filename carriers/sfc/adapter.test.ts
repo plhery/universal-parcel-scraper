@@ -110,6 +110,10 @@ describe('SFC HTTP adapter', () => {
     const estafeta = 'Last mile courier=>Estafeta. Tracking No.: 0000000001 Tel: 000 000 0000 Tracking website: https://www.estafeta.com/';
     expect(handedTo(estafeta)).toMatchObject({ delivery_carrier: 'estafeta', delivery_tracking_number: '0000000001' });
     expect(handedTo(estafeta).events![4]!.description).toBe(estafeta);
+    // The same words within the delivery notice, which stays a notice.
+    const noticed = handedTo('Delivery notice(Last mile courier=Estafeta. Tracking No.: 0000000001 Tel Tracking website: https://www.estafeta.com/)');
+    expect(noticed).toMatchObject({ delivery_carrier: 'estafeta', delivery_tracking_number: '0000000001' });
+    expect(noticed.events![4]).not.toHaveProperty('stage');
     // The order's own partner number must agree with the scan.
     const conflicting = handedTo(estafeta, '0000000009');
     expect(conflicting).not.toHaveProperty('delivery_tracking_number');

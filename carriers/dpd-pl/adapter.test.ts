@@ -255,6 +255,9 @@ describe('DPD Poland direct tracking', () => {
         delivered_at: '2026-07-03T13:22:32+02:00', signed_by: 'J......E' });
       expect(result.events?.[0]).toMatchObject({ description: late, stage: 'delivered', stage_source: 'none' });
     }
+    // The point's count of the parcel it keeps, on the mornings after its intake.
+    expect(parseDpdPl(history(['2026-07-05', '06:54:41', 'Parcel stored in pickup point', ''], ['2026-07-04', '17:33:53', 'Parcel collected by pickup point', '']), NUMBER))
+      .toMatchObject({ status: 'out_for_delivery', current_stage: 'ready_for_pickup' });
     // A point the scan names holds the parcel, and one never delivered waits or has waited.
     expect(parseDpdPl(history(['2026-07-04', '10:00:00', 'Parcel collected by pickup point<br>Pickup Point: <a href="#" title="Example Street 1">Example Shop</a>', '/PL99001'],
       ...delivered), NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'Example Shop\nExample Street 1' });

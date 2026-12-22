@@ -6,7 +6,7 @@ import { countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/in
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { trackingPlace } from '../../places/trackingLocation.js';
-import { isNzPostPlaceholderLocation } from './identity.js';
+import { isNzPostPlaceholderLocation, withoutContactLink } from './identity.js';
 import { classifyNzPostStatus } from './status.js';
 
 // Courier labels add a three-letter depot, three digits and a two-letter suffix
@@ -140,7 +140,8 @@ export function parseNzPost(payload: unknown, number: string): CarrierResult {
     const mapped = classifyNzPostStatus(code);
     const country = location ? trackingPlace(location).country ?? EXCHANGES.get(location.toUpperCase()) ?? null : null;
     // The longer description follows the short status in brackets: "Delivered (Signed for by …)".
-    const detail = EXPLAINED.has(mapped?.stage ?? '') || code === AUTHORITY_TO_LEAVE ? clean(raw.description, 500) : '';
+    const detail = EXPLAINED.has(mapped?.stage ?? '') || code === AUTHORITY_TO_LEAVE
+      ? clean(typeof raw.description === 'string' ? withoutContactLink(raw.description) : '', 500) : '';
     const description = /\p{L}/u.test(detail) && !status.toLowerCase().includes(detail.toLowerCase()) ? `${status} (${detail})` : status;
     if (mapped?.stage === 'delivered') {
       signer = (isRecord(raw.signed_by) ? person(raw.signed_by.name) : '') || person(/^signed for by:? ([^.]+)/i.exec(detail)?.[1]) || signer;

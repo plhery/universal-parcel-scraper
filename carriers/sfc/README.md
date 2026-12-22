@@ -40,7 +40,8 @@ the destination country. Tracked through the lookup its tracking page makes.
   page's default, are not.
 - The expected flight departure and arrival are written before they happen and are no scans:
   the adapter drops them.
-- The delivery notice SFC writes as the parcel leaves its warehouse names no step. SFC can write
+- The delivery notice SFC writes as the parcel leaves its warehouse names no step, but it can name
+  the partner and its number as the hand-over scan does, which are read from it. SFC can write
   it again a second from the first; a notice within a minute after another at the same place
   counts once, at the earlier clock.
 - Scans carry wall clocks with no zone: China's for SFC's legs and the destination's for the

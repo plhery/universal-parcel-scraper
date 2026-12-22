@@ -398,6 +398,34 @@
       "unmapped": true,
       "confirmedBy": "live",
       "note": "The receiver's authority to leave the parcel without a signature, given between the tracking number's allocation and the shipment data: a notice that keeps the stage of the scan before it."
+    },
+    {
+      "code": "6022",
+      "wording": "Picked up",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "6057",
+      "wording": "Arrival at outbound depot",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "6058",
+      "wording": "Air Waybill produced",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "6043",
+      "wording": "Returned to origin",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live"
     }
   ]
 }

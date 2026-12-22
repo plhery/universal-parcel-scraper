@@ -108,8 +108,26 @@ describe('Korea Post international history', () => {
     // Still in Korea, its newest scan dates the item.
     body.find('tr').slice(4).remove();
     expect(parse($.html(), NUMBER)).toMatchObject({ last_status_text: 'Received by Air carriers', last_update: '2026-03-01T23:05:00+09:00' });
-    // An item posted abroad keeps the portal's wall clocks.
+    // An item posted abroad keeps the portal's wall clocks until it reaches Korea.
     expect(clocks($.html(), 'EE000000005CN').every(([time]) => time!.startsWith('local '))).toBe(true);
+    const deliver = (rows: string[][]) => {
+      body.empty();
+      for (const [clock, status, office] of rows) {
+        const row = template.clone();
+        row.find('td').eq(0).text(clock!);
+        row.find('td').eq(1).text(status!);
+        row.find('td').eq(2).text(office!);
+        body.append(row);
+      }
+      return $.html();
+    };
+    const round = [['08:26 05-Mar-2026', 'Delivery preparation', 'CN.EXAMPLE'], ['08:52 05-Mar-2026', 'Delivery complete', 'CN.EXAMPLE']];
+    expect(clocks(deliver([['18:00 01-Mar-2026', 'Ready for dispatch', 'CNTAOD'], ['13:41 04-Mar-2026', 'Arrival at inward office of exchange', 'INTERNATIONAL POST OFFICE'],
+      ...round]), 'EE000000005CN')).toEqual([seoul('2026-03-05T08:52:00+09:00'), seoul('2026-03-05T08:26:00+09:00'), seoul('2026-03-04T13:41:00+09:00'),
+      ['local 2026-03-01T18:00:00', undefined, undefined]]);
+    // One posted and delivered in Korea never leaves it, and its delivery is dated there too.
+    expect(clocks(deliver(round))).toEqual([seoul('2026-03-05T08:52:00+09:00'), seoul('2026-03-05T08:26:00+09:00')]);
+    expect(parse($.html(), NUMBER).events?.map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery']);
   });
 
   it('reads a forwarder taking the item over and its loadings as transit, and sea mail’s sailing schedule as notices that keep the stage', () => {

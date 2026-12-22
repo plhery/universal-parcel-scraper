@@ -18,6 +18,7 @@ tracking pages.
 PostNord delivers DPD parcels in the Nordic countries under DPD's fourteen-digit number. One
 typed with the letter DPD's label prints after it is asked by the fourteen digits when the
 letter is the number's check character; PostNord answers with the digits as the shipment id.
+A check character that is a digit is asked with the rest, and the answer is read by the fourteen digits.
 
 ## How it works
 

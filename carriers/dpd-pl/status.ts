@@ -30,6 +30,8 @@ export const DPD_PL_SCANS: Readonly<Record<string, Stage>> = {
   'Parcel dispatched to be delivered': 'out_for_delivery',
   // The pickup point or locker received the parcel for the recipient.
   'Parcel collected by pickup point': 'ready_for_pickup',
+  // The point's morning count of a parcel it keeps for the recipient, on each day of the wait.
+  'Parcel stored in pickup point': 'ready_for_pickup',
   'The Parcel has been placed in the DPD Pickup Station': 'ready_for_pickup',
   'To be collected personally': 'ready_for_pickup',
   'Parcel not delivered - recipient not available': 'failed_attempt',

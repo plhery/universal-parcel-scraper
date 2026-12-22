@@ -380,6 +380,9 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Vehicle Arrives at the cargo terminal', { status: 'in_transit', stage: 'in_transit' }],
   ['Inbound', { status: 'in_transit', stage: 'in_transit' }],
   ['Local Courier Pickup', { status: 'in_transit', stage: 'in_transit' }],
+  // J&T Malaysia's collection of the parcel from the line, then its scan as the courier sets out with it.
+  ['Parcel Pickup', { status: 'in_transit', stage: 'in_transit' }],
+  ['Delivery Scan', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   // A destination agent's release of the goods after the local carrier's pickup at the port, and Yanwen's own words for
   // the hand-over to the last mile under LH40.
   ['Goods Released', { status: 'in_transit', stage: 'in_transit' }],
