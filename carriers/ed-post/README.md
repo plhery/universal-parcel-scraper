@@ -27,7 +27,8 @@ The tracker answers plain HTTP only. No account, key, cookie, CAPTCHA or browser
 - The forwarder's rows are on the platform's Beijing clock. The rows it copies from the delivery
   carrier keep that carrier's wall clock: GOFO's label row reads exactly seven hours before the
   order's registration. DHL's rows are dated on DHL's clock in Germany
-  ([dhl-rows.ts](../gzyl/dhl-rows.ts)); GOFO's keeps its wall clock alone.
+  ([dhl-rows.ts](../gzyl/dhl-rows.ts)); GOFO's keeps its wall clock alone. J&T Express Brazil's are
+  dated on Brasília's clock, which J&T keeps across Brazil.
 - The tracker glues its own status to the end of the rows it copies from the delivery carrier
   (DHL's `…to DHLtransit`, J&T Express Brazil's `【…】Arrival【…】transit`); it is dropped.
 - J&T Express Brazil's rows name the city, branch, courier or signee in brackets, the courier's

@@ -824,6 +824,11 @@ describe('Yanwen result projection', () => {
     }
   });
 
+  it('reads a listed sentence with its closing full stop or without it', () => {
+    expect(yanwenStatus('ITEM HAS BEEN PRESENTED TO CANADA BORDER SERVICES AGENCY FOR CUSTOMS REVIEW.')?.stage).toBe('customs');
+    expect(yanwenStatus('Item has been presented to Canada Border Services Agency for customs review')?.stage).toBe('customs');
+  });
+
   it('files every recorded wording, code and category under its recorded stage', () => {
     for (const entry of statuses.entries) {
       if (entry.code === 'LM40') expect(yanwenStatus(entry.wording ?? '', entry.code)?.stage, entry.code).toBe(entry.stage);

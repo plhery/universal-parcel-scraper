@@ -603,8 +603,12 @@ export function yanwenStatus(description: string, code?: string): ClassifiedStat
   if (code === DELIVERY_ICON) return { status: 'delivered', stage: 'delivered' };
   // A notice takes the stage of the scan before it (the adapter's `withNotices`).
   if (yanwenNotice(description)) return undefined;
-  return STATUS_BY_WORDING.get(keyed(normalizeStatusWording(bare(staged(description))))) ?? relayedStatus(staged(description));
+  const wording = keyed(normalizeStatusWording(bare(staged(description))));
+  return STATUS_BY_WORDING.get(wording) ?? STATUS_BY_WORDING.get(withOrWithoutStop(wording)) ?? relayedStatus(staged(description));
 }
+
+// Yanwen writes a partner's sentence with its closing full stop in one copy of a row and without it in another.
+const withOrWithoutStop = (wording: string): string => (/(?<!\.)\.$/.test(wording) ? wording.slice(0, -1) : `${wording}.`);
 
 // The partners write the same wording in capitals or not: the map reads it in `normalizeStatusWording` form.
 const STATUS_BY_WORDING = new Map([...WORDING].map(([wording, status]) => [normalizeStatusWording(wording), status]));

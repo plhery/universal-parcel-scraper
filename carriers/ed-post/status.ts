@@ -1,6 +1,6 @@
 import type { Stage } from '../../core/status/index.js';
 import { statusWordings } from '../../core/status/english.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 export const ENTRIES: readonly { readonly code?: string; readonly wording: string; readonly stage: string | null }[] = statuses.entries;
@@ -63,6 +63,16 @@ const GLUED_STATUS = /(?<=\S)transit$/i;
 
 /** A row's wording without the status the tracker glues to the rows it copies from the delivery carrier. */
 export const withoutGluedStatus = (content: string): string => content.replace(GLUED_STATUS, '');
+
+// J&T Express Brazil's rows on the way into Brazil, as its own tracker and the lines it serves word them. The tracker
+// can write a lost letter as a question mark.
+const JT_BRAZIL_IMPORT = /^(?:pacote pre alertado para o destino|iniciado o processo de desembara.o aduaneiro|revis.o de tributo conclu.da - remessa liberad[ao]|package present in brazil|a remessa foi desembara.ada pela aduana)$/;
+
+/** Whether a row is one the tracker copies from J&T Express Brazil. */
+export function isEdPostBrazilRow(content: string): boolean {
+  const wording = normalizeStatusWording(withoutGluedStatus(content));
+  return JT_BRAZIL_IMPORT.test(wording) || JT_BRAZIL.some(([pattern]) => pattern.test(wording));
+}
 
 /** Whether a row is one the tracker copies from the delivery carrier, on that carrier's wall clock. */
 export const isEdPostCopiedRow = (wording: string): boolean => isEdPostDhlRow(wording) || GOFO_ROW.test(wording.trim());

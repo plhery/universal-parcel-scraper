@@ -1,13 +1,15 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { dateDhlRows } from '../gzyl/dhl-rows.js';
-import { parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant } from '../gzyl/hualei.js';
+import { parseHualeiPage, parseHualeiTrack, type HualeiRow, type HualeiTenant, type HualeiZoneClock } from '../gzyl/hualei.js';
 import {
-  edPostEnglish, edPostStage, isEdPostCopiedRow, isEdPostDhlGermanRow, isEdPostDhlRow, isEdPostNotice, withoutGluedStatus,
+  edPostEnglish, edPostStage, isEdPostBrazilRow, isEdPostCopiedRow, isEdPostDhlGermanRow, isEdPostDhlRow, isEdPostNotice, withoutGluedStatus,
 } from './status.js';
 
 export const PROVIDER = 'ED POST';
 // The tracker the site's header links to; its tracking page reaches the same one through `/sz56t` on port 80.
 export const ED_POST_ORIGIN = 'http://www.666post.com:8082';
+
+const JT_BRAZIL_CLOCK: HualeiZoneClock = { zone: 'America/Sao_Paulo', basis: 'carrier' };
 
 /** A row's wording without the status the tracker glues to the rows it copies from the delivery carrier. */
 export function splitEdPostRow(content: string, location: string): { content: string; location: string } {
@@ -17,9 +19,11 @@ export function splitEdPostRow(content: string, location: string): { content: st
 /**
  * The forwarder's own rows are on the platform's Beijing clock. The rows it copies from the delivery carrier, DHL's
  * and GOFO's, keep that carrier's wall clock: GOFO's label row reads exactly seven hours before the order's
- * registration, which is Amsterdam's clock for the same moment.
+ * registration, which is Amsterdam's clock for the same moment. J&T Express Brazil's are on Brasília's, which it keeps
+ * across Brazil: on Beijing's its round would start at half past ten at night.
  */
-export function edPostClock({ content }: HualeiRow): 'platform' | 'wall' {
+export function edPostClock({ content }: HualeiRow): 'platform' | 'wall' | HualeiZoneClock {
+  if (isEdPostBrazilRow(content)) return JT_BRAZIL_CLOCK;
   return isEdPostCopiedRow(content) ? 'wall' : 'platform';
 }
 

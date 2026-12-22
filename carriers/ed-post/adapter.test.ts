@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { DateTime } from 'luxon';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
@@ -111,7 +112,8 @@ describe('ED POST tracking adapter', () => {
       ['2026-11-19 10:00:00', 'Pacote pre alertado para o destinotransit'],
       ['2026-11-18 10:00:00', 'Package?details?received'],
     ];
-    const written = (clock: string) => clock.replace(/:00$/, ':30');
+    // The platform wrote each half a day after the row's clock, on its own.
+    const written = (clock: string) => DateTime.fromSQL(clock).plus({ hours: 13 }).toFormat('yyyy-LL-dd HH:mm:ss');
     Object.assign(record, {
       consigneeCountry: 'BR', trackContent: rows[0]![1], trackDate: rows[0]![0],
       trackDetails: rows.map(([clock, content], index) => ({ ...record.trackDetails[0], track_content: content, track_date: clock,
@@ -132,6 +134,11 @@ describe('ED POST tracking adapter', () => {
       ['Package details received', 'registered', 'carrier_map'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    // J&T's rows are on Brasília's clock, the forwarder's own on Beijing's.
+    const brazil = { time_zone: 'America/Sao_Paulo', time_zone_basis: 'carrier' };
+    expect(result.events![0]).toMatchObject({ time: '2026-11-24T20:49:00-03:00', local_time: '2026-11-24T20:49:00', ...brazil });
+    expect(result.events![9]).toMatchObject({ time: '2026-11-19T10:00:00-03:00', ...brazil });
+    expect(result.events![10]).toMatchObject({ time: '2026-11-18T10:00:00+08:00' });
     // A courier's pickup or round in J&T UK's spacing, or without a name, reads the same.
     for (const [wording, stage] of [
       ['【Exampletown】【EXA001】Your J&T Courier Picked up。If there is any exception or complaint, please contact the network：0000', 'in_transit'],
