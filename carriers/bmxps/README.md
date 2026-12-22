@@ -29,6 +29,9 @@ through the route its tracking page posts to.
 
 ## Limitations
 
+- The site is down: its certificate has run out and its server answers 404 for every page, the home page included.
+  `coostone.com`, whose software it is, runs the same tracker but does not know BMXPS's orders. Lookups fail until
+  the site is back.
 - No public sample shows a parcel from China to the US, or a hand-off to a courier other than SF Express.
 - No delivery estimate, weight, service name, sender or recipient.
 

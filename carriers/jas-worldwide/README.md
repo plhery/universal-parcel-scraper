@@ -7,8 +7,8 @@ using the details.
 
 Completed milestones retain the carrier's wall clocks where it gives no offset. A container's
 delivery advances the history, while the shipment's own delivery sets the delivered stage.
-The detail action is identified by the public grid's build and may need updating when MyJAS
-changes it.
+The grid's build names the detail action, `getPublicShipmentDetailAsync` in its scripts. When
+MyJAS rebuilds the page, the old id answers HTTP 409 and the adapter needs the new one.
 
 Set `JAS_WORLDWIDE_TRACKING_NUMBER` and run
 `npm run test:carriers:live -- carriers/jas-worldwide`.

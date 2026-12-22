@@ -6,7 +6,7 @@ import { parseDetails, parseReference, provider } from './parser.js';
 
 const portal = 'https://myjas.com/public/shipments';
 // MyJAS publishes this read action in its public shipment grid bundle.
-const detailAction = '40cc26af94904e739acabbbbdc2209485934401fb8';
+const detailAction = '403c83ff311b0a54aa48958d005b8c2e8ec9189c25';
 
 export const adapter: AdapterFactory = environment => ({
   id: provider, recordsSteps: true, steps: ['direct'],
