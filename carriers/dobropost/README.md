@@ -44,8 +44,9 @@ Post takes the last leg. Tracked through the lookup its tracking page makes.
 
 ## Limitations
 
-- No weight (the reply gives only its unit), estimate, place for DobroPost's own scans or proof
-  of delivery.
+- No weight (the reply gives only its unit), place for DobroPost's own scans or proof of delivery.
+- No estimate: `estimatedArrivalDate` is the instant the order was made plus a whole number of days, which no
+  scan moves, and parcels arrive well after it.
 
 ## Numbers
 
