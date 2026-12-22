@@ -82,6 +82,17 @@
       "params": [
         "number"
       ]
+    },
+    {
+      "domains": [
+        "inpost.co.uk",
+        "yodel.co.uk"
+      ],
+      "params": [
+        "parcel_code",
+        "parcel_id"
+      ],
+      "path": "^/track(?:ing)?/([A-Za-z0-9]{10,30})/?$"
     }
   ],
   "detection": [

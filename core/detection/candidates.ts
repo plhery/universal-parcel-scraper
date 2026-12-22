@@ -144,6 +144,7 @@ const NUMBER_WORDS = String.raw`num[eé]ro|n[uú]mero|numer|nummer|nr\.?|n\.?\s?
 const NUMBER_LABEL = [
   String.raw`consignment\s+${LABEL_SUFFIX}`, String.raw`shipping\s+(?:numbers?(?:\s?\(s\))?(?!\p{L})|no\.)`,
   String.raw`(?:sendungs|paket(?:schein)?|(?:sendungs)?verfolgungs|zendings?|pakket|verzend)[\s-]?(?:nummer|nr\.?)(?!\p{L})`,
+  String.raw`sendungsreferenz(?!\p{L})`,
   String.raw`(?:(?:${NUMBER_WORDS})\s*(?:della\s+|di\s+)?)?lettera\s+di\s+vettura(?!\p{L})(?:\s*(?:${NUMBER_WORDS}))?`,
   String.raw`(?:${NUMBER_WORDS})\s*(?:de\s+)?expedici[oó]n(?!\p{L})`,
   String.raw`(?:${NUMBER_WORDS}|c[oó]digo)\s*(?:de\s+)?seguimento(?!\p{L})`,
@@ -167,6 +168,10 @@ const WIDE_LABEL = [
 // a name the catalog knows.
 const NAME_WORD = String.raw`\p{L}[\p{L}'’&-]{0,19}`;
 const CARRIER_NAME = String.raw`(?:\s+(?<carrier>${NAME_WORD}(?:\s+${NAME_WORD}){0,2}?)(?:\s*(?:${NUMBER_WORDS}))?)??`;
+// A label can add in brackets what else its number is called, or whose it is: "Tracking Number (AWB):", "Tracking No [DPD]".
+// Only a waybill's names and a carrier's the catalog knows are read past: "(order)" makes it another number's label.
+const BRACKETED = String.raw`(?:\s*[(\[](?<bracketed>${NAME_WORD}(?:\s${NAME_WORD}){0,2})[)\]])?`;
+const BRACKETED_LABEL = /^(?:awb|(?:air\s?)?way\s?bill|consignment|docket|tracking)(?:\s(?:no|number|id|code))?$/i;
 // Russian: "трек-номер", "номер отправления", "почтовый идентификатор", "ШПИ".
 const RUSSIAN_LABEL = String.raw`(?<!\p{L})(?:трек(?:инг)?[-\s]?(?:номер|код)[а-яё]{0,3}`
   + String.raw`|номер[а-яё]{0,2}\s+(?:для\s+)?(?:отслеживания|отправления|посылки|почтового\s+отправления)`
@@ -189,6 +194,7 @@ const LABELLED_NUMBER = new RegExp(
   // A joined word is read from its start: a later start in the same word reads no more, and would try every letter.
   + String.raw`|(?<!\p{L})\p{L}*(?:sendungs|paket|tracking|zending)nummer)`
   + CARRIER_NAME
+  + BRACKETED
   // An email's template can print its separator twice: "Tracking Number: : 1234567899". Chinese and
   // Japanese text print a full-width colon.
   + String.raw`(?:\s+(?:is|est|es|ist|lautet|è|é|jest)(?:\s+(?:le|el|il|o))?(?![\p{L}0-9]))?\s*(?:[:：#-]\s*){0,2}`
@@ -319,14 +325,18 @@ function namedDetection(number: string, carriers: readonly CarrierId[]): Carrier
   return { carrier: named, confidence: 'high', candidates: [named, ...fits.filter((carrier) => carrier !== named)], preferred };
 }
 
+// A page's name: words in small letters joined by hyphens, then a short number. No carrier writes its number so.
+const PAGE_NAME = /^[a-z]+(?:-[a-z]+)*-\d{1,3}$/;
+
 // The number a tracking label introduces; null when a label introduces none and decides the text holds none.
 function labelledNumberInText(raw: string): LabelledNumber | null | undefined {
   const labels = new RegExp(LABELLED_NUMBER);
   for (let match = labels.exec(raw); match; match = labels.exec(raw)) {
-    const { carrier, number, wide } = match.groups!;
+    const { bracketed, carrier, number, wide } = match.groups!;
     // Words the catalog names no carrier by are the message's ("Suivi de votre colis :",
     // "Suivi Commande :"): the search goes on from the label's next character.
-    if (carrier !== undefined && !isKnownCarrierName(carrier)) {
+    const bracketedName = bracketed !== undefined && !BRACKETED_LABEL.test(bracketed) ? bracketed : undefined;
+    if ([carrier, bracketedName].some((name) => name !== undefined && !isKnownCarrierName(name))) {
       labels.lastIndex = match.index + 1;
       continue;
     }
@@ -350,8 +360,9 @@ function labelledNumberInText(raw: string): LabelledNumber | null | undefined {
     // A sentence can end right after its number.
     const joins = groups.map((_, count) => groups.slice(0, count + 1).join('').replace(/[.-]+$/, ''));
     const claimed = joins.slice(1).reverse().find((joined) => detectCarrierMatch(joined).confidence === 'high');
-    // A host name is no number, as a link's click domain puts one after its tracking word, and a later label may still introduce one.
-    if (!claimed && isHostName(joins[0]!)) continue;
+    // A host name is no number, as a link's click domain puts one after its tracking word, nor is a page's name at a
+    // link's end ("/help/track-your-parcel-2"), and a later label may still introduce one.
+    if (!claimed && (isHostName(joins[0]!) || PAGE_NAME.test(joins[0]!))) continue;
     // A date printed in groups or with slashes, which end the token, or a year a month and day follow is no number either.
     const after = raw.slice(start);
     const datePrefix = YEAR_OF_DATE.exec(after)?.[0] ?? '';
@@ -366,7 +377,8 @@ function labelledNumberInText(raw: string): LabelledNumber | null | undefined {
     if (!validTrackingNumberInText(candidate)) return null;
     // The label's carrier, between it and the number, or else the words on its line before it: "DPD tracking number:".
     const lineStart = raw.lastIndexOf('\n', match.index - 1) + 1;
-    const carriers = carrier !== undefined ? namedCarriers(carrier) : carriersNamedLast(raw.slice(lineStart, match.index));
+    const name = carrier ?? bracketedName;
+    const carriers = name !== undefined ? namedCarriers(name) : carriersNamedLast(raw.slice(lineStart, match.index));
     return { number: candidate, carriers };
   }
   return undefined;

@@ -1413,6 +1413,66 @@ describe('the detection engine', () => {
     expect(parseTrackingInput(`https://shop.example/track/${hash}?return=${shop}`)).toMatchObject({ trackingNumber: hash, carrier: 'ups', source: 'link' });
   });
 
+  it('reads the number a redirect names in its own query, beside the shop page it leads to', () => {
+    // parcelLab's delivery survey links write the parcel this way; the rest of the address is made up.
+    const number = '00340434161094042557';
+    const shop = encodeURIComponent('https://shop.example/x');
+    for (const link of [`https://acme.parcellab.com/vote-mail/up?courier=dhl-germany&tno=${number}&redirect=${shop}`,
+      `https://shop.example/r?tracking_number=${number}&redirect=${shop}`]) {
+      expect(parseTrackingInput(link), link).toMatchObject({ trackingNumber: number, carrier: 'dhl', confidence: 'high', source: 'link' });
+    }
+    // Only under a number's name, and only a number surely a carrier's: a mailing tool's own ids stand there too.
+    for (const link of [`https://click.example.test/r?tracking_id=${number}&redirect=${shop}`, `https://click.example.test/r?h=${number}&redirect=${shop}`,
+      `https://click.example.test/r?tno=12345678&redirect=${shop}`]) {
+      expect(parseTrackingInput(link), link).toMatchObject({ trackingNumber: '', source: 'none' });
+    }
+  });
+
+  it('reads the tracking links DPD UK, InPost UK and Yodel print in their emails', () => {
+    for (const link of ['https://www.dpd.co.uk/service/tracking?parcel=15509999999999', 'https://www.dpdlocal.co.uk/service/tracking?parcel=15509999999999',
+      'https://www.dpd.co.uk/v1/track?parcel=15509999999999']) {
+      expect(parseTrackingInput(link), link).toMatchObject({ trackingNumber: '15509999999999', carrier: 'dpd-uk', confidence: 'high', source: 'link' });
+    }
+    expect(parseTrackingInput('https://www.dpd.co.uk/service/tracking?parcel=')).toMatchObject({ trackingNumber: '', source: 'none' });
+    for (const link of ['https://www.yodel.co.uk/track/JJD9999999999999999', 'https://www.yodel.co.uk/tracking/JJD9999999999999999',
+      'https://www.yodel.co.uk/track?parcel_id=JJD9999999999999999', 'https://inpost.co.uk/tracking/result?parcel_code=JJD9999999999999999']) {
+      expect(parseTrackingInput(link), link).toMatchObject({ trackingNumber: 'JJD9999999999999999', carrier: 'inpost', confidence: 'high', source: 'link' });
+    }
+    for (const link of ['https://inpost.co.uk/tracking/result', 'https://www.yodel.co.uk/tracking/notification-preferences']) {
+      expect(parseTrackingInput(link), link).toMatchObject({ trackingNumber: '', source: 'none' });
+    }
+  });
+
+  it('reads any number on Planzer\'s tracking page, and Quickpac\'s where it is Quickpac\'s shape', () => {
+    const page = (number: string) => `https://tracking.app.planzer.ch/delivery/info?deliveryNumber=${number}`;
+    // The short one is a made-up shipment number, as Planzer's emails link it.
+    for (const [number, carrier] of [['49361725', 'planzer'], ['91346097999999999980', 'planzer'], ['449999999999999980', 'quickpac']]) {
+      expect(parseTrackingInput(page(number!)), number).toMatchObject({ trackingNumber: number, carrier, confidence: 'high', source: 'link' });
+    }
+  });
+
+  it('takes a page\'s name at a link\'s end for no number', () => {
+    for (const text of ['https://www.example.com/help/track-your-parcel-2', 'Read more: https://www.example.com/help/track-your-parcel-2', 'tracking faq-12']) {
+      expect(parseTrackingInput(text), text).toMatchObject({ trackingNumber: '', source: 'none' });
+    }
+  });
+
+  it('reads a number past what its label adds in brackets', () => {
+    // A made-up waybill whose check digit is Blue Dart's.
+    const number = '83999999996';
+    for (const label of ['Tracking Number (AWB)', 'Tracking Number [AWB]', 'Tracking No (Waybill No)', 'Tracking number (consignment number)', 'AWB (Tracking number)']) {
+      for (const text of [`${label}: ${number}`, `${label} ${number}`, `${label}\n\n${number}`]) expect(keywordNumberInText(text), text).toBe(number);
+    }
+    // A carrier's name in the brackets names the number's carrier, as one before the label does.
+    for (const text of [`Blue Dart Tracking Number (AWB): ${number}`, `Tracking Number (Blue Dart): ${number}`]) {
+      expect(parseTrackingInput(text), text).toMatchObject({ trackingNumber: number, carrier: 'blue-dart', confidence: 'high' });
+    }
+    // Any other word there makes it another number's label.
+    for (const label of ['Tracking number (order)', 'Tracking number (reference no)', 'Tracking number (optional)']) {
+      expect(keywordNumberInText(`${label}: ${number}`), label).toBeUndefined();
+    }
+  });
+
   it('is sure of an Asendia number with ASE only in the shape of Asendia\'s own example', () => {
     // Synthetic: a click hash starting ASE, as Amazon's order emails print under a one-letter key.
     const hash = 'ASEQ7K2M9TB4WX8N3PL5RV6YJ2DC';
@@ -1446,6 +1506,7 @@ describe('the detection engine', () => {
   it.each([
     'Tracking Number(s):', 'Tracking reference:', 'Shipping number:', 'Consignment number:', 'Consignment No.', 'Track & Trace code:',
     'Sendungsnr.:', 'Sendungs-Nr.', 'Paketscheinnummer:', 'Tracking-Nummer:', 'Tracking-Nr.:', 'Sendungsverfolgungsnummer:', 'Verfolgungsnummer:', 'Paket-Nr.:',
+    'Sendungsreferenz:', 'Ihre Sendungsreferenz lautet',
     'Lettera di vettura:', 'Número de expedición:', 'Nº de expedición:', 'Código de seguimento:', 'Número de seguimento:',
     'Track & trace-code:', 'Zendingsnummer:', 'Pakketnummer:', 'Track-en-tracecode:', 'Verzendnummer:',
     'Numer listu przewozowego:', 'Nr listu przewozowego:', 'Numer śledzenia:',
@@ -1479,7 +1540,8 @@ describe('the detection engine', () => {
   it('reads after "Identcode" only a number with its check digit, and none after a product\'s or a booking\'s label', () => {
     expect(keywordNumberInText('Hallo,\nIdentcode: 123456789016\nDanke')).toBe('123456789016');
     for (const text of ['Identcode: 123456789017', 'Identcode: 1234567899', 'Barcode: 4006381333931', 'Barcode: 123456789012', 'Localizador: ABC123',
-      'Localizador: 1234567899', 'Fecha de expedición: 20261222', 'Rückverfolgungsnummer: 1234567899', '取快递号 1234567899', 'Shipping: 1234567899',
+      'Localizador: 1234567899', 'Fecha de expedición: 20261222', 'Rückverfolgungsnummer: 1234567899', 'Kundenreferenz: 1234567899',
+      'Auftragsreferenz: 1234567899', 'Referenz: 1234567899', '取快递号 1234567899', 'Shipping: 1234567899',
       'Consignment 1234567899', 'x-tracking-id: 5f3a1b2c4d5e6f7a8b9c0d1e', 'Track & Trace\n1234567899']) {
       expect(keywordNumberInText(`Hallo,\n${text}\nDanke`), text).toBeUndefined();
     }

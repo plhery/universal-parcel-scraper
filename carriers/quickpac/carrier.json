@@ -68,9 +68,7 @@
       "domains": [
         "tracking.app.planzer.ch"
       ],
-      "params": [
-        "deliveryNumber"
-      ]
+      "query": "(?:^|&)deliveryNumber=(44\\d{16})(?=&|$)"
     }
   ],
   "detection": [

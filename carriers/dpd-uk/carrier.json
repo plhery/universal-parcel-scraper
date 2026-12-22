@@ -79,6 +79,16 @@
       "params": [
         "reference"
       ]
+    },
+    {
+      "domains": [
+        "dpd.co.uk",
+        "dpdlocal.co.uk"
+      ],
+      "pathPattern": "^/(?:service/tracking|v1/track)/?$",
+      "params": [
+        "parcel"
+      ]
     }
   ],
   "detection": [

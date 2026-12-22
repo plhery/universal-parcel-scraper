@@ -249,10 +249,14 @@ export function parseTrackingInput(raw: string): TrackingInputMatch {
 /** How deep carried addresses are read: a redirect's own, and one that address carries in turn. */
 const MOST_CARRIED_HOPS = 2;
 
+/** Query names that hold a parcel's number whatever else the link carries. A mailing tool's own id stands after `tracking_id`. */
+const NUMBER_PARAM = /^(?:tno|track(?:ing)?[_-]?(?:no|nr|num|numbers?|codes?))$/i;
+
 /**
  * The number one link names, by its host's link rules or else by the candidates it holds. A link that carries the
  * address it leads to in a query value, as a click redirect does (`/gp/r.html?…&U=<address>&H=<hash>`), is read
- * through that address: its other values are the redirect's own hashes and ids, which no carrier issued.
+ * through that address: its other values are the redirect's own hashes and ids, which no carrier issued, unless a
+ * query name says one is the parcel's number, as on parcelLab's `/vote-mail/up?courier=…&tno=<number>&redirect=<shop page>`.
  */
 function linkMatch(trackingUrl: string, scan: CandidateScan, hops = 0): TrackingInputMatch | undefined {
   try {
@@ -315,6 +319,10 @@ function linkMatch(trackingUrl: string, scan: CandidateScan, hops = 0): Tracking
     for (const address of hops < MOST_CARRIED_HOPS ? carried : []) {
       const match = linkMatch(trimPastedUrl(address), scan, hops + 1);
       if (match) return match;
+    }
+    for (const [name, value] of url.searchParams) {
+      const named = NUMBER_PARAM.test(name) ? recognizedNumberInScan(value, scan, { link: true }) : undefined;
+      if (named) return trackingMatch(named, 'link');
     }
     // The redirect's own values are set aside, so the paste read as text skips them too; its path is still read.
     for (const value of url.searchParams.values()) {
