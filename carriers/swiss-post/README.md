@@ -111,10 +111,11 @@ is revoked.
   read as the tracker's page shows it: its day with the time slot its bounds
   name, or the days of a window that spans several (`expected_delivery_from` to
   `expected_delivery`). It is dropped once the shipment is delivered or returned.
-- The reply names no destination country. An item sent abroad (`international`
-  `EXPORT`) takes it from the country domain of the destination post's tracker
-  that Swiss Post links (`exportTrackingUrl`), or as the United States for USPS;
-  an item at home takes Switzerland or Liechtenstein from the delivery postcode.
+- An item sent abroad (`international` `EXPORT`) goes to the country of its
+  delivery address. Many replies carry no address: the destination is then the
+  country domain of the destination post's tracker that Swiss Post links
+  (`exportTrackingUrl`), or the United States for USPS. An item at home takes
+  Switzerland or Liechtenstein from the delivery postcode.
 - Timestamps are kept as sent, with the seconds the tracker leaves out when they
   are zero written back, and parsed only to sort (offset-less values read as UTC
   for that comparison), but for the destination post's events and those of the
@@ -123,19 +124,21 @@ is revoked.
   stage whichever way the reply lists them, and `history_truncated` marks a
   history with older scans left out.
 - On a parcel Swiss Post sends abroad, the destination post's events (codes 901,
-  902, 909, 918–921, 923, 924, 926, 934, 938) come with no city, postcode or
-  country, and carry that office's wall clock under Swiss Post's offset: an El
-  Salvador delivery round at 12:26 local came as `12:26+02:00`. UPU's record has
-  the same 12:26 at El Salvador's office, and Correos de El Salvador's own tracker
-  dates it 18:26:18 UTC. On an item to China, customs (901, 902) came at the 11:05
-  and 14:30 UPU gives Beijing's and Hangzhou's offices. They are read on the clock
-  of the destination country when it keeps one. In a country with several, they
-  keep Swiss Post's offset, the last guess: hours off, but the reply keeps its
-  instants. The app identity policy in [app.ts](app.ts) (`relabelledFrom:
-  'Europe/Zurich'`) lets a scan read on the destination's clock take over the row
-  stored under Swiss Post's offset, by wall clock, provider code and location.
-  Swiss Post's own unlocated events (813, 915) keep its offset. [clock.ts](clock.ts)
-  lists them, and their wording for relays that give no code.
+  902, 904, 906, 908, 909, 911, 918–921, 923, 924, 926, 934, 938) come with no
+  city, postcode or country, and carry that office's wall clock under Swiss Post's
+  offset: an El Salvador delivery round at 12:26 local came as `12:26+02:00`.
+  UPU's record has the same 12:26 at El Salvador's office, and Correos de El
+  Salvador's own tracker dates it 18:26:18 UTC. On an item to China, customs (901,
+  902) came at the 11:05 and 14:30 UPU gives Beijing's and Hangzhou's offices, and
+  a letter's release (904) in the Philippines was in a reply given before the
+  Swiss time it bore. They are read on the clock of the destination country when
+  it keeps one. In a country with several, they keep Swiss Post's offset, the last
+  guess: hours off, but the reply keeps its instants. The app identity policy in
+  [app.ts](app.ts) (`relabelledFrom: 'Europe/Zurich'`) lets a scan read on the
+  destination's clock take over the row stored under Swiss Post's offset, by wall
+  clock, provider code and location. Swiss Post's own unlocated events (813, 915)
+  keep its offset. [clock.ts](clock.ts) lists them, and their wording for relays
+  that give no code.
 - On a parcel from abroad (`international` `IMPORT`), the origin post's events
   (`912`, `913`, `915`) carry its office's wall clock under Swiss Post's offset
   too: a departure from a London office of exchange came at the 17:57 UPU gives

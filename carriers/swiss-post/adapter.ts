@@ -321,12 +321,14 @@ function addressLines(value: unknown): string {
 const LIECHTENSTEIN = /^94(?:8[5-9]|9[0-8])$/;
 
 /**
- * Where a posted item goes: abroad, the country of the destination post whose tracker Swiss Post
- * links (`exportTrackingUrl`), by its country domain or as USPS; at home, Switzerland or
- * Liechtenstein by the delivery address's postcode. The reply names no country.
+ * Where a posted item goes: abroad, the country of its delivery address, else that of the
+ * destination post whose tracker Swiss Post links (`exportTrackingUrl`), by its country domain or
+ * as USPS; at home, Switzerland or Liechtenstein by the delivery address's postcode.
  */
 function destinationCountry(item: JsonObject): string | null {
   if (text(item.international, 20) === 'EXPORT') {
+    const addressed = countryCode(record(record(item.recipientAddress).details).country);
+    if (addressed && addressed !== 'CH' && addressed !== 'ZZ') return addressed;
     let host = '';
     try { host = new URL(text(item.exportTrackingUrl, 500)).hostname.toLowerCase(); } catch { /* no link */ }
     if (/(?:^|\.)usps\.com$/.test(host)) return 'US';

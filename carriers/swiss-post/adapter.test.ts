@@ -231,6 +231,15 @@ describe('Swiss Post event codes', () => {
     expect(customs.events?.map((event) => event.time)).toEqual(['2026-08-09T14:30:00+08:00', '2026-08-07T11:05:00+08:00']);
     // Both are the destination's customs, as the letters' 901 and 902 are worded alike.
     expect(customs.events?.map((event) => event.stage)).toEqual(['customs', 'customs']);
+    // A letter whose reply links no tracker names its country in the delivery address; its release (904) and a
+    // cancelled import (911) are the destination office's as well.
+    const letter = parseSwissPostShipment(item({ type: 'LETTER', product: { code: '82' }, international: 'EXPORT',
+      recipientAddress: { address: ['9999 Example'], details: { zipCode: '9999', city: 'Example', country: 'PH' } } }), [
+      scan('911', '2026-12-17T11:07+01:00'), scan('904', '2026-12-17T11:06+01:00'), scan('813', '2026-12-08T09:00:12+01:00'),
+    ]);
+    expect(letter).toMatchObject({ destination_country: 'PH' });
+    expect(letter.events?.map((event) => event.time)).toEqual([
+      '2026-12-17T11:07:00+08:00', '2026-12-17T11:06:00+08:00', '2026-12-08T09:00:12+01:00']);
   });
 
   it("reads a London office of exchange's events on a parcel from abroad on London's clock", () => {
@@ -472,7 +481,7 @@ describe('Swiss Post projection', () => {
     }
   });
 
-  it('places the item at home by its delivery postcode and abroad by the destination post it links', () => {
+  it('places the item at home by its delivery postcode and abroad by its address, else by the destination post it links', () => {
     const country = (extra: JsonObject) => parseSwissPostShipment(item(extra), []).destination_country;
     const address = (zipCode: unknown) => ({ recipientAddress: { address: ['9999 Example'], details: { zipCode } } });
     expect(country(address('8000'))).toBe('CH');
@@ -487,6 +496,12 @@ describe('Swiss Post projection', () => {
     for (const url of ['https://www.dhl.com/track', 'https://www.post.ch/track', 'not a link', null]) {
       expect(country(exported(url))).toBeUndefined();
     }
+    // The delivery address's own country leads; one naming Switzerland, or none, leaves the link to say.
+    const addressed = (code: unknown, url: unknown = null) => country({ international: 'EXPORT', exportTrackingUrl: url,
+      recipientAddress: { details: { country: code } } });
+    expect(addressed('SV')).toBe('SV');
+    expect(addressed('FR', 'https://www.post.at/track')).toBe('FR');
+    for (const code of ['CH', 'ZZ', '', null]) expect(addressed(code, 'https://www.post.at/track')).toBe('AT');
   });
 
   it('dates the delivery from the summary, else from the delivery scan', () => {

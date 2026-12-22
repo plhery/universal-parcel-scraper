@@ -9,14 +9,16 @@ import { countryTimeZone } from '../../core/time/index.js';
  * same 12:26 at El Salvador's office, and Correos de El Salvador's own tracker
  * dates it 18:26:18 UTC (checked 2026-10-11). On an item to China, customs
  * (901, 902) came at the 11:05 and 14:30 UPU gives Beijing's and Hangzhou's
- * offices. Swiss Post's own unlocated events (813, 915) keep its clock.
+ * offices, and the release (904) of a letter to the Philippines was already in a
+ * reply given before the Swiss time it bore. Swiss Post's own unlocated events
+ * (813, 915) keep its clock.
  */
-export const DESTINATION_EVENTS: ReadonlySet<string> = new Set(['901', '902', '909', '918', '919', '920', '921', '923', '924', '926',
-  '934', '938']);
+export const DESTINATION_EVENTS: ReadonlySet<string> = new Set(['901', '902', '904', '906', '908', '909', '911', '918', '919', '920',
+  '921', '923', '924', '926', '934', '938']);
 
 /** The English wording of those events, for relays that give no code (Ship24, 17TRACK, Postal Ninja). */
-const DESTINATION_WORDING = new RegExp('^(?:arrival in destination country|customs clearance process underway|sorting - forwarding'
-  + '|arrival at the processing/collection point|delivery failed: (?:recipient unknown|recipient absent|shipment undeliverable)'
+const DESTINATION_WORDING = new RegExp('^(?:arrival in destination country|customs clearance process underway'
+  + '|completion of customs clearance process|sorting - forwarding|arrival at the processing/collection point|delivery failed: (?:recipient unknown|recipient absent|shipment undeliverable)'
   + '|retention period was extended by recipient|delivered)$', 'i');
 
 /**
