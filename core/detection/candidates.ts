@@ -161,6 +161,9 @@ const WIDE_LABEL = [
   String.raw`(?:sendungs-?(?:id|code)|identcode)(?!\p{L})`,
   String.raw`(?:${NUMBER_WORDS})\s*(?:di\s+tracciabilit[àa]|nadania)(?!\p{L})`,
   String.raw`номер\p{L}{0,2}\s+(?:накладно[йї]|ттн)(?!\p{L})`,
+  // A shop's heading over the number alone, "Shipping", heads prices, days and addresses too: only a run as long as a
+  // postal label's follows it.
+  String.raw`shipping(?=[:：\s]{1,4}\d{20})`,
 ].join('|');
 // A carrier's name can stand between a label and its number, before the word for the number
 // or the separator: "N° de suivi DPD :", "Votre colis DPD n°", "Sendungsnummer DHL:". Up to

@@ -1537,6 +1537,17 @@ describe('the detection engine', () => {
     expect(keywordNumberInText(`${text('0228 4333112')}\nTracking number: 1234567899`)).toBe('1234567899');
   });
 
+  it('reads a run as long as a postal label\'s under a "Shipping" heading, and no price, day, phone or shorter number', () => {
+    // Synthetic, with USPS's check digit.
+    const number = '92612938157264903715826484';
+    for (const text of [`Shipping: ${number}`, `Shipping: ${number} ( )`, `Shipping\n${number}\n( )`, `Shipping\r\n\r\n${number}`]) {
+      expect(keywordNumberMatchInText(text), text).toMatchObject({ trackingNumber: number, confidence: 'low', candidates: expect.arrayContaining(['usps']) });
+    }
+    for (const text of ['Free', '2-4 business days', '12.99', '2026-12-22', '5551234567', '123456789012', `method ${number}`, `#${number}`]) {
+      expect(keywordNumberInText(`Shipping: ${text}`), text).toBeUndefined();
+    }
+  });
+
   it('reads after "Identcode" only a number with its check digit, and none after a product\'s or a booking\'s label', () => {
     expect(keywordNumberInText('Hallo,\nIdentcode: 123456789016\nDanke')).toBe('123456789016');
     for (const text of ['Identcode: 123456789017', 'Identcode: 1234567899', 'Barcode: 4006381333931', 'Barcode: 123456789012', 'Localizador: ABC123',
