@@ -57,6 +57,8 @@ describe('Poczta Polska identity-bound scans', () => {
       { ...negative(), mailStatus: -99 }]) {
       expect(() => parsePocztaPolska(value, NUMBER)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
     }
+    // A number used before (status 1) shows its item, as on the page.
+    expect(parsePocztaPolska({ ...payload(), mailStatus: 1 }, NUMBER)).toEqual(parsePocztaPolska(payload(), NUMBER));
     const wrong = negative(); wrong.number = '00000000000000000002';
     expect(() => parsePocztaPolska(wrong, NUMBER)).toThrowError(expect.objectContaining({ kind: 'schema' }));
   });
@@ -235,8 +237,10 @@ describe('Poczta Polska identity-bound scans', () => {
 
   it('gives the street and city of the office that holds the item', () => {
     const value = payload(); value.mailInfo.events = unclaimed();
-    Object.assign(value.mailInfo.events.at(-1), { postOffice: { name: 'Example Post Office', description: { street: 'ul. Example 1', city: 'Example City', openingHours: { workingDays: {} } } } });
-    expect(parsePocztaPolska(value, NUMBER).pickup_point).toBe('Example Post Office\nul. Example 1, Example City');
+    Object.assign(value.mailInfo.events.at(-1), { postOffice: { name: 'Example Post Office', description: { street: 'ul. Example', houseNumber: '1', zipCode: '00-000', city: 'Example City', openingHours: { businessDays: [] } } } });
+    expect(parsePocztaPolska(value, NUMBER).pickup_point).toBe('Example Post Office\nul. Example 1, 00-000 Example City');
+    value.mailInfo.events.at(-1).postOffice.description = { city: 'Example City', houseNumber: '1' };
+    expect(parsePocztaPolska(value, NUMBER).pickup_point).toBe('Example Post Office\nExample City');
   });
 
   it('turns the trip around at a return scan, so a final delivery back at the sender reads as returned', () => {
@@ -380,7 +384,7 @@ describe('Poczta Polska public widget request', () => {
     const [url, init] = fetcher.mock.calls[1]!;
     expect(String(url)).toBe('https://uss.poczta-polska.pl/uss/v2.0/tracking/checkmailex');
     expect(init).toMatchObject({ method: 'POST', cache: 'no-store', redirect: 'error',
-      body: JSON.stringify({ language: 'EN', number: NUMBER, addPostOfficeInfo: false }) });
+      body: JSON.stringify({ language: 'EN', number: NUMBER, addPostOfficeInfo: true }) });
     const headers = new Headers(init?.headers);
     expect(headers.get('API_KEY')).toBe('synthetic-public-widget-configuration-key');
     // A Polish reader gets the scans in Polish; every other language reads English.

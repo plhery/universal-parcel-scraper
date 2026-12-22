@@ -57,7 +57,7 @@ export class PocztaPolskaTracker {
     const { endpoint, apiKey } = parsePocztaPolskaBootstrap(decodeText(html));
     const { bytes } = await bounded(`${endpoint}/checkmailex`, { method: 'POST', headers: {
       Accept: 'application/json', 'Content-Type': 'application/json', API_KEY: apiKey,
-    }, body: JSON.stringify({ language, number, addPostOfficeInfo: false }) }, 1_000_000);
+    }, body: JSON.stringify({ language, number, addPostOfficeInfo: true }) }, 1_000_000);
     let payload: unknown;
     try { payload = parseJsonBytes(bytes, 'poczta-polska'); }
     catch (cause) { throw new SchemaError('poczta-polska', 'Poczta Polska returned invalid tracking JSON', { cause }); }

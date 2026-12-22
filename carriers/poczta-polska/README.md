@@ -51,7 +51,7 @@ and a final delivery means the sender has it again. Weight is provided in
 kilograms. Office names provide locations, except those that name a system or a unit with
 no address: the transshipment terminal of a scan in transport, the sender platform and the
 international postal system. A scan stored with one keeps its row. The office holding an item for
-collection is its pickup point, with its street and city; a delivered item has none. The destination country is the two-letter code
+collection is its pickup point, with the address the page asks for beside each office; a delivered item has none. The destination country is the two-letter code
 the service gives, and the mail type, such as Pocztex or EMS, is the service name; opening hours and payment documents are
 excluded.
 
@@ -75,9 +75,10 @@ zone was deduced. Relayed scans from a country with several clocks (Spain and
 Portugal count, for their islands), other office-less scans, and wall clocks
 that a daylight-saving change skips or repeats keep their local digits. Scans keep the
 provider's order. See [ROUTING.md](https://github.com/plhery/delivery-tracker/blob/main/docs/ROUTING.md) for
-unresolved history handling. Empty history, invalidated scans, ambiguous
-reused numbers and unregistered letter post, which the service answers with its mail type
-alone, are inconclusive. Pallet consignments and references with linked
+unresolved history handling. A number that has been used more than once (`mailStatus` 1) is
+answered with one item, which the page shows like any other, and so does the adapter.
+Empty history, invalidated scans and unregistered letter post, which the service answers
+with its mail type alone, are inconclusive. Pallet consignments and references with linked
 components need parcel-level history and are not supported.
 
 ## Testing

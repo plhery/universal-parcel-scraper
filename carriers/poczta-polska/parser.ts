@@ -62,10 +62,12 @@ function eventClock(value: unknown, polish: boolean, partner: PocztaPolskaPartne
   return raw ? { provider_time_text: raw } : {};
 }
 
-/** The office that holds an item, by its name, then its street and city. */
+/** The office that holds an item, by its name, then its address as the page prints it. */
 function pickupOffice(name: string, office: unknown): string {
   const address = isRecord(office) && isRecord(office.description) ? office.description : {};
-  return [name, [clean(address.street, 160), clean(address.city, 80)].filter(Boolean).join(', ')].filter(Boolean).join('\n');
+  const line = (...parts: [unknown, number][]) => parts.map(([value, max]) => clean(value, max)).filter(Boolean).join(' ');
+  return [name, [clean(address.street, 160) && line([address.street, 160], [address.houseNumber, 20]), line([address.zipCode, 16], [address.city, 80])]
+    .filter(Boolean).join(', ')].filter(Boolean).join('\n');
 }
 
 export function parsePocztaPolska(payload: unknown, number: string): CarrierResult {
@@ -73,7 +75,8 @@ export function parsePocztaPolska(payload: unknown, number: string): CarrierResu
   if (!isRecord(payload) || !Number.isInteger(payload.mailStatus) || typeof payload.number !== 'string'
     || payload.number.trim().toUpperCase() !== requested) throw new SchemaError('poczta-polska', 'Poczta Polska returned an invalid parcel envelope');
   if (payload.mailStatus === -1 && !Object.hasOwn(payload, 'mailInfo')) throw new NotFoundError('poczta-polska');
-  if (payload.mailStatus !== 0) throw new IndeterminateError('poczta-polska', 'Poczta Polska returned an ambiguous or incomplete parcel result');
+  // Status 1 is an item under a number that has been used more than once. The page shows its history like any other.
+  if (payload.mailStatus !== 0 && !(payload.mailStatus === 1 && Object.hasOwn(payload, 'mailInfo'))) throw new IndeterminateError('poczta-polska', 'Poczta Polska returned an ambiguous or incomplete parcel result');
   const item = payload.mailInfo;
   // Unregistered letter post is answered with its mail type alone: there is no history to read.
   if (isRecord(item) && item.typeOfMailCode === 'UNREGISTERED_MAIL_TYPE' && !Object.hasOwn(item, 'events')) {
