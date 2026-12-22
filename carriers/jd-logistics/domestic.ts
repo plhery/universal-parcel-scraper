@@ -1,6 +1,10 @@
 import { DateTime } from 'luxon';
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
-import { BudgetExceededError, ChallengeError, IndeterminateError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
+import {
+  BudgetExceededError, ChallengeError, IndeterminateError, InputRequiredError, NotFoundError, RateLimitedError, SchemaError, TransportError,
+  UpstreamHttpError, UpstreamNetworkError,
+} from '../../core/errors/index.js';
+import type { TrackingInput } from '../../core/adapter/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { HoldKind, serviceTag } from '../../core/runner/holds.js';
 import { classifyWording, languageStageStatus } from '../../core/status/index.js';
@@ -33,6 +37,12 @@ export function jdRoute(number: string): JdRoute {
   return WAYBILL.test(number) && !INTERNATIONAL.test(number) ? 'either' : 'international';
 }
 export const jdDomesticUrl = (number: string): string => `${PAGE}?${new URLSearchParams({ waybillCodes: normalizeJdNumber(number) })}`;
+
+/** The last four digits of the recipient's or sender's phone, when the lookup brings them. */
+export function jdPhoneDigits(input: Pick<TrackingInput, 'phoneDigits'>): string | undefined {
+  const digits = typeof input.phoneDigits === 'string' ? input.phoneDigits.trim() : '';
+  return /^\d{4}$/.test(digits) ? digits : undefined;
+}
 
 function clock(row: Record<string, unknown>): { time?: string; local_time?: string } {
   // The official page uses createTime, otherwise trackDay + trackTime. An
@@ -134,7 +144,11 @@ export function parseJdDomestic(payload: unknown, raw: string): CarrierResult {
 const phoneAsked = () => new IndeterminateError(PROVIDER, 'JD Logistics shows this waybill only with the last four digits of the recipient’s or sender’s phone',
   { reason: 'phone_required' });
 
-/** How long a waybill the page asked phone digits for goes without a browser read. */
+/** The page showed nothing for the digits it was given. */
+const digitsRefused = () => new InputRequiredError(PROVIDER, 'phoneDigits',
+  'JD Logistics shows nothing for this waybill with these phone digits: they are the last four of the recipient’s or sender’s phone', { reason: 'phone_digits_mismatch' });
+
+/** How long a waybill the page asked phone digits for, or refused some for, goes without a browser read. */
 export const JD_PHONE_REST_MS = 24 * 3_600_000;
 /** The most waybills kept; the oldest goes first. */
 const PHONE_RESTS_KEPT = 10_000;
@@ -142,8 +156,9 @@ const PHONE_RESTS_KEPT = 10_000;
 /**
  * Until when each waybill the page asked phone digits for gets that answer again without a browser read, by its
  * `serviceTag`: the page goes on asking them, each read costs a session and a puzzle, and the providers that can still
- * answer wait for its end. A restart forgets them unless the host keeps adapters' holds (`keepAdapterHolds`), whose
- * store then holds no tracking number; a waybill that shares a tag waits that rest out.
+ * answer wait for its end. A waybill with digits rests apart, by the tag of both, once the page refused them. A
+ * restart forgets them unless the host keeps adapters' holds (`keepAdapterHolds`), whose store then holds no tracking
+ * number and no digits; a waybill that shares a tag waits that rest out.
  */
 const phoneRests = new Map<string, number>();
 const phoneHolds = new HoldKind('jd-logistics-phone-asked', rest);
@@ -154,14 +169,15 @@ function rest(tag: string, until: number): void {
   if (phoneRests.size > PHONE_RESTS_KEPT) phoneRests.delete(phoneRests.keys().next().value!);
 }
 
-/** The domestic page's answer, without a browser read while the page's last one asked for phone digits. */
-export async function jdDomesticLookup(trawl: TrawlClient, number: string, signal: AbortSignal, remainingMs: number): Promise<CarrierResult> {
-  const tag = serviceTag(number);
-  if ((phoneRests.get(tag) ?? 0) > Date.now()) throw phoneAsked();
+/** The domestic page's answer, without a browser read while the page's last one asked for phone digits or refused these. */
+export async function jdDomesticLookup(trawl: TrawlClient, number: string, signal: AbortSignal, remainingMs: number,
+  digits?: string): Promise<CarrierResult> {
+  const tag = serviceTag(digits ? `${number} ${digits}` : number);
+  if ((phoneRests.get(tag) ?? 0) > Date.now()) throw digits ? digitsRefused() : phoneAsked();
   try {
-    return await jdDomesticBrowser(trawl, number, signal, remainingMs);
+    return await jdDomesticBrowser(trawl, number, signal, remainingMs, digits);
   } catch (error) {
-    if (error instanceof IndeterminateError && error.reason === 'phone_required') {
+    if (error instanceof InputRequiredError || (!digits && error instanceof IndeterminateError && error.reason === 'phone_required')) {
       const until = Date.now() + JD_PHONE_REST_MS;
       rest(tag, until);
       phoneHolds.save(tag, until);
@@ -170,12 +186,30 @@ export async function jdDomesticLookup(trawl: TrawlClient, number: string, signa
   }
 }
 
-export async function jdDomesticBrowser(trawl: TrawlClient, number: string, signal: AbortSignal, remainingMs: number): Promise<CarrierResult> {
+/** The search's verdict on the digits it was sent: it shows no waybill, and says so of this one. */
+function refusesDigits(payload: unknown, number: string): boolean {
+  const obj = isRecord(payload) && payload.code === 1 && isRecord(payload.obj) ? payload.obj : null;
+  if (!obj || obj.allNotPassedByNoData === true || (Array.isArray(obj.trackData) && obj.trackData.length)) return false;
+  return Array.isArray(obj.notPassedCodes) && obj.notPassedCodes.includes(number)
+    || Array.isArray(obj.passedCodes) && !obj.passedCodes.length;
+}
+
+/**
+ * The page read in the browser service. The digits travel in the address's fragment, which no request carries, and the
+ * service types them into the page's own dialog when it opens.
+ */
+export async function jdDomesticBrowser(trawl: TrawlClient, number: string, signal: AbortSignal, remainingMs: number,
+  digits?: string): Promise<CarrierResult> {
   const timeoutMs = Math.min(40_000, Math.floor(remainingMs - 2000));
   if (timeoutMs < 5000) throw new BudgetExceededError(PROVIDER, remainingMs);
-  const page = await trawl.scrape({ url: jdDomesticUrl(number), skipHttp: true, maxTier: 3,
+  const page = await trawl.scrape({ url: `${jdDomesticUrl(number)}${digits ? `#trawl-phone-digits=${digits}` : ''}`, skipHttp: true, maxTier: 3,
     captureResponses: CAPTURED, maxTimeout: timeoutMs, settleTimeout: timeoutMs },
-  { provider: PROVIDER, timeoutMs, signal, requireSolved: false, captureWindow: 'last', maxBytes: 2_000_000 });
+  { provider: PROVIDER, timeoutMs, signal, requireSolved: false, captureWindow: 'last', maxBytes: 2_000_000 }).catch((error: unknown) => {
+    // The request to the browser service carries the digits in its address.
+    if (digits && error instanceof UpstreamHttpError) throw new UpstreamHttpError(error.provider, error.status, error.retryAfterMs);
+    if (digits && error instanceof UpstreamNetworkError) throw new UpstreamNetworkError(error.provider, error.cause);
+    throw error;
+  });
   signal.throwIfAborted();
   const rows = page.capturedResponses.filter(row => CAPTURED.includes(row.url));
   const response = rows.at(-1);
@@ -200,5 +234,6 @@ export async function jdDomesticBrowser(trawl: TrawlClient, number: string, sign
   }
   let payload: unknown;
   try { payload = JSON.parse(response.body); } catch { throw new SchemaError(PROVIDER, 'JD domestic tracking returned invalid JSON'); }
+  if (response.phoneDigitsSubmitted && refusesDigits(payload, number)) throw digitsRefused();
   return parseJdDomestic(payload, number);
 }

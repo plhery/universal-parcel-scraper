@@ -1,9 +1,9 @@
-import { recognizeFromBrowserLookup, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
+import { recognizeFromBrowserLookup, recognizeFromLookup, type AdapterFactory, type TrackingContext, type TrackingInput } from '../../core/adapter/index.js';
 import { IndeterminateError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { fetchBounded, parseJsonBytes, userAgentOf, type TrawlClient } from '../../core/transport/index.js';
-import { jdDomesticLookup, jdRoute } from './domestic.js';
+import { jdDomesticLookup, jdPhoneDigits, jdRoute } from './domestic.js';
 import { normalizeJdNumber, parseJdLogistics } from './parser.js';
 
 // Request builder in the official international Tracking page's proxy client.
@@ -17,8 +17,8 @@ const HEADERS = {
 export class JdLogisticsTracker {
   constructor(private readonly options: { fetcher?: typeof fetch; recorder?: StepRecorder; userAgent?: string; trawl?: TrawlClient | null } = {}) {}
 
-  async fetch(raw: string, context: TrackingContext = {}, browser = true) {
-    const number = normalizeJdNumber(raw), route = jdRoute(number);
+  async fetch(input: TrackingInput, context: TrackingContext = {}, browser = true) {
+    const number = normalizeJdNumber(input.number), route = jdRoute(number), digits = jdPhoneDigits(input);
     // Without the browser, a mainland series still asks the international feed, whose empty answer stays inconclusive.
     const domestic = browser && route !== 'international' && !!this.options.trawl;
     const international = !domestic || route !== 'domestic';
@@ -37,19 +37,19 @@ export class JdLogisticsTracker {
       }
     } }, { id: 'trawl', enabled: domestic,
       recovers: error => error instanceof IndeterminateError && error.reason === 'portal_not_found',
-      run: ({ signal, remainingMs }) => jdDomesticLookup(this.options.trawl!, number, signal, remainingMs),
+      run: ({ signal, remainingMs }) => jdDomesticLookup(this.options.trawl!, number, signal, remainingMs, digits),
     }]);
   }
 }
 
 export const adapter: AdapterFactory = environment => {
   const tracker = new JdLogisticsTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent, trawl: environment.trawl });
-  return { id: 'jd-logistics', recordsSteps: true, steps: ['direct', 'trawl'], track: (input, context) => tracker.fetch(input.number, context),
+  return { id: 'jd-logistics', recordsSteps: true, steps: ['direct', 'trawl'], track: (input, context) => tracker.fetch(input, context),
     // The international feed's empty answer leaves a mainland series to the browser confirmation.
-    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context, false), undefined,
+    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch({ number }, context, false), undefined,
       { inconclusive: (error) => error instanceof IndeterminateError && error.reason === 'portal_not_found'
         && jdRoute(normalizeJdNumber(number)) !== 'international' }),
     recognizeWithBrowser: (number, context) => jdRoute(normalizeJdNumber(number)) !== 'international'
-      ? recognizeFromBrowserLookup(() => tracker.fetch(number, context)) : Promise.resolve({ known: false, lastActivityAt: null }),
+      ? recognizeFromBrowserLookup(() => tracker.fetch({ number }, context)) : Promise.resolve({ known: false, lastActivityAt: null }),
   };
 };

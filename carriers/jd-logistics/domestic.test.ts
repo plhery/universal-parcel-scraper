@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../app.js';
 import { adapter, JdLogisticsTracker } from './adapter.js';
-import { jdDomesticBrowser, jdRoute, JD_DOMESTIC_PROXY, JD_DOMESTIC_TRACK, JD_DOMESTIC_TRACK_NEW, JD_PHONE_REST_MS, parseJdDomestic } from './domestic.js';
+import { jdDomesticBrowser, jdPhoneDigits, jdRoute, JD_DOMESTIC_PROXY, JD_DOMESTIC_TRACK, JD_DOMESTIC_TRACK_NEW, JD_PHONE_REST_MS, parseJdDomestic } from './domestic.js';
+import { UpstreamHttpError, UpstreamNetworkError } from '../../core/errors/index.js';
 import { TrawlClient } from '../../core/transport/index.js';
 import { keepAdapterHolds, resetAdapterHolds, serviceTag, type AdapterHold } from '../../core/runner/holds.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -227,7 +228,7 @@ describe('JD domestic recovery boundaries', () => {
   it('keeps the partial-history flag through tracking recovery for provider completion', async () => {
     const data = history(); data.obj[0]!.traceAllVoList[0]!.traceVoList[0]!.operateMessage = '';
     const { trawl } = client(data);
-    const result = await new JdLogisticsTracker({ trawl, fetcher: async () => empty() }).fetch(NUMBER);
+    const result = await new JdLogisticsTracker({ trawl, fetcher: async () => empty() }).fetch({ number: NUMBER });
     expect(result).toMatchObject({ history_truncated: true, events: [{ description: 'In transit' }] });
     expect(result.events).toHaveLength(1);
   });
@@ -242,21 +243,21 @@ describe('JD domestic recovery boundaries', () => {
   it('asks the domestic page alone for a mainland series, whose waybills the international feed never holds', async () => {
     const { trawl, scrape } = client();
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => empty());
-    const result = await new JdLogisticsTracker({ trawl, fetcher }).fetch(NUMBER);
+    const result = await new JdLogisticsTracker({ trawl, fetcher }).fetch({ number: NUMBER });
     expect(result.events).toHaveLength(2); expect(fetcher).not.toHaveBeenCalled(); expect(scrape).toHaveBeenCalledTimes(1);
     expect(scrape.mock.calls[0]?.[0]).toMatchObject({ captureResponses: [JD_DOMESTIC_TRACK, JD_DOMESTIC_PROXY, JD_DOMESTIC_TRACK_NEW], skipHttp: true });
   });
 
   it('asks the international feed for a mainland series when no browser service is configured', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => empty());
-    await expect(new JdLogisticsTracker({ fetcher }).fetch(NUMBER)).rejects.toMatchObject({ reason: 'portal_not_found' });
+    await expect(new JdLogisticsTracker({ fetcher }).fetch({ number: NUMBER })).rejects.toMatchObject({ reason: 'portal_not_found' });
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
   it('uses the browser only after an inconclusive international answer for an unseen series', async () => {
     const { trawl, scrape } = client(history(UNSEEN), { trackingNumberSubmitted: UNSEEN });
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => empty());
-    const result = await new JdLogisticsTracker({ trawl, fetcher }).fetch(UNSEEN);
+    const result = await new JdLogisticsTracker({ trawl, fetcher }).fetch({ number: UNSEEN });
     expect(result.events).toHaveLength(2); expect(fetcher).toHaveBeenCalledTimes(1); expect(scrape).toHaveBeenCalledTimes(1);
   });
 
@@ -265,7 +266,7 @@ describe('JD domestic recovery boundaries', () => {
     scrape.mockResolvedValue({ tier: 3, statusCode: 200, capturedResponses: [{ url: 'https://www.jdl.com/orderSearch/', status: 200,
       body: null, headers: {}, truncated: false, base64Encoded: false, error: 'jd-domestic-unreadable' }] } as never);
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => empty());
-    await expect(new JdLogisticsTracker({ trawl, fetcher }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge', reason: 'verification_unreadable' });
+    await expect(new JdLogisticsTracker({ trawl, fetcher }).fetch({ number: NUMBER })).rejects.toMatchObject({ kind: 'challenge', reason: 'verification_unreadable' });
     expect(fetcher).not.toHaveBeenCalled(); expect(scrape).toHaveBeenCalledTimes(1);
   });
 
@@ -275,7 +276,7 @@ describe('JD domestic recovery boundaries', () => {
       body: null, headers: {}, truncated: false, base64Encoded: false, error: 'jd-domestic-unreadable' }] } as never);
     const tracker = new JdLogisticsTracker({ trawl, fetcher: async () => empty() });
     for (const opened of [1, 2]) {
-      await expect(tracker.fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge', reason: 'verification_unreadable' });
+      await expect(tracker.fetch({ number: NUMBER })).rejects.toMatchObject({ kind: 'challenge', reason: 'verification_unreadable' });
       expect(scrape).toHaveBeenCalledTimes(opened);
     }
   });
@@ -322,22 +323,75 @@ describe('JD domestic recovery boundaries', () => {
       await keepAdapterHolds({ load: async () => [{ key: `jd-logistics-phone-asked/${serviceTag(kept)}`, until: start + 60_000 }],
         save: async hold => { saved.push(hold); } });
       const tracker = new JdLogisticsTracker({ trawl, fetcher: async () => empty() });
-      await expect(tracker.fetch(kept)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'phone_required' });
+      await expect(tracker.fetch({ number: kept })).rejects.toMatchObject({ kind: 'indeterminate', reason: 'phone_required' });
       expect(scrape).not.toHaveBeenCalled();
       for (const [at, reads] of [[start, 1], [start + JD_PHONE_REST_MS - 1, 1], [start + JD_PHONE_REST_MS, 2]] as const) {
         now.mockReturnValue(at);
-        await expect(tracker.fetch(asked)).rejects.toMatchObject({ kind: 'indeterminate', reason: 'phone_required' });
+        await expect(tracker.fetch({ number: asked })).rejects.toMatchObject({ kind: 'indeterminate', reason: 'phone_required' });
         expect(scrape).toHaveBeenCalledTimes(reads);
       }
       expect(saved[0]).toEqual({ key: `jd-logistics-phone-asked/${serviceTag(asked)}`, until: start + JD_PHONE_REST_MS });
     } finally { now.mockRestore(); resetAdapterHolds(); }
   });
 
+  const listed = { rawWaybillCode: 'JDX146283975062', traceAllVoList: [{ traceVoList: [
+    { operateMessage: '您的快件已送达，请开箱验视', trackDay: '2026-04-03', trackTime: '14:25', state: '10034' }] }] };
+
+  it('gives the page the phone digits in the fragment, and a phone dialog\'s rest without them does not hold them back', async () => {
+    const number = listed.rawWaybillCode;
+    const { trawl, scrape } = client();
+    const tracker = new JdLogisticsTracker({ trawl, fetcher: async () => empty() });
+    scrape.mockResolvedValueOnce({ tier: 3, statusCode: 200, capturedResponses: [{ url: 'https://www.jdl.com/orderSearch/', status: 200,
+      body: null, headers: {}, truncated: false, base64Encoded: false, error: 'jd-domestic-phone_required' }] } as never);
+    await expect(tracker.fetch({ number })).rejects.toMatchObject({ reason: 'phone_required' });
+    scrape.mockResolvedValueOnce({ tier: 3, statusCode: 200, capturedResponses: [{ url: JD_DOMESTIC_TRACK_NEW, status: 200, headers: {},
+      truncated: false, base64Encoded: false, error: null, trackingNumberSubmitted: number, phoneDigitsSubmitted: true,
+      body: JSON.stringify({ code: 1, obj: { trackData: [listed], passedCodes: [number], notPassedCodes: [], allNotPassedByNoData: false } }) }] } as never);
+    await expect(tracker.fetch({ number, phoneDigits: ' 4821 ' })).resolves.toMatchObject({ current_stage: 'delivered' });
+    expect(scrape.mock.calls.map(([request]) => (request as { url: string }).url)).toEqual([
+      `https://www.jdl.com/orderSearch/?waybillCodes=${number}`,
+      `https://www.jdl.com/orderSearch/?waybillCodes=${number}#trawl-phone-digits=4821`]);
+    for (const phoneDigits of ['482', '48210', '48a1', '', null]) expect(jdPhoneDigits({ phoneDigits })).toBeUndefined();
+  });
+
+  it('asks for the digits again when the page refuses them, without reading the page for the same ones for a day', async () => {
+    const number = 'JDX257394086173';
+    const { trawl, scrape } = client();
+    const tracker = new JdLogisticsTracker({ trawl, fetcher: async () => empty() });
+    const refusal = (obj: unknown, extra = {}) => ({ tier: 3, statusCode: 200, capturedResponses: [{ url: JD_DOMESTIC_TRACK_NEW, status: 200, headers: {},
+      truncated: false, base64Encoded: false, error: null, trackingNumberSubmitted: number, phoneDigitsSubmitted: true, body: JSON.stringify({ code: 1, obj }), ...extra }] } as never);
+    scrape.mockResolvedValue(refusal({ passedCodes: [], notPassedCodes: [number], allNotPassedByNoData: false }));
+    for (let asked = 0; asked < 2; asked++) {
+      const refused: unknown = await tracker.fetch({ number, phoneDigits: '4821' }).catch((error: unknown) => error);
+      expect(refused).toMatchObject({ kind: 'input_required', field: 'phoneDigits', reason: 'phone_digits_mismatch' });
+      expect(String(refused)).not.toContain('4821');
+    }
+    expect(scrape).toHaveBeenCalledTimes(1);
+    await expect(tracker.fetch({ number, phoneDigits: '1111' })).rejects.toMatchObject({ kind: 'input_required' });
+    expect(scrape).toHaveBeenCalledTimes(2);
+    // No waybill at all, another code, or a reply to a search without digits says nothing of the digits.
+    for (const answer of [refusal({ passedCodes: [], notPassedCodes: [number], allNotPassedByNoData: true }),
+      refusal({ notPassedCodes: [OTHER] }), refusal({ passedCodes: [], notPassedCodes: [number] }, { phoneDigitsSubmitted: undefined })]) {
+      scrape.mockResolvedValueOnce(answer);
+      await expect(tracker.fetch({ number, phoneDigits: '2222' })).rejects.toMatchObject({ kind: 'indeterminate' });
+    }
+  });
+
+  it('keeps the address with the digits out of a failure of the browser service', async () => {
+    const { trawl, scrape } = client();
+    const diagnostics = { url: 'https://browser.test/#trawl-phone-digits=4821', durationMs: 5 } as never;
+    for (const error of [new UpstreamHttpError('JD Logistics', 502, undefined, undefined, diagnostics), new UpstreamNetworkError('JD Logistics', new Error('reset'), diagnostics)]) {
+      scrape.mockRejectedValueOnce(error);
+      const failure = await jdDomesticBrowser(trawl, NUMBER, new AbortController().signal, 20000, '4821').catch((caught: unknown) => caught);
+      expect(failure).toBeInstanceOf(error.constructor); expect((failure as { request?: unknown }).request).toBeUndefined();
+    }
+  });
+
   it('a matching international answer takes precedence without any browser request', async () => {
     const { trawl, scrape } = client();
     const data = { code: 1, data: [{ waybillNo: UNSEEN, waybillNum: 1, wayBillTrackItemDtoList: [{ waybillNo: UNSEEN,
       trackNodeList: [{ operatorTime: '2026-04-03T12:00:00+08:00', operatorDesc: 'In transit' }] }] }] };
-    const result = await new JdLogisticsTracker({ trawl, fetcher: async () => new Response(JSON.stringify(data)) }).fetch(UNSEEN);
+    const result = await new JdLogisticsTracker({ trawl, fetcher: async () => new Response(JSON.stringify(data)) }).fetch({ number: UNSEEN });
     expect(result.events).toHaveLength(1); expect(scrape).not.toHaveBeenCalled();
   });
 
@@ -346,7 +400,7 @@ describe('JD domestic recovery boundaries', () => {
     const factory = adapter({ trawl, fetcher: async () => empty(), recorder: NOOP_RECORDER, env: {}, browserExecutablePath: null });
     await expect(factory.recognize!(NUMBER, {})).rejects.toMatchObject({ kind: 'indeterminate' });
     expect(scrape).not.toHaveBeenCalled();
-    await expect(new JdLogisticsTracker({ trawl, fetcher: async () => empty() }).fetch('JDW146283975062'))
+    await expect(new JdLogisticsTracker({ trawl, fetcher: async () => empty() }).fetch({ number: 'JDW146283975062' }))
       .rejects.toMatchObject({ reason: 'portal_not_found' });
     expect(scrape).not.toHaveBeenCalled();
   });

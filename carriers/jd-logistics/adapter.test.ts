@@ -403,7 +403,7 @@ describe('JD Logistics international projection', () => {
 
   it('sends the official anonymous request with the caller signal', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(history())));
-    await new JdLogisticsTracker({ fetcher }).fetch(NUMBER, { budgetMs: 500 });
+    await new JdLogisticsTracker({ fetcher }).fetch({ number: NUMBER }, { budgetMs: 500 });
     const [url, init] = fetcher.mock.calls[0]!;
     expect(String(url)).toBe('https://lop-proxy.ochama.com/WayBillApi/queryOrderTraceBatchV1');
     expect(JSON.parse(String(init?.body))).toEqual([{ magicNoList: [NUMBER], clientIp: '$cooMrdGatewayIp$', lang: 'en', timeZone: 'UTC' }]);
@@ -411,7 +411,7 @@ describe('JD Logistics international projection', () => {
   });
 
   it('treats endpoint disappearance as transport failure', async () => {
-    await expect(new JdLogisticsTracker({ fetcher: async () => new Response('', { status: 404 }) }).fetch(NUMBER))
+    await expect(new JdLogisticsTracker({ fetcher: async () => new Response('', { status: 404 }) }).fetch({ number: NUMBER }))
       .rejects.toMatchObject({ kind: 'transport' });
   });
 });

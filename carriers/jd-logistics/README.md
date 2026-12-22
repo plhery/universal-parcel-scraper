@@ -29,8 +29,12 @@ only then may the page query `trackNoPin`. The current page first posts
 `batchQueryWaybillCheckResult` for the waybill. When the check passes it, the page posts
 `trackNoPinNew` with the waybill, session and proof and no phone digits, and only that request
 gets through. Otherwise the page asks for the last four digits of the recipient's or sender's
-phone, as it does even for a number JD never issued: the helper stops there, and the lookup is
-inconclusive with the reason `phone_required`. The helper also permits the normal proxy request
+phone, as it does even for a number JD never issued. A lookup that brings them (`phoneDigits`, optional)
+sends them in the address's fragment, and the helper types them once into the page's dialog, whose search is then
+the only one let out. Without them the helper stops there, and the lookup is
+inconclusive with the reason `phone_required`. A search that shows nothing for the digits is
+`input_required` with the reason `phone_digits_mismatch`, unless JD says it holds no data for the
+waybill, which stays inconclusive. The helper also permits the normal proxy request
 when the service itself selects the branch without verification.
 When a prompt mask falls outside the accepted foreground size, verification diagnostics
 keep only its pixel count; puzzle images and mask data are not logged.
@@ -41,7 +45,7 @@ next lookup opens a fresh session.
 Domestic replies require exactly one matching `rawWaybillCode` and an explicit `exists`; the
 new search lists it under `obj.trackData` and may leave `exists` out. Only a bound
 `exists:false` is not found. Empty or refused replies stay inconclusive, and
-browser failure or abstention leaves enabled providers available. No phone, login, map,
+browser failure or abstention leaves enabled providers available. No login, map,
 attachment or proof-of-delivery route is entered. HTTP recognition never starts this browser
 step; browser recognition is a separate opt-in.
 
@@ -105,9 +109,10 @@ Domestic recovery needs the TRAWL image with the JD helper. Its conservative mat
 one observed image geometry and declines other puzzles; it does not promise verification on
 every lookup. Public unattended history has been observed for JDJ and JDAZ on the older page;
 the current page asked a guest for the last four digits of a phone for every waybill tried, so
-the step answers only for a waybill its check passes. A waybill the page asked them for gets that
+the step answers only with the digits, or for a waybill its check passes. A waybill the page asked them for gets that
 answer again without a browser read for a day, so the providers that can still answer are asked at
-once. Domestic clocks without a stated offset remain unresolved. Other domestic service variants
+once; the digits given for it are tried all the same, and refused ones rest for a day too. JD does not say
+whether refused digits are wrong or the waybill is not in its network yet. Domestic clocks without a stated offset remain unresolved. Other domestic service variants
 can require recipient inputs and are not followed. The international feed's empty
 answer remains inconclusive with `portal_not_found`, never proof that a parcel does not exist.
 A scan without an epoch is not dated from its declared zone alone.
