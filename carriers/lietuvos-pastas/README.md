@@ -68,7 +68,9 @@ pickup point is the locker the parcel waits in, with its street address, while i
 it was collected there, unless it was sent back. Any other street address is a door. On a courier's
 round, a failed visit or the delivery it is the recipient's: the row's place and the receiver's
 address. Elsewhere, or once the parcel was sent back, it can be the sender's and is left out, as is
-the self-service site that creates labels.
+the self-service site that creates labels. The feed names two countries otherwise than the standard
+Lithuanian list; [identity.ts](identity.ts) holds them and lets rows stored in Lithuanian or at the
+self-service site keep their row.
 
 ## Limitations
 

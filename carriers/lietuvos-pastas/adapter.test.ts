@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { deliveryHandoff } from '../../core/catalog/handoff.js';
+import { sameInstantIdentityPolicy } from '../../core/catalog/eventIdentity.js';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
@@ -116,6 +117,25 @@ describe('Lietuvos paštas tracking adapter', () => {
       for (const row of events.slice(4)) Object.assign(row, { countryCode: 'LV', location: 'Rīga' });
     }), ABROAD);
     expect(rows(near)[0]).toEqual(['2026-07-03T19:20:00+03:00', 'DEPARTED_RECEIVER_LC', 'in_transit', 'carrier_map', 'Rīga']);
+  });
+
+  it('names the feed’s own Lithuanian countries in English and no place for the self-service site, on the stored rows', () => {
+    const result = parseLietuvosPastas(edited('abroad', (_payload, events) => {
+      events[0]!.location = 'Self-service';
+      Object.assign(events[4]!, { countryCode: 'GB', location: 'Didžioji Britanija' });
+      Object.assign(events[5]!, { countryCode: 'US', location: 'Jungtinės Amerikos Valstijos' });
+    }), ABROAD);
+    expect(rows(result).map((row) => row[4])).toEqual(expect.arrayContaining(['United Kingdom', 'United States', null]));
+    expect(result.events!.map((event) => event.location)).not.toContain('Self-service');
+    const policy = sameInstantIdentityPolicy('lietuvos-pastas', { supportsScanMatching: true })!;
+    const scan = { stage: 'in_transit', description: 'The parcel has been sent abroad', providerCode: 'DELIVERY_EXPORTED' };
+    const takes = (location: string, stored: string) => policy.matches!({ ...scan, location }, { ...scan, location: stored });
+    expect(takes('United Kingdom', 'Didžioji Britanija')).toBe(true);
+    expect(takes('United States', 'Jungtinės Amerikos Valstijos')).toBe(true);
+    expect(takes('', 'Self-service')).toBe(true);
+    expect(takes('Vilnius', 'Vilnius')).toBe(true);
+    expect(takes('United Kingdom', 'Vilnius')).toBe(false);
+    expect(takes('', 'Vilnius')).toBe(false);
   });
 
   it('reads Pakistan Post’s rows back to its offices’ clocks, which its data gives as UTC times', () => {

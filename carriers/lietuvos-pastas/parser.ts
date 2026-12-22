@@ -6,6 +6,7 @@ import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode, countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { FEED_COUNTRIES, isSelfService } from './identity.js';
 import { isLietuvosPastasNotice, lietuvosPastasStage, RETURN_STARTS } from './status.js';
 
 export const PROVIDER = 'Lietuvos paštas';
@@ -25,8 +26,6 @@ const RECEIVER_CENTRE: ReadonlySet<string> = new Set(['RECEIVED_RECEIVER_LC', 'D
 const STAMP = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,9})?(Z|[+-]\d{2}:\d{2})$/;
 // A mail the page leaves out: the label for a customer return, not this parcel's journey.
 const RETURN_MAIL = 'return';
-// The label created online; the self-service site is not a place.
-const SELF_SERVICE = /^savitarna$/i;
 const POSTCODE = /^(?:LT-?)?\d{5}$/i;
 // A parcel locker or post office leads with its kind.
 const POINT = /paštomat|paštas|pašto skyrius|terminal/i;
@@ -102,12 +101,14 @@ function placeOf(value: unknown, country: string | null): Place {
   const [first] = parts as [string, ...string[]];
   const joined = (...named: string[]) => [...named, postcode].filter(Boolean).join(', ');
   if (parts.length === 1) {
-    if (SELF_SERVICE.test(first)) return {};
+    if (isSelfService(first)) return {};
     if (POINT.test(first)) return { location: joined(first), point: [first, postcode].filter(Boolean).join('\n') };
     if (/\d/.test(first)) return { door: joined(first) };
     // A row from abroad names its country in Lithuanian.
-    if (country && country !== HOME && LITHUANIAN_REGIONS.of(country) === first) return { location: joined(ENGLISH_REGIONS.of(country) ?? first) };
-    return { location: joined(first) };
+    const abroad = country && country !== HOME ? country : null;
+    const feed = FEED_COUNTRIES.get(first);
+    const named = abroad && LITHUANIAN_REGIONS.of(abroad) === first ? ENGLISH_REGIONS.of(abroad) : feed?.code === abroad ? feed?.name : undefined;
+    return { location: joined(named ?? first) };
   }
   if (!POINT.test(first)) return { door: joined(...parts) };
   const town = parts.at(-1)!;
