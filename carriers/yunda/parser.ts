@@ -102,13 +102,13 @@ export function parseYunda(payload: unknown, trackingNumber: string): CarrierRes
     const time = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(clock)
       ? zonedTime(clock, 'yyyy-MM-dd HH:mm:ss', ZONE)?.iso : null;
     if (stage === 'delivered') signer = signerOf(detail);
-    // On the way back the point holds the parcel for its sender.
-    if (returning) point = '';
-    else if (stage === 'ready_for_pickup') point = pickupPoint(detail, WAITING_AT);
-    else if (stage === 'delivered') point = pickupPoint(detail, COLLECTED_AT) || point;
     // The bracketed city is the scan's location. The sentence, which can name the courier and their phone, who signed
     // and where the parcel waits, is kept whole beside the short label, without a pickup code.
     const sentence = detail.replace(PICKUP_CODE, '').trim();
+    // On the way back the point holds the parcel for its sender.
+    if (returning) point = '';
+    else if (stage === 'ready_for_pickup') point = pickupPoint(sentence, WAITING_AT);
+    else if (stage === 'delivered') point = pickupPoint(sentence, COLLECTED_AT) || point;
     const location = /^【([\p{Script=Han}]{1,30}(?:市|县|区))】/u.exec(detail)?.[1];
     events.push({ description, ...(sentence && sentence !== description ? { original_description: sentence } : {}), provider_code: label,
       ...(time ? { time } : clock ? { provider_time_text: clock } : {}),
