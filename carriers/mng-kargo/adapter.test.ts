@@ -101,6 +101,7 @@ describe('DHL eCommerce Türkiye shipment page', () => {
 
   it('gives the address of the pick-up point a parcel arrived at', () => {
     const arrived = (label: string, title: string) => parseMngKargo(edited('delivered', $ => {
+      $('.textBox').filter((_, node) => $(node).children('.title').text() === 'Tahmini Teslimat Tarihi').children('.desc').text('20.01.2026');
       $('.rightBox > ul > li').slice(0, 3).remove();
       const row = $('.rightBox > ul > li').first();
       row.find('.left .title').text(label);
@@ -109,7 +110,8 @@ describe('DHL eCommerce Türkiye shipment page', () => {
       row.children('.right').append('<div class="desc"> ÖRNEK MAH. 2. CAD. NO: 3 MERKEZ/ÖRNEKİL </div>');
     }), NUMBER);
     const waiting = arrived('Gel Al Noktasına Ulaştı', 'Gel Al Noktası');
-    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'Gel Al Noktasına Ulaştı', pickup_point: 'ÖRNEK MAH. 2. CAD. NO: 3 MERKEZ/ÖRNEKİL' });
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'Gel Al Noktasına Ulaştı', pickup_point: 'ÖRNEK MAH. 2. CAD. NO: 3 MERKEZ/ÖRNEKİL', expected_delivery: null });
+    expect(arrived('Transfer Aşamasında', 'Gel Al Noktası')).toMatchObject({ expected_delivery: '2026-01-20' });
     expect(waiting.events![0]).not.toHaveProperty('location');
     // Any other title over an address is not the point's.
     expect(arrived('Gel Al Noktasına Ulaştı', 'Teslimat Şubesi')).not.toHaveProperty('pickup_point');

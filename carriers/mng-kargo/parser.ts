@@ -175,11 +175,11 @@ export function parseMngKargo(html: string, raw: string): CarrierResult {
   const stage = newest.stage as Stage | undefined;
   const status = stage ? languageStageStatus(stage) : 'unknown';
 
-  // The estimate is a calendar day; it stops counting once the parcel is delivered, back or stuck.
+  // The estimate is a calendar day; it stops counting once the parcel is delivered, back, stuck or at a pickup point.
   const [estimateText] = fieldValues($, 'Tahmini Teslimat Tarihi');
   const estimate = dayOf(estimateText ?? '');
   const newestDay = scans[0]!.day;
-  const active = ['pending', 'in_transit', 'out_for_delivery'].includes(status);
+  const active = stage !== 'ready_for_pickup' && ['pending', 'in_transit', 'out_for_delivery'].includes(status);
   const recipient = fieldValues($, 'Alıcı Adı')[0] ?? '';
   const taker = stage === 'delivered' ? takerOf($) || clean(TAKER.exec(scans[0]!.text)?.[1], 120) : '';
   // After a failed delivery the parcel can wait at the branch its sentence names.
