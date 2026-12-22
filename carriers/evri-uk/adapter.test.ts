@@ -223,6 +223,9 @@ describe('Evri UK anonymous history', () => {
     const result = parseEvriUk(payload, NUMBER, URN);
     expect(result.current_stage).toBe('in_transit');
     expect(result.events?.map(event => event.stage)).toEqual(['in_transit', 'out_for_delivery', 'accepted']);
+    // Between two rounds too.
+    payload.results[0].trackingEvents.unshift(scan('4_COURIER', 'DELIVERY_1000_1200', '2026-07-04T09:00:00Z'));
+    expect(parseEvriUk(payload, NUMBER, URN).events?.map(event => event.stage)).toEqual(['out_for_delivery', 'in_transit', 'out_for_delivery', 'accepted']);
   });
 
   it("reads the notices on Evri's 6_INFO rail: a day without a delivery as transit, a fraud flag as moving nothing", () => {

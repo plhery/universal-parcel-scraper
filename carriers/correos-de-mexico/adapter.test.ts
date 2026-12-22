@@ -243,10 +243,10 @@ describe('Correos de México tracking adapter', () => {
 
   it('reads the counter wait and the delivery after an item is sent back as its return', () => {
     const waiting = read('returned', OTHER);
-    expect(waiting).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Puesta en ventanilla' });
+    expect(waiting).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Puesta en ventanilla' });
     expect(waiting.pickup_point).toBeUndefined();
     expect(rows(waiting).map(([, description, , stage]) => [description, stage])).toEqual([
-      ['Puesta en ventanilla', 'returned'],
+      ['Puesta en ventanilla', 'exception'],
       ['Recepción en Oficina de Correos', 'exception'],
       ['En tránsito hacia destino', 'exception'],
       ['Pieza devuelta por domicilio destino incorrecto', 'exception'],

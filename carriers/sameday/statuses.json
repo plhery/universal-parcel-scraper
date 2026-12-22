@@ -143,7 +143,7 @@
       "code": "13",
       "wording": "Parcel picked up from recipient",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "bundle",
       "note": "State PICKED_UP_RETURN in the official app."
     },
@@ -151,7 +151,7 @@
       "code": "14",
       "wording": "The parcel is being returned.",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "bundle",
       "note": "State ONGOING_RETURN in the official app."
     },
@@ -159,7 +159,7 @@
       "code": "15",
       "wording": "Return loaded into pickup point",
       "language": "en",
-      "stage": "returned",
+      "stage": "exception",
       "confirmedBy": "bundle",
       "note": "State RETURN_IN_OOH in the official app."
     },

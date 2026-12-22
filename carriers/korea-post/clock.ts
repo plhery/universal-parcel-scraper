@@ -3,7 +3,8 @@ import { countryCode } from '../../core/time/index.js';
 /**
  * The Korean leg of an international item. One posted in Korea, its number ending in KR: its scans until the last one
  * that takes it out of Korea, before any scan of the post that delivers it, and all of them when Korea Post delivers
- * it itself. One posted abroad: its scans from its arrival at Korea's office of exchange on. Korea Post dates them on
+ * it itself. One posted abroad: its scans from its arrival at Korea's office of exchange on, until those that take it
+ * out of Korea again. Korea Post dates them on
  * Korea's one clock, and the adapter reads them so rather than by their places: some Korean offices share a name with
  * a town abroad, and some are written as codes ("KG.", "GH." or "CN." and the office) whose letters a reader would
  * take for a country.
@@ -29,7 +30,11 @@ export function koreanLeg(descriptions: readonly string[], number: string): bool
   const statuses = descriptions.map((description) => description.trim().replace(/\s*\(.*$/, ''));
   if (!number.trim().toUpperCase().endsWith('KR')) {
     const entry = statuses.lastIndexOf(ENTRY);
-    return statuses.map((_, index) => index <= entry);
+    // One that leaves Korea again, sent back or on, is off Korea's clock after the scans that take it out.
+    let exit = entry;
+    while (exit > 0 && !DEPARTURES.has(statuses[exit - 1]!)) exit -= 1;
+    while (exit > 0 && DEPARTURES.has(statuses[exit - 1]!)) exit -= 1;
+    return statuses.map((_, index) => index <= entry && index >= exit);
   }
   if (statuses.includes(KOREAN_ROUND) && !statuses.some((status) => DEPARTURES.has(status) || status === ENTRY)) return statuses.map(() => true);
   let end = statuses.length;

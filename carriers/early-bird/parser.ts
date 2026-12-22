@@ -3,10 +3,11 @@ import { isValidSscc, normalizeTrackingNumber } from '../../core/detection/index
 import { InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { calendarDay, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { earlyBirdStage, isEarlyBirdNotice } from './status.js';
+import { earlyBirdStage, isEarlyBirdNotice, isEarlyBirdReturn } from './status.js';
 
 export const PROVIDER = 'Early Bird';
 // A parcel's reply is a few kilobytes: at most twenty short scans.
@@ -126,17 +127,23 @@ export function parseEarlyBird(payload: unknown, raw: string): CarrierResult {
     seen.add(identity);
     return true;
   });
-  // Oldest first, so a notice keeps the stage before it.
+  // Oldest first, so a notice keeps the stage before it, and the terminals after a parcel is sent back to the shop are
+  // its way there, until it waits for its recipient or reaches them after all.
   let previous: Stage | undefined;
+  let returning = false;
   for (const event of [...events].reverse()) {
     if (isEarlyBirdNotice(event.description!)) {
       Object.assign(event, { stage: previous ?? 'registered', stage_source: 'none' });
       continue;
     }
     const classified = earlyBirdStage(event.description!);
+    if (classified?.stage === 'ready_for_pickup' || classified?.stage === 'delivered') returning = false;
+    returning ||= isEarlyBirdReturn(event.description!);
+    if (returning) event.provider_leg = 'return';
     if (!classified) continue;
-    Object.assign(event, { stage: classified.stage, stage_source: classified.source });
-    previous = classified.stage;
+    const stage = returning ? returnLegStage(classified.stage) : classified.stage;
+    Object.assign(event, { stage, stage_source: classified.source });
+    previous = stage;
   }
   const newest = events[0]!;
   const decider = events.find((event) => event.stage && event.stage_source !== 'none');

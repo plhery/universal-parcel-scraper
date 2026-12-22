@@ -276,6 +276,20 @@ describe('NZ Post courier labels and international mail', () => {
     expect(classifyNzPostStatus('144')).toEqual({ status: 'in_transit', stage: 'in_transit' });
   });
 
+  it('reads the scans after an item is returned to origin as its way back', () => {
+    const outbound = 'ZZ123456785NZ';
+    const scan = (day: string, edifact_code: string, status: string) => ({ date_time: `2026-01-0${day}T02:00:00Z`, status, edifact_code, depot_name: '' });
+    const read = (...later: ReturnType<typeof scan>[]) => parseNzPost({ success: true, status_code: 1, results: [{ tracking_reference: outbound, tracking_events: [
+      scan('1', '6022', 'Picked up'), scan('2', '6057', 'Arrival at outbound depot'), scan('3', '6043', 'Returned to origin'), ...later] }] }, outbound);
+    const back = read(scan('4', '6057', 'Arrival at outbound depot'));
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(back.events?.map(event => [event.stage, event.provider_leg])).toEqual([['exception', 'return'], ['exception', undefined],
+      ['in_transit', undefined], ['accepted', undefined]]);
+    const home = read(scan('4', '6057', 'Arrival at outbound depot'), scan('5', '22', 'Delivered'));
+    expect(home).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(home).not.toHaveProperty('delivered_at');
+  });
+
   it("keeps the stage of the scan before the receiver's authority to leave, a notice", () => {
     const inbound = 'ZZ123456785CN';
     const notice = { date_time: '2026-01-02T13:48:44Z', status: 'Authority to Leave Parcel', edifact_code: '203', depot_name: '' };

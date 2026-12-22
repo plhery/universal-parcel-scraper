@@ -191,10 +191,10 @@ export function parseHrvatskaPosta(html: string, rawNumber: string): CarrierResu
     if (!classified) continue;
     let stage: Stage = classified.stage;
     if (stage === 'accepted' && moved) stage = 'in_transit';
-    if (isHrvatskaPostaReturn(event.description!)) returning = true;
+    if (isHrvatskaPostaReturn(event.description!) || stage === 'returned') returning = true;
     if (returning) stage = returnLegStage(stage);
     if (stage !== 'registered' && stage !== 'accepted') moved = true;
-    Object.assign(event, { stage, stage_source: classified.source, ...(returning || stage === 'returned' ? { provider_leg: 'return' } : {}) });
+    Object.assign(event, { stage, stage_source: classified.source, ...(returning ? { provider_leg: 'return' } : {}) });
   }
 
   const latest = events[0]!;

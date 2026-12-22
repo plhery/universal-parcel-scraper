@@ -1,6 +1,12 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
+/** The scans that send the parcel back to the shop. */
+const RETURNS: readonly RegExp[] = [
+  /^unfortunately, we were unable to deliver the package as planned, and it is now being returned to the e-commerce store\.?$/,
+  /^your package has arrived at the terminal in .{1,80} and will now be returned\.$/,
+];
+
 /**
  * The wording of Early Bird's tracking service, which carries no code. Current
  * parcels are worded in the language asked for; older ones come from an
@@ -16,8 +22,7 @@ const WORDINGS: readonly (readonly [RegExp, Stage])[] = [
   [/^early bird has received your package\.$/, 'accepted'],
   [/^early bird har tagit emot ditt paket\.$/, 'accepted'],
   // Not delivered and on its way back to the shop, as the terminal's scan says too: not back yet.
-  [/^unfortunately, we were unable to deliver the package as planned, and it is now being returned to the e-commerce store\.?$/, 'exception'],
-  [/^your package has arrived at the terminal in .{1,80} and will now be returned\.$/, 'exception'],
+  ...RETURNS.map((pattern) => [pattern, 'exception'] as const),
   // Early Bird's own terminals and the local delivery terminals and routes.
   [/^your package has arrived at the terminal in .{1,80}\.$/, 'in_transit'],
   [/^ditt paket har kommit till terminalen i .{1,80}\.$/, 'in_transit'],
@@ -69,6 +74,11 @@ const NOTICES: ReadonlySet<string> = new Set([
 export function earlyBirdWordingStage(wording: string): Stage | undefined {
   const normalized = normalizeStatusWording(wording);
   return WORDINGS.find(([pattern]) => pattern.test(normalized))?.[1];
+}
+
+export function isEarlyBirdReturn(wording: string): boolean {
+  const normalized = normalizeStatusWording(wording);
+  return RETURNS.some((pattern) => pattern.test(normalized));
 }
 
 export function isEarlyBirdNotice(wording: string): boolean {

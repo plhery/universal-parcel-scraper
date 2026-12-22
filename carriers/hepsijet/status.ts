@@ -57,12 +57,15 @@ export function hepsijetStage(code: string, wording: string): ClassifiedWording 
 /**
  * Whether the parcel is on its way back after a scan with this status, or
  * nothing when the status does not tell. An `UNDELIVERED` parcel goes back
- * through the same transfer statuses as it came; at the delivery branch or
- * out again, it does not.
+ * through the same transfer statuses as it came; at the delivery branch, out
+ * again or handed over without a word of a return, it does not.
  */
 export function hepsijetReturning(code: string, wording: string): boolean | undefined {
-  if (code === 'UNDELIVERED' || code === 'TRANSFERRING_RETURN' || RETURN_BRANCH.test(fold(wording))) return true;
-  return code === 'DISPATCHING' || code === 'DELIVERING' ? false : undefined;
+  const said = fold(wording);
+  if (code === 'UNDELIVERED' || code === 'TRANSFERRING_RETURN' || RETURN_BRANCH.test(said)) return true;
+  if (code === 'DELIVERED') return RETURNED.test(said) ? undefined : false;
+  if (code === 'WAITING_FOR_DISPATCH') return AT_BRANCH.test(said) ? false : undefined;
+  return code === 'DISPATCHING' || code === 'DELIVERING' || code === 'RETRY' ? false : undefined;
 }
 
 export const statusMap: CarrierStatusMap = {

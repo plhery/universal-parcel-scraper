@@ -50,7 +50,7 @@ made minutes earlier.
 Foreign posts' events use the same names, so an arrival abroad is worded as an arrival in Mexico.
 The map reads these names; the shared wording rules read most of them as no milestone. Wording the
 map does not know goes to the shared rules. After "Pieza devuelta", the item is on its way back to
-its sender, and is returned once it waits at a counter or is handed over. The pickup point is the office
+its sender, its wait at a counter included, and is returned once it is handed over. The pickup point is the office
 whose counter the item waits at, while it waits there or once it was collected there. The page's
 "Recibió" field, who received a delivered item, is the signatory. The query time and the page's
 notices are not read.

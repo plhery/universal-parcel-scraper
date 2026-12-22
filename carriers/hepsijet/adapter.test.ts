@@ -118,6 +118,13 @@ describe('HepsiJET HTTP adapter', () => {
     // Out again after all, the parcel is on its way to the recipient.
     back.data[0]!.transactions.push(scan('09', 'DELIVERING', 'Kurye Dağıtıma Çıktı'));
     expect(parseHepsijet(back, RETURNED)).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-05-04' });
+    // Handed over in a delivery's words, it reached the recipient, while a return ends as "iade edildi".
+    back.data[0]!.transactions.splice(-1, 1, scan('09', 'DELIVERED', 'Teslim edildi - Sample Recipient (Kendi)'));
+    const kept = parseHepsijet(back, RETURNED);
+    expect(kept).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-05-09T10:00:00+03:00' });
+    expect(kept.events![0]).not.toHaveProperty('provider_leg');
+    back.data[0]!.transactions.splice(-1, 1, scan('09', 'DELIVERED', 'İade Edildi'));
+    expect(parseHepsijet(back, RETURNED)).toMatchObject({ current_stage: 'returned', events: [{ stage: 'returned', provider_leg: 'return' }, {}, {}, {}, {}, {}, {}, {}, {}] });
   });
 
   it('reads a parcel at the return branch without an attempt before it as on its way back, and a customer’s return as on its way', () => {

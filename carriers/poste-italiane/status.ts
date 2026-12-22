@@ -51,6 +51,11 @@ export function posteItalianeMovementWordings(wording: string): string[] {
   return [...BOX_LABELS.keys()].map(box => posteItalianeMovementWording(wording, box)).filter(sentence => sentence !== wording);
 }
 
+/** The movement that sends the parcel back: its sender has it only once a delivery on that way says so. */
+export function posteItalianeStartsReturn(wording: string | undefined): boolean {
+  return normalizePosteItalianeWording(wording).startsWith('in restituzione al mittente');
+}
+
 /** The stage and status for one `statoLavorazione`, or undefined when unmapped. */
 export function classifyPosteItalianeStatus(rawWording: unknown): ClassifiedStatus | undefined {
   const value = normalizePosteItalianeWording(rawWording);
@@ -88,7 +93,7 @@ export function classifyPosteItalianeStatus(rawWording: unknown): ClassifiedStat
   }
   // A round that failed, with the working day the next one starts from: not that coming round.
   if (value.startsWith('non è stato possibile effettuare la consegna')) return { status: 'exception', stage: 'failed_attempt' };
-  if (value.startsWith('in restituzione al mittente')) return { status: 'exception', stage: 'returned' };
+  if (posteItalianeStartsReturn(value)) return { status: 'exception', stage: 'exception' };
   // Held for the sender's instructions, after the recipient refused the parcel or for another reason the line gives:
   // it goes out again or back only on the sender's word.
   if (value.startsWith('la spedizione è in attesa di istruzioni da parte del mittente')) return { status: 'exception', stage: 'exception' };

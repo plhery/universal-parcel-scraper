@@ -11,6 +11,7 @@ import type { CarrierEvent, CarrierResult, CarrierStatus } from '../../core/resu
 import { collectByDay } from '../../core/result/pickup.js';
 import { runSteps, singleFlight, takeTurn } from '../../core/runner/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, countryCode, countryTimeZone, firstOccurrence } from '../../core/time/index.js';
@@ -353,9 +354,6 @@ export function parseUPSTrackingHtml(page: string, trackingNumber: string): Carr
  * (newest first), so the parcel app stores it as no step forward. A notice
  * with no scan before it is left without a stage.
  */
-/** The stages a scan on the way back to the sender shows as the return under way. */
-const RETURN_LEG_STAGES = new Set(['accepted', 'in_transit', 'customs', 'out_for_delivery']);
-
 /**
  * Once a scan starts the return (the receiver's change or the final attempt that sends the parcel back),
  * the scans after it are the return leg: its movements and rounds are the return under way, an exception,
@@ -366,24 +364,28 @@ function returnLeg(events: CarrierEvent[]): void {
   for (const event of [...events].reverse()) {
     if (returning) {
       event.provider_leg = 'return';
-      if (event.stage === 'delivered') Object.assign(event, { stage: 'returned', stage_source: 'carrier_map' });
-      else if (RETURN_LEG_STAGES.has(event.stage ?? '')) Object.assign(event, { stage: 'exception', stage_source: 'carrier_map' });
+      const stage = event.stage && returnLegStage(event.stage as Stage);
+      if (stage && stage !== event.stage) Object.assign(event, { stage, stage_source: 'carrier_map' });
     }
     returning ||= isUpsReturnStart(event.provider_code, event.description ?? '');
   }
 }
 
+/** The stages a damage report leaves as they are. */
+const KEPT_THROUGH_DAMAGE: ReadonlySet<string> = new Set(['delivered', 'returned', 'ready_for_pickup', 'failed_attempt']);
+
 /**
  * A notice keeps the stage of the scan before it. So does the label (MP) UPS writes after the parcel moved, hours
  * after its pickup: the label told late, no step forward and no step back. So does a damage reported once the parcel
- * was delivered or returned: it has it still. Events are newest first.
+ * was delivered or returned: it has it still. So does one reported while the parcel waits at an access point, or after
+ * a missed delivery: it is still to collect, or the round still failed. Events are newest first.
  */
 function keepNoticeStages(events: CarrierEvent[]): void {
   let previous: string | undefined;
   for (const event of [...events].reverse()) {
     const lateLabel = (event.provider_code ?? '').trim().toUpperCase() === 'MP' && previous !== undefined && previous !== 'registered';
-    const damageAfterEnd = event.provider_code === DAMAGE_REPORTED && (previous === 'delivered' || previous === 'returned');
-    if (isUpsNotice(event.provider_code) || lateLabel || damageAfterEnd) {
+    const damageAside = event.provider_code === DAMAGE_REPORTED && KEPT_THROUGH_DAMAGE.has(previous ?? '');
+    if (isUpsNotice(event.provider_code) || lateLabel || damageAside) {
       if (previous) Object.assign(event, { stage: previous, stage_source: 'none' });
     } else if (event.stage) {
       previous = event.stage;

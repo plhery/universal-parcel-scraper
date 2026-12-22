@@ -230,8 +230,7 @@ export function correosDeMexicoResult(scans: readonly CorreosDeMexicoScan[], raw
     const classified = correosDeMexicoStage(scan.description);
     returning ||= isCorreosDeMexicoReturn(scan.description);
     // After the item is sent back, its scans are its way back, and its counter wait and delivery are the sender's.
-    const stage = returning && classified
-      ? { ...classified, stage: classified.stage === 'ready_for_pickup' ? 'returned' as const : returnLegStage(classified.stage) } : classified;
+    const stage = returning && classified ? { ...classified, stage: returnLegStage(classified.stage) } : classified;
     return { ...clockOf(scan, colombianRoute), description: scan.description, ...(scan.location ? { location: scan.location } : {}),
       ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}), ...(returning ? { provider_leg: 'return' } : {}) };
   }).reverse();

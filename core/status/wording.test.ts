@@ -61,6 +61,7 @@ describe('classifyWording', () => {
     "Le colis sera livré à son expéditeur", 'Die Sendung wird an den Absender zurückgesendet', 'Die Sendung ist auf dem Rückweg zum Absender',
     'Aufgrund einer Beschädigung der Umverpackung wurde die Sendung von DHL nachverpackt und befindet sich jetzt auf dem Weg zum Absender.',
     'Sendung wird retourniert', 'Il pacco sarà restituito al mittente', 'In restituzione al mittente',
+    'In resa al mittente', 'In corso di resa al mittente', 'Resa al mittente in corso', 'Avviata la resa al mittente', 'Reso avviato',
     'Het pakket wordt teruggestuurd naar de afzender', 'Przesyłka zostanie zwrócona do nadawcy', 'Zwrot do nadawcy',
     'Devolver a origen', 'Will be returned to the shipper', 'Unsuccessful delivery, Incorrect Address/Item returned to sender', 'Your parcel will be returned to its origin', 'Return in progress',
     "Retour à l'expéditeur", 'Retour expéditeur', 'Zurück an Absender', 'Rücksendung an den Absender', 'Ritorno al mittente',
@@ -80,6 +81,10 @@ describe('classifyWording', () => {
       expect(classifyWording(wording)).toEqual({ stage: 'returned', source: 'wording:language' });
     },
   );
+
+  it('reads no return in a pickup at the sender', () => {
+    expect(wordingStage('Ripresa al mittente')).not.toBe('returned');
+  });
 
   it('still reads deliveries to come to the recipient as forecasts', () => {
     expect(wordingStage('Die Sendung wird morgen zugestellt')).toBe('in_transit');

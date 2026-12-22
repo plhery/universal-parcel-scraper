@@ -115,7 +115,7 @@ first, over HTTP.
   exception, a return set up; so is the final attempt under `49` that says UPS is returning the
   parcel, and the return UPS words as in process under `UF`, days after a clearance that asked for documents,
   and the notice that the package will be returned under `DL`, `BA` or `TI`, on the parcel or on the label of its way
-  back. A damage reported (`HE`) after the delivery or the return changes neither. The scans after either are the return leg: its movements and rounds are the return under
+  back. A damage reported (`HE`) after the delivery or the return, a missed delivery or while the parcel waits at an access point changes none of them. The scans after either are the return leg: its movements and rounds are the return under
   way, an exception, and its delivery is the parcel back with the sender. `UA` marks it made. An acceptance
   code after the delivery leg, such as the "Pickup Scan" when UPS collects a parcel from the
   access point it waited at, is transit. So is one after a facility scan: the origin scan (`OR`)

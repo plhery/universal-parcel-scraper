@@ -310,8 +310,9 @@ describe('UPS structured response', () => {
     ], { progressBarType: 'Delivered' }), TRACKING_NUMBER, TODAY))
       .toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
 
-    // A damage reported after the delivery or the return leaves the parcel delivered or returned.
-    for (const [end, words, stage] of [['KB', 'DELIVERED', 'delivered'], ['UA', 'Package was returned to the sender', 'returned']] as const) {
+    // A damage reported after the delivery or the return leaves the parcel delivered or returned, as it leaves a failed attempt.
+    for (const [end, words, stage] of [['KB', 'DELIVERED', 'delivered'], ['UA', 'Package was returned to the sender', 'returned'],
+      ['48', 'The receiver was not available for delivery. We&#39;ll make a second attempt the next business day.', 'failed_attempt']] as const) {
       const damaged = parseUPSTrackingResponse(withScans([
         scan('HE', 'Your package was reported as damaged and has been left with the receiver.', '20260917 13:50:00'),
         scan(end, words, '20260905 11:07:00'),

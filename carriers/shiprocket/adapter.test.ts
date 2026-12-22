@@ -436,5 +436,6 @@ describe('Shiprocket status vocabulary', () => {
     }
     // RTO, return to origin, is the way back to the merchant.
     expect(statusMap.stage(null, normalizeStatusWording('RTO Shipment Inscan'))).toBe('exception');
+    expect(statusMap.stage(null, normalizeStatusWording('Order RTO delivered'))).toBe('returned');
   });
 });

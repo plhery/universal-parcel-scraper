@@ -185,7 +185,7 @@ export function parseEvriUk(payload: unknown, raw: string, expectedUrn?: string)
   if (!events.some(event => event.time)) throw new IndeterminateError('Evri UK', 'Evri UK returned no dated parcel activity');
   if (events.every(event => event.time)) events.sort((a, b) => Date.parse(b.time!) - Date.parse(a.time!));
   // Evri's "We've collected your parcel" after a courier's round is the parcel on its way again, not the sender's hand-over.
-  const round = events.map(event => event.stage).indexOf('out_for_delivery');
+  const round = events.map(event => event.stage).lastIndexOf('out_for_delivery');
   for (const event of round < 0 ? [] : events.slice(0, round)) if (event.stage === 'accepted') event.stage = 'in_transit';
   const newest = events[0]!;
   // A notice that moves nothing leaves the stage to the scan before it.

@@ -200,7 +200,9 @@ export function parseCne(payload: unknown, raw: string): CarrierResult {
   // the hand-off to the last-mile partner. Shipping defers to the rows.
   const summaryCode = cleanScalar(identity.status);
   const summaryStage = summaryCode !== '1' && summaryCode !== '2' ? CODES[summaryCode] : undefined;
-  const stage = summaryStage ?? latest.stage;
+  // A delivery is the return's where the newest row is on the way back.
+  const back = summaryStage === 'delivered' && latest.stage === 'returned';
+  const stage = back ? 'returned' : summaryStage ?? latest.stage;
   const source = summaryStage ? 'carrier_map' : latest.stage_source;
   // A named supplier declares the hand-off. Without one, transNbr can be a
   // merchant's reference, and referNbr always is: neither is followed.

@@ -33,8 +33,8 @@ Tracked through the lookup its tracking pages make.
   the destination depot under `OUT_FOR_DELIVERY_INCIDENT`. Under those codes the label stages
   the scan, then the family. `DELIVERED_02` is a parcel waiting at a pickup point.
 - `IN_TRANSIT` also hides what the label says: a customs hold, a round abroad, or a parcel on its
-  way back to the sender. Those labels stage the scan whatever its code, and the scans after a
-  return starts are the way back.
+  way back to the sender. Those labels stage the scan whatever its code, and the scans of that
+  parcel after its return starts are the way back.
 - Notices that Packlink stopped following the carrier or found nothing yet have no stage.
 - Parcels of one shipment usually repeat the same scans, which are kept once.
 - The reply names the carrier's number but not the carrier, so `delivery_tracking_number` is

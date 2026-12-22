@@ -38,7 +38,7 @@ through the lookup its tracking page makes, for Happy-Post's own parcel numbers.
   the code in [status.ts](status.ts). A code the page has no label for shows as the code, as
   on the page.
 - A sender who chooses to have a parcel back from the warehouse gets it under a new number: that choice and the
-  departure after it are the return under way, an exception.
+  departure after it are the return under way, an exception, unless a later choice sends it to the recipient again.
 - Timestamps carry no zone, so they stay wall clocks, except the warehouse's steps after a return, which come in
   UTC; the page shows the day only. The steps
   keep the reply's journey order, since clocks without a zone along an international journey

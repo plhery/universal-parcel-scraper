@@ -148,6 +148,10 @@ describe('CNE response projection', () => {
     expect(result).not.toHaveProperty('delivered_at');
     expect(result.events?.slice(0, 6).map((event) => [event.stage, event.provider_leg])).toEqual([['returned', 'return'], ['exception', 'return'],
       ['exception', 'return'], ['returned', undefined], ['failed_attempt', undefined], ['out_for_delivery', undefined]]);
+    // CNE's own status calls the last delivery one, whoever got the parcel.
+    payload.Response_Info.status = '3';
+    expect(parseCne(payload, HANDOFF_NUMBER)).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map' });
+    expect(parseCne(payload, HANDOFF_NUMBER)).not.toHaveProperty('delivered_at');
   });
 
   it('reads its labels for the destination network’s arrival and hand-over on Beijing time, and leaves its other rows abroad on wall clocks', () => {

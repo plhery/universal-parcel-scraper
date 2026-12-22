@@ -153,6 +153,10 @@ describe('PTT tracking adapter', () => {
       ['ready_for_pickup', undefined], ['in_transit', undefined], ['failed_attempt', undefined], ['out_for_delivery', undefined],
       ['accepted', undefined]]);
     expect(parsePtt({ ...back, dongu: back.dongu!.slice(1) }, RETURNED)).toMatchObject({ current_stage: 'exception' });
+    // A delivery that names no sender is the recipient's: the return was called off.
+    const kept = parsePtt({ ...back, dongu: [scan(12, '25', 'TESLİM EDİLDİ / Z**** Y****'), ...back.dongu!.slice(1)] }, RETURNED);
+    expect(kept).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(kept.events![0]).not.toHaveProperty('provider_leg');
   });
 
   it('reads a lost parcel, a cancelled delivery and an item destroyed after nobody collected it as exceptions', () => {

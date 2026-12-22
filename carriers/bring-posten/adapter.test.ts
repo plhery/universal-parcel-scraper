@@ -109,6 +109,10 @@ describe('Bring consumer parcel projection', () => {
     expect(parseBring(value, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(parseBring(value, NUMBER).events?.[0]).toMatchObject({ provider_leg: 'return', stage: 'returned' });
     expect(parseBring(value, NUMBER).events?.[1]).not.toHaveProperty('provider_leg');
+    // A return called off ends at the recipient, whose delivery has its own status.
+    const kept = structuredClone(round); latest(kept, { status: 'DELIVERED' }); parcel(kept).domain.currentStatus = 'DELIVERED';
+    expect(parseBring(kept, NUMBER)).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(parseBring(kept, NUMBER).events?.[0]).not.toHaveProperty('provider_leg');
   });
 
   it.each(['2026-02-30T12:00:00+01:00', '2026-01-06T24:00:00Z', '2026-01-06T12:00:00+02:99',

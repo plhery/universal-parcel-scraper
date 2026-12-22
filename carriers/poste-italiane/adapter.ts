@@ -7,14 +7,15 @@ import { isPosteItalianeLookup } from '../../core/detection/posteItaliane.js';
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult, ImportCharges } from '../../core/result/index.js';
-import type { ClassifiedStatus } from '../../core/status/index.js';
+import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { clean, EgressPacer, egressesOf, fetchBounded, parseJsonBytes, UpstreamHttpError, userAgentOf, type Egress } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { runSteps } from '../../core/runner/index.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { budgetWhenOutOfTime, type TrawlClient } from '../../core/transport/trawl.js';
 import { posteItalianeCountryAbroad } from './identity.js';
-import { classifyPosteItalianeStatus, keepsPosteItalianeStage, posteItalianeMovementWording, posteItalianeUncollected } from './status.js';
+import { classifyPosteItalianeStatus, keepsPosteItalianeStage, posteItalianeMovementWording, posteItalianeStartsReturn, posteItalianeUncollected } from './status.js';
 
 // Protocol provenance:
 // - Prior art (structure + vocabulary, verified independently below, MIT):
@@ -245,9 +246,6 @@ function signerOf(payload: Record<string, unknown>): Pick<CarrierResult, 'signed
   return signer ? { signed_by: signer } : {};
 }
 
-/** The movements of a trip and its delivery, which on the way back are the return. */
-const RETURN_TRIP: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'customs', 'out_for_delivery', 'ready_for_pickup', 'delivered']);
-
 export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNumber: string): CarrierResult {
   const requested = normalizePosteItalianeTrackingNumber(trackingNumber);
   if (!isRecord(payload)) throw new SchemaError('Poste Italiane', 'Poste Italiane returned an invalid tracking response');
@@ -322,11 +320,11 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
   // The way back to the sender: a movement's own return flag tells it; without per-movement flags, the envelope's
   // flag and an earlier return scan do. A movement, a round or a delivery there is the return, not the recipient's.
   const goesBack = (item: (typeof parsed)[number], index: number) => item.returnTrip
-    ?? (payload.flagRitorno === true && parsed.slice(index + 1).some((older) => older.classified?.stage === 'returned'));
+    ?? (payload.flagRitorno === true && parsed.slice(index + 1).some((older) => posteItalianeStartsReturn(older.event.description)));
   for (const [index, item] of parsed.entries()) {
     if (!goesBack(item, index)) continue;
     item.event.provider_leg = 'return';
-    if (RETURN_TRIP.has(item.event.stage ?? '')) item.event.stage = 'returned';
+    if (item.event.stage) item.event.stage = returnLegStage(item.event.stage as Stage);
   }
   const events = parsed.slice(0, MAX_EVENTS_TO_RETURN).map(({ event }) => event);
   const service = serviceName(payload.tipoProdotto, requested);
@@ -348,10 +346,10 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
   // point and not collected goes back to the sender.
   const delivery = parsed.findIndex((item) => item.classified?.stage === 'delivered');
   const returnedSince = delivery > 0
-    && parsed.slice(0, delivery).some((item) => item.returnTrip === true || item.classified?.stage === 'returned');
-  const sentBack = (): CarrierResult => ({
+    && parsed.slice(0, delivery).some((item) => item.returnTrip === true || posteItalianeStartsReturn(item.event.description));
+  const sentBack = (stage: Stage): CarrierResult => ({
     status: 'exception',
-    current_stage: 'returned',
+    current_stage: stage,
     last_status_text: events[0]?.description ?? 'Returned',
     last_update: events[0]?.time ?? null,
     expected_delivery: null,
@@ -361,9 +359,11 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
   // Envelope stato "5" forces delivered; otherwise the newest mapped event wins
   // and unmapped wording stays unknown with its raw text preserved.
   if (payload.stato === '5' || payload.stato === 5) {
-    // A parcel sent back ends with its delivery to the sender.
+    // A parcel sent back ends with its delivery to the sender. After a delivery the return outranks, `stato` can still
+    // be that delivery's.
     const newest = parsed[0];
-    if (returnedSince || (newest && goesBack(newest, 0))) return sentBack();
+    if (returnedSince) return sentBack(events[0]?.stage === 'returned' ? 'returned' : 'exception');
+    if (newest && goesBack(newest, 0)) return sentBack('returned');
     return {
       status: 'delivered',
       current_stage: 'delivered',
@@ -376,7 +376,11 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
       events,
     };
   }
-  if (returnedSince || events[0]?.stage === 'returned') return sentBack();
+  // On the way back the parcel is returned once its sender has it, whatever the movements there are.
+  if (returnedSince || (parsed[0] && (goesBack(parsed[0], 0) || posteItalianeStartsReturn(parsed[0].event.description)))) {
+    const stage = events[0]?.stage;
+    return sentBack(stage === 'returned' || stage === 'failed_attempt' ? stage : 'exception');
+  }
   const latest = parsed.find((item) => item.classified);
   if (!latest) {
     if (events.length > 0) {

@@ -13,7 +13,7 @@ import { countryCode, zonedTime } from '../../core/time/index.js';
 import { clean, cleanScalar, fetchBounded, parseJsonBytes, UpstreamHttpError, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import type { CarrierId } from '../../generated/catalog.js';
-import { classifyPacketaStatus, packetaEventStage, restatesRegistration, startsReturn } from './status.js';
+import { classifyPacketaStatus, isPacketaReturn, packetaEventStage, restatesRegistration, startsReturn } from './status.js';
 import { packetaEventLinks, packetaEventText, packetaPlacedText, type PacketaEventLink } from './text.js';
 
 // Protocol provenance:
@@ -168,8 +168,9 @@ export function parsePacketaTrackingResponse(payload: unknown, trackingNumber: s
   for (const { event } of [...parsed].reverse()) {
     if (moved && event.stage === 'accepted') event.stage = 'in_transit';
     moved ||= event.stage !== undefined && !['registered', 'pending'].includes(event.stage);
-    // An uncollected parcel's scans after its storage period are the way back to its sender.
-    returning ||= startsReturn(event.description);
+    // An uncollected parcel's scans after its storage period are the way back to its sender, whose own sentence ends it:
+    // "The parcel is with you" is the recipient's after all.
+    returning = startsReturn(event.description) || (returning && event.stage !== 'delivered');
     if (returning) Object.assign(event, { provider_leg: 'return', ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}) });
   }
   const events = parsed.slice(0, MAX_EVENTS_TO_RETURN).map(({ event }) => event);
@@ -186,12 +187,12 @@ export function parsePacketaTrackingResponse(payload: unknown, trackingNumber: s
   // movement made it ready for pickup there.
   const sender = clean(item.sender, 200) || null;
   const byPartner = cleanScalar(item.courierId, 8) === '1';
-  const country = byPartner && current?.stage !== 'returned' ? branchCountry(item.branchAddress) : null;
+  const country = byPartner && !isPacketaReturn(code) ? branchCountry(item.branchAddress) : null;
   const partner = {
     ...deliveryPartner(deliveringLinks(parsed, country)),
     ...(country ? { destination_country: country } : {}),
   };
-  const atPoint = !byPartner && current?.stage !== 'returned'
+  const atPoint = !byPartner && !isPacketaReturn(code)
     && (current?.stage !== 'delivered' || lastMovement(events) === 'ready_for_pickup');
   const pickupPoint = atPoint ? clean(item.branchAddress, 300) || null : null;
   const deliveredAt = current?.status === 'delivered' ? events[0]?.time ?? null : null;

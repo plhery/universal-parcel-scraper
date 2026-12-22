@@ -44,7 +44,7 @@ after nine digits is CDL's order number.
   `1`, WAITING_FOR_DELIVERY, is the first step of the page's progress rail, before ON_THE_WAY,
   worded "We are waiting for the package handover": the parcel is registered. The script
   names `21` LOST_OR_UNKNOWN, but its live wording is "Return (on the way back)", so it maps to
-  `returned`. An unmapped id is treated as schema drift: `unknown`, no guessed stage.
+  an exception, as the other returns under way do: only `5` is the parcel back with its sender. An unmapped id is treated as schema drift: `unknown`, no guessed stage.
 - Times are naive and read as `Europe/Prague`, the zone the backend stamps. The result
   carries `timezone: Europe/Prague` so clients render them correctly. Stamping UTC would
   shift every event by one or two hours.

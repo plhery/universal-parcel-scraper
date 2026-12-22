@@ -32,7 +32,8 @@ returns. Tracked through the lookup its tracking page makes.
   wording reads as returned.
 - `RETRY` is an attempt that will be repeated and `UNDELIVERED` the last one. After it the parcel
   goes back through the transfer statuses it came by, so those scans belong to the return leg and
-  read as an exception until the parcel is handed back or goes out again. The same holds from
+  read as an exception until the parcel is handed back, goes out again or is handed over in the wording of a
+  delivery (`Teslim edildi`). The same holds from
   `İade Şubesinde`, the branch that hands it back, when no attempt came before. What a customer
   sends back (`deliveryType` `RETURNED`) is in transit to the merchant instead.
 - A parcel at the "Tazmin Dağıtım Merkezi", the branch that compensates lost and damaged parcels,

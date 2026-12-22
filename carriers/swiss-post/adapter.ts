@@ -417,7 +417,10 @@ export function parseSwissPostShipment(item: JsonObject, rawEvents: unknown[] = 
     ?? (claimed ? GLOBAL_STATUS_STAGE[globalStatus] : events.find((event) => event.stage)?.stage as Stage | undefined);
   // A shipment sent back reads "Delivered" once it reaches its sender again;
   // the summary is what says it came back.
-  if (sentBack(item, globalStatus) && (!events[0]?.stage || stage === 'delivered')) stage = 'returned';
+  if (sentBack(item, globalStatus) && (!events[0]?.stage || stage === 'delivered')) {
+    // A notice on the way back leaves it under way.
+    stage = stage !== 'delivered' && events[0]?.provider_leg === 'return' ? 'exception' : 'returned';
+  }
   if (stage === 'in_transit' && heldForPickup(events)) stage = 'ready_for_pickup';
   if (stage && STAGE_STATUS[stage]) status = STAGE_STATUS[stage]!;
   let lastStatusText: string;

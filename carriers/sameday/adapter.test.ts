@@ -90,21 +90,22 @@ describe('Sameday history', () => {
     expect(() => parseSamedayHistory(fixture(), `${AWB}002`)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
-  it('files the return leg under returned, and reads the return and refusal statuses under any state', () => {
+  it('reads the return leg as under way until its delivery to the sender, and the return and refusal statuses under any state', () => {
     const value = fixture();
     const rows = parcelRows(value);
     for (const row of rows.slice(5)) row.inReturn = true;
     const result = parseSamedayHistory(value, AWB);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(result).not.toHaveProperty('delivered_at');
-    expect(result.events?.slice(0, 5).map((event) => event.stage)).toEqual(Array(5).fill('returned'));
+    expect(result.events?.slice(0, 5).map((event) => event.stage)).toEqual(['returned', ...Array(4).fill('exception')]);
     expect(result.events?.[5]).toMatchObject({ stage: 'in_transit' });
     expect(samedayStage('5', '46', false, 'Synthetic', '')).toEqual({ stage: 'returned', source: 'carrier_map' });
     expect(samedayStage('6', '74', false, 'Synthetic', '')).toEqual({ stage: 'exception', source: 'carrier_map' });
     expect(samedayStage('10', '1', true, 'Synthetic', '')).toEqual({ stage: 'failed_attempt', source: 'carrier_map' });
     // The sender's drop-off at a pickup point, under the order's state, is Sameday holding the parcel.
     expect(samedayStage('1', '147', false, 'Synthetic', '')).toEqual({ stage: 'accepted', source: 'carrier_map' });
-    expect(samedayStage('1', '147', true, 'Synthetic', '')).toEqual({ stage: 'returned', source: 'carrier_map' });
+    expect(samedayStage('1', '147', true, 'Synthetic', '')).toEqual({ stage: 'exception', source: 'carrier_map' });
+    for (const state of ['13', '14', '15']) expect(samedayStage(state, '1', false, 'Synthetic', '')).toEqual({ stage: 'exception', source: 'carrier_map' });
   });
 
   it('stages an unlisted state by its wording, and an instruction alone as pending', () => {

@@ -143,6 +143,16 @@ describe('Early Bird tracking adapter', () => {
       ['2031-03-15T21:11:10.506Z', 'exception', 'carrier_map', null],
       ['2031-03-12T09:15:00Z', 'registered', 'carrier_map', null],
     ]);
+    expect(result.events!.map(event => event.provider_leg)).toEqual(['return', 'return', undefined]);
+    // The next terminal is on that way too, and a parcel that waits for its recipient after all is not.
+    const later = (sentence: string) => parseEarlyBird(edited('door', payload => {
+      payload.events = [{ text: sentence, occurredAt: '2031-03-16T21:11:10Z' },
+        { text: 'Unfortunately, we were unable to deliver the package as planned, and it is now being returned to the e-commerce store', occurredAt: '2031-03-15T21:11:10.506Z' }];
+      payload.status = payload.events[0]!;
+    }), DOOR);
+    expect(later('Your package has arrived at the terminal in Early Bird Malmö.')).toMatchObject({ current_stage: 'exception', events: [{ provider_leg: 'return' }, {}] });
+    expect(later('Your package is now ready for pickup at the servicepoint.')).toMatchObject({ current_stage: 'ready_for_pickup' });
+    expect(later('Your package is now ready for pickup at the servicepoint.').events![0]).not.toHaveProperty('provider_leg');
   });
 
   it('reads the earlier system’s Swedish scans with their wall clocks, inventing no offset', () => {

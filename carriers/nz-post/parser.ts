@@ -2,12 +2,14 @@ import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import type { Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { countryTimeZone, explicitOffsetTime, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { trackingPlace } from '../../places/trackingLocation.js';
 import { isNzPostPlaceholderLocation, withoutContactLink } from './identity.js';
-import { classifyNzPostStatus } from './status.js';
+import { classifyNzPostStatus, RETURNED_TO_ORIGIN } from './status.js';
 
 // Courier labels add a three-letter depot, three digits and a two-letter suffix
 // to sixteen digits. The tracker answers the whole label, not the digits alone.
@@ -185,9 +187,13 @@ export function parseNzPost(payload: unknown, number: string): CarrierResult {
   // Oldest first: the receiver's authority to leave the parcel is a notice, no scan, so it keeps the stage of the scan
   // before it, with no source of its own, and does not stand for the parcel's status. Nor does a flight the airline
   // reports days after the delivery.
+  // The scans after "Returned to origin" are the way back to its sender.
   let previous: CarrierEvent['stage'];
+  let returning = false;
   const notices = new Set<CarrierEvent>();
   for (const event of [...events].reverse()) {
+    if (returning) Object.assign(event, { provider_leg: 'return', ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}) });
+    returning ||= event.provider_code === RETURNED_TO_ORIGIN;
     if (event.provider_code === AUTHORITY_TO_LEAVE || (previous === 'delivered' && AIRLINE.test(event.provider_code!))) {
       notices.add(event);
       if (previous) Object.assign(event, { stage: previous, stage_source: 'none' });
@@ -195,7 +201,8 @@ export function parseNzPost(payload: unknown, number: string): CarrierResult {
   }
   const latest = events[0]!;
   const scanned = events.find(event => !notices.has(event)) ?? latest;
-  const current = classifyNzPostStatus(scanned.provider_code!);
+  const mapped = classifyNzPostStatus(scanned.provider_code!);
+  const current = mapped && scanned.provider_leg === 'return' ? { status: 'exception' as const, stage: returnLegStage(mapped.stage) } : mapped;
   return { status: current?.status ?? 'unknown', ...(current ? { current_stage: current.stage } : {}),
     last_status_text: latest.description, last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}), expected_delivery: null,

@@ -544,7 +544,7 @@
     {"wording": "Held by Customs - Unspecified reason", "language": "en", "stage": "customs", "confirmedBy": "live"},
     {"wording": "Customs cleared : awaiting payment", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "The parcel waits for its duties to be paid. The destination post's row."},
     {"wording": "Retained at distribution office : awaiting payment - addressee contacted", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "The delivering office keeps the parcel until the addressee pays its charges."},
-    {"wording": "Returned to sender - Item refused by addressee", "language": "en", "stage": "returned", "confirmedBy": "live", "note": "The addressee refused the item, which goes back to its sender."},
+    {"wording": "Returned to sender - Item refused by addressee", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "The addressee refused the item, which goes back to its sender."},
     {"wording": "Posting/Collection", "language": "en", "stage": "accepted", "confirmedBy": "live", "note": "A destination post's copy of the posting, at the minute Landmark processes the parcel."},
     {"wording": "Arrival at export hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "A destination post's copy, at the minute of the posting."},
     {"wording": "Item returned from import customs", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The destination post has the parcel back from its customs."},

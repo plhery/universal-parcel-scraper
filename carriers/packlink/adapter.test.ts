@@ -154,6 +154,21 @@ describe('Packlink HTTP adapter', () => {
     expect(statusMap.stage('IN_TRANSIT', labels[0]!.toLowerCase())).toBe('exception');
   });
 
+  it('keeps one parcel’s return apart from the delivery of another of the shipment', () => {
+    const result = parsePacklink(changed('in-transit', (body) => {
+      const [first] = body.parcels[0]!.checkpoints;
+      const history = (rows: [string, string, string][]) => rows.map(([day, status, description]) => ({ ...structuredClone(first!), status,
+        occurred_at: `2026-05-${day}T10:00:00+02:00`, raw_carrier_status: { code: null, description } }));
+      body.parcels = [
+        { ...body.parcels[0]!, checkpoints: history([['21', 'IN_TRANSIT', 'EN ARRASTRE'], ['22', 'IN_TRANSIT', 'DEVOLVER A ORIGEN'], ['23', 'IN_TRANSIT', 'EN REPARTO INTERNACIONAL']]) },
+        { ...body.parcels[0]!, checkpoints: history([['21', 'IN_TRANSIT', 'EN ARRASTRE'], ['24', 'DELIVERED', 'ENTREGADO']]) },
+      ];
+    }), IN_TRANSIT);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(result.events!.map((event) => [event.description, event.stage, event.provider_leg])).toEqual([['ENTREGADO', 'delivered', undefined],
+      ['EN REPARTO INTERNACIONAL', 'exception', 'return'], ['DEVOLVER A ORIGEN', 'exception', undefined], ['EN ARRASTRE', 'in_transit', undefined]]);
+  });
+
   it('reads an unknown reference as not found and counts a shipment only when it names the reference asked', () => {
     expect(() => parsePacklink(fixture('not-found'), UNKNOWN)).toThrow(expect.objectContaining({ kind: 'not_found' }));
     expect(() => parsePacklink(fixture('in-transit'), DELIVERED))

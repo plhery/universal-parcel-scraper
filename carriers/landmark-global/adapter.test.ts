@@ -177,7 +177,7 @@ describe('Landmark Global history', () => {
     const cases: [string, string][] = [['Held by Customs - Unspecified reason', 'customs'], ['Customs cleared : awaiting payment', 'customs'],
       ['Retained at distribution office : awaiting payment - addressee contacted', 'customs'], ['Item returned from import customs', 'in_transit'],
       ['Item not delivered - Incorrect/ illegible/ incomplete address', 'failed_attempt'],
-      ['Returned to sender - Item refused by addressee', 'returned'], ['Distribution', 'in_transit'],
+      ['Returned to sender - Item refused by addressee', 'exception'], ['Distribution', 'in_transit'],
       ['Posting/Collection', 'accepted'], ['Arrival at export hub', 'in_transit'], ['Item has been sorted', 'in_transit']];
     for (const [description, stage] of cases) {
       expect(landmarkStatus(description)?.stage, description).toBe(stage);

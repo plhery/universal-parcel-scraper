@@ -250,13 +250,14 @@ describe('Poste Italiane response parsing', () => {
     const returned = parsePosteItalianeTrackingResponse(parcel({ flagRitorno: true, listaMovimenti: history(trip(true)) }), TRACKING_NUMBER);
     expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned',
       last_status_text: 'la spedizione è stata consegnata', expected_delivery: null });
-    expect(returned.events?.map((event) => event.stage)).toEqual(['returned', 'returned', 'returned', 'failed_attempt', 'in_transit']);
+    expect(returned.events?.map((event) => event.stage)).toEqual(['returned', 'exception', 'exception', 'failed_attempt', 'in_transit']);
     expect(returned.events?.map((event) => event.provider_leg)).toEqual(['return', 'return', 'return', undefined, undefined]);
-    // Each movement on the way back keeps the parcel returned, whatever it does for its sender.
-    for (const wording of ['la spedizione è in transito', 'la spedizione è in consegna', 'disponibile per il ritiro dal giorno lavorativo successivo alla data indicata']) {
+    // A movement on the way back, unmapped wording included, is the return under way, whatever it does for its sender.
+    for (const wording of ['la spedizione è in transito', 'la spedizione è in consegna', 'una fase non prevista',
+      'disponibile per il ritiro dal giorno lavorativo successivo alla data indicata', 'in restituzione al mittente']) {
       expect(parsePosteItalianeTrackingResponse(parcel({ stato: '3', flagRitorno: true,
         listaMovimenti: history({ ...movement(wording, 1767657600000), flagRitorno: true }) }), TRACKING_NUMBER), wording)
-        .toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: wording, expected_delivery: null });
+        .toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: wording, expected_delivery: null });
     }
     // Without per-movement flags, the envelope flag and the return scan decide.
     expect(parsePosteItalianeTrackingResponse(parcel({ flagRitorno: true, listaMovimenti: history(trip(undefined)) }), TRACKING_NUMBER))
@@ -275,7 +276,7 @@ describe('Poste Italiane response parsing', () => {
       ["la spedizione e' stata consegnata", 'delivered', 'delivered'],
       ['completata la fase di verifica per lo svincolo doganale', 'in_transit', 'in_transit'],
       ['consegna non andata a buon fine, riproveremo', 'exception', 'failed_attempt'],
-      ['in restituzione al mittente', 'exception', 'returned'],
+      ['in restituzione al mittente', 'exception', 'exception'],
       ['la spedizione è in attesa di istruzioni da parte del mittente per rifiuto del destinatario', 'exception', 'exception'],
       ['disponibile per il ritiro dal giorno lavorativo successivo alla data indicata', 'out_for_delivery', 'ready_for_pickup'],
       ['Disponibile per il ritiro entro i termini indicati su SMS/email', 'out_for_delivery', 'ready_for_pickup'],
@@ -410,7 +411,7 @@ describe('Poste Italiane response parsing', () => {
         [{ ...movement('la spedizione è in transito', 1767398400000), flagRitorno: true }],
       ]) {
         expect(parsePosteItalianeTrackingResponse(parcel({ stato, flagRitorno: false, listaMovimenti: [...outbound, ...back] }), TRACKING_NUMBER))
-          .toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: back.at(-1)!.statoLavorazione, expected_delivery: null });
+          .toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: back.at(-1)!.statoLavorazione, expected_delivery: null });
       }
     }
     // Movements before the delivery, or after it without a return, leave it delivered.

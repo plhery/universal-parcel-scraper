@@ -171,6 +171,8 @@ export function parseBring(payload: unknown, rawNumber: string): CarrierResult {
   let returning = false;
   for (const event of [...events].reverse()) {
     if (event.provider_code === 'RETURN' || event.provider_code === 'DELIVERED_SENDER') returning = true;
+    // A delivery to the recipient ends a return that was called off: its sender's has its own status.
+    else if (event.provider_code === 'DELIVERED') returning = false;
     if (returning) Object.assign(event, { provider_leg: 'return', ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}) });
   }
   // On the way back the summary's scan is part of the return too.

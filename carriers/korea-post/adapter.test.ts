@@ -125,6 +125,11 @@ describe('Korea Post international history', () => {
     expect(clocks(deliver([['18:00 01-Mar-2026', 'Ready for dispatch', 'CNTAOD'], ['13:41 04-Mar-2026', 'Arrival at inward office of exchange', 'INTERNATIONAL POST OFFICE'],
       ...round]), 'EE000000005CN')).toEqual([seoul('2026-03-05T08:52:00+09:00'), seoul('2026-03-05T08:26:00+09:00'), seoul('2026-03-04T13:41:00+09:00'),
       ['local 2026-03-01T18:00:00', undefined, undefined]]);
+    // One sent out of Korea again is off its clock from the next post's scans on.
+    expect(clocks(deliver([['13:41 04-Mar-2026', 'Arrival at inward office of exchange', 'INTERNATIONAL POST OFFICE'], ['09:00 05-Mar-2026', 'Departure from outward office of exchange', 'INTERNATIONAL POST OFFICE'],
+      ['12:00 05-Mar-2026', 'Handed over to a transport company', 'INTERNATIONAL POST OFFICE'], ['15:00 05-Mar-2026', 'Departure from the Airport', 'INCHEON'],
+      ['20:00 06-Mar-2026', 'Arrival at Destination Airport', 'CNTAOD']]), 'EE000000005CN')).toEqual([['local 2026-03-06T20:00:00', undefined, undefined],
+      seoul('2026-03-05T15:00:00+09:00'), seoul('2026-03-05T12:00:00+09:00'), seoul('2026-03-05T09:00:00+09:00'), seoul('2026-03-04T13:41:00+09:00')]);
     // One posted and delivered in Korea never leaves it, and its delivery is dated there too.
     expect(clocks(deliver(round))).toEqual([seoul('2026-03-05T08:52:00+09:00'), seoul('2026-03-05T08:26:00+09:00')]);
     expect(parse($.html(), NUMBER).events?.map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery']);

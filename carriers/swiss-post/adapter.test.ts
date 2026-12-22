@@ -332,6 +332,10 @@ describe('Swiss Post event codes', () => {
       [...history, scan('4001', '2026-09-21T08:28:35+02:00', { title: 'Delivered' })]);
     expect(home).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(home.events?.[0]).toMatchObject({ stage: 'returned', provider_leg: 'return' });
+    // An enquiry noted on the way back does not bring it home, whatever the badge says.
+    const noted = parseSwissPostShipment(item({ status: { status: 'ON_GOING_DELIVERY' }, badges: [{ title: 'Return item' }] }),
+      [...history, scan('9112', '2026-09-19T16:06:14+02:00')]);
+    expect(noted).toMatchObject({ status: 'exception', current_stage: 'exception' });
     // A turn that is revoked turns nothing.
     const kept = parseSwissPostShipment(item({ status: { status: 'ON_GOING_DELIVERY' } }), [history[0]!,
       scan('3601', '2026-09-17T13:32:32+02:00', { title: 'Start of return — Revocation' }), history[5]!]);

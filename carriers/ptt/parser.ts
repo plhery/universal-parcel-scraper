@@ -161,6 +161,8 @@ export function parsePtt(payload: unknown, rawNumber: string): CarrierResult {
   for (const scan of [...scans].reverse()) {
     returning ||= pttReturnStarts(scan.wording);
     const classified = pttStage(scan.wording);
+    // The sender's delivery has a wording of its own: any other is the recipient's, and ends a return that was called off.
+    if (classified?.stage === 'delivered') returning = false;
     if (classified) {
       Object.assign(scan.event, { stage: returning ? returnLegStage(classified.stage) : classified.stage, stage_source: classified.source });
     }

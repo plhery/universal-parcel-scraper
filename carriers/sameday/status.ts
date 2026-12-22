@@ -1,4 +1,5 @@
 import { classifyWording, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import type { CarrierStatusMap } from '../../core/status/statusMap.js';
 
 // Every scan carries a status (statusId, the wording) and the state it belongs
@@ -16,9 +17,9 @@ const STATES: Readonly<Record<string, Stage>> = {
   '8': 'returned', // SUCCESSFULLY_RETURNED
   '10': 'failed_attempt', // DELIVERY_FAILED
   '11': 'exception', // SENDER_CANCELLED
-  '13': 'returned', // PICKED_UP_RETURN, from the recipient
-  '14': 'returned', // ONGOING_RETURN
-  '15': 'returned', // RETURN_IN_OOH, a return left in a pickup point
+  '13': 'exception', // PICKED_UP_RETURN, from the recipient
+  '14': 'exception', // ONGOING_RETURN
+  '15': 'exception', // RETURN_IN_OOH, a return left in a pickup point
   '16': 'exception', // PICKUP_FAILED, at the sender
   '17': 'in_transit', // ORDER_IN_CENTRAL_WAREHOUSE
   '18': 'ready_for_pickup', // LOADED_IN_OOH, an easybox or pickup point
@@ -53,9 +54,8 @@ const REFUSED_STATUS = '74';
 const HANDED_IN_STATUS = '147';
 
 // A movement on the return leg (the scan's inReturn flag) brings the parcel
-// back to its sender. The app reads states 4 and 5 that way; the other
-// forward states are the same journey.
-const FORWARD: ReadonlySet<Stage> = new Set(['accepted', 'in_transit', 'out_for_delivery', 'delivered', 'ready_for_pickup']);
+// back to its sender, an exception until the sender has it. The app reads
+// states 4 and 5 that way; the other forward states are the same journey.
 
 /**
  * A scan's stage from its state, its status and the return flag. A state the
@@ -65,10 +65,10 @@ const FORWARD: ReadonlySet<Stage> = new Set(['accepted', 'in_transit', 'out_for_
 export function samedayStage(state: string, status: string, inReturn: boolean, wording: string, stateWording: string): ClassifiedWording | null {
   if (status === RETURNED_STATUS) return { stage: 'returned', source: 'carrier_map' };
   if (status === REFUSED_STATUS) return { stage: 'exception', source: 'carrier_map' };
-  if (status === HANDED_IN_STATUS) return { stage: inReturn ? 'returned' : 'accepted', source: 'carrier_map' };
+  if (status === HANDED_IN_STATUS) return { stage: inReturn ? 'exception' : 'accepted', source: 'carrier_map' };
   if (INSTRUCTIONS.has(state)) return null;
   const mapped = Object.hasOwn(STATES, state) ? STATES[state]! : undefined;
-  if (mapped) return { stage: inReturn && FORWARD.has(mapped) ? 'returned' : mapped, source: 'carrier_map' };
+  if (mapped) return { stage: inReturn ? returnLegStage(mapped) : mapped, source: 'carrier_map' };
   const worded = classifyWording(wording, 'in_transit');
   if (worded.source !== 'none' || !stateWording) return worded;
   return classifyWording(stateWording, 'in_transit');
@@ -95,7 +95,7 @@ export const statusMap: CarrierStatusMap = {
     if (status === REFUSED_STATUS) return 'exception';
     if (status === HANDED_IN_STATUS) return undefined;
     const mapped = Object.hasOwn(STATES, state!) ? STATES[state!] : undefined;
-    return mapped && !FORWARD.has(mapped) ? mapped : undefined;
+    return mapped && returnLegStage(mapped) === mapped ? mapped : undefined;
   },
   gaps: [
     { code: '9', note: 'A redirection order, not a movement: it keeps the stage of the scan before it.' },

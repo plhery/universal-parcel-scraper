@@ -43,10 +43,10 @@ const WORDINGS = new Map<string, ClassifiedStatus>([
     'Item not delivered - Incorrect/ illegible/ incomplete address',
     "Was out for delivery attempt - Addressee not at address indicated - Addressee's office closed"]
     .map(wording => [wording, { status: 'exception', stage: 'failed_attempt' }] as [string, ClassifiedStatus]),
-  // The addressee refused the item, which goes back to its sender.
   // The destination post found the item damaged and waits for the sender's answer.
   ['Item held - Damaged - Sender contacted - Awaiting reply', { status: 'exception', stage: 'exception' }],
-  ['Returned to sender - Item refused by addressee', { status: 'exception', stage: 'returned' }],
+  // The addressee refused the item, which goes back to its sender from there.
+  ['Returned to sender - Item refused by addressee', { status: 'exception', stage: 'exception' }],
   ['The item was successfully returned to the sender.', { status: 'exception', stage: 'returned' }],
   // A destination post's copy of the posting, at the minute Landmark processes the parcel.
   ['Posting/Collection', { status: 'in_transit', stage: 'accepted' }],

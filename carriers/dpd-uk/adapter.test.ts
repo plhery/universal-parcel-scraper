@@ -9,6 +9,7 @@ import { adapter, DpdUkTracker } from './adapter.js';
 import { sameInstantIdentityPolicy } from './identity.js';
 import { normalizeDpdUkNumber, parseDpdUkHistory, parseDpdUkReference } from './parser.js';
 import { classifyDpdUkWording } from './status.js';
+import { dpdUkWording } from './wording.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const NUMBER = '15500000000001';
@@ -210,6 +211,9 @@ describe('DPD UK public history projection', () => {
     const result = project(payload);
     expect(result).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map', last_status_text: eventText });
     expect(result.events?.[0]).toMatchObject({ stage: 'exception', description: eventText });
+    // Back to DPD's own depot, or to the recipient, is no return.
+    expect(dpdUkWording(eventText)).toBe('your parcel is on its way back to the sender');
+    for (const place of ['our depot', 'the depot', 'you']) expect(dpdUkWording(`Your parcel is on its way back to ${place}`)).toBe(`your parcel is on its way back to ${place}`);
   });
 
   it('reads a handed-in label on its way "back to the sender" before any depot as on its way, and a return after one as a return', () => {

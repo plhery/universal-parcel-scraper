@@ -108,6 +108,11 @@ describe('Happy-Post HTTP adapter', () => {
       expect.objectContaining({ provider_code: 'return_to_sender', stage: 'exception', provider_leg: 'return' }),
       expect.objectContaining({ provider_code: 'returned_to_warehouse', stage: 'exception', local_time: '2026-09-30T10:00:00' }),
     ]);
+    // A later choice to send it to the recipient takes the first one back.
+    expect(parseHappyPost(changed('in-transit', (steps) => {
+      steps.push({ step: 'return_to_sender', timestamp: '2026-10-01T09:00:00.450123Z' }, { step: 'reship_to_same_address', timestamp: '2026-10-01T10:00:00.450123Z' },
+        { step: 'reshipped', timestamp: '2026-10-01T11:02:42.920998Z' });
+    }), IN_TRANSIT)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
     // Sent out again without that choice, it goes to its recipient.
     expect(parseHappyPost(changed('in-transit', (steps) => {
       steps.push({ step: 'returned_to_warehouse', timestamp: '2026-09-30T10:00:00.120Z' }, { step: 'reshipped', timestamp: '2026-10-01T09:02:42.920998Z' });

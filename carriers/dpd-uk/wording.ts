@@ -11,8 +11,9 @@ export function withoutNames(sentence: string): string {
   return TO_SENDER.test(text) ? text : text.replace(TAKER, '$1');
 }
 
-// The account a return goes back to, by its name: "Your parcel is on its way back to Sample Shop".
-const BACK_TO_ACCOUNT = /^(your parcel is on its way back) to .+$/;
+// The account a return goes back to, by its name: "Your parcel is on its way back to Sample Shop". Back to DPD's depot,
+// or to the recipient, is no return.
+const BACK_TO_ACCOUNT = /^(your parcel is on its way back) to (?!(?:our|your|you)\b|the (?!sender\b)).+$/;
 
 /** Who signed for a delivered parcel, as the sentence names them, without the time the summary appends. */
 export function signerIn(sentence: string): string {

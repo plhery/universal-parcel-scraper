@@ -108,6 +108,21 @@ function milestone(row: Record<string, unknown>): Scan {
   return { at: at.toMillis(), event: scanEvent(status, '', { time: at.toUTC().toISO({ suppressMilliseconds: true })! }) };
 }
 
+/**
+ * One parcel's scans newest first, which the reply lists oldest first. Those after the one that sends the parcel back
+ * are its way to the sender: its own, as another parcel of the shipment can still reach the recipient.
+ */
+function newestFirst(history: Scan[]): Scan[] {
+  const scans = history.map((scan, index) => ({ scan, index }))
+    .sort((left, right) => right.scan.at - left.scan.at || right.index - left.index).map(({ scan }) => scan);
+  let returning = false;
+  for (const { event } of [...scans].reverse()) {
+    if (returning) Object.assign(event, { provider_leg: 'return', ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}) });
+    returning ||= startsReturn(event.description ?? '');
+  }
+  return scans;
+}
+
 /** The collecting carrier's number for the shipment, else for its only parcel. */
 function deliveryNumber(data: Record<string, unknown>, parcels: Record<string, unknown>[], reference: string): string | undefined {
   const own = (value: string) => {
@@ -148,39 +163,31 @@ export function parsePacklink(payload: unknown, raw: string): CarrierResult {
 
   const seen = new Set<string>();
   const scans: Scan[] = [];
-  const keep = (scan: Scan | null) => {
-    if (!scan) return;
-    const key = JSON.stringify([scan.at, scan.event.provider_code, scan.event.description]);
-    if (seen.has(key)) return;
-    seen.add(key);
-    scans.push(scan);
+  // Parcels of one shipment usually share their scans; each is kept once.
+  const keep = (history: Scan[]) => {
+    for (const scan of history) {
+      const key = JSON.stringify([scan.at, scan.event.provider_code, scan.event.description]);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      scans.push(scan);
+    }
   };
   let total = 0;
   for (const parcel of parcels) {
     const checkpoints = rows(parcel, 'checkpoints', MAX_ROWS);
     total += checkpoints.length;
     if (total > MAX_ROWS) throw new SchemaError(PROVIDER, 'Packlink returned an oversized history');
-    // Parcels of one shipment usually share their scans; each is kept once.
-    checkpoints.forEach((row) => keep(checkpoint(row)));
+    keep(newestFirst(checkpoints.map(checkpoint).filter((scan) => scan !== null)));
   }
-  if (!scans.length) rows(payload, 'status_history', MAX_ROWS).forEach((row) => keep(milestone(row)));
+  if (!scans.length) keep(newestFirst(rows(payload, 'status_history', MAX_ROWS).map(milestone)));
   if (!scans.length) throw new NoHistoryError(PROVIDER);
-  // Newest first; the reply lists them oldest first.
-  const events = scans.map((scan, index) => ({ ...scan, index }))
-    .sort((left, right) => right.at - left.at || right.index - left.index).map((scan) => scan.event);
-
-  // The scans after the one that sends the parcel back are its way to the sender.
-  let returning = false;
-  for (const event of [...events].reverse()) {
-    if (returning) Object.assign(event, { provider_leg: 'return', ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}) });
-    returning ||= startsReturn(event.description ?? '');
-  }
-
+  const events = scans.sort((left, right) => right.at - left.at).map((scan) => scan.event);
   const newest = events[0]!;
   const staged = events.find((event) => event.stage);
   const stage = staged?.stage as Stage | undefined;
   const handoff = deliveryNumber(payload, parcels, reference);
-  const expected = returning || stage === 'delivered' || stage === 'returned' ? null : estimate(payload, parcels);
+  const goesBack = newest.provider_leg === 'return' || startsReturn(newest.description ?? '');
+  const expected = goesBack || stage === 'delivered' || stage === 'returned' ? null : estimate(payload, parcels);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source ?? 'carrier_map' } : {}),

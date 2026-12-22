@@ -83,7 +83,8 @@ export function parseHappyPost(payload: unknown, raw: string): CarrierResult {
     const code = step.step;
     const staged = happyPostStage(code);
     // Sent out again once its sender chose to have it back, the parcel goes to them, under a new number.
-    returning ||= code === RETURN_CHOSEN;
+    // Their later choice to send it to the recipient again takes that back.
+    returning = code === RETURN_CHOSEN || (returning && !code.startsWith('reship_to_'));
     reached.push({ ...clockOf(step.timestamp), description: happyPostLabel(code), provider_code: code,
       ...(staged ? { stage: returning ? returnLegStage(staged.stage) : staged.stage, stage_source: staged.source } : {}),
       ...(returning ? { provider_leg: 'return' } : {}) });

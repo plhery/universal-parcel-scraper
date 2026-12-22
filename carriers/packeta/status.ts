@@ -45,20 +45,24 @@ const PACKET_STATUS: Record<string, ClassifiedStatus> = {
   '4': EXCEPTION,
   // RETURNED_AND_ACCOUNTED (live wording "Returned to sender")
   '5': RETURNED,
-  // RETURN
-  '20': RETURNED,
+  // RETURN, on the way back: the sender has it only at 5.
+  '20': EXCEPTION,
   // TO_BE_RETURNED
-  '998': RETURNED,
+  '998': EXCEPTION,
   // Named LOST_OR_UNKNOWN in the page's script, but worded "Return (on the way
   // back)" live.
-  '21': RETURNED,
+  '21': EXCEPTION,
   // CLOSED_BY_PROTOCOL
   '22': EXCEPTION,
   // LONG_TERM_RETURN
-  '24': RETURNED,
+  '24': EXCEPTION,
   // TO_BE_DISPOSED
   '33': EXCEPTION,
 };
+
+/** The ids of a parcel on its way back to its sender, or there. */
+const RETURNS: ReadonlySet<string> = new Set(['5', '20', '21', '24', '998']);
+export const isPacketaReturn = (code: string): boolean => RETURNS.has(code);
 
 const EVENT_TEXT_STAGES: Array<[substring: string, stage: Stage]> = [
   ['aware of your parcel and are waiting for the sender', 'registered'],
@@ -87,7 +91,6 @@ const EVENT_TEXT_STAGES: Array<[substring: string, stage: Stage]> = [
   ['the parcel is with you', 'delivered'],
   ['investigating the status of the parcel', 'failed_attempt'],
   ['we were unable to deliver the parcel to your z-box', 'failed_attempt'],
-  ['delivery attempt was made', 'failed_attempt'],
   ['you did not collect the parcel within the storage period', 'exception'],
   ['delivery has been cancelled', 'exception'],
   ['returned the parcel back to the sender', 'returned'],

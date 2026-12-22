@@ -84,12 +84,12 @@ describe('Packeta response parsing', () => {
       ['3', 'delivered', 'delivered'],
       ['996', 'out_for_delivery', 'ready_for_pickup'],
       ['5', 'exception', 'returned'],
-      ['20', 'exception', 'returned'],
-      ['998', 'exception', 'returned'],
-      ['21', 'exception', 'returned'],
+      ['20', 'exception', 'exception'],
+      ['998', 'exception', 'exception'],
+      ['21', 'exception', 'exception'],
       ['4', 'exception', 'exception'],
       ['22', 'exception', 'exception'],
-      ['24', 'exception', 'returned'],
+      ['24', 'exception', 'exception'],
       ['33', 'exception', 'exception'],
     ];
     for (const [code, status, stage] of cases) {
@@ -298,6 +298,13 @@ describe('Packeta response parsing', () => {
       ['returned', 'return'], ['exception', 'return'], ['exception', 'return'], ['exception', 'return'], ['ready_for_pickup', undefined],
     ]);
     expect(result.events?.[1]).toMatchObject({ location: 'Example Shop, Example Street 1' });
+    // Collected after all, the parcel is its recipient's.
+    const collected = parsePacketaTrackingResponse({ item: packet({ trackingDetails: [
+      { text: 'You did not collect the parcel within the storage period and we will return it to the sender.', time: '2026-07-28 09:00:00' },
+      { text: 'The parcel is with you. Thank you for using our services.', time: '2026-07-28 12:00:00' },
+    ] }) }, TRACKING_NUMBER);
+    expect(collected).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(collected.events?.map(({ stage, provider_leg }) => [stage, provider_leg])).toEqual([['delivered', undefined], ['exception', 'return']]);
   });
 
   it('reads a delivery that failed or was called off, and leaves Packeta\'s notices unstaged', () => {
