@@ -15,6 +15,15 @@ const DECISIVE: ReadonlyMap<string, Stage> = new Map([
 ]);
 
 /**
+ * iMile's hand-over to another carrier for the last mile, "【CDC-SP】 Loading completed.LM vendor:安骏快递": the parcel
+ * loaded onto that carrier's truck, which iMile files under Delivered (`2060`) as its own part ends.
+ */
+const HAND_OVER = /^(?:[^:]{1,120}: )?loading completed[.。]?\s*lm vendor\s*[:：]\s*(\S.*)$/;
+
+/** The carrier iMile hands the parcel to for the last mile, as its hand-over scan names it, or undefined for any other scan. */
+export const imileVendor = (wording: string): string | undefined => HAND_OVER.exec(imilePhrase(wording))?.[1];
+
+/**
  * Return Handling Process: the parcel goes back after its delivery failed.
  * Its scans are the way back, centres receiving it and drivers' reasons, so
  * the return is under way until a sentence says the sender has it.
@@ -149,6 +158,7 @@ const OPENINGS: readonly (readonly [RegExp, Stage | null])[] = [
   // A centre's or delivery station's arrival named without 【】 too, as the Brazilian centres write it, under the transit
   // or the delivery code: "Your order has arrived at DS Sample dispatch facility.". statuses.json writes the name as "…".
   [/^your order has arrived at [\p{L}\d][\p{L}\d .…-]{1,60}$/u, 'in_transit'],
+  [HAND_OVER, 'in_transit'],
   [/^flight schedule etd\b/, null],
   [SCHEDULED, null],
   [/^the driver failed to deliver\b/, 'failed_attempt'],
@@ -284,6 +294,8 @@ export function imileMappedStage(code: string, wording: string): Stage | null | 
   const phrase = phraseStage(code, wording);
   if (phrase === null) return null;
   if (code === RETURNING) return phrase === 'returned' ? phrase : 'exception';
+  // Delivered (`2060`) closes iMile's part here: the last mile's carrier still has the parcel to deliver.
+  if (imileVendor(wording)) return phrase;
   return DECISIVE.get(code) ?? phrase ?? CODES.get(code);
 }
 

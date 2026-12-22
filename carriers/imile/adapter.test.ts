@@ -334,6 +334,27 @@ describe('iMile HTTP adapter', () => {
     expect(delivered.events![0]).toMatchObject({ time: '2026-11-01T15:08:15+13:00' });
   });
 
+  it('hands the parcel to the carrier a last-mile scan names, though iMile files it as delivered', () => {
+    const row = (time: string, trackStage: number, content: string) =>
+      ({ content, trackStage, trackStageTx: null, time, operateStationName: 'CDC-SP', proofs: null });
+    const handed = (number: string, vendor: string) => parseImile(changed('in-transit', (shipment) => {
+      shipment.waybillNo = number;
+      shipment.country = 'BRA';
+      shipment.trackInfos = [
+        row('2026-12-18 11:20:05', 2060, `【CDC-SP】 Loading completed.LM vendor:${vendor}`),
+        row('2026-12-17 09:10:00', 2004, '【CDC-SP】Received.'),
+      ];
+    }), number);
+    expect(handed('KW9999999999901BR', '安骏快递')).toMatchObject({ status: 'in_transit', current_stage: 'in_transit',
+      delivery_carrier: 'anjun', delivery_tracking_number: 'KW9999999999901BR' });
+    // iMile's own waybill is not a number of that carrier's, and a name the catalog does not know gives none.
+    expect(handed(IN_TRANSIT, '安骏快递')).toMatchObject({ current_stage: 'in_transit', delivery_carrier: 'anjun' });
+    expect(handed(IN_TRANSIT, '安骏快递')).not.toHaveProperty('delivery_tracking_number');
+    expect(handed('KW9999999999901BR', 'Sample Vendor')).not.toHaveProperty('delivery_carrier');
+    // A centre named apart from the scan's place heads the stored wording.
+    expect(statusMap.stage('2060', 'CDC-RJ: Loading completed.LM vendor:安骏快递')).toBe('in_transit');
+  });
+
   it('keeps the wall clocks of a country with several zones or none named', () => {
     for (const country of ['BRA', 'USA', 'XXX', '']) {
       const result = parseImile(changed('in-transit', (shipment) => { shipment.country = country; }), IN_TRANSIT);

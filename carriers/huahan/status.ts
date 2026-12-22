@@ -101,6 +101,8 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['shipment data uploaded', 'registered'],
   ['incoming scan at facility', 'in_transit'],
   ['outgoing scan at facility', 'in_transit'],
+  // HuaHan's own departure to the next facility, which it puts under CB while the parcel is still in China.
+  ['shipment is in transit to next facility', 'in_transit'],
   ['out for delivery (on the way)', 'out_for_delivery'],
   ['delivery attempt (delivery not possible)', 'failed_attempt'],
   // The British line's partner before Royal Mail's own scans: its record of the data, then its depot

@@ -669,6 +669,7 @@ describe('HuaHan status map', () => {
       ['CA', 'Incoming scan at facility', 'in_transit'],
       // HuaHan puts its out-for-delivery code on the depot's departure, days before a round.
       ['CB', 'Outgoing scan at facility', 'in_transit'],
+      ['CB', 'Shipment is in transit to next facility', 'in_transit'],
       ['ND', 'Out for delivery (On the way)', 'out_for_delivery'],
       [null, 'Delivery attempt (Delivery not possible)', 'failed_attempt'],
     ] as const) {

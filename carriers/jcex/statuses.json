@@ -21,6 +21,7 @@
     {"code": "InTransit_Other", "wording": "In Transit to Next Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Relayed from USPS."},
     {"code": "InTransit_Other", "wording": "ARRIVAL AT POST OFFICE", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Relayed from USPS: the delivering post office has the parcel."},
     {"code": "OutForDelivery_Other", "wording": "out for delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live"},
+    {"code": "OutForDelivery_Other", "wording": "Hand over to last mile", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The hand-over to the delivering partner, filed under the out-for-delivery code: that partner's own scans go on for days after it."},
     {"code": "Delivered_Other", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live"},
     {"wording": "InTransit_Departure", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The Hong Kong hub's departure, worded as the platform's sub-status and filed without a code."},
     {"wording": "Departed USPS Regional Facility", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Relayed from USPS without a code."},

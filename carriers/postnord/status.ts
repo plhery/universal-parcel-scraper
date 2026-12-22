@@ -48,6 +48,7 @@ const milestones = byWording({
 const holds = byWording({
   'The shipment item is being customs cleared by us.': customs,
   'The shipment item is being held at a distribution terminal awaiting the booked delivery date or, awaiting an agreement of delivery with the recipient.': moving,
+  'Your parcel is in our international sorting process and will soon be on its way to the recipient.': moving,
 });
 
 /** OTHER wordings for a notice to the recipient or the driver rather than a scan. */

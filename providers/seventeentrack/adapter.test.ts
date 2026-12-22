@@ -137,6 +137,16 @@ describe('17TRACK result parsing', () => {
       .toMatchObject({ stage: 'out_for_delivery' });
   });
 
+  it("reads China Post's unanswered round filed under the delivery round's code as the failed attempt it tells", () => {
+    for (const description of ['收件人详细地址待确认，待10月18日与收件人再次联系，如有疑问请电联快递员，服务热线11183。', '投递失败，待再次派送']) {
+      expect(parse17TrackResponse(postalHistory([postalScan('OutForDelivery_Other', description)]), number).events?.[0], description)
+        .toMatchObject({ stage: 'failed_attempt', stage_source: 'wording:language' });
+      expect(statusMapAnswer({ carrier: 'unknown', providerCode: 'OutForDelivery_Other', description }), description).toEqual({ kind: 'mapped', stage: 'failed_attempt' });
+    }
+    expect(parse17TrackResponse(postalHistory([postalScan('OutForDelivery_Other', '邮件正在派送中，请耐心等待，保持电话畅通，准备签收')]), number).events?.[0])
+      .toMatchObject({ stage: 'out_for_delivery' });
+  });
+
   it("reads legs between offices filed under the delivery round's code by their wording", () => {
     for (const description of ['In transport', 'Arrival at inward office of exchange (Poland)', 'Send it to the next stop']) {
       expect(parse17TrackResponse(postalHistory([postalScan('OutForDelivery_Other', description)]), number).events?.[0], description)

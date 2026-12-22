@@ -1646,6 +1646,7 @@ describe('classifyWording', () => {
       ['已签收，如需退回请联系商家', 'delivered'],
       // A Traditional Chinese pickup notice after the delivery to the point.
       ['已送達，請於7日內取件', 'ready_for_pickup'], ['包裹已送達，請及時取件', 'ready_for_pickup'], ['包裹已送達，請至門市取貨', 'ready_for_pickup'],
+      ['收件人详细地址待确认，待10月18日与收件人再次联系，服务热线11183。', 'failed_attempt'],
       ['未妥投', 'failed_attempt'], ['未妥投，原因：收件人不在', 'failed_attempt'], ['投递失败', 'failed_attempt'],
       ['已试投/投递失败（/已通知客户）', 'failed_attempt'],
       ['快件派送未成功，待再次派送，或揽投部【电话:000-00000000】，服务热线11183。', 'failed_attempt'], ['包裹投递不成功', 'failed_attempt'],

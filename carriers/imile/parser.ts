@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon';
-import { normalizeTrackingNumber } from '../../core/detection/index.js';
+import { carrierIdFromPartner } from '../../core/catalog/hints.js';
+import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
@@ -9,7 +10,7 @@ import { isRecord } from '../../core/types.js';
 import { placesForEvents } from '../../places/index.js';
 import { mainZone } from '../../places/zones.js';
 import { imileCountryClock } from './clock.js';
-import { IMILE_SUPPORT, imileReturnStart, imileStage } from './status.js';
+import { IMILE_SUPPORT, imileReturnStart, imileStage, imileVendor } from './status.js';
 import { DESK_RECEIVER, imileDisplayWording, PLACE_RECEIVER, withoutContacts, withoutOperator } from './wording.js';
 
 export const PROVIDER = 'iMile';
@@ -195,6 +196,18 @@ function markReturnLeg(events: CarrierEvent[], starts: ReadonlySet<CarrierEvent>
 }
 
 /**
+ * The carrier iMile handed the parcel to for the last mile, as its hand-over scan names it, with the number asked when
+ * it is one of that carrier's own: a Brazilian parcel's partner reference is iMile's and Anjun Express's alike.
+ */
+function lastMile(events: readonly CarrierEvent[], number: string): { delivery_carrier?: string; delivery_tracking_number?: string } {
+  const vendor = events.map(({ description }) => imileVendor(description ?? '')).find(Boolean);
+  const carrier = vendor ? carrierIdFromPartner(vendor) : null;
+  if (!carrier || carrier === 'imile') return {};
+  return { delivery_carrier: carrier,
+    ...((detectCarrierMatch(number).candidates as string[]).includes(carrier) ? { delivery_tracking_number: number } : {}) };
+}
+
+/**
  * The reply of the tracking page's `/saastms/mobileWeb/track/query` for one
  * number. It answers HTTP 200 with `status` and `resultObject`; the page
  * reports a `success` without a `resultObject` as no data, which is not
@@ -257,6 +270,7 @@ export function parseImile(payload: unknown, raw: string): CarrierResult {
     ...summary,
     ...(signedBy ? { signed_by: signedBy } : {}),
     ...(resolved ? { canonical_tracking_number: answered } : {}),
+    ...lastMile(newestFirst, number),
     expected_delivery: summary.current_stage === 'delivered' || summary.current_stage === 'returned' ? null : scheduledDay(placed),
     ...(country ? { destination_country: country } : {}),
     events: placed.slice(0, MAX_EVENTS),

@@ -464,8 +464,10 @@ const ZH_FINAL: ReadonlyArray<readonly [RegExp, Stage]> = [
   // Sent back by the pickup point nobody collected the parcel from, after the failed delivery Jumppoint's
   // map words as "派送失敗:由自提點退件".
   [new RegExp(String.raw`${ZH_LEAD}(?:(?:派送|投[递遞]|配送)失[败敗] ?[:：，,]? ?)?由自提[点點]退件${ZH_END}`), 'returned'],
-  // Not delivered after a try: "未妥投", "投递失败", China Post's "已试投/投递失败" and "快件派送未成功，待再次派送".
-  [new RegExp(String.raw`${ZH_LEAD}(?:未能?妥投|妥投失[败敗]|(?:投[递遞]|派送|配送|派件)(?:失[败敗]|未成功|不成功)|已[试試]投)`), 'failed_attempt'],
+  // Not delivered after a try: "未妥投", "投递失败", China Post's "已试投/投递失败" and "快件派送未成功，待再次派送", and the
+  // round that found no full address ("收件人详细地址待确认，待…与收件人再次联系"), which its English calls "Addressee not
+  // available - Will attempt delivery on next working day".
+  [new RegExp(String.raw`${ZH_LEAD}(?:未能?妥投|妥投失[败敗]|(?:投[递遞]|派送|配送|派件)(?:失[败敗]|未成功|不成功)|已[试試]投|收件人[详詳][细細]地址待[确確][认認])`), 'failed_attempt'],
   // A collection point signed for the parcel: the signer Deppon's map names on its delivery, "代收点签收".
   [new RegExp(String.raw`${ZH_LEAD}代收[点點][签簽]收 ?$`), 'delivered'],
   // A warehouse signed for the parcel on the recipient's behalf, as China Post words a delivery to a consolidation

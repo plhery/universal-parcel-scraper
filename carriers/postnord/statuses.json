@@ -14,6 +14,7 @@
     { "code": "OTHER", "wording": "Import Charge sent to recipient.", "language": "en", "stage": "customs", "confirmedBy": "live" },
     { "code": "STOPPED", "wording": "The shipment item is being customs cleared by us.", "language": "en", "stage": "customs", "confirmedBy": "live" },
     { "code": "STOPPED", "wording": "The shipment item is being held at a distribution terminal awaiting the booked delivery date or, awaiting an agreement of delivery with the recipient.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "A hold for a booked home delivery, followed by the delivery round." },
+    { "code": "STOPPED", "wording": "Your parcel is in our international sorting process and will soon be on its way to the recipient.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "An item from abroad at the Malmö terminal, minutes after its customs clearance." },
     { "code": "STOPPED", "wording": "The shipment item has been stored.", "language": "en", "stage": "exception", "confirmedBy": "live" },
     { "code": "EXPECTED_DELAY", "wording": "The address is incomplete.", "language": "en", "stage": "exception", "confirmedBy": "live" },
     { "code": "EN_ROUTE", "wording": "The shipment item has arrived at the distribution terminal.", "language": "en", "stage": "in_transit", "confirmedBy": "live" },

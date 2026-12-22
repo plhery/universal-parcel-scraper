@@ -1,4 +1,5 @@
 import type { Stage } from '../../generated/catalog.js';
+import { chineseFinalStage } from '../../core/status/language.js';
 import { isJsExpressGap, isJsExpressSeaNote, jsExpressMappedStage } from '../../carriers/js-express/status.js';
 
 // Official v2 status vocabulary, plus TransportArrived/Departed observed in
@@ -85,6 +86,14 @@ export function wordedOnGenericTransit(code: string, worded: Stage | undefined):
 /** Whether a scan filed under the delivery round's code is worded as a leg between offices. */
 export function roundCodeOnLineHaul(code: string, description = ''): boolean {
   return SUB_STAGES[code] === 'out_for_delivery' && LINE_HAUL.test(description.trim());
+}
+
+/**
+ * Whether a scan filed under the delivery round's code is worded in Chinese as the attempt that ended it, as China Post's
+ * "收件人详细地址待确认，待…与收件人再次联系": the courier found no full address and will ask the recipient again.
+ */
+export function roundCodeOnFailedAttempt(code: string, description = ''): boolean {
+  return SUB_STAGES[code] === 'out_for_delivery' && chineseFinalStage(description.trim()) === 'failed_attempt';
 }
 
 // The delivering office's arrival, before the round, as USPS words it.

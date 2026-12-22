@@ -5,7 +5,7 @@ import type { Stage } from '../../generated/catalog.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { classifyEvent, event, eventStage, isMessageRow, place, text } from '../shared/result.js';
 import {
-  deliveryCodeAtPickupPoint, deliveryCodeOnLeg, endCodeOnJourney, failureCodeBeforeLastMile, returnLeg, roundCodeOnLineHaul, SUB_STAGES,
+  deliveryCodeAtPickupPoint, deliveryCodeOnLeg, endCodeOnJourney, failureCodeBeforeLastMile, returnLeg, roundCodeOnFailedAttempt, roundCodeOnLineHaul, SUB_STAGES,
   subStatusStage, wordedOnGenericTransit,
 } from './status.js';
 import { chineseFinalStage, nonterminalEnglishReturn } from '../../core/status/language.js';
@@ -78,6 +78,7 @@ export function seventeenTrackEvent(raw: JsonObject, operator: JsonObject, place
   if (roundCodeOnLineHaul(code, parsed.description) || deliveryCodeOnLeg(code, parsed.description) || endCodeOnJourney(code, parsed.description)) {
     Object.assign(parsed, { stage: 'in_transit', stage_source: 'wording:language' });
   }
+  if (roundCodeOnFailedAttempt(code, parsed.description)) Object.assign(parsed, { stage: 'failed_attempt', stage_source: 'wording:language' });
   if (failureCodeBeforeLastMile(code, parsed.description)) Object.assign(parsed, { stage: 'exception', stage_source: 'wording:language' });
   // Generic transit names no step: the round, the failed delivery or the pickup point its wording names is the scan's.
   const named = parsed.stage_source === 'carrier_map' ? eventStage(parsed.description ?? '') : undefined;
