@@ -10,7 +10,8 @@ Its own numbers typed with `4XP` in front of the thirteen digits and `CN` are 4P
 P and the X swapped: `four-px-swapped` names 4PX and the adapter asks with `4PX`.
 The thirteen digits close with a GS1 check digit, which both rules ask for. Numbers from
 4PX306 don't close with it, so a low rule without the check takes that series and recognition
-asks 4PX, while a 4PX300 number whose digit fails stays a typo.
+asks 4PX, while a 4PX300 number whose digit fails stays a typo. A number typed without its last
+N reads with it when the digit holds: 4PX's tracker answers only the whole number.
 Emile's barcodes of `EM`, sixteen digits and `CA`, on parcels 4PX hands to Emile in Canada,
 suggest 4PX beside [Emile](../emile/README.md): Emile's history names 4PX as the shipper,
 and 4PX's feed holds the whole journey where Emile's holds the Canadian leg, so recognition

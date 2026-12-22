@@ -109,7 +109,9 @@ function hasCheckedShape(number: string): boolean {
  * letter O before eight digits stands for those two zeros: no carrier issues TYZR, two letters and
  * nine or eight digits before YQ, and TopYou's tracker knows the number with the zeros. Its waybills open with
  * TYZRB and those zeros, so an I or a V for the Y there is that letter misread: no carrier issues TIZRB or TVZRB, ten
- * digits and YQ, and TopYou's tracker knows the number with the Y. A waybill whose
+ * digits and YQ, and TopYou's tracker knows the number with the Y. Nor does any carrier issue 4PX, thirteen
+ * digits and C: it is a 4PX number typed without its last N when its GS1 check digit holds, and
+ * 4PX's tracker knows it with the N. A waybill whose
  * letters are all one forwarder's own, as Shouwu's SWECN, twelve digits and YQ, typed with a slip in those
  * letters (SWENC, or Y for YQ) reads with them right (letterSlips.ts). YWE's
  * waybills hold fourteen digits after YWE, and its public numbers open with zeros, so a letter O
@@ -207,6 +209,7 @@ export function normalizeTrackingNumber(raw: string): string {
   if (topYouZeros) return `${topYouZeros[1]}00${topYouZeros[2]}YQ`;
   const topYouLetter = /^T[IV]ZRB(00\d{8}YQ)$/.exec(value);
   if (topYouLetter) return `TYZRB${topYouLetter[1]}`;
+  if (/^4PX\d{13}C$/.test(value) && CHECKSUMS['gs1-digits'](value)) return `${value}N`;
   const lettersRight = withLettersRight(value);
   if (lettersRight) return lettersRight;
   const ywe = /^YWE([\dOJ]{14})$/.exec(value);

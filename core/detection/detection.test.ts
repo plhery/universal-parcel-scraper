@@ -710,6 +710,17 @@ describe('normalization', () => {
     }
   });
 
+  it("reads a 4PX number typed without its last N as the whole number when its check digit holds", () => {
+    for (const typed of ['4PX3001521662170C', '4px 3001 5216 6217 0c']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe('4PX3001521662170CN');
+      expect(detectCarrierMatch(typed), typed).toMatchObject({ carrier: 'four-px', confidence: 'high' });
+    }
+    // Another check digit, letter or length stays as typed.
+    for (const typed of ['4PX3001521662171C', '4PX3001521662170N', '4PX3001521662170', '4PX300152166217C', '4PX30015216621700C']) {
+      expect(normalizeTrackingNumber(typed), typed).toBe(typed);
+    }
+  });
+
   it('reads a zero typed after OMG before thirteen digits as the letter O OMGO\'s waybills hold there', () => {
     for (const typed of ['OMG00000000999999', 'omg0 0000 0009 99999']) {
       expect(normalizeTrackingNumber(typed), typed).toBe('OMGO0000000999999');
