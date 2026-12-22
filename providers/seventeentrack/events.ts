@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import type { CarrierEvent } from '../../core/result/index.js';
 import { EXPLICIT_OFFSET_PATTERN } from '../../core/time/index.js';
 import type { Stage } from '../../generated/catalog.js';
+import { unescapeHtmlQuotes } from '../../core/transport/text.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { classifyEvent, event, eventStage, isMessageRow, place, text } from '../shared/result.js';
 import {
@@ -57,7 +58,8 @@ export function seventeenTrackEvent(raw: JsonObject, operator: JsonObject, place
   const code = text(raw.sub_status);
   // Information received is left to the code, which yields only to a scan filed under it.
   const declared = code === 'InfoReceived' ? undefined : raw.stage ?? (Object.hasOwn(SUB_STAGES, code) ? code.split('_')[0] : undefined);
-  const parsed = event(time, raw.description, declared);
+  // Some carriers' rows reach 17TRACK escaped for HTML: "J&amp;T courier".
+  const parsed = event(time, typeof raw.description === 'string' ? unescapeHtmlQuotes(raw.description) : raw.description, declared);
   if (!parsed) return null;
   // 17TRACK files a line's copy of China Post's own labels under generic transit: a final scan in
   // Chinese ("已试投/投递失败") or import customs abroad ("送交境外进口海关"). Their exact wording gives the stage.

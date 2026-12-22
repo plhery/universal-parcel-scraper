@@ -632,6 +632,8 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/\baccepted by (?:the )?(?:delivery|last[- ]mile|destination) (?:carrier|courier|partner)\b|^(?:package |parcel |shipment )?accepted at [^.;]{1,40} destination (?:sort )?(?:facility|cent(?:er|re))$/.test(text)) return 'in_transit';
   // The vehicle loaded for the round, as many hauliers' trackers word it: "Loaded for delivery from Cape Town facility".
   if (/^(?:articles? |parcel |package |shipment )?loaded for delivery(?: from [^.;]{1,40} facility)?$/.test(text)) return 'out_for_delivery';
+  // NZ Post's round, as ParcelsApp relays its title without the explanation: NZ Post's own map reads it out for delivery.
+  if (/^with (?:the |our )?courier for delivery$/.test(text)) return 'out_for_delivery';
   // Royal Mail's delivery-round scans (EVGPD, EVKPD), as universal providers relay them, Postal
   // Ninja as "Due for delivery today": the delivery today is its out-for-delivery scan, not a forecast.
   if (/^due (?:to be delivered|for delivery) today(?: by\b.*)?$/.test(text)) return 'out_for_delivery';

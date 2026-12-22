@@ -1907,7 +1907,8 @@ it.each([
   // USPS's delivery to a mail agent, not a hand-over to a forwarder's agent.
   ['Delivered to Agent, Left with Individual', 'delivered'], ['Delivered to agent', 'in_transit'],
   // The vehicle loaded for the round, or for it later.
-  ['Loaded for delivery', 'out_for_delivery'], ['Loaded for delivery from Cape Town facility', 'out_for_delivery'], ['Preloaded for delivery', undefined],
+  ['Loaded for delivery', 'out_for_delivery'], ['Loaded for delivery from Cape Town facility', 'out_for_delivery'],
+  ['With courier for delivery', 'out_for_delivery'], ['Preloaded for delivery', undefined],
   ['Will be loaded into delivery vehicle', 'in_transit'], ['The shipment has been loaded onto the delivery vehicle', 'out_for_delivery'],
 ] as const)('reads %s as the carriers that word it so map it', (wording, stage) => {
   expect(trackingLanguageStage(wording)).toBe(stage);

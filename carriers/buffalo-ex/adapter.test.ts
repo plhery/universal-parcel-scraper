@@ -1,12 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { ChallengeError, InputRequiredError, NoHistoryError, RateLimitedError, SchemaError, TransportError } from '../../core/errors/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
 import { adapter, BUFFALO_PAGE, buffaloPageUrl, BuffaloTracker } from './adapter.js';
 import { normalizeBuffaloNumber, parseBuffaloPage } from './parser.js';
-import { statusMap } from './status.js';
+import { buffaloStage, statusMap } from './status.js';
 import statuses from './statuses.json' with { type: 'json' };
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -59,6 +60,12 @@ describe('BUFFALO tracker page', () => {
     expect(handover.length).toBeGreaterThan(2);
     expect(handover.every((event) => event.stage === 'in_transit')).toBe(true);
     expect(() => parseBuffaloPage(TWO, DRIVER_NUMBER)).toThrow(SchemaError);
+  });
+
+  it('leaves the row that corrects the delivery address without a stage, with the reason', () => {
+    const row = 'Client Correct the Information：{City: Exampleville}>>{Sampletown};{Suburb: Example}>>{Sample}';
+    expect(buffaloStage(row)).toBeNull();
+    expect(statusMapAnswer({ carrier: 'buffalo-ex', providerCode: null, description: row })).toMatchObject({ kind: 'intentional_gap', note: expect.stringContaining('address') });
   });
 
   it('names the order number for a custom number the reader gave', () => {

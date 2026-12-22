@@ -616,6 +616,11 @@ describe('17TRACK result parsing', () => {
     ]);
   });
 
+  it("reads the quotes and ampersands of a row the carrier escaped for HTML", () => {
+    const [event] = parse17TrackResponse(postalHistory([postalScan('OutForDelivery_Other', '【EXAMPLETOWN】A J&amp;T courier is delivering the recipient&#039;s parcel')]), number).events!;
+    expect(event).toMatchObject({ description: "【EXAMPLETOWN】A J&T courier is delivering the recipient's parcel", stage: 'out_for_delivery' });
+  });
+
   it('takes the place Pengyou writes in brackets after its wording for the location', () => {
     const leg = (key: number, ...events: object[]) => parse17TrackResponse({ ...postalHistory([]), shipments: [{ number, code: 200, shipment: {
       latest_status: { status: 'InTransit' },

@@ -41,6 +41,7 @@
     {"wording": "Outbound and start the next transfer phase", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The Johannesburg depot sending the parcel on, minutes after it received it and hours before the local courier collected it."},
     {"wording": "The parcel has been scanned into depot. Site: …", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The local courier's depot, named after \"Site:\" by its code, scanning in the parcel the day after it collected it from BUFFALO."},
     {"wording": "The parcel out bound for delivery. Site: …", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The local courier's round from that depot, named after \"Site:\"."},
-    {"wording": "Delivery failed. Site: …, failure reason：…", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The local courier's failed delivery on its round, its depot after \"Site:\" and its reason after a full-width colon, such as a company closed."}
+    {"wording": "Delivery failed. Site: …, failure reason：…", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The local courier's failed delivery on its round, its depot after \"Site:\" and its reason after a full-width colon, such as a company closed."},
+    {"wording": "Client Correct the Information：…", "language": "en", "confirmedBy": "live", "unmapped": true, "firstSeen": "2026-12-22", "note": "BUFFALO recording a corrected delivery address, its city, suburb, postcode and street as \"{City: old}>>{new}\": the parcel did not move, so it keeps the stage it had."}
   ]
 }
