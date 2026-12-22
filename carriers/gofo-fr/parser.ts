@@ -73,10 +73,11 @@ export const gofoUnreasoned = (description: string): string => description.repla
 const DELIVERED: Record<GofoRegion, string> = { FR: 'Livré', IT: 'Consegnato', NL: 'Bezorgd', ES: 'Entregado' };
 // GOFO can name a hub by a code rather than a town: "GOFO-" and its province's letters
 // ("GOFO-NA" near Naples), or in Italy the province's letters and the hub's own ("FI-ARS"
-// in Florence's) and in France the department's number and the hub's ("75-LED"). A French
-// town can be written alike ("ST-LO"). Such a code, or the country alone, is no place.
+// in Florence's) and in France the department's number and the hub's ("75-LED"). A space can
+// follow the dash ("GOFO- GE"). A French town can be written alike ("ST-LO"). Such a code, or
+// the country alone, is no place.
 const HUB_CODES: Record<GofoRegion, RegExp> = {
-  FR: /^(?:GOFO|\d{2})-[A-Z0-9]{2,4}$/, IT: /^(?:GOFO|[A-Z]{2})-[A-Z0-9]{2,4}$/, NL: /^GOFO-[A-Z0-9]{2,4}$/, ES: /^GOFO-[A-Z0-9]{2,4}$/,
+  FR: /^(?:GOFO- ?|\d{2}-)[A-Z0-9]{2,4}$/, IT: /^(?:GOFO- ?|[A-Z]{2}-)[A-Z0-9]{2,4}$/, NL: /^GOFO- ?[A-Z0-9]{2,4}$/, ES: /^GOFO- ?[A-Z0-9]{2,4}$/,
 };
 // A French regional agency can be named by its station's three or four letters, which have no vowel ("MSL" in
 // Marseille, "MTP" in Montpellier, "TLS" in Toulouse); no town's name is written without one.

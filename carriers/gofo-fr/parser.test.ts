@@ -244,7 +244,7 @@ it("leaves no place for a GOFO hub's code or the country alone, and keeps a Fren
     return region === 'it' ? parseGofoItaly(reply, 'GFIT00000000000019').events?.[0]?.location
       : parseGofoFrance(reply, 'GFFR00000000000019').events?.[0]?.location;
   };
-  for (const hub of ['FI-ARS', 'GOFO-NA']) expect(placeOf('it', hub)).toBeUndefined();
+  for (const hub of ['FI-ARS', 'GOFO-NA', 'GOFO- GE']) expect(placeOf('it', hub)).toBeUndefined();
   for (const hub of ['75-LED', 'FR', 'MSL', 'MTP', 'TLS']) expect(placeOf('fr', hub)).toBeUndefined();
   for (const hub of ['GOFO-MD', 'ES']) expect(gofoPlace(hub, 'ES')).toBe('');
   expect(placeOf('fr', 'ST-LO')).toBe('St-Lo');
