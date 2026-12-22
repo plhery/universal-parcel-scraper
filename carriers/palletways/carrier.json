@@ -28,7 +28,10 @@
     "adapter": "palletways",
     "steps": [
       "direct"
-    ]
+    ],
+    "recognition": {
+      "rank": 584
+    }
   },
   "capabilities": [
     "weight",
@@ -60,5 +63,13 @@
     "unavailable": []
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "palletways-1",
+      "pattern": "^600[4-9]\\d{7}$",
+      "confidence": "low",
+      "preferred": true,
+      "servedCountriesOnly": true
+    }
+  ]
 }

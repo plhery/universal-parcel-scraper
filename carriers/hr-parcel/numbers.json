@@ -36,6 +36,7 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
+          "hr-parcel",
           "jadlog",
           "xpressbees"
         ]
@@ -77,6 +78,7 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
+          "hr-parcel",
           "jadlog",
           "russian-post",
           "xpressbees"
@@ -119,6 +121,7 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
+          "hr-parcel",
           "jadlog",
           "xpressbees"
         ]
@@ -160,6 +163,7 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
+          "hr-parcel",
           "jadlog",
           "xpressbees"
         ]
@@ -200,6 +204,7 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
+          "hr-parcel",
           "jadlog",
           "xpressbees"
         ]
@@ -242,6 +247,7 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
+          "hr-parcel",
           "jadlog",
           "xpressbees"
         ]
@@ -285,6 +291,7 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
+          "hr-parcel",
           "jadlog",
           "russian-post",
           "xpressbees"
@@ -329,6 +336,7 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
+          "hr-parcel",
           "jadlog",
           "russian-post",
           "xpressbees"
@@ -371,6 +379,7 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
+          "hr-parcel",
           "jadlog",
           "xpressbees"
         ]
@@ -411,6 +420,7 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
+          "hr-parcel",
           "jadlog",
           "xpressbees"
         ]
@@ -527,10 +537,181 @@
           "dpd-pt",
           "dpd-uk",
           "gls-nl",
+          "hr-parcel",
           "jadlog"
         ]
       },
       "note": "A complaint says this Hermes Germany number passed to HR Parcel in Milan; it is Hermes Germany's number, not HR Parcel's."
+    },
+    {
+      "number": "16211000061646",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/pacco-in-giacenza-per-indirizz/abc594fe243cc691a1",
+        "date": "2026-12-11",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "dpd-fr",
+          "mondial-relay",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "delhivery",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "hr-parcel",
+          "jadlog",
+          "xpressbees"
+        ]
+      },
+      "note": "A public complaint gives this number. HR Parcel's own tracker shows the parcel returned to its sender after a failed delivery and a reported problem."
+    },
+    {
+      "number": "16630000841455",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/non-so-dove-sia-il-mio-pacco-/cd7fc3fe1f1063927e",
+        "date": "2026-10-28",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "dpd-fr",
+          "mondial-relay",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "delhivery",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "hr-parcel",
+          "jadlog",
+          "xpressbees"
+        ]
+      },
+      "note": "A public complaint gives this number. HR Parcel's own tracker shows the parcel returned to its sender after a failed delivery and a wait at a pickup point."
+    },
+    {
+      "number": "02269179001241",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/consegna-odierna/50147b710ea6ebe154",
+        "date": "2026-10-05",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "hermes-de",
+          "dpd",
+          "dpd-fr",
+          "mondial-relay",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "hr-parcel",
+          "jadlog"
+        ]
+      },
+      "note": "A public complaint gives this number. HR Parcel's own tracker shows the parcel returned to its sender after a failed delivery and a reported problem."
+    },
+    {
+      "number": "09297179300180",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.altroconsumo.it/reclamare/bacheca-dei-reclami/reclamo-formale-nei-confronti-/c86b4f675773d49254",
+        "date": "2026-10-30",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "dpd-fr",
+          "mondial-relay",
+          "chronopost",
+          "ciblex",
+          "hermes-de",
+          "seur",
+          "brt",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "hr-parcel",
+          "jadlog"
+        ]
+      },
+      "note": "A public complaint gives this number. HR Parcel's own tracker shows the parcel returned to its sender after a failed delivery and a wait at a pickup point."
     }
   ]
 }

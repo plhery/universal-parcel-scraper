@@ -1,4 +1,4 @@
-import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
+import { accepted, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
@@ -38,10 +38,10 @@ export class PalletwaysTracker {
 
 export const adapter: AdapterFactory = (environment) => {
   const tracker = new PalletwaysTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
-  // No recognition: no detection rule claims eleven bare digits for
-  // Palletways, so preflight never asks it.
   return {
     id: 'palletways', recordsSteps: true, steps: ['direct'],
     track: (input, context) => tracker.fetch(input.number, context),
+    recognize: (number, context) => recognizeFromLookup(() => tracker.fetch(number, context),
+      () => accepted(() => normalizePalletwaysNumber(number))),
   };
 };

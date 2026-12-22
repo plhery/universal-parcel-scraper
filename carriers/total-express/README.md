@@ -63,7 +63,8 @@ digits. Amazon's AWBs carry no check digit.
 A shop that prints its own labels sets its four letters, as the AWB settings of
 [Senior's warehouse software](https://documentacao.senior.com.br/gestaodearmazenagemwms/8.12/manuais-wms/manuais-operacionais/expedicao/rastr-padr-awb-total-express.htm)
 show, so `total-express-client` suggests Total Express for any four letters at low confidence
-and the tracker confirms the parcel.
+and the tracker confirms the parcel. `MAIL` is [MailAmericas](../mailamericas)', whose own tracker
+has the journey to Brazil too, so its rule claims those.
 The former tracker used ten digits, as in the example of an open-source scraper of it. Ten
 digits are shared by DHL and several other carriers, so no rule claims them, and the adapter
 does not take them. The samples and their sources are in [`numbers.json`](numbers.json).

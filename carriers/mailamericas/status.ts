@@ -45,8 +45,10 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   // The postman bringing the parcel back to the delivery branch after a round that did not deliver: the branch took it in
   // and sent it out again twice, so it is a failed round, not the way back to the sender.
   ['DV-1', 'failed_attempt'],
+  ['PD-1', 'customs'], // Held until the buyer pays the import duties.
   ['PF-1', 'delivered'],
   ['PF-2', 'returned'], // Delivered to the return address.
+  ['PF-7', 'exception'], // Closed because the buyer did not pay the import duties.
   ['RT-1', 'returned'], // Received at the return warehouse.
   ['RT-3', 'exception'], // To be destroyed instead of sent back.
 ]);

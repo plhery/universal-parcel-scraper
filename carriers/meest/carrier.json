@@ -151,9 +151,14 @@
     },
     {
       "id": "meest-5",
-      "pattern": "^MYCV\\d{9}GB$",
+      "pattern": "^MYCV\\d{9}(?:GB|PL)$",
       "confidence": "low",
       "checksum": "s10-serial"
+    },
+    {
+      "id": "meest-6",
+      "pattern": "^CV\\d{9}US$",
+      "confidence": "low"
     }
   ]
 }

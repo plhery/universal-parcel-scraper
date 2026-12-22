@@ -134,6 +134,11 @@
       "confidence": "high"
     },
     {
+      "id": "mailamericas-tx",
+      "pattern": "^MAIL\\d{9}TX$",
+      "confidence": "high"
+    },
+    {
       "id": "mailamericas-s10",
       "pattern": "^[A-Z]{2}\\d{9}MH$",
       "confidence": "low",

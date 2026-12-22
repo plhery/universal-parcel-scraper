@@ -1121,6 +1121,16 @@
     "reason": "The US issuer suffix on a code USPS's own rule leaves out, such as Meest's CV codes, suggests USPS but does not establish the delivering carrier; the postal fallback remains selected, and only browser recognition can ask USPS to confirm it."
   },
   {
+    "shape": "CV9{9}US with a valid S10 check digit",
+    "carriers": [
+      "chronopost",
+      "intl-post",
+      "usps",
+      "meest"
+    ],
+    "reason": "Meest numbers its parcels from the United States CV, nine digits and US, a code USPS's own rule leaves out. Dnipro LLC prints the layout too, so the postal fallback remains selected; recognition asks Meest, and only browser recognition can ask USPS."
+  },
+  {
     "shape": "AA9{9}AA",
     "carriers": [
       "chronopost",
@@ -1624,6 +1634,14 @@
     "reason": "La Poste accepts any two characters followed by 11 digits, which also covers SunYou SY numbers; the SunYou rule decides."
   },
   {
+    "shape": "SF9{11}",
+    "carriers": [
+      "la-poste",
+      "shadowfax"
+    ],
+    "reason": "La Poste accepts any two characters followed by 11 digits, which also covers the Shadowfax AWBs that print no merchant code; the Shadowfax rule decides."
+  },
+  {
     "shape": "9{18}",
     "carriers": [
       "bpost",
@@ -1795,6 +1813,27 @@
       "fukuyama"
     ],
     "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan."
+  },
+  {
+    "shape": "600 then 9{8} that passes the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "aramex",
+      "blue-dart",
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "japan-post",
+      "mainfreight",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "fukuyama",
+      "palletways"
+    ],
+    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan. Palletways leads for 6004 to 6009, the range its IDs count through, asked first in the countries it serves and last elsewhere."
   },
   {
     "shape": "Eleven digits in Speedy's 6 series that pass the mod 7 check, failing DHL eCommerce Poland's check",
@@ -3115,6 +3154,34 @@
     "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks, GLS Netherlands and these carriers, so number shape alone cannot identify the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. Russian Post takes numbers of this shape too. DPD takes numbers of this shape too."
   },
   {
+    "shape": "14 digits that fail the Hermes checksum, ending 7, 8 or 9",
+    "carriers": [
+      "brt",
+      "ciblex",
+      "dpd",
+      "dpd-be",
+      "dpd-nl",
+      "dpd-de",
+      "dpd-fr",
+      "dpd-uk",
+      "hermes-de",
+      "seur",
+      "xpressbees",
+      "dhl-ecommerce-uk",
+      "dpd-pt",
+      "dpd-hu",
+      "chronopost",
+      "jadlog",
+      "gls-nl",
+      "dpd-pl",
+      "dpd-at",
+      "russian-post",
+      "dpd-group",
+      "hr-parcel"
+    ],
+    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks, GLS Netherlands and these carriers, so number shape alone cannot identify the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. Russian Post takes numbers of this shape too. DPD takes numbers of this shape too. HR Parcel prints two layouts of fourteen digits, and is asked about them for a lookup in Italy alone."
+  },
+  {
     "shape": "14 digits",
     "carriers": [
       "brt",
@@ -3159,6 +3226,33 @@
       "dpd-pt",
       "dpd-hu",
       "chronopost",
+      "jadlog",
+      "gls-nl",
+      "dpd-at",
+      "dpd-group",
+      "hr-parcel"
+    ],
+    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. DPD takes numbers of this shape too. HR Parcel prints two layouts of fourteen digits, and is asked about them for a lookup in Italy alone."
+  },
+  {
+    "shape": "14 digits",
+    "carriers": [
+      "brt",
+      "ciblex",
+      "delhivery",
+      "dpd",
+      "dpd-be",
+      "dpd-nl",
+      "dpd-de",
+      "dpd-fr",
+      "dpd-pl",
+      "dpd-uk",
+      "seur",
+      "xpressbees",
+      "dhl-ecommerce-uk",
+      "dpd-pt",
+      "dpd-hu",
+      "chronopost",
       "mondial-relay",
       "jadlog",
       "gls-nl",
@@ -3166,6 +3260,34 @@
       "dpd-group"
     ],
     "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. DPD takes numbers of this shape too."
+  },
+  {
+    "shape": "14 digits",
+    "carriers": [
+      "brt",
+      "ciblex",
+      "delhivery",
+      "dpd",
+      "dpd-be",
+      "dpd-nl",
+      "dpd-de",
+      "dpd-fr",
+      "dpd-pl",
+      "dpd-uk",
+      "seur",
+      "xpressbees",
+      "dhl-ecommerce-uk",
+      "dpd-pt",
+      "dpd-hu",
+      "chronopost",
+      "mondial-relay",
+      "jadlog",
+      "gls-nl",
+      "dpd-at",
+      "dpd-group",
+      "hr-parcel"
+    ],
+    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. DPD takes numbers of this shape too. HR Parcel prints two layouts of fourteen digits, and is asked about them for a lookup in Italy alone."
   },
   {
     "shape": "14 digits, ending 7, 8 or 9",
@@ -3210,6 +3332,32 @@
       "dpd-pt",
       "dpd-hu",
       "chronopost",
+      "jadlog",
+      "gls-nl",
+      "dpd-at",
+      "dpd-group",
+      "hr-parcel"
+    ],
+    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. DPD takes numbers of this shape too. HR Parcel prints two layouts of fourteen digits, and is asked about them for a lookup in Italy alone."
+  },
+  {
+    "shape": "14 digits, ending 7, 8 or 9",
+    "carriers": [
+      "brt",
+      "ciblex",
+      "dpd",
+      "dpd-be",
+      "dpd-nl",
+      "dpd-de",
+      "dpd-fr",
+      "dpd-pl",
+      "dpd-uk",
+      "seur",
+      "xpressbees",
+      "dhl-ecommerce-uk",
+      "dpd-pt",
+      "dpd-hu",
+      "chronopost",
       "mondial-relay",
       "jadlog",
       "gls-nl",
@@ -3217,6 +3365,33 @@
       "dpd-group"
     ],
     "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. DPD takes numbers of this shape too."
+  },
+  {
+    "shape": "14 digits, ending 7, 8 or 9",
+    "carriers": [
+      "brt",
+      "ciblex",
+      "dpd",
+      "dpd-be",
+      "dpd-nl",
+      "dpd-de",
+      "dpd-fr",
+      "dpd-pl",
+      "dpd-uk",
+      "seur",
+      "xpressbees",
+      "dhl-ecommerce-uk",
+      "dpd-pt",
+      "dpd-hu",
+      "chronopost",
+      "mondial-relay",
+      "jadlog",
+      "gls-nl",
+      "dpd-at",
+      "dpd-group",
+      "hr-parcel"
+    ],
+    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. DPD takes numbers of this shape too. HR Parcel prints two layouts of fourteen digits, and is asked about them for a lookup in Italy alone."
   },
   {
     "shape": "14 digits that pass the Hermes checksum, ending 7, 8 or 9",
@@ -3302,6 +3477,36 @@
       "dpd-group"
     ],
     "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. Russian Post takes numbers of this shape too. DPD takes numbers of this shape too."
+  },
+  {
+    "shape": "14 digits",
+    "carriers": [
+      "brt",
+      "ciblex",
+      "delhivery",
+      "dpd",
+      "dpd-be",
+      "dpd-nl",
+      "dpd-de",
+      "dpd-fr",
+      "dpd-pl",
+      "dpd-uk",
+      "hermes-de",
+      "seur",
+      "xpressbees",
+      "dhl-ecommerce-uk",
+      "dpd-pt",
+      "dpd-hu",
+      "chronopost",
+      "mondial-relay",
+      "jadlog",
+      "gls-nl",
+      "dpd-at",
+      "russian-post",
+      "dpd-group",
+      "hr-parcel"
+    ],
+    "reason": "DPD Poland is listed first for numbers starting with 13, the range most of its archived tracking pages show, and is asked about other fourteen digits for a lookup in Poland. The length stays shared with the other DPD networks and these carriers, so number shape alone cannot identify the carrier. DPD Austria takes them too: recognition asks it for a lookup in Austria, and elsewhere only once the others have missed. Russian Post takes numbers of this shape too. DPD takes numbers of this shape too. HR Parcel prints two layouts of fourteen digits, and is asked about them for a lookup in Italy alone."
   },
   {
     "shape": "14 digits",
@@ -5067,6 +5272,24 @@
     "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
   },
   {
+    "shape": "600 then 9{8} that fails the mod 7 check, passing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "dhl-ecommerce-pl",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "palletways"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Palletways leads for 6004 to 6009, the range its IDs count through, asked first in the countries it serves and last elsewhere."
+  },
+  {
     "shape": "9{11} starting 2 to 9 that fails the mod 7 check, passing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
@@ -5099,6 +5322,23 @@
       "nationex"
     ],
     "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
+  },
+  {
+    "shape": "600 then 9{8} that fails the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "palletways"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Palletways leads for 6004 to 6009, the range its IDs count through, asked first in the countries it serves and last elsewhere."
   },
   {
     "shape": "9{11} starting 2 to 9 that fails the mod 7 check, failing DHL eCommerce Poland's check",
@@ -5871,6 +6111,28 @@
     "reason": "Passing check digits add FedEx and DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
   },
   {
+    "shape": "Twelve digits starting with 01 to 09, 1 or 250 that pass the FedEx and Identcode checks",
+    "carriers": [
+      "brt",
+      "chilexpress",
+      "colis-prive",
+      "dhl",
+      "dpd-fr",
+      "fedex",
+      "interrapidisimo",
+      "j-and-t",
+      "lbc-express",
+      "mondial-relay",
+      "mrw",
+      "paquetexpress",
+      "sending",
+      "sf-express",
+      "sto",
+      "zto"
+    ],
+    "reason": "Passing check digits add FedEx and DHL to the carriers that accept any twelve digits; a check digit does not establish ownership, so the number stays a low-confidence suggestion. Inter Rapidísimo takes numbers of this shape too. Chilexpress takes numbers of this shape too."
+  },
+  {
     "shape": "9{13} starting with 2 to 6, outside 250, that fails the Ukrposhta check",
     "carriers": [
       "correos-chile",
@@ -6576,6 +6838,24 @@
       "nationex"
     ],
     "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
+  },
+  {
+    "shape": "600 then 9{8} that fails the mod 7 check and passes the Luhn check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "old-dominion",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "palletways"
+    ],
+    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Palletways leads for 6004 to 6009, the range its IDs count through, asked first in the countries it serves and last elsewhere."
   },
   {
     "shape": "9{11} starting 2 to 9 that fails the mod 7 check and passes the Luhn check, failing DHL eCommerce Poland's check",
@@ -10017,6 +10297,33 @@
     "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too. DPD Portugal is listed first for its own depots (0955 to 0988). Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed. DPD takes numbers of this shape too."
   },
   {
+    "shape": "14 digits",
+    "carriers": [
+      "brt",
+      "ciblex",
+      "dhl-ecommerce-uk",
+      "dpd",
+      "dpd-be",
+      "dpd-de",
+      "dpd-fr",
+      "dpd-nl",
+      "dpd-pt",
+      "dpd-uk",
+      "hermes-de",
+      "seur",
+      "dpd-hu",
+      "chronopost",
+      "mondial-relay",
+      "jadlog",
+      "gls-nl",
+      "dpd-pl",
+      "dpd-at",
+      "dpd-group",
+      "hr-parcel"
+    ],
+    "reason": "Fourteen digits is DPD's parcel number, taken by each DPD entry's low rule and by Chronopost's, which delivers DPD parcels entering France, and BRT, SEUR, Ciblex and DHL eCommerce UK issue numbers of the same length. Jadlog, the group's network in Brazil, takes them too and is asked only for a lookup there. Hermes Germany's low rule takes fourteen digits too. DPD Portugal is listed first for its own depots (0955 to 0988). Every rule involved is low, so the number stays a low-confidence suggestion and recognition asks the candidates. DPD Poland and DPD Austria take any fourteen digits too: recognition asks each for a lookup in its own country, and elsewhere only once the others have missed. DPD takes numbers of this shape too. HR Parcel prints two layouts of fourteen digits, and is asked about them for a lookup in Italy alone."
+  },
+  {
     "shape": "UU, nine digits and DE with a valid S10 check digit",
     "carriers": [
       "chronopost",
@@ -11732,6 +12039,14 @@
       "manzhouli-yuanhao"
     ],
     "reason": "Manzhouli Yuanhao numbers its parcels so and CSE delivers them in Russia under the same number. Each answers for its part of the journey."
+  },
+  {
+    "shape": "MAIL, nine digits and TX",
+    "carriers": [
+      "mailamericas",
+      "total-express"
+    ],
+    "reason": "Total Express delivers MailAmericas' parcels in Brazil under its own layout with MailAmericas' four letters. MailAmericas' tracker has the whole journey, so its rule leads."
   },
   {
     "shape": "1ST18 and nine digits",

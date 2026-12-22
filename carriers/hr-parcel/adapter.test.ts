@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { recognitionCandidates } from '../../core/catalog/recognition.js';
+import { recognitionAskedCarriers, recognitionCandidates } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -74,7 +74,7 @@ describe('HR Parcel HTTP adapter', () => {
     expect(parseHrParcel(fixture('in-transit'), '19000000000449').events).toHaveLength(3);
   });
 
-  it('stages a collection, a held parcel and a lost one by their codes', () => {
+  it('stages a collection, a held parcel, a lost one and a returned one by their codes', () => {
     const collected = parseHrParcel(changed('in-transit', (body) => {
       body.steps.unshift(
         { code: 1021, status: 'Ritirato dal Destinatario', originalDate: '2026-04-09T10:00:00', town: 'Firenze (FI)', completed: true },
@@ -91,6 +91,13 @@ describe('HR Parcel HTTP adapter', () => {
       body.steps.unshift({ code: 1009, status: 'Smarrimento/Furto', originalDate: '2026-04-05T17:21:15', town: 'Firenze (FI)' });
     }), IN_TRANSIT);
     expect(lost).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    const returned = parseHrParcel(changed('in-transit', (body) => {
+      body.steps.unshift(
+        { code: 1004, status: 'Resa al Mittente', originalDate: '2026-04-15T16:03:05', town: 'Firenze (FI)' },
+        { code: 1007, status: 'In Giacenza', originalDate: '2026-04-04T17:12:22', town: 'Firenze (FI)' },
+      );
+    }), IN_TRANSIT);
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map', last_status_text: 'Resa al Mittente' });
     // A code the map does not know falls to the shared wording rules.
     const unmapped = parseHrParcel(changed('in-transit', (body) => {
       body.steps.unshift({ code: 1999, status: 'Nota sintetica', originalDate: '2026-04-05T17:21:15', town: '' });
@@ -125,6 +132,19 @@ describe('HR Parcel HTTP adapter', () => {
     // A sender's label number HR Parcel tracks under is matched in capitals.
     const partner = changed('in-transit', (body) => { body.response.BarcodeList = [{ Barcode: 'IHB000000001', CustomerBarcode: '' }]; });
     expect(parseHrParcel(partner, 'ihb000000001').events).toHaveLength(3);
+  });
+
+  it('offers HR Parcel for its two fourteen-digit layouts, and asks it for Italy alone', () => {
+    // The day of the year of the booking, or the sender's code before a nine-digit serial.
+    for (const number of ['02301179876512', '09297179876512', '16067009876512', '19800009876512']) {
+      expect(detectCarrierMatch(number), number).toMatchObject({ confidence: 'low', candidates: expect.arrayContaining(['hr-parcel']) });
+      expect(recognitionAskedCarriers(number, { countryHint: 'IT' }), number).toContain('hr-parcel');
+      for (const countryHint of ['DE', null]) expect(recognitionCandidates(number, { countryHint }).map(({ carrier }) => carrier), number).not.toContain('hr-parcel');
+    }
+    // No day 367, and no serial past nine digits.
+    for (const number of ['02367179876512', '02000179876512', '02301189876512', '16067109876512', '023011798765120']) {
+      expect(detectCarrierMatch(number).candidates ?? [], number).not.toContain('hr-parcel');
+    }
   });
 
   it("offers HR Parcel beside Meest for iHerb's numbers and asks it first for Italy", () => {

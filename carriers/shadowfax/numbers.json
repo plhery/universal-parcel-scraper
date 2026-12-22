@@ -386,6 +386,139 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Shadowfax's own tracker answers it with 6 scans on its way."
+    },
+    {
+      "number": "SF4331864026SSI",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b26c57a37c96df65ab778a3",
+        "date": "2026-12-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shadowfax",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Shadowfax's own tracker shows the parcel stopped by a problem."
+    },
+    {
+      "number": "SF41834766456",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ad8ec4e42290adfee01c44e",
+        "date": "2026-10-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shadowfax",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Shadowfax's own tracker shows the parcel stopped by a problem."
+    },
+    {
+      "number": "SF46771647759",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b22b3a7393e241350cc33da",
+        "date": "2026-12-16",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shadowfax",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Shadowfax's own tracker shows the parcel as delivered."
+    },
+    {
+      "number": "SF45326699173",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b151899cefbe1ecee98b5d8",
+        "date": "2026-12-06",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shadowfax",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Shadowfax's own tracker shows the parcel as delivered."
+    },
+    {
+      "number": "SF44270309400",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6aeeec7c142cf5041b924089",
+        "date": "2026-11-07",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shadowfax",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Shadowfax's own tracker shows the parcel as delivered."
+    },
+    {
+      "number": "SF43484629849",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6aed58eed685e6cc034c8023",
+        "date": "2026-11-06",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shadowfax",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Shadowfax's own tracker shows the parcel as delivered."
+    },
+    {
+      "number": "SF3877864174NER",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ae93ebaee51dbc7200d09b6",
+        "date": "2026-11-03",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "shadowfax",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Shadowfax's own tracker shows the parcel stopped by a problem."
     }
   ]
 }

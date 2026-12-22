@@ -26,6 +26,8 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['202', 'in_transit'],
   ['203', 'in_transit'],
   ['303', 'in_transit'],
+  // Confiscated by the customs of the sending country.
+  ['323', 'exception'],
   ['404', 'in_transit'],
   ['405', 'in_transit'],
   ['505', 'in_transit'],
@@ -97,9 +99,11 @@ export function meestStage(code: string): Stage | undefined {
 
 /**
  * Rows without a code, read by their wording: an American sender's dispatch to Meest ("Shipped from New Jersey, USA",
- * "Відправлено з Нью-Джерсі, США") comes so among Meest's coded rows, and a British sender's as "Відправлено" alone.
+ * "Відправлено з Нью-Джерсі, США") and its receipt at the hub there before it, and a British or Polish sender's as
+ * "Відправлено" alone. They come before Meest's first coded row and stay among the coded rows after it.
  */
 const CODELESS: readonly (readonly [RegExp, Stage])[] = [
+  [/^отримання в hub\b/iu, 'accepted'],
   [/^shipped from /i, 'in_transit'],
   [/^відправлено(?: з |$)/iu, 'in_transit'],
 ];

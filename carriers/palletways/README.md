@@ -17,14 +17,13 @@ Kingdom and across Europe. Tracked through its tracking page, from the tracking 
 - An unknown ID gets the "Consignment not found" notice with HTTP 200, which is not found. The
   notice does not repeat the ID. Bot checks are challenges; a redirect, a 404 or a 410 is a moved
   route, as the old status lookup `tt_basic.php` now redirects to this page.
-- There is no recognition: no detection rule claims eleven bare digits for Palletways, so
-  preflight never asks it.
 
 ## Notes
 
 - Without a language chosen the page is in English. The status and the scans are staged by
   Palletways' map, else the shared wording rules; a status neither stages takes the newest
-  scan's stage. Only delivery jobs have been seen, so another kind of job is left without stages.
+  scan's stage. A "Third Party" job, collected from someone else for whoever booked it, has a
+  delivery job's journey behind its collection. Another kind of job is left without stages.
 - The weight after the pallet count is the whole consignment's, not each pallet's: two-pallet
   replies weigh more than the network's heaviest single pallet.
 - The booked delivery reads "Today" or the like, on a clock the page does not state, so it is not
@@ -40,9 +39,10 @@ Kingdom and across Europe. Tracked through its tracking page, from the tracking 
 ## Numbers
 
 Palletways' tracking page and its replies to customers ask for the 11-digit consignment ID.
-Reviews quote such IDs, usually after the shipper's own reference. Eleven bare digits are
-printed by other carriers too and nothing in the number points to Palletways, so no rule claims
-them. The samples and their sources are in [`numbers.json`](numbers.json).
+Reviews quote such IDs, usually after the shipper's own reference. The IDs count up through one
+range for every country, so a low-confidence rule suggests Palletways for eleven digits from 6004
+to 6009, where no other carrier's samples fall. Other carriers print eleven bare digits too, so
+recognition asks Palletways first in the countries it serves and last elsewhere. The samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Links
 

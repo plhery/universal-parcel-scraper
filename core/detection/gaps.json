@@ -2291,6 +2291,12 @@
     "reason": "Hermes Austria prints Hermes's fourteen-digit parcel number, which Hermes Germany's checksum rule and the DPD networks' rules already suggest, and nothing in the number names the Austrian network."
   },
   {
+    "carrier": "hermes-at",
+    "pattern": "^H\\d{19}$",
+    "kind": "collision",
+    "reason": "Hermes Germany's own H number, on a parcel it sends to Austria: its rule takes it, and Hermes Austria's tracker answers it too."
+  },
+  {
     "carrier": "hermes-de",
     "pattern": "^\\d{14}$",
     "kind": "by_design",
@@ -2393,12 +2399,6 @@
     "pattern": "^HV[A-Z0-9]{8}$",
     "kind": "collision",
     "reason": "Some Hovership numbers fall inside C chez vous's low-confidence shape, and shippers may print their own numbers instead, so detection leaves HV numbers unclaimed."
-  },
-  {
-    "carrier": "hr-parcel",
-    "pattern": "^\\d{14}$",
-    "kind": "by_design",
-    "reason": "HR Parcel's barcodes are fourteen digits, a length many carriers share, so no rule claims them."
   },
   {
     "carrier": "hr-parcel",
@@ -3105,12 +3105,6 @@
     "reason": "Twelve digits are shared by several carriers and nothing in the number points to Meest."
   },
   {
-    "carrier": "meest",
-    "pattern": "^CV\\d{9}US$",
-    "kind": "open",
-    "reason": "Meest's US-origin CV numbers do not always carry a valid S10 check digit, so the postal routing misses those; two such samples, the family is not established."
-  },
-  {
     "carrier": "messenger-cz",
     "pattern": "^[0-9A-F]{8}$",
     "kind": "by_design",
@@ -3481,7 +3475,7 @@
     "carrier": "palletways",
     "pattern": "^\\d{11}$",
     "kind": "by_design",
-    "reason": "Eleven digits are printed by other carriers too and nothing in the number points to Palletways."
+    "reason": "Palletways' IDs count through one range, which its rule takes; the page takes any eleven digits, which other carriers print too."
   },
   {
     "carrier": "pandu-logistics",
@@ -4739,8 +4733,8 @@
   {
     "carrier": "team-global-express",
     "pattern": "^[A-Z]{4}\\d{6}$",
-    "kind": "collision",
-    "reason": "C Chez Vous's rule takes four letters and six digits; Team Global Express prints sender-prefixed numbers of the same shape."
+    "kind": "by_design",
+    "reason": "Outside the prefixes from B, four letters and six digits are printed by other Australian carriers too, and nothing in them points to Team Global Express."
   },
   {
     "carrier": "team-global-express",
@@ -8242,6 +8236,12 @@
     "reason": "Akkon Lines' tracker confirms its AKK bills, whose shape no rule claims. Select Akkon Lines explicitly."
   },
   {
+    "carrier": "asendia",
+    "pattern": "^996016\\d{12}$",
+    "kind": "by_design",
+    "reason": "A Swiss Post number: its 99 60 prefix names Swiss Post, whose network carries the parcel for Asendia, and the rule for it answers first."
+  },
+  {
     "carrier": "dongyoung-shipping",
     "kind": "open",
     "reason": "Dongyoung Shipping's tracker confirms its DYLU containers, and detection has no rule for them. Select Dongyoung Shipping explicitly."
@@ -8437,6 +8437,18 @@
     "pattern": "^P\\d{9}$",
     "kind": "open",
     "reason": "One Followmont consignment of P and nine digits is public; the family is not established."
+  },
+  {
+    "carrier": "shiprocket",
+    "pattern": "^SR[ST][CPR]\\d{10}$",
+    "kind": "by_design",
+    "reason": "Shiprocket ships Ekart's parcels under Ekart's own waybills, which Ekart's rule claims."
+  },
+  {
+    "carrier": "shiprocket",
+    "pattern": "^19\\d{12}$",
+    "kind": "by_design",
+    "reason": "Shiprocket ships Delhivery's parcels under Delhivery's own fourteen-digit waybills, a shape shared with many carriers."
   },
   {
     "carrier": "skynet-in",

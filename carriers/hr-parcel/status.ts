@@ -13,6 +13,7 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['1010', 'in_transit'], // Arrived at the delivering branch.
   ['1002', 'out_for_delivery'], // Also the label of a parcel sent out again.
   ['1003', 'delivered'],
+  ['1004', 'returned'], // Sent back to the sender, after a hold nobody gave instructions for.
   // Held at the branch (giacenza) for the recipient's instructions, which the
   // tracker lets them give; a held parcel the branch offers for collection says so.
   ['1007', 'exception'],

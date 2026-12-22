@@ -102,6 +102,12 @@ seven digits and `R`. No public number has that layout, but every parcel the app
 tracked with it was MailAmericas', no other carrier's rule fits it, and recognition cannot confirm
 it, since the tracker challenges plain HTTP, so `mailamericas-ml-7` claims it too.
 
+Parcels for Brazil have `MAIL`, nine digits and `TX`. The layout is
+[Total Express](../total-express)'s, which delivers them, with MailAmericas' own four letters.
+MailAmericas' tracker follows them from the origin warehouse, where they can wait for the buyer to
+pay the import duties before Total Express knows them, to the door. `mailamericas-tx` therefore
+claims them for MailAmericas.
+
 The tracker also answers parcels under UPU S10 numbers with the Mexican, Marshall Islands and
 Mauritius codes. Mexican and Mauritius numbers stay with their own posts. The catalog has no
 Marshall Islands post, and the MH numbers found on MailAmericas' and Cainiao's trackers are

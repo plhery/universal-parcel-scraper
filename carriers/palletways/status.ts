@@ -13,6 +13,9 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map([
   ['at delivery depot', 'in_transit'],
   ['out for delivery', 'out_for_delivery'],
   ['job complete', 'delivered'],
+  // A third-party job's booking, asked of the collecting depot and taken on by it, more than once when it is moved.
+  ['collection requested', 'registered'],
+  ['collection accepted', 'registered'],
   // The collecting driver at the sender's, before the pallet is collected.
   ['driver arrived to collect', 'registered'],
   ['collected', 'accepted'],

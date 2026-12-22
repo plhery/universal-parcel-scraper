@@ -217,7 +217,7 @@ describe('Meest HTTP adapter', () => {
     expect(() => parseMeest(down, UNKNOWN)).toThrow(expect.objectContaining({ kind: 'maintenance' }));
   });
 
-  it("reads an American sender's row without a code among Meest's rows by its wording, and a reply of such rows alone as another service's", () => {
+  it("reads an American sender's row without a code among Meest's rows by its wording, and a reply without any code or known wording as another service's", () => {
     const sent = xml('transit').replace('<StatusCode>202</StatusCode>', '<StatusCode />')
       .replace('<ActionMessages_EN>Arrival at outward office of exchange</ActionMessages_EN>', '<ActionMessages_EN>Shipped from New Jersey, USA</ActionMessages_EN>');
     const event = parseMeest(sent, TRANSIT).events?.find(row => row.description === 'Shipped from New Jersey, USA');
@@ -229,6 +229,29 @@ describe('Meest HTTP adapter', () => {
       .toThrow(expect.objectContaining({ kind: 'schema' }));
     expect(() => parseMeest(xml('transit').replace(/<StatusCode>\d+<\/StatusCode>/g, '<StatusCode />'), TRANSIT))
       .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+  });
+
+  it("reads a sender's rows alone before Meest's first scan, in the portal's own English", () => {
+    const row = (clock: string, wording: string, detail: string, city: string, country: string) => `<items><DateTimeAction>${clock}</DateTimeAction>
+      <ShipmentNumber>${TRANSIT}</ShipmentNumber><ShipmentNumberSender>${TRANSIT}</ShipmentNumberSender><Barcode>${TRANSIT}</Barcode><StatusCode />
+      <ActionMessages>${wording}</ActionMessages><ActionMessages_EN>${wording}</ActionMessages_EN><DetailMessages_EN>${detail}</DetailMessages_EN>
+      <City_EN>${city}</City_EN><Country_EN>${country}</Country_EN></items>`;
+    const answer = (...rows: string[]) => xml('not-found').replace('<result_table></result_table>', `<result_table>${rows.join('')}</result_table>`);
+    const american = parseMeest(answer(row('2026-01-05 15:42:22', 'Отримання в HUB NJ USA', '', 'Port-Reding', 'SShA'),
+      row('2026-01-06 16:19:03', 'Відправлено з Нью-Джерсі, США', '', 'Port-Reding', 'SShA')), TRANSIT);
+    expect(american).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update_local: '2026-01-06T16:19:03' });
+    expect(american.events!.map(event => [event.stage, event.location])).toEqual([['in_transit', 'Port Reading, USA'], ['accepted', 'Port Reading, USA']]);
+    const polish = parseMeest(answer(row('2026-01-06 13:14:37', 'Відправлено', 'VIDPRAVLENNYa Z VIDDILENNYa VYHIDNOGO OBMINU', '', '')), TRANSIT);
+    expect(polish.events).toMatchObject([{ stage: 'in_transit', description: 'Відправлено (Departure from outward office of exchange)' }]);
+    const polonez = answer(row('2026-01-06 16:19:03', 'Shipped from New Jersey, USA', '', '', '')).replaceAll(TRANSIT, 'PIE123MP123456');
+    expect(() => parseMeest(polonez, 'PIE123MP123456')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+  });
+
+  it('shows a parcel the sending country confiscated as a problem, not as one still on its way', () => {
+    const taken = xml('transit').replaceAll('<StatusCode>202</StatusCode>', '<StatusCode>323</StatusCode>')
+      .replaceAll('<ActionMessages_EN>Arrival at outward office of exchange</ActionMessages_EN>', '<ActionMessages_EN>The parcel has been confiscated</ActionMessages_EN>');
+    expect(parseMeest(taken, TRANSIT).events!.find(event => event.provider_code === '323'))
+      .toMatchObject({ stage: 'exception', stage_source: 'carrier_map', description: 'The parcel has been confiscated' });
   });
 
   it('binds the reply to the whole requested number and refuses a changed shape', () => {

@@ -46,7 +46,11 @@ makes.
 
 HR Parcel's own barcodes are fourteen digits, as archived lookups on its tracker and reviews
 it answered show, sometimes with the sender's number as the reference. Fourteen digits are
-shared by many carriers, so no rule claims them.
+shared by many carriers, so two low-confidence rules offer HR Parcel only for the two layouts
+its tracker answers, and recognition asks about them for readers in Italy alone:
+
+- `02` or `09`, the day of the year the parcel was booked, `17` and seven digits;
+- a sender's five digits starting `16` or `19`, then a nine-digit serial starting `00`.
 
 The tracker also files some senders' parcels under the sender's own label number: iHerb's
 `IHB` numbers, Hermes Germany's numbers for parcels Hermes hands over in Italy, and the

@@ -113,6 +113,14 @@ describe('MailAmericas HTTP adapter', () => {
     }), DELIVERED);
     expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map',
       last_status_text: 'Finished: Delivered to return address', expected_delivery: null });
+    // Held until the buyer pays the import duties, then closed because they did not.
+    const unpaid = parseMailamericas(changed('in-transit', (data) => {
+      data.status = 'exception';
+      data.events.unshift({ ...data.events[0]!, status: 'Proceso finalizado', code: 'PF-7', description: 'Pago de impuestos no realizado', location: '' },
+        { ...data.events[0]!, status: 'Proceso demorado', code: 'PD-1', description: 'Retenido hasta pago de impuestos', location: '' });
+    }), IN_TRANSIT);
+    expect(unpaid).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Proceso finalizado: Pago de impuestos no realizado' });
+    expect(unpaid.events!.slice(0, 2).map((event) => event.stage)).toEqual(['exception', 'customs']);
     const claim = parseMailamericas(changed('in-transit', (data) => { data.status = 'claim'; }), IN_TRANSIT);
     expect(claim).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
     const held = parseMailamericas(changed('in-transit', (data) => { data.isRetainedAtOrigin = true; }), IN_TRANSIT);
@@ -362,10 +370,10 @@ describe('MailAmericas HTTP adapter', () => {
 
 describe('MailAmericas numbers', () => {
   it('claims its own layouts, whatever the destination country', () => {
-    for (const number of [DELIVERED, IN_TRANSIT, UNKNOWN, 'MLUY000000003EX', 'MMXQP000000004R', 'MMXQP000000005E', 'MMXQP000000006N', 'DOMC999999980R', 'MLBB999999990XX']) {
+    for (const number of [DELIVERED, IN_TRANSIT, UNKNOWN, 'MLUY000000003EX', 'MMXQP000000004R', 'MMXQP000000005E', 'MMXQP000000006N', 'DOMC999999980R', 'MLBB999999990XX', 'MAIL000000002TX']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'mailamericas', confidence: 'high' });
     }
-    for (const number of ['MLAR000000002E', 'MLAR00000002EX', 'MLBB000000002X', 'MLBB000000002XR', 'MLBB00000002XX', 'MMXQP000000004X', 'ML000000002MH', 'DOMC000000007EX', 'DOMC00000007R', 'DOMX000000007R']) {
+    for (const number of ['MLAR000000002E', 'MLAR00000002EX', 'MLBB000000002X', 'MLBB000000002XR', 'MLBB00000002XX', 'MMXQP000000004X', 'ML000000002MH', 'DOMC000000007EX', 'DOMC00000007R', 'DOMX000000007R', 'MAIL00000002TX', 'MAIL000000002BR', 'LOJA000000018TX']) {
       expect(detectCarrierMatch(number).carrier, number).not.toBe('mailamericas');
     }
   });

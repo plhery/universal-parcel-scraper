@@ -572,6 +572,14 @@
       "note": "A row without a code among Meest's coded rows: the American sender's warehouse sends the parcel on to Meest."
     },
     {
+      "wording": "Отримання в HUB NJ USA",
+      "language": "uk",
+      "stage": "accepted",
+      "confirmedBy": "live",
+      "firstSeen": "2025-12-10",
+      "note": "A row without a code before the same dispatch: the hub in New Jersey takes the parcel in."
+    },
+    {
       "wording": "Відправлено з …, США",
       "language": "uk",
       "stage": "in_transit",
@@ -586,6 +594,7 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-20",
       "note": "The same dispatch without a code or a place, an hour before Meest's consolidation in London takes the parcel in."
-    }
+    },
+    {"code": "323", "wording": "The parcel has been confiscated", "language": "en", "stage": "exception", "confirmedBy": "live", "note": "Confiscated by the customs of the sending country, after weeks of export clearance."}
   ]
 }

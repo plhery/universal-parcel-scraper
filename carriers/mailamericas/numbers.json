@@ -393,6 +393,82 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of the MailAmericas labels to Barbados the app tracked, which the tracker answered: ML, BB, nine digits and XX. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "MLPE048163657R",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b26b194d03cea4fc4cd1f0d",
+        "date": "2026-12-19",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "mailamericas",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. MailAmericas's own tracker shows a failed delivery after a stay at customs."
+    },
+    {
+      "number": "MAIL101080760TX",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b23e4865e98d626fdc7a352",
+        "date": "2026-12-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "mailamericas",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. MailAmericas's own tracker shows the parcel held until the import duties are paid, then closed because they were not."
+    },
+    {
+      "number": "MAIL104680293TX",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a6d24d9bd4960b0cfe29bc1",
+        "date": "2026-08-01",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "mailamericas",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. MailAmericas's own tracker shows the parcel returned to its sender after a wrong address."
+    },
+    {
+      "number": "MAIL105581029TX",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a79d744217a7375431cdc2a",
+        "date": "2026-08-10",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "mailamericas",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. MailAmericas's own tracker shows the parcel held until the import duties are paid, then closed because they were not."
     }
   ]
 }

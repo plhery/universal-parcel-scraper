@@ -13,6 +13,9 @@ export const PROVIDER = 'Palletways';
 export const PALLETWAYS_MAX_BYTES = 256 * 1024;
 // The tracking page's field takes eleven digits.
 const NUMBER = /^\d{11}$/;
+// The kinds of job whose journey ends at the recipient's: a sender's own delivery, and one collected from someone else for
+// whoever booked it.
+const DELIVERIES: readonly string[] = ['delivery', 'third party'];
 const NOT_FOUND = 'Consignment not found';
 // The number of pallets, then the consignment's weight.
 const UNITS = /^Units:\s*\d{1,4}\s*·\s*(\d{1,6}(?:\.\d{1,3})?)\s*kg$/i;
@@ -61,8 +64,8 @@ function consignment($: CheerioAPI, number: string): CarrierResult {
   // The kind of job is the one line without a label, "Delivery"; the shipper's consignment number is not kept.
   const job = meta.filter((line) => !line.includes(':'));
   if (job.length !== 1) throw new SchemaError(PROVIDER, 'Palletways returned a consignment without its kind of job');
-  // Only delivery jobs are seen; what another kind's wordings mean is not known.
-  const delivery = job[0]!.toLowerCase() === 'delivery';
+  // What the wordings of another kind of job mean is not known.
+  const delivery = DELIVERIES.includes(job[0]!.toLowerCase());
   const events = journey($, $('ol.timeline > li.timeline__item'), delivery);
   const titled = delivery ? palletwaysStage(status) : null;
   const newest = events[0];

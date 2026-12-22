@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeCarrierResult } from '../../core/result/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -66,6 +68,18 @@ describe('Palletways HTTP adapter', () => {
     expect(parsePalletways(fixture('in-transit').replace('· 320.5 kg', '· kg'), IN_TRANSIT).weight_kg).toBeUndefined();
   });
 
+  it('stages a third-party job as a delivery, its collection only booked until the driver has it', () => {
+    const collection = ['Collection accepted', 'Collection requested'].map((title, index) => `<li class="timeline__item"><div class="timeline__body">
+      <span class="timeline__title">${title}</span></div><time class="timeline__time" datetime="2026-03-1${1 - index}T09:00:00+00:00">11/03/2026</time></li>`);
+    const result = parsePalletways(fixture('delivered').replace('<span>Delivery</span>', '<span>Third Party</span>')
+      .replace(/(<ol class="timeline">[\s\S]*?)(<\/ol>)/, `$1${collection.join('')}$2`), DELIVERED);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-03-14T15:42:10Z' });
+    expect(result.events?.slice(-4).map((event) => [event.description, event.stage])).toEqual([
+      ['Collected', 'accepted'], ['Driver arrived to collect', 'registered'],
+      ['Collection accepted', 'registered'], ['Collection requested', 'registered'],
+    ]);
+  });
+
   it('stages another status by its newest scan or the wording rules, and leaves other kinds of job without a stage', () => {
     const titled = (title: string, job = 'Delivery') => parsePalletways(fixture('in-transit')
       .replace('>At the delivering depot<', `>${title}<`).replace('<span>Delivery</span>', `<span>${job}</span>`), IN_TRANSIT);
@@ -123,7 +137,23 @@ describe('Palletways HTTP adapter', () => {
     }
     await expect(carrier(fetcher).track({ number: DELIVERED }, { signal: AbortSignal.abort(new Error('cancelled')) })).rejects.toThrow('cancelled');
     expect(fetcher).not.toHaveBeenCalled();
-    expect(carrier(fetcher).recognize).toBeUndefined();
+    await expect(carrier(fetcher).recognize!('9000000000')).resolves.toEqual({ known: false });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it('recognizes a consignment the page knows, and the notice for one it does not', async () => {
+    const answering = (body: string) => carrier(vi.fn<typeof fetch>().mockImplementation(async () => page(body)));
+    await expect(answering(fixture('delivered')).recognize!(DELIVERED)).resolves.toMatchObject({ known: true });
+    await expect(answering(fixture('not-found')).recognize!(DELIVERED)).resolves.toEqual({ known: false });
+    await expect(answering('<html><body>Consignment Tracking</body></html>').recognize!(DELIVERED)).rejects.toMatchObject({ kind: 'schema' });
+  });
+
+  it('is suggested first for the range its IDs count through, and last outside the countries it serves', () => {
+    const id = '60099999998';
+    expect(detectCarrierMatch(id)).toMatchObject({ carrier: 'unknown', confidence: 'low', preferred: ['palletways'] });
+    expect(recognitionAskedCarriers(id, { countryHint: 'GB' })[0]).toBe('palletways');
+    expect(recognitionAskedCarriers(id, { countryHint: 'BR' })).not.toContain('palletways');
+    expect(detectCarrierMatch('60199999998').candidates).not.toContain('palletways');
   });
 
   it('ends a hanging read inside the caller’s budget', async () => {

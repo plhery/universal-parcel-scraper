@@ -6,6 +6,7 @@
     {"code": "1010", "wording": "Arrivata in Filiale", "stage": "in_transit", "language": "it", "confirmedBy": "live", "note": "Arrived at the delivering branch."},
     {"code": "1002", "wording": "In Consegna", "stage": "out_for_delivery", "language": "it", "confirmedBy": "live", "note": "Also the label of a parcel sent out again after a failed attempt or a hold."},
     {"code": "1003", "wording": "Spedizione Consegnata", "stage": "delivered", "language": "it", "confirmedBy": "live"},
+    {"code": "1004", "wording": "Resa al Mittente", "stage": "returned", "language": "it", "confirmedBy": "live", "note": "Sent back to the sender from the branch that held it after a wrong address."},
     {"code": "1007", "wording": "In Giacenza", "stage": "exception", "language": "it", "confirmedBy": "live", "note": "Held at the branch after a failed attempt, for the recipient's instructions, which the tracker lets them give."},
     {"code": "1007", "wording": "In Giacenza, disponibile per Ritiro", "stage": "ready_for_pickup", "language": "it", "confirmedBy": "live", "note": "Held at the branch, which also offers it for collection."},
     {"code": "1009", "wording": "Smarrimento/Furto", "stage": "exception", "language": "it", "confirmedBy": "live", "note": "Lost or stolen."},

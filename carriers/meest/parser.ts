@@ -1,6 +1,7 @@
 import { returnedTrackingNumber } from '../../core/detection/returned.js';
 import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
+import { isPolonezReference } from '../../core/detection/polonez.js';
 import { IndeterminateError, InvalidInputError, MaintenanceError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectBy } from '../../core/result/pickup.js';
@@ -96,9 +97,17 @@ interface Row {
   readonly utc: boolean;
 }
 
+/** Ukrainian that the English fields of a sender's code-free rows spell in Latin letters, in the portal's own English. */
+const TRANSLITERATED: ReadonlyMap<string, string> = new Map([
+  ['Port-Reding', 'Port Reading'],
+  ['SShA', 'USA'],
+  ['VIDPRAVLENNYa Z VIDDILENNYa VYHIDNOGO OBMINU', 'Departure from outward office of exchange'],
+]);
+const english = (text: string): string => TRANSLITERATED.get(text) ?? text;
+
 /** A row's detail message. One with an e-mail address holds the sender's contact details. */
 function detailOf(item: XmlNode): string {
-  const detail = wording(item, 'DetailMessages_EN', 'DetailMessages', 'DetailMessages_RU').replace(/^\*\s*/, '');
+  const detail = english(wording(item, 'DetailMessages_EN', 'DetailMessages', 'DetailMessages_RU').replace(/^\*\s*/, ''));
   return /\p{L}/u.test(detail) && !detail.includes('@') ? detail : '';
 }
 
@@ -122,8 +131,8 @@ function rowOf(item: XmlNode, index: number): Row {
   // An American sender's row comes without a code ("Shipped from New Jersey, USA") among Meest's coded rows, and is
   // read by its wording.
   if (!local || (code ? !CODE.test(code) : !description)) throw new SchemaError(PROVIDER, 'Meest returned a scan without its clock or code');
-  const city = clean(field(item, 'City_EN'), 80) || clean(field(item, 'City'), 80);
-  const country = clean(field(item, 'Country_EN'), 80) || clean(field(item, 'Country'), 80);
+  const city = english(clean(field(item, 'City_EN'), 80)) || clean(field(item, 'City'), 80);
+  const country = english(clean(field(item, 'Country_EN'), 80)) || clean(field(item, 'Country'), 80);
   return {
     index,
     local,
@@ -194,8 +203,9 @@ export function parseMeest(xml: string, raw: string): CarrierResult {
   if (!items.length) throw new NotFoundError(PROVIDER);
 
   const rows = items.map(rowOf);
-  // Rows without any code are another service's layout on the shared portal, Polonez's among them.
-  if (!rows.some(row => row.code)) throw new IndeterminateError(PROVIDER, 'The shared portal returned another service layout');
+  // Rows without any code are another service's layout on the shared portal, Polonez's among them. A sender's
+  // dispatch to Meest comes so too, alone until Meest's first scan.
+  if (!rows.some(row => row.code) && (isPolonezReference(number) || !rows.some(row => codelessStage(row.description)))) throw new IndeterminateError(PROVIDER, 'The shared portal returned another service layout');
   // The tracker answers every row that names the number, a partner's reference included.
   if (!rows.every(row => row.own.includes(number) || row.transit === number)) {
     throw new SchemaError(PROVIDER, 'Meest answered for a different parcel');

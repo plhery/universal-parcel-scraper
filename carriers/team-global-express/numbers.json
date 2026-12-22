@@ -162,7 +162,10 @@
       },
       "expect": {
         "carrier": "unknown",
-        "confidence": "none"
+        "confidence": "low",
+        "candidates": [
+          "team-global-express"
+        ]
       },
       "note": "Looked up on Team Global Express's delivery page for JB Hi-Fi orders, as an archived address shows; the page draws the result with script, so the capture was not opened."
     },
@@ -461,6 +464,94 @@
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Team Global Express's own tracker answers it with 5 scans to its delivery in AU."
+    },
+    {
+      "number": "BFUH033993",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6acf07e228c78044b3b8a5dc",
+        "date": "2026-10-14",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "team-global-express"
+        ]
+      },
+      "note": "A customer review gives this number. Team Global Express's own tracker shows the parcel as delivered after a failed delivery."
+    },
+    {
+      "number": "BFEB063192",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b1605f5a19fbe793fb23a90",
+        "date": "2026-12-07",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "team-global-express"
+        ]
+      },
+      "note": "A customer review gives this number. Team Global Express's own tracker shows the parcel as delivered."
+    },
+    {
+      "number": "BGMA364862",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ae95a08a5a5a780c46ec432",
+        "date": "2026-11-03",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "team-global-express"
+        ]
+      },
+      "note": "A customer review gives this number. Team Global Express's own tracker shows the parcel as delivered."
+    },
+    {
+      "number": "BDQJ045518",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b1889e51e99678609ead1bd",
+        "date": "2026-12-09",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "team-global-express"
+        ]
+      },
+      "note": "A customer review gives this number. Team Global Express's own tracker shows the parcel as delivered."
     },
     {
       "number": "8868051103347",
