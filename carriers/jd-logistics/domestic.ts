@@ -19,7 +19,7 @@ export const JD_DOMESTIC_TRACK_NEW = 'https://www.jdl.com/waybill/trackNoPinNew'
 const CAPTURED = [JD_DOMESTIC_TRACK, JD_DOMESTIC_PROXY, JD_DOMESTIC_TRACK_NEW];
 const PAGE = 'https://www.jdl.com/orderSearch/';
 const WAYBILL = /^JD(?:\d{13}|[A-Z]\d{12}|[A-Z]{2}\d{11})$/;
-const DOMESTIC = /^JD(?:0\d{12}|[JKVX]\d{12}|V[ABC]\d{11}|A[PZ]\d{11})$/;
+const DOMESTIC = /^JD(?:0\d{12}|[JKVX]\d{12}|V[ABCEF]\d{11}|A[PZ]\d{11})$/;
 const INTERNATIONAL = /^JDW\d{12}$/;
 
 /**

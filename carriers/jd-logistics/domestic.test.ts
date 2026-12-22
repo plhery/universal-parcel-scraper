@@ -234,7 +234,7 @@ describe('JD domestic recovery boundaries', () => {
 
   it('routes each series: mainland to the domestic page, JDW to the international feed, unseen ones to both', () => {
     for (const number of ['JD0146283975062', 'JDJ146283975062', 'JDK146283975062', 'JDV146283975062', 'JDX146283975062',
-      'JDVA14628397506', 'JDVB14628397506', 'JDVC14628397506', 'JDAP14628397506', 'JDAZ14628397506']) expect(jdRoute(number), number).toBe('domestic');
+      'JDVA14628397506', 'JDVB14628397506', 'JDVC14628397506', 'JDVE14628397506', 'JDVF14628397506', 'JDAP14628397506', 'JDAZ14628397506']) expect(jdRoute(number), number).toBe('domestic');
     for (const number of ['JDW146283975062', 'VG14628397506', 'JD14628397506']) expect(jdRoute(number), number).toBe('international');
     for (const number of ['JD1146283975062', 'JDQ146283975062', 'JDAB14628397506']) expect(jdRoute(number), number).toBe('either');
   });
