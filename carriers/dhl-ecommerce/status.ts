@@ -19,6 +19,12 @@ function clean(value: unknown, limit = 500): string {
   return typeof value === 'string' ? cleanText(value.replace(/<[^>]*>/g, ''), limit) : '';
 }
 
+// The duty of an export DHL collects from the buyer: due by the payment its e-mail asks for, then paid. The parcel waits
+// at DHL's facility until then.
+const DUTY = /^duty\/tax (?:assessed for package\b|payment received$)/;
+// The UK round's parcel given to the courier who brings it to the door.
+const DELIVERY_AGENT = /^forwarded to delivery agent$/;
+
 // Webtrack's handover to the last-mile partner, usually USPS, before its own scans
 // appear, and USPS accepting the parcel after it.
 const PARTNER_HANDOVER = /^(?:tendered to (?:the )?delivery service provider|handed over to (?:the )?partner carrier)\b/;
@@ -45,6 +51,7 @@ export function stageFor(event: JsonObject): string {
   if (/picked.?up at (?:a )?parcel ?shop|drop(?:ped)? ?off at|handed in at/.test(text)) return 'accepted';
   if (/ready for (?:pickup|collection)|available for (?:pickup|collection)/.test(text)) return 'ready_for_pickup';
   if (/out for delivery/.test(text)) return 'out_for_delivery';
+  if (DUTY.test(text)) return 'customs';
   // A cleared customs line, in either word order, is a step in transit.
   if (/customs|clearance/.test(text)) {
     return /customs.*(?:cleared|released)|clearance completed/.test(text)
@@ -59,7 +66,7 @@ export function stageFor(event: JsonObject): string {
   if (/^(?:enroute|package screened successfully)$/.test(text)) return 'in_transit';
   if (/package received at dhl|picked up|accepted/.test(text)) return 'accepted';
   if (/^(?:close bag|scanned into sack\/container)$/.test(text)) return 'in_transit';
-  if (PARTNER_HANDOVER.test(text)) return 'in_transit';
+  if (PARTNER_HANDOVER.test(text) || DELIVERY_AGENT.test(text)) return 'in_transit';
   // A last-mile partner's delay notice that names no hold: the parcel is still on its way.
   if (/^(?:possible|potential) delay$/.test(text)) return 'in_transit';
   // A terminal provider code outranks an intuitive translated label.

@@ -85,6 +85,9 @@ describe('DHL eCommerce normalization', () => {
     expect(stageFor({ description: 'CUSTOMS CLEARED' })).toBe('in_transit');
     expect(stageFor({ description: 'HELD BY CUSTOMS' })).toBe('customs');
     expect(stageFor({ description: 'HANDED OVER TO PARTNER CARRIER' })).toBe('in_transit');
+    expect(stageFor({ description: 'FORWARDED TO DELIVERY AGENT' })).toBe('in_transit');
+    expect(stageFor({ description: 'DUTY/TAX ASSESSED FOR PACKAGE, AWAITING PAYMENT. PLEASE CHECK YOUR EMAIL FOR PAYMENT OPTIONS.' })).toBe('customs');
+    expect(stageFor({ description: 'DUTY/TAX PAYMENT RECEIVED' })).toBe('customs');
   });
 
   it("reads USPS's round it relays as USPS's map does: an address USPS could not deliver to is a missed delivery", () => {

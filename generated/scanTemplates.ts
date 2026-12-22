@@ -521,6 +521,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "dhl-ecommerce": {
     wordings: {
+      "forwarded to delivery agent": ["handed_to_local_carrier","en"],
       "package received at dhl ecommerce distribution center": ["received_by_carrier","en"],
       "processed": ["processing_at_facility","en"],
     },
@@ -699,6 +700,7 @@ export const SCAN_TEMPLATE_KEYS: Readonly<Record<string, {
   },
   "ecms-express": {
     wordings: {
+      "at parcel delivery centre.": ["arrived_delivery_depot","en"],
       "flight departure": ["flight_departed","en"],
       "shipment arrived at origin facility.": ["received_by_carrier","en"],
       "shipment departed from origin facility.": ["departed_facility","en"],
@@ -2332,7 +2334,6 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "at delivery agency": ["arrived_delivery_depot","en"],
   "at destination sort facility": ["arrived_sorting_center","en"],
   "at local fedex facility": ["arrived_facility","en"],
-  "at parcel delivery centre": ["arrived_facility","en"],
   "attempted delivery": ["delivery_failed","en"],
   "auftragsdaten übermittelt": ["shipment_info_received","de"],
   "ausência do destinatário": ["recipient_absent","pt"],
@@ -2611,6 +2612,7 @@ export const SHARED_SCAN_TEMPLATES: Readonly<Record<string, ScanTemplateKey>> = 
   "flight landing, dismantling board in progress": ["flight_landed","en"],
   "for delivery": ["out_for_delivery","en"],
   "forecast has been received": ["shipment_info_received","en"],
+  "forwarded to delivery agent": ["handed_to_local_carrier","en"],
   "gönderi yolda": ["on_the_way","tr"],
   "goods arrived at the airport": ["arrived_origin_airport","en"],
   "goods delivered to airport": ["arrived_origin_airport","en"],
