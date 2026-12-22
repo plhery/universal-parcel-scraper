@@ -528,6 +528,54 @@
         ]
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. Evri UK's own tracker answers it with 6 scans to its delivery."
+    },
+    {
+      "number": "HZXXDA0139965153",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b297b14f417b37f524d752f",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "evri-uk",
+          "evri",
+          "saudi-post"
+        ]
+      },
+      "note": "A customer review gives this number. Evri UK's own tracker shows the parcel under way after a failed delivery."
+    },
+    {
+      "number": "HZXXDA0139940012",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b297b14f417b37f524d752f",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "evri-uk",
+          "evri",
+          "saudi-post"
+        ]
+      },
+      "note": "A customer review gives this number. Evri UK's own tracker shows the parcel under way after a failed delivery."
     }
   ]
 }

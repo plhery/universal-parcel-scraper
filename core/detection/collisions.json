@@ -11854,6 +11854,15 @@
     "reason": "ECMS Express's prefix claims the number with high confidence. Saudi Post's low rule takes any six letters and ten digits, as SPL prints under several prefixes, and is asked before others only in Saudi Arabia."
   },
   {
+    "shape": "Six letters and ten digits opening with H or T that pass the Evri check",
+    "carriers": [
+      "evri",
+      "evri-uk",
+      "saudi-post"
+    ],
+    "reason": "Evri's sixteen-character barcodes can open with six letters. Saudi Post's low rule takes any six letters and ten digits, as SPL prints under several prefixes, and is asked before others only in Saudi Arabia."
+  },
+  {
     "shape": "Six letters and ten digits opening with INTLCM",
     "carriers": [
       "intelcom",

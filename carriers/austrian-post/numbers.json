@@ -373,6 +373,25 @@
         "confidence": "high"
       },
       "note": "Made-up number in the shape of the plate Austrian Post gives a parcel it sends to Germany: JJ, AT, A and sixteen digits. Austrian Post's tracker follows the whole plate and keeps its own 22-digit number beside it."
+    },
+    {
+      "number": "CJ907151194DE",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b198c5e1db6ca773a096b53",
+        "date": "2026-12-09",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dhl",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Austrian Post's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
     }
   ]
 }

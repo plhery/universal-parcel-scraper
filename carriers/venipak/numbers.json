@@ -224,6 +224,44 @@
         "confidence": "high"
       },
       "note": "Looked up on Venipak's own Estonian tracker, as an archived address shows; the capture was not opened. The tracker returns its history."
+    },
+    {
+      "number": "V36472E0051465",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261029100904/https://venipak.com/lt/tracking/track/V36472E0051465/",
+        "date": "2026-10-29",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "venipak",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Venipak's own tracker shows the parcel as delivered after a wait at a pickup point."
+    },
+    {
+      "number": "V12280E0064037",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260722092024/https://venipak.com/lt/tracking/track/V12280E0064037/",
+        "date": "2026-07-22",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "venipak",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Venipak's own tracker shows the parcel as delivered after a wait at a pickup point."
     }
   ]
 }

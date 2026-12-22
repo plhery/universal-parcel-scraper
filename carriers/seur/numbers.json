@@ -804,6 +804,48 @@
         ]
       },
       "note": "Made-up number in the shape of an El Corte Inglés order the app tracked whose SEUR delivery SEUR's lookup answered by this number: 00100909, seven digits and the order's date and time. No public page shows SEUR with a whole number in this shape. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "17281131600865",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b24ee797e39aae43e928f3e",
+        "date": "2026-12-18",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "dpd-fr",
+          "mondial-relay",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "delhivery",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog",
+          "xpressbees"
+        ]
+      },
+      "note": "A customer review gives this number. SEUR's own tracker shows the parcel stopped by a problem after a wait at a pickup point."
     }
   ]
 }

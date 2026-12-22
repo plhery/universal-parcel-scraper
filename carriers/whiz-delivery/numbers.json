@@ -44,6 +44,28 @@
         ]
       },
       "note": "An archived lookup on Whiz Delivery's own tracker; the tracker still answers it."
+    },
+    {
+      "number": "SW55E685FCD3",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261122012549/https://track.whizdelivery.ca/track/SW55E685FCD3",
+        "date": "2026-11-22",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "whiz-delivery"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Whiz Delivery's own tracker shows the parcel as delivered."
     }
   ]
 }

@@ -752,6 +752,48 @@
         ]
       },
       "note": "Made-up ten-digit DPD UK parcel number. DPD UK's tracker finds parcels under ten-digit numbers that are also their consignment numbers and prints them in groups of four, three and three; this one's digits sit beyond the range in use."
+    },
+    {
+      "number": "15504474816380",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b28ff30799820efc4021dac",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-uk",
+          "dpd",
+          "dpd-fr",
+          "mondial-relay",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "delhivery",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "gls-nl",
+          "jadlog",
+          "xpressbees"
+        ]
+      },
+      "note": "A customer review gives this number. DPD UK's own tracker shows the parcel on its way back to the sender after a failed delivery."
     }
   ]
 }

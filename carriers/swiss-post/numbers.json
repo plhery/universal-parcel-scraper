@@ -538,6 +538,25 @@
         "confidence": "high"
       },
       "note": "A Swiss Post tracking link archived by the Wayback Machine. Swiss Post's tracker no longer returns its history."
+    },
+    {
+      "number": "996016436500008430",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6aac271170f58d63f66e05f9",
+        "date": "2026-09-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "swiss-post",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Swiss Post's own tracker shows the parcel returned to its sender after a failed delivery."
     }
   ]
 }

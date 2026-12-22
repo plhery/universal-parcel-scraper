@@ -244,6 +244,63 @@
         "confidence": "high"
       },
       "note": "Sender reports a registered letter with acknowledgement of receipt subsequently returned. CTT's tracker returns its history."
+    },
+    {
+      "number": "DT919322625PT",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6aa964d8370ee5899a2268a2",
+        "date": "2026-09-15",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "ctt",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. CTT Portugal's own tracker shows the parcel returned to its sender after a failed delivery, a wait at a pickup point and a reported problem."
+    },
+    {
+      "number": "LH441907970AU",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b095c6676f2f32461a52c0b",
+        "date": "2026-11-27",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "australia-post",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. CTT Portugal's own tracker shows the parcel as delivered after a stay at customs, a failed delivery, a wait at a pickup point and a reported problem."
+    },
+    {
+      "number": "LA137517609GB",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/69c1516debdeb192c4ce2460",
+        "date": "2026-03-23",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "royal-mail",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. CTT Portugal's own tracker shows the parcel as delivered after a stay at customs."
     }
   ]
 }

@@ -783,6 +783,85 @@
         ]
       },
       "note": "Made-up shipment reference in the shape Correos Express's tracker answers without a GS1 check digit: the year and month it was issued in, then twelve digits. Its serial sits far beyond the range in use."
+    },
+    {
+      "number": "3230003629278058",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b1c1eba12246c0747ceda47",
+        "date": "2026-12-11",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-ecommerce",
+          "correos-express",
+          "canada-post",
+          "tnt",
+          "evri-uk",
+          "xcargo"
+        ]
+      },
+      "note": "A customer review gives this number. Correos Express's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
+    },
+    {
+      "number": "6330003604766969",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b24263c51dab6d8c11f37bf",
+        "date": "2026-12-17",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-ecommerce",
+          "correos-express",
+          "canada-post",
+          "tnt",
+          "evri-uk",
+          "xcargo"
+        ]
+      },
+      "note": "A customer review gives this number. Correos Express's own tracker shows the parcel as delivered after a reported problem."
+    },
+    {
+      "number": "2611357407015413",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b044fe9fcf6384e10f4f2d3",
+        "date": "2026-11-23",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dhl-ecommerce",
+          "correos-express",
+          "tnt",
+          "xcargo"
+        ]
+      },
+      "note": "A customer review gives this number. Correos Express's own tracker shows the parcel as delivered after a failed delivery."
     }
   ]
 }

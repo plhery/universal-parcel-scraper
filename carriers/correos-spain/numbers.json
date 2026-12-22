@@ -731,6 +731,25 @@
         "confidence": "high"
       },
       "note": "An archived lookup of this code on Correos's own tracker. Its last letter passes Correos's check."
+    },
+    {
+      "number": "PKACCA9800786420182665V",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6ac8d3ebdfd472b26f86c5d0",
+        "date": "2026-10-09",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "correos-spain",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. Correos's own tracker shows the parcel as delivered."
     }
   ]
 }

@@ -114,6 +114,25 @@
         "confidence": "high"
       },
       "note": "An archived reply of the API behind Pósturinn's tracking page for a parcel from Poland, under the Polish post's number; it shows the parcel held at Pósturinn's import department."
+    },
+    {
+      "number": "LA001595513IS",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261014035033/https://posturinn.is/en/individuals/receiving/track-your-shipment/?q=LA001595513IS",
+        "date": "2026-10-14",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "intl-post",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Pósturinn's own tracker shows the parcel as delivered after a stay at customs."
     }
   ]
 }

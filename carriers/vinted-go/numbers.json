@@ -204,6 +204,31 @@
         ]
       },
       "note": "Made-up number in the shape of another code Vinted Go's tracker answered with its own scans: three other letters, a digit, UW, a digit, and nine letters and digits."
+    },
+    {
+      "number": "1797271634458980",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b27d5b071dc70669ddccdc1",
+        "date": "2026-12-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "vinted-go",
+          "dhl-ecommerce",
+          "tnt",
+          "xcargo"
+        ]
+      },
+      "note": "A customer review gives this number. Vinted Go's own tracker shows the parcel as delivered after a wait at a pickup point."
     }
   ]
 }

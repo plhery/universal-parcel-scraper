@@ -353,6 +353,104 @@
         ]
       },
       "note": "A DPD Poland tracking link archived by the Wayback Machine. DPD Poland's tracker returns its history. Fourteen digits outside the 13 range: DPD Poland is asked for a lookup in Poland."
+    },
+    {
+      "number": "13289573997968",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a97aadbfc11c1b764236613",
+        "date": "2026-09-02",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd-pl",
+          "dpd",
+          "dpd-fr",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog",
+          "xpressbees"
+        ]
+      },
+      "note": "A customer review gives this number. DPD Poland's own tracker shows the parcel returned to its sender after a wait at a pickup point and a reported problem."
+    },
+    {
+      "number": "1047394288241U",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a6082dae69952b78287a9c3",
+        "date": "2026-07-22",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dpd-pl",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. DPD Poland's own tracker shows the parcel returned to its sender after a reported problem."
+    },
+    {
+      "number": "23615048341078",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6a984972f979c8a74af210f6",
+        "date": "2026-09-02",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "dpd",
+          "mondial-relay",
+          "chronopost",
+          "ciblex",
+          "seur",
+          "brt",
+          "dhl-ecommerce-uk",
+          "dpd-at",
+          "dpd-be",
+          "dpd-de",
+          "dpd-group",
+          "dpd-hu",
+          "dpd-nl",
+          "dpd-pl",
+          "dpd-pt",
+          "dpd-uk",
+          "gls-nl",
+          "jadlog"
+        ]
+      },
+      "note": "A customer review gives this number. DPD Poland's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
     }
   ]
 }

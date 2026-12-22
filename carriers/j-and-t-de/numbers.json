@@ -82,6 +82,63 @@
         ]
       },
       "note": "Made-up JTDE number with 00 as its third and fourth digits, whose check digit fails."
+    },
+    {
+      "number": "JTDE000004803013",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b0ee3e83f71c1f1d143e7b8",
+        "date": "2026-12-01",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "j-and-t-de",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. J&T Express Germany's own tracker shows the parcel returned to its sender after a failed delivery."
+    },
+    {
+      "number": "JTDE100051099045",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b000b60223720f57f763b25",
+        "date": "2026-11-20",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "j-and-t-de",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. J&T Express Germany's own tracker shows the parcel returned to its sender after a failed delivery."
+    },
+    {
+      "number": "JTDE100065105112",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b29373477ebafb1f68343d5",
+        "date": "2026-12-21",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "j-and-t-de",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. J&T Express Germany's own tracker shows the parcel on its way back to the sender after a failed delivery."
     }
   ]
 }
