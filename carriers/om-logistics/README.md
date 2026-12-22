@@ -7,7 +7,9 @@ neighbouring countries. Its dedicated adapter reads the
 ## Retrieval
 
 The tracker opens a fresh cookie session at `/api/track?type=captcha`. Its SVG
-contains positioned text glyphs; the adapter reads those glyphs, then submits
+draws five letters and digits as the strokes of one font, each turned a little and off by a
+unit or two, under a few lines and dots. [`glyphs.ts`](glyphs.ts) holds the font, so the
+adapter reads the code by its strokes, without raster OCR, then submits
 `cn_no` and `captcha_input` for `type=enquiry` and `type=details`. The summary must
 name the whole docket before the dispatch-history request is made. A bare error
 flag is inconclusive and leaves enabled provider fallback available.

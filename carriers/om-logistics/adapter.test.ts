@@ -3,13 +3,24 @@ import { describe, expect, it, vi } from 'vitest';
 import { hasDirectHandoffAdapter } from '../../core/catalog/handoff.js';
 import { detectCarrierMatch } from '../../core/detection/index.js';
 import { OmLogisticsTracker, OM_ENDPOINT } from './adapter.js';
+import { OM_GLYPHS } from './glyphs.js';
 import { normalizeOmNumber, omChallenge, omJson, omSummary, parseOm } from './parser.js';
 import { statusMap } from './status.js';
 
 const NUMBER = '1234567890123';
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/delivered.json', import.meta.url), 'utf8'));
-const image = (text = 'A2b4C') => ({ image: 'data:image/svg+xml;utf8,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg">' + [...text].map((c, i) => `<text x="${10 + i * 20}">${c}</text>`).join('') + '</svg>') });
+// The tracker's drawing: lines and dots over five letters, each around its own centre and off its font by a unit or so.
+const drawn = (letter: string, x: number) => {
+  let odd = 1;
+  const path = OM_GLYPHS[letter]!.replace(/(-?\d+) (-?\d+)/g, (_, dx: string, dy: string) => {
+    odd = -odd;
+    return `${(x + Number(dx) + odd * 1.2).toFixed(1)} ${(24 + Number(dy) - odd * 0.9).toFixed(1)}`;
+  });
+  return `<path d="${path}" stroke="#111" fill="none" transform="rotate(${(x % 7) - 3}.5 ${x} 24)"/>`;
+};
+const encoded = (svg: string) => ({ image: 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64') });
+const image = (text = 'A2B4C') => encoded(`<svg xmlns="http://www.w3.org/2000/svg"><path d="M5 16 Q80 -8 139 13" fill="none"/><circle cx="4" cy="9" r="1"/>${
+  [...text].map((letter, index) => drawn(letter, 20 + index * 26)).join('')}<path d="M5 30 C40 24 100 16 145 23" fill="none"/></svg>`);
 
 function mockFlow(values: unknown[], status = 200) {
   const calls: { url: URL; cookie: string | null; signal?: AbortSignal | null }[] = [];
@@ -24,11 +35,20 @@ function mockFlow(values: unknown[], status = 200) {
 
 describe('Om Logistics guest form', () => {
   it('reads positioned SVG glyphs, preserving case and numeric zero', () => {
-    expect(omChallenge(image('a0B2c'))).toBe('a0B2c');
+    const letters = Object.keys(OM_GLYPHS);
+    expect(letters).toHaveLength(32);
+    for (let at = 0; at < letters.length; at += 1) {
+      const code = Array.from({ length: 5 }, (_, index) => letters[(at + index * 7) % letters.length]).join('');
+      expect(omChallenge(image(code))).toBe(code);
+    }
     expect(() => omChallenge({ image: 'data:image/png;base64,invalid' })).toThrowError(expect.objectContaining({ kind: 'challenge' }));
-    expect(() => omChallenge(image('1234'))).toThrowError(expect.objectContaining({ kind: 'challenge' }));
-    expect(() => omChallenge(image('123456'))).toThrowError(expect.objectContaining({ kind: 'challenge' }));
-    expect(() => omChallenge({ image: 'data:image/svg+xml;utf8,%ZZ' })).toThrowError(expect.objectContaining({ kind: 'challenge' }));
+    expect(() => omChallenge(image('2345'))).toThrowError(expect.objectContaining({ kind: 'challenge' }));
+    expect(() => omChallenge(image('234567'))).toThrowError(expect.objectContaining({ kind: 'challenge' }));
+    // A letter of another font, and one written as text.
+    for (const other of ['<path d="M1 1 L9 9 L1 9" transform="rotate(1 5 5)"/>', '<path d="M1 1 C9 9 1 9 2 2" transform="rotate(1 5 5)"/>', '<text x="5">A</text>']) {
+      expect(() => omChallenge(encoded(`<svg>${['A', 'B', 'C', 'D'].map((letter, index) => drawn(letter, 20 + index * 26)).join('')}${other}</svg>`)))
+        .toThrowError(expect.objectContaining({ kind: 'challenge' }));
+    }
   });
 
   it('validates whole numeric identity without removing leading zeroes or internal separators', () => {
@@ -87,7 +107,7 @@ describe('Om Logistics guest form', () => {
     expect(calls[0]!.cookie).toBeNull();
     for (const call of calls.slice(1)) {
       expect(call.cookie).toBe('guest=fixture'); expect(call.url.searchParams.get('cn_no')).toBe(NUMBER);
-      expect(call.url.searchParams.get('captcha_input')).toBe('A2b4C'); expect(call.signal).toBeInstanceOf(AbortSignal);
+      expect(call.url.searchParams.get('captcha_input')).toBe('A2B4C'); expect(call.signal).toBeInstanceOf(AbortSignal);
     }
     await new OmLogisticsTracker({ fetcher: mockFlow([image(), fixture.summary, fixture.history]).fetcher }).fetch(NUMBER);
   });
@@ -101,7 +121,7 @@ describe('Om Logistics guest form', () => {
   });
 
   it('preserves verification, rate limits, network markers and cancellation without session diagnostics', async () => {
-    const blocked = mockFlow([image(), { error: true, message: 'Incorrect Captcha verification code.' }], 400);
+    const blocked = mockFlow([image(), { error: true, message: 'Incorrect or expired verification code. Please enter the new code.' }], 400);
     await expect(new OmLogisticsTracker({ fetcher: blocked.fetcher }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'challenge', reason: 'verification_rejected' });
     const limited = mockFlow([image(), {}], 429);
     await expect(new OmLogisticsTracker({ fetcher: limited.fetcher }).fetch(NUMBER)).rejects.toMatchObject({ kind: 'rate_limited' });

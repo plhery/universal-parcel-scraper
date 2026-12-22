@@ -6,6 +6,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
+import { OM_GLYPHS } from './glyphs.js';
 import { omStage } from './status.js';
 
 export const PROVIDER = 'Om Logistics';
@@ -24,26 +25,53 @@ export function omJson(raw: string): JsonObject {
   let value: unknown;
   try { value = JSON.parse(raw); } catch { throw new SchemaError(PROVIDER, 'Om Logistics returned unreadable JSON'); }
   if (!isRecord(value)) throw new SchemaError(PROVIDER, 'Om Logistics changed its tracking envelope');
-  if (typeof value.message === 'string' && /captcha/i.test(value.message)) {
+  if (typeof value.message === 'string' && /captcha|verification code/i.test(value.message)) {
     throw new ChallengeError(PROVIDER, 'Om Logistics rejected its verification code', { reason: 'verification_rejected' });
   }
   return value;
 }
 
-/** The official image is an SVG with five positioned text glyphs. No raster OCR or guessing. */
+type Point = readonly [x: number, y: number];
+
+/** A path of absolute moves and lines as its command letters and its points, or null for anything else. */
+function strokes(path: string): { shape: string; points: Point[] } | null {
+  const steps = [...path.matchAll(/([A-Za-z])\s*(-?\d+(?:\.\d+)?)[\s,]+(-?\d+(?:\.\d+)?)\s*/g)];
+  const shape = steps.map(step => step[1]).join('');
+  if (!/^M[ML]+$/.test(shape) || steps.map(step => step[0]).join('') !== path) return null;
+  return { shape, points: steps.map(step => [Number(step[2]), Number(step[3])] as const) };
+}
+
+const GLYPHS = Object.entries(OM_GLYPHS).map(([letter, path]) => ({ letter, ...strokes(path)! }));
+// Each drawing moves a letter's points by up to about two units; two letters of one shape are ten or more apart.
+const NEAR = 4;
+
+/** The letter whose strokes these are, around the centre the drawing turns them about. */
+function letterOf(path: string, [cx, cy]: Point): string | null {
+  const drawn = strokes(path);
+  if (!drawn) return null;
+  const near = GLYPHS.filter(glyph => glyph.shape === drawn.shape && Math.sqrt(glyph.points.reduce((sum, [x, y], index) => {
+    const point = drawn.points[index]!;
+    return sum + (point[0] - cx - x) ** 2 + (point[1] - cy - y) ** 2;
+  }, 0) / glyph.points.length) < NEAR);
+  return near.length === 1 ? near[0]!.letter : null;
+}
+
+/** The official image is an SVG that draws five letters as strokes, each turned about its centre. No raster OCR or guessing. */
 export function omChallenge(value: JsonObject): string {
-  if (typeof value.image !== 'string' || value.image.length > 32_768 || !value.image.startsWith('data:image/svg+xml;utf8,')) {
+  const image = 'data:image/svg+xml;base64,';
+  if (typeof value.image !== 'string' || value.image.length > 32_768 || !value.image.startsWith(image)) {
     throw new ChallengeError(PROVIDER, 'Om Logistics changed its verification image');
   }
-  let svg: string;
-  try { svg = decodeURIComponent(value.image.slice('data:image/svg+xml;utf8,'.length)); }
-  catch { throw new ChallengeError(PROVIDER, 'Om Logistics returned an unreadable verification image'); }
-  const $ = load(svg, { xmlMode: true });
-  const glyphs = $('svg > text').toArray().map(node => ({ x: Number($(node).attr('x')), text: $(node).text() }));
-  if ($('svg').length !== 1 || $('text').length !== 5 || glyphs.length !== 5
-    || glyphs.some(g => !Number.isFinite(g.x) || !/^[A-Za-z0-9]$/.test(g.text))
-    || new Set(glyphs.map(g => g.x)).size !== 5) throw new ChallengeError(PROVIDER, 'Om Logistics verification is not readable uniquely');
-  return glyphs.sort((a, b) => a.x - b.x).map(g => g.text).join('');
+  const $ = load(Buffer.from(value.image.slice(image.length), 'base64').toString('utf8'), { xmlMode: true });
+  // The lines and dots drawn over the letters are not turned.
+  const letters = $('svg > path[transform]').toArray().map(node => {
+    const centre = /^rotate\(-?[\d.]+ (-?[\d.]+) (-?[\d.]+)\)$/.exec($(node).attr('transform')!);
+    const at: Point = [Number(centre?.[1]), Number(centre?.[2])];
+    return { x: at[0], letter: letterOf($(node).attr('d') ?? '', at) };
+  });
+  if ($('svg').length !== 1 || letters.length !== 5 || letters.some(({ letter }) => !letter)
+    || new Set(letters.map(({ x }) => x)).size !== 5) throw new ChallengeError(PROVIDER, 'Om Logistics verification is not readable uniquely');
+  return letters.sort((a, b) => a.x - b.x).map(({ letter }) => letter).join('');
 }
 
 export function omSummary(value: JsonObject, raw: string): JsonObject {
