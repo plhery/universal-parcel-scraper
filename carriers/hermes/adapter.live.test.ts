@@ -4,7 +4,7 @@ import { HermesTracker } from './adapter.js';
 import corpus from './numbers.json' with { type: 'json' };
 
 // Public reports myhes.de returned an order for. An order that has aged out of
-// the lookup gets HTTP 400, the answer to a number it does not take.
+// the lookup reads as one it shows nothing for, as a number it does not take does.
 const confirmed = (corpus.records as { number: string; quarantine?: boolean; context?: { assessment?: string } }[])
   .filter(record => record.context?.assessment === 'confirmed' && !record.quarantine).map(record => record.number);
 
@@ -14,7 +14,8 @@ describe('Hermes live anonymous tracking', () => {
     const orders: CarrierResult[] = [];
     for (const number of confirmed) {
       const result = await new HermesTracker().fetch(number).catch((error: unknown) => {
-        expect([400, 404]).toContain((error as { status?: unknown }).status);
+        const { kind, reason } = error as { kind?: string; reason?: string };
+        expect(kind === 'not_found' || reason === 'portal_not_found').toBe(true);
         return null;
       });
       if (result) orders.push(result);

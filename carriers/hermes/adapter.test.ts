@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { IndeterminateError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { resolveResult } from '../../core/result/resolve.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, HermesTracker, parseHermesTrackingResponse } from './adapter.js';
@@ -235,6 +235,21 @@ describe('Hermes no-data response', () => {
     const request = new URL(String(fetcher.mock.calls[0]?.[0]));
     expect(request.origin + request.pathname).toBe('https://myhes.de/api/request/auftragsdaten');
     expect(request.searchParams.get('parcelNumber')).toBe(WRONG_HERMES_NUMBER);
+  });
+
+  it('reads the refusal of a number as myhes.de shows it, no shipment found, and any other 400 as a failure', async () => {
+    const refusal = (body: unknown) => vi.fn<typeof fetch>().mockResolvedValue(new Response(
+      JSON.stringify(body), { status: 400, headers: { 'Content-Type': 'application/json' } }));
+    const refused = { exceptionKey: 'validation.constraintViolation', details: [{ key: 'kollinummer', value: 'invalid value' }] };
+    // An aged-out order gets this answer too, so it is not a definite "no such order".
+    const error = await new HermesTracker({ fetcher: refusal({ headers: {}, body: refused }) }).fetch(DELIVERED_NUMBER).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(IndeterminateError);
+    expect(error).toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found' });
+    for (const body of [{}, 'Bad Request', { body: { ...refused, details: [] } }, { body: { ...refused, exceptionKey: 'other' } },
+      { body: { ...refused, details: [{ key: 'plz', value: 'invalid value' }] } }]) {
+      await expect(new HermesTracker({ fetcher: refusal(body) }).fetch(DELIVERED_NUMBER))
+        .rejects.toMatchObject({ name: 'UpstreamHttpError', status: 400 });
+    }
   });
 
   it('recognizes an order with scans and the empty-order placeholder as unknown', async () => {

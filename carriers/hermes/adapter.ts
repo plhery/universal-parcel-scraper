@@ -1,6 +1,6 @@
 import { lookupBudget, recognizeFromLookup, type AdapterFactory, type TrackingContext } from '../../core/adapter/index.js';
 import { isValidSscc } from '../../core/detection/numericChecksums.js';
-import { NotFoundError, SchemaError } from '../../core/errors/index.js';
+import { IndeterminateError, NotFoundError, SchemaError, UpstreamHttpError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { clean, cleanScalar, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
@@ -129,6 +129,19 @@ export function parseHermesTrackingResponse(
   };
 }
 
+/**
+ * myhes.de's refusal of the number itself, an HTTP 400 naming the piece number (`kollinummer`): its page then shows
+ * "Keine Sendung gefunden". Orders that aged out of the lookup get it too, and so do numbers it never held.
+ */
+function refusesNumber(bytes: Uint8Array): boolean {
+  let payload: unknown;
+  try { payload = parseJsonBytes(bytes, PROVIDER); } catch { return false; }
+  const body = isRecord(payload) && isRecord(payload.body) ? payload.body : payload;
+  return isRecord(body) && body.exceptionKey === 'validation.constraintViolation'
+    && Array.isArray(body.details) && body.details.length > 0
+    && body.details.every((detail) => isRecord(detail) && detail.key === 'kollinummer');
+}
+
 export class HermesTracker {
   readonly timeoutMs: number;
   readonly #fetcher: typeof fetch | undefined;
@@ -147,7 +160,7 @@ export class HermesTracker {
     const url = new URL(HERMES_API);
     url.searchParams.set('parcelNumber', trackingNumber);
     const budget = lookupBudget(context, this.timeoutMs);
-    const { bytes } = await fetchBounded(url, {
+    const { response, bytes } = await fetchBounded(url, {
       signal: budget.signal,
       headers: {
         Accept: 'application/json',
@@ -156,8 +169,15 @@ export class HermesTracker {
     }, {
       provider: 'Hermes tracking',
       timeoutMs: Math.min(this.timeoutMs, budget.remainingMs()),
+      allowHttpStatuses: [400],
       ...(this.#fetcher ? { fetcher: this.#fetcher } : {}),
     });
+    if (response.status === 400) {
+      if (refusesNumber(bytes)) {
+        throw new IndeterminateError(PROVIDER, 'Hermes shows no shipment under this number', { reason: 'portal_not_found' });
+      }
+      throw new UpstreamHttpError('Hermes tracking', 400);
+    }
     return parseHermesTrackingResponse(parseJsonBytes(bytes, PROVIDER), trackingNumber);
   }
 }

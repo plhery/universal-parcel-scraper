@@ -13,9 +13,11 @@ different company and tracking system from Hermes Germany's parcel network
    - The lookup also takes a piece's 20-digit SSCC (`kollinummer`), as myhes.de's own page does.
      The reply then echoes only the order's delivery note, so a valid SSCC is the one number
      accepted without an echo. `canonical_tracking_number` is then the order's delivery note,
-     an identifier different from the piece's SSCC, not a normalized form of it. A long number
-     the service does not take comes back as HTTP 400 with a `kollinummer` validation error,
-     which does not tell an unknown number from a malformed one.
+     an identifier different from the piece's SSCC, not a normalized form of it.
+   - An HTTP 400 with a `kollinummer` validation error is the answer to a number the service
+     does not take and to an order that has aged out. myhes.de shows "Keine Sendung gefunden"
+     for both, so it is inconclusive with the reason `portal_not_found`, not an outage. Any
+     other 400 is a failure.
    - A valid but unknown number returns HTTP 200 with a synthetic order whose `auftragId`,
      `auftragsart` and `statusjourneyDto` are all `null`. That is not-found; accepting it
      would create a parcel stuck at pending forever.
