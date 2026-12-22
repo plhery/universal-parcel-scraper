@@ -154,6 +154,31 @@ describe('J&T Express Middle East HTTP adapter', () => {
     expect(early.current_stage).toBe('exception');
   });
 
+  it('reads a problem parcel’s reason from the sentence under it, and the day its delivery was put off to', () => {
+    const told = (rows: readonly (readonly [string, string, string?])[]) => parseJAndTMiddleEast(changed('in-transit', (answer) => {
+      const first = answer.details.at(-1)!;
+      answer.details = rows.map(([scanTime, status, sentence]) => ({ ...first, scanTime, status, statusCode: status === 'Abnormal Parcel' ? 6 : 5,
+        customerTracking: sentence ?? status })).reverse();
+    }), IN_TRANSIT);
+    const problem = (reason: string, opening = '') => `${opening}[Sample Station 1] has operated an abnormal parcel scan, abnormal reason is ${reason}.`
+      + 'If you have any queries, please contact J&T Express customer service [920000000].';
+    const round = ['2026-07-02 10:08:40', 'Delivering'] as const;
+    const reasons = (['[No answer]-[]', '[Cancel Order.]-[]', '[Customer not home]', '[Unclear address]-[Sample remark]', '[]-[]'] as const)
+      .map((reason) => told([round, ['2026-07-02 18:30:50', 'Abnormal Parcel', problem(reason)]]));
+    expect(reasons.map((result) => result.last_status_text)).toEqual(['Abnormal Parcel (No answer)', 'Abnormal Parcel (Cancel Order)',
+      'Abnormal Parcel (Customer not home)', 'Abnormal Parcel (Unclear address, Sample remark)', 'Abnormal Parcel']);
+    expect(reasons.map((result) => [result.current_stage, result.expected_delivery])).toEqual(reasons.map(() => ['failed_attempt', null]));
+
+    const putOff = ['2026-07-02 18:30:50', 'Abnormal Parcel', problem('[Customer not home]', 'Scheduled to [2026-07-03 09:00-12:00，')] as const;
+    expect(told([round, putOff])).toMatchObject({ last_status_text: 'Abnormal Parcel (Customer not home)', expected_delivery: '2026-07-03' });
+    expect(told([round, putOff, ['2026-07-03 08:30:00', 'Delivering']]).expected_delivery).toBe('2026-07-03');
+    // A later day's scan, another problem, the delivery and the return each end it.
+    for (const next of [['2026-07-04 08:30:00', 'Delivering'], ['2026-07-03 14:00:00', 'Abnormal Parcel', problem('[No answer]-[]')],
+      ['2026-07-03 11:00:00', 'Signed'], ['2026-07-03 11:00:00', 'Return']] as const) {
+      expect(told([round, putOff, next]).expected_delivery).toBeNull();
+    }
+  });
+
   it('reads the scans after the return as the way back to the sender, the signature as the parcel back with its sender', () => {
     const rows = [['2026-07-01 09:00:00', 'Order creation', 1], ['2026-07-02 10:08:40', 'Delivering', 5], ['2026-07-02 12:30:50', 'Abnormal Parcel', 6],
       ['2026-07-03 09:00:00', 'Changed Add.', 5], ['2026-07-04 08:00:00', 'Return', 5], ['2026-07-04 20:00:00', 'In transit', 5],

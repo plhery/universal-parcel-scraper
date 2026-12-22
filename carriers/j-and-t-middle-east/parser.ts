@@ -38,6 +38,10 @@ const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
 // J&T's problem parcel, as its trackers name it in English.
 const PROBLEM_PARCEL: ReadonlySet<string> = new Set(['Abnormal Parcel', 'Unusual package'].map(normalizeStatusWording));
+// The reason a problem parcel's sentence gives in brackets, with a remark that is mostly empty after it: "abnormal
+// reason is [No answer]-[]"; and the new delivery it opens with: "Scheduled to [2026-01-31 09:00-12:00，".
+const SENTENCE_REASON = /\breason is \[([^\]]{1,200})\](?:\s*-\s*\[([^\]]{1,200})\])?/iu;
+const SCHEDULED = /^\W*Scheduled to \[(\d{4}-\d{2}-\d{2})\b/iu;
 // The state of an order J&T has not picked up, which the tracker lists as a scan at the moment of the lookup.
 const WAITING = normalizeStatusWording('Waiting for pick up');
 
@@ -115,9 +119,10 @@ function scanInstant(row: Record<string, unknown>, { provider, requestOffset, zo
 interface People { readonly signer: string; readonly recipient: string }
 
 /** What a scan adds to its label: the round's courier and their phone, or why a delivery failed and the courier's remark. */
-function scanNote(row: Record<string, unknown>, stage: string | undefined): string {
+function scanNote(row: Record<string, unknown>, stage: string | undefined, sentence: string): string {
+  const told = [clean(row.failReason, 200), clean(row.remark, 200)];
   const parts = stage === 'out_for_delivery' ? [clean(row.deliveryName, 80), clean(row.deliveryMobile, 30)]
-    : [clean(row.failReason, 200), clean(row.remark, 200)];
+    : told.some(Boolean) ? told : (SENTENCE_REASON.exec(sentence)?.slice(1) ?? []).map((part) => clean(part, 200).replace(/\s*\.$/, ''));
   return [...new Set(parts.filter((part) => /[\p{L}\d]/u.test(part)))].join(', ');
 }
 
@@ -127,7 +132,7 @@ function scanNote(row: Record<string, unknown>, stage: string | undefined): stri
  * branch's town and province. The label stages it. The branch's contact and the pictures are not read. The
  * row of an order that waits for its pickup is no scan: its clock is the lookup's own, so it keeps none.
  */
-function projectRow(row: Record<string, unknown>, number: string, operation: JAndTOperation): { key: string; timestamp: number; event: CarrierEvent; people: People } {
+function projectRow(row: Record<string, unknown>, number: string, operation: JAndTOperation): { key: string; timestamp: number; event: CarrierEvent; people: People; scheduled: string } {
   const { provider } = operation;
   checkIdentity(row, number, operation);
   if (row.status !== null && row.status !== undefined && typeof row.status !== 'string') {
@@ -140,7 +145,7 @@ function projectRow(row: Record<string, unknown>, number: string, operation: JAn
   const code = /^\d{1,4}$/.test(raw) ? raw : '';
   const location = [clean(row.scanNetworkCity, 100), clean(row.scanNetworkProvince, 100)].filter(Boolean).join(', ');
   const staged = operation.stage(label);
-  const note = scanNote(row, staged?.stage), sentence = clean(row.customerTracking, 1000);
+  const sentence = clean(row.customerTracking, 1000), note = scanNote(row, staged?.stage, sentence);
   const description = note ? `${label} (${note})` : label;
   const shown = jAndTShown(sentence);
   const waiting = !code && !location && normalizeStatusWording(label) === WAITING;
@@ -153,8 +158,10 @@ function projectRow(row: Record<string, unknown>, number: string, operation: JAn
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
   const people = { signer: clean(row.signer, 120) || clean(row.signName, 120) || jAndTReceiver(sentence), recipient: jAndTRecipient(sentence) };
-  return { key: JSON.stringify([timestamp, code, description, location]), timestamp, event, people };
+  return { key: JSON.stringify([timestamp, code, description, location]), timestamp, event, people, scheduled: SCHEDULED.exec(sentence)?.[1] ?? '' };
 }
+
+const isProblem = (event: CarrierEvent): boolean => PROBLEM_PARCEL.has(normalizeStatusWording(jAndTMiddleEastLabel(event.description ?? '')));
 
 /** The refusal or failure a reply that is not a success stands for. */
 function failure(payload: Record<string, unknown>, provider: string): Error {
@@ -195,13 +202,13 @@ export function parseJAndTOperation(payload: unknown, raw: string, operation: JA
   if (rows.length > MAX_ROWS) throw new SchemaError(provider, `${provider} returned an oversized history`);
 
   const seen = new Set<string>();
-  const scans: { timestamp: number; index: number; event: CarrierEvent; people: People }[] = [];
+  const scans: { timestamp: number; index: number; event: CarrierEvent; people: People; scheduled: string }[] = [];
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(provider, `${provider} returned an invalid scan`);
     const scan = projectRow(row, number, operation);
     if (seen.has(scan.key)) continue;
     seen.add(scan.key);
-    scans.push({ timestamp: scan.timestamp, index: scans.length, event: scan.event, people: scan.people });
+    scans.push({ timestamp: scan.timestamp, index: scans.length, event: scan.event, people: scan.people, scheduled: scan.scheduled });
   }
   // The page tells a waybill without scans that it cannot track it. J&T lists the waybill: an
   // unknown one has its own code.
@@ -216,9 +223,7 @@ export function parseJAndTOperation(payload: unknown, raw: string, operation: JA
   let previous: Stage | undefined;
   for (const event of [...newestFirst].reverse()) {
     if (event.stage === 'accepted' && moved) event.stage = 'in_transit';
-    if (event.stage === 'exception' && previous === 'out_for_delivery' && PROBLEM_PARCEL.has(normalizeStatusWording(jAndTMiddleEastLabel(event.description ?? '')))) {
-      event.stage = 'failed_attempt';
-    }
+    if (event.stage === 'exception' && previous === 'out_for_delivery' && isProblem(event)) event.stage = 'failed_attempt';
     if (event.stage && event.stage !== 'registered') moved = true;
     if (event.stage) previous = event.stage as Stage;
   }
@@ -230,12 +235,15 @@ export function parseJAndTOperation(payload: unknown, raw: string, operation: JA
   const delivered = stage === 'delivered' ? staged!.time as string : null;
   const signer = stage === 'delivered' ? sorted[newestFirst.indexOf(staged!)]!.people.signer : '';
   const recipient = sorted.map(({ people }) => people.recipient).find(Boolean);
+  // The day the newest problem parcel was put off to stands until the parcel is back with its sender, delivered or scanned on a later day.
+  const planned = sorted.find(({ event }) => isProblem(event))?.scheduled ?? '';
+  const expected = planned && stage !== 'delivered' && !newest.provider_leg && planned >= (newest.time ?? '').slice(0, 10) ? planned : null;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source! } : {}),
     last_status_text: newest.description!,
     last_update: newest.time ?? null,
-    expected_delivery: null,
+    expected_delivery: expected,
     ...(delivered ? { delivered_at: delivered } : {}),
     ...(/\p{L}/u.test(signer) ? { signed_by: signer } : {}),
     ...(recipient ? { receiver_name: recipient } : {}),

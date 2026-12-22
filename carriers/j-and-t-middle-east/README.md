@@ -45,9 +45,12 @@ lookup its tracking page makes.
   signature among them reads as the return under way, the signature as the parcel back with
   its sender.
 - A round out for delivery adds its courier and their phone to the label in brackets, and a
-  problem its reason and remark. The sentence under each label (`customerTracking`) is the
-  scan's original wording. The delivery's signer is `signed_by`, and a recipient a sentence names
-  in brackets `receiver_name`.
+  problem its reason and remark. The reply leaves the fields for the reason empty on most problem
+  parcels and gives it in the sentence under the label ("abnormal reason is [No answer]-[]"), so it
+  is read there too. A sentence that opens with "Scheduled to [" names the day the delivery was put
+  off to, which is the expected delivery until the next problem or a later day's scan.
+- The sentence under each label (`customerTracking`) is the scan's original wording. The delivery's
+  signer is `signed_by`, and a recipient a sentence names in brackets `receiver_name`.
 - A scan's location is its branch's town and province. The branch's contact and the delivery
   pictures are not read.
 - The tracker gives each `scanTime` in the zone the request's `timezone` names, the page's
