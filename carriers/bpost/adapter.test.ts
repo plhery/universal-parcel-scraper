@@ -271,6 +271,10 @@ describe('bpost direct history', () => {
     expect(uncollected).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'The item is not collected by the addressee' });
     expect(uncollected.events!.slice(0, 2).map((event) => event.stage)).toEqual(['exception', 'ready_for_pickup']);
     expect(uncollected).not.toHaveProperty('delivered_at');
+    // The scans after it are its way back.
+    returned.items[0].events.unshift({ ...last, date: '2026-01-31', key: { ...last.key, EN: { ...last.key.EN, description: 'Arrival at international depot' } } });
+    expect(parseBpost(returned, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Arrival at international depot' });
+    expect(parseBpost(returned, NUMBER).events!.slice(0, 3).map((event) => event.stage)).toEqual(['exception', 'exception', 'ready_for_pickup']);
     expect(classifyBpostStatus('Item available at Pick-up point')?.stage).toBe('ready_for_pickup');
     // The clerk keying the item in at a post office counter is the sender's drop-off there.
     expect(classifyBpostStatus('Item information registered manually at the counter')).toEqual({ status: 'in_transit', stage: 'accepted' });
