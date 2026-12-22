@@ -1428,6 +1428,48 @@ describe('the detection engine', () => {
     expect(parseTrackingInput('Tracking Number: : 12345678901')).toMatchObject({ trackingNumber: '12345678901', source: 'text', confidence: 'low' });
   });
 
+  it.each([
+    'Tracking Number(s):', 'Tracking reference:', 'Shipping number:', 'Consignment number:', 'Consignment No.', 'Track & Trace code:',
+    'Sendungsnr.:', 'Sendungs-Nr.', 'Paketscheinnummer:', 'Tracking-Nummer:', 'Tracking-Nr.:', 'Sendungsverfolgungsnummer:', 'Verfolgungsnummer:', 'Paket-Nr.:',
+    'Lettera di vettura:', 'Número de expedición:', 'Nº de expedición:', 'Código de seguimento:', 'Número de seguimento:',
+    'Track & trace-code:', 'Zendingsnummer:', 'Pakketnummer:', 'Track-en-tracecode:', 'Verzendnummer:',
+    'Numer listu przewozowego:', 'Nr listu przewozowego:', 'Numer śledzenia:',
+    'Номер відправлення:', 'Номер посилки:', 'Номер для відстеження:', '包裹号', '快递号',
+  ])('reads the number an exact label introduces in a message: %s', (label) => {
+    // Made-up numbers.
+    for (const number of ['1234567899', '12345678901', '01234567890128']) {
+      expect(parseTrackingInput(`Hello Ana,\n${label} ${number}\nThank you.`), number).toMatchObject({ trackingNumber: number, source: 'text' });
+    }
+    expect(keywordNumberInText(`Hello Ana,\n${label} 1234 5678 9012\nThank you.`)).toBe('123456789012');
+    for (const other of ['Order number 1234567899', 'for order #1234567899', '+49 228 4333112', '22.12.2026', '2026-12-22', '1234567899 or 9987654321']) {
+      expect(keywordNumberInText(`Hello Ana,\n${label} ${other}\nThank you.`), other).toBeUndefined();
+    }
+  });
+
+  it.each([
+    'Track & Trace:', 'Tracking information:', 'Tracking details:', 'Tracking link:', 'Sendungs-ID:', 'Sendungscode:', 'Sendungsverfolgung:',
+    'LDV:', 'Numero di tracciabilità:', 'Numer nadania:', 'Śledzenie:', 'Номер накладной:', 'Номер накладної:', 'Номер ТТН:',
+  ])('reads only a long run of digits after a label other numbers follow too: %s', (label) => {
+    const text = (value: string) => `Hello Ana,\n${label} ${value}\nThank you.`;
+    for (const number of ['1234567899', '12345678901', '01234567890128']) expect(keywordNumberInText(text(number)), number).toBe(number);
+    for (const other of [
+      'Order number 1234567899', '#1234567899', '12345678', 'ABC123', '482913', '1299.00 EUR', '1.299,00 €', '22.12.2026', '2026-12-22',
+      '0228 4333112', '02284333112', '0228/4333112', '+49 228 4333112', '00492284333112', '01 23 45 67 89', '1-800-555-0199', '8005550199', '88005550199',
+      '1234567899 or 9987654321', 'https://example.com/t/1234567899',
+    ]) expect(keywordNumberInText(text(other)), other).toBeUndefined();
+    // What follows it is passed over, and a later label still introduces its number.
+    expect(keywordNumberInText(`${text('0228 4333112')}\nTracking number: 1234567899`)).toBe('1234567899');
+  });
+
+  it('reads after "Identcode" only a number with its check digit, and none after a product\'s or a booking\'s label', () => {
+    expect(keywordNumberInText('Hallo,\nIdentcode: 123456789016\nDanke')).toBe('123456789016');
+    for (const text of ['Identcode: 123456789017', 'Identcode: 1234567899', 'Barcode: 4006381333931', 'Barcode: 123456789012', 'Localizador: ABC123',
+      'Localizador: 1234567899', 'Fecha de expedición: 20261222', 'Rückverfolgungsnummer: 1234567899', '取快递号 1234567899', 'Shipping: 1234567899',
+      'Consignment 1234567899', 'x-tracking-id: 5f3a1b2c4d5e6f7a8b9c0d1e', 'Track & Trace\n1234567899']) {
+      expect(keywordNumberInText(`Hallo,\n${text}\nDanke`), text).toBeUndefined();
+    }
+  });
+
   it('reads the number a "Tracking code" label introduces, and no parcel\'s or locker\'s code', () => {
     // Evri's public sample in a marketplace's label email, one label to a line with its value on the next.
     const email = 'Item name:\nWool jumper\nPackage size:\nSmall\nTracking code:\nH00RVA0538924343\nShipment deadline:\n30/11/2026'

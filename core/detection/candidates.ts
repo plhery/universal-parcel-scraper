@@ -12,6 +12,7 @@ import { brandCarrierIds, carrierIdFromName, isKnownCarrierName } from '../catal
 import { isAmazonTrackingNumber } from './amazon.js';
 import { TRACKING_CANDIDATE_PATTERNS } from './candidatePatterns.js';
 import { detectCarrierMatch, namedOnlyCarriers } from './detect.js';
+import { isValidDhlIdentcode } from './identcode.js';
 import type { CarrierDetection, TrackingInputMatch } from './types.js';
 import { isHostName, validTrackingNumberInText } from './valid.js';
 
@@ -126,7 +127,7 @@ export function recognizedNumberInText(raw: string): string | undefined {
 
 // The second word of a label. "No" and "ID" also start numbers, so they belong
 // to the label only when they stand apart from what follows.
-const LABEL_SUFFIX = String.raw`(?:numbers?(?!\p{L})|no\.|(?:no|id)(?![\p{L}0-9.]))`;
+const LABEL_SUFFIX = String.raw`(?:numbers?(?:\s?\(s\))?(?!\p{L})|no\.|(?:no|id)(?![\p{L}0-9.]))`;
 // A tracking label can also name its number a code: "Tracking code:", "Tracking-Code:". A parcel's
 // code can be a locker's pickup code, so "code" names the number only after "tracking".
 const TRACKING_CODE = String.raw`(?:\s*|-)codes?(?!\p{L})`;
@@ -138,6 +139,28 @@ const TRACKING_CODE = String.raw`(?:\s*|-)codes?(?!\p{L})`;
 const PARCEL_WORDS = String.raw`suivi|colis|envoi|exp[eé]dition|sendung|paket|pakket|zending|seguimiento|rastreo|env[ií]o|paquete|gu[ií]a`
   + String.raw`|tracciamento|spedizione|pacco|rastreio|rastreamento|encomenda|przesy[lł]k[ai]|paczk[ai]`;
 const NUMBER_WORDS = String.raw`num[eé]ro|n[uú]mero|numer|nummer|nr\.?|n\.?\s?[°º]`;
+// Words that name the parcel's number only beside a word for it: "Número de expedición", where "Fecha de
+// expedición" dates it, "Consignment No.", "Shipping number", "Numer listu przewozowego", "Sendungs-Nr.", "Pakketnummer".
+const NUMBER_LABEL = [
+  String.raw`consignment\s+${LABEL_SUFFIX}`, String.raw`shipping\s+(?:numbers?(?:\s?\(s\))?(?!\p{L})|no\.)`,
+  String.raw`(?:sendungs|paket(?:schein)?|(?:sendungs)?verfolgungs|zendings?|pakket|verzend)[\s-]?(?:nummer|nr\.?)(?!\p{L})`,
+  String.raw`(?:(?:${NUMBER_WORDS})\s*(?:della\s+|di\s+)?)?lettera\s+di\s+vettura(?!\p{L})(?:\s*(?:${NUMBER_WORDS}))?`,
+  String.raw`(?:${NUMBER_WORDS})\s*(?:de\s+)?expedici[oó]n(?!\p{L})`,
+  String.raw`(?:${NUMBER_WORDS}|c[oó]digo)\s*(?:de\s+)?seguimento(?!\p{L})`,
+  String.raw`(?:${NUMBER_WORDS})\s*(?:listu\s+przewozowego|[śs]ledzenia)(?!\p{L})`,
+  String.raw`номер\p{L}{0,2}\s+(?:для\s+)?(?:відстеження|відправлення|посилки)(?!\p{L})`,
+].join('|');
+// "Track & Trace", "Track-en-trace".
+const TRACK_AND_TRACE = String.raw`track[\s-]*(?:&(?:amp;)?|\+|and|en|und)[\s-]*trace`;
+// Labels a phone number, a shop's own number or a short code follows as well as a parcel's: the service line under
+// "Sendungsverfolgung:", a goods note's "Номер накладной". `followsWideLabel` says which numbers they introduce.
+// "Barcode" and "Localizador" are none of them: a product's, a ticket's and a booking's are digits alike.
+const WIDE_LABEL = [
+  String.raw`(?:tracking\s+(?:information|details|link)|sendungsverfolgung|ldv|[śs]ledzenie|${TRACK_AND_TRACE})(?=\s*[:：])`,
+  String.raw`(?:sendungs-?(?:id|code)|identcode)(?!\p{L})`,
+  String.raw`(?:${NUMBER_WORDS})\s*(?:di\s+tracciabilit[àa]|nadania)(?!\p{L})`,
+  String.raw`номер\p{L}{0,2}\s+(?:накладно[йї]|ттн)(?!\p{L})`,
+].join('|');
 // A carrier's name can stand between a label and its number, before the word for the number
 // or the separator: "N° de suivi DPD :", "Votre colis DPD n°", "Sendungsnummer DHL:". Up to
 // three words of letters, read as few as the label needs; `keywordNumberInText` keeps only
@@ -152,9 +175,14 @@ const RUSSIAN_LABEL = String.raw`(?<!\p{L})(?:трек(?:инг)?[-\s]?(?:ном
 // number must still start with a Latin letter or a digit. Never a bare "单号", which
 // ends "订单号", an order number.
 const CHINESE_LABEL = String.raw`(?:(?:运|運|快递|快遞|物流|包裹)(?:单|單)(?:号|號|编号|編號)|(?:运|運)(?:单|單)`
+  + String.raw`|(?<!取)(?:快递|快遞|包裹)(?:号码|號碼|号|號)`
   + String.raw`|(?:追踪|追蹤|跟踪|跟蹤)(?:单号|單號|号码|號碼|编号|編號|号|號|码|碼))(?:\s*(?:是|为|為))?`;
 const LABELLED_NUMBER = new RegExp(
-  String.raw`(?:track(?:ing)?(?:\s*${LABEL_SUFFIX}|${TRACKING_CODE}|(?!\p{L}))`
+  String.raw`(?:(?<!\p{L})(?<wide>${WIDE_LABEL})|(?<!\p{L})(?:${NUMBER_LABEL})`
+  + String.raw`|(?<!\p{L})${TRACK_AND_TRACE}(?:${TRACKING_CODE}|[\s-]*(?:${LABEL_SUFFIX}|(?:nummer|nr\.?)(?!\p{L})))`
+  // "Tracking-Nr.", but no "tracking-id": a mailing tool's own id stands after it.
+  + String.raw`|track(?:ing)?(?:\s*${LABEL_SUFFIX}|[\s-]*(?:nummer|nr\.?)(?!\p{L})|${TRACKING_CODE}`
+  + String.raw`|\s+ref(?:erences?|\.)?(?!\p{L})(?:\s+${LABEL_SUFFIX})?|(?!\p{L}))`
   + String.raw`|(?:parcel|package|shipment|waybill|awb)(?:\s+(?:tracking(?!\p{L})|${LABEL_SUFFIX})|(?!\p{L}))`
   + String.raw`|(?<!service\s{1,3})(?:(?:${NUMBER_WORDS})\s*(?:(?:de|du|di|del|do|da)\s+|d')?)?(?:${PARCEL_WORDS})(?!\p{L})(?:\s*(?:${NUMBER_WORDS}))?`
   + String.raw`|${RUSSIAN_LABEL}|${CHINESE_LABEL}`
@@ -181,6 +209,21 @@ const YEAR_OF_DATE = /^\d{4}([./-])\d{1,2}\1\d{1,2}(?!\d)/;
 const MARKED_YEAR = /^\d{4}\s*年/;
 // A phone number in the French and Belgian layout: a 0, then two-digit groups printed apart.
 const PHONE = /^0\d(?:[ .-]\d{2}){4}$/;
+
+// Ten digits or more in one run that no letter, further group or decimal continues, longer than a pickup or booking code.
+const LONG_DIGITS = /^\d{10,40}(?![\p{L}\d]|[.,/-]\d|[ \t]+\d)/u;
+// A phone number written whole: at home, from abroad ("0049…"), or toll-free in North America and Russia.
+const PHONE_DIGITS = /^(?:0\d{8,12}|00[1-9]\d{8,12}|1?8(?:00|33|44|55|66|77|88)\d{7}|8800\d{7})$/;
+
+/**
+ * Whether the text from a wide label's number on (WIDE_LABEL) starts with one a parcel can have: a long run of digits
+ * in some carrier's shape that is no phone number, and after "Identcode" one with DHL's check digit.
+ */
+function followsWideLabel(label: string, after: string): boolean {
+  const digits = LONG_DIGITS.exec(after)?.[0];
+  if (!digits || PHONE_DIGITS.test(digits)) return false;
+  return /^identcode$/i.test(label) ? isValidDhlIdentcode(digits) : detectCarrierMatch(digits, { inText: true }).confidence !== 'none';
+}
 
 /** Whether a labelled token is a date, written whole or ending a sentence. */
 export function isDateToken(token: string): boolean {
@@ -280,7 +323,7 @@ function namedDetection(number: string, carriers: readonly CarrierId[]): Carrier
 function labelledNumberInText(raw: string): LabelledNumber | null | undefined {
   const labels = new RegExp(LABELLED_NUMBER);
   for (let match = labels.exec(raw); match; match = labels.exec(raw)) {
-    const { carrier, number } = match.groups!;
+    const { carrier, number, wide } = match.groups!;
     // Words the catalog names no carrier by are the message's ("Suivi de votre colis :",
     // "Suivi Commande :"): the search goes on from the label's next character.
     if (carrier !== undefined && !isKnownCarrierName(carrier)) {
@@ -297,6 +340,11 @@ function labelledNumberInText(raw: string): LabelledNumber | null | undefined {
       if (!digits) break;
     }
     const start = match.index + match[0].length - number!.length;
+    // A number sign after a wide label is an order's: "Tracking information #1234567899".
+    if (wide !== undefined && (raw.slice(match.index, start).includes('#') || !followsWideLabel(wide, raw.slice(start)))) {
+      labels.lastIndex = match.index + 1;
+      continue;
+    }
     const end = start + groups.join(' ').length;
     if (ALTERNATIVE_NUMBER.test(raw.slice(end))) return null;
     // A sentence can end right after its number.

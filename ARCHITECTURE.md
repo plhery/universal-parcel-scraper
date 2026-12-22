@@ -566,6 +566,10 @@ carrier or brand the label names, by the words before it, between it and the num
 label itself ("DPD tracking number:", "N° de suivi DPD :", "FedEx:"), and so does a number that
 ends a line starting with a carrier's name ("FedEx Fulfilled by … - Standard Shipping: …") when
 its shape fits that carrier and no word before it names an order, phone, customer or price.
+A label that a phone number or a shop's own number follows as often ("Track & Trace:",
+"Sendungsverfolgung:", "Номер накладной") introduces only ten or more unbroken digits in a
+carrier's shape that are no phone number. "Barcode:" and "Localizador:" introduce none: a product,
+a ticket or a booking prints digits after them too.
 An entry that is only a carrier's name and a number no carrier claims, either first, apart or
 glued ("01234567890128DPD"), reads the same way when the number's shape fits that carrier.
 Detection then narrows to the carriers the name stands for and names the one the number fits,
