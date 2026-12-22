@@ -270,6 +270,13 @@ describe('locatePlace', () => {
     expectPlace('JAMAICA NEW YORK 11430', queens);
     expect(place('JAMAICA VERMONT')).toMatchObject({ precision: 'city', country: 'US', name: 'Jamaica' });
     expect(place('JAMAICA PLAIN MA')).toMatchObject({ precision: 'city', country: 'US' });
+    // Nor is it the island's with the United States in full after it, except on a parcel there.
+    expectPlace('JAMAICA United States', queens);
+    expectPlace('Jamaica, USA', queens);
+    expect(place('JAMAICA United States', ['JM'])).toMatchObject({ country: 'JM' });
+    expect(place('Poland United States')).toMatchObject({ country: 'US' });
+    // An airport's code written twice, for the town and its region.
+    expectPlace('YYZ YYZ CA', { country: 'CA', name: 'Toronto', latitude: 43.68, longitude: -79.63 });
     // A carrier that delivers only in the United States names USPS's centre alone too; one that
     // delivers abroad as well names the island, and so does anything that names the island's towns.
     expect(locatePlace('JAMAICA', { carriers: ['ontrac'] })).toMatchObject({ precision: 'city', country: 'US', name: 'Jamaica', site: expect.stringContaining('Kennedy') });

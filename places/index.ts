@@ -936,6 +936,17 @@ function locate(location: string | null | undefined, hints: PlaceHints, split = 
   if (explicit.country === 'GE' && explicit.place && context.includes('US') && !context.includes('GE') && /[,;]\s*georgia$/iu.test(text)) {
     return locate(`${explicit.place}, GA`, hints);
   }
+  // A town named after a country, with the United States in full after it: "JAMAICA United States" is in Queens,
+  // not on the island. With no such town it is the United States, unless the parcel is in the named country.
+  const american = split && country && country !== 'US' && !context.includes(country)
+    ? /^(.*[^\s,])[\s,]+(?:United States(?: of America)?|U\.?S\.?A\.?)$/iu.exec(text)?.[1] : undefined;
+  if (american) {
+    const town = locate(`${american}, US`, hints);
+    return town?.place.country === 'US' ? town : countryPlace(data, 'US', true);
+  }
+  // An airport's code written for the town and again for its region: Juxi Express's "YYZ YYZ CA".
+  const [, doubled, doubledCountry] = /^([A-Z]{3}) \1 ([A-Z]{2})$/.exec(text) ?? [];
+  if (doubled && data.airports.has(doubled)) return locate(`${doubled}, ${doubledCountry}`, hints);
   // A country's code before a place in it, as SF Express writes its centres: "CN Guangdong Province Yanbu
   // Distribution Center" is in Guangdong, not Yanbu in Saudi Arabia, and "FR Paris 47A" is in Paris.
   const opened = split && !explicit.country ? CODE_OPENED.exec(text)?.[1] : undefined;

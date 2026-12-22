@@ -18,6 +18,10 @@ const OWN_MILESTONES = new Set([
   'Customs clearance in progress', 'Customs released',
 ].map(WORDING_KEY));
 
+// A flight's schedule, which Juxi files under the airport's codes, the destination's included, on Beijing's clock:
+// on Toronto's, an estimated arrival came hours after the check that first returned it. ParcelsApp's Spanish too.
+const SCHEDULE = /^(?:estimated time of (?:arrival|departure)|hora estimada de (?:llegada|salida))/i;
+
 // The Chinese copy Juxi writes after a row it keys in itself: "Out for Delivery(中文:Out for Delivery)".
 const ECHO = /[(（]中文[:：]/u;
 // A US place as a delivering carrier's own feed writes it: a town, a state's code and a ZIP code ("St Paul, MN 55114").
@@ -57,7 +61,8 @@ export function juxiExpressFeedRows(rows: readonly { location: string; wording: 
  * it seven hours after Beijing's reading of the copy, at the same wall clock in Italy.
  * Undefined for Juxi's own rows: in China, with no place, with a place that only repeats the wording
  * ("Customs clearance in progress"), with a place Juxi names by a region's and a country's codes, at
- * the destination's airport or customs with the country's code alone (`OWN_MILESTONES`), or with one
+ * the destination's airport or customs with the country's code alone (`OWN_MILESTONES`), a flight's
+ * schedule (`SCHEDULE`), or with one
  * the gazetteer does not find, except a Royal Mail office under "GB": on Beijing's clock its round
  * would leave before midnight and deliver before three in the morning. Juxi's order and station rows at a US station name it so,
  * and on the state's clock a station's receipt and departure came hours after the check that
@@ -67,7 +72,7 @@ export function juxiExpressAbroadZone(location: string, wording: string, destina
   const bound = countryCode(destination);
   if (!location.trim() && bound && !HOME.has(bound)
     && (trackingLanguageStage(wording) === 'delivered' || WORDING_KEY(wording) === ANNOUNCEMENT)) return countryTimeZone(bound);
-  if (!location.trim() || WORDING_KEY(location) === WORDING_KEY(wording) || OWN_PLACE.test(location.trim())
+  if (!location.trim() || SCHEDULE.test(wording.trim()) || WORDING_KEY(location) === WORDING_KEY(wording) || OWN_PLACE.test(location.trim())
     || (/^[A-Z]{2}$/.test(location.trim()) && OWN_MILESTONES.has(WORDING_KEY(wording)))) return undefined;
   const found = locatePlace(location, { countries: bound ? [bound] : [], carriers: ['juxi-express'] });
   if (!found && BRITISH_OFFICE.test(location.trim())) return countryTimeZone('GB');

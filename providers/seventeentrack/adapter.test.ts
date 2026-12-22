@@ -1282,6 +1282,10 @@ describe('17TRACK result parsing', () => {
       row('2026-11-12', '10:00:00', 'In Transit to Next Facility', 'US')]), number).events
       ?.map((event) => event.time ?? `local ${event.local_time}`)).toEqual([
       'local 2026-11-12T10:00:00', '2026-11-11T01:58:31.000Z', '2026-11-10T16:17:12.000Z', '2026-11-10T01:02:42.000Z']);
+    // And a flight's schedule, under the destination airport's codes: Toronto's clock put it after the check that returned it.
+    expect(parse17TrackResponse(reply(190384, 'CA', [row('2026-11-12', '08:39:00', 'Airport shipment pickup', 'TORONTO CA'),
+      row('2026-11-10', '09:30:06', 'Estimated Time of Arrival11/11 02:00', 'YYZ YYZ CA')]), number).events?.map((event) => event.time))
+      .toEqual(['2026-11-12T13:39:00.000Z', '2026-11-10T01:30:06.000Z']);
     // The delivering carrier's own feed, bare of Juxi's Chinese copy and placed by a state's code and a ZIP code, comes at its
     // instant: its copy of a scan Juxi keyed in at the facility's wall clock meets it to the second, on the place's clock.
     expect(parse17TrackResponse(reply(190384, 'US', [
