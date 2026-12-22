@@ -132,6 +132,9 @@ export function brtParcelListNames(html: string, number: string): boolean {
 // BRT's depots in Italy keep Italian civil time: DPD's tracking of the same
 // parcels gives their scans the same clocks with Italy's offset.
 const HOME_ZONE = 'Europe/Rome';
+// The countries on another clock whose depots BRT's page shows on Italy's: DPD Portugal's tracking gives
+// the same scans an hour earlier, at Lisbon's offset.
+const HOME_CLOCK_ABROAD = new Set(['Europe/Lisbon']);
 
 /**
  * The zones of the countries a depot's name gives. The DPD network's depots
@@ -182,7 +185,8 @@ const OUT_OF_HOME = /^OOH\s/i;
 
 /**
  * The clocks a scan's place may keep. A depot named after a country keeps
- * that country's clock or BRT's own, Italy's. A depot naming none is one of
+ * that country's clock or BRT's own, Italy's; a Portuguese one is known to be
+ * on Italy's. A depot naming none is one of
  * BRT's in Italy only where the caller knows it to be or where it is BRT's
  * out-of-home depot; elsewhere a two-letter country code in its name counts as
  * its country.
@@ -190,6 +194,7 @@ const OUT_OF_HOME = /^OOH\s/i;
 function clockZones(place: string, inItaly: boolean): string[] | null {
   const zones = depotZones(place);
   if (!zones) return null;
+  if (zones.length === 1 && HOME_CLOCK_ABROAD.has(zones[0]!)) return [HOME_ZONE];
   if (zones.length) return [HOME_ZONE, ...zones];
   if ((inItaly || OUT_OF_HOME.test(place)) && !/^DPD\b/i.test(place)) return [HOME_ZONE];
   const codes = codeZones(place);

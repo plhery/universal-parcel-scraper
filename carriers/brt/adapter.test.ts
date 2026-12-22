@@ -302,7 +302,7 @@ describe('BRT direct tracking', () => {
       first.eq(0).text(date); first.eq(1).text(clock); first.eq(2).text(place);
     }), NUMBER);
     for (const place of ['DPD-ROV-AUSTRIA (991)', 'DPD-ROV-GERMANIA (992)', 'BELGIO/LUSSEMBURGO (994)', 'FRANCIA SAMPLEVILLE (995)', 'GERMANY TEST (997)',
-      'CHR-FR SAMPLE (998)', 'DPD AT TEST (999)']) {
+      'CHR-FR SAMPLE (998)', 'DPD AT TEST (999)', 'DPD PORTOGALLO SAMPLE (990)']) {
       expect(abroad(place), place).toMatchObject({ status: 'delivered', last_update: '2026-01-16T21:07:00+01:00', delivered_at: '2026-01-16T21:07:00+01:00' });
       expect(abroad(place, '16.07.2026').last_update, place).toBe('2026-07-16T21:07:00+02:00');
       // The hour the change from summer time repeats stays local.

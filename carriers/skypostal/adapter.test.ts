@@ -93,14 +93,17 @@ describe('SkyPostal sealed lookup', () => {
       { local_time: '2026-05-19T06:30:00', location: 'CIUDAD PRUEBA', description: 'TENDERED TO LOCAL CARRIER', provider_code: 'TTC', stage: 'in_transit',
         stage_source: 'carrier_map' },
       // Without the partner's town, SkyPostal's station.
-      { local_time: '2026-05-18T17:25:00', location: 'SAO', description: 'CUSTOMS CLEARED', provider_code: 'CCH', stage: 'in_transit', stage_source: 'carrier_map' },
+      // Its own steps after Miami are on Miami's clock.
+      { local_time: '2026-05-18T17:25:00', time: '2026-05-18T17:25:00-04:00', time_zone: 'America/New_York', time_zone_basis: 'carrier', location: 'SAO',
+        description: 'CUSTOMS CLEARED', provider_code: 'CCH', stage: 'in_transit', stage_source: 'carrier_map' },
     ]);
     expect(result.events).toHaveLength(19);
     // The fuel surcharge moves nothing.
     expect(result.events!.find((event) => event.provider_code === 'FSC')).toEqual({ local_time: '2026-05-16T10:30:00', location: 'MIA',
       description: 'FUEL SURCHARGE', provider_code: 'FSC' });
     expect(result.events!.at(-1)).toMatchObject({ local_time: '2026-05-12T01:46:50', provider_code: 'DRC', stage: 'registered' });
-    expect(result.events!.every((event) => event.time === undefined)).toBe(true);
+    // Miami's own scans are placed there, and the partner's keep the clock of its towns.
+    expect([...new Set(result.events!.filter((event) => event.time).map((event) => event.provider_code))].sort()).toEqual(['ATC', 'CCH', 'CEN', 'FDP']);
     expect(JSON.stringify(result)).not.toMatch(/example\.invalid|operador|postrac|MANIFEST|BAG|em rota|SP0+1BR|SKAMZUS|10000000|GMT/);
     // Only a delivery's comment that names who took the parcel gives the signatory.
     const commented = (comment: string) => readSkypostal(changed('delivered', (rows) => {
@@ -121,7 +124,7 @@ describe('SkyPostal sealed lookup', () => {
   it('reads a history whose scans carry only SkyPostal’s label, named by the page’s summary view', async () => {
     const reading = readSkypostal(fixture('in-transit'), IN_TRANSIT);
     expect(reading).toMatchObject({ waybill: IN_TRANSIT_WAYBILL, named: false,
-      result: { status: 'in_transit', current_stage: 'customs', last_status_text: 'CUSTOMS ENTRY', last_update_local: '2026-06-04T09:10:00' } });
+      result: { status: 'in_transit', current_stage: 'customs', last_status_text: 'CUSTOMS ENTRY', last_update: '2026-06-04T09:10:00-04:00' } });
     // The airline's handover at the destination airport is no delivery.
     expect(reading.result.events![1]).toMatchObject({ provider_code: 'DTP', stage: 'in_transit' });
     expect(skypostalSummaryNames(fixture('summary'), IN_TRANSIT, IN_TRANSIT_WAYBILL)).toBe(true);
@@ -275,8 +278,8 @@ describe('SkyPostal sealed lookup', () => {
   it('recognizes a known number and the unknown-number answer, and asks nothing for a number SkyPostal does not issue', async () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementationOnce(async () => sealed(fixture('delivered')))
       .mockImplementationOnce(async () => sealed(fixture('not-found')));
-    // A local clock dates the last activity without an instant.
-    await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: null, lastActivityLocal: '2026-05-20T16:40:12', finished: true });
+    // The newest of its own steps has an instant, which goes before the partner's later clock.
+    await expect(carrier(fetcher).recognize!(DELIVERED)).resolves.toEqual({ known: true, lastActivityAt: '2026-05-18T21:25:00.000Z', finished: true });
     await expect(carrier(fetcher).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
     await expect(carrier(fetcher).recognize!('0000000')).resolves.toEqual({ known: false });
     expect(fetcher).toHaveBeenCalledTimes(2);
@@ -420,8 +423,8 @@ describe('SkyPostal browser recovery', () => {
   });
   it('confirms a number through the page in browser recognition, unless the HTTP read was throttled, refused it or broke', async () => {
     const f = setup();
-    await expect(f.instance.recognizeWithBrowser!(DELIVERED)).resolves.toMatchObject({ known: true, lastActivityAt: null,
-      lastActivityLocal: '2026-05-20T16:40:12', finished: true, result: expect.objectContaining({ current_stage: 'delivered' }) });
+    await expect(f.instance.recognizeWithBrowser!(DELIVERED)).resolves.toMatchObject({ known: true, lastActivityAt: '2026-05-18T21:25:00.000Z',
+      finished: true, result: expect.objectContaining({ current_stage: 'delivered' }) });
     expect(f.fetcher).not.toHaveBeenCalled(); expect(f.scrape).toHaveBeenCalledOnce();
     expect(f.recorder.step).toHaveBeenCalledWith(expect.objectContaining({ step: 'trawl', outcome: 'ok' }));
     const unknown = setup(); unknown.row.body = JSON.stringify(fixture('not-found'));

@@ -130,7 +130,8 @@ come in the same form, and a shipment BRT hands to a partner abroad names no
 delivering depot, so its other places are not known to be in Italy. A depot
 named after a country, such as `DPD-ROV-AUSTRIA`, shows either that country's
 clock or BRT's own; where both read the same, as for Austria, Germany or
-France, its scans become instants too. So do a depot's two letters, as in
+France, its scans become instants too, and so do those at a depot in Portugal, which BRT shows on
+Italy's clock: DPD Portugal gives the same scans at Lisbon's. So do a depot's two letters, as in
 `CHR-FR SUD`, where it is not known to be in Italy and they are the code of a
 country on Italy's clock. BRT's own depots open with their province's two
 letters, so a code of a country on another clock proves nothing: `GE` is

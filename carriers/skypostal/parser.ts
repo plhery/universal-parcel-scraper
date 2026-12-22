@@ -3,6 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { skypostalStage } from './status.js';
@@ -27,6 +28,12 @@ const COMMENTED = new Set<Stage>(['delivered', 'failed_attempt', 'ready_for_pick
 const BEFORE_DELIVERY = new Set<Stage>(['pending', 'registered', 'accepted', 'in_transit', 'customs', 'out_for_delivery',
   'failed_attempt', 'ready_for_pickup']);
 
+// SkyPostal's own steps after Miami: the flight, the customs of the country it lands in and the hand-over there.
+// They stand at the station SkyPostal's code names, on Miami's clock: a flight of eight hours to São Paulo
+// lands eight hours later by it, and customs start minutes after.
+const LINE_CODES = new Set(['FDP', 'ATT', 'ATC', 'DTP', 'PCN', 'CEN', 'CAC', 'CCH', 'DTL', 'TTC']);
+const HOME_ZONE = 'America/New_York';
+
 /** A number for SkyPostal's tracker, in capitals; anything else is not one it issues. */
 export function normalizeSkypostalNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw).toUpperCase() : '';
@@ -43,9 +50,9 @@ function text(row: Record<string, unknown>, key: string, maxLength = 300): strin
 }
 
 /**
- * A scan's clock, `entry_date_str`, to the second. Most are the Miami
- * server's wall clock, but one destination partner's scans came twice, from
- * two feeds four hours apart, so the clock stays local.
+ * A scan's clock, `entry_date_str`, to the second, with no zone. SkyPostal's
+ * own are the Miami server's wall clock, but a destination partner's are its
+ * own, and one partner's came twice, from two feeds four hours apart.
  */
 function scanClock(row: Record<string, unknown>): string {
   const match = CLOCK.exec(text(row, 'entry_date_str', 32));
@@ -91,8 +98,10 @@ function scanOf(row: Record<string, unknown>): Scan {
   const staged = skypostalStage(code, description);
   const comment = text(row, 'track_obs', 200);
   const told = staged && COMMENTED.has(staged.stage) && /\p{L}{2}/u.test(comment) && comment.toLowerCase() !== description.toLowerCase();
+  const time = !locality && LINE_CODES.has(code) ? isoTime(local, HOME_ZONE)?.iso : undefined;
   const event: CarrierEvent = {
     local_time: local,
+    ...(time ? { time, time_zone: HOME_ZONE, time_zone_basis: 'carrier' as const } : {}),
     ...(location ? { location } : {}),
     description: told ? `${description} (${comment})` : description,
     ...(code ? { provider_code: code } : {}),
@@ -173,8 +182,8 @@ export function readSkypostal(payload: unknown, raw: string): SkypostalReading {
       status: stage ? languageStageStatus(stage) : 'unknown',
       ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source ?? 'carrier_map' } : {}),
       last_status_text: newest.description!,
-      last_update: null,
-      last_update_local: newest.local_time,
+      last_update: newest.time ?? null,
+      ...(newest.time ? {} : { last_update_local: newest.local_time }),
       expected_delivery: null,
       ...(signer ? { signed_by: signer } : {}),
       events: events.slice(0, MAX_EVENTS),
