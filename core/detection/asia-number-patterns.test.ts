@@ -1700,12 +1700,13 @@ describe('FM Transportes, Fez Delivery, LEX Vietnam, BEST Express Thailand, J&T 
     for (const number of ['010125A00000000001', '311224ZZ0000000001', '290226000000000A01']) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'fm-transportes', confidence: 'high' });
     }
+    expect(detectCarrierMatch('JEG000000000001')).toMatchObject({ carrier: 'j-and-t-eg', confidence: 'high' });
     // Zeleris keeps its own layout inside the dated shape.
     expect(detectCarrierMatch('010125AB000000000Z')).toMatchObject({ carrier: 'zeleris', confidence: 'high' });
     for (const [number, carrier] of [
       ['0AAA01012501', 'fez-delivery'], ['AAAA31122401', 'fez-delivery'],
       ['LMP0000000001VNA', 'lex-vn'], ['LEXST0000000001VN', 'lex-vn'], ['LEXRT0000000001VNA', 'lex-vn'],
-      ['66850000000001', 'best-express-th'], ['JEG000000000001', 'j-and-t-eg'],
+      ['66850000000001', 'best-express-th'],
       ['FED2026010100000001', 'egxpress'], ['FED2025123100000002', 'egxpress'],
     ] as const) {
       expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: expect.arrayContaining([carrier]) });

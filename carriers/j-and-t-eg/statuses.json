@@ -1,4 +1,124 @@
 {
   "carrier": "j-and-t-eg",
-  "entries": []
+  "entries": [
+    {
+      "wording": "Order creation",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "prior-art",
+      "note": "The sender created the order and J&T has not collected the parcel. J&T Express Middle East's label on the same platform."
+    },
+    {
+      "wording": "Customs Declaration",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "prior-art",
+      "note": "An import's scan at the gateway branch. J&T Express Middle East's label on the same platform."
+    },
+    {
+      "wording": "Customs Clearance",
+      "language": "en",
+      "stage": "customs",
+      "confirmedBy": "prior-art",
+      "note": "The clearance at the gateway branch. J&T Express Middle East's label on the same platform."
+    },
+    {
+      "wording": "In transit",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "prior-art",
+      "note": "A move in J&T's network. J&T Express Middle East's label on the same platform."
+    },
+    {
+      "wording": "Picked-up",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "prior-art",
+      "note": "J&T collected the parcel. J&T Express Middle East's label on the same platform."
+    },
+    {
+      "wording": "Delivering",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "prior-art",
+      "note": "The courier's delivery round. J&T Express Middle East's label on the same platform."
+    },
+    {
+      "wording": "Signed",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "prior-art",
+      "note": "The delivery, after the courier's round. J&T Express Middle East's label on the same platform."
+    },
+    {
+      "wording": "Changed Add.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "prior-art",
+      "note": "The delivery address changed after a failed round: the parcel goes on to a new one. J&T Express Middle East's label on the same platform."
+    },
+    {
+      "wording": "Return",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "prior-art",
+      "note": "The parcel sent back to its sender: the return under way. J&T Express Middle East's label on the same platform."
+    },
+    {
+      "wording": "Abnormal Parcel",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "prior-art",
+      "note": "J&T's problem parcel; right after the courier's round, a failed attempt. J&T Express Middle East's label on the same platform."
+    },
+    {
+      "wording": "Returned signed",
+      "language": "en",
+      "stage": "returned",
+      "confirmedBy": "prior-art",
+      "note": "The sender signed for the parcel that came back. J&T Express Middle East's label on the same platform."
+    },
+    {
+      "wording": "Waiting for pick up",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "prior-art",
+      "note": "The state of an order J&T has not picked up; its clock is the lookup's own. J&T Express Middle East's label on the same platform."
+    },
+    {
+      "wording": "Pick-up",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "prior-art",
+      "note": "The collection from the sender. J&T Express Mexico's English label on the same platform."
+    },
+    {
+      "wording": "Shipped",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "prior-art",
+      "note": "A move between J&T's facilities. J&T Express Mexico's English label on the same platform."
+    },
+    {
+      "wording": "Delivery",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "prior-art",
+      "note": "The delivery round, not the delivery. J&T Express Mexico's English label on the same platform."
+    },
+    {
+      "wording": "Delivered",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "prior-art",
+      "note": "The delivery, after the round. J&T Express Mexico's English label on the same platform."
+    },
+    {
+      "wording": "Unusual package",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "prior-art",
+      "note": "J&T's problem parcel, held until the problem is settled. J&T Express Mexico's English label on the same platform."
+    }
+  ]
 }

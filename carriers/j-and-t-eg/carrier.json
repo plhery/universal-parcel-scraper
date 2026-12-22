@@ -20,18 +20,69 @@
   "timezone": "Africa/Cairo",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "j-and-t-eg",
+    "requirements": [
+      {
+        "field": "phoneDigits",
+        "validator": "phoneLastFour",
+        "optional": true,
+        "showsMore": true,
+        "label": "Last 4 digits of the phone number",
+        "type": "text",
+        "help": "J&T Express Egypt shows a parcel only with the last four digits of the recipient's or sender's phone. Without them, other sources are asked.",
+        "pattern": "^[0-9]{4}$",
+        "maxLength": 4,
+        "inputMode": "numeric",
+        "autoComplete": "off"
+      }
+    ],
+    "steps": [
+      "direct",
+      "retry"
+    ]
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "provider_code",
+    "delivered_at",
+    "offset_timestamps"
+  ],
   "portal": {
     "url": "https://www.jtexpress-eg.com/trajectoryQuery?waybillNo={trackingNumber}",
     "searchUrl": "https://www.jtexpress-eg.com/trajectoryQuery",
     "canaryUrl": "https://www.jtexpress-eg.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "destination",
+      "contact_details",
+      "recipient_name",
+      "recipient_address"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "provider_code",
+      "delivered_at",
+      "offset_timestamps",
+      "driver_name",
+      "contact_details",
+      "signatory",
+      "recipient_name"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "recipient_address"
+    ],
+    "unavailable": [
+      "eta",
+      "weight"
+    ]
   },
   "links": [
     {
@@ -49,7 +100,7 @@
     {
       "id": "j-and-t-eg-1",
       "pattern": "^JEG\\d{12}$",
-      "confidence": "low"
+      "confidence": "high"
     }
   ]
 }

@@ -613,6 +613,7 @@ import { statusMap as jAndTAu } from '../../carriers/j-and-t-au/status.js';
 import { statusMap as jAndTDe } from '../../carriers/j-and-t-de/status.js';
 import { statusMap as jAndTUk } from '../../carriers/j-and-t-uk/status.js';
 import { statusMap as jntCargo } from '../../carriers/j-and-t-cargo/status.js';
+import { statusMap as jAndTEg } from '../../carriers/j-and-t-eg/status.js';
 import { statusMap as jAndTMiddleEast } from '../../carriers/j-and-t-middle-east/status.js';
 import { statusMap as jAndTMx } from '../../carriers/j-and-t-mx/status.js';
 import { statusMap as jAndTCn } from '../../carriers/j-and-t-cn/status.js';
@@ -2047,7 +2048,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'icc-worldwide': iccWorldwide, 'ics-courier': icsCourier, idexpress: idExpress, 'ids-logistik': idsLogistik, iflow, 'ilyang-logis': ilyangLogis, imile,
   'indah-logistik': indahLogistik, 'india-post': indiaPost, inpost, instabox, instapack, 'integral-pack': integralPack, 'intel-valley': intelValley, intelcom, 'internet-express': internetExpress, interrapidisimo,
   'intex-paketdienst': intexPaketdienst, 'islandwide-express': islandwideExpress, 'israel-post': israelPost, 'j-and-t': jAndT, 'j-and-t-au': jAndTAu, 'j-and-t-de': jAndTDe, 'j-and-t-uk': jAndTUk, 'j-and-t-cargo': jntCargo,
-  'j-and-t-middle-east': jAndTMiddleEast, 'j-and-t-mx': jAndTMx, 'j-and-t-cn': jAndTCn, jadlog, janio, 'japan-post': japanPost, jcex, jch, 'jd-logistics': jdLogistics, jeebly, 'jersey-post': jerseyPost, 'jet-logistic': jetLogistic, 'jetline-couriers': jetlineCouriers, jetizz, jetspeed,
+  'j-and-t-eg': jAndTEg, 'j-and-t-middle-east': jAndTMiddleEast, 'j-and-t-mx': jAndTMx, 'j-and-t-cn': jAndTCn, jadlog, janio, 'japan-post': japanPost, jcex, jch, 'jd-logistics': jdLogistics, jeebly, 'jersey-post': jerseyPost, 'jet-logistic': jetLogistic, 'jetline-couriers': jetlineCouriers, jetizz, jetspeed,
   jgex, jhgj, jiayang, jiayou, jifan, 'jingguang-logistics': jingguangLogistics, jitsu, jne, 'joom-logistics': joomLogistics, 'jordan-post': jordanPost, jthq, 'jrs-express': jrsExpress, jrt, 'js-express': jsExpress, jumppoint, 'jumppoint-international': jumppointInternational, 'just-ship-sg': justShipSg, 'flash-courier': flashCourier, 'kanga-services': kangaServices, kazpost, 'kec-ecommerce': kecEcommerce, kex, 'kex-express-hk': kexExpressHk,
   'kit-tk': kitTk, 'komon-express': komonExpress, 'korea-post': koreaPost, 'kolay-gelsin': kolayGelsin, 'kuayuan-express': kuayuanExpress, 'kuehne-nagel': kuehneNagel, 'kuwait-post': kuwaitPost, 'kun-express': kunExpress, kunyoung, kyoungdong, 'kyrgyz-post': kyrgyzPost, 'l-post': lPost, 'la-poste': laPoste,
   'la-poste-burkina-faso': laPosteBurkinaFaso, 'la-poste-senegal': laPosteSenegal, 'laar-courier': laarCourier, labaih,

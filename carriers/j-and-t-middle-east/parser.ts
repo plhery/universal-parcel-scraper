@@ -1,8 +1,10 @@
 import { DateTime, FixedOffsetZone } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
-import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
+import {
+  ChallengeError, IndeterminateError, InputRequiredError, InvalidInputError, NoHistoryError, NotFoundError, RateLimitedError, SchemaError,
+} from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar, textFromHtml } from '../../core/transport/index.js';
@@ -22,10 +24,11 @@ const WALL_CLOCK = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
  * daylight saving.
  */
 export const J_AND_T_MIDDLE_EAST_REQUEST_ZONE = 'GMT+0300';
-const REQUEST_OFFSET = FixedOffsetZone.instance(3 * 60);
-// The reply's codes the page reads: an unknown waybill, and a lookup that wants a solved captcha.
+// The reply's codes the pages read: an unknown waybill, a lookup that wants a solved captcha, and
+// phone digits that are not the parcel's.
 const UNKNOWN_WAYBILL = 135020020;
 const CAPTCHA_REQUIRED = 1350200260;
+const DIGITS_REFUSED = 1350200268;
 // Missing or invalid request parameters: the lookup no longer takes the request as sent.
 const REFUSED_REQUEST = new Set([999001010, 999001030]);
 const THROTTLED = /too many|too frequent|frequently|rate limit|请求(?:过于)?频繁|访问(?:过于)?频繁/i;
@@ -33,12 +36,30 @@ const THROTTLED = /too many|too frequent|frequently|rate limit|请求(?:过于)?
 const IDENTITY = ['waybillNo', 'billCode', 'keyword'] as const;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 100;
-const PROBLEM_PARCEL = normalizeStatusWording('Abnormal Parcel');
+// J&T's problem parcel, as its trackers name it in English.
+const PROBLEM_PARCEL: ReadonlySet<string> = new Set(['Abnormal Parcel', 'Unusual package'].map(normalizeStatusWording));
 // The state of an order J&T has not picked up, which the tracker lists as a scan at the moment of the lookup.
 const WAITING = normalizeStatusWording('Waiting for pick up');
 
 // The stages a movement after the return began takes as the way back to the sender.
 const TRIP: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'out_for_delivery', 'delivered']);
+
+/** What the trackers that share this reply, each a J&T operation's own, do not share. */
+export interface JAndTOperation {
+  /** The operation's name, in its results and errors. */
+  readonly provider: string;
+  /** The waybill as the operation's tracker takes it. */
+  readonly normalize: (raw: string) => string;
+  /** The offset the request asks the scan times in, in minutes. */
+  readonly requestOffset: number;
+  /** The zone the scans are shown in when it is not the request's. */
+  readonly zone?: string;
+  readonly stage: (label: string) => ClassifiedWording | null;
+}
+
+const MIDDLE_EAST: JAndTOperation = {
+  provider: PROVIDER, normalize: normalizeJAndTMiddleEastNumber, requestOffset: 3 * 60, stage: jAndTMiddleEastStage,
+};
 
 /**
  * From the oldest scan the map reads as the return (`Return`), the scans are the way back: they carry
@@ -64,13 +85,13 @@ export function normalizeJAndTMiddleEastNumber(raw: string): string {
 }
 
 /** Any waybill a record names must be the one asked; a record naming none is bound by the one-waybill request. */
-function checkIdentity(row: Record<string, unknown>, number: string): void {
+function checkIdentity(row: Record<string, unknown>, number: string, { provider }: JAndTOperation): void {
   for (const key of IDENTITY) {
     const value = row[key];
     if (value === null || value === undefined || value === '') continue;
-    if (typeof value !== 'string') throw new SchemaError(PROVIDER, `J&T Express Middle East returned an invalid ${key}`);
+    if (typeof value !== 'string') throw new SchemaError(provider, `${provider} returned an invalid ${key}`);
     if (normalizeTrackingNumber(value).toUpperCase() !== number) {
-      throw new IndeterminateError(PROVIDER, 'J&T Express Middle East answered for another waybill');
+      throw new IndeterminateError(provider, `${provider} answered for another waybill`);
     }
   }
 }
@@ -79,14 +100,14 @@ function checkIdentity(row: Record<string, unknown>, number: string): void {
  * A scan's instant. The tracker turns each `scanTime` into the zone the request
  * names, so it is read at that offset, whichever country scanned the parcel.
  */
-function scanInstant(row: Record<string, unknown>): { iso: string; timestamp: number } {
+function scanInstant(row: Record<string, unknown>, { provider, requestOffset, zone }: JAndTOperation): { iso: string; timestamp: number } {
   const match = WALL_CLOCK.exec(typeof row.scanTime === 'string' ? row.scanTime.trim() : '');
   const local = match ? `${match[1]}T${match[2]}` : '';
-  const parsed = firstOccurrence(DateTime.fromISO(local, { zone: REQUEST_OFFSET }));
+  const parsed = firstOccurrence(DateTime.fromISO(local, { zone: FixedOffsetZone.instance(requestOffset) }));
   // Luxon rolls 24:00 over to the next day; only a clock that reads back unchanged is kept.
   const iso = match && parsed.isValid && parsed.toFormat("yyyy-MM-dd'T'HH:mm:ss") === local
-    ? parsed.toISO({ suppressMilliseconds: true }) : null;
-  if (!iso) throw new SchemaError(PROVIDER, 'J&T Express Middle East returned an invalid scan time');
+    ? (zone ? parsed.setZone(zone) : parsed).toISO({ suppressMilliseconds: true }) : null;
+  if (!iso) throw new SchemaError(provider, `${provider} returned an invalid scan time`);
   return { iso, timestamp: parsed.toMillis() };
 }
 
@@ -106,18 +127,19 @@ function scanNote(row: Record<string, unknown>, stage: string | undefined): stri
  * branch's town and province. The label stages it. The branch's contact and the pictures are not read. The
  * row of an order that waits for its pickup is no scan: its clock is the lookup's own, so it keeps none.
  */
-function projectRow(row: Record<string, unknown>, number: string): { key: string; timestamp: number; event: CarrierEvent; people: People } {
-  checkIdentity(row, number);
+function projectRow(row: Record<string, unknown>, number: string, operation: JAndTOperation): { key: string; timestamp: number; event: CarrierEvent; people: People } {
+  const { provider } = operation;
+  checkIdentity(row, number, operation);
   if (row.status !== null && row.status !== undefined && typeof row.status !== 'string') {
-    throw new SchemaError(PROVIDER, 'J&T Express Middle East returned an invalid scan status');
+    throw new SchemaError(provider, `${provider} returned an invalid scan status`);
   }
   const label = textFromHtml(row.status, 120);
-  if (!label) throw new SchemaError(PROVIDER, 'J&T Express Middle East returned a scan without a status');
-  const { iso, timestamp } = scanInstant(row);
+  if (!label) throw new SchemaError(provider, `${provider} returned a scan without a status`);
+  const { iso, timestamp } = scanInstant(row, operation);
   const raw = cleanScalar(row.statusCode, 8);
   const code = /^\d{1,4}$/.test(raw) ? raw : '';
   const location = [clean(row.scanNetworkCity, 100), clean(row.scanNetworkProvince, 100)].filter(Boolean).join(', ');
-  const staged = jAndTMiddleEastStage(label);
+  const staged = operation.stage(label);
   const note = scanNote(row, staged?.stage), sentence = clean(row.customerTracking, 1000);
   const description = note ? `${label} (${note})` : label;
   const shown = jAndTShown(sentence);
@@ -135,16 +157,19 @@ function projectRow(row: Record<string, unknown>, number: string): { key: string
 }
 
 /** The refusal or failure a reply that is not a success stands for. */
-function failure(payload: Record<string, unknown>): Error {
+function failure(payload: Record<string, unknown>, provider: string): Error {
   const code = payload.code;
   const message = clean(payload.msg, 200);
-  if (code === UNKNOWN_WAYBILL) return new NotFoundError(PROVIDER);
-  if (code === CAPTCHA_REQUIRED) return new ChallengeError(PROVIDER, 'J&T Express Middle East asked for a captcha before the lookup');
-  if (THROTTLED.test(message)) return new RateLimitedError(PROVIDER, undefined, 'J&T Express Middle East refused more lookups for now');
-  if (typeof code === 'number' && REFUSED_REQUEST.has(code)) {
-    return new SchemaError(PROVIDER, 'J&T Express Middle East refused the lookup’s parameters');
+  if (code === UNKNOWN_WAYBILL) return new NotFoundError(provider);
+  if (code === DIGITS_REFUSED) {
+    return new InputRequiredError(provider, 'phoneDigits', `${provider} has the parcel, but not for these phone digits`, { reason: 'phone_digits_mismatch' });
   }
-  return new IndeterminateError(PROVIDER, 'J&T Express Middle East did not complete the lookup');
+  if (code === CAPTCHA_REQUIRED) return new ChallengeError(provider, `${provider} asked for a captcha before the lookup`);
+  if (THROTTLED.test(message)) return new RateLimitedError(provider, undefined, `${provider} refused more lookups for now`);
+  if (typeof code === 'number' && REFUSED_REQUEST.has(code)) {
+    return new SchemaError(provider, `${provider} refused the lookup’s parameters`);
+  }
+  return new IndeterminateError(provider, `${provider} did not complete the lookup`);
 }
 
 /**
@@ -153,33 +178,34 @@ function failure(payload: Record<string, unknown>): Error {
  * `details`, newest first. An unknown waybill is code 135020020, which the
  * page reports as not found.
  */
-export function parseJAndTMiddleEast(payload: unknown, raw: string): CarrierResult {
-  const number = normalizeJAndTMiddleEastNumber(raw);
-  if (!isRecord(payload) || typeof payload.succ !== 'boolean') throw new SchemaError(PROVIDER, 'J&T Express Middle East returned an invalid envelope');
-  if (!payload.succ) throw failure(payload);
+export function parseJAndTOperation(payload: unknown, raw: string, operation: JAndTOperation): CarrierResult {
+  const { provider } = operation;
+  const number = operation.normalize(raw);
+  if (!isRecord(payload) || typeof payload.succ !== 'boolean') throw new SchemaError(provider, `${provider} returned an invalid envelope`);
+  if (!payload.succ) throw failure(payload, provider);
   const answers = payload.data;
   if (!Array.isArray(answers) || answers.length !== 1 || !isRecord(answers[0])) {
-    throw new SchemaError(PROVIDER, 'J&T Express Middle East returned no single answer for the waybill');
+    throw new SchemaError(provider, `${provider} returned no single answer for the waybill`);
   }
   const answer = answers[0];
-  if (typeof answer.keyword !== 'string' || !answer.keyword) throw new SchemaError(PROVIDER, 'J&T Express Middle East did not name the waybill it answered for');
-  checkIdentity(answer, number);
+  if (typeof answer.keyword !== 'string' || !answer.keyword) throw new SchemaError(provider, `${provider} did not name the waybill it answered for`);
+  checkIdentity(answer, number, operation);
   const rows = answer.details ?? [];
-  if (!Array.isArray(rows)) throw new SchemaError(PROVIDER, 'J&T Express Middle East returned invalid scans');
-  if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'J&T Express Middle East returned an oversized history');
+  if (!Array.isArray(rows)) throw new SchemaError(provider, `${provider} returned invalid scans`);
+  if (rows.length > MAX_ROWS) throw new SchemaError(provider, `${provider} returned an oversized history`);
 
   const seen = new Set<string>();
   const scans: { timestamp: number; index: number; event: CarrierEvent; people: People }[] = [];
   for (const row of rows) {
-    if (!isRecord(row)) throw new SchemaError(PROVIDER, 'J&T Express Middle East returned an invalid scan');
-    const scan = projectRow(row, number);
+    if (!isRecord(row)) throw new SchemaError(provider, `${provider} returned an invalid scan`);
+    const scan = projectRow(row, number, operation);
     if (seen.has(scan.key)) continue;
     seen.add(scan.key);
     scans.push({ timestamp: scan.timestamp, index: scans.length, event: scan.event, people: scan.people });
   }
   // The page tells a waybill without scans that it cannot track it. J&T lists the waybill: an
   // unknown one has its own code.
-  if (!scans.length) throw new NoHistoryError(PROVIDER, 'J&T Express Middle East lists the waybill without a scan', { reason: 'listed' });
+  if (!scans.length) throw new NoHistoryError(provider, `${provider} lists the waybill without a scan`, { reason: 'listed' });
   // Newest first, as the page lists them; scans at one instant keep the reply's order.
   const sorted = scans.sort((a, b) => b.timestamp - a.timestamp || a.index - b.index);
   const newestFirst = sorted.map(({ event }) => event);
@@ -190,7 +216,7 @@ export function parseJAndTMiddleEast(payload: unknown, raw: string): CarrierResu
   let previous: Stage | undefined;
   for (const event of [...newestFirst].reverse()) {
     if (event.stage === 'accepted' && moved) event.stage = 'in_transit';
-    if (event.stage === 'exception' && previous === 'out_for_delivery' && normalizeStatusWording(jAndTMiddleEastLabel(event.description ?? '')) === PROBLEM_PARCEL) {
+    if (event.stage === 'exception' && previous === 'out_for_delivery' && PROBLEM_PARCEL.has(normalizeStatusWording(jAndTMiddleEastLabel(event.description ?? '')))) {
       event.stage = 'failed_attempt';
     }
     if (event.stage && event.stage !== 'registered') moved = true;
@@ -217,3 +243,5 @@ export function parseJAndTMiddleEast(payload: unknown, raw: string): CarrierResu
     ...(newestFirst.length > MAX_EVENTS ? { history_truncated: true } : {}),
   };
 }
+
+export const parseJAndTMiddleEast = (payload: unknown, raw: string): CarrierResult => parseJAndTOperation(payload, raw, MIDDLE_EAST);

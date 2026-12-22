@@ -116081,16 +116081,16 @@
   },
   {
     "input": "JEG000186450311",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "j-and-t-eg",
+    "confidence": "high",
     "candidates": [
       "j-and-t-eg"
     ]
   },
   {
     "input": "JEG000187312947",
-    "carrier": "unknown",
-    "confidence": "low",
+    "carrier": "j-and-t-eg",
+    "confidence": "high",
     "candidates": [
       "j-and-t-eg"
     ]

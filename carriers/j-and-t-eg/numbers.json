@@ -15,11 +15,8 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "j-and-t-eg"
-        ]
+        "carrier": "j-and-t-eg",
+        "confidence": "high"
       },
       "note": "An archived address of J&T Express Egypt's tracker for this waybill; the capture holds the page without a result, as the tracker asks for the recipient's phone digits first."
     },
@@ -37,11 +34,8 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "low",
-        "candidates": [
-          "j-and-t-eg"
-        ]
+        "carrier": "j-and-t-eg",
+        "confidence": "high"
       },
       "note": "An archived address of J&T Express Egypt's tracker for this waybill; the capture holds the page without a result, as the tracker asks for the recipient's phone digits first."
     }
