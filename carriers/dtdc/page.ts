@@ -1,4 +1,5 @@
 import { load } from 'cheerio';
+import { DateTime } from 'luxon';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -13,6 +14,15 @@ const PROVIDER = 'DTDC';
 const ZONE = 'Asia/Kolkata';
 const RETURN_INITIATED = /^return (?:- )?initiated$/i;
 const REATTEMPT = /^reattempt initiated$/i;
+
+/** The day of a "Delivery by Tuesday, 15 Dec" title, whose year is the one with that weekday, this scan's or the next. */
+function plannedDay(title: string, scanned: string): string | null {
+  const text = /^Delivery by ([A-Z][a-z]+, \d{1,2} [A-Z][a-z]{2})$/.exec(title)?.[1];
+  if (!text) return null;
+  const year = Number(scanned.slice(0, 4));
+  return [year, year + 1].map(each => DateTime.fromFormat(`${text} ${each}`, 'cccc, d LLL yyyy', { zone: 'UTC', locale: 'en-US' }))
+    .find(day => day.isValid)?.toISODate() ?? null;
+}
 
 /**
  * The shipment page www.dtdc.com shows after its picture check. Its header names the waybill and the
@@ -69,8 +79,10 @@ export function parseDtdcPage(html: string, trackingNumber: string): CarrierResu
   if (!newest) throw new SchemaError(PROVIDER, 'DTDC returned a shipment without scans');
   const { event: last, mapped } = newest;
   const events = scans.map(scan => scan.event);
+  const planned = returning || mapped?.stage === 'delivered' ? null
+    : plannedDay(clean(active.find('.main-status-title').first().text(), 100), last.time!);
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
     last_status_text: last.description!, last_update: last.time!, timezone: ZONE,
-    ...(mapped?.stage === 'delivered' ? { delivered_at: last.time! } : {}),
+    ...(planned ? { expected_delivery: planned } : {}), ...(mapped?.stage === 'delivered' ? { delivered_at: last.time! } : {}),
     ...(events.length > 100 ? { history_truncated: true } : {}), events: events.slice(0, 100) };
 }

@@ -193,11 +193,11 @@ const current = (label: string, time: string, line: string) => '<div class="time
   + `<span class="timeline-status">${label}</span><span class="timeline-date">${time}</span><span class="status current">Current</span></div><div class="timeline-description">${line} </div></div></div>`;
 const remark = (time: string, line: string) => '<div class="timeline-item-middle success duplicate-remark timeline-event-remark"><div class="timeline-icon"></div><div class="timeline-content-middle">'
   + `<div class="timeline-description-middle">${line}</div><div class="timeline-header-middle timeline-header-remark"><span class="timeline-date-middle">${time}</span></div></div></div>`;
-const page = (timeline: string, { awb = NUMBER, active = 'active' } = {}) => '<!doctype html><html><body><div class="mainshipment-tracking"><div class="mainframe-shipment container-custom">'
+const page = (timeline: string, { awb = NUMBER, active = 'active', title = '' } = {}) => '<!doctype html><html><body><div class="mainshipment-tracking"><div class="mainframe-shipment container-custom">'
   + `<div class="tracking-header"><div class="awb-section"><span class="dtdc-text">DTDC</span><span class="awb-text"><i>AWB:</i> ${awb}</span></div>`
   + '<div class="booking-info"><div class="booking-item"><div class="ref-label">Ref. No.</div><div class="ref-number">#SYNREF0001</div></div></div></div><div class="shipment-main">'
-  + `<div class="state-container" id="state-intransit"><div class="timeline">${scan('Booked', 'Aug 01, 2026 9:00AM', 'Stale copy')}</div></div>`
-  + `<div class="state-container ${active}" id="state-delivered"><div class="timeline" id="showHistory">${timeline}</div></div></div></div></div></body></html>`;
+  + `<div class="state-container" id="state-intransit"><h1 class="main-status-title">Delivery by Thursday, 6 Aug</h1><div class="timeline">${scan('Booked', 'Aug 01, 2026 9:00AM', 'Stale copy')}</div></div>`
+  + `<div class="state-container ${active}" id="state-delivered"><!-- <h1 class="main-status-title">Delivery by Friday, 7 Aug</h1> --><h1 class="main-status-title">${title}</h1><div class="timeline" id="showHistory">${timeline}</div></div></div></div></div></body></html>`;
 const notFound = (echo: string) => '<!doctype html><html><body><div class="tracking-header"><div class="ref-number"></div></div><div class="shipment-not-found mt-4">'
   + `<div class="notfound"><div class="shipment-not-found"><h3>Shipment Details Not Found</h3><p>Shipment details not found</p></div> : ${echo} </div></div></body></html>`;
 const delivered = () => page(current('Delivered', 'Aug 27, 2026 3:33PM', 'Delivered')
@@ -228,6 +228,15 @@ describe('DTDC tracking page', () => {
       expect(statusMap.stage(null, normalizeStatusWording(wording))).toBe('in_transit');
     }
     expect(statusMap.stage(null, normalizeStatusWording('Received at Origin Processing Center'))).toBe('accepted');
+  });
+
+  it('expects the day the shown state\'s title names, in the year of its weekday, unless the parcel arrived or goes back', () => {
+    const expected = (title: string, timeline = scan('Booked', 'Dec 30, 2026 9:00AM', 'Booked')) => parseDtdcPage(page(timeline, { title }), NUMBER).expected_delivery;
+    expect(expected('Delivery by Thursday, 31 Dec')).toBe('2026-12-31');
+    expect(expected(' Delivery by Saturday,  2 Jan ')).toBe('2027-01-02');
+    for (const title of ['', 'Unable to Deliver', 'Delivery by Sunday, 31 Dec', 'Delivery by Monday', 'Delivered on Wednesday, 30 Dec']) expect(expected(title)).toBeUndefined();
+    expect(expected('Delivery by Thursday, 31 Dec', scan('Delivered', 'Dec 30, 2026 9:00AM', 'Delivered'))).toBeUndefined();
+    expect(expected('Delivery by Thursday, 31 Dec', scan('Return Initiated', 'Dec 30, 2026 9:00AM', 'Shipment return is initiated for EXAMPLE'))).toBeUndefined();
   });
 
   it('keeps one copy of a current scan the list repeats', () => {

@@ -20,6 +20,8 @@ refused or misread picture is replaced up to three times. `POST
 sealed payload for `POST /trackshipment`, whose page must name the requested waybill or
 reference. The page keeps a copy of the history for each of its states; the active one
 is read, with its current scan, since a delivery appears only there. Its clocks are India's.
+The active state's title, "Delivery by Tuesday, 15 Dec", is the expected delivery until the parcel
+arrives or a return starts.
 The page's "Shipment Details Not Found" notice, which repeats the number, is a missing
 shipment; a web page in place of a JSON reply is not.
 
