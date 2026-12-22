@@ -2,7 +2,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, MaintenanceError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { classifyWording, languageStageStatus, type Stage } from '../../core/status/index.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { neighbourStage } from './status.js';
@@ -131,9 +131,12 @@ export function parseNeighbourShipment(data: unknown, raw: string): CarrierResul
     return { time: clock.iso, local_time: local, time_zone: `UTC${offset}`, time_zone_basis: 'carrier', ...fields };
   }).reverse().sort((left: CarrierEvent, right: CarrierEvent) => order(right) - order(left));
   const latest = events[0]!, stage = latest.stage as Stage | undefined;
+  // The parcel's destination is a region path too, such as Canada/Ontario/Ottawa.
+  const destination = countryCode(clean(found.destination, 160).split('/')[0]);
   return { status: stage ? languageStageStatus(stage) : 'unknown', current_stage: stage ?? 'unknown',
     current_stage_source: latest.stage_source ?? 'none', last_status_text: latest.description!,
     last_update: latest.time ?? null, last_update_local: latest.local_time!, ...(latest.time_zone ? { timezone: latest.time_zone } : {}),
     expected_delivery: null, canonical_tracking_number: number, events: events.slice(0, 100), ...(events.length > 100 ? { history_truncated: true } : {}),
-    ...(stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}) };
+    ...(stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
+    ...(destination ? { destination_country: destination } : {}) };
 }

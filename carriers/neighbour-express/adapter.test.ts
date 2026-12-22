@@ -218,6 +218,15 @@ describe('Neighbour Express shipment tracking', () => {
     expect(JSON.parse(String(init?.body))).toEqual({ pkgNos: SHIPMENT, zip: '' }); expect(init?.signal).toBeInstanceOf(AbortSignal);
   });
 
+  it('reads the destination country from the shipment\'s destination, and nothing from one that names no country', () => {
+    const data = shipmentFixture(); data.data[0].destination = 'Canada/Ontario/Sampletown';
+    expect(parseNeighbourShipment(data, SHIPMENT)).toMatchObject({ destination_country: 'CA' });
+    for (const destination of ['', null, 'Sampletown', 'Ontario/Canada']) {
+      data.data[0].destination = destination;
+      expect(parseNeighbourShipment(data, SHIPMENT)).not.toHaveProperty('destination_country');
+    }
+  });
+
   it('retries a network failure once and keeps HTTP, page and malformed replies distinct from a missing shipment', async () => {
     const retried = shipmentHarness(new TypeError('fetch failed'), json(shipmentFixture()));
     await expect(retried.tracker.fetch(SHIPMENT)).resolves.toMatchObject({ current_stage: 'delivered' }); expect(retried.fetcher).toHaveBeenCalledTimes(2);

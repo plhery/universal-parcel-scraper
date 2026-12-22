@@ -13,8 +13,9 @@ and the service does not check. The adapter sends it empty, so no postcode is as
 reply must name the whole reference as the package or its sub-order. An empty list or the
 page's not-found code is a missing shipment; the route's retry-later answer is an outage. The
 page treats a 900 row, or a 203 row in a history without one, as completion; the status map
-reads both codes as delivered. Other rows are read by the map, then by their English wording. Cities are kept as places;
-scan addresses, destinations, photos and signatures are left out.
+reads both codes as delivered. Other rows are read by the map, then by their English wording. Cities are kept as places,
+and the shipment's destination, a path of country, province and town, gives the destination country;
+scan addresses, photos and signatures are left out.
 
 Scan clocks keep each event's stated offset, including when it differs from the destination's
 seasonal clock. A row whose zone is blank, as a shipment's first notice can be, keeps its wall clock,
