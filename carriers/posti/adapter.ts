@@ -163,7 +163,7 @@ function deliveryEstimate(raw: unknown): Pick<CarrierResult, 'expected_delivery'
   if (time.type === 'DELAYED') return { expected_delivery_withdrawn: true };
   const [from, to] = [time.timestamp, time.timestampLatest].map((value) => {
     const instant = explicitOffsetTime(value)?.iso;
-    return instant ? DateTime.fromISO(instant, { zone: FINNISH_TIME }) : null;
+    return instant ? DateTime.fromISO(instant).setZone(FINNISH_TIME) : null;
   });
   if (!from) return {};
   if (time.type === 'ESTIMATED' || (SLOT.has(String(time.type)) && !to)) return { expected_delivery: from.toISODate() };

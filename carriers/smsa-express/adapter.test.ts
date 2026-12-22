@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { recognitionAskedCarriers } from '../../core/catalog/recognition.js';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
-import type { CarrierEvent } from '../../core/result/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
@@ -146,7 +145,7 @@ describe('SMSA Express app service', () => {
     expect(at(waiting).pickup_point).toBe('Example District, Example Street (9th)');
     expect(at('Awaiting Consignee for Collection')).not.toHaveProperty('pickup_point');
     expect(parseSmsaApp(app('in-transit'), TRANSIT)).not.toHaveProperty('pickup_point');
-    const scans = (...rows: [string, string | undefined][]) => rows.map(([description, stage]) => ({ time: '2026-10-12T13:15:22Z', description, ...(stage ? { stage } : {}) }) as CarrierEvent);
+    const scans = (...rows: [string, string | undefined][]) => rows.map(([description, stage]) => ({ time: '2026-10-12T13:15:22Z', description, ...(stage ? { stage } : {}) }));
     expect(smsaBranch(scans(['Delivered', 'delivered'], ['SMS sent to consignee', undefined], [waiting, 'ready_for_pickup']))).toBe('Example District, Example Street (9th)');
     expect(smsaBranch(scans(['Delivered', 'delivered'], ['Out for Delivery', 'out_for_delivery'], [waiting, 'ready_for_pickup']))).toBe('');
   });
