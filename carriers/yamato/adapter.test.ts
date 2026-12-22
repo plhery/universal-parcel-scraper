@@ -105,6 +105,38 @@ describe('Yamato parser', () => {
     expect(result.events?.[0]!.stage).toBe(stage);
   });
 
+  it('expects the summary\'s planned day, in its slot when it names one, until the parcel arrives or is sent back', () => {
+    const page = (planned: string, wording = '輸送中', now = '2025-12-31T09:00:00Z', third = '依頼受付（再配達）') => {
+      const $ = load(fixture());
+      $('.tracking-invoice-block-summary .data').last().text(planned);
+      $('.tracking-invoice-block-detail li').last().remove();
+      $('.tracking-invoice-block-detail li').last().find('.item').text(third);
+      $('.tracking-invoice-block-state-title').text(wording);
+      return normalizeCarrierResult(parse($.html(), NUMBER, Date.parse(now)));
+    };
+    // The page leaves the year out: the day is the nearest one, over New Year too.
+    expect(page('01/02').expected_delivery).toBe('2026-01-02');
+    expect(page('12/31').expected_delivery).toBe('2025-12-31');
+    expect(page('12/31', '輸送中', '2026-01-01T09:00:00Z').expected_delivery).toBe('2025-12-31');
+    expect(page('01/02 14:00-16:00').expected_delivery).toBe('2026-01-02 14:00–16:00');
+    expect(page('01/02 午前中').expected_delivery).toBe('2026-01-02');
+    for (const empty of ['-', '', '02/30']) expect(page(empty).expected_delivery).toBeUndefined();
+    expect(page('01/02', '配達完了').expected_delivery).toBeUndefined();
+    expect(page('01/02', '返品').expected_delivery).toBeUndefined();
+    expect(page('01/02', '輸送中', '2025-12-31T09:00:00Z', '返品').expected_delivery).toBeUndefined();
+  });
+
+  it('reads a parcel on its way back as an exception, not as returned', () => {
+    const $ = load(fixture());
+    $('.tracking-invoice-block-detail li').eq(1).find('.item').text('返品');
+    $('.tracking-invoice-block-detail li').eq(2).find('.item').text('作業店通過');
+    $('.tracking-invoice-block-detail li').last().find('.item').text('配達中');
+    $('.tracking-invoice-block-state-title').text('配達中');
+    const result = parse($.html(), NUMBER);
+    expect(result).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(result.events?.map((event) => event.stage)).toEqual(['exception', 'exception', 'returned', 'accepted']);
+  });
+
   it('keeps a delivery after return dispatch on the return leg', () => {
     const $ = load(fixture());
     $('.tracking-invoice-block-detail li').eq(2).find('.item').text('返品');

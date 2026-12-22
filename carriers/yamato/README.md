@@ -3,7 +3,10 @@
 Tracks domestic Japanese shipments through the public Japanese tracking form.
 One HTTP form submission returns the shipment summary and scan list. The detail
 heading must identify the requested number; an input echo is insufficient.
-After return dispatch, subsequent scans belong to the return to the sender.
+After return dispatch, subsequent scans belong to the return to the sender: an exception
+until it has the parcel. The summary's planned day (お届け予定日時), with its slot when it
+names one, is the expected delivery until the parcel arrives or is sent back; it has no
+year, so it is the day nearest the read.
 A label that starts with 持戻 is a parcel brought back undelivered, whatever reason
 its brackets give.
 Detection offers a 12-digit number only when the first eleven digits, divided by
