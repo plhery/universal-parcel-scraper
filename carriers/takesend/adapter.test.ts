@@ -281,6 +281,10 @@ describe('Take Send status vocabulary', () => {
       expect(statusMapAnswer({ carrier: 'takesend', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
     }
     expect(statusMapAnswer({ carrier: 'takesend', providerCode: null, description: 'shipment arrived in Sample City' })).toEqual({ kind: 'unknown' });
+    // A partner line's export declaration comes before the flight: the parcel is not held.
+    for (const description of ['Parcel received at Shenzhen Sorting Centre.', 'Customs declaration completed', 'Parcel arrives at Airport, Parcel Arrival']) {
+      expect(statusMapAnswer({ carrier: 'takesend', providerCode: null, description }), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
+    }
     // China Post's scans in Chinese read the same whatever office they name; its intake after Take Send's collection is a hand-over.
     for (const [description, stage] of [['中国邮政已收取邮件', 'in_transit'], ['邮件已在【示例市揽收部】完成分拣，准备发出', 'in_transit'],
       ['邮件离开【示例市揽收部】，正在发往【示例国际】', 'in_transit'], ['送交出口海关', 'customs'], ['【示例市国际互换局】已出口直封', 'in_transit'],

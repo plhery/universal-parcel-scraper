@@ -622,6 +622,7 @@ const withOrWithoutStop = (wording: string): string => (/(?<!\.)\.$/.test(wordin
 // The partners write the same wording in capitals or not: the map reads it in `normalizeStatusWording` form.
 const STATUS_BY_WORDING = new Map([...WORDING].map(([wording, status]) => [normalizeStatusWording(wording), status]));
 const STAGE_BY_WORDING = new Map([...STATUS_BY_WORDING].map(([wording, { stage }]) => [wording, stage]));
+const listedStage = (wording: string): Stage | undefined => STAGE_BY_WORDING.get(wording) ?? STAGE_BY_WORDING.get(withOrWithoutStop(wording));
 
 // USPS's record of the label Yanwen made, relayed while Yanwen still has the parcel in China, at the
 // label's US origin, DHL's record of the recipient's choice of a Packstation, InPost's records of
@@ -677,7 +678,7 @@ export const yanwenNotice = (description: string): boolean => {
 /** What the map says about one scan by its milestone icon, the only code it keeps, else its wording. */
 export const statusMap: CarrierStatusMap = {
   stage: (code, wording) => (code === DELIVERY_ICON ? 'delivered'
-    : yanwenNotice(wording) ? undefined : STAGE_BY_WORDING.get(keyed(bare(staged(wording)))) ?? relayedStage(staged(wording))),
+    : yanwenNotice(wording) ? undefined : listedStage(keyed(bare(staged(wording)))) ?? relayedStage(staged(wording))),
   gaps: [
     { wording: 'ua.', note: "A partner's scan in Ukraine that Yanwen relays as its country's code alone, without words: it names no stage." },
     ...[...NOTICES].map(([wording, note]) => ({ wording, note })),

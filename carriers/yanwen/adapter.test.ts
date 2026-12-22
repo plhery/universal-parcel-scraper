@@ -886,6 +886,8 @@ describe('Yanwen result projection', () => {
   it('reads a listed sentence with its closing full stop or without it', () => {
     expect(yanwenStatus('ITEM HAS BEEN PRESENTED TO CANADA BORDER SERVICES AGENCY FOR CUSTOMS REVIEW.')?.stage).toBe('customs');
     expect(yanwenStatus('Item has been presented to Canada Border Services Agency for customs review')?.stage).toBe('customs');
+    expect(statusMapAnswer({ carrier: 'yanwen', providerCode: null, description: 'item has been presented to canada border services agency for customs review.' }))
+      .toEqual({ kind: 'mapped', stage: 'customs' });
   });
 
   it('files every recorded wording, code and category under its recorded stage', () => {

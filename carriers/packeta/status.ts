@@ -78,6 +78,8 @@ const EVENT_TEXT_STAGES: Array<[substring: string, stage: Stage]> = [
   ['you have redirected your parcel from the original location', 'in_transit'],
   ['on its way to you', 'out_for_delivery'],
   ['ready for pickup', 'ready_for_pickup'],
+  // The round that found nobody, with its rank: "The first delivery attempt was made".
+  ['delivery attempt was made', 'failed_attempt'],
   ['the parcel is with you', 'delivered'],
   ['investigating the status of the parcel', 'failed_attempt'],
   ['returned the parcel back to the sender', 'returned'],

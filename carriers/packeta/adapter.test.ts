@@ -108,6 +108,7 @@ describe('Packeta response parsing', () => {
   it('classifies event sentences and leaves unrecognized wording unstaged', () => {
     expect(packetaEventStage('The parcel has been handed over to the carrier XYZ.')).toBe('in_transit');
     expect(packetaEventStage('We have returned the parcel back to the sender.')).toBe('returned');
+    expect(packetaEventStage('The first delivery attempt was made')).toBe('failed_attempt');
     expect(packetaEventStage('Something completely new happened.')).toBeNull();
     const result = parsePacketaTrackingResponse({ item: packet({
       packetStatusId: '31',

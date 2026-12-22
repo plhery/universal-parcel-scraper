@@ -366,6 +366,14 @@
     {"wording": "Your parcel has been picked up.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Copied from Aramex in Australia: its collection from the clearance warehouse, after the flight, not the parcel's first acceptance."},
     {"wording": "Your parcel is with your local courier and ready for delivery.", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Copied from Aramex in Australia: with the local courier on the morning of the delivery, as Shipter's map reads it."},
     {"wording": "Your parcel has been delivered according to your delivery instructions.", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Copied from Aramex in Australia: the delivery, as the recipient asked."},
-    {"wording": "官网更新预计…到港", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The ship's arrival forecast on its line's own site: it moves nothing."}
+    {"wording": "官网更新预计…到港", "language": "zh", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The ship's arrival forecast on its line's own site: it moves nothing."},
+    {"wording": "Parcel Data Received", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The parcel's data, before the shipper hands it over."},
+    {"wording": "Parcel received at Shenzhen Sorting Centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The line's sorting centre before the export, after Take Send's own centre sent the parcel off: a hand-over on the way."},
+    {"wording": "Parcel processed at Shenzhen Sorting Centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The same centre sorting the parcel."},
+    {"wording": "Parcel departure in Shenzhen Sorting Centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The same centre sending the parcel on."},
+    {"wording": "Customs declaration completed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The export declaration done, between the sorting centre and the departure for the flight: no customs hold."},
+    {"wording": "Parcel departure in Transit Facility, Parcel Departure", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The line's agent sending the parcel to the airport, an hour after the export declaration."},
+    {"wording": "Parcel is leaving Airport, Parcel Leaving Port", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The flight leaving."},
+    {"wording": "Parcel arrives at Airport, Parcel Arrival", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The landing, some hours after the flight left."}
   ]
 }

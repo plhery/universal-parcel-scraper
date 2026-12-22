@@ -220,5 +220,7 @@ describe('Jieyi Tongda tracking adapter', () => {
     }
     // And its postman's delivery after them.
     expect(statusMapAnswer({ carrier: 'jytd', providerCode: null, description: 'Delivered by post man' })).toEqual({ kind: 'mapped', stage: 'delivered' });
+    expect(statusMapAnswer({ carrier: 'jytd', providerCode: null, description: 'Delivered by Mailbox, PIN: No, Door NO: -. If you have any questions, please contact GOFO FR（www.gofo.com/fr）' }))
+      .toEqual({ kind: 'mapped', stage: 'delivered' });
   });
 });

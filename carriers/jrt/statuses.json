@@ -1368,6 +1368,38 @@
       "note": "Copied from InPost: the sender's label, written before JRT's warehouse receives the parcel."
     },
     {
+      "wording": "Parcel in the warehouse., Your parcel has been received at one of our logistics centres, from where it soon will continue its journey.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Copied from InPost on the line into Poland: its logistics centre taking the parcel in after the line's hand-over, a step on the way."
+    },
+    {
+      "wording": "On the road., Your parcel is on its way to the next intermediate hub.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Copied from InPost: the parcel on its way between InPost's hubs."
+    },
+    {
+      "wording": "In delivery., The parcel is already on the last stage of its journey - it has been handed over to a courier for delivery to the indicated address.",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Copied from InPost: the parcel handed to InPost's courier for the address, the round."
+    },
+    {
+      "wording": "Delivered., The journey of the parcel from the Sender to the Recipient has ended, but it does not have to mean the end of our acquaintance:) If you like InPost, visit our fanpage on Facebook. Thank you!",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Copied from InPost: the delivery, with its invitation to its page."
+    },
+    {
       "wording": "Consignee Contacted",
       "language": "en",
       "stage": "pending",

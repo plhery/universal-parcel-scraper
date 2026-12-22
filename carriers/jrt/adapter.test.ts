@@ -898,6 +898,12 @@ describe('JRT tracking adapter', () => {
     }
     expect(answer('哈萨克斯坦')).not.toEqual({ kind: 'mapped', stage: 'in_transit' });
     // The destination's customs release reads alike whatever day it expects the hand-over to the warehouse.
+    // InPost's steps on the line into Poland, each its label then its sentence.
+    for (const [description, stage] of [
+      ['Parcel in the warehouse., Your parcel has been received at one of our logistics centres, from where it soon will continue its journey.', 'in_transit'],
+      ['On the road., Your parcel is on its way to the next intermediate hub.', 'in_transit'],
+      ['In delivery., The parcel is already on the last stage of its journey - it has been handed over to a courier for delivery to the indicated address.', 'out_for_delivery'],
+    ] as const) expect(answer(description), description).toEqual({ kind: 'mapped', stage });
     for (const description of ['已清关放行，预计11/27号交仓', '已清关放行,预计12/3号交仓']) {
       expect(answer(description), description).toEqual({ kind: 'mapped', stage: 'in_transit' });
       expect(jrtEnglish(null, normalizeStatusWording(description)), description).toBe('Customs released, hand-over to the warehouse expected');
