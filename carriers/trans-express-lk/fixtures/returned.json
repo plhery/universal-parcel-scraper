@@ -1,0 +1,33 @@
+{
+  "data": {
+    "waybillId": "BA000000",
+    "orderId": 1,
+    "orderNo": "ORDER-1",
+    "orderType": "COD",
+    "cod": 2500,
+    "orderDate": "2026-03-05T10:12:40",
+    "status": "RECEIVED_AT_HO",
+    "statusChangeDate": "2026-03-11T09:20:15",
+    "clientName": "Example Shop",
+    "customerName": "Example Customer",
+    "phoneNumber": "0770000000",
+    "deliveryAddress": "1 Example Road",
+    "city": "Peradeniya",
+    "district": "Kandy",
+    "weight": 1,
+    "measuredWeight": "1.25",
+    "sortingCenter": "Example Sorting Centre",
+    "originalBranch": "Kandy",
+    "temporaryBranch": null,
+    "trackingHistory": [
+      {"newStatus": "PROCESSING", "changedAt": "2026-03-05T10:12:40", "changedBy": "Example Clerk", "comment": null},
+      {"newStatus": "COLLECTED_AT_SORTING_CENTER", "changedAt": "2026-03-06T14:30:00", "changedBy": "Example Clerk", "comment": null},
+      {"newStatus": "COLLECTED_AT_SORTING_CENTER", "changedAt": "2026-03-06T14:30:00", "changedBy": "Example Clerk", "comment": null},
+      {"newStatus": "RECEIVED_AT_DESTINATION", "changedAt": "2026-03-07T21:05:00.250", "changedBy": "Example Clerk", "comment": ""},
+      {"newStatus": "OUT_FOR_DELIVERY", "changedAt": "2026-03-09T08:15:00", "changedBy": "Example Clerk", "comment": null},
+      {"newStatus": null, "changedAt": "2026-03-09T12:00:00", "changedBy": "Example Clerk", "comment": "Address checked"},
+      {"newStatus": "FAILED_TO_DELIVER", "changedAt": "2026-03-09T16:41:02", "changedBy": "Example Clerk", "comment": "Customer not at home"},
+      {"newStatus": "RECEIVED_AT_HO", "changedAt": "2026-03-11T09:20:15", "changedBy": "Example Clerk", "comment": null}
+    ]
+  }
+}

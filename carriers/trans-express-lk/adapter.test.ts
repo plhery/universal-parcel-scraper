@@ -1,87 +1,105 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
-import { normalizeTransExpressNumber, parseTransExpressCod, parseTransExpressDomestic, TRANS_EXPRESS_PAGE, transExpressCodLookup,
-  transExpressDomesticLookup, TransExpressTracker } from './adapter.js';
+import { adapter, normalizeTransExpressNumber, parseTransExpress, TRANS_EXPRESS_LOOKUP, TRANS_EXPRESS_PAGE, TransExpressTracker } from './adapter.js';
+import statuses from './statuses.json' with { type: 'json' };
 
-const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
-const NUMBER = '20260301';
+const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8');
+const NUMBER = 'BA000000';
+const parcel = (fields: Record<string, unknown>) => JSON.stringify({ data: { waybillId: NUMBER, ...fields } });
 
 describe('Trans Express replies', () => {
-  it('reads a cash-on-delivery parcel\'s rows newest first, once each, without people or remarks', () => {
-    const result = parseTransExpressCod(fixture('cod-found.json'), NUMBER);
+  it('reads a parcel\'s rows newest first, once each, on the Sri Lankan clock', () => {
+    const result = parseTransExpress(fixture('returned'), 'ba 000000');
     expect(result.events!.map(({ local_time, description, stage }) => [local_time, description, stage])).toEqual([
-      ['2026-03-09T16:41:02', 'Delivered', 'delivered'],
-      ['2026-03-09T08:15:00', 'Out for Delivery', 'out_for_delivery'],
-      ['2026-03-07T21:05:00', 'Dispatched to Branch', expect.any(String)],
-      ['2026-03-06T14:30:00', 'Picked Up', expect.any(String)],
-      // Wording the shared rules do not know stays unstaged.
-      ['2026-03-05T10:12:40', 'Processing', undefined],
+      ['2026-03-11T09:20:15', 'Received at HO return item', 'returned'],
+      ['2026-03-09T16:41:02', 'Failed to deliver', 'failed_attempt'],
+      ['2026-03-09T08:15:00', 'Out for delivery', 'out_for_delivery'],
+      ['2026-03-07T21:05:00', 'Received at destination', 'in_transit'],
+      ['2026-03-06T14:30:00', 'Collected at sorting center', 'in_transit'],
+      ['2026-03-05T10:12:40', 'Processing', 'registered'],
     ]);
-    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update: null,
-      last_update_local: '2026-03-09T16:41:02', expected_delivery: null });
-    expect(JSON.stringify(result)).not.toMatch(/Example|0770000000|ORDER-1/);
+    expect(result.events![1]).toMatchObject({ original_description: 'Failed to deliver: Customer not at home' });
+    expect(result.events![4]).toMatchObject({ location: 'Example Sorting Centre' });
+    expect(result).toMatchObject({ current_stage: 'returned', last_status_text: 'Received at HO return item', last_update: null,
+      last_update_local: '2026-03-11T09:20:15', expected_delivery: null, receiver_name: 'Example Customer',
+      receiver_address: '1 Example Road', weight_kg: 1.25 });
+    // The staff, the shop, the phone and the order's own number stay out.
+    expect(JSON.stringify(result)).not.toMatch(/Clerk|Shop|0770000000|ORDER-1|2500/);
   });
 
-  it('reads a domestic parcel\'s rows', () => {
-    const result = parseTransExpressDomestic(fixture('domestic-found.json'), '300260301');
-    expect(result.events!.map(({ local_time, description }) => [local_time, description])).toEqual([
-      ['2026-03-03T07:45:00', 'In Transit'], ['2026-03-02T09:00:00', 'Order Placed'],
-    ]);
-    expect(result).toMatchObject({ status: 'in_transit', last_status_text: 'In Transit' });
-    expect(JSON.stringify(result)).not.toMatch(/Example|Bag 12/);
+  it('reads the state of a parcel without rows, and the other names the page accepts for a row', () => {
+    expect(parseTransExpress(parcel({ status: 'Delivered', statusChangeDate: '2026-03-09 16:41:02' }), NUMBER))
+      .toMatchObject({ status: 'delivered', events: [{ local_time: '2026-03-09T16:41:02', description: 'Delivered' }] });
+    const result = parseTransExpress(parcel({ customer: { name: 'Example Customer', address: '1 Example Road' }, trackingHistory: [
+      { toStatusName: 'Out For Delivery', changed_at: '2026-03-09T02:45:00Z' }, { status: 'Delivered', timestamp: '2026-03-09T11:11:02+00:00' }] }), NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', delivered_at: '2026-03-09T11:11:02Z', receiver_name: 'Example Customer' });
+    expect(result.events!.map(({ time }) => time)).toEqual(['2026-03-09T11:11:02Z', '2026-03-09T02:45:00Z']);
   });
 
-  it('reads a parcel without rows as listed without history, and other replies as unreadable', () => {
-    const cod = (rows: unknown[]) => JSON.stringify({ status_code: 200, data: [{ key: 'tracking_history', value: rows }] });
-    expect(() => parseTransExpressCod(cod([{ status_name: null, status_created_at: '2026-03-05 10:12:40' }]), NUMBER))
-      .toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
-    for (const body of ['<html></html>', '{}', JSON.stringify({ data: [] }), cod([{ status_name: 'Delivered', status_created_at: '09/03/2026' }])]) {
-      expect(() => parseTransExpressCod(body, NUMBER), body).toThrow(expect.objectContaining({ kind: 'schema' }));
+  it('reads a parcel without a state as listed without history, and other replies as unreadable', () => {
+    expect(() => parseTransExpress(parcel({ status: null, trackingHistory: [] }), NUMBER)).toThrow(expect.objectContaining({ name: 'NoHistoryError' }));
+    for (const body of ['<html></html>', '{}', '{"data":null}', JSON.stringify({ data: { waybillId: 'BA000009', status: 'Delivered' } }),
+      parcel({ trackingHistory: {} }), parcel({ trackingHistory: [{ newStatus: 'DELIVERED', changedAt: '09/03/2026' }] })]) {
+      expect(() => parseTransExpress(body, NUMBER), body).toThrow(expect.objectContaining({ kind: 'schema' }));
     }
-    expect(() => parseTransExpressDomestic('{"data":[]}', NUMBER)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 
-  it('takes 8 or 9 digits', () => {
-    expect(normalizeTransExpressNumber(' 2026 0301 ')).toBe(NUMBER);
-    for (const other of ['1234567', '1234567890', 'TE123456', '']) {
+  it('takes six to twenty letters and digits, digits among them', () => {
+    expect(normalizeTransExpressNumber(' wd 000000 ')).toBe('WD000000');
+    expect(normalizeTransExpressNumber('00000000')).toBe('00000000');
+    for (const other of ['12345', 'WAYBILL', 'BA/000000', '000000000000000000000', '']) {
       expect(() => normalizeTransExpressNumber(other), other).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
     }
   });
 });
 
-describe('Trans Express tracker', () => {
-  const tracker = (fetcher: typeof fetch) => new TransExpressTracker({ fetcher, recorder: NOOP_RECORDER });
-  const json = { 'Content-Type': 'application/json' };
-  const services = (cod: () => Response, domestic?: () => Response) => vi.fn<typeof fetch>(async (url, init) => {
-    expect(new Headers(init?.headers).get('referer')).toBe(TRANS_EXPRESS_PAGE);
-    if (String(url) === transExpressCodLookup(NUMBER)) return cod();
-    expect(String(url)).toBe(transExpressDomesticLookup(NUMBER));
-    if (!domestic) throw new Error('the domestic service was asked');
-    return domestic();
-  });
-
-  it('asks the cash-on-delivery service, then the domestic one, and reads a waybill neither holds as not found', async () => {
-    await expect(tracker(services(() => new Response(fixture('cod-found.json'), { headers: json }))).fetch(NUMBER)).resolves.toMatchObject({ status: 'delivered' });
-    const codMissing = () => new Response(fixture('cod-not-found.json'), { status: 422, headers: json });
-    await expect(tracker(services(codMissing, () => new Response(fixture('domestic-found.json'), { status: 201, headers: json }))).fetch(NUMBER))
-      .resolves.toMatchObject({ status: 'in_transit' });
-    await expect(tracker(services(codMissing, () => new Response(fixture('domestic-not-found.json'), { headers: json }))).fetch(NUMBER))
-      .rejects.toMatchObject({ kind: 'not_found' });
-  });
-
-  it('keeps failures apart from a missing waybill', async () => {
-    const codMissing = () => new Response(fixture('cod-not-found.json'), { status: 422, headers: json });
-    for (const [fetcher, kind] of [
-      [services(() => new Response('', { status: 429 })), 'rate_limited'],
-      [services(() => new Response('', { status: 403 })), 'challenge'],
-      [services(() => new Response('<html></html>', { status: 404 })), 'transport'],
-      [services(() => new Response('{"error":{"waybill_id":["The waybill id field is required."]}}', { status: 422, headers: json })), 'schema'],
-      [services(codMissing, () => new Response('{"data":null}', { headers: json })), 'schema'],
-    ] as const) {
-      await expect(tracker(fetcher).fetch(NUMBER)).rejects.toMatchObject({ kind });
+describe('Trans Express statuses', () => {
+  it('stages each state the app names, as words or as the service\'s own names', () => {
+    for (const { wording, stage } of statuses.entries) {
+      for (const state of [wording, wording.toUpperCase().replace(/[ -]/g, '_')]) {
+        const result = parseTransExpress(parcel({ status: state, statusChangeDate: '2026-03-09T16:41:02' }), NUMBER);
+        expect(result.current_stage, state).toBe(stage);
+      }
+      expect(statusMapAnswer({ carrier: 'trans-express-lk', description: wording }).kind, wording).toBe('mapped');
     }
-    await expect(tracker(services(codMissing, () => new Response('{"message":"Server Error"}', { status: 500, headers: json }))).fetch(NUMBER))
-      .rejects.toMatchObject({ name: 'UpstreamHttpError', status: 500 });
+  });
+});
+
+describe('Trans Express tracker', () => {
+  const json = { 'Content-Type': 'application/json' };
+  const service = (...replies: (() => Response)[]) => {
+    const fetcher = vi.fn<typeof fetch>();
+    for (const reply of replies) fetcher.mockImplementationOnce(async () => reply());
+    return fetcher;
+  };
+  const track = (fetcher: typeof fetch) => new TransExpressTracker({ fetcher, recorder: NOOP_RECORDER }).fetch(NUMBER);
+
+  it('asks the public lookup as the page does', async () => {
+    const fetcher = service(() => new Response(fixture('returned'), { headers: json }));
+    await expect(adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null }).track({ number: 'ba000000' }))
+      .resolves.toMatchObject({ current_stage: 'returned' });
+    const [url, init] = fetcher.mock.calls[0]!;
+    expect([String(url), init!.method]).toEqual([TRANS_EXPRESS_LOOKUP, 'POST']);
+    expect(JSON.parse(String(init!.body))).toEqual({ url: '/v1/orders/public/track/BA000000', basePath: 'CORE' });
+    expect(new Headers(init!.headers).get('referer')).toBe(TRANS_EXPRESS_PAGE);
+  });
+
+  it('reads the service\'s own refusal as not found, and keeps failures apart from it', async () => {
+    await expect(track(service(() => new Response(fixture('not-found'), { status: 400, headers: json })))).rejects.toMatchObject({ kind: 'not_found' });
+    for (const [status, body, kind] of [
+      [429, '', 'rate_limited'], [401, '{"error":"Unexpected error"}', 'challenge'], [403, '', 'challenge'], [404, '<html></html>', 'transport'],
+      [400, '{"data":null,"error":"Unexpected error"}', 'schema'], [400, '<html></html>', 'schema'], [200, '<html></html>', 'schema'],
+    ] as const) {
+      await expect(track(service(() => new Response(body, { status, headers: json }))), `${status} ${body}`).rejects.toMatchObject({ kind });
+    }
+  });
+
+  it('asks once more when a request does not reach the service', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockRejectedValueOnce(new TypeError('fetch failed'))
+      .mockImplementation(async () => new Response(fixture('returned'), { headers: json }));
+    await expect(track(fetcher)).resolves.toMatchObject({ current_stage: 'returned' });
+    expect(fetcher).toHaveBeenCalledTimes(2);
   });
 });

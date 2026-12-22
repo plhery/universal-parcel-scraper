@@ -1,4 +1,29 @@
 {
   "carrier": "trans-express-lk",
-  "entries": []
+  "entries": [
+    { "wording": "Processing", "language": "en", "stage": "registered", "confirmedBy": "bundle" },
+    { "wording": "Collected From Warehouse", "language": "en", "stage": "accepted", "confirmedBy": "bundle" },
+    { "wording": "Collected and Dispatched", "language": "en", "stage": "in_transit", "confirmedBy": "bundle" },
+    { "wording": "Collected at Sorting Center", "language": "en", "stage": "in_transit", "confirmedBy": "bundle" },
+    { "wording": "Received at Destination", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "The branch that delivers the parcel holds it." },
+    { "wording": "Different Destination", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "Sent to the wrong branch." },
+    { "wording": "Received by HO Invalid Dest", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "A parcel with a wrong destination at the head office." },
+    { "wording": "Return to HO Invalid Dest", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "A parcel with a wrong destination on its way to the head office." },
+    { "wording": "HO Clearance Hold", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "Held at the head office; no customs." },
+    { "wording": "Re Assign", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "Given to another rider." },
+    { "wording": "Out for Delivery", "language": "en", "stage": "out_for_delivery", "confirmedBy": "bundle" },
+    { "wording": "Delivered", "language": "en", "stage": "delivered", "confirmedBy": "bundle" },
+    { "wording": "Partially Delivered", "language": "en", "stage": "delivered", "confirmedBy": "bundle", "note": "The recipient kept part of a cash-on-delivery order." },
+    { "wording": "Rescheduled", "language": "en", "stage": "failed_attempt", "confirmedBy": "bundle" },
+    { "wording": "Failed to Deliver", "language": "en", "stage": "failed_attempt", "confirmedBy": "bundle" },
+    { "wording": "Returned to Branch", "language": "en", "stage": "in_transit", "confirmedBy": "bundle", "note": "A rider brought the parcel back to the branch that delivers it." },
+    { "wording": "Return to Branch Rescheduled", "language": "en", "stage": "in_transit", "confirmedBy": "bundle" },
+    { "wording": "Return to Branch Failed", "language": "en", "stage": "in_transit", "confirmedBy": "bundle" },
+    { "wording": "Re Delivery", "language": "en", "stage": "in_transit", "confirmedBy": "bundle" },
+    { "wording": "Returned to HO", "language": "en", "stage": "returned", "confirmedBy": "bundle", "note": "HO is the head office." },
+    { "wording": "Received at HO return item", "language": "en", "stage": "returned", "confirmedBy": "bundle", "note": "The page words RECEIVED_AT_HO so." },
+    { "wording": "Returned to Client", "language": "en", "stage": "returned", "confirmedBy": "bundle", "note": "The client is the shop." },
+    { "wording": "Received by Client", "language": "en", "stage": "returned", "confirmedBy": "bundle", "note": "The client is the shop." },
+    { "wording": "Canceled", "language": "en", "stage": "exception", "confirmedBy": "bundle" }
+  ]
 }

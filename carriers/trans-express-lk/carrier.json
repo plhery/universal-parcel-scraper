@@ -19,22 +19,30 @@
     "mode": "automatic",
     "adapter": "trans-express-lk",
     "steps": [
-      "direct"
+      "direct",
+      "retry"
     ],
     "localClocks": true
   },
   "capabilities": [
-    "history"
+    "history",
+    "location",
+    "receiver_name",
+    "receiver_address",
+    "weight"
   ],
   "portal": {
-    "searchUrl": "https://tracking.transexpress.lk/tracking",
+    "searchUrl": "https://tracking.transexpress.lk/",
     "helpUrl": "https://transexpress.lk/about-us/our-company/contact/",
-    "canaryUrl": "https://tracking.transexpress.lk/tracking",
+    "canaryUrl": "https://tracking.transexpress.lk/",
     "shows": [
       "status",
       "history",
       "scan_times",
-      "recipient",
+      "location",
+      "recipient_name",
+      "recipient_address",
+      "recipient_contact",
       "order_reference",
       "weight",
       "cod_amount",
@@ -43,14 +51,17 @@
     "scraped": [
       "status",
       "history",
-      "scan_times"
+      "scan_times",
+      "location",
+      "recipient_name",
+      "recipient_address",
+      "weight",
+      "remarks"
     ],
     "discarded": [
-      "recipient",
+      "recipient_contact",
       "order_reference",
-      "weight",
-      "cod_amount",
-      "remarks"
+      "cod_amount"
     ],
     "unavailable": []
   },

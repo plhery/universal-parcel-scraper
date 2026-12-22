@@ -5,30 +5,40 @@ on delivery.
 
 ## Numbers
 
-Its tracker takes a waybill ID of 8 or 9 digits, for cash-on-delivery or domestic parcels. No public
-page shows a Trans Express number, and the shape is shared with many carriers, so there is no
-detection rule.
+Its tracker takes the waybill number, for cash-on-delivery and domestic parcels alike. The page
+describes domestic waybills as opening with `WD` or `WE`, and cash-on-delivery ones as opening with
+`A`, `B` or `R`, or as 8 digits. It does not say how long a waybill is and no public page shows a
+real one, so the adapter takes six to twenty letters and digits, digits among them, and there is no
+detection rule. The page's two placeholders are in [`numbers.json`](numbers.json).
 
 ## How it works
 
-The tracking page asks one of two services without a session, by the kind of parcel the visitor
-picks: `api.transexpress.lk/api/v1/tracking?waybill_id=<number>` for cash-on-delivery parcels and
-`domestic.transexpress.lk/order-tracking?waybill_id=<number>` for domestic ones. The adapter asks the
-cash-on-delivery service first and the domestic one when the first names the waybill invalid. Both
-name an unknown waybill invalid, the first with HTTP 422 and the second with HTTP 200, so a waybill
-neither holds is not found.
+1. `direct` posts `{"url": "/v1/orders/public/track/<number>", "basePath": "CORE"}` to
+   `https://tracking.transexpress.lk/api/get`, the page's proxy to its order service. No session is
+   needed.
+2. `retry` asks once more when the request did not reach the service.
 
-Rows carry wording without codes; the shared wording rules stage them. A row without a status is
-skipped. Times are wall clocks in Sri Lanka.
+HTTP 400 with "No order found" is a waybill Trans Express does not hold. Another refusal, or a page
+in place of the reply, is not.
 
-The adapter keeps each row's status and time. It drops the customer, the client, the order details
-and the remarks, which can name people.
+## Notes
+
+- The page offers domestic and cash-on-delivery searches, but both ask the same lookup and only
+  check the parcel's kind afterwards.
+- The reply must name the waybill asked.
+- A parcel without rows has its own state and the time it changed, which the page shows as its only
+  row; the adapter does too.
+- Rows name their state without a code, as words or as `OUT_FOR_DELIVERY`. The map in
+  [`statuses.json`](statuses.json) holds the states the tracker app names, because the shared
+  wording rules misread several: "HO" is the head office, so its clearance is no customs hold, and
+  "Returned to Branch" is a rider's parcel back at the branch that delivers it.
+- A row's comment stays with the row. The member of staff who entered it, the shop, the recipient's
+  phone and the order's own number are not read.
+- Times without an offset are wall clocks in Sri Lanka.
 
 ## Limitations
 
-No public number is known. The cash-on-delivery fixture is synthetic, in the layout that service
-answers; the domestic one follows the layout the page's script reads. The not-found fixtures are the
-services' replies.
+No public number is known, so the found fixture is synthetic, in the layout the page's script reads.
 
 ## Links
 

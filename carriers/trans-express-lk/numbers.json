@@ -1,5 +1,43 @@
 {
   "carrier": "trans-express-lk",
-  "gap": "No public page shows a Trans Express number.",
-  "records": []
+  "records": [
+    {
+      "number": "WD000001",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://tracking.transexpress.lk/"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "gls-nl"
+        ]
+      },
+      "note": "The tracking page's placeholder for a domestic waybill, not a real shipment."
+    },
+    {
+      "number": "BA000001",
+      "role": "shipment",
+      "evidence": "official_documentation_example",
+      "source": {
+        "url": "https://tracking.transexpress.lk/"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "gls-nl"
+        ]
+      },
+      "note": "The tracking page's placeholder for a cash-on-delivery waybill, not a real shipment."
+    }
+  ]
 }

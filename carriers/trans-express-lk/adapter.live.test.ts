@@ -10,8 +10,8 @@ describe('Trans Express live retrieval', () => {
     expect(result.events!.every((event) => event.description && (event.time || event.local_time))).toBe(true);
   }, 35_000);
 
-  it('reads a waybill neither service holds as not found', async () => {
-    const unknown = process.env.TRANS_EXPRESS_UNKNOWN_NUMBER ?? '987654321';
+  it('reads a waybill the service does not hold as not found', async () => {
+    const unknown = process.env.TRANS_EXPRESS_UNKNOWN_NUMBER ?? 'TEST000000';
     await expect(tracker.fetch(unknown, { budgetMs: 25_000 })).rejects.toMatchObject({ kind: 'not_found' });
   }, 35_000);
 });
