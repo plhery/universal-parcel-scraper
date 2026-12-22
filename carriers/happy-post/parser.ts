@@ -3,8 +3,9 @@ import { normalizeTrackingNumber, parseTrackingInput } from '../../core/detectio
 import { InvalidInputError, NoHistoryError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { isRecord } from '../../core/types.js';
-import { happyPostLabel, happyPostStage } from './status.js';
+import { happyPostLabel, happyPostStage, RETURN_CHOSEN } from './status.js';
 
 export const PROVIDER = 'Happy-Post';
 // A reply is under a kilobyte.
@@ -14,7 +15,7 @@ export const HAPPY_POST_MAX_BYTES = 256 * 1024;
 // another parcel: the numbers it issues have none.
 const NUMBER = /^[1-9]\d{6,7}$/;
 const CODE = /^[a-z][a-z0-9_-]{0,63}$/;
-const CLOCK = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,6})?$/;
+const CLOCK = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,6})?(Z)?$/;
 const MAX_STEPS = 100;
 // The drop-off network's link, on the steps before the hub, is not the delivery.
 const BEFORE_HUB = new Set(['ordered', 'collected']);
@@ -26,14 +27,17 @@ export function normalizeHappyPostNumber(raw: string): string {
   return number;
 }
 
-/** A step's clock: a wall clock without a zone, to the millisecond on Happy-Post's own steps. */
-function wallClock(value: string): string {
-  const local = CLOCK.exec(value)?.[1];
+/**
+ * A step's clock: a wall clock without a zone, to the millisecond on Happy-Post's own steps. The steps of a parcel
+ * back at its warehouse come in UTC and say so.
+ */
+function clockOf(value: string): Pick<CarrierEvent, 'time' | 'time_zone' | 'time_zone_basis' | 'local_time'> {
+  const [, local, utc] = CLOCK.exec(value) ?? [];
   // Parsing in UTC checks the calendar digits only; the clock keeps no offset.
   if (!local || DateTime.fromISO(local, { zone: 'UTC' }).toFormat("yyyy-MM-dd'T'HH:mm:ss") !== local) {
     throw new SchemaError(PROVIDER, 'Happy-Post returned an invalid step time');
   }
-  return local;
+  return utc ? { time: `${local}Z`, time_zone: 'UTC', time_zone_basis: 'carrier' } : { local_time: local };
 }
 
 /** An optional link; anything but a string or null is a changed reply. */
@@ -68,6 +72,7 @@ export function parseHappyPost(payload: unknown, raw: string): CarrierResult {
 
   const reached: CarrierEvent[] = [];
   let partnerLink = '';
+  let returning = false;
   for (const step of steps) {
     if (!isRecord(step) || typeof step.step !== 'string' || !CODE.test(step.step)) throw new SchemaError(PROVIDER, 'Happy-Post returned an invalid step');
     if (step.timestamp !== null && typeof step.timestamp !== 'string') throw new SchemaError(PROVIDER, 'Happy-Post returned an invalid step time');
@@ -77,8 +82,11 @@ export function parseHappyPost(payload: unknown, raw: string): CarrierResult {
     if (step.timestamp === null) continue;
     const code = step.step;
     const staged = happyPostStage(code);
-    reached.push({ local_time: wallClock(step.timestamp), description: happyPostLabel(code), provider_code: code,
-      ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) });
+    // Sent out again once its sender chose to have it back, the parcel goes to them, under a new number.
+    returning ||= code === RETURN_CHOSEN;
+    reached.push({ ...clockOf(step.timestamp), description: happyPostLabel(code), provider_code: code,
+      ...(staged ? { stage: returning ? returnLegStage(staged.stage) : staged.stage, stage_source: staged.source } : {}),
+      ...(returning ? { provider_leg: 'return' } : {}) });
   }
   if (!reached.length) throw new NoHistoryError(PROVIDER);
 
@@ -92,8 +100,8 @@ export function parseHappyPost(payload: unknown, raw: string): CarrierResult {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: current!.stage_source } : {}),
     last_status_text: newest.description!,
-    last_update: null,
-    last_update_local: newest.local_time,
+    last_update: newest.time ?? null,
+    last_update_local: newest.local_time ?? null,
     expected_delivery: null,
     ...(partnerLink ? deliveryPartner(partnerLink) : {}),
     events,

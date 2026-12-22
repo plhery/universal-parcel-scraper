@@ -37,7 +37,10 @@ through the lookup its tracking page makes, for Happy-Post's own parcel numbers.
 - Each step is described by the label the French tracking page gives its code, and staged by
   the code in [status.ts](status.ts). A code the page has no label for shows as the code, as
   on the page.
-- Timestamps carry no zone, so they stay wall clocks; the page shows the day only. The steps
+- A sender who chooses to have a parcel back from the warehouse gets it under a new number: that choice and the
+  departure after it are the return under way, an exception.
+- Timestamps carry no zone, so they stay wall clocks, except the warehouse's steps after a return, which come in
+  UTC; the page shows the day only. The steps
   keep the reply's journey order, since clocks without a zone along an international journey
   cannot order them.
 - The reply can flag a delivery problem on the newest step. The current page does not show it,

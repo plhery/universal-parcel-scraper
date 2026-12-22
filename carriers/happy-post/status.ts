@@ -22,12 +22,16 @@ const STEPS: ReadonlyMap<string, { label: string; stage: Stage }> = new Map([
   ['returned_to_warehouse', { label: 'Retour entrepôt Happy-Post', stage: 'exception' }],
   ['reship_to_same_address', { label: 'Choix client : renvoyer à la même adresse.', stage: 'exception' }],
   ['reship_to_other_address', { label: 'Choix client : renvoyer à une autre adresse.', stage: 'exception' }],
-  ['return_to_sender', { label: 'Choix client : retour à l’expéditeur.', stage: 'returned' }],
+  // The sender's choice, not the parcel with them: it is sent out again (`reshipped`) under a new number after it.
+  ['return_to_sender', { label: 'Choix client : retour à l’expéditeur.', stage: 'exception' }],
   // Sent out again after a return to the warehouse, though the English page says returned.
   ['reshipped', { label: 'Colis renvoyé', stage: 'in_transit' }],
   ['destroy', { label: 'Colis détruit', stage: 'exception' }],
   ['cancel_destruction', { label: 'Destruction annulée', stage: 'exception' }],
 ]);
+
+/** The sender's choice to have the parcel back. */
+export const RETURN_CHOSEN = 'return_to_sender';
 
 /** The page's label for a step; a code it has no label for shows as the code itself, as on the page. */
 export function happyPostLabel(code: string): string {

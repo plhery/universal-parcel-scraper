@@ -97,10 +97,21 @@ describe('Happy-Post HTTP adapter', () => {
   it('reads the warehouse and return steps', () => {
     const returned = parseHappyPost(changed('in-transit', (steps) => {
       steps.push({ step: 'returned_to_warehouse', timestamp: '2026-09-30T10:00:00.120', tracking_url: null },
-        { step: 'return_to_sender', timestamp: '2026-10-01T09:00:00.450', tracking_url: null });
+        // The warehouse's steps come in UTC, without a tracking link.
+        { step: 'return_to_sender', timestamp: '2026-10-01T09:00:00.450123Z' },
+        { step: 'reshipped', timestamp: '2026-10-01T09:02:42.920998Z', hp_tracking_url: 'https://happy-post.com/fr/suivi/?id=10000000' });
     }), IN_TRANSIT);
-    expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Choix client : retour à l’expéditeur.' });
-    expect(returned.events![1]).toMatchObject({ provider_code: 'returned_to_warehouse', stage: 'exception' });
+    // Sent out again to its sender, under a new number: the return under way.
+    expect(returned).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Colis renvoyé', last_update: '2026-10-01T09:02:42Z' });
+    expect(returned.events!.slice(0, 3)).toEqual([
+      expect.objectContaining({ provider_code: 'reshipped', stage: 'exception', provider_leg: 'return', time: '2026-10-01T09:02:42Z', time_zone: 'UTC' }),
+      expect.objectContaining({ provider_code: 'return_to_sender', stage: 'exception', provider_leg: 'return' }),
+      expect.objectContaining({ provider_code: 'returned_to_warehouse', stage: 'exception', local_time: '2026-09-30T10:00:00' }),
+    ]);
+    // Sent out again without that choice, it goes to its recipient.
+    expect(parseHappyPost(changed('in-transit', (steps) => {
+      steps.push({ step: 'returned_to_warehouse', timestamp: '2026-09-30T10:00:00.120Z' }, { step: 'reshipped', timestamp: '2026-10-01T09:02:42.920998Z' });
+    }), IN_TRANSIT)).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
   });
 
   it('reads a reply with no step reached as no history', () => {
