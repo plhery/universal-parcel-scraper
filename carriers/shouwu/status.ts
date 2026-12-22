@@ -32,6 +32,16 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(ENTRIES.filter((entry) => !
  */
 const FLIGHT_BOOKED = /^estimated time of take-off$|^scheduled flights$|^(?:二程)?预计\d{1,2}号的航班$/;
 
+/**
+ * The rows one agent of Shouwu's sets to a timer for the destination, from the clearance to the delivery, in words no
+ * other line uses. None is a scan (`scheduledAbroad` in parser.ts).
+ */
+const TIMER_ROWS = new Set(['completed the customs clearance process at destination', 'During transportation', 'During delivery',
+  'Shipment delivered to customer'].map(normalizeStatusWording));
+
+/** Whether a row is one of the timer's, whose words alone tell it. */
+export const shouwuTimerRow = (wording: string): boolean => TIMER_ROWS.has(normalizeStatusWording(wording));
+
 /** Whether a scan is the flight booked for the parcel, a notice on the stage of the scan before it. */
 export const isShouwuFlightBooked = (wording: string): boolean => FLIGHT_BOOKED.test(normalizeStatusWording(wording));
 

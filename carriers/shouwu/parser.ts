@@ -3,12 +3,13 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
+import { plannedEvent, plannedEvents, type PlannedEvent } from '../../core/result/planned.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { countryZones } from '../../places/zones.js';
-import { isShouwuFlightForecast, shouwuSendsBack, shouwuStage, shouwuStatusLabel, shouwuStatusStage } from './status.js';
+import { isShouwuFlightForecast, shouwuSendsBack, shouwuStage, shouwuStatusLabel, shouwuStatusStage, shouwuTimerRow } from './status.js';
 import { withoutEmail } from '../../core/result/email.js';
 import {
   withoutCountryCode, withoutRelayedLabel, withoutRelayedPlace, withoutRepeat, withoutUspsPlace, withoutZipCode, withRelayedPostcode, zipCodeApart,
@@ -51,6 +52,13 @@ const FLIGHT_IN = /\bflight (?:arrival|arrived|has arrived)\b|\barrived (?:at ai
 const SHORTEST_FLIGHT_S = 9 * 3600;
 // How far from Beijing's clock a country lies for that flight to reach it.
 const FAR_MINUTES = 5 * 60;
+// Two rows of an agent's timer in words other lines use too, and the export clearance it sets before them, under a place
+// only it names.
+const TIMER_ARRIVAL = /^Shipment (?:arrived in the destination country|started the customs clearance process at destination)$/;
+const TIMER_EXPORT = 'Shipment started the customs clearance process at origin';
+const TIMER_ORIGIN = 'sz';
+// The timer's job runs every ten minutes, so it writes a row within that of its clock.
+const TIMER_SLACK_S = 900;
 const MAX_ENTRIES = 20;
 // How far a write time may stray from the clocks it is compared with.
 const CLOCK_SLACK_S = 600;
@@ -148,6 +156,26 @@ function writtenAt(row: Record<string, unknown>): number | null {
 }
 
 /**
+ * The rows an agent's timer writes, not a scan: the export clearance and every step abroad, the delivery included. Each
+ * stands whole hours after the one before, at its minute and second, and is written within minutes of its clock. The
+ * timer's own words tell a row; in words other lines use, its place and prompt writing do under the United States, and
+ * under another country's code the minute and second it shares with another such row.
+ */
+function timerRows(rows: readonly { row: Record<string, unknown>; clock: { seconds: number } | null; description: string; clockPlace: string }[]): ReadonlySet<unknown> {
+  const set = rows.filter(({ row, clock, description, clockPlace }) => {
+    if (!clock || text(row, 'traceType', 64) !== 'TRACE_TYPE_TAIL') return false;
+    if (!COUNTRY_CODE.test(clockPlace)) return description === TIMER_EXPORT && clockPlace === TIMER_ORIGIN;
+    return shouwuTimerRow(description) || TIMER_ARRIVAL.test(description);
+  }).filter(({ row, clock, description }) => {
+    const written = writtenAt(row);
+    return shouwuTimerRow(description) || (written !== null && written >= clock!.seconds && written - clock!.seconds <= TIMER_SLACK_S);
+  });
+  const beat = ({ clock }: { clock: { seconds: number } | null }) => clock!.seconds % 3600;
+  return new Set(set.filter((one) => shouwuTimerRow(one.description) || one.clockPlace === TIMER_ORIGIN || one.clockPlace === 'US'
+    || set.some((other) => other.clock!.seconds !== one.clock!.seconds && beat(other) === beat(one))).map(({ row }) => row));
+}
+
+/**
  * Whether a row's write time shows that its epoch is its instant: a row under a
  * country's code or without a place, written after its epoch but before the
  * earliest instant its Beijing wall clock stands for anywhere in that country, or
@@ -232,6 +260,8 @@ interface Parcel {
   events: CarrierEvent[];
   /** The newest scan's epoch seconds, or -Infinity without a scan. */
   newest: number;
+  /** The rows an agent's timer wrote, newest first, held back from the scans. */
+  timed: CarrierEvent[];
 }
 
 /** One entry of the reply: its status, its destination and its scans, newest first, without rows that have no wording or time or repeat one. */
@@ -245,6 +275,7 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
   if (rows.length > MAX_ROWS) throw new SchemaError(PROVIDER, 'Shouwu returned an oversized history');
   const seen = new Set<string>();
   const scans: { event: CarrierEvent; timestamp: number; clockPlace: string }[] = [];
+  const timed: { event: CarrierEvent; timestamp: number }[] = [];
   const read = rows.map((row) => {
     if (!isRecord(row)) throw new SchemaError(PROVIDER, 'Shouwu returned an invalid scan');
     // FedEx's rows open with their town, state, country and postcode, a delivery's the recipient's, and USPS's with
@@ -259,6 +290,7 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
   const placed = new Set(read.filter(({ clock, location }) => clock && location)
     .map(({ clock, description }) => JSON.stringify([clock!.seconds, description])));
   const landed = landingOnWall(read, destination);
+  const timer = timerRows(read);
   for (const { row, clock, description, location, clockPlace } of read) {
     // A row without wording or a time places nothing.
     if (!clock || !description) continue;
@@ -266,6 +298,11 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
     const key = JSON.stringify([clock.seconds, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
+    if (timer.has(row)) {
+      const stage = shouwuStage(description)?.stage;
+      timed.push({ timestamp: clock.seconds, event: { ...onBackOffice(clock.seconds), ...(location ? { location } : {}), description, ...(stage ? { stage } : {}) } });
+      continue;
+    }
     const staged = handedToLastMile(row, description) ? { stage: 'in_transit', source: 'carrier_map' } as const : shouwuStage(description);
     scans.push({ timestamp: clock.seconds, clockPlace, event: {
       local_time: clock.wall,
@@ -325,7 +362,8 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
     else if (returning && event.stage === 'delivered') Object.assign(event, { stage: 'returned', stage_source: 'carrier_map' });
     if (event.stage === 'returned') returned = true;
   }
-  return { status, country: destination, events: scans.map((scan) => scan.event), newest: scans[0]?.timestamp ?? -Infinity };
+  return { status, country: destination, events: scans.map((scan) => scan.event), newest: scans[0]?.timestamp ?? -Infinity,
+    timed: timed.sort((left, right) => right.timestamp - left.timestamp).map(({ event }) => event) };
 }
 
 /**
@@ -371,8 +409,11 @@ export function parseShouwu(payload: unknown, raw: string): CarrierResult {
     throw new NotFoundError(PROVIDER, 'Shouwu International has no parcel under this number');
   }
 
-  const { status: code, country, events } = found;
-  const coded = code ? shouwuStatusStage(code) : undefined;
+  const { status: code, country, events, timed } = found;
+  // The timer turns the status In Transit, then Delivered, with its rows, so once it has written one the scans decide.
+  const ahead: { written_ahead: string[]; planned_events: PlannedEvent[] } | null = timed.length
+    ? { written_ahead: [...new Set(timed.map((event) => event.time!))], planned_events: plannedEvents(timed.map(plannedEvent)) } : null;
+  const coded = code && !ahead ? shouwuStatusStage(code) : undefined;
   // Undelivered speaks of a failed round: with no round, failure, pickup, return or problem among the scans, as for a
   // parcel still moving between USPS facilities days before its delivery, it says more than they do, and they decide.
   const summary = coded === 'failed_attempt' && events.length && !events.some((event) => FAILURE_EVIDENCE.has(event.stage!))
@@ -390,6 +431,10 @@ export function parseShouwu(payload: unknown, raw: string): CarrierResult {
   const source = refined?.stage_source ?? (summary ? 'carrier_map' : scanned?.stage_source);
   const destination = country ? { destination_country: country } : {};
   if (!events.length) {
+    if (ahead) {
+      throw new NoHistoryError(PROVIDER, 'Shouwu lists only the rows an agent’s timer wrote', {
+        reason: 'written_ahead', writtenAhead: ahead.written_ahead, plannedEvents: ahead.planned_events });
+    }
     if (!summary) throw new NoHistoryError(PROVIDER);
     // A parcel can have its status before its first scan.
     return {
@@ -417,5 +462,6 @@ export function parseShouwu(payload: unknown, raw: string): CarrierResult {
     ...(events.some((event) => COLIS_PRIVE.test(event.description ?? '')) ? { delivery_carrier: 'colis-prive' } : {}),
     events: events.slice(0, MAX_EVENTS),
     ...(events.length > MAX_EVENTS ? { history_truncated: true } : {}),
+    ...(ahead ?? {}),
   };
 }

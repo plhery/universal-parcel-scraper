@@ -73,6 +73,16 @@ numbers `shouwu-1` offers.
   first movement follows within a day.
 - Without such a receipt, the first "Shipment arrived at a carrier facility" right after the
   registration is the acceptance; later ones are on the way.
+- One of Shouwu's agents sets every step after its warehouse's intake to a timer: the export
+  clearance under "sz", then the arrival, both clearances, "During transportation", "During
+  delivery" and "Shipment delivered to customer" under US. Each stands whole hours after the one
+  before, to the second, and a job that runs every ten minutes writes it (`createTs`) right after
+  its clock. No last mile appears, and readers answered that parcels shown delivered never came.
+  These rows are not scans: they are held back as written ahead whatever their clocks, and the
+  status, which follows them, is not read once one is there, so the parcel keeps the stage of the
+  intake or the order data. Four of the wordings are the timer's alone; a row in words that other
+  agents use is one when it was written within minutes of its clock, under US or at the minute and
+  second of another such row. Providers' copies carry no write times, so only those four are set aside there.
 - `traceTime` is epoch seconds, which the page shows in the visitor's zone without naming one.
   Shouwu's back office reads every scan's wall clock on Beijing time, a scan abroad's too, so a
   flight out of Shanghai reads hours shorter than it is. Each scan keeps the wall clock its epoch

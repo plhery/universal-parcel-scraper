@@ -79,6 +79,13 @@ describe('provider copies of a one-batch script', () => {
       .toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'written_ahead' }));
   });
 
+  it('sets aside the rows an agent’s timer writes on Shouwu’s tracker, by the words no other line uses', () => {
+    const row = (day: number, description: string, stage: string) => ({ time: `2026-03-${day}T10:00:00+08:00`, description, stage, stage_source: 'carrier_map' });
+    const copy = relayed({ reported_carriers: ['SWE'], discovered_carrier: 'shouwu', events: [row(14, 'Shipment delivered to customer', 'delivered'),
+      row(13, 'During delivery', 'in_transit'), row(12, 'Shipment delivered to customer | The shipment has been successfully delivered', 'delivered'), row(11, '到达收货点', 'accepted')] as CarrierResult['events'] });
+    expect(withoutScriptCopies(copy, '17TRACK').events!.map((event) => event.time!.slice(8, 10))).toEqual(['12', '11']);
+  });
+
   it('reads a copy of the script alone as no history', async () => {
     const script = relayed({ events: relayed().events!.slice(0, 2) });
     expect(() => withoutScriptCopies(script, '17TRACK')).toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'written_ahead' }));

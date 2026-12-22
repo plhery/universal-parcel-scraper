@@ -675,6 +675,64 @@ describe('Shouwu International HTTP adapter', () => {
     expect(parcel(null, 'TRACE_STATUS_FAILED').current_stage).toBe('in_transit');
   });
 
+  describe('an agent’s timer', () => {
+    // Live shape: the timer's job, every ten minutes, writes each step within a minute of its clock, whole hours after the
+    // one before, from the export clearance to a delivery no carrier made; the intake is a scan, written as it is made.
+    const INTAKE = 1775900000;
+    const START = INTAKE + 12 * 3600 + 35;
+    const row = (hours: number, wording: string, place: string, late = 40): Row => ({ ...trace(START + hours * 3600, wording, place), createTs: (START + hours * 3600 + late) * 1000 });
+    const STORY = [
+      [0, 'Shipment started the customs clearance process at origin', 'sz'], [24, 'Shipment arrived in the destination country', 'US'],
+      [37, 'Shipment started the customs clearance process at destination', 'US'], [61, 'completed the customs clearance process at destination', 'US'],
+      [85, 'During transportation', 'US'], [109, 'During delivery', 'US'], [135, 'Shipment delivered to customer', 'US'],
+    ] as const;
+    const parcel = (steps: number, status: string, extra: Row[] = []) => changed((traces, order) => {
+      order.countryCodeTwo = 'US';
+      order.traceStatus = status;
+      traces.splice(0, traces.length, ...extra, ...STORY.slice(0, steps).map(([hours, wording, place]) => row(hours, wording, place)).reverse());
+    });
+    const intake: Row = { ...trace(INTAKE, '到达收货点', 'CN'), createTs: INTAKE * 1000 };
+    const data: Row = { traceTime: INTAKE - 50_000, traceDesc: 'Shipment information received', traceLocation: 'CN', traceType: 'TRACE_TYPE_OPERATE' };
+
+    it('holds its rows back as written ahead, its delivery included, whatever the status says', () => {
+      const read = parseShouwu(parcel(7, 'TRACE_STATUS_SIGNED', [intake, data]), DELIVERED);
+      expect(read).toMatchObject({ status: 'in_transit', current_stage: 'accepted', last_status_text: '到达收货点', destination_country: 'US' });
+      expect(read.events!.map((event) => event.description)).toEqual(['到达收货点', 'Shipment information received']);
+      expect(read.written_ahead).toHaveLength(7);
+      expect(read.planned_events).toHaveLength(7);
+      expect(read.planned_events).toMatchObject([{ description: STORY[0][1], location: 'sz' }, {}, {}, {}, {}, {},
+        { description: 'Shipment delivered to customer', location: 'US', stage: 'delivered', time: DateTime.fromSeconds(START + 135 * 3600, { zone: 'Asia/Shanghai' }).toISO({ suppressMilliseconds: true }) }]);
+      // On the order data alone the parcel is registered, from the timer's first step on.
+      for (const steps of [1, 2, 6]) {
+        expect(parseShouwu(parcel(steps, 'TRACE_STATUS_ON_THE_WAY', [data]), DELIVERED), String(steps)).toMatchObject({ current_stage: 'registered', events: [{ description: 'Shipment information received' }] });
+      }
+    });
+
+    it('reads an answer with nothing else as no history, with its steps', () => {
+      expect(() => parseShouwu(parcel(7, 'TRACE_STATUS_SIGNED'), DELIVERED))
+        .toThrow(expect.objectContaining({ name: 'NoHistoryError', reason: 'written_ahead' }));
+    });
+
+    it('keeps a last mile’s scans beside them', () => {
+      const scan = { ...trace(START + 120 * 3600 + 1234, 'Arrived at USPS facility', 'SAMPLE TOWN, WI 00000'), createTs: (START + 140 * 3600) * 1000 };
+      expect(parseShouwu(parcel(7, 'TRACE_STATUS_SIGNED', [scan, intake, data]), DELIVERED)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Arrived at USPS facility' });
+    });
+
+    it('leaves the same words of another agent alone, written hours later or at their own minute', () => {
+      const other = (late: number, minutes: number, place: string) => parseShouwu(changed((traces, order) => {
+        order.countryCodeTwo = place;
+        order.traceStatus = 'TRACE_STATUS_ON_THE_WAY';
+        traces.splice(0, traces.length, { ...row(37, STORY[2][1], place, late), traceTime: START + 37 * 3600 + minutes * 60 }, row(24, STORY[1][1], place, late), intake, data);
+      }), DELIVERED);
+      for (const answer of [other(18_000, 0, 'US'), other(40, 7, 'NL')]) {
+        expect(answer).not.toHaveProperty('written_ahead');
+        expect(answer).toMatchObject({ current_stage: 'customs', events: [{}, {}, {}, {}] });
+      }
+      // Two at one minute and second, whole hours apart and written at once, are a timer's wherever they are placed.
+      expect(other(40, 0, 'NL')).toMatchObject({ current_stage: 'accepted', written_ahead: [expect.any(String), expect.any(String)] });
+    });
+  });
+
   it("reads Yanwen's line to the United States, and dates Yanwen's label on Yanwen's clock, not the last mile's label before it", async () => {
     // Live shape: Shouwu's receipt in Yiwu, USPS's label in the United States, then Yanwen's pickup and its own data
     // and label rows, seconds apart, before its facility sends the parcel on.
