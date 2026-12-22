@@ -1661,6 +1661,8 @@ describe('classifyWording', () => {
       ['您的邮件已代签收，成功退回至商家', 'returned'], ['已签收，退回卖家', 'returned'], ['已签收，退回寄件网点', 'returned'],
       ['已在【示例网点】签收，退回寄件人', 'returned'], ['已由本人签收，退回寄件人', 'returned'], ['您的邮件已代签收，成功退回至寄件人处', 'returned'],
       ['已签收；返还寄件人', 'returned'], ['已簽收。退回賣家', 'returned'], ['退回原寄局', 'returned'],
+      // Stopped at the sender's request, on its way back and not there yet.
+      ['您的快件已拦截成功，正在退回寄件人', 'exception'],
       // A return only offered after the sign-off leaves the delivery.
       ['已签收，如需退回请联系商家', 'delivered'],
       // A Traditional Chinese pickup notice after the delivery to the point.
