@@ -54,6 +54,9 @@ const firstCases: TrackingLinkCase[] = [
     route: /^https:\/\/www\.ubx\.uk\.net\/tracking\/\?consign_note=UBX0000000199$/,
     marker: /It has not been possible to find a matching consignment/ },
   // Server-rendered trackers that read the number from the link and name it beside their not-found notice.
+  { carrier: 'kimigo', number: 'JY41991231S000199',
+    route: /^https:\/\/mypoint\.kz\/tracking\/JY41991231S000199$/,
+    marker: /Заказ не найден/ },
   { carrier: 'doora-logistics', number: 'DR0000000199',
     route: /^https:\/\/lms\.doora\.co\.kr\/script\/users\/tracking\.php\?mode=search&search_no=DR0000000199$/,
     marker: /Unregistered or Incorrect Tracking Number/ },

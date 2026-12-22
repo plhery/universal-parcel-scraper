@@ -1,0 +1,1 @@
+{"stage":"READY","steps":[{"stage":"CREATED","at":"2026-03-02T09:10:00+05:00"},{"stage":"IN_TRANSIT"},{"stage":"READY","at":"2026-03-17T12:36:04.217182+05:00"}],"point":{"name":"Example point","address":"Exampletown, Example Street 1","workSchedule":null,"workStartTime":null,"workEndTime":null,"latitude":48.5,"longitude":68.5},"keepUntil":"2026-04-16"}

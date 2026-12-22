@@ -81802,6 +81802,43 @@
     ],
     "detectionRules": []
   },
+  "kimigo": {
+    "displayName": "Kimigo",
+    "color": "#ee515f",
+    "aliases": [
+      "Kimi GO",
+      "KimiGo",
+      "KIMIGO СЕРВИС",
+      "ТОО «КИМИГО СЕРВИС»"
+    ],
+    "countries": [
+      "KZ"
+    ],
+    "selectable": true,
+    "timezone": "Asia/Almaty",
+    "tracking": {
+      "mode": "automatic",
+      "adapter": "kimigo"
+    },
+    "canaryUrl": "https://mypoint.kz/tracking",
+    "trackingUrlTemplate": "https://mypoint.kz/tracking/{trackingNumber}",
+    "trackingSearchUrl": "https://mypoint.kz/tracking",
+    "linkRules": [
+      {
+        "domains": [
+          "mypoint.kz",
+          "www.mypoint.kz"
+        ],
+        "path": "^/(?:kk/)?tracking/([^/?#]+)/?$"
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^JY\\d{4}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])S\\d{6}$",
+        "confidence": "high"
+      }
+    ]
+  },
   "king-delivery": {
     "displayName": "King Delivery",
     "color": "#104E82",

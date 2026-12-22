@@ -1796,6 +1796,7 @@ import { statusMap as icsCouriersUa } from '../../carriers/ics-couriers-ua/parse
 import { statusMap as infotecServizi } from '../../carriers/infotec-servizi/parser.js';
 import { statusMap as jakeluyhtioSuomi } from '../../carriers/jakeluyhtio-suomi/parser.js';
 import { statusMap as janaPost } from '../../carriers/jana-post/status.js';
+import { statusMap as kimigo } from '../../carriers/kimigo/status.js';
 import { statusMap as jetpak } from '../../carriers/jetpak/parser.js';
 import { statusMap as laNuovaPosta } from '../../carriers/la-nuova-posta/parser.js';
 import { statusMap as mixpakk } from '../../carriers/mixpakk/parser.js';
@@ -2761,6 +2762,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'infotec-servizi': infotecServizi,
   'jakeluyhtio-suomi': jakeluyhtioSuomi,
   'jana-post': janaPost,
+  kimigo,
   jetpak,
   'la-nuova-posta': laNuovaPosta,
   mixpakk,

@@ -2211,6 +2211,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"khubani-air-pack":{"trackingSearchUrl":"https://www.khubaniairpack.com/tracking.html","helpUrl":"https://www.khubaniairpack.com/contactus.html"}',
   '"kiitajat":{"trackingSearchUrl":"https://app.kuljetusvelho.fi/webtrack.php?env=kiitajat&lang=fi"}',
   '"kilbourne":{"trackingSearchUrl":"https://kilbourne.factapp.es/IRIS/Seguimiento"}',
+  '"kimigo":{"trackingSearchUrl":"https://mypoint.kz/tracking"}',
   '"king-delivery":{"trackingSearchUrl":"https://www.kuaidaexp.com/"}',
   '"king-kong-express":{"trackingSearchUrl":"https://www.kke.com.hk/home/index/que","helpUrl":"https://www.kke.com.hk/home/index/contact"}',
   '"king-solutions":{"trackingSearchUrl":"https://kingsolutionsglobal.com/track/","helpUrl":"https://kingsolutionsglobal.com/contact-us/"}',

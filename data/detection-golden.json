@@ -118021,6 +118021,14 @@
     ]
   },
   {
+    "input": "JY41260302S990017",
+    "carrier": "kimigo",
+    "confidence": "high",
+    "candidates": [
+      "kimigo"
+    ]
+  },
+  {
     "input": "JY505112372318GX",
     "carrier": "unknown",
     "confidence": "low",

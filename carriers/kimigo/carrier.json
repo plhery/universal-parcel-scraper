@@ -1,0 +1,83 @@
+{
+  "id": "kimigo",
+  "displayName": "Kimigo",
+  "aliases": [
+    "Kimi GO",
+    "KimiGo",
+    "KIMIGO СЕРВИС",
+    "ТОО «КИМИГО СЕРВИС»"
+  ],
+  "region": {
+    "countries": [
+      "KZ"
+    ]
+  },
+  "brand": {
+    "color": "#ee515f"
+  },
+  "selectable": true,
+  "timezone": "Asia/Almaty",
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "kimigo",
+    "steps": [
+      "direct"
+    ]
+  },
+  "capabilities": [
+    "history",
+    "provider_code",
+    "pickup_point",
+    "pickup_deadline"
+  ],
+  "portal": {
+    "url": "https://mypoint.kz/tracking/{trackingNumber}",
+    "searchUrl": "https://mypoint.kz/tracking",
+    "canaryUrl": "https://mypoint.kz/tracking",
+    "shows": [
+      "status",
+      "history",
+      "scan_times",
+      "pickup_point",
+      "pickup_point_address",
+      "pickup_deadline",
+      "coordinates",
+      "opening_hours"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "scan_times",
+      "provider_code",
+      "pickup_point",
+      "pickup_point_address",
+      "pickup_deadline"
+    ],
+    "discarded": [
+      "coordinates",
+      "opening_hours"
+    ],
+    "unavailable": [
+      "location",
+      "weight",
+      "sender_name",
+      "recipient_name"
+    ]
+  },
+  "links": [
+    {
+      "domains": [
+        "mypoint.kz",
+        "www.mypoint.kz"
+      ],
+      "path": "^/(?:kk/)?tracking/([^/?#]+)/?$"
+    }
+  ],
+  "detection": [
+    {
+      "id": "kimigo-1",
+      "pattern": "^JY\\d{4}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])S\\d{6}$",
+      "confidence": "high"
+    }
+  ]
+}

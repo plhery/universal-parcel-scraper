@@ -1995,6 +1995,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"khubani-air-pack":"https://www.khubaniairpack.com/tracking.html"',
   '"kiitajat":"https://kiitajat.fi/"',
   '"kilbourne":"https://kilbourne.factapp.es/IRIS/Seguimiento"',
+  '"kimigo":"https://mypoint.kz/tracking"',
   '"king-delivery":"https://www.kuaidaexp.com/"',
   '"king-kong-express":"https://www.kke.com.hk/home/index/que"',
   '"king-solutions":"https://kingsolutionsglobal.com/track/"',

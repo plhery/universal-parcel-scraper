@@ -1595,6 +1595,7 @@ import { adapter as kexExpressHk } from '../carriers/kex-express-hk/adapter.js';
 import { adapter as khazenly } from '../carriers/khazenly/adapter.js';
 import { adapter as khubaniAirPack } from '../carriers/khubani-air-pack/adapter.js';
 import { adapter as kilbourne } from '../carriers/kilbourne/adapter.js';
+import { adapter as kimigo } from '../carriers/kimigo/adapter.js';
 import { adapter as kingDelivery } from '../carriers/king-delivery/adapter.js';
 import { adapter as kingKongExpress } from '../carriers/king-kong-express/adapter.js';
 import { adapter as kingSolutions } from '../carriers/king-solutions/adapter.js';
@@ -4927,6 +4928,7 @@ export const REGISTRY: RegistryDefinition = {
     "khazenly": khazenly,
     "khubani-air-pack": khubaniAirPack,
     "kilbourne": kilbourne,
+    "kimigo": kimigo,
     "king-delivery": kingDelivery,
     "king-kong-express": kingKongExpress,
     "king-solutions": kingSolutions,
@@ -9288,6 +9290,7 @@ export const REGISTRY: RegistryDefinition = {
     "khubani-air-pack": "khubani-air-pack",
     "kiitajat": "universal",
     "kilbourne": "kilbourne",
+    "kimigo": "kimigo",
     "king-delivery": "king-delivery",
     "king-kerry": "universal",
     "king-kong-express": "king-kong-express",

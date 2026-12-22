@@ -1,0 +1,11 @@
+{
+  "carrier": "kimigo",
+  "entries": [
+    {"code": "CREATED", "wording": "Order placed", "language": "en", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The first step, dated as the order reaches Kimigo, before the parcel moves."},
+    {"code": "IN_TRANSIT", "wording": "On the way", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "MyPoint gives this step no date, and says it of any GR code."},
+    {"code": "READY", "wording": "Ready for pickup", "language": "en", "stage": "ready_for_pickup", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "On the pickup point's shelf, with the last day it is kept."},
+    {"code": "ISSUED", "wording": "Picked up", "language": "en", "stage": "delivered", "confirmedBy": "bundle", "firstSeen": "2026-12-22", "note": "Handed over at the point."},
+    {"code": "CANCELLED", "wording": "Order cancelled", "language": "en", "stage": "exception", "confirmedBy": "bundle", "firstSeen": "2026-12-22", "note": "The page sends the recipient to the shop they ordered from."},
+    {"code": "RETURNING", "wording": "Returning to the sender", "language": "en", "stage": "returned", "confirmedBy": "bundle", "firstSeen": "2026-12-22", "note": "On its way back from the point."}
+  ]
+}

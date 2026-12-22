@@ -1,0 +1,17 @@
+{
+  "carrier": "kimigo",
+  "records": [
+    {
+      "number": "JY41260302S990017",
+      "role": "shipment",
+      "evidence": "synthetic",
+      "derivedFrom": "donated_real",
+      "shapeConfirmed": "2026-12-22",
+      "expect": {
+        "carrier": "kimigo",
+        "confidence": "high"
+      },
+      "note": "Made-up number in the shape MyPoint's tracking page reads: JY, two digits, the day as YYMMDD, S and six digits. MyPoint's tracker answered parcels of that shape with dated steps."
+    }
+  ]
+}
