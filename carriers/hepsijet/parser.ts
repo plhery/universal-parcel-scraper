@@ -51,6 +51,8 @@ export function hepsijetWording(transaction: string, reason = ''): string {
 // "Tazmin Dağıtım Merkezi": the branch that takes over lost and damaged parcels to compensate them, under the
 // statuses of a parcel on its way.
 const CLAIMS_CENTRE = /^tazmin\b/i;
+/** The shipment's `deliveryType` when a customer sends an order back. */
+const CUSTOMER_RETURN = 'RETURNED';
 // The tracker's names for where a parcel is when it is in no facility: with
 // the recipient, with the sender, in the delivery van. None is a place.
 const NO_PLACE = new Set(['alıcıda', 'satıcıda', 'dağıtım aracında']);
@@ -89,7 +91,7 @@ function addressed(shipment: Record<string, unknown>): string {
 /** The promised day the page shows, in Istanbul, while the parcel is still on its way. */
 function promised(shipment: Record<string, unknown>, stage: Stage | undefined): string | null {
   // A return's date is the day it is collected, not delivered.
-  if (stage === 'delivered' || stage === 'returned' || text(shipment, 'deliveryType', 40) === 'RETURNED') return null;
+  if (stage === 'delivered' || stage === 'returned' || text(shipment, 'deliveryType', 40) === CUSTOMER_RETURN) return null;
   const value = text(shipment, 'deliveryDatePromised', 40);
   const at = CLOCK.test(value) ? isoTime(value, ZONE) : null;
   return at ? DateTime.fromMillis(at.timestamp, { zone: ZONE }).toISODate() : null;
@@ -146,12 +148,20 @@ export function parseHepsijet(payload: unknown, raw: string): CarrierResult {
 
   // Oldest first: after its last attempt the parcel's movements are the return's.
   let returning = false;
+  let moved = false;
   for (const event of [...events].reverse()) {
     const code = event.provider_code ?? '';
-    if (code === 'TRANSFERRING_RETURN' || (returning && hepsijetReturning(code) === undefined)) {
+    // A branch a customer's return reaches on its way reads like the one that collected it.
+    if (moved && event.stage === 'accepted') event.stage = 'in_transit';
+    moved ||= event.stage === 'in_transit' || code === 'TRANSFERRING_RETURN';
+    const turned = hepsijetReturning(code, event.description!);
+    if (text(shipment, 'deliveryType', 40) === CUSTOMER_RETURN) {
+      // What a customer sends back is on its way to the merchant from the start.
+      if (turned && event.stage === 'exception' && !CLAIMS_CENTRE.test(event.location ?? '')) event.stage = 'in_transit';
+    } else if ((turned && code !== 'UNDELIVERED') || (returning && turned === undefined)) {
       Object.assign(event, { ...(event.stage ? { stage: returnLegStage(event.stage as Stage) } : {}), provider_leg: 'return' });
     }
-    returning = hepsijetReturning(code) ?? returning;
+    returning = turned ?? returning;
   }
 
   const newest = events[0]!;

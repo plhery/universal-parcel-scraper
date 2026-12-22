@@ -90,7 +90,7 @@
   "detection": [
     {
       "id": "couriersplease-1",
-      "pattern": "^CP[A-Z][A-Z0-9]{5,10}\\d{6}$",
+      "pattern": "^CP(?!R\\d+$)[A-Z][A-Z0-9]{5,10}\\d{6}$",
       "confidence": "high"
     }
   ]

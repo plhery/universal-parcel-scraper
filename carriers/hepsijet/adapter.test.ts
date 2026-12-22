@@ -120,6 +120,24 @@ describe('HepsiJET HTTP adapter', () => {
     expect(parseHepsijet(back, RETURNED)).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-05-04' });
   });
 
+  it('reads a parcel at the return branch without an attempt before it as on its way back, and a customer’s return as on its way', () => {
+    const scan = (day: string, deliveryStatus: string, transaction: string) => ({ deliveryStatus, transaction, transactionDateTime: `2026-05-${day}T10:00:00+03:00` });
+    const turned = changed('returned', (shipment) => {
+      shipment.transactions = [scan('01', 'COLLECTED', 'Gönderi Alındı'), scan('02', 'TRANSFERRING_TRANSFER', 'Transfer Sürecinde'),
+        scan('03', 'WAITING_FOR_DISPATCH', 'İade Şubesinde')];
+    });
+    expect(parseHepsijet(turned, RETURNED)).toMatchObject({ current_stage: 'exception', expected_delivery: null,
+      events: [{ stage: 'exception', provider_leg: 'return' }, { stage: 'in_transit' }, { stage: 'accepted' }] });
+    const sent = changed('returned', (shipment) => {
+      shipment.deliveryType = 'RETURNED';
+      shipment.transactions = [scan('01', 'WAITING_FOR_DISPATCH', 'İade gönderisi teslim alınacak'), scan('02', 'COLLECTED', 'İade Gönderisi Alındı'),
+        scan('03', 'TRANSFERRING_RETURN', 'İade gönderisi teslimat şubesine ulaştı'), scan('04', 'COLLECTED', 'İade Gönderisi Alım şubesine ulaştı'),
+        scan('05', 'DELIVERING', 'Kurye Dağıtıma Çıktı'), scan('06', 'DELIVERED', 'Satıcıya iade edildi')];
+    });
+    expect(parseHepsijet(sent, RETURNED).events!.map((event) => [event.stage, event.provider_leg])).toEqual([['returned', undefined],
+      ['out_for_delivery', undefined], ['in_transit', undefined], ['in_transit', undefined], ['accepted', undefined], ['registered', undefined]]);
+  });
+
   it('reads a parcel handed to the compensation branch as an exception', () => {
     const result = parseHepsijet(changed('in-transit', (shipment) => {
       shipment.transactions.push({ ...shipment.transactions.at(-1)!, deliveryStatus: 'READY', transaction: 'Transfer Sürecinde',

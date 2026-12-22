@@ -32,7 +32,9 @@ returns. Tracked through the lookup its tracking page makes.
   wording reads as returned.
 - `RETRY` is an attempt that will be repeated and `UNDELIVERED` the last one. After it the parcel
   goes back through the transfer statuses it came by, so those scans belong to the return leg and
-  read as an exception until the parcel is handed back or goes out again.
+  read as an exception until the parcel is handed back or goes out again. The same holds from
+  `İade Şubesinde`, the branch that hands it back, when no attempt came before. What a customer
+  sends back (`deliveryType` `RETURNED`) is in transit to the merchant instead.
 - A parcel at the "Tazmin Dağıtım Merkezi", the branch that compensates lost and damaged parcels,
   is an exception, though its scans keep a transfer's status.
 - The wording of a delivery or a collection names the person who took or handed over the parcel
@@ -59,7 +61,9 @@ HepsiJET tracks the codes its merchants put on their labels, so the numbers have
 twelve letters and digits, `KJET` codes, merchant prefixes such as `ITX`, `GLV` or `oto`
 followed by digits, `HM` codes ending `TR`, and plain runs of twelve or fourteen digits.
 Prefixes belong to merchants and digit runs are shared with other carriers, so no rule claims
-them. The adapter takes eight to thirty letters and digits.
+them, but `hepsijet-1` suggests HepsiJET for two prefixes every known number of which it carried:
+`ITX` with fifteen digits and `CPR` with eleven to thirteen. The adapter takes eight to thirty
+letters and digits.
 
 ## Links
 

@@ -89,5 +89,11 @@
       "path": "^/(?:coklu-)?gonderi-takibi/([^/?#]+)/?$"
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "hepsijet-1",
+      "pattern": "^(?:CPR\\d{11,13}|ITX\\d{15})$",
+      "confidence": "low"
+    }
+  ]
 }

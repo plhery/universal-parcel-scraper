@@ -33,15 +33,16 @@ function fold(wording: string): string {
 // A delivered status whose wording says the parcel went back: "İade Edildi", "Satıcıya iade edildi".
 const RETURNED = /\biade edildi\b/;
 // A parcel unloaded at a branch can wait there under the status of a booked return: "Teslimat Şubesinde", "Teslimat
-// birimine ulaştı", or "İade Şubesinde" on its way back.
+// birimine ulaştı", or "İade Şubesinde", the branch that hands it back to its sender.
 const AT_BRANCH = /(?:^|\s)(?:şubesinde|birimine ulaştı)(?:\s|$)/;
+const RETURN_BRANCH = /^iade şubesinde$/;
 
 /** The stage HepsiJET's delivery status gives a scan with this wording. */
 export function hepsijetMappedStage(code: string, wording: string): Stage | undefined {
   const upper = code.trim().toUpperCase();
   if (upper === 'DELIVERED' && RETURNED.test(fold(wording))) return 'returned';
   if (upper === 'READY' && fold(wording) === 'gönderi alındı') return 'accepted';
-  if (upper === 'WAITING_FOR_DISPATCH' && AT_BRANCH.test(fold(wording))) return 'in_transit';
+  if (upper === 'WAITING_FOR_DISPATCH' && AT_BRANCH.test(fold(wording))) return RETURN_BRANCH.test(fold(wording)) ? 'exception' : 'in_transit';
   return CODES.get(upper);
 }
 
@@ -59,8 +60,8 @@ export function hepsijetStage(code: string, wording: string): ClassifiedWording 
  * through the same transfer statuses as it came; at the delivery branch or
  * out again, it does not.
  */
-export function hepsijetReturning(code: string): boolean | undefined {
-  if (code === 'UNDELIVERED' || code === 'TRANSFERRING_RETURN') return true;
+export function hepsijetReturning(code: string, wording: string): boolean | undefined {
+  if (code === 'UNDELIVERED' || code === 'TRANSFERRING_RETURN' || RETURN_BRANCH.test(fold(wording))) return true;
   return code === 'DISPATCHING' || code === 'DELIVERING' ? false : undefined;
 }
 
