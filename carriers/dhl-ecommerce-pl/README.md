@@ -53,7 +53,9 @@ parcel on its way to the recipient.
 DHL can call a parcel returned to its sender while the receipt time is still to
 come, and the history page then lists the return's end at that time. It is the
 plan, so the parcel reads as on its way back, in the history page's words for
-it, and the scan is held back until its time.
+it, and the scan is held back until its time. It stays as a planned step, and
+its clock is named in `written_ahead`, so a universal provider's copy of it is
+set aside too.
 
 DHL rewords a scan in place: a terminal arrival later gains its planned
 delivery day. History scans carry no code, so the identity policy in

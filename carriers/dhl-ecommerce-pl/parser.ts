@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierResult } from '../../core/result/index.js';
+import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import type { Stage } from '../../core/status/index.js';
 import { explicitOffsetTime } from '../../core/time/index.js';
@@ -103,7 +104,11 @@ export function parseDhlEcommercePl(payload: unknown, rawNumber: string, languag
   // DHL can call a parcel returned a day before its sender gets it, with the planned time as the receipt.
   const ahead = receipt !== undefined && Date.parse(receipt) > readAt + CLOCK_SKEW_MS;
   const received = ahead ? undefined : receipt;
-  const { description, stage } = ahead && stated.stage === 'returned' ? returnOnItsWay(language) : stated;
+  const returning = ahead && stated.stage === 'returned';
+  const { description, stage } = returning ? returnOnItsWay(language) : stated;
+  // Named, so that a universal provider's copy of the plan is no scan either.
+  const plan = returning ? { written_ahead: [receipt],
+    planned_events: plannedEvents([plannedEvent({ time: receipt, description: stated.description, stage: stated.stage })]) } : {};
   return {
     status: stage ? statusForStage(stage) : shipment.timelineStep === 'None' ? 'pending' : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
@@ -112,6 +117,7 @@ export function parseDhlEcommercePl(payload: unknown, rawNumber: string, languag
     ...(stage && FINAL.includes(stage) ? { expected_delivery: null } : planned(shipment)),
     ...(received && stage === 'delivered' ? { delivered_at: received } : {}),
     ...(sender ? { sender_name: sender } : {}),
+    ...plan,
     summary_only: true,
     events: [],
   };

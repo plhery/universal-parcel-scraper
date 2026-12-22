@@ -43,8 +43,11 @@ describe('DHL Poland browser history', () => {
     const before = parseDhlPolandHistory(payload, WAYBILL, Date.parse('2026-03-04T09:00:00Z'));
     expect(before.events?.map(event => event.stage)).toEqual(['in_transit', 'in_transit']);
     expect(before.last_update_local).toBe('2026-03-04T08:30:00');
+    expect(before).toMatchObject({ written_ahead: ['2026-03-04T10:15:00+01:00'],
+      planned_events: [{ time: '2026-03-04T10:15:00+01:00', description: 'The shipment was returned to the Sender.', stage: 'returned' }] });
     const after = parseDhlPolandHistory(payload, WAYBILL, Date.parse('2026-03-04T09:12:00Z'));
     expect(after.events?.[0]).toMatchObject({ stage: 'returned', local_time: '2026-03-04T10:15:00' });
+    expect(after).not.toHaveProperty('written_ahead');
     // A page with nothing else has no history yet.
     payload.events.splice(1);
     expect(() => parseDhlPolandHistory(payload, WAYBILL, Date.parse('2026-03-03T09:00:00Z'))).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));

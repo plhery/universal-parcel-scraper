@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import { InvalidInputError } from '../../core/errors/index.js';
-import { normalizeCarrierResult } from '../../core/result/index.js';
+import { normalizeCarrierResult, type CarrierResult } from '../../core/result/index.js';
+import { withoutWrittenAhead } from '../../core/result/partial.js';
 import { STAGES } from '../../core/status/index.js';
 import { TrawlClient } from '../../core/transport/trawl.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
@@ -60,17 +61,24 @@ describe('DHL eCommerce Poland parser', () => {
     const before = Date.parse('2026-03-08T12:00:00Z');
     expect(parseDhlEcommercePl(payload, NUMBER, 'en', before)).toMatchObject({ status: 'exception',
       current_stage: dhlEcommercePlStatus('TT_NEW_CODE', 'ReturnToSender').stage, last_status_text: 'Delivery in the way to the Sender',
-      last_update: null, expected_delivery: null });
+      last_update: null, expected_delivery: null, written_ahead: ['2026-03-09T10:00:00Z'],
+      planned_events: [{ time: '2026-03-09T10:00:00Z', description: 'The parcel has returned to Sender', stage: 'returned' }] });
     expect(parseDhlEcommercePl(payload, NUMBER, 'pl', before).last_status_text).toBe('Przesyłka w trakcie zwrotu do Nadawcy');
     // A clock a few minutes fast is no plan, and once the time has passed the return is over.
     for (const readAt of ['2026-03-09T09:57:00Z', '2026-03-09T10:30:00Z']) {
       expect(parseDhlEcommercePl(payload, NUMBER, 'en', Date.parse(readAt))).toMatchObject({ current_stage: 'returned',
         last_status_text: 'The parcel has returned to Sender', last_update: '2026-03-09T10:00:00Z' });
+      expect(parseDhlEcommercePl(payload, NUMBER, 'en', Date.parse(readAt))).not.toHaveProperty('written_ahead');
     }
+    // 17TRACK relays the plan as a scan, in its own words: no scan either.
+    const relayed = { events: [{ time: '2026-03-09T10:00:00.000Z', provider_time_iso: '2026-03-09T11:00:00+01:00', stage: 'returned', description: 'Shipment returned to sender' },
+      { time: '2026-03-08T07:00:00.000Z', stage: 'in_transit', description: 'Terminal' }] } as CarrierResult;
+    expect(withoutWrittenAhead(relayed, parseDhlEcommercePl(payload, NUMBER, 'en', before).written_ahead ?? [])?.events).toHaveLength(1);
     // A delivery keeps the stage DHL gives it, but not a time that has not come.
     const delivered = parseDhlEcommercePl(clone(), NUMBER, 'en', Date.parse('2026-03-04T00:00:00Z'));
     expect(delivered).toMatchObject({ current_stage: 'delivered', last_update: null });
     expect(delivered).not.toHaveProperty('delivered_at');
+    expect(delivered).not.toHaveProperty('written_ahead');
   });
 
   it('reads the same shipment asked for by its waybill, in any letter case', () => {

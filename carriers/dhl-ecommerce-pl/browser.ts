@@ -1,6 +1,7 @@
 import { BudgetExceededError, ChallengeError, IndeterminateError, RateLimitedError, SchemaError, TransportError, UpstreamHttpError } from '../../core/errors/index.js';
 import { CLOCK_SKEW_MS } from '../../core/result/due.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -16,12 +17,12 @@ const PAGE_LANGUAGES = { en: 'en-gb', pl: 'pl-pl' } as const;
 export type DhlPolandLanguage = keyof typeof PAGE_LANGUAGES;
 
 /**
- * A return's end the page lists before it happens, at its planned time. The sender is in Poland, so its
- * clock is Poland's.
+ * The planned time of a return's end the page lists before it happens, or null for a scan. The sender is
+ * in Poland, so its clock is Poland's.
  */
-function plannedReturn(event: CarrierEvent, readAt: number): boolean {
+function plannedReturn(event: CarrierEvent, readAt: number): string | null {
   const end = event.stage === 'returned' ? zonedTime(event.local_time!, "yyyy-MM-dd'T'HH:mm:ss", 'Europe/Warsaw') : null;
-  return end !== null && end.timestamp > readAt + CLOCK_SKEW_MS;
+  return end && end.timestamp > readAt + CLOCK_SKEW_MS ? end.iso : null;
 }
 
 /** Facility clocks remain local: international rows do not identify their zone. `readAt` is when the page was read, in milliseconds. */
@@ -32,7 +33,7 @@ export function parseDhlPolandHistory(payload: unknown, waybill: string, readAt 
     throw new SchemaError(PROVIDER, 'DHL Poland returned a different or invalid history');
   }
   let signer = '';
-  const events = payload.events.map((row: unknown): CarrierEvent => {
+  const listed = payload.events.map((row: unknown): CarrierEvent => {
     if (!isRecord(row) || typeof row.date !== 'string' || typeof row.time !== 'string'
       || typeof row.location !== 'string' || row.location.length > 200
       || typeof row.description !== 'string' || row.description.length > 500) {
@@ -54,10 +55,17 @@ export function parseDhlPolandHistory(payload: unknown, waybill: string, readAt 
     const location = clean(row.location, 200);
     return { local_time: `${day}T${time}:00`, description,
       ...(location ? { location } : {}), ...(stage ? { stage, stage_source: 'carrier_map' } : {}) };
-  }).filter((event) => !plannedReturn(event, readAt));
+  });
+  const ahead = listed.flatMap((event) => {
+    const time = plannedReturn(event, readAt);
+    return time ? [{ event, time }] : [];
+  });
+  const events = listed.filter((event) => !ahead.some((plan) => plan.event === event));
   if (!events.length) throw new IndeterminateError(PROVIDER, 'DHL Poland returned no scan history');
   return { summary_only: false, events: events.slice(0, 100), last_update_local: events[0]!.local_time,
     ...(signer ? { signed_by: signer } : {}),
+    ...(ahead.length ? { written_ahead: ahead.map(({ time }) => time),
+      planned_events: plannedEvents(ahead.map(({ event, time }) => plannedEvent({ ...event, time }))) } : {}),
     ...(events.length > 100 ? { history_truncated: true } : {}) };
 }
 
