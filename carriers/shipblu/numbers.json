@@ -54,6 +54,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "air-france-klm-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",

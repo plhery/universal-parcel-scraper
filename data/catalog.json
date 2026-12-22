@@ -10490,12 +10490,29 @@
     "timezone": "Europe/Amsterdam",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "air-france-klm-cargo",
+      "browserRecognitionRank": 122,
+      "browser": true
     },
     "canaryUrl": "https://www.martinair.com/",
+    "trackingUrlTemplate": "https://www.afklcargo.com/mycargo/shipment/detail/{trackingNumber}",
     "trackingSearchUrl": "https://www.afklcargo.com/mycargo/shipment/singlesearch",
-    "linkRules": [],
-    "detectionRules": []
+    "linkRules": [
+      {
+        "domains": [
+          "www.afklcargo.com",
+          "afklcargo.com"
+        ],
+        "path": "^/mycargo/shipment/detail/((?:057|074|129)-?\\d{8})/?$"
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^(?:057|074|129)\\d{7}[0-6]$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
   },
   "air-greenland": {
     "displayName": "Air Greenland Cargo",

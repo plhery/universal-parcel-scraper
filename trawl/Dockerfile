@@ -66,6 +66,7 @@ COPY buffalo-ex-ocr.py /app/packages/tiers/src/utils/buffalo-ex-ocr.py
 COPY best-express-my-browser.mjs /app/packages/tiers/src/utils/best-express-my-browser.mjs
 COPY ghn-browser.mjs /app/packages/tiers/src/utils/ghn-browser.mjs
 COPY saia-browser.mjs /app/packages/tiers/src/utils/saia-browser.mjs
+COPY air-france-klm-cargo-browser.mjs /app/packages/tiers/src/utils/air-france-klm-cargo-browser.mjs
 COPY inpost-uk-browser.mjs /app/packages/tiers/src/utils/inpost-uk-browser.mjs
 COPY peddler-browser.mjs /app/packages/tiers/src/utils/peddler-browser.mjs
 COPY rohlig-suus-browser.mjs /app/packages/tiers/src/utils/rohlig-suus-browser.mjs

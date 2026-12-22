@@ -1,4 +1,28 @@
 {
   "carrier": "air-france-klm-cargo",
-  "entries": []
+  "entries": [
+    { "code": "BKG", "wording": "Booked", "stage": "registered", "language": "en", "confirmedBy": "live" },
+    { "code": "FWB", "wording": "Customer FWB processed", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "The customer's electronic waybill; the goods are not handed over yet." },
+    { "code": "FOH", "wording": "On hand", "stage": "accepted", "language": "en", "confirmedBy": "live" },
+    { "code": "RCS", "wording": "Accepted", "stage": "accepted", "language": "en", "confirmedBy": "live" },
+    { "code": "PRE", "wording": "Prepared", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "The pieces are built up for a flight before it departs, so it keeps the stage before it." },
+    { "code": "MAN", "wording": "Assigned", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "The pieces are assigned to a flight before it departs, so it keeps the stage before it." },
+    { "code": "DEP", "wording": "Departed", "stage": "in_transit", "language": "en", "confirmedBy": "live" },
+    { "code": "ARR", "wording": "Arrived", "stage": "in_transit", "language": "en", "confirmedBy": "live" },
+    { "code": "RCF", "wording": "Received", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "Unloaded from the flight and checked in at the arrival station." },
+    { "code": "RCT", "wording": "Received from other carrier", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Taken over from another airline at a transfer." },
+    { "code": "TFD", "wording": "Transferred to other carrier", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Handed to another airline at a transfer." },
+    { "code": "NFD", "wording": "Ready to be picked up", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live" },
+    { "code": "AWD", "wording": "AWB delivered", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "bundle", "note": "The papers are handed over; the goods wait for collection." },
+    { "code": "DLV", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live", "note": "A part's delivery delivers the waybill only once all its pieces are delivered." },
+    { "code": "DIS", "wording": "Discrepancy", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "A count or document mismatch at a station; the rest of the waybill moves on, so it keeps the stage before it." },
+    { "code": "MSCA", "wording": "Pieces reported missing cargo", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "It concerns some pieces; the rest of the waybill moves on, so it keeps the stage before it." },
+    { "code": "FDCA", "wording": "Pieces found cargo", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "Pieces reported missing are found, so it keeps the stage before it." },
+    { "code": "SSPD", "wording": "Pieces reported short shipped", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "Pieces missing from a flight follow on a later one, so it keeps the stage before it." },
+    { "code": "OFLD", "wording": "Pieces reported offloaded", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "Pieces come off a planned flight and follow on a later one, so it keeps the stage before it." },
+    { "code": "OVCD", "wording": "Pieces reported overcarried", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "Pieces flew past their station and come back, so it keeps the stage before it." },
+    { "code": "DFLD", "wording": "Pieces reported definitely loaded", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "Pieces in doubt were on the flight, so it keeps the stage before it." },
+    { "code": "MSAW", "wording": "Missing AWB or document(s) reported", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "It concerns the papers, so it keeps the stage before it." },
+    { "code": "FDAW", "wording": "Found AWB or document(s) reported", "stage": null, "language": "en", "confirmedBy": "bundle", "note": "It concerns the papers, so it keeps the stage before it." }
+  ]
 }

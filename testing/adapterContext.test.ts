@@ -103,6 +103,7 @@ const BROWSER_ONLY: Readonly<Record<string, readonly (keyof Browsers)[]>> = {
   'hapag-lloyd': ['service'],
   'tarom-cargo': ['service'],
   'air-algerie-cargo': ['service'],
+  'air-france-klm-cargo': ['service'],
   'air-astana-cargo': ['service'],
   'pia-cargo': ['service'],
   'dpd-gr': ['service'],

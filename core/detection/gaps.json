@@ -8273,12 +8273,6 @@
     "reason": "Air China Cargo's air waybills are Air China's prefix 999 and eight digits ending in a mod-7 check digit, the format every airline's waybills share; the prefix names the airline but detection keeps no air waybill rule."
   },
   {
-    "carrier": "air-france-klm-cargo",
-    "pattern": "^(?:057|074|129)\\d{8}$",
-    "kind": "by_design",
-    "reason": "Air France KLM Martinair Cargo's air waybills are the prefix 057 for Air France, 074 for KLM or 129 for Martinair and eight digits ending in a mod-7 check digit, the format every airline's waybills share; the prefix names the airline but detection keeps no air waybill rule."
-  },
-  {
     "carrier": "akkon-lines",
     "kind": "open",
     "reason": "Akkon Lines' tracker confirms its AKK bills, whose shape no rule claims. Select Akkon Lines explicitly."

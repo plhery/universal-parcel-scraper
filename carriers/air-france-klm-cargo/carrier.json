@@ -26,18 +26,79 @@
   "timezone": "Europe/Amsterdam",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "air-france-klm-cargo",
+    "steps": [
+      "trawl"
+    ],
+    "browser": true,
+    "browserRecognition": {
+      "rank": 122
+    }
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location",
+    "eta",
+    "weight",
+    "provider_code"
+  ],
   "portal": {
+    "url": "https://www.afklcargo.com/mycargo/shipment/detail/{trackingNumber}",
     "searchUrl": "https://www.afklcargo.com/mycargo/shipment/singlesearch",
     "canaryUrl": "https://www.martinair.com/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
-    "unavailable": []
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "provider_code",
+      "offset_timestamps",
+      "pickup_point",
+      "flight_schedule",
+      "weight",
+      "origin",
+      "destination",
+      "parcel_count",
+      "contents"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "eta",
+      "provider_code",
+      "offset_timestamps",
+      "pickup_point",
+      "flight_schedule",
+      "weight"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "parcel_count",
+      "contents"
+    ],
+    "unavailable": [
+      "proof_of_delivery",
+      "recipient_name",
+      "sender_name"
+    ]
   },
-  "links": [],
-  "detection": []
+  "links": [
+    {
+      "domains": [
+        "www.afklcargo.com",
+        "afklcargo.com"
+      ],
+      "path": "^/mycargo/shipment/detail/((?:057|074|129)-?\\d{8})/?$"
+    }
+  ],
+  "detection": [
+    {
+      "id": "air-france-klm-cargo-1",
+      "pattern": "^(?:057|074|129)\\d{7}[0-6]$",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

@@ -1,4 +1,5 @@
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { withTieOrder } from '../../core/result/order.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -69,4 +70,19 @@ export function waybillHistory(events: readonly WaybillMove[], total: number): C
     expected_delivery: null,
     events: kept.map((item) => item.event),
   };
+}
+
+/** An event of a tracker whose times carry their offset. */
+export type DatedMove = Omit<WaybillMove, 'event'> & { event: CarrierEvent & { time: string; description: string } };
+
+/** The history of a tracker whose times carry their offset: the instants order the events, then the tracker's own numbers. */
+export function datedWaybillHistory(events: readonly DatedMove[], total: number): CarrierResult {
+  const moves = joinParts(events.map((move) => ({ ...move, event: { ...move.event, local_time: move.event.time.slice(0, 19) } })));
+  const instant = (move: WaybillMove) => Date.parse(move.event.time!);
+  const ordered = moves.sort((a, b) => instant(a) - instant(b) || a.sequence - b.sequence).map((move, sequence) => ({ ...move, sequence }));
+  const history = waybillHistory(ordered, total), kept = history.events!;
+  for (const event of kept) delete event.local_time;
+  delete history.last_update_local;
+  withTieOrder(kept);
+  return { ...history, last_update: kept[0]!.time! };
 }

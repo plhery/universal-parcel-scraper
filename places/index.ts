@@ -1671,7 +1671,7 @@ function countyIn(
  * code alone: an airline's cargo arm, such as Turkish Cargo, or a sales agent's tracker of the airlines it books.
  */
 const AIR_CARGO_CARRIERS: ReadonlySet<string> = new Set([
-  'aerolineas-argentinas-cargo', 'aeromexico-cargo', 'air-arabia-cargo', 'air-europa-cargo', 'air-india-cargo',
+  'aerolineas-argentinas-cargo', 'aeromexico-cargo', 'air-arabia-cargo', 'air-europa-cargo', 'air-france-klm-cargo', 'air-india-cargo',
   'airasia-cargo', 'alaska-air-cargo', 'aloha-air-cargo', 'asiana-cargo', 'astral-aviation', 'atlas-air-cargo',
   'avianca-cargo', 'cargolux', 'cathay-cargo', 'china-airlines-cargo', 'citilink-cargo', 'copa-airlines-cargo',
   'emirates-skycargo', 'ethiopian-cargo', 'fits-cargo', 'garuda-indonesia-cargo', 'gulf-air-cargo',

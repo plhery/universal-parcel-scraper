@@ -1,0 +1,1030 @@
+[
+  {
+    "summary": {
+      "ecapaAvailable": false
+    },
+    "isOwner": false,
+    "myCargoDropOff": {
+      "dropOffStationDetails": {
+        "dropOffWarehouseName": "Swissport",
+        "dropOffAdress": {
+          "streetLine1": "Swissport Cargo Services, Building 544, Cargo City Süd",
+          "longitude": "8.57686546048285",
+          "latitude": "50.023537639090186",
+          "postalCode": "60549",
+          "city": "Frankfurt"
+        },
+        "displayDropOffAdress": false
+      },
+      "directTruckPickUp": false,
+      "dropOffTimings": {
+        "latestAcceptanceTimeSecure": {
+          "dateTime": {
+            "date": {
+              "year": 2026,
+              "month": 10,
+              "day": 9
+            },
+            "time": {
+              "hour": 11,
+              "minute": 0,
+              "second": 0,
+              "nano": 0
+            }
+          },
+          "offset": {
+            "totalSeconds": 7200
+          }
+        },
+        "latestAcceptanceTimeUnsecure": {
+          "dateTime": {
+            "date": {
+              "year": 2026,
+              "month": 10,
+              "day": 9
+            },
+            "time": {
+              "hour": 11,
+              "minute": 0,
+              "second": 0,
+              "nano": 0
+            }
+          },
+          "offset": {
+            "totalSeconds": 7200
+          }
+        },
+        "latestProcessingTimeFWBCustomer": {
+          "dateTime": {
+            "date": {
+              "year": 2026,
+              "month": 10,
+              "day": 9
+            },
+            "time": {
+              "hour": 11,
+              "minute": 0,
+              "second": 0,
+              "nano": 0
+            }
+          },
+          "offset": {
+            "totalSeconds": 7200
+          }
+        },
+        "advisedDropOffTime": {
+          "dateTime": {
+            "date": {
+              "year": 2026,
+              "month": 10,
+              "day": 9
+            },
+            "time": {
+              "hour": 11,
+              "minute": 0,
+              "second": 0,
+              "nano": 0
+            }
+          },
+          "offset": {
+            "totalSeconds": 7200
+          }
+        }
+      }
+    },
+    "myCargoPickup": {
+      "pickUpStationDetails": {
+        "pickUpStation": "DEL",
+        "pickUpAddress": {
+          "streetLine1": " Room no 218 Export Building ,gate no 3 cargo Terminal ,IGI Airport",
+          "longitude": "77.10003421471049",
+          "latitude": "28.556930773517262",
+          "postalCode": "110037",
+          "city": "New Delhi "
+        }
+      },
+      "directTruckDelivery": false,
+      "pickUpTimings": {
+        "plannedPickUpTime": {
+          "dateTime": {
+            "date": {
+              "year": 2026,
+              "month": 10,
+              "day": 11
+            },
+            "time": {
+              "hour": 10,
+              "minute": 0,
+              "second": 0,
+              "nano": 0
+            }
+          },
+          "offset": {
+            "totalSeconds": 19800
+          }
+        },
+        "estimatedPickUpTime": {
+          "dateTime": {
+            "date": {
+              "year": 2026,
+              "month": 10,
+              "day": 12
+            },
+            "time": {
+              "hour": 10,
+              "minute": 0,
+              "second": 0,
+              "nano": 0
+            }
+          },
+          "offset": {
+            "totalSeconds": 19800
+          }
+        },
+        "confirmedPickUpTime": {
+          "dateTime": {
+            "date": {
+              "year": 2026,
+              "month": 10,
+              "day": 12
+            },
+            "time": {
+              "hour": 6,
+              "minute": 15,
+              "second": 0,
+              "nano": 0
+            }
+          },
+          "offset": {
+            "totalSeconds": 19800
+          }
+        },
+        "advisedPickUpTime": {
+          "dateTime": {
+            "date": {
+              "year": 2026,
+              "month": 10,
+              "day": 12
+            },
+            "time": {
+              "hour": 6,
+              "minute": 15,
+              "second": 0,
+              "nano": 0
+            }
+          },
+          "offset": {
+            "totalSeconds": 19800
+          }
+        }
+      }
+    },
+    "needToCheckAirwaybillStatus": false,
+    "shipment": {
+      "airWaybillNumber": "074-06152790",
+      "latestAcceptanceTime": {
+        "dateTime": {
+          "date": {
+            "year": 2026,
+            "month": 10,
+            "day": 9
+          },
+          "time": {
+            "hour": 11,
+            "minute": 0,
+            "second": 0,
+            "nano": 0
+          }
+        },
+        "offset": {
+          "totalSeconds": 7200
+        }
+      },
+      "lastUpdatedTime": {
+        "dateTime": {
+          "date": {
+            "year": 2026,
+            "month": 10,
+            "day": 15
+          },
+          "time": {
+            "hour": 0,
+            "minute": 45,
+            "second": 25,
+            "nano": 0
+          }
+        },
+        "offset": {
+          "totalSeconds": 0
+        }
+      },
+      "estimatedPickupTime": {
+        "dateTime": {
+          "date": {
+            "year": 2026,
+            "month": 10,
+            "day": 12
+          },
+          "time": {
+            "hour": 6,
+            "minute": 15,
+            "second": 0,
+            "nano": 0
+          }
+        },
+        "offset": {
+          "totalSeconds": 19800
+        }
+      },
+      "shipmentStage": {
+        "phase": "DELIVERY",
+        "status": "NOTIFIED",
+        "evaluationStatus": true
+      },
+      "originDestination": {
+        "departureLocation": "FRA",
+        "arrivalLocation": "DEL"
+      }
+    },
+    "shipmentCharacteristics": {
+      "commodityCode": "GENE",
+      "commodityName": "COURIER BAGS HS CODE18069070 HS CODE 21 069092 HS CODE 29252900",
+      "airlineProductIdentifier": "R21",
+      "airlineProductName": "GENERAL",
+      "totalGrossWeight": {
+        "value": 1900.0,
+        "unit": "KG"
+      },
+      "totalVolume": {
+        "value": 13.23,
+        "unit": "MC"
+      },
+      "totalPieceCount": 64,
+      "specialHandling": [
+        {
+          "code": "SPX"
+        },
+        {
+          "code": "ECP"
+        }
+      ]
+    },
+    "customerActions": [
+      {
+        "id": 12,
+        "name": "confirmed_pick_up",
+        "familyName": "pick_up",
+        "description": "Your shipment is ready for pick up at the warehouse since:",
+        "actualStartTime": {
+          "dateTime": {
+            "date": {
+              "year": 2026,
+              "month": 10,
+              "day": 12
+            },
+            "time": {
+              "hour": 0,
+              "minute": 45,
+              "second": 25,
+              "nano": 0
+            }
+          },
+          "offset": {
+            "totalSeconds": 0
+          }
+        },
+        "displayClassification": "PUBLIC",
+        "showInPhase": "Delivery",
+        "priority": 1
+      }
+    ],
+    "shipmentAlerts": [],
+    "shipmentLabels": [
+      {
+        "id": 71,
+        "name": "On_Time_Show",
+        "familyName": "Timeliness",
+        "description": "Shipment delivered before LAT",
+        "actualStartTime": {
+          "dateTime": {
+            "date": {
+              "year": 2026,
+              "month": 10,
+              "day": 8
+            },
+            "time": {
+              "hour": 8,
+              "minute": 52,
+              "second": 57,
+              "nano": 0
+            }
+          },
+          "offset": {
+            "totalSeconds": 0
+          }
+        },
+        "displayClassification": "PUBLIC",
+        "showInPhase": "Booking, Check_In, En_Route, Delivery",
+        "priority": 1
+      }
+    ],
+    "flightPlan": {
+      "segmentDetails": [
+        {
+          "departureLocation": "FRA",
+          "arrivalLocation": "AMS",
+          "totalPieceCount": 36,
+          "totalGrossWeight": {
+            "value": 1341.6,
+            "unit": "KG"
+          },
+          "totalVolume": {
+            "value": 10.0,
+            "unit": "MC"
+          },
+          "isStackable": false,
+          "isTurnable": false,
+          "transportIdentifier": "KL8374",
+          "modeCode": 3,
+          "modeCodeDescription": "Road transport",
+          "vehicleType": "RFS",
+          "transportScheduledDepartureTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 9
+              },
+              "time": {
+                "hour": 22,
+                "minute": 0,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 7200
+            }
+          },
+          "transportActualDepartureTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 9
+              },
+              "time": {
+                "hour": 22,
+                "minute": 0,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 7200
+            }
+          },
+          "transportScheduledArrivalTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 10
+              },
+              "time": {
+                "hour": 6,
+                "minute": 0,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 7200
+            }
+          },
+          "transportActualArrivalTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 9
+              },
+              "time": {
+                "hour": 4,
+                "minute": 24,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 7200
+            }
+          },
+          "bookingStatus": "SS",
+          "bookingStatusDescription": "CONFIRMED"
+        },
+        {
+          "departureLocation": "FRA",
+          "arrivalLocation": "AMS",
+          "totalPieceCount": 28,
+          "totalGrossWeight": {
+            "value": 1043.4,
+            "unit": "KG"
+          },
+          "totalVolume": {
+            "value": 10.0,
+            "unit": "MC"
+          },
+          "isStackable": false,
+          "isTurnable": false,
+          "transportIdentifier": "KL8382",
+          "modeCode": 3,
+          "modeCodeDescription": "Road transport",
+          "vehicleType": "RFS",
+          "transportScheduledDepartureTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 10
+              },
+              "time": {
+                "hour": 1,
+                "minute": 30,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 7200
+            }
+          },
+          "transportActualDepartureTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 10
+              },
+              "time": {
+                "hour": 1,
+                "minute": 3,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 7200
+            }
+          },
+          "transportScheduledArrivalTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 10
+              },
+              "time": {
+                "hour": 9,
+                "minute": 30,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 7200
+            }
+          },
+          "transportActualArrivalTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 10
+              },
+              "time": {
+                "hour": 9,
+                "minute": 14,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 7200
+            }
+          },
+          "bookingStatus": "SS",
+          "bookingStatusDescription": "CONFIRMED"
+        },
+        {
+          "departureLocation": "AMS",
+          "arrivalLocation": "DEL",
+          "totalPieceCount": 64,
+          "totalGrossWeight": {
+            "value": 2385.0,
+            "unit": "KG"
+          },
+          "totalVolume": {
+            "value": 20.0,
+            "unit": "MC"
+          },
+          "isStackable": false,
+          "isTurnable": false,
+          "transportIdentifier": "KL0871",
+          "modeCode": 4,
+          "modeCodeDescription": "Air transport",
+          "vehicleType": "772",
+          "transportScheduledDepartureTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 11
+              },
+              "time": {
+                "hour": 14,
+                "minute": 25,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 7200
+            }
+          },
+          "transportActualDepartureTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 11
+              },
+              "time": {
+                "hour": 14,
+                "minute": 50,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 7200
+            }
+          },
+          "transportScheduledArrivalTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 12
+              },
+              "time": {
+                "hour": 1,
+                "minute": 55,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 19800
+            }
+          },
+          "transportActualArrivalTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 12
+              },
+              "time": {
+                "hour": 1,
+                "minute": 59,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 19800
+            }
+          },
+          "bookingStatus": "SS",
+          "bookingStatusDescription": "CONFIRMED"
+        }
+      ]
+    },
+    "milestones": {
+      "events": [
+        {
+          "eventCode": "BKG",
+          "eventLocation": "FRA",
+          "totalPieceCount": 64,
+          "totalGrossWeight": {
+            "value": 1899.4,
+            "unit": "KG"
+          },
+          "eventActualTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 6
+              },
+              "time": {
+                "hour": 16,
+                "minute": 7,
+                "second": 5,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 7200
+            }
+          },
+          "sequence": 1,
+          "lastStatus": false
+        },
+        {
+          "eventCode": "FWB",
+          "eventLocation": "FRA",
+          "totalPieceCount": 64,
+          "eventActualTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 7
+              },
+              "time": {
+                "hour": 16,
+                "minute": 29,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 7200
+            }
+          },
+          "transportIdentifier": "KL8360",
+          "departureLocation": "FRA",
+          "arrivalLocation": "DEL",
+          "sequence": 2,
+          "lastStatus": false,
+          "validationStatus": "PROCESSED_WITH_WARNINGS"
+        },
+        {
+          "eventCode": "FOH",
+          "eventLocation": "FRA",
+          "totalPieceCount": 64,
+          "eventActualTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 8
+              },
+              "time": {
+                "hour": 10,
+                "minute": 52,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 7200
+            }
+          },
+          "departureLocation": "FRA",
+          "sequence": 3,
+          "lastStatus": false
+        },
+        {
+          "eventCode": "RCS",
+          "eventLocation": "FRA",
+          "totalPieceCount": 64,
+          "eventActualTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 8
+              },
+              "time": {
+                "hour": 12,
+                "minute": 17,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 7200
+            }
+          },
+          "departureLocation": "FRA",
+          "sequence": 4,
+          "lastStatus": false
+        },
+        {
+          "eventCode": "ARR",
+          "eventLocation": "AMS",
+          "totalPieceCount": 36,
+          "eventActualTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 9
+              },
+              "time": {
+                "hour": 4,
+                "minute": 24,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 7200
+            }
+          },
+          "transportIdentifier": "KL8374",
+          "modeCode": 3,
+          "modeCodeDescription": "Road transport",
+          "departureLocation": "FRA",
+          "arrivalLocation": "AMS",
+          "sequence": 9,
+          "lastStatus": false
+        },
+        {
+          "eventCode": "DEP",
+          "eventLocation": "FRA",
+          "totalPieceCount": 36,
+          "eventActualTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 9
+              },
+              "time": {
+                "hour": 22,
+                "minute": 0,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 7200
+            }
+          },
+          "transportIdentifier": "KL8374",
+          "modeCode": 3,
+          "modeCodeDescription": "Road transport",
+          "departureLocation": "FRA",
+          "arrivalLocation": "AMS",
+          "sequence": 8,
+          "lastStatus": false
+        },
+        {
+          "eventCode": "DEP",
+          "eventLocation": "FRA",
+          "totalPieceCount": 28,
+          "eventActualTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 10
+              },
+              "time": {
+                "hour": 1,
+                "minute": 3,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 7200
+            }
+          },
+          "transportIdentifier": "KL8382",
+          "modeCode": 3,
+          "modeCodeDescription": "Road transport",
+          "departureLocation": "FRA",
+          "arrivalLocation": "AMS",
+          "sequence": 8,
+          "lastStatus": false
+        },
+        {
+          "eventCode": "RCF",
+          "eventLocation": "AMS",
+          "totalPieceCount": 36,
+          "eventActualTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 10
+              },
+              "time": {
+                "hour": 7,
+                "minute": 21,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 7200
+            }
+          },
+          "transportIdentifier": "KL8374",
+          "arrivalLocation": "AMS",
+          "sequence": 7,
+          "lastStatus": false
+        },
+        {
+          "eventCode": "ARR",
+          "eventLocation": "AMS",
+          "totalPieceCount": 28,
+          "eventActualTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 10
+              },
+              "time": {
+                "hour": 9,
+                "minute": 14,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 7200
+            }
+          },
+          "transportIdentifier": "KL8382",
+          "modeCode": 3,
+          "modeCodeDescription": "Road transport",
+          "departureLocation": "FRA",
+          "arrivalLocation": "AMS",
+          "sequence": 9,
+          "lastStatus": false
+        },
+        {
+          "eventCode": "RCF",
+          "eventLocation": "AMS",
+          "totalPieceCount": 28,
+          "eventActualTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 10
+              },
+              "time": {
+                "hour": 11,
+                "minute": 22,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 7200
+            }
+          },
+          "transportIdentifier": "KL8382",
+          "arrivalLocation": "AMS",
+          "sequence": 10,
+          "lastStatus": false
+        },
+        {
+          "eventCode": "DEP",
+          "eventLocation": "AMS",
+          "totalPieceCount": 64,
+          "eventActualTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 11
+              },
+              "time": {
+                "hour": 14,
+                "minute": 50,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 7200
+            }
+          },
+          "transportIdentifier": "KL0871",
+          "modeCode": 4,
+          "modeCodeDescription": "Air transport",
+          "departureLocation": "AMS",
+          "arrivalLocation": "DEL",
+          "sequence": 11,
+          "lastStatus": false
+        },
+        {
+          "eventCode": "ARR",
+          "eventLocation": "DEL",
+          "totalPieceCount": 64,
+          "eventActualTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 12
+              },
+              "time": {
+                "hour": 1,
+                "minute": 59,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 19800
+            }
+          },
+          "transportIdentifier": "KL0871",
+          "modeCode": 4,
+          "modeCodeDescription": "Air transport",
+          "departureLocation": "AMS",
+          "arrivalLocation": "DEL",
+          "sequence": 12,
+          "lastStatus": false
+        },
+        {
+          "eventCode": "RCF",
+          "eventLocation": "DEL",
+          "totalPieceCount": 64,
+          "eventActualTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 12
+              },
+              "time": {
+                "hour": 4,
+                "minute": 38,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 19800
+            }
+          },
+          "transportIdentifier": "KL0871",
+          "arrivalLocation": "DEL",
+          "sequence": 13,
+          "lastStatus": false
+        },
+        {
+          "eventCode": "NFD",
+          "eventLocation": "DEL",
+          "totalPieceCount": 64,
+          "eventActualTime": {
+            "dateTime": {
+              "date": {
+                "year": 2026,
+                "month": 10,
+                "day": 12
+              },
+              "time": {
+                "hour": 6,
+                "minute": 15,
+                "second": 0,
+                "nano": 0
+              }
+            },
+            "offset": {
+              "totalSeconds": 19800
+            }
+          },
+          "arrivalLocation": "DEL",
+          "sequence": 14,
+          "lastStatus": true
+        },
+        {
+          "eventCode": "AWD",
+          "eventLocation": "DEL",
+          "totalPieceCount": 0,
+          "sequence": 15,
+          "lastStatus": false
+        },
+        {
+          "eventCode": "DLV",
+          "eventLocation": "DEL",
+          "totalPieceCount": 0,
+          "sequence": 16,
+          "lastStatus": false
+        }
+      ]
+    }
+  }
+]

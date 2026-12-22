@@ -42,6 +42,7 @@ import { statusMap as estelarExpress } from '../../carriers/estelar-express/stat
 import { statusMap as paqueteriaVencedor } from '../../carriers/paqueteria-vencedor/status.js';
 import { statusMap as aHartrodt } from '../../carriers/a-hartrodt/status.js';
 import { statusMap as airEuropaCargo } from '../../carriers/air-europa-cargo/status.js';
+import { statusMap as airFranceKlmCargo } from '../../carriers/air-france-klm-cargo/status.js';
 import { statusMap as airmia } from '../../carriers/airmia/status.js';
 import { statusMap as wochiInternational } from '../../carriers/wochi-international/status.js';
 import { statusMap as lianyuInternational } from '../../carriers/lianyu-international/status.js';
@@ -1889,6 +1890,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   warp,
   'atc-logistical': atcLogistical,
   'china-airlines-cargo': chinaAirlinesCargo,
+  'air-france-klm-cargo': airFranceKlmCargo,
   'air-india-cargo': srilankanCargo,
   'air-arabia-cargo': airArabiaCargo,
   airmia,

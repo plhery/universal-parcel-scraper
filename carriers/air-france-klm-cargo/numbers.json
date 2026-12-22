@@ -2,6 +2,39 @@
   "carrier": "air-france-klm-cargo",
   "records": [
     {
+      "number": "074-06152790",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://github.com/poonambudhwar83-design/mayavi-cargo-tracker/commit/f85ce886d29579ff625489fdddbb50f761fa9917",
+        "date": "2026-10-08",
+        "dateKind": "commit",
+        "access": "full_page"
+      },
+      "context": {
+        "service": "Air cargo",
+        "reportedRole": "A freight tracker's code is tried on this KLM waybill.",
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "air-france-klm-cargo",
+          "postlogistics",
+          "gls-de",
+          "gls-ch",
+          "gls-fr",
+          "coordinadora",
+          "gls-at",
+          "gls-pl",
+          "mainfreight",
+          "nationex"
+        ]
+      },
+      "note": "The group's tracker returns its two road legs from Frankfurt to Amsterdam, its flight to Delhi and the notice to the consignee."
+    },
+    {
       "number": "074-52889513",
       "role": "shipment",
       "evidence": "public_shipment_report",
@@ -20,6 +53,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "air-france-klm-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -31,7 +65,7 @@
           "nationex"
         ]
       },
-      "note": "Its check digit is right. The group's tracker refused the lookup, so no reply has been seen."
+      "note": "Its check digit is right. The group's tracker has no information on it: shipments this old have left it."
     },
     {
       "number": "07460428130",
@@ -52,6 +86,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "air-france-klm-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -64,7 +99,7 @@
           "nationex"
         ]
       },
-      "note": "Its check digit is right. The group's tracker refused the lookup, so no reply has been seen."
+      "note": "Its check digit is right. The group's tracker has no information on it: shipments this old have left it."
     },
     {
       "number": "057-8570-2724",
@@ -85,6 +120,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "air-france-klm-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -96,7 +132,7 @@
           "nationex"
         ]
       },
-      "note": "Its check digit is right. The group's tracker refused the lookup, so no reply has been seen."
+      "note": "Its check digit is right. The group's tracker has no information on it: shipments this old have left it."
     }
   ]
 }

@@ -75,6 +75,7 @@ import { adapter as airArabiaCargo } from '../carriers/air-arabia-cargo/adapter.
 import { adapter as airAstanaCargo } from '../carriers/air-astana-cargo/adapter.js';
 import { adapter as airDart } from '../carriers/air-dart/adapter.js';
 import { adapter as airEuropaCargo } from '../carriers/air-europa-cargo/adapter.js';
+import { adapter as airFranceKlmCargo } from '../carriers/air-france-klm-cargo/adapter.js';
 import { adapter as airGreenland } from '../carriers/air-greenland/adapter.js';
 import { adapter as airIndiaCargo } from '../carriers/air-india-cargo/adapter.js';
 import { adapter as airInuit } from '../carriers/air-inuit/adapter.js';
@@ -3404,6 +3405,7 @@ export const REGISTRY: RegistryDefinition = {
     "air-astana-cargo": airAstanaCargo,
     "air-dart": airDart,
     "air-europa-cargo": airEuropaCargo,
+    "air-france-klm-cargo": airFranceKlmCargo,
     "air-greenland": airGreenland,
     "air-india-cargo": airIndiaCargo,
     "air-inuit": airInuit,
@@ -6804,7 +6806,7 @@ export const REGISTRY: RegistryDefinition = {
     "air-dart": "air-dart",
     "air-dolomiti-cargo": "universal",
     "air-europa-cargo": "air-europa-cargo",
-    "air-france-klm-cargo": "universal",
+    "air-france-klm-cargo": "air-france-klm-cargo",
     "air-greenland": "air-greenland",
     "air-hong-kong": "universal",
     "air-india-cargo": "air-india-cargo",
