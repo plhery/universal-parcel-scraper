@@ -60,6 +60,8 @@ The site's tracking page is SXW's own tenant of the Hualei (华磊) platform at
   code. Read on the destination's clock from the first of those on, they came seven hours after
   DPD Poland's own scans, the round after the delivery. In a history with words only DPD Poland
   writes, its rows stay on Beijing's clock.
+- Hermes Germany's rows, placed at its sites ("LC, …, DE", "ZSB, …, DE"), are on Beijing's clock as
+  well: read on Germany's, they came seven hours after Hermes's own, some after SXW wrote them.
 - GOFO's rows, from the first that names GOFO on, are on GOFO's clock. SXW takes GOFO's Pacific
   clocks for Eastern ones before writing them on Beijing's, so read on Beijing's clock its copies
   came three hours before GOFO's own scans. The row's clock is put back on Eastern time and read

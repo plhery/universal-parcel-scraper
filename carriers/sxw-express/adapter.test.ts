@@ -409,6 +409,21 @@ describe('SXW Express tracking adapter', () => {
     expect(parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-12-19T00:00:00Z'))!.events?.[0]?.local_time).toBe('2026-12-18T14:23:35');
   });
 
+  it("keeps Hermes Germany's rows on Beijing's clock, by its sites", () => {
+    // A synthetic record shaped like a parcel to Germany: Hermes delivers it at 13:44 UTC, and SXW's copy reads 21:44.
+    const payload = JSON.parse(own('track.json'));
+    const row = (date: string, written: string, content: string, location: string) =>
+      ({ ...payload[0].data[0].trackDetails[0], track_date: date, track_createdate: written, track_content: content, track_location: location });
+    Object.assign(payload[0].data[0], { consigneeCountry: 'DE', trackDetails: [
+      row('2026-12-10 21:44:20', '2026-12-11 01:13:48', 'Shipment delivered: with signature', 'ZSB, Sampleburg, DE'),
+      row('2026-12-10 10:30:10', '2026-12-10 17:13:16', 'Processed at hub', 'LC, Example am See, DE'),
+      row('2026-12-07 12:56:00', '2026-12-07 14:19:19', 'Parcel arrives at Airport, Parcel Arrival', ''),
+    ] });
+    expect(parseHualeiTrack(payload, NUMBER, SXW, Date.parse('2026-12-19T00:00:00Z'))!.events?.map((event) => [event.time, event.local_time])).toEqual([
+      ['2026-12-10T21:44:20+08:00', undefined], ['2026-12-10T10:30:10+08:00', undefined], ['2026-12-07T12:56:00+08:00', undefined],
+    ]);
+  });
+
   it("dates GOFO's rows on GOFO's clock, which SXW takes for Eastern time", () => {
     // A synthetic record shaped like a parcel GOFO delivers: SXW's copy of each GOFO scan is three hours before GOFO's own.
     const payload = JSON.parse(own('track.json'));

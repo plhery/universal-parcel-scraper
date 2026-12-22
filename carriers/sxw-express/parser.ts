@@ -103,6 +103,10 @@ const jAndTAuRow = (row: HualeiRow): boolean => !row.location.trim() && jAndTAuR
 // the destination's clock from the first of those on, its copies came seven hours after DPD Poland's own scans, and the round
 // after the delivery. A history relays them when one row is in words only DPD Poland writes (`relaysDpdPl`).
 
+// Hermes Germany's rows, placed at its sites ("LC, Graben, DE", "ZSB, Isny, DE"), are on Beijing's clock: its copies of the
+// sorting, the depot's hand-over and the delivery came seven hours after Hermes's own, after the platform wrote them down.
+const HERMES_SITE = /^(?:LC|ZSB), .+, DE$/;
+
 // DHL Paket's rows, which SXW copies in DHL's English for a parcel to Germany, are on DHL's wall clock, Germany's: read
 // so, its parcel centres', delivery base's, round's and delivery's rows fall on DHL's own scans of the same steps, which
 // Beijing's clock put seven hours earlier. From DHL's first scan in a parcel centre on, every row is DHL's.
@@ -132,15 +136,16 @@ function canadianStation(rows: readonly HualeiRow[], gofo: string | null): strin
  * Post's rows are on Australia's east coast clock, whatever their place. GOFO's
  * rows, from the first that names GOFO on, are on GOFO's clock; GOFO Canada's
  * on the station's. DHL Paket's rows, from its first parcel centre's on, are on
- * Germany's, and Swiss Post's notice of the posting on Switzerland's. J&T Express Australia's and DPD Poland's rows stay on Beijing's.
+ * Germany's, and Swiss Post's notice of the posting on Switzerland's. J&T Express Australia's, DPD Poland's and Hermes Germany's rows stay on Beijing's.
  */
 function sxwClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' | HualeiZoneClock {
   if (!arrivals.has(rows)) {
     const gofo = earliest(rows, (other) => GOFO_ROW.test(other.content));
-    arrivals.set(rows, { abroad: earliest(rows, (other) => abroad(other.location) && !orderRow(other)), gofo, canada: canadianStation(rows, gofo),
+    arrivals.set(rows, { abroad: earliest(rows, (other) => abroad(other.location) && !orderRow(other) && !HERMES_SITE.test(other.location.trim())), gofo, canada: canadianStation(rows, gofo),
       dhl: earliest(rows, (other) => DHL_PAKET_SCAN.test(other.content.trim())), jAndTAu: relaysJAndTAu(rows.map((other) => other.content)),
       dpdPl: relaysDpdPl(rows.map((other) => other.content)) });
   }
+  if (HERMES_SITE.test(row.location.trim())) return 'platform';
   if (!row.location.trim() && SWISS_POST_POSTED.test(row.content.trim())) return SWISS_POST_CLOCK;
   const arrival = arrivals.get(rows)!;
   if (arrival.gofo && row.clock >= arrival.gofo) {
