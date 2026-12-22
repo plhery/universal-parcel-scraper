@@ -2040,6 +2040,16 @@ describe('ParcelsApp result parsing', () => {
     ]);
   });
 
+  it("reads Cainiao's way to a pickup point on the destination's clock", () => {
+    // AliExpress's own feed has both steps an hour before ParcelsApp's UTC label.
+    const result = parseParcelsAppResponse({ carriers: ['Cainiao'], originCode: 'CN', destinationCode: 'DE', states: [
+      { date: '2026-12-18T15:54:45Z', status: 'Awaiting for you to pick-up', carrier: 0, location: 'De, Example Town' },
+      { date: '2026-12-18T07:37:05Z', status: 'Delivery in process，out of facility', carrier: 0, location: 'De, Example Town' },
+    ] }, number, identity(), 'Asia/Shanghai');
+    expect(result.events!.map((scan) => [scan.time, scan.time_zone])).toEqual([
+      ['2026-12-18T14:54:45.000Z', 'Europe/Berlin'], ['2026-12-18T06:37:05.000Z', 'Europe/Berlin']]);
+  });
+
   it("reads Cainiao's copy of JS Express's feed as JS Express's rows, borrowing no neighbour's clock", () => {
     // JS Express's own feed states the destination courier's offset for these scans, and China's for its own step "Local
     // courier has received the parcel": borrowed from the airport scan before them, they came an hour late, and borrowed

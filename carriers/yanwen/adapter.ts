@@ -14,6 +14,7 @@ import { classifyWording } from '../../core/status/index.js';
 import { countryTimeZone, isoTime } from '../../core/time/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { locatePlace, placeTimeZone } from '../../places/index.js';
+import { isEmileScan, relaysEmile } from '../js-express/clock.js';
 import { isYanwenPlaceholder } from './app.js';
 import { yanwenCategory, yanwenCodeOnly, yanwenNotice, yanwenStatus, yanwenWording } from './status.js';
 
@@ -133,27 +134,35 @@ function onFrenchUtcClock(event: CarrierEvent): CarrierEvent {
  * local carrier (LH40), under an offset an hour ahead of the destination's,
  * keeps its wall clock on the destination's own. In a country with several
  * zones the scan's town gives that clock: Canada Post's Kitchener scans came as
- * "[GMT-04]" in December, an hour ahead of Canada Post's own rows of them. A
- * town the gazetteer does not place there and a history without the hand-over
- * stay as they come.
+ * "[GMT-04]" in December, an hour ahead of Canada Post's own rows of them.
+ * Emile's scans keep Toronto's offset, which its feed states wherever the depot
+ * is. Ecoscooting's hub near Madrid, on the way to Portugal, comes under
+ * Lisbon's offset with the digits of Madrid's clock. A town the gazetteer does
+ * not place there and a history without the hand-over stay as they come.
  */
 function onDestinationClock(events: CarrierEvent[], country: string): CarrierEvent[] {
   const zone = countryTimeZone(country);
   const handOvers = events.flatMap((event) => event.provider_code === 'LH40' && !event.location && event.time ? [DateTime.fromISO(event.time).toMillis()] : []);
   if (!handOvers.length || !/^[A-Z]{2}$/.test(country)) return events;
   const from = Math.min(...handOvers);
-  const townZone = (location: string): string | null => {
-    const place = locatePlace(location, { countries: [country] });
-    return place?.precision === 'city' && place.country === country ? placeTimeZone(place) : null;
+  const townZone = (location: string, land: string): string | null => {
+    const place = locatePlace(location, { countries: [land] });
+    return place?.precision === 'city' && place.country === land ? placeTimeZone(place) : null;
   };
+  const emile = relaysEmile(events.map((event) => event.description ?? ''));
   return events.map((event) => {
-    if (!event.location || !event.time) return event;
-    const own = zone ?? townZone(event.location);
-    if (!own) return event;
+    if (!event.location || !event.time || (emile && isEmileScan(event.description ?? ''))) return event;
     const wall = DateTime.fromISO(event.time, { setZone: true });
-    const local = isoTime(wall.toISO({ includeOffset: false }), own);
-    if (!local || wall.offset !== DateTime.fromISO(local.iso, { setZone: true }).offset + 60 || local.timestamp < from) return event;
-    return { ...event, time: local.iso, ...(zone ? {} : { time_zone: own, time_zone_basis: 'place' }) };
+    const onZone = (own: string | null, ahead: number) => {
+      const local = own ? isoTime(wall.toISO({ includeOffset: false }), own) : undefined;
+      return local && local.timestamp >= from && wall.offset === DateTime.fromISO(local.iso, { setZone: true }).offset + ahead ? local.iso : undefined;
+    };
+    const own = zone ?? townZone(event.location, country);
+    const local = onZone(own, 60);
+    if (local) return { ...event, time: local, ...(zone ? {} : { time_zone: own!, time_zone_basis: 'place' }) };
+    const spanish = country === 'PT' && !townZone(event.location, 'PT') ? townZone(event.location, 'ES') : null;
+    const there = onZone(spanish, -60);
+    return there ? { ...event, time: there, time_zone: spanish!, time_zone_basis: 'place' } : event;
   });
 }
 
@@ -214,6 +223,31 @@ function withoutUtcCopies(events: CarrierEvent[]): CarrierEvent[] {
   const copies = new Set(unique.map(([, copy]) => copy));
   const places = new Map(unique.map(([local, copy]) => [local, events[local]!.location || events[copy]!.location]));
   return events.flatMap((event, index) => copies.has(index) ? [] : [places.has(index) ? { ...event, location: places.get(index) } : event]);
+}
+
+/**
+ * Canada Post's scans of a parcel bound for Canada can come twice: under the
+ * town's offset, and one hour later under Beijing's. The later row with the same
+ * wording and town is the copy and goes; Canada Post's notice beside it, which
+ * has no row of its own on the town's clock, takes the kept scan's time.
+ */
+function withoutBeijingCopies(events: CarrierEvent[], country: string): CarrierEvent[] {
+  if (country !== 'CA') return events;
+  const clocks = events.map((event) => DateTime.fromISO(event.time!, { setZone: true }));
+  const kept = new Map<number, string>();
+  const copies = new Set(events.flatMap((copy, j) => {
+    const local = clocks[j]!.offset === 480 ? events.find((event, i) => clocks[i]!.offset !== 480
+      && clocks[i]!.toMillis() === clocks[j]!.toMillis() - 3_600_000
+      && event.description === copy.description && townOf(event.location ?? '') === townOf(copy.location ?? '')) : undefined;
+    if (!local) return [];
+    kept.set(clocks[j]!.toMillis(), local.time!);
+    return [j];
+  }));
+  return events.flatMap((event, index) => {
+    if (copies.has(index)) return [];
+    const beside = clocks[index]!.offset === 480 && POST_NOTICE.test(event.description ?? '') ? kept.get(clocks[index]!.toMillis()) : undefined;
+    return [beside ? { ...event, time: beside } : event];
+  });
 }
 
 // USPS's "In Transit to Next Facility" steps ("…, Arriving On Time") are dated by their day alone; Yanwen relays one
@@ -312,10 +346,12 @@ export function parse(html: string, trackingNumber: string): CarrierResult {
     if (columns.length !== 5) throw new SchemaError('Yanwen', 'Yanwen returned an invalid parcel summary');
     columns.find('a').remove();
     const country = clean(columns.eq(3).text(), 8).toUpperCase();
-    const local = withoutUtcCopies(scanned);
+    const local = withoutBeijingCopies(withoutUtcCopies(scanned), country);
     // Without a local copy beside them, La Poste's scans came on UTC's wall clock alone.
     const clocked = country !== 'FR' ? noticesOnPostClock(local, onDestinationClock(local, country), country) : local.length === scanned.length ? local.map(onFrenchUtcClock) : local;
-    const events = withNotices(clocked.map(onDayAlone));
+    // The page lists its rows by their digits, whatever their offsets: a Canadian evening under Beijing's morning.
+    const ordered = [...clocked].sort((one, other) => Date.parse(other.time!) - Date.parse(one.time!));
+    const events = withNotices(ordered.map(onDayAlone));
     const latest = events[0]!;
     // A notice moves nothing: the newest scan before it gives the parcel's status.
     const heading = events.find((event) => !yanwenNotice(event.description ?? '') && !yanwenCodeOnly(event.description ?? '')) ?? latest;

@@ -102,7 +102,15 @@ them at the same wall clock an hour behind; Canada Post's are on Ottawa's clock.
 PostNL's sentences about a parcel on its way through the Netherlands, wherever
 it is bound, come at +00:00 with the digits PostNL gives on Amsterdam's clock,
 and are read there.
+Emile's scans keep Toronto's offset, which its feed states for every depot, and
+Ecoscooting's hub near Madrid, on the way to Portugal, comes under Lisbon's
+offset with the digits of Madrid's clock.
 A scan stored at Yanwen's offset keeps its row when it is read an hour later.
+
+Canada Post's scans can come twice: under the town's offset, and one hour later
+under Beijing's. The later row is dropped, and Canada Post's notice beside it
+takes the kept scan's time. The page lists its rows by their digits, so the
+adapter orders them by instant.
 
 The parcel summary provides the last-mile reference. The notes name its
 distributor and site; that carrier becomes `delivery_carrier` when the catalog

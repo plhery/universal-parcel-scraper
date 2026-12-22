@@ -517,6 +517,22 @@ describe('Cainiao projection', () => {
     expect(read('USA').events?.[0]?.time).toBe('2026-11-20T10:19:00Z');
   });
 
+  it("reads the delivering carrier's scan labelled GMT+8 on the clock another action of its step states", () => {
+    const scan = (actionCode: string, timeStr: string, timeZone: string) => ({ actionCode, timeStr, timeZone, desc: '', standerdDesc: 'Carrier update' });
+    const latest = scan('GTMS_DELIVERING', '2026-12-19 09:14:03', 'GMT+8');
+    const read = (...rest: ReturnType<typeof scan>[]) => parseCainiaoTrackingResponse({ module: [{ mailNo: 'LP00000000000001', latestTrace: latest,
+      detailList: [latest, ...rest] }] }, 'LP00000000000001');
+    const spain = read(scan('GTMS_DO_DEPART', '2026-12-19 09:14:03', 'GMT+1'), scan('GTMS_SC_ARRIVE', '2026-12-19 05:44:56', 'GMT+8'),
+      scan('GTMS_ACCEPT', '2026-12-19 05:44:58', 'GMT+1'), scan('LH_HO_IN_SUCCESS', '2026-12-10 05:44:56', 'GMT+8'));
+    expect(spain.events?.map((event) => event.time)).toEqual(['2026-12-19T09:14:03+01:00', '2026-12-19T09:14:03+01:00', '2026-12-19T05:44:56+01:00',
+      '2026-12-19T05:44:58+01:00', '2026-12-10T05:44:56+08:00']);
+    expect(spain.last_update).toBe('2026-12-19T09:14:03+01:00');
+    // On its own, or beside two other clocks, it keeps its label.
+    expect(read().events?.[0]?.time).toBe('2026-12-19T09:14:03+08:00');
+    expect(read(scan('GTMS_DO_DEPART', '2026-12-19 09:14:03', 'GMT+1'), scan('GTMS_DO_ARRIVE', '2026-12-19 09:14:04', 'GMT+2')).events?.[0]?.time)
+      .toBe('2026-12-19T09:14:03+08:00');
+  });
+
   it("reads a customs scan labelled GMT+0 on the destination's clock within a minute of the delivering carrier's scan so labelled", () => {
     const scan = (actionCode: string, timeStr: string) => ({ actionCode, timeStr, timeZone: 'GMT+0', desc: '', standerdDesc: 'Carrier update' });
     const latest = scan('GTMS_DO_ARRIVE', '2026-11-03 09:40:30');

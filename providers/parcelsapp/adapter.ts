@@ -476,6 +476,7 @@ const CAINIAO_LAST_MILE = [
   'out for delivery', 'delivery failed(?:\\. not at home\\.)?', 'delivery attempt failure,.*', '(?:item )?delivered',
   'parcel is handled', 'your shipment has been delivered to the postal operator of the country.*',
   'first parcel scan along .+ logistic network', 'package arrived at facility of the local delivery company',
+  'delivery in process\\s*[,，]\\s*out of facility', 'awaiting for you to pick-up',
 ];
 // The destinations whose parcels Cainiao clears at the European hub, on Central European time.
 const HUB_CUSTOMS: ReadonlySet<string> = new Set(['LV', 'LT']);

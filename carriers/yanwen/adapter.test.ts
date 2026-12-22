@@ -329,6 +329,47 @@ describe('Yanwen result projection', () => {
     expect(times('NO', [['2026-12-09', '12:10:20 [GMT+02]', 'EXAMPLE TOWN', 'Parcel has been received']])).toEqual(['2026-12-09T12:10:20+02:00']);
   });
 
+  it("drops Canada Post's later copy on Beijing's clock and keeps the scan of the town", () => {
+    const result = history([
+      ['2026-12-18', '12:35:57 [GMT-07]', 'EXAMPLE TOWN', 'Delivered', 'LM40'],
+      ['2026-12-18', '22:05:42 [GMT+08]', 'EXAMPLE TOWN', 'Item out for delivery'],
+      ['2026-12-18', '06:05:42 [GMT-07]', 'EXAMPLE TOWN', 'Item out for delivery'],
+      ['2026-12-18', '03:51:09 [GMT+08]', 'EXAMPLE DEPOT', 'Item processed'],
+      ['2026-12-18', '02:19:00 [GMT+08]', 'EXAMPLE CITY', 'Item was released by Customs and is now with Canada Post for processing'],
+      ['2026-12-18', '02:19:00 [GMT+08]', 'EXAMPLE CITY', 'Expected delivery date updated'],
+      ['2026-12-17', '10:19:00 [GMT-07]', 'EXAMPLE CITY', 'Item was released by Customs and is now with Canada Post for processing'],
+      ['2026-12-17', '08:42:00 [GMT-08]', '', 'Batch delivery to carrier', 'LH40'],
+      ['2026-12-08', '09:32:18 [GMT+08]', '', 'Arrived at domestic terminal station'],
+    ], undefined, 'CA');
+    expect(result).toMatchObject({ status: 'delivered', delivered_at: '2026-12-18T12:35:57-07:00' });
+    // A row on Beijing's clock alone keeps it, and the notice beside a copy goes with the scan kept.
+    expect(result.events?.map((event) => [event.time, event.description])).toEqual([
+      ['2026-12-18T12:35:57-07:00', 'Delivered'], ['2026-12-18T06:05:42-07:00', 'Item out for delivery'],
+      ['2026-12-18T03:51:09+08:00', 'Item processed'], ['2026-12-17T10:19:00-07:00', 'Expected delivery date updated'],
+      ['2026-12-17T10:19:00-07:00', 'Item was released by Customs and is now with Canada Post for processing'],
+      ['2026-12-17T08:42:00-08:00', 'Batch delivery to carrier'], ['2026-12-08T09:32:18+08:00', 'Arrived at domestic terminal station'],
+    ]);
+  });
+
+  it("keeps Emile's scans on Toronto's offset wherever the depot is", () => {
+    const events = history([
+      ['2026-12-18', '23:59:10 [GMT-05]', 'EDMONTON', 'TASK ASSIGNED'],
+      ['2026-12-18', '12:10:00 [GMT-05]', 'CALGARY', 'Item processed'],
+      ['2026-12-17', '08:42:00 [GMT-08]', '', 'Batch delivery to carrier', 'LH40'],
+    ], undefined, 'CA').events;
+    expect(events?.map((event) => event.time)).toEqual(['2026-12-18T23:59:10-05:00', '2026-12-18T12:10:00-06:00', '2026-12-17T08:42:00-08:00']);
+  });
+
+  it("reads the Spanish hub of a parcel bound for Portugal on Madrid's clock", () => {
+    const events = history([
+      ['2026-12-20', '04:23:26 [GMT+00]', 'Lisboa', 'Your shipment has been accepted by delivery carrier'],
+      ['2026-12-18', '16:28:11 [GMT+00]', 'San Fernando de Henares', 'Your shipment has arrived at sorting center'],
+      ['2026-12-16', '18:22:00 [GMT+00]', '', 'Batch delivery to carrier', 'LH40'],
+    ], undefined, 'PT').events;
+    expect(events?.map((event) => [event.time, event.time_zone])).toEqual([
+      ['2026-12-20T04:23:26Z', undefined], ['2026-12-18T16:28:11+01:00', 'Europe/Madrid'], ['2026-12-16T18:22:00Z', undefined]]);
+  });
+
   it("reads La Poste's relayed scans of a parcel bound for France on UTC's wall clock", () => {
     const rows: Row[] = [
       ['2026-10-26', '18:40:00 [GMT+01]', 'EXAMPLE PLATFORM', 'Transport to delivery centre'],

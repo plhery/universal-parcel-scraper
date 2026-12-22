@@ -198,6 +198,25 @@ function deliveringCarrierClocks(scans: readonly JsonObject[]): number[] {
     .map((scan) => wallClock(text(scan.timeStr).trim())).filter(Number.isFinite);
 }
 
+// A label of Beijing's offset.
+const BEIJING_LABEL = /^(?:GMT|UTC)\s*\+0?8(?::?00)?$/i;
+/** How far apart two actions of one step are stamped. */
+const ONE_STEP_MS = 5_000;
+
+/**
+ * Cainiao can file one step of the delivering carrier under two actions, the same second or seconds
+ * apart, and label the clock of one of them Beijing's: into Spain, an arrival at the sorting centre
+ * "GMT+8" and the acceptance "GMT+1", both at 05:44:56. Such a scan takes the other's label, seven
+ * hours later than its own.
+ */
+function onSharedClock(scan: JsonObject, scans: readonly JsonObject[]): JsonObject {
+  if (!cainiaoActionCode(scan.actionCode).startsWith('GTMS_') || !BEIJING_LABEL.test(text(scan.timeZone).trim())) return scan;
+  const clock = wallClock(text(scan.timeStr).trim());
+  const labels = new Set(scans.filter((other) => Math.abs(wallClock(text(other.timeStr).trim()) - clock) <= ONE_STEP_MS)
+    .map((other) => text(other.timeZone).trim()).filter((label) => label && !BEIJING_LABEL.test(label)));
+  return labels.size === 1 ? { ...scan, timeZone: [...labels][0]! } : scan;
+}
+
 /**
  * The day of a flight out ("Leaving from departure country/region", "Departed
  * from departure country/region") Cainiao puts at midnight on its day,
@@ -328,12 +347,14 @@ export function parseCainiaoTrackingResponse(value: unknown, trackingNumber: str
   const trackingModule = trackingModuleOf(value, trackingNumber);
   const requested = comparableIdentifier(trackingNumber);
   const rawStatus = text(trackingModule.status);
-  const latest = record(trackingModule.latestTrace ?? trackingModule.globalCombinedLogisticsTraceDTO);
+  const newest = record(trackingModule.latestTrace ?? trackingModule.globalCombinedLogisticsTraceDTO);
   const rawDetails = trackingModule.detailList;
   if (rawDetails !== undefined && !Array.isArray(rawDetails)) {
     throw new SchemaError(PROVIDER, 'Cainiao returned invalid tracking history');
   }
-  const details = recordArray(rawDetails);
+  const scans = recordArray(rawDetails);
+  const details = scans.map((scan) => onSharedClock(scan, scans));
+  const latest = onSharedClock(newest, scans);
   if (Array.isArray(rawDetails) && details.length !== rawDetails.length) {
     throw new SchemaError(PROVIDER, 'Cainiao returned an invalid tracking event');
   }

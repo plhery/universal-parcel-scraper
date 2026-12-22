@@ -193,10 +193,11 @@ function seasonZone(raw: Record<string, unknown>, zone: string | null, now: Date
  * 17TRACK's carrier 100016, Asendia USA, relays A1's tracking: A1 dates every
  * scan in UTC, its partners' too. A Swiss Post scan at 18:20 +02:00 is A1's
  * 16:20, a German delivery round 09:07 local is its 07:07. 17TRACK labels
- * those digits with US Eastern time (checked 2026-10-10).
+ * those digits with US Eastern time (checked 2026-10-10). So it does with the
+ * rows of 100262, Straightship, whose own page states its digits in UTC.
  */
 function relaysUtcClock(key: unknown): boolean {
-  return key === 100016;
+  return key === 100016 || key === 100262;
 }
 
 /**

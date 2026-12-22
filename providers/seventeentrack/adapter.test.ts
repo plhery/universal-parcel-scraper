@@ -757,6 +757,8 @@ describe('17TRACK result parsing', () => {
       provider_time_iso: '2026-05-07T16:20:00-04:00', time_provenance: 'provider_inferred' });
     // UTC needs no zone named.
     expect(parse17TrackResponse(scan(100016), number).events?.[0]?.time_zone).toBeUndefined();
+    // Straightship's page states UTC too.
+    expect(parse17TrackResponse(scan(100262), number).events?.[0]?.time).toBe('2026-05-07T16:20:00.000Z');
     // Another feed of the same name keeps 17TRACK's reading.
     expect(parse17TrackResponse(scan(100999), number).events?.[0]?.time).toBe('2026-05-07T20:20:00.000Z');
   });

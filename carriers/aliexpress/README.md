@@ -159,6 +159,9 @@ activity confirms the Cainiao tracking leg; an empty internal pending module doe
   clearance starts seconds after the local carrier's acceptance and ends seconds before its
   sorting centre's arrival. Where that clock keeps UTC's offset, the customs scan keeps its label,
   so a time stored before does not come back as another scan.
+- Cainiao can file one step of the delivering carrier under two actions seconds apart and label one
+  of them `GMT+8`: into Spain, the arrival at the sorting centre `GMT+8` beside the acceptance
+  `GMT+1` of the same second. The scan labelled `GMT+8` takes the other's label.
 - Cainiao's own notices (`LAST_MILE_ASN_NOTIFY`) carry no `timeZone`. Their epoch
   keeps milliseconds that `timeStr` cannot hold, so the epoch is the recorded instant and `timeStr`
   its Beijing rendering: such a scan is read at `+08:00`. Any other scan without `timeZone` keeps its
