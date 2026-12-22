@@ -4,6 +4,7 @@ import { IndeterminateError, InvalidInputError, NoHistoryError, SchemaError } fr
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { collectByDay } from '../../core/result/pickup.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
@@ -101,7 +102,9 @@ export function parseRussianPost(payload: unknown, raw: string): CarrierResult {
     // The office's postcode, by which Russian Post names its offices.
     const postcode = city && /^\d{6}$/.test(cleanScalar(row.index, 12)) ? cleanScalar(row.index, 12) : '';
     const location = [city, postcode, country].filter(Boolean).join(', ');
-    const staged = russianPostStage(code, wording, returnLeg || (row === history[0] && item.isReturned === true));
+    const read = russianPostStage(code, wording, returnLeg || (row === history[0] && item.isReturned === true));
+    // After a return operation, a movement, a round or a wait at an office is the item on its way back to the sender.
+    const staged = read && returnLeg ? { ...read, stage: returnLegStage(read.stage) } : read;
     const held = !staged && russianPostKeepsStage(code) ? previous : undefined;
     const event: CarrierEvent = { time, description, provider_code: code, ...(location ? { location } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : held ? { stage: held, stage_source: 'none' as const } : {}) };

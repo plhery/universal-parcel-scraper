@@ -26,8 +26,9 @@ operations are not copied so: two sortings in one city hours apart are both scan
 feed gives as a number alone, as at some sorting centres, names no place: the scan keeps the
 country.
 
-A return operation starts the return leg. Later sorting or transport stays active; a delivery
-operation completes a return only with that leg's context or the carrier's return flag. The
+A return operation starts the return leg. Later sorting, transport, a round or a wait at a post
+office is the return under way, an exception; a delivery operation completes a return only with
+that leg's context or the carrier's return flag. A forwarded item (type 4) stays active. The
 single-scan status map leaves delivery codes for the adapter to interpret with that context.
 
 Operations are staged by their type and attribute codes. Every type 1 operation is the acceptance,

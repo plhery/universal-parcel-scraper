@@ -183,16 +183,29 @@ describe('Russian Post anonymous tracking', () => {
     expect(russianPostEnglish('Arrived at the Post office')).toBeUndefined();
   });
 
-  it('does not end a return while later sorting or transport continues', () => {
+  it('reads the moves, the round and the wait after a return operation as the way back to the sender', () => {
     const body = fixture(); Object.assign(body[0]!.trackingItem, { globalStatus: 'RETURNED', isReturned: true,
       trackingHistoryItemList: [row(8, 4, 'Departed from local distribution center'), row(3, 1, 'Returned to the sender', '2026-03-10T12:00:00.000+03:00')] });
     const moving = parseRussianPost(body, NUMBER);
-    expect(moving).toMatchObject({ status: 'in_transit', current_stage: 'in_transit' });
+    expect(moving).toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: 'Departed from local distribution center' });
     expect(moving.events![1]!.stage).toBe('exception');
     expect(moving.delivered_at).toBeUndefined();
+    // The last day at the office it waits at for the sender is not the recipient's pickup deadline.
+    Object.assign(body[0]!.trackingItem, { lastDayInOps: '12.04.2026' });
+    body[0]!.trackingItem.trackingHistoryItemList.unshift(row(8, 18, 'Forwarded to the postman', '2026-03-13T09:10:00.000+03:00'),
+      row(8, 2, 'Ready for pickup at delivery place', '2026-03-13T09:00:00.000+03:00'));
+    const waiting = parseRussianPost(body, NUMBER);
+    expect(waiting).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    expect(waiting).not.toHaveProperty('pickup_deadline');
+    expect(waiting.events!.map((event) => event.stage)).toEqual(['exception', 'exception', 'exception', 'exception']);
     body[0]!.trackingItem.trackingHistoryItemList.unshift(row(2, 25, 'Delivered', '2026-03-13T10:00:00.000+03:00'));
     expect(parseRussianPost(body, NUMBER)).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(parseRussianPost(body, NUMBER).delivered_at).toBeUndefined();
+    // An item forwarded to its right address (type 4) still goes to the addressee.
+    body[0]!.trackingItem.trackingHistoryItemList = [row(8, 2, 'Available for pickup at the Post Office', '2026-03-12T09:00:00.000+03:00'),
+      row(8, 20, 'Departed from the place of return or redelivery', '2026-03-11T12:00:00.000+03:00'), row(4, 3, 'Forwarded to the correct address', '2026-03-10T12:00:00.000+03:00')];
+    Object.assign(body[0]!.trackingItem, { globalStatus: 'IN_PROGRESS', isReturned: false });
+    expect(parseRussianPost(body, NUMBER).events!.map((event) => event.stage)).toEqual(['ready_for_pickup', 'in_transit', 'in_transit']);
   });
 
   it('keeps a delivery while only sorting or transport follows it, and lets a return or a notice after it move the stage', () => {
