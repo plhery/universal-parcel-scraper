@@ -107,6 +107,13 @@ describe('Cyprus Post tracking adapter', () => {
     expect(statusMap.stage(null, 'Unsuccessful item delivery attempt (Inb) (Reason: Addressee requested later delivery)')).toBe('failed_attempt');
   });
 
+  it('leaves out a dash that stands alone where the office gives no reason', () => {
+    const undelivered = (html: string) => parseCyprusPost(html, KNOWN).events!.find(event => event.stage === 'failed_attempt')!.description;
+    const noted = (note: string) => page('collected').replaceAll(/-\s*Scheduled for further action or processing on next working day/g, note);
+    expect(undelivered(noted('-<br>- Notification issued'))).toBe('Item not delivered/ Pending delivery (Notification issued)');
+    expect(undelivered(noted('-'))).toBe('Item not delivered/ Pending delivery');
+  });
+
   it('names the office an item waits at, and no point for an item delivered at the door', () => {
     const delivery = /\s*<tr>\s*<td>9\/10\/2026 09:39<\/td>[\s\S]*?<\/tr>/;
     const waiting = parseCyprusPost(page('collected').replace(delivery, ''), KNOWN);

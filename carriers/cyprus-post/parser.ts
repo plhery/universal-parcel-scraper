@@ -167,7 +167,8 @@ function scanOf(cells: readonly string[]): Scan {
   const facility = facilityOf(clean(cells[2], 200), cyprus);
   const zone = cyprus ? ZONE : country.code ? countryTimeZone(country.code) : null;
   const location = [facility.name, facility.area, country.name, facility.postcode].filter(Boolean).join(', ');
-  const lines = (cells[5] ?? '').split('\n').map(line => clean(line, 160)).filter(Boolean);
+  // A dash alone stands for a reason or a measure the office left out.
+  const lines = (cells[5] ?? '').split('\n').map(line => clean(line, 160)).filter(line => /[\p{L}\d]/u.test(line));
   // A delivery names who signed for the item; every other line says why and what comes next.
   const signer = cyprusPostStage(description)?.stage === 'delivered' ? lines.find(line => !NOTE.test(line) && /\p{L}/u.test(line)) ?? '' : '';
   const note = lines.filter(line => line !== signer).map(line => line.replace(/^-\s+/, '')).join('; ');
