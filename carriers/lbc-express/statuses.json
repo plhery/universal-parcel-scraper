@@ -95,6 +95,51 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "The parcel still waits at the branch."
+    },
+    {
+      "code": "9",
+      "wording": "Shipment is with a concern. Please get in touch with our official customer channels.",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Written on the evening of a round; the service's internal wording gives an unknown consignee. The parcel goes out again on a later day."
+    },
+    {
+      "code": "17",
+      "wording": "Shipment is being transferred to the other destination for pick-up.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "On its way to the branch the recipient collects it from. Also under code 0."
+    },
+    {
+      "code": "19",
+      "wording": "Shipment arrived late at destination. We will deliver on the next business day.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Also under code 0."
+    },
+    {
+      "code": "1011",
+      "wording": "Branch Collect tracking number has been sent via SMS. Upon presentation of valid IDs, the amount can be claimed/withdrawn at any LBC Branch.",
+      "language": "en",
+      "confirmedBy": "live",
+      "unmapped": true,
+      "firstSeen": "2026-12-22",
+      "note": "The cash on delivery, sent to its sender once the parcel is delivered: money, not the parcel."
+    },
+    {
+      "code": "0",
+      "wording": "Payment for your COD/COP shipment has been claimed on ….",
+      "language": "en",
+      "confirmedBy": "live",
+      "unmapped": true,
+      "firstSeen": "2026-12-22",
+      "note": "Its sender collected the cash on delivery. It can follow or precede the notice under code 1011."
     }
   ]
 }

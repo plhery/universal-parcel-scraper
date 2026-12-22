@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { describe, expect, it, vi } from 'vitest';
+import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
 import { LBC_MOBILE_API, parseLbcMobile } from './mobile.js';
@@ -90,6 +91,24 @@ describe('LBC mobile history', () => {
       const row = `<TrackingHistory><StatusId>${entry.code}</StatusId><DatePosted>10/1/2026</DatePosted><StatusandLocation>${entry.wording}</StatusandLocation></TrackingHistory>`;
       const single = xml().replace(/<TrackingHistory>\s*<TrackingHistory>[\s\S]*<\/TrackingHistory>\s*<\/TrackingHistory>/, `<TrackingHistory>${row}</TrackingHistory>`);
       expect(parseLbcMobile(single, NUMBER).events?.[0]?.stage, entry.wording).toBe(entry.stage);
+    }
+  });
+  it('keeps the delivery standing over the rows about its cash on delivery', () => {
+    const scan = (code: string, day: string, wording: string) => `<TrackingHistory><StatusId>${code}</StatusId><DatePosted>${day}</DatePosted>`
+      + `<DatePostedTime>9:00:00 AM</DatePostedTime><StatusandLocation>${wording}</StatusandLocation></TrackingHistory>`;
+    const rows = [
+      scan('8002', '10/1/2026', 'Please expect delivery within the day.'),
+      scan('9', '10/2/2026', 'Shipment is with a concern. Please get in touch with our official customer channels.'),
+      scan('1', '10/3/2026', 'Delivered to S***************C  on 10/03/2026.'),
+      scan('0', '10/4/2026', 'Payment for your COD/COP shipment has been claimed on 10/04/2026.'),
+      scan('1011', '10/5/2026', 'Branch Collect tracking number has been sent via SMS. Upon presentation of valid IDs, the amount can be claimed/withdrawn at any LBC Branch.'),
+    ];
+    const result = parseLbcMobile(xml().replace(/<TrackingHistory>\s*<TrackingHistory>[\s\S]*<\/TrackingHistory>\s*<\/TrackingHistory>/,
+      `<TrackingHistory>${rows.join('')}</TrackingHistory>`), NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered', last_update_local: '2026-10-03T09:00:00' });
+    expect(result.events!.map((event) => event.stage)).toEqual([undefined, undefined, 'delivered', 'failed_attempt', 'out_for_delivery']);
+    for (const [providerCode, description] of [['1011', result.events![0]!.description!], ['0', result.events![1]!.description!]] as const) {
+      expect(statusMapAnswer({ carrier: 'lbc-express', providerCode, description }).kind).toBe('intentional_gap');
     }
   });
   it('reads a parcel collected at its branch as delivered, after its wait there', () => {

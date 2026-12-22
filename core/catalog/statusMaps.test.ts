@@ -1838,7 +1838,7 @@ describe('status map answers', () => {
     expect(answer('lbc-express', null, 'Please expect delivery within the day.')).toEqual(mapped('out_for_delivery'));
     expect(answer('lbc-express', null, 'Picked up by LBC')).toEqual(mapped('accepted'));
     expect(answer('lbc-express', null, 'Delivery update')).toEqual(unknown);
-    expect(answer('lbc-express', '9', 'Delivered')).toEqual(unknown);
+    expect(answer('lbc-express', '99999', 'Delivered')).toEqual(unknown);
   });
 
   it('does not know a scan without wording', () => {

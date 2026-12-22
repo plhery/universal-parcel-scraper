@@ -5,7 +5,7 @@ import { IndeterminateError, InvalidInputError, SchemaError, TransportError } fr
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
-import { classifyLbcScan, RELEASED } from './status.js';
+import { classifyLbcScan, isLbcPayout, RELEASED } from './status.js';
 
 // Domestic waybills have twelve digits; LBC's tracking also answers for ten-,
 // eleven- and fourteen-digit numbers.
@@ -70,7 +70,8 @@ export function lbcHistory(scans: readonly LbcScan[]): CarrierResult {
   if (events.every(event => typeof event.local_time === 'string')) {
     events.sort((a, b) => String(b.local_time).localeCompare(String(a.local_time)));
   }
-  const current = events[0]!;
+  // A row about the cash on delivery comes after the delivery and leaves it standing.
+  const current = events.find(event => !isLbcPayout(String(event.provider_code), event.description!)) ?? events[0]!;
   const mapped = classifyLbcScan(String(current.provider_code), current.description!);
   return { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: current.description, last_update: null, ...(current.local_time ? { last_update_local: current.local_time } : {}),
