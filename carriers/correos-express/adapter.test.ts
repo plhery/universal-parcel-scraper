@@ -157,6 +157,32 @@ describe('Correos Express direct tracking', () => {
     }
   });
 
+  it('accepts a label under a twelve-digit shipment only when the localizador lists it there, and keeps to the label', () => {
+    const TWELVE = '990000000003';
+    const page = edit($ => { $('h3.status .shipping > span').text(TWELVE); $('#shippingNumber').val(LABEL); });
+    const listed = feedPayload((envelope) => { envelope.codEnvio = TWELVE; });
+    const tied = parseCorreosExpressFeed(listed, LABEL)!;
+    expect(tied.shipment).toBe(TWELVE);
+    const result = parseCorreosExpress(page, LABEL, tied);
+    expect(result).toMatchObject({ status: 'in_transit' });
+    expect(result.events!.some((event) => event.provider_code)).toBe(true);
+    expect(correosExpressFeedResult(tied, LABEL).events!.length).toBeGreaterThan(0);
+    // The form takes twelve digits for a sender's reference too, so the shipment's number is not one to ask for.
+    expect(result.canonical_tracking_number).toBeUndefined();
+    expect(correosExpressFeedResult(tied, LABEL).canonical_tracking_number).toBeUndefined();
+    // Another label's list, no list, another shipment, no trace, or a label whose check digit fails tie nothing.
+    for (const payload of [feedPayload((envelope) => { envelope.codEnvio = TWELVE; envelope.enviosAsociados = []; }),
+      feedPayload((envelope) => { envelope.codEnvio = '99000000003'; })]) {
+      expect(() => parseCorreosExpressFeed(payload, LABEL)).toThrowError(expect.objectContaining({ kind: 'schema' }));
+    }
+    expect(() => parseCorreosExpressFeed(listed, '99000000000000002999993')).toThrowError(expect.objectContaining({ kind: 'schema' }));
+    for (const other of [{ ...tied, shipment: '990000000004' }, null]) {
+      expect(() => parseCorreosExpress(page, LABEL, other)).toThrowError(expect.objectContaining({ kind: 'schema' }));
+    }
+    // The localizador did not answer: nothing says whose shipment it is.
+    expect(() => parseCorreosExpress(page, LABEL)).toThrowError(expect.objectContaining({ kind: 'indeterminate' }));
+  });
+
   it('reads an incident in customer service and the end of the pickup period', () => {
     const ended = 'EL PERIODO DE RECOGIDA DEL ENVÍO EN EL PUNTO DE CONVENIENCIA SELECCIONADO HA FINALIZADO Y SE PROCEDERÁ A SU DEVOLUCIÓN A ORIGEN';
     for (const [label, status, stage] of [['EN GESTIÓN', 'exception', 'exception'], [ended, 'exception', 'exception']] as const) {
@@ -167,6 +193,9 @@ describe('Correos Express direct tracking', () => {
     const explained = parseCorreosExpress(edit($ => $('tbody tr').first().find('td').last()
       .text(`${ended}.. Tiempo de recogida finalizado en Punto de Conveniencia`)), NUMBER);
     expect(explained.last_status_text).toBe(`${ended}. Tiempo de recogida finalizado en Punto de Conveniencia.`);
+    const over = 'TIEMPO DE RECOGIDA FINALIZADO EN PUDO. Plazo de recogida en punto expirado. Procedemos a la devolución a origen';
+    expect(parseCorreosExpress(edit($ => $('tbody tr').first().find('td').last().text(over)), NUMBER))
+      .toMatchObject({ status: 'exception', current_stage: 'exception', last_status_text: expect.stringMatching(/^TIEMPO DE RECOGIDA FINALIZADO EN PUDO\. Plazo/) });
   });
 
   it('tells the fixed sentences that open an explanation from the note after them', () => {

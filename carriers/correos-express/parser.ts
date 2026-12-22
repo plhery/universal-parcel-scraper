@@ -200,6 +200,19 @@ function isLabelShipment(number: string, shipment: string | undefined): boolean 
     && hasGs1CheckDigit(shipment!) && shipment!.slice(1, 15) === number.slice(1, 15);
 }
 
+/**
+ * Some senders' shipments have a twelve-digit number that shares nothing with
+ * the label. Only the localizador's list of the shipment's parcels ties the two.
+ */
+function isTwelveDigitShipment(number: string, shipment: string | undefined): boolean {
+  return number.length === 23 && hasGs1CheckDigit(number) && /^\d{12}$/.test(shipment ?? '');
+}
+
+/** The shipment a label belongs to, under the number this adapter takes: it is not asked for a twelve-digit one. */
+function canonical(shipment: string): { canonical_tracking_number?: string } {
+  return shipment.length === 16 ? { canonical_tracking_number: shipment } : {};
+}
+
 /** Calendar and clock digits as local time. UTC only validates them; no instant or offset is emitted. */
 function localTime(digits: string, format: string): string | undefined {
   const date = DateTime.fromFormat(digits, format, { zone: 'UTC' });
@@ -246,7 +259,7 @@ export function parseCorreosExpressFeed(payload: unknown, raw: string): CorreosE
   const shipment = cleanScalar(envelope.codEnvio, 40);
   const parcels: unknown = envelope.enviosAsociados;
   const labels = Array.isArray(parcels) ? parcels.filter(isRecord).map((parcel) => cleanScalar(parcel.codEnvio, 40)) : [];
-  if (shipment !== number && !(isLabelShipment(number, shipment) && labels.includes(number))) {
+  if (shipment !== number && !(labels.includes(number) && (isLabelShipment(number, shipment) || isTwelveDigitShipment(number, shipment)))) {
     throw new SchemaError(PROVIDER, 'The Correos localizador returned a different shipment');
   }
   const error = envelope.error;
@@ -486,10 +499,13 @@ export function readCorreosExpress(html: string, raw: string, feed?: CorreosExpr
   }
   const heading = $('h3.status');
   const identities = heading.find('.shipping > span').map((_, node) => clean($(node).text(), 40)).get();
-  const shipment = isLabelShipment(number, identities[0]) ? identities[0] : undefined;
+  const twelve = isTwelveDigitShipment(number, identities[0]);
+  const shipment = isLabelShipment(number, identities[0]) || (twelve && feed?.shipment === identities[0]) ? identities[0] : undefined;
   if (tables.length !== 1 || heading.length !== 1 || heading.find('.shipping').length !== 1 || identities.length !== 1
     || (identities[0] !== number && !shipment)
     || $('#shippingNumber').length !== 1 || $('#shippingNumber').val() !== number) {
+    // Without the localizador's reply, nothing says whether the label is one of that shipment's parcels.
+    if (twelve && feed === undefined) throw new IndeterminateError(PROVIDER, 'Correos Express named a shipment the localizador has not tied to the label');
     throw new SchemaError(PROVIDER, 'Correos Express returned a different or ambiguous shipment');
   }
   const headers = tables.find('thead th').map((_, node) => clean($(node).text(), 64)).get().join('|');
@@ -553,7 +569,7 @@ export function readCorreosExpress(html: string, raw: string, feed?: CorreosExpr
   const dropped = scans.findIndex((scan) => namedPoint(scan));
   const point = dropped >= 0 && scans.slice(0, dropped).every((scan) => scan.mapped?.stage === 'ready_for_pickup') ? namedPoint(scans[dropped]!) : undefined;
   return { unread, result: project(events, { expected_delivery: active && day && latestDay && day >= latestDay ? day : null,
-    ...(shipment ? { canonical_tracking_number: shipment } : {}), ...(bound && feed.recipient ? { receiver_name: feed.recipient } : {}),
+    ...(shipment ? canonical(shipment) : {}), ...(bound && feed.recipient ? { receiver_name: feed.recipient } : {}),
     ...(signatory ? { signed_by: signatory } : {}), ...(pin ? { pickup_code: pin } : {}), ...(point ? { pickup_point: point } : {}) }) };
 }
 
@@ -575,6 +591,6 @@ export function correosExpressFeedResult(feed: CorreosExpressFeed, raw: string, 
   const ordered = [...distinct.values()].sort((left, right) => (left.scan.local_time < right.scan.local_time ? 1
     : left.scan.local_time > right.scan.local_time ? -1 : right.index - left.index));
   const events = ordered.map(({ scan }) => described(feedScan(scan, language)));
-  return project(events, { ...(feed.shipment === number ? {} : { canonical_tracking_number: feed.shipment }),
+  return project(events, { ...(feed.shipment === number ? {} : canonical(feed.shipment)),
     ...(feed.recipient ? { receiver_name: feed.recipient } : {}) });
 }

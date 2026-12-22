@@ -53,8 +53,12 @@ destination postcode and its own check digit. Its page names that shipment, so
 the label is accepted when the hidden field echoes it and the visible label
 shows the shipment it opens with, which becomes the canonical number. Several
 live replies bind this. A Portuguese label opened with another first digit than
-its shipment's, so only the next fourteen digits must agree. The postcode never
-leaves the label.
+its shipment's, so only the next fourteen digits must agree. Some senders'
+shipments have a twelve-digit number instead, which shares nothing with the
+label: it is accepted when the localizador names the same shipment and lists the
+label among its parcels, and it is not reported, since the form could take
+twelve digits for another sender's reference. The postcode never leaves the
+label.
 
 The localizador must echo the whole number. Asked for a label, it names the
 label's shipment and lists the label among the shipment's parcels; both are
