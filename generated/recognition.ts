@@ -630,6 +630,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "viadireta": 72,
   "vimenpaq": 713,
   "vinted-go": 410,
+  "virgin-atlantic-cargo": 129,
   "vozovoz": 569,
   "vrl-logistics": 935,
   "wanbexpress": 33,

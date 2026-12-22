@@ -145390,12 +145390,21 @@
     "timezone": "Europe/London",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "virgin-atlantic-cargo",
+      "recognitionRank": 129,
+      "localClocks": true
     },
-    "canaryUrl": "https://www.virginatlanticcargo.com/gb/en.html",
+    "canaryUrl": "https://myvs.virginatlanticcargo.com/app/offerandorder/",
+    "trackingSearchUrl": "https://myvs.virginatlanticcargo.com/app/offerandorder/",
     "helpUrl": "https://www.virginatlanticcargo.com/gb/en/contact-us.html",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^932\\d{7}[0-6]$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
   },
   "virgin-australia-cargo": {
     "displayName": "Virgin Australia Cargo",

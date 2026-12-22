@@ -1,23 +1,37 @@
 # Virgin Atlantic Cargo
 
-Virgin Atlantic Cargo parcels use enabled universal providers. There is no dedicated adapter.
+Virgin Atlantic Cargo shipments are tracked on its myVS portal.
 
-Virgin Atlantic Cargo is the cargo service of Virgin Atlantic, the British airline based at London Heathrow, carrying freight on its flights. Track123 lists it as 英国维珍航空公司 and ParcelsApp as Virgin Atlantic Cargo, with its track-your-cargo page on www.virginatlanticcargo.com.
+Virgin Atlantic Cargo is the cargo service of Virgin Atlantic, the British airline based at London Heathrow, carrying
+freight on its flights.
 
 ## Numbers
 
-Its myVS guide asks for the master air waybill, Virgin Atlantic's prefix 932 and eight digits with no spaces, so there is no rule beyond the air waybill layout.
+Its air waybills are the prefix 932 and eight digits, the last the first seven's remainder by seven. Enter the whole
+waybill or its serial. Another carrier's eleven digits can begin with 932 too, so detection only suggests the airline,
+and recognition asks its portal.
 
-## Why there is no adapter
+## How it works
 
-Its tracker is the myVS portal (`https://myvs.virginatlanticcargo.com/app/offerandorder/`), an Accelya Angular app for
-tenant `VS`. Before a visitor logs in, it asks its IAM service's `/guest/oauth/token` for a guest token, with the
-client `mercator`, the tenant and the Basic authorization its bundle carries, the same for every visitor. The IAM and
-shipment services' hosts come from an endpoint configuration the app loads at start from its settings, which is not
-served at the paths `assets/setting.json` names, so the shipment lookup and its reply have not been seen. Three
-waybills from its public training guide have not been looked up.
+myVS (`https://myvs.virginatlanticcargo.com/app/offerandorder/`) is Accelya's Offer and Order portal, the one
+[SWISS WorldCargo](../swiss-worldcargo/README.md) runs, so the adapter is SWISS's with Virgin Atlantic's site, tenant
+(`VS`), prefix and status table. That README describes the requests and how each answer is read.
+
+## Notes
+
+- A cancelled booking stays in the portal without milestones: the waybill is known and has no history.
+- The status table takes its wording from Virgin Atlantic Cargo's guides to tracking and to milestone notifications,
+  which list the codes it uses. The reply's own wording comes first.
+- The bookings behind the public sample numbers are cancelled, so the milestones in the tests are synthetic, in the
+  layout SWISS's copy uses.
+
+## Limitations
+
+- Pieces, weights, the flight schedule and delay notes are not kept.
+- A booking's reply names the agent with its address, e-mail and phone. They are the agent's, not the recipient's, and
+  are not kept.
 
 ## Testing
 
-Provider live-test inputs and commands are in the
-[provider READMEs](../../providers/README.md).
+Run `npm run test:carriers:live -- carriers/virgin-atlantic-cargo`. It asks the public sample number and an invented
+one. Set `VIRGIN_ATLANTIC_CARGO_TRACKING_NUMBER` outside the repository for a waybill that has flown.

@@ -1,5 +1,5 @@
 /**
- * SWISS WorldCargo's Offer and Order portal, Accelya's cargo portal that Emirates SkyCargo also runs.
+ * SWISS WorldCargo's Offer and Order portal, Accelya's cargo portal that Virgin Atlantic Cargo and Emirates SkyCargo also run.
  * Its Search & Track box posts the waybill's eleven digits to the order search, which names the
  * booking that holds the waybill; the booking lists the waybill's milestones, the latest first, each
  * with its Cargo-IMP code, its wording with the flight, its station and the station's wall clock
@@ -13,9 +13,25 @@ import { clean, cleanScalar } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
 import { arrivalStages, swissWorldCargoStage, swissWorldCargoWording } from './status.js';
 
-export const PROVIDER = 'swiss-worldcargo';
-export const PREFIX = '724';
-export const SWISS_WORLDCARGO_MAX_BYTES = 1_000_000;
+export const PORTAL_MAX_BYTES = 1_000_000;
+
+/** One airline's copy of the portal. */
+export interface OfferAndOrderPortal {
+  readonly provider: string;
+  readonly name: string;
+  /** The airline's three-digit waybill prefix. */
+  readonly prefix: string;
+  /** The airline's IATA code, which the portal names its tenant by. */
+  readonly tenant: string;
+  readonly site: string;
+  readonly stage: (code: string) => Stage | undefined;
+  readonly wording: (code: string) => string | undefined;
+}
+
+export const swissPortal: OfferAndOrderPortal = {
+  provider: 'swiss-worldcargo', name: 'SWISS WorldCargo', prefix: '724', tenant: 'LX', site: 'https://offerandorder.swissworldcargo.com',
+  stage: swissWorldCargoStage, wording: swissWorldCargoWording,
+};
 
 const AIRPORT = /^[A-Z]{3}$/;
 const CODE = /^[A-Z]{3,4}$/;
@@ -23,34 +39,35 @@ const WALL_CLOCK = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::\d{2}(?:\.\d+
 const MAX_ITEMS = 50;
 const MAX_MILESTONES = 500;
 
-/** SWISS's prefix 724, then an eight-digit serial ending in the first seven digits' remainder by seven. */
-export function normalizeSwissWorldCargoNumber(raw: string): string {
+/** The airline's prefix, then an eight-digit serial ending in the first seven digits' remainder by seven. */
+export function normalizeWaybill(raw: string, { provider, name, prefix }: OfferAndOrderPortal): string {
   const input = typeof raw === 'string' && raw.length <= 32 ? raw.trim() : '';
-  const [, serial = ''] = /^(?:724[\s-]?)?(\d{4}\s?\d{4})$/.exec(input) ?? [];
+  const [, given = prefix, serial = ''] = /^(?:(\d{3})[\s-]?)?(\d{4}\s?\d{4})$/.exec(input) ?? [];
   const digits = serial.replace(/\s/gu, '');
-  if (!digits || !hasMod7CheckDigit(digits)) {
-    throw new InvalidInputError(PROVIDER, 'Enter a SWISS WorldCargo air waybill beginning with 724');
+  if (!digits || given !== prefix || !hasMod7CheckDigit(digits)) {
+    throw new InvalidInputError(provider, `Enter a ${name} air waybill beginning with ${prefix}`);
   }
-  return PREFIX + digits;
+  return prefix + digits;
 }
 
-const invalid = (message: string): never => { throw new SchemaError(PROVIDER, message); };
+/** Refuses a reply as a changed service; `message` follows the airline's name. */
+const invalid = ({ provider, name }: OfferAndOrderPortal, message: string): never => { throw new SchemaError(provider, `${name} ${message}`); };
 const field = (node: unknown, key: string): unknown => isRecord(node) ? node[key] : undefined;
 
 /** The JSON of a reply, or a changed service. */
-export function readJson(body: string): unknown {
+export function readJson(body: string, { provider, name }: OfferAndOrderPortal): unknown {
   try {
     return JSON.parse(body);
   } catch (cause) {
-    throw new SchemaError(PROVIDER, 'SWISS WorldCargo returned unreadable JSON', { cause });
+    throw new SchemaError(provider, `${name} returned unreadable JSON`, { cause });
   }
 }
 
 /** The bearer token the guest sign-in returns. */
-export function guestToken(data: unknown): string {
+export function guestToken(data: unknown, portal: OfferAndOrderPortal): string {
   const token = isRecord(data) && typeof data.access_token === 'string' ? data.access_token : '';
   if (!/^[\w.~+/=-]{16,4096}$/.test(token) || String(field(data, 'token_type')).toLowerCase() !== 'bearer') {
-    return invalid('SWISS WorldCargo no longer signs guests in with a bearer token');
+    return invalid(portal, 'no longer signs guests in with a bearer token');
   }
   return token;
 }
@@ -61,19 +78,19 @@ function waybillOf(item: Record<string, unknown>): string {
   return `${cleanScalar(field(document, 'documentPrefix'), 3)}${cleanScalar(field(document, 'documentNumber'), 8)}`;
 }
 
-function itemsOf(orders: unknown[]): Record<string, unknown>[] {
+function itemsOf(orders: unknown[], portal: OfferAndOrderPortal): Record<string, unknown>[] {
   const items = orders.flatMap((order): unknown[] => {
     const list: unknown = field(field(order, 'orderItems'), 'orderItem');
-    return Array.isArray(list) ? list as unknown[] : invalid('SWISS WorldCargo returned an order without items');
+    return Array.isArray(list) ? list as unknown[] : invalid(portal, 'returned an order without items');
   });
-  if (items.length > MAX_ITEMS) return invalid('SWISS WorldCargo returned too many order items');
+  if (items.length > MAX_ITEMS) return invalid(portal, 'returned too many order items');
   return items.filter(isRecord);
 }
 
 /** The order item for the requested waybill, preferring one still in force. */
-function itemFor(items: Record<string, unknown>[], number: string): Record<string, unknown> {
+function itemFor(items: Record<string, unknown>[], number: string, { provider, name }: OfferAndOrderPortal): Record<string, unknown> {
   const matching = items.filter(item => waybillOf(item) === number);
-  if (!matching.length) throw new IndeterminateError(PROVIDER, 'SWISS WorldCargo answered without the requested air waybill');
+  if (!matching.length) throw new IndeterminateError(provider, `${name} answered without the requested air waybill`);
   const inForce = (item: Record<string, unknown>) => field(item.status, 'voided') !== true && field(item.status, 'cancelled') !== true;
   return matching.find(inForce) ?? matching[0]!;
 }
@@ -85,13 +102,13 @@ const succeeded = (data: unknown): data is { data: unknown } => isRecord(data) &
  * reference opens its milestones. The search answers a waybill without a booking with HTTP 404 and
  * `BOOKING_NOT_FOUND`, which the adapter reads before this.
  */
-export function bookingReference(data: unknown, number: string): string {
-  if (!succeeded(data)) return invalid('SWISS WorldCargo returned an unreadable search');
+export function bookingReference(data: unknown, number: string, portal: OfferAndOrderPortal): string {
+  if (!succeeded(data)) return invalid(portal, 'returned an unreadable search');
   const orders = field(data.data, 'order');
-  if (!Array.isArray(orders)) return invalid('SWISS WorldCargo returned a search without orders');
-  const item = itemFor(itemsOf(orders), number);
+  if (!Array.isArray(orders)) return invalid(portal, 'returned a search without orders');
+  const item = itemFor(itemsOf(orders, portal), number, portal);
   const reference = cleanScalar(field(item.reference, 'bookingReferenceNumber'), 20);
-  return /^\d{1,15}$/.test(reference) ? reference : invalid('SWISS WorldCargo returned a booking without its reference');
+  return /^\d{1,15}$/.test(reference) ? reference : invalid(portal, 'returned a booking without its reference');
 }
 
 /** The search's not-found answer, which the page words "There is no matching result found for your shipment reference." */
@@ -111,18 +128,18 @@ function wallClock(value: unknown): string | null {
   return `${match[1]}-${match[2]}-${match[3]}T${match[4]}:${match[5]}`;
 }
 
-function eventOf(milestone: unknown): CarrierEvent & { description: string } {
-  if (!isRecord(milestone)) return invalid('SWISS WorldCargo returned an invalid milestone');
+function eventOf(milestone: unknown, portal: OfferAndOrderPortal): CarrierEvent & { description: string } {
+  if (!isRecord(milestone)) return invalid(portal, 'returned an invalid milestone');
   const code = clean(field(milestone.code, 'code'), 10).toUpperCase();
-  if (!CODE.test(code)) return invalid('SWISS WorldCargo returned an invalid milestone code');
+  if (!CODE.test(code)) return invalid(portal, 'returned an invalid milestone code');
   const localTime = wallClock(field(milestone.statusDate, 'achieved'));
-  if (!localTime) return invalid('SWISS WorldCargo returned an unreadable milestone time');
+  if (!localTime) return invalid(portal, 'returned an unreadable milestone time');
   const station = clean(field(milestone.station, 'code'), 10).toUpperCase();
-  const stage = swissWorldCargoStage(code);
+  const stage = portal.stage(code);
   return {
     // The station's wall clock, as the page shows it by default.
     local_time: localTime,
-    description: clean(field(milestone.code, 'description'), 300) || swissWorldCargoWording(code) || code,
+    description: clean(field(milestone.code, 'description'), 300) || portal.wording(code) || code,
     provider_code: code,
     ...(AIRPORT.test(station) && { location: station }),
     ...(stage && { stage, stage_source: 'carrier_map' as const }),
@@ -133,16 +150,16 @@ function eventOf(milestone: unknown): CarrierEvent & { description: string } {
  * Reads `GET /orders/b<booking reference>`: the booking's order item for the waybill, with its
  * milestones in the reply's own sequence, the latest first, each on its station's clock.
  */
-export function parseSwissWorldCargo(data: unknown, number: string): CarrierResult {
-  if (!succeeded(data) || !isRecord(data.data)) return invalid('SWISS WorldCargo returned an unreadable booking');
-  const item = itemFor(itemsOf([data.data]), number);
+export function parseBooking(data: unknown, number: string, portal: OfferAndOrderPortal): CarrierResult {
+  if (!succeeded(data) || !isRecord(data.data)) return invalid(portal, 'returned an unreadable booking');
+  const item = itemFor(itemsOf([data.data], portal), number, portal);
   const milestones = field(field(item.fulfillmentInfo, 'serviceInfo'), 'milestone') ?? [];
-  if (!Array.isArray(milestones) || milestones.length > MAX_MILESTONES) return invalid('SWISS WorldCargo returned invalid milestones');
+  if (!Array.isArray(milestones) || milestones.length > MAX_MILESTONES) return invalid(portal, 'returned invalid milestones');
 
   const destination = clean(field(field(field(item.productInfo, 'airCapacity'), 'destination'), 'code'), 10).toUpperCase();
   const seen = new Set<string>();
   // Stations write on their own clocks, so the reply's order is the history's order.
-  const events = milestones.map(eventOf).filter(event => {
+  const events = milestones.map(milestone => eventOf(milestone, portal)).filter(event => {
     const key = JSON.stringify([event.provider_code, event.description, event.local_time, event.location]);
     return !seen.has(key) && Boolean(seen.add(key));
   });
@@ -152,7 +169,7 @@ export function parseSwissWorldCargo(data: unknown, number: string): CarrierResu
       event.stage = 'in_transit';
     }
   }
-  if (!events.length) throw new NoHistoryError(PROVIDER, 'SWISS WorldCargo lists the air waybill without milestones', { reason: 'listed' });
+  if (!events.length) throw new NoHistoryError(portal.provider, `${portal.name} lists the air waybill without milestones`, { reason: 'listed' });
   // A milestone recorded after the delivery does not take it back.
   const current = events.find(event => event.stage === 'delivered') ?? events.find(event => event.stage) ?? events[0]!;
   const stage = current.stage as Stage | undefined;

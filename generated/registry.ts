@@ -2907,6 +2907,7 @@ import { adapter as vimenpaq } from '../carriers/vimenpaq/adapter.js';
 import { adapter as vintedGo } from '../carriers/vinted-go/adapter.js';
 import { adapter as vipCourier } from '../carriers/vip-courier/adapter.js';
 import { adapter as vipex } from '../carriers/vipex/adapter.js';
+import { adapter as virginAtlanticCargo } from '../carriers/virgin-atlantic-cargo/adapter.js';
 import { adapter as virginAustraliaCargo } from '../carriers/virgin-australia-cargo/adapter.js';
 import { adapter as vitalDeliverySolutions } from '../carriers/vital-delivery-solutions/adapter.js';
 import { adapter as vitranExpress } from '../carriers/vitran-express/adapter.js';
@@ -6227,6 +6228,7 @@ export const REGISTRY: RegistryDefinition = {
     "vinted-go": vintedGo,
     "vip-courier": vipCourier,
     "vipex": vipex,
+    "virgin-atlantic-cargo": virginAtlanticCargo,
     "virgin-australia-cargo": virginAustraliaCargo,
     "vital-delivery-solutions": vitalDeliverySolutions,
     "vitran-express": vitranExpress,
@@ -11505,7 +11507,7 @@ export const REGISTRY: RegistryDefinition = {
     "vip-courier": "vip-courier",
     "vip-posta": "universal",
     "vipex": "vipex",
-    "virgin-atlantic-cargo": "universal",
+    "virgin-atlantic-cargo": "virgin-atlantic-cargo",
     "virgin-australia-cargo": "virgin-australia-cargo",
     "vital-delivery-solutions": "vital-delivery-solutions",
     "vitran-express": "vitran-express",

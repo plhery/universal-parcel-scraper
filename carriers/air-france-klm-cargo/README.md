@@ -10,7 +10,9 @@ Its air waybills are the prefix 057 for Air France, 074 for KLM or 129 for Marti
 
 ## Why there is no adapter
 
-Its tracker sits behind Akamai, which resets scripted connections, and the tracker's shipment API answered 412 even inside a browser. The canary checks the group's Martinair site, www.martinair.com, because www.afklcargo.com resets scripted connections.
+The tracking page of www.afklcargo.com asks `GET https://www.afklcargo.com/mycargo/api/tnt-api/shipments/<prefix>-<serial>`, whose JSON lists milestones with their events and times. Akamai's bot check covers that path: it resets a script's request, and a headless browser's too, although the page itself loads. An adapter needs a browser that passes the check.
+
+The canary checks the group's Martinair site, www.martinair.com, because www.afklcargo.com turns away most scripted clients.
 
 ## Testing
 

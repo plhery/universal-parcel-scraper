@@ -1,0 +1,151 @@
+{
+  "data": {
+    "orderItems": {
+      "orderItem": [
+        {
+          "productInfo": {
+            "airCapacity": {
+              "documentInfo": {
+                "documentNumber": "12345675",
+                "documentPrefix": "932",
+                "documentType": "AWB"
+              },
+              "origin": {
+                "code": "LHR",
+                "name": "LONDON"
+              },
+              "destination": {
+                "code": "LAX",
+                "name": "LOS ANGELES"
+              },
+              "routes": []
+            }
+          },
+          "fulfillmentInfo": {
+            "serviceInfo": {
+              "milestone": [
+                {
+                  "code": {
+                    "code": "DLV",
+                    "description": "Delivered to the Consignee"
+                  },
+                  "station": {
+                    "code": "LAX"
+                  },
+                  "statusDate": {
+                    "achieved": "2026-05-14 10:20:00"
+                  }
+                },
+                {
+                  "code": {
+                    "code": "CCD",
+                    "description": ""
+                  },
+                  "station": {
+                    "code": "LAX"
+                  },
+                  "statusDate": {
+                    "achieved": "2026-05-13 18:05:00"
+                  }
+                },
+                {
+                  "code": {
+                    "code": "NFD",
+                    "description": "Agent has been Notified of arrival of Shipment at LAX "
+                  },
+                  "station": {
+                    "code": "LAX"
+                  },
+                  "statusDate": {
+                    "achieved": "2026-05-13 16:40:00"
+                  }
+                },
+                {
+                  "code": {
+                    "code": "RCF",
+                    "description": "Received from Flight VS-0023, 13 May 2026"
+                  },
+                  "station": {
+                    "code": "LAX"
+                  },
+                  "statusDate": {
+                    "achieved": "2026-05-13 15:30:00"
+                  }
+                },
+                {
+                  "code": {
+                    "code": "ARR",
+                    "description": "Arrived at LAX on Flight VS-0023, 13 May 2026, LHR-LAX"
+                  },
+                  "station": {
+                    "code": "LAX"
+                  },
+                  "statusDate": {
+                    "achieved": "2026-05-13 14:12:00"
+                  }
+                },
+                {
+                  "code": {
+                    "code": "DEP",
+                    "description": "Departed to LAX on Flight VS-0023, 13 May 2026, LHR-LAX"
+                  },
+                  "station": {
+                    "code": "LHR"
+                  },
+                  "statusDate": {
+                    "achieved": "2026-05-13 11:25:00"
+                  }
+                },
+                {
+                  "code": {
+                    "code": "PRE",
+                    "description": ""
+                  },
+                  "station": {
+                    "code": "LHR"
+                  },
+                  "statusDate": {
+                    "achieved": "2026-05-13 07:10:00"
+                  }
+                },
+                {
+                  "code": {
+                    "code": "RCT",
+                    "description": ""
+                  },
+                  "station": {
+                    "code": "LHR"
+                  },
+                  "statusDate": {
+                    "achieved": "2026-05-12 21:45:00"
+                  }
+                },
+                {
+                  "code": {
+                    "code": "BKD",
+                    "description": "Booked on Flight VS-0023, 13 May 2026, LHR-LAX"
+                  },
+                  "station": {
+                    "code": "LHR"
+                  },
+                  "statusDate": {
+                    "achieved": "2026-05-10 09:00:00"
+                  }
+                }
+              ]
+            }
+          },
+          "reference": {
+            "bookingReferenceNumber": "20000002"
+          },
+          "status": {
+            "cancelled": false,
+            "completed": false,
+            "voided": false
+          }
+        }
+      ]
+    }
+  },
+  "status": "success"
+}

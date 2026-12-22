@@ -6328,6 +6328,24 @@
       "postlogistics",
       "ppl",
       "nationex",
+      "virgin-atlantic-cargo"
+    ],
+    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Virgin Atlantic Cargo joins them for 932, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "9{11} starting 2 to 9 that fails the mod 7 check and passes the Luhn check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "old-dominion",
+      "postlogistics",
+      "ppl",
+      "nationex",
       "turkish-cargo"
     ],
     "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Turkish Cargo is asked first for eleven digits from 235, its IATA prefix."

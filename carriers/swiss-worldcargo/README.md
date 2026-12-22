@@ -12,8 +12,9 @@ waybill or its serial. Every airline's waybills share that shape, so there is no
 
 ## How it works
 
-The portal is Accelya's, the one [Emirates SkyCargo](../emirates-skycargo/README.md) runs. The adapter makes the
-three requests its Search & Track box makes for a visitor without an account, each naming the tenant (`x-tenant: LX`)
+The portal is Accelya's, the one [Emirates SkyCargo](../emirates-skycargo/README.md) and
+[Virgin Atlantic Cargo](../virgin-atlantic-cargo/README.md) run; Virgin Atlantic's adapter is this one with its own
+site, tenant and status table. The adapter makes the three requests its Search & Track box makes for a visitor without an account, each naming the tenant (`x-tenant: LX`)
 and the application (`app-id: OO002`), as the portal's script does:
 
 1. `POST /api/uaa/guest/oauth/token?productName=offerandorder` signs in as the public guest client (`mercator`,

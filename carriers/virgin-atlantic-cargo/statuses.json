@@ -1,4 +1,23 @@
 {
   "carrier": "virgin-atlantic-cargo",
-  "entries": []
+  "entries": [
+    {"code": "BKD", "wording": "Shipment booking or booking changes", "stage": "registered", "language": "en", "confirmedBy": "official-doc"},
+    {"code": "FOH", "wording": "Freight on hand", "stage": "accepted", "language": "en", "confirmedBy": "official-doc"},
+    {"code": "RCS", "wording": "Physical receipt of shipment from shipper or shipper's agent", "stage": "accepted", "language": "en", "confirmedBy": "official-doc"},
+    {"code": "RCT", "wording": "Received from another carrier", "stage": "in_transit", "language": "en", "confirmedBy": "official-doc", "note": "Taken over from another airline at a transfer."},
+    {"code": "PRE", "wording": "Pre-manifest", "stage": null, "language": "en", "confirmedBy": "official-doc", "note": "The pieces are planned on a flight before it departs, so it keeps the stage before it."},
+    {"code": "MAN", "wording": "Manifest", "stage": null, "language": "en", "confirmedBy": "official-doc", "note": "A flight manifest records an assignment, sometimes after the departure, so it keeps the stage before it."},
+    {"code": "DEP", "wording": "Departure of shipment on a flight", "stage": "in_transit", "language": "en", "confirmedBy": "official-doc"},
+    {"code": "ARR", "wording": "Arrival of shipment on a scheduled flight", "stage": "in_transit", "language": "en", "confirmedBy": "official-doc"},
+    {"code": "RCF", "wording": "Received freight", "stage": "in_transit", "language": "en", "confirmedBy": "official-doc"},
+    {"code": "TRM", "wording": "Transfer manifest", "stage": null, "language": "en", "confirmedBy": "official-doc", "note": "The papers of a transfer to another airline, which follows, so it keeps the stage before it."},
+    {"code": "TFD", "wording": "Transferred to another carrier", "stage": "in_transit", "language": "en", "confirmedBy": "official-doc", "note": "Handed to another airline at a transfer."},
+    {"code": "CCD", "wording": "Shipment Cleared by Customs Authorities", "stage": null, "language": "en", "confirmedBy": "official-doc", "note": "Customs releases the goods at the terminal; collection follows, so it keeps the stage before it."},
+    {"code": "AWR", "wording": "Shipment documentation received from flight", "stage": null, "language": "en", "confirmedBy": "official-doc", "note": "It concerns the papers, not the goods."},
+    {"code": "NFD", "wording": "Shipment arrival notified to consignee or consignee's agent", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "official-doc", "note": "The consignee or its agent collects the goods from the cargo terminal. Away from the waybill's destination the parser files it in transit."},
+    {"code": "AWD", "wording": "Physical delivery of shipment documentation to consignee or consignee's agent", "stage": null, "language": "en", "confirmedBy": "official-doc", "note": "It concerns the papers, not the goods."},
+    {"code": "DLV", "wording": "Physical delivery of shipment to consignee or consignee's agent", "stage": "delivered", "language": "en", "confirmedBy": "official-doc", "note": "Away from the waybill's destination the parser files it in transit."},
+    {"code": "DDL", "wording": "Physical delivery of shipment to consignee's door", "stage": "delivered", "language": "en", "confirmedBy": "prior-art", "note": "SWISS WorldCargo's copy of the same portal has it. Away from the waybill's destination the parser files it in transit."},
+    {"code": "DIS", "wording": "Shipment Discrepancy", "stage": null, "language": "en", "confirmedBy": "official-doc", "note": "A discrepancy concerns some pieces; the rest of the waybill moves on, so it keeps the stage before it."}
+  ]
 }

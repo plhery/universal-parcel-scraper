@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
-import { bookingReference, normalizeSwissWorldCargoNumber, parseSwissWorldCargo } from './parser.js';
+import { bookingReference, normalizeWaybill, parseBooking, swissPortal } from './parser.js';
 
 const fixture = (name: string): unknown => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8'));
 // Synthetic replies for 724-12345675, in the layout the portal's script reads; the not-found reply is the portal's own.
@@ -10,6 +10,8 @@ const found = fixture('found.json');
 const search = fixture('search.json');
 const notFound = fixture('not-found.json');
 const WAYBILL = '72412345675';
+const normalizeSwissWorldCargoNumber = (raw: string) => normalizeWaybill(raw, swissPortal);
+const parseSwissWorldCargo = (data: unknown, number: string) => parseBooking(data, number, swissPortal);
 const signIn = () => Response.json({ access_token: 'guest-token-for-tests-only', token_type: 'bearer', expires_in: 16199 });
 const tracker = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
@@ -85,8 +87,8 @@ describe('SWISS WorldCargo air waybills', () => {
   });
 
   it('requires the requested waybill in the search and the booking', () => {
-    expect(bookingReference(search, WAYBILL)).toBe('10000001');
-    expect(() => bookingReference(search, '72400000011')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
+    expect(bookingReference(search, WAYBILL, swissPortal)).toBe('10000001');
+    expect(() => bookingReference(search, '72400000011', swissPortal)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseSwissWorldCargo(found, '72400000011')).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
   });
 

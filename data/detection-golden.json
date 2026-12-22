@@ -90455,6 +90455,35 @@
     ]
   },
   {
+    "input": "932-73889480",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "virgin-atlantic-cargo",
+      "postlogistics",
+      "gls-de",
+      "gls-ch",
+      "gls-fr",
+      "old-dominion",
+      "coordinadora",
+      "gls-at",
+      "gls-pl",
+      "mainfreight",
+      "nationex",
+      "ppl"
+    ],
+    "preferred": [
+      "virgin-atlantic-cargo"
+    ],
+    "asked": [
+      "virgin-atlantic-cargo",
+      "gls-fr",
+      "gls-de",
+      "gls-ch",
+      "postlogistics"
+    ]
+  },
+  {
     "input": "9324605337268965",
     "carrier": "unknown",
     "confidence": "low",

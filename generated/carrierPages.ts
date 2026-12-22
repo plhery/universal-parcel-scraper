@@ -4044,7 +4044,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"vip-courier":{"trackingSearchUrl":"https://vipcourier.factapp.es/IRIS/Seguimiento"}',
   '"vip-posta":{"trackingSearchUrl":"https://vipposta.mk/"}',
   '"vipex":{"trackingSearchUrl":"https://vipexparcels.com/track/"}',
-  '"virgin-atlantic-cargo":{"helpUrl":"https://www.virginatlanticcargo.com/gb/en/contact-us.html"}',
+  '"virgin-atlantic-cargo":{"trackingSearchUrl":"https://myvs.virginatlanticcargo.com/app/offerandorder/","helpUrl":"https://www.virginatlanticcargo.com/gb/en/contact-us.html"}',
   '"virgin-australia-cargo":{"trackingSearchUrl":"https://va-icargo-nextgen.ibsplc.aero/icargoneoportal/app/main/#/app/tracking/awb","helpUrl":"https://www.virginaustralia.com/au/en/travel-info/flying-with-us/cargo/"}',
   '"vital-delivery-solutions":{"trackingSearchUrl":"https://01110.cxtsoftware.net/rapidship/#/track-order"}',
   '"vitran-express":{"trackingSearchUrl":"https://www.vitran.com/quicktrack.aspx"}',

@@ -1,0 +1,46 @@
+{
+  "data": {
+    "order": [
+      {
+        "orderItems": {
+          "orderItem": [
+            {
+              "productInfo": {
+                "airCapacity": {
+                  "documentInfo": {
+                    "documentNumber": "12345675",
+                    "documentPrefix": "932",
+                    "documentType": "AWB"
+                  },
+                  "origin": {
+                    "code": "LHR",
+                    "name": "LONDON"
+                  },
+                  "destination": {
+                    "code": "LAX",
+                    "name": "LOS ANGELES"
+                  },
+                  "routes": []
+                }
+              },
+              "fulfillmentInfo": {
+                "serviceInfo": {
+                  "milestone": []
+                }
+              },
+              "reference": {
+                "bookingReferenceNumber": "20000002"
+              },
+              "status": {
+                "cancelled": false,
+                "completed": false,
+                "voided": false
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "status": "success"
+}

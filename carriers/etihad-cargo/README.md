@@ -10,7 +10,9 @@ Its air waybills are the prefix 607, which IATA's [SIS participant list](https:/
 
 ## Why there is no adapter
 
-Its tracking page asks a track-and-trace endpoint of its own, but Akamai drops every scripted request to the Etihad sites, the tracking page included, so its replies could not be seen. The catalog checks its careers site, careers.etihad.com, which answers.
+Its tracking page posts JSON (`shipmentPrefix`, `masterDocumentNumber` and `language`) to `https://www.etihadcargo.com/ada-services/eycargo-trackntrace/v1/track-and-trace` and reads `response.awb`. Akamai's bot check covers that path: it resets a script's request and answers a headless browser HTTP 403, although the page itself loads, so no reply has been seen. An adapter needs a browser that passes the check.
+
+The catalog checks its careers site, careers.etihad.com, because the cargo site turns away most scripted clients.
 
 ## Testing
 

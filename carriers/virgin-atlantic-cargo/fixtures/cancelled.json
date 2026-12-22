@@ -1,0 +1,42 @@
+{
+  "data": {
+    "orderItems": {
+      "orderItem": [
+        {
+          "productInfo": {
+            "airCapacity": {
+              "documentInfo": {
+                "documentNumber": "73889480",
+                "documentPrefix": "932",
+                "documentType": "AWB"
+              },
+              "origin": {
+                "code": "LHR",
+                "name": "LONDON"
+              },
+              "destination": {
+                "code": "BOM",
+                "name": "MUMBAI"
+              },
+              "routes": []
+            }
+          },
+          "fulfillmentInfo": {
+            "serviceInfo": {
+              "milestone": []
+            }
+          },
+          "reference": {
+            "bookingReferenceNumber": "7095347"
+          },
+          "status": {
+            "cancelled": true,
+            "completed": false,
+            "voided": false
+          }
+        }
+      ]
+    }
+  },
+  "status": "success"
+}
