@@ -1,7 +1,9 @@
 # Kolay Gelsin
 
 The native adapter reads public milestones from the combined Kolay Gelsin and Sendeo guest
-tracker. Tracking numbers overlap other Turkish carriers; no number rule assigns ownership.
+tracker. Its numbers have nine digits, the ones customers quote most, or twelve or fourteen.
+They overlap other Turkish carriers; no number rule assigns ownership. Two letters and seven
+digits (`AC…`, `BE…`) are the shop's reference for the order, not the parcel's number.
 
 ## Retrieval
 

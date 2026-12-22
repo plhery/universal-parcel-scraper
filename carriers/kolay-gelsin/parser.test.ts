@@ -136,7 +136,9 @@ describe('Kolay Gelsin guest milestone parser', () => {
   it('normalizes only supported shared numeric shapes without claiming carrier ownership', () => {
     expect(normalizeKolayGelsinNumber('26 0731-593842')).toBe(NUMBER);
     expect(normalizeKolayGelsinNumber(NUMBER + '17')).toBe(NUMBER + '17');
-    for (const value of ['1234', NUMBER + '1', 'AB0731593', NUMBER + OTHER]) {
+    // The number its customers quote for most of its parcels, an online shop's included.
+    expect(normalizeKolayGelsinNumber('240731593')).toBe('240731593');
+    for (const value of ['1234', '2407315931', NUMBER + '1', 'AB0731593', NUMBER + OTHER]) {
       expect(() => normalizeKolayGelsinNumber(value)).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
     }
     expect(kolayGelsinStage('TESLİM ALDIK')).toEqual({ stage: 'accepted', source: 'carrier_map' });

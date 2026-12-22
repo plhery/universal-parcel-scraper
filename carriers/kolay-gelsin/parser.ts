@@ -18,7 +18,7 @@ const BLOCKED = /_cf_chl_opt|cf-error-details|<title>\s*(?:Just a moment|Attenti
 /** These public own-label shapes remain shared with other Turkish carriers. */
 export function normalizeKolayGelsinNumber(raw: string): string {
   const number = raw.length <= 64 ? normalizeTrackingNumber(raw) : '';
-  if (!/^\d{12}(?:\d{2})?$/.test(number)) throw new InvalidInputError(PROVIDER, 'Kolay Gelsin tracking numbers have twelve or fourteen digits');
+  if (!/^\d{9}(?:\d{3}(?:\d{2})?)?$/.test(number)) throw new InvalidInputError(PROVIDER, 'Kolay Gelsin tracking numbers have nine, twelve or fourteen digits');
   return number;
 }
 
