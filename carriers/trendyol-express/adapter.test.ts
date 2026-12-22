@@ -34,6 +34,18 @@ describe('Trendyol Express public browser adapter', () => {
     expect(JSON.stringify(result)).not.toContain('987654321');
   });
 
+  it('reads the progress card’s estimated day, in the year nearest the newest scan, until the parcel arrives', () => {
+    const estimated = (day: string, html = page) => html.replace('Sürecinde</span>',
+      `Sürecinde</span><section><span>Tahmini Teslim Tarihi:</span><span> ${day}</span></section>`);
+    const expected = (html: string) => parseTrendyol(html, NUMBER).expected_delivery;
+    expect(expected(estimated('14 Nisan Salı'))).toBe('2026-04-14');
+    expect(expected(estimated('2 Ocak Cumartesi', page.replaceAll('.04.2026', '.12.2026').replaceAll('12.12.2026', '30.12.2026')))).toBe('2027-01-02');
+    expect(expected(estimated('29 ARALIK Salı', page.replaceAll('.04.2026', '.01.2027')))).toBe('2026-12-29');
+    expect(expected(estimated('Yakında'))).toBeNull();
+    expect(expected(estimated('31 Nisan Cuma'))).toBeNull();
+    expect(expected(estimated('14 Nisan Salı', page.replaceAll('Gönderi Yolda', 'Teslim Edildi')))).toBeNull();
+  });
+
   it('reads who took a delivered parcel from the acknowledgement on its delivery scan', () => {
     const delivered = page.replaceAll('Gönderi Yolda', 'Teslim Edildi').replace('</time></span></div>',
       '</time></span><span id="history-list-item-delivered-info">Teslim Alan: Jane Example</span></div>');

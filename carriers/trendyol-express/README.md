@@ -22,6 +22,10 @@ wall clocks and read the town field as their place. A scan's detail line and a d
 acknowledgement follow its label in brackets, and the acknowledgement of the delivery is read as
 who took the parcel. The page's recipient and delivery address are read too.
 
+The progress card's estimated delivery day ("Tahmini Teslim Tarihi") is the expected delivery until
+the parcel is delivered or returned. It is printed without a year, so it takes the year that puts it
+nearest the newest scan.
+
 ## Recognition
 
 Shipment numbers are sixteen digits, from 101 or 733 in the public samples. Other carriers print
@@ -32,8 +36,8 @@ makes the same page lookup.
 ## Limitations
 
 The adapter reads shipment numbers rather than marketplace order references or opaque
-tracking keys. It keeps no seller or action controls. The page's estimate is not read. Enabled
-universal providers remain available when browser verification prevents retrieval.
+tracking keys. It keeps no seller or action controls. Enabled universal providers
+remain available when browser verification prevents retrieval.
 
 ## Testing
 

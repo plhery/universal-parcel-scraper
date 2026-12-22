@@ -5,6 +5,7 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, 
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
+import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { trendyolStage } from './status.js';
 
@@ -29,6 +30,22 @@ function clock(raw: string): string {
   // UTC validates the calendar digits only; the carrier supplies no offset.
   if (!date.isValid || date.toFormat('dd.MM.yyyy HH:mm') !== text) throw new SchemaError(PROVIDER, 'Trendyol Express returned an invalid scan day');
   return date.toFormat("yyyy-MM-dd'T'HH:mm:ss");
+}
+
+const MONTHS = ['ocak', 'şubat', 'mart', 'nisan', 'mayıs', 'haziran', 'temmuz', 'ağustos', 'eylül', 'ekim', 'kasım', 'aralık'];
+
+/**
+ * The day the progress card estimates, "22 Aralık Salı": a day, a month's name and a weekday. The
+ * page prints no year, so it is the one that puts the day nearest the newest scan.
+ */
+function estimatedDay(text: string, newest: string): string | null {
+  const [, day, name] = /^(\d{1,2})\s+(\p{L}+)(?:\s+\p{L}+)?$/u.exec(text) ?? [];
+  const month = MONTHS.indexOf(name?.toLocaleLowerCase('tr-TR') ?? '') + 1;
+  if (!month) return null;
+  const year = Number(newest.slice(0, 4));
+  const away = (written: string) => Math.abs(Date.parse(written) - Date.parse(newest.slice(0, 10)));
+  return [year - 1, year, year + 1].flatMap((candidate) => calendarDay(candidate, month, Number(day)) ?? [])
+    .sort((left, right) => away(left) - away(right))[0] ?? null;
 }
 
 /** A name field of the page: the recipient, or who took the parcel; anything without a letter is no name. */
@@ -93,13 +110,16 @@ export function parseTrendyol(html: string, raw: string): CarrierResult {
   const stage = staged?.stage as Stage | undefined;
   const receiver = nameOf($('[id=receiver-name-list-item-value]').first().text());
   const address = clean($('[id=receiver-address-list-item-value]').first().text(), 300);
+  // The label and its day stand side by side in the progress card.
+  const label = $('span').filter((_, span) => clean($(span).text(), 60) === 'Tahmini Teslim Tarihi:').first();
+  const estimate = stage === 'delivered' || stage === 'returned' ? null : estimatedDay(clean(label.next('span').text(), 60), events[0]!.local_time!);
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: staged!.stage_source } : {}),
     ...(receiver ? { receiver_name: receiver } : {}), ...(address ? { receiver_address: address } : {}),
     ...(signer && stage === 'delivered' ? { signed_by: signer } : {}),
     last_status_text: clean($('#delivery-state').text(), 200) || events[0]!.description!,
-    last_update: null, last_update_local: events[0]!.local_time!, expected_delivery: null,
+    last_update: null, last_update_local: events[0]!.local_time!, expected_delivery: estimate,
     timezone: 'Europe/Istanbul', events,
   };
 }
