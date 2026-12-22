@@ -136,6 +136,12 @@ describe('Metropolitan Warehouse HTTP adapter', () => {
     expect(from([44, 'Delivery Appointment Canceled'])).toMatchObject({ expected_delivery: null });
     expect(from([48, 'Missed Delivery Appointment'], [43, 'Delivery Scheduled for 04/01/2026'])).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: null });
     expect(parseMetropolitanWarehouse(page('delivered'), DELIVERED)).toMatchObject({ expected_delivery: null });
+    // Nor does one whose last day a scan has passed, or that a refusal or a cancelled order follows.
+    for (const past of ['03/31/2026', 'WEEK OF 03/24/2026']) expect(from([43, `Delivery Scheduled for ${past}`]), past).toMatchObject({ expected_delivery: null });
+    expect(from([43, 'Delivery Scheduled for WEEK OF 03/30/2026'])).toMatchObject({ expected_delivery: '2026-04-05' });
+    for (const event of ['Delivery Attempted, Refused by Customer', 'Order Cancelled']) {
+      expect(from([999, event], [43, 'Delivery Scheduled for 04/08/2026']), event).toMatchObject({ expected_delivery: null });
+    }
   });
 
   it('reads the destination and keeps references, order numbers and the page’s key out of the result', async () => {

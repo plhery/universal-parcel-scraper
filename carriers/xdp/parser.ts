@@ -76,13 +76,17 @@ function clock24(hour: string, minute: string, half: string): string | null {
   return `${String((Number(hour) % 12) + (half.toLowerCase() === 'pm' ? 12 : 0)).padStart(2, '0')}:${minute}`;
 }
 
-/** The delivery window the newest round of a consignment out for delivery gives, on that round's day. */
+/**
+ * The delivery window the newest round of a consignment out for delivery gives, on that round's day: none for a round
+ * scanned after its window, planned for another day, or once a scan is on a later day.
+ */
 function roundWindow(events: readonly CarrierEvent[]): WindowEstimate {
   const round = events.find((event) => event.provider_code === 'DELIVERY' && event.stage === 'out_for_delivery');
   const match = ROUND_WINDOW.exec(round?.description ?? '');
   if (!match) return { expected_delivery: null };
   const [from, to] = [clock24(match[1]!, match[2]!, match[3]!), clock24(match[4]!, match[5]!, match[6]!)];
-  const day = round!.local_time!.slice(0, 10);
+  const [day, clock] = [round!.local_time!.slice(0, 10), round!.local_time!.slice(11, 16)];
+  if (events[0]!.local_time!.slice(0, 10) > day || (to && to <= clock)) return { expected_delivery: null };
   return from && to ? windowEstimate(`${day} ${from}`, `${day} ${to}`) : { expected_delivery: null };
 }
 

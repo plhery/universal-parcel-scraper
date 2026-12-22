@@ -100,15 +100,20 @@ const OVERTAKING: ReadonlySet<string | undefined> = new Set(['delivered', 'out_f
 const ROUND = /^your parcel will be with you today(?: between (\d{1,2}:\d{2}) and (\d{1,2}:\d{2}))?$/;
 const NEXT_ROUND = /\bwe'll be back [a-z]{3} (\d{1,2}) ([a-z]+) with your parcel$/;
 // Notices that put the day stated before them in doubt: a delay, another day chosen without naming it, a Pickup shop.
-const DAY_OVER = /^(?:there has been a delay with your delivery|there is a delay with your parcel from(?: .{1,80})?|the parcel will now be delivered on an alternative date as requested|as requested, your parcel will now be delivered to your dpd pickup shop)$/;
+const DELAYED = /^(?:there has been a delay with your delivery|there is a delay with your parcel from(?: .{1,80})?)$/;
+const DAY_MOVED = /^(?:the parcel will now be delivered on an alternative date as requested|as requested, your parcel will now be delivered to your dpd pickup shop)$/;
 // Where a parcel is no longer expected, whatever its scans said before.
 const PAST_ESTIMATE: ReadonlySet<string | undefined> = new Set(['delivered', 'ready_for_pickup', 'exception', 'returned']);
 
 const dayOf = (text: string): DateTime => DateTime.fromFormat(text, 'd MMMM yyyy', { locale: 'en', zone: 'UTC' });
 const dayOfScan = (day: string): DateTime => DateTime.fromISO(day, { zone: 'UTC' });
 
-/** The estimate the newest scans state, newest first: the round's hour or day, the next round's day or the day the recipient chose. */
-function statedEstimate(events: readonly CarrierEvent[]): string | null {
+/**
+ * The estimate the newest scans state, newest first: the round's hour or day, the next round's day or the day the
+ * recipient chose. Undefined when they take back the day stated before them, which the reply can still hold: a failed
+ * round, another day chosen without naming it, a Pickup shop.
+ */
+function statedEstimate(events: readonly CarrierEvent[]): string | null | undefined {
   let moved = false;
   for (const event of events) {
     const sentence = event.description!.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim().replace(/[.!]+$/, '');
@@ -125,22 +130,25 @@ function statedEstimate(events: readonly CarrierEvent[]): string | null {
       if (!day.isValid) return null;
       // January, named in December. A day just gone, named by a scan after midnight, is over.
       const named = (day.diff(dayOfScan(scanned), 'days').days < -180 ? day.plus({ years: 1 }) : day).toISODate()!;
-      return named < scanned ? null : named;
+      return named < scanned ? undefined : named;
     }
     const requested = REQUESTED_DAY.exec(dpdUkWording(event.description!));
     if (requested) {
       const day = dayOf(`${requested[1]} ${requested[2]} ${requested[3]}`);
       return day.isValid ? day.toISODate() : null;
     }
-    if (OVERTAKING.has(event.stage) || DAY_OVER.test(dpdUkWording(event.description!))) return null;
+    if (event.stage === 'failed_attempt' || DAY_MOVED.test(dpdUkWording(event.description!))) return undefined;
+    if (OVERTAKING.has(event.stage) || DELAYED.test(dpdUkWording(event.description!))) return null;
     moved ||= event.stage !== undefined;
   }
   return null;
 }
 
-/** The day the reply itself holds, which DPD's page shows with a delay in the area: from the newest scan's day on. */
+/** The day the reply itself holds, which DPD's page shows with a delay in the area, an instant on London's clock: from the newest scan's day on. */
 function namedDay(value: unknown, newest: CarrierEvent): string | null {
-  const day = typeof value === 'string' ? /^\d{4}-\d{2}-\d{2}(?=T|$)/.exec(value.trim())?.[0] : undefined;
+  const instant = typeof value === 'string' ? explicitOffsetTime(value.trim()) : null;
+  const day = instant ? DateTime.fromMillis(instant.timestamp, { zone: 'Europe/London' }).toISODate()!
+    : typeof value === 'string' ? /^\d{4}-\d{2}-\d{2}(?=T|$)/.exec(value.trim())?.[0] : undefined;
   const scanned = (newest.local_time ?? newest.time ?? '').slice(0, 10);
   return day && dayOfScan(day).isValid && day >= scanned ? day : null;
 }
@@ -264,8 +272,9 @@ export function parseDpdUkHistory(detailPayload: unknown, historyPayload: unknow
   const current = summary && !ahead && !(kept && summaryClassification.source === 'none' && isDpdUkNotice(summary)) ? summaryClassification
     : latest.stage ? { stage: latest.stage as Stage, source: latest.stage_source ?? 'carrier_map' } : kept ?? classifyDpdUkWording(latest.description!);
   const past = current.source !== 'none' && PAST_ESTIMATE.has(current.stage);
-  const named = past ? null : namedDay(detail.estimatedDeliveryDate, latest);
-  const estimate = past ? null : statedEstimate(retained) ?? named;
+  const stated = past ? undefined : statedEstimate(retained);
+  const named = stated === undefined ? null : namedDay(detail.estimatedDeliveryDate, latest);
+  const estimate = stated ?? named;
   const issue = isRecord(detail.issueDetails) ? detail.issueDetails : {};
   const signer = current.stage !== 'delivered' ? '' : clean(signerIn(retained.find(event => event.stage === 'delivered')?.description ?? '') || signerIn(summary), 120);
   // On a parcel its sender hands in, a return among them, the reply does not say which side its consumer is.

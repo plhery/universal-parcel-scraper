@@ -100,6 +100,7 @@ describe('Andreani HTTP adapter', () => {
     }), IN_TRANSIT).expected_delivery;
     expect(promised('Lo recibirás, a más tardar, el 28/04')).toBe('2026-04-28');
     expect(promised('Lo recibirás, a más tardar, el <b>21/4</b>')).toBe('2026-04-21');
+    expect(promised('Lo recibirás entre el 26/04 y el 28/04')).toBe('2026-04-28');
     // A day that has passed by the newest scan, an invalid one, and the delivery's own sentence promise nothing.
     for (const sentence of ['Lo recibirás, a más tardar, el 20/04', 'Lo recibirás, a más tardar, el 31/04',
       'Tu envío fue entregado el <b>jueves 12 de marzo a las 11:45hs</b>']) expect(promised(sentence), sentence).toBeNull();

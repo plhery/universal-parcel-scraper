@@ -32,7 +32,8 @@ still link to.
   wording decides: XDP's newer page counts a parcel out for delivery from the scheduled round,
   and the depot scan and the van allocation before it as being prepared.
 - The scheduled round's wording gives its two-hour window ("ETA: 11:25am to 1:25pm"). While the parcel is out for
-  delivery, the newest round's window on its own day is the expected delivery.
+  delivery, the newest round's window on its own day is the expected delivery, unless the round was scanned after it or
+  a scan is on a later day.
 - After a return label, every later scan is staged `returned`.
 - Notification rows (emails, text messages, a failed service's email and the delivery confirmation message) are dropped:
   they move nothing. Wording that goes on to name a person keeps the name and is staged without

@@ -149,13 +149,19 @@ function eventOf(row: unknown): CarrierEvent {
   };
 }
 
-/** The day of the delivery appointment that stands, or the seven days of its week. */
+/**
+ * The day of the delivery appointment that stands, or the seven days of its week: none once a scan is past its last day,
+ * or when a refusal, a failed visit or a cancelled order came after it.
+ */
 function appointment(events: readonly CarrierEvent[]): WindowEstimate {
-  const last = events.find((event) => APPOINTMENT.has(event.provider_code ?? ''));
-  const match = APPOINTED.exec(last?.description ?? '');
+  const last = events.findIndex((event) => APPOINTMENT.has(event.provider_code ?? ''));
+  const match = APPOINTED.exec(events[last]?.description ?? '');
   const day = match ? calendarDay(Number(match[4]), Number(match[2]), Number(match[3])) : null;
-  if (!day || !match![1]) return { expected_delivery: day };
-  return windowEstimate(day, new Date(Date.parse(`${day}T00:00:00Z`) + 6 * 86_400_000).toISOString().slice(0, 10));
+  if (!day) return { expected_delivery: null };
+  const end = match![1] ? new Date(Date.parse(`${day}T00:00:00Z`) + 6 * 86_400_000).toISOString().slice(0, 10) : day;
+  const over = events.some((event) => (event.local_time ?? '').slice(0, 10) > end)
+    || events.slice(0, last).some((event) => event.stage === 'failed_attempt' || event.stage === 'exception');
+  return over ? { expected_delivery: null } : windowEstimate(match![1] ? day : null, end);
 }
 
 /** The service level the page names, such as Room of Choice, the order's weight in kilograms and its destination, a town with its state and ZIP code. */

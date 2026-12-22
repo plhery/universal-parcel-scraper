@@ -32,7 +32,8 @@ through the requests the tracker on gomwd.com makes.
 - A row's stage comes from its event code. The paperwork code and the delivery appointment's
   codes move nothing; a code the map does not know takes the shared wording rules.
 - The last appointment row gives the expected delivery: its day, or the seven days of a `WEEK OF` one. A cancelled or
-  missed appointment leaves none until a new one is scheduled. The first date offered to the recipient is only an offer,
+  missed appointment leaves none until a new one is scheduled, as do a scan after its last day and a refusal, a failed
+  visit or a cancelled order that follows it. The first date offered to the recipient is only an offer,
   so it is not read.
 - The tracker writes the receiving hub as `Metro-<Warehouse>-Hub`, a placeholder it leaves
   unfilled; the event reads `Metro-Hub`. A row placed `In Transit` names no place and gets

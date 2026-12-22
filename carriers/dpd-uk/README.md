@@ -69,7 +69,8 @@ on HTTP.
   round names the day of the next one, without its year. A later notice of a
   delay, of another day it does not name or of a Pickup shop ends the estimate.
   Where the scans give no day, `estimatedDeliveryDate` does: DPD's page shows it
-  with a delay in the area. The page can give a number of days instead, which
+  with a delay in the area. After a failed round, another chosen day or a Pickup
+  shop it may still hold the day before, so it is not read. The page can give a number of days instead, which
   names no day and is only reported as an unread estimate.
 - A partner network abroad, as DPD France, words its own rows. Its Pickup point
   having the parcel, and the messages that it is ready there, read as ready for

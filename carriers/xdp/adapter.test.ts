@@ -69,6 +69,9 @@ describe('XDP direct tracking', () => {
     expect(parseXdp(history(scan('6 Mar 2026', '09:00AM', 'DELIVERY', 'Out for Delivery'), ...out), NUMBER))
       .toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: null });
     expect(parseXdp(history(round('5 Mar 2026', '08:05AM', '13:25pm to 15:25pm')), NUMBER)).toMatchObject({ expected_delivery: null });
+    // Planned in the evening for the next day, or a day old.
+    expect(parseXdp(history(round('4 Mar 2026', '20:05PM', '11:25am to 1:25pm')), NUMBER)).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: null });
+    expect(parseXdp(history(scan('6 Mar 2026', '09:00AM', 'NEXT STOP', 'Late by 4 minutes'), ...out.slice(1)), NUMBER)).toMatchObject({ expected_delivery: null });
   });
 
   it('files the return leg as returned and counts each scan once for several pieces', () => {

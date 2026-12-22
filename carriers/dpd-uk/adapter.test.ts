@@ -368,6 +368,20 @@ describe('DPD UK public history projection', () => {
     payload.history.data = [round, depot];
     detail.trackingStatusCurrent = round.eventText;
     expect(project(payload)).toMatchObject({ expected_delivery: '2026-07-07 09:14–10:14' });
+    // An instant is London's day.
+    payload.history.data = [depot];
+    detail.trackingStatusCurrent = depot.eventText;
+    for (const [value, day] of [['2026-07-08T23:00:00Z', '2026-07-09'], ['2026-07-09T00:00:00Z', '2026-07-09'], ['2026-07-09T00:00:00', '2026-07-09']]) {
+      detail.estimatedDeliveryDate = value;
+      expect(project(payload), value).toMatchObject({ expected_delivery: day });
+    }
+    // After a failed round, another day the recipient chose or a Pickup shop the reply can still hold the day before; a delay shows it.
+    for (const [eventText, day] of [["Sorry, we couldn't deliver your parcel", undefined], ['The parcel will now be delivered on an alternative date as requested', undefined],
+      ['As requested, your parcel will now be delivered to your DPD Pickup Shop', undefined], ['There has been a delay with your delivery', '2026-07-09']] as const) {
+      payload.history.data = [{ eventDate: '2026-07-07 15:30:00', eventLocation: 'DPD', eventText }, round, depot];
+      detail.trackingStatusCurrent = eventText;
+      expect(project(payload).expected_delivery, eventText).toBe(day);
+    }
     // A day before the newest scan, no day at all, and a parcel that waits at a shop.
     payload.history.data = [depot];
     detail.trackingStatusCurrent = depot.eventText;
