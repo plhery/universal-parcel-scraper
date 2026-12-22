@@ -4,7 +4,7 @@ import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { createTracker } from '../../facade/index.js';
 import {
-  adapter, INTERRAPIDISIMO_MILESTONES, INTERRAPIDISIMO_SEARCH, INTERRAPIDISIMO_SUMMARY, InterrapidisimoTracker,
+  adapter, INTERRAPIDISIMO_MILESTONES, INTERRAPIDISIMO_OFFICE, INTERRAPIDISIMO_SEARCH, INTERRAPIDISIMO_SUMMARY, InterrapidisimoTracker,
 } from './adapter.js';
 import { interrapidisimoSession, normalizeInterrapidisimoNumber, parseInterrapidisimo } from './parser.js';
 import { interrapidisimoStage, statusMap } from './status.js';
@@ -34,13 +34,17 @@ const reply = (body: unknown, init: ResponseInit = {}) => new Response(typeof bo
   { ...init, headers: { 'Content-Type': 'application/json', ...init.headers } });
 const carrier = (fetcher: typeof fetch) => adapter({ fetcher, recorder: NOOP_RECORDER, env: {}, trawl: null, browserExecutablePath: null });
 
-/** A gateway that answers each of the tracker's three requests. */
-function gateway(replies: { search?: Response; summary?: Response; milestones?: Response } = {}, name = 'delivered') {
+/** A gateway that answers each of the tracker's requests; the office's only when the test gives its answer. */
+function gateway(replies: { search?: Response; summary?: Response; milestones?: Response; office?: Response | Error } = {}, name = 'delivered') {
   return vi.fn<typeof fetch>(async (input) => {
     const url = String(input);
     if (url.startsWith(INTERRAPIDISIMO_SEARCH)) return replies.search ?? reply(fixture('search'));
     if (url.startsWith(INTERRAPIDISIMO_SUMMARY)) return replies.summary ?? reply(fixture(`${name}-summary`));
     if (url.startsWith(INTERRAPIDISIMO_MILESTONES)) return replies.milestones ?? reply(fixture(`${name}-milestones`));
+    if (url.startsWith(INTERRAPIDISIMO_OFFICE) && replies.office) {
+      if (replies.office instanceof Error) throw replies.office;
+      return replies.office;
+    }
     throw new Error(`unexpected request ${url}`);
   });
 }
@@ -121,6 +125,30 @@ describe('Inter Rapidísimo HTTP adapter', () => {
     }), DELIVERED);
     expect(unknown).toMatchObject({ last_status_text: 'Paso sintético', current_stage: 'out_for_delivery' });
     expect(unknown.events![0]).not.toHaveProperty('stage');
+  });
+
+  it('asks for the office a guide waits at, and answers without one it cannot read', async () => {
+    const waiting = () => changed('in-transit-milestones', (body) => {
+      (body.tracking as Row[]).push({ etapa: 5, nombreEtapa: 'Recoge en oficina', fechaEtapa: '05/12/2026 10:00:00' });
+    });
+    const answer = (resultado: unknown, ok = true) => ({ operacionExitosa: ok, mensaje: ok ? 'STE040' : 'STE227', errores: null, resultado, statusCode: ok ? 200 : 404 });
+    const office = { ciudadDestino: 'PUERTO EJEMPLO', oficina: 'CALLE FICTICIA 1 # 2 - 3', ciudadOficina: 'PUERTO EJEMPLO',
+      horario: '8 a.m - 6 p.m', fechaEstimadaEntrega: '2026-05-12T00:00:00', nota: null, foto: '' };
+    const track = async (reply_: Response | Error) => {
+      const fetcher = gateway({ milestones: reply(waiting()), office: reply_ }, 'in-transit');
+      const result = await new InterrapidisimoTracker({ fetcher }).fetch(IN_TRANSIT);
+      expect(result).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'Recoge en oficina' });
+      return { fetcher, result };
+    };
+    const { fetcher, result } = await track(reply(answer(office)));
+    expect(result.pickup_point).toBe('CALLE FICTICIA 1 # 2 - 3\nPUERTO EJEMPLO');
+    expect(fetcher).toHaveBeenCalledTimes(4);
+    expect(String(fetcher.mock.calls[3]![0])).toBe(`${INTERRAPIDISIMO_OFFICE}?numeroGuia=${IN_TRANSIT}`);
+    expect(fetcher.mock.calls[3]![1]).toMatchObject({ method: 'GET', headers: { Authorization: SESSION, idaplicacion: '39' } });
+    for (const silent of [reply(answer(null, false), { status: 404 }), reply(answer({ ...office, oficina: null })), reply(answer({ ...office, oficina: 7 })),
+      reply('<html>Access Denied</html>', { status: 403 }), new TypeError('fetch failed')]) {
+      expect((await track(silent)).result).not.toHaveProperty('pickup_point');
+    }
   });
 
   it('reads a guide made ahead of handover as not started, and a guide without milestones as no history', () => {

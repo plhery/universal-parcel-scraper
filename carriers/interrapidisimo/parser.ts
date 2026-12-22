@@ -126,6 +126,18 @@ function warehouse(result: unknown, side: 'Origen' | 'Destino'): string {
   return [text(result, `ciudadBodega${side}`, 80), text(result, `deptoBodega${side}`, 80)].filter(Boolean).join(', ');
 }
 
+/**
+ * The office a guide waits at, from `ReclamarEnOficina/ObtenerReclamoEnOficina`,
+ * which fills the page's "Entrega en Oficina" panel: the office, then its town.
+ * Empty when the service names none, as once the parcel is collected.
+ */
+export function interrapidisimoOffice(payload: unknown): string {
+  const { ok, result } = envelope(payload);
+  if (!ok || !isRecord(result)) return '';
+  const office = text(result, 'oficina', 160);
+  return office ? [office, text(result, 'ciudadOficina', 80)].filter(Boolean).join('\n') : '';
+}
+
 /** The recipient's town and department, from the summary. */
 function destination(guide: Record<string, unknown>): string {
   return [clean(guide.descripcionCiudadDestino, 80), clean(guide.departamentoDestino, 80)].filter(Boolean).join(', ');

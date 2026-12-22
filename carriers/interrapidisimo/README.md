@@ -6,7 +6,7 @@ Tracked through the requests its tracker at `siguetuenvio.interrapidisimo.com` m
 
 ## How it works
 
-1. `direct`: the tracker's three requests to `gateway.interrapidisimo.com`, with no cookie, key or
+1. `direct`: the tracker's requests to `gateway.interrapidisimo.com`, with no cookie, key or
    browser:
    - `GET /ConsultaGuiasSTE/api/v1/Guias/ConsultarGuias?NumerosGuias={number}&altchaPayload=`
      searches the guide and answers with a session id (`guid`);
@@ -15,6 +15,10 @@ Tracked through the requests its tracker at `siguetuenvio.interrapidisimo.com` m
    - `GET /ServiciosTrackingSTE/api/v1/EstadoTracking/ObtenerEstadoTracking?numeroGuia={number}`,
      with the session id as `Authorization` and the tracker's application number in
      `idaplicacion`, returns its milestones, oldest first.
+   - While the guide waits at an office,
+     `GET /ServiciosTrackingSTE/api/v1/ReclamarEnOficina/ObtenerReclamoEnOficina?numeroGuia={number}`,
+     with the same headers, returns the office. It gets four seconds at most, and the guide is
+     answered without it when it fails.
 
 - The service answers in an envelope with a code. The search's "no results" codes, such as
   HTTP 404 with `STE024` for an unknown guide, are the only answers read as not found. A
@@ -42,6 +46,9 @@ Tracked through the requests its tracker at `siguetuenvio.interrapidisimo.com` m
   as the page shows it.
 - The summary's destination, the recipient's town and department, is returned as
   `receiver_address`.
+- The office a guide waits at, by its name or address and its town, is the `pickup_point`. The
+  service no longer names it once the parcel is collected. The date beside it is the first day to
+  collect the parcel, not the last, so there is no `pickup_deadline`; the office's hours are not kept.
 - Warehouse addresses, the delivery window, the next milestone, the route map and the summary's
   origin, service and client codes are not kept.
 

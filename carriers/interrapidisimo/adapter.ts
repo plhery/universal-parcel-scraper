@@ -5,7 +5,8 @@ import { runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import {
-  INTERRAPIDISIMO_MAX_BYTES, isInterrapidisimoAnswer, interrapidisimoSession, normalizeInterrapidisimoNumber, parseInterrapidisimo, PROVIDER,
+  INTERRAPIDISIMO_MAX_BYTES, interrapidisimoOffice, isInterrapidisimoAnswer, interrapidisimoSession, normalizeInterrapidisimoNumber,
+  parseInterrapidisimo, PROVIDER,
 } from './parser.js';
 
 const GATEWAY = 'https://gateway.interrapidisimo.com';
@@ -15,6 +16,10 @@ export const INTERRAPIDISIMO_SEARCH = `${GATEWAY}/ConsultaGuiasSTE/api/v1/Guias/
 export const INTERRAPIDISIMO_SUMMARY = `${GATEWAY}/ConsultaGuiasSTE/api/v1/ResultadoConsulta/ConsultarGuias`;
 /** The milestones of one guide. */
 export const INTERRAPIDISIMO_MILESTONES = `${GATEWAY}/ServiciosTrackingSTE/api/v1/EstadoTracking/ObtenerEstadoTracking`;
+/** The office a guide waits at. */
+export const INTERRAPIDISIMO_OFFICE = `${GATEWAY}/ServiciosTrackingSTE/api/v1/ReclamarEnOficina/ObtenerReclamoEnOficina`;
+// The office is optional: its request gets a short bound and never the parcel's whole budget.
+const OFFICE_TIMEOUT_MS = 4_000;
 // The tracker's application number, which the milestones service asks for.
 const APPLICATION = '39';
 const REDIRECTS = [301, 302, 303, 307, 308];
@@ -44,8 +49,8 @@ export class InterrapidisimoTracker {
 
   async fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const number = normalizeInterrapidisimoNumber(raw);
-    // The page's three requests: the search opens a session for the guide, under
-    // which it reads the guide's summary and its milestones.
+    // The page's requests: the search opens a session for the guide, under which it
+    // reads the guide's summary, its milestones and the office it waits at.
     const read = async (signal: AbortSignal, timeoutMs: number): Promise<CarrierResult> => {
       const deadline = performance.now() + timeoutMs;
       const left = () => Math.max(1, Math.floor(deadline - performance.now()));
@@ -53,9 +58,19 @@ export class InterrapidisimoTracker {
       const session = interrapidisimoSession(await this.#json(
         `${INTERRAPIDISIMO_SEARCH}?NumerosGuias=${number}&altchaPayload=`, { method: 'GET' }, signal, left()));
       const summary = await this.#json(INTERRAPIDISIMO_SUMMARY, { method: 'POST', body: JSON.stringify({ idConsulta: session }) }, signal, left());
-      const milestones = await this.#json(`${INTERRAPIDISIMO_MILESTONES}?numeroGuia=${number}`,
-        { method: 'GET', headers: { Authorization: session, idaplicacion: APPLICATION } }, signal, left());
-      return parseInterrapidisimo(summary, milestones, number);
+      const guide = { method: 'GET', headers: { Authorization: session, idaplicacion: APPLICATION } };
+      const milestones = await this.#json(`${INTERRAPIDISIMO_MILESTONES}?numeroGuia=${number}`, guide, signal, left());
+      const result = parseInterrapidisimo(summary, milestones, number);
+      const officeMs = Math.min(OFFICE_TIMEOUT_MS, Math.floor(left() / 2));
+      if (result.current_stage !== 'ready_for_pickup' || officeMs < 100) return result;
+      // The page asks for the office of a guide that waits at one. The guide is found without it: only a cancellation ends the lookup.
+      try {
+        const office = interrapidisimoOffice(await this.#json(`${INTERRAPIDISIMO_OFFICE}?numeroGuia=${number}`, guide, signal, officeMs));
+        return office ? { ...result, pickup_point: office } : result;
+      } catch {
+        signal.throwIfAborted();
+        return result;
+      }
     };
     return runSteps({ carrier: 'interrapidisimo', budgetMs: context.budgetMs ?? 20_000, signal: context.signal,
       recorder: this.options.recorder ?? NOOP_RECORDER }, [

@@ -31,7 +31,8 @@
     "location",
     "eta",
     "delivered_at",
-    "offset_timestamps"
+    "offset_timestamps",
+    "pickup_point"
   ],
   "portal": {
     "url": "https://siguetuenvio.interrapidisimo.com/{trackingNumber}",
@@ -49,7 +50,8 @@
       "office_addresses",
       "coordinates",
       "future_milestones",
-      "return_number"
+      "return_number",
+      "pickup_point"
     ],
     "scraped": [
       "status",
@@ -58,7 +60,8 @@
       "eta",
       "delivered_at",
       "offset_timestamps",
-      "destination"
+      "destination",
+      "pickup_point"
     ],
     "discarded": [
       "progress_rail",
