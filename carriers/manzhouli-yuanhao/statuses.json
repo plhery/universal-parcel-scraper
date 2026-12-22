@@ -1,4 +1,88 @@
 {
   "carrier": "manzhouli-yuanhao",
-  "entries": []
+  "entries": [
+    {
+      "wording": "Leave the distribution center",
+      "language": "en",
+      "english": "Leave the distribution center",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Yuanhao's scan as the parcel leaves its warehouse in Guangzhou."
+    },
+    {
+      "wording": "到达元昊广州仓 прибыл на склад Гуанчжоу",
+      "language": "zh",
+      "english": "Arrived at the Yuanhao warehouse in Guangzhou",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "已装车 Погруженно в машину",
+      "language": "zh",
+      "english": "Loaded on the truck",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "已发往口岸 ОТправлено в сторону границы",
+      "language": "zh",
+      "english": "Sent towards the border",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "距离口岸1500KM до границы 1500 км",
+      "language": "zh",
+      "english": "1,500 km from the border",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The row gives the kilometres left, and is read whatever they are."
+    },
+    {
+      "wording": "到达口岸 Прибыл на границу",
+      "language": "zh",
+      "english": "Arrived at the border crossing",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "等待清关 Ожидается растаможки",
+      "language": "zh",
+      "english": "Awaiting customs clearance",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "已清关预计5-7天到莫斯科груз расстаможен до москвы 5-7 дней",
+      "language": "zh",
+      "english": "Cleared customs, expected in Moscow in 5 to 7 days",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "到达元昊莫斯科仓库груз поступил в г.Москва склад юаньхао",
+      "language": "zh",
+      "english": "Arrived at the Yuanhao warehouse in Moscow",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "Доставка успешно выполнена",
+      "language": "ru",
+      "english": "Delivery completed",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The row goes on with who took the parcel and the time."
+    }
+  ]
 }

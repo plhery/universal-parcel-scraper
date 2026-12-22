@@ -82,6 +82,17 @@ describe('Yinghui International tracking lookup', () => {
     expect(alone.events![0]).not.toHaveProperty('stage');
   });
 
+  it('takes the record’s own signed-for status when nobody can read its newest row', () => {
+    const unread = (name: string) => parseYinghui(fixture('record.xml').replaceAll('intro="已签收"', 'intro="Synthetischer Vermerk"')
+      .replace('trackstatusname="已签收"', `trackstatusname="${name}"`), NUMBER);
+    for (const name of ['签收', '已签收']) {
+      expect(unread(name), name).toMatchObject({ current_stage: 'delivered', current_stage_source: 'carrier_map', status: 'delivered' });
+      expect(unread(name).events![0], name).not.toHaveProperty('stage');
+    }
+    // Another status leaves the newest row that has a stage.
+    expect(unread('转运中')).toMatchObject({ current_stage: 'out_for_delivery' });
+  });
+
   it('follows a number the tracker knows as the changed or partner number under its own waybill', () => {
     const changed = fixture('record.xml').replace('newbillid="YHGJWL9999S998"', 'newbillid="YHGJWL9999S990"');
     expect(parseYinghui(changed, 'YHGJWL9999S990')).toMatchObject({ canonical_tracking_number: NUMBER });

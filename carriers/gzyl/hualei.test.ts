@@ -9,7 +9,7 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import {
   HualeiTracker, hualeiPartner, hualeiScanText, normalizeHualeiNumber, parseHualeiPage, parseHualeiTrack, type HualeiRow,
 } from './hualei.js';
-import { hualeiPlace, hualeiShownPlace, hualeiShownWording, hualeiSignatory } from './text.js';
+import { hualeiPlace, hualeiShownPlace, hualeiShownWording, hualeiSignatory, hualeiWording } from './text.js';
 import { XINGHE_FREIGHT } from '../xinghe-freight/parser.js';
 import { GZYL } from './parser.js';
 
@@ -353,6 +353,12 @@ describe('Hualei track interface', () => {
       .toEqual(['', '', '', '', '', '']);
     expect(hualeiPlace('Shenzhen')).toBe('Shenzhen');
     expect(hualeiPlace('Linehaul Agent Hub')).toBe('Linehaul Agent Hub');
+  });
+
+  it('drops a partner\'s empty field and the place written again from a wording', () => {
+    expect(hualeiWording('CANADA, The item is out for delivery,null', 'CANADA')).toBe('The item is out for delivery');
+    expect(hualeiWording('Package delivered，NULL', '')).toBe('Package delivered');
+    expect(hualeiWording('Annullé', '')).toBe('Annullé');
   });
 
   it('keeps no postcode or signatory in the text the status maps read', () => {

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xdoc>
+  <xout>
+    <track index="0" billid="YH5050641611CN" transbillid="YH5050641611CN" refernum="REF-0000" rchannelid="特快-KCE区-到门  ИП  двери" goodstype=" " trackstatusname="签收" newbillid="YH5050641611CN" country="俄罗斯" intro="Доставка успешно выполнена, Иванов (23.05.2025 14:22:30)" desti="" countryEn="Russia" sdate="2025-05-23 14:22:30" path="" goodsnum="1" rweight="2.000" trackstatus="200" trackurl="https://www.cse.ru/" chantype="特快莫斯科KCE">
+      <trackitem index="trackitem_0_0" sdate="2025-05-23 14:22:30" place="" intro="Доставка успешно выполнена, Иванов (23.05.2025 14:22:30)" />
+      <trackitem index="trackitem_0_1" sdate="2025-05-23 09:59:12" place="" intro="Ожидайте курьера сегодня" />
+      <trackitem index="trackitem_0_2" sdate="2025-05-23 09:59:11" place="" intro="Груз передан на доставку" />
+      <trackitem index="trackitem_0_3" sdate="2025-05-20 00:18:12" place="" intro="Отправление в пути" />
+      <trackitem index="trackitem_0_4" sdate="2025-05-19 10:31:53" place="俄罗斯" intro="到达元昊莫斯科仓库груз поступил в г.Москва склад юаньхао" />
+      <trackitem index="trackitem_0_5" sdate="2025-05-15 09:49:08" place="俄罗斯" intro="已清关预计5-7天到莫斯科груз расстаможен до москвы 5-7 дней" />
+      <trackitem index="trackitem_0_6" sdate="2025-05-13 09:42:17" place="口岸  граница" intro="等待清关 Ожидается растаможки" />
+      <trackitem index="trackitem_0_7" sdate="2025-05-13 08:42:17" place="口岸  граница" intro="到达口岸 Прибыл на границу" />
+      <trackitem index="trackitem_0_8" sdate="2025-05-13 02:08:41" place="运输中  в пути" intro="距离口岸450KM   до границы 450 км" />
+      <trackitem index="trackitem_0_9" sdate="2025-05-12 14:08:41" place="运输中  в пути" intro="距离口岸1500KM до границы 1500 км" />
+      <trackitem index="trackitem_0_10" sdate="2025-05-11 14:08:41" place="运输中  в пути" intro="距离口岸3000KM до границы 3000км" />
+      <trackitem index="trackitem_0_11" sdate="2025-05-10 14:08:41" place="运输中  в пути" intro="距离口岸4500KM до границы 4500км" />
+      <trackitem index="trackitem_0_12" sdate="2025-05-10 02:08:41" place="广州  Гуанчжоу" intro="已发往口岸 ОТправлено в сторону границы" />
+      <trackitem index="trackitem_0_13" sdate="2025-05-10 00:08:41" place="广州  Гуанчжоу" intro="已装车 Погруженно в машину" />
+      <trackitem index="trackitem_0_14" sdate="2025-05-09 15:08:42" place="广州  Гуанчжоу" intro="到达元昊广州仓 прибыл на склад Гуанчжоу" />
+      <trackitem index="trackitem_0_15" sdate="2025-05-09 14:12:41" place="Юаньхао 103 склад" intro="Leave the distribution center" />
+      <trackitem index="trackitem_0_16" sdate="2025-05-09 09:12:40" place="" intro="Груз в транзите Китай-Россия, Груз выбыл со склада г.Гуанчжоу; в пути" />
+      <trackitem index="trackitem_0_17" sdate="2025-05-09 09:10:49" place="" intro="Отправление поступило на склад (Китай), груз в транзите Гуанчжоу" />
+      <trackitem index="trackitem_0_18" sdate="2025-05-08 09:45:04" place="" intro="Отправление создано, По документу:, зарегистрирована накладная: YH5050641611CN" />
+    </track>
+  </xout>
+</xdoc>

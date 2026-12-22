@@ -61,7 +61,8 @@ describe('Tusou tracking lookup', () => {
   });
 
   it('keeps the stage of the newest row the shared rules read under a row they do not', () => {
-    const older = fixture('record.xml').split('\n').filter((row) => !/"trackitem_0_[0-2]"/.test(row)).join('\n');
+    const older = fixture('record.xml').split('\n').filter((row) => !/"trackitem_0_[0-2]"/.test(row)).join('\n')
+      .replace('trackstatusname="签收"', 'trackstatusname="转运中"');
     expect(parseTusou(older, NUMBER)).toMatchObject({ current_stage: 'in_transit', last_status_text: '已交DHL派送' });
   });
 

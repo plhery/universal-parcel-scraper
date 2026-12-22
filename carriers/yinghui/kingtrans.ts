@@ -75,8 +75,9 @@ function wallClock(value: string, provider: string): string {
  * waybill `corpbillid`, each a number the tracker finds the record by), the line
  * (`rchannelid`) and the destination (`countryEn`), and whose `trackitem` children are the rows,
  * newest first, each a wall clock (`sdate`), a place and a text (`intro`). A track without
- * `transbillid` is the tracker's answer for a number it does not know. The rows keep their wall
- * clocks: the forwarder writes China's and relays a partner's scans abroad on the facility's.
+ * `transbillid` is the tracker's answer for a number it does not know. The track's status name (`trackstatusname`
+ * 签收, whose code the tenants number differently) tells a delivery whose row nobody can read. The rows keep
+ * their wall clocks: the forwarder writes China's and relays a partner's scans abroad on the facility's.
  * The customer's reference and the weight are never read, and the corporate waybill only binds the record
  * to the number asked.
  */
@@ -127,14 +128,17 @@ export function parseKingtransRecord(xml: string, raw: string, tenant: Kingtrans
 
   const latest = events[0]!;
   const lead = leadingScan(steps, tenant.statusMap);
-  const stage = lead?.stage as Stage | undefined;
+  // 签收, signed for, is the record's own word on the parcel: it stands when nobody can read the newest row.
+  const signedFor = !latest.stage && lead?.stage !== 'delivered' && lead?.stage !== 'returned'
+    && /^已?签收$/.test(clean(track.attr('trackstatusname') ?? '', 40));
+  const stage = signedFor ? 'delivered' : lead?.stage as Stage | undefined;
   const signer = stage === 'delivered' ? events.map((event) => kingtransSigner(event.description ?? '')).find(Boolean) : undefined;
   const billid = normalizeTrackingNumber(clean(track.attr('billid') ?? '', 64));
   const service = clean(track.attr('rchannelid') ?? '', 80);
   const destination = countryCode(clean(track.attr('countryEn') ?? '', 60));
   const result: CarrierResult = {
     status: stage ? languageStageStatus(stage) : 'unknown',
-    ...(stage ? { current_stage: stage, current_stage_source: lead!.stage_source ?? 'carrier_map' } : {}),
+    ...(stage ? { current_stage: stage, current_stage_source: (signedFor ? undefined : lead!.stage_source) ?? 'carrier_map' } : {}),
     last_status_text: latest.description!,
     last_update: null,
     last_update_local: latest.local_time!,

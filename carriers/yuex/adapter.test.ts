@@ -60,7 +60,8 @@ describe('YUEX Logistics tracking lookup', () => {
   });
 
   it('keeps the stage of the newest row the shared rules read under rows they do not', () => {
-    const older = fixture('record.xml').split('\n').filter((row) => !/trackitem_0_[0-4]"/.test(row)).join('\n');
+    const older = fixture('record.xml').split('\n').filter((row) => !/trackitem_0_[0-4]"/.test(row)).join('\n')
+      .replace('trackstatusname="签收"', 'trackstatusname="转运中"');
     expect(parseYuex(older, NUMBER)).toMatchObject({ current_stage: 'accepted', last_status_text: '已交DHL' });
   });
 

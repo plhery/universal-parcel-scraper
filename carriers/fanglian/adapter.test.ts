@@ -59,7 +59,10 @@ describe('Fanglian International Logistics tracking lookup', () => {
 
   it('keeps the stage of the newest row the shared rules read under a row they do not', () => {
     const older = fixture('record.xml').split('\n').filter((row) => !row.includes('"trackitem_0_0"')).join('\n');
-    expect(parseFanglian(older, NUMBER)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'With delivery courier' });
+    expect(parseFanglian(older.replace('trackstatusname="签收"', 'trackstatusname="转运中"'), NUMBER))
+      .toMatchObject({ current_stage: 'in_transit', last_status_text: 'With delivery courier' });
+    // The record's own word for signed for stands over a row nobody can read.
+    expect(parseFanglian(older, NUMBER)).toMatchObject({ current_stage: 'delivered', last_status_text: 'With delivery courier' });
   });
 
   it('follows the partner\'s number the record holds to the waybill', () => {

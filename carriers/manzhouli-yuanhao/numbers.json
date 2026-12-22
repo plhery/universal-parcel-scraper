@@ -1,7 +1,52 @@
 {
   "carrier": "manzhouli-yuanhao",
-  "gap": "No public page shows a Manzhouli Yuanhao number.",
   "records": [
+    {
+      "number": "YH5050641611CN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20250506103614/https://gdeposylka.ru/courier/mzlyuanhao/tracking/YH5050641611CN",
+        "date": "2025-05-06",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "cse-russia",
+          "manzhouli-yuanhao"
+        ]
+      },
+      "note": "An archived lookup on Gdeposylka's Manzhouli Yuanhao page. The tracker answers it with the trip from Guangzhou to CSE's delivery in Russia, and CSE's tracker answers the same number."
+    },
+    {
+      "number": "YH5062448969CN",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20250624091338/https://gdeposylka.ru/courier/mzlyuanhao/tracking/YH5062448969CN",
+        "date": "2025-06-24",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "cse-russia",
+          "manzhouli-yuanhao"
+        ]
+      },
+      "note": "An archived lookup on Gdeposylka's Manzhouli Yuanhao page. The tracker answers it with the trip from Guangzhou to CSE's delivery in Russia, and CSE's tracker answers the same number."
+    },
     {
       "number": "YH9999999999CN",
       "role": "shipment",
@@ -11,6 +56,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "cse-russia",
           "manzhouli-yuanhao"
         ]
       },

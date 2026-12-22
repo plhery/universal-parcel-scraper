@@ -16,23 +16,26 @@ A track without the partner's number is the tracker's answer for a waybill it do
 
 ## Notes
 
-- Rows keep their wall clocks with no instant, as the platform gives no zone. Rows are staged by the
-  shared wording rules; a row they do not read has no stage.
+- The platform gives no zone. Yuanhao's rows keep their wall clocks. CSE writes its scans in China on Moscow's
+  clock, five hours before Yuanhao's rows of the same minute, and its rows in Russia name no office, so all of
+  CSE's are read on Moscow's.
+- CSE registers the parcel in Guangzhou under Yuanhao's number and delivers it in Russia. Its rows are read by
+  [CSE's map](../cse-russia/README.md), without the details the forwarder joins to them. Yuanhao's own rows, in
+  Chinese and Russian, are in `statuses.json`; the kilometres left to the border change with the row.
+- The delivery's row names who took the parcel, which becomes `signed_by`.
+- CSE is the delivery carrier when the record's `trackurl` is CSE's site, so the hand-off asks CSE for the same
+  number.
 - The weekly canary probes the tracker page.
 
 ## Limitations
 
-- No Manzhouli Yuanhao parcel has been seen found, and its own wordings have not been seen: the found record
-  is read in the layout the platform's other tenants give. The live check covers the two requests
-  and the not-found answer.
-- The result names no delivery carrier.
+- The tracker drops a parcel after some months, while CSE still answers its number.
 
 ## Numbers
 
-No public page shows one of its numbers. [17TRACK](https://t.17track.net/en)'s number detection gives
-`YH`, ten digits and `CN` to YuanHao Logistics, as it gives `YH`, twelve digits and `CN` to TipTop and
-`YH`, nine digits and `CN` to Yanwen, so a low rule suggests the carrier for that shape and recognition
-asks its tracker. The rule rests on 17TRACK's choice, not on a parcel seen found.
+Archived lookups on Gdeposylka show `YH`, ten digits and `CN`, the shape 17TRACK gives YuanHao Logistics;
+the first six digits read as the day it was made. A low rule suggests the carrier, and
+CSE after it. `YH`, twelve digits and `CN` are TipTop's, and `YH`, nine digits and `CN` Yanwen's.
 
 ## Links
 

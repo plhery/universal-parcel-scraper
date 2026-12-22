@@ -92,6 +92,9 @@ export function hualeiPlace(value: string, options: HualeiTextOptions = {}): str
   return NO_PLACE.test(place) ? '' : place;
 }
 
+// A partner's empty field, joined to its wording as a word: "CANADA, The item is out for delivery,null".
+const NULL_TAIL = /(?<=\S)\s*[,，]\s*null$/i;
+
 /**
  * A row's place as it is shown, its postcode a part of its own beside its town: "Example Town, 00000, ZZ" for
  * "00000 Example Town, ZZ". Nothing where the tracker prints a word for no place.
@@ -143,7 +146,8 @@ export function hualeiShownWording(content: string, location: string, options: H
   return withoutPlaceAhead(hualeiWholeText(content, 500, options), hualeiWholeText(location, 200, options));
 }
 
-function withoutPlaceAhead(wording: string, place: string): string {
+function withoutPlaceAhead(content: string, place: string): string {
+  const wording = content.replace(NULL_TAIL, '');
   if (!place || wording.slice(0, place.length).toLowerCase() !== place.toLowerCase()) return wording;
   const rest = /^\s*[,，]\s*(\S[\s\S]*)$/.exec(wording.slice(place.length));
   return rest ? rest[1]! : wording;
