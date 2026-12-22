@@ -10,7 +10,7 @@ Its air waybills are the prefix 188, which [IATA's accounting code list](https:/
 
 ## Why there is no adapter
 
-Its tracker answers scripted lookups with the key its public page ships, but no public page shows one of its air waybills, so no shipment reply has been seen.
+Its tracker reads `GET https://apicargo.aircambodia.com/api/v1/CARGO/Booking/GetBookingByAWB?awbNo=<waybill>` with an `api-key` header that its public page ships, the same for every visitor. An unknown waybill gets HTTP 200 and an empty body, and the service can take over 25 seconds. No public waybill it knows has been found, so no shipment reply has been seen.
 
 ## Testing
 

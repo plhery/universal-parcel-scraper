@@ -10,7 +10,7 @@ Its air waybills are the prefix 618, which IATA's [SIS participant list](https:/
 
 ## Why there is no adapter
 
-Its tracking page asks CCN's Cube service with no CAPTCHA, but no public page shows a shipment of its own to build and test an adapter with.
+Its tracking page asks CCN's Cube service with no CAPTCHA or sign-in: `POST https://cube.ccnexchange.com/quick-service/618f5141-5855-4f64-b29c-992dc23daa2f/PP/1/TrackSearch_Details` with JSON `{"awbPrefix":"618","awbSuffix":"<serial>","type":"public"}`. An unknown waybill gets HTTP 200 with every field empty. A known one fills `shipmentHistory`, whose rows give `station`, `statusShipment`, `dateString`, `flightDetails`, `pieces` and `weight`. The milestones are free text and the date's format is not in the page's script, so an adapter needs a public waybill the service still knows; none has been found.
 
 ## Testing
 
