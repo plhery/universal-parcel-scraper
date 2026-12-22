@@ -1,0 +1,7 @@
+{
+  "level": "ERROR",
+  "service": "tracking",
+  "context": "getTrackV4",
+  "message": "Track not found",
+  "timestamp": "2026-12-22T04:33:35.712Z"
+}

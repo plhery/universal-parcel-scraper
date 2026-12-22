@@ -10,7 +10,7 @@ Its air waybills are the prefix 072, which IATA's [SIS participant list](https:/
 
 ## Why there is no adapter
 
-Its cargo page sends tracking to CHAMP's web tracking form for Gulf Air, a plain HTML form with no CAPTCHA, but no public page shows one of its air waybills to see the form's replies.
+Its cargo page sends tracking to CHAMP's web tracking form for Gulf Air. That form only frames www.freight.aero's tracking page, which asks for a reCAPTCHA and whose list of airlines leaves Gulf Air out, and no public page shows one of its air waybills.
 
 ## Testing
 

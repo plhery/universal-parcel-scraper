@@ -16,6 +16,7 @@ export const CARRIER_RECOGNITION_RANKS: Readonly<Record<string, number>> = {
   "abf-freight": 10,
   "aci-express-kr": 684,
   "acs-courier": 310,
+  "aeromexico-cargo": 128,
   "aex-paraguay": 937,
   "airmee": 751,
   "airmia": 112,

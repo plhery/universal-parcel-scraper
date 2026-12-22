@@ -9295,13 +9295,22 @@
     "timezone": "America/Mexico_City",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "aeromexico-cargo",
+      "recognitionRank": 128,
+      "localClocks": true,
+      "dateOnlyScans": true
     },
     "canaryUrl": "https://amcargo.aeromexico.com/",
     "trackingSearchUrl": "https://amcargo.aeromexico.com/track",
     "helpUrl": "https://amcargo.aeromexico.com/contact",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^139\\d{7}[0-6]$",
+        "confidence": "low",
+        "preferred": true
+      }
+    ]
   },
   "aeronet": {
     "displayName": "Aeronet Worldwide",

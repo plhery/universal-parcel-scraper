@@ -1823,6 +1823,9 @@ import { statusMap as yatatong } from '../../carriers/yatatong/status.js';
 import { statusMap as yoseus } from '../../carriers/yoseus/parser.js';
 import { statusMap as yunant } from '../../carriers/yunant/parser.js';
 import { statusMap as zipasgo } from '../../carriers/zipasgo/parser.js';
+import { statusMap as aeromexicoCargo } from '../../carriers/aeromexico-cargo/status.js';
+import { statusMap as aviancaCargo } from '../../carriers/avianca-cargo/status.js';
+import { statusMap as unitedAirlinesCargo } from '../../carriers/united-airlines-cargo/status.js';
 import { normalizeStatusWording, statusGapNote, type CarrierStatusMap } from '../status/statusMap.js';
 import { CARRIER_DEFINITIONS } from './definitions.js';
 
@@ -2779,6 +2782,9 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   yunant,
   zipasgo,
   'sol-express': solExpress,
+  'aeromexico-cargo': aeromexicoCargo,
+  'avianca-cargo': aviancaCargo,
+  'united-airlines-cargo': unitedAirlinesCargo,
 };
 
 /** The carrier the app files the universal providers' scans under. */

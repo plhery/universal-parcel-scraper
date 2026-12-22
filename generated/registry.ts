@@ -60,6 +60,7 @@ import { adapter as adlDelivery } from '../carriers/adl-delivery/adapter.js';
 import { adapter as adsIntl } from '../carriers/ads-intl/adapter.js';
 import { adapter as aeroPuerta } from '../carriers/aero-puerta/adapter.js';
 import { adapter as aerolineasArgentinasCargo } from '../carriers/aerolineas-argentinas-cargo/adapter.js';
+import { adapter as aeromexicoCargo } from '../carriers/aeromexico-cargo/adapter.js';
 import { adapter as aeropaq } from '../carriers/aeropaq/adapter.js';
 import { adapter as aeropost } from '../carriers/aeropost/adapter.js';
 import { adapter as aetosCourier } from '../carriers/aetos-courier/adapter.js';
@@ -3379,6 +3380,7 @@ export const REGISTRY: RegistryDefinition = {
     "ads-intl": adsIntl,
     "aero-puerta": aeroPuerta,
     "aerolineas-argentinas-cargo": aerolineasArgentinasCargo,
+    "aeromexico-cargo": aeromexicoCargo,
     "aeropaq": aeropaq,
     "aeropost": aeropost,
     "aetos-courier": aetosCourier,
@@ -6737,7 +6739,7 @@ export const REGISTRY: RegistryDefinition = {
     "aeroflash": "universal",
     "aeroflot-cargo": "universal",
     "aerolineas-argentinas-cargo": "aerolineas-argentinas-cargo",
-    "aeromexico-cargo": "universal",
+    "aeromexico-cargo": "aeromexico-cargo",
     "aeronet": "universal",
     "aeropaq": "aeropaq",
     "aeropost": "aeropost",

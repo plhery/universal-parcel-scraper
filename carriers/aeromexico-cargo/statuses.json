@@ -1,4 +1,18 @@
 {
   "carrier": "aeromexico-cargo",
-  "entries": []
+  "entries": [
+    {"code": "BKD", "wording": "Reserved to fly", "stage": "registered", "language": "en", "confirmedBy": "live", "note": "A flight is booked for the waybill, before the goods are handed over or again after."},
+    {"code": "RCS", "wording": "Received at origin warehouse", "stage": "accepted", "language": "en", "confirmedBy": "live"},
+    {"code": "RCT", "wording": "Received from another operator", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Taken over from another airline that flew the first leg."},
+    {"code": "MAN", "wording": "Manifested", "stage": null, "language": "en", "confirmedBy": "live", "note": "A flight manifest records an assignment before the departure, so it keeps the stage before it. The page leaves it out; the wording is Cargo-IMP's."},
+    {"code": "DEP", "wording": "Take off", "stage": "in_transit", "language": "en", "confirmedBy": "live"},
+    {"code": "ARR", "wording": "Arrived", "stage": "in_transit", "language": "en", "confirmedBy": "live", "note": "The flight landed; the goods are still to be unloaded. The page leaves it out; the wording is Cargo-IMP's."},
+    {"code": "AWR", "wording": "Documents received", "stage": null, "language": "en", "confirmedBy": "live", "note": "The papers reached the station; the goods' own milestones give the stage. The page leaves it out; the wording is Cargo-IMP's."},
+    {"code": "RCF", "wording": "In connection / transit", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "A station on the way took the goods off the flight, or the destination a part of them."},
+    {"code": "RCF", "wording": "Available for delivery", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "note": "The destination took all the goods off their last flight."},
+    {"code": "NFD", "wording": "Consignee notified", "stage": "ready_for_pickup", "language": "en", "confirmedBy": "live", "note": "The consignee was told that the goods wait at the destination. The page leaves it out; the wording is Cargo-IMP's."},
+    {"code": "AWD", "wording": "Documents delivered", "stage": null, "language": "en", "confirmedBy": "live", "note": "The papers were handed over, before or after the goods, so it keeps the stage before it. The page leaves it out; the wording is Cargo-IMP's."},
+    {"code": "TFD", "wording": "Transferred to another operator", "stage": "in_transit", "language": "en", "confirmedBy": "bundle", "note": "Another airline flies the next leg."},
+    {"code": "DLV", "wording": "Delivered", "stage": "delivered", "language": "en", "confirmedBy": "live"}
+  ]
 }

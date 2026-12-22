@@ -10,7 +10,7 @@ Its air waybills are the prefix 232, which IATA's [SIS participant list](https:/
 
 ## Why there is no adapter
 
-Its tracking page asks a JSON endpoint of its own with no CAPTCHA, but no public page shows one of its air waybills to build and test an adapter with. Its firewall refuses HTTP/2 clients, so the catalog links and checks the same page on www.malaysiaairlines.com, which answers them.
+Its tracking page asks a JSON endpoint of its own with no CAPTCHA, but no public page shows one of its air waybills to build and test an adapter with. The endpoint, `/bin/mh/revamp/maskargo/shipment/tracking?awbShipmentTrackingNumber=<eleven digits>`, answers an unknown waybill with HTTP 500 and "Something went wrong". Its firewall refuses HTTP/2 clients, so the catalog links and checks the same page on www.malaysiaairlines.com, which answers them.
 
 ## Testing
 

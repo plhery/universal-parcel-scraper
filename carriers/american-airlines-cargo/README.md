@@ -10,7 +10,7 @@ Its air waybills carry American Airlines' IATA prefix and an eight-digit serial,
 
 ## Why there is no adapter
 
-Its tracking page takes an air waybill, but Akamai answers curl with 403, so no reply has been seen.
+Its tracking page asks `https://www.aacargo.com/api/tracking/awbs/<eleven digits>`, a JSON service without a login or CAPTCHA. Akamai refuses curl with 403 and lets through a client whose user agent begins like a browser's, `Mozilla/5.0 (`, as this library's does. An unknown waybill gets `error: true` and an empty `airWayBillTrackingHistoryDtos` list. The waybills public pages show are unknown to it, so no milestone has been seen.
 
 ## Testing
 
