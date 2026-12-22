@@ -112,6 +112,14 @@
       "note": "The courier found the recipient's premises closed and could not deliver."
     },
     {
+      "wording": "CLOSED FOR SHIFT",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The recipient's premises on their weekly closing day (\"chiuso per turno\"), the day after the parcel reached the delivery depot; its round and the delivery came days later."
+    },
+    {
       "wording": "Redirect to BRT-fermopoint",
       "language": "en",
       "stage": "in_transit",

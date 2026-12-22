@@ -109,6 +109,11 @@ const jAndTAuRow = (row: HualeiRow): boolean => !row.location.trim() && jAndTAuR
 const DHL_PAKET_CLOCK: HualeiZoneClock = { zone: DHL_PAKET_ZONE, basis: 'carrier' };
 const DHL_PAKET_SCAN = /^The shipment (?:has been processed in the parcel center of origin|arrived in the region of recipient)\b/;
 
+// Swiss Post's notice of the posting, which SXW copies without a place before the line's flight, is at Swiss Post's wall
+// clock: Beijing's clock put it seven hours before Swiss Post's own scan of the same words.
+const SWISS_POST_CLOCK: HualeiZoneClock = { zone: mainZone('CH') ?? 'Europe/Zurich', basis: 'carrier' };
+const SWISS_POST_POSTED = /^Time at which your consignment was mailed$/i;
+
 const arrivals = new WeakMap<readonly HualeiRow[], { abroad: string | null; gofo: string | null; canada: string | null; dhl: string | null; jAndTAu: boolean; dpdPl: boolean }>();
 const earliest = (rows: readonly HualeiRow[], test: (row: HualeiRow) => boolean) => rows.filter(test).map((row) => row.clock).sort()[0] ?? null;
 
@@ -127,7 +132,7 @@ function canadianStation(rows: readonly HualeiRow[], gofo: string | null): strin
  * Post's rows are on Australia's east coast clock, whatever their place. GOFO's
  * rows, from the first that names GOFO on, are on GOFO's clock; GOFO Canada's
  * on the station's. DHL Paket's rows, from its first parcel centre's on, are on
- * Germany's. J&T Express Australia's and DPD Poland's rows stay on Beijing's.
+ * Germany's, and Swiss Post's notice of the posting on Switzerland's. J&T Express Australia's and DPD Poland's rows stay on Beijing's.
  */
 function sxwClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wall' | HualeiZoneClock {
   if (!arrivals.has(rows)) {
@@ -136,6 +141,7 @@ function sxwClock(row: HualeiRow, rows: readonly HualeiRow[]): 'platform' | 'wal
       dhl: earliest(rows, (other) => DHL_PAKET_SCAN.test(other.content.trim())), jAndTAu: relaysJAndTAu(rows.map((other) => other.content)),
       dpdPl: relaysDpdPl(rows.map((other) => other.content)) });
   }
+  if (!row.location.trim() && SWISS_POST_POSTED.test(row.content.trim())) return SWISS_POST_CLOCK;
   const arrival = arrivals.get(rows)!;
   if (arrival.gofo && row.clock >= arrival.gofo) {
     return arrival.canada ? canadianClock(canadianZone(row.location) ?? arrival.canada) : gofoClock(row);

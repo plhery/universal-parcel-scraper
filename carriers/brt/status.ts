@@ -24,6 +24,8 @@ const labels: Record<string, ClassifiedStatus> = {
   'NOTICE OF ATTEMPTED DELIVERY': { status: 'exception', stage: 'failed_attempt' },
   // The courier found the recipient's premises closed.
   'CONSIGNEE CLOSED': { status: 'exception', stage: 'failed_attempt' },
+  // Closed on its weekly closing day, which Italian shops call "chiuso per turno".
+  'CLOSED FOR SHIFT': { status: 'exception', stage: 'failed_attempt' },
   // After a missed delivery, the parcel sent on to a BRT-fermopoint for its recipient to collect: its round there
   // and its arrival follow.
   'REDIRECT TO BRT-FERMOPOINT': { status: 'in_transit', stage: 'in_transit' },
