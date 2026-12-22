@@ -70,6 +70,7 @@ export const plainHttpFrontDoors = {
   'chengxiao-international': 'its tracker is a Hualei tenant on 111.231.110.115:8082, served over plain HTTP only',
   'byond-global-ship': 'its site and its Hualei tenant on 45.117.195.246:8082 are served over plain HTTP only',
   chinaqingguan: 'its site and tracker on www.chinaqingguan.com are served over plain HTTP only',
+  cla: 'its tracker is a Hualei tenant on www.claexpress.com:8082, served over plain HTTP only',
   cloudlogistics365: 'its YunLogix tracker on z.cloudlogistics365.com is served over plain HTTP only; its HTTPS certificate has expired',
   cyxfx: 'its site on www.cyxfx.com and its tracker on api.2019.cyxfx.cn are served over plain HTTP only; their HTTPS answers with a self-signed or expired certificate',
   'disu-logistics': 'its site and tracker on www.d-exp.cn are served over plain HTTP only',

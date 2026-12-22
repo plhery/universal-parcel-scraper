@@ -762,7 +762,6 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"cj-packet":"https://www.cjpacket.com/"',
   '"ck-line":"https://es.ckline.co.kr/"',
   '"ckeex":"https://www.ckeex.com/"',
-  '"cla":"https://www.claexpress.com/"',
   '"class-package":"https://classpackage.pt/pt/tracking"',
   '"clevy-links":"https://clevylinks.com/"',
   '"cli-express":"https://cliexpress.factapp.es/IRIS/Seguimiento"',

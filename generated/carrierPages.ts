@@ -817,7 +817,7 @@ export const CARRIER_PAGES: Readonly<Partial<Record<CarrierId, CarrierPages>>> =
   '"cj-packet":{"trackingSearchUrl":"https://www.cjpacket.com/","helpUrl":"https://www.cjpacket.com/pc-status"}',
   '"ck-line":{"trackingSearchUrl":"https://es.ckline.co.kr/?cmd=TRK","helpUrl":"https://www.ckline.co.kr/en/"}',
   '"ckeex":{"trackingSearchUrl":"https://www.ckeex.com/track.html","helpUrl":"https://www.ckeex.com/contact.html"}',
-  '"cla":{"helpUrl":"https://www.claexpress.com/contact.html"}',
+  '"cla":{"trackingSearchUrl":"https://www.claexpress.com/query.html","helpUrl":"https://www.claexpress.com/contact.html"}',
   '"class-package":{"trackingSearchUrl":"https://classpackage.pt/pt/tracking"}',
   '"cle":{"trackingSearchUrl":"http://www.clocair.com/"}',
   '"clevy-links":{"helpUrl":"https://clevylinks.com/contact-us/"}',

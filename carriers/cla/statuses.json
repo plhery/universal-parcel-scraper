@@ -1,4 +1,9 @@
 {
   "carrier": "cla",
-  "entries": []
+  "entries": [
+    {"wording": "货物电子信息已经收到", "language": "zh", "english": "The electronic cargo information has been received", "stage": "registered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The order row, as the platform's other tenants write it: the shipment's data, minutes before the warehouse has the parcel."},
+    {"wording": "到达收货点", "language": "zh", "english": "Arrived at the receiving point", "stage": "accepted", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The warehouse's first scan of the parcel, in Guangzhou."},
+    {"wording": "货物离开操作中心", "language": "zh", "english": "Goods leave the operation center", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The warehouse sending the parcel off, seconds after its receipt."},
+    {"wording": "This shipment is waiting flight-已出货,等待航班起飞", "language": "en", "english": "Shipped, waiting for the flight to depart", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Two days after the warehouse sent the parcel off, before its flight."}
+  ]
 }

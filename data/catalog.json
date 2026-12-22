@@ -31076,7 +31076,15 @@
   },
   "cla": {
     "displayName": "CLA",
-    "color": "#333333",
+    "color": "#ffcc00",
+    "aliases": [
+      "CLA Express",
+      "YLE",
+      "GDYLWL",
+      "亚龙国际货运",
+      "亚龙速运",
+      "广州亚龙国际货运代理有限公司"
+    ],
     "countries": [
       "CN"
     ],
@@ -31084,12 +31092,29 @@
     "timezone": "Asia/Shanghai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "cla",
+      "localClocks": true
     },
-    "canaryUrl": "https://www.claexpress.com/",
+    "trackingUrlTemplate": "http://www.claexpress.com:8082/trackIndex.htm?documentCode={trackingNumber}",
+    "trackingSearchUrl": "https://www.claexpress.com/query.html",
     "helpUrl": "https://www.claexpress.com/contact.html",
-    "linkRules": [],
-    "detectionRules": []
+    "linkRules": [
+      {
+        "domains": [
+          "www.claexpress.com"
+        ],
+        "pathPattern": "^/trackIndex\\.htm$",
+        "params": [
+          "documentCode"
+        ]
+      }
+    ],
+    "detectionRules": [
+      {
+        "pattern": "^YLE\\d{12}$",
+        "confidence": "high"
+      }
+    ]
   },
   "class-package": {
     "displayName": "Class Package",
@@ -38765,8 +38790,7 @@
       "駝飛俠",
       "XZG",
       "QYEXP",
-      "Asus International",
-      "YLE"
+      "Asus International"
     ],
     "countries": [
       "CN"

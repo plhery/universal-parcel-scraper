@@ -505,6 +505,7 @@ import { adapter as cjLogistics } from '../carriers/cj-logistics/adapter.js';
 import { adapter as cjPacket } from '../carriers/cj-packet/adapter.js';
 import { adapter as ckLine } from '../carriers/ck-line/adapter.js';
 import { adapter as ckeex } from '../carriers/ckeex/adapter.js';
+import { adapter as cla } from '../carriers/cla/adapter.js';
 import { adapter as classPackage } from '../carriers/class-package/adapter.js';
 import { adapter as cliExpress } from '../carriers/cli-express/adapter.js';
 import { adapter as clipperCourierLogistics } from '../carriers/clipper-courier-logistics/adapter.js';
@@ -3826,6 +3827,7 @@ export const REGISTRY: RegistryDefinition = {
     "cj-packet": cjPacket,
     "ck-line": ckLine,
     "ckeex": ckeex,
+    "cla": cla,
     "class-package": classPackage,
     "cli-express": cliExpress,
     "clipper-courier-logistics": clipperCourierLogistics,
@@ -7513,7 +7515,7 @@ export const REGISTRY: RegistryDefinition = {
     "ck-line": "ck-line",
     "ckb": "universal",
     "ckeex": "ckeex",
-    "cla": "universal",
+    "cla": "cla",
     "class-package": "class-package",
     "cle": "universal",
     "clevy-links": "universal",

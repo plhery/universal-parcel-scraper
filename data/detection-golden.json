@@ -141729,6 +141729,14 @@
     "candidates": []
   },
   {
+    "input": "YLE999999999970",
+    "carrier": "cla",
+    "confidence": "high",
+    "candidates": [
+      "cla"
+    ]
+  },
+  {
     "input": "YLEAA1999999980YQ",
     "carrier": "unknown",
     "confidence": "low",

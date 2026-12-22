@@ -43,8 +43,9 @@ page makes.
   holds HGD's rows with their China clock, and adds the last-mile carrier and its number that HGD's tracker leaves out, so a
   preferred rule has recognition take DHLink over [HGD](../hgd/README.md) when both know a number. Their rules are low confidence, so
   DHLink is asked before it is named, except YLUS's: every parcel seen with such a number has been
-  DHLink's, some for days before its first scan, so that rule names DHLink at once. Providers name XZG, QYEXP, Asus International and YLE for their
-  numbers, so they are aliases and their hint asks DHLink. The two letters `YF` are too thin a mark of a
+  DHLink's, some for days before its first scan, so that rule names DHLink at once. Providers name XZG, QYEXP and Asus International for their
+  numbers, so they are aliases and their hint asks DHLink. YLE is not one: it is Yalong's code, whose own waybills [CLA's
+  tracker](../cla/README.md) follows. The two letters `YF` are too thin a mark of a
   company to be one. LIB is not one either: LiBaoTongXu (莆田市利葆通旭供应链有限公司) is a Putian forwarder
   with its own tracker on the Hualei platform, and DHLink carries only some of its lines.
 - The parcel counts only when the number asked is its tracking number or its DHLink number:
