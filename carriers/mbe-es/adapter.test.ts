@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import type { TrawlClient } from '../../core/transport/trawl.js';
 import { adapter, mbeEsTrackingUrl } from './adapter.js';
@@ -35,6 +36,16 @@ describe('MBE Spain codes', () => {
     expect(mbeEsTrackingUrl('ES00610L000000VTHP')).toBe(`https://www.mbe.es/es/tracking?c=${SAMPLE}`);
     for (const other of ['', '1Z21E7X76890915153', 'ES0061-0L-000000VTH', 'FR0061-0L-000000VTHP', 'ES006A-0L-000000VTHP', `${SAMPLE}%`]) {
       expect(() => normalizeMbeEsNumber(other), other).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
+    }
+  });
+
+  it('is named by its code, whose counter is padded with zeros', () => {
+    for (const code of [SAMPLE, 'ES00610L000000VTHP', INVENTED]) {
+      expect(detectCarrierMatch(code), code).toMatchObject({ carrier: 'mbe-es', confidence: 'high' });
+    }
+    expect(parseTrackingInput(`Tracking MBE: ${SAMPLE}. Gracias por su confianza`)).toMatchObject({ trackingNumber: SAMPLE, carrier: 'mbe-es' });
+    for (const other of ['ES00610L123456VTHP', 'ES00610L000000VTH', 'FR00610L000000VTHP']) {
+      expect(detectCarrierMatch(other).carrier, other).not.toBe('mbe-es');
     }
   });
 });

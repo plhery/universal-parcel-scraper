@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { statusMapAnswer } from '../../core/catalog/statusMaps.js';
+import { detectCarrierMatch } from '../../core/detection/index.js';
 import { normalizeStatusWording } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { delayedFetcher } from '../../core/testing/hang.js';
@@ -31,6 +32,11 @@ const edited = (change: (entry: Record<string, unknown>) => void) => {
 };
 
 describe('MBE Italy HTTP adapter', () => {
+  it("is named by its code or a package's, whose counter is padded with zeros", () => {
+    for (const code of [NUMBER, `${NUMBER}-01`]) expect(detectCarrierMatch(code), code).toMatchObject({ carrier: 'mbe-it', confidence: 'high' });
+    for (const other of ['IT00860V1234562ESY', `${NUMBER}1`, SPAIN]) expect(detectCarrierMatch(other).carrier, other).not.toBe('mbe-it');
+  });
+
   it("asks the MBE hub for the code with its hyphens, in capitals, through the supplied transport", async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(fixture('delivered-brt')));
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };

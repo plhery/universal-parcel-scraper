@@ -109558,9 +109558,11 @@
   },
   {
     "input": "ES0061-0L-000000VTHP",
-    "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "carrier": "mbe-es",
+    "confidence": "high",
+    "candidates": [
+      "mbe-es"
+    ]
   },
   {
     "input": "ES1002881326484000100000000N",
@@ -112213,9 +112215,11 @@
   },
   {
     "input": "GJS888260301983",
-    "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "carrier": "gjsguoji",
+    "confidence": "high",
+    "candidates": [
+      "gjsguoji"
+    ]
   },
   {
     "input": "GK241014834170",
@@ -115409,9 +115413,11 @@
   },
   {
     "input": "IT0086-0V-0000002ESY",
-    "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "carrier": "mbe-it",
+    "confidence": "high",
+    "candidates": [
+      "mbe-it"
+    ]
   },
   {
     "input": "IT2026EBAY0010163579",

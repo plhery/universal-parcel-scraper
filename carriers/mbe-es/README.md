@@ -35,8 +35,8 @@ Tracked through the MBE network's hub, then that page.
   location and the wording is staged.
 - The page gives clocks without a zone, so each scan keeps its wall clock as `local_time`.
 - The delivery clock in the page's header is not kept; the delivered scan has the same clock.
-- No detection rule claims the code yet; it is an open gap in
-  [`core/detection/gaps.json`](../../core/detection/gaps.json) until more samples show its shape.
+- The code's last ten characters are a counter padded with zeros, in Spain and in Italy alike. The rule asks for
+  four of those zeros, so another reference that opens on ES is not taken for a code.
 
 ## Limitations
 

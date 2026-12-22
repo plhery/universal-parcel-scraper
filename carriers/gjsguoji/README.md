@@ -36,8 +36,8 @@ after clearance. Its tracking page lists the firm's rows and its partners' toget
 
 ## Numbers
 
-The parcel numbers seen are GJS and twelve digits. No rule claims them, as the firm does not publish
-the format, so the adapter answers explicit selection. The samples and their sources are in
+GJS and twelve digits select GJS Express: the prefix is the firm's own initials and its tracker answers
+that layout, though the firm does not publish it. The samples and their sources are in
 [`numbers.json`](numbers.json).
 
 ## Testing

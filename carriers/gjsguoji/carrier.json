@@ -76,5 +76,11 @@
       "fragment": "^/pages/public/trackDetail\\?(?:.*&)?expressNo=([^&]+)(?=&|$)"
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "gjsguoji-1",
+      "pattern": "^GJS\\d{12}$",
+      "confidence": "high"
+    }
+  ]
 }

@@ -16,8 +16,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "mbe-it",
+        "confidence": "high"
       },
       "note": "MBE's hub answers it with one package that BRT delivered on 10 December 2025, the day the complaint says the parcel was collected at BRT's Salerno branch."
     }

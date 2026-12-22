@@ -31,8 +31,8 @@ its two digits.
 - The hub answers a code from any MBE country whatever country it is sent with; the adapter takes Italian codes
   only. [MBE Croatia](../mbe-hr/README.md) reads the same hub.
 - A code the hub holds nothing under is answered with HTTP 404 and "Tracking number not found".
-- No detection rule claims the code yet; it is an open gap in
-  [`core/detection/gaps.json`](../../core/detection/gaps.json) until more samples show its shape.
+- The code's last ten characters are a counter padded with zeros, in Spain and in Italy alike. The rule asks for
+  four of those zeros, so another reference that opens on IT is not taken for a code.
 
 ## Limitations
 

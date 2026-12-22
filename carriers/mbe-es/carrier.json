@@ -76,5 +76,11 @@
       "detectFromNumber": true
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "mbe-es-1",
+      "pattern": "^ES\\d{4}[0-9A-Z]{2}0000[0-9A-Z]{6}$",
+      "confidence": "high"
+    }
+  ]
 }

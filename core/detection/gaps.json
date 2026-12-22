@@ -3093,18 +3093,6 @@
     "reason": "MXTT codes are the Track and Trace codes of the Mendrix transport system, which other transport companies run too, and they open an order only with the order number of their link."
   },
   {
-    "carrier": "mbe-es",
-    "pattern": "^ES\\d{4}[0-9A-Z]{12}$",
-    "kind": "open",
-    "reason": "MBE Spain's codes, ES and its MBE Center's four digits then two and ten letters or digits, are known from one public sample and no published format, so no rule claims them yet."
-  },
-  {
-    "carrier": "mbe-it",
-    "pattern": "^IT\\d{4}[0-9A-Z]{12}(?:\\d{2})?$",
-    "kind": "open",
-    "reason": "MBE Italy's codes, IT and its MBE Center's four digits then two and ten letters or digits, with a package's two digits after them, are known from one public sample and no published format, so no rule claims them yet."
-  },
-  {
     "carrier": "mds-collivery",
     "pattern": "^\\d{7}$",
     "kind": "by_design",
@@ -7486,12 +7474,6 @@
     "pattern": "^\\d{7}$",
     "kind": "by_design",
     "reason": "Renyuan's waybills seen are seven bare digits, a counter many carriers' numbers share, so nothing in the number points to Renyuan."
-  },
-  {
-    "carrier": "gjsguoji",
-    "pattern": "^GJS\\d{12}$",
-    "kind": "open",
-    "reason": "GJS Express's parcel numbers seen are GJS and twelve digits. The prefix is the firm's initials and no other carrier's rule or sample has it, but the firm does not publish the format, so no rule claims it yet."
   },
   {
     "carrier": "ks2home",

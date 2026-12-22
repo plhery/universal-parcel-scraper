@@ -24,6 +24,8 @@ export const TRACKING_CANDIDATE_PATTERNS = [
   /\bP\/\d{1,6}\/L[A-Z]{3}\/20\d{2}\b/gi,
   // MRW prints a slash after the office's five digits, which normalization drops.
   /\b\d{5}\/(?:\d{7}|[A-Z]\d{6})\b/gi,
+  // An MBE Center's email prints its code with two hyphens, a package's two digits after a third.
+  /\b(?:ES|IT)\d{4}-[0-9A-Z]{2}-[0-9A-Z]{10}(?:-\d{2})?\b/gi,
   /\b\d{26}\b/g,
   /\bH\d{15,19}\b/gi,
   /\b1Z[A-Z0-9]{16}\b/gi,

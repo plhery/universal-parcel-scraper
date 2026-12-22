@@ -15,8 +15,8 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "mbe-es",
+        "confidence": "high"
       },
       "note": "A public repository's tests quote an MBE Center's shipping email as 'Tracking MBE', beside the UPS numbers of its three parcels; MBE Spain's tracker answers the code with UPS's delivery."
     }

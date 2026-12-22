@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { parseTrackingInput } from '../../core/detection/index.js';
+import { detectCarrierMatch, parseTrackingInput } from '../../core/detection/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter, GJS_LOOKUP, gjsWording, parseGjs } from './adapter.js';
 import { gjsStage, statusMap } from './status.js';
@@ -19,6 +19,11 @@ const withData = (fields: Record<string, unknown>) => {
 };
 
 describe('GJS Express', () => {
+  it('is named by its initials and twelve digits', () => {
+    for (const number of [PARCEL, UNKNOWN]) expect(detectCarrierMatch(number), number).toMatchObject({ carrier: 'gjsguoji', confidence: 'high' });
+    for (const other of [`${PARCEL}0`, PARCEL.slice(0, -1), PARCEL.slice(3)]) expect(detectCarrierMatch(other).carrier, other).not.toBe('gjsguoji');
+  });
+
   it('posts the number to the tracking service through the supplied transport', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(text('delivered'), { status: 200 }));
     const instance = adapter({ fetcher, recorder: NOOP_RECORDER, userAgent: 'SyntheticHost/1.0' } as never);

@@ -58008,7 +58008,12 @@
         "fragment": "^/pages/public/trackDetail\\?(?:.*&)?expressNo=([^&]+)(?=&|$)"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^GJS\\d{12}$",
+        "confidence": "high"
+      }
+    ]
   },
   "gk-global-kr": {
     "displayName": "GK Global",
@@ -93659,7 +93664,12 @@
         "detectFromNumber": true
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^ES\\d{4}[0-9A-Z]{2}0000[0-9A-Z]{6}$",
+        "confidence": "high"
+      }
+    ]
   },
   "mbe-fr": {
     "displayName": "MBE France",
@@ -93748,7 +93758,12 @@
         ]
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^IT\\d{4}[0-9A-Z]{2}0000[0-9A-Z]{6}(?:\\d{2})?$",
+        "confidence": "high"
+      }
+    ]
   },
   "mbw-courier": {
     "displayName": "MBW Courier",
