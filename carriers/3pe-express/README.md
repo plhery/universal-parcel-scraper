@@ -5,8 +5,7 @@ delivery. Its site is 3peex.com.
 
 ## Numbers
 
-The tracker says its numbers start with `3PE`, but it has found no public one, so no rule names it.
-It also holds parcels under the 1ST group's `1ST` waybills that the group's own trackers miss; those
+3PE's own waybills are `3PE` and thirteen digits. It also holds parcels under the 1ST group's `1ST` waybills that the group's own trackers miss; those
 stay with FIRST LINE in detection, whose tracker answers most of them. The adapter takes 6 to 40
 letters and digits with a digit.
 

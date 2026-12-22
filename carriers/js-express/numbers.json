@@ -266,6 +266,25 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. JS Express's own tracker answers it with 19 scans on its way, past customs."
+    },
+    {
+      "number": "JSELO0764958375YQ",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/js-exp/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "js-express",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. JS Express's own tracker answers it with 20 scans on its way, past customs."
     }
   ]
 }

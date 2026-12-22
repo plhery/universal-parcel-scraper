@@ -95,6 +95,25 @@
         "confidence": "high"
       },
       "note": "A shop-tracking service's page for the carrier gives it as its example. BestFulfill Packet's own tracker answers it with 18 scans on its way, past customs."
+    },
+    {
+      "number": "BEST57323650713310",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/bestfulfill/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "bestfulfill",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. BestFulfill Packet's own tracker answers it with 21 scans to its delivery in US, past customs."
     }
   ]
 }

@@ -31884,6 +31884,14 @@
     ]
   },
   {
+    "input": "1ST16663656545",
+    "carrier": "first-line",
+    "confidence": "high",
+    "candidates": [
+      "first-line"
+    ]
+  },
+  {
     "input": "1ST18386987903",
     "carrier": "first-line",
     "confidence": "high",
@@ -54268,6 +54276,12 @@
   },
   {
     "input": "3PE0109316662070",
+    "carrier": "unknown",
+    "confidence": "none",
+    "candidates": []
+  },
+  {
+    "input": "3PE0800630332641",
     "carrier": "unknown",
     "confidence": "none",
     "candidates": []
@@ -99395,6 +99409,14 @@
     ]
   },
   {
+    "input": "BEST57323650713310",
+    "carrier": "bestfulfill",
+    "confidence": "high",
+    "candidates": [
+      "bestfulfill"
+    ]
+  },
+  {
     "input": "BEST63829471503826",
     "carrier": "bestfulfill",
     "confidence": "high",
@@ -113203,6 +113225,22 @@
     ]
   },
   {
+    "input": "HGDGY1910929554YQ",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dhlink",
+      "hgd"
+    ],
+    "preferred": [
+      "dhlink"
+    ],
+    "asked": [
+      "dhlink",
+      "hgd"
+    ]
+  },
+  {
     "input": "HGDGY1910937110YQ",
     "carrier": "unknown",
     "confidence": "low",
@@ -115085,6 +115123,14 @@
     ]
   },
   {
+    "input": "JDW101675249932",
+    "carrier": "jd-logistics",
+    "confidence": "high",
+    "candidates": [
+      "jd-logistics"
+    ]
+  },
+  {
     "input": "JDX035829559533",
     "carrier": "jd-logistics",
     "confidence": "high",
@@ -116295,6 +116341,14 @@
     ]
   },
   {
+    "input": "JSELO0764958375YQ",
+    "carrier": "js-express",
+    "confidence": "high",
+    "candidates": [
+      "js-express"
+    ]
+  },
+  {
     "input": "JSELO1674399416YQ",
     "carrier": "js-express",
     "confidence": "high",
@@ -116597,6 +116651,14 @@
   },
   {
     "input": "JTHQ026684120143",
+    "carrier": "jthq",
+    "confidence": "high",
+    "candidates": [
+      "jthq"
+    ]
+  },
+  {
+    "input": "JTHQ026887210568",
     "carrier": "jthq",
     "confidence": "high",
     "candidates": [
@@ -119293,6 +119355,14 @@
     ]
   },
   {
+    "input": "LP065230590HK",
+    "carrier": "hongkong-post",
+    "confidence": "high",
+    "candidates": [
+      "hongkong-post"
+    ]
+  },
+  {
     "input": "LP076185097IN",
     "carrier": "india-post",
     "confidence": "high",
@@ -120526,6 +120596,14 @@
   },
   {
     "input": "LZ474407968CN",
+    "carrier": "china-post",
+    "confidence": "high",
+    "candidates": [
+      "china-post"
+    ]
+  },
+  {
+    "input": "LZ504522964CN",
     "carrier": "china-post",
     "confidence": "high",
     "candidates": [
@@ -122130,6 +122208,14 @@
   },
   {
     "input": "MY37396598298",
+    "carrier": "gdex",
+    "confidence": "high",
+    "candidates": [
+      "gdex"
+    ]
+  },
+  {
+    "input": "MY37396601854",
     "carrier": "gdex",
     "confidence": "high",
     "candidates": [
@@ -142132,6 +142218,14 @@
   },
   {
     "input": "YWBZ2026900577",
+    "carrier": "ywbz",
+    "confidence": "high",
+    "candidates": [
+      "ywbz"
+    ]
+  },
+  {
+    "input": "YWBZ2026935260",
     "carrier": "ywbz",
     "confidence": "high",
     "candidates": [

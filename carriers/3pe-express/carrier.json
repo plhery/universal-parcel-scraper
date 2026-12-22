@@ -61,5 +61,11 @@
     "unavailable": []
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "3pe-express-1",
+      "pattern": "^3PE\\d{13}$",
+      "confidence": "high"
+    }
+  ]
 }
