@@ -43,7 +43,7 @@ import { adapter as track718Adapter } from './track718/adapter.js';
 import { adapter as track123Adapter } from './track123/adapter.js';
 import { adapter as upuAdapter } from './upu/adapter.js';
 import { numberOf, type UniversalSource as Source } from './shared/result.js';
-import { withReturnTrip } from './shared/returnTrip.js';
+import { withReturnTrip, withStoppedParcel } from './shared/returnTrip.js';
 import { withOneWording } from './shared/restated.js';
 import { withScopedWording } from './shared/scoped.js';
 import { withoutScriptCopies } from './shared/scripts.js';
@@ -236,9 +236,9 @@ export class UniversalTracker {
     }
     const history = readBookedDay(readRoundHours(readUspsRounds(withoutMinuteCopies(withoutScriptCopies(
       withUspsLabels(withScopedWording(withOneWording(result, source), source)), source)))));
-    return withReturnTrip(readLateAcceptances(readPartnerPreAdvice(carrier,
+    return withStoppedParcel(withReturnTrip(readLateAcceptances(readPartnerPreAdvice(carrier,
       readLateRegistrations(withoutPlacelessCopies(withoutRepeatedScans(history, { distinguishCodes: true }),
-        { distinguishCodes: true })))), carrier);
+        { distinguishCodes: true })))), carrier));
   }
 
   /** One provider adapter, built from this tracker's environment. */

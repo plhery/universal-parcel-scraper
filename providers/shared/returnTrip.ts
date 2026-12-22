@@ -1,7 +1,9 @@
 import { carrierIdFromName } from '../../core/catalog/hints.js';
 import { returnTripStart } from '../../core/catalog/statusMaps.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import type { Stage } from '../../core/status/index.js';
 import { languageStageStatus } from '../../core/status/language.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 
 /** The movements of a trip and a missed delivery, which on the way back are the return. */
 const TRIP = new Set(['accepted', 'in_transit', 'out_for_delivery', 'failed_attempt', 'ready_for_pickup', 'delivered']);
@@ -41,5 +43,28 @@ export function withReturnTrip(result: CarrierResult, carrier?: string | null): 
   const current = trip.find((event) => event.stage && event.stage !== 'pending');
   return { ...result, events: trip, ...(current && restaged.has(current) ? {
     status: languageStageStatus('returned'), current_stage: 'returned', current_stage_source: 'carrier_map',
+  } : {}) };
+}
+
+// JD's words for a parcel it stopped at the sender's request, "您的快件已拦截成功，正在退回寄件人".
+const STOPPED = /[拦攔]截成功[，,] ?正在退回/;
+
+/**
+ * A provider's copy of a history in which JD stopped the parcel and sends it back. JD words its hubs' scans on the way
+ * back as those on the way out ("您的快件已到达"), so the scans after the stop read as the way back (`returnLegStage`):
+ * the recipient no longer gets the parcel.
+ */
+export function withStoppedParcel(result: CarrierResult): CarrierResult {
+  const events: CarrierEvent[] = Array.isArray(result.events) ? result.events : [];
+  const stop = events.reduce((oldest, event, index) => (STOPPED.test(event.description ?? '') ? index : oldest), -1);
+  if (stop < 1) return result;
+  const read = events.map((event, index): CarrierEvent => {
+    const stage = index < stop && event.stage ? returnLegStage(event.stage as Stage) : event.stage;
+    return stage === event.stage ? event : { ...event, stage, stage_source: 'carrier_map', provider_leg: 'return' };
+  });
+  const current = read.findIndex((event) => event.stage && event.stage !== 'pending');
+  const stage = read[current]?.stage as Stage | undefined;
+  return { ...result, events: read, ...(stage && read[current] !== events[current] ? {
+    status: languageStageStatus(stage), current_stage: stage, current_stage_source: 'carrier_map',
   } : {}) };
 }

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { returnTripStart } from '../../core/catalog/statusMaps.js';
-import { withReturnTrip } from './returnTrip.js';
+import { withReturnTrip, withStoppedParcel } from './returnTrip.js';
 
 // Synthetic USPS wordings, newest first, as a provider relays them.
 const scan = (time: string, description: string, stage: string, extra: Partial<CarrierEvent> = {}): CarrierEvent =>
@@ -90,5 +90,28 @@ describe('a provider copy of a USPS return', () => {
     expect(starts('Arrived at USPS Facility')).toBe(false);
     expect(returnTripStart('la-poste')).toBeUndefined();
     expect(returnTripStart('unknown')).toBeUndefined();
+  });
+});
+
+describe('a provider copy of a parcel JD stopped', () => {
+  const stopped = [
+    scan('2026-10-05T01:30:00Z', '您的快件已离开的路上', 'in_transit'), scan('2026-10-05T01:00:00Z', '您的快件已到达', 'in_transit'),
+    scan('2026-10-04T10:00:00Z', '您的快件已拦截成功，正在退回寄件人', 'exception'), scan('2026-10-04T05:00:00Z', '您的快件已到达', 'in_transit'),
+  ];
+
+  it('reads the scans after the stop as the way back', () => {
+    const read = withStoppedParcel(answer(stopped));
+    expect(read).toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
+    expect(read.events!.map((event) => [event.stage, event.provider_leg ?? null])).toEqual([
+      ['exception', 'return'], ['exception', 'return'], ['exception', null], ['in_transit', null]]);
+    const back = withStoppedParcel(answer([scan('2026-10-06T02:00:00Z', '您的快件已签收', 'delivered'), ...stopped], { status: 'delivered', current_stage: 'delivered' }));
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'returned' });
+  });
+
+  it('leaves a history the stop ends, or without one, as it is', () => {
+    for (const events of [stopped.slice(2), stopped.slice(3), []]) {
+      const other = answer(events);
+      expect(withStoppedParcel(other)).toBe(other);
+    }
   });
 });

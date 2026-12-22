@@ -832,7 +832,8 @@ The `unknown` map cannot tell those scans apart, so it can read them otherwise.
 A carrier whose own answer reads the scans after a return began as the trip back, as USPS's
 does, declares it on its map (`returnTrip`). A provider's answer for that carrier then reads
 the scans from the oldest one the map reads as the return the same way, with the source
-`carrier_map` ([returnTrip.ts](providers/shared/returnTrip.ts)).
+`carrier_map` ([returnTrip.ts](providers/shared/returnTrip.ts)). So does a relayed history in which JD says it stopped
+the parcel and is sending it back, since its hubs' scans on the way back read as those on the way out.
 A word one carrier uses in a sense of its own, which the shared rules leave open or read
 otherwise, is a scoped rule ([core/status/scoped.ts](core/status/scoped.ts)): the carrier, the
 providers whose copies it reads when only some relay the word so, the whole wording and the
