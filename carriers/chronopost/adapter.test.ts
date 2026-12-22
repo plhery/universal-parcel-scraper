@@ -479,13 +479,14 @@ describe('Chronopost direct tracking', () => {
     expect(parseChronopostTrackingXml(history(customs, sentBack), number)).toMatchObject({
       status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
     const underWay = parseChronopostTrackingXml(history(customs, sentBack, sorted, depot, round), number);
-    expect(underWay).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: null });
+    expect(underWay).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null });
     const back = parseChronopostTrackingXml(history(customs, sentBack, sorted, depot, round, delivered), number);
     expect(back).toMatchObject({ status: 'exception', current_stage: 'returned', current_stage_source: 'carrier_map',
       expected_delivery: null });
     expect(back.delivered_at).toBeUndefined();
     expect(back.events?.map(event => [event.provider_code, event.stage])).toEqual([
-      ['D', 'returned'], ['TA', 'out_for_delivery'], ['SD', 'in_transit'], ['SC', 'in_transit'], ['R', 'exception'], ['SJ', 'in_transit']]);
+      ['D', 'returned'], ['TA', 'exception'], ['SD', 'exception'], ['SC', 'exception'], ['R', 'exception'], ['SJ', 'in_transit']]);
+    expect(back.events?.map(event => event.provider_leg)).toEqual(['return', 'return', 'return', 'return', undefined, undefined]);
     expect(back.events?.find(event => event.provider_code === 'R')?.description).toBe('Colis en retour expéditeur (Synthetic reason)');
     // Without the return, the same delivery is the recipient's.
     expect(parseChronopostTrackingXml(history(customs, sorted, depot, round, delivered), number)).toMatchObject({

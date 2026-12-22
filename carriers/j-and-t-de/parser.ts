@@ -1,6 +1,6 @@
 import type { CarrierResult } from '../../core/result/index.js';
 import { normalizeJAndTNumber, parseJAndT, type JAndTNetwork } from '../j-and-t-au/official.js';
-import { jAndTDeStage } from './status.js';
+import { jAndTDeStage, jAndTDeStartsReturn } from './status.js';
 
 export const PROVIDER = 'J&T Express Germany';
 
@@ -32,6 +32,7 @@ export const J_AND_T_DE: JAndTNetwork = {
   layout: 'J&T Express Germany waybills are JTDE and twelve digits',
   wording: jAndTDeWording,
   stage: jAndTDeStage,
+  startsReturn: jAndTDeStartsReturn,
 };
 
 /** A waybill for J&T Express Germany's tracker, in upper case as it prints them; anything else is not one it issues. */

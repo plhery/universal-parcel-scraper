@@ -79,8 +79,15 @@ describe('J&T Express Germany HTTP adapter', () => {
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'The shipment has been returned',
       last_update: '2026-06-10T11:28:14Z' });
     expect(result).not.toHaveProperty('delivered_at');
-    expect(result.events!.map((event) => event.stage)).toEqual(['returned', 'in_transit', 'returned', 'failed_attempt',
+    expect(result.events!.map((event) => event.stage)).toEqual(['returned', 'exception', 'exception', 'failed_attempt',
       'out_for_delivery', 'out_for_delivery', 'in_transit', 'accepted']);
+    expect(result.events!.map((event) => event.provider_leg)).toEqual(['return', 'return', undefined, undefined, undefined, undefined, undefined, undefined]);
+  });
+
+  it('reads a parcel turned back and moving again as on its way to its sender, not to its recipient', () => {
+    const payload = structuredClone(fixture('returned')) as { data: { details: { customerTracking: string }[] }[] };
+    payload.data[0]!.details = payload.data[0]!.details.filter((row) => row.customerTracking !== 'The shipment has been returned');
+    expect(parseJAndTDe(payload, RETURNED)).toMatchObject({ status: 'exception', current_stage: 'exception' });
   });
 
   it('keeps the delivery type in any words, and drops an empty one and the customer service line', () => {

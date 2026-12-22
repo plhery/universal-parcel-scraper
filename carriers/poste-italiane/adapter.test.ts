@@ -250,7 +250,14 @@ describe('Poste Italiane response parsing', () => {
     const returned = parsePosteItalianeTrackingResponse(parcel({ flagRitorno: true, listaMovimenti: history(trip(true)) }), TRACKING_NUMBER);
     expect(returned).toMatchObject({ status: 'exception', current_stage: 'returned',
       last_status_text: 'la spedizione è stata consegnata', expected_delivery: null });
-    expect(returned.events?.map((event) => event.stage)).toEqual(['delivered', 'in_transit', 'returned', 'failed_attempt', 'in_transit']);
+    expect(returned.events?.map((event) => event.stage)).toEqual(['returned', 'returned', 'returned', 'failed_attempt', 'in_transit']);
+    expect(returned.events?.map((event) => event.provider_leg)).toEqual(['return', 'return', 'return', undefined, undefined]);
+    // Each movement on the way back keeps the parcel returned, whatever it does for its sender.
+    for (const wording of ['la spedizione è in transito', 'la spedizione è in consegna', 'disponibile per il ritiro dal giorno lavorativo successivo alla data indicata']) {
+      expect(parsePosteItalianeTrackingResponse(parcel({ stato: '3', flagRitorno: true,
+        listaMovimenti: history({ ...movement(wording, 1767657600000), flagRitorno: true }) }), TRACKING_NUMBER), wording)
+        .toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: wording, expected_delivery: null });
+    }
     // Without per-movement flags, the envelope flag and the return scan decide.
     expect(parsePosteItalianeTrackingResponse(parcel({ flagRitorno: true, listaMovimenti: history(trip(undefined)) }), TRACKING_NUMBER))
       .toMatchObject({ status: 'exception', current_stage: 'returned' });

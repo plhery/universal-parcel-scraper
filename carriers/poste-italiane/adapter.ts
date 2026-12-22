@@ -245,6 +245,9 @@ function signerOf(payload: Record<string, unknown>): Pick<CarrierResult, 'signed
   return signer ? { signed_by: signer } : {};
 }
 
+/** The movements of a trip and its delivery, which on the way back are the return. */
+const RETURN_TRIP: ReadonlySet<string> = new Set(['accepted', 'in_transit', 'customs', 'out_for_delivery', 'ready_for_pickup', 'delivered']);
+
 export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNumber: string): CarrierResult {
   const requested = normalizePosteItalianeTrackingNumber(trackingNumber);
   if (!isRecord(payload)) throw new SchemaError('Poste Italiane', 'Poste Italiane returned an invalid tracking response');
@@ -316,6 +319,15 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
   });
   // Movements come oldest first, so of two sharing an instant the later one is newer.
   parsed.sort((left, right) => right.timestamp - left.timestamp || right.index - left.index);
+  // The way back to the sender: a movement's own return flag tells it; without per-movement flags, the envelope's
+  // flag and an earlier return scan do. A movement, a round or a delivery there is the return, not the recipient's.
+  const goesBack = (item: (typeof parsed)[number], index: number) => item.returnTrip
+    ?? (payload.flagRitorno === true && parsed.slice(index + 1).some((older) => older.classified?.stage === 'returned'));
+  for (const [index, item] of parsed.entries()) {
+    if (!goesBack(item, index)) continue;
+    item.event.provider_leg = 'return';
+    if (RETURN_TRIP.has(item.event.stage ?? '')) item.event.stage = 'returned';
+  }
   const events = parsed.slice(0, MAX_EVENTS_TO_RETURN).map(({ event }) => event);
   const service = serviceName(payload.tipoProdotto, requested);
   // An item Poste sent reaches its destination where its newest scan abroad is: the post of that country
@@ -349,13 +361,9 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
   // Envelope stato "5" forces delivered; otherwise the newest mapped event wins
   // and unmapped wording stays unknown with its raw text preserved.
   if (payload.stato === '5' || payload.stato === 5) {
-    // A parcel sent back ends with its delivery to the sender. That delivery
-    // carries the return flag; without per-movement flags, the envelope flag
-    // and an earlier return scan say the same.
+    // A parcel sent back ends with its delivery to the sender.
     const newest = parsed[0];
-    const backToSender = returnedSince || (newest?.returnTrip
-      ?? (payload.flagRitorno === true && parsed.slice(1).some((item) => item.classified?.stage === 'returned')));
-    if (backToSender) return sentBack();
+    if (returnedSince || (newest && goesBack(newest, 0))) return sentBack();
     return {
       status: 'delivered',
       current_stage: 'delivered',
@@ -368,7 +376,7 @@ export function parsePosteItalianeTrackingResponse(payload: unknown, trackingNum
       events,
     };
   }
-  if (returnedSince) return sentBack();
+  if (returnedSince || events[0]?.stage === 'returned') return sentBack();
   const latest = parsed.find((item) => item.classified);
   if (!latest) {
     if (events.length > 0) {

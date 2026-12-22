@@ -14,6 +14,7 @@ import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { clean, decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -36,6 +37,8 @@ export interface JAndTNetwork {
   /** The network's own cleaning of a scan's sentence, before the shared one. */
   readonly wording?: (sentence: string) => string;
   readonly stage: (wording: string) => ClassifiedWording | null;
+  /** Whether a scan's sentence starts the parcel's way back to its sender. */
+  readonly startsReturn?: (wording: string) => boolean;
 }
 
 /** The app id and signing key the sites' scripts give every visitor; the pages send the key along as a header too. */
@@ -118,7 +121,8 @@ function scanTime(network: JAndTNetwork, row: Record<string, unknown>): string {
  * parcel and is its recipient. The scan is staged by its sentence without the
  * people and phones it names. A sentence that is only a phone number is no scan.
  */
-function projectRow(network: JAndTNetwork, row: Record<string, unknown>, number: string): { key: string; event: CarrierEvent; receiver: string; recipient: string } | null {
+function projectRow(network: JAndTNetwork, row: Record<string, unknown>, number: string):
+{ key: string; event: CarrierEvent; receiver: string; recipient: string; back: boolean } | null {
   checkIdentity(network, row, number);
   if (typeof row.customerTracking !== 'string' || !clean(row.customerTracking)) {
     throw new SchemaError(network.provider, `${network.provider} returned a scan without wording`);
@@ -135,7 +139,7 @@ function projectRow(network: JAndTNetwork, row: Record<string, unknown>, number:
     description,
     ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}),
   };
-  return { key: JSON.stringify([time, description]), event, receiver, recipient: jAndTRecipient(prepared) };
+  return { key: JSON.stringify([time, description]), event, receiver, recipient: jAndTRecipient(prepared), back: network.startsReturn?.(words) ?? false };
 }
 
 /** The refusal or failure a reply that is not an answer stands for. */
@@ -178,6 +182,7 @@ export function parseJAndT(network: JAndTNetwork, payload: unknown, raw: string)
   const scans: { index: number; event: CarrierEvent }[] = [];
   const receivers = new Map<CarrierEvent, string>();
   const recipients = new Map<CarrierEvent, string>();
+  const turns = new Set<CarrierEvent>();
   for (const row of rows) {
     if (!isRecord(row)) throw new SchemaError(provider, `${provider} returned an invalid scan`);
     const scan = projectRow(network, row, number);
@@ -186,12 +191,18 @@ export function parseJAndT(network: JAndTNetwork, payload: unknown, raw: string)
     scans.push({ index: scans.length, event: scan.event });
     if (scan.receiver) receivers.set(scan.event, scan.receiver);
     if (scan.recipient) recipients.set(scan.event, scan.recipient);
+    if (scan.back) turns.add(scan.event);
   }
   // A waybill the tracker knows without a scan has no history.
   if (!scans.length) throw new NoHistoryError(provider);
   // Newest first, as the page sorts them by time; scans at one time keep the reply's order.
   const clock = (event: CarrierEvent) => event.time as string;
   const newestFirst = scans.sort((a, b) => clock(b.event).localeCompare(clock(a.event)) || a.index - b.index).map(({ event }) => event);
+  // The scans after the one that turns the parcel back are its way to the sender.
+  for (const event of newestFirst.slice(0, Math.max(newestFirst.map((scan) => turns.has(scan)).lastIndexOf(true), 0))) {
+    if (event.stage) event.stage = returnLegStage(event.stage as Stage);
+    event.provider_leg = 'return';
+  }
 
   const newest = newestFirst[0]!;
   const staged = newestFirst.find((event) => event.stage);

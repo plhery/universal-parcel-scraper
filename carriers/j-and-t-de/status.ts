@@ -26,6 +26,11 @@ export function jAndTDeStage(wording: string): ClassifiedWording | null {
   return worded.source === 'none' ? null : worded;
 }
 
+const RETURN_START = key('Returns have begun');
+
+/** Whether a scan turns the parcel back to its sender; "The shipment has been returned" ends that way. */
+export const jAndTDeStartsReturn = (wording: string): boolean => key(jAndTDeEnglish(wording) ?? wording) === RETURN_START;
+
 export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => jAndTDeMappedStage(wording),
   gaps: [],

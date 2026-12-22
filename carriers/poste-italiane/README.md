@@ -153,8 +153,8 @@ it is its receipt from that post and reads as transit.
 - Envelope `stato` `5` forces `delivered` whatever the movement wording says: a delivered
   parcel sometimes carries a truncated last line. A parcel sent back ends with its delivery
   to the sender; that delivery carries the return flag (`flagRitorno`) and reads as
-  `returned`. Without per-movement flags, the envelope flag and an earlier return scan
-  decide.
+  `returned`, as does every movement on the way back. Without per-movement flags, the
+  envelope flag and an earlier return scan decide.
 - A return scan or a movement with the return flag after the newest delivery outranks it,
   whatever `stato` says: a parcel left at a pickup point and not collected goes back to the
   sender, and reads as `returned`.

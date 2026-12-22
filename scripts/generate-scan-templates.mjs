@@ -50,6 +50,9 @@ for (const [id, template] of Object.entries(templates)) {
   }
 }
 
+/** Whether a stage is the template's. The way back is an exception until the sender has the parcel, or a return where the history ends with it. */
+const says = (template, stage) => stage === template?.stage || (template?.stage === 'returned' && stage === 'exception');
+
 const carriers = {};
 /** Every wording of an entry, in `shared` form: its template keys, the carriers that name one, and each carrier's stage. */
 const wordingUse = new Map();
@@ -82,7 +85,7 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
     const template = templates[entry.template];
     if (!template) return problems.push(`${file} entry ${at}: unknown template ${entry.template}`);
     if (!entry.language) return problems.push(`${file} entry ${at}: a templated entry needs its language`);
-    if (entry.stage && entry.stage !== template.stage) {
+    if (entry.stage && !says(template, entry.stage)) {
       return problems.push(`${file} entry ${at}: stage ${entry.stage}, but ${entry.template} is ${template.stage}`);
     }
     const key = [entry.template, entry.language];
@@ -112,7 +115,7 @@ for (const folder of readdirSync(path.join(root, 'carriers')).sort()) {
 const sharedKeys = [...wordingUse].flatMap(([wording, { keys, named, stages: given }]) => {
   if (!wording || keys.size !== 1 || (named.size < 2 && oneWord.test(wording))) return [];
   const [template, language] = JSON.parse([...keys][0]);
-  const agreeing = [...given].filter((stage) => stage.split(' ')[0] === templates[template]?.stage).length;
+  const agreeing = [...given].filter((stage) => says(templates[template], stage.split(' ')[0])).length;
   const settled = agreeing === given.size || (named.size > 1 && agreeing >= given.size * 0.9);
   return settled ? [[wording, [template, language]]] : [];
 }).sort(([a], [b]) => a.localeCompare(b));

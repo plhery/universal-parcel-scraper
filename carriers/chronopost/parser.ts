@@ -7,6 +7,7 @@ import { plannedEvent, plannedEvents } from '../../core/result/planned.js';
 import { withoutShortenedScans } from '../../core/result/repeats.js';
 import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type ClassifiedWording, type Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { calendarDay, countryCode, countryTimeZone, explicitOffsetTime, firstOccurrence } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
@@ -307,6 +308,7 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
     const kept = scan.notification || retold || late || (scan.dropOff && DROP_OFF_KEEPS.has(stage));
     // Once the parcel starts back to the sender, the scans that follow are the return's,
     // and a delivery reaches the sender.
+    if (returning) scan.event.provider_leg = 'return';
     returning ||= scan.returnStart;
     // Right after the sender's announcement, the departure agency's sort is the collection, which has no scan of its own.
     const collected = stage === 'registered' && DEPARTURE_SORTS.has(scan.event.provider_code ?? '') && scan.mapped.stage === 'in_transit';
@@ -316,7 +318,7 @@ export function parseChronopostTrackingXml(xml: string, rawNumber: string, readA
     // a round or a courier does from a point that will not keep the parcel, is the parcel going on, not its acceptance.
     const again = scan.mapped.stage === 'accepted' && TAKE_OVERS.has(scan.event.provider_code ?? '') && !UNMOVED.has(stage);
     const mapped: ClassifiedWording = (scan.otherPoint && UNMOVED.has(stage)) || collected ? { stage: 'accepted' as const, source: 'carrier_map' }
-      : returning && scan.mapped.stage === 'delivered' ? { ...scan.mapped, stage: 'returned' as const }
+      : returning && !scan.returnStart ? { ...scan.mapped, stage: returnLegStage(scan.mapped.stage) }
         : again ? { ...scan.mapped, stage: 'in_transit' as const } : scan.mapped;
     if (!kept && mapped.source !== 'none') {
       // The point's receipt of the parcel can come under two codes, one of which names no point.
