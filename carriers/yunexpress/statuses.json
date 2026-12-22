@@ -920,6 +920,7 @@
     },
     {"wording": "Out of delivery", "stage": "out_for_delivery", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-18", "note": "Relayed from Japan Post: its round, the morning after the delivering post office's scan."},
     {"wording": "Attempt to deliver", "stage": "failed_attempt", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-18", "note": "Relayed from Japan Post the hour after its round, with no delivery: the attempt that found the recipient out, which Japan Post's own English words \"Absence. Attempted delivery.\"."},
+    {"wording": "Redelivery", "stage": "in_transit", "language": "en", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Relayed from Japan Post after two attempts that found the recipient out: the parcel set for another delivery, at the delivering post office and hours later at another one."},
     {
       "wording": "Item is out for delivery",
       "stage": "out_for_delivery",

@@ -32,6 +32,8 @@ const CODES = new Map<string, Stage>([
   ['190', 'in_transit'],
   ['201', 'in_transit'],
   ['213', 'customs'],
+  // The export clearance, finished.
+  ['217', 'in_transit'],
   ['220', 'in_transit'],
   ['221', 'in_transit'],
   ['222', 'in_transit'],
@@ -49,6 +51,8 @@ const CODES = new Map<string, Stage>([
   ['375', 'in_transit'],
   // A hand-over in the warehouse or to the last-mile carrier abroad.
   ['415', 'in_transit'],
+  // On its way abroad, two days after the export clearance.
+  ['421', 'in_transit'],
   ['-581', 'exception'],
 ]);
 

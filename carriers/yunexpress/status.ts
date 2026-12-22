@@ -87,6 +87,8 @@ const ENTRIES: ReadonlyArray<readonly [string, ClassifiedStatus]> = [
   // Post's own English words "Absence. Attempted delivery.", in YunExpress's words for them.
   ['Out of delivery', { status: 'out_for_delivery', stage: 'out_for_delivery' }],
   ['Attempt to deliver', FAILED_ATTEMPT],
+  // After two such attempts, Japan Post moving the parcel for another delivery: at its post office, then at another one.
+  ['Redelivery', { status: 'in_transit', stage: 'in_transit' }],
   // The sorting before import customs, and the last-mile carrier's steps it relays up to the delivery round.
   ['Processing at sort facility', { status: 'in_transit', stage: 'in_transit' }],
   ['Arrived at destination', { status: 'in_transit', stage: 'in_transit' }],

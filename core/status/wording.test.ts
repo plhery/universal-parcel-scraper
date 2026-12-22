@@ -126,6 +126,10 @@ describe('classifyWording', () => {
     }
   });
 
+  it("reads TipTop's leg to its next hub as in transit", () => {
+    expect(classifyWording('Send it to the next stop', 'pending')).toEqual({ stage: 'in_transit', source: 'wording:language' });
+  });
+
   it("reads ParcelsApp's German air and sea legs and its round", () => {
     for (const wording of ['An die Fluggesellschaft übergeben', 'Abgefahren vom Ursprungsport', 'Am Zielhafen angekommen',
       'Ankunft in der Zielstadt, bereit zur Verteilung an die Poststelle']) {

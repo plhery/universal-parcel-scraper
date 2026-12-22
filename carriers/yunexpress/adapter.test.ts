@@ -271,6 +271,7 @@ describe('YunExpress captured response projection', () => {
     // Japan Post's round, and its attempt the hour after that found the recipient out.
     expect(yunExpressStatus('Out of delivery')).toEqual({ status: 'out_for_delivery', stage: 'out_for_delivery' });
     expect(yunExpressStatus('Attempt to deliver')).toEqual({ status: 'exception', stage: 'failed_attempt' });
+    expect(yunExpressStatus('Redelivery')).toEqual({ status: 'in_transit', stage: 'in_transit' });
     // DHL's lines in Germany: its collection after the hand-over moves the parcel on, its data record registers it.
     expect(['Pick-up was successful.', 'Loaded to movement / tour vehicle', 'The shipment has been processed in the parcel center of origin',
       'The shipment has been processed in the destination parcel center', 'The instruction data for this shipment have been provided by the sender to DHL electronically']
