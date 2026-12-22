@@ -146,6 +146,9 @@
     {"wording": "En reparto, Tu envío se entregará hoy", "language": "en", "stage": "out_for_delivery", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Copied from Correos in Spain: the round."},
     {"wording": "Entregado, El envío fue entregado correctamente", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "Copied from Correos in Spain: the delivery."},
     {"wording": "IN TRANSIT", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The Spanish last mile's row for the parcel on its way."},
-    {"wording": "由于澳邮系统问题 扫描延迟，已经催促处理", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The line's note that Australia Post's scans are late after the hand-over to it: the parcel is on its way."}
+    {"wording": "由于澳邮系统问题 扫描延迟，已经催促处理", "language": "zh", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-21", "note": "The line's note that Australia Post's scans are late after the hand-over to it: the parcel is on its way."},
+    {"wording": "DELIVERED TO SAFE PLACE", "language": "en", "stage": "delivered", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The UK courier leaving the parcel in a safe place at the address, copied in capitals under \"GB\", an hour after its round."},
+    {"wording": "Votre colis est pris en charge par Colis Privé. Il va être expédié vers notre agence régionale de distribution.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Colis Privé's row, copied by the line, that it took the parcel in and sends it to its regional depot: the parcel came from the line, so this is the journey going on."},
+    {"wording": "Votre colis est arrivé sur notre agence régionale de distribution.", "language": "fr", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Colis Privé's row, copied by the line, that the parcel reached the regional depot, before its round."}
   ]
 }

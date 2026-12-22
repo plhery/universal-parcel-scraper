@@ -104,6 +104,13 @@ describe('Shadowfax HTTP adapter', () => {
     expect(repeated.events).toHaveLength(4);
   });
 
+  it('reads a parcel sent to another hub, once its pin code was corrected, as still on its way', () => {
+    const result = parseShadowfax(changed('in-transit', (body) => { Object.assign(body.data[0]!, { main_status: 'Shipment getting rerouted to your nearest hub',
+      sub_status: ['Pin code of the destination updated to 100000'], time: [body.data[0]!.time[0]!], main_status_id: 3 }); }), IN_TRANSIT);
+    expect(result.events!.find((event) => event.provider_code === '3')).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map',
+      description: 'Shipment getting rerouted to your nearest hub: Pin code of the destination updated to 100000' });
+  });
+
   it('leaves new wording to the shared rules and to the summary, and an unknown stage when neither knows it', () => {
     const worded = parseShadowfax(changed('in-transit', (body) => {
       Object.assign(body.data[0]!, { main_status: 'Sample Step', main_status_id: 99 });

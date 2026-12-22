@@ -8,6 +8,7 @@ import type { CarrierStatusMap } from '../../core/status/statusMap.js';
  */
 const CODES: ReadonlyMap<string, Stage> = new Map([
   ['2', 'in_transit'], // In Transit: taken in at, or sent on from, a Shadowfax facility.
+  ['3', 'in_transit'], // Rerouted to the hub nearest the address, once its pin code was corrected.
   ['7', 'delivered'],
   // Delivery failed: Shadowfax gave up the delivery and sends the parcel back to the seller.
   ['8', 'exception'],
@@ -27,6 +28,7 @@ const HEADINGS: ReadonlyMap<string, Stage> = new Map([
   ['shipment has been picked', 'accepted'],
   ['item picked', 'accepted'],
   ['in transit', 'in_transit'],
+  ['shipment getting rerouted to your nearest hub', 'in_transit'],
   ['near you', 'in_transit'],
   ['out for delivery', 'out_for_delivery'],
   ['delivered', 'delivered'],

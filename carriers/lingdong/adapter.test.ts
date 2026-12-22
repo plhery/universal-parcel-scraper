@@ -209,6 +209,7 @@ describe('Lingdong International tracking adapter', () => {
     expect(read('FR', ['Arrived at sorting center', 'SHENZHEN', '2026-03-05 10:25:56'])).toEqual([['2026-03-05T10:25:56+08:00', undefined, undefined]]);
     expect(read('GB', ['Delivered', 'GB', '2026-03-06 13:03:12'], ['ARRIVED AT DESTINATION AIRPORT', 'GB', '2026-03-05 10:00:00'])).toEqual([
       ['2026-03-06T13:03:12+00:00', 'Europe/London', 'carrier'], ['2026-03-05T10:00:00+08:00', undefined, undefined]]);
+    expect(read('GB', ['DELIVERED TO SAFE PLACE', 'GB', '2026-03-06 11:19:21'])).toEqual([['2026-03-06T11:19:21+00:00', 'Europe/London', 'carrier']]);
     expect(read('FR', ['your parcel is transiting through our logistics platforms.', 'fr', '2026-03-05 22:48:00'])).toEqual([
       ['2026-03-05T22:48:00+01:00', 'Europe/Paris', 'carrier']]);
     expect(read('CH', ['Parcel handed to DPD', '', '2026-03-06 11:54:28'])).toEqual([['2026-03-06T11:54:28+01:00', 'Europe/Zurich', 'destination']]);

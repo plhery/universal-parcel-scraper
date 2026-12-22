@@ -26,7 +26,7 @@ const BRITISH_CLOCK: HualeiZoneClock = { zone: 'Europe/London', basis: 'carrier'
 const BRITISH_PLACE = /^GB(?: \p{L}.*)?$/u;
 const BRITISH_SCAN = new RegExp(`^(?:${[
   'pre-advice', 'shipment received(?: in depot)?', 'shipment processed in depot', 'item received', 'received by local delivery company',
-  'due to be delivered today', 'out for delivery', 'delivered(?: to safeplace)?', 'parcel has been delivered successfully',
+  'due to be delivered today', 'out for delivery', 'delivered(?: to safe ?place)?', 'parcel has been delivered successfully',
 ].join('|')})\\.?$`, 'i');
 
 /**
