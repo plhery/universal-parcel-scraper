@@ -71,6 +71,10 @@ describe('Sürat Kargo merchant tracking flow', () => {
     expect(home).toMatchObject({ current_stage: 'returned' });
     expect(home.delivered_at).toBeUndefined();
     expect(suratKargoResult([parseSuratHistory([row('Teslim Edildi', 10, 'Sample Acente'), ...out])])).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-12-10T10:00:00+03:00' });
+    const redirected = [row('Teslim Edildi', 13, 'Third Acente'), row('Kurye Dağıtıma Çıktı', 12, 'Third Acente'), row('Yönlendirme Sürecinde', 10, 'Sample Acente'), ...out];
+    expect(suratKargoResult([parseSuratHistory(redirected)])).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-12-13T10:00:00+03:00' });
+    const sent = [row('Teslim Edildi', 12, 'Sender Acente'), row('Yönlendirme Sürecinde', 12, 'Sender Acente'), ...back];
+    expect(suratKargoResult([parseSuratHistory(sent)])).toMatchObject({ current_stage: 'returned' });
     expect(suratKargoResult([parseSuratHistory([row('Yönlendirme Sürecinde', 11, 'Sample Acente'), row('Kurye Dağıtıma Çıktı', 8, 'Sample Acente')])])).toMatchObject({ current_stage: 'in_transit' });
   });
 
@@ -80,6 +84,18 @@ describe('Sürat Kargo merchant tracking flow', () => {
     expect(suratKargoResult([delivered, active])).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery' });
     expect(suratKargoResult([delivered, active]).delivered_at).toBeUndefined();
     expect(suratKargoResult([delivered, delivered]).events).toHaveLength(2);
+  });
+
+  it('does not declare a shipment back with its sender while one piece is moving or says nothing', () => {
+    const row = (HareketTipi: string, day: number, HareketYeri: string) => ({ HareketTipi, HareketTarihi: `${day}.12.2026 10:00:00`, HareketYeri });
+    const home = parseSuratHistory([row('Teslim Edildi', 12, 'Sender Acente'), row('Kargo Araca Yüklendi', 10, 'Sample Aktarma'), row('İade Sürecinde', 9, 'Sample Acente')]);
+    const round = parseSuratHistory([row('Kurye Dağıtıma Çıktı', 11, 'Sample Acente')]);
+    expect(suratKargoResult([home, round])).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Kurye Dağıtıma Çıktı' });
+    expect(suratKargoResult([home, home.slice(1)])).toMatchObject({ current_stage: 'exception', last_status_text: 'Kargo Araca Yüklendi' });
+    expect(suratKargoResult([home, []])).toMatchObject({ current_stage: 'exception', last_status_text: 'Return of individual pieces', history_truncated: true });
+    const mixed = suratKargoResult([home, parseSuratHistory(history())]);
+    expect(mixed).toMatchObject({ current_stage: 'returned' });
+    expect(mixed.delivered_at).toBeUndefined();
   });
 
   it.each([[403, 'challenge'], [404, 'transport'], [429, 'rate_limited'], [500, 'indeterminate']] as const)('preserves HTTP %i as %s', async (status, kind) => {

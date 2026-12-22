@@ -8,8 +8,13 @@ const WORDINGS: ReadonlyMap<string, Stage> = new Map(([
   ['Yönlendirme Sürecinde', 'in_transit'], ['İade Sürecinde', 'exception'],
 ] as const).map(([wording, stage]) => [normalizeStatusWording(wording), stage]));
 
-/** "İade Sürecinde": the branch has started the way back to the sender. */
-export const isReturnStart = (wording: string | null | undefined): boolean => normalizeStatusWording(wording ?? '') === normalizeStatusWording('İade Sürecinde');
+const RETURN_START = normalizeStatusWording('İade Sürecinde');
+const REDIRECT = normalizeStatusWording('Yönlendirme Sürecinde');
+
+/** The branch has started the way back to the sender. */
+export const isReturnStart = (wording: string | null | undefined): boolean => normalizeStatusWording(wording ?? '') === RETURN_START;
+/** The parcel goes where its recipient asked: another address, day, neighbour or pickup point. */
+export const isRedirect = (wording: string | null | undefined): boolean => normalizeStatusWording(wording ?? '') === REDIRECT;
 
 export function suratKargoStage(wording: string): ClassifiedWording | null {
   const stage = WORDINGS.get(normalizeStatusWording(wording));
