@@ -1,4 +1,4 @@
-import type { AdapterFactory } from '../../core/adapter/index.js';
+import { recognizesAirWaybills } from '../../core/adapter/airWaybill.js';
 import { ChallengeError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
@@ -6,7 +6,7 @@ import { normalizeAirEuropaNumber, parseAirEuropaCargo, PROVIDER } from './parse
 
 const TRACKING_URL = 'https://www.uxtracking.com/tracking.asp';
 
-export const adapter: AdapterFactory = environment => ({
+export const adapter = recognizesAirWaybills(environment => ({
   id: 'air-europa-cargo', recordsSteps: true, steps: ['direct'],
   async track(input, context = {}) {
     const number = normalizeAirEuropaNumber(input.number);
@@ -33,4 +33,4 @@ export const adapter: AdapterFactory = environment => ({
       },
     }]);
   },
-});
+}));

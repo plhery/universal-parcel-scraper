@@ -2,6 +2,9 @@
 
 China Airlines Cargo is the air freight service of Taiwan's China Airlines. Select China Airlines Cargo and enter a full `297` master air waybill or its eight-digit serial; the serial's last digit is its check digit.
 
+Detection suggests China Airlines Cargo first, at low confidence, for eleven digits from 297 whose waybill check digit
+passes, and recognition asks its tracker: other carriers' eleven digits can look the same.
+
 ## How it works
 
 1. `direct`: the [public iCargo portal](https://icargowebportal.china-airlines.com/icargoneoportal/app/main/#/app/tracking/awb) signs in as an anonymous guest through its GraphQL gateway, then asks for the waybill's summary and its activity with the portal's own named operations. The adapter sends the guest token as a bearer header.

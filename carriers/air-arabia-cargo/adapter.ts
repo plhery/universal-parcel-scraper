@@ -1,4 +1,4 @@
-import type { AdapterFactory } from '../../core/adapter/index.js';
+import { recognizesAirWaybills } from '../../core/adapter/airWaybill.js';
 import { runSteps } from '../../core/runner/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { AIRLINES, normalizeWaybill, parseTracking, provider } from './parser.js';
@@ -8,7 +8,7 @@ const page = 'https://cargo.airarabia.com/cargo-tracking/';
 // The public tracking page sends this key with every visitor's lookup.
 const API_KEY = 'MeEge0jZ9b8fuIWRKLcyk3jfhio1lu7S4rTmXPkp'; // gitleaks:allow
 
-export const adapter: AdapterFactory = environment => ({
+export const adapter = recognizesAirWaybills(environment => ({
   id: provider,
   recordsSteps: true,
   steps: ['direct'],
@@ -33,4 +33,4 @@ export const adapter: AdapterFactory = environment => ({
       },
     }]);
   },
-});
+}));

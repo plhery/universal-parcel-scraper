@@ -29,8 +29,8 @@ the airline's own air waybills.
 ## Limitations
 
 - Every airline uses the same waybill format, and other carriers print eleven digits too. Detection
-  offers Copa Airlines Cargo first, at low confidence, for eleven digits from 230 whose last can be the
-  check digit, and recognition asks the tracker, which confirms the waybill.
+  offers Copa Airlines Cargo first, at low confidence, for eleven digits from 230 whose waybill
+  check digit passes, and recognition asks the tracker, which confirms the waybill.
 - A delivery shown only in the waybill list has no clock, so such a shipment's last clock is its
   last flight.
 

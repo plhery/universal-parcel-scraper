@@ -2,6 +2,9 @@
 
 Air Greenland carries air freight within Greenland and on international routes.
 
+Detection suggests Air Greenland Cargo first, at low confidence, for eleven digits from 631 whose waybill check digit
+passes, and recognition asks its tracker: other carriers' eleven digits can look the same.
+
 The public tracking page calls `/umbraco/api/Calculator/track` with one air
 waybill. The adapter requests the English reply and checks that the waybill in
 the JSON matches the request. It retains airport locations, flight numbers

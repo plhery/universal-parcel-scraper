@@ -1,7 +1,7 @@
+import { recognizesAirWaybills } from '../../core/adapter/airWaybill.js';
 import { load } from '../../core/transport/html.js';
 import makeFetchCookie from 'fetch-cookie';
 import { CookieJar } from 'tough-cookie';
-import type { AdapterFactory } from '../../core/adapter/index.js';
 import { ChallengeError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
@@ -21,7 +21,7 @@ function readPage({ bytes, response }: Awaited<ReturnType<typeof fetchBounded>>)
   return page;
 }
 
-export const adapter: AdapterFactory = environment => ({
+export const adapter = recognizesAirWaybills(environment => ({
   id: provider,
   recordsSteps: true,
   steps: ['direct'],
@@ -57,4 +57,4 @@ export const adapter: AdapterFactory = environment => ({
       },
     }]);
   },
-});
+}));

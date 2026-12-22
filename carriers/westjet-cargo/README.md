@@ -6,6 +6,9 @@ an eight-digit serial on the same air waybill. The adapter uses the public
 result route, follows its same-host redirect, and checks the waybill printed
 on the result.
 
+Detection suggests WestJet Cargo first, at low confidence, for eleven digits from 838 whose waybill check digit
+passes, and recognition asks its tracker: other carriers' eleven digits can look the same.
+
 The result has separate tables for booking and acceptance, and for freight
 movements. The adapter reads each table’s event clock, preserves the station
 and local time, and uses the carrier’s latest activity for the current stage.

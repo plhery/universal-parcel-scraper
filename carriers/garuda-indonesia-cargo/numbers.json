@@ -19,6 +19,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "garuda-indonesia-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -53,6 +54,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "garuda-indonesia-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",

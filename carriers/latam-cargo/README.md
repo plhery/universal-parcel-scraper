@@ -43,8 +43,8 @@ domestic courier and e-commerce shipments under service orders.
 
 An air waybill or service order is a three-digit airline prefix and an eight-digit serial ending in
 a mod-7 check digit. Other airlines' air waybills share that shape, but the prefix names the airline,
-and 957 is LATAM's. Detection offers LATAM Cargo, at low confidence, eleven digits from 957 whose last
-digit can be the check digit, beside the carriers that accept any eleven digits; recognition asks the
+and 957 is LATAM's. Detection offers LATAM Cargo, at low confidence, eleven digits from 957 whose waybill
+check digit passes, beside the carriers that accept any eleven digits; recognition asks the
 tracker, which confirms the waybill. Outside LATAM's countries it is asked once the others have
 missed. Its other prefixes are not offered; select LATAM Cargo for them. The samples and their
 sources are in [`numbers.json`](numbers.json).

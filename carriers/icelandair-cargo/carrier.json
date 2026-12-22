@@ -73,7 +73,8 @@
   "detection": [
     {
       "id": "icelandair-cargo-108",
-      "pattern": "^108\\d{7}[0-6]$",
+      "pattern": "^108\\d{8}$",
+      "checksum": "air-waybill",
       "confidence": "low",
       "preferred": true
     }

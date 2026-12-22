@@ -16,6 +16,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "volaris-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",

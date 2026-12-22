@@ -67,7 +67,8 @@
   "detection": [
     {
       "id": "philippine-airlines-cargo-079",
-      "pattern": "^079\\d{7}[0-6]$",
+      "pattern": "^079\\d{8}$",
+      "checksum": "air-waybill",
       "confidence": "low",
       "preferred": true
     }

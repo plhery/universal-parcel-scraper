@@ -17,6 +17,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "westjet-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",

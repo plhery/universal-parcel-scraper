@@ -1,23 +1,69 @@
 {
   "id": "astral-aviation",
   "displayName": "Astral Aviation Cargo",
-  "aliases": ["Astral Aviation", "Astral Aviation Limited", "8V Cargo"],
-  "region": { "countries": ["KE", "AE"] },
-  "brand": { "color": "#09518b" },
+  "aliases": [
+    "Astral Aviation",
+    "Astral Aviation Limited",
+    "8V Cargo"
+  ],
+  "region": {
+    "countries": [
+      "KE",
+      "AE"
+    ]
+  },
+  "brand": {
+    "color": "#09518b"
+  },
   "selectable": true,
   "timezone": "UTC",
-  "tracking": { "mode": "automatic", "adapter": "astral-aviation", "steps": ["direct"], "localClocks": true },
-  "capabilities": ["history", "provider_code"],
+  "tracking": {
+    "mode": "automatic",
+    "adapter": "astral-aviation",
+    "steps": [
+      "direct"
+    ],
+    "recognition": {
+      "rank": 161
+    },
+    "localClocks": true
+  },
+  "capabilities": [
+    "history",
+    "provider_code"
+  ],
   "portal": {
     "url": "https://astral.fr8booking.com/trackAndTrace",
     "searchUrl": "https://astral.fr8booking.com/trackAndTrace",
     "helpUrl": "https://astral-aviation.com/contact",
     "canaryUrl": "https://astral.fr8booking.com/trackAndTrace",
-    "shows": ["status", "history", "flight_and_routing", "goods_and_package_details"],
-    "scraped": ["status", "history", "provider_code"],
-    "discarded": ["flight_and_routing", "goods_and_package_details"],
-    "unavailable": ["booking_clock_time"]
+    "shows": [
+      "status",
+      "history",
+      "flight_and_routing",
+      "goods_and_package_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "provider_code"
+    ],
+    "discarded": [
+      "flight_and_routing",
+      "goods_and_package_details"
+    ],
+    "unavailable": [
+      "booking_clock_time"
+    ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "astral-aviation-1",
+      "pattern": "^485\\d{8}$",
+      "checksum": "air-waybill",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

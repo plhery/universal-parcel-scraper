@@ -24,6 +24,9 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 164
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -61,5 +64,13 @@
     "unavailable": []
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "cebu-pacific-cargo-1",
+      "pattern": "^203\\d{8}$",
+      "checksum": "air-waybill",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

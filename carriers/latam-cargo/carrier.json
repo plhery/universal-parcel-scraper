@@ -77,7 +77,8 @@
   "detection": [
     {
       "id": "latam-cargo-957",
-      "pattern": "^957\\d{7}[0-6]$",
+      "pattern": "^957\\d{8}$",
+      "checksum": "air-waybill",
       "confidence": "low",
       "servedCountriesOnly": true
     }

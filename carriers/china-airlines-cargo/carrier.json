@@ -21,6 +21,9 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 165
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -57,5 +60,13 @@
     "unavailable": []
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "china-airlines-cargo-1",
+      "pattern": "^297\\d{8}$",
+      "checksum": "air-waybill",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

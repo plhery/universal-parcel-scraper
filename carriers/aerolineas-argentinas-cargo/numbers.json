@@ -19,6 +19,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "aerolineas-argentinas-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -43,6 +44,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "aerolineas-argentinas-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",

@@ -20,6 +20,9 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 179
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -53,5 +56,13 @@
     "unavailable": []
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "westjet-cargo-1",
+      "pattern": "^838\\d{8}$",
+      "checksum": "air-waybill",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

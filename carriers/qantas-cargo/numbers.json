@@ -19,6 +19,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "qantas-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",

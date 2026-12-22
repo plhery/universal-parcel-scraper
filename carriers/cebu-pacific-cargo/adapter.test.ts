@@ -13,9 +13,11 @@ const notFound = readFileSync(new URL('../copa-airlines-cargo/fixtures/not-found
   .replaceAll('230-48271635', WAYBILL).replace('value="230"', 'value="203"').replace('\n48271635</textarea>', '\n99999992</textarea>');
 const environment = (fetcher: typeof fetch) => ({ fetcher, env: {}, recorder: NOOP_RECORDER, trawl: null, browserExecutablePath: null });
 
-it('takes the airline’s names and claims no shape, since every airline’s waybills share it', () => {
+it('takes the airline’s names and is suggested for its own prefix alone', () => {
   for (const name of ['Cebu Pacific Cargo', 'CEB Cargo', 'Cebu Pacific Air Cargo', 'Cebu Pacific Air', 'Cebu Pacific', '菲律宾宿务航空公司']) expect(carrierIdFromName(name), name).toBe('cebu-pacific-cargo');
-  expect(detectCarrierMatch(WAYBILL).candidates ?? []).not.toContain('cebu-pacific-cargo');
+  expect(detectCarrierMatch(WAYBILL)).toMatchObject({ carrier: 'unknown', confidence: 'low' });
+  expect(detectCarrierMatch(WAYBILL).candidates).toContain('cebu-pacific-cargo');
+  expect(detectCarrierMatch('23099999992').candidates).not.toContain('cebu-pacific-cargo');
   expect(CEBU).toMatchObject({ prefix: '203', route: 'link' });
 });
 

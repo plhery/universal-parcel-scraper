@@ -38,7 +38,9 @@ Cargolux Italia, through the JSON service behind the track-and-trace page at car
 ## Numbers
 
 A Cargolux air waybill is its prefix and an eight-digit serial whose last digit is the first
-seven modulo 7. Detection has no rule, since every airline's waybills share the format. The
+seven modulo 7.
+Detection suggests Cargolux first, at low confidence, for eleven digits from 172 or 356 whose waybill check digit
+passes, and recognition asks its tracker: other carriers' eleven digits can look the same. The
 samples and their sources are in [`numbers.json`](numbers.json).
 
 ## Testing

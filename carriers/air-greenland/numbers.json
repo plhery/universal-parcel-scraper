@@ -17,6 +17,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "air-greenland",
           "speedy",
           "postlogistics",
           "gls-de",
@@ -47,6 +48,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "air-greenland",
           "speedy",
           "postlogistics",
           "gls-de",
@@ -78,6 +80,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "air-greenland",
           "speedy",
           "postlogistics",
           "gls-de",

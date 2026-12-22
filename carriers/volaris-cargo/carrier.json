@@ -21,6 +21,9 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 178
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -57,5 +60,13 @@
     "unavailable": []
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "volaris-cargo-1",
+      "pattern": "^036\\d{8}$",
+      "checksum": "air-waybill",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

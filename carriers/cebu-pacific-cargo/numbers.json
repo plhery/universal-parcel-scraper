@@ -17,6 +17,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "cebu-pacific-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",

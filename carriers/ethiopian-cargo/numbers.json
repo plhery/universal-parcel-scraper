@@ -17,6 +17,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "ethiopian-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -46,6 +47,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "ethiopian-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",

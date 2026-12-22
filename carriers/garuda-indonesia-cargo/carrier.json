@@ -22,6 +22,9 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 169
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -63,5 +66,13 @@
     "unavailable": []
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "garuda-indonesia-cargo-1",
+      "pattern": "^126\\d{8}$",
+      "checksum": "air-waybill",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

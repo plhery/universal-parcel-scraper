@@ -19,6 +19,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "qatar-airways-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",

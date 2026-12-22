@@ -38,10 +38,10 @@ it('reads an empty reply as no record and refuses another airline’s waybill un
   expect(fetcher).not.toHaveBeenCalled();
 });
 
-it('is offered and asked about waybills from 079 whose last digit can be the check digit', async () => {
+it('is offered and asked about waybills from 079 whose check digit passes', async () => {
   expect(detectCarrierMatch('079-27914950')).toMatchObject({ carrier: 'unknown', confidence: 'low' });
   expect(recognitionCandidates('07927914950').map(({ carrier }) => carrier)).toContain('philippine-airlines-cargo');
-  for (const number of ['07927914957', '07827914950', '0792791495']) expect(detectCarrierMatch(number).candidates, number).not.toContain('philippine-airlines-cargo');
+  for (const number of ['07927914951', '07827914950', '0792791495']) expect(detectCarrierMatch(number).candidates, number).not.toContain('philippine-airlines-cargo');
   const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(JSON.stringify(payload))).mockResolvedValueOnce(Response.json(JSON.stringify(unknown)));
   const { recognize } = adapter(environment(fetcher));
   await expect(recognize!('07927914950')).resolves.toMatchObject({ known: true });

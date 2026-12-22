@@ -1,4 +1,4 @@
-import type { AdapterFactory } from '../../core/adapter/index.js';
+import { recognizesAirWaybills } from '../../core/adapter/airWaybill.js';
 import { ChallengeError, InvalidInputError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
@@ -8,7 +8,7 @@ const origin = 'https://www.qrcargo.com';
 const page = '/s/track-your-shipment';
 const endpoint = '/s/sfsites/aura';
 
-export const adapter: AdapterFactory = environment => ({
+export const adapter = recognizesAirWaybills(environment => ({
   id: provider,
   recordsSteps: true,
   steps: ['direct'],
@@ -56,4 +56,4 @@ export const adapter: AdapterFactory = environment => ({
       },
     }]);
   },
-});
+}));

@@ -35,6 +35,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "air-europa-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",

@@ -74,7 +74,8 @@
   "detection": [
     {
       "id": "gulf-air-cargo-072",
-      "pattern": "^072\\d{7}[0-6]$",
+      "pattern": "^072\\d{8}$",
+      "checksum": "air-waybill",
       "confidence": "low",
       "preferred": true
     }

@@ -65,7 +65,8 @@
   "detection": [
     {
       "id": "air-india-cargo-098",
-      "pattern": "^098\\d{7}[0-6]$",
+      "pattern": "^098\\d{8}$",
+      "checksum": "air-waybill",
       "confidence": "low",
       "preferred": true
     }

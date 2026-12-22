@@ -22,6 +22,9 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 144
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -58,5 +61,13 @@
     "unavailable": []
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "aerolineas-argentinas-cargo-1",
+      "pattern": "^044\\d{8}$",
+      "checksum": "air-waybill",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

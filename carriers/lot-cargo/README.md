@@ -2,6 +2,9 @@
 
 LOT Polish Airlines' cargo arm tracks freight on a master air waybill with LOT's IATA prefix 080.
 
+Detection suggests LOT Cargo first, at low confidence, for eleven digits from 080 whose waybill check digit
+passes, and recognition asks its tracker: other carriers' eleven digits can look the same.
+
 ## How it works
 
 1. `direct`: the public tracker's page writes a bearer token into a script on each visit. The adapter reads it,

@@ -17,6 +17,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "lot-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -45,6 +46,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "lot-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -75,6 +77,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "lot-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -103,6 +106,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "lot-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -127,6 +131,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "lot-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",

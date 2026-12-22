@@ -72,7 +72,8 @@
   "detection": [
     {
       "id": "virgin-atlantic-cargo-932",
-      "pattern": "^932\\d{7}[0-6]$",
+      "pattern": "^932\\d{8}$",
+      "checksum": "air-waybill",
       "confidence": "low",
       "preferred": true
     }

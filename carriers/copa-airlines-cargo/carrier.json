@@ -64,7 +64,8 @@
   "detection": [
     {
       "id": "copa-airlines-cargo-230",
-      "pattern": "^230\\d{7}[0-6]$",
+      "pattern": "^230\\d{8}$",
+      "checksum": "air-waybill",
       "confidence": "low",
       "preferred": true
     }

@@ -4,6 +4,9 @@ AirAsia Cargo tracks the air waybills of the AirAsia airlines on their SmartKarg
 accepts AirAsia's own prefix 807 ([prefix list](https://www.beacon.com/resources/air-waybill-prefix-codes))
 and Indonesia AirAsia's 975, which the tracker answers.
 
+Detection suggests AirAsia Cargo first, at low confidence, for eleven digits from 807 or 975 whose waybill check digit
+passes, and recognition asks its tracker: other carriers' eleven digits can look the same.
+
 [`teleport`](../teleport/README.md) is AirAsia's logistics arm. It sells the airlines' cargo
 capacity, but its own TNTZ and TNX parcel numbers go through its own tracker and universal
 providers. An air waybill is a different number on a different tracker, so it has its own id
@@ -27,8 +30,6 @@ rather than an adapter under Teleport.
 
 ## Limitations
 
-- Select AirAsia Cargo and enter the full air waybill. Every airline uses the same waybill format,
-  so detection does not offer it.
 - AirAsia X and the other AirAsia airlines' prefixes are refused until a waybill of theirs shows
   that this tracker holds them.
 

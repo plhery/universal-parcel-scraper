@@ -1,4 +1,4 @@
-import type { AdapterFactory } from '../../core/adapter/index.js';
+import { recognizesAirWaybills } from '../../core/adapter/airWaybill.js';
 import { ChallengeError, InvalidInputError, TransportError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
@@ -6,7 +6,7 @@ import { parseTracking, provider } from './parser.js';
 
 const portal = 'https://volarisy4.smartkargo.com/FrmAWBTracking.aspx';
 
-export const adapter: AdapterFactory = environment => ({
+export const adapter = recognizesAirWaybills(environment => ({
   id: provider,
   recordsSteps: true,
   steps: ['direct'],
@@ -54,4 +54,4 @@ export const adapter: AdapterFactory = environment => ({
       },
     }]);
   },
-});
+}));

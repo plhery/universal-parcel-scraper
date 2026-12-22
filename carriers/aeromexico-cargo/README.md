@@ -6,7 +6,7 @@ Aeroméxico Cargo is the cargo division of Aeroméxico, Mexico's flag carrier, b
 
 ## Numbers
 
-Its air waybills are the prefix 139, which [IATA's accounting code list](https://www.iata.org/globalassets/iata/services/financial-services/sis/member-list/b16-ispa-attachment-f.pdf) gives Aeroméxico, and eight digits, the last the remainder by seven of the seven before it. Eleven digits are also GLS's and many other carriers', so detection offers Aeroméxico Cargo first but at low confidence, for eleven digits from 139 whose last can be the check digit, and recognition asks the tracker, which confirms the waybill.
+Its air waybills are the prefix 139, which [IATA's accounting code list](https://www.iata.org/globalassets/iata/services/financial-services/sis/member-list/b16-ispa-attachment-f.pdf) gives Aeroméxico, and eight digits, the last the remainder by seven of the seven before it. Eleven digits are also GLS's and many other carriers', so detection offers Aeroméxico Cargo first but at low confidence, for eleven digits from 139 whose waybill check digit passes, and recognition asks the tracker, which confirms the waybill.
 
 ## How it works
 

@@ -6,7 +6,9 @@ Qantas Freight is the cargo division of Qantas, based in Sydney, carrying freigh
 
 ## Numbers
 
-Its air waybills are the prefix 081, which IATA's [SIS participant list](https://www.iata.org/globalassets/iata/services/financial-services/sis/wfsim/sis_participants_with_voting_rights_2026.pdf) gives Qantas, and eight digits, the last the remainder by seven of the seven before it. Every airline's waybills share that format, so no rule offers Qantas Freight.
+Its air waybills are the prefix 081, which IATA's [SIS participant list](https://www.iata.org/globalassets/iata/services/financial-services/sis/wfsim/sis_participants_with_voting_rights_2026.pdf) gives Qantas, and eight digits, the last the remainder by seven of the seven before it.
+Detection suggests Qantas Freight first, at low confidence, for eleven digits from 081 whose waybill check digit
+passes, and recognition asks its tracker: other carriers' eleven digits can look the same.
 
 ## How it works
 

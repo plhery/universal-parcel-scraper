@@ -85,7 +85,8 @@
   "detection": [
     {
       "id": "united-airlines-cargo-016",
-      "pattern": "^016\\d{7}[0-6]$",
+      "pattern": "^016\\d{8}$",
+      "checksum": "air-waybill",
       "confidence": "low",
       "preferred": true
     }

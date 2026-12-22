@@ -1,6 +1,9 @@
 # Ethiopian Cargo
 
-Select Ethiopian Cargo explicitly and enter the master air waybill with its 071 prefix. The [guest tracking form](https://cargo.ethiopianairlines.com/my-cargo/track-your-shipment) accepts the airway bill as printed, including the hyphen.
+Select Ethiopian Cargo and enter the master air waybill with its 071 prefix. The [guest tracking form](https://cargo.ethiopianairlines.com/my-cargo/track-your-shipment) accepts the airway bill as printed, including the hyphen.
+
+Detection suggests Ethiopian Cargo first, at low confidence, for eleven digits from 071 whose waybill check digit
+passes, and recognition asks its tracker: other carriers' eleven digits can look the same.
 
 ## Retrieval
 

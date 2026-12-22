@@ -129,10 +129,10 @@ describe('United Cargo', () => {
     }
   });
 
-  it('is offered and asked about waybills from 016 whose last digit can be the check digit', async () => {
+  it('is offered and asked about waybills from 016 whose check digit passes', async () => {
     expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'unknown', confidence: 'low' });
     expect(recognitionCandidates('01678756436').map(({ carrier }) => carrier)).toContain('united-airlines-cargo');
-    for (const number of ['01678756437', '01778756436', '0167875643']) expect(detectCarrierMatch(number).candidates, number).not.toContain('united-airlines-cargo');
+    for (const number of ['01678756435', '01778756436', '0167875643']) expect(detectCarrierMatch(number).candidates, number).not.toContain('united-airlines-cargo');
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(page(found()))).mockResolvedValueOnce(new Response(page(unknown)));
     const { recognize } = adapter(environment(fetcher));
     await expect(recognize!('01678756436')).resolves.toMatchObject({ known: true, finished: true });

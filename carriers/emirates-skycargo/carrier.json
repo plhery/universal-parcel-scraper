@@ -21,6 +21,9 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 167
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -73,5 +76,13 @@
       "fragment": "^/shipments/list\\?(?:[^#]*&)?values=(176\\d{8})(?:&|$)"
     }
   ],
-  "detection": []
+  "detection": [
+    {
+      "id": "emirates-skycargo-1",
+      "pattern": "^176\\d{8}$",
+      "checksum": "air-waybill",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

@@ -1,4 +1,4 @@
-import type { AdapterFactory } from '../../core/adapter/index.js';
+import { recognizesAirWaybills } from '../../core/adapter/airWaybill.js';
 import { BudgetExceededError, ChallengeError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
@@ -9,7 +9,7 @@ const tracker = `${origin}/tracktrace/`;
 const search = `${tracker}default.aspx`;
 const verification = /<title>\s*(?:Access Denied|Just a moment|Attention Required)|cf-chl|_Incapsula_Resource|\/_sec\/cp_challenge/i;
 
-export const adapter: AdapterFactory = environment => ({
+export const adapter = recognizesAirWaybills(environment => ({
   id: provider,
   recordsSteps: true,
   steps: ['direct'],
@@ -40,4 +40,4 @@ export const adapter: AdapterFactory = environment => ({
       },
     }]);
   },
-});
+}));

@@ -4,6 +4,9 @@ Alaska Air Cargo carries freight, mail and parcels on Alaska Airlines' flights, 
 Air Cargo's site now leads to it. It tracks freight on a master air waybill with Alaska's IATA prefix 027. Enter the
 whole waybill or its eight-digit serial.
 
+Detection suggests Alaska Air Cargo first, at low confidence, for eleven digits from 027 whose waybill check digit
+passes, and recognition asks its tracker: other carriers' eleven digits can look the same.
+
 ## How it works
 
 1. `direct`: the [iCargo portal](https://alaska-icargo.ibsplc.aero/icargoportal/portal/loginFlow) that

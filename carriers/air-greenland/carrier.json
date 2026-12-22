@@ -21,6 +21,9 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 149
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -50,5 +53,13 @@
     ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "air-greenland-1",
+      "pattern": "^631\\d{8}$",
+      "checksum": "air-waybill",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

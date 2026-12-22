@@ -501,6 +501,18 @@ const RECIPES: Record<ChecksumId, (recipe: Recipe) => void> = {
     r.add(`${first.slice(0, 2)}.${first.slice(2, 5)}.${first.slice(5, 8)}.${first.slice(8, 11)}-${first.slice(11)}`);
   },
 
+  'air-waybill'(r) {
+    // Three digits no check covers, seven, then the remainder of the seven divided by seven.
+    const valid = Array.from({ length: 8 }, () => r.complete(r.string(10)));
+    standard(r, valid);
+    const first = valid[0]!;
+    // Another airline's prefix keeps the check; a remainder is never 7, 8 or 9.
+    r.add(`000${first.slice(3)}`, `999${first.slice(3)}`, ...['7', '8', '9'].map((last) => first.slice(0, 10) + last));
+    // The ten digits before the check, divided by seven, do not close it.
+    const whole = r.find(() => r.string(10), (digits) => Number(digits) % 7 !== Number(digits.slice(3)) % 7);
+    r.add(`${whole}${Number(whole) % 7}`, `${whole}${Number(whole.slice(3)) % 7}`);
+  },
+
   saia(r) {
     // Ten digits, a 0, then the remainder of the ten divided by seven.
     const valid = Array.from({ length: 8 }, () => r.complete(`${r.string(10)}0`));

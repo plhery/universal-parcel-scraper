@@ -119,7 +119,7 @@ describe('LATAM Cargo adapter', () => {
 });
 
 describe('LATAM Cargo recognition', () => {
-  it('is offered its own 957 waybills whose last digit can be the check digit, first from its countries', () => {
+  it('is offered its own 957 waybills whose check digit passes, first from its countries', () => {
     const offered = (number: string, countryHint?: string) =>
       recognitionCandidates(number, { countryHint }).find(({ carrier }) => carrier === 'latam-cargo');
     expect(detectCarrierMatch('957-52555440')).toMatchObject({ carrier: 'unknown', confidence: 'low' });
@@ -127,7 +127,7 @@ describe('LATAM Cargo recognition', () => {
     expect(offered('95752555440', 'CL')).toMatchObject({ countryMatch: 'served' });
     // Elsewhere the GLS networks and the others that take eleven digits are asked first.
     expect(offered('95752555440', 'DE')).toMatchObject({ lastResort: true });
-    for (const number of ['95752555447', '95852555440', '0459525554', '957525554400', '9575255544']) {
+    for (const number of ['95752555441', '95852555440', '0459525554', '957525554400', '9575255544']) {
       expect(detectCarrierMatch(number).candidates, number).not.toContain('latam-cargo');
     }
   });

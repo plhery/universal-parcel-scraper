@@ -1815,6 +1815,48 @@
     "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan."
   },
   {
+    "shape": "203 and eight digits that pass both the air waybill check and the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "aramex",
+      "blue-dart",
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "japan-post",
+      "mainfreight",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "fukuyama",
+      "cebu-pacific-cargo"
+    ],
+    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan. Cebu Pacific Cargo joins them for 203, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "217 and eight digits that pass both the air waybill check and the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "aramex",
+      "blue-dart",
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "japan-post",
+      "mainfreight",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "fukuyama",
+      "thai-airways-cargo"
+    ],
+    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan. THAI Cargo joins them for 217, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
     "shape": "600 then 9{8} that passes the mod 7 check, failing DHL eCommerce Poland's check",
     "carriers": [
       "aramex",
@@ -1916,7 +1958,27 @@
     "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan."
   },
   {
-    "shape": "Eleven digits starting 00, 02 to 09 or 1 that pass the mod 7 check, failing DHL eCommerce Poland's check",
+    "shape": "126 and eight digits that pass both the air waybill check and the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "aramex",
+      "blue-dart",
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "japan-post",
+      "mainfreight",
+      "postlogistics",
+      "nationex",
+      "fukuyama",
+      "garuda-indonesia-cargo"
+    ],
+    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan. Garuda Indonesia Cargo joins them for 126, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "098 and eight digits that pass both the air waybill check and the mod 7 check, failing DHL eCommerce Poland's check",
     "carriers": [
       "aramex",
       "blue-dart",
@@ -1933,7 +1995,7 @@
       "fukuyama",
       "air-india-cargo"
     ],
-    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan. Air India Cargo joins them for 098, its air waybill prefix, when the last digit is one an air waybill's check digit can be."
+    "reason": "The mod 7 check digit that Aramex, Blue Dart and Japan Post's registered mail share adds all three to the carriers that accept any eleven digits; a check digit does not establish ownership, so a compact number stays a low-confidence suggestion. The printed eight-plus-three dash is high-confidence evidence for PostLogistics. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Fukuyama joins them as a suggestion for eleven digits that pass its modulo-7 check, asked only for lookups from Japan. Air India Cargo joins them for 098, its air waybill prefix, when the waybill's own check digit passes."
   },
   {
     "shape": "Eleven digits starting 00, 02 to 09 or 1 that pass the mod 7 check, failing DHL eCommerce Poland's check",
@@ -5272,6 +5334,96 @@
     "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
   },
   {
+    "shape": "516 and eight digits that pass the air waybill check and fail the mod 7 check, passing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "dhl-ecommerce-pl",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "akasa-air-cargo"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Akasa Air Cargo joins them for 516, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "297 and eight digits that pass the air waybill check and fail the mod 7 check, passing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "dhl-ecommerce-pl",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "china-airlines-cargo"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. China Airlines Cargo joins them for 297, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "312 and eight digits that pass the air waybill check and fail the mod 7 check, passing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "dhl-ecommerce-pl",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "indigo-cargo"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. IndiGo CarGo joins them for 312, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "272 and eight digits that pass the air waybill check and fail the mod 7 check, passing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "dhl-ecommerce-pl",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "kalitta-air"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Kalitta Air joins them for 272, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "369 or 403 and eight digits that pass the air waybill check and fail the mod 7 check, passing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "dhl-ecommerce-pl",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "atlas-air-cargo"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Atlas Air Cargo joins them for 369 and 403, its air waybill prefixes, when the waybill's own check digit passes."
+  },
+  {
     "shape": "600 then 9{8} that fails the mod 7 check, passing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
@@ -5290,24 +5442,6 @@
     "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Palletways leads for 6004 to 6009, the range its IDs count through, asked first in the countries it serves and last elsewhere."
   },
   {
-    "shape": "9{11} starting 2 to 9 that fails the mod 7 check, passing DHL eCommerce Poland's check",
-    "carriers": [
-      "coordinadora",
-      "dhl-ecommerce-pl",
-      "gls-at",
-      "gls-ch",
-      "gls-de",
-      "gls-fr",
-      "gls-pl",
-      "mainfreight",
-      "postlogistics",
-      "ppl",
-      "nationex",
-      "azerbaijan-airlines-cargo"
-    ],
-    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. AZAL Cargo joins them for 771, its air waybill prefix, when the last digit is one an air waybill's check digit can be."
-  },
-  {
     "shape": "9{11} starting 2 to 9 that fails the mod 7 check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
@@ -5322,6 +5456,108 @@
       "nationex"
     ],
     "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
+  },
+  {
+    "shape": "771 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "azerbaijan-airlines-cargo"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. AZAL Cargo joins them for 771, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "514, 049, 452, 844 or 772 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "air-arabia-cargo"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Air Arabia Cargo joins them for 514, 049, 452, 844 and 772, its air waybill prefixes, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "996 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "air-europa-cargo"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Air Europa Cargo joins them for 996, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "516 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "akasa-air-cargo"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Akasa Air Cargo joins them for 516, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "369 or 403 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "atlas-air-cargo"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Atlas Air Cargo joins them for 369 and 403, its air waybill prefixes, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "272 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "kalitta-air"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Kalitta Air joins them for 272, its air waybill prefix, when the waybill's own check digit passes."
   },
   {
     "shape": "600 then 9{8} that fails the mod 7 check, failing DHL eCommerce Poland's check",
@@ -5341,7 +5577,7 @@
     "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Palletways leads for 6004 to 6009, the range its IDs count through, asked first in the countries it serves and last elsewhere."
   },
   {
-    "shape": "9{11} starting 2 to 9 that fails the mod 7 check, failing DHL eCommerce Poland's check",
+    "shape": "724 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
       "gls-at",
@@ -5355,10 +5591,10 @@
       "nationex",
       "swiss-worldcargo"
     ],
-    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. SWISS WorldCargo joins them for 724, its air waybill prefix, when the last digit is one an air waybill's check digit can be."
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. SWISS WorldCargo joins them for 724, its air waybill prefix, when the waybill's own check digit passes."
   },
   {
-    "shape": "9{11} starting 2 to 9 that fails the mod 7 check, failing DHL eCommerce Poland's check",
+    "shape": "997 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
       "gls-at",
@@ -5372,27 +5608,10 @@
       "nationex",
       "biman-bangladesh"
     ],
-    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Biman joins them for 997, its air waybill prefix, when the last digit is one an air waybill's check digit can be."
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Biman Bangladesh Airlines joins them for 997, its air waybill prefix, when the waybill's own check digit passes."
   },
   {
-    "shape": "9{11} starting 2 to 9 that fails the mod 7 check, failing DHL eCommerce Poland's check",
-    "carriers": [
-      "coordinadora",
-      "gls-at",
-      "gls-ch",
-      "gls-de",
-      "gls-fr",
-      "gls-pl",
-      "mainfreight",
-      "postlogistics",
-      "ppl",
-      "nationex",
-      "azerbaijan-airlines-cargo"
-    ],
-    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. AZAL Cargo joins them for 771, its air waybill prefix, when the last digit is one an air waybill's check digit can be."
-  },
-  {
-    "shape": "9{11} starting 2 to 9 that fails the mod 7 check, failing DHL eCommerce Poland's check",
+    "shape": "738 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
       "gls-at",
@@ -5406,10 +5625,10 @@
       "nationex",
       "vietnam-airlines-cargo"
     ],
-    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Vietnam Airlines Cargo joins them for 738, its air waybill prefix, when the last digit is one an air waybill's check digit can be."
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Vietnam Airlines Cargo joins them for 738, its air waybill prefix, when the waybill's own check digit passes."
   },
   {
-    "shape": "9{11} starting 2 to 9 that fails the mod 7 check, failing DHL eCommerce Poland's check",
+    "shape": "229 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
       "gls-at",
@@ -5423,10 +5642,10 @@
       "nationex",
       "kuwait-airways-cargo"
     ],
-    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Kuwait Airways Cargo joins them for 229, its air waybill prefix, when the last digit is one an air waybill's check digit can be."
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Kuwait Airways Cargo joins them for 229, its air waybill prefix, when the waybill's own check digit passes."
   },
   {
-    "shape": "729 and eight digits ending 0 to 6 that fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "shape": "729 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
       "gls-at",
@@ -5443,7 +5662,7 @@
     "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Avianca Cargo joins them for 729, its air waybill prefix, when the waybill's own check digit passes."
   },
   {
-    "shape": "230 and eight digits ending 0 to 6 that fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "shape": "230 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
       "gls-at",
@@ -5477,7 +5696,7 @@
     "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Turkish Cargo is asked first for eleven digits from 235, its IATA prefix."
   },
   {
-    "shape": "957 and eight digits ending 0 to 6 that fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "shape": "957 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
       "gls-at",
@@ -5512,6 +5731,25 @@
     "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Speedy joins them for its 6 series, first for the 63 series that only its numbers show. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
   },
   {
+    "shape": "603 and eight digits that pass the air waybill check and fail the mod 7 check, passing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "dhl-ecommerce-pl",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "ppl",
+      "speedy",
+      "nationex",
+      "srilankan-cargo"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Speedy joins them for its 6 series, first for the 63 series that only its numbers show. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. SriLankan Cargo joins them for 603, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
     "shape": "9{11} in Speedy's 6 series that fails the mod 7 check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
@@ -5529,7 +5767,25 @@
     "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Speedy joins them for its 6 series, first for the 63 series that only its numbers show. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
   },
   {
-    "shape": "9{11} in Speedy's 6 series that fails the mod 7 check, failing DHL eCommerce Poland's check",
+    "shape": "631 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "ppl",
+      "speedy",
+      "nationex",
+      "air-greenland"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Speedy joins them for its 6 series, first for the 63 series that only its numbers show. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Air Greenland Cargo joins them for 631, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "607 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
       "gls-at",
@@ -5544,7 +5800,7 @@
       "nationex",
       "etihad-cargo"
     ],
-    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Speedy joins them for its 6 series, first for the 63 series that only its numbers show. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Etihad Cargo joins them for 607, its air waybill prefix, when the last digit is one an air waybill's check digit can be."
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Speedy joins them for its 6 series, first for the 63 series that only its numbers show. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Etihad Cargo joins them for 607, its air waybill prefix, when the waybill's own check digit passes."
   },
   {
     "shape": "9{11} starting 01 that fails the mod 7 check, passing DHL eCommerce Poland's check",
@@ -5564,7 +5820,7 @@
     "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Paquetexpress joins them for its 01 series. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
   },
   {
-    "shape": "016 and eight digits ending 0 to 6 that fail the mod 7 check, passing DHL eCommerce Poland's check",
+    "shape": "016 and eight digits that pass the air waybill check and fail the mod 7 check, passing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
       "dhl-ecommerce-pl",
@@ -5598,7 +5854,24 @@
     "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
   },
   {
-    "shape": "9{11} starting 00, 02 to 09 or 1 that fails the mod 7 check, passing DHL eCommerce Poland's check",
+    "shape": "176 and eight digits that pass the air waybill check and fail the mod 7 check, passing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "dhl-ecommerce-pl",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "nationex",
+      "emirates-skycargo"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Emirates SkyCargo joins them for 176, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "057, 074 or 129 and eight digits that pass the air waybill check and fail the mod 7 check, passing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
       "dhl-ecommerce-pl",
@@ -5612,7 +5885,7 @@
       "nationex",
       "air-france-klm-cargo"
     ],
-    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Air France KLM Cargo joins them for 057, 074 and 129, its air waybill prefixes, when the last digit is one an air waybill's check digit can be."
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Air France KLM Martinair Cargo joins them for 057, 074 and 129, its air waybill prefixes, when the waybill's own check digit passes."
   },
   {
     "shape": "9{11} starting 00, 02 to 09 or 1 that fails the mod 7 check, passing DHL eCommerce Poland's check",
@@ -5648,7 +5921,7 @@
     "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Paquetexpress joins them for its 01 series. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
   },
   {
-    "shape": "016 and eight digits ending 0 to 6 that fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "shape": "016 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
       "gls-at",
@@ -5680,7 +5953,151 @@
     "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
   },
   {
-    "shape": "9{11} starting 00, 02 to 09 or 1 that fails the mod 7 check, failing DHL eCommerce Poland's check",
+    "shape": "044 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "nationex",
+      "aerolineas-argentinas-cargo"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Aerolíneas Argentinas Cargo joins them for 044, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "027 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "nationex",
+      "alaska-air-cargo"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Alaska Air Cargo joins them for 027, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "172 or 356 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "nationex",
+      "cargolux"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Cargolux joins them for 172 and 356, its air waybill prefixes, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "176 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "nationex",
+      "emirates-skycargo"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Emirates SkyCargo joins them for 176, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "071 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "nationex",
+      "ethiopian-cargo"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Ethiopian Cargo joins them for 071, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "036 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "nationex",
+      "volaris-cargo"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Volaris Cargo joins them for 036, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "080 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "nationex",
+      "lot-cargo"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. LOT Cargo joins them for 080, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "081 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "nationex",
+      "qantas-cargo"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Qantas Freight joins them for 081, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "157 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "nationex",
+      "qatar-airways-cargo"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Qatar Airways Cargo joins them for 157, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "047 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
       "gls-at",
@@ -5693,10 +6110,10 @@
       "nationex",
       "tap-cargo"
     ],
-    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. TAP Air Cargo joins them for 047, its air waybill prefix, when the last digit is one an air waybill's check digit can be."
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. TAP Air Cargo joins them for 047, its air waybill prefix, when the waybill's own check digit passes."
   },
   {
-    "shape": "9{11} starting 00, 02 to 09 or 1 that fails the mod 7 check, failing DHL eCommerce Poland's check",
+    "shape": "057, 074 or 129 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
       "gls-at",
@@ -5709,10 +6126,10 @@
       "nationex",
       "air-france-klm-cargo"
     ],
-    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Air France KLM Cargo joins them for 057, 074 and 129, its air waybill prefixes, when the last digit is one an air waybill's check digit can be."
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Air France KLM Martinair Cargo joins them for 057, 074 and 129, its air waybill prefixes, when the waybill's own check digit passes."
   },
   {
-    "shape": "9{11} starting 00, 02 to 09 or 1 that fails the mod 7 check, failing DHL eCommerce Poland's check",
+    "shape": "160 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
       "gls-at",
@@ -5725,10 +6142,10 @@
       "nationex",
       "cathay-cargo"
     ],
-    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Cathay Cargo joins them for 160, its air waybill prefix, when the last digit is one an air waybill's check digit can be."
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Cathay Cargo joins them for 160, its air waybill prefix, when the waybill's own check digit passes."
   },
   {
-    "shape": "9{11} starting 00, 02 to 09 or 1 that fails the mod 7 check, failing DHL eCommerce Poland's check",
+    "shape": "072 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
       "gls-at",
@@ -5741,10 +6158,10 @@
       "nationex",
       "gulf-air-cargo"
     ],
-    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Gulf Air Cargo joins them for 072, its air waybill prefix, when the last digit is one an air waybill's check digit can be."
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Gulf Air Cargo joins them for 072, its air waybill prefix, when the waybill's own check digit passes."
   },
   {
-    "shape": "9{11} starting 00, 02 to 09 or 1 that fails the mod 7 check, failing DHL eCommerce Poland's check",
+    "shape": "065 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
       "gls-at",
@@ -5757,10 +6174,10 @@
       "nationex",
       "saudia-cargo"
     ],
-    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Saudia Cargo joins them for 065, its air waybill prefix, when the last digit is one an air waybill's check digit can be."
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Saudia Cargo joins them for 065, its air waybill prefix, when the waybill's own check digit passes."
   },
   {
-    "shape": "139 and eight digits ending 0 to 6 that fails the mod 7 check, failing DHL eCommerce Poland's check",
+    "shape": "139 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
       "gls-at",
@@ -5776,7 +6193,7 @@
     "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Aeroméxico Cargo joins them for 139, its air waybill prefix, when the waybill's own check digit passes."
   },
   {
-    "shape": "079 and eight digits ending 0 to 6 that fails the mod 7 check, failing DHL eCommerce Poland's check",
+    "shape": "079 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
       "gls-at",
@@ -5825,24 +6242,6 @@
     "reason": "CDEK's own numbers count up from 10, so it joins the carriers that accept any eleven digits; compact numbers stay a low-confidence suggestion. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for nine digits, its shipment numbers, asked only for lookups from Canada."
   },
   {
-    "shape": "10 and nine digits that fail the mod 7 check, passing DHL eCommerce Poland's check",
-    "carriers": [
-      "cdek",
-      "coordinadora",
-      "dhl-ecommerce-pl",
-      "gls-at",
-      "gls-ch",
-      "gls-de",
-      "gls-fr",
-      "gls-pl",
-      "mainfreight",
-      "postlogistics",
-      "nationex",
-      "icelandair-cargo"
-    ],
-    "reason": "CDEK's own numbers count up from 10, so it joins the carriers that accept any eleven digits; compact numbers stay a low-confidence suggestion. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for nine digits, its shipment numbers, asked only for lookups from Canada. Icelandair Cargo joins them for 108, its air waybill prefix, when the last digit is one an air waybill's check digit can be."
-  },
-  {
     "shape": "10 and nine digits that fail the mod 7 check, failing DHL eCommerce Poland's check",
     "carriers": [
       "cdek",
@@ -5857,6 +6256,23 @@
       "nationex"
     ],
     "reason": "CDEK's own numbers count up from 10, so it joins the carriers that accept any eleven digits; compact numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for nine digits, its shipment numbers, asked only for lookups from Canada."
+  },
+  {
+    "shape": "108 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "cdek",
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "nationex",
+      "icelandair-cargo"
+    ],
+    "reason": "CDEK's own numbers count up from 10, so it joins the carriers that accept any eleven digits; compact numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for nine digits, its shipment numbers, asked only for lookups from Canada. Icelandair Cargo joins them for 108, its air waybill prefix, when the waybill's own check digit passes."
   },
   {
     "shape": "9{20} in DHL's 0034043 range",
@@ -6901,6 +7317,25 @@
     "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
   },
   {
+    "shape": "272 and eight digits that pass the air waybill check, fail the mod 7 check and pass the Luhn check, passing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "dhl-ecommerce-pl",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "old-dominion",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "kalitta-air"
+    ],
+    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Kalitta Air joins them for 272, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
     "shape": "9{11} starting 2 to 9 that fails the mod 7 check and passes the Luhn check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
@@ -6916,6 +7351,60 @@
       "nationex"
     ],
     "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
+  },
+  {
+    "shape": "807 or 975 and eight digits that pass the air waybill check, fail the mod 7 check and pass the Luhn check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "old-dominion",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "airasia-cargo"
+    ],
+    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. AirAsia Cargo joins them for 807 and 975, its air waybill prefixes, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "485 and eight digits that pass the air waybill check, fail the mod 7 check and pass the Luhn check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "old-dominion",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "astral-aviation"
+    ],
+    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Astral Aviation Cargo joins them for 485, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "272 and eight digits that pass the air waybill check, fail the mod 7 check and pass the Luhn check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "old-dominion",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "kalitta-air"
+    ],
+    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Kalitta Air joins them for 272, its air waybill prefix, when the waybill's own check digit passes."
   },
   {
     "shape": "600 then 9{8} that fails the mod 7 check and passes the Luhn check, failing DHL eCommerce Poland's check",
@@ -6936,7 +7425,7 @@
     "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Palletways leads for 6004 to 6009, the range its IDs count through, asked first in the countries it serves and last elsewhere."
   },
   {
-    "shape": "9{11} starting 2 to 9 that fails the mod 7 check and passes the Luhn check, failing DHL eCommerce Poland's check",
+    "shape": "724 and eight digits that pass the air waybill check, fail the mod 7 check and pass the Luhn check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
       "gls-at",
@@ -6951,28 +7440,10 @@
       "nationex",
       "swiss-worldcargo"
     ],
-    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. SWISS WorldCargo joins them for 724, its air waybill prefix, when the last digit is one an air waybill's check digit can be."
+    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. SWISS WorldCargo joins them for 724, its air waybill prefix, when the waybill's own check digit passes."
   },
   {
-    "shape": "9{11} starting 2 to 9 that fails the mod 7 check and passes the Luhn check, failing DHL eCommerce Poland's check",
-    "carriers": [
-      "coordinadora",
-      "gls-at",
-      "gls-ch",
-      "gls-de",
-      "gls-fr",
-      "gls-pl",
-      "mainfreight",
-      "old-dominion",
-      "postlogistics",
-      "ppl",
-      "nationex",
-      "azerbaijan-airlines-cargo"
-    ],
-    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. AZAL Cargo joins them for 771, its air waybill prefix, when the last digit is one an air waybill's check digit can be."
-  },
-  {
-    "shape": "9{11} starting 2 to 9 that fails the mod 7 check and passes the Luhn check, failing DHL eCommerce Poland's check",
+    "shape": "932 and eight digits that pass the air waybill check, fail the mod 7 check and pass the Luhn check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
       "gls-at",
@@ -7026,6 +7497,25 @@
     "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Speedy joins them for its 6 series, first for the 63 series that only its numbers show. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
   },
   {
+    "shape": "631 and eight digits that pass the air waybill check, fail the mod 7 check and pass the Luhn check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "old-dominion",
+      "postlogistics",
+      "ppl",
+      "speedy",
+      "nationex",
+      "air-greenland"
+    ],
+    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Speedy joins them for its 6 series, first for the 63 series that only its numbers show. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Air Greenland Cargo joins them for 631, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
     "shape": "9{11} starting 0 or 1 that fails the mod 7 check and passes the Luhn check, passing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
@@ -7043,7 +7533,25 @@
     "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. PPL drops out: its numbers start with a product digit from 2 to 9. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
   },
   {
-    "shape": "016 and eight digits ending 0 to 6 that fail the mod 7 check and pass the Luhn check, failing DHL eCommerce Poland's check",
+    "shape": "080 and eight digits that pass the air waybill check, fail the mod 7 check and pass the Luhn check, passing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "dhl-ecommerce-pl",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "old-dominion",
+      "postlogistics",
+      "nationex",
+      "lot-cargo"
+    ],
+    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. PPL drops out: its numbers start with a product digit from 2 to 9. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. LOT Cargo joins them for 080, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "016 and eight digits that pass the air waybill check, fail the mod 7 check and pass the Luhn check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
       "gls-at",
@@ -7077,7 +7585,24 @@
     "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
   },
   {
-    "shape": "9{11} starting 00, 02 to 09 or 1 that fails the mod 7 check and passes the Luhn check, failing DHL eCommerce Poland's check",
+    "shape": "027 and eight digits that pass the air waybill check, fail the mod 7 check and pass the Luhn check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "old-dominion",
+      "postlogistics",
+      "nationex",
+      "alaska-air-cargo"
+    ],
+    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Alaska Air Cargo joins them for 027, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "047 and eight digits that pass the air waybill check, fail the mod 7 check and pass the Luhn check, failing DHL eCommerce Poland's check",
     "carriers": [
       "coordinadora",
       "gls-at",
@@ -7091,24 +7616,7 @@
       "nationex",
       "tap-cargo"
     ],
-    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. TAP Air Cargo joins them for 047, its air waybill prefix, when the last digit is one an air waybill's check digit can be."
-  },
-  {
-    "shape": "9{11} starting 00, 02 to 09 or 1 that fails the mod 7 check and passes the Luhn check, failing DHL eCommerce Poland's check",
-    "carriers": [
-      "coordinadora",
-      "gls-at",
-      "gls-ch",
-      "gls-de",
-      "gls-fr",
-      "gls-pl",
-      "mainfreight",
-      "old-dominion",
-      "postlogistics",
-      "nationex",
-      "gulf-air-cargo"
-    ],
-    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Gulf Air Cargo joins them for 072, its air waybill prefix, when the last digit is one an air waybill's check digit can be."
+    "reason": "Old Dominion's prefixes decide when its Luhn check digit passes. Elsewhere the check only adds it as a suggestion beside the broad PostLogistics compact shape. PPL drops out: its numbers start with a product digit from 2 to 9. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. TAP Air Cargo joins them for 047, its air waybill prefix, when the waybill's own check digit passes."
   },
   {
     "shape": "10 and nine digits that fail the mod 7 check and pass the Luhn check, failing DHL eCommerce Poland's check",
@@ -11523,6 +12031,42 @@
       "nationex"
     ],
     "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. DPD Romania joins them for eleven digits starting with 8, asked only for lookups in Romania. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada."
+  },
+  {
+    "shape": "888 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "dpd-ro",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "citilink-cargo"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. DPD Romania joins them for eleven digits starting with 8, asked only for lookups in Romania. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. Citilink Cargo joins them for 888, its air waybill prefix, when the waybill's own check digit passes."
+  },
+  {
+    "shape": "838 and eight digits that pass the air waybill check and fail the mod 7 check, failing DHL eCommerce Poland's check",
+    "carriers": [
+      "coordinadora",
+      "dpd-ro",
+      "gls-at",
+      "gls-ch",
+      "gls-de",
+      "gls-fr",
+      "gls-pl",
+      "mainfreight",
+      "postlogistics",
+      "ppl",
+      "nationex",
+      "westjet-cargo"
+    ],
+    "reason": "Without the mod 7 check digit Aramex, Blue Dart and Japan Post drop out; compact 11-digit numbers stay a low-confidence suggestion. DHL eCommerce Poland drops out: its check digit fails. Mainfreight joins them as a suggestion, asked only for lookups in New Zealand, Australia or the United States. DPD Romania joins them for eleven digits starting with 8, asked only for lookups in Romania. Nationex joins them as a suggestion for its eleven-digit parcel numbers, asked only for lookups from Canada. WestJet Cargo joins them for 838, its air waybill prefix, when the waybill's own check digit passes."
   },
   {
     "shape": "FV and eight digits",

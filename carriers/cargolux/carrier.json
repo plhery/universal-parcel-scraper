@@ -23,7 +23,10 @@
     "steps": [
       "direct",
       "retry"
-    ]
+    ],
+    "recognition": {
+      "rank": 163
+    }
   },
   "capabilities": [
     "history",
@@ -74,5 +77,13 @@
     ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "cargolux-1",
+      "pattern": "^(?:172|356)\\d{8}$",
+      "checksum": "air-waybill",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

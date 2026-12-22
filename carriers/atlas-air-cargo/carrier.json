@@ -22,6 +22,9 @@
       "direct",
       "retry"
     ],
+    "recognition": {
+      "rank": 162
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -71,5 +74,13 @@
     ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "atlas-air-cargo-1",
+      "pattern": "^(?:369|403)\\d{8}$",
+      "checksum": "air-waybill",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

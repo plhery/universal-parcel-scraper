@@ -21,6 +21,9 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 175
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -54,5 +57,13 @@
     "siteName": "Qatar Airways Cargo Tracking"
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "qatar-airways-cargo-1",
+      "pattern": "^157\\d{8}$",
+      "checksum": "air-waybill",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

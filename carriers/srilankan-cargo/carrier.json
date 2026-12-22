@@ -20,6 +20,9 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 176
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -56,5 +59,13 @@
     "unavailable": []
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "srilankan-cargo-1",
+      "pattern": "^603\\d{8}$",
+      "checksum": "air-waybill",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

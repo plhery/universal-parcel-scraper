@@ -65,7 +65,8 @@
   "detection": [
     {
       "id": "tap-cargo-1",
-      "pattern": "^047\\d{7}[0-6]$",
+      "pattern": "^047\\d{8}$",
+      "checksum": "air-waybill",
       "confidence": "low",
       "preferred": true
     }

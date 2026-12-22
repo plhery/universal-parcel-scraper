@@ -1,4 +1,5 @@
-import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
+import { recognizesAirWaybills } from '../../core/adapter/airWaybill.js';
+import type { TrackingContext } from '../../core/adapter/index.js';
 import { ChallengeError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
@@ -52,10 +53,10 @@ export class CargoluxTracker {
   }
 }
 
-export const adapter: AdapterFactory = (environment) => {
+export const adapter = recognizesAirWaybills((environment) => {
   const tracker = new CargoluxTracker({ fetcher: environment.fetcher, recorder: environment.recorder, userAgent: environment.userAgent });
   return {
     id: PROVIDER, recordsSteps: true, steps: ['direct', 'retry'],
     track: (input, context) => tracker.fetch(input.number, context),
   };
-};
+});

@@ -8,8 +8,8 @@ Porto. Its site, tapcargo.com, tracks its air waybills.
 ## Numbers
 
 Its air waybills are the prefix 047 and eight digits, the last the remainder by seven of the seven before it.
-Eleven digits are also GLS's and other carriers', so detection suggests TAP first at low confidence, for a last digit
-that can be the check digit, and recognition asks the lookup, which confirms the waybill.
+Eleven digits are also GLS's and other carriers', so detection suggests TAP first at low confidence, when the
+waybill check digit passes, and recognition asks the lookup, which confirms the waybill.
 Public ones are in [numbers.json](numbers.json), from Brazilian health authority decisions that name the waybill of an
 import.
 

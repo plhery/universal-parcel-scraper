@@ -16,6 +16,11 @@ export function hasMod7CheckDigit(value: string): boolean {
   return /^\d{2,15}$/.test(value) && Number(value.slice(0, -1)) % 7 === Number(value.at(-1));
 }
 
+/** An air waybill: the airline's three digits, then a serial of seven and its remainder by seven. The prefix is outside the check. */
+export function isValidAirWaybill(value: string): boolean {
+  return /^\d{11}$/.test(value) && Number(value.slice(3, 10)) % 7 === Number(value[10]);
+}
+
 /**
  * Saia's tracker calls the twelfth digit of a PRO a check digit. On every public twelve-digit
  * PRO the eleventh digit is 0 and the twelfth is the remainder of the first ten divided by seven,

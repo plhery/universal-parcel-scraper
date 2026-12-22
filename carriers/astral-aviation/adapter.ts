@@ -1,4 +1,4 @@
-import type { AdapterFactory } from '../../core/adapter/index.js';
+import { recognizesAirWaybills } from '../../core/adapter/airWaybill.js';
 import { InvalidInputError } from '../../core/errors/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
@@ -6,7 +6,7 @@ import { parseTracking } from './parser.js';
 
 const carrier = 'astral-aviation';
 
-export const adapter: AdapterFactory = (environment) => ({
+export const adapter = recognizesAirWaybills((environment) => ({
   id: carrier, recordsSteps: true, steps: ['direct'],
   async track(input, context = {}) {
     const match = /^485-?(\d{8})$/.exec(input.number.trim());
@@ -33,4 +33,4 @@ export const adapter: AdapterFactory = (environment) => ({
       },
     }]);
   },
-});
+}));

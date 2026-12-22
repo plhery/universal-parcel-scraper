@@ -11,7 +11,9 @@ uses this adapter.
 An air waybill is a prefix, 369 for Atlas Air or 403 for Polar Air Cargo, and an eight-digit serial whose last
 digit is the first seven's remainder by seven. The adapter takes either prefix, since the tracker answers both,
 and refuses a bare serial or another airline's prefix. The corpus holds a master air waybill from public code,
-which the tracker holds with its booking alone. Every airline's waybills share the format, so there is no rule.
+which the tracker holds with its booking alone.
+Detection suggests Atlas Air Cargo first, at low confidence, for eleven digits from 369 or 403 whose waybill check digit
+passes, and recognition asks its tracker: other carriers' eleven digits can look the same.
 
 ## How it works
 

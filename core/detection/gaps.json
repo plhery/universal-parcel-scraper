@@ -120,11 +120,6 @@
     "reason": "Activos24 numbers of twelve digits share their shape with other carriers' numbers, so the shape cannot name Activos24."
   },
   {
-    "carrier": "aerolineas-argentinas-cargo",
-    "kind": "open",
-    "reason": "The airline-issued AWB begins with 044, while existing generic rules offer other candidates. Select Aerolíneas Argentinas Cargo explicitly."
-  },
-  {
     "carrier": "aex-paraguay",
     "pattern": "^A\\d{9}$",
     "kind": "collision",
@@ -138,14 +133,9 @@
   },
   {
     "carrier": "air-europa-cargo",
-    "pattern": "^996/?\\d{8}$",
+    "pattern": "^996/\\d{8}$",
     "kind": "open",
-    "reason": "Air Europa Cargo confirms 996 master air waybills with eight serial digits. Tracking is available by explicit selection."
-  },
-  {
-    "carrier": "air-greenland",
-    "kind": "by_design",
-    "reason": "Air Greenland cargo is selectable explicitly. The IATA airwaybill prefix and numeric format have not been assessed against existing carrier assignments."
+    "reason": "A 996 waybill written with a slash after its prefix. Detection takes the number with a dash or without one."
   },
   {
     "carrier": "air-star-xpress",
@@ -158,11 +148,6 @@
     "pattern": "^\\d{9}$",
     "kind": "by_design",
     "reason": "Nine digits are printed by many carriers and nothing in the number points to Air Star Xpress."
-  },
-  {
-    "carrier": "airasia-cargo",
-    "kind": "by_design",
-    "reason": "AirAsia's master air waybills share the eleven-digit airline format with every airline; only the 807 and 975 prefixes name the AirAsia airlines. Select AirAsia Cargo explicitly."
   },
   {
     "carrier": "airmee",
@@ -207,11 +192,6 @@
     "reason": "AJEX's eleven-character numbers share their shape with GLS Italy's depot numbers."
   },
   {
-    "carrier": "akasa-air-cargo",
-    "kind": "open",
-    "reason": "Select Akasa Air Cargo for its master air waybills. The two public air waybills have IATA prefix 516."
-  },
-  {
     "carrier": "akash-ganga",
     "pattern": "^\\d{8}$",
     "kind": "by_design",
@@ -228,11 +208,6 @@
     "pattern": "^\\d{10}$",
     "kind": "by_design",
     "reason": "Ten digits are printed by many carriers, and AKS publishes no prefix that would set its numbers apart."
-  },
-  {
-    "carrier": "alaska-air-cargo",
-    "kind": "open",
-    "reason": "Select Alaska Air Cargo for its master air waybills. They carry Alaska's IATA prefix 027, an eleven-digit shape many carriers print."
   },
   {
     "carrier": "alem-tat",
@@ -415,12 +390,6 @@
     "pattern": "^ASDLP\\d{7}$",
     "kind": "open",
     "reason": "One reported Asendia USA reference of this layout; the family is not established."
-  },
-  {
-    "carrier": "astral-aviation",
-    "number": "48504606350",
-    "kind": "open",
-    "reason": "Astral Cargo is available by explicit selection. Review the IATA issuer prefix and check digit before offering automatic recognition."
   },
   {
     "carrier": "asyad-express",
@@ -886,11 +855,6 @@
     "pattern": "^\\d{11}$",
     "kind": "by_design",
     "reason": "Chunil Express numbers are bare eleven-digit runs without a known check digit, a shape other carriers share."
-  },
-  {
-    "carrier": "citilink-cargo",
-    "kind": "open",
-    "reason": "The trackable Citilink domestic 888 waybill is numeric and does not establish an exclusive number range. Select Citilink Cargo explicitly."
   },
   {
     "carrier": "city-express-rs",
@@ -1542,11 +1506,6 @@
     "reason": "Thirteen-digit domestic numbers share their shape with many carriers, and Emirates Post documents no prefix."
   },
   {
-    "carrier": "emirates-skycargo",
-    "kind": "open",
-    "reason": "Select Emirates SkyCargo for its master air waybills. They carry Emirates' IATA prefix 176, an eleven-digit shape many carriers print."
-  },
-  {
     "carrier": "emo-trans",
     "pattern": "^S\\d{4}[A-Z]\\d{8}$",
     "kind": "by_design",
@@ -1626,11 +1585,6 @@
     "pattern": "^\\d{13}$",
     "kind": "by_design",
     "reason": "Thirteen-digit references on EFW's tracker are bare digit runs many carriers share."
-  },
-  {
-    "carrier": "ethiopian-cargo",
-    "kind": "open",
-    "reason": "The guest form confirms the Ethiopian Cargo master airway bill serial. Select Ethiopian Cargo explicitly."
   },
   {
     "carrier": "eurodis",
@@ -1945,11 +1899,6 @@
     "pattern": "^\\d{9}$",
     "kind": "by_design",
     "reason": "Gaint's LR numbers are nine digits, a shape TNT and many other carriers print, and nothing in the number points to Gaint."
-  },
-  {
-    "carrier": "garuda-indonesia-cargo",
-    "kind": "open",
-    "reason": "Issued Garuda Cargo waybills use prefix 126 and overlap generic numeric shapes. Select Garuda Indonesia Cargo explicitly."
   },
   {
     "carrier": "gati",
@@ -2496,11 +2445,6 @@
     "reason": "Ilyang Logis waybills are bare digit runs with a mod-7 check digit, which other carriers' numbers of the same length also pass, so nothing in the number points to Ilyang Logis."
   },
   {
-    "carrier": "indigo-cargo",
-    "kind": "open",
-    "reason": "Select IndiGo CarGo for its master air waybills. The two public air waybills have IATA prefix 312."
-  },
-  {
     "carrier": "indopaket",
     "pattern": "^(?:IP|SP)\\d{13}$",
     "kind": "open",
@@ -2682,11 +2626,6 @@
     "carrier": "k-line-roro",
     "kind": "open",
     "reason": "The carrier confirms its KKLU-prefixed RoRo bills. A detection rule is pending review of other bill formats and collisions."
-  },
-  {
-    "carrier": "kalitta-air",
-    "kind": "open",
-    "reason": "Select Kalitta Air for its master air waybills. They carry Kalitta's IATA prefix 272, an eleven-digit shape many carriers print."
   },
   {
     "carrier": "kargoist",
@@ -2978,11 +2917,6 @@
     "pattern": "^[A-Z]{3}\\d{10}$",
     "kind": "by_design",
     "reason": "Los Dorados guides are a three-letter code and ten digits, the shape every ControlBox courier prints, so it cannot name Los Dorados; select the carrier to look a guide up."
-  },
-  {
-    "carrier": "lot-cargo",
-    "kind": "open",
-    "reason": "Select LOT Cargo for its master air waybills. The public air waybills have LOT's IATA prefix 080, an eleven-digit shape many carriers print."
   },
   {
     "carrier": "lotte-global",
@@ -3932,11 +3866,6 @@
     "reason": "Three letters and seven digits are shared by Australia Post and other carriers, and Pushpak's prefixes are not published."
   },
   {
-    "carrier": "qatar-airways-cargo",
-    "kind": "open",
-    "reason": "The public guest portal confirms the master air waybill prefix and serial. The eleven-digit number shares a shape with other carriers."
-  },
-  {
     "carrier": "quality-post",
     "pattern": "^[A-Z]{3}\\d{7}$",
     "kind": "by_design",
@@ -4838,11 +4767,6 @@
     "reason": "TFWW's load numbers are plain eight-digit serials, a shape many carriers' numbers share, so the shape cannot name TFWW."
   },
   {
-    "carrier": "thai-airways-cargo",
-    "kind": "open",
-    "reason": "The issued Thai Airways air waybills begin with 217 and overlap general numeric shapes. Select THAI Cargo explicitly."
-  },
-  {
     "carrier": "the-courier-guy",
     "pattern": "^[A-Z0-9]{5,6}$",
     "kind": "by_design",
@@ -5227,11 +5151,6 @@
     "reason": "One public Vnlin waybill is CNB and eight digits; one sample is too little to claim the shape."
   },
   {
-    "carrier": "volaris-cargo",
-    "kind": "open",
-    "reason": "The published Volaris air waybill starts with 036, which overlaps generic numeric recognition shapes. Select Volaris Cargo explicitly."
-  },
-  {
     "carrier": "vozovoz",
     "pattern": "^\\d{9}$",
     "kind": "by_design",
@@ -5295,11 +5214,6 @@
     "pattern": "^WP\\d{13}$",
     "kind": "collision",
     "reason": "Western Post's WP and thirteen digits are WooliiPorter's shape too, and one public sample gives no check digit or range to tell them apart, so the shape cannot name Western Post."
-  },
-  {
-    "carrier": "westjet-cargo",
-    "kind": "by_design",
-    "reason": "WestJet Cargo is selectable explicitly. The air waybill prefix and check digit have not been assessed against other carriers."
   },
   {
     "carrier": "whistl",
@@ -6726,40 +6640,10 @@
     "reason": "Nine-digit Cargobus numbers share their shape with other carriers' numeric numbers, so the shape cannot name Cargobus."
   },
   {
-    "carrier": "cargolux",
-    "pattern": "^(?:172|356)\\d{8}$",
-    "kind": "by_design",
-    "reason": "Cargolux's air waybills are its prefix 172, or 356 for Cargolux Italia, and eight digits ending in a mod-7 check digit, the format every airline's waybills share; the prefix names the airline but detection keeps no air waybill rule. Cargolux's tracker returns the sample's events."
-  },
-  {
     "carrier": "cargologic",
     "pattern": "^\\d{11}$",
     "kind": "by_design",
     "reason": "Cargologic handles every airline's air waybills at Zurich and issues none of its own: a three-digit airline prefix and eight digits ending in a mod-7 check digit, the format every airline's waybills share. Cargologic's tracker returns the samples' steps."
-  },
-  {
-    "carrier": "air-arabia-cargo",
-    "pattern": "^(?:514|049|452|844|772)\\d{8}$",
-    "kind": "by_design",
-    "reason": "Air Arabia group air waybills are an airline prefix and eight digits ending in a mod-7 check digit, the format every airline's waybills share; the prefix names the airline but detection keeps no air waybill rule."
-  },
-  {
-    "carrier": "china-airlines-cargo",
-    "pattern": "^297\\d{8}$",
-    "kind": "by_design",
-    "reason": "China Airlines Cargo's air waybills are its prefix 297 and eight digits ending in a mod-7 check digit, the format every airline's waybills share; the prefix names the airline but detection keeps no air waybill rule. China Airlines' guest tracker returns the sample's activity."
-  },
-  {
-    "carrier": "qantas-cargo",
-    "pattern": "^081\\d{8}$",
-    "kind": "by_design",
-    "reason": "Qantas Freight's air waybills are its prefix 081 and eight digits ending in a mod-7 check digit, the format every airline's waybills share; the prefix names the airline but detection keeps no air waybill rule. Qantas's guest tracker returns the sample's milestones."
-  },
-  {
-    "carrier": "srilankan-cargo",
-    "pattern": "^603\\d{8}$",
-    "kind": "by_design",
-    "reason": "SriLankan Cargo's air waybills are its prefix 603 and eight digits ending in a mod-7 check digit, the format every airline's waybills share; the prefix names the airline but detection keeps no air waybill rule. SriLankan's guest tracker returns the sample's activity."
   },
   {
     "carrier": "cheetah-delivery",
@@ -8152,12 +8036,6 @@
     "reason": "An HRX E-com order a partner delivers carries the partner's barcode; the public sample is Packeta's Z and ten digits, which Packeta's high-confidence rule takes, so the shape cannot name HRX."
   },
   {
-    "carrier": "atlas-air-cargo",
-    "pattern": "^369\\d{8}$",
-    "kind": "by_design",
-    "reason": "Atlas Air's air waybills are its prefix 369, or 403 for Polar Air Cargo, and eight digits ending in a mod-7 check digit, the format every airline's waybills share; the prefix names the airline but detection keeps no air waybill rule."
-  },
-  {
     "carrier": "online-systemlogistik",
     "pattern": "^00\\d{18}$",
     "kind": "by_design",
@@ -8252,12 +8130,6 @@
     "pattern": "^014\\d{8}$",
     "kind": "by_design",
     "reason": "Air Canada Cargo's air waybills are its prefix 014 and eight digits ending in a mod-7 check digit, the format every airline's waybills share; the prefix names the airline but detection keeps no air waybill rule."
-  },
-  {
-    "carrier": "cebu-pacific-cargo",
-    "pattern": "^203\\d{8}$",
-    "kind": "by_design",
-    "reason": "Cebu Pacific Cargo's air waybills are its prefix 203 and eight digits ending in a mod-7 check digit, the format every airline's waybills share; the prefix names the airline but detection keeps no air waybill rule."
   },
   {
     "carrier": "air-china-cargo",

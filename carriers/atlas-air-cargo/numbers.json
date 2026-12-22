@@ -20,6 +20,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "atlas-air-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",

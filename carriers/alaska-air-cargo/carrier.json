@@ -25,6 +25,9 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 159
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -67,5 +70,13 @@
     ]
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "alaska-air-cargo-1",
+      "pattern": "^027\\d{8}$",
+      "checksum": "air-waybill",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

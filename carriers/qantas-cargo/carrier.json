@@ -23,7 +23,10 @@
     "steps": [
       "direct",
       "retry"
-    ]
+    ],
+    "recognition": {
+      "rank": 174
+    }
   },
   "capabilities": [
     "history",
@@ -75,5 +78,13 @@
     "helpUrl": "https://freight.qantas.com/en-au/help/tracking-glossary"
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "qantas-cargo-1",
+      "pattern": "^081\\d{8}$",
+      "checksum": "air-waybill",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

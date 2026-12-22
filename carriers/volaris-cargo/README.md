@@ -1,6 +1,9 @@
 # Volaris Cargo
 
-Volaris Cargo operates Mexican air freight. Select Volaris Cargo explicitly and enter the eight-digit serial or the complete air waybill beginning with `036`.
+Volaris Cargo operates Mexican air freight. Select Volaris Cargo and enter the eight-digit serial or the complete air waybill beginning with `036`.
+
+Detection suggests Volaris Cargo first, at low confidence, for eleven digits from 036 whose waybill check digit
+passes, and recognition asks its tracker: other carriers' eleven digits can look the same.
 
 The [SmartKargo tracking page](https://volarisy4.smartkargo.com/FrmAWBTracking.aspx) accepts the prefix and serial separately. The adapter verifies the full air waybill shown in the result header, then reads the activity summary and movement table. The tracker shows local clocks without offsets. The adapter preserves them as reported, along with the three-letter airport codes, and omits flight details, equipment identifiers and delivery-order links.
 

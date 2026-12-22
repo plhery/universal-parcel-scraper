@@ -9385,6 +9385,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "aerolineas-argentinas-cargo",
+      "recognitionRank": 144,
       "localClocks": true
     },
     "canaryUrl": "https://aerolineas.smartkargo.com/FrmAWBTracking.aspx",
@@ -9392,7 +9393,14 @@
     "trackingSearchUrl": "https://aerolineas.smartkargo.com/FrmAWBTracking.aspx",
     "helpUrl": "https://cargo.aerolineas.com.ar/es-ar/contactenos",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^044\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "aeromexico-cargo": {
     "displayName": "Aeroméxico Cargo",
@@ -9419,8 +9427,9 @@
     "linkRules": [],
     "detectionRules": [
       {
-        "pattern": "^139\\d{7}[0-6]$",
+        "pattern": "^139\\d{8}$",
         "confidence": "low",
+        "checksum": "air-waybill",
         "preferred": true
       }
     ]
@@ -10181,14 +10190,22 @@
     "timezone": "Asia/Dubai",
     "tracking": {
       "mode": "automatic",
-      "adapter": "air-arabia-cargo"
+      "adapter": "air-arabia-cargo",
+      "recognitionRank": 146
     },
     "canaryUrl": "https://cargo.airarabia.com/cargo-tracking/",
     "trackingUrlTemplate": "https://cargo.airarabia.com/cargo-tracking/",
     "trackingSearchUrl": "https://cargo.airarabia.com/cargo-tracking/",
     "helpUrl": "https://cargo.airarabia.com/",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^(?:514|049|452|844|772)\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "air-astana-cargo": {
     "displayName": "Air Astana Cargo",
@@ -10534,13 +10551,21 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "air-europa-cargo",
+      "recognitionRank": 148,
       "localClocks": true
     },
     "canaryUrl": "https://www.uxtracking.com/tracking.asp",
     "trackingSearchUrl": "https://www.uxtracking.com/tracking.asp",
     "helpUrl": "https://www.uxtracking.com/Contact.asp",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^996\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "air-france-klm-cargo": {
     "displayName": "Air France KLM Martinair Cargo",
@@ -10583,8 +10608,9 @@
     ],
     "detectionRules": [
       {
-        "pattern": "^(?:057|074|129)\\d{7}[0-6]$",
+        "pattern": "^(?:057|074|129)\\d{8}$",
         "confidence": "low",
+        "checksum": "air-waybill",
         "preferred": true
       }
     ]
@@ -10604,6 +10630,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "air-greenland",
+      "recognitionRank": 149,
       "localClocks": true
     },
     "canaryUrl": "https://airgreenland.com/cargo/tracking-awb/",
@@ -10611,7 +10638,14 @@
     "trackingSearchUrl": "https://airgreenland.com/cargo/tracking-awb/",
     "helpUrl": "https://airgreenland.com/cargo/contact-air-greenland-cargo/",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^631\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "air-hong-kong": {
     "displayName": "Air Hong Kong",
@@ -10663,8 +10697,9 @@
     "linkRules": [],
     "detectionRules": [
       {
-        "pattern": "^098\\d{7}[0-6]$",
+        "pattern": "^098\\d{8}$",
         "confidence": "low",
+        "checksum": "air-waybill",
         "preferred": true
       }
     ]
@@ -11106,6 +11141,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "airasia-cargo",
+      "recognitionRank": 155,
       "localClocks": true
     },
     "canaryUrl": "https://airasia.smartkargo.com/FrmAWBTracking.aspx",
@@ -11113,7 +11149,14 @@
     "trackingSearchUrl": "https://airasia.smartkargo.com/FrmAWBTracking.aspx",
     "helpUrl": "https://help.teleport.it/category/cargo/cargo-knowledgebase",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^(?:807|975)\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "aircitypost": {
     "displayName": "AirCityPost",
@@ -11761,6 +11804,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "akasa-air-cargo",
+      "recognitionRank": 158,
       "localClocks": true
     },
     "canaryUrl": "https://cargo.akasaair.com/FrmAWBTracking.aspx",
@@ -11768,7 +11812,14 @@
     "trackingSearchUrl": "https://cargo.akasaair.com/FrmAWBTracking.aspx",
     "helpUrl": "https://www.akasaair.com/quick-links/cargo",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^516\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "akash-ganga": {
     "displayName": "Akash Ganga Courier",
@@ -12045,6 +12096,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "alaska-air-cargo",
+      "recognitionRank": 159,
       "localClocks": true
     },
     "canaryUrl": "https://alaska-icargo.ibsplc.aero/icargoportal/portal/loginFlow",
@@ -12052,7 +12104,14 @@
     "trackingSearchUrl": "https://alaska-icargo.ibsplc.aero/icargoportal/portal/loginFlow",
     "helpUrl": "https://www.alaskacargo.com/faqs",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^027\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "albatomi": {
     "displayName": "Albatomi",
@@ -16895,6 +16954,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "astral-aviation",
+      "recognitionRank": 161,
       "localClocks": true
     },
     "canaryUrl": "https://astral.fr8booking.com/trackAndTrace",
@@ -16902,7 +16962,14 @@
     "trackingSearchUrl": "https://astral.fr8booking.com/trackAndTrace",
     "helpUrl": "https://astral-aviation.com/contact",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^485\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "asyad-express": {
     "displayName": "Asyad Express",
@@ -17268,12 +17335,20 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "atlas-air-cargo",
+      "recognitionRank": 162,
       "localClocks": true
     },
     "canaryUrl": "https://jumpseat.atlasair.com/aa/tracktracehtml/TrackTrace.html",
     "trackingSearchUrl": "https://jumpseat.atlasair.com/aa/tracktracehtml/TrackTrace.html",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^(?:369|403)\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "atlas-express-courier": {
     "displayName": "Atlas Express Courier",
@@ -17870,8 +17945,9 @@
     "linkRules": [],
     "detectionRules": [
       {
-        "pattern": "^729\\d{7}[0-6]$",
+        "pattern": "^729\\d{8}$",
         "confidence": "low",
+        "checksum": "air-waybill",
         "preferred": true
       }
     ]
@@ -18131,8 +18207,9 @@
     "linkRules": [],
     "detectionRules": [
       {
-        "pattern": "^771\\d{7}[0-6]$",
+        "pattern": "^771\\d{8}$",
         "confidence": "low",
+        "checksum": "air-waybill",
         "preferred": true
       }
     ]
@@ -21454,8 +21531,9 @@
     "linkRules": [],
     "detectionRules": [
       {
-        "pattern": "^997\\d{7}[0-6]$",
+        "pattern": "^997\\d{8}$",
         "confidence": "low",
+        "checksum": "air-waybill",
         "preferred": true
       }
     ]
@@ -26501,13 +26579,21 @@
     "timezone": "Europe/Luxembourg",
     "tracking": {
       "mode": "automatic",
-      "adapter": "cargolux"
+      "adapter": "cargolux",
+      "recognitionRank": 163
     },
     "canaryUrl": "https://www.cargolux.com/track-and-trace/",
     "trackingSearchUrl": "https://www.cargolux.com/track-and-trace/",
     "helpUrl": "https://www.cargolux.com/customer-service/",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^(?:172|356)\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "cargomini": {
     "displayName": "CargoMini",
@@ -26992,8 +27078,9 @@
     "linkRules": [],
     "detectionRules": [
       {
-        "pattern": "^160\\d{7}[0-6]$",
+        "pattern": "^160\\d{8}$",
         "confidence": "low",
+        "checksum": "air-waybill",
         "preferred": true
       }
     ]
@@ -27533,6 +27620,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "cebu-pacific-cargo",
+      "recognitionRank": 164,
       "localClocks": true
     },
     "canaryUrl": "https://help.cebupacificair.com/article/shipping-with-our-ceb-cargo-service-123202",
@@ -27540,7 +27628,14 @@
     "trackingSearchUrl": "https://cebu.smartkargo.com/FrmAWBTracking.aspx",
     "helpUrl": "https://cebcargocare.freshdesk.com/support/home",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^203\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "cel-changda": {
     "displayName": "CEL Changda",
@@ -29430,6 +29525,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "china-airlines-cargo",
+      "recognitionRank": 165,
       "localClocks": true
     },
     "canaryUrl": "https://icargowebportal.china-airlines.com/icargoneoportal/app/main/",
@@ -29437,7 +29533,14 @@
     "trackingSearchUrl": "https://icargowebportal.china-airlines.com/icargoneoportal/app/main/#/app/tracking/awb",
     "helpUrl": "https://cargo.china-airlines.com/CCNetv2/content/home/index.aspx",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^297\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "china-courier": {
     "displayName": "China Courier",
@@ -30545,6 +30648,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "citilink-cargo",
+      "recognitionRank": 166,
       "localClocks": true
     },
     "canaryUrl": "https://icms.garuda-indonesia.com/HtmlFiles/AWBTracking/AWBTracking.html",
@@ -30552,7 +30656,14 @@
     "trackingSearchUrl": "https://cargo.garuda-indonesia.com/Search",
     "helpUrl": "https://cargo.garuda-indonesia.com/Contact-Us",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^888\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "citilogistics": {
     "displayName": "Citilogistics",
@@ -32808,8 +32919,9 @@
     "linkRules": [],
     "detectionRules": [
       {
-        "pattern": "^230\\d{7}[0-6]$",
+        "pattern": "^230\\d{8}$",
         "confidence": "low",
+        "checksum": "air-waybill",
         "preferred": true
       }
     ]
@@ -46263,6 +46375,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "emirates-skycargo",
+      "recognitionRank": 167,
       "localClocks": true
     },
     "canaryUrl": "https://eskycargo.emirates.com/app/offerandorder/",
@@ -46277,7 +46390,14 @@
         "fragment": "^/shipments/list\\?(?:[^#]*&)?values=(176\\d{8})(?:&|$)"
       }
     ],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^176\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "emiro": {
     "displayName": "Emiro",
@@ -48022,6 +48142,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "ethiopian-cargo",
+      "recognitionRank": 168,
       "localClocks": true
     },
     "canaryUrl": "https://cargo.ethiopianairlines.com/my-cargo/track-your-shipment",
@@ -48030,7 +48151,14 @@
     "trackingSiteName": "Ethiopian Cargo Track Your Shipment",
     "helpUrl": "https://cargo.ethiopianairlines.com/customer-care/contact-us",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^071\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "ethiopian-post": {
     "displayName": "Ethiopian Postal Service",
@@ -48092,8 +48220,9 @@
     ],
     "detectionRules": [
       {
-        "pattern": "^607\\d{7}[0-6]$",
+        "pattern": "^607\\d{8}$",
         "confidence": "low",
+        "checksum": "air-waybill",
         "preferred": true
       }
     ]
@@ -56481,6 +56610,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "garuda-indonesia-cargo",
+      "recognitionRank": 169,
       "localClocks": true
     },
     "canaryUrl": "https://icms.garuda-indonesia.com/HtmlFiles/AWBTracking/AWBTracking.html",
@@ -56488,7 +56618,14 @@
     "trackingSearchUrl": "https://cargo.garuda-indonesia.com/Search",
     "helpUrl": "https://cargo.garuda-indonesia.com/Contact-Us",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^126\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "garudavega": {
     "displayName": "Garudavega",
@@ -61769,8 +61906,9 @@
     "linkRules": [],
     "detectionRules": [
       {
-        "pattern": "^072\\d{7}[0-6]$",
+        "pattern": "^072\\d{8}$",
         "confidence": "low",
+        "checksum": "air-waybill",
         "preferred": true
       }
     ]
@@ -70620,8 +70758,9 @@
     "linkRules": [],
     "detectionRules": [
       {
-        "pattern": "^108\\d{7}[0-6]$",
+        "pattern": "^108\\d{8}$",
         "confidence": "low",
+        "checksum": "air-waybill",
         "preferred": true
       }
     ]
@@ -71413,6 +71552,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "indigo-cargo",
+      "recognitionRank": 171,
       "localClocks": true
     },
     "canaryUrl": "https://6ecargo.goindigo.in/FrmAWBTracking.aspx",
@@ -71420,7 +71560,14 @@
     "trackingSearchUrl": "https://6ecargo.goindigo.in/FrmAWBTracking.aspx",
     "helpUrl": "https://www.goindigo.in/cargo/frequently-asked-questions.html",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^312\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "indonesia-logistics": {
     "displayName": "Indonesia Logistics",
@@ -80706,6 +80853,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "kalitta-air",
+      "recognitionRank": 172,
       "localClocks": true
     },
     "canaryUrl": "https://www.kalittaair.com/utilities/track-cargo",
@@ -80713,7 +80861,14 @@
     "trackingSearchUrl": "https://www.kalittaair.com/utilities/track-cargo",
     "helpUrl": "https://www.kalittaair.com/services/cargo-services/sales-contacts",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^272\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "kam-air-cargo": {
     "displayName": "Kam Air Cargo",
@@ -84059,8 +84214,9 @@
     "linkRules": [],
     "detectionRules": [
       {
-        "pattern": "^229\\d{7}[0-6]$",
+        "pattern": "^229\\d{8}$",
         "confidence": "low",
+        "checksum": "air-waybill",
         "preferred": true
       }
     ]
@@ -85347,8 +85503,9 @@
     "linkRules": [],
     "detectionRules": [
       {
-        "pattern": "^957\\d{7}[0-6]$",
+        "pattern": "^957\\d{8}$",
         "confidence": "low",
+        "checksum": "air-waybill",
         "servedCountriesOnly": true
       }
     ]
@@ -89783,6 +89940,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "lot-cargo",
+      "recognitionRank": 173,
       "localClocks": true
     },
     "canaryUrl": "https://cargo-tracking.lot.com/",
@@ -89790,7 +89948,14 @@
     "trackingSearchUrl": "https://cargo-tracking.lot.com/",
     "helpUrl": "https://www.lot.com/pl/en/cargo/cargo-offices",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^080\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "lotte-global": {
     "displayName": "Lotte Global Logistics",
@@ -107755,8 +107920,9 @@
     "linkRules": [],
     "detectionRules": [
       {
-        "pattern": "^079\\d{7}[0-6]$",
+        "pattern": "^079\\d{8}$",
         "confidence": "low",
+        "checksum": "air-waybill",
         "preferred": true
       }
     ]
@@ -111886,14 +112052,22 @@
     "timezone": "Australia/Sydney",
     "tracking": {
       "mode": "automatic",
-      "adapter": "qantas-cargo"
+      "adapter": "qantas-cargo",
+      "recognitionRank": 174
     },
     "canaryUrl": "https://www.qantas.com/business-rewards/en-au/earn-points-on-business-expenses/qantas-freight",
     "trackingUrlTemplate": "https://freight.qantas.com/en-au/online-tracking",
     "trackingSearchUrl": "https://freight.qantas.com/en-au/online-tracking",
     "helpUrl": "https://freight.qantas.com/en-au/help/tracking-glossary",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^081\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "qatar-airways-cargo": {
     "displayName": "Qatar Airways Cargo",
@@ -111910,6 +112084,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "qatar-airways-cargo",
+      "recognitionRank": 175,
       "localClocks": true
     },
     "canaryUrl": "https://www.qrcargo.com/s/track-your-shipment",
@@ -111918,7 +112093,14 @@
     "trackingSiteName": "Qatar Airways Cargo Tracking",
     "helpUrl": "https://www.qrcargo.com/s/help-centre/contact-us",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^157\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "qatar-post": {
     "displayName": "Qatar Post",
@@ -119871,8 +120053,9 @@
     "linkRules": [],
     "detectionRules": [
       {
-        "pattern": "^065\\d{7}[0-6]$",
+        "pattern": "^065\\d{8}$",
         "confidence": "low",
+        "checksum": "air-waybill",
         "preferred": true
       }
     ]
@@ -129645,6 +129828,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "srilankan-cargo",
+      "recognitionRank": 176,
       "localClocks": true
     },
     "canaryUrl": "https://srilankancargo.ibsplc.aero/icargoneoportal/app/main/",
@@ -129652,7 +129836,14 @@
     "trackingSearchUrl": "https://srilankancargo.ibsplc.aero/icargoneoportal/app/main/#/app/tracking/awb",
     "helpUrl": "https://www.srilankancargo.com/",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^603\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "srj": {
     "displayName": "SRJ",
@@ -132495,8 +132686,9 @@
     "linkRules": [],
     "detectionRules": [
       {
-        "pattern": "^724\\d{7}[0-6]$",
+        "pattern": "^724\\d{8}$",
         "confidence": "low",
+        "checksum": "air-waybill",
         "preferred": true
       }
     ]
@@ -133767,8 +133959,9 @@
     "linkRules": [],
     "detectionRules": [
       {
-        "pattern": "^047\\d{7}[0-6]$",
+        "pattern": "^047\\d{8}$",
         "confidence": "low",
+        "checksum": "air-waybill",
         "preferred": true
       }
     ]
@@ -135641,6 +135834,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "thai-airways-cargo",
+      "recognitionRank": 177,
       "localClocks": true
     },
     "canaryUrl": "https://chorus.thaicargo.com/skychain/app",
@@ -135648,7 +135842,14 @@
     "trackingSearchUrl": "https://chorus.thaicargo.com/skychain/app?service=page%2Fnwp%3ATrackshipmt",
     "helpUrl": "https://www.thaicargo.com/en/contact",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^217\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "thai-nexus": {
     "displayName": "Thai Nexus",
@@ -143148,8 +143349,9 @@
     ],
     "detectionRules": [
       {
-        "pattern": "^016\\d{7}[0-6]$",
+        "pattern": "^016\\d{8}$",
         "confidence": "low",
+        "checksum": "air-waybill",
         "preferred": true
       }
     ]
@@ -145649,8 +145851,9 @@
     "linkRules": [],
     "detectionRules": [
       {
-        "pattern": "^738\\d{7}[0-6]$",
+        "pattern": "^738\\d{8}$",
         "confidence": "low",
+        "checksum": "air-waybill",
         "preferred": true
       }
     ]
@@ -145971,8 +146174,9 @@
     "linkRules": [],
     "detectionRules": [
       {
-        "pattern": "^932\\d{7}[0-6]$",
+        "pattern": "^932\\d{8}$",
         "confidence": "low",
+        "checksum": "air-waybill",
         "preferred": true
       }
     ]
@@ -146272,6 +146476,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "volaris-cargo",
+      "recognitionRank": 178,
       "localClocks": true
     },
     "canaryUrl": "https://volarisy4.smartkargo.com/FrmAWBTracking.aspx",
@@ -146279,7 +146484,14 @@
     "trackingSearchUrl": "https://volarisy4.smartkargo.com/FrmAWBTracking.aspx",
     "helpUrl": "https://cms.volaris.com/es/informacion-util/carga-y-mensajeria/",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^036\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "volga-dnepr": {
     "displayName": "Volga-Dnepr Airlines",
@@ -148661,6 +148873,7 @@
     "tracking": {
       "mode": "automatic",
       "adapter": "westjet-cargo",
+      "recognitionRank": 179,
       "localClocks": true
     },
     "canaryUrl": "https://westjet.smartkargo.com/FrmAWBTracking.aspx",
@@ -148668,7 +148881,14 @@
     "trackingSearchUrl": "https://westjet.smartkargo.com/FrmAWBTracking.aspx",
     "helpUrl": "https://www.westjetcargo.com/en-ca/help-center/contact-us",
     "linkRules": [],
-    "detectionRules": []
+    "detectionRules": [
+      {
+        "pattern": "^838\\d{8}$",
+        "confidence": "low",
+        "checksum": "air-waybill",
+        "preferred": true
+      }
+    ]
   },
   "westlink": {
     "displayName": "Westlink",

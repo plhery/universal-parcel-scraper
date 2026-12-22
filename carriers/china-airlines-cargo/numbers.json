@@ -19,6 +19,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "china-airlines-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",

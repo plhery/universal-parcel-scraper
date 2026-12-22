@@ -67,7 +67,8 @@
   "detection": [
     {
       "id": "aeromexico-cargo-139",
-      "pattern": "^139\\d{7}[0-6]$",
+      "pattern": "^139\\d{8}$",
+      "checksum": "air-waybill",
       "confidence": "low",
       "preferred": true
     }

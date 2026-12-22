@@ -35,6 +35,7 @@ import {
   hasMod7CheckDigit,
   isValidFedExTrackingNumber,
   isValidPosteItalianeRegisteredNumber,
+  isValidAirWaybill,
   isValidSaiaPro,
   isValidUkrposhtaBarcode,
 } from '../detection/numericChecksums.js';
@@ -65,7 +66,7 @@ export interface DetectionRule {
     | 'ups' | 'colissimo' | 'ukrposhta' | 'evri' | 'mod7' | 'gs1' | 'ontrac' | 'luhn' | 'fedex' | 'sf-express'
     | 'fedex-ground-96' | 'fedex-1d' | 'identcode' | 'fedex-ground-economy' | 'pos-laju' | 'saia' | 'magyar-posta' | 'poste-italiane'
     | 'dhl-ecommerce-pl' | 'mondial-relay-head' | 'gs1-digits' | 'luhn-digits' | 's10-serial' | 'gofo-europe'
-    | 'j-and-t-de' | 'cainiao-hd' | 'australia-post' | 'poczta-polska-px' | 'chronopost';
+    | 'j-and-t-de' | 'cainiao-hd' | 'australia-post' | 'poczta-polska-px' | 'chronopost' | 'air-waybill';
   readonly preferred?: true;
   /** A short code valid only beside the carrier's name: no rule detection reads (`namedOnlyRules`). */
   readonly namedOnly?: true;
@@ -114,6 +115,7 @@ function ruleMatches(rule: DetectionRule, value: string, raw: string): boolean {
   if (rule.checksum === 'fedex-ground-economy') return isValidFedExGroundEconomyNumber(value);
   if (rule.checksum === 'pos-laju') return isValidPosLajuConsignment(value);
   if (rule.checksum === 'saia') return isValidSaiaPro(value);
+  if (rule.checksum === 'air-waybill') return isValidAirWaybill(value);
   if (rule.checksum === 'magyar-posta') return isValidMagyarPostaNumber(value);
   if (rule.checksum === 'poste-italiane') return isValidPosteItalianeRegisteredNumber(value);
   if (rule.checksum === 'dhl-ecommerce-pl') return isValidDhlEcommercePolandNumber(value);

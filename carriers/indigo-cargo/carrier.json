@@ -1,9 +1,14 @@
 {
   "id": "indigo-cargo",
   "displayName": "IndiGo CarGo",
-  "aliases": ["IndiGo Cargo", "6E Cargo"],
+  "aliases": [
+    "IndiGo Cargo",
+    "6E Cargo"
+  ],
   "region": {
-    "countries": ["IN"]
+    "countries": [
+      "IN"
+    ]
   },
   "brand": {
     "color": "#242785"
@@ -13,20 +18,52 @@
   "tracking": {
     "mode": "automatic",
     "adapter": "indigo-cargo",
-    "steps": ["direct"],
+    "steps": [
+      "direct"
+    ],
+    "recognition": {
+      "rank": 171
+    },
     "localClocks": true
   },
-  "capabilities": ["history", "location", "weight"],
+  "capabilities": [
+    "history",
+    "location",
+    "weight"
+  ],
   "portal": {
     "url": "https://6ecargo.goindigo.in/FrmAWBTracking.aspx",
     "searchUrl": "https://6ecargo.goindigo.in/FrmAWBTracking.aspx",
     "helpUrl": "https://www.goindigo.in/cargo/frequently-asked-questions.html",
     "canaryUrl": "https://6ecargo.goindigo.in/FrmAWBTracking.aspx",
-    "shows": ["status", "history", "location", "weight", "flight_and_routing", "goods_and_package_details"],
-    "scraped": ["status", "history", "location", "weight"],
-    "discarded": ["flight_and_routing", "goods_and_package_details"],
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "weight",
+      "flight_and_routing",
+      "goods_and_package_details"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location",
+      "weight"
+    ],
+    "discarded": [
+      "flight_and_routing",
+      "goods_and_package_details"
+    ],
     "unavailable": []
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "indigo-cargo-1",
+      "pattern": "^312\\d{8}$",
+      "checksum": "air-waybill",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

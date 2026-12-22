@@ -23,6 +23,7 @@ import {
   hasGs1CheckDigit,
   hasLuhnCheckDigit,
   hasMod7CheckDigit,
+  isValidAirWaybill,
   isValidDhlExpressWaybill,
   isValidFedExTrackingNumber,
   isValidPocztaPolskaBarcode,
@@ -91,4 +92,5 @@ export const CHECKSUMS: Readonly<Record<ChecksumId, (trackingNumber: string) => 
   'australia-post': isValidAustraliaPostArticleId,
   'poczta-polska-px': isValidPocztaPolskaPxNumber,
   chronopost: isValidChronopostParcelNumber,
+  'air-waybill': isValidAirWaybill,
 };

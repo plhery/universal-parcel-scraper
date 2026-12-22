@@ -2,6 +2,9 @@
 
 Select Qatar Airways Cargo and enter the full master air waybill including its 157 prefix. The [guest shipment tracker](https://www.qrcargo.com/s/track-your-shipment) accepts the eight-digit serial next to the prefix.
 
+Detection suggests Qatar Airways Cargo first, at low confidence, for eleven digits from 157 whose waybill check digit
+passes, and recognition asks its tracker: other carriers' eleven digits can look the same.
+
 ## Retrieval
 
 The adapter loads the public Salesforce page to get its current framework identifiers and submits the same guest master air waybill lookup as the form. It uses no account credentials or cookies. The returned document type, prefix and serial must match the search.

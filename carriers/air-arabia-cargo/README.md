@@ -2,6 +2,9 @@
 
 Air Arabia Cargo carries freight on the Air Arabia group's flights. Select Air Arabia Cargo and enter a full master air waybill or an Air Arabia serial of eight digits; the serial's last digit is its check digit. The tracker reads waybills of Air Arabia (`514`), Air Arabia Abu Dhabi (`049`), Air Arabia Maroc (`452`), Air Arabia Egypt (`844`) and Fly Jinnah (`772`).
 
+Detection suggests Air Arabia Cargo first, at low confidence, for eleven digits from 514, 049, 452, 844 or 772 whose waybill check digit
+passes, and recognition asks its tracker: other carriers' eleven digits can look the same.
+
 ## How it works
 
 1. `direct`: the [public tracking page](https://cargo.airarabia.com/cargo-tracking/) asks the group's iCargo tracking API for the waybill under the airline's own path, with the key the page sends for every visitor.

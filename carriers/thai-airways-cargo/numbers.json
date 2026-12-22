@@ -19,6 +19,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "thai-airways-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",
@@ -54,6 +55,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "thai-airways-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",

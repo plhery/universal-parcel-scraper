@@ -2,6 +2,9 @@
 
 Akasa Air tracks freight moving through its cargo network on a master air waybill.
 
+Detection suggests Akasa Air Cargo first, at low confidence, for eleven digits from 516 whose waybill check digit
+passes, and recognition asks its tracker: other carriers' eleven digits can look the same.
+
 ## Retrieval
 
 The public form supplies fresh ASP.NET state on a GET. The adapter posts that state

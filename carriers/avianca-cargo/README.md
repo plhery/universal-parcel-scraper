@@ -6,7 +6,7 @@ Avianca Cargo, formerly Tampa Cargo, is the Avianca group's cargo airline, based
 
 ## Numbers
 
-Its air waybills are an airline's prefix and eight digits, the last the remainder by seven of the seven before it. The prefix is 729, Tampa Cargo's, on its own waybills; the adapter also takes the group's other airlines': 134 (Avianca), 202 (TACA) and 133 (LACSA). Eleven digits are also GLS's and many other carriers', so detection offers Avianca Cargo first but at low confidence, for eleven digits from 729 whose last can be the check digit, and recognition asks the lookup, which confirms the waybill.
+Its air waybills are an airline's prefix and eight digits, the last the remainder by seven of the seven before it. The prefix is 729, Tampa Cargo's, on its own waybills; the adapter also takes the group's other airlines': 134 (Avianca), 202 (TACA) and 133 (LACSA). Eleven digits are also GLS's and many other carriers', so detection offers Avianca Cargo first but at low confidence, for eleven digits from 729 whose waybill check digit passes, and recognition asks the lookup, which confirms the waybill.
 
 ## How it works
 

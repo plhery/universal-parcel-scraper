@@ -75,7 +75,8 @@
   "detection": [
     {
       "id": "biman-bangladesh-997",
-      "pattern": "^997\\d{7}[0-6]$",
+      "pattern": "^997\\d{8}$",
+      "checksum": "air-waybill",
       "confidence": "low",
       "preferred": true
     }

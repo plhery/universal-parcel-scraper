@@ -72,7 +72,8 @@
   "detection": [
     {
       "id": "swiss-worldcargo-1",
-      "pattern": "^724\\d{7}[0-6]$",
+      "pattern": "^724\\d{8}$",
+      "checksum": "air-waybill",
       "confidence": "low",
       "preferred": true
     }

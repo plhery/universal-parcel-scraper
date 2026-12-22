@@ -4,7 +4,7 @@ PAL Cargo is the freight business of Philippine Airlines, based at Manila's Nino
 
 ## Numbers
 
-Its air waybills are the prefix 079, which IATA's [SIS participant list](https://www.iata.org/globalassets/iata/services/financial-services/sis/wfsim/sis_participants_with_voting_rights_2026.pdf) gives Philippine Airlines, and eight digits, the last the remainder by seven of the seven before it. The adapter also takes the eight digits alone. Eleven digits are also GLS's and many other carriers', so detection offers PAL Cargo first but at low confidence, for eleven digits from 079 whose last can be the check digit, and recognition asks the tracker, which confirms the waybill.
+Its air waybills are the prefix 079, which IATA's [SIS participant list](https://www.iata.org/globalassets/iata/services/financial-services/sis/wfsim/sis_participants_with_voting_rights_2026.pdf) gives Philippine Airlines, and eight digits, the last the remainder by seven of the seven before it. The adapter also takes the eight digits alone. Eleven digits are also GLS's and many other carriers', so detection offers PAL Cargo first but at low confidence, for eleven digits from 079 whose waybill check digit passes, and recognition asks the tracker, which confirms the waybill.
 
 ## How it works
 

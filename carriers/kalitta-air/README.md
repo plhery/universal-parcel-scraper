@@ -2,6 +2,9 @@
 
 Kalitta Air, a US cargo airline, tracks freight on a master air waybill with its IATA prefix 272.
 
+Detection suggests Kalitta Air first, at low confidence, for eleven digits from 272 whose waybill check digit
+passes, and recognition asks its tracker: other carriers' eleven digits can look the same.
+
 ## How it works
 
 1. `direct`: the tracking page on kalittaair.com frames a Cargo Network Manager tracker at `kalitta-cnm.com`.

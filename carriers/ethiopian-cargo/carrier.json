@@ -22,6 +22,9 @@
     "steps": [
       "direct"
     ],
+    "recognition": {
+      "rank": 168
+    },
     "localClocks": true
   },
   "capabilities": [
@@ -52,5 +55,13 @@
     "siteName": "Ethiopian Cargo Track Your Shipment"
   },
   "links": [],
-  "detection": []
+  "detection": [
+    {
+      "id": "ethiopian-cargo-1",
+      "pattern": "^071\\d{8}$",
+      "checksum": "air-waybill",
+      "confidence": "low",
+      "preferred": true
+    }
+  ]
 }

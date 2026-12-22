@@ -20,6 +20,7 @@
         "carrier": "unknown",
         "confidence": "low",
         "candidates": [
+          "airasia-cargo",
           "postlogistics",
           "gls-de",
           "gls-ch",

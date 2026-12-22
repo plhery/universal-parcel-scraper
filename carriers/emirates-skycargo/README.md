@@ -3,6 +3,9 @@
 Emirates SkyCargo tracks freight on a master air waybill with Emirates' IATA prefix 176. Enter the whole waybill or
 its eight-digit serial.
 
+Detection suggests Emirates SkyCargo first, at low confidence, for eleven digits from 176 whose waybill check digit
+passes, and recognition asks its tracker: other carriers' eleven digits can look the same.
+
 ## How it works
 
 1. `direct`: the three requests the [eSkyCargo](https://eskycargo.emirates.com/app/offerandorder/) page makes for a

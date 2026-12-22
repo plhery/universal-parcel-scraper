@@ -6,7 +6,7 @@ United Cargo is the cargo division of United Airlines, based in Chicago, carryin
 
 ## Numbers
 
-Its air waybills are the prefix 016, which IATA's [SIS participant list](https://www.iata.org/globalassets/iata/services/financial-services/sis/wfsim/sis_participants_with_voting_rights_2026.pdf) gives United Airlines, and eight digits, the last the remainder by seven of the seven before it. Eleven digits are also GLS's and many other carriers', so detection offers United Cargo first but at low confidence, for eleven digits from 016 whose last can be the check digit, and recognition asks its page, which confirms the waybill.
+Its air waybills are the prefix 016, which IATA's [SIS participant list](https://www.iata.org/globalassets/iata/services/financial-services/sis/wfsim/sis_participants_with_voting_rights_2026.pdf) gives United Airlines, and eight digits, the last the remainder by seven of the seven before it. Eleven digits are also GLS's and many other carriers', so detection offers United Cargo first but at low confidence, for eleven digits from 016 whose waybill check digit passes, and recognition asks its page, which confirms the waybill.
 
 ## How it works
 
