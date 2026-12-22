@@ -28,7 +28,9 @@ customs worked through the night. So do the airline's scans it places at an airp
 in its own style ("New York NY USA", a town with its state and ZIP Code, "gb," before a Royal Mail
 office): on Beijing's clock, an arrival in Virginia came thirteen hours before a copy of it stating
 -05:00. A country with one clock dates them; the United States' wall clock is left to the shared
-clock stage, which dates it by the town or on the destination's. The airline's
+clock stage, which dates it by the town or on the destination's. So are the rows in English without a
+place once a scan abroad came before them ("Arrived processing center"): they are the delivering
+network's, and the same scans with their offset have the same digits. The airline's
 "Shipment Ready for Pick-up" is its cargo ready for the line's agent at the destination airport,
 before customs: the parcel is still in transit. The tracker can list a flight's arrival before the
 flight lands. A row dated after the read is no scan: it is kept as a planned step and its clock

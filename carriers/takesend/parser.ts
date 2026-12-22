@@ -69,13 +69,17 @@ function handoff(track: Cheerio<Element>, number: string): Pick<CarrierResult, '
  * the wall clock alone, for the facade to date by its place.
  */
 function scanClock(local: string, place: string): Pick<CarrierEvent, 'local_time' | 'time' | 'time_zone' | 'time_zone_basis'> {
-  const airport = /^[A-Z]{3}$/.test(place) ? airportTimeZone(place) : null;
-  const country = airport ? null : placeCountry(place);
-  if (!airport && (!country || country === 'CN')) return chinaClock(local);
-  const zone = airport ?? countryTimeZone(country!);
+  const airport = airportAt(place);
+  if (!abroad(place)) return chinaClock(local);
+  const zone = airport ?? countryTimeZone(placeCountry(place)!);
   const time = zone ? isoTime(local, zone) : null;
   return time ? { local_time: local, time: time.iso, time_zone: zone!, time_zone_basis: 'place' } : { local_time: local };
 }
+
+const airportAt = (place: string): string | null => (/^[A-Z]{3}$/.test(place) ? airportTimeZone(place) : null);
+
+/** Whether a scan's place is out of mainland China: an airport's code, or a place in another country. */
+const abroad = (place: string): boolean => airportAt(place) !== null || ![null, 'CN'].includes(placeCountry(place));
 
 /** The country a scan's place names: as a country, by the code before a comma ("gb,…"), or as a town. */
 function placeCountry(place: string): string | null {
@@ -111,13 +115,20 @@ export function parseTakesend(xml: string, raw: string, readAt = Date.now()): Ca
   const partner = handoff(track, number);
   if (!items.length) throw new NoHistoryError(PROVIDER, undefined, { reason: 'listed',
     deliveryCarrier: partner.delivery_carrier ?? undefined, deliveryTrackingNumber: partner.delivery_tracking_number ?? undefined });
+  // The delivering network's scans carry no place, in English, once the parcel is abroad ("Arrived processing center"
+  // after the hand-over in Paris): read on Beijing's clock they came seven hours before the same scans with their offset.
+  // They keep the wall clock, for the facade to date by the scan before them.
+  const landed = items.toArray().map((element) => $(element)).filter((item) => abroad(attribute(item, 'place', 200)))
+    .map((item) => clock(attribute(item, 'sdate', 32))).sort()[0];
   const rows: CarrierEvent[] = items.toArray().map((element) => {
     const item = $(element);
     const description = attribute(item, 'intro') || attribute(item, 'statusnameus') || attribute(item, 'statusname');
     if (!description) throw new SchemaError(PROVIDER, 'Take Send returned an empty scan');
     const place = attribute(item, 'place', 200);
     const staged = takesendStage(description);
-    return { ...scanClock(clock(attribute(item, 'sdate', 32)), place), description,
+    const local = clock(attribute(item, 'sdate', 32));
+    const deliverer = !place && landed !== undefined && local > landed && !/\p{Script=Han}/u.test(description);
+    return { ...(deliverer ? { local_time: local } : scanClock(local, place)), description,
       ...(place && !OWN_NAME.test(place) ? { location: place } : {}),
       ...(staged ? { stage: staged.stage, stage_source: staged.source } : {}) };
   });

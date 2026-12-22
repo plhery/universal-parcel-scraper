@@ -89,6 +89,20 @@ describe('Take Send HTTP adapter', () => {
     ]);
   });
 
+  it('reads the delivering network’s rows without a place on the clock of the scan abroad before them', () => {
+    const row = (index: string, sdate: string, place: string, intro: string) =>
+      `<trackitem index="trackitem_0_${index}" sdate="${sdate}" place="${place}" intro="${intro}" statusname="" statusnameus="" />`;
+    const abroad = fixture('in-transit').replace('UNITED STATES', 'FRANCE').replace(/<trackitem index="trackitem_0_0"[^>]*\/>/, row('0', '2026-12-09 11:10:36', '', 'Arrived processing center')
+      + row('a', '2026-12-09 03:07:27', '', '航空公司接收') + row('b', '2026-12-08 20:20:32', '', 'Arrive attransit country or district.')
+      + row('c', '2026-12-08 18:43:00', 'CDG', 'The package has been transferred to the service provider') + row('d', '2026-12-07 12:55:00', 'HKG', 'Next stop, airport of destination')
+      + row('e', '2026-12-05 18:35:00', '', 'Packaged'));
+    const result = dateLocalClocks('takesend', parseTakesend(abroad, NUMBER));
+    expect(result.events!.slice(0, 6).map((event) => [event.time, event.time_zone_basis])).toEqual([
+      ['2026-12-09T11:10:36+01:00', 'neighbour'], ['2026-12-09T03:07:27+08:00', 'carrier'], ['2026-12-08T20:20:32+01:00', 'neighbour'],
+      ['2026-12-08T18:43:00+01:00', 'place'], ['2026-12-07T12:55:00+08:00', 'place'], ['2026-12-05T18:35:00+08:00', 'carrier'],
+    ]);
+  });
+
   it('has its rows in the United States dated on the destination’s clock', () => {
     const abroad = fixture('in-transit').replace(/(<trackitem index="trackitem_0_0")[^>]*\/>/, '$1 sdate="2026-09-08 12:40:00" place="US" intro="Arrived at destination airport" statusname="" statusnameus="" />'
       + '<trackitem index="trackitem_0_b" sdate="2026-09-07 08:30:00" place="HK" intro="Next stop destination airport" statusname="" statusnameus="" />');
