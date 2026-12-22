@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { isValidS10TrackingNumber } from '../../core/detection/s10.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { lastMovement } from '../../core/result/pickup.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { countryCode, firstOccurrence } from '../../core/time/index.js';
 import { clean, cleanScalar } from '../../core/transport/text.js';
@@ -99,6 +100,9 @@ function wordingOf(row: ScanRow): string {
  */
 const FACILITY_KIND = /^terminal$/i;
 
+/** A post office in Ukraine has a postcode of five digits. */
+const OFFICE_POSTCODE = /^(?!0+$)\d{5}$/;
+
 /**
  * The sending post's own UPU events, its acceptance (EMA) and its outward office of exchange's arrival (EMB) and
  * departure (EMC), which Ukrposhta copies under that post's country. They are on that post's clock, but the post
@@ -113,8 +117,33 @@ function sendingPostZone(row: ScanRow): string | undefined {
   return zones.length === 1 ? zones[0] : undefined;
 }
 
+/**
+ * The events of the country an item goes to: its airport, its post taking the item, and its inward office of
+ * exchange's arrival and departure, as that post reports them and as UPU's own copies do. The legs before them can
+ * name a country the item only flies through.
+ */
+const DESTINATION_EVENTS = new Set(['4021', '2201', '67300', '97700', '60700', '90800']);
+
+/** The country an item is sent to, from the last such event before a return; the issuer's own is a way back. */
+function destinationOf(rows: readonly ScanRow[], number: string): string | undefined {
+  const issuer = isValidS10TrackingNumber(number) ? countryCode(number.slice(-2)) : null;
+  let reached: string | undefined;
+  for (const row of [...rows].reverse()) {
+    if (ukrposhtaReturnCue(row.label)) break;
+    const country = DESTINATION_EVENTS.has(row.code) ? countryCode(row.country) : null;
+    if (country && country !== issuer) reached = country;
+  }
+  return reached;
+}
+
+/** The post office in Ukraine a scan names, by its town and the postcode that is its own. */
+function officeOf(row: ScanRow): string {
+  return !FACILITY_KIND.test(row.location) && row.location && countryCode(row.country) === 'UA' && OFFICE_POSTCODE.test(row.postcode)
+    ? `${row.location}, ${row.postcode}` : '';
+}
+
 /** One result from current-first scans, following a return decision into its own leg. */
-function project(rows: ScanRow[]): CarrierResult {
+function project(rows: ScanRow[], number: string): CarrierResult {
   const latest = rows[0]!;
   // Both native histories are current-first. Keep that order across foreign
   // wall clocks or missing dates instead of sorting them as instants. A row
@@ -134,8 +163,7 @@ function project(rows: ScanRow[]): CarrierResult {
     const site = FACILITY_KIND.test(row.location) ? '' : row.location;
     // The sending post's event dated on its clock names no place; one whose clock stays unread keeps its country for it.
     const placed = !(sender && time) && (site || row.country);
-    // A post office in Ukraine has a postcode of five digits.
-    const postcode = site && countryCode(row.country) === 'UA' && /^(?!0+$)\d{5}$/.test(row.postcode) ? row.postcode : '';
+    const postcode = officeOf(row) ? row.postcode : '';
     events[index] = {
       description: wordingOf(row), provider_code: row.code,
       ...(placed ? { location: [site, row.country, postcode].filter(Boolean).join(', ') } : {}),
@@ -147,11 +175,18 @@ function project(rows: ScanRow[]): CarrierResult {
   const current = events[0]!;
   const stage = current.stage;
   const status = stage === 'returned' || stage === 'exception' ? 'exception' : ukrposhtaStatus(latest.code)?.status ?? 'unknown';
+  // The branch an item waits at is its pickup point. A delivered item was collected there when it waited there last.
+  const waiting = returnLeg ? -1 : stage === 'ready_for_pickup' ? 0
+    : stage === 'delivered' && lastMovement(events.slice(1)) === 'ready_for_pickup'
+      ? events.findIndex(event => event.stage === 'ready_for_pickup') : -1;
+  const point = waiting >= 0 ? officeOf(rows[waiting]!) : '';
+  const destination = destinationOf(rows, number);
   const seen = new Set<string>();
   const deduplicated = events.filter(event => { const key = JSON.stringify(event); if (seen.has(key)) return false; seen.add(key); return true; });
   // A delivery scan in Ukraine has an instant to date the delivery; a foreign one keeps its wall clock.
   return { status, ...(stage ? { current_stage: stage } : {}), last_status_text: current.description!, last_update: current.time ?? null,
-    ...(stage === 'delivered' && current.time ? { delivered_at: current.time } : {}), events: deduplicated.slice(0, 100) };
+    ...(stage === 'delivered' && current.time ? { delivered_at: current.time } : {}), ...(point ? { pickup_point: point } : {}),
+    ...(destination ? { destination_country: destination } : {}), events: deduplicated.slice(0, 100) };
 }
 
 /**
@@ -178,7 +213,7 @@ export function parseUkrposhtaStatuses(payload: unknown, requested: string): Car
   });
   if (rows.some(row => !row.code)) throw new SchemaError(PROVIDER, 'Ukrposhta omitted scan code');
   // The API lists scans oldest first; the position, not the foreign wall clock, orders them.
-  return project(rows.sort((a, b) => b.step - a.step));
+  return project(rows.sort((a, b) => b.step - a.step), number);
 }
 
 export function parseUkrposhtaHistory(payload: unknown, overview: UkrposhtaOverview): CarrierResult {
@@ -213,7 +248,7 @@ export function parseUkrposhtaHistory(payload: unknown, overview: UkrposhtaOverv
   if (!sameClock || latest.code !== overview.code || latest.label !== overview.label
     || latest.location !== overview.location || latest.country !== overview.country) throw new IndeterminateError(PROVIDER, 'Ukrposhta overview and current history disagree');
 
-  const result = project(rows);
+  const result = project(rows, overview.number);
   // The town the parcel goes to; a return goes elsewhere.
   const town = result.events!.some(event => event.provider_leg === 'return') ? '' : text(data.from_to.city_to, 'destination town');
   return { ...result, ...(town ? { receiver_address: town } : {}) };

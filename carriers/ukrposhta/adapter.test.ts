@@ -255,6 +255,32 @@ describe('Ukrposhta status API projection', () => {
     expect(parseUkrposhtaStatuses(rows, NUMBER).events?.map(event => event.stage)).toEqual(['customs', 'in_transit', 'in_transit']);
   });
 
+  it('names the country whose post takes an item sent abroad, not one its flight passes or the way back', () => {
+    const sent = 'RR000000005UA';
+    const read = (rows: [string, string, string?][]) => parseUkrposhtaStatuses(rows.map(([event, country, eventName = 'Example scan'], index) => (
+      { ...statuses()[0], barcode: sent, step: index + 1, event, eventName, country, name: 'TERMINAL', eventReason: null })), sent);
+    const flown: [string, string][] = [['4006', 'LATVIA'], ['4014', 'NETHERLANDS']];
+    expect(read(flown)).not.toHaveProperty('destination_country');
+    expect(read([...flown, ['4021', 'NETHERLANDS']])).toMatchObject({ destination_country: 'NL' });
+    expect(read([...flown, ['67300', 'NETHERLANDS'], ['35500', 'NETHERLANDS'], ['60700', 'UKRAINE']])).toMatchObject({ destination_country: 'NL' });
+    expect(read([...flown, ['60700', 'UKRAINE']])).not.toHaveProperty('destination_country');
+    expect(read([['31200', 'UKRAINE', 'Returned to Sender (Example)'], ['67300', 'GERMANY']])).not.toHaveProperty('destination_country');
+  });
+
+  it('names the branch in Ukraine a parcel waits at or was collected from, and none on a return or abroad', () => {
+    const rows = statuses().slice(0, 3);
+    const branch = { event: '21700', eventName: 'Arrived to the Branch', name: 'City Example', country: 'UKRAINE', index: '01001' };
+    Object.assign(rows[1], branch);
+    Object.assign(rows[2], { event: '41000', eventName: 'Delivered to Recipient', name: 'City Example', country: 'UKRAINE', index: '01001' });
+    expect(parseUkrposhtaStatuses(rows.slice(0, 2), NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup', pickup_point: 'City Example, 01001' });
+    expect(parseUkrposhtaStatuses(rows, NUMBER)).toMatchObject({ current_stage: 'delivered', pickup_point: 'City Example, 01001' });
+    Object.assign(rows[1], { event: '29700', eventName: 'Item arrived at collection point', name: 'TERMINAL', country: 'EXAMPLE COUNTRY' });
+    expect(parseUkrposhtaStatuses(rows.slice(0, 2), NUMBER)).not.toHaveProperty('pickup_point');
+    Object.assign(rows[1], branch, { eventName: 'Return: Arrived to the Branch' });
+    expect(parseUkrposhtaStatuses(rows.slice(0, 2), NUMBER)).toMatchObject({ current_stage: 'ready_for_pickup' });
+    expect(parseUkrposhtaStatuses(rows.slice(0, 2), NUMBER)).not.toHaveProperty('pickup_point');
+  });
+
   it('dates a delivery in Ukraine, but not one abroad', () => {
     const rows = statuses().slice(0, 2);
     Object.assign(rows[1], { event: '41000', eventName: 'Delivered to Recipient', country: 'UKRAINE', date: '2026-03-29T16:03:37' });
