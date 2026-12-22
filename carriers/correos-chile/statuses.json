@@ -132,6 +132,27 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-10",
       "note": "The portal's office holding the parcel for the recipient to collect (icon 008)."
+    },
+    {
+      "wording": "ENVIO DESPACHADO A DESTINO FINAL",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "portal",
+      "note": "On the way to the airport in Chile, and from the entry into the destination country to the office that delivers (icons 004 and 005)."
+    },
+    {
+      "wording": "EN OFICINA DE CORREOS EN PAIS DE DESTINO",
+      "language": "es",
+      "stage": "in_transit",
+      "confirmedBy": "portal",
+      "note": "At an office of the destination country's post, before its delivery attempt (icon 005)."
+    },
+    {
+      "wording": "ENVIO NO PUDO SER ENTREGADO",
+      "language": "es",
+      "stage": "failed_attempt",
+      "confirmedBy": "portal",
+      "note": "The destination post's attempt that did not succeed (icon 007); the parcel was delivered later the same day."
     }
   ]
 }

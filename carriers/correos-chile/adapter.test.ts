@@ -62,7 +62,9 @@ describe('Correos de Chile anonymous tracking', () => {
     const body = detail();
     const scans = [['ENVÍO EN PROCESO DE INTERNACIÓN', 'customs'], ['ENVÍO INGRESA A PAÍS DE DESTINO', 'in_transit'],
       ['ENVÍO DESPACHADO AL PAÍS DE DESTINO', 'in_transit'], ['DISPONIBLE PARA SALIR AL PAÍS DE DESTINO', 'in_transit'],
-      ['ENVÍO DESPACHADO', 'in_transit'], ['RECIBIDO EN PLANTA DE ORIGEN', 'in_transit'], ['RECIBIDO POR CORREOSCHILE', 'accepted']];
+      ['ENVÍO DESPACHADO', 'in_transit'], ['RECIBIDO EN PLANTA DE ORIGEN', 'in_transit'], ['RECIBIDO POR CORREOSCHILE', 'accepted'],
+      ['ENVIO NO PUDO SER ENTREGADO', 'failed_attempt'], ['EN OFICINA DE CORREOS EN PAIS DE DESTINO', 'in_transit'],
+      ['ENVIO DESPACHADO A DESTINO FINAL', 'in_transit']];
     body.historial = scans.map(([Estado], index) => ({ ...detail().historial[0], Estado, Icono: '002',
       FechaDate: `2026-09-${String(20 - index).padStart(2, '0')}T10:00:00`, Fecha: '' }));
     const result = parseCorreosChileTracking(payload({ seguimiento: JSON.stringify(body) }), NUMBER);
@@ -75,7 +77,13 @@ describe('Correos de Chile anonymous tracking', () => {
     expect(free.events?.[0]).toMatchObject({ description: 'Actualización del envío', original_description: 'ENVÍO DESPACHADO A PRIVATE_SYNTHETIC_RECIPIENT' });
   });
 
-  it('requires both exact provider references, bounded nonempty history and valid response shapes', () => {
+  it('reads a parcel whose reference is blank by its main code', () => {
+    expect(parseCorreosChileTracking(withDetail({ Referencia: '' }), NUMBER).events).toHaveLength(detail().historial.length);
+    expect(() => parseCorreosChileTracking(withDetail({ MainCodigo: '', Referencia: NUMBER }), NUMBER))
+      .toThrowError(expect.objectContaining({ kind: 'schema' }));
+  });
+
+  it('requires the exact provider references, bounded nonempty history and valid response shapes', () => {
     for (const change of [{ MainCodigo: 'SX000000013CL' }, { Referencia: 'SX000000013CL' },
       { Referencia: undefined }, { historial: null }, { historial: [null] },
       { historial: Array(501).fill(detail().historial[0]) }]) {
@@ -89,8 +97,10 @@ describe('Correos de Chile anonymous tracking', () => {
   });
 
   it('keeps ambiguous missing or expired tracking inconclusive', () => {
-    expect(() => parseCorreosChileTracking({ error: true, descripcion: 'Seguimiento no encontrado' }, NUMBER))
-      .toThrowError(expect.objectContaining({ kind: 'indeterminate', reason: 'portal_not_found' }));
+    for (const field of ['exceptionName', 'descripcion']) {
+      expect(() => parseCorreosChileTracking({ maxLimit: false, errorCircuit: false, error: true, [field]: 'Seguimiento no encontrado' }, NUMBER))
+        .toThrowError(expect.objectContaining({ kind: 'indeterminate', reason: 'portal_not_found' }));
+    }
     expect(() => parseCorreosChileTracking({ error: true }, NUMBER))
       .toThrowError(expect.objectContaining({ kind: 'indeterminate', reason: undefined }));
     expect(() => parseCorreosChileTracking({ error: true, maxLimit: true }, NUMBER))

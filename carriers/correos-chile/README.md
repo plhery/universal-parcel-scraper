@@ -7,7 +7,7 @@ publicly documented developer API requires customer credentials and is not used.
 
 A fresh page request establishes a Liferay session and CSRF token. The adapter
 then calls the page's tracking resource with the complete number and checks the
-returned shipment's reference and identifier before projecting scans. The resource
+returned shipment's identifier, and its reference when it has one, before projecting scans. The resource
 includes a large branch directory, so each response has a strict byte limit;
 only the shipment detail is retained.
 
@@ -35,8 +35,8 @@ history expired, so it remains inconclusive.
 Its not-found notice and a shipment detail with an empty history carry the reason
 `portal_not_found`, so a consumer can tell the carrier's answer from an outage.
 
-Radware's bot check stops every plain read of the page, sending it to its
-validation host. Set `CORREOS_CHILE_BROWSER_WS_ENDPOINT` to a private Playwright
+Radware's bot check stops plain reads of the page from most networks, sending them to its
+validation host; an address in Chile gets the page. Set `CORREOS_CHILE_BROWSER_WS_ENDPOINT` to a private Playwright
 Chromium service and a lookup starts there instead, without the plain read. It
 opens a fresh context, selects the offered hCaptcha text challenge, and submits
 the normal verification and tracking forms. The page's separate reCAPTCHA check

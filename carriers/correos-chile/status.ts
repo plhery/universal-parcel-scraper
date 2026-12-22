@@ -9,7 +9,8 @@ const TRANSIT: ClassifiedStatus = { status: 'in_transit', stage: 'in_transit' };
 
 // Scans of a parcel leaving Chile and of the legs before delivery, as providers and an
 // open-source client relay them, without the portal's code, and the portal's own arrival at
-// the destination plant and its office holding the parcel for collection. The whole wording must match.
+// the destination plant, its office holding the parcel for collection and the destination post's
+// scans. The whole wording must match.
 const WORDINGS: ReadonlyMap<string, ClassifiedStatus> = new Map([
   ['RECIBIDO POR CORREOSCHILE', { status: 'in_transit', stage: 'accepted' }],
   ['RECIBIDO EN PLANTA DE ORIGEN', TRANSIT],
@@ -20,6 +21,11 @@ const WORDINGS: ReadonlyMap<string, ClassifiedStatus> = new Map([
   ['DISPONIBLE PARA SALIR AL PAIS DE DESTINO', TRANSIT],
   ['ENVIO DESPACHADO AL PAIS DE DESTINO', TRANSIT],
   ['ENVIO INGRESA A PAIS DE DESTINO', TRANSIT],
+  // Also printed for the leg to the airport in Chile.
+  ['ENVIO DESPACHADO A DESTINO FINAL', TRANSIT],
+  // Held or sorted there: the tracker says neither, and a delivery round follows it.
+  ['EN OFICINA DE CORREOS EN PAIS DE DESTINO', TRANSIT],
+  ['ENVIO NO PUDO SER ENTREGADO', { status: 'exception', stage: 'failed_attempt' }],
   ['RECEPCION INTERNACIONAL POR CORREOSCHILE', TRANSIT],
   ['RECIBIDO EN PLANTA DESTINO', TRANSIT],
   ['DISPONIBLE PARA RETIRAR EN AGENCIA', { status: 'out_for_delivery', stage: 'ready_for_pickup' }],

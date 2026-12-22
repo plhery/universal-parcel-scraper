@@ -79,7 +79,7 @@ export function parseCorreosChileTracking(payload: unknown, raw: string): Carrie
     // shipment whose history is no longer available. Its not-found notice
     // carries a reason that tells that answer from an outage.
     throw new IndeterminateError('Correos de Chile', 'Tracking lookup returned no usable shipment history',
-      /no encontrad/i.test(clean(payload.descripcion, 200)) ? { reason: 'portal_not_found' } : {});
+      /no encontrad/i.test(`${clean(payload.exceptionName, 200)} ${clean(payload.descripcion, 200)}`) ? { reason: 'portal_not_found' } : {});
   }
   if (payload.error !== false || typeof payload.seguimiento !== 'string' || payload.seguimiento.length > 250_000) {
     throw new SchemaError('Correos de Chile', 'Tracking response has no shipment detail');
@@ -87,7 +87,8 @@ export function parseCorreosChileTracking(payload: unknown, raw: string): Carrie
   let detail: unknown;
   try { detail = JSON.parse(payload.seguimiento); }
   catch { throw new SchemaError('Correos de Chile', 'Shipment detail is not JSON'); }
-  if (!isRecord(detail) || detail.MainCodigo !== number || detail.Referencia !== number || !Array.isArray(detail.historial)
+  // Some parcels leave the reference blank; the main code then names them alone.
+  if (!isRecord(detail) || detail.MainCodigo !== number || ![number, ''].includes(detail.Referencia as string) || !Array.isArray(detail.historial)
     || detail.historial.length > 500 || !detail.historial.every(isRecord)) {
     throw new SchemaError('Correos de Chile', 'Tracking response does not identify one requested shipment');
   }
