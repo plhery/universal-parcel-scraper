@@ -1,0 +1,122 @@
+{
+  "code": 200,
+  "statusCode": 200,
+  "msg": "操作成功！",
+  "data": [
+    {
+      "success": true,
+      "message": null,
+      "orderNo": "1ST18901316934",
+      "waybillId": "2133013018119901184",
+      "carrier": "GOFO",
+      "carrierNo": "GFUS01089823117568",
+      "origin": "郑州",
+      "trackDetailList": [
+        {
+          "id": null,
+          "trackTime": "2026-12-21 09:08:26",
+          "timezone": -5.0,
+          "description": "In transit",
+          "localCode": "IT",
+          "location": "JAMAICA United States "
+        },
+        {
+          "id": null,
+          "trackTime": "2026-12-20 02:23:14",
+          "timezone": -5.0,
+          "description": "Arrived at Destination Airport",
+          "localCode": "AD",
+          "location": "JAMAICA United States "
+        },
+        {
+          "id": null,
+          "trackTime": "2026-12-19 20:12:36",
+          "timezone": 8.0,
+          "description": "Departed from Origin Airport",
+          "localCode": "DO",
+          "location": "ZHENGZHOU CHINA "
+        },
+        {
+          "id": null,
+          "trackTime": "2026-12-19 16:02:48",
+          "timezone": 8.0,
+          "description": "Export Scan",
+          "localCode": "ES",
+          "location": "ZHENGZHOU CHINA "
+        },
+        {
+          "id": null,
+          "trackTime": "2026-12-19 15:02:27",
+          "timezone": 8.0,
+          "description": "United States, in transit via gofo tracking numberGFUS01089823117568",
+          "localCode": "CL",
+          "location": ""
+        },
+        {
+          "id": null,
+          "trackTime": "2026-12-19 08:29:11",
+          "timezone": 8.0,
+          "description": "Arrived at Origin Airport",
+          "localCode": "AO",
+          "location": "ZHENGZHOU CHINA "
+        },
+        {
+          "id": null,
+          "trackTime": "2026-12-18 23:55:00",
+          "timezone": 8.0,
+          "description": "Departed from Facility",
+          "localCode": "DF",
+          "location": "XUCHANG CHINA "
+        },
+        {
+          "id": null,
+          "trackTime": "2026-12-18 19:53:54",
+          "timezone": 8.0,
+          "description": "Processing at Sort Facility",
+          "localCode": "PL",
+          "location": "XUCHANG CHINA "
+        },
+        {
+          "id": null,
+          "trackTime": "2026-12-18 19:10:47",
+          "timezone": 8.0,
+          "description": "Shipment Pickup",
+          "localCode": "PU",
+          "location": "XUCHANG CHINA "
+        },
+        {
+          "id": null,
+          "trackTime": "2026-12-16 09:35:10",
+          "timezone": 8.0,
+          "description": "Shipment information received",
+          "localCode": "SD",
+          "location": ""
+        }
+      ],
+      "detail": {
+        "guoJia": "US"
+      },
+      "trackAllDetailList": [
+        {
+          "id": "2133013026877607936",
+          "trackTime": "2026-12-16 09:35:10",
+          "timezone": 8.0,
+          "description": "Shipment information received",
+          "localCode": "SD",
+          "descEn": "Shipment information received"
+        },
+        {
+          "id": "2134124350625943553",
+          "trackTime": "2026-12-18 19:10:47",
+          "timezone": 8.0,
+          "description": "Shipment Pickup",
+          "city": "XUCHANG CHINA",
+          "localCode": "PU",
+          "descEn": "Shipment Pickup",
+          "localtion": "XUCHANG CHINA ",
+          "location": "XUCHANG CHINA "
+        }
+      ]
+    }
+  ]
+}

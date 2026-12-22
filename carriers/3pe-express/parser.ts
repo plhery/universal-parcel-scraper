@@ -9,7 +9,7 @@
  * `location`) and its text (`descriptionEn`, else `description`). 3PE's ERP keeps a scan's time
  * with its zone as an hour offset (`timezone`); a time with one is an instant, else a wall clock.
  */
-import { carrierIdFromName } from '../../core/catalog/hints.js';
+import { brandCarrierIds, carrierIdFromName } from '../../core/catalog/hints.js';
 import { detectCarrierMatch, normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
@@ -65,13 +65,18 @@ function readClock(value: unknown, zone: unknown): Pick<CarrierEvent, 'time' | '
   return { local_time: wall };
 }
 
-/** The last-mile carrier's number, when 3PE names a carrier the catalog tracks and the number is one of its own. */
+/**
+ * The last-mile carrier's number, when 3PE names a carrier the catalog tracks and the number is one of its own. A
+ * brand with several networks ("GOFO") is the network the number belongs to.
+ */
 function handoff(row: Record<string, unknown>, own: string): { delivery_carrier: string; delivery_tracking_number: string } | null {
   const name = text(row.carrier, 64);
-  const partner = name ? carrierIdFromName(name) : undefined;
   const number = normalizeTrackingNumber(text(row.carrierNo, 64));
-  if (!partner || partner === '3pe-express' || !number || number === own || !/^[A-Z0-9]{6,40}$/.test(number)) return null;
-  return (detectCarrierMatch(number).candidates as string[]).includes(partner) ? { delivery_carrier: partner, delivery_tracking_number: number } : null;
+  if (!name || !number || number === own || !/^[A-Z0-9]{6,40}$/.test(number)) return null;
+  const named = carrierIdFromName(name);
+  const { carrier, candidates } = detectCarrierMatch(number);
+  const partner = named ? (candidates as string[]).find((id) => id === named) : brandCarrierIds(name).find((id) => id === carrier);
+  return partner && partner !== '3pe-express' ? { delivery_carrier: partner, delivery_tracking_number: number } : null;
 }
 
 /** The row for one number: the scans newest first, staged by their wording, and the last-mile carrier. */

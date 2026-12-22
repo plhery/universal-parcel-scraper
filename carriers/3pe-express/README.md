@@ -5,8 +5,10 @@ delivery. Its site is 3peex.com.
 
 ## Numbers
 
-The tracker says its numbers start with `3PE`, but its tracker has found no public one, so no
-rule names it. The adapter takes 6 to 40 letters and digits with a digit.
+The tracker says its numbers start with `3PE`, but it has found no public one, so no rule names it.
+It also holds parcels under the 1ST group's `1ST` waybills that the group's own trackers miss; those
+stay with FIRST LINE in detection, whose tracker answers most of them. The adapter takes 6 to 40
+letters and digits with a digit.
 
 ## How it works
 
@@ -19,8 +21,8 @@ The reply has a row per number. A row with `success` false and the tracker's mes
 number is not found; another failure, a refused lookup or a reply without the number's row is
 inconclusive. The page takes up to ten numbers at once; the adapter asks for one.
 
-The reply layout comes from the fields the tracking page's script and 3PE's ERP read: no public
-number has shown a found reply, so the parser has been checked against synthetic replies only.
+The reply seen for a public number gives each scan's text and place in English without the
+separate English fields; those come from the tracking page's script.
 
 ## Notes
 
@@ -31,7 +33,8 @@ number has shown a found reply, so the parser has been checked against synthetic
 - Scans are free text in Chinese or English, staged by the shared wording rules; the page's own
   delivered wording counts as a delivery.
 - The row names the US carrier and its number. The result names them when the catalog knows the
-  carrier and the number fits one of its formats.
+  carrier and the number fits one of its formats. A brand with several networks, as GOFO, is the
+  network the number belongs to.
 
 ## Testing
 

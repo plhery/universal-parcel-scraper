@@ -8,6 +8,7 @@ import { parseThreePeReply } from './parser.js';
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 const found = fixture('found.json');
 const missing = fixture('not-found.json');
+const inTransit = fixture('in-transit.json');
 const reply = JSON.parse(found);
 const row = reply.data[0];
 const withRow = (fields: Record<string, unknown>) => JSON.stringify({ ...reply, data: [{ ...row, ...fields }] });
@@ -31,6 +32,18 @@ describe('3PE Express', () => {
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Delivered, in/at mailbox',
       last_update: '2026-03-12T19:21:00.000Z', expected_delivery: null, delivery_carrier: 'usps', delivery_tracking_number: '9400111201080805483016' });
     expect(result.events![1]).toMatchObject({ stage: 'out_for_delivery' });
+  });
+
+  it('reads a public parcel: scans in English at their offsets, and GOFO by the number it carries', () => {
+    const result = parseThreePeReply(inTransit, '1ST18901316934');
+    expect(result).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_status_text: 'In transit',
+      last_update: '2026-12-21T14:08:26.000Z', delivery_carrier: 'gofo', delivery_tracking_number: 'GFUS01089823117568' });
+    expect(result.events!.map(({ time, stage }) => [time, stage]).slice(-3)).toEqual([
+      ['2026-12-18T11:53:54.000Z', 'in_transit'], ['2026-12-18T11:10:47.000Z', 'accepted'], ['2026-12-16T01:35:10.000Z', 'registered']]);
+    expect(result.events).toHaveLength(10);
+    const other = JSON.parse(inTransit);
+    other.data[0].carrierNo = '9400111201080805483016';
+    expect(parseThreePeReply(JSON.stringify(other), '1ST18901316934')).not.toHaveProperty('delivery_carrier');
   });
 
   it('keeps a wall clock without an offset, reads the full list when the shown one is missing, and names no carrier it cannot confirm', () => {

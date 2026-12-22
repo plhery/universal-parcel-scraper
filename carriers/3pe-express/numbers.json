@@ -20,6 +20,25 @@
       },
       "note": "TrackShip's 3PE Express page gives it as a tracking number example. 3PE's tracker finds no record under it.",
       "quarantine": true
+    },
+    {
+      "number": "1ST18901316934",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.cwill.com/carriers/3peex/",
+        "date": "2026-12-22",
+        "dateKind": "capture",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "first-line",
+        "confidence": "high"
+      },
+      "note": "A shop-tracking service's page for the carrier gives it as its example. 3PE Express's own tracker answers it with 10 scans, from Zhengzhou to New York, and hands it to GOFO. FIRST LINE's tracker does not know it."
     }
   ]
 }

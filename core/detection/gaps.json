@@ -18,6 +18,12 @@
     "reason": "AA and seven digits is a short generic reference shape, seen with 2GO only in its tracking API and one complaint."
   },
   {
+    "carrier": "3pe-express",
+    "pattern": "^1ST\\d{11}$",
+    "kind": "collision",
+    "reason": "3PE carries parcels under the 1ST group's 1ST waybills, whose layout belongs to FIRST LINE's rule, so detection offers FIRST LINE and the shop's 3PE label says whose they are."
+  },
+  {
     "carrier": "4a-express",
     "pattern": "^\\d{12}$",
     "kind": "by_design",

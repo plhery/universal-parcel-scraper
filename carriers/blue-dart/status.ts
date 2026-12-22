@@ -30,6 +30,8 @@ const vocabulary: Record<string, ClassifiedStatus> = {
   'shipment redirected on same awb': { status: 'in_transit', stage: 'in_transit' },
   // The sender put the pickup off, day after day here before it was made.
   'pickup cancelled by customer': { status: 'exception', stage: 'exception' },
+  // The pickup moved to the next business day, part of the lot handed over: the parcel is not with Blue Dart yet.
+  'p/u on next business day, partial pickup handover': { status: 'pending', stage: 'registered' },
   'contact customer service': { status: 'exception', stage: 'exception' },
   'cnee refused id/otp not shared-incorrect': { status: 'exception', stage: 'failed_attempt' },
   // The receiver refusing the shipment at the door, which Blue Dart confirms with a code the receiver gives: the
@@ -41,6 +43,8 @@ const vocabulary: Record<string, ClassifiedStatus> = {
   // each closes a round minutes after it left. The page writes its dash as a question mark.
   'necessary charges pending from consignee': { status: 'exception', stage: 'failed_attempt' },
   'order cancelled by consignee ? otp not shared': { status: 'exception', stage: 'failed_attempt' },
+  // The shipper asks for the return, here after a week of pickups put off.
+  'shipper instructed to rto the shipment': { status: 'exception', stage: 'exception' },
   // The return decided: the shipment goes back under a new waybill.
   "returned to origin at shipper's request": { status: 'exception', stage: 'exception' },
   'shipment returned back to shipper': { status: 'exception', stage: 'returned' },

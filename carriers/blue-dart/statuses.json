@@ -204,6 +204,22 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "A minute after the round left: the receiver refused the order and gave no code. The page writes the dash as a question mark."
+    },
+    {
+      "wording": "P/U On Next Business Day, Partial Pickup Handover",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The pickup moved to the next business day; the parcel is not with Blue Dart yet."
+    },
+    {
+      "wording": "Shipper Instructed To Rto The Shipment",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The shipper asks for the return, here after a week of pickups put off."
     }
   ]
 }
