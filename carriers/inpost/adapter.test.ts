@@ -136,6 +136,17 @@ describe('InPost response parsing', () => {
     expect(back('MMD.1004')).toMatchObject({ status: 'exception', current_stage: 'exception' });
   });
 
+  it('gives a parcel InPost takes out again after an expired wait to its recipient', () => {
+    const read = (...codes: string[]) => parseInpostTrackingResponse(parcel({ status: codes.at(-1)!, trackingDetails: codes.map((status, index) =>
+      ({ status, statusTitle: status, datetime: `2026-05-0${index + 1}T08:00:00+02:00`, place: index % 2 ? 'Exampleville (PL)' : 'Sampletown (PL)' })) }), TRACKING_NUMBER);
+    expect(read('MMD.1001', 'LMD.9002', 'LMD.9014', 'LMD.1001', 'LMD.1004')).toMatchObject({ current_stage: 'ready_for_pickup' });
+    const taken = read('MMD.1001', 'LMD.9002', 'LMD.9014', 'LMD.1001', 'LMD.1004', 'EOL.1001');
+    expect(taken).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-05-06T08:00:00+02:00' });
+    expect(taken.events?.map((event) => event.stage)).toEqual(['delivered', 'ready_for_pickup', 'out_for_delivery', 'returned', 'exception', 'in_transit']);
+    // Once it left for its sender, a round is the sender's.
+    expect(read('LMD.9014', 'RTS.1001', 'MMD.1001', 'LMD.1001')).toMatchObject({ status: 'exception', current_stage: 'exception' });
+  });
+
   it('maps every documented public-hub status code', () => {
     const cases: Array<[string, string, string]> = [
       ['CRE.1001', 'pending', 'registered'],

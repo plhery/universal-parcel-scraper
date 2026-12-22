@@ -3,7 +3,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { readReturnLeg } from '../../core/status/returnLeg.js';
+import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { saudiPostStage } from './status.js';
@@ -138,8 +138,10 @@ export function parseSaudiPost(payload: unknown, raw: string): CarrierResult {
   if (!events.length) throw new NoHistoryError(PROVIDER);
   // The reply lists the scans oldest first and the page shows them the other way round.
   const newestFirst = events.reverse();
-  // The scans after a return step are the way back, which ends with the sender.
-  readReturnLeg(newestFirst, (event) => event.stage === 'returned');
+  // The scans after a return step are the way back, which ends with the sender, unless the town that wrote the step
+  // takes the parcel out again first. An office's name ends with its town.
+  readAnnouncedReturn(newestFirst, { starts: (event) => event.stage === 'returned',
+    place: (event) => (event.location ?? '').split(' - ').at(-1)!.toUpperCase() });
 
   const newest = newestFirst[0]!;
   const staged = newestFirst.find((event) => event.stage);

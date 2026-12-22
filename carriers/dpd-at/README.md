@@ -45,7 +45,9 @@ Austria.
   The sender's drop-off at a parcelshop (`HANDOVER/CONSIGNOR_SHOP`) is worded like a parcel left
   there for its recipient, so its code reads it as the acceptance.
   A parcel left uncollected there (`NOT_PICKED_UP`) goes back to its sender (`RETURN_TO_SENDER`):
-  its movements and its round are a problem until the delivery, which is the sender's.
+  its movements and its round are a problem until the delivery, which is the sender's. It stays
+  the recipient's when the depot takes it out again before any other depot scans it, or when it
+  waits at a Pickup point after all.
 - Once the postcode is verified, the page adds details to some scans: the Pickup shop, who
   took the parcel, where it was left. The adapter reads none of them, nor the sender and
   recipient fields, which are empty without the postcode.

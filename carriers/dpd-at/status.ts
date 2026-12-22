@@ -62,6 +62,11 @@ export function startsDpdAtReturn(code: string | undefined, stage: string | unde
   return code === 'RETURN_TO_SENDER' || (code === DPD_AT_SHOP_COLLECTION && stage === 'exception');
 }
 
+/** Whether a scan leaves the parcel at a Pickup point for its recipient, or says the recipient collected it there. */
+export function isDpdAtPickup(code: string | undefined): boolean {
+  return /^(?:RECEIVER_PICKUP(?:\/|$)|(?:HANDOVER|TAKEOVER)\/(?:BOX|SHOP)$)/i.test(code ?? '');
+}
+
 export const statusMap: CarrierStatusMap = {
   stage: (code) => (code ? dpdAtMappedStage(code) : undefined),
   gaps: [{ code: DPD_AT_SHOP_COLLECTION, note: 'Its stage depends on the scans before it: the sender\'s drop-off collected, or after the parcel waited at a Pickup point for its recipient, the start of its way back.' }],

@@ -2,7 +2,7 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { readReturnLeg } from '../../core/status/returnLeg.js';
+import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
 import { calendarDay } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
@@ -108,8 +108,9 @@ export function parseCargus(payload: unknown, raw: string): CarrierResult {
       last_status_text: summary, last_update: null, summary_only: true, expected_delivery: null, events: [] };
   }
   const events = scans.map(({ event }) => event);
-  // The scans after a return to the consignor are the way back, which ends with the sender.
-  readReturnLeg(events, (event) => event.stage === 'returned');
+  // The scans after a return to the consignor are the way back, which ends with the sender, unless the recipient's
+  // town sees another round or wait first: a refusal withdrawn, or a redirection to a pickup point.
+  readAnnouncedReturn(events, { starts: (event) => event.stage === 'returned' });
   const stage = newest.event.stage as Stage | undefined;
   // On a return the sender signs, so only a delivery names who took the parcel.
   const signer = stage === 'delivered' ? signerOf(payload.confirmedBy) : '';

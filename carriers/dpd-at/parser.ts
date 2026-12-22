@@ -4,11 +4,11 @@ import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
-import { readReturnLeg } from '../../core/status/returnLeg.js';
+import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
 import { countryTimeZone, sharedClockZone, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { DPD_AT_SHOP_COLLECTION, dpdAtShopCollectionStage, dpdAtStage, startsDpdAtReturn } from './status.js';
+import { DPD_AT_SHOP_COLLECTION, dpdAtShopCollectionStage, dpdAtStage, isDpdAtPickup, startsDpdAtReturn } from './status.js';
 
 export const PROVIDER = 'DPD Austria';
 // A long history is under ten kilobytes.
@@ -141,6 +141,7 @@ export function readDpdAt(payload: unknown, raw: string): DpdAtReading {
   const seen = new Set<string>();
   const events: CarrierEvent[] = [];
   let previous: Stage | undefined;
+  let moved = false;
   let waited = false;
   for (const scan of scans) {
     const country = countryOf(scan);
@@ -149,7 +150,9 @@ export function readDpdAt(payload: unknown, raw: string): DpdAtReading {
     const staged = scan.code.toUpperCase() === DPD_AT_SHOP_COLLECTION
       ? { stage: dpdAtShopCollectionStage(waited, previous), source: 'carrier_map' as const } : dpdAtStage(scan.code, scan.description);
     if (staged) previous = staged.stage;
-    if (staged?.stage === 'ready_for_pickup') waited = true;
+    // Before DPD moved it, a parcel at a shop is the sender's drop-off.
+    if (staged?.stage === 'ready_for_pickup') waited ||= moved;
+    else if (staged && staged.stage !== 'registered' && staged.stage !== 'accepted') moved = true;
     const key = JSON.stringify([scan.wall, scan.code, scan.description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -162,8 +165,10 @@ export function readDpdAt(payload: unknown, raw: string): DpdAtReading {
     });
   }
   const newestFirst = events.reverse();
-  // A parcel sent back is delivered to its sender.
-  readReturnLeg(newestFirst, (event) => startsDpdAtReturn(event.provider_code, event.stage));
+  // A parcel sent back is delivered to its sender, unless the depot that announced it takes the parcel out again, or it
+  // waits at a Pickup point after all.
+  readAnnouncedReturn(newestFirst, { starts: (event) => startsDpdAtReturn(event.provider_code, event.stage),
+    toRecipient: (event) => isDpdAtPickup(event.provider_code) });
   const newest = newestFirst[0]!;
   const scanned = newestFirst.find((event) => event.stage);
   const stage = scanned?.stage as Stage | undefined;

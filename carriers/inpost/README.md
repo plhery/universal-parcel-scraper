@@ -46,7 +46,8 @@ GB). Tracked through the keyless `inposteasy.com` hub API; no postcode or link n
 - A drop-off at a locker or a courier collection reads as accepted, a parcel handed to the
   courier for delivery as out for delivery, and a refusal as a failed attempt. A pickup deadline
   that passed (LMD.9002) is an exception, not an attempt; the return follows as LMD.9014. The centres
-  the parcel passes after that, or after RTS.1001, are its way back to the sender: an exception. A collection
+  the parcel passes after that, or after RTS.1001, are its way back to the sender: an exception. A round or a
+  wait before RTS.1001, or a delivery (EOL.1001) at any time, gives it to its recipient after all. A collection
   booked from the sender comes under the drop-off's code with its own wording and reads as
   registered until the courier collects the parcel. A sender delivering to a logistics centre
   itself has no posting or collection scan: the centre's receipt right after the parcel's creation

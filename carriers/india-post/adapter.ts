@@ -7,7 +7,7 @@ import { lookupBudget, type AdapterFactory, type LookupBudget, type TrackingCont
 import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, RateLimitedError, SchemaError } from '../../core/errors/index.js';
 import { eventPoint, type CarrierEvent, type CarrierResult, type EventPoint } from '../../core/result/index.js';
 import type { ClassifiedStatus } from '../../core/status/index.js';
-import { returnLegStage } from '../../core/status/returnLeg.js';
+import { announcedReturn, returnLegStage } from '../../core/status/returnLeg.js';
 import { isValidS10TrackingNumber } from '../../core/detection/index.js';
 import {
   countryCode, countryTimeZone, isoTime, mislabeledLocalTime, timeZoneCountry, type ParsedTime,
@@ -645,6 +645,38 @@ export function parseIndiaPostTrackingHtml(
   });
 }
 
+/** A bare "Item Return", which can be the postman bringing the item back to its office for another round. */
+const BARE_RETURN = /^Item Return(?: \(|$)/;
+
+/**
+ * The place, newest first, of the row that starts the item's way back to its sender, or -1. "Item Returned to Sender"
+ * starts it unless the same office takes the item out again. A bare "Item Return" does once a later row is at the
+ * office that booked the item or in its sorting district, the PIN's first three digits: another office alone can be
+ * the branch office that tries next. A receipt that names the sender settles both.
+ */
+function indiaPostReturn(events: readonly CarrierEvent[]): number {
+  const booked = [...events].reverse().find((event) => event.location)?.location ?? '';
+  const district = (location = '') => /\b([1-8]\d{2})\d{3}$/.exec(location)?.[1];
+  const bare = (event: CarrierEvent) => BARE_RETURN.test(event.description ?? '');
+  const starts = (event: CarrierEvent) => event.provider_code === RETURN_START && (event.stage === 'exception' || bare(event));
+  const leg = announcedReturn(events, {
+    starts,
+    shows: (event, start) => {
+      if (event === start) {
+        const next = events.slice(0, events.indexOf(start)).reverse().find((later) => later.stage === 'returned' || later.stage === 'delivered' || starts(later));
+        return next?.stage === 'returned';
+      }
+      if (!event.location || !start.location || event.location === start.location) return false;
+      if (!bare(start)) return true;
+      const home = district(booked);
+      return start.location !== booked && (event.location === booked
+        || Boolean(home && district(start.location) && district(start.location) !== home && district(event.location) === home));
+    },
+    toRecipient: (event) => event.stage === 'delivered' && /addressee/i.test(event.description ?? ''),
+  });
+  return leg && (leg.shown || !bare(events[leg.start]!)) ? leg.start : -1;
+}
+
 interface RowContext {
   destination: Destination | null;
   service: string;
@@ -758,18 +790,11 @@ function indiaPostResult(rows: readonly JsonObject[], { destination, service, sy
   parsed.sort((left, right) => right.timestamp - left.timestamp || right.index - left.index);
   // After the destination office sends the item back, its ordinary rows, its round to the sender
   // included, are the return under way until the sender has it.
-  let returning = false;
-  [...parsed].reverse().forEach((item, index, oldestFirst) => {
-    returning ||= item.event.provider_code === RETURN_START && (item.classified.stage === 'exception'
-      // "Item Return" alone can be the postman bringing it back to the office for another round. It is
-      // the way back once the item has left that office for another.
-      || (/^Item Return(?: \(|$)/.test(item.event.description ?? '')
-        && oldestFirst.slice(index + 1).some(({ event }) => event.location && event.location !== item.event.location)));
-    if (!returning) return;
+  const wayBack = indiaPostReturn(parsed.map(({ event }) => event));
+  parsed.slice(0, wayBack + 1).forEach((item) => {
     item.event.provider_leg = 'return';
     const { stage } = item.classified;
-    // A delivery that names nobody is the sender's; one to the addressee stands.
-    const back = stage === 'delivered' && /addressee/i.test(item.event.description ?? '') ? stage : returnLegStage(stage);
+    const back = returnLegStage(stage);
     if (back === stage) return;
     item.classified = { status: 'exception', stage: back };
     item.event.stage = back;

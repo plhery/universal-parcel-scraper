@@ -24,3 +24,48 @@ export function readReturnLeg<Scan extends { stage?: string }>(newestFirst: read
   }
   return back;
 }
+
+const AT_RECIPIENT: ReadonlySet<string> = new Set<Stage>(['out_for_delivery', 'ready_for_pickup', 'delivered']);
+
+interface AnnouncedReturn<Scan> {
+  /** Whether a scan announces the way back: a refusal, a wait that expired, a line that says "return". */
+  starts: (scan: Scan) => boolean;
+  /** Where a scan is, to tell one place from another. The scan's location unless given. */
+  place?: (scan: Scan) => string;
+  /** Whether a scan, the announcement included, shows the parcel on its way to the sender. A scan at another place unless given. */
+  shows?: (scan: Scan, start: Scan) => boolean;
+  /** Whether a scan hands the parcel to its recipient wherever it is. */
+  toRecipient?: (scan: Scan) => boolean;
+}
+
+/**
+ * Finds the way back in a history where a return can be announced and then given up. A round, a wait or a delivery
+ * before any scan shows the parcel on its way to the sender ends it: the recipient gets the parcel after all. Takes the
+ * staged scans newest first and returns the index of the announcement whose return stands, and whether a scan showed it,
+ * or null.
+ */
+export function announcedReturn<Scan extends { stage?: string; location?: string }>(
+  newestFirst: readonly Scan[],
+  { starts, place = (scan) => scan.location ?? '', shows, toRecipient }: AnnouncedReturn<Scan>,
+): { start: number; shown: boolean } | null {
+  const elsewhere = (scan: Scan, start: Scan) => Boolean(place(scan) && place(start) && place(scan) !== place(start));
+  const showsReturn = shows ?? elsewhere;
+  let leg: { start: number; shown: boolean } | null = null;
+  for (let index = newestFirst.length - 1; index >= 0; index--) {
+    const scan = newestFirst[index]!;
+    if (leg && !toRecipient?.(scan)) {
+      leg.shown ||= showsReturn(scan, newestFirst[leg.start]!);
+      if (leg.shown || !AT_RECIPIENT.has(scan.stage ?? '')) continue;
+    }
+    leg = starts(scan) ? { start: index, shown: showsReturn(scan, scan) } : null;
+  }
+  return leg;
+}
+
+/** Reads the scans after an announced return that stands (`announcedReturn`) as the way back, in place. Returns whether one stands. */
+export function readAnnouncedReturn<Scan extends { stage?: string; location?: string }>(newestFirst: readonly Scan[], rules: AnnouncedReturn<Scan>): boolean {
+  const leg = announcedReturn(newestFirst, rules);
+  if (!leg) return false;
+  for (const scan of newestFirst.slice(0, leg.start)) if (scan.stage) scan.stage = returnLegStage(scan.stage as Stage);
+  return true;
+}

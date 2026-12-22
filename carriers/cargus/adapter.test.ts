@@ -107,12 +107,19 @@ describe('Cargus app history', () => {
   });
 
   it('reads the scans after a return to the consignor as the way back, and its delivery as the sender’s', () => {
-    const payload = json('delivered.json') as { events: { date: string; event: string }[] };
-    payload.events.splice(6, 0, { date: '2026-03-03T07:00:00', event: 'Return to consignor: Consignee request' });
-    const result = parseCargus(payload, '1000000001');
+    const back = (countyName: string, localityName: string) => {
+      const payload = json('delivered.json') as { events: { date: string; event: string; countyName?: string; localityName?: string }[] };
+      payload.events.splice(6, 0, { date: '2026-03-03T07:00:00', event: 'Return to consignor: Consignee request', countyName, localityName });
+      return parseCargus(payload, '1000000001');
+    };
+    const result = back('Cluj', 'CLUJ-NAPOCA');
     expect(result).toMatchObject({ status: 'exception', current_stage: 'returned', last_status_text: 'Delivered' });
     expect(result).not.toHaveProperty('signed_by');
     expect(result.events!.slice(0, 4).map((event) => event.stage)).toEqual(['returned', 'exception', 'returned', 'in_transit']);
+    // The town that wrote the return takes the parcel out again: the recipient gets it.
+    const kept = back('Arad', 'ARAD');
+    expect(kept).toMatchObject({ status: 'delivered', current_stage: 'delivered', signed_by: 'Synthetic Signer' });
+    expect(kept.events!.slice(0, 3).map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery', 'returned']);
   });
 
   it('stages wording the map has not seen by the shared rules, or leaves it unstaged', () => {

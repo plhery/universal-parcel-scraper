@@ -4,8 +4,8 @@ import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError, Upst
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { listsNewestFirst } from '../../core/result/order.js';
 import { runSteps } from '../../core/runner/index.js';
-import type { ClassifiedStatus } from '../../core/status/index.js';
-import { readReturnLeg, returnLegStage } from '../../core/status/returnLeg.js';
+import type { ClassifiedStatus, Stage } from '../../core/status/index.js';
+import { readAnnouncedReturn } from '../../core/status/returnLeg.js';
 import type { StepRecorder } from '../../core/telemetry/index.js';
 import { TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient } from '../../core/transport/trawl.js';
 import { clean, fetchBounded, parseJsonBytes, userAgentOf } from '../../core/transport/index.js';
@@ -135,9 +135,16 @@ function stageInpostScans(scans: readonly InpostScan[], code: string, wording: s
   }
   const current = (code === FIRST_RECEIPT && firstMove && parsed[0] === firstMove ? firstMove.classified : classifyInpostStatus(code, wording))
     ?? (keepsInpostStage(code) ? parsed.find((entry) => entry.classified)?.classified : undefined);
-  // Once InPost sends the parcel back (LMD.9014, RTS.1001), the centres it passes are on its way to the sender.
-  const back = readReturnLeg(parsed.map(({ event }) => event), (event) => event.stage === 'returned');
-  if (current && back) return { parsed, current: { status: 'exception', stage: returnLegStage(current.stage) } };
+  // Once InPost sends the parcel back (LMD.9014, RTS.1001), the centres it passes are on its way to the sender. Until
+  // RTS.1001 says it left for its sender, a round or a wait gives it to its recipient after all, and so does a delivery
+  // (EOL) at any time: the sender's receipt has its own code (RTS.1002).
+  const now: CarrierEvent = { provider_code: code, ...(current ? { stage: current.stage } : {}) };
+  const back = readAnnouncedReturn([now, ...parsed.map(({ event }) => event)], {
+    starts: (event) => event.stage === 'returned',
+    shows: (event) => Boolean(event.provider_code?.startsWith('RTS.')),
+    toRecipient: (event) => event.stage === 'delivered',
+  });
+  if (current && back) return { parsed, current: { status: 'exception', stage: now.stage as Stage } };
   return { parsed, ...(current ? { current } : {}) };
 }
 

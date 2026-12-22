@@ -113,16 +113,23 @@ describe('DPD Austria HTTP adapter', () => {
       const last = parcel.lifecycle.entries.at(-1)!;
       names.forEach((name, index) => {
         const datetime = `2026061${index}090000`;
-        parcel.lifecycle.entries.push({ ...last, datetime, state: { ...last.state, datetime, name, additionalInfo: null, text: `Synthetic ${name}`, textShort: '' } });
+        // A name after "elsewhere:" is a scan at another depot.
+        const [, away, code, info] = /^(elsewhere:)?([A-Z_]+)(?:\/([A-Z]+))?$/.exec(name)!;
+        parcel.lifecycle.entries.push({ ...last, datetime, ...(away ? { depot: '0998', depotData: ['Sample Origin', 'AT'] } : {}),
+          state: { ...last.state, datetime, name: code!, additionalInfo: info ?? null, text: `Synthetic ${code}`, textShort: '' } });
       });
     }), IN_TRANSIT);
-    expect(after('NOT_PICKED_UP', 'RETURN_TO_SENDER', 'ON_THE_WAY', 'IN_DELIVERY')).toMatchObject({ status: 'exception', current_stage: 'exception' });
-    const back = after('NOT_PICKED_UP', 'RETURN_TO_SENDER', 'ON_THE_WAY', 'IN_DELIVERY', 'DELIVERED');
+    expect(after('NOT_PICKED_UP', 'RETURN_TO_SENDER', 'elsewhere:ON_THE_WAY', 'elsewhere:IN_DELIVERY')).toMatchObject({ status: 'exception', current_stage: 'exception' });
+    const back = after('NOT_PICKED_UP', 'RETURN_TO_SENDER', 'elsewhere:ON_THE_WAY', 'elsewhere:IN_DELIVERY', 'elsewhere:DELIVERED');
     expect(back).toMatchObject({ status: 'exception', current_stage: 'returned' });
     expect(back).not.toHaveProperty('delivered_at');
     expect(back.events!.slice(0, 6).map((event) => event.stage)).toEqual(['returned', 'exception', 'exception', 'exception', 'exception', 'ready_for_pickup']);
     // Without the return the delivery is the recipient's.
     expect(after('IN_DELIVERY', 'DELIVERED')).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    // So it is once the same depot takes the parcel out again, or it waits at a Pickup point after all.
+    expect(after('NOT_PICKED_UP', 'RETURN_TO_SENDER', 'IN_DELIVERY', 'DELIVERED')).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(after('DRIVER_PICKUP/SHOP', 'elsewhere:HANDOVER/BOX')).toMatchObject({ current_stage: 'ready_for_pickup' });
+    expect(after('DRIVER_PICKUP/SHOP', 'elsewhere:HANDOVER/BOX', 'elsewhere:RECEIVER_PICKUP')).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
   });
 
   it('keeps a wall clock local where the country’s clock differs from Vienna’s or is not known', () => {

@@ -278,6 +278,34 @@ describe('India Post response normalization', () => {
     const again = parse(row('2026-09-04T06:00:00.000000Z', 'ItemDelivered', 'Item Delivery', 'Maker SO'));
     expect(again).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
     expect(again.events?.[1]).not.toHaveProperty('provider_leg');
+    // Another office alone can be the branch office that takes the next round.
+    const branch = parse(row('2026-09-04T06:00:00.000000Z', 'ItemReceived', 'Item Received', 'Example BO'),
+      row('2026-09-04T09:00:00.000000Z', 'ItemDelivered', 'Item Delivery', 'Example BO'));
+    expect(branch).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(branch.events?.map((event) => event.stage)).toEqual(['delivered', 'in_transit', 'in_transit', 'in_transit', 'accepted']);
+  });
+
+  it('takes an office of the booking’s sorting district as the way back after a bare "Item Return"', () => {
+    const row = (tracked_at: string, event_type: string, event: string, office: string, pincode: string) =>
+      ({ tracked_at, event_type, event, office, pincode, remarks: '' });
+    const parse = (office: string, pincode: string) => parseIndiaPostTrackingHtml(trackingHistoryHtml(SAMPLE_NUMBER, [
+      row('2026-09-01T02:34:51.000000Z', 'ItemBooked', 'Item Booked', 'Dadar BPC', '400014'),
+      row('2026-09-03T11:20:00.000000Z', 'ItemReturned', 'Item Return', 'Example SO', '384315'),
+      row('2026-09-04T06:00:00.000000Z', 'BagReceived', 'Bag Received', 'Example ICH', '384001'),
+      row('2026-09-05T06:00:00.000000Z', 'ItemDelivered', 'Item Delivery', office, pincode)]), SAMPLE_NUMBER);
+    expect(parse('Maker SO', '400027')).toMatchObject({ status: 'exception', current_stage: 'returned' });
+    expect(parse('Example BO', '384320')).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+  });
+
+  it('gives an item its office takes out again after "Item Returned to Sender" to its recipient', () => {
+    const row = (tracked_at: string, event_type: string, event: string) => ({ tracked_at, event_type, event, office: 'Maker SO', pincode: '', remarks: '' });
+    const result = parseIndiaPostTrackingHtml(trackingHistoryHtml(SAMPLE_NUMBER, [
+      row('2026-09-03T05:27:00.000000Z', 'ItemReturned', 'Item Returned to Sender'),
+      row('2026-09-04T05:27:00.000000Z', 'OutForDelivery', 'Taken out for delivery'),
+      row('2026-09-04T09:27:00.000000Z', 'ItemDelivered', 'Item Delivered'),
+    ]), SAMPLE_NUMBER);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered' });
+    expect(result.events?.map((event) => event.stage)).toEqual(['delivered', 'out_for_delivery', 'exception']);
   });
 
   it('ends an unclaimed item with its sender after rounds that found the door locked', () => {
