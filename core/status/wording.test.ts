@@ -1830,3 +1830,20 @@ it.each(['In delivery', 'Shipment in delivery', 'Spedizione in consegna', 'Out f
     expect(wordingStage(wording)).toBe('out_for_delivery');
   },
 );
+
+it.each([
+  // A return delivered or on its way to the sender, and one that failed.
+  ['RTO Delivered', 'returned'], ['Return delivered at the sender', 'returned'], ['In consegna al mittente', 'returned'],
+  ['Failed to return to seller', 'exception'],
+  // Part of a shipment delivered: the rest is on its way.
+  ['Partially delivered', 'in_transit'], ['Partially Delivered - Final', 'delivered'],
+  // Canada Post's last call at the post office, and an Italian pickup point.
+  ['Final Notice; Item will be returned to sender if not collected within 10 days', 'ready_for_pickup'], ['Consegnata al PUDO', 'ready_for_pickup'],
+  // A forwarder's hand-over to the carrier that delivers; USPS's own receipt of a sender's parcel stays accepted.
+  ['Your shipment has been accepted by delivery carrier', 'in_transit'], ['Accepted at USPS Destination Sort Facility', 'in_transit'],
+  ['Accepted at USPS Facility', 'accepted'],
+  // The vehicle loaded for the round, or for it later.
+  ['Loaded for delivery', 'out_for_delivery'], ['Loaded for delivery from Cape Town facility', 'out_for_delivery'], ['Preloaded for delivery', undefined],
+] as const)('reads %s as the carriers that word it so map it', (wording, stage) => {
+  expect(trackingLanguageStage(wording)).toBe(stage);
+});

@@ -535,6 +535,20 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // GLS's in Spanish: "Los datos del paquete se ingresaron en el sistema informático de GLS; el paquete aún no fue
   // entregado a GLS".
   if (/\bel paquete aun no (?:fue|ha sido) entregado a gls$/.test(text)) return 'registered';
+  // A return delivered is back with the sender ("RTO Delivered", "Return delivered"), and one on its way there is not the
+  // recipient's round ("In consegna al mittente"). A return that failed is no failed delivery to the recipient.
+  if (/^(?:rto|return)(?: (?:consignment|shipment|parcel|package))?(?: (?:is|was|has been))? delivered\b|^in consegna al mittente$/.test(text)) return 'returned';
+  if (/^failed to return to (?:the )?(?:seller|sender|shipper)$/.test(text)) return 'exception';
+  // Part of a shipment delivered leaves the rest on its way; "Partially Delivered - Final" does not.
+  if (/^(?:(?:the |your )?(?:shipment|parcel|package|order|consignment) (?:was |has been )?)?partially delivered\b(?!.*\bfinal\b)/.test(text)) return 'in_transit';
+  // The last call for a parcel that waits at its pickup point: "Final Notice; Item will be returned to sender if not
+  // collected within 10 days".
+  if (/^final notice\b.*\breturned to (?:the )?sender if not (?:collected|picked up) within\b/.test(text)) return 'ready_for_pickup';
+  // The sender's carrier handing it to the one that delivers: "Your shipment has been accepted by delivery carrier",
+  // "Accepted at USPS Destination Facility".
+  if (/\baccepted by (?:the )?(?:delivery|last[- ]mile|destination) (?:carrier|courier|partner)\b|^(?:package |parcel |shipment )?accepted at [^.;]{1,40} destination (?:sort )?(?:facility|cent(?:er|re))$/.test(text)) return 'in_transit';
+  // The vehicle loaded for the round, as many hauliers' trackers word it: "Loaded for delivery from Cape Town facility".
+  if (/^(?:articles? |parcel |package |shipment )?loaded for delivery(?: from [^.;]{1,40} facility)?$/.test(text)) return 'out_for_delivery';
   // Royal Mail's delivery-round scans (EVGPD, EVKPD), as universal providers relay them, Postal
   // Ninja as "Due for delivery today": the delivery today is its out-for-delivery scan, not a forecast.
   if (/^due (?:to be delivered|for delivery) today(?: by\b.*)?$/.test(text)) return 'out_for_delivery';
@@ -689,7 +703,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/\bdisponibili?te de (?:son|votre|leur) colis (?:en |au |dans (?:le |un |votre )?)(?:point (?:de )?retrait|point relais|relais|consigne|locker|bureau de poste)\b/.test(text)) return 'ready_for_pickup';
   if (/delivered (?:by (?:the |a |our )?(?:courier|driver) |(?:the|your) (?:shipment|parcel|package|item) )?(?:to|at|in(?:to)?) (?:(?:the |a |your )?locker\b|[^.;,]*?(?:pick ?up (?:point|location)|pudo\b|parcel ?shop|access ?point|packstation|parcel ?locker|relay point|service ?point|collection point|retrieval point))|livre (?:au|en|dans (?:le|un|votre)) (?:point (?:de )?retrait|point relais|relais|consigne|locker)|(?:est|colis|envoi) disponible (?:dans|au|en) (?:votre |le |un )?(?:point (?:de )?retrait|point relais|relais|consigne|bureau de poste)/.test(text)) return 'ready_for_pickup';
   // The same in Italian ("Spedizione consegnata al parcel shop") and German ("Das Paket wurde im Paketshop zugestellt").
-  if (/\bconsegnat[oa] (?:al|a|in|nel|presso) (?:il |un |lo )?(?:parcel ?shop|punto (?:di )?ritiro|punto poste|locker|fermopoint|access ?point)\b|\b(?:in|im|an|am) (?:(?:der|die|den|dem|das|eine[mnr]?|ihre[mnr]?) )?(?:[\w-]+ )?(?:packstation|paketshop|parcel ?shop|paketstation|abholstation|postfiliale) zugestellt\b/.test(text)) return 'ready_for_pickup';
+  if (/\bconsegnat[oa] (?:al|a|in|nel|presso) (?:il |un |lo )?(?:parcel ?shop|punto (?:di )?ritiro|punto poste|locker|fermopoint|access ?point|pudo)\b|\b(?:in|im|an|am) (?:(?:der|die|den|dem|das|eine[mnr]?|ihre[mnr]?) )?(?:[\w-]+ )?(?:packstation|paketshop|parcel ?shop|paketstation|abholstation|postfiliale) zugestellt\b/.test(text)) return 'ready_for_pickup';
   // DPD Slovakia's English scan for the parcel left at the shop the recipient collects it from, the whole scan:
   // "Delivery to parcelshop".
   if (/^deliver(?:y|ed) (?:to|at|in(?:to)?) (?:the |a |your )?(?:dpd )?(?:pick ?up )?parcel ?shop\.?$/.test(text)) return 'ready_for_pickup';
