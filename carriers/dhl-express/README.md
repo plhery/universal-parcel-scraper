@@ -68,7 +68,8 @@ Group" beside the data, its deletion 30 days after delivery, and no use with adv
 
 When the HTTP steps meet a challenge or a transport failure, `trawl` loads DHL's global tracking
 page in a fresh context and captures its matching `utapi` response. The browser
-lets the page complete its verification and repeat tracking after an HTTP 428;
+lets the page complete its verification and repeat tracking after an HTTP 428, and sends
+the check's cookie with the same browser's next two reads, which it lets through;
 the intermediate challenge is not a shipment answer. HTTP recognition never
 launches a browser; browser recognition is a separate opt-in phase and retains
 its history. A browser read TRAWL gives up for lack of time fails as `budget`, not as the

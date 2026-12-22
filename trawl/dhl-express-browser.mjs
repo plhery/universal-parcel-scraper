@@ -4,6 +4,13 @@ const ORIGIN = 'https://www.dhl.com';
 const PAGE = '/global-en/home/tracking/tracking-parcel.html';
 const API = `${ORIGIN}/utapi`;
 const MAX_BODY = 1_000_000;
+// DHL's check is a proof of work of some 4 s. Its cookie is good for three tracking requests, the one
+// that waited for the check and two more, so the browser's next two lookups send it. A visit that goes
+// on past a refused cookie can be refused for good: it starts over without one.
+const CHECK_COOKIE = 'sec_cpt';
+const CHECK_READS = 2;
+const CHECK_MS = 60 * 60_000;
+const checks = new WeakMap();
 
 export function dhlExpressBrowserNumber(rawUrl, capture = {}) {
   let url;
@@ -23,7 +30,7 @@ export async function runDhlExpressBrowser({ url, handle, tier, maxTimeout, capt
   const number = dhlExpressBrowserNumber(url, capture);
   if (!number) return undefined;
   const start = Date.now();
-  let page, onResponse;
+  let page, onResponse, kept;
   let expired = false;
   let accepting = true;
   let responseCount = 0;
@@ -50,8 +57,9 @@ export async function runDhlExpressBrowser({ url, handle, tier, maxTimeout, capt
       if (page && onResponse) page.off('response', onResponse);
     } }, async run => {
     page = run.page;
-    let finish;
+    let finish, startOver;
     const terminal = new Promise(resolve => { finish = resolve; });
+    const refused = new Promise(resolve => { startOver = resolve; });
     onResponse = response => {
       if (!accepting) return;
       let responseUrl;
@@ -70,7 +78,7 @@ export async function runDhlExpressBrowser({ url, handle, tier, maxTimeout, capt
       entries.push(entry);
       // The page receives a 428, runs its own proof of work, verifies it,
       // then repeats tracking. Keep the status, never the challenge tokens.
-      if (entry.status === 428) return;
+      if (entry.status === 428) { if (kept) startOver(true); return; }
       if (entry.status !== 200 && entry.status !== 404) { finish(); return; }
       const length = Number(headers['content-length'] ?? 0);
       if (!Number.isSafeInteger(length) || length < 0 || length > MAX_BODY || totalBytes >= 3 * MAX_BODY) {
@@ -87,9 +95,27 @@ export async function runDhlExpressBrowser({ url, handle, tier, maxTimeout, capt
       });
     };
     page.on('response', onResponse);
-    const navigation = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: remaining() });
-    statusCode = navigation?.status() ?? 0;
-    await terminal;
+    const open = async () => {
+      const navigation = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: remaining() });
+      statusCode = navigation?.status() ?? 0;
+    };
+    // Two lookups at once never share a cookie: each takes it out for its own visit.
+    kept = checks.get(handle.browser);
+    checks.delete(handle.browser);
+    if (kept && kept.until <= Date.now()) kept = undefined;
+    if (kept) await run.context.addCookies([kept.cookie]);
+    await open();
+    if (await Promise.race([terminal, refused])) {
+      kept = undefined;
+      await run.context.clearCookies();
+      await open();
+      await terminal;
+    }
+    if ([200, 404].includes(entries.at(-1)?.status)) {
+      const reads = kept ? kept.reads - 1 : entries.some(entry => entry.status === 428) ? CHECK_READS : 0;
+      const cookie = reads && (await run.context.cookies(ORIGIN).catch(() => [])).find(({ name }) => name === CHECK_COOKIE);
+      if (cookie) checks.set(handle.browser, { cookie, reads, until: kept?.until ?? Date.now() + CHECK_MS });
+    }
     return result();
   });
 }

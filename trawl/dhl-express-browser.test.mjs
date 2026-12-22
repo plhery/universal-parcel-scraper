@@ -87,6 +87,51 @@ test('keeps a final rejection and the definitive missing-number envelope', async
   }
 });
 
+/** A browser whose page meets DHL's check unless it sends a cookie with tracking requests left. */
+function checked() {
+  const f = fixture(), state = { ...f.state, visits: [], solved: 0 }; let jar = [];
+  f.context.addCookies = async cookies => { jar = cookies; };
+  f.context.clearCookies = async () => { jar = []; };
+  f.context.cookies = async () => [{ name: 'other', value: 'PRIVATE' }, ...jar];
+  f.options.handle.browser.newContext = async () => { jar = []; return f.context; };
+  const left = new Map();
+  f.page.goto = async () => {
+    const sent = jar.find(cookie => cookie.name === 'sec_cpt')?.value;
+    state.visits.push(sent ?? null);
+    if (left.get(sent) > 0) { left.set(sent, left.get(sent) - 1); f.handlers.response(response()); return; }
+    f.handlers.response(response(428));
+    if (sent) return;
+    jar = [{ name: 'sec_cpt', value: `PRIVATE-${++state.solved}` }]; left.set(`PRIVATE-${state.solved}`, state.allowed ?? 2);
+    f.handlers.response(response(state.status ?? 200));
+  };
+  return { ...f, state };
+}
+
+test("a passed check's cookie serves the same browser's next two lookups, and no other browser's", async () => {
+  const { state, options } = checked(), statuses = [];
+  for (let i = 0; i < 4; i++) statuses.push((await runDhlExpressBrowser(options)).capturedResponses.map(({ status }) => status));
+  assert.deepEqual(statuses, [[428, 200], [200], [200], [428, 200]]);
+  assert.deepEqual(state.visits, [null, 'PRIVATE-1', 'PRIVATE-1', null]);
+  const browser = { newContext: options.handle.browser.newContext };
+  await runDhlExpressBrowser({ ...options, handle: { ...options.handle, browser } });
+  assert.equal(state.visits.at(-1), null);
+});
+
+test('a refused cookie is dropped and the visit starts over, and an unanswered lookup keeps none', async () => {
+  const { state, options } = checked();
+  state.allowed = 0;
+  await runDhlExpressBrowser(options);
+  const again = await runDhlExpressBrowser(options);
+  assert.deepEqual(again.capturedResponses.map(({ status }) => status), [428, 428, 200]);
+  assert.deepEqual(state.visits, [null, 'PRIVATE-1', null]);
+  assert.equal(JSON.stringify(again).includes('PRIVATE'), false);
+  const refused = checked();
+  refused.state.status = 403;
+  await runDhlExpressBrowser(refused.options);
+  await runDhlExpressBrowser(refused.options);
+  assert.deepEqual(refused.state.visits, [null, null]);
+});
+
 test('bounds repeated challenges and preserves a challenge at the deadline', async () => {
   for (const count of [1, 11]) {
     const { handlers, page, state, options } = fixture();

@@ -450,7 +450,9 @@ guest list, keeping the reply without names, phone numbers or the token. Its fal
 tracker the public page frames, solves the checkbox there, searches one number and keeps the
 result page its search redirects to, without scripts or form tokens.
 DHL Express waits for the public
-page to complete verification and repeat tracking after an intermediate HTTP 428.
+page to complete verification and repeat tracking after an intermediate HTTP 428. The check, a proof of
+work of some 4 s, gives a cookie good for three tracking requests, so the browser's next two lookups
+send it; one DHL refuses is dropped and the visit starts over.
 17TRACK submits a supplied postcode through the site's form and binds the capture to
 the number and postcode in its outgoing request.
 TRAWL waits for a page's load event and a quiet network before it asks a capture anything. 17TRACK's
