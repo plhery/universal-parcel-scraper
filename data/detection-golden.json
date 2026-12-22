@@ -2909,6 +2909,26 @@
     ]
   },
   {
+    "input": "00393580940185237713",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dai-post",
+      "swiss-post-cargo",
+      "usps",
+      "nz-post",
+      "dsv"
+    ],
+    "preferred": [
+      "dai-post"
+    ],
+    "asked": [
+      "dai-post",
+      "swiss-post-cargo",
+      "dsv"
+    ]
+  },
+  {
     "input": "00393580940185715150",
     "carrier": "unknown",
     "confidence": "low",
@@ -13881,6 +13901,35 @@
     ]
   },
   {
+    "input": "0938528835",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dhl-express",
+      "dhl",
+      "mondial-relay",
+      "relais-colis",
+      "estafeta",
+      "aramex",
+      "acs-courier",
+      "blue-express",
+      "box-now",
+      "dhl-ecommerce-es",
+      "dhl-freight",
+      "dpd-ie",
+      "dpd-uk",
+      "fukuyama",
+      "geniki-taxydromiki"
+    ],
+    "preferred": [
+      "dhl-express"
+    ],
+    "asked": [
+      "dhl-express",
+      "aramex"
+    ]
+  },
+  {
     "input": "0938533608",
     "carrier": "unknown",
     "confidence": "low",
@@ -14897,6 +14946,35 @@
     ]
   },
   {
+    "input": "100029972475",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dpd-fr",
+      "mondial-relay",
+      "colis-prive",
+      "mrw",
+      "brt",
+      "japan-post",
+      "sf-express",
+      "sto",
+      "zto",
+      "yamato",
+      "j-and-t",
+      "chilexpress",
+      "interrapidisimo",
+      "lbc-express",
+      "paquetexpress",
+      "sagawa",
+      "sending"
+    ],
+    "asked": [
+      "japan-post",
+      "brt",
+      "colis-prive"
+    ]
+  },
+  {
     "input": "100030206922",
     "carrier": "unknown",
     "confidence": "low",
@@ -14946,6 +15024,31 @@
     ],
     "preferred": [
       "fedex"
+    ],
+    "asked": [
+      "brt",
+      "colis-prive"
+    ]
+  },
+  {
+    "input": "100030697939",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dpd-fr",
+      "mondial-relay",
+      "colis-prive",
+      "mrw",
+      "brt",
+      "sf-express",
+      "sto",
+      "zto",
+      "j-and-t",
+      "chilexpress",
+      "interrapidisimo",
+      "lbc-express",
+      "paquetexpress",
+      "sending"
     ],
     "asked": [
       "brt",
@@ -31789,6 +31892,14 @@
     ]
   },
   {
+    "input": "1ST18901316934",
+    "carrier": "first-line",
+    "confidence": "high",
+    "candidates": [
+      "first-line"
+    ]
+  },
+  {
     "input": "1T7002122309",
     "carrier": "unknown",
     "confidence": "low",
@@ -38253,6 +38364,22 @@
     ]
   },
   {
+    "input": "228-8365064",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dhl",
+      "mondial-relay",
+      "relais-colis",
+      "estafeta",
+      "box-now",
+      "dhl-ecommerce-es",
+      "dhl-freight",
+      "dpd-ie",
+      "dpd-uk"
+    ]
+  },
+  {
     "input": "228-8365083",
     "carrier": "unknown",
     "confidence": "low",
@@ -44291,6 +44418,32 @@
       "tnt",
       "tforce-freight",
       "xpo-ltl"
+    ]
+  },
+  {
+    "input": "283000172334",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dhl",
+      "mondial-relay",
+      "colis-prive",
+      "mrw",
+      "brt",
+      "sf-express",
+      "sto",
+      "zto",
+      "j-and-t",
+      "chilexpress",
+      "interrapidisimo",
+      "lbc-express",
+      "paquetexpress",
+      "sending"
+    ],
+    "asked": [
+      "dhl",
+      "brt",
+      "colis-prive"
     ]
   },
   {
@@ -53477,6 +53630,27 @@
     ]
   },
   {
+    "input": "393097073",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "tnt",
+      "dpd-ie",
+      "jadlog",
+      "nationex",
+      "tforce-freight",
+      "xpo-ltl"
+    ],
+    "preferred": [
+      "tnt"
+    ],
+    "asked": [
+      "tnt",
+      "tforce-freight",
+      "xpo-ltl"
+    ]
+  },
+  {
     "input": "393097084",
     "carrier": "unknown",
     "confidence": "low",
@@ -60213,6 +60387,14 @@
     ]
   },
   {
+    "input": "4PX3003457666864CN",
+    "carrier": "four-px",
+    "confidence": "high",
+    "candidates": [
+      "four-px"
+    ]
+  },
+  {
     "input": "4PX3069999999991CN",
     "carrier": "unknown",
     "confidence": "low",
@@ -60595,6 +60777,30 @@
     ],
     "asked": [
       "packeta"
+    ]
+  },
+  {
+    "input": "500724864377",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "mondial-relay",
+      "colis-prive",
+      "mrw",
+      "brt",
+      "sf-express",
+      "sto",
+      "zto",
+      "j-and-t",
+      "chilexpress",
+      "interrapidisimo",
+      "lbc-express",
+      "paquetexpress",
+      "sending"
+    ],
+    "asked": [
+      "brt",
+      "colis-prive"
     ]
   },
   {
@@ -66292,6 +66498,22 @@
       "tnt",
       "tforce-freight",
       "xpo-ltl"
+    ]
+  },
+  {
+    "input": "573313432310013546",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "bpost",
+      "ecoscooting",
+      "bring-posten",
+      "gls-es",
+      "matkahuolto"
+    ],
+    "asked": [
+      "matkahuolto",
+      "bring-posten"
     ]
   },
   {
@@ -80693,6 +80915,33 @@
     ]
   },
   {
+    "input": "78025118780",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "postlogistics",
+      "gls-de",
+      "gls-ch",
+      "gls-fr",
+      "blue-dart",
+      "japan-post",
+      "aramex",
+      "coordinadora",
+      "fukuyama",
+      "gls-at",
+      "gls-pl",
+      "mainfreight",
+      "nationex",
+      "ppl"
+    ],
+    "asked": [
+      "gls-fr",
+      "gls-de",
+      "gls-ch",
+      "postlogistics"
+    ]
+  },
+  {
     "input": "7803 7889 0831",
     "carrier": "unknown",
     "confidence": "low",
@@ -80804,7 +81053,63 @@
     ]
   },
   {
+    "input": "78055042376",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "postlogistics",
+      "gls-de",
+      "gls-ch",
+      "gls-fr",
+      "blue-dart",
+      "japan-post",
+      "aramex",
+      "coordinadora",
+      "dhl-ecommerce-pl",
+      "fukuyama",
+      "gls-at",
+      "gls-pl",
+      "mainfreight",
+      "nationex",
+      "ppl"
+    ],
+    "asked": [
+      "dhl-ecommerce-pl",
+      "gls-fr",
+      "gls-de",
+      "gls-ch",
+      "postlogistics"
+    ]
+  },
+  {
     "input": "78055328330",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "postlogistics",
+      "gls-de",
+      "gls-ch",
+      "gls-fr",
+      "blue-dart",
+      "japan-post",
+      "aramex",
+      "coordinadora",
+      "fukuyama",
+      "gls-at",
+      "gls-pl",
+      "mainfreight",
+      "nationex",
+      "ppl"
+    ],
+    "asked": [
+      "gls-fr",
+      "gls-de",
+      "gls-ch",
+      "postlogistics"
+    ]
+  },
+  {
+    "input": "78066116940",
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
@@ -99020,6 +99325,14 @@
     ]
   },
   {
+    "input": "BEN25416476BEN",
+    "carrier": "benben",
+    "confidence": "high",
+    "candidates": [
+      "benben"
+    ]
+  },
+  {
     "input": "BEN25416836BEN",
     "carrier": "benben",
     "confidence": "high",
@@ -99067,6 +99380,14 @@
   },
   {
     "input": "BEST27993943993838",
+    "carrier": "bestfulfill",
+    "confidence": "high",
+    "candidates": [
+      "bestfulfill"
+    ]
+  },
+  {
+    "input": "BEST46330254211758",
     "carrier": "bestfulfill",
     "confidence": "high",
     "candidates": [
@@ -105328,6 +105649,14 @@
     ]
   },
   {
+    "input": "DOR0237050846CN",
+    "carrier": "dora-gate",
+    "confidence": "high",
+    "candidates": [
+      "dora-gate"
+    ]
+  },
+  {
     "input": "DOR0237403475CN",
     "carrier": "dora-gate",
     "confidence": "high",
@@ -105369,6 +105698,14 @@
   },
   {
     "input": "DPE00020539897",
+    "carrier": "dpdex",
+    "confidence": "high",
+    "candidates": [
+      "dpdex"
+    ]
+  },
+  {
+    "input": "DPE00020559336",
     "carrier": "dpdex",
     "confidence": "high",
     "candidates": [
@@ -106109,13 +106446,18 @@
     ]
   },
   {
+    "input": "EC275164184BE",
+    "carrier": "bpost",
+    "confidence": "high",
+    "candidates": [
+      "bpost"
+    ]
+  },
+  {
     "input": "EC2AQ16543800",
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "ocasa"
-    ],
-    "asked": [
       "ocasa"
     ]
   },
@@ -106125,9 +106467,6 @@
     "confidence": "low",
     "candidates": [
       "ocasa"
-    ],
-    "asked": [
-      "ocasa"
     ]
   },
   {
@@ -106135,9 +106474,6 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "ocasa"
-    ],
-    "asked": [
       "ocasa"
     ]
   },
@@ -106147,9 +106483,6 @@
     "confidence": "low",
     "candidates": [
       "ocasa"
-    ],
-    "asked": [
-      "ocasa"
     ]
   },
   {
@@ -106157,9 +106490,6 @@
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
-      "ocasa"
-    ],
-    "asked": [
       "ocasa"
     ]
   },
@@ -106898,6 +107228,14 @@
     "asked": [
       "egypt-post",
       "chronopost"
+    ]
+  },
+  {
+    "input": "EE926626065HK",
+    "carrier": "hongkong-post",
+    "confidence": "high",
+    "candidates": [
+      "hongkong-post"
     ]
   },
   {
@@ -108514,6 +108852,14 @@
     "confidence": "high",
     "candidates": [
       "yunexpress"
+    ]
+  },
+  {
+    "input": "ET787250618IN",
+    "carrier": "india-post",
+    "confidence": "high",
+    "candidates": [
+      "india-post"
     ]
   },
   {
@@ -112680,6 +113026,14 @@
     ]
   },
   {
+    "input": "HC0003089933RD",
+    "carrier": "hcrd",
+    "confidence": "high",
+    "candidates": [
+      "hcrd"
+    ]
+  },
+  {
     "input": "HC0003107295RD",
     "carrier": "hcrd",
     "confidence": "high",
@@ -112882,6 +113236,22 @@
   },
   {
     "input": "HGDGY1910940028YQ",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "dhlink",
+      "hgd"
+    ],
+    "preferred": [
+      "dhlink"
+    ],
+    "asked": [
+      "dhlink",
+      "hgd"
+    ]
+  },
+  {
+    "input": "HGDGY1910945089YQ",
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
@@ -113432,6 +113802,14 @@
   },
   {
     "input": "HUA100020230YQ",
+    "carrier": "hua-express",
+    "confidence": "high",
+    "candidates": [
+      "hua-express"
+    ]
+  },
+  {
+    "input": "HUA100020932YQ",
     "carrier": "hua-express",
     "confidence": "high",
     "candidates": [
@@ -114431,6 +114809,14 @@
     ]
   },
   {
+    "input": "JCZ1216066463DH",
+    "carrier": "jcex",
+    "confidence": "high",
+    "candidates": [
+      "jcex"
+    ]
+  },
+  {
     "input": "JCZ9900000004IN",
     "carrier": "jcex",
     "confidence": "high",
@@ -114676,6 +115062,14 @@
   },
   {
     "input": "JDW101652687032",
+    "carrier": "jd-logistics",
+    "confidence": "high",
+    "candidates": [
+      "jd-logistics"
+    ]
+  },
+  {
+    "input": "JDW101666447231",
     "carrier": "jd-logistics",
     "confidence": "high",
     "candidates": [
@@ -115885,6 +116279,14 @@
     ]
   },
   {
+    "input": "JSELE1107280317YQ",
+    "carrier": "js-express",
+    "confidence": "high",
+    "candidates": [
+      "js-express"
+    ]
+  },
+  {
     "input": "JSELK1099980597YQ",
     "carrier": "js-express",
     "confidence": "high",
@@ -115894,6 +116296,14 @@
   },
   {
     "input": "JSELO1674399416YQ",
+    "carrier": "js-express",
+    "confidence": "high",
+    "candidates": [
+      "js-express"
+    ]
+  },
+  {
+    "input": "JSELT0929718526YQ",
     "carrier": "js-express",
     "confidence": "high",
     "candidates": [
@@ -117901,6 +118311,22 @@
     ]
   },
   {
+    "input": "LE259372634BE",
+    "carrier": "bpost",
+    "confidence": "high",
+    "candidates": [
+      "bpost"
+    ]
+  },
+  {
+    "input": "LE274208944BE",
+    "carrier": "bpost",
+    "confidence": "high",
+    "candidates": [
+      "bpost"
+    ]
+  },
+  {
     "input": "LE276564890BE",
     "carrier": "bpost",
     "confidence": "high",
@@ -118590,6 +119016,23 @@
     ]
   },
   {
+    "input": "LM0069266983",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "colis-prive",
+      "aramex-au",
+      "aramex-nz",
+      "lm-parcel"
+    ],
+    "asked": [
+      "colis-prive",
+      "aramex-au",
+      "aramex-nz",
+      "lm-parcel"
+    ]
+  },
+  {
     "input": "LM0069426943",
     "carrier": "unknown",
     "confidence": "low",
@@ -118638,6 +119081,22 @@
       "aramex-au",
       "aramex-nz",
       "lm-parcel"
+    ]
+  },
+  {
+    "input": "LM145079839CN",
+    "carrier": "china-post",
+    "confidence": "high",
+    "candidates": [
+      "china-post"
+    ]
+  },
+  {
+    "input": "LM164110196CN",
+    "carrier": "china-post",
+    "confidence": "high",
+    "candidates": [
+      "china-post"
     ]
   },
   {
@@ -119385,6 +119844,14 @@
     ]
   },
   {
+    "input": "LTN510562855N1",
+    "carrier": "landmark-global",
+    "confidence": "high",
+    "candidates": [
+      "landmark-global"
+    ]
+  },
+  {
     "input": "LTN74207623N1",
     "carrier": "landmark-global",
     "confidence": "high",
@@ -120075,6 +120542,14 @@
   },
   {
     "input": "LZ508301291CN",
+    "carrier": "china-post",
+    "confidence": "high",
+    "candidates": [
+      "china-post"
+    ]
+  },
+  {
+    "input": "LZ511319519CN",
     "carrier": "china-post",
     "confidence": "high",
     "candidates": [
@@ -121181,6 +121656,21 @@
   },
   {
     "input": "MP0068255613",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "colis-prive",
+      "aramex-au",
+      "aramex-nz"
+    ],
+    "asked": [
+      "colis-prive",
+      "aramex-au",
+      "aramex-nz"
+    ]
+  },
+  {
+    "input": "MP0095863800",
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
@@ -123004,6 +123494,14 @@
     ]
   },
   {
+    "input": "NZC023174093",
+    "carrier": "dai-post",
+    "confidence": "high",
+    "candidates": [
+      "dai-post"
+    ]
+  },
+  {
     "input": "NZC999999980",
     "carrier": "dai-post",
     "confidence": "high",
@@ -123562,6 +124060,24 @@
       "gls-it",
       "tnt-it",
       "dhl-ecommerce-es"
+    ]
+  },
+  {
+    "input": "OV91084008",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "ceva-logistics",
+      "gls-it",
+      "tnt-it"
+    ],
+    "preferred": [
+      "ceva-logistics"
+    ],
+    "asked": [
+      "ceva-logistics",
+      "gls-it",
+      "tnt-it"
     ]
   },
   {
@@ -132795,6 +133311,14 @@
     ]
   },
   {
+    "input": "SPNDD00547285",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "singapore-post"
+    ]
+  },
+  {
     "input": "SPNDD00553063",
     "carrier": "unknown",
     "confidence": "low",
@@ -133243,6 +133767,14 @@
   },
   {
     "input": "SRSC6862949077",
+    "carrier": "ekart",
+    "confidence": "high",
+    "candidates": [
+      "ekart"
+    ]
+  },
+  {
+    "input": "SRSC8660157797",
     "carrier": "ekart",
     "confidence": "high",
     "candidates": [
@@ -133769,6 +134301,17 @@
   },
   {
     "input": "SUY73680737661",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "benben"
+    ],
+    "asked": [
+      "benben"
+    ]
+  },
+  {
+    "input": "SUY73680777089",
     "carrier": "unknown",
     "confidence": "low",
     "candidates": [
@@ -135512,6 +136055,14 @@
     ]
   },
   {
+    "input": "TM0000004205386",
+    "carrier": "tuomeida",
+    "confidence": "high",
+    "candidates": [
+      "tuomeida"
+    ]
+  },
+  {
     "input": "TM0000004222492",
     "carrier": "tuomeida",
     "confidence": "high",
@@ -135529,6 +136080,14 @@
   },
   {
     "input": "TM0000004295461",
+    "carrier": "tuomeida",
+    "confidence": "high",
+    "candidates": [
+      "tuomeida"
+    ]
+  },
+  {
+    "input": "TM0000004530104",
     "carrier": "tuomeida",
     "confidence": "high",
     "candidates": [
@@ -136215,6 +136774,18 @@
   },
   {
     "input": "UAR7K4WNH",
+    "carrier": "unknown",
+    "confidence": "none",
+    "candidates": []
+  },
+  {
+    "input": "UARF9836Q",
+    "carrier": "unknown",
+    "confidence": "none",
+    "candidates": []
+  },
+  {
+    "input": "UARQD4WSV",
     "carrier": "unknown",
     "confidence": "none",
     "candidates": []
@@ -139396,6 +139967,17 @@
     ]
   },
   {
+    "input": "WP2612140007962",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "wooliiporter"
+    ],
+    "asked": [
+      "wooliiporter"
+    ]
+  },
+  {
     "input": "WP2612210020059",
     "carrier": "unknown",
     "confidence": "low",
@@ -140599,7 +141181,23 @@
     ]
   },
   {
+    "input": "Y890911057755T",
+    "carrier": "yitu",
+    "confidence": "high",
+    "candidates": [
+      "yitu"
+    ]
+  },
+  {
     "input": "Y890911068243T",
+    "carrier": "yitu",
+    "confidence": "high",
+    "candidates": [
+      "yitu"
+    ]
+  },
+  {
+    "input": "Y890911070183T",
     "carrier": "yitu",
     "confidence": "high",
     "candidates": [
@@ -140717,6 +141315,22 @@
   },
   {
     "input": "YDPOZ0000265735YQ",
+    "carrier": "ed-post",
+    "confidence": "high",
+    "candidates": [
+      "ed-post"
+    ]
+  },
+  {
+    "input": "YDPOZ0000478285YQ",
+    "carrier": "ed-post",
+    "confidence": "high",
+    "candidates": [
+      "ed-post"
+    ]
+  },
+  {
+    "input": "YDPOZ0000480474YQ",
     "carrier": "ed-post",
     "confidence": "high",
     "candidates": [
@@ -141199,6 +141813,17 @@
     ]
   },
   {
+    "input": "YT20260000033976YT",
+    "carrier": "unknown",
+    "confidence": "low",
+    "candidates": [
+      "ywd"
+    ],
+    "asked": [
+      "ywd"
+    ]
+  },
+  {
     "input": "YT20260000034343YT",
     "carrier": "unknown",
     "confidence": "low",
@@ -141413,6 +142038,14 @@
     ]
   },
   {
+    "input": "YTG006639868126",
+    "carrier": "yto",
+    "confidence": "high",
+    "candidates": [
+      "yto"
+    ]
+  },
+  {
     "input": "YTG852000330450",
     "carrier": "yto",
     "confidence": "high",
@@ -141562,7 +142195,31 @@
     ]
   },
   {
+    "input": "YWE00001613443970",
+    "carrier": "ywe",
+    "confidence": "high",
+    "candidates": [
+      "ywe"
+    ]
+  },
+  {
     "input": "YWE00001694998246",
+    "carrier": "ywe",
+    "confidence": "high",
+    "candidates": [
+      "ywe"
+    ]
+  },
+  {
+    "input": "YWE00001905241703",
+    "carrier": "ywe",
+    "confidence": "high",
+    "candidates": [
+      "ywe"
+    ]
+  },
+  {
+    "input": "YWE00001948404219",
     "carrier": "ywe",
     "confidence": "high",
     "candidates": [

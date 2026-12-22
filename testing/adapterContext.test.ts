@@ -94,6 +94,7 @@ const BROWSER_ONLY: Readonly<Record<string, readonly (keyof Browsers)[]>> = {
   'neighbour-express': ['service'],
   gintracom: ['service'],
   onex: ['service'],
+  ocasa: ['service'],
   'transglobal-express': ['service'],
   'magic-trans': ['service'],
   'pos-indonesia': ['service'],
