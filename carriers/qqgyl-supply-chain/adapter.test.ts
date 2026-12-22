@@ -6,12 +6,12 @@ import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { rtb56Json } from '../yypost/rtb56.js';
 import { adapter, QQGYL_SUPPLY_CHAIN_API, QQGYL_SUPPLY_CHAIN_CALLBACK, QqgylSupplyChainTracker, qqgylSupplyChainLookupUrl } from './adapter.js';
 import { normalizeQqgylSupplyChainNumber, parseQqgylSupplyChain } from './parser.js';
-import { QQGYL_SUPPLY_CHAIN_MAP, qqgylSupplyChainStage } from './status.js';
+import { qqgylSupplyChainStage, statusMap } from './status.js';
 
 // Made-up numbers: the synthetic record's waybill, its delivering network's number, and one the tracker answers as unknown.
-const NUMBER = 'HZYT9900000017';
+const NUMBER = 'QQGYL9900000017';
 const ONWARD = 'ZHUSPS99000017';
-const UNKNOWN = 'HZYT9900000025';
+const UNKNOWN = 'QQGYL9900000025';
 type Name = 'delivered' | 'not-found';
 const raw = (name: Name) => readFileSync(new URL(`./fixtures/${name}.txt`, import.meta.url), 'utf8');
 interface Reply { data: { server_hawbcode: unknown; channel_hawbcode: unknown; destination_country: unknown;
@@ -28,8 +28,11 @@ describe('QQGYL Supply Chain numbers', () => {
     }
   });
 
-  it('claims no shape, and reads the number out of a link to its tracking page', () => {
-    expect(detectCarrierMatch(NUMBER).candidates ?? []).not.toContain('qqgyl-supply-chain');
+  it('takes its name and ten digits as its own, and reads the number out of a link to its tracking page', () => {
+    expect(detectCarrierMatch(NUMBER)).toMatchObject({ carrier: 'qqgyl-supply-chain', confidence: 'high' });
+    for (const other of [NUMBER.slice(0, -1), `${NUMBER}0`, NUMBER.slice(1), `${NUMBER.slice(0, -1)}A`]) {
+      expect(detectCarrierMatch(other).carrier, other).not.toBe('qqgyl-supply-chain');
+    }
     expect(parseTrackingInput(`http://hzyt.rtb56.com/track_query.aspx?track_number=${NUMBER}`))
       .toMatchObject({ trackingNumber: NUMBER, carrier: 'qqgyl-supply-chain' });
   });
@@ -39,7 +42,7 @@ describe('QQGYL Supply Chain tracking lookup', () => {
   it('asks the tenant’s lookup for the whole number over plain HTTP, without a session or a referring page', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(response(raw('delivered')));
     const recorder = { ...NOOP_RECORDER, step: vi.fn(), lookup: vi.fn() };
-    const result = await new QqgylSupplyChainTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' }).fetch(' hzyt-9900 000017 ', { budgetMs: 5000 });
+    const result = await new QqgylSupplyChainTracker({ fetcher, recorder, userAgent: 'SyntheticHost/1.0' }).fetch(' qqgyl-9900 000017 ', { budgetMs: 5000 });
     expect(result.current_stage).toBe('delivered');
     expect(fetcher).toHaveBeenCalledOnce();
     const [url, init] = fetcher.mock.calls[0]!;
@@ -86,10 +89,10 @@ describe('QQGYL Supply Chain tracking lookup', () => {
 
   it('reads only the entry whose waybill is the whole number asked', () => {
     expect(() => parseQqgylSupplyChain(fixture('delivered'), ONWARD)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
-    expect(() => parseQqgylSupplyChain(changed((r) => { r.data[0]!.server_hawbcode = 'HZYT9900000033'; }), NUMBER))
+    expect(() => parseQqgylSupplyChain(changed((r) => { r.data[0]!.server_hawbcode = 'QQGYL9900000033'; }), NUMBER))
       .toThrow(expect.objectContaining({ kind: 'indeterminate' }));
     expect(() => parseQqgylSupplyChain(changed((r) => { r.data.push(r.data[0]!); }), NUMBER)).toThrow(expect.objectContaining({ kind: 'indeterminate' }));
-    expect(parseQqgylSupplyChain(changed((r) => { r.data[0]!.server_hawbcode = 'hzyt 9900 0000 17'; }), NUMBER)).toMatchObject({ current_stage: 'delivered' });
+    expect(parseQqgylSupplyChain(changed((r) => { r.data[0]!.server_hawbcode = 'qqgyl 9900 0000 17'; }), NUMBER)).toMatchObject({ current_stage: 'delivered' });
   });
 
   it('gives the delivering network’s number without naming the network, and no stage without a wording the rules read', () => {
@@ -134,8 +137,8 @@ describe('QQGYL Supply Chain tracking lookup', () => {
   });
 
   it('refuses what is no tracking number without a request', async () => {
-    expect(normalizeQqgylSupplyChainNumber('hzyt-9900-0000-17')).toBe(NUMBER);
-    for (const number of ['ZHC9', 'HZYTPRESS', `${NUMBER},${UNKNOWN}`, 'https://example.invalid/x', '9'.repeat(41)]) {
+    expect(normalizeQqgylSupplyChainNumber('qqgyl-9900-0000-17')).toBe(NUMBER);
+    for (const number of ['ZHC9', 'QQGYLPRESS', `${NUMBER},${UNKNOWN}`, 'https://example.invalid/x', '9'.repeat(41)]) {
       expect(() => normalizeQqgylSupplyChainNumber(number), number).toThrow(expect.objectContaining({ kind: 'invalid_input' }));
     }
     const fetcher = vi.fn<typeof fetch>();
@@ -151,9 +154,13 @@ describe('QQGYL Supply Chain tracking lookup', () => {
     await expect(adapter({ fetcher: unknown, recorder: NOOP_RECORDER } as never).recognize!(UNKNOWN)).resolves.toEqual({ known: false });
   });
 
-  it('holds no wording of its own', () => {
-    expect(QQGYL_SUPPLY_CHAIN_MAP.stage(null, 'delivered')).toBeUndefined();
-    expect(QQGYL_SUPPLY_CHAIN_MAP.gaps).toEqual([]);
+  it('stages its warehouse rows from its own map and leaves the others to the shared wording rules', () => {
+    for (const wording of ['Factory shipment operation', 'QQGYL The goods have been sent to the next station.', 'Cargo outbound scanning']) {
+      expect(qqgylSupplyChainStage(wording), wording).toEqual({ stage: 'in_transit', source: 'carrier_map' });
+    }
+    expect(statusMap.stage(null, 'delivered')).toBeUndefined();
+    expect(statusMap.gaps).toEqual([]);
+    expect(qqgylSupplyChainStage('Shipment not yet received or processed')).toMatchObject({ stage: 'registered' });
     expect(qqgylSupplyChainStage('Delivered')).toEqual({ stage: 'delivered', source: 'wording:language' });
     expect(qqgylSupplyChainStage('示例记录')).toBeNull();
   });

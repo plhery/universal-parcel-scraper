@@ -453,6 +453,7 @@ import { statusMap as expressOne } from '../../carriers/express-one/status.js';
 import { statusMap as expressOneBg } from '../../carriers/express-one-bg/status.js';
 import { statusMap as fanCourier } from '../../carriers/fan-courier/status.js';
 import { statusMap as fanzhirun } from '../../carriers/fanzhirun/status.js';
+import { statusMap as qqgylSupplyChain } from '../../carriers/qqgyl-supply-chain/status.js';
 import { statusMap as fanCourierInternational } from '../../carriers/fan-courier-international/status.js';
 import { statusMap as fardarExpressLk } from '../../carriers/fardar-express-lk/status.js';
 import { statusMap as farInternational } from '../../carriers/far-international/status.js';
@@ -2367,7 +2368,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'panstar-express': gsmNton,
   'intelligent-logistik': intelligentLogistik,
   curiera,
-  'fan-courier-md': fanCourierMd, fanzhirun,
+  'fan-courier-md': fanCourierMd, fanzhirun, 'qqgyl-supply-chain': qqgylSupplyChain,
   'mundi-express': mundiExpress,
   'repack-sierra': mundiExpress,
   'logistica-valdeorras': mundiExpress,

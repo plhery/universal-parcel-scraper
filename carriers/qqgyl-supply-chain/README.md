@@ -18,14 +18,14 @@ lookup.
 
 ## Notes
 
-- No QQGYL Supply Chain parcel has been seen. The tenant answers an unknown number with the platform's own
-  reply, and a found entry is read in the layout the platform's other tenants give. Its own
-  wordings and codes have not been seen, so the status map holds none: the shared wording rules
-  stage the scans they read, and the rest keep no stage. Scan codes are not read.
-- The adapter reads only the entry whose waybill (`server_hawbcode`) is the whole number asked. No
-  number shape is known, so it asks any number of six to forty letters and digits with a digit.
-- Every scan keeps its wall clock. Some tenants of the platform state China's offset on scans abroad
-  too, and this tenant's offsets have not been seen.
+- The tenant answers an unknown number with the platform's own reply, and a found entry has the layout
+  of the platform's other tenants. The status map holds QQGYL's warehouse rows and its export line's;
+  the shared wording rules stage the other scans they read, and the rest keep no stage. Scans carry
+  no codes.
+- The adapter reads only the entry whose waybill (`server_hawbcode`) is the whole number asked. The tracker
+  may know other numbers than its waybills, so it asks any number of six to forty letters and digits with a digit.
+- Every scan keeps its wall clock: the tracker states China's offset on every scan, also on those
+  abroad.
 - `channel_hawbcode` is given as the delivering network's number, without naming the network.
 - Who signed is `signed_by` once the parcel is delivered, and places keep their postcodes. The
   merchant's reference and the proof of delivery are never read.
@@ -36,9 +36,9 @@ lookup.
 
 ## Numbers
 
-No public page shows one of its numbers, so there is no rule and the corpus holds no sample.
-Detection never offers the carrier: parcels reach it by an explicit carrier or a universal
-provider's carrier name.
+`QQGYL` and ten digits select QQGYL Supply Chain: the prefix is the firm's own name, and its tracker
+answers that layout. No public page shows one of its numbers, so the corpus holds a synthetic one.
+Parcels under another number reach the carrier by an explicit carrier or its name.
 
 ## Links
 

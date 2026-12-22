@@ -1,4 +1,37 @@
 {
   "carrier": "qqgyl-supply-chain",
-  "entries": []
+  "entries": [
+    {
+      "wording": "Factory shipment operation",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Handled at QQGYL's warehouse after it came in."
+    },
+    {
+      "wording": "QQGYL The goods have been sent to the next station",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "QQGYL sends the parcel on to the line that exports it."
+    },
+    {
+      "wording": "QQGYL The goods have been sent to the next station.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The same with a full stop, as the reply's English text ends it."
+    },
+    {
+      "wording": "Cargo outbound scanning",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The export line's scan as the parcel leaves its warehouse."
+    }
+  ]
 }

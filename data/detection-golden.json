@@ -128413,6 +128413,14 @@
     ]
   },
   {
+    "input": "QQGYL9900000017",
+    "carrier": "qqgyl-supply-chain",
+    "confidence": "high",
+    "candidates": [
+      "qqgyl-supply-chain"
+    ]
+  },
+  {
     "input": "QR10122997",
     "carrier": "qwintry",
     "confidence": "high",

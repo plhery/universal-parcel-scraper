@@ -5,12 +5,12 @@ import { leadingScan } from '../../core/result/unstaged.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { countryCode } from '../../core/time/index.js';
 import { RTB56_MAX_BYTES, rtb56Entry, rtb56Scans, rtb56SignedBy, rtb56Text } from '../yypost/rtb56.js';
-import { QQGYL_SUPPLY_CHAIN_MAP, qqgylSupplyChainStage } from './status.js';
+import { qqgylSupplyChainStage, statusMap } from './status.js';
 
 export const PROVIDER = 'QQGYL Supply Chain';
 export const CARRIER = 'qqgyl-supply-chain';
 export const QQGYL_SUPPLY_CHAIN_MAX_BYTES = RTB56_MAX_BYTES;
-// No QQGYL Supply Chain number has been seen, so any waybill-like number is asked: letters and digits, with a digit.
+// The tracker may know other numbers than its QQGYL waybills, so any waybill-like number is asked: letters and digits, with a digit.
 const NUMBER = /^(?=[A-Z]*\d)[A-Z0-9]{6,40}$/;
 const ONWARD = /^[A-Z0-9]{6,40}$/;
 
@@ -24,16 +24,16 @@ export function normalizeQqgylSupplyChainNumber(raw: string): string {
 /**
  * The reply of QQGYL Supply Chain's `Service.ashx` lookup on the rtb56 platform: an entry per number, with
  * the scans newest first. Only the entry whose `server_hawbcode` is the whole number asked is read;
- * the merchant's reference and the proof of delivery never are. No QQGYL Supply Chain record has been seen,
- * so the found layout is the platform's, every scan keeps its wall clock whatever offset it states, and
- * `channel_hawbcode` is read as the delivering network's number without naming the network.
+ * the merchant's reference and the proof of delivery never are. Every scan keeps its wall clock, as the
+ * tracker states China's offset on scans abroad too, and `channel_hawbcode` is read as the delivering
+ * network's number without naming the network.
  */
 export function parseQqgylSupplyChain(payload: unknown, raw: string): CarrierResult {
   const number = normalizeQqgylSupplyChainNumber(raw);
   const { item, rows } = rtb56Entry(payload, number, PROVIDER);
   const events = rtb56Scans(rows, PROVIDER, qqgylSupplyChainStage, { offsets: false });
   const latest = events[0]!;
-  const staged = leadingScan(events, QQGYL_SUPPLY_CHAIN_MAP);
+  const staged = leadingScan(events, statusMap);
   const stage = staged?.stage as Stage | undefined;
   const country = countryCode(rtb56Text(item, 'destination_country', PROVIDER, 8));
   const onward = normalizeTrackingNumber(rtb56Text(item, 'channel_hawbcode', PROVIDER, 64));
