@@ -15,7 +15,9 @@ The returned item and search barcode must both match. Order references and
 ambiguous results need an exact parcel barcode. Status comes from the newest
 scan's English wording; pickup availability remains distinct from delivery.
 Delivery to the sender is a return milestone; an ambiguous return delivery is
-inconclusive. The post abroad's own sorting can come under bpost's line for a
+inconclusive. A post abroad can write its delivery to a pick-up point as "Item
+delivered": once bpost says the addressee did not collect the item, that scan is
+the wait at the point. The post abroad's own sorting can come under bpost's line for a
 return label's parcel after the delivery; a parcel bpost does not call a return
 stays delivered. An item bpost lists without a scan yet, with its tracker showing
 "Processing by bpost", is a known parcel without history, not a failed lookup.

@@ -535,6 +535,7 @@ describe('PostNL ambiguity and clock safety', () => {
     ['Processing', 'Driver is en route to the pickup location', 'in_transit'],
     ['Undelivered', 'Undeliverable item, has been returned to shipper', 'returned'],
     ['Undelivered', 'The item has been returned and arrived at PostNL', 'returned'],
+    ['Undelivered', 'The item is unclaimed and will be returned to sender', 'exception'],
     ['Undelivered', 'The item cannot be delivered and will be returned', 'failed_attempt'],
     ['Customs', 'The item is released by customs', 'in_transit'],
     ['Customs', 'The item is not released by customs', 'customs'],

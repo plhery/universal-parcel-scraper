@@ -59,9 +59,13 @@ const LABEL_STATUS = new Map<string, ReadonlyMap<string, ClassifiedStatus>>([
   ])],
   // Its x-ray found something PostNL does not carry: the item stops there, before any delivery.
   ['unsuccesfull', new Map([['arrived at postnl – item not allowed (x-ray) and rejected', { status: 'exception', stage: 'exception' }]])],
-  // "Will be returned" can still end in a new delivery attempt; these two are the return itself.
-  ['undelivered', new Map(['undeliverable item, has been returned to shipper', 'the item has been returned and arrived at postnl',
-  ].map((label): [string, ClassifiedStatus] => [label, { status: 'exception', stage: 'returned' }]))],
+  // "Will be returned" can still end in a new delivery attempt; these two are the return itself. An item nobody
+  // claimed, at customs for instance, had no attempt at all.
+  ['undelivered', new Map([
+    ...['undeliverable item, has been returned to shipper', 'the item has been returned and arrived at postnl',
+    ].map((label): [string, ClassifiedStatus] => [label, { status: 'exception', stage: 'returned' }]),
+    ['the item is unclaimed and will be returned to sender', { status: 'exception', stage: 'exception' }],
+  ])],
 ]);
 
 /**

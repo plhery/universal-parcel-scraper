@@ -6,6 +6,9 @@ export const PORTUGAL_LEG: ReadonlySet<string> = new Set(['1500', '1600', '2100'
 
 const codes: Record<string, ClassifiedStatus> = {
   '0000': { status: 'pending', stage: 'registered' },
+  // The sender is to leave the parcel at a Punto Collectt, then has: a courier collects it there (0500).
+  '0020': { status: 'pending', stage: 'registered' },
+  '0030': { status: 'in_transit', stage: 'accepted' },
   '0500': { status: 'in_transit', stage: 'accepted' },
   '0600': { status: 'exception', stage: 'exception' },
   '1000': { status: 'in_transit', stage: 'in_transit' },

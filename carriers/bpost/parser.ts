@@ -6,7 +6,7 @@ import { collectByDay } from '../../core/result/pickup.js';
 import { countryCode as countryOfName, firstOccurrence, zonedTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/text.js';
 import { isRecord } from '../../core/types.js';
-import { classifyBpostStatus } from './status.js';
+import { classifyBpostStatus, NOT_COLLECTED } from './status.js';
 
 /** Barcodes, postal S10 numbers, and bpost's `JJBE` licence plate, as on a registered letter or a parcel. */
 export function normalizeBpostNumber(raw: string): string {
@@ -186,10 +186,12 @@ export function parseBpost(payload: unknown, number: string): CarrierResult {
     const mapped = classifyBpostStatus(description);
     // The official widget distinguishes delivery to the sender from recipient
     // delivery. Do not let the host's wording fallback reinterpret a return.
-    if (item.retourOrBackToSender === true && mapped?.stage === 'delivered' && !returnDelivery) {
+    // A delivery older than the end of an uncollected wait was the post abroad's, to the pick-up point.
+    const atPoint = mapped?.stage === 'delivered' && events.some((event) => event.description === NOT_COLLECTED);
+    if (item.retourOrBackToSender === true && mapped?.stage === 'delivered' && !returnDelivery && !atPoint) {
       throw new IndeterminateError('bpost', 'bpost returned an ambiguous return-delivery milestone');
     }
-    const stage = returnDelivery && mapped?.stage === 'delivered' ? 'returned' : mapped?.stage;
+    const stage = atPoint ? 'ready_for_pickup' : returnDelivery && mapped?.stage === 'delivered' ? 'returned' : mapped?.stage;
     events.push({ ...(time ? { time } : { local_time: local }), description, ...(location ? { location } : {}),
       ...(stage ? { stage } : {}), ...(item.retourOrBackToSender === true ? { provider_leg: 'return' } : {}) });
   }

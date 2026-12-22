@@ -287,6 +287,7 @@ describe('Poste Italiane response parsing', () => {
       ['in lavorazione per la consegna', 'in_transit', 'in_transit'],
       ['a breve disponibile per il ritiro', 'in_transit', 'in_transit'],
       ["a breve disponibile per il ritiro entro i termini indicati sull'avviso", 'in_transit', 'in_transit'],
+      ['la spedizione è in gestione per locker non disponibile e sarà consegnata il primo giorno lavorativo utile', 'in_transit', 'in_transit'],
       ['sono in corso delle verifiche sulla spedizione. contatta assistenza', 'exception', 'exception'],
       ['Sono in corso delle verifiche, la spedizione al momento non può essere consegnata', 'exception', 'exception'],
     ];

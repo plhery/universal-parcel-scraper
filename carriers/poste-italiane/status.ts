@@ -106,6 +106,8 @@ export function classifyPosteItalianeStatus(rawWording: unknown): ClassifiedStat
   if (value.startsWith('a breve disponibile per il ritiro')) return { status: 'in_transit', stage: 'in_transit' };
   // A round planned from the next working day after the date the line gives.
   if (value.startsWith('la spedizione sarà in consegna')) return { status: 'in_transit', stage: 'in_transit' };
+  // The locker is not available, before any round: the parcel waits for the next working day's.
+  if (value.startsWith('la spedizione è in gestione per locker non disponibile e sarà consegnata')) return { status: 'in_transit', stage: 'in_transit' };
   // Registered mail held at a post office from the date the line gives, also worded without its subject.
   if (/^disponibile per il ritiro presso l['’]ufficio postale\b/.test(value)) return { status: 'out_for_delivery', stage: 'ready_for_pickup' };
   if (value.startsWith('la spedizione sarà disponibile per il ritiro')) return { status: 'out_for_delivery', stage: 'ready_for_pickup' };

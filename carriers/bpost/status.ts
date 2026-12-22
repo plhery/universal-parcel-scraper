@@ -1,6 +1,9 @@
 import type { ClassifiedStatus } from '../../core/status/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 
+/** The end of a wait at a pick-up point, before the item goes back. */
+export const NOT_COLLECTED = 'The item is not collected by the addressee';
+
 const WORDINGS: Record<string, ClassifiedStatus> = {
   'Item delivered': { status: 'delivered', stage: 'delivered' },
   'Item delivered in mailbox': { status: 'delivered', stage: 'delivered' },
@@ -38,6 +41,8 @@ const WORDINGS: Record<string, ClassifiedStatus> = {
   // The postman found neither the addressee nor a neighbour to take the item during the round: it
   // goes to a pick-up point next.
   'Neighbour not at home': { status: 'exception', stage: 'failed_attempt' },
+  // The wait at a pick-up point is over: the item goes back to its sender next.
+  [NOT_COLLECTED]: { status: 'exception', stage: 'exception' },
   // The item stays at the distribution center, off every delivery round, until the information
   // it lacks is found: a hold the recipient should see, not a step in transit.
   "Item arrived at the distribution center - Item can't be assigned to a delivery round - missing information": { status: 'exception', stage: 'exception' },

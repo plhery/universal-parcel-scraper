@@ -48,6 +48,9 @@ describe('CTT Express direct tracking', () => {
     const result = normalizeCarrierResult(parseCttExpress(payload, NUMBER));
     expect(result).toMatchObject({ status: 'pending', current_stage: 'registered', last_update: '2026-01-02T10:00:00Z' });
     expect(result.events?.map(event => event.stage)).toEqual(['registered', 'registered']);
+    // The sender's own drop-off at a point, before and after it.
+    expect(classifyCttExpressStatus('0020')).toEqual({ status: 'pending', stage: 'registered' });
+    expect(classifyCttExpressStatus('0030')).toEqual({ status: 'in_transit', stage: 'accepted' });
     expect(classifyCttExpressStatus('0500')).toEqual({ status: 'in_transit', stage: 'accepted' });
     expect(classifyCttExpressStatus('1000')).toEqual({ status: 'in_transit', stage: 'in_transit' });
   });

@@ -19,6 +19,8 @@
     { "code": "2500", "wording": "En devolución", "language": "es", "stage": "exception", "confirmedBy": "live" },
     { "code": "2700", "wording": "Devuelto a remitente", "language": "es", "stage": "returned", "confirmedBy": "live" },
     { "code": "2100", "wording": "El envío fue entregado correctamente", "language": "es", "stage": "delivered", "confirmedBy": "portal", "template": "delivered" },
-    { "code": "2110", "wording": "El envío fue entregado correctamente", "language": "es", "stage": "delivered", "confirmedBy": "portal" }
+    { "code": "2110", "wording": "El envío fue entregado correctamente", "language": "es", "stage": "delivered", "confirmedBy": "portal" },
+    { "code": "0020", "wording": "Pendiente de depositar en Punto Collectt Express", "language": "es", "stage": "registered", "confirmedBy": "live", "note": "The sender is to leave the parcel at a point." },
+    { "code": "0030", "wording": "Depositado en Punto Collectt Express", "language": "es", "stage": "accepted", "confirmedBy": "live", "note": "The sender left the parcel at a point; a courier collects it there (0500).", "template": "dropped_off_shop" }
   ]
 }

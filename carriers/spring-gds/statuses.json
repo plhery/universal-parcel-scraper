@@ -775,6 +775,15 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "template": "processing_at_facility"
+    },
+    {
+      "code": "3055/undelivered",
+      "wording": "The item is unclaimed and will be returned to sender",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "No attempt: seen after a month held at customs for the recipient's information."
     }
   ]
 }
