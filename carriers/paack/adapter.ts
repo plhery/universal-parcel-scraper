@@ -38,7 +38,7 @@ import { countryCode, countryTimeZone, explicitOffsetTime, type ParsedTime } fro
 import { clean, cleanScalar, decodeText, fetchBounded, UpstreamHttpError, userAgentOf } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { PAACK_EVRI_NUMBER, trackPaackThroughEvri } from './evri.js';
-import { classifyPaackEvent, classifyPaackStep, PAACK_COURIER_ASSIGNED, PAACK_NEW_ATTEMPT } from './status.js';
+import { classifyPaackEvent, classifyPaackStep, PAACK_COURIER_ASSIGNED, PAACK_NEW_ATTEMPT, PAACK_RESCHEDULED } from './status.js';
 
 const TRACKING_ENDPOINT = 'https://mydeliveries.paack.app/tracking/order';
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -335,6 +335,20 @@ export function parsePaackTrackingResponse(
   parsedEvents.sort((left, right) => (
     right.timestamp - left.timestamp || left.sourceIndex - right.sourceIndex
   ));
+  const zone = deliveryZone(address?.country, postcode);
+  const window = isRecord(order.expected_delivery_ts) ? order.expected_delivery_ts : null;
+  const localDay = (timestamp: number) => DateTime.fromMillis(timestamp, { zone }).toISODate();
+  const windowTime = explicitOffsetTime(window?.start) ?? explicitOffsetTime(window?.end);
+  // The slot corrected during a round that goes on: the window is still that round's day.
+  const duringRound = (timestamp: number) => {
+    const before = parsedEvents.find((step) => step.timestamp <= timestamp && step.status !== 'unknown' && step.event.description !== PAACK_RESCHEDULED);
+    return before?.event.stage === 'out_for_delivery' && windowTime !== null && localDay(before.timestamp) === localDay(windowTime.timestamp);
+  };
+  for (const row of parsedEvents) {
+    if (row.event.description !== PAACK_RESCHEDULED || !duringRound(row.timestamp)) continue;
+    row.event.stage = 'out_for_delivery';
+    row.status = 'out_for_delivery';
+  }
   const events = parsedEvents.slice(0, MAX_EVENTS).map(({ event }) => event);
   const activeEvent = isRecord(route.activeEvent) ? route.activeEvent : null;
   const activeTime = activeEvent
@@ -343,7 +357,9 @@ export function parsePaackTrackingResponse(
   // A banner that states no time is the newest step.
   const active = activeEvent ? classifyPaackStep(activeEvent, classifyPaackEvent(activeEvent),
     runAt < Infinity && (activeTime?.timestamp ?? Infinity) >= runAt) : null;
-  const banner = active && active.status !== 'unknown' ? active : null;
+  const banner: typeof active = active?.description === PAACK_RESCHEDULED && activeTime && duringRound(activeTime.timestamp)
+    ? { ...active, status: 'out_for_delivery', stage: 'out_for_delivery' }
+    : active && active.status !== 'unknown' ? active : null;
   // The banner stays on "Out for delivery" after a failed attempt; a newer step
   // of a delivery run replaces it. Scheduling notes and corrections do not.
   const newer = banner && activeTime
@@ -360,11 +376,10 @@ export function parsePaackTrackingResponse(
     : banner;
   if (!current) throw new SchemaError('Paack', 'Paack returned incomplete tracking details');
 
-  const zone = deliveryZone(address?.country, postcode);
   const newest = Math.max(activeTime?.timestamp ?? -Infinity, parsedEvents[0]?.timestamp ?? -Infinity);
-  // A failed attempt keeps the window: it is the new attempt's.
-  const expected = isRecord(order.expected_delivery_ts) && !['delivered', 'returned', 'exception'].includes(current.stage)
-    ? expectedDelivery(order.expected_delivery_ts, zone, newest)
+  // A failed attempt keeps the window, the new attempt's, unless the parcel goes back.
+  const expected = window && !['delivered', 'returned', 'exception'].includes(current.stage) && !/return in progress\)$/i.test(current.description)
+    ? expectedDelivery(window, zone, newest)
     : { expected_delivery: null };
   const waiting = current.stage === 'ready_for_pickup';
   const pickup = waiting ? pickupPoint(order) : '';

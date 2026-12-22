@@ -241,6 +241,14 @@ describe('Paack status vocabulary', () => {
     }
   });
 
+  it('keeps the row of a delivery day moved that was stored as the registration', () => {
+    const scan = (stage: string, words: string) => ({ stage, description: words, providerCode: '', location: 'ES' });
+    for (const stored of ['Shipment registered', 'Livraison reprogrammée']) {
+      expect(sameInstantIdentityPolicy.matches?.(scan('failed_attempt', 'Delivery rescheduled'), scan('registered', stored)), stored).toBe(true);
+    }
+    expect(sameInstantIdentityPolicy.matches?.(scan('registered', 'Shipment registered'), scan('failed_attempt', 'Delivery rescheduled'))).toBe(false);
+  });
+
   it('reads a delivery slot Paack corrected as a delivery day moved, no exception', () => {
     expect(classifyPaackEvent({ id: 'SM004', label: 'integrationError' }))
       .toEqual({ status: 'pending', stage: 'registered', description: 'Shipment registered' });
@@ -685,6 +693,19 @@ describe('Paack history beside the timeline', () => {
     const afterCourier = parsePaackTrackingResponse({ ...failedAttemptRoute([moved, courier, scanned, manifested]),
       eventList: [manifested, scanned], activeEvent: moved }, LABEL_POSTCODE);
     expect(afterCourier).toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'Delivery rescheduled' });
+    // The slot corrected while the round goes on, on its day: still out for delivery, on the banner too.
+    const today = { expected_delivery_ts: { start: '2024-07-28T08:00:00.000Z', end: '2024-07-28T20:00:00.000Z' } };
+    const corrected = step('SM004', 'integrationError', '2024-07-28T07:30:00.000Z', true);
+    const route = failedAttemptRoute([corrected, inDelivery, scanned, manifested], today);
+    for (const activeEvent of [route.activeEvent, corrected]) {
+      const onRound = parsePaackTrackingResponse({ ...route, activeEvent }, LABEL_POSTCODE);
+      expect(onRound).toMatchObject({ status: 'out_for_delivery', current_stage: 'out_for_delivery', expected_delivery: '2024-07-28 10:00–22:00' });
+      expect(onRound.events?.[0]).toEqual({ time: corrected.timestamp, description: 'Delivery rescheduled', stage: 'out_for_delivery' });
+    }
+    // On its way back, the parcel has no delivery day.
+    const back = step('SA030', 'incorrectAddressReturn', '2024-07-28T16:00:00.000Z', true);
+    expect(parsePaackTrackingResponse({ ...failedAttemptRoute([back, inDelivery, scanned, manifested]), activeEvent: back }, LABEL_POSTCODE))
+      .toMatchObject({ current_stage: 'failed_attempt', last_status_text: 'Delivery issue (Incorrect address, return in progress)', expected_delivery: null });
     // Before any run it repeats the registration.
     const early = step('SA020', 'appointmentRescheduled', '2024-07-27T18:00:00.000Z', false);
     const before = parsePaackTrackingResponse(failedAttemptRoute([inDelivery, early, scanned, manifested]), LABEL_POSTCODE);

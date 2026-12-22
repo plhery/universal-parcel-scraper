@@ -102,8 +102,9 @@ them, so that shape only suggests Paack as well.
 - Paack lists a delivery day moved (`appointmentRescheduled`, `appointmentBroughtForward`,
   `appointmentScheduled`, `integrationError`) as its registration, so it is read by its place.
   From the first courier run or failed attempt on, the run brought no delivery: it reads
-  "Delivery rescheduled", a failed attempt, as the new attempt does. Before any run it repeats
-  the registration.
+  "Delivery rescheduled", a failed attempt, as the new attempt does. While the delivery window is still
+  the day of the round just before it, the round goes on and only its slot was corrected: out for
+  delivery. Before any run it repeats the registration.
 - Paack can assign a courier to a parcel it has already delivered, collected at a PaackGo Point
   for instance, while its banner stays on "Delivered" and no run follows. Such a step reads
   "Shipment update" with its code and moves nothing. `SI014`, `SP016`, `SP031` (beside the first
@@ -111,8 +112,7 @@ them, so that shape only suggests Paack as well.
   page shows nothing for, keep the stage before them too.
 - `activeEvent` decides the overall status when it maps: the banner can be ahead of the
   timeline. It stays on "Out for delivery" after a failed attempt, so a newer failed attempt,
-  courier run, drop-off, delivery or return in the history replaces it. Scheduling notes and
-  corrections do not. The history keeps its own per-event stages.
+  courier run, drop-off, delivery or return in the history replaces it. Scheduling notes do not. The history keeps its own per-event stages.
 - Event descriptions are our own English wording. A failed step adds the reason its label
   stands for, in the words of the page's translations
   (`paack.co/shipments/locales/en/tracking.json`): "Delivery issue (Customer absent)". An address

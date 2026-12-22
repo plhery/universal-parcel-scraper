@@ -74,6 +74,8 @@ const COURIER_ASSIGNED: ClassifiedPaackStatus = { ...OUT_FOR_DELIVERY, descripti
 export const PAACK_COURIER_ASSIGNED = COURIER_ASSIGNED.description;
 const IN_TRANSIT: ClassifiedPaackStatus = { status: 'in_transit', stage: 'in_transit', description: 'In transit' };
 const RESCHEDULED: ClassifiedPaackStatus = { status: 'exception', stage: 'failed_attempt', description: 'Delivery rescheduled' };
+/** The wording of a delivery day or slot moved after a run. */
+export const PAACK_RESCHEDULED = RESCHEDULED.description;
 /**
  * The steps that move the delivery day, which Paack lists as its registration. `integrationError` is one: "Following
  * an error in receiving the data for your order, Paack has corrected your delivery slot."
@@ -81,7 +83,7 @@ const RESCHEDULED: ClassifiedPaackStatus = { status: 'exception', stage: 'failed
 const RESCHEDULES = ['appointmentrescheduled', 'appointmentbroughtforward', 'appointmentscheduled', 'integrationerror'];
 /**
  * Why a step failed, by the label the page keys its words on: the page's short status ("Customer absent"), or what its
- * text adds. `attemptedOther`, `returnOther` and `logisticIssueOpen` give none.
+ * text adds. `attemptedOther` and `logisticIssueOpen` give none.
  */
 const REASONS = new Map<string, string>([
   ['absent', 'Customer absent'],

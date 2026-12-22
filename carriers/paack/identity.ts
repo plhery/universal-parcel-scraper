@@ -12,5 +12,7 @@ const ONCE_EXCEPTIONS = new Set(['delivery issue', 'shipment registered', 'deliv
 export const sameInstantIdentityPolicy: SameInstantIdentityPolicy = {
   sourceCarrierId: 'paack', storedSources: ['paack', 'unknown'], requireProviderCode: false, matchEachScan: true,
   matches: (incoming, stored) => words(incoming.description) === storedWords(stored.description)
+    // A delivery day moved was stored as the registration Paack lists it as, until a run before it was read.
+    || (words(incoming.description) === 'delivery rescheduled' && storedWords(stored.description) === 'shipment registered')
     || (stored.description === 'Shipment exception' && ONCE_EXCEPTIONS.has(words(incoming.description))),
 };
