@@ -306,6 +306,9 @@ carrier.
   rows in China and the destination's wall clocks as UTC, which put a departure from Korea after
   the landing in the United States that followed it. Its rows are read as FIRST LINE's, as the
   [OCK adapter](../../carriers/ock-cn/README.md) keeps them.
+- CNE (carrier key 190208) gets the same `+08:00` on every row, the import airport's included,
+  which put Amsterdam's scans seven hours early. A row at an airport outside China keeps its wall
+  clock in `local_time`, as the [CNE adapter](../../carriers/cne/README.md) keeps it.
 - Suhu supply chain (carrier key 191030) gets the same `+08:00` on every row, its `AMS` scans
   included. A row placed outside China keeps its wall clock in `local_time`, as the
   [Suhu adapter](../../carriers/suhu/README.md) keeps it; a row in China keeps 17TRACK's reading.
