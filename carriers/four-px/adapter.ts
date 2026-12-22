@@ -119,6 +119,14 @@ function laPosteTransitCopy(raw: Record<string, unknown>, description: string, c
     && !clean(raw.tkDateStr, 64).endsWith(':00');
 }
 
+/** A transport row between La Poste's sites on a parcel to France, to the minute: Paris's clock, in winter under its summer offset too. */
+function laPosteTransport(raw: Record<string, unknown>, description: string, country: string): { time: string } | undefined {
+  const local = clean(raw.tkDateStr, 64).replace(' ', 'T');
+  if (country !== 'FR' || !LA_POSTE_TRANSIT.test(description) || !PARIS_LABEL.test(clean(raw.tkTimezone, 64)) || !local.endsWith(':00')) return undefined;
+  const time = isoTime(local, 'Europe/Paris')?.iso;
+  return time ? { time } : undefined;
+}
+
 // Asendia Hong Kong, which flies parcels for 4PX, dates its label and manifest
 // in UTC, as Yanwen relays them, and 4PX labels those digits with the
 // destination's offset: a label made as 4PX's facility measured the parcel
@@ -295,7 +303,7 @@ export function parse(payload: unknown, trackingNumber: string): CarrierResult {
       && clean(raw.tkDateStr, 64).endsWith(':00');
     const facilityClock = TRANSMITTED.test(description) || (code === WAITING_AT_ORIGIN && !LABEL.test(description)) || (code === BACK_FROM_ABROAD && !clean(raw.tkTimezone, 64))
       || stampedMilestone;
-    const time = eventTime(PRE_ADVICE_WORDING.test(description) ? { ...raw, tkTimezone: `UTC${PRE_ADVICE_ZONE}` }
+    const time = laPosteTransport(raw, description, country) ?? eventTime(PRE_ADVICE_WORDING.test(description) ? { ...raw, tkTimezone: `UTC${PRE_ADVICE_ZONE}` }
       : facility && facilityClock ? { ...raw, tkTimezone: facility }
       : laPosteTransitCopy(raw, description, country) || ASENDIA.test(location) ? { ...raw, tkTimezone: 'UTC' } : raw);
     const key = JSON.stringify([time, description, location, code]);

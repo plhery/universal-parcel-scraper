@@ -42,8 +42,9 @@ under the destination's zone reads on the destination's clock. On a parcel to Fr
 copies of La Poste's arrival and transit (arrived at destination, handled by
 local carrier, transport to delivery centre, stamped to the second) carry La
 Poste's UTC digits under Paris's offset, two hours before La Poste's own scans,
-so they are read as UTC. 4PX's own transport rows, to the minute, and its copies
-of the delivery round show Paris's clock. Parcels to France's overseas
+so they are read as UTC. The transport rows between La Poste's sites, to the
+minute, and the copies of the delivery round show Paris's clock, also when 4PX's
+own minute-stamped rows take the facility's. Parcels to France's overseas
 departments and territories or to Monaco keep the stated offset: no 4PX copy
 there has been compared with La Poste's own scans. Asendia Hong Kong's label and
 manifest carry Asendia's UTC digits, as Yanwen relays them, under the

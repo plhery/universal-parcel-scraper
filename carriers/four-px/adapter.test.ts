@@ -178,9 +178,16 @@ describe('4PX result projection', () => {
       ...tracks.slice(-5),
     ];
     const times = () => parse(payload, NUMBER).events!.slice(0, 5).map((event) => event.time);
-    // La Poste's copies keep its seconds; 4PX's own row to the minute and the round's copy show Paris's clock.
-    expect(times()).toEqual(['2026-03-23T08:23:40+02:00', '2026-03-22T08:16:04Z', '2026-03-21T23:40:00+02:00',
+    // La Poste's copies keep its seconds; the transport row to the minute and the round's copy show Paris's clock.
+    expect(times()).toEqual(['2026-03-23T08:23:40+02:00', '2026-03-22T08:16:04Z', '2026-03-21T23:40:00+01:00',
       '2026-03-21T21:40:13Z', '2026-03-21T13:49:55Z']);
+    // Also where a departure from China under Paris's offset puts 4PX's own rows to the minute on the facility's clock.
+    payload.data[0].tracks.splice(5, 0, copy('FPX_M_ATA', 'Arrival to the destination airport', '2026-03-20 21:02:00'),
+      copy('FPX_M_DFOA', 'Departure from the original airport', '2026-03-20 09:41:00'));
+    const facility = payload.data[0].tracks.find((track: { tkCode: string }) => track.tkCode.startsWith('FPX_C_')).tkTimezone.slice(3);
+    expect(parse(payload, NUMBER).events!.slice(2, 7).map((event) => event.time)).toEqual(['2026-03-21T23:40:00+01:00',
+      '2026-03-21T21:40:13Z', '2026-03-21T13:49:55Z', `2026-03-20T21:02:00${facility}`, `2026-03-20T09:41:00${facility}`]);
+    payload.data[0].tracks.splice(5, 2);
     payload.data[0].ctEndCode = 'DE';
     expect(times()[1]).toBe('2026-03-22T08:16:04+02:00');
   });
