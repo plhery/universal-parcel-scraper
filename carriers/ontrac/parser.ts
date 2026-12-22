@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon';
 import { IndeterminateError, InvalidInputError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
-import { explicitOffsetTime } from '../../core/time/index.js';
+import { countryCode, explicitOffsetTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
 import { classifyOntracStatus } from './status.js';
@@ -83,7 +83,11 @@ export function parseOntrac(payload: unknown, number: string): CarrierResult {
     ? `${sides.join(' × ')} ${sideUnits}` : null;
   const consignee = isRecord(item.Consignee) ? item.Consignee : {};
   const recipient = clean(consignee.Name, 160);
-  const address = clean(consignee.Address, 300);
+  // The street, when OnTrac gives it, then the city with its state and ZIP code.
+  const street = [consignee.Address1, consignee.Address2, consignee.Address3].map(line => clean(line, 160)).filter(Boolean).join(', ');
+  const area = [clean(consignee.State, 80), clean(consignee.PostalCode, 16)].filter(Boolean).join(' ');
+  const address = [street, [clean(consignee.City, 100), area].filter(Boolean).join(', ')].filter(Boolean).join('\n');
+  const destination = countryCode(consignee.Country);
   const signer = clean(item.PodText, 160);
   return {
     status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
@@ -92,6 +96,7 @@ export function parseOntrac(payload: unknown, number: string): CarrierResult {
     ...(mapped?.status === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
     ...(weightKg !== null ? { weight_kg: weightKg } : {}), ...(dimensions ? { dimensions_text: dimensions } : {}),
     ...(recipient ? { receiver_name: recipient } : {}), ...(address ? { receiver_address: address } : {}),
+    ...(destination ? { destination_country: destination } : {}),
     ...(mapped?.status === 'delivered' && /\p{L}/u.test(signer) ? { signed_by: signer } : {}),
     ...(canonical !== requested ? { canonical_tracking_number: canonical } : {}),
     events: events.slice(0, 100),

@@ -48,7 +48,7 @@ describe('OnTrac direct tracking', () => {
       expect(parseOntrac(value, NUMBER)).not.toHaveProperty('dimensions_text');
     }
     const declared = JSON.parse(readFileSync(new URL('./carrier.json', import.meta.url), 'utf8'));
-    expect(declared.capabilities).toEqual(['history', 'estimated_delivery', 'weight', 'dimensions', 'canonical_tracking_number']);
+    expect(declared.capabilities).toEqual(['history', 'estimated_delivery', 'weight', 'dimensions', 'canonical_tracking_number', 'destination_country']);
     const inTransit = payload(); inTransit.Packages[0].Events.shift();
     expect(parseOntrac(inTransit, NUMBER).expected_delivery).toBe('2026-01-03T20:00:00-08:00');
   });
@@ -163,12 +163,16 @@ describe('OnTrac direct tracking', () => {
     const value = payload(); value.Packages[0].Events.push(value.Packages[0].Events[0]);
     const result = parseOntrac(value, NUMBER);
     expect(result.events).toHaveLength(3);
-    expect(result).toMatchObject({ receiver_name: 'Private Recipient', receiver_address: 'Example Address', signed_by: 'Private signature' });
+    expect(result).toMatchObject({ receiver_name: 'Private Recipient', receiver_address: 'Example Address\nExample City, CA 00000',
+      destination_country: 'US', signed_by: 'Private signature' });
     expect(result.events?.[0]?.location).toBe('Example City, CA, 00000');
     expect(JSON.stringify(result)).not.toMatch(/secret-image|reference-secret|PostalCode/);
     // The proof text names a signer once the parcel is delivered.
     value.Packages[0].Events = value.Packages[0].Events.slice(1, 3);
     expect(parseOntrac(value, NUMBER)).not.toHaveProperty('signed_by');
+    // Most replies leave the name and the street out.
+    Object.assign(value.Packages[0].Consignee, { Name: null, Address1: null });
+    expect(parseOntrac(value, NUMBER)).toMatchObject({ receiver_address: 'Example City, CA 00000' });
   });
   it('bounds requests, forwards cancellation, reads the Not Found problem as not found and other missing resources as inconclusive', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify(payload())));

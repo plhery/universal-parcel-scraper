@@ -2,7 +2,7 @@
   "Packages": [{
     "Tracking": "1LS0000000000001", "Weight": 2, "WeightUnits": "lbs", "Length": 12, "Width": 8, "Height": 5, "DimensionUnits": "in",
     "UtcExpectedDeliveryDateTime": "2026-01-03T20:00:00-08:00",
-    "Consignee": { "Name": "Private Recipient", "Address": "Example Address" },
+    "Consignee": { "Name": "Private Recipient", "Address1": "Example Address", "Address2": null, "Address3": null, "City": "Example City", "State": "CA", "PostalCode": "00000", "Country": "US" },
     "PodText": "Private signature", "VpodImageUrl": "https://example.invalid/secret-image", "Reference1": "reference-secret",
     "Events": [
       { "EventCode": "DLVD", "Status": "Delivered", "EventShortDescription": "Package Delivered", "ZonedEventDateTime": "2026-01-03T14:00:00-08:00", "City": "Example City", "State": "CA", "PostalCode": "00000" },
