@@ -61,8 +61,9 @@ own; one handed to a delivery partner abroad gives the final-mile number its rec
 ## Limitations
 
 Parcelhub keeps a shipment for a limited time, after which it answers like an unknown
-reference. The page has no estimated delivery date and no weight; the postcode its form
-offers only narrows the search and is not sent.
+reference. The page has no weight, and its only estimate is the slot a relayed round can
+name in its wording ("Delivery 14:00 - 16:00 today"), read on that scan's day while the parcel is
+out for delivery. The postcode its form offers only narrows the search and is not sent.
 
 ## Links
 

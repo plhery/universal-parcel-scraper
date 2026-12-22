@@ -87,6 +87,14 @@ describe('Whistl tracking adapter', () => {
     expect(rows(placed)[3]).toEqual(['2026-06-18T16:00:00', 'Handed over to Royal Mail', 'WHISTL TESTTOWN', 'in_transit']);
   });
 
+  it('reads the slot a relayed round names in its wording, on the day of that scan while the parcel is out', () => {
+    const slotted = page('partner').replace('Due to be delivered today   ', 'Delivery 14:00 - 16:00 today   ');
+    expect(parseWhistl(slotted, SHIPMENT).expected_delivery).toBeNull();
+    const out = parseWhistl(slotted.replace(/<td>Delivered<\/td>(\s*)<td>No POD<\/td>/, '<td>Information</td>$1<td>Item Weight Changed</td>')
+      .replace('DELIVERED - Left as authorised  A RECIPIENT ', 'Item weight updated   '), SHIPMENT);
+    expect(out).toMatchObject({ current_stage: 'out_for_delivery', expected_delivery: '2026-06-19 14:00–16:00' });
+  });
+
   it('names the carrier a shipment was handed to, and that carrier’s number when it differs from the one asked', () => {
     const shipment = parseWhistl(page('partner'), SHIPMENT);
     expect(shipment).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'DELIVERED - Left as authorised',

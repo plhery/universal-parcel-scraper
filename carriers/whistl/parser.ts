@@ -4,6 +4,7 @@ import { carrierIdFromPartner } from '../../core/catalog/hints.js';
 import { normalizeTrackingNumber } from '../../core/detection/index.js';
 import { ChallengeError, IndeterminateError, InvalidInputError, NoHistoryError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
+import { windowEstimate, type WindowEstimate } from '../../core/result/window.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
 import { paddedDate } from '../../core/time/fields.js';
 import { clean } from '../../core/transport/index.js';
@@ -27,6 +28,8 @@ const STAMP = /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2}$/;
 const PLACED = /^(.*?) \(([^()]*) - ([^()]*)\)(?: |$)/;
 // A note on the record naming the number the delivering carrier tracks the parcel by.
 const FINAL_MILE = /^Final Mile Tracking Number changed to:\s*([A-Za-z0-9]{4,40})$/;
+// The slot a relayed round names in its wording: "Delivery 14:00 - 16:00 today".
+const ROUND_SLOT = /^Delivery (\d{2}:\d{2}) ?[-–] ?(\d{2}:\d{2}) today$/i;
 const MAX_ROWS = 500;
 const MAX_EVENTS = 200;
 
@@ -69,6 +72,13 @@ function scanText(raw: string, label: string): { words: string; location?: strin
   }
   const end = line.indexOf('  ');
   return { words: (end >= 0 ? clean(line.slice(0, end), 300) : '') || label, signatory: end >= 0 ? clean(line.slice(end + 2), 120) : '', comment };
+}
+
+/** The slot of the round a parcel is out on, on the day of the scan that names it. */
+function roundSlot(scan: Row | undefined): WindowEstimate {
+  const slot = scan?.event.stage === 'out_for_delivery' ? ROUND_SLOT.exec(scan.words) : null;
+  const day = scan?.event.local_time?.slice(0, 10);
+  return slot ? windowEstimate(`${day} ${slot[1]}`, `${day} ${slot[2]}`) : { expected_delivery: null };
 }
 
 /** The text after a summary label ("Carrier:"), up to the next tag. */
@@ -172,7 +182,8 @@ export function parseWhistl(html: string, rawNumber: string): CarrierResult {
   const events = rows.map(({ event }) => event);
   const newest = events[0]!;
   // A note or request keeps the stage of the scan before it.
-  const current = rows.find(({ code, words }) => !whistlQuiet(code, words))?.event;
+  const leading = rows.find(({ code, words }) => !whistlQuiet(code, words));
+  const current = leading?.event;
   const stage = current?.stage as Stage | undefined;
   const signer = rows.find(({ event }) => event.stage === 'delivered')?.signatory;
 
@@ -193,7 +204,7 @@ export function parseWhistl(html: string, rawNumber: string): CarrierResult {
     last_status_text: newest.description!,
     last_update: null,
     last_update_local: newest.local_time!,
-    expected_delivery: null,
+    ...roundSlot(leading),
     ...(service ? { service_name: service } : {}),
     ...(signer ? { signed_by: signer } : {}),
     ...(own && parcel.number !== number ? { canonical_tracking_number: parcel.number } : {}),
