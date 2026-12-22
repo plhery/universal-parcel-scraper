@@ -116,11 +116,31 @@ describe('Maersk eCommerce HTTP adapter', () => {
       .toMatchObject({ delivery_carrier: 'speedx', delivery_tracking_number: SPEEDX_NUMBER });
   });
 
-  it('stages an unknown code by its exception flag, then its group, never as a delivery', () => {
+  it('proposes Colis Privé under its barcode, which ends with the postcode its page needs', () => {
+    const french = (barcode: string) => parseMaersk(changed((whole) => {
+      whole.trackingNumber = 'LT0000000001'; whole.clientParcelBarcode = barcode; whole.lastMileCarrier = 'Colis Prive';
+    }), PARCEL);
+    expect(french('LT000000000175001')).toMatchObject({ delivery_carrier: 'colis-prive', delivery_tracking_number: 'LT000000000175001' });
+    for (const other of ['LT000000000275001', 'EXAMPLE1']) expect(french(other)).not.toMatchObject({ delivery_tracking_number: other });
+  });
+
+  it('reads a parcel missed, left at a pickup point and collected, or left at the door', () => {
+    const newest = (...rows: Row[]) => parseMaersk(changed((whole) => { whole.trackingEvents.unshift(...rows); }), PARCEL);
+    const collected = newest(scan('77202', 'Delivered, Collected by Consignee', 'Delivered'), scan('77201', 'Available for Collection', 'Out for Delivery'),
+      scan('77506', 'Lastmile Notice: Customer change delivery address', '-'), scan('77512', 'Attempted Delivery: No Access', 'In Transit'));
+    expect(collected).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: expect.any(String) });
+    expect(collected.events!.slice(0, 4).map((event) => event.stage)).toEqual(['delivered', 'ready_for_pickup', undefined, 'failed_attempt']);
+    expect(newest(scan('77564', 'Delivered, Front Door/Porch/Reception', 'Delivered'))).toMatchObject({ current_stage: 'delivered' });
+  });
+
+  it('stages an unknown code by what its wording says happened, then its exception flag, then its group, never as a delivery by the group alone', () => {
     const staged = (row: Row) => parseMaersk(changed((whole) => { whole.trackingEvents.unshift(row); }), PARCEL).events![0]!.stage;
     expect(staged(scan('77999', 'Sample Exception', 'In Transit', { isExceptionEventType: true }))).toBe('exception');
     expect(staged(scan('77998', 'Sample Round', 'Out for Delivery'))).toBe('out_for_delivery');
     expect(staged(scan('77997', 'Sample Status Note', 'Delivered'))).toBeUndefined();
+    expect(staged(scan('77995', 'Delivered, Neighbor', 'Delivered'))).toBe('delivered');
+    expect(staged(scan('77994', 'Attempted Delivery: Business Closed', 'In Transit'))).toBe('failed_attempt');
+    expect(staged(scan('77993', 'Lastmile Notice: Customer refused delivery', '-'))).toBeUndefined();
     expect(staged(scan('77996', 'Sample Status Note', 'Sample Group'))).toBeUndefined();
     const unstaged = parseMaersk(changed((whole) => { whole.trackingEvents = [scan('77996', 'Sample Status Note', 'Sample Group')]; }), PARCEL);
     expect(unstaged).toMatchObject({ status: 'unknown', last_status_text: 'Sample Status Note' });
@@ -232,12 +252,12 @@ describe('Maersk eCommerce status vocabulary', () => {
       expect(statusMapAnswer({ carrier: 'maersk-ecommerce', providerCode: entry.code, description: entry.wording }), entry.code)
         .toEqual(stage ? { kind: 'mapped', stage } : { kind: 'intentional_gap', note: entry.note });
       // TrackYourParcel's scans have headings instead of codes.
-      const staged = /^\d{5}$/.test(entry.code) ? maerskStage(entry.code, 'In Transit', false) : trackYourParcelStage(entry.code, entry.wording);
+      const staged = /^\d{5}$/.test(entry.code) ? maerskStage(entry.code, entry.wording, 'In Transit', false) : trackYourParcelStage(entry.code, entry.wording);
       expect(staged, `${entry.code} ${entry.wording}`).toEqual(stage ? { stage, source: 'carrier_map' } : null);
     }
     expect(statusMapAnswer({ carrier: 'maersk-ecommerce', providerCode: '77996', description: 'Sample Status Note' })).toEqual({ kind: 'unknown' });
-    for (const code of ['constructor', 'toString', '77996']) expect(maerskStage(code, 'Sample Group', false), code).toBeNull();
+    for (const code of ['constructor', 'toString', '77996']) expect(maerskStage(code, 'Sample Status Note', 'Sample Group', false), code).toBeNull();
     // A re-scheduled delivery sits in the out-for-delivery group but is no round.
-    expect(maerskStage('77561', 'Out for Delivery', false)).toBeNull();
+    expect(maerskStage('77561', 'Delivery Re-scheduled', 'Out for Delivery', false)).toBeNull();
   });
 });

@@ -5,7 +5,7 @@ import { languageStageStatus } from '../../core/status/index.js';
 import { calendarDay, isoTime } from '../../core/time/index.js';
 import { clean } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { ATTEMPT_DELIVERED, ATTEMPT_MADE, anPostPostOffice, anPostScanStage, anPostSummaryStage, type AnPostStage } from './status.js';
+import { ATTEMPT_DELIVERED, ATTEMPT_MADE, anPostPostOffice, anPostScanStage, anPostSummaryStage, isAnPostNotice, type AnPostStage } from './status.js';
 
 export const AN_POST = 'An Post';
 const MAX_ITEMS = 50;
@@ -187,11 +187,14 @@ const placeless = (wording: string) => wording.replace(/\s+in$/, '');
  * scan; at the same clock, often the same minute for relayed scans, the
  * service's order decides. A summary at a clock no scan has, later than the
  * first listed scan, is current itself. Otherwise the first listed scan is.
+ * A notice is never current while the item has a scan of its own.
  */
-function currentState(scans: readonly Scan[], summary: AnPostSummary): Current {
+function currentState(listed: readonly Scan[], summary: AnPostSummary): Current {
+  const moves = listed.filter(({ code }) => !isAnPostNotice(code, ''));
+  const scans = moves.length ? moves : listed;
   const first = scans[0]!;
   const date = summary.date;
-  if (!date) return first;
+  if (!date || (moves.length && isAnPostNotice(undefined, summary.status))) return first;
   const atClock = scans.filter(({ local }) => local === date);
   const named = atClock.find(({ activity, wording }) => !summary.reported || same(activity, summary.reported)
     || same(wording, summary.reported)) ?? atClock[0];

@@ -492,12 +492,33 @@ describe('An Post guest history', () => {
   });
 
   it('records each status under the stage its code and wording map to, as the status map answers the app', () => {
-    for (const entry of statuses.entries as { code: string; wording?: string; stage: string }[]) {
+    for (const entry of statuses.entries as { code: string; wording?: string; stage?: string; note?: string }[]) {
+      if (!entry.stage) expect(statusMap.gaps, entry.code).toContainEqual({ code: entry.code, note: entry.note });
       expect(anPostScanStage(Number(entry.code), entry.wording ?? 'Synthetic scan')?.stage, entry.code).toBe(entry.stage);
       expect(statusMap.stage(entry.code, normalizeStatusWording(entry.wording ?? 'Synthetic scan')), entry.code).toBe(entry.stage);
       // The summary repeats a scan's wording without its code, and is staged as that scan.
       if (entry.wording) expect(anPostSummaryStage(entry.wording), entry.wording).toEqual(anPostScanStage(Number(entry.code), entry.wording));
     }
+  });
+});
+
+describe('An Post notices', () => {
+  const notice = 'Your delivery request has been shared with your postal operative';
+  const current = (rows: ReturnType<typeof scan>[]) => parseAnPostEvents(eventsOf(rows), summaryFor(rows[0]!));
+
+  it('keeps a delivered item delivered, and one on its round out for delivery, when the recipient’s request follows', () => {
+    const round = [scan(4, 'Your item is out for delivery', '2026-03-02T08:29:19'), scan(35, 'We have received information about your incoming item from the sender', '2026-03-01T10:00:00')];
+    const told = [scan(79, notice, '2026-03-02T08:29:19'), ...round];
+    expect(current(told)).toMatchObject({ current_stage: 'out_for_delivery', last_status_text: 'Your item is out for delivery' });
+    const after = current([scan(79, notice, '2026-03-02T17:13:53'), scan(14, 'Your item has been delivered', '2026-03-02T09:34:42'), ...told]);
+    expect(after).toMatchObject({ status: 'delivered', current_stage: 'delivered', last_status_text: 'Your item has been delivered' });
+    expect(after.events!.map((event) => event.stage)).toEqual([undefined, 'delivered', undefined, 'out_for_delivery', 'registered']);
+  });
+
+  it('leaves the stage of an item with nothing but the notice open', () => {
+    const only = current([scan(79, notice, '2026-03-02T08:29:19')]);
+    expect(only.status).toBe('unknown');
+    expect(only.current_stage).toBeUndefined();
   });
 });
 

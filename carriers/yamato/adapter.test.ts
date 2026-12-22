@@ -25,7 +25,7 @@ describe('Yamato parser', () => {
     expect(result.events?.map((event) => event.time)).toEqual(['2026-01-01T09:48:00Z', '2026-01-01T05:44:00Z',
       '2025-12-31T08:00:00Z', '2025-12-31T07:43:00Z']);
     expect(result.expected_delivery).toBeUndefined();
-    expect(result.events?.[1]).not.toHaveProperty('stage');
+    expect(result.events?.[1]).toMatchObject({ stage: 'in_transit' });
     // Read later in the year, the newest scan stays in the year before the read.
     expect(parse(fixture(), NUMBER, Date.parse('2026-12-15T10:42:00Z')).events?.at(-1)?.time).toBe('2025-12-31T07:43:00Z');
     // Read on New Year's Eve in Japan, a scan dated the next day is no later than the day after the read.
@@ -92,6 +92,10 @@ describe('Yamato parser', () => {
     ['配達完了（宅配ボックス）', 'delivered', 'delivered'],
     ['持戻（ご不在）', 'exception', 'failed_attempt'],
     ['持戻（置き配不能）サイズオーバー', 'exception', 'failed_attempt'],
+    ['持戻（その他）', 'exception', 'failed_attempt'],
+    ['持戻（引継中）', 'exception', 'failed_attempt'],
+    ['持戻（別の理由）', 'exception', 'failed_attempt'],
+    ['依頼受付（再配達）', 'in_transit', 'in_transit'],
   ])('maps the live current label %s', (wording, status, stage) => {
     const $ = load(fixture());
     $('.tracking-invoice-block-state-title').text(wording);

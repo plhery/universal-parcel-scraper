@@ -42,6 +42,31 @@ export function dhlEcommerceNlStatus(code: string, category: unknown): DhlEcomme
   return { description: words.charAt(0).toUpperCase() + words.slice(1), ...(stage ? { stage } : {}) };
 }
 
+/** Codes that send the parcel back: their wording says so and the parcel is not back with its sender yet. */
+const RETURN_STARTS: ReadonlySet<string> = new Set([...CODES]
+  .filter(([, { wording, stage }]) => stage === 'exception'
+    && /\breturn(?:ed)?\b[^.]*\b(?:sender|shipper)\b|\breturn your parcel\b|^parcel is returned$/i.test(wording))
+  .map(([code]) => code));
+
+/** Whether a code sends the parcel back to its sender: the movements after it are the return's. */
+export function startsReturn(code: string): boolean {
+  return RETURN_STARTS.has(code);
+}
+
+// The recipient's wishes: a neighbour, an agreed place, another day.
+const REQUEST = 'INTERVENTION_RECEIVER_REQUESTS_';
+const REQUEST_KEEPS: readonly (Stage | undefined)[] = ['registered', 'accepted', 'out_for_delivery', 'ready_for_pickup'];
+
+/**
+ * Whether a scan leaves the parcel where the one before had it. The courier's drop-off scan at a ServicePoint or locker
+ * can be recorded up to a second after the notice that the parcel is ready there, and a recipient can ask for another
+ * delivery before the parcel is handed over or while the courier has it.
+ */
+export function keepsStage(code: string, before: Stage | undefined): boolean {
+  if (code === 'DELIVERED_AT_PARCELSHOP') return before === 'ready_for_pickup';
+  return code.startsWith(REQUEST) && REQUEST_KEEPS.includes(before);
+}
+
 export function statusForStage(stage: Stage): CarrierStatus {
   return STATUSES[stage];
 }

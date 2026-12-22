@@ -22,7 +22,8 @@ const NOTICES: ReadonlyMap<string, string> = new Map(ENTRIES.filter((entry) => !
 
 /**
  * The groups of the tracker's progress rail, for a code the map does not
- * know. A delivery needs its code: the group alone is not proof of one.
+ * know whose wording says nothing. A delivery needs its code or its wording:
+ * the group alone is not proof of one.
  */
 const GROUPS: ReadonlyMap<string, Stage> = new Map([
   ['expecting parcel', 'registered'],
@@ -30,11 +31,19 @@ const GROUPS: ReadonlyMap<string, Stage> = new Map([
   ['out for delivery', 'out_for_delivery'],
 ]);
 
-/** A scan's stage: its code, else none for a notice, else its exception flag, else its group. */
-export function maerskStage(code: string, group: string, exception: boolean): ClassifiedWording | null {
+// A last-mile carrier's note on a parcel, "Lastmile Notice: Parcel data updated", says nothing of where it is.
+const NOTICE = /^lastmile notice\b/i;
+
+/**
+ * A scan's stage: its code, else none for a notice, else what its wording says happened (the last-mile carriers' codes
+ * for a delivery or a missed one are many), else its exception flag, else its group.
+ */
+export function maerskStage(code: string, description: string, group: string, exception: boolean): ClassifiedWording | null {
   const mapped = CODES.get(code);
   if (mapped) return { stage: mapped, source: 'carrier_map' };
   if (NOTICES.has(code)) return null;
+  const worded = classifyWording(NOTICE.test(description) ? '' : description, 'in_transit');
+  if (worded.source !== 'none' && worded.stage !== 'in_transit') return worded;
   if (exception) return { stage: 'exception', source: 'carrier_map' };
   const grouped = GROUPS.get(group.trim().toLowerCase());
   return grouped ? { stage: grouped, source: 'carrier_map' } : null;

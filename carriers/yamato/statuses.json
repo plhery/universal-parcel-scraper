@@ -89,24 +89,48 @@
       "note": "Brought back because the parcel was too large to leave at the door."
     },
     {
+      "wording": "持戻（その他）",
+      "language": "ja",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Brought back for another reason than the ones with a label of their own."
+    },
+    {
+      "wording": "持戻（引継中）",
+      "language": "ja",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Brought back and passed on, alone or after an absence."
+    },
+    {
+      "wording": "依頼受付（再配達）",
+      "language": "ja",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The recipient asked for another round."
+    },
+    {
       "wording": "輸送中",
       "language": "ja",
       "stage": "in_transit",
-      "confirmedBy": "documentation",
+      "confirmedBy": "live",
       "note": "Official tracking glossary: https://faq.kuronekoyamato.co.jp/app/answers/detail/a_id/3887/p/341"
     },
     {
       "wording": "作業店通過",
       "language": "ja",
       "stage": "in_transit",
-      "confirmedBy": "documentation",
+      "confirmedBy": "live",
       "note": "Official tracking glossary: https://faq.kuronekoyamato.co.jp/app/answers/detail/a_id/3887/p/341"
     },
     {
       "wording": "配達店到着",
       "language": "ja",
       "stage": "in_transit",
-      "confirmedBy": "documentation",
+      "confirmedBy": "live",
       "note": "Official tracking glossary: https://faq.kuronekoyamato.co.jp/app/answers/detail/a_id/3887/p/341"
     },
     {

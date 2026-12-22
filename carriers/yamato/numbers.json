@@ -305,6 +305,123 @@
         ]
       },
       "note": "A Yamato tracking link archived by the Wayback Machine. Yamato's tracker returns its history."
+    },
+    {
+      "number": "405762711093",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261217100632/https://toi.kuronekoyamato.co.jp/cgi-bin/tneko?type=1&no01=405762711093&id=2A01E82",
+        "date": "2026-12-17",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "gls-de",
+          "gls-ch",
+          "mondial-relay",
+          "gls-fr",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "japan-post",
+          "sf-express",
+          "sto",
+          "zto",
+          "yamato",
+          "j-and-t",
+          "chilexpress",
+          "gls-at",
+          "gls-nl",
+          "gls-pl",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sagawa",
+          "sending"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Yamato Transport's own tracker shows the parcel as delivered after a failed delivery."
+    },
+    {
+      "number": "626198565215",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261212134607/https://toi.kuronekoyamato.co.jp/cgi-bin/tneko?type=1&no01=626198565215&id=3F2EE48",
+        "date": "2026-12-12",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "japan-post",
+          "sf-express",
+          "sto",
+          "zto",
+          "yamato",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sagawa",
+          "sending"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Yamato Transport's own tracker shows the parcel as delivered after a failed delivery."
+    },
+    {
+      "number": "507138585332",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260930003652/https://toi.kuronekoyamato.co.jp/cgi-bin/tneko?type=1&no01=507138585332&id=2170000",
+        "date": "2026-09-30",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "mondial-relay",
+          "colis-prive",
+          "mrw",
+          "brt",
+          "japan-post",
+          "sf-express",
+          "sto",
+          "zto",
+          "yamato",
+          "j-and-t",
+          "chilexpress",
+          "interrapidisimo",
+          "lbc-express",
+          "paquetexpress",
+          "sagawa",
+          "sending"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Yamato Transport's own tracker shows the parcel as delivered after a failed delivery and a request for another round."
     }
   ]
 }

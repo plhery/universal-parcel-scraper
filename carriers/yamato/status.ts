@@ -15,6 +15,11 @@ const STATUS = new Map<string, ClassifiedStatus>([
   ['持戻（置き配不能）サイズオーバー', { status: 'exception', stage: 'failed_attempt' }],
   ['持戻（宅配BOX不可）120以上', { status: 'exception', stage: 'failed_attempt' }],
   ['持戻（休業）', { status: 'exception', stage: 'failed_attempt' }],
+  ['持戻（その他）', { status: 'exception', stage: 'failed_attempt' }],
+  // Brought back and passed on, alone or after the absence it follows.
+  ['持戻（引継中）', { status: 'exception', stage: 'failed_attempt' }],
+  // The recipient asked for another round; the parcel is at the depot until then.
+  ['依頼受付（再配達）', { status: 'in_transit', stage: 'in_transit' }],
   ['配達日・時間帯指定（保管中）', { status: 'in_transit', stage: 'in_transit' }],
   ['輸送中', { status: 'in_transit', stage: 'in_transit' }],
   ['作業店通過', { status: 'in_transit', stage: 'in_transit' }],
@@ -34,11 +39,18 @@ const STATUS = new Map<string, ClassifiedStatus>([
   ['返品完了', { status: 'exception', stage: 'returned' }],
 ]);
 
+// 持戻 is a parcel brought back from its round undelivered; the brackets give the reason.
+const BROUGHT_BACK: ClassifiedStatus = { status: 'exception', stage: 'failed_attempt' };
+
 export function yamatoStatus(description: string): ClassifiedStatus | undefined {
-  return STATUS.get(description);
+  return STATUS.get(description) ?? (description.startsWith('持戻（') ? BROUGHT_BACK : undefined);
 }
 
 const STAGE_BY_WORDING = new Map<string, Stage>([...STATUS].map(([label, status]) => [normalizeStatusWording(label), status.stage]));
+const BROUGHT_BACK_WORDING = normalizeStatusWording('持戻（');
 
-/** What the map says about one scan: its exact label, as the adapter reads it. */
-export const statusMap: CarrierStatusMap = { stage: (_code, wording) => STAGE_BY_WORDING.get(wording), gaps: [] };
+/** What the map says about one scan: its exact label, or any label for a parcel brought back. */
+export const statusMap: CarrierStatusMap = {
+  stage: (_code, wording) => STAGE_BY_WORDING.get(wording) ?? (wording.startsWith(BROUGHT_BACK_WORDING) ? BROUGHT_BACK.stage : undefined),
+  gaps: [],
+};

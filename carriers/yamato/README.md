@@ -4,6 +4,8 @@ Tracks domestic Japanese shipments through the public Japanese tracking form.
 One HTTP form submission returns the shipment summary and scan list. The detail
 heading must identify the requested number; an input echo is insufficient.
 After return dispatch, subsequent scans belong to the return to the sender.
+A label that starts with 持戻 is a parcel brought back undelivered, whatever reason
+its brackets give.
 Detection offers a 12-digit number only when the first eleven digits, divided by
 seven, leave the last digit. Japan Post and Sagawa print numbers with the same check
 digit, so recognition asks Yamato beside the other carriers only for parcels looked up

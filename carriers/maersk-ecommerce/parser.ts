@@ -21,6 +21,7 @@ const OFFSET = /^[+-](?:0\d|1[0-4]):[0-5]\d$/;
 /** The last-mile carriers Maersk names, as catalog ids, by the destination for a network with one company per country. */
 const PARTNERS: Readonly<Record<string, string | Readonly<Record<string, string>>>> = {
   AMAZON: 'amazon-logistics',
+  'COLIS PRIVE': 'colis-prive',
   ONTRAC: 'ontrac',
   SPEEDX: 'speedx',
   DPD: { AT: 'dpd-at' },
@@ -61,7 +62,10 @@ function scanClock(row: Record<string, unknown>): Pick<CarrierEvent, 'time' | 'l
 function handoff(payload: Record<string, unknown>, country: string | undefined): Pick<CarrierResult, 'delivery_carrier' | 'delivery_tracking_number'> {
   const named = PARTNERS[text(payload, 'lastMileCarrier', 64).toUpperCase()];
   const partner = typeof named === 'string' ? named : named && country ? named[country] : undefined;
-  const number = normalizeTrackingNumber(text(payload, 'trackingNumber', 64));
+  const given = normalizeTrackingNumber(text(payload, 'trackingNumber', 64));
+  // Colis Privé's page opens on the number with the recipient's postcode after it, as its barcode has it.
+  const barcode = partner === 'colis-prive' ? normalizeTrackingNumber(text(payload, 'clientParcelBarcode', 64)) : '';
+  const number = given && barcode.startsWith(given) ? barcode : given;
   if (!partner || !/^[A-Z0-9]{4,40}$/.test(number)) return {};
   return (detectCarrierMatch(number).candidates as string[]).includes(partner)
     ? { delivery_carrier: partner, delivery_tracking_number: number } : {};
@@ -93,7 +97,7 @@ export function parseMaersk(payload: unknown, raw: string): CarrierResult {
     const key = JSON.stringify([clock.time ?? clock.local_time, code, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const stage = maerskStage(code, text(row, 'maerskTrackingStatusGroup', 64), row.isExceptionEventType === true);
+    const stage = maerskStage(code, description, text(row, 'maerskTrackingStatusGroup', 64), row.isExceptionEventType === true);
     events.push({ ...clock, description, ...(location ? { location } : {}), provider_code: code,
       ...(stage ? { stage: stage.stage, stage_source: stage.source } : {}) });
   }

@@ -38,10 +38,25 @@ const CODES: ReadonlyMap<number, CodeStage> = new Map<number, CodeStage>([
   ...each([6, 32, 36, 37, 41], { stage: 'accepted' }),
   // The app's "in transit" and "sorting" also hold codes 4 and 70, and its
   // "return to sender" holds returns still under way.
-  ...each([1, 5, 8, 19, 40, 43, 44, 45, 46, 47, 50, 51, 52, 57, 63, 68, 69, 73, 78, 79, 85],
+  ...each([1, 5, 8, 19, 40, 43, 44, 45, 46, 47, 50, 51, 52, 57, 63, 68, 69, 73, 78, 85],
     { stage: 'in_transit', narrower: ['out_for_delivery', 'ready_for_pickup'] }),
   ...each([53, 55, 56, 71, 75, 76, 77], { stage: 'returned', narrower: ['exception'] }),
 ]);
+
+/**
+ * Scans that say nothing of where the item is, so the one before keeps its stage. Live, code 79 comes in the same second
+ * as the out-for-delivery scan and again after the delivery.
+ */
+const NOTICES: ReadonlyMap<number, string> = new Map([
+  [79, "The recipient's delivery request passed to the postal operative, whatever the item's stage; it can follow the delivery."],
+]);
+const NOTICE_WORDINGS: ReadonlySet<string> = new Set([
+  normalizeStatusWording('Your delivery request has been shared with your postal operative'),
+]);
+
+/** Whether a scan, or the summary's wording without its code, is such a notice. */
+export const isAnPostNotice = (code: number | undefined, wording: string): boolean =>
+  code === undefined ? NOTICE_WORDINGS.has(normalizeStatusWording(wording)) : NOTICES.has(code);
 
 /**
  * Code 52 names the office the item is in. Live, a post office one came after
@@ -72,6 +87,7 @@ const wordingOf = (text: string): AnPostStage | undefined => {
 export function anPostScanStage(code: number, description: string): AnPostStage | undefined {
   if (code === 16) return { stage: description === ATTEMPT_DELIVERED ? 'delivered' : 'failed_attempt', source: 'carrier_map' };
   if (anPostPostOffice(code, description)) return { stage: 'ready_for_pickup', source: 'carrier_map' };
+  if (NOTICES.has(code)) return undefined;
   const known = CODES.get(code);
   const wording = wordingOf(description);
   if (!known) return wording;
@@ -94,7 +110,7 @@ export const statusMap: CarrierStatusMap = {
     if (trace === 16) return wording === normalizeStatusWording(ATTEMPT_DELIVERED) ? 'delivered' : 'failed_attempt';
     return CODES.has(trace) ? anPostScanStage(trace, wording)?.stage : undefined;
   },
-  gaps: [],
+  gaps: [...NOTICES].map(([code, note]) => ({ code: String(code), note })),
 };
 
 // The live wording of each code, and the website's two attempt outcomes. The

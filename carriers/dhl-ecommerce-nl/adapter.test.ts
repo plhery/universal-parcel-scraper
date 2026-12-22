@@ -7,7 +7,7 @@ import fixture from './fixtures/collected.json' with { type: 'json' };
 import statuses from './statuses.json' with { type: 'json' };
 import { DhlEcommerceNlTracker, adapter } from './adapter.js';
 import { normalizeDhlEcommerceNlNumber, parseDhlEcommerceNl, parseDhlEcommerceNlNotFound } from './parser.js';
-import { dhlEcommerceNlStatus } from './status.js';
+import { dhlEcommerceNlStatus, startsReturn } from './status.js';
 
 const NUMBER = 'JVGL09999999000000000000';
 const MISSING = 'No parcel found for the given key(s)';
@@ -104,6 +104,59 @@ describe('DHL eCommerce Netherlands parser', () => {
     payload[0]!.events = payload[0]!.events.slice(0, 6);
     payload[0]!.events[5]!.status = 'PARCEL_HANDED_OVER_TO_COURIER';
     expect(parseDhlEcommerceNl(payload, NUMBER)).toMatchObject({ status: 'out_for_delivery', last_status_text: 'Handed over to the courier' });
+  });
+
+  it('keeps the stage through a late drop-off scan and a request of the recipient', () => {
+    const at = (...codes: string[]) => {
+      const payload = clone();
+      delete (payload[0] as { deliveredAt?: string }).deliveredAt;
+      const scan = payload[0]!.events[0]!;
+      payload[0]!.events = codes.map((status, index) => ({ ...scan, category: 'IN_DELIVERY', status,
+        timestamp: `2026-04-01T10:00:0${index}Z`, localTimestamp: `2026-04-01T12:00:0${index}+02:00` }));
+      return parseDhlEcommerceNl(payload, NUMBER);
+    };
+    const ready = 'NOTIFICATION_FOR_PARCELSTATION_COLLECTION_HAS_BEEN_SENT';
+    const waiting = at('LOAD_VEHICLE', ready, 'DELIVERED_AT_PARCELSHOP');
+    expect(waiting).toMatchObject({ current_stage: 'ready_for_pickup', last_status_text: 'Parcel delivered in DHL Locker and is ready for collection',
+      last_update: '2026-04-01T10:00:02Z' });
+    expect(waiting.events!.map((event) => event.stage)).toEqual(['ready_for_pickup', 'ready_for_pickup', 'out_for_delivery']);
+    expect(at('LOAD_VEHICLE', 'DELIVERED_AT_PARCELSHOP')).toMatchObject({ current_stage: 'in_transit' });
+    const wish = 'INTERVENTION_RECEIVER_REQUESTS_RING_DOORBELL_THEN_SAFEPLACE';
+    expect(at('LOAD_VEHICLE', wish)).toMatchObject({ status: 'out_for_delivery', last_status_text: 'Out for delivery with the courier' });
+    expect(at('PRENOTIFICATION_RECEIVED', wish)).toMatchObject({ current_stage: 'registered' });
+    expect(at(wish)).toMatchObject({ current_stage: 'in_transit' });
+  });
+
+  it('reads the scans after a parcel was sent back as the way back, until it is with its sender', () => {
+    const at = (...codes: string[]) => {
+      const payload = clone();
+      const scan = payload[0]!.events[9]!;
+      payload[0]!.events = payload[0]!.events.slice(0, 10);
+      delete (payload[0] as { deliveredAt?: string }).deliveredAt;
+      codes.forEach((status, index) => payload[0]!.events.push({ category: 'IN_DELIVERY', leg: scan.leg, type: scan.type,
+        status, timestamp: `2026-04-1${index}T10:00:00Z`, localTimestamp: `2026-04-1${index}T12:00:00+02:00` }));
+      return parseDhlEcommerceNl(payload, NUMBER);
+    };
+    const uncollected = ['STORAGE_PERIOD_ENDED_AT_PARCELSHOP', 'PARCEL_PICKED_UP_AT_PARCELSHOP', 'PARCEL_RETURNED_FROM_ROUTE',
+      'PARCEL_RELABELED_FOR_RETURN_TO_SHIPPER', 'PARCEL_READY_FOR_RETURN_TO_HUB'];
+    const back = at(...uncollected);
+    expect(back).toMatchObject({ status: 'exception', current_stage: 'exception', expected_delivery: null,
+      last_status_text: 'Ready to send to the sorting center' });
+    expect(back.events!.slice(0, 6).map((event) => [event.stage, event.provider_leg])).toEqual([
+      ...uncollected.map(() => ['exception', 'return']), ['ready_for_pickup', undefined]]);
+    expect(at(...uncollected, 'PARCEL_SCANNED_AT_RETURN_HUB')).toMatchObject({ current_stage: 'returned' });
+    // Collected at the last moment, it is with its recipient after all.
+    expect(at('STORAGE_PERIOD_ENDED_AT_PARCELSHOP', 'COLLECTED_AT_PARCELSHOP')).toMatchObject({ current_stage: 'delivered' });
+    // The courier bringing back an undelivered parcel or one a sender dropped off has not turned it round.
+    expect(at('PARCEL_RETURNED_FROM_ROUTE')).toMatchObject({ current_stage: 'in_transit' });
+  });
+
+  it('knows the codes that send a parcel back by their wording', () => {
+    const starts = statuses.entries.filter((entry) => startsReturn(entry.code)).map((entry) => entry.code);
+    expect(starts).toEqual(expect.arrayContaining(['REFUSED_RETURN', 'ADDRESS_UNKNOWN', 'STORAGE_PERIOD_ENDED_AT_PARCELSTATION',
+      'INTERVENTION_REQUEST_CANCEL_INTERVENTION', 'RECEIVER_RETURN', 'NOT_HOME_RETURN_TO_SHIPPER']));
+    for (const code of ['REFUSED_RETURN_TO_DD', 'RETURN_ORDER_CANCELLED', 'SPONTANEOUS_RETURN', 'PARCEL_SCANNED_FOR_RETURN_TO_HUB',
+      'RETURNED_TO_SHIPPER']) expect(starts, code).not.toContain(code);
   });
 
   it('drops a scan the feed repeats and files an unknown code under its category', () => {

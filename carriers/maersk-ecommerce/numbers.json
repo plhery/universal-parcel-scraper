@@ -80,6 +80,69 @@
       "note": "Made-up number in the shape of one Maersk's tracker returned for a parcel SpeedX delivers: 1M, then SpeedX's own number, SPX, three letters and eighteen digits."
     },
     {
+      "number": "1MOCT01000000036631",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://urlscan.io/result/01a22d58-304c-714b-960f-e41c5c5f1bd8/",
+        "date": "2026-11-30",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "maersk-ecommerce"
+        ]
+      },
+      "note": "urlscan.io holds a capture of the tracker's link with this number. Maersk eCommerce's own tracker shows the parcel as delivered."
+    },
+    {
+      "number": "1MX1234AB0083543306",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261126143453/https://www.maersk.com/tracking/parcel/1MX1234AB0083543306",
+        "date": "2026-11-26",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "maersk-ecommerce"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Maersk eCommerce's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
+    },
+    {
+      "number": "1MCAINIXX0002223009",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261205153849/https://www.maersk.com/tracking/parcel/1MCAINIXX0002223009",
+        "date": "2026-12-05",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "aliexpress",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. Maersk eCommerce's own tracker shows the parcel as delivered after a wait at a pickup point."
+    },
+    {
       "number": "TYPQWZ600072606",
       "role": "shipment",
       "evidence": "public_shipment_report",

@@ -2,9 +2,10 @@ import { detectCarrierMatch, isValidSscc } from '../../core/detection/index.js';
 import { IndeterminateError, InvalidInputError, NotFoundError, SchemaError } from '../../core/errors/index.js';
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import type { Stage } from '../../core/status/index.js';
+import { returnLegStage } from '../../core/status/returnLeg.js';
 import { explicitOffsetTime, type ParsedTime } from '../../core/time/index.js';
 import { isRecord } from '../../core/types.js';
-import { dhlEcommerceNlStatus, statusForStage } from './status.js';
+import { dhlEcommerceNlStatus, keepsStage, startsReturn, statusForStage } from './status.js';
 
 const PROVIDER = 'DHL eCommerce Netherlands';
 const MAX_SCANS = 1_000;
@@ -83,6 +84,10 @@ export function parseDhlEcommerceNl(payload: unknown, rawNumber: string): Carrie
   // The feed is oldest first and repeats a scan it received from two systems.
   const events: (CarrierEvent & { stage?: Stage })[] = [];
   const seen = new Set<string>();
+  // From a scan that sends the parcel back, the courier's and the hub's scans are the return's. A delivery keeps
+  // its stage: the return's end has codes of its own, and a recipient can still collect the parcel at the last moment.
+  let returning = false;
+  let moved: (typeof events)[number] | undefined;
   let estimate: Estimate | undefined;
   for (const row of shipment.events) {
     if (!isRecord(row) || typeof row.status !== 'string' || !/^[A-Z0-9][A-Z0-9_/-]{0,119}$/.test(row.status)) {
@@ -93,19 +98,26 @@ export function parseDhlEcommerceNl(payload: unknown, rawNumber: string): Carrie
     const key = `${row.status}|${time ?? ''}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    const { description, stage } = dhlEcommerceNlStatus(row.status, row.category);
+    const { description, stage: listed } = dhlEcommerceNlStatus(row.status, row.category);
+    const before = events.at(-1)?.stage;
+    const kept = !returning && keepsStage(row.status, before);
+    const mapped = kept ? before : listed;
+    returning ||= startsReturn(row.status);
+    const back = returning && mapped !== 'delivered';
+    const stage = back && mapped ? returnLegStage(mapped) : mapped;
     events.push({ provider_code: row.status, description, ...(time ? { time } : {}),
-      ...(stage ? { stage, stage_source: 'carrier_map' } : {}) });
+      ...(stage ? { stage, stage_source: 'carrier_map' } : {}), ...(back ? { provider_leg: 'return' } : {}) });
+    if (!kept) moved = events.at(-1);
   }
   if (!events.length) throw new IndeterminateError(PROVIDER, 'DHL eCommerce Netherlands returned no parcel history');
   events.reverse();
   const latest = events[0]!;
   const final = events.find((event) => event.stage && FINAL.includes(event.stage));
-  const current = final ?? latest;
+  const current = final ?? moved ?? latest;
   const stage = current.stage;
   const deliveredAt = stage === 'delivered' ? current.time ?? instant(shipment.deliveredAt) : undefined;
-  // The newest estimate stands until a delivery, a ServicePoint or a later scan overtakes it.
-  const settled = stage !== undefined && (FINAL.includes(stage) || stage === 'ready_for_pickup');
+  // The newest estimate stands until a delivery, a ServicePoint, a return or a later scan overtakes it.
+  const settled = returning || (stage !== undefined && (FINAL.includes(stage) || stage === 'ready_for_pickup'));
   const passed = estimate?.end !== undefined && latest.time !== undefined && estimate.end < Date.parse(latest.time);
   const expected = settled || passed ? undefined : estimate;
   return {

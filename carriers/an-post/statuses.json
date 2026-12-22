@@ -215,7 +215,7 @@
     {
       "code": "19",
       "stage": "in_transit",
-      "confirmedBy": "bundle",
+      "confirmedBy": "live",
       "note": "The app files it under sorting; out-for-delivery or collection wording narrows it."
     },
     {
@@ -233,7 +233,7 @@
     {
       "code": "52",
       "stage": "in_transit",
-      "confirmedBy": "bundle",
+      "confirmedBy": "live",
       "note": "The app files it under sorting; out-for-delivery or collection wording narrows it."
     },
     {
@@ -330,9 +330,10 @@
     },
     {
       "code": "79",
-      "stage": "in_transit",
-      "confirmedBy": "bundle",
-      "note": "The app files it under in transit, beside codes 4 and 70; out-for-delivery or collection wording narrows it."
+      "wording": "Your delivery request has been shared with your postal operative",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The recipient's delivery request passed to the postal operative, whatever the item's stage; it can follow the delivery."
     },
     {
       "code": "53",

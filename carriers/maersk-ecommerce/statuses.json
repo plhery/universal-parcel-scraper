@@ -116,6 +116,23 @@
       "note": "The last-mile carrier's round."
     },
     {
+      "code": "77506",
+      "wording": "Lastmile Notice: Customer change delivery address",
+      "language": "en",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The last-mile carrier's note that the parcel goes to another address or a pickup point, before the round that takes it there."
+    },
+    {
+      "code": "77512",
+      "wording": "Attempted Delivery: No Access",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The last-mile carrier's missed delivery, under the tracker's in-transit group."
+    },
+    {
       "code": "77200",
       "wording": "Parcel Successfully Delivered",
       "language": "en",
@@ -123,6 +140,24 @@
       "confirmedBy": "live",
       "firstSeen": "2026-10-25",
       "note": "The last-mile carrier's delivery."
+    },
+    {
+      "code": "77201",
+      "wording": "Available for Collection",
+      "language": "en",
+      "stage": "ready_for_pickup",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The parcel waits at the last-mile carrier's pickup point, under the tracker's out-for-delivery group. Colis Privé's own page says it waits at the relay in the same minutes."
+    },
+    {
+      "code": "77202",
+      "wording": "Delivered, Collected by Consignee",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The recipient took the parcel from the pickup point."
     },
     {
       "code": "77531",
@@ -139,6 +174,23 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-07",
       "note": "The last-mile carrier setting the delivery's day, under the tracker's out-for-delivery group: seen with its shipping data, days before any scan, and in the minute of a failed attempt. A notice, not a round, so the parcel keeps the stage of the scan before it."
+    },
+    {
+      "code": "77564",
+      "wording": "Delivered, Front Door/Porch/Reception",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The last-mile carrier's delivery, with the place it left the parcel."
+    },
+    {
+      "code": "77568",
+      "wording": "Delivered in/at mailbox",
+      "language": "en",
+      "stage": "delivered",
+      "confirmedBy": "live",
+      "note": "USPS's delivery to the mailbox."
     },
     {
       "code": "77537",

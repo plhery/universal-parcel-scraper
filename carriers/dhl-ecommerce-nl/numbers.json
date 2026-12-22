@@ -375,6 +375,276 @@
       "note": "A DHL eCommerce Netherlands tracking page for this number listed in the Wayback Machine's capture index. DHL's Dutch tracking gateway returned this shipper SSCC's delivered history."
     },
     {
+      "number": "3SDGB122719874",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261202080417/https://my.dhlecommerce.nl/receiver-parcel-api/track-trace?key=3SDGB122719874%2B1112zh&role=consumer-receiver",
+        "date": "2026-12-05",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dhl-ecommerce-nl",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. DHL eCommerce Netherlands's own tracker shows the parcel on its way back to the sender after a wait at a pickup point."
+    },
+    {
+      "number": "JVGLP30505893",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260727110125/https://my.dhlecommerce.nl/receiver-parcel-api/track-trace?key=JVGLP30505893%2B1328NN&role=consumer-receiver",
+        "date": "2026-07-27",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dhl-ecommerce-nl",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. DHL eCommerce Netherlands's own tracker shows the parcel on its way back to the sender after a wait at a pickup point."
+    },
+    {
+      "number": "JVGL06286298000518983679",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261105190912/https://my.dhlecommerce.nl/receiver-parcel-api/track-trace?key=JVGL06286298000518983679%2B7384CX&role=consumer-receiver",
+        "date": "2026-11-05",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dhl-ecommerce-nl",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. DHL eCommerce Netherlands's own tracker shows the parcel on its way back to the sender."
+    },
+    {
+      "number": "JVGL06376933002020960004",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6abac275d85716a971e43c05",
+        "date": "2026-09-28",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dhl-ecommerce-nl",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. DHL eCommerce Netherlands's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "JVGL06376909000803685693",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6abac275d85716a971e43c05",
+        "date": "2026-09-28",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dhl-ecommerce-nl",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. DHL eCommerce Netherlands's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "JVGL06363139001291115900",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b046ac3892679b466fac23e",
+        "date": "2026-11-23",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dhl-ecommerce-nl",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. DHL eCommerce Netherlands's own tracker shows the parcel returned to its sender."
+    },
+    {
+      "number": "JJD000090254000068704354",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261218100038/https://my.dhlecommerce.nl/receiver-parcel-api/track-trace?key=JJD000090254000068704354%2B8332MA&role=consumer-receiver",
+        "date": "2026-12-18",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dhl-ecommerce-nl",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. DHL eCommerce Netherlands's own tracker shows the parcel as delivered after a failed delivery and a wait at a pickup point."
+    },
+    {
+      "number": "JVGL06251607000409642336",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260702120527/https://my.dhlecommerce.nl/portal/tracktrace/JVGL06251607000409642336/3011PJ",
+        "date": "2026-07-02",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dhl-ecommerce-nl",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. DHL eCommerce Netherlands's own tracker shows the parcel as delivered after a failed delivery and a reported problem."
+    },
+    {
+      "number": "3SPLD0011763955",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261014090236/https://my.dhlecommerce.nl/receiver-parcel-api/track-trace?key=3SPLD0011763955%2B5921AW&role=consumer-receiver",
+        "date": "2026-10-14",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dhl-ecommerce-nl",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. DHL eCommerce Netherlands's own tracker shows the parcel as delivered after a reported problem."
+    },
+    {
+      "number": "JVGL0791199311737152",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260708054930/https://my.dhlecommerce.nl/receiver-parcel-api/track-trace?key=JVGL0791199311737152&role=consumer-receiver",
+        "date": "2026-07-08",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dhl-ecommerce-nl",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. DHL eCommerce Netherlands's own tracker shows the parcel as delivered after a reported problem."
+    },
+    {
+      "number": "MDP511MPVNE",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260814231946/https://my.dhlecommerce.nl/receiver-parcel-api/track-trace?key=MDP511MPVNE%2B5142GD&role=consumer-receiver",
+        "date": "2026-08-14",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dhl-ecommerce-nl",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. DHL eCommerce Netherlands's own tracker shows the parcel as delivered after a wait at a pickup point."
+    },
+    {
+      "number": "JVGL106871002013112157",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://www.trustpilot.com/reviews/6b0335199295b3d80f25b67c",
+        "date": "2026-11-22",
+        "dateKind": "publication",
+        "access": "full_page"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dhl-ecommerce-nl",
+        "confidence": "high"
+      },
+      "note": "A customer review gives this number. DHL eCommerce Netherlands's own tracker shows the parcel under way."
+    },
+    {
+      "number": "3SHM00008409219",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20261215090321/https://my.dhlecommerce.nl/home/more/chat/3SHM00008409219?emailType=ecommerce_delivered",
+        "date": "2026-12-15",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "unknown",
+        "confidence": "low",
+        "candidates": [
+          "spring-gds",
+          "dhl-ecommerce-nl"
+        ]
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. DHL eCommerce Netherlands's own tracker shows the parcel as delivered."
+    },
+    {
+      "number": "JVGL0638328500000208844",
+      "role": "shipment",
+      "evidence": "public_shipment_report",
+      "source": {
+        "url": "https://web.archive.org/web/20260831143612/https://my.dhlecommerce.nl/receiver-parcel-api/track-trace?key=JVGL0638328500000208844&role=consumer-receiver",
+        "date": "2026-08-31",
+        "dateKind": "capture",
+        "access": "indexed_excerpt"
+      },
+      "context": {
+        "assessment": "confirmed"
+      },
+      "expect": {
+        "carrier": "dhl-ecommerce-nl",
+        "confidence": "high"
+      },
+      "note": "The Internet Archive holds the tracker's link with this number. DHL eCommerce Netherlands's own tracker shows the parcel as delivered."
+    },
+    {
       "number": "3SABCM107764408",
       "role": "shipment",
       "evidence": "public_shipment_report",
