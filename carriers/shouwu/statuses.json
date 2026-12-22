@@ -781,7 +781,7 @@
       "language": "en",
       "confirmedBy": "live",
       "firstSeen": "2026-11-07",
-      "note": "The delivering partner's round in Germany.",
+      "note": "The delivering partner's round in Germany. Without a place it is an agent's hand-over to the last mile, which the parser stages in transit.",
       "template": "out_for_delivery"
     },
     {

@@ -89,7 +89,9 @@ numbers `shouwu-1` offers.
   milestones without a place, in its template's words ("Shipment is out for delivery"): it writes
   the arrival and the clearances minutes after their epochs, hours before the destination's clock
   would put them, and the round out for delivery an hour or two after them on that clock however
-  late it writes it. These rows give `time` on Beijing's clock. The airline's rows under an airport's code (`TRACE_TYPE_HEAD`) and the
+  late it writes it. That last one stands for the hand-over to the last mile, a day or more before
+  any delivery, so it reads as in transit; the round's own row names its place. These rows give
+  `time` on Beijing's clock. The airline's rows under an airport's code (`TRACE_TYPE_HEAD`) and the
   delivering partners' rows are wall clocks: a flight from Shanghai to Amsterdam would otherwise
   last five hours, and La Poste's and DHL's rounds would start at night.
 - The Spanish last mile's rows in the agent's feed, in capitals and without a place, as "IN

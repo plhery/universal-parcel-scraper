@@ -40,6 +40,9 @@ const SPANISH_LAST_MILE = /^[A-Z][A-Z ]*$/;
 const COLIS_PRIVE = /\bColis Priv[ée]/i;
 // An agent's own milestones abroad in its template's words, written without a place.
 const AGENT_MILESTONE = /^Shipment (?:arrived in the destination country|(?:started|completed) the customs clearance process at destination|is out for delivery)$/;
+// The last of them stands for the hand-over to the last mile, an hour or two after the clearance and a day or more
+// before any delivery: not the round. The round's own row names its place, or a sentence after a pipe.
+const HANDED_TO_LAST_MILE = 'Shipment is out for delivery';
 const MAX_ENTRIES = 20;
 // How far a write time may stray from the clocks it is compared with.
 const CLOCK_SLACK_S = 600;
@@ -108,6 +111,11 @@ function onEpoch(row: Record<string, unknown>, description: string, location: st
   if (COUNTRY_CODE.test(location)) return CHINESE_NOTE.test(description) || REASON.test(description);
   if (!location) return AGENT_MILESTONE.test(description) && text(row, 'traceType', 64) === 'TRACE_TYPE_TAIL';
   return AIRPORT_CODE.test(location) && text(row, 'traceType', 64) === 'TRACE_TYPE_TAIL';
+}
+
+/** Whether a row is an agent's hand-over to the last mile, though it speaks of the round. */
+function handedToLastMile(row: Record<string, unknown>, description: string): boolean {
+  return description === HANDED_TO_LAST_MILE && !text(row, 'traceLocation', 120) && text(row, 'traceType', 64) === 'TRACE_TYPE_TAIL';
 }
 
 /** When Shouwu wrote a row (`createTs`), in epoch seconds; null without a readable one. */
@@ -209,7 +217,7 @@ function readParcel(entry: Record<string, unknown>, order: Record<string, unknow
     const key = JSON.stringify([clock.seconds, description, location]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const staged = shouwuStage(description);
+    const staged = handedToLastMile(row, description) ? { stage: 'in_transit', source: 'carrier_map' } as const : shouwuStage(description);
     scans.push({ timestamp: clock.seconds, event: {
       local_time: clock.wall,
       ...(onUtcWall(row, description, location, destination) ? onUtc(clock.wall)

@@ -635,6 +635,19 @@ describe('Shouwu International HTTP adapter', () => {
     expect(await read(() => 1775950200 + 86_400)).toEqual(onEpochs);
   });
 
+  it('reads an agent’s round without a place as the hand-over to the last mile, and the round that names its place as the round', () => {
+    // Live shape: the milestone comes an hour and a half after the clearance, days before the delivery.
+    const parcel = (place: string | null, status = 'TRACE_STATUS_ON_THE_WAY') => parseShouwu(changed((traces, order) => {
+      order.traceStatus = status;
+      traces.splice(0, traces.length, trace(1775950200, 'Shipment is out for delivery', place),
+        trace(1775944800, 'Shipment completed the customs clearance process at destination', null));
+    }), DELIVERED);
+    expect(parcel(null)).toMatchObject({ current_stage: 'in_transit', events: [{ stage: 'in_transit', stage_source: 'carrier_map' }, {}] });
+    expect(parcel('DE')).toMatchObject({ current_stage: 'out_for_delivery', events: [{ stage: 'out_for_delivery' }, {}] });
+    // It bears out no failed delivery either.
+    expect(parcel(null, 'TRACE_STATUS_FAILED').current_stage).toBe('in_transit');
+  });
+
   it("reads Yanwen's line to the United States, and dates Yanwen's label on Yanwen's clock, not the last mile's label before it", async () => {
     // Live shape: Shouwu's receipt in Yiwu, USPS's label in the United States, then Yanwen's pickup and its own data
     // and label rows, seconds apart, before its facility sends the parcel on.
