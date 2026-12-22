@@ -1,0 +1,515 @@
+[
+ {
+  "shipmentSummary": {
+   "awb": "081-12345675",
+   "origin": "LST",
+   "originStationName": "LAUNCESTON AIRPORT TS",
+   "destination": "TSV",
+   "destinationStationName": "TOWNSVILLE",
+   "statedPieces": 3,
+   "statedWeight": "30.0",
+   "statedVolume": 0.18,
+   "shipmentDescription": null,
+   "handlingCodes": "SPX,EFS,GEN,CSN,DOM",
+   "product": "APG FREIGHTR",
+   "productDisplayName": "APG FREIGHTR",
+   "agent": null,
+   "consigneeName": "STARTRACK",
+   "shipperName": "STARTRACK",
+   "console": false,
+   "subProduct": "ST PREMIUM",
+   "bookingStatus": null,
+   "stageSummary": {
+    "STAGE_BOOKED": "INACTIVE",
+    "STAGE_DELIVERY": "ACTIVE",
+    "STAGE_GOT_YOUR_FREIGHT": "INACTIVE",
+    "STAGE_INTRANSIT": "INACTIVE",
+    "STAGE_PREDELIVERY": "INACTIVE"
+   }
+  },
+  "shipmentHistory": [
+   {
+    "eventType": "BKD",
+    "airportCode": "SYD",
+    "transactionDate": "2026-01-20T16:17:11+11:00",
+    "transactionDateUtc": "2026-01-20T05:17:11Z",
+    "pieces": 1,
+    "weight": 1,
+    "flightDetails": {
+     "segmentOrigin": "LST",
+     "segmentDestination": "MEL",
+     "flightNumber": "QF7365",
+     "flightDepartureDate": "2026-01-20T21:00:00+11:00",
+     "flightArrivalDate": "2026-01-20T22:00:00+11:00",
+     "arrivalDateStatus": "Scheduled",
+     "arrivalStatus": "S"
+    },
+    "eventDetails": {},
+    "bookingSequence": 1,
+    "eventName": "Flight details",
+    "stageCode": "STAGE_BOOKED",
+    "stageName": "Booked",
+    "isLatest": false
+   },
+   {
+    "eventType": "BKD",
+    "airportCode": "SYD",
+    "transactionDate": "2026-01-20T16:17:11+11:00",
+    "transactionDateUtc": "2026-01-20T05:17:11Z",
+    "pieces": 1,
+    "weight": 1,
+    "flightDetails": {
+     "segmentOrigin": "MEL",
+     "segmentDestination": "BNE",
+     "flightNumber": "QF7350",
+     "flightDepartureDate": "2026-01-20T22:55:00+11:00",
+     "flightArrivalDate": "2026-01-21T00:01:00+10:00",
+     "arrivalDateStatus": "Scheduled",
+     "arrivalStatus": "S"
+    },
+    "eventDetails": {},
+    "bookingSequence": 1,
+    "eventName": "Flight details",
+    "stageCode": "STAGE_BOOKED",
+    "stageName": "Booked",
+    "isLatest": false
+   },
+   {
+    "eventType": "BKD",
+    "airportCode": "SYD",
+    "transactionDate": "2026-01-20T16:17:11+11:00",
+    "transactionDateUtc": "2026-01-20T05:17:11Z",
+    "pieces": 1,
+    "weight": 1,
+    "flightDetails": {
+     "segmentOrigin": "BNE",
+     "segmentDestination": "TSV",
+     "flightNumber": "QF7332",
+     "flightDepartureDate": "2026-01-21T04:35:00+10:00",
+     "flightArrivalDate": "2026-01-21T06:40:00+10:00",
+     "arrivalDateStatus": "Scheduled",
+     "arrivalStatus": "S"
+    },
+    "eventDetails": {},
+    "bookingSequence": 1,
+    "eventName": "Flight details",
+    "stageCode": "STAGE_BOOKED",
+    "stageName": "Booked",
+    "isLatest": false
+   },
+   {
+    "eventType": "BKD",
+    "airportCode": "LST",
+    "transactionDate": "2026-01-20T18:07:11+11:00",
+    "transactionDateUtc": "2026-01-20T07:07:11Z",
+    "pieces": 3,
+    "weight": 30,
+    "flightDetails": {
+     "segmentOrigin": "LST",
+     "segmentDestination": "MEL",
+     "flightNumber": "QF7365",
+     "flightDepartureDate": "2026-01-20T21:00:00+11:00",
+     "flightArrivalDate": "2026-01-20T22:00:00+11:00",
+     "arrivalDateStatus": "Scheduled",
+     "arrivalStatus": "S"
+    },
+    "eventDetails": {},
+    "bookingSequence": 2,
+    "eventName": "Updated flight details",
+    "stageCode": "STAGE_BOOKED",
+    "stageName": "Booked",
+    "isLatest": false
+   },
+   {
+    "eventType": "BKD",
+    "airportCode": "LST",
+    "transactionDate": "2026-01-20T18:07:11+11:00",
+    "transactionDateUtc": "2026-01-20T07:07:11Z",
+    "pieces": 3,
+    "weight": 30,
+    "flightDetails": {
+     "segmentOrigin": "MEL",
+     "segmentDestination": "BNE",
+     "flightNumber": "QF7350",
+     "flightDepartureDate": "2026-01-20T22:55:00+11:00",
+     "flightArrivalDate": "2026-01-21T00:01:00+10:00",
+     "arrivalDateStatus": "Scheduled",
+     "arrivalStatus": "S"
+    },
+    "eventDetails": {},
+    "bookingSequence": 2,
+    "eventName": "Updated flight details",
+    "stageCode": "STAGE_BOOKED",
+    "stageName": "Booked",
+    "isLatest": false
+   },
+   {
+    "eventType": "BKD",
+    "airportCode": "LST",
+    "transactionDate": "2026-01-20T18:07:11+11:00",
+    "transactionDateUtc": "2026-01-20T07:07:11Z",
+    "pieces": 3,
+    "weight": 30,
+    "flightDetails": {
+     "segmentOrigin": "BNE",
+     "segmentDestination": "TSV",
+     "flightNumber": "QF7332",
+     "flightDepartureDate": "2026-01-21T04:35:00+10:00",
+     "flightArrivalDate": "2026-01-21T06:40:00+10:00",
+     "arrivalDateStatus": "Scheduled",
+     "arrivalStatus": "S"
+    },
+    "eventDetails": {},
+    "bookingSequence": 2,
+    "eventName": "Updated flight details",
+    "stageCode": "STAGE_BOOKED",
+    "stageName": "Booked",
+    "isLatest": false
+   },
+   {
+    "eventType": "RCS",
+    "airportCode": "LST",
+    "transactionDate": "2026-01-20T18:07:13+11:00",
+    "transactionDateUtc": "2026-01-20T07:07:13Z",
+    "pieces": 3,
+    "weight": 30,
+    "flightDetails": {},
+    "eventDetails": {},
+    "eventName": "Accepted at terminal",
+    "stageCode": "STAGE_GOT_YOUR_FREIGHT",
+    "stageName": "We've got your freight",
+    "isLatest": false
+   },
+   {
+    "eventType": "PRE",
+    "airportCode": "LST",
+    "transactionDate": "2026-01-20T18:16:00+11:00",
+    "transactionDateUtc": "2026-01-20T07:16:00Z",
+    "pieces": 3,
+    "weight": 30,
+    "flightDetails": {
+     "segmentOrigin": "LST",
+     "segmentDestination": "MEL",
+     "flightNumber": "QF7365",
+     "flightDepartureDate": "2026-01-20T21:00:00+11:00",
+     "departureDateStatus": "Scheduled",
+     "flightArrivalDate": "2026-01-20T22:00:00+11:00",
+     "arrivalDateStatus": "Scheduled",
+     "departureStatus": "S",
+     "arrivalStatus": "S"
+    },
+    "eventDetails": {
+     "uldNumber": "AAY40106QF"
+    },
+    "eventName": "Allocated to flight",
+    "stageCode": "STAGE_INTRANSIT",
+    "stageName": "In transit",
+    "isLatest": false
+   },
+   {
+    "eventType": "DEP",
+    "airportCode": "LST",
+    "transactionDate": "2026-01-20T21:10:00+11:00",
+    "transactionDateUtc": "2026-01-20T10:10:00Z",
+    "pieces": 3,
+    "weight": 30,
+    "flightDetails": {
+     "segmentOrigin": "LST",
+     "segmentDestination": "MEL",
+     "flightNumber": "QF7365",
+     "flightDepartureDate": "2026-01-20T21:10:00+11:00",
+     "departureDateStatus": "Departed",
+     "flightArrivalDate": "2026-01-20T22:10:00+11:00",
+     "arrivalDateStatus": "Estimated",
+     "departureStatus": "A",
+     "arrivalStatus": "E"
+    },
+    "eventDetails": {
+     "uldNumber": "AAY40106QF"
+    },
+    "eventName": "Departed",
+    "stageCode": "STAGE_INTRANSIT",
+    "stageName": "In transit",
+    "isLatest": false
+   },
+   {
+    "eventType": "RCF",
+    "airportCode": "MEL",
+    "transactionDate": "2026-01-20T21:30:22+11:00",
+    "transactionDateUtc": "2026-01-20T10:30:22Z",
+    "pieces": 3,
+    "weight": 30,
+    "flightDetails": {
+     "segmentOrigin": "LST",
+     "segmentDestination": "MEL",
+     "flightNumber": "QF7365",
+     "flightDepartureDate": "2026-01-20T21:10:00+11:00",
+     "departureDateStatus": "Departed",
+     "flightArrivalDate": "2026-01-20T22:10:00+11:00",
+     "arrivalDateStatus": "Estimated",
+     "departureStatus": "A",
+     "arrivalStatus": "E"
+    },
+    "eventDetails": {
+     "uldNumber": "AAY40106QF"
+    },
+    "eventName": "Prepared for onward flight",
+    "stageCode": "STAGE_INTRANSIT",
+    "stageName": "In transit",
+    "isLatest": false
+   },
+   {
+    "eventType": "PRE",
+    "airportCode": "MEL",
+    "transactionDate": "2026-01-20T21:30:22+11:00",
+    "transactionDateUtc": "2026-01-20T10:30:22Z",
+    "pieces": 3,
+    "weight": 30,
+    "flightDetails": {
+     "segmentOrigin": "MEL",
+     "segmentDestination": "BNE",
+     "flightNumber": "QF7350",
+     "flightDepartureDate": "2026-01-21T00:01:00+11:00",
+     "departureDateStatus": "Scheduled",
+     "flightArrivalDate": "2026-01-21T00:01:00+10:00",
+     "arrivalDateStatus": "Scheduled",
+     "departureStatus": "S",
+     "arrivalStatus": "S"
+    },
+    "eventDetails": {
+     "uldNumber": "AAY40106QF"
+    },
+    "eventName": "Allocated to flight",
+    "stageCode": "STAGE_INTRANSIT",
+    "stageName": "In transit",
+    "isLatest": false
+   },
+   {
+    "eventType": "ARR",
+    "airportCode": "MEL",
+    "transactionDate": "2026-01-20T22:10:00+11:00",
+    "transactionDateUtc": "2026-01-20T11:10:00Z",
+    "pieces": 3,
+    "weight": 30,
+    "flightDetails": {
+     "segmentOrigin": "LST",
+     "segmentDestination": "MEL",
+     "flightNumber": "QF7365",
+     "flightDepartureDate": "2026-01-20T21:10:00+11:00",
+     "departureDateStatus": "Departed",
+     "flightArrivalDate": "2026-01-20T22:10:00+11:00",
+     "arrivalDateStatus": "Arrived",
+     "departureStatus": "A",
+     "arrivalStatus": "A"
+    },
+    "eventDetails": {
+     "uldNumber": "AAY40106QF"
+    },
+    "eventName": "Arrived at transfer port",
+    "stageCode": "STAGE_INTRANSIT",
+    "stageName": "In transit",
+    "isLatest": false
+   },
+   {
+    "eventType": "DEP",
+    "airportCode": "MEL",
+    "transactionDate": "2026-01-20T22:53:00+11:00",
+    "transactionDateUtc": "2026-01-20T11:53:00Z",
+    "pieces": 3,
+    "weight": 30,
+    "flightDetails": {
+     "segmentOrigin": "MEL",
+     "segmentDestination": "BNE",
+     "flightNumber": "QF7350",
+     "flightDepartureDate": "2026-01-20T22:53:00+11:00",
+     "departureDateStatus": "Departed",
+     "flightArrivalDate": "2026-01-20T23:58:00+10:00",
+     "arrivalDateStatus": "Estimated",
+     "departureStatus": "A",
+     "arrivalStatus": "E"
+    },
+    "eventDetails": {
+     "uldNumber": "AAY40106QF"
+    },
+    "eventName": "Departed",
+    "stageCode": "STAGE_INTRANSIT",
+    "stageName": "In transit",
+    "isLatest": false
+   },
+   {
+    "eventType": "ARR",
+    "airportCode": "BNE",
+    "transactionDate": "2026-01-21T00:11:00+10:00",
+    "transactionDateUtc": "2026-01-20T14:11:00Z",
+    "pieces": 3,
+    "weight": 30,
+    "flightDetails": {
+     "segmentOrigin": "MEL",
+     "segmentDestination": "BNE",
+     "flightNumber": "QF7350",
+     "flightDepartureDate": "2026-01-20T22:53:00+11:00",
+     "departureDateStatus": "Departed",
+     "flightArrivalDate": "2026-01-21T00:11:00+10:00",
+     "arrivalDateStatus": "Arrived",
+     "departureStatus": "A",
+     "arrivalStatus": "A"
+    },
+    "eventDetails": {
+     "uldNumber": "AAY40106QF"
+    },
+    "eventName": "Arrived at transfer port",
+    "stageCode": "STAGE_INTRANSIT",
+    "stageName": "In transit",
+    "isLatest": false
+   },
+   {
+    "eventType": "RCF",
+    "airportCode": "BNE",
+    "transactionDate": "2026-01-21T00:59:23+10:00",
+    "transactionDateUtc": "2026-01-20T14:59:23Z",
+    "pieces": 3,
+    "weight": 30,
+    "flightDetails": {
+     "segmentOrigin": "MEL",
+     "segmentDestination": "BNE",
+     "flightNumber": "QF7350",
+     "flightDepartureDate": "2026-01-20T22:53:00+11:00",
+     "departureDateStatus": "Departed",
+     "flightArrivalDate": "2026-01-21T00:11:00+10:00",
+     "arrivalDateStatus": "Arrived",
+     "departureStatus": "A",
+     "arrivalStatus": "A"
+    },
+    "eventDetails": {
+     "uldNumber": "AAY40106QF"
+    },
+    "eventName": "Prepared for onward flight",
+    "stageCode": "STAGE_INTRANSIT",
+    "stageName": "In transit",
+    "isLatest": false
+   },
+   {
+    "eventType": "PRE",
+    "airportCode": "BNE",
+    "transactionDate": "2026-01-21T01:33:29+10:00",
+    "transactionDateUtc": "2026-01-20T15:33:29Z",
+    "pieces": 3,
+    "weight": 30,
+    "flightDetails": {
+     "segmentOrigin": "BNE",
+     "segmentDestination": "TSV",
+     "flightNumber": "QF7332",
+     "flightDepartureDate": "2026-01-21T04:35:00+10:00",
+     "departureDateStatus": "Scheduled",
+     "flightArrivalDate": "2026-01-21T06:40:00+10:00",
+     "arrivalDateStatus": "Scheduled",
+     "departureStatus": "S",
+     "arrivalStatus": "S"
+    },
+    "eventDetails": {
+     "uldNumber": "AAY37754QF"
+    },
+    "eventName": "Allocated to flight",
+    "stageCode": "STAGE_INTRANSIT",
+    "stageName": "In transit",
+    "isLatest": false
+   },
+   {
+    "eventType": "DEP",
+    "airportCode": "BNE",
+    "transactionDate": "2026-01-21T05:31:00+10:00",
+    "transactionDateUtc": "2026-01-20T19:31:00Z",
+    "pieces": 3,
+    "weight": 30,
+    "flightDetails": {
+     "segmentOrigin": "BNE",
+     "segmentDestination": "TSV",
+     "flightNumber": "QF7332",
+     "flightDepartureDate": "2026-01-21T05:31:00+10:00",
+     "departureDateStatus": "Departed",
+     "flightArrivalDate": "2026-01-21T07:20:00+10:00",
+     "arrivalDateStatus": "Arrived",
+     "departureStatus": "A",
+     "arrivalStatus": "A"
+    },
+    "eventDetails": {
+     "uldNumber": "AAY37754QF"
+    },
+    "eventName": "Departed",
+    "stageCode": "STAGE_INTRANSIT",
+    "stageName": "In transit",
+    "isLatest": false
+   },
+   {
+    "eventType": "ARR",
+    "airportCode": "TSV",
+    "transactionDate": "2026-01-21T07:20:00+10:00",
+    "transactionDateUtc": "2026-01-20T21:20:00Z",
+    "pieces": 3,
+    "weight": 30,
+    "flightDetails": {
+     "segmentOrigin": "BNE",
+     "segmentDestination": "TSV",
+     "flightNumber": "QF7332",
+     "flightDepartureDate": "2026-01-21T05:31:00+10:00",
+     "departureDateStatus": "Departed",
+     "flightArrivalDate": "2026-01-21T07:20:00+10:00",
+     "arrivalDateStatus": "Arrived",
+     "departureStatus": "A",
+     "arrivalStatus": "A"
+    },
+    "eventDetails": {
+     "uldNumber": "AAY37754QF"
+    },
+    "eventName": "Flight landed",
+    "stageCode": "STAGE_PREDELIVERY",
+    "stageName": "Arrived at destination",
+    "isLatest": false
+   },
+   {
+    "eventType": "RCF",
+    "airportCode": "TSV",
+    "transactionDate": "2026-01-21T08:59:28+10:00",
+    "transactionDateUtc": "2026-01-20T22:59:28Z",
+    "pieces": 3,
+    "weight": 30,
+    "flightDetails": {
+     "segmentOrigin": "BNE",
+     "segmentDestination": "TSV",
+     "flightNumber": "QF7332",
+     "flightArrivalDate": "2026-01-21T07:20:00+10:00",
+     "arrivalDateStatus": "Arrived",
+     "arrivalStatus": "A"
+    },
+    "eventDetails": {
+     "uldNumber": "AAY37754QF"
+    },
+    "eventName": "Prepared for collection",
+    "stageCode": "STAGE_PREDELIVERY",
+    "stageName": "Arrived at destination",
+    "isLatest": false
+   },
+   {
+    "eventType": "DLV",
+    "airportCode": "TSV",
+    "transactionDate": "2026-01-21T09:24:00+10:00",
+    "transactionDateUtc": "2026-01-20T23:24:00Z",
+    "pieces": 3,
+    "weight": 30,
+    "flightDetails": {},
+    "eventDetails": {
+     "deliveredTo": "APG"
+    },
+    "eventName": "Collected from terminal",
+    "stageCode": "STAGE_DELIVERY",
+    "stageName": "Collected",
+    "isLatest": true
+   }
+  ],
+  "unitOfMeasures": {
+   "weight": "kg",
+   "volume": "cbm",
+   "length": "cm"
+  }
+ }
+]

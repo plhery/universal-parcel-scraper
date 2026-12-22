@@ -7425,6 +7425,8 @@ export const uncheckedTrackingLinks: Partial<Record<CarrierId, string>> = {
   'thai-airways-cargo': 'The public THAI Cargo form posts the prefix and serial, so the tracking link opens the form.',
   'china-airlines-cargo': 'The iCargo portal signs in as a guest and posts the air waybill through GraphQL, so the tracking link opens its search form.',
   'srilankan-cargo': 'The iCargo portal signs in as a guest and posts the air waybill through GraphQL, so the tracking link opens its search form.',
+  'virgin-australia-cargo': 'The iCargo portal signs in as a guest and posts the air waybill through GraphQL, so the tracking link opens its search form.',
+  'qantas-cargo': 'The tracking page opens a waybill only as <prefix>-<serial> in its address, with the dash the number may be typed without, so the catalog links to the page’s form.',
   'air-india-cargo': 'Its cargo site hands the air waybill to an iCargo portal that signs in as a guest and posts it through GraphQL, so the tracking link opens the search page.',
   'air-arabia-cargo': 'The tracking page fills the air waybill from its form and fetches it from the group API with a key header, so the tracking link opens the form.',
   'umac-cargo': 'The public UMAC page embeds a box-number form that sends a POST lookup, so the link opens its search form.',

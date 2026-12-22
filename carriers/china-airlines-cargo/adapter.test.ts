@@ -44,7 +44,12 @@ it('opens a guest session and reads the waybill with its activity on station clo
   });
   expect(result.events?.[0]).toMatchObject({ provider_code: 'DLV', location: 'KUL', stage: 'delivered' });
   expect(result.events?.at(-1)).toMatchObject({ description: 'Booked for CI5239, CI0721', location: 'ORD', local_time: '2026-03-11T10:36:15' });
-  expect(result.events?.some(event => event.time)).toBe(false);
+  // Taipei books for goods that are still in Chicago: those bookings keep Taipei's clock and have no place.
+  const booked = result.events?.filter(event => event.time);
+  expect(booked?.map(event => [event.local_time, event.time_zone, event.location])).toEqual([
+    ['2026-03-14T14:15:53', 'Asia/Taipei', undefined], ['2026-03-12T02:41:08', 'Asia/Taipei', undefined],
+  ]);
+  expect(booked?.every(event => event.provider_code === 'BKD')).toBe(true);
 });
 
 it('keeps the carrier order, counts each flight arrival once and merges rows of one minute', () => {

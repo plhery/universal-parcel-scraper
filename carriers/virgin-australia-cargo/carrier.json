@@ -16,16 +16,43 @@
   "timezone": "Australia/Brisbane",
   "tracking": {
     "mode": "automatic",
-    "adapter": "universal",
-    "steps": []
+    "adapter": "virgin-australia-cargo",
+    "steps": [
+      "direct"
+    ],
+    "localClocks": true
   },
-  "capabilities": [],
+  "capabilities": [
+    "history",
+    "location"
+  ],
   "portal": {
-    "helpUrl": "https://www.virginaustralia.com/au/en/help/contact-us/",
-    "canaryUrl": "https://www.virginaustralia.com/au/en/travel-info/flying-with-us/cargo/",
-    "shows": [],
-    "scraped": [],
-    "discarded": [],
+    "url": "https://va-icargo-nextgen.ibsplc.aero/icargoneoportal/app/main/#/app/tracking/awb",
+    "searchUrl": "https://va-icargo-nextgen.ibsplc.aero/icargoneoportal/app/main/#/app/tracking/awb",
+    "helpUrl": "https://www.virginaustralia.com/au/en/travel-info/flying-with-us/cargo/",
+    "canaryUrl": "https://va-icargo-nextgen.ibsplc.aero/icargoneoportal/app/main/",
+    "shows": [
+      "status",
+      "history",
+      "location",
+      "origin",
+      "destination",
+      "parcel_count",
+      "weight",
+      "flight_schedule"
+    ],
+    "scraped": [
+      "status",
+      "history",
+      "location"
+    ],
+    "discarded": [
+      "origin",
+      "destination",
+      "parcel_count",
+      "weight",
+      "flight_schedule"
+    ],
     "unavailable": []
   },
   "links": [],

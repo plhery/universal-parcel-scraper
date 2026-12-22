@@ -5,8 +5,10 @@ import { ChallengeError, IndeterminateError, InvalidInputError, NotFoundError, S
 import type { CarrierEvent, CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { languageStageStatus, type Stage } from '../../core/status/index.js';
+import { isoTime } from '../../core/time/index.js';
 import { decodeText, fetchBounded, userAgentOf } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
+import { airportTimeZone } from '../../places/index.js';
 
 /** An airline's public iCargo Neo portal, whose GraphQL gateway answers guest tracking queries. */
 export interface IcargoNeoPortal {
@@ -78,12 +80,12 @@ function readData(body: string, { provider, name }: IcargoNeoPortal): Record<str
   return isRecord(reply.data) ? reply.data : invalid(`${name} omitted its tracking data`);
 }
 
-/** The anonymous session's token, from the portal's guest sign-in. */
+/** The anonymous session's token, from the portal's guest sign-in: a JWT, or an opaque one on Virgin Australia's. */
 export function guestToken(body: string, portal: IcargoNeoPortal): string {
   const login = readData(body, portal).loginAsAnonymousUser;
   const security = isRecord(login) ? login.security : null;
   const token = isRecord(security) ? security.id_token : null;
-  if (typeof token === 'string' && token.length <= 8192 && /^[\w-]+\.[\w-]+\.[\w-]+$/.test(token)) return token;
+  if (typeof token === 'string' && token.length <= 8192 && /^(?:[\w-]+\.[\w-]+\.[\w-]+|[\w-]{32,})$/.test(token)) return token;
   throw new SchemaError(portal.provider, `${portal.name} did not open a guest session`);
 }
 
@@ -94,9 +96,30 @@ function flightOf(value: unknown): string {
   return /^[A-Z\d]{2}$/.test(carrier) && /^\d{1,4}[A-Z]?$/.test(number) ? carrier + number : '';
 }
 
-const PREPOSITION: Readonly<Record<string, string>> = { DEP: 'on', ARR: 'on', DIS: 'from', RCF: 'from' };
+const PREPOSITION: Readonly<Record<string, string>> = { DEP: 'on', ARR: 'on', DIS: 'from', RCF: 'from', DLV: 'from' };
 
 interface Row { code: string; airport: string; localTime: string; flight: string; pieces: number }
+
+/**
+ * The bookings made away from the goods. The airline's offices book and rebook flights for goods that wait or travel
+ * elsewhere, as Virgin Australia's in Sydney does for goods out of Brisbane, so such a booking is no place on their way.
+ */
+function officeBookings(newestFirst: readonly Row[], origin: string): ReadonlySet<Row> {
+  const bookings = new Set<Row>();
+  let station = origin;
+  for (const row of [...newestFirst].reverse()) {
+    if (row.code !== 'BKD') station = row.airport || station;
+    else if (station && row.airport !== station) bookings.add(row);
+  }
+  return bookings;
+}
+
+/** An office's clock, where its booking gives it no place to be read from. */
+function officeClock({ airport, localTime }: Row): CarrierEvent {
+  const zone = airport ? airportTimeZone(airport) : null;
+  const time = zone ? isoTime(localTime, zone) : null;
+  return { local_time: localTime, ...(time && { time: time.iso, time_zone: zone!, time_zone_basis: 'place' }) };
+}
 
 function rowOf(value: unknown, { provider, name }: IcargoNeoPortal): Row | null {
   const invalid = (message: string): never => { throw new SchemaError(provider, message); };
@@ -116,7 +139,8 @@ function rowOf(value: unknown, { provider, name }: IcargoNeoPortal): Row | null 
 /**
  * Reads the portal's two guest queries for one waybill. The activity list comes newest first, each row on
  * its station's clock. Like the portal, an arrival or departure counts once per flight, its newest record;
- * bookings and other rows at one station and minute become one event naming their flights.
+ * bookings and other rows at one station and minute become one event naming their flights. A booking made away from
+ * the goods keeps its office's clock and has no place.
  */
 export function parseIcargoNeoTracking(summaryBody: string, activityBody: string, waybill: string, portal: IcargoNeoPortal): CarrierResult {
   const { provider, name } = portal;
@@ -131,6 +155,7 @@ export function parseIcargoNeoTracking(summaryBody: string, activityBody: string
   if (!isRecord(shipment) || shipment.awb_number !== waybill) {
     throw new IndeterminateError(provider, `${name} did not confirm the full air waybill`);
   }
+  const origin = typeof shipment.origin_airport_code === 'string' ? shipment.origin_airport_code.trim() : '';
   const destination = typeof shipment.destination_airport_code === 'string' ? shipment.destination_airport_code.trim() : '';
   const total = typeof shipment.pieces === 'number' && Number.isSafeInteger(shipment.pieces) && shipment.pieces > 0 ? shipment.pieces : 0;
   const milestones = Array.isArray(shipment.milestones) ? shipment.milestones : [];
@@ -166,6 +191,7 @@ export function parseIcargoNeoTracking(summaryBody: string, activityBody: string
     const stage = portal.activityStage(row.code);
     if (stage && stage !== 'registered') moved = true;
   }
+  const offices = officeBookings(rows, AIRPORT.test(origin) ? origin : '');
   const events: CarrierEvent[] = rows.map(row => {
     let stage: Stage | undefined = portal.activityStage(row.code);
     if (stage === 'registered' && progressed.has(row)) stage = undefined;
@@ -173,8 +199,8 @@ export function parseIcargoNeoTracking(summaryBody: string, activityBody: string
     const wording = portal.activityWording(row.code) ?? row.code;
     const flights = row.flights.length ? ` ${PREPOSITION[row.code] ?? 'for'} ${row.flights.join(', ')}` : '';
     return {
-      local_time: row.localTime, description: wording + flights, provider_code: row.code,
-      ...(row.airport && { location: row.airport }),
+      ...(offices.has(row) ? officeClock(row) : { local_time: row.localTime, ...(row.airport && { location: row.airport }) }),
+      description: wording + flights, provider_code: row.code,
       ...(stage && { stage, stage_source: 'carrier_map' }),
     };
   });
@@ -185,7 +211,7 @@ export function parseIcargoNeoTracking(summaryBody: string, activityBody: string
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage && { current_stage: stage, current_stage_source: 'carrier_map' }),
-    last_status_text: latest.description ?? null, last_update_local: latest.local_time ?? null, events,
+    last_status_text: latest.description ?? null, ...(latest.time && { last_update: latest.time }), last_update_local: latest.local_time ?? null, events,
   };
 }
 

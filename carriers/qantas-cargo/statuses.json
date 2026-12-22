@@ -1,4 +1,127 @@
 {
   "carrier": "qantas-cargo",
-  "entries": []
+  "entries": [
+    {
+      "code": "BKD",
+      "wording": "Flight details",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "BKD",
+      "wording": "Updated flight details",
+      "stage": null,
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The booked flight is changed, before the goods are handed over or on their way, so it keeps the stage before it."
+    },
+    {
+      "code": "LAC",
+      "wording": "Lodgement ID captured",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The driver enters the lodgement ID at the terminal’s kiosk; the goods are accepted next."
+    },
+    {
+      "wording": "Lodgement Activation",
+      "stage": "registered",
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "note": "The glossary’s name for the lodgement ID entered at the kiosk."
+    },
+    {
+      "code": "RCS",
+      "wording": "Accepted at terminal",
+      "stage": "accepted",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "PRE",
+      "wording": "Allocated to flight",
+      "stage": null,
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The goods are planned on a flight before it departs, so it keeps the stage before it."
+    },
+    {
+      "wording": "Flight change pending",
+      "stage": null,
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "note": "A change of flight is being arranged, before or after a departure, so it keeps the stage before it."
+    },
+    {
+      "code": "DEP",
+      "wording": "Departed",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "ARR",
+      "wording": "Arrived at transfer port",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "RCF",
+      "wording": "Prepared for onward flight",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "ARR",
+      "wording": "Flight landed",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "RCF",
+      "wording": "Prepared for collection",
+      "stage": "in_transit",
+      "language": "en",
+      "confirmedBy": "live",
+      "note": "The goods are at the destination and still being processed; “Ready for collection” follows."
+    },
+    {
+      "wording": "Documents Arrived",
+      "stage": null,
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "note": "It concerns the papers, not the goods, so it keeps the stage before it."
+    },
+    {
+      "wording": "Reported to Customs",
+      "stage": null,
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "note": "The shipment is declared to customs before its departure, which neither holds nor releases it."
+    },
+    {
+      "wording": "Customs Cleared",
+      "stage": null,
+      "language": "en",
+      "confirmedBy": "official-doc",
+      "note": "Customs releases the goods, often before they are handed over, so it keeps the stage before it."
+    },
+    {
+      "wording": "Ready for collection",
+      "stage": "ready_for_pickup",
+      "language": "en",
+      "confirmedBy": "official-doc"
+    },
+    {
+      "code": "DLV",
+      "wording": "Collected from terminal",
+      "stage": "delivered",
+      "language": "en",
+      "confirmedBy": "live"
+    }
+  ]
 }

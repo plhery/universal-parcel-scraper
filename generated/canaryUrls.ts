@@ -3632,7 +3632,7 @@ export const CANARY_URLS: Readonly<Partial<Record<CarrierId, string>>> = /* @__P
   '"vip-posta":"https://vipposta.mk/"',
   '"vipex":"https://vipexparcels.com/track/"',
   '"virgin-atlantic-cargo":"https://www.virginatlanticcargo.com/gb/en.html"',
-  '"virgin-australia-cargo":"https://www.virginaustralia.com/au/en/travel-info/flying-with-us/cargo/"',
+  '"virgin-australia-cargo":"https://va-icargo-nextgen.ibsplc.aero/icargoneoportal/app/main/"',
   '"vital-delivery-solutions":"https://01110.cxtsoftware.net/rapidship/"',
   '"vitran-express":"https://www.vitran.com/quicktrack.aspx"',
   '"vmr-transportes":"https://vmrtransportes.pt/pt/tracking"',

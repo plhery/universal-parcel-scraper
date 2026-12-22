@@ -111294,10 +111294,12 @@
     "timezone": "Australia/Sydney",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "qantas-cargo"
     },
     "canaryUrl": "https://www.qantas.com/business-rewards/en-au/earn-points-on-business-expenses/qantas-freight",
-    "trackingSearchUrl": "https://freight.qantas.com/online-tracking.html",
+    "trackingUrlTemplate": "https://freight.qantas.com/en-au/online-tracking",
+    "trackingSearchUrl": "https://freight.qantas.com/en-au/online-tracking",
+    "helpUrl": "https://freight.qantas.com/en-au/help/tracking-glossary",
     "linkRules": [],
     "detectionRules": []
   },
@@ -145261,10 +145263,13 @@
     "timezone": "Australia/Brisbane",
     "tracking": {
       "mode": "automatic",
-      "adapter": "universal"
+      "adapter": "virgin-australia-cargo",
+      "localClocks": true
     },
-    "canaryUrl": "https://www.virginaustralia.com/au/en/travel-info/flying-with-us/cargo/",
-    "helpUrl": "https://www.virginaustralia.com/au/en/help/contact-us/",
+    "canaryUrl": "https://va-icargo-nextgen.ibsplc.aero/icargoneoportal/app/main/",
+    "trackingUrlTemplate": "https://va-icargo-nextgen.ibsplc.aero/icargoneoportal/app/main/#/app/tracking/awb",
+    "trackingSearchUrl": "https://va-icargo-nextgen.ibsplc.aero/icargoneoportal/app/main/#/app/tracking/awb",
+    "helpUrl": "https://www.virginaustralia.com/au/en/travel-info/flying-with-us/cargo/",
     "linkRules": [],
     "detectionRules": []
   },

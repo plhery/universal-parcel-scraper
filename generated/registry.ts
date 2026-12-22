@@ -2189,6 +2189,7 @@ import { adapter as purolatorInternational } from '../carriers/purolator-interna
 import { adapter as pwb } from '../carriers/pwb/adapter.js';
 import { adapter as pxcPacific } from '../carriers/pxc-pacific/adapter.js';
 import { adapter as qalwl } from '../carriers/qalwl/adapter.js';
+import { adapter as qantasCargo } from '../carriers/qantas-cargo/adapter.js';
 import { adapter as qatarAirwaysCargo } from '../carriers/qatar-airways-cargo/adapter.js';
 import { adapter as qatarPost } from '../carriers/qatar-post/adapter.js';
 import { adapter as qcsGhana } from '../carriers/qcs-ghana/adapter.js';
@@ -2902,6 +2903,7 @@ import { adapter as vimenpaq } from '../carriers/vimenpaq/adapter.js';
 import { adapter as vintedGo } from '../carriers/vinted-go/adapter.js';
 import { adapter as vipCourier } from '../carriers/vip-courier/adapter.js';
 import { adapter as vipex } from '../carriers/vipex/adapter.js';
+import { adapter as virginAustraliaCargo } from '../carriers/virgin-australia-cargo/adapter.js';
 import { adapter as vitalDeliverySolutions } from '../carriers/vital-delivery-solutions/adapter.js';
 import { adapter as vitranExpress } from '../carriers/vitran-express/adapter.js';
 import { adapter as vmrTransportes } from '../carriers/vmr-transportes/adapter.js';
@@ -5503,6 +5505,7 @@ export const REGISTRY: RegistryDefinition = {
     "pwb": pwb,
     "pxc-pacific": pxcPacific,
     "qalwl": qalwl,
+    "qantas-cargo": qantasCargo,
     "qatar-airways-cargo": qatarAirwaysCargo,
     "qatar-post": qatarPost,
     "qcs-ghana": qcsGhana,
@@ -6216,6 +6219,7 @@ export const REGISTRY: RegistryDefinition = {
     "vinted-go": vintedGo,
     "vip-courier": vipCourier,
     "vipex": vipex,
+    "virgin-australia-cargo": virginAustraliaCargo,
     "vital-delivery-solutions": vitalDeliverySolutions,
     "vitran-express": vitranExpress,
     "vmr-transportes": vmrTransportes,
@@ -10290,7 +10294,7 @@ export const REGISTRY: RegistryDefinition = {
     "pxc-pacific": "pxc-pacific",
     "py-express": "universal",
     "qalwl": "qalwl",
-    "qantas-cargo": "universal",
+    "qantas-cargo": "qantas-cargo",
     "qatar-airways-cargo": "qatar-airways-cargo",
     "qatar-post": "qatar-post",
     "qc56": "universal",
@@ -11494,7 +11498,7 @@ export const REGISTRY: RegistryDefinition = {
     "vip-posta": "universal",
     "vipex": "vipex",
     "virgin-atlantic-cargo": "universal",
-    "virgin-australia-cargo": "universal",
+    "virgin-australia-cargo": "virgin-australia-cargo",
     "vital-delivery-solutions": "vital-delivery-solutions",
     "vitran-express": "vitran-express",
     "viva-xpress": "universal",
