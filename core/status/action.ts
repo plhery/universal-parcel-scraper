@@ -38,6 +38,11 @@ const WORDINGS: readonly (readonly [RegExp, RecipientAction])[] = [
   [/^held as customs fee to pay$/, 'duties'],
   [/^payment of charges - item being held, addressee being notified$/, 'duties'],
   [/^item held at inbound mail sorting centre\. awaiting payment of charges\. unsuccessful attempt-recipient notified$/, 'duties'],
+  // Posti, whose recipient clears a parcel through customs and pays its handling fee, the ask and its reminder.
+  [/^declare the item and pay posti's handling fee within \d{1,2} days of arrival$/, 'duties'],
+  [/^remember to clear customs and pay posti's processing fee\. if some of the customs information is still missing from customs, customs clearance will only be possible after it is completed\. the shipment will be released from the warehouse once customs clearance has been completed$/, 'duties'],
+  // Kazpost's code for the payment customs waits for, which its page has no wording for.
+  [/^paymentrequired$/, 'duties'],
   // DHL eCommerce, which sends the recipient the ways to pay.
   [/^duty\/tax assessed for package, awaiting payment\. please check your email for payment options$/, 'duties'],
   // Omniva's payment requests for a customs declaration.

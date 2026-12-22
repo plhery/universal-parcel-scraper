@@ -27,6 +27,9 @@ describe('recipient actions', () => {
       'Held as Customs fee to pay', 'Payment of charges - Item being held, addressee being notified',
       'Item held at inbound mail sorting centre. Awaiting payment of charges. Unsuccessful attempt-Recipient notified',
       'DUTY/TAX ASSESSED FOR PACKAGE, AWAITING PAYMENT. PLEASE CHECK YOUR EMAIL FOR PAYMENT OPTIONS.',
+      "Declare the item and pay Posti's handling fee within 20 days of arrival.",
+      "Remember to clear customs and pay Posti's processing fee. If some of the customs information is still missing from Customs, customs clearance will only be possible after it is completed. The shipment will be released from the warehouse once customs clearance has been completed.",
+      'PaymentRequired',
     ]) expect(recipientAction(wording), wording).toBe('duties');
     expect(recipientAction('Necessidade de apresentar documentação ou complementar informação')).toBe('documents');
     expect(recipientAction('需支付税款和/或关税')).toBe('duties');
@@ -78,6 +81,7 @@ describe('recipient actions', () => {
       'correios-br duties: Importação autorizada pela autoridade competente - aguardando pagamento',
       'dhl-ecommerce duties: DUTY/TAX ASSESSED FOR PACKAGE, AWAITING PAYMENT. PLEASE CHECK YOUR EMAIL FOR PAYMENT OPTIONS.',
       'dhl-express duties: On hold awaiting for payment of shipment related fees',
+      'kazpost duties: PaymentRequired',
       'landmark-global duties: Retained at distribution office : awaiting payment - addressee contacted',
       'mailamericas duties: Proceso demorado: Retenido hasta pago de impuestos',
       'maltapost duties: Item held at inbound mail sorting centre. Awaiting payment of charges. Unsuccessful attempt-Recipient notified',

@@ -230,7 +230,8 @@ export function parseSlovenskaPosta(payload: unknown, rawNumber: string): Carrie
       continue;
     }
     const classified = slovenskaPostaStage(code, event.description!);
-    const stage = classified && (returning || (sentBack && classified.stage === 'delivered') ? returnLegStage(classified.stage) : classified.stage);
+    const stage = !classified ? undefined
+      : returning || (sentBack && classified.stage === 'delivered') ? returnLegStage(classified.stage) : classified.stage;
     if (stage) Object.assign(event, { stage, stage_source: classified.source });
     previous = stage;
   }
