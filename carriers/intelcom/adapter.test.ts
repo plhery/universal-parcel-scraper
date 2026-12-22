@@ -251,7 +251,9 @@ describe('Intelcom recognition', () => {
   it('is offered after Stallion Express for the SE labels Stallion hands to Intelcom, and only for them', async () => {
     const SE = 'SE261201ZZ99';
     expect(detectCarrierMatch(SE)).toMatchObject({ carrier: 'unknown', confidence: 'low', candidates: ['stallion-express', 'intelcom'] });
-    expect(recognitionAskedCarriers(SE, { countryHint: 'CA' })).toEqual(expect.arrayContaining(['stallion-express', 'intelcom']));
+    // Stallion's tracker answers in a browser alone, so the plain lookups ask Intelcom and the browser phase asks Stallion.
+    expect(recognitionAskedCarriers(SE, { countryHint: 'CA' })).toContain('intelcom');
+    expect(recognitionAskedCarriers(SE, { countryHint: 'CA', phase: 'browser' })).toContain('stallion-express');
     const known = fixture(); known.data.result.tracking_id = SE;
     await expect(adapter(environment(reply(known))).recognize!(SE)).resolves.toMatchObject({ known: true });
     // Stallion's code without SE, an impossible date, no letter in the last four, or one character more or less.
