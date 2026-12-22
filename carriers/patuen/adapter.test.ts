@@ -18,7 +18,7 @@ describe('Patuen', () => {
     expect(result.events!.map(({ local_time, location, description, stage }) => [local_time, location, description, stage])).toEqual([
       ['2026-03-14T10:32:05', 'EXAMPLE CITY, CA 90001', 'Delivered, In/At Mailbox', 'delivered'],
       ['2026-03-14T07:05:41', 'EXAMPLE CITY, CA 90001', 'Out for Delivery', 'out_for_delivery'],
-      ['2026-03-07T22:40:00', '广州', '航班已起飞', undefined],
+      ['2026-03-07T22:40:00', '广州', '航班已起飞', 'in_transit'],
       ['2026-03-05T09:12:00', 'Guangzhou', 'Shipment information received', 'registered'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',

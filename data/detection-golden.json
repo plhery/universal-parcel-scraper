@@ -123280,9 +123280,11 @@
   },
   {
     "input": "NJVMY1481164193125306368",
-    "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "carrier": "ninja-van",
+    "confidence": "high",
+    "candidates": [
+      "ninja-van"
+    ]
   },
   {
     "input": "NJVTT80134490007",
@@ -132278,9 +132280,11 @@
   },
   {
     "input": "SEDMY1481550430953689088",
-    "carrier": "unknown",
-    "confidence": "none",
-    "candidates": []
+    "carrier": "ninja-van",
+    "confidence": "high",
+    "candidates": [
+      "ninja-van"
+    ]
   },
   {
     "input": "SEZZ9999999901YQ",

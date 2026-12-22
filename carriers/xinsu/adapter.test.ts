@@ -51,8 +51,8 @@ describe('Xinsu International tracking lookup', () => {
       ['2026-05-09T07:45:00', '派送中，派送员电话13800000000', 'LONDON', 'out_for_delivery'],
       ['2026-05-08T12:00:00', 'Arrived at the UK hub', 'COVENTRY', 'in_transit'],
       ['2026-05-07T09:30:00', '目的地清关完成', 'LONDON', 'in_transit'],
-      ['2026-05-05T23:10:00', '航班已起飞', '广州', null],
-      ['2026-05-04T19:00:00', '已出仓', '广州', null],
+      ['2026-05-05T23:10:00', '航班已起飞', '广州', 'in_transit'],
+      ['2026-05-04T19:00:00', '已出仓', '广州', 'in_transit'],
       ['2026-05-04T10:12:40', '已入库', '广州', 'accepted'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(/REF-0000|3\.200/);
@@ -60,8 +60,8 @@ describe('Xinsu International tracking lookup', () => {
 
   it('keeps the stage of the newest row the shared rules read under a row they do not', () => {
     const newer = fixture('record.xml').split('\n').filter((row) => !/"trackitem_0_[0-3]"/.test(row)).join('\n')
-      .replace('trackstatusname="签收"', 'trackstatusname="转运中"');
-    expect(parseXinsu(newer, NUMBER)).toMatchObject({ current_stage: 'accepted', last_status_text: '航班已起飞' });
+      .replace('trackstatusname="签收"', 'trackstatusname="转运中"').replace(/航班已(?:抵达|起飞)|已出仓/g, '已入仓');
+    expect(parseXinsu(newer, NUMBER)).toMatchObject({ current_stage: 'accepted', last_status_text: '已入仓' });
   });
 
   it('follows the waybill\'s changed number to the waybill', () => {
@@ -105,7 +105,7 @@ describe('Xinsu International tracking lookup', () => {
 
   it('maps no wording of its own and leaves a row the shared rules do not read without a stage', () => {
     expect(xinsuStage('Out for Delivery')).toEqual({ stage: 'out_for_delivery', source: 'wording:language' });
-    expect(xinsuStage('航班已起飞')).toBeNull();
+    expect(xinsuStage('已入仓')).toBeNull();
     expect(statusMap.stage(null, 'delivered')).toBeUndefined();
   });
 });

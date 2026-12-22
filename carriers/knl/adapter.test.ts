@@ -52,8 +52,8 @@ describe('KNL tracking lookup', () => {
       ['2026-06-08T20:12:00', 'Arrived at delivery facility', 'KAWASAKI', 'in_transit'],
       ['2026-06-08T09:00:00', '清关完成', 'OSAKA', 'in_transit'],
       ['2026-06-07T16:45:00', '已交佐川派送', 'OSAKA', null],
-      ['2026-06-06T22:10:00', '航班已起飞', '深圳', null],
-      ['2026-06-06T15:00:00', '已出仓', '深圳', null],
+      ['2026-06-06T22:10:00', '航班已起飞', '深圳', 'in_transit'],
+      ['2026-06-06T15:00:00', '已出仓', '深圳', 'in_transit'],
       ['2026-06-05T18:33:09', '已入库', '深圳', 'accepted'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(new RegExp(`REF-0000|1\\.200|${PARTNER}`));
@@ -61,7 +61,7 @@ describe('KNL tracking lookup', () => {
 
   it('keeps the stage of the newest row the shared rules read under rows they do not', () => {
     const older = fixture('record.xml').split('\n').filter((row) => !/trackitem_0_[0-3]"/.test(row)).join('\n')
-      .replace('trackstatusname="签收"', 'trackstatusname="转运中"');
+      .replace('trackstatusname="签收"', 'trackstatusname="转运中"').replace(/航班已(?:抵达|起飞)|已出仓/g, '已入仓');
     expect(parseKnl(older, NUMBER)).toMatchObject({ current_stage: 'accepted', last_status_text: '已交佐川派送' });
   });
 

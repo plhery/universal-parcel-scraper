@@ -56,7 +56,7 @@ describe('EMA Logistics tracking lookup', () => {
       ['2026-10-10T16:00:00', '已到达莫斯科仓库', 'MOSCOW', 'in_transit'],
       ['2026-10-08T10:00:00', '清关完成', '霍尔果斯', 'in_transit'],
       ['2026-10-03T22:00:00', '车辆已发出', '广州', null],
-      ['2026-10-03T18:00:00', '已出仓', '广州', null],
+      ['2026-10-03T18:00:00', '已出仓', '广州', 'in_transit'],
       ['2026-10-02T14:22:09', '已入库', '广州', 'accepted'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(new RegExp(`REF-0000|6\\.400|${PARTNER}`));
@@ -64,7 +64,7 @@ describe('EMA Logistics tracking lookup', () => {
 
   it('keeps the stage of the newest row the shared rules read under rows they do not', () => {
     const older = fixture('record.xml').split('\n').filter((row) => !/"trackitem_0_[0-2]"/.test(row)).join('\n')
-      .replace('trackstatusname="签收"', 'trackstatusname="转运中"');
+      .replace('trackstatusname="签收"', 'trackstatusname="转运中"').replace(/航班已(?:抵达|起飞)|已出仓/g, '已入仓');
     expect(parseEma(older, NUMBER)).toMatchObject({ current_stage: 'in_transit', last_status_text: '已交CDEK派送' });
   });
 

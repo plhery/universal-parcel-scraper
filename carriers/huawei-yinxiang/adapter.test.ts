@@ -54,8 +54,8 @@ describe('Huawei Yinxiang tracking lookup', () => {
       ['2026-04-08T22:40:00', 'Item processed', 'MISSISSAUGA ON', 'in_transit'],
       ['2026-04-07T13:05:00', 'Received by Canada Post', 'VANCOUVER BC', null],
       ['2026-04-06T18:30:00', '清关完成', 'VANCOUVER', 'in_transit'],
-      ['2026-04-04T02:15:00', '航班已起飞', '广州', null],
-      ['2026-04-03T16:00:00', '已出仓', '广州', null],
+      ['2026-04-04T02:15:00', '航班已起飞', '广州', 'in_transit'],
+      ['2026-04-03T16:00:00', '已出仓', '广州', 'in_transit'],
       ['2026-04-02T10:47:33', '已入库', '广州', 'accepted'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(new RegExp(`REF-0000|0\\.850|${PARTNER}`));
@@ -63,7 +63,7 @@ describe('Huawei Yinxiang tracking lookup', () => {
 
   it('keeps the stage of the newest row the shared rules read under rows they do not', () => {
     const older = fixture('record.xml').split('\n').filter((row) => !/trackitem_0_[0-2]"/.test(row)).join('\n')
-      .replace('trackstatusname="签收"', 'trackstatusname="转运中"');
+      .replace('trackstatusname="签收"', 'trackstatusname="转运中"').replace(/航班已(?:抵达|起飞)|已出仓/g, '已入仓');
     expect(parseHuaweiYinxiang(older, NUMBER)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Received by Canada Post' });
   });
 

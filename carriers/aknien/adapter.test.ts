@@ -61,7 +61,7 @@ describe('Aknien tracking lookup', () => {
     expect(result.events!.every((event) => event.local_time && !event.time && !event.location && !event.provider_code)).toBe(true);
     const day = parseAknien(changed((reply) => { reply.data[0]!.sysOrderTrajectoryTrackList[4]!.clientTrajectoryDate = '2026-10-06'; }), NUMBER);
     expect(day).toMatchObject({ last_update_local: '2026-10-06' });
-    const unread = parseAknien(changed((reply) => { reply.data[0]!.sysOrderTrajectoryTrackList.splice(4, 1); }), NUMBER);
+    const unread = parseAknien(changed((reply) => { reply.data[0]!.sysOrderTrajectoryTrackList.splice(3); }), NUMBER);
     expect(unread).toMatchObject({ status: 'unknown', last_status_text: '已提柜，安排派送' });
     expect(unread).not.toHaveProperty('current_stage');
   });

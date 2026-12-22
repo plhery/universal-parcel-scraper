@@ -52,8 +52,8 @@ describe('ECG Express tracking lookup', () => {
       ['2026-01-24T09:05:00', 'Shipment out for delivery', 'NEW DELHI', 'out_for_delivery'],
       ['2026-01-23T14:40:00', 'Shipment arrived at hub', 'NEW DELHI', 'in_transit'],
       ['2026-01-22T11:00:00', '清关完成', 'NEW DELHI', 'in_transit'],
-      ['2026-01-21T02:10:00', '航班已起飞', '深圳', null],
-      ['2026-01-20T18:00:00', '已出仓', '深圳', null],
+      ['2026-01-21T02:10:00', '航班已起飞', '深圳', 'in_transit'],
+      ['2026-01-20T18:00:00', '已出仓', '深圳', 'in_transit'],
       ['2026-01-20T09:41:16', '已入库', '深圳', 'accepted'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(new RegExp(`REF-0000|0\\.500|${PARTNER}`));
@@ -61,8 +61,8 @@ describe('ECG Express tracking lookup', () => {
 
   it('keeps the stage of the newest row the shared rules read under rows they do not', () => {
     const older = fixture('record.xml').split('\n').filter((row) => !/"trackitem_0_[0-3]"/.test(row)).join('\n')
-      .replace('trackstatusname="签收"', 'trackstatusname="转运中"');
-    expect(parseEcg(older, NUMBER)).toMatchObject({ current_stage: 'accepted', last_status_text: '航班已起飞' });
+      .replace('trackstatusname="签收"', 'trackstatusname="转运中"').replace(/航班已(?:抵达|起飞)|已出仓/g, '已入仓');
+    expect(parseEcg(older, NUMBER)).toMatchObject({ current_stage: 'accepted', last_status_text: '已入仓' });
   });
 
   it('follows the waybill\'s changed number and the partner\'s number to the waybill', () => {
@@ -107,7 +107,7 @@ describe('ECG Express tracking lookup', () => {
 
   it('maps no wording of its own and leaves a row the shared rules do not read without a stage', () => {
     expect(ecgStage('Out for Delivery')).toEqual({ stage: 'out_for_delivery', source: 'wording:language' });
-    expect(ecgStage('航班已起飞')).toBeNull();
+    expect(ecgStage('已入仓')).toBeNull();
     expect(statusMap.stage(null, 'delivered')).toBeUndefined();
   });
 });

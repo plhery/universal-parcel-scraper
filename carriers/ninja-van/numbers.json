@@ -368,10 +368,10 @@
         "assessment": "confirmed"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "ninja-van",
+        "confidence": "high"
       },
-      "note": "A customer's review of Ninja Van gives this as the parcel. Ninja Van's Malaysian tracker returns its history, returned to the sender. A shipper prefix and nineteen digits; the adapter does not take this form."
+      "note": "A customer's review of Ninja Van gives this as the parcel. Ninja Van's Malaysian tracker returns its history, returned to the sender. A shipper prefix, the country and nineteen digits."
     },
     {
       "number": "NLMYA69895779",
@@ -406,8 +406,8 @@
         "assessment": "candidate"
       },
       "expect": {
-        "carrier": "unknown",
-        "confidence": "none"
+        "carrier": "ninja-van",
+        "confidence": "high"
       },
       "note": "A Ninja Van Malaysia tracking link archived by the Wayback Machine, one of hundreds in this form. Ninja Van's tracker knows the order but no longer details it."
     },

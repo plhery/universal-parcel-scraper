@@ -53,9 +53,9 @@ describe('GOX tracking lookup', () => {
       ['2026-09-12T09:00:00', 'Out for delivery', 'DUBAI', 'out_for_delivery'],
       ['2026-09-11T18:30:00', 'Customs clearance completed', 'DUBAI', 'in_transit'],
       ['2026-09-10T23:55:00', 'Arrived at destination airport', 'DUBAI', 'in_transit'],
-      ['2026-09-10T02:40:00', '航班已起飞', '深圳', null],
+      ['2026-09-10T02:40:00', '航班已起飞', '深圳', 'in_transit'],
       ['2026-09-09T16:20:00', '已交航空公司', '深圳', null],
-      ['2026-09-09T10:00:00', '已出仓', '深圳', null],
+      ['2026-09-09T10:00:00', '已出仓', '深圳', 'in_transit'],
       ['2026-09-08T14:47:05', '已入库', '深圳', 'accepted'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(new RegExp(`REF-0000|4\\.050|${PARTNER}`));
@@ -63,8 +63,8 @@ describe('GOX tracking lookup', () => {
 
   it('keeps the stage of the newest row the shared rules read under rows they do not', () => {
     const older = fixture('record.xml').split('\n').filter((row) => !/trackitem_0_[0-3]"/.test(row)).join('\n')
-      .replace('trackstatusname="签收"', 'trackstatusname="转运中"');
-    expect(parseGox(older, NUMBER)).toMatchObject({ current_stage: 'accepted', last_status_text: '航班已起飞' });
+      .replace('trackstatusname="签收"', 'trackstatusname="转运中"').replace(/航班已(?:抵达|起飞)|已出仓/g, '已入仓');
+    expect(parseGox(older, NUMBER)).toMatchObject({ current_stage: 'accepted', last_status_text: '已入仓' });
   });
 
   it('follows the partner\'s number the record holds to the waybill', () => {

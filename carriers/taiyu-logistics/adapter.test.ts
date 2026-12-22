@@ -61,7 +61,7 @@ describe('Taiyu Logistics tracking lookup', () => {
       ['2026-06-18T08:12:00', 'Out for delivery', 'out_for_delivery'],
       ['2026-06-16T21:05:00', 'Customs clearance completed', 'in_transit'],
       ['2026-06-15T10:40:00', 'Arrived at destination airport', 'in_transit'],
-      ['2026-06-13T23:50:00', '航班已起飞', undefined],
+      ['2026-06-13T23:50:00', '航班已起飞', 'in_transit'],
       ['2026-06-12T16:20:00', 'Shipment received at warehouse', 'accepted'],
     ]);
     expect(result.events!.every((event) => event.local_time && !event.time && !event.location)).toBe(true);

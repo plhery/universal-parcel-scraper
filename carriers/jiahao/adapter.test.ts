@@ -55,8 +55,8 @@ describe('Jiahao International tracking lookup', () => {
       ['2026-03-19T06:30:00', 'Departed from Facility', 'LOUISVILLE KY US', 'in_transit'],
       ['2026-03-18T10:00:00', '已交UPS派送', 'LOS ANGELES', null],
       ['2026-03-17T20:15:00', '清关完成', 'LOS ANGELES', 'in_transit'],
-      ['2026-03-15T03:40:00', '航班已起飞', '广州', null],
-      ['2026-03-14T18:20:00', '已出仓', '广州', null],
+      ['2026-03-15T03:40:00', '航班已起飞', '广州', 'in_transit'],
+      ['2026-03-14T18:20:00', '已出仓', '广州', 'in_transit'],
       ['2026-03-13T11:08:27', '已入库', '广州', 'accepted'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(new RegExp(`REF-0000|2\\.300|${PARTNER}`));
@@ -64,7 +64,7 @@ describe('Jiahao International tracking lookup', () => {
 
   it('keeps the stage of the newest row the shared rules read under rows they do not', () => {
     const older = fixture('record.xml').split('\n').filter((row) => !/"trackitem_0_[0-3]"/.test(row)).join('\n')
-      .replace('trackstatusname="签收"', 'trackstatusname="转运中"');
+      .replace('trackstatusname="签收"', 'trackstatusname="转运中"').replace(/航班已(?:抵达|起飞)|已出仓/g, '已入仓');
     expect(parseJiahao(older, NUMBER)).toMatchObject({ current_stage: 'in_transit', last_status_text: '已交UPS派送' });
   });
 

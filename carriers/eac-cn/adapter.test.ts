@@ -19,7 +19,7 @@ describe('EAC', () => {
       ['2026-03-14T16:32:05', 'Delivered', 'Los Angeles', 'delivered'],
       ['2026-03-14T09:05:41', 'Out for delivery', 'Los Angeles', 'out_for_delivery'],
       ['2026-03-10T22:15:00', '清关完成', 'Los Angeles', 'in_transit'],
-      ['2026-03-06T01:20:00', '航班已起飞', '深圳', undefined],
+      ['2026-03-06T01:20:00', '航班已起飞', '深圳', 'in_transit'],
       ['2026-03-04T11:12:00', 'Shipment information received', undefined, 'registered'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',
@@ -28,7 +28,7 @@ describe('EAC', () => {
     // Without a signing time, the scans set the stage; an offset makes the times instants.
     const moving = parseEacReply(withRow({ sign_time: '', tracks: [{ time: '2026-03-10T22:15:00+08:00', location: 'Shenzhen', content: '航班已起飞' },
       { time: '2026-03-04 11:12:00', location: '', content: 'Shipment information received' }] }), 'EA2026030200001');
-    expect(moving).toMatchObject({ status: 'pending', current_stage: 'registered', last_update: '2026-03-10T14:15:00.000Z', last_status_text: '航班已起飞' });
+    expect(moving).toMatchObject({ status: 'in_transit', current_stage: 'in_transit', last_update: '2026-03-10T14:15:00.000Z', last_status_text: '航班已起飞' });
     const signed = parseEacReply(withRow({ sign_time: '2026-03-14T16:32:05-07:00' }), 'EA2026030200001');
     expect(signed).toMatchObject({ current_stage: 'delivered', delivered_at: '2026-03-14T23:32:05.000Z' });
   });

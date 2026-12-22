@@ -149,7 +149,7 @@ describe('Tianzheng International Freight tracking lookup', () => {
     expect(tianzhengStatusStage('110')).toBeUndefined();
     expect(tianzhengStage('Item is awaiting customs clearance.')).toEqual({ stage: 'customs', source: 'carrier_map' });
     expect(tianzhengStage('Out for Delivery')).toEqual({ stage: 'out_for_delivery', source: 'wording:language' });
-    expect(tianzhengStage('已出仓')).toBeNull();
+    expect(tianzhengStage('已入仓')).toBeNull();
     expect(statusMap.stage('200', '签收')).toBe('delivered');
     expect(statusMap.stage(null, 'item inbound in sorting center.')).toBe('accepted');
     expect(statusMap.gaps).toEqual([]);

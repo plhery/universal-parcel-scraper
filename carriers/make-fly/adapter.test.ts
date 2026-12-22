@@ -54,7 +54,7 @@ describe('Make Fly tracking lookup', () => {
       ['2026-08-02T22:05:00', 'Arrival Scan', 'HAMBURG, DE', 'in_transit'],
       ['2026-08-01T16:00:00', 'Departed from Facility', 'KOELN, DE', 'in_transit'],
       ['2026-07-31T09:30:00', '已交UPS', '深圳', null],
-      ['2026-07-30T20:18:00', '已出仓', '深圳', null],
+      ['2026-07-30T20:18:00', '已出仓', '深圳', 'in_transit'],
       ['2026-07-30T11:06:52', '已入库', '深圳', 'accepted'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(new RegExp(`REF-0000|2\\.800|${PARTNER}`));
@@ -62,7 +62,7 @@ describe('Make Fly tracking lookup', () => {
 
   it('keeps the stage of the newest row the shared rules read under rows they do not', () => {
     const older = fixture('record.xml').split('\n').filter((row) => !/trackitem_0_[0-3]"/.test(row)).join('\n')
-      .replace('trackstatusname="签收"', 'trackstatusname="转运中"');
+      .replace('trackstatusname="签收"', 'trackstatusname="转运中"').replace(/航班已(?:抵达|起飞)|已出仓/g, '已入仓');
     expect(parseMakeFly(older, NUMBER)).toMatchObject({ current_stage: 'accepted', last_status_text: '已交UPS' });
   });
 

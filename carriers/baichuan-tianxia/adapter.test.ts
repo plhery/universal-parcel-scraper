@@ -59,7 +59,7 @@ describe('BCTX tracking lookup', () => {
     expect(result.events!.every((event) => event.local_time && !event.time && !event.location && !event.provider_code)).toBe(true);
     const day = parseBctx(changed((reply) => { reply.data.order_track[0]!.logistics_list[4]!.time = '2026/10/06'; }), NUMBER);
     expect(day).toMatchObject({ last_update_local: '2026-10-06' });
-    const unread = parseBctx(changed((reply) => { reply.data.order_track[0]!.logistics_list.splice(4, 1); }), NUMBER);
+    const unread = parseBctx(changed((reply) => { reply.data.order_track[0]!.logistics_list.splice(3); }), NUMBER);
     expect(unread).toMatchObject({ status: 'unknown', last_status_text: '已提柜，安排派送' });
     expect(unread).not.toHaveProperty('current_stage');
   });

@@ -76,10 +76,10 @@ describe('CCE Express tracking lookup', () => {
     const unstaged = (status: string, toCountry: string) => changed('delivered', (item) => {
       item.status = status;
       item.toCountry = toCountry;
-      item.details = [{ create_time: '2026-05-09 08:00:00', content: '已出仓' }];
+      item.details = [{ create_time: '2026-05-09 08:00:00', content: '已入仓' }];
     });
     expect(parseCceExpress(unstaged('运输途中', '美国'), NUMBER)).toMatchObject({ current_stage: 'in_transit',
-      current_stage_source: 'carrier_map', last_status_text: '已出仓', destination_country: 'US' });
+      current_stage_source: 'carrier_map', last_status_text: '已入仓', destination_country: 'US' });
     expect(parseCceExpress(unstaged('In Transit', 'United States'), NUMBER)).toMatchObject({ current_stage: 'in_transit', destination_country: 'US' });
     const unread = parseCceExpress(unstaged('Synthetic status', 'Sample Land'), NUMBER);
     expect(unread).toMatchObject({ status: 'unknown', destination_country_name: 'Sample Land' });
@@ -151,7 +151,7 @@ describe('CCE Express status vocabulary', () => {
     }
     expect(cceExpressStage('Order information received')).toEqual({ stage: 'registered', source: 'carrier_map' });
     expect(cceExpressStage('Out for delivery')).toEqual({ stage: 'out_for_delivery', source: 'wording:language' });
-    expect(cceExpressStage('已出仓')).toBeNull();
+    expect(cceExpressStage('已入仓')).toBeNull();
     expect(statusMap.stage(null, 'synthetic note')).toBeUndefined();
   });
 });

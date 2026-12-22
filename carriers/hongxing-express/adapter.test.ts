@@ -53,8 +53,8 @@ describe('Hongxing Yuntong tracking lookup', () => {
       ['2026-09-02T19:45:00', 'Item processed', 'MISSISSAUGA ON', 'in_transit'],
       ['2026-09-01T12:00:00', '已交加拿大邮政派送，派送员：王五', 'VANCOUVER', null],
       ['2026-08-31T16:30:00', '清关完成', 'VANCOUVER', 'in_transit'],
-      ['2026-08-29T01:05:00', '航班已起飞', '深圳', null],
-      ['2026-08-28T17:50:00', '已出仓', '深圳', null],
+      ['2026-08-29T01:05:00', '航班已起飞', '深圳', 'in_transit'],
+      ['2026-08-28T17:50:00', '已出仓', '深圳', 'in_transit'],
       ['2026-08-28T10:16:05', '已入库', '深圳', 'accepted'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(new RegExp(`REF-0000|1\\.600|${PARTNER}`));
@@ -62,7 +62,7 @@ describe('Hongxing Yuntong tracking lookup', () => {
 
   it('keeps the stage of the newest row the shared rules read under rows they do not', () => {
     const older = fixture('record.xml').split('\n').filter((row) => !/"trackitem_0_[0-2]"/.test(row)).join('\n')
-      .replace('trackstatusname="签收"', 'trackstatusname="转运中"');
+      .replace('trackstatusname="签收"', 'trackstatusname="转运中"').replace(/航班已(?:抵达|起飞)|已出仓/g, '已入仓');
     expect(parseHongxing(older, NUMBER)).toMatchObject({ current_stage: 'in_transit', last_status_text: '已交加拿大邮政派送，派送员：王五' });
   });
 

@@ -51,9 +51,9 @@ describe('SYD Express tracking lookup', () => {
       ['2026-04-18T08:10:00', 'Out for Delivery', 'BROOKLYN NY', 'out_for_delivery'],
       ['2026-04-17T21:03:00', 'Arrived at USPS Regional Facility', 'JAMAICA NY', 'in_transit'],
       ['2026-04-16T10:30:00', '清关完成', 'NEW YORK', 'in_transit'],
-      ['2026-04-15T22:00:00', '航班已抵达', 'NEW YORK', null],
-      ['2026-04-14T01:20:00', '航班已起飞', '深圳', null],
-      ['2026-04-13T18:00:00', '已出仓', '深圳', null],
+      ['2026-04-15T22:00:00', '航班已抵达', 'NEW YORK', 'in_transit'],
+      ['2026-04-14T01:20:00', '航班已起飞', '深圳', 'in_transit'],
+      ['2026-04-13T18:00:00', '已出仓', '深圳', 'in_transit'],
       ['2026-04-12T16:25:13', '已入库', '深圳', 'accepted'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(new RegExp(`REF-0000|0\\.450|${PARTNER}`));
@@ -62,8 +62,8 @@ describe('SYD Express tracking lookup', () => {
   it('keeps the stage of the newest row the shared rules read under rows they do not', () => {
     const rows = fixture('record.xml').split('\n');
     const older = rows.filter((row) => !/trackitem_0_[0-3]"/.test(row)).join('\n')
-      .replace('trackstatusname="签收"', 'trackstatusname="转运中"');
-    expect(parseSyd(older, NUMBER)).toMatchObject({ current_stage: 'accepted', last_status_text: '航班已抵达' });
+      .replace('trackstatusname="签收"', 'trackstatusname="转运中"').replace(/航班已(?:抵达|起飞)|已出仓/g, '已入仓');
+    expect(parseSyd(older, NUMBER)).toMatchObject({ current_stage: 'accepted', last_status_text: '已入仓' });
   });
 
   it('follows the partner\'s number the record holds to the waybill', () => {
@@ -107,7 +107,7 @@ describe('SYD Express tracking lookup', () => {
 
   it('maps no wording of its own and leaves a row the shared rules do not read without a stage', () => {
     expect(sydStage('Out for Delivery')).toEqual({ stage: 'out_for_delivery', source: 'wording:language' });
-    expect(sydStage('已出仓')).toBeNull();
+    expect(sydStage('已入仓')).toBeNull();
     expect(statusMap.stage(null, 'delivered')).toBeUndefined();
   });
 });

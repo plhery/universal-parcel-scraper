@@ -53,9 +53,9 @@ describe('AIYA International tracking lookup', () => {
       ['2026-05-22T08:05:00', 'In consegna', 'MILANO', 'out_for_delivery'],
       ['2026-05-21T19:40:00', 'Arrived at hub', 'PIACENZA', 'in_transit'],
       ['2026-05-20T11:30:00', 'Customs clearance completed', 'MILANO', 'in_transit'],
-      ['2026-05-19T06:15:00', '航班已抵达', 'MILANO', null],
-      ['2026-05-17T23:50:00', '航班已起飞', '上海', null],
-      ['2026-05-16T17:00:00', '已出仓', '义乌', null],
+      ['2026-05-19T06:15:00', '航班已抵达', 'MILANO', 'in_transit'],
+      ['2026-05-17T23:50:00', '航班已起飞', '上海', 'in_transit'],
+      ['2026-05-16T17:00:00', '已出仓', '义乌', 'in_transit'],
       ['2026-05-15T10:22:41', '已入库', '义乌', 'accepted'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(new RegExp(`REF-0000|3\\.150|${PARTNER}`));
@@ -63,8 +63,8 @@ describe('AIYA International tracking lookup', () => {
 
   it('keeps the stage of the newest row the shared rules read under rows they do not', () => {
     const older = fixture('record.xml').split('\n').filter((row) => !/trackitem_0_[0-3]"/.test(row)).join('\n')
-      .replace('trackstatusname="签收"', 'trackstatusname="转运中"');
-    expect(parseAiya(older, NUMBER)).toMatchObject({ current_stage: 'accepted', last_status_text: '航班已抵达' });
+      .replace('trackstatusname="签收"', 'trackstatusname="转运中"').replace(/航班已(?:抵达|起飞)|已出仓/g, '已入仓');
+    expect(parseAiya(older, NUMBER)).toMatchObject({ current_stage: 'accepted', last_status_text: '已入仓' });
   });
 
   it('follows the partner\'s number the record holds to the waybill', () => {
@@ -108,7 +108,7 @@ describe('AIYA International tracking lookup', () => {
 
   it('maps no wording of its own and leaves a row the shared rules do not read without a stage', () => {
     expect(aiyaStage('Out for Delivery')).toEqual({ stage: 'out_for_delivery', source: 'wording:language' });
-    expect(aiyaStage('航班已抵达')).toBeNull();
+    expect(aiyaStage('已入仓')).toBeNull();
     expect(statusMap.stage(null, 'delivered')).toBeUndefined();
   });
 });

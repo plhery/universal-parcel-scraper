@@ -54,8 +54,8 @@ describe('E-FUN Logistics tracking lookup', () => {
       ['2026-05-26T22:10:00', 'In transit', 'SUNSHINE WEST VIC', 'in_transit'],
       ['2026-05-25T15:00:00', 'Received and ready for processing', 'SYDNEY NSW', null],
       ['2026-05-24T11:30:00', '清关完成', 'SYDNEY', 'in_transit'],
-      ['2026-05-22T03:20:00', '航班已起飞', '深圳', null],
-      ['2026-05-21T19:00:00', '已出仓', '深圳', null],
+      ['2026-05-22T03:20:00', '航班已起飞', '深圳', 'in_transit'],
+      ['2026-05-21T19:00:00', '已出仓', '深圳', 'in_transit'],
       ['2026-05-21T09:55:38', '已入库', '深圳', 'accepted'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(new RegExp(`REF-0000|0\\.950|${PARTNER}`));
@@ -63,7 +63,7 @@ describe('E-FUN Logistics tracking lookup', () => {
 
   it('keeps the stage of the newest row the shared rules read under rows they do not', () => {
     const older = fixture('record.xml').split('\n').filter((row) => !/"trackitem_0_[0-2]"/.test(row)).join('\n')
-      .replace('trackstatusname="签收"', 'trackstatusname="转运中"');
+      .replace('trackstatusname="签收"', 'trackstatusname="转运中"').replace(/航班已(?:抵达|起飞)|已出仓/g, '已入仓');
     expect(parseEFun(older, NUMBER)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'Received and ready for processing' });
   });
 

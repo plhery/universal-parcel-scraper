@@ -58,7 +58,7 @@ describe('Shengtong International tracking lookup', () => {
       row('2026/11/2 10:05:00', '已签收')], `ST${CORE}`);
     expect(result.events!.map((event) => [event.local_time, event.description, event.location, event.stage])).toEqual([
       ['2026-11-02T10:05:00', '已签收', undefined, 'delivered'],
-      ['2026-10-15T09:00:00', '装柜', '广州仓', undefined],
+      ['2026-10-15T09:00:00', '装柜', '广州仓', 'in_transit'],
       ['2026-10-15T09:00:00', '制单', '广州仓', 'registered'],
     ]);
     expect(result.events![0]).toMatchObject({ stage_source: 'wording:language' });
@@ -110,6 +110,6 @@ describe('Shengtong International tracking lookup', () => {
     expect(statusMap.stage('新状态', '新状态')).toBeUndefined();
     expect(statusMap.stage(null, '签收')).toBeUndefined();
     expect(shengtongStage('已签收')).toMatchObject({ stage: 'delivered' });
-    expect(shengtongStage('装柜')).toBeNull();
+    expect(shengtongStage('已入仓')).toBeNull();
   });
 });

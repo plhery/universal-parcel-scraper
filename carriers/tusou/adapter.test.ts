@@ -53,7 +53,7 @@ describe('Tusou tracking lookup', () => {
       ['2026-06-19T04:12:00', 'The shipment has been processed in the parcel center', 'Hamburg', 'in_transit'],
       ['2026-06-18T15:00:00', '已交DHL派送', 'Hamburg', null],
       ['2026-06-17T10:00:00', '清关完成', 'Frankfurt', 'in_transit'],
-      ['2026-06-15T02:40:00', '航班已起飞', '合肥', null],
+      ['2026-06-15T02:40:00', '航班已起飞', '合肥', 'in_transit'],
       ['2026-06-14T17:00:00', '已离开合肥仓库', '合肥', null],
       ['2026-06-13T09:20:31', '已入库', '合肥', 'accepted'],
     ]);
@@ -62,7 +62,7 @@ describe('Tusou tracking lookup', () => {
 
   it('keeps the stage of the newest row the shared rules read under a row they do not', () => {
     const older = fixture('record.xml').split('\n').filter((row) => !/"trackitem_0_[0-2]"/.test(row)).join('\n')
-      .replace('trackstatusname="签收"', 'trackstatusname="转运中"');
+      .replace('trackstatusname="签收"', 'trackstatusname="转运中"').replace(/航班已(?:抵达|起飞)|已出仓/g, '已入仓');
     expect(parseTusou(older, NUMBER)).toMatchObject({ current_stage: 'in_transit', last_status_text: '已交DHL派送' });
   });
 

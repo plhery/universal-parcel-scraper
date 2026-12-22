@@ -23,7 +23,7 @@ describe('HX Express replies', () => {
       ['2026-03-07T11:05:00', '已签收', 'delivered'],
       ['2026-03-06T14:30:00', '派送中', 'out_for_delivery'],
       ['2026-03-05T09:15:00', '清关中', 'customs'],
-      ['2026-03-03T18:40:00', '已出库', null],
+      ['2026-03-03T18:40:00', '已出库', 'in_transit'],
       ['2026-03-02T10:12:00', '已入库', 'accepted'],
     ]);
     expect(result.events!.every((event) => event.time === undefined)).toBe(true);
@@ -36,7 +36,7 @@ describe('HX Express replies', () => {
       row('已出库', '2026/3/4 22:10')) }, 1), NUMBER);
     expect(result.events!.map(({ time, local_time }) => time ?? local_time)).toEqual(['2026-03-05T08:00:00+08:00', '2026-03-04T22:10:00']);
     expect(result).toMatchObject({ status: 'in_transit', last_update: '2026-03-05T08:00:00+08:00' });
-    expect(parseHxReply(answer([{ list: [row('已出库', '2026-03-04 22:10:00')] }]), NUMBER)).toMatchObject({ status: 'unknown', last_status_text: '已出库' });
+    expect(parseHxReply(answer([{ list: [row('已入仓', '2026-03-04 22:10:00')] }]), NUMBER)).toMatchObject({ status: 'unknown', last_status_text: '已入仓' });
   });
 
   it('reads the service’s message for an unknown number as not found, other answers as inconclusive', () => {

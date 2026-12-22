@@ -51,8 +51,8 @@ describe('ECGO Logistics tracking lookup', () => {
       ['2026-07-07T22:30:00', 'Departed USPS Regional Facility', 'COPPELL TX', 'in_transit'],
       ['2026-07-06T05:10:00', 'USPS in possession of item', 'LOS ANGELES CA', null],
       ['2026-07-05T13:00:00', '清关完成，已转USPS派送，业务员：赵六', 'LOS ANGELES', 'in_transit'],
-      ['2026-07-02T00:45:00', '航班已起飞', '深圳', null],
-      ['2026-07-01T17:30:00', '已出仓', '深圳', null],
+      ['2026-07-02T00:45:00', '航班已起飞', '深圳', 'in_transit'],
+      ['2026-07-01T17:30:00', '已出仓', '深圳', 'in_transit'],
       ['2026-07-01T09:02:44', '已入库', '深圳', 'accepted'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(new RegExp(`REF-0000|1\\.050|${PARTNER}`));
@@ -60,7 +60,7 @@ describe('ECGO Logistics tracking lookup', () => {
 
   it('keeps the stage of the newest row the shared rules read under rows they do not', () => {
     const older = fixture('record.xml').split('\n').filter((row) => !/"trackitem_0_[0-2]"/.test(row)).join('\n')
-      .replace('trackstatusname="签收"', 'trackstatusname="转运中"');
+      .replace('trackstatusname="签收"', 'trackstatusname="转运中"').replace(/航班已(?:抵达|起飞)|已出仓/g, '已入仓');
     expect(parseEcgo(older, NUMBER)).toMatchObject({ current_stage: 'in_transit', last_status_text: 'USPS in possession of item' });
   });
 

@@ -17,7 +17,7 @@ describe('KE replies', () => {
     expect(result.events!.map(({ local_time, description, location, stage }) => [local_time, description, location, stage])).toEqual([
       ['2026-03-09T14:32:00', '配達,已完成簽收', '台北營業所', 'delivered'],
       ['2026-03-09T08:10:00', '配送中', '台北營業所', 'out_for_delivery'],
-      ['2026-03-08T21:45:00', '轉運中', '桃園轉運中心', undefined],
+      ['2026-03-08T21:45:00', '轉運中', '桃園轉運中心', 'in_transit'],
       ['2026-03-08T16:20:00', '已集貨', '新竹營業所', undefined],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',

@@ -50,8 +50,8 @@ describe('Fanglian International Logistics tracking lookup', () => {
       ['2026-08-19T10:40:00', 'With delivery courier', 'DUBAI', null],
       ['2026-08-18T21:05:00', 'Received at facility', 'DUBAI', 'in_transit'],
       ['2026-08-17T09:00:00', '清关完成', 'DUBAI', 'in_transit'],
-      ['2026-08-15T04:30:00', '航班已起飞', '广州', null],
-      ['2026-08-14T20:10:00', '已出仓', '广州', null],
+      ['2026-08-15T04:30:00', '航班已起飞', '广州', 'in_transit'],
+      ['2026-08-14T20:10:00', '已出仓', '广州', 'in_transit'],
       ['2026-08-14T11:47:52', '已入库', '广州', 'accepted'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(new RegExp(`REF-0000|3\\.750|${PARTNER}`));

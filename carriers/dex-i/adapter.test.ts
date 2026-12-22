@@ -21,7 +21,7 @@ describe('DEX-I', () => {
       ['2026-03-14T16:32:05', '已签收', 'Singapore', 'delivered'],
       ['2026-03-14T09:05:41', '派送中', 'Singapore', 'out_for_delivery'],
       ['2026-03-10T22:15:00', '清关完成', 'Singapore', 'in_transit'],
-      ['2026-03-06T01:20:00', '航班已起飞', 'Guangzhou', undefined],
+      ['2026-03-06T01:20:00', '航班已起飞', 'Guangzhou', 'in_transit'],
       ['2026-03-04T11:12:00', 'Shipment information received', undefined, 'registered'],
     ]);
     expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map',

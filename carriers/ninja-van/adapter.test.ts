@@ -181,7 +181,10 @@ describe('Ninja Van parser', () => {
       }
     }
     expect(ninjaVanCountry('NJVTT00000000000')).toBe('id');
-    for (const number of ['DX149431', '1234567890123456', 'NLMYA0000', 'NVSGSTAMP000000000', 'NLUSA00000000', 'NLIDA00000000&country=my']) {
+    // A Malaysian marketplace parcel: the shipper's prefix, the country and nineteen digits.
+    expect(normalizeNinjaVanNumber('NJVMY0000000000000000000')).toBe('NJVMY0000000000000000000');
+    expect(ninjaVanCountry('SEDMY0000000000000000000')).toBe('my');
+    for (const number of ['DX149431', '1234567890123456', 'NLMYA0000', 'NVSGSTAMP000000000', 'SEDMY000000000000000000', 'NLUSA00000000', 'NLIDA00000000&country=my']) {
       expect(() => normalizeNinjaVanNumber(number)).toThrow(InvalidInputError);
     }
   });

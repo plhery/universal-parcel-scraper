@@ -52,8 +52,8 @@ describe('Octopus Cross-Border Logistics tracking lookup', () => {
       ['2026-02-11T21:44:00', 'Votre colis est arrivé sur son site de distribution', 'LILLE', 'in_transit'],
       ['2026-02-10T09:15:00', '已转交末端派送', 'LIEGE', null],
       ['2026-02-09T16:00:00', '清关完成', 'LIEGE', 'in_transit'],
-      ['2026-02-07T01:25:00', '航班已起飞', '深圳', null],
-      ['2026-02-06T19:40:00', '已出仓', '深圳', null],
+      ['2026-02-07T01:25:00', '航班已起飞', '深圳', 'in_transit'],
+      ['2026-02-06T19:40:00', '已出仓', '深圳', 'in_transit'],
       ['2026-02-06T10:33:51', '已入库', '深圳', 'accepted'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(new RegExp(`REF-0000|0\\.820|${PARTNER}`));
@@ -61,7 +61,7 @@ describe('Octopus Cross-Border Logistics tracking lookup', () => {
 
   it('keeps the stage of the newest row the shared rules read under rows they do not', () => {
     const older = fixture('record.xml').split('\n').filter((row) => !/"trackitem_0_[0-2]"/.test(row)).join('\n')
-      .replace('trackstatusname="签收"', 'trackstatusname="转运中"');
+      .replace('trackstatusname="签收"', 'trackstatusname="转运中"').replace(/航班已(?:抵达|起飞)|已出仓/g, '已入仓');
     expect(parseOctopus(older, NUMBER)).toMatchObject({ current_stage: 'in_transit', last_status_text: '已转交末端派送' });
   });
 

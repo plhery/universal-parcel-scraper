@@ -53,7 +53,7 @@ describe('YUEX Logistics tracking lookup', () => {
       ['2026-07-13T03:15:00', 'Departed from facility', 'LEIPZIG - GERMANY', 'in_transit'],
       ['2026-07-11T19:20:00', 'Shipment picked up', 'HONG KONG - HONG KONG', 'accepted'],
       ['2026-07-11T10:00:00', '已交DHL', '深圳', null],
-      ['2026-07-10T17:30:00', '已出仓', '深圳', null],
+      ['2026-07-10T17:30:00', '已出仓', '深圳', 'in_transit'],
       ['2026-07-10T09:12:44', '已入库', '深圳', 'accepted'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(new RegExp(`REF-0000|5\\.500|${PARTNER}`));
@@ -61,7 +61,7 @@ describe('YUEX Logistics tracking lookup', () => {
 
   it('keeps the stage of the newest row the shared rules read under rows they do not', () => {
     const older = fixture('record.xml').split('\n').filter((row) => !/trackitem_0_[0-4]"/.test(row)).join('\n')
-      .replace('trackstatusname="签收"', 'trackstatusname="转运中"');
+      .replace('trackstatusname="签收"', 'trackstatusname="转运中"').replace(/航班已(?:抵达|起飞)|已出仓/g, '已入仓');
     expect(parseYuex(older, NUMBER)).toMatchObject({ current_stage: 'accepted', last_status_text: '已交DHL' });
   });
 

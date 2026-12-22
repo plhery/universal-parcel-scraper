@@ -55,7 +55,7 @@ describe('HST Express tracking lookup', () => {
       ['2026-10-03T06:30:00', 'Departed FedEx hub', 'MEMPHIS, TN', 'in_transit'],
       ['2026-10-02T12:00:00', 'International shipment release - Import', 'ANCHORAGE, AK', null],
       ['2026-10-01T18:30:00', '已交FedEx', '深圳', null],
-      ['2026-09-30T21:05:00', '已出仓', '深圳', null],
+      ['2026-09-30T21:05:00', '已出仓', '深圳', 'in_transit'],
       ['2026-09-30T13:58:26', '已入库', '深圳', 'accepted'],
     ]);
     expect(JSON.stringify(result)).not.toMatch(new RegExp(`REF-0000|6\\.700|${PARTNER}`));
@@ -63,7 +63,7 @@ describe('HST Express tracking lookup', () => {
 
   it('keeps the stage of the newest row the shared rules read under rows they do not', () => {
     const older = fixture('record.xml').split('\n').filter((row) => !/trackitem_0_[0-3]"/.test(row)).join('\n')
-      .replace('trackstatusname="签收"', 'trackstatusname="转运中"');
+      .replace('trackstatusname="签收"', 'trackstatusname="转运中"').replace(/航班已(?:抵达|起飞)|已出仓/g, '已入仓');
     expect(parseHstExpress(older, NUMBER)).toMatchObject({ current_stage: 'accepted', last_status_text: 'International shipment release - Import' });
   });
 
