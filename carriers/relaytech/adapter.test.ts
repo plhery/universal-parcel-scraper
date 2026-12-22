@@ -121,6 +121,8 @@ describe('Relay HTTP adapter', () => {
       expect(held({ delivery_status: status, expected_delivery_date: '2026-04-15' })).toMatchObject({ current_stage: 'failed_attempt', expected_delivery: '2026-04-15' });
       expect(held({ delivery_status: status, expected_delivery_date: '2026-04-14T23:00:00Z' }).expected_delivery).toBe('2026-04-15');
       expect(held({ delivery_status: status, expected_delivery_date: null }).expected_delivery).toBeNull();
+      // The day before the failed attempt's is the one it missed.
+      expect(held({ delivery_status: status, expected_delivery_date: '2026-04-12' }).expected_delivery).toBeNull();
     }
     expect(held({ delivery_status: 'scheduled' }, 6)).toMatchObject({ current_stage: 'in_transit', expected_delivery: '2026-04-14' });
     expect(held({ delivery_status: 'received_from_shipper', expected_delivery_date: '2026-04-15' }, 4).expected_delivery).toBeNull();

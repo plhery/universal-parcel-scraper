@@ -175,7 +175,10 @@ function estimate(data: Record<string, unknown>, stage: Stage | undefined, newes
     return { expected_delivery_from: from.iso, expected_delivery: to.iso };
   }
   const current = code(data, 'delivery_status');
-  if (REATTEMPT.has(current)) return { expected_delivery: britishDay(text(data, 'expected_delivery_date', 64)) };
+  if (REATTEMPT.has(current)) {
+    const day = britishDay(text(data, 'expected_delivery_date', 64));
+    return { expected_delivery: day && (newest === null || day >= DateTime.fromMillis(newest).setZone(ZONE).toISODate()!) ? day : null };
+  }
   if (current === 'scheduled') return { expected_delivery: britishDay(shown?.time ?? shown?.local_time ?? '') };
   const eta = stage === 'out_for_delivery' ? instant(data, 'first_delivery_eta') : null;
   return { expected_delivery: eta && (newest === null || eta.timestamp >= newest) ? eta.iso : null };
