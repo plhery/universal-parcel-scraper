@@ -35,14 +35,17 @@ history expired, so it remains inconclusive.
 Its not-found notice and a shipment detail with an empty history carry the reason
 `portal_not_found`, so a consumer can tell the carrier's answer from an outage.
 
-Radware's bot check stops plain reads of the page from most networks, sending them to its
-validation host; an address in Chile gets the page. Set `CORREOS_CHILE_BROWSER_WS_ENDPOINT` to a private Playwright
-Chromium service and a lookup starts there instead, without the plain read. It
+Radware's bot check sends a plain read that calls itself Chrome to its validation host, from
+an address in Chile too. The same read under Firefox's name gets the page from many networks, so the
+adapter uses that name. Some networks are still sent to the check, or refused. Set
+`CORREOS_CHILE_BROWSER_WS_ENDPOINT` to a private Playwright Chromium service and it takes over
+when the plain read is challenged, fails or lasts more than 22 seconds; an answer from the portal,
+its not-found notice included, needs no browser. The browser
 opens a fresh context, selects the offered hCaptcha text challenge, and submits
 the normal verification and tracking forms. The page's separate reCAPTCHA check
 still runs. A refused network or unsupported challenge remains a failure for
-enabled provider fallback. Without a browser service the plain read runs and its
-challenge goes to the same fallback. The browser does not enable HTTP recognition.
+enabled provider fallback, as is a challenged plain read without a browser service. The browser
+does not enable HTTP recognition.
 
 hCaptcha follows a refused set of questions with a fresh one at once. A lookup
 answers up to three sets, another only while the rest of the lookup still fits.
@@ -65,8 +68,8 @@ provider history.
 
 The official mobile app reads the same shipment detail, with no session, key or
 bot check, from `GET https://appmovil.correos.cl/api/tracking/tracking_code/{number}/list_status`.
-That host only accepts connections from Chilean networks, so the adapter does
-not use it. An unknown or expired number answers there with an empty history.
+That host takes no connection from outside Chile, nor from hosting networks in Chile, so the
+adapter does not use it. An unknown or expired number answers there with an empty history.
 
 ## Numbers
 

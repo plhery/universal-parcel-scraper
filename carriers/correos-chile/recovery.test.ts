@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ChallengeError } from '../../core/errors/index.js';
 import { NOOP_RECORDER } from '../../core/telemetry/index.js';
 import { adapter } from './adapter.js';
+import fixture from './fixtures/customs.json' with { type: 'json' };
 import { fetchCorreosChileInBrowser } from './browser.js';
 
 vi.mock('./browser.js', () => ({ fetchCorreosChileInBrowser: vi.fn() }));
@@ -15,15 +18,43 @@ function tracker(configured = true, status = 403) {
 }
 afterEach(() => { vi.clearAllMocks(); });
 
-it('starts in the browser when one is configured, inside the supplied budget, and records the step', async () => {
+it('asks the browser after the plain read is challenged, inside the supplied budget, and records both steps', async () => {
   const h = tracker();
   vi.mocked(fetchCorreosChileInBrowser).mockResolvedValue({ status: 'delivered', last_status_text: 'Delivered', last_update: null, expected_delivery: null, events: [] });
   await expect(h.carrier.track({ number }, { budgetMs: 20_000 })).resolves.toMatchObject({ status: 'delivered' });
   expect(fetchCorreosChileInBrowser).toHaveBeenCalledWith(number, 'ws://browser.test/synthetic', expect.any(AbortSignal), expect.any(Number), undefined);
   expect(vi.mocked(fetchCorreosChileInBrowser).mock.calls[0]![3]).toBeLessThanOrEqual(20_000);
-  expect(h.recorder.step.mock.calls.map(([r]) => [r.step, r.outcome])).toEqual([['browser', 'ok']]);
-  expect(h.fetcher).not.toHaveBeenCalled();
+  expect(h.recorder.step.mock.calls.map(([r]) => [r.step, r.outcome])).toEqual([['direct', 'challenge'], ['browser', 'ok']]);
+  expect(h.fetcher).toHaveBeenCalledOnce();
   expect(h.carrier.recognize).toBeUndefined();
+});
+
+it('keeps the plain read\'s answer, a missing parcel included, without a browser session', async () => {
+  const bootstrap = readFileSync(fileURLToPath(new URL('./fixtures/bootstrap.html', import.meta.url)), 'utf8');
+  const answering = (reply: unknown) => {
+    const h = tracker();
+    h.fetcher.mockReset().mockResolvedValueOnce(new Response(bootstrap, { headers: [
+      ['set-cookie', 'JSESSIONID=syntheticSession123; Path=/'], ['set-cookie', 'SERVER_ID=syntheticServer123; Path=/']] }))
+      .mockResolvedValueOnce(Response.json(reply));
+    return h;
+  };
+  await expect(answering(fixture).carrier.track({ number })).resolves.toMatchObject({ current_stage: 'customs' });
+  await expect(answering({ error: true, descripcion: 'Seguimiento no encontrado' }).carrier.track({ number }))
+    .rejects.toMatchObject({ kind: 'indeterminate', reason: 'portal_not_found' });
+  expect(fetchCorreosChileInBrowser).not.toHaveBeenCalled();
+});
+
+it('hands a plain read that is too slow to the browser while the lookup has time for one', async () => {
+  let elapsed = 0;
+  const clock = vi.spyOn(performance, 'now').mockImplementation(() => elapsed);
+  try {
+    const h = tracker();
+    h.fetcher.mockReset().mockImplementation(async () => { elapsed = 23_000; return new Response('', { status: 200 }); });
+    vi.mocked(fetchCorreosChileInBrowser).mockResolvedValue({ status: 'delivered', last_status_text: 'Delivered', last_update: null, expected_delivery: null, events: [] });
+    await expect(h.carrier.track({ number })).resolves.toMatchObject({ status: 'delivered' });
+    expect(h.recorder.step.mock.calls.map(([r]) => [r.step, r.outcome])).toEqual([['direct', 'transport'], ['browser', 'ok']]);
+    expect(vi.mocked(fetchCorreosChileInBrowser).mock.calls[0]![3]).toBe(22_000);
+  } finally { clock.mockRestore(); }
 });
 
 it('keeps the plain read\'s challenge without a browser, a budget too short for one and the browser\'s refusal', async () => {

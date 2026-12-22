@@ -1,7 +1,7 @@
 import type { AdapterFactory, TrackingContext } from '../../core/adapter/index.js';
-import { BudgetExceededError, ChallengeError, IndeterminateError, SchemaError } from '../../core/errors/index.js';
+import { BudgetExceededError, ChallengeError, IndeterminateError, SchemaError, TransportError } from '../../core/errors/index.js';
 import type { CarrierResult } from '../../core/result/index.js';
-import { runSteps } from '../../core/runner/index.js';
+import { recoverableByDefault, runSteps } from '../../core/runner/index.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { decodeText, fetchBounded } from '../../core/transport/index.js';
 import { normalizeCorreosChileNumber, parseCorreosChileBootstrap, parseCorreosChileTracking } from './parser.js';
@@ -10,7 +10,10 @@ import { answerCorreosChileText } from './text-model.js';
 
 const PAGE = 'https://www.correos.cl/seguimiento-en-linea';
 const ORIGIN = 'https://www.correos.cl';
-const USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36';
+// Radware's bot check stops a plain read that calls itself Chrome from every network, Chilean ones included.
+const USER_AGENT = 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0';
+// A plain lookup's share of the budget when a browser can follow it. The reply carries the whole branch list.
+const DIRECT_SHARE_MS = 22_000;
 const BOOTSTRAP_MAX_BYTES = 500_000;
 // The anonymous resource includes the full public branch list alongside the
 // requested shipment, even though only the shipment detail is projected.
@@ -35,22 +38,24 @@ export class CorreosChileTracker {
 
   fetch(raw: string, context: TrackingContext = {}): Promise<CarrierResult> {
     const number = normalizeCorreosChileNumber(raw);
-    // Radware's bot check stops every plain read of the page, so with a browser
-    // to ask the lookup starts there.
     const browser = Boolean(this.options.browserWsEndpoint);
     const budgetMs = context.budgetMs ?? (browser ? 45_000 : 15_000);
     return runSteps({ carrier: 'correos-chile', budgetMs, signal: context.signal,
-      recorder: this.options.recorder ?? NOOP_RECORDER }, [{ id: 'direct', enabled: !browser, run: async ({ signal, remainingMs }) => {
-      const deadline = performance.now() + remainingMs;
+      recorder: this.options.recorder ?? NOOP_RECORDER }, [{ id: 'direct', run: async ({ signal, remainingMs }) => {
+      const shareMs = browser ? Math.min(remainingMs, DIRECT_SHARE_MS) : remainingMs;
+      const deadline = performance.now() + shareMs;
+      // Running out of the share alone leaves the browser its turn; running out of the budget ends the lookup.
+      const outOfTime = () => (shareMs < remainingMs
+        ? new TransportError('Correos de Chile', 'Tracking page is too slow') : new BudgetExceededError('Correos de Chile', budgetMs));
       const read = async (url: string, init: RequestInit, maxBytes: number) => {
         signal.throwIfAborted();
         const left = deadline - performance.now();
-        if (left <= 0) throw new BudgetExceededError('Correos de Chile', budgetMs);
+        if (left <= 0) throw outOfTime();
         const result = await fetchBounded(url, { ...init, signal }, {
           provider: 'Correos de Chile', timeoutMs: Math.max(1, Math.floor(left)), maxBytes,
           redirect: 'manual', allowHttpStatuses: [302, 403, 404, 410], fetcher: this.options.fetcher,
         });
-        if (performance.now() >= deadline) throw new BudgetExceededError('Correos de Chile', budgetMs);
+        if (performance.now() >= deadline) throw outOfTime();
         signal.throwIfAborted();
         // Radware's bot manager answers with a 302 page that sends the browser to
         // its validation host, signed with its rdwr marker.
@@ -86,6 +91,8 @@ export class CorreosChileTracker {
       return parseCorreosChileTracking(payload, number);
     } }, {
       id: 'browser', enabled: browser,
+      // The portal's own "no such parcel" is the same in a browser.
+      recovers: (error) => recoverableByDefault(error) && (error as { reason?: unknown }).reason !== 'portal_not_found',
       run: ({ signal, remainingMs }) => {
         if (remainingMs < 10_000) throw new BudgetExceededError('Correos de Chile', budgetMs);
         return fetchCorreosChileInBrowser(number, this.options.browserWsEndpoint!, signal, Math.min(60_000, remainingMs),
