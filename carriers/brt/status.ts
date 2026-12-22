@@ -24,6 +24,16 @@ const labels: Record<string, ClassifiedStatus> = {
   'NOTICE OF ATTEMPTED DELIVERY': { status: 'exception', stage: 'failed_attempt' },
   // The courier found the recipient's premises closed.
   'CONSIGNEE CLOSED': { status: 'exception', stage: 'failed_attempt' },
+  // The courier found the recipient's business gone.
+  'CONSIGNEE CLOSED DOWN': { status: 'exception', stage: 'failed_attempt' },
+  // The round to a BRT locker that is broken, or has no free compartment: another round or a pickup point follows.
+  'LOCKER OUT OF ORDER': { status: 'exception', stage: 'failed_attempt' },
+  'LOCKER NO SPACE AVAILABLE': { status: 'exception', stage: 'failed_attempt' },
+  // The recipient refused the parcel, which goes back or is offered again.
+  'REFUSED: GOODS NOT ORDERED': { status: 'exception', stage: 'exception' },
+  'REFUSED FOR NO REASON': { status: 'exception', stage: 'exception' },
+  // Some of the shipment's parcels were delivered: the rest is still to come.
+  'PARTIAL DELIVERY': { status: 'in_transit', stage: 'in_transit' },
   // Closed on its weekly closing day, which Italian shops call "chiuso per turno".
   'CLOSED FOR SHIFT': { status: 'exception', stage: 'failed_attempt' },
   // After a missed delivery, the parcel sent on to a BRT-fermopoint for its recipient to collect: its round there
@@ -37,6 +47,11 @@ const labels: Record<string, ClassifiedStatus> = {
   'ABSENT AFTER ATTEMPT.DELIVERY': { status: 'exception', stage: 'failed_attempt' },
   // A public demonstration holds the parcel up.
   TURMOIL: { status: 'exception', stage: 'exception' },
+  // A strike does too, day after day.
+  STRIKE: { status: 'exception', stage: 'exception' },
+  // BRT's claim file on a shipment damaged or lost, and the settlement it offers.
+  'DAMAGE WARNING': { status: 'exception', stage: 'exception' },
+  'TRANS. SETTLEMENT PROPOSAL': { status: 'exception', stage: 'exception' },
   // The patron saint's holiday where the parcel is going holds it for the day, before the delivery depot.
   'PATRONAL HOLIDAY': { status: 'in_transit', stage: 'in_transit' },
   // Bad weather holds the parcel up at a depot, which BRT words in lower case; the next scans move it on.
@@ -72,6 +87,13 @@ const key = (label: string) => label.replace(/\s+/g, ' ').trim().toUpperCase();
 export function brtEnglishLabel(label: string): string | undefined {
   const italian = key(label);
   return Object.hasOwn(ITALIAN, italian) ? ITALIAN[italian] : undefined;
+}
+
+const CLAIMS: ReadonlySet<string> = new Set(['DAMAGE WARNING', 'TRANS. SETTLEMENT PROPOSAL']);
+
+/** Whether a label belongs to BRT's claim file, which can open weeks after the delivery. */
+export function isBrtClaim(label: string): boolean {
+  return CLAIMS.has(key(label));
 }
 
 /** A label's reading, in English or Italian. */

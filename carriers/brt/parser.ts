@@ -15,7 +15,7 @@ import { calendarDay, countryCode, countryTimeZone, isoTime, sharedClockZone } f
 import { clean } from '../../core/transport/index.js';
 import { API_LABELS } from '../dpd/status.js';
 import { DEPOT, isBrtCarrierDepot } from './depot.js';
-import { brtEnglishLabel, classifyBrtStatus, DPD_INTAKE, DPD_TRANSIT } from './status.js';
+import { brtEnglishLabel, classifyBrtStatus, DPD_INTAKE, DPD_TRANSIT, isBrtClaim } from './status.js';
 
 /** The identifier BRT's form takes: a shipment number typed after BRT's name is its twelve digits. */
 export function normalizeBrtNumber(raw: string): string {
@@ -386,12 +386,17 @@ export function readBrt(html: string, raw: string, parcelList?: string, readAt =
   const events = listed.map((scan) => scan.event);
   // Source order also carries undated scans and clocks of several zones, so scans are never sorted.
   const latest = events[0]!;
-  let mapped = staged(String(latest.provider_status), listed[0]!.location);
+  // A claim filed on a shipment that reached its end leaves it delivered or returned: the scan before decides.
+  const claims = events.findIndex((event) => !isBrtClaim(String(event.provider_status)));
+  const decides = claims > 0 && ['delivered', 'returned'].includes(events[claims]!.stage ?? '') ? claims : 0;
+  const decider = events[decides]!;
+  let mapped = staged(String(decider.provider_status), listed[decides]!.location);
   // BRT writes RETURNED TO SENDER as the way back starts: the scans above it carry the shipment back, and its
   // DELIVERED there is the sender's.
   const sentBack = events.map((event) => event.stage).lastIndexOf('returned');
   for (const event of events.slice(0, Math.max(0, sentBack))) if (event.stage) event.stage = returnLegStage(event.stage as Stage);
-  if (mapped && sentBack > 0) mapped = { status: 'exception', stage: returnLegStage(mapped.stage) };
+  if (mapped && sentBack > decides) mapped = { status: 'exception', stage: returnLegStage(mapped.stage) };
+  for (const event of events.slice(0, decides)) Object.assign(event, { stage: mapped!.stage, stage_source: 'none' });
   const goodsRows = metadata.find('tr').filter((_, node) => rowLabel($, node) === 'Natura merce');
   const weightText = goodsRows.length === 1 ? clean(goodsRows.children('td').last().text(), 300) : '';
   const weightLabels = weightText.match(/\bPeso \(kg\):/g) ?? [];
@@ -407,9 +412,9 @@ export function readBrt(html: string, raw: string, parcelList?: string, readAt =
   const exported = !deliveredHome && !/^DPD\b/.test(origin) && single && /^\d{14}$/.test(dpdNumber);
   const partner = exported ? dpdNetwork(scans[0]!.location) : undefined;
   const result: CarrierResult = { status: mapped?.status ?? 'unknown', ...(mapped ? { current_stage: mapped.stage } : {}),
-    last_status_text: latest.description, last_update: latest.time ?? null,
+    last_status_text: decider.description, last_update: latest.time ?? null,
     ...(latest.local_time ? { last_update_local: latest.local_time } : {}),
-    ...(mapped?.stage === 'delivered' && latest.time ? { delivered_at: latest.time } : {}),
+    ...(mapped?.stage === 'delivered' && decider.time ? { delivered_at: decider.time } : {}),
     ...collectByDay(mapped?.stage, collectionEnd($)),
     ...(Number.isFinite(weight) && weight > 0 && weight <= 100_000 ? { weight_kg: weight } : {}),
     ...(partner ? { delivery_carrier: partner, delivery_tracking_number: dpdNumber } : {}),

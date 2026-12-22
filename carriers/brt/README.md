@@ -162,7 +162,8 @@ at the origin depot; after a return scan that delivery reads as returned, and th
 moves before it as an exception: the parcel is no longer coming to its recipient.
 The English page's TURMOIL is the scan the Italian page names MANIFESTAZIONE
 PUBBLICA, a public demonstration holding the parcel up: an exception until a
-later scan moves the parcel on. Held-parcel records and links to a delivering partner are not part of the
+later scan moves the parcel on. BRT can file a claim (DAMAGE WARNING, TRANS. SETTLEMENT PROPOSAL)
+weeks after the delivery: the parcel then stays delivered, or returned. Held-parcel records and links to a delivering partner are not part of the
 history.
 
 The partner's dated scans before BRT's first scan beyond the shipping data

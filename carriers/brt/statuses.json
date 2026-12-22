@@ -277,6 +277,76 @@
       "confirmedBy": "live",
       "note": "The Italian page's label for DELIVERED.",
       "template": "delivered"
+    },
+    {
+      "wording": "LOCKER OUT OF ORDER",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The round to a BRT locker that does not work."
+    },
+    {
+      "wording": "LOCKER NO SPACE AVAILABLE",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The round to a BRT locker without a free compartment."
+    },
+    {
+      "wording": "CONSIGNEE CLOSED DOWN",
+      "language": "en",
+      "stage": "failed_attempt",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The courier found the recipient's business gone."
+    },
+    {
+      "wording": "REFUSED: GOODS NOT ORDERED",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "REFUSED FOR NO REASON",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "STRIKE",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "A strike holds the parcel up, day after day."
+    },
+    {
+      "wording": "PARTIAL DELIVERY",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "Some of the shipment's parcels were delivered: the rest is still to come."
+    },
+    {
+      "wording": "DAMAGE WARNING",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "BRT's claim file: after a delivery or a return the parcel keeps that stage."
+    },
+    {
+      "wording": "TRANS. SETTLEMENT PROPOSAL",
+      "language": "en",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "firstSeen": "2026-12-22",
+      "note": "The settlement BRT offers on a claim: after a delivery or a return the parcel keeps that stage."
     }
   ]
 }

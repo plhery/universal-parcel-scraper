@@ -223,6 +223,34 @@ describe('BRT direct tracking', () => {
     expect(moved.events![1]).toMatchObject({ stage: 'exception' });
   });
 
+  it.each([
+    ['LOCKER OUT OF ORDER', 'failed_attempt'], ['LOCKER NO SPACE AVAILABLE', 'failed_attempt'], ['CONSIGNEE CLOSED DOWN', 'failed_attempt'],
+    ['REFUSED: GOODS NOT ORDERED', 'exception'], ['REFUSED FOR NO REASON', 'exception'], ['STRIKE', 'exception'],
+    ['DAMAGE WARNING', 'exception'], ['Trans. settlement proposal', 'exception'], ['PARTIAL DELIVERY', 'in_transit'],
+  ])('reads %s as %s', (label, stage) => {
+    const read = parseBrt(edit($ => $('.table_stato_dati tr').eq(1).children('td').last().text(label)), NUMBER);
+    expect(read).toMatchObject({ status: stage === 'in_transit' ? 'in_transit' : 'exception', current_stage: stage });
+    expect(read.events![0]).toMatchObject({ stage, provider_status: label });
+  });
+
+  it('keeps a shipment delivered or returned when BRT files a claim on it afterwards', () => {
+    const [damage, offer] = ['DAMAGE WARNING', 'TRANS. SETTLEMENT PROPOSAL'];
+    const claimed = parseBrt(changed(parcelPage, $ => {
+      const row = $('.table_stato_dati').first().find('tr').eq(1);
+      for (const [day, label] of [['20.09.2026', damage], ['24.09.2026', offer]] as const) {
+        const claim = row.clone();
+        claim.children('td').first().text(day); claim.children('td').last().text(label);
+        $('.table_stato_dati').first().find('tr').first().after(claim);
+      }
+    }), SHIPMENT);
+    expect(claimed).toMatchObject({ status: 'delivered', current_stage: 'delivered', delivered_at: '2026-09-04T12:38:00+02:00' });
+    expect(claimed.events!.slice(0, 3)).toMatchObject([
+      { provider_status: offer, stage: 'delivered', stage_source: 'none' }, { provider_status: damage, stage: 'delivered', stage_source: 'none' },
+      { stage: 'delivered', time: '2026-09-04T12:38:00+02:00' },
+    ]);
+    expect(claimed.events![2]!.stage_source).not.toBe('none');
+  });
+
   it('dates a shipment delivered in Italy on Rome\'s clock at each of BRT\'s depots, and its last update by the newest scan', () => {
     // Collected and delivered in Italy, in summer time.
     const result = parseBrt(parcelPage, SHIPMENT);
