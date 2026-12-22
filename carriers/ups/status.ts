@@ -71,6 +71,9 @@ export const UPS_STATUS_TYPE: Readonly<Record<string, CarrierStatus>> = {
   X: 'exception',
 };
 
+/** The damage reported on a parcel its receiver has, which can come weeks after the delivery. */
+export const DAMAGE_REPORTED = 'HE';
+
 /**
  * `actCode` on each scan, as seen live. A delay or a delivery instruction keeps
  * the parcel in transit; an unlisted code is left to the wording classifier.
@@ -102,6 +105,9 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['EP', 'in_transit'], ['IP', 'in_transit'],
   // A location scan, the same minute as a facility's arrival scan (OC) after the label: the parcel at that facility.
   ['LM', 'in_transit'],
+  // The warehouse scan of a U.S. facility, after its arrival scan (WH is the one after a hold, a notice), and an address
+  // label that came off, replaced.
+  ['YT', 'in_transit'], ['4Z', 'in_transit'],
   // A cross-border feed's milestones, in three digits on a parcel from abroad: received into UPS possession at the
   // origin, then its departure, its customs clearance and its confirmed arrival in the destination country.
   ['002', 'accepted'], ['005', 'in_transit'], ['009', 'in_transit'], ['007', 'in_transit'],
@@ -136,7 +142,7 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // corrected its apartment number (A8). An access point dropped for another attempt at the address (7L) books that
   // attempt: it is not one.
   ['AL', 'in_transit'], ['A8', 'in_transit'], ['HM', 'in_transit'], ['34', 'in_transit'], ['H6', 'in_transit'], ['TB', 'in_transit'], ['VM', 'in_transit'],
-  ['O1', 'in_transit'], ['MF', 'in_transit'], ['UG', 'in_transit'], ['7L', 'in_transit'],
+  ['O1', 'in_transit'], ['O3', 'in_transit'], ['MF', 'in_transit'], ['UG', 'in_transit'], ['7L', 'in_transit'],
   ['ZA', 'in_transit'], ['ZB', 'in_transit'], ['ZC', 'in_transit'],
   // Ground Saver's hand-off to the post office: moving there, transferred, and
   // received by it.
@@ -148,10 +154,11 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // pending its release (ER, and RP and 05 in other words), and the sender's commodity classification
   // awaited for the international documents (XV), a delay for a government agency's hold (E4), and the import licence
   // awaited from the customer for clearance (BJ), as are the information or documents an agency asks for (R4) and the
-  // receiver's documentation for personal belongings (SN). Under any of them, the agency's release or the hold resolved
+  // receiver's documentation for personal belongings (SN), and a better description of the goods on the invoice, from the
+  // sender or the receiver (BA). Under any of them, the agency's release or the hold resolved
   // moves the parcel on.
   ['Z1', 'customs'], ['7F', 'customs'], ['OQ', 'customs'], ['B5', 'customs'], ['ER', 'customs'], ['XV', 'customs'], ['E4', 'customs'],
-  ['BJ', 'customs'], ['RP', 'customs'], ['05', 'customs'], ['R4', 'customs'], ['SN', 'customs'],
+  ['BJ', 'customs'], ['BA', 'customs'], ['RP', 'customs'], ['05', 'customs'], ['R4', 'customs'], ['SN', 'customs'],
   // The import charges collected from the receiver at the door instead, seconds after 7F: the parcel
   // goes on, and nothing is asked of the receiver before it moves. Those charges paid or billed: the parcel goes on.
   ['1C', 'in_transit'], ['1D', 'in_transit'],
@@ -166,9 +173,9 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   // The receiver's or company's name is wrong, the address is incomplete (H5) or its street number wrong (AE), the
   // receiver has moved, the driver needs directions to the address (A9) or security access to it (95), which holds the
   // delivery until UPS has the right name, the full or corrected address, the new address, the directions or the access
-  // (A7's later wording, once it has the address, is in transit).
+  // (A7's later wording, once it has the address, is in transit). So does a receiver missing from the building's directory (AB).
   ['AD', 'exception'], ['H5', 'exception'], ['AE', 'exception'], ['A7', 'exception'], ['A9', 'exception'],
-  ['95', 'exception'],
+  ['95', 'exception'], ['AB', 'exception'],
   // The receiver refused the parcel, which goes back to the sender: at the door (KR), or saying it was not ordered (KS),
   // whose return UPS then words under KS too.
   ['KR', 'exception'], ['KS', 'exception'],
@@ -176,6 +183,10 @@ const ACTIVITY_STAGES: ReadonlyMap<string, Stage> = new Map<string, Stage>([
   ['UP', 'exception'],
   // The package damaged, between a facility's arrival and its warehouse scan.
   ['45', 'exception'],
+  // Part or all of the contents missing, which UPS tells the sender.
+  ['AJ', 'exception'],
+  // A damage reported on a parcel left with the receiver. After its delivery or return, it is still delivered or returned.
+  [DAMAGE_REPORTED, 'exception'],
   // The sender asked UPS to hold the parcel, in the minute of its request to have it back (78): the delivery stops
   // until the sender says otherwise.
   ['T3', 'exception'],
@@ -211,7 +222,9 @@ export function upsRecipientAction(code: string, description = ''): RecipientAct
 }
 
 // The receiver's delivery change that sends the parcel back, as UPS words it under ZC: a return set up, not yet made.
-// DL says it of a parcel customs holds, between two scans of UF.
+// DL says it of a parcel customs holds, between two scans of UF, BA after days without the goods' description, and TI
+// on its own, on the parcel and on the label UPS makes for its way back.
+const RETURN_SET_UP: ReadonlySet<string> = new Set(['ZC', 'DL', 'BA', 'TI']);
 const RETURN_REQUESTED = /\bthe package will be returned to the sender\b/i;
 // The final attempt that failed and starts the return, as UPS words it under 49: the return under way, not another attempt.
 // UPS words the return it starts after the sender's request under JA the same way, contracted ("We're returning …").
@@ -224,11 +237,12 @@ const RETURN_UNDER_WAY = /\bin the process of returning this package to the send
 
 /**
  * Whether a scan starts the parcel's way back to the sender: the receiver's change under ZC, the sender's request under
- * 78, which UPS first lists without a code, the final attempt under 49, the return under JA or UF, or DL's notice of it.
+ * 78, which UPS first lists without a code, the final attempt under 49, the return under JA or UF, or the notice of it
+ * under DL, BA or TI.
  */
 export function isUpsReturnStart(code: string | undefined, description = ''): boolean {
   const normalized = (code ?? '').trim().toUpperCase();
-  return ((normalized === 'ZC' || normalized === 'DL') && RETURN_REQUESTED.test(description)) || (normalized === 'UF' && RETURN_UNDER_WAY.test(description)) || ((normalized === '49' || normalized === 'JA') && RETURN_STARTED.test(description))
+  return (RETURN_SET_UP.has(normalized) && RETURN_REQUESTED.test(description)) || (normalized === 'UF' && RETURN_UNDER_WAY.test(description)) || ((normalized === '49' || normalized === 'JA') && RETURN_STARTED.test(description))
     || ((normalized === '78' || !normalized) && SENDER_RETURN_REQUESTED.test(description));
 }
 

@@ -18,7 +18,7 @@ import { otherRegionZones, regionZone } from '../../places/zones.js';
 import { clean, cleanScalar, decodeText, fetchBounded, parseJsonBytes, TRAWL_TRANSPORT_ALLOWANCE_MS, type TrawlClient } from '../../core/transport/index.js';
 import { isRecord, type JsonObject } from '../../core/types.js';
 import { UPSApiClient, upsApiCredentials, upsApiNotFound, upsApiNotices, type UPSApiCredentials } from './api.js';
-import { isUpsFacilityScan, isUpsNotice, isUpsRequest, isUpsReturnStart, UPS_PROGRESS_STATUS, UPS_STATUS_TYPE, upsActivityStage, upsBannerStage, upsRecipientAction, upsStatus, upsUncodedScanStage } from './status.js';
+import { DAMAGE_REPORTED, isUpsFacilityScan, isUpsNotice, isUpsRequest, isUpsReturnStart, UPS_PROGRESS_STATUS, UPS_STATUS_TYPE, upsActivityStage, upsBannerStage, upsRecipientAction, upsStatus, upsUncodedScanStage } from './status.js';
 import { UPS_LANGUAGES, upsWorded } from './language.js';
 import { decodeEntities } from './text.js';
 import { retryAfterMs } from '../../core/transport/retryAfter.js';
@@ -375,13 +375,15 @@ function returnLeg(events: CarrierEvent[]): void {
 
 /**
  * A notice keeps the stage of the scan before it. So does the label (MP) UPS writes after the parcel moved, hours
- * after its pickup: the label told late, no step forward and no step back. Events are newest first.
+ * after its pickup: the label told late, no step forward and no step back. So does a damage reported once the parcel
+ * was delivered or returned: it has it still. Events are newest first.
  */
 function keepNoticeStages(events: CarrierEvent[]): void {
   let previous: string | undefined;
   for (const event of [...events].reverse()) {
     const lateLabel = (event.provider_code ?? '').trim().toUpperCase() === 'MP' && previous !== undefined && previous !== 'registered';
-    if (isUpsNotice(event.provider_code) || lateLabel) {
+    const damageAfterEnd = event.provider_code === DAMAGE_REPORTED && (previous === 'delivered' || previous === 'returned');
+    if (isUpsNotice(event.provider_code) || lateLabel || damageAfterEnd) {
       if (previous) Object.assign(event, { stage: previous, stage_source: 'none' });
     } else if (event.stage) {
       previous = event.stage;

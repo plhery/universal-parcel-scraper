@@ -310,6 +310,26 @@ describe('UPS structured response', () => {
     ], { progressBarType: 'Delivered' }), TRACKING_NUMBER, TODAY))
       .toMatchObject({ status: 'exception', current_stage: 'exception', current_stage_source: 'carrier_map' });
 
+    // A damage reported after the delivery or the return leaves the parcel delivered or returned.
+    for (const [end, words, stage] of [['KB', 'DELIVERED', 'delivered'], ['UA', 'Package was returned to the sender', 'returned']] as const) {
+      const damaged = parseUPSTrackingResponse(withScans([
+        scan('HE', 'Your package was reported as damaged and has been left with the receiver.', '20260917 13:50:00'),
+        scan(end, words, '20260905 11:07:00'),
+      ], { progressBarType: 'Exception' }), TRACKING_NUMBER, TODAY);
+      expect(damaged).toMatchObject({ current_stage: stage, events: [{ provider_code: 'HE', stage, stage_source: 'none' }, { stage }] });
+    }
+    expect(upsActivityStage('HE', 'Your package was reported as damaged and has been left with the receiver.')).toBe('exception');
+
+    // The label UPS makes for a parcel's way back, whose goods nobody described: every scan after it is the return's.
+    expect(parseUPSTrackingResponse(withScans([
+      scan('OT', 'Out For Delivery Today', '20260908 09:49:00'),
+      scan('OR', 'Arrived at Facility', '20260907 01:20:00'),
+      scan('TI', 'The package will be returned to the sender.', '20260906 09:05:00'),
+      scan('BA', 'The description of goods on the invoice is inadequate. Awaiting information from the sender or receiver.', '20260904 11:03:00'),
+    ], { progressBarType: 'Exception' }), TRACKING_NUMBER, TODAY))
+      .toMatchObject({ current_stage: 'exception', events: [{ stage: 'exception', provider_leg: 'return' }, { stage: 'exception', provider_leg: 'return' },
+        { stage: 'exception', provider_code: 'TI' }, { stage: 'customs', provider_code: 'BA' }] });
+
     // The return the receiver asked for, after the round out for delivery: the parcel goes back to the sender.
     expect(parseUPSTrackingResponse(withScans([
       scan('UA', 'Package was returned to the sender', '20260907 15:20:00'),
