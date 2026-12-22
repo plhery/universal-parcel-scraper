@@ -46,7 +46,8 @@ browser is needed.
 - On the line into the United States the delivery partner's rows name the country, town and
   facility ("US, BENSENVILLE, ORD HUB") and come on that town's wall clock: each is written at the
   platform's next 4-hourly poll after its American time, where Beijing time would put the round
-  on the evening before. They keep their wall clocks, which the town dates.
+  on the evening before. They keep their wall clocks, which the town dates. Another partner's rows name
+  the state alone ("US, IL"), whose zone dates them.
 - On the line into Mexico the tracker copies J&T Express Mexico's rows in Spanish, the town and the
   site in brackets, as [JRT's](../jrt/README.md) do on the same platform: they come on J&T's clock
   in Mexico City, the one its own tracker answers on, and are written in a batch the next afternoon
@@ -66,7 +67,7 @@ browser is needed.
   its Italian time, where Beijing time would put it seven hours early. On a parcel to Italy they are
   dated on Rome's zone; elsewhere they keep their wall clocks for the place to date.
 - On the line into the United Kingdom the last mile's rows name a Royal Mail office ("<town> MC",
-  "<town> DO", "PSC <town>") and come on the UK's clock: each is written at the platform's first
+  "<town> DO", "PSC <town>") or parcel hub and come on the UK's clock: each is written at the platform's first
   or second 4-hourly poll after its British time, where Beijing time would put "Due for delivery
   today" at eleven the night before. On a parcel to the United Kingdom they are dated on London's
   zone; elsewhere they keep their wall clocks for the place to date.

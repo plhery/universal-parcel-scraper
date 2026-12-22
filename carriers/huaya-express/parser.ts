@@ -4,7 +4,7 @@ import { dateDhlRows } from '../gzyl/dhl-rows.js';
 import { parseHualeiPage, parseHualeiTrack, type HualeiTenant } from '../gzyl/hualei.js';
 import { dateWallClocks } from '../gzyl/gofo-rows.js';
 import { dateJtMexicoRows, isJtMexicoRow } from '../gzyl/jt-mexico-rows.js';
-import { huayaStage, isHuayaAnnouncement, isHuayaDestinationRow, isHuayaDhlGermanRow, isHuayaDhlRow, isHuayaGofoRow, isHuayaItalianRow,
+import { huayaStage, huayaUsStateZone, isHuayaAnnouncement, isHuayaDestinationRow, isHuayaDhlGermanRow, isHuayaDhlRow, isHuayaGofoRow, isHuayaItalianRow,
   isHuayaLastMileEnd, isHuayaNotice, isHuayaUkRow, isHuayaUsRow } from './status.js';
 
 export const PROVIDER = 'Huaya Express';
@@ -44,6 +44,12 @@ const dateGofoRows = (result: CarrierResult): CarrierResult => {
     : dateWallClocks(result, (event) => (isHuayaGofoRow(event.description ?? '', event.location ?? '') ? { zone, basis: 'place' } : null));
 };
 
+/** The result with a US partner's rows under a state alone dated on that state's clock, which the place's own reading takes for the country's. */
+const dateUsStateRows = (result: CarrierResult): CarrierResult => dateWallClocks(result, (event) => {
+  const zone = huayaUsStateZone(event.location ?? '');
+  return zone ? { zone, basis: 'place' } : null;
+});
+
 // The delivering carrier's announcement, pickup and delivery keep that carrier's clock, the destination's, though they name no place.
 const datePlacelessRows = (result: CarrierResult): CarrierResult => {
   const zone = result.destination_country ? countryTimeZone(result.destination_country) : null;
@@ -57,8 +63,8 @@ const datePlacelessRows = (result: CarrierResult): CarrierResult => {
  * delivering carrier's announcement, pickup and delivery without a place on the destination's.
  */
 export const dateHuayaPartnerRows = (result: CarrierResult): CarrierResult =>
-  datePlacelessRows(dateGofoRows(dateUkRows(dateItalianRows(dateJtMexicoRows(dateDhlRows(result, { isRow: isHuayaDhlRow,
-    isGermanRow: isHuayaDhlGermanRow }))))));
+  datePlacelessRows(dateUsStateRows(dateGofoRows(dateUkRows(dateItalianRows(dateJtMexicoRows(dateDhlRows(result, { isRow: isHuayaDhlRow,
+    isGermanRow: isHuayaDhlGermanRow })))))));
 
 /** The track interface's reply, or null when it holds no row for the number. */
 export function parseHuayaTrack(payload: unknown, number: string, readAt?: number): CarrierResult | null {

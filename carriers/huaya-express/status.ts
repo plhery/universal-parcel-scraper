@@ -1,5 +1,5 @@
 import type { Stage } from '../../core/status/index.js';
-import { countryCode } from '../../core/time/index.js';
+import { countryCode, usStateTimeZone } from '../../core/time/index.js';
 import { normalizeStatusWording, type CarrierStatusMap } from '../../core/status/statusMap.js';
 import { jtMexicoKey } from '../gzyl/jt-mexico-rows.js';
 import statuses from './statuses.json' with { type: 'json' };
@@ -74,8 +74,12 @@ export const isHuayaDhlGermanRow = (wording: string): boolean => DHL_GERMAN_ROW.
 // The US delivery partner's rows name the country, the town and the partner's facility: "US, BENSENVILLE, ORD HUB".
 // The destination carrier's label row at "US, SYSTEM, SYSTEM" names no town.
 const US_PLACE = /^\s*US\s*,(?!\s*SYSTEM\s*,)[^,]*[A-Z][^,]*,/i;
-/** Whether a row is the US delivery partner's, at a town in the United States, on that town's wall clock. */
-export const isHuayaUsRow = (place: string): boolean => US_PLACE.test(place);
+// Another US partner's rows name the state alone: "US, IL", under its facility's code in the wording ("Parcel received by ORD01.").
+const US_STATE = /^\s*US\s*,\s*([A-Z]{2})\s*$/;
+/** The zone of a row placed at a state of the United States alone, null for another place. */
+export const huayaUsStateZone = (place: string): string | null => usStateTimeZone(US_STATE.exec(place)?.[1]);
+/** Whether a row is a US delivery partner's, at a town or a state of the United States, on that place's wall clock. */
+export const isHuayaUsRow = (place: string): boolean => US_PLACE.test(place) || huayaUsStateZone(place) !== null;
 
 // The destination's carrier's rows the tracker copies under the country's code alone ("FR"), in its language: Colissimo's,
 // PostNL's, Early Bird's. The tracker's own steps abroad under such a code are in Chinese ("航班落地，清关中" at "DE").
@@ -103,7 +107,7 @@ const ITALIAN_PROVINCES = new Set(('AG AL AN AO AP AQ AR AT AV BA BG BI BL BN BO
   + 'PN PO PR PT PU PV PZ RA RC RE RG RI RM RN RO SA SI SO SP SR SS SU SV TA TE TN TO TP TR TS TV UD VA VB VC VE VI VR VS '
   + 'VT VV').split(' '));
 // Poste Italiane's own sentences, which it also gives at a postal centre it names no town for ("Centro Operativo Postale").
-const ITALIAN_SENTENCE = /^\s*(?:[^,]{1,80},\s*)?la spedizione è\s/iu;
+const ITALIAN_SENTENCE = /^\s*(?:[^,]{1,80},\s*)?(?:la spedizione è|consegna non andata a buon fine|in restituzione al mittente)(?:\s|$)/iu;
 /**
  * Whether a row is the Italian last mile's: placed at a town and an Italian province's code, outside the tracker's
  * Chinese steps, or in one of Poste Italiane's sentences.
@@ -115,9 +119,10 @@ export const isHuayaItalianRow = (content: string, place: string): boolean => {
 };
 
 // The British last mile's rows the tracker copies with its office as their place, as Royal Mail names them: a mail
-// centre ("<town> MC"), a delivery office ("<town> DO") or a parcel sorting centre ("PSC <town>").
-const UK_OFFICE = /^\s*(?:PSC [A-Z][A-Za-z' .-]{1,40}|[A-Z][A-Za-z' .-]{0,40} (?:MC|DO))\s*$/;
-/** Whether a row is placed at a British mail centre, delivery office or parcel sorting centre, outside the tracker's Chinese steps. */
+// centre ("<town> MC"), a delivery office ("<town> DO"), a parcel sorting centre ("PSC <town>") or a parcel hub
+// ("Princess Royal Parcel Hub").
+const UK_OFFICE = /^\s*(?:PSC [A-Z][A-Za-z' .-]{1,40}|[A-Z][A-Za-z' .-]{0,40} (?:MC|DO|(?:Parcel|Super) Hub))\s*$/;
+/** Whether a row is placed at a British mail centre, delivery office, parcel sorting centre or parcel hub, outside the tracker's Chinese steps. */
 export const isHuayaUkRow = (content: string, place: string): boolean => UK_OFFICE.test(place) && !HAN.test(content);
 
 // GOFO's rows the tracker copies on its line into France, under the town ("Lille") and in GOFO's English, as GOFO

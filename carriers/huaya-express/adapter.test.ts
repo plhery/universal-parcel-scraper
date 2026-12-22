@@ -226,6 +226,11 @@ describe('Huaya Express tracking adapter', () => {
       const wait = Date.parse(event.written_at!) - Date.parse(event.time!);
       expect(wait > 0 && wait < 4.5 * 3_600_000, event.description).toBe(true);
     }
+    // Another partner names the state alone; its rows too are written at the poll after their American time.
+    record.trackDetails.unshift(row('2026-12-04 09:33:56', '2026-12-05 03:10:00', 'Parcel departed from Facility.', 'US, IL'));
+    expect(dateLocalClocks('huaya-express', parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-05T00:00:00Z'))!).events![0])
+      .toMatchObject({ time: '2026-12-04T09:33:56-06:00', time_zone: 'America/Chicago' });
+    record.trackDetails.shift();
     // The round ends in the partner's delivery, in the recipient's town.
     record.trackDetails.unshift(row('2026-12-04 11:59:21', '2026-12-05 02:43:10', 'Delivered', 'US, EDISON, Delivery Location'));
     const delivered = dateLocalClocks('huaya-express', parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-04T20:00:00Z'))!);
@@ -294,11 +299,15 @@ describe('Huaya Express tracking adapter', () => {
     ]);
     // The delivery names its depot, and a postal centre no town: Poste Italiane's sentences tell both.
     record.trackDetails.unshift(
+      row('2026-12-11 17:20:02', '2026-12-11 23:00:04', 'Centro Operativo Postale, consegna non andata a buon fine perché l\'indirizzo del destinatario risulta errato o incompleto. Contatta assistenza',
+        'Centro Operativo Postale'),
       row('2026-12-11 15:34:37', '2026-12-11 23:00:04', 'la spedizione è stata consegnata', 'dalla sede operativa di MILANO (MI)'),
       row('2026-12-11 11:59:51', '2026-12-11 19:00:04', 'la spedizione è in consegna', 'Centro Operativo Postale'),
     );
-    expect(parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-11T16:00:00Z'))!.events!.slice(0, 2).map(({ time, location, stage }) => [time, location, stage]))
-      .toEqual([['2026-12-11T15:34:37+01:00', 'MILANO (MI)', 'delivered'], ['2026-12-11T11:59:51+01:00', 'Centro Operativo Postale', 'out_for_delivery']]);
+    expect(parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-11T17:00:00Z'))!.events!.slice(0, 3).map(({ time, location, stage }) => [time, location, stage]))
+      .toEqual([['2026-12-11T17:20:02+01:00', 'Centro Operativo Postale', 'failed_attempt'],
+        ['2026-12-11T15:34:37+01:00', 'MILANO (MI)', 'delivered'], ['2026-12-11T11:59:51+01:00', 'Centro Operativo Postale', 'out_for_delivery']]);
+    record.trackDetails.shift();
     record.trackDetails.splice(0, 2);
     // The same rows on a parcel to another country keep their wall clocks, for the place to date.
     record.consigneeCountry = 'DE';
@@ -353,6 +362,7 @@ describe('Huaya Express tracking adapter', () => {
       row('2026-12-10 07:05:44', '2026-12-10 19:00:03', 'Due for delivery today', 'Sampleford DO'),
       row('2026-12-10 03:40:12', '2026-12-10 15:00:02', 'Accepted at', 'Exampleton MC'),
       row('2026-12-08 18:30:20', '2026-12-09 07:00:04', 'Accepted at', 'PSC Sampleton'),
+      row('2026-12-08 11:04:41', '2026-12-08 22:40:00', 'Shipment Data Processed', 'Princess Royal Parcel Hub'),
       row('2026-12-04 23:44:41', '2026-12-04 23:44:41', '到达收货点', '广州'),
     ];
     const result = parseHuayaTrack(reply, NUMBER, Date.parse('2026-12-11T00:00:00Z'))!;
@@ -364,6 +374,7 @@ describe('Huaya Express tracking adapter', () => {
       ['2026-12-10T07:05:44+00:00', '2026-12-10T07:05:44', 'Europe/London', 'Sampleford DO', 'out_for_delivery', 'carrier_map'],
       ['2026-12-10T03:40:12+00:00', '2026-12-10T03:40:12', 'Europe/London', 'Exampleton MC', 'in_transit', 'carrier_map'],
       ['2026-12-08T18:30:20+00:00', '2026-12-08T18:30:20', 'Europe/London', 'PSC Sampleton', 'in_transit', 'carrier_map'],
+      ['2026-12-08T11:04:41+00:00', '2026-12-08T11:04:41', 'Europe/London', 'Princess Royal Parcel Hub', 'in_transit', 'carrier_map'],
       ['2026-12-04T23:44:41+08:00', undefined, undefined, '广州', 'accepted', 'carrier_map'],
     ]);
     // The same rows on a parcel to another country keep their wall clocks, for the place to date.
