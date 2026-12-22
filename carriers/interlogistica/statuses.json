@@ -26,6 +26,19 @@
       "confirmedBy": "live"
     },
     {
+      "wording": "ДОСТАВЕНА",
+      "stage": "delivered",
+      "language": "bg",
+      "confirmedBy": "live"
+    },
+    {
+      "wording": "ДОСТАВЕНА - ИВАНОВА",
+      "stage": "delivered",
+      "language": "bg",
+      "confirmedBy": "live",
+      "note": "The delivery with the name of whoever took it."
+    },
+    {
       "wording": "НЕВЪВЕДЕН",
       "language": "bg",
       "confirmedBy": "live",

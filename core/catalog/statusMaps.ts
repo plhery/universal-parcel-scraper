@@ -215,6 +215,7 @@ import { statusMap as qlgj } from '../../carriers/qlgj/status.js';
 import { statusMap as quickFort } from '../../carriers/quick-fort/status.js';
 import { statusMap as russianPost } from '../../carriers/russian-post/status.js';
 import { statusMap as suratKargo } from '../../carriers/surat-kargo/status.js';
+import { statusMap as xiangtai } from '../../carriers/xiangtai/status.js';
 import { statusMap as atlanticCourier } from '../../carriers/atlantic-courier/status.js';
 import { statusMap as atsHealthcare } from '../../carriers/ats-healthcare/status.js';
 import { statusMap as australiaPost } from '../../carriers/australia-post/status.js';
@@ -2000,7 +2001,7 @@ export const STATUS_MAPS: Readonly<Record<string, CarrierStatusMap>> = {
   'royale-international': royaleInternational,
 
   'direct-freight-express': directFreightExpress, 'disu-logistics': disuLogistics,
-  'qatar-post': qatarPost, qlgj, qqwy, qyun, 'nepal-post': nepalPost, 'wp-ground': wpGround, 'logistics-solution': logisticsSolution, 'quick-fort': quickFort, pasarex, 'russian-post': russianPost, 'surat-kargo': suratKargo,
+  'qatar-post': qatarPost, qlgj, qqwy, qyun, 'nepal-post': nepalPost, 'wp-ground': wpGround, 'logistics-solution': logisticsSolution, 'quick-fort': quickFort, pasarex, 'russian-post': russianPost, 'surat-kargo': suratKargo, xiangtai,
   '17feia': seventeenFeia, '17post': seventeenPost, '2go': twoGo, '4-72': fourSeventyTwo, '4a-express': fourAExpress, '4sides': fourSides, '5post': fivePost, '7hours-express': sevenHoursExpress, '99minutos': ninetynineMinutos,
   'aaa-cooper': aaaCooper, 'a-duie-pyle': aDuiePyle, 'a-tu-hora-express': aTuHoraExpress, 'a1-post': a1Post, 'ab-courier': abCourier, 'abf-freight': abfFreight, accufrate, 'aci-express-kr': aciExpressKr,
   'acs-courier': acsCourier, 'aex-paraguay': aexParaguay, afimex, 'airpak-express': airpakExpress, airroad, 'latam-cargo': latamCargo, 'ait-worldwide': aitWorldwide, ajex,

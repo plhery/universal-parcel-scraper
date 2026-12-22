@@ -430,6 +430,38 @@
       "confirmedBy": "live",
       "firstSeen": "2026-12-22",
       "note": "From the office of exchange into the destination post's own network."
+    },
+    {
+      "wording": "Order fulfillment complete",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "note": "The shipper's order made up, four days before the carrier takes the parcel.",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "We have your parcel. Please check back for updates",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Yodel, the last mile in Britain, taking over a parcel the line has carried since China: not the parcel's acceptance.",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "Your parcel is at our national hub",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Yodel's hub, before the delivery depot.",
+      "firstSeen": "2026-12-22"
+    },
+    {
+      "wording": "Your parcel is with one of our drivers for delivery (due between … - …)",
+      "language": "en",
+      "stage": "out_for_delivery",
+      "confirmedBy": "live",
+      "note": "Yodel's round, with the hours it gives for the delivery read as ellipses.",
+      "firstSeen": "2026-12-22"
     }
   ]
 }

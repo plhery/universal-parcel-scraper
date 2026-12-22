@@ -1774,6 +1774,8 @@
     {"wording": "Customs cleared in NZ", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Freightways Global's row, as its own map reads it: customs let the parcel go."},
     {"wording": "Handed over to final mile carrier.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "Freightways Global's hand-over to the delivering courier in New Zealand, a minute after customs."},
     {"wording": "Your parcel is in transit to delivery depot", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The delivering courier's move to the depot of the round."},
-    {"wording": "CBIN Internal Code Only", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The depot scanner's bin scan, a day before any round."}
+    {"wording": "CBIN Internal Code Only", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The depot scanner's bin scan, a day before any round."},
+    {"wording": "Goods Released", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "A destination agent's release of the goods, after the local carrier's pickup at the port and before the batch delivery.", "firstSeen": "2026-12-22"},
+    {"wording": "Delivery to last mile operator", "language": "en", "stage": "in_transit", "confirmedBy": "live", "note": "The hand-over to the last mile under LH40, days before its first scan: on the way, not delivered.", "firstSeen": "2026-12-22"}
   ]
 }

@@ -1,4 +1,20 @@
 {
   "carrier": "xiangtai",
-  "entries": []
+  "entries": [
+    {"wording": "待确认", "unmapped": true, "language": "zh", "confirmedBy": "live", "note": "The booking waiting for the forwarder's confirmation: it moves nothing."},
+    {"wording": "待审核", "unmapped": true, "language": "zh", "confirmedBy": "live", "note": "The booking waiting for its review: it moves nothing."},
+    {"wording": "待出账", "unmapped": true, "language": "zh", "confirmedBy": "live", "note": "The booking waiting for its bill: it moves nothing."},
+    {"wording": "已装柜 … Container loading", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The container loaded, with its reference."},
+    {"wording": "出口放行 Customs release ETD:… V/V：…", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "China's export customs releasing the container, with the vessel it is booked on."},
+    {"wording": "推迟开船 ETD delay to …", "unmapped": true, "language": "zh", "confirmedBy": "live", "note": "The vessel's new departure day, a forecast: it moves nothing."},
+    {"wording": "船司甩柜 Change of Vessel To … ETD:…", "unmapped": true, "language": "zh", "confirmedBy": "live", "note": "The container moved to a later vessel, with its forecast day: it moves nothing."},
+    {"wording": "已开船 Vessel Departured,OBD: … ETA:… V/V：…", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The sailing; the misspelling is the tracker's."},
+    {"wording": "推迟到港 ETA delay to …", "unmapped": true, "language": "zh", "confirmedBy": "live", "note": "The vessel's new arrival day, a forecast: it moves nothing."},
+    {"wording": "已到港 Vessel arrived at last port,waiting for discharge", "stage": "in_transit", "language": "zh", "confirmedBy": "live"},
+    {"wording": "待提柜 Prepare to pick up container", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The container at the port, before its import release."},
+    {"wording": "清关放行 Customs release", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Released by import customs."},
+    {"wording": "已入仓 Arrived at sort facility", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "The forwarder's warehouse in Europe, after the import release."},
+    {"wording": "已出仓 Out of the warehouse", "stage": "in_transit", "language": "zh", "confirmedBy": "live", "note": "Leaving that warehouse for the recipient."},
+    {"wording": "已签收 Delivered", "stage": "delivered", "language": "zh", "confirmedBy": "live"}
+  ]
 }

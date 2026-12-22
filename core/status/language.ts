@@ -504,6 +504,42 @@ export function chineseFinalStage(text: string): Stage | undefined {
   return ZH_FINAL.find(([pattern]) => pattern.test(text))?.[1];
 }
 
+/** The traditional characters of the plain freight scans below, by their simplified form. */
+const ZH_SIMPLIFIED: Readonly<Record<string, string>> = {
+  飛: '飞', 達: '达', 離: '离', 開: '开', 裝: '装', 櫃: '柜', 倉: '仓', 庫: '库', 貨: '货', 轉: '转', 運: '运', 關: '关', 報: '报',
+  預: '预', 單: '单', 訂: '订', 創: '创', 異: '异', 丟: '丢', 銷: '销', 毀: '毁', 發: '发', 國: '国', 際: '际', 機: '机', 場: '场', 進: '进',
+  環: '环', 節: '节', 輸: '输', 設: '设', 驗: '验', 攔: '拦', 戶: '户', 啟: '启', 攬: '揽', 後: '后',
+};
+/**
+ * The plain scans of Chinese forwarders' air, sea and rail lines, whole and with nothing but English after them
+ * ("已装柜 Container loading"), in the stage the maps of unrelated lines give each: many forwarders share a tracking
+ * platform on which their staff type these words, and only some have a map of their own. A forecast ("预计…开船"), a
+ * delay or a container rolled to a later vessel moves nothing, and a scan that lines read differently ("已入仓",
+ * "已提货") stays unread.
+ */
+const ZH_FREIGHT: ReadonlyArray<readonly [RegExp, Stage]> = ([
+  ['已?(?:下单|预报)|订单创建|运单创建成功', 'registered'],
+  ['已取件|货物揽收成功|开单入库', 'accepted'],
+  // The flight, the vessel or the train, and the container's own way.
+  ['(?:干线)?航班已?(?:起飞|飞|到达|抵达|落地|离港)|已?起飞|已?落地', 'in_transit'],
+  ['已?(?:到港|离港|开船|靠港|卸船|装船|装柜|提柜|拆柜|卸柜|启运)|待提柜', 'in_transit'],
+  // Out of a warehouse, on to the next one.
+  ['已?(?:出仓|出库|出货)|(?:已|正在|准备)?转运中?|在途|途中|国际运输环节中|(?:到达|抵达|离开)(?:转运中心|设施)|抵达(?:目的港|目的地机场)', 'in_transit'],
+  ['已清关|报关已放行|出口放行|出口申报完成|出口报关完成', 'in_transit'],
+  ['(?:开始|等待|进口)?清关|清关延误|(?:待|等待)?查验中?', 'customs'],
+  ['派件|货物正在派送中', 'out_for_delivery'],
+  ['派送完成', 'delivered'],
+  ['(?:派送|转运)异常|包裹丢失|销毁|出货拦截|已取消|取消订单', 'exception'],
+  ['(?:代理|国外)退件|退返客户|退件入库', 'returned'],
+] as const).map(([words, stage]) => [new RegExp(String.raw`^(?:${words})(?:[。！]?$| (?=[a-z\d])[^\u3040-\u30ff\u4e00-\u9fff]*$)`), stage]);
+
+/** The stage of a plain freight scan in Chinese, or undefined for other wording. */
+function chineseFreightStage(text: string): Stage | undefined {
+  if (!/^[\u4e00-\u9fff]/.test(text)) return undefined;
+  const simplified = text.replace(/[\u4e00-\u9fff]/g, (character) => ZH_SIMPLIFIED[character] ?? character);
+  return ZH_FREIGHT.find(([pattern]) => pattern.test(simplified))?.[1];
+}
+
 const POCZTA_POLSKA_WORDS: Readonly<Record<string, Stage>> = {
   przygotowana: 'registered', nadana: 'accepted', 'w transporcie': 'in_transit', 'w doreczeniu': 'out_for_delivery', doreczona: 'delivered',
 };
@@ -515,6 +551,8 @@ const POCZTA_POLSKA_WORDS: Readonly<Record<string, Stage>> = {
  */
 export function trackingLanguageStage(description: string): Stage | undefined {
   const text = comparable(description);
+  const freight = chineseFreightStage(text);
+  if (freight) return freight;
 
   if (/^(?:(?:ihr |das )?(?:paket|sendung) )?wird (?:gerade )?zugestellt$/.test(text)) return 'out_for_delivery';
   // DAI Post's scans in its own words, as universal providers relay them for a parcel not
@@ -1107,6 +1145,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // DPD Romania's sorting at a terminal or in a warehouse, and Intelcom's customs clearance starting (its own
   // misspelling kept), as ParcelsApp relays them without their codes.
   if (/^parcel in (?:terminal|warehouse) handling$/.test(text)) return 'in_transit';
+  // DHL Express handing the shipment to a partner that delivers it, as forwarders relay it without its code, the place in
+  // brackets: in transit, as DHL's own map reads its code FD.
+  if (/^forwarded to a third party agent(?: ?\[[^[\]]{1,60}\])?$/.test(text)) return 'in_transit';
   if (/^start customs clearence$/.test(text)) return 'customs';
   // Intelcom holding a parcel until it has the shipping instructions it needs, relayed without its code.
   if (/^shipment delayed ?: ?waiting (?:for )?shipping instructions$/.test(text)) return 'exception';

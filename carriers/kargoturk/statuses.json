@@ -60,6 +60,27 @@
       "stage": "in_transit",
       "language": "tr",
       "confirmedBy": "portal"
+    },
+    {
+      "wording": "Çıkış Şubesinde Karşılandı",
+      "language": "tr",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "The branch the parcel leaves from, hours after its acceptance."
+    },
+    {
+      "wording": "Sorunlu Olarak İşaretlendi",
+      "language": "tr",
+      "stage": "exception",
+      "confirmedBy": "live",
+      "note": "Marked as a problem after a round that did not deliver the parcel, before the next one."
+    },
+    {
+      "wording": "Tekrar Dağıtım",
+      "language": "tr",
+      "confirmedBy": "live",
+      "note": "The delivery put off to another round after the courier's call to the recipient: it moves nothing.",
+      "unmapped": true
     }
   ]
 }

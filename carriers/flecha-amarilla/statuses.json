@@ -7,6 +7,9 @@
     {"wording": "TRASBORDO", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "Transferred at a hub branch on the way."},
     {"wording": "DESEMBARCADA", "stage": "in_transit", "language": "es", "confirmedBy": "live", "note": "Unloaded at a branch."},
     {"wording": "EN OCURRE", "stage": "ready_for_pickup", "language": "es", "confirmedBy": "live", "note": "At the destination branch for the addressee to collect; public guías show it before a delivery at that branch."},
-    {"wording": "ENTREGADA", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "Delivered; the scan names who took the parcel."}
+    {"wording": "ENTREGADA", "stage": "delivered", "language": "es", "confirmedBy": "live", "note": "Delivered; the scan names who took the parcel."},
+    {"wording": "EN BODEGA DE ENTREGA A DOMICILIO", "language": "es", "stage": "in_transit", "confirmedBy": "live", "note": "At the destination branch that delivers to the door."},
+    {"wording": "EMBARCADA ENTREGA A DOMICILIO", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live", "note": "Loaded for the door, seconds before the round."},
+    {"wording": "EN REPARTO", "language": "es", "stage": "out_for_delivery", "confirmedBy": "live", "note": "The round."}
   ]
 }

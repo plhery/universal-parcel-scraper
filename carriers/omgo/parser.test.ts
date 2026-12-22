@@ -154,3 +154,11 @@ describe('OMGO page configuration', () => {
     expect(() => parseOmgoNonce(html)).toThrow(expect.objectContaining({ kind: 'schema' }));
   });
 });
+
+describe('OMGO parcels Yodel delivers in Britain', () => {
+  it("reads the driver's round with its hours, the hub before the depot and the receipt on the way", () => {
+    expect(omgoStage('Your parcel is with one of our drivers for delivery (due between 10:53 - 12:53)')).toBe('out_for_delivery');
+    expect(omgoStage('Your parcel is at our national hub')).toBe('in_transit');
+    expect(omgoStage('We have your parcel. Please check back for updates')).toBe('in_transit');
+  });
+});

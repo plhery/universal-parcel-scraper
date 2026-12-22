@@ -26,6 +26,14 @@ describe('Xiangtai International Freight', () => {
     await expect(adapter(environment(found)).track({ number: 'XTSE2601-552' })).resolves.toMatchObject({ canonical_tracking_number: 'XT10009908' });
   });
 
+  it('stages the freight steps by their Chinese and leaves bookings and forecasts without a stage', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(json(shared('found.json')));
+    const { events } = await adapter(environment(fetcher)).track({ number: 'XTSE2601-552' });
+    const stages = new Map(events!.map((event) => [event.description!.split(' ')[0], event.stage]));
+    expect(Object.fromEntries(stages)).toMatchObject({ 出口放行: 'in_transit', 已开船: 'in_transit' });
+    for (const step of ['待确认', '推迟开船', '船司甩柜', '推迟到港']) expect([step, stages.has(step), stages.get(step)]).toEqual([step, true, undefined]);
+  });
+
   it('sends nothing for a number the tracker cannot be asked for', async () => {
     const fetcher = vi.fn<typeof fetch>();
     for (const number of ['', `${UNKNOWN},${UNKNOWN}`, 'x'.repeat(41)]) {

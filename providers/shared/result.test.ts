@@ -1032,7 +1032,8 @@ describe('shared provider result', () => {
   });
 
   it("reads DHLink's export declaration and its warehouse in China, as providers relay them", () => {
-    for (const wording of ['出口申报完成', '您的物品已到达华东仓', '您的物品已离开华东仓']) {
+    expect(event('2026-01-07T12:45:00+08:00', '出口申报完成')).toMatchObject({ stage: 'in_transit', stage_source: 'wording:language' });
+    for (const wording of ['您的物品已到达华东仓', '您的物品已离开华东仓']) {
       expect(event('2026-01-07T12:45:00+08:00', wording), wording).toMatchObject({ stage: 'in_transit', stage_source: 'wording:provider' });
     }
     expect(event('2026-01-07T12:45:00+08:00', '您的物品已离开')).toMatchObject({ stage: 'pending', stage_source: 'none' });
@@ -1266,7 +1267,8 @@ describe('shared provider result', () => {
   });
 
   it("reads a line's flight taken off and its warehouse release in Chinese as transit, as ParcelsApp relays them", () => {
-    for (const wording of ['航班已起飞', '航班已起飞，实际航班号XX0000，实际起飞时间2030-01-01，预计到达时间2030-01-02', '包裹已出库，国际快递单号 ZZ000000000000']) {
+    expect(classifyEvent('航班已起飞')).toEqual({ stage: 'in_transit', stage_source: 'wording:language' });
+    for (const wording of ['航班已起飞，实际航班号XX0000，实际起飞时间2030-01-01，预计到达时间2030-01-02', '包裹已出库，国际快递单号 ZZ000000000000']) {
       expect(classifyEvent(wording), wording).toEqual({ stage: 'in_transit', stage_source: 'wording:provider' });
     }
     // Without the international number, a warehouse's release says nothing here.

@@ -8,7 +8,10 @@ const SORTING_CENTRE = /^(parcel (?:received at|processed at|departure in) )(?:[
 // An air line's sort facility names the bag or pallet it scans the parcel into in brackets, "Inbound scan【…】": the map
 // holds the reference as an ellipsis.
 const REFERENCE = /【[^【】]{1,80}】/g;
-const scanKey = (wording: string): string => normalizeStatusWording(wording).replace(SORTING_CENTRE, '$1… $2').replace(REFERENCE, '【…】');
+// Yodel's round gives its hours, "(due between 10:53 - 12:53)": the map holds each as an ellipsis.
+const DUE_HOURS = /\(due between \d{1,2}:\d{2} - \d{1,2}:\d{2}\)$/;
+const scanKey = (wording: string): string => normalizeStatusWording(wording).replace(SORTING_CENTRE, '$1… $2').replace(REFERENCE, '【…】')
+  .replace(DUE_HOURS, '(due between … - …)');
 
 const STAGES = new Map<string, Stage>(statuses.entries.map(entry =>
   [scanKey(entry.wording), entry.stage as Stage]));

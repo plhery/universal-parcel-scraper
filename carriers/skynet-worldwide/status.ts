@@ -19,6 +19,8 @@ const CODES: ReadonlyMap<string, Stage> = new Map([
   ['52', 'customs'], // On Hold - Pending Customs Inspection, before the clearance and the release.
   ['53', 'failed_attempt'], // Attempted Delivery - Unable to Deliver - Please Contact Customer Services.
   ['85', 'exception'], // On Hold - Delivery Needs To Be (Re)Scheduled For/With Consignee.
+  ['90', 'registered'], // Documentation Prepared, days before the first departure.
+  ['91', 'registered'], // Shipment Finalised, in the same minute.
   ['262', 'in_transit'], // Scheduled for Delivery, at the delivering station.
 ]);
 

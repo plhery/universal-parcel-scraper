@@ -377,6 +377,20 @@ describe('JS Express tracking adapter', () => {
     expect(waiting).toMatchObject({ current_stage: 'exception', current_stage_source: 'carrier_map' });
   });
 
+  it("reads a refused parcel's rows after its failed delivery as the way back to the sender's warehouse", () => {
+    const back = parseJsExpress(withList([
+      { ...row('2026-05-09 08:45:00', 'DE', 'RETURNED TO SENDER DE WAREHOUSE.'), code: 'DRS' } as Row,
+      { ...row('2026-05-08 23:27:00', 'DE', 'SHIPMENT IN RETURN TRANSIT'), code: 'DRS' } as Row,
+      row('2026-05-08 23:27:00', 'DE', 'PROCESSED AT HUB'),
+      { ...row('2026-05-07 16:05:00', 'FR', 'UNDELIVERABLE: BACK TO SENDER (CONSIGNEE REFUSED SHIPMENT)'), code: 'DDF' } as Row,
+      row('2026-05-07 10:14:00', 'FR', 'OUT FOR DELIVERY'),
+    ]), DELIVERED);
+    expect(back.events!.map((event) => [event.stage, event.provider_leg])).toEqual([
+      ['returned', 'return'], ['exception', 'return'], ['exception', 'return'], ['failed_attempt', undefined], ['out_for_delivery', undefined]]);
+    expect(back).toMatchObject({ current_stage: 'returned', current_stage_source: 'carrier_map' });
+    expect(statusMap.stage('DRS', normalizeStatusWording('SHIPMENT IN RETURN TRANSIT'))).toBe('exception');
+  });
+
   it("reads the driver's pickup from the parcelshop the parcel waited in as in transit", () => {
     const scan = (date: string, status: string, code: string) => ({ ...row(date, '', status), code });
     const result = parseJsExpress(withList([scan('2026-05-08 10:52:00', 'Picked up by the driver', 'OIT'),

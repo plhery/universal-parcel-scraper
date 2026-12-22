@@ -19,6 +19,8 @@
     {"code": "45", "wording": "Shipment Returned to Sending Station", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "Seen at the destination after a failed attempt and before the delivery: the parcel went back to the depot. The wording also fits a return to the origin."},
     {"code": "148", "wording": "Info Message Sent to Recipient", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "A message to the recipient."},
     {"code": "149", "wording": "Message Sent to Recipient", "language": "en", "confirmedBy": "live", "unmapped": true, "note": "A message to the recipient."},
-    {"code": "52", "wording": "On Hold - Pending Customs Inspection", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "Held for a customs inspection at the destination, a day before the clearance and the release (37)."}
+    {"code": "52", "wording": "On Hold - Pending Customs Inspection", "language": "en", "stage": "customs", "confirmedBy": "live", "note": "Held for a customs inspection at the destination, a day before the clearance and the release (37)."},
+    {"code": "90", "wording": "Documentation Prepared", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The shipment's papers, days before its first departure."},
+    {"code": "91", "wording": "Shipment Finalised", "language": "en", "stage": "registered", "confirmedBy": "live", "note": "The booking closed in the same minute as its papers."}
   ]
 }

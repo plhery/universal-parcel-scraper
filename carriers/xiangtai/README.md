@@ -20,9 +20,11 @@ as a lookup that fails, so that answer is inconclusive, never a missing parcel.
 
 - Rows keep their wall clocks with no instant, as the platform gives no zone; a row the forwarder
   dates at 00:00:00 keeps its day alone. The platform's own rows (the order booked, a hub taking the
-  goods in or sending them on, the shipment leaving) are staged by their wording; the rows the
-  forwarder's staff type are staged by the shared wording rules, and a row they do not read has no
-  stage.
+  goods in or sending them on, the shipment leaving) are staged by their wording. The
+  forwarder's staff type the freight steps in Chinese, followed by English that names the container,
+  the vessel or a day, so the Chinese step alone finds its stage. A booking waiting for its review or
+  its bill, a vessel's new day and a container moved to a later vessel have none. The shared wording
+  rules read any other row.
 - The reply names the delivery carrier by its code, with that carrier's number. They hand the parcel over
   when the number is one of the carrier's; one that fits several networks of a brand goes alone.
 - The weekly canary probes the tracker page.

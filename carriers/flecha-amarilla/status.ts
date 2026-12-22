@@ -9,6 +9,9 @@ const STAGES: ReadonlyMap<string, Stage> = new Map([
   ['en tráfico', 'in_transit'],
   ['trasbordo', 'in_transit'],
   ['desembarcada', 'in_transit'],
+  ['en bodega de entrega a domicilio', 'in_transit'],
+  ['embarcada entrega a domicilio', 'out_for_delivery'],
+  ['en reparto', 'out_for_delivery'],
   ['en ocurre', 'ready_for_pickup'],
   ['entregada', 'delivered'],
 ]);

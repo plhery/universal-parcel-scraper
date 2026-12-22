@@ -20,6 +20,15 @@ describe('Interlogistica tracking', () => {
     expect(result.events?.[3]?.stage).toBeUndefined();
   });
 
+  it('reads the delivery, written with and without the name of whoever took it', () => {
+    const row = (date: string, operation: string, place: string) => `<tr class="trackRow"><td>${date}</td><td>${operation}</td><td>${place}</td></tr>`;
+    const rows = [row('2026-02-10 08:50:15', 'ПРЕДАДЕНА НА КУРИЕР ЗА ДОСТАВКА', 'ВАРНА'), row('2026-02-10 11:03:10', 'ДОСТАВЕНА - ИВАНОВА', 'ВАРНА'),
+      row('2026-02-10 11:03:10', 'ДОСТАВЕНА', '')].join('');
+    const result = parseTracking(sample.replace(/<tr class="trackRow">[\s\S]*<\/tr>/, rows), number);
+    expect(result).toMatchObject({ status: 'delivered', current_stage: 'delivered', current_stage_source: 'carrier_map', signed_by: 'ИВАНОВА' });
+    expect(result.events?.map((event) => event.stage)).toEqual(['delivered', 'delivered', 'out_for_delivery']);
+  });
+
   it('requires the waybill result and treats an empty result as a distinct reply', () => {
     expect(() => parseTracking(sample.replace('<b>2375184</b>', '<b>237518</b>'), number))
       .toThrow(expect.objectContaining({ kind: 'schema' }));

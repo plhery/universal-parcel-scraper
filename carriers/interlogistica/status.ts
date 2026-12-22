@@ -5,6 +5,8 @@ export const statusMap: CarrierStatusMap = {
   stage: (_code, wording) => {
     const text = normalizeStatusWording(wording);
     if (/^върната на изпращача(?:$|\s*-)/.test(text)) return 'returned';
+    // The delivery is written twice in the same second, once with the name of whoever took it.
+    if (/^доставена(?:$|\s*-)/.test(text)) return 'delivered';
     if (text === 'предадена на куриер за доставка') return 'out_for_delivery';
     if (text === 'постъпила в офис') return 'in_transit';
     return undefined;

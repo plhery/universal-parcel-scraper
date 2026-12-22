@@ -24,7 +24,7 @@ describe('KargoTurk history', () => {
     expect(result.events![1]).toMatchObject({ stage: 'in_transit', description: 'Çıkış Şubesine Geri Geldi' });
     expect(result.events![2]).toMatchObject({ stage: 'exception' });
     expect(kargoturkStage('Şubeden İade Olarak Yönlendirildi')).toBe('exception');
-    expect(statusMap.gaps).toHaveLength(3);
+    expect(statusMap.gaps).toHaveLength(4);
   });
 
   it('retains a delivery round through a communication notice but not through an unknown new phase', () => {

@@ -1913,6 +1913,28 @@ it.each([
   expect(classifyWording(wording).stage).toBe(stage);
 });
 
+it.each([
+  // Freight steps that unrelated forwarders' maps agree on, whole or with English after them, in simplified or traditional characters.
+  ['已下单', 'registered'], ['已预报', 'registered'], ['货物揽收成功', 'accepted'], ['开单入库', 'accepted'],
+  ['航班起飞', 'in_transit'], ['航班已飞', 'in_transit'], ['干线航班起飞', 'in_transit'], ['航班落地', 'in_transit'], ['航班已抵達', 'in_transit'],
+  ['已装柜 F223-Container loading', 'in_transit'], ['已裝櫃', 'in_transit'], ['已开船 Vessel Departured,OBD: 2026-02-28', 'in_transit'], ['已到港。', 'in_transit'],
+  ['待提柜 Prepare to pick up container', 'in_transit'], ['已出仓 Out of the warehouse', 'in_transit'], ['已出库', 'in_transit'], ['转运中', 'in_transit'],
+  ['已清关', 'in_transit'], ['出口放行 Customs release ETD:2026-02-17', 'in_transit'], ['报关已放行', 'in_transit'],
+  ['清关延误', 'customs'], ['查验中', 'customs'], ['等待清关', 'customs'], ['派件', 'out_for_delivery'], ['派送完成', 'delivered'],
+  ['派送异常', 'exception'], ['包裹丢失', 'exception'], ['已取消', 'exception'], ['国外退件', 'returned'],
+  // DHL Express's partner, as a forwarder relays it.
+  ['Forwarded to a third party agent[Sampletown-AU]', 'in_transit'],
+] as const)('reads the freight scan %s', (wording, stage) => {
+  expect(wordingStage(wording, 'pending')).toBe(stage);
+});
+
+it.each([
+  // A forecast, a delay or a container rolled to a later vessel moves nothing, and lines read these differently.
+  '预计明天开船', '推迟开船 ETD delay to 2026/02/19', '船司甩柜 Change of Vessel To SAMPLE', '待审核', '已入仓', '已提货', '已取消预约', '已出库待取件',
+])('leaves the freight wording %s unread', (wording) => {
+  expect(classifyWording(wording, 'pending').source).toBe('none');
+});
+
 it('reads a long line of opening hours at once', () => {
   const hours = `Voraussichtlich ab 12.12. abholbereit, ${'Mo 08.00-12.00, Di 08.00. '.repeat(40)}`;
   const start = performance.now();

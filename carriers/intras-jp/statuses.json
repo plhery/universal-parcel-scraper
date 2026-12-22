@@ -96,6 +96,33 @@
       "language": "ko",
       "confirmedBy": "live",
       "note": "A manifest submission does not establish shipment movement."
+    },
+    {
+      "wording": "입항보고 제출",
+      "language": "ko",
+      "confirmedBy": "live",
+      "note": "An arrival report the line files, before customs accepts it, does not establish shipment movement."
+    },
+    {
+      "wording": "하기신고 수리",
+      "language": "ko",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "note": "Customs accepting the unloading of the aircraft, as it does a vessel's."
+    },
+    {
+      "wording": "통관목록접수",
+      "language": "ko",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "note": "The clearance list received by customs."
+    },
+    {
+      "wording": "통관목록심사완료",
+      "language": "ko",
+      "stage": "customs",
+      "confirmedBy": "live",
+      "note": "The review of the clearance list completed, in the same second as the release from the warehouse."
     }
   ]
 }

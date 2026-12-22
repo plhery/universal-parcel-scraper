@@ -3,19 +3,19 @@ import type { CarrierResult } from '../../core/result/index.js';
 import { runSteps } from '../../core/runner/index.js';
 import { firstAttemptMs, networkRetryStep } from '../../core/runner/networkRetry.js';
 import { classifyWording, type ClassifiedWording } from '../../core/status/index.js';
-import type { CarrierStatusMap } from '../../core/status/statusMap.js';
+import { normalizeStatusWording, statusGapNote } from '../../core/status/statusMap.js';
 import { NOOP_RECORDER, type StepRecorder } from '../../core/telemetry/index.js';
 import { normalizeNextSlsNumber, readNextSls, type NextSlsTenant } from '../hosto/nextsls.js';
+import { statusMap, xiangtaiStage } from './status.js';
 
 /** Xiangtai International Freight's tenant of the NextSLS platform, over HTTPS. */
 export const ORIGIN = 'https://gzxtgs.nextsls.com';
 
-/**
- * No Xiangtai International Freight row has been seen, so the carrier has no wordings of its own: a row is staged by the
- * shared wording rules, and one they do not read has no stage.
- */
-const statusMap: CarrierStatusMap = { stage: () => undefined, gaps: [] };
+/** A row staged by Xiangtai International Freight's own steps, else by the shared wording rules. A step that moves nothing has no stage. */
 function stage(description: string): ClassifiedWording | null {
+  const mapped = xiangtaiStage(description);
+  if (mapped) return { stage: mapped, source: 'carrier_map' };
+  if (statusGapNote(statusMap, null, normalizeStatusWording(description))) return null;
   const worded = classifyWording(description, 'in_transit');
   return worded.source !== 'none' ? worded : null;
 }

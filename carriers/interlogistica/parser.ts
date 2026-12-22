@@ -9,6 +9,9 @@ import { statusMap } from './status.js';
 
 export const PROVIDER = 'Interlogistica';
 
+/** Who took the parcel, which the delivery's own row names after a dash: "ДОСТАВЕНА - ИВАНОВА". */
+const RECEIVER = /^ДОСТАВЕНА\s*-\s*(\S.{0,79})$/iu;
+
 export function normalizeNumber(raw: string): string {
   const number = raw.trim().toUpperCase();
   if (!/^[A-Z0-9-]{1,60}$/.test(number)) throw new InvalidInputError(PROVIDER, 'Enter an Interlogistica waybill');
@@ -46,12 +49,14 @@ export function parseTracking(body: string, number: string): CarrierResult {
   if (!newest) throw new NoHistoryError(PROVIDER);
   const leading = leadingScan(events, statusMap);
   const stage = leading?.stage as Stage | undefined;
+  const receiver = stage === 'delivered' ? events.map(event => RECEIVER.exec(event.description ?? '')?.[1]).find(Boolean) : undefined;
   return {
     status: stage ? languageStageStatus(stage) : 'unknown',
     ...(stage ? { current_stage: stage, current_stage_source: 'carrier_map' } : {}),
     last_status_text: (leading ?? newest).description,
     last_update: null,
     last_update_local: newest.local_time,
+    ...(receiver ? { signed_by: receiver } : {}),
     expected_delivery: null,
     events,
   };

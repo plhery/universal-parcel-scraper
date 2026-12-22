@@ -380,6 +380,10 @@ const WORDING = new Map<string, ClassifiedStatus>([
   ['Vehicle Arrives at the cargo terminal', { status: 'in_transit', stage: 'in_transit' }],
   ['Inbound', { status: 'in_transit', stage: 'in_transit' }],
   ['Local Courier Pickup', { status: 'in_transit', stage: 'in_transit' }],
+  // A destination agent's release of the goods after the local carrier's pickup at the port, and Yanwen's own words for
+  // the hand-over to the last mile under LH40.
+  ['Goods Released', { status: 'in_transit', stage: 'in_transit' }],
+  ['Delivery to last mile operator', { status: 'in_transit', stage: 'in_transit' }],
   // That local courier's receipt of the parcel, worded without a stop, then its arrival at the delivery station an hour
   // before the round: on the way.
   ['Received', { status: 'in_transit', stage: 'in_transit' }],

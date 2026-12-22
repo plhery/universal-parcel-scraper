@@ -108,6 +108,64 @@
       "language": "en",
       "confirmedBy": "live",
       "note": "The numeric sample explicitly reports delivery in its current status panel."
+    },
+    {
+      "code": "Order was received in the system.",
+      "wording": "Order was received in the system.",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "Driver dispatched to pickup shipment.",
+      "wording": "Driver dispatched to pickup shipment.",
+      "language": "en",
+      "stage": "registered",
+      "confirmedBy": "live",
+      "note": "The driver is on the way to collect the shipment."
+    },
+    {
+      "code": "Shipment was picked-up by courier.",
+      "wording": "Shipment was picked-up by courier.",
+      "language": "en",
+      "stage": "accepted",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "Shipment was dropped off at the airline carrier.",
+      "wording": "Shipment was dropped off at the airline carrier.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "Flight has departed.",
+      "wording": "Flight has departed.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "Shipment has been confirmed onboard.",
+      "wording": "Shipment has been confirmed onboard.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "Flight has arrived.",
+      "wording": "Flight has arrived.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live"
+    },
+    {
+      "code": "Shipment was recovered from the airline carrier.",
+      "wording": "Shipment was recovered from the airline carrier.",
+      "language": "en",
+      "stage": "in_transit",
+      "confirmedBy": "live",
+      "note": "Collected from the airline after the landing, before the delivery."
     }
   ]
 }

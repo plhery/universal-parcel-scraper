@@ -844,9 +844,9 @@ function providerWordingStage(description: string): Stage | undefined {
   // A forwarder's parcel waiting at the airport for its flight, and that flight taking off, as aggregators relay
   // its English ("Wait for a flight", "The airline has taken off."): on the way, as Lion Parcel's map reads the wait.
   if (/^wait(?:ing)? for (?:a |the )?flight[.!]?$|^the airline has taken off[.!]?$/i.test(value)) return 'in_transit';
-  // Its flight taken off in Chinese, alone or with the flight and its times after it ("航班已起飞，实际航班号…，实际起飞时间…，
+  // Its flight taken off in Chinese, with the flight and its times after it ("航班已起飞，实际航班号…，实际起飞时间…，
   // 预计到达时间…"), as ParcelsApp relays an Alibaba.com Logistics parcel's.
-  if (/^航班已起飞(?:$|[，,。])/u.test(value)) return 'in_transit';
+  if (/^航班已起飞[，,。]/u.test(value)) return 'in_transit';
   // A line's truck taking the parcel from its hub towards the airport, and the hand-over to the airlines after the
   // truck arrived, in the forwarder's English as ParcelsApp relays it naming no carrier: "On truck", "Handovered to airlines".
   if (/^on (?:the )?truck[.!]?$|^handovered to (?:the )?airlines?[.!]?$/i.test(value)) return 'in_transit';
@@ -1278,9 +1278,8 @@ function providerWordingStage(description: string): Stage | undefined {
   // BUFFALO's depots in South Africa, as providers relay them: a depot receiving the parcel, as BUFFALO's own map reads
   // "JHB DC Received the parcel", a floor scan, a bag packed there for the next depot, and the parcel sent on.
   if (/^[a-z][a-z ]{1,30}dc received the parcel[.!]?$|^receive in \[[a-z][a-z ]{1,30}dc\]$|^pack completed in \[[a-z][a-z ]{1,30}dc\](?:\[[a-z\d]{1,30}\])?$|^outbound and start the next transfer phase[.!]?$|^floor scan[.!]?$/i.test(value)) return 'in_transit';
-  // DHLink's export declaration in China and its warehouse there before export, as providers relay them and DHLink's
-  // own map reads them: "出口申报完成", "您的物品已离开华东仓".
-  if (/^出口申报完成$|^您的物品已(?:到达|离开).{1,30}仓$/u.test(value)) return 'in_transit';
+  // DHLink's warehouse in China before export, as providers relay it and DHLink's own map reads it: "您的物品已离开华东仓".
+  if (/^您的物品已(?:到达|离开).{1,30}仓$/u.test(value)) return 'in_transit';
   // Passport's notice before it has the parcel, and the rows it relays from FleetOptics, as their own maps read them.
   if (/^passport does not have the package yet\. your estimated delivery date will be updated once we receive it[.!]?$/i.test(value)) return 'registered';
   if (/^parcel scanned at [a-z][a-z -]{1,30} terminal[.!]?$/i.test(value)) return 'in_transit';
