@@ -67,6 +67,9 @@ const WORDING: Readonly<Record<string, Stage>> = {
   Entregado: 'delivered',
   // The French last mile's delivery.
   'Votre colis a été livré': 'delivered',
+  // InPost's steps in Britain: its depot, the sort onto a trailer, the round and the parcel left where the recipient allowed.
+  'Arrived at depot': 'in_transit', 'In transit': 'in_transit', 'Sort - loaded to trailer': 'in_transit',
+  'Out for delivery': 'out_for_delivery', 'Delivered - left as authorised': 'delivered',
   // CTT Express's incident on its round, read whole as its explanation says which: the recipient could not be reached.
   // Its label alone is left to the shared rules, as other explanations give other incidents.
   'Incidencia en el reparto,Lo sentimos.No hemos podido realizar la entrega de tu envío.No pudimos contactar contigo': 'failed_attempt',
@@ -92,6 +95,12 @@ const BEIJING = 'Asia/Shanghai';
 // CTT Express's statuses in Spain, which CNE relays as "label,explanation", keep CTT Express's relayed
 // clock (`cttExpressRelayZone`).
 
+// InPost's sites in Britain, "HATFIELD TERMINAL", "BIRMINGHAM SERVICE CENTRE" or "BIRMINGHAM HOME DELIVERY", whose rows
+// come an hour after InPost's own instants of the same scans, to the second, in winter: on Britain's clock then, each came
+// an hour late.
+const INPOST_UK_SITE = /^[A-Z][A-Z .'-]{1,40} (?:TERMINAL|SERVICE CENTRE|HOME DELIVERY)$/;
+const INPOST_UK_CLOCK = 'UTC+1';
+
 export function normalizeCneNumber(raw: string): string {
   const number = normalizeTrackingNumber(raw);
   if (!/^[A-Z0-9]{6,40}$/.test(number)) throw new InvalidInputError(PROVIDER, 'CNE requires an alphanumeric parcel reference');
@@ -107,8 +116,9 @@ function scanTime(value: string) {
 
 // CNE's clocks name no zone, and its legs cross zones: a valid one stays a
 // wall clock in `local_time`, never placed in a zone, unless its label is one
-// CNE writes on Beijing time or a relayed CTT Express status.
-function scanClock(value: string, description: string, portugal: boolean): { time?: string; local_time?: string; provider_time_text?: string } {
+// CNE writes on Beijing time or a relayed CTT Express status, or its place an
+// InPost site in Britain.
+function scanClock(value: string, description: string, location: string, portugal: boolean): { time?: string; local_time?: string; provider_time_text?: string } {
   const instant = scanTime(value);
   if (instant) return { time: instant.iso };
   const wall = DateTime.fromFormat(value, 'yyyy-MM-dd HH:mm:ss', { zone: 'UTC' });
@@ -119,6 +129,7 @@ function scanClock(value: string, description: string, portugal: boolean): { tim
     if (BEIJING_LABELS.has(labelOf(description).toLowerCase())) return { time: isoTime(local, BEIJING)!.iso };
     const relayed = description.includes(',') ? cttExpressRelayZone(commaLabelOf(description), portugal) : null;
     if (relayed) return { time: isoTime(local, relayed)!.iso };
+    if (INPOST_UK_SITE.test(location)) return { time: isoTime(local, INPOST_UK_CLOCK)!.iso };
     return { local_time: local };
   }
   return value ? { provider_time_text: value } : {};
@@ -150,7 +161,7 @@ function scan(raw: unknown, portugal: boolean): CarrierEvent {
   const description = clean(raw.details, 1000), clock = clean(raw.date, 64);
   const location = clean(raw.place, 200), code = cleanScalar(raw.state);
   const mapped = cneScanStage(description, code);
-  return { description, ...(location ? { location } : {}), ...scanClock(clock, description, portugal),
+  return { description, ...(location ? { location } : {}), ...scanClock(clock, description, location, portugal),
     ...(mapped ? { stage: mapped.stage, stage_source: mapped.source } : {}),
     ...(code ? { provider_code: code } : {}) };
 }

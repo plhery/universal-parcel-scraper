@@ -64,6 +64,20 @@ describe('Tianhui Hengyuan tracking adapter', () => {
     expect(statusMapAnswer({ carrier: 'thhy', providerCode: null, description: '签收' })).toEqual({ kind: 'mapped', stage: 'delivered' });
   });
 
+  it("keeps a partner line's landing at the destination's wall clock, after its take-off on Beijing's", () => {
+    const track = fixture('track') as [{ data: [{ trackDetails: Record<string, string>[] }] }];
+    const rows = track[0].data[0].trackDetails.filter((row) => row.track_kind !== 'CO_C_CR');
+    const flight = (content: string, clock: string) => ({ ...rows[0]!, track_content: content, track_kind: '', track_location: '',
+      track_date: clock, track_createdate: '2026-03-05 09:00:00' });
+    track[0].data[0].trackDetails = [flight('International flight has arrived', '2026-03-04 06:20:00'),
+      flight('International flight has departed', '2026-03-04 01:15:00'), ...rows];
+    const result = parseThhyTrack(track, NUMBER, Date.parse('2026-03-06T00:00:00Z'))!;
+    expect(result.events?.slice(0, 2).map((event) => [event.description, event.time, event.local_time, event.stage])).toEqual([
+      ['International flight has arrived', undefined, '2026-03-04T06:20:00', 'in_transit'],
+      ['International flight has departed', '2026-03-04T01:15:00+08:00', undefined, 'in_transit'],
+    ]);
+  });
+
   it('reads the page’s unknown-number answer as not found', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(json(fixture('no-track'))).mockResolvedValueOnce(html(page('page-unknown')));
     await expect(adapter(environment(fetcher)).track({ number: 'NOTFOUND000002' })).rejects.toMatchObject({ kind: 'not_found' });

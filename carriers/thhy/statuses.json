@@ -30,6 +30,11 @@
     {"wording": "Parcel received at Guangzhou Sorting Centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The forwarder's sorting centre in Guangzhou taking the parcel in."},
     {"wording": "Parcel processed at Guangzhou Sorting Centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The same centre sorting it."},
     {"wording": "Parcel departure in Guangzhou Sorting Centre.", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "The same centre sending it on."},
-    {"wording": "The shipment is in transit to DHL", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "DHL's row, copied by the line: the parcel on its way to it."}
+    {"wording": "The shipment is in transit to DHL", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "DHL's row, copied by the line: the parcel on its way to it."},
+    {"wording": "The shipment is being transshipped via the hub", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "note": "A partner line, relayed: the parcel between two of its sites in China."},
+    {"wording": "Shipment is in transit to next facility", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "to_next_facility", "note": "A partner line, relayed: sent on to its next site."},
+    {"wording": "Arrived at the origin international airport", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "arrived_origin_airport", "note": "A partner line, relayed: the airport the flight leaves from."},
+    {"wording": "International flight has departed", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "flight_departed", "note": "A partner line, relayed: the take-off."},
+    {"wording": "International flight has arrived", "language": "en", "stage": "in_transit", "confirmedBy": "live", "firstSeen": "2026-12-22", "template": "flight_landed", "note": "A partner line, relayed: the landing, on the destination's clock."}
   ]
 }
