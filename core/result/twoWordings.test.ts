@@ -28,6 +28,8 @@ describe('one scan told in two sentences', () => {
     ['DHL eCommerce UK', 'Your shipment is at the delivery location', 'Your shipment is at the delivery depot'],
     ['Shouwu', 'SHIPMENT INFORMATION SUBMITTED', 'Shipment information received'],
     ['JS Express', 'Processed', 'Shipment Data Uploaded'],
+    ['JCEX', 'The order information has been sent', 'Shipment information received.'],
+    ['JCEX, in two languages', 'The order information has been sent', '预报订单信息已收到Shipment order info received'],
     ['a leg before its step', 'In transit to destination country. Flight', 'Flight'],
   ])('keeps the sentence that says more: %s', (_name, less, more) => {
     expect(lines(scan('08:20:11', less), scan('08:20:08', more))).toEqual([more]);

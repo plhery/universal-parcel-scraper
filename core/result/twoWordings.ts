@@ -53,6 +53,8 @@ const TWO_WORDINGS: readonly TwoWordings[] = [
   // The sender's data, as Shouwu's and JS Express's lines write its sending and its receipt.
   { left: /^Shipment information submitted\.?$/i, kept: /^Shipment information received\.?$/i },
   { left: /^Processed$/, kept: /^Shipment Data Uploaded$/i },
+  // The same data as JCEX's record tells it, on the order's side and on its own.
+  { left: /^The order information has been sent\.?$/i, kept: /^(?:预报订单信息已收到)?Shipment (?:information|order info) received\.?$/i },
 ];
 
 // A line's own step with its leg in front of it, "In transit to destination country. Flight", beside the step alone.
