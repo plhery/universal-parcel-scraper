@@ -709,13 +709,17 @@ describe('UPS structured response', () => {
 
   it('asks nothing more of the receiver once UPS adds the end of the hold to its own sentence', () => {
     const request = "Importer's consumer or business Identification number is required for clearance. Awaiting information from the customer.";
-    const read = (description: string) => parseUPSTrackingResponse(withScans([
-      scan('B5', description, '20260807 13:02:12'), scan('IP', 'Import Scan', '20260807 10:30:00'),
+    const read = (description: string, code = 'B5') => parseUPSTrackingResponse(withScans([
+      scan(code, description, '20260807 13:02:12'), scan('IP', 'Import Scan', '20260807 10:30:00'),
     ], { progressBarType: 'InTransit' }), TRACKING_NUMBER, TODAY).events?.[0];
     expect(read(request)).toMatchObject({ stage: 'customs', recipient_action: 'tax_id' });
     const resolved = read(`${request} / A hold on your package has been resolved.`);
     expect(resolved).toMatchObject({ stage: 'in_transit', stage_source: 'carrier_map' });
     expect(resolved).not.toHaveProperty('recipient_action');
+    const documents = 'Customs requires additional information or documents for clearance. Awaiting information from the customer.';
+    expect(read(documents, 'EU')).not.toHaveProperty('stage');
+    expect(read(`${documents} / Resolved`, 'EU')).toMatchObject({ stage: 'in_transit' });
+    expect(read(`${documents} / Resolved`, 'EU')).not.toHaveProperty('recipient_action');
   });
 
   it("reads the sender's request to have the parcel back, which UPS first lists without a code, as its return", () => {

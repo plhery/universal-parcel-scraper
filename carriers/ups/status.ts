@@ -265,8 +265,11 @@ const CUSTOMS_CONTACT = /^the customer requested ups contact them before submitt
 // own hold so, a minute after it.
 const HOLD_RESOLVED = /^a hold on your package has been resolved\.?$/i;
 // A hold over, alone or added to the hold's own sentence ("… Awaiting information from the customer. / A hold on your
-// package has been resolved."), and a government agency's release, under a code that otherwise holds the parcel at customs.
-const HOLD_OVER = /(?:^|\/ )a hold on your package has been resolved\.?$/i;
+// package has been resolved.", or "/ Resolved" alone), and a government agency's release, under a code that otherwise
+// holds the parcel at customs.
+const HOLD_OVER = /(?:^|\/ )(?:a hold on your package has been )?resolved\.?$/i;
+// The documents customs waited for (EU), with the end of that hold added in the same ways.
+const DOCUMENTS_RECEIVED = /^customs requires additional information or documents\b.*\/ (?:a hold on your package has been )?resolved\.?$/i;
 const AGENCY_RELEASED = /^your package has been released by (?:a|the) government agency\b/i;
 
 // A receiver's request done under VM: the parcel waits at a UPS facility, in S7's words.
@@ -301,6 +304,7 @@ export function upsActivityStage(code: string, description = ''): Stage | undefi
     if (CUSTOMS_MOVED_ON.test(text) || (normalized === 'X9' && HOLD_RESOLVED.test(text))) return 'in_transit';
     return CUSTOMS_CONTACT.test(text) ? 'customs' : undefined;
   }
+  if (normalized === 'EU' && DOCUMENTS_RECEIVED.test(description.trim())) return 'in_transit';
   if (normalized === 'VM' && HELD_FOR_PICKUP.test(description.trim())) return 'ready_for_pickup';
   const stage = ACTIVITY_STAGES.get(normalized);
   return stage === 'customs' && (HOLD_OVER.test(description.trim()) || AGENCY_RELEASED.test(description.trim())) ? 'in_transit' : stage;

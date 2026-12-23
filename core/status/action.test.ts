@@ -29,9 +29,21 @@ describe('recipient actions', () => {
       'DUTY/TAX ASSESSED FOR PACKAGE, AWAITING PAYMENT. PLEASE CHECK YOUR EMAIL FOR PAYMENT OPTIONS.',
       "Declare the item and pay Posti's handling fee within 20 days of arrival.",
       "Remember to clear customs and pay Posti's processing fee. If some of the customs information is still missing from Customs, customs clearance will only be possible after it is completed. The shipment will be released from the warehouse once customs clearance has been completed.",
-      'PaymentRequired',
+      'PaymentRequired', 'פריט ההותר ע"י מכס נדרש תשלום מיסים, בדרכו לנקודת המסירה לנמען.',
+      'Envoi mis à disposition (Envois mis à disposition, prévoir règlement taxes douanières)',
+      'The parcel is currently being held in customs awaiting tax ID or duty payment from the receiver',
+      'Request for payment sent out', 'Duty &/or Tax fees requested', 'Import Charge sent to recipient.',
+      'Cause of problem【Delayed payment of tax by customer】', '境外进口海关留存待验(等待缴费)',
+      'Echec de tentative de livraison (Inb). Raison : Paiement des fraisMesure : Envoi gardé, le destinataire a été avisé',
     ]) expect(recipientAction(wording), wording).toBe('duties');
     expect(recipientAction('Necessidade de apresentar documentação ou complementar informação')).toBe('documents');
+    for (const wording of [
+      'Customs requires additional information or documents for clearance. Awaiting information from the customer.',
+      'Import documents are missing. The recipient will be contacted.',
+      'da verifiche presso il Centro di lavorazione Internazionale la documentazione per lo svincolo risulta incompleta. Sarà contattato il destinatario',
+    ]) expect(recipientAction(wording), wording).toBe('documents');
+    expect(recipientAction("Clearance delay - Import — Shipment requires the importer's registration/identification number for clearance. (Examples include EIN, SSN, VAT, GST, RFC, RUT, RUC, NIT, CUIT, RIF, etc.)"))
+      .toBe('tax_id');
     expect(recipientAction('需支付税款和/或关税')).toBe('duties');
     expect(recipientAction('Taxes or duties to pay')).toBe('duties');
     expect(recipientAction('On hold awaiting for payment of shipment related fees')).toBe('duties');
@@ -50,7 +62,9 @@ describe('recipient actions', () => {
       'Documents and information required for clearance have been received by the carrier.',
       // Whoever must act is not named, or it may be the sender.
       'Awaiting payment', 'Customs cleared : awaiting payment', 'Waiting for documents', 'Waiting for Invoice', 'Customs document missing',
-      'Item held by customs for documents /information', 'Customs charges raised',
+      'Item held by customs for documents /information', 'Customs charges raised', '境外进口海关留存待验(等待补充文件)',
+      // The hold the words speak of is over.
+      'Customs requires additional information or documents for clearance. Awaiting information from the customer. / Resolved',
       // A longer wording around an action's is another wording.
       'Your parcel will be released from customs after payment', 'Need to inform recipient\'s CPF/CNPJ again later',
       '', undefined,
@@ -76,11 +90,15 @@ describe('recipient actions', () => {
       'aramex documents: Customs clearance update: The ID/verification papers were unfortunately not accepted New valid KYC documents are required',
       'aramex duties: The shipment is currently under customs clearance process and awaiting duty\\tax payment from the customer',
       'buffalo-ex duties: Customs VAT and duty can be paid now, please pay in time',
+      'chronopost-ma duties: Envoi mis à disposition (envois mis à disposition, prévoir règlement taxes douanières)',
       'correios-br tax_id: Necessidade de informar CPF/CNPJ do destinatário',
       'correios-br documents: Necessidade de apresentar documentação ou complementar informação',
       'correios-br duties: Importação autorizada pela autoridade competente - aguardando pagamento',
       'dhl-ecommerce duties: DUTY/TAX ASSESSED FOR PACKAGE, AWAITING PAYMENT. PLEASE CHECK YOUR EMAIL FOR PAYMENT OPTIONS.',
       'dhl-express duties: On hold awaiting for payment of shipment related fees',
+      'dpd-uk duties: The parcel is currently being held in customs awaiting tax ID or duty payment from the receiver',
+      'epost-global duties: Duty &/or tax fees requested',
+      'israel-post duties: פריט ההותר ע"י מכס נדרש תשלום מיסים, בדרכו לנקודת המסירה לנמען.',
       'kazpost duties: PaymentRequired',
       'landmark-global duties: Retained at distribution office : awaiting payment - addressee contacted',
       'mailamericas duties: Proceso demorado: Retenido hasta pago de impuestos',
@@ -88,12 +106,14 @@ describe('recipient actions', () => {
       'omniva duties: Shipment customs payment req reminder',
       'omniva duties: A notification of additional payment for customs declaration has been sent',
       'omniva duties: Reminder of additional payment for a customs declaration',
+      'postnord duties: Import Charge sent to recipient.',
       'runbail duties: Liberado sem tributação. Aguardando pagamento do despacho postal',
       'runbail duties: Aguardando pagamento do despacho postal',
       'saudi-post documents: Waiting for shipment documents from the customer',
       'saudi-post duties: Waiting for customs payment',
       'smsa-express duties: Shipment On Hold At Customs - Waiting To Complete Payment To Customs',
       'smsa-express documents: Delivery on Hold - Waiting Customs Info/Invoice Completion',
+      'ups documents: Customs requires additional information or documents for clearance. Awaiting information from the customer.',
       'usps duties: Payment of charges - Item being held, addressee being notified',
     ]);
   });

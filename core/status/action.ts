@@ -26,15 +26,33 @@ const WORDINGS: readonly (readonly [RegExp, RecipientAction])[] = [
   [/^importacao autorizada pela autoridade competente - aguardando pagamento$/, 'duties'],
   [/^(?:liberado sem tributacao\. )?aguardando pagamento do despacho postal(?: ate \d{2}\/\d{2}\/\d{4})?$/, 'duties'],
   [/^necessidade de apresentar documentacao ou complementar informacao$/, 'documents'],
-  // UPS B5, 7F and OQ, as relayed.
+  // UPS B5, EU, 7F and OQ, as relayed.
   [/^importer's consumer or business identification number is required for clearance\. awaiting information from the customer$/, 'tax_id'],
+  [/^customs requires additional information or documents for clearance\. awaiting information from the customer$/, 'documents'],
   [/^duties or taxes are due on this package$/, 'duties'],
   [/^your package is being held until duties and taxes are paid(?:\. awaiting customer action)?$/, 'duties'],
   // La Poste's customs release that leaves the duties and taxes to the recipient, paid online or at
   // the door (`DO2` under `AARTAXDOU`).
   [/^les formalites d'importation de votre (?:envoi|colis) sont terminees et il sera livre contre paiement de droits et taxes de douane$/, 'duties'],
   [/^the import procedures for your shipment are complete and it will be delivered upon payment of customs duties and taxes$/, 'duties'],
-  // Royal Mail, USPS and MaltaPost, for an item they hold until its addressee pays.
+  // Israel Post's release that asks for the taxes on the way to the addressee, and Morocco's, at the counter.
+  [/^פריט ההותר ע["״]י מכס נדרש תשלום מיסים, בדרכו לנקודת המסירה לנמען$/u, 'duties'],
+  [/^(?:envoi mis a disposition \()?envois mis a disposition, prevoir reglement taxes douanieres\)?$/, 'duties'],
+  // DPD UK, for the tax number or the payment it holds a parcel for: the scan after it says the duties and taxes are paid.
+  [/^the parcel is currently being held in customs awaiting tax id or duty payment from the receiver$/, 'duties'],
+  // PostNL's request for the import's charges (1215), and ePost Global's words for the same code.
+  [/^request for payment sent out$/, 'duties'],
+  [/^duty &\/or tax fees requested$/, 'duties'],
+  // PostNord, for the charges, and for papers it asks the recipient for, as Poste Italiane does.
+  [/^import charge sent to recipient$/, 'duties'],
+  [/^import documents are missing\. the recipient will be contacted$/, 'documents'],
+  [/^da verifiche presso il centro di lavorazione internazionale la documentazione per lo svincolo risulta incompleta\. sara contattato il destinatario$/, 'documents'],
+  // FedEx's clearance delay (CD), alone or after the status it details.
+  [/^(?:clearance delay - import — )?shipment requires the importer's registration\/identification number for clearance(?:\. \(examples include [^)]*\))?$/, 'tax_id'],
+  // Speedaf, for a customer who has not paid the tax.
+  [/^(?:cause of problem【)?delayed payment of tax by customer】?$/, 'duties'],
+  // Royal Mail, USPS and MaltaPost, for an item they hold until its addressee pays, and the postal union's French for it.
+  [/^echec de tentative de livraison \(inb\)\. raison : paiement des frais ?mesure : envoi garde, le destinataire a ete avise$/, 'duties'],
   [/^held as customs fee to pay$/, 'duties'],
   [/^payment of charges - item being held, addressee being notified$/, 'duties'],
   [/^item held at inbound mail sorting centre\. awaiting payment of charges\. unsuccessful attempt-recipient notified$/, 'duties'],
@@ -49,8 +67,9 @@ const WORDINGS: readonly (readonly [RegExp, RecipientAction])[] = [
   [/^a notification of additional payment for customs declaration has been sent$/, 'duties'],
   [/^reminder of additional payment for a customs declaration$/, 'duties'],
   [/^shipment customs payment req reminder$/, 'duties'],
-  // China Post's import customs abroad approving the item with its taxes or duties to pay, in Chinese and in
-  // the English it is shown in.
+  // China Post's import customs abroad holding the item until they are paid, or approving it with its taxes or duties
+  // to pay, in Chinese and in the English it is shown in.
+  [/^境外进口海关留存待验[（(]等待缴费[）)]$/u, 'duties'],
   [/^(?:境外进口海关批准，)?需支付税款和\/或关税$/u, 'duties'],
   [/^(?:approved by import customs abroad, )?taxes or duties to pay$/, 'duties'],
   // DHL Express, holding a shipment until its duties and taxes are paid, in the English every language of its feed is read in.
