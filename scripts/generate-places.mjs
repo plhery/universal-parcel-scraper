@@ -62,7 +62,18 @@ const TOWNSHIPS = { CN: ['30', '02'] };
 const CJK_DIVISION = /[省市区县縣區镇鎮乡鄉]$/u;
 // Names carriers still print that GeoNames gives in English or as renamed: Mexico City was
 // the Distrito Federal until 2016, and Brasília's is the Distrito Federal of Brazil.
-const REGION_ALIASES = { 'MX.09': ['distrito federal'], 'BR.07': ['distrito federal'] };
+// Indonesian carriers name the province in Indonesian ("GROBOGAN, JAWA TENGAH").
+const REGION_ALIASES = {
+  'MX.09': ['distrito federal'], 'BR.07': ['distrito federal'],
+  'ID.01': ['nanggroe aceh darussalam'], 'ID.04': ['dki jakarta'], 'ID.07': ['jawa tengah'], 'ID.08': ['jawa timur'],
+  'ID.10': ['daerah istimewa yogyakarta', 'di yogyakarta'], 'ID.11': ['kalimantan barat'], 'ID.12': ['kalimantan selatan'],
+  'ID.13': ['kalimantan tengah'], 'ID.14': ['kalimantan timur'], 'ID.17': ['nusa tenggara barat'], 'ID.18': ['nusa tenggara timur'],
+  'ID.21': ['sulawesi tengah'], 'ID.22': ['sulawesi tenggara'], 'ID.24': ['sumatera barat'], 'ID.26': ['sumatera utara'],
+  'ID.29': ['maluku utara'], 'ID.30': ['jawa barat'], 'ID.31': ['sulawesi utara'], 'ID.32': ['sumatera selatan'],
+  'ID.35': ['kepulauan bangka belitung', 'bangka belitung'], 'ID.38': ['sulawesi selatan'], 'ID.39': ['papua barat'],
+  'ID.40': ['kepulauan riau'], 'ID.41': ['sulawesi barat'], 'ID.42': ['kalimantan utara'], 'ID.PD': ['papua barat daya'],
+  'ID.PE': ['papua pegunungan'], 'ID.PS': ['papua selatan'], 'ID.PT': ['papua tengah'],
+};
 // What a region's name adds to the place it names: "Inner Mongolia Autonomous Region", "Gyeonggi-do".
 const REGION_WORDS = /\s+(autonomous region|special administrative region|region|province|prefecture|voivodeship|oblast|do)$/;
 // Without those words, some names are only a direction or a common word ("Central Region", "Capital Region").
@@ -339,32 +350,44 @@ for (const [country, rows] of dumps) {
 }
 
 // Mexican carriers print a municipality's name for its seat when the two differ: "Cajeme" is
-// Ciudad Obregón's, "Corregidora" El Pueblito's. A name another place or municipality has names
-// none ("Benito Juárez", "Tlaxcala").
-const SEAT_COUNTRIES = ['MX'];
+// Ciudad Obregón's, "Corregidora" El Pueblito's. So do Indonesian ones with a regency's: "Grobogan"
+// is Purwodadi's, "Morowali" Bungku's. A name another place or municipality has names none
+// ("Benito Juárez", "Tlaxcala").
+const SEAT_COUNTRIES = ['MX', 'ID'];
+/** A municipality's names without the word for what it is, its Indonesian ones among its other names. */
+function municipalityNames(country, rawName, ascii, alternates) {
+  if (country === 'MX') return [rawName, ascii].map((name) => name.replace(/\s+municipality$/iu, '').replace(/\s*-Dto\..*$/u, ''));
+  const kind = /^(?:Kabupaten|Kota)\s+(?:Administrasi\s+)?|\s+Regency$/u;
+  return [rawName, ascii, ...alternates.split(',').filter((name) => kind.test(name) && latin(name))].map((name) => name.replace(kind, ''));
+}
 for (const country of SEAT_COUNTRIES) {
   const municipalities = new Map();
   const seats = new Map();
   const dump = unzip(await download(`dump-${country}.zip`, `https://download.geonames.org/export/dump/${country}.zip`), `${country}.txt`);
-  for (const [, rawName, ascii, , lat, lon, featureClass, feature, , , admin1, admin2] of lines(dump)) {
+  for (const [, rawName, ascii, alternates, lat, lon, featureClass, feature, , , admin1, admin2, , , population] of lines(dump)) {
     const code = `${admin1}.${admin2}`;
-    if (featureClass === 'A' && feature === 'ADM2') municipalities.set(code, [rawName, ascii]);
-    else if (featureClass === 'P' && feature === 'PPLA2') seats.set(code, [rawName, [round(lat), round(lon)]]);
+    if (featureClass === 'A' && feature === 'ADM2') {
+      const names = municipalityNames(country, rawName, ascii, alternates);
+      municipalities.set(code, { name: names[0], admin1, lat: round(lat), lon: round(lon), population: Number(population) || 0, keys: new Set(names.flatMap(nameKeys)) });
+    } else if (featureClass === 'P' && feature === 'PPLA2') seats.set(code, [rawName, [round(lat), round(lon)]]);
   }
   const named = new Map();
-  for (const [code, names] of municipalities) {
-    const keys = new Set(names.flatMap((name) => nameKeys(name.replace(/\s+municipality$/iu, '').replace(/\s*-Dto\..*$/u, ''))));
-    municipalities.set(code, keys);
-    for (const key of keys) named.set(key, (named.get(key) ?? 0) + 1);
-  }
-  for (const [code, keys] of municipalities) {
+  for (const { keys } of municipalities.values()) for (const key of keys) named.set(key, (named.get(key) ?? 0) + 1);
+  for (const [code, { keys, ...division }] of municipalities) {
     const seat = seats.get(code);
     const town = seat && knownPlace(country, seat[0], seat[1], 5);
-    if (!town) continue;
-    for (const key of keys) {
-      if (named.get(key) !== 1 || byName.has(`${country}:${key}`)) continue;
-      town.alternate.push(key);
-      byName.set(`${country}:${key}`, [town]);
+    const free = [...keys].filter((key) => named.get(key) === 1 && !byName.has(`${country}:${key}`));
+    if (town) {
+      for (const key of free) {
+        town.alternate.push(key);
+        byName.set(`${country}:${key}`, [town]);
+      }
+    } else if (country === 'ID' && free.length === keys.size && !free.some((key) => byName.has(`${country}:${key.replaceAll(' ', '')}`))) {
+      // GeoNames marks no seat for some of Indonesia's, Jakarta's cities among them: their own point.
+      const place = { ...division, ascii: division.name, country, admin2: '', primary: nameKeys(division.name), alternate: [] };
+      place.alternate = free.filter((key) => !place.primary.includes(key));
+      remember(place);
+      addNames(place);
     }
   }
 }

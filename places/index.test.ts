@@ -738,6 +738,28 @@ describe('locatePlace', () => {
     expect(place('TULUNG AGUNG', ['ES'])).toBeNull();
   });
 
+  it("finds Indonesia's regencies by their seats and its provinces by their Indonesian names", () => {
+    const named = (text: string, countries: string[] = []) => {
+      const found = place(text, countries);
+      return found && `${found.country} ${found.name}`;
+    };
+    expect(named('GROBOGAN, JAWA TENGAH')).toBe('ID Purwodadi');
+    expect(named('MOROWALI, SULAWESI TENGAH')).toBe('ID Bungku');
+    expect(named('BANYUASIN, SUMATERA SELATAN')).toBe('ID Pangkalan Balai');
+    expect(named('BADUNG, BALI')).toBe('ID Mangupura');
+    // One whose seat GeoNames doesn't mark is placed at its own point.
+    expect(named('JAKARTA BARAT, DKI JAKARTA')).toBe('ID Jakarta Barat');
+    // Bogor is a city and the regency around it.
+    expect(named('BOGOR, JAWA BARAT')).toBe('ID Bogor');
+    expect(named('LOMBOK TIMUR', ['ID'])).toBe('ID Selong');
+    expect(named('LOMBOK TIMUR', ['FR'])).toBeNull();
+    expect(place('JAWA TIMUR', ['ID'])).toMatchObject({ country: 'ID', precision: 'country' });
+    // Districts and an airport that carriers name their hubs after.
+    expect(named('BALARAJA, BANTEN')).toBe('ID Balaraja');
+    expect(named('Transit Point Karawaci DC')).toBe('ID Karawaci');
+    expect(named('Hub JAKARTASOEKARNOHATTA, 19400')).toBe('ID Jakarta');
+  });
+
   it('reads a linking word abbreviated to a letter and a full stop', () => {
     expectPlace('Frankfurt a.d. Oder', { country: 'DE', name: 'Frankfurt a.d. Oder', latitude: 52.35, longitude: 14.55 }, ['DE']);
     expectPlace('Weil a. Rhein', { country: 'DE', name: 'Weil a. Rhein', latitude: 47.59, longitude: 7.62 }, ['DE']);

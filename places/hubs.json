@@ -97,5 +97,10 @@
   { "country": "GB", "names": ["Stansted"], "town": "Stansted Mountfitchet", "airport": "STN" },
   { "country": "US", "carriers": ["skypostal"], "names": ["MIA"], "town": "Miami", "airport": "MIA" },
   { "country": "BR", "carriers": ["skypostal"], "names": ["SAO"], "town": "São Paulo", "latitude": -23.548, "longitude": -46.636, "source": "https://www.geonames.org/3448439" },
-  { "country": "BR", "carriers": ["skypostal"], "names": ["VCP"], "town": "Campinas", "airport": "VCP" }
+  { "country": "BR", "carriers": ["skypostal"], "names": ["VCP"], "town": "Campinas", "airport": "VCP" },
+  { "country": "ID", "names": ["Balaraja"], "town": "Balaraja", "latitude": -6.205, "longitude": 106.444, "source": "https://www.geonames.org/12344171" },
+  { "country": "ID", "names": ["Karawaci"], "town": "Karawaci", "latitude": -6.181, "longitude": 106.617, "source": "https://www.geonames.org/12344301" },
+  { "country": "ID", "names": ["Sunter"], "town": "Jakarta", "latitude": -6.155, "longitude": 106.867, "source": "https://www.geonames.org/6754842" },
+  { "country": "ID", "names": ["Kartosura"], "town": "Kartasura", "latitude": -7.552, "longitude": 110.738, "source": "https://www.geonames.org/2010985" },
+  { "country": "ID", "names": ["Jakarta Soekarno Hatta", "Jakartasoekarnohatta"], "town": "Jakarta", "airport": "CGK" }
 ]
