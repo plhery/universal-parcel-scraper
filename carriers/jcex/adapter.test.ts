@@ -264,6 +264,20 @@ describe('JCEX HTTP adapter', () => {
     expect(statusMapAnswer({ carrier: 'jcex', description: wording })).toEqual({ kind: 'mapped', stage: 'in_transit' });
   });
 
+  it.each([
+    ['InTransit_CustomsProcessing', 'Accepted at USPS Facility', 'in_transit'],
+    ['InTransit_CustomsProcessing', 'Package cleared destination customs', 'in_transit'],
+    ['InTransit_CustomsProcessing', 'Under Clearance', 'customs'],
+    ['AvailableForPickup_Other', 'Arrived at Post Office', 'in_transit'],
+    ['AvailableForPickup_Other', 'Awaiting collection at Sample Post Office', 'ready_for_pickup'],
+  ])('reads %s worded "%s" as %s', (code, wording, stage) => {
+    const result = parseJcex(changed('delivered', (content) => {
+      Object.assign(content.trackDetails[3]!, { eventDetailEn: wording, eventDetailCn: '', platformEventCode: code });
+    }), NUMBER, READ);
+    expect(result.events!.find(({ description }) => description === wording)).toMatchObject({ stage, stage_source: 'carrier_map' });
+    expect(statusMapAnswer({ carrier: 'jcex', providerCode: code, description: wording })).toEqual({ kind: 'mapped', stage });
+  });
+
   it("dates the delivering partner's label by the offset JCEX writes after its state, and its own row on that state's clock", () => {
     const withLabel = (source: Row, copy: Row) => changed('delivered', (content) => {
       const row = (fields: Row) => ({ countryCode: 'US', platformEventCode: 'InfoReceived', eventDetailCn: null, ...fields });
