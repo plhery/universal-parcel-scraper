@@ -55,7 +55,7 @@ const DELIVERY_FORECAST = new RegExp(`${[
   String.raw`\bif(?: (?:the|your|this|it|its|[a-z]+))?(?: (?:parcel|package|shipment|item|order|consignment))? (?:has|is|was)(?:n't| not)(?: yet)?(?: been)? delivered\b`,
   String.raw`\b(?:sera|seront|serait|seraient|va etre|vont etre|doit etre|doivent etre|devrait etre|devraient etre|pourra etre|pourront etre|pourrait etre)(?: \w+){0,2}? livree?s?\b(?! a (?:l'|son |leur |votre )expediteur)`,
   String.raw`\b(?:wird|werden|soll|sollte|sollen|sollten)\b(?!${GERMAN_SENTENCE}*?\babsender\b)${GERMAN_SENTENCE}*?(?<!\bnicht )\bzugestellt\b`,
-  String.raw`\bvoraussichtlich\w*\b(?:(?!\bwurden?\b)${GERMAN_SENTENCE})*?\b(?:zugestellt|zustellung)\b|\b(?:zustellung|zustelltermin) (?:(?:ist|erfolgt) )?(?:voraussichtlich|geplant)\b`,
+  String.raw`\b(?:voraussichtlich|wahrscheinlich)\w*\b(?:(?!\bwurden?\b)${GERMAN_SENTENCE})*?\b(?:zugestellt|zustellung)\b|\b(?:zustellung|zustelltermin) (?:(?:ist|erfolgt) )?(?:voraussichtlich|geplant)\b`,
   // Readiness at a pickup point still to come: "We will notify you when it is ready for pickup at the point", "We will send
   // you a collection code when your parcel can be collected".
   String.raw`\b(?:once|when|as soon as)(?: [\w'-]+){0,3}? (?:(?:is|are|becomes?|gets|can be|will be)(?: (?:now|then))? )?(?:ready|available|picked up|collected)\b`,
@@ -263,6 +263,9 @@ const CUSTOMS_RELEASED = new RegExp([
   String.raw`^(?:(?:import|export) )?customs ?\/? ?release(?: ?(?:\[[^[\]]{1,60}\]|【[^【】]{1,60}】))?$`,
   // The label of the clearance and the release that ends it, as TopYou words the step: "Import customs clearance and customs release".
   String.raw`^(?:(?:import|export) )?customs clearance and (?:customs )?release$`,
+  // The release as a line, an airline's agent and SkyPostal word it, each as its own map reads it: "Release by Customs",
+  // "Customs clearance to release", "Clearance authorized by customs".
+  String.raw`^release by customs$|^customs clearance to release$|^clearance authorized by customs$`,
   // The release as one word, as providers relay a line's clearance row on a parcel bound for Germany: "Cleared".
   String.raw`^cleared$`,
   String.raw`customs (?:(?:import|export) )?(?:cleared|(?:has |have )?released)|\bcustoms[.:] released$|\bcustoms (?:release|inspection|examination|check|control) (?:has been |was |is )?(?:granted|completed?|finished|done|passed)\b|\bcleared (?:through |by |from |the )?${CUSTOMS_SIDE}customs\b`,
@@ -590,6 +593,12 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // forecast is for the same day.
   if (/^received in hub$/.test(text)) return 'in_transit';
   if (/^in courier\. the parcel is expected to be delivered during the day$/.test(text)) return 'out_for_delivery';
+  // The round as providers relay it without the courier's code, each as its own map reads it: Amazon's "Entrega em curso",
+  // Bring's and PostNord's way to the delivery address, DPD Poland's dispatch, Express One's van, and SF Express's courier.
+  if (/^(?:entrega|reparto) e[mn] curso$|^(?:the |your )?(?:parcel|package|shipment) is (?:now )?on (?:its|the) way to (?:the|your) delivery address$|^parcel dispatched to be delivered$|^the shipment has been loaded (?:in)?to the van$|^the package was handed to [^.]{1,60}\.{1,2} it is currently on the way for delivery\b/.test(text)) return 'out_for_delivery';
+  // A parcel its sender left at a point or a locker, waiting for the carrier and not for a recipient: InPost's in Italian,
+  // Celeritas's for a return.
+  if (/\b(?:locker o )?punto di partenza e presto il nostro corriere verra a ritirarlo$|^our celeritas pudo informs your return order is ready to be picked up and sent to the return center$/.test(text)) return 'accepted';
   // Poczta Polska's missed round, as ParcelsApp relays it hours before the post office has the item ready: a notice was left.
   if (/^notice package to pick up at the office$/.test(text)) return 'failed_attempt';
   // A line's parcel found again after it went missing, the line chasing the delivering carrier to handle it: on its way.
@@ -707,7 +716,7 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // customer not available"): the parcel is still with its sender. One the recipient could not make, at a pickup point or
   // worded as theirs, and one that ends the order are left out.
   if (/^(?:shipment |parcel )?(?:(?:pick ?up|collection)(?: attempt)? (?:was )?(?:failed|failure|unsuccessful|attempted)|failed (?:pick ?up|collection)(?: attempt)?)(?=$|[\s:;,([])(?!.*\b(?:cancel|damage|lost|(?:collection|pick ?up|access|service|relay) point|parcel ?shop|post office|locker|pin\b|recipient|consignee|addressee|(?:did not|didn't) (?:collect|pick)))/.test(text)) return 'registered';
-  if (/not (?:yet )?delivered|(?:\bnot|n't) been delivered\b(?! to (?!(?:the |its |your |this )?(?:recipient|addressee|consignee|customer|receiver|you|address|home|door)\b)| by (?:the )?(?:sender|shipper|seller|merchant)\b)|\b(?:have|has|had) not been able to deliver\b|\bun ?delivered\b|undelivered|notdelivered|(?:could not|couldn't).*deliver|\bfailed to be delivered\b|\bdelivered to [^.;,]*\bfailure$|\bcan(?: ?not|'t) be delivered\b|unable to deliver|delivery (?:attempt|failed)|\bdelivery (?:was |is )?(?:not possible|impossible)\b|non livre|n'(?:a|avons) (?:pas )?pu.*(?:remis|remettre)|\bn'?a pas pu etre (?:distribue|livre)|\bne (?:peut|pourra|pourrait|pouvait) (?:pas )?etre (?:distribue|livre)|livraison (?:impossible|echouee)|\bechec (?:de (?:la )?)?livraison|tentative de livraison|nicht (?:[\w-]+ ){0,4}zugestellt|zustellung.*(?:fehlgeschlagen|nicht moglich)|zustellversuch|\bnon (?:(?:e|sono|stat[oaie]|ancora|mai|puo|possono|potra|potranno|potuto|potrebbe|essere|al|momento|oggi) )*consegnat[oaie]\b(?! al mittente)|\bmancata consegna\b|non e stato possibile (?:consegnare|effettuare la consegna)|consegna (?:fallita|non riuscita)|tentativo di consegna/.test(text)) return 'failed_attempt';
+  if (/not (?:yet )?delivered|(?:\bnot|n't) been delivered\b(?! to (?!(?:the |its |your |this )?(?:recipient|addressee|consignee|customer|receiver|you|address|home|door)\b)| by (?:the )?(?:sender|shipper|seller|merchant)\b)|\b(?:have|has|had) not been able to deliver\b|\bun ?delivered\b|undelivered|notdelivered|(?:could not|couldn't).*deliver|\bfailed to be delivered\b|\bdelivered to [^.;,]*\bfailure$|\bcan(?: ?not|'t) be delivered\b|unable to deliver|delivery (?:attempt|failed)|\bdelivery (?:was |is )?(?:not possible|impossible)\b|non livre|n'(?:a|avons) (?:pas )?pu.*(?:remis|remettre)|\bn'?a pas pu etre (?:distribue|livre)|\bne (?:peut|pourra|pourrait|pouvait) (?:pas )?etre (?:distribue|livre)|livraison (?:impossible|echouee)|\bechec (?:de (?:la )?)?livraison|tentative de livraison|nicht (?:(?:[\w-]+|\/) ){0,6}zugestellt|zustellung.*(?:fehlgeschlagen|nicht moglich)|zustellversuch|\bnon (?:(?:e|sono|stat[oaie]|ancora|mai|puo|possono|potra|potranno|potuto|potrebbe|essere|al|momento|oggi) )*consegnat[oaie]\b(?! al mittente)|\bmancata consegna\b|non e stato possibile (?:consegnare|effettuare la consegna)|consegna (?:fallita|non riuscita)|tentativo di consegna/.test(text)) return 'failed_attempt';
   if (/\bno (?:(?:ha|han|hemos|se|le|lo|la|fue|sido|ser|es|era|pudo|puede|podido|posible|todavia|aun) )*(?:entregad[oa]s?|entregar(?:lo|la|le|se)?|repartid[oa]s?|realizar la entrega|efectuar la entrega)\b|\bsin entregar\b|\b(?:intentamos|hemos intentado|se ha intentado|se intento) (?:entregar|realizar la entrega|efectuar la entrega)\b[^.;]*\b(?:pero|sin exito|no (?:fue|ha sido) posible)\b|\b(?:entrega|reparto) (?:fallid[oa]|imposible|no (?:(?:ha|han|se|fue|sido|ser|pudo|puede|podido) )*(?:realizad[oa]|efectuad[oa]|completad[oa]|posible|conseguid[oa]))\b|\bimposible (?:entregar|realizar la entrega|efectuar la entrega)\b|\bfallo (?:en la|de) entrega\b|\bintento fallido\b|\bintento de (?:entrega|reparto)\b(?! (?:programad|previst|para (?:hoy|manana|el)|manana|hoy))|\bnao (?:(?:foi|foram|ser|sera|pode|podemos|conseguimos|conseguiu|se|possivel|e|ainda|tem sido|esta|estava) )*(?:entregues?|entregar|efetuar a entrega|efectuar a entrega|realizar a entrega)\b|\bentrega (?:falhada|sem sucesso|impossivel|nao (?:(?:foi|pode|ser|sera|tem sido) )*(?:efetuada|efectuada|realizada|conseguida|concretizada|possivel))\b|\bfalha (?:na|de) entrega\b|\btentativa (?:de entrega|sem sucesso)\b(?! (?:agendada|prevista|programada|para (?:hoje|amanha)|amanha|hoje))|\bcarteiro nao atendido\b/.test(text)) return 'failed_attempt';
   // A recipient the round could not reach, as ParcelsApp relays a destination post's "Recipent uncontactable" (its
   // spelling) after the post received the item.
@@ -990,8 +999,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // clearance waits for them, as for customs asking for documents.
   if (/\binternational documents\b.*\bsubmit valid documents\b/.test(text)) return 'customs';
   if (chineseCustomsHold(text)) return chineseCustomsReleasedLast(text) ? 'in_transit' : 'customs';
-  // A clearance under way in Chinese ("清关中", or "快件正在清关" as Komon writes it after the landing).
-  if (/(?:国内|出口|进口|目的国)?清关中|(?<!出口)正在(?:进行)?清关/.test(text)) return 'customs';
+  // A clearance under way in Chinese ("清关中", or "快件正在清关" as Komon writes it after the landing), or begun at the
+  // destination ("目的地清关开始").
+  if (/(?:国内|出口|进口|目的国)?清关中|(?<!出口)正在(?:进行)?清关|^(?:目的[地国])?清关开始$/.test(text)) return 'customs';
   // A clearance completed in Chinese, as a provider relays "目的国清关完成" with the place in 【】, or customs releasing the
   // parcel ("进口海关放行", "出口海关/放行", "海关已经放行"), unless customs then holds it.
   if (/清关(?:已经?)?(?:完成|完毕|成功)|(?:清关|海关)\/?(?:已经?)?放行/.test(text) && !EXPORT_HOLD.test(text)) return 'in_transit';
@@ -1116,7 +1126,10 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   if (/^送交承运商$/.test(text)) return 'in_transit';
   // JD Express's collection from the sender, as providers relay it with no carrier, its slogan and the start of
   // its phone note after it: accepted, as JD's map reads its own state 200001.
-  if (/^京东快[递遞]已收取件(?:[，,].*)?$/.test(text)) return 'accepted';
+  if (/^京东快[递遞] ?已(?:收取快?件|取件)(?:[，,（(].*)?$|^[您你]的快件已由揽收完成$/.test(text)) return 'accepted';
+  // Before it, JD's courier assigned to collect, or a better one looked for, the sender changing the booking or still
+  // packing, and a collection put off: the parcel is with its sender, as JD's map reads its own state 200034.
+  if (/^[您你]的快件(?:将由|已转由)(?:快[递遞]员|司机)[^，,。；;【】]{0,30}?上门取件|^寄件人已修改寄件信息[，,] ?预计取件时间|^正在为[您你]寻找更合适的快[递遞]员(?:$|[，,。])|^寄件人正在准备货物[，,] ?预计下次取件时间|^[您你]的快件因【[^【】]{1,40}】操作再取[，,] ?(?:预计)?下次(?:取件|揽收)时间/.test(text)) return 'registered';
   const chinese = chineseFinalStage(text);
   if (chinese) return chinese;
   // JD Express's arrival at a site, waiting to be loaded or not or with the site's phone, and its departure on the road
@@ -1159,7 +1172,9 @@ export function trackingLanguageStage(description: string): Stage | undefined {
   // and the long haul with the distance left; then SF choosing its courier, not yet on the round.
   if (/^(?:[您你]的)?快件[离離][开開] ?【[^【】]{1,80}】 ?[，,] ?(?:已在|正在|即将|即將|准备|準備)?[发發]往/.test(text)) return 'in_transit';
   if (/^(?:[您你]的)?快件已在 ?【[^【】]{1,80}】 ?完成分[拣揀][，,] ?[准準][备備][发發]出/.test(text)) return 'in_transit';
-  if (/^(?:[您你]的)?快件正?途[经經]/.test(text)) return 'in_transit';
+  if (/^(?:[您你]的)?快件正?途[经經径]/.test(text)) return 'in_transit';
+  // A line's flight landed, with its number and its days: "航班已到达，实际航班号XX000，实际起飞时间…".
+  if (/^航班已到达[，,] ?实际航班号/.test(text)) return 'in_transit';
   if (/^(?:快件[开開]始[长長]途运[输輸]|快件正在安全运[输輸]中|[车車][辆輛]正在[长長]途运[输輸]中)(?:$|[，,。])/.test(text)) return 'in_transit';
   if (/^我们正在为您的快件分配最合适的快递员(?:$|[，,。])/.test(text)) return 'in_transit';
   if (/^顺丰速运 ?已收取快件(?:$|[，,。])/.test(text)) return 'accepted';

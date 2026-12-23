@@ -1711,7 +1711,7 @@ describe('classifyWording', () => {
     // signature, a parcel waiting for a courier, a courier's pickup from the sender and cash on delivery
     // are no final scan.
     for (const wording of ['【示例市处理中心】退回', '退回中', '签收后第一时间开箱', 'PDA异常签收扫描',
-      '待签收', '待取件', '已出库待取件', '待确认收货', '未确认收货', '请确认收货', '京东快件已取件', '寄件人已修改寄件信息，预计取件时间是：2026-01-02', '已下单，待取件', '代收货款', '如需退回请联系派件员',
+      '待签收', '待取件', '已出库待取件', '待确认收货', '未确认收货', '请确认收货', '京东快件已取件', '已下单，待取件', '代收货款', '如需退回请联系派件员',
       '範例中心國際快捷股, 到達出口互換局, 後續處理方式:退回', '签收人：示例', '开始长途运输前请确认地址', 'Landed in 3 days?',
       // Nor is an arrival at the hub in brackets.
       '包裹已送達【示例】物流中心，進行理貨轉運中', '快件已送达【示例分拨中心】', '您的快件已送达【示例转运中心】，准备发往下一站']) {
@@ -1971,6 +1971,35 @@ it.each([
   '预计明天开船', '推迟开船 ETD delay to 2026/02/19', '船司甩柜 Change of Vessel To SAMPLE', '待审核', '已预报', '已入仓', '已提货', '已取消预约', '已出库待取件',
 ])('leaves the freight wording %s unread', (wording) => {
   expect(classifyWording(wording, 'pending').source).toBe('none');
+});
+
+it.each([
+  // JD's collection arranged, moved or put off, while the parcel is with its sender, then made; with JD's own names and phones.
+  ['您的快件将由快递员示例上门取件，联系电话：10000000000或0100-0000000', 'registered'], ['您的快件已转由快递员示例上门取件或010-00000000', 'registered'],
+  ['寄件人已修改寄件信息，预计取件时间是：2030-01-24 21:00:00 - 2030-01-24 23:00:00', 'registered'],
+  ['正在为您寻找更合适的快递员，如有疑问请联系【示例集配站】，营业部电话：10000000000', 'registered'],
+  ['寄件人正在准备货物，预计下次取件时间：2030-01-22 23:00-2030-01-23 00:00，快递员电话：10000000000', 'registered'],
+  ['您的快件因【客户改约】操作再取，预计下次取件时间：2030-01-22 23:00', 'registered'],
+  ['京东快递 已收取快件', 'accepted'], ['京东快递已取件，感谢您的信任', 'accepted'], ['您的快件已由揽收完成', 'accepted'],
+  // The parcel left at a point for the carrier, not for a recipient.
+  ['Pacco depositato al punto di ritiro Il pacco è stato consegnato al Locker o Punto di partenza e presto il nostro corriere verrà a ritirarlo.', 'accepted'],
+  ['Our Celeritas PUDO informs your return order is ready to be picked up and sent to the return center.', 'accepted'],
+  // The round.
+  ['Entrega em curso', 'out_for_delivery'], ['Entrega en curso', 'out_for_delivery'], ['The parcel is now on its way to the delivery address.', 'out_for_delivery'],
+  ['Parcel dispatched to be delivered', 'out_for_delivery'], ['The shipment has been loaded to the van', 'out_for_delivery'],
+  ['The package was handed to Sample Courier.. It is currently on the way for delivery (If you have any problems, you can contact me first)', 'out_for_delivery'],
+  // Customs releasing the parcel, and the clearance begun.
+  ['Release by Customs', 'in_transit'], ['CLEARANCE AUTHORIZED BY CUSTOMS', 'in_transit'], ['Customs clearance to release', 'in_transit'],
+  ['Customs is preparing to release', 'customs'], ['目的地清关开始', 'customs'], ['清关开始', 'customs'],
+  ['航班已到达，实际航班号XX000，实际起飞时间2030-03-05，实际到达时间2030-03-06', 'in_transit'], ['快件途径示例市', 'in_transit'],
+  // A failure with a slash between its words, which is no delivery.
+  ['Die Sendung kann nicht im Zielland / Zielgebiet zugestellt werden', 'failed_attempt'],
+] as const)('reads the relayed scan %s', (wording, stage) => {
+  expect(classifyWording(wording).stage).toBe(stage);
+});
+
+it('reads no delivery from one Amazon only presumes', () => {
+  expect(classifyWording('Wahrscheinlich 14. November zugestellt', 'pending').stage).not.toBe('delivered');
 });
 
 it('reads a long line of opening hours at once', () => {
