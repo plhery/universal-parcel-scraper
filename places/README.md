@@ -305,10 +305,7 @@ destination has, and in Russian a scan of or in the destination country, but not
 export's clearance or the parcel's departure to the destination country, the next one after, so later scans do not move it, or with none, the destination's
 clock, unless the last one is on a clock the destination keeps. A scan out for delivery takes the
 next one after when that one ends the round, delivered, tried or left at a pickup point: COPE's place-less "loaded
-for delivery" in Perth follows a pickup in Melbourne nine days before. So does USPS's "In Transit to Next Facility"
-between two scans in the US, which is on the clock of the facility the item is bound for: it is on the last scan's
-clock until a later one names that facility, and stays there when the next clock would date it before the last scan.
-With none before, it is the next
+for delivery" in Perth follows a pickup in Melbourne nine days before. With none before, it is the next
 one, unless the parcel lands on the way there or that scan is its landing from another country; else from the parcel's
 destination, when the carrier delivers there; else from the carrier's home clock: its catalog
 zone, or with UTC there, its first country's. A country of several clocks named alone, as a place

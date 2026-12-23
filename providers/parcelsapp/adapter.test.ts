@@ -2996,7 +2996,7 @@ describe('ParcelsApp result parsing', () => {
     ]);
   });
 
-  it("dates USPS's step to its next facility on that facility's clock once a scan names it, as USPS's adapter does", () => {
+  it("keeps USPS's step to its next facility on the clock of the one it left once a scan names the next, as USPS's adapter does", () => {
     const states = [
       { date: '2026-11-04T10:20:00Z', status: 'Arrived at USPS Facility', carrier: 0, location: 'EXAMPLE CITY TX DISTRIBUTION CENTER' },
       { date: '2026-11-03T06:10:00Z', status: 'In Transit to Next Facility', carrier: 0 },
@@ -3005,8 +3005,7 @@ describe('ParcelsApp result parsing', () => {
     const step = (rows: Record<string, unknown>[]) => parseParcelsAppResponse({ carriers: ['USPS'], states: rows }, number, identity(), null,
       Date.parse('2026-11-08T18:00:00Z')).events!.find((scan) => /next facility/i.test(scan.description!));
     expect(step(states.slice(1))).toMatchObject({ time: '2026-11-03T14:10:00.000Z', time_zone: 'America/Los_Angeles', time_zone_basis: 'neighbour' });
-    expect(step(states)).toMatchObject({ time: '2026-11-03T12:10:00.000Z', time_zone: 'America/Chicago', time_zone_basis: 'neighbour' });
-    expect(step([states[0]!, { ...states[1], date: '2026-11-02T17:45:00Z' }, states[2]!])).toMatchObject({ time_zone: 'America/Los_Angeles' });
+    expect(step(states)).toMatchObject({ time: '2026-11-03T14:10:00.000Z', time_zone: 'America/Los_Angeles', time_zone_basis: 'neighbour' });
   });
 
   it("reads UPS's facility scan of a Ground Saver parcel filed under USPS on Eastern time, as USPS's adapter does", () => {

@@ -31,7 +31,7 @@ import {
 } from '../../core/time/index.js';
 import type { Egress, TrawlClient } from '../../core/transport/index.js';
 import { isRecord } from '../../core/types.js';
-import { carrierHomeZone, onwardClock, onwardStep } from '../../places/clocks.js';
+import { carrierHomeZone } from '../../places/clocks.js';
 import { airportTimeZone, locatePlace, placeTimeZone, splitRegionTownZone } from '../../places/index.js';
 import { countryName, militaryPostOffice } from '../../places/trackingLocation.js';
 import { countryZones, hasSeveralClocks, keepsZone, mainZone, otherRegionZones } from '../../places/zones.js';
@@ -2572,7 +2572,7 @@ function readState(payload: Record<string, unknown>, raw: Record<string, unknown
   const country = countryCode(lastPlace(location));
   const nationwide = placed === undefined && zone === null && LOCAL_CLOCK_CARRIERS.has(nameKey(name)) && (country === 'US' || country === 'CA');
   return { name, date: relay?.date ?? labeled?.date ?? raw.date, zone, placed: placed ?? null, sited: sited ?? null, guessed: placed === undefined && !wallClock,
-    offset, location, wallClock, nationwide, office, borrows: !jsFeed, onward: wallClock && onwardStep(status, location),
+    offset, location, wallClock, nationwide, office, borrows: !jsFeed,
     // How the zone was chosen (`zoneBasis`), and whether the date is an instant the carrier stated.
     basis: shipper ? 'neighbour' as const : partner !== null && relay === partner ? partner.basis : own === undefined && sited !== undefined
       ? 'place' as const : 'carrier' as const,
@@ -2612,9 +2612,7 @@ function zoneBasis(entry: { basis: 'place' | 'carrier' | 'neighbour'; instant: b
  *    which it copies (`copy`);
  * 3. as a guess, that of the scan of its network just before it by wall
  *    clock that steps 1 and 2 place, else of the one just after it; for a
- *    scan in the destination, only of one placed there; for USPS's step to
- *    its next facility, of the one just after it once there is one
- *    (`onwardClock`);
+ *    scan in the destination, only of one placed there;
  * 4. its known clock (`KNOWN_CLOCKS`): a fixed one, for a scan that skips
  *    step 3, or the destination's single clock;
  * 5. the zone routing passes for the parcel, which is another network's for
@@ -2650,14 +2648,12 @@ function zoneBasis(entry: { basis: 'place' | 'carrier' | 'neighbour'; instant: b
 function wallClockZones(entries: readonly {
   name: unknown; date: unknown; location: string; zone: string | null; placed: string | null; copy: string | undefined;
   wallClock: boolean; nationwide: boolean; office: string | null; fallback: string | null; known: string | null; arrival: string | null;
-  borrows: boolean; onward: boolean;
+  borrows: boolean;
 }[]): { zone: string | null; step: ZoneStep }[] {
   const found = entries.map((entry): { zone: string | null; step: ZoneStep } | null => !entry.wallClock
     ? entry.zone || !(entry.nationwide || entry.office) ? { zone: entry.zone, step: 'carrier' } : null
     : entry.zone ? { zone: entry.zone, step: 'place' } : entry.copy ? { zone: entry.copy, step: 'copy' } : null);
   const walls = entries.map((entry) => mislabeledWallTime(entry.date) ?? '');
-  const inUS = (zone: string) => (timeZoneCountry(zone) ?? STATE_ZONES.get(zone)) === 'US';
-  const instant = ({ wall, zone }: { wall: string; zone: string }) => firstOccurrence(DateTime.fromISO(wall, { zone })).toMillis();
   return entries.map((entry, index) => {
     const own = found[index];
     if (own) return own;
@@ -2676,11 +2672,7 @@ function wallClockZones(entries: readonly {
         } else if (!after || near.wall < after.wall) after = near;
       });
     }
-    const [left, reached] = [before, after];
-    const onward = entry.onward && left && reached && inUS(left.zone) && inUS(reached.zone) && onwardClock(entries.flatMap((other, at) =>
-      (other.onward && nameKey(other.name) === key && walls[at]! >= left.wall && walls[at]! <= reached.wall ? [walls[at]!] : [])),
-    reached.zone, instant(left), instant(reached));
-    const borrowed = (onward ? after : before ?? after)?.zone;
+    const borrowed = (before ?? after)?.zone;
     const known = fitsPlace(entry.known, entry.location);
     return borrowed ? { zone: borrowed, step: 'borrowed' } : known ? { zone: known, step: 'known' }
       : entry.office ? { zone: entry.office, step: 'place' }

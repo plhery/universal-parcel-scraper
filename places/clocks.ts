@@ -57,29 +57,6 @@ function crossings(scans: readonly CarrierEvent[]): boolean[] {
   });
 }
 
-const ONWARD = /\bin transit(?: to (?:the )?next facility|, arriving (?:on time|late))\b/i;
-
-/**
- * Whether a scan is USPS's step between two facilities, which names no place and is on the clock of the facility the
- * item is bound for. Copies that state an offset have it: after a scan in Los Angeles and before one in Denver,
- * Denver's; after Chicago and before Pennsylvania, Eastern time.
- */
-export function onwardStep(description: string, location: string): boolean {
-  return !location && ONWARD.test(description);
-}
-
-/**
- * Whether the wall clocks of USPS's steps between two scans in the United States (`onwardStep`) are on the later scan's
- * clock, `zone`: it dates each of them after the one and before the other. A step it dates before the scan the item
- * left with was bound for a facility nearer than the next one scanned, which nothing names.
- */
-export function onwardClock(steps: readonly string[], zone: string, left: number, reached: number): boolean {
-  return steps.every((wall) => {
-    const at = firstOccurrence(DateTime.fromISO(wall, { zone })).toMillis();
-    return at >= left && at <= reached;
-  });
-}
-
 function instant(value: unknown): number | null {
   const raw = text(value);
   if (!EXPLICIT_OFFSET_PATTERN.test(raw)) return null;
@@ -140,11 +117,10 @@ function destinationZone(carrier: string, country: string, home: string | null):
  * it with a zone of its own, or, once a scan since says the parcel landed or
  * reached its destination, or is a customs scan after the export's clearance, the next one after, else the destination's clock unless
  * the last one is on a clock the destination keeps; out for delivery, the next one after once there is one; or with none before, the next
- * one unless the parcel lands on the way there or, from another country, in it; USPS's step to its next facility, the
- * next one after once there is one, unless that dates it out of its turn; else from the destination, if the carrier
+ * one unless the parcel lands on the way there or, from another country, in it; else from the destination, if the carrier
  * delivers there; else from the carrier's home clock. A place that names only
  * a country with several zones, and none of its states, borrows the zone of a
- * town in that country the same way. The zone of any other scan does not depend on
+ * town in that country the same way. The zone of a scan does not depend on
  * the scans that follow its leg. The scan keeps `local_time` and gains
  * `time`, `time_zone` and `time_zone_basis`. `last_update_local` gives a
  * missing `last_update` the same way. Scans dated by their day alone and
@@ -208,16 +184,6 @@ export function dateLocalClocks(carrier: string, result: CarrierResult, readAt?:
     const landing = country && !(zone && keepsZone(country, zone)) ? mainZone(country) : null;
     return landing ? { zone: landing, basis: 'destination' } : neighbour(zone);
   };
-  // Whether USPS's step to its next facility, `at`, is on the clock of the scan after it (`onwardClock`).
-  const timed = (at: number): number | null => instant(scans[at]!.time)
-    ?? (own[at] && walled(scans[at]!) ? firstOccurrence(DateTime.fromISO(text(scans[at]!.local_time), { zone: own[at] })).toMillis() : null);
-  const step = (at: number) => onwardStep(text(scans[at]!.description), locations[at]!);
-  const onward = (at: number, before: number, after: number): boolean => {
-    if (!step(at) || places[before]?.country !== 'US' || places[after]?.country !== 'US') return false;
-    const [left, reached] = [timed(before), timed(after)];
-    return left !== null && reached !== null && Boolean(own[after]) && onwardClock(scans.slice(before + 1, after)
-      .flatMap((event, index) => (step(before + 1 + index) && walled(event) ? [text(event.local_time)] : [])), own[after]!, left, reached);
-  };
   // The zone of the leg the parcel was on: the last scan before with a zone of its own,
   // or once a scan since says the parcel landed (`crossed`), the next one after, else what `landing`
   // makes of the last one. With none before, the next one, unless the parcel lands on the way there or, from abroad, in it.
@@ -236,7 +202,7 @@ export function dateLocalClocks(carrier: string, result: CarrierResult, readAt?:
     if (text(scans[at]!.stage) === 'out_for_delivery' && after < scans.length
       && ROUND_ENDS.has(text(scans[after]!.stage))) return neighbour(lent(after));
     if (crossed.slice(before + 1, at + 1).includes(true)) return neighbour(lent(after)) ?? landing(lent(before));
-    if (lent(before)) return neighbour(onward(at, before, after) ? lent(after) : lent(before));
+    if (lent(before)) return neighbour(lent(before));
     // A next one that lands is on the far side of the crossing, unless it arrives in the country the scan is in, or in the
     // carrier's own: "Arrived at USPS Regional Destination Facility" in Los Angeles after a scan placed "US".
     const arrives = places[after]?.country;

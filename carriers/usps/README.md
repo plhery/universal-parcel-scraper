@@ -186,11 +186,10 @@ Parsing, in order:
   Eastern towns show within one. Their history has an "Arrived Shipping Partner Facility",
   which a Ground Saver parcel's never has. Another partner's scans are on their place's clock.
 - "In Transit to Next Facility" and "In Transit, Arriving On Time" name no place and are on
-  the clock of the facility the item is bound for, as copies that state an offset have them.
-  The page doesn't name that facility, so the newest step is read on the clock of the one the
-  item left until a later scan names the next; the step then moves to that one's clock and
-  keeps its wall clock ([places](../../places/README.md), `dateLocalClocks`). A step the next
-  clock would date before the item left stays on the first one.
+  the clock of the facility the item left, whatever scan follows
+  ([places](../../places/README.md), `dateLocalClocks`). On an item going west, the next
+  facility's clock would date many of them after the page already showed them. A line's copy
+  that states the next facility's offset only labels USPS's digits.
 - USPS enters some departures at their scheduled time, before they happen. A scan dated more
   than five minutes after the lookup is held back until it is due (`plannedScans`).
 - A label row, such as "Shipping Label Created", "Shipping Label Created, USPS Awaiting Item"
@@ -212,9 +211,8 @@ Parsing, in order:
   Facility" once a later step comes. The identity policy lets such a scan take over the row
   stored in its earlier wording at its instant and place, a delivery's sentence the row that
   says "Delivered" alone, a place with its ZIP the one without, and a place-less scan the row
-  showing its wall clock under another deduced zone. The newest place-less step is reworded and
-  moved to another clock at once, when a later scan names the next facility: a host matches it
-  by both, the wall clock and the policy's `matches`.
+  showing its wall clock under another deduced zone. A step reworded and re-zoned between
+  two reads matches neither way.
 - ePost Global relays USPS's airline acceptance and departure in the event codes' words, at
   the minute USPS shows "Arrived" and "Departed" in the same city. For a parcel ePost Global
   handed over, USPS's scan takes over ePost's row and ePost's copy is left out.

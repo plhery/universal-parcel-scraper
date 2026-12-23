@@ -417,9 +417,7 @@ Node alone is enough. The browser step exists for future protocol changes.
      and its own tracker gives them GMT+08:00, the clock YFH's are read on;
   3. a borrowed clock, a guess: the zone of the scan of the same network just before it by
      wall clock that steps 1 or 2 place, else of the one just after it; for a scan known
-     to be in the destination (Known clocks below), only of one placed there; for USPS's "In
-     Transit to Next Facility", of the one just after it once there is one, as
-     [`dateLocalClocks`](../../places/README.md) dates USPS's own;
+     to be in the destination (Known clocks below), only of one placed there;
   4. the known clock of its network and wording, or for a scan in the destination, that
      country's single clock (Known clocks below);
   5. the zone routing passes for the parcel (step 5 above), a guess. It is the zone of the
@@ -437,7 +435,9 @@ Node alone is enough. The browser step exists for future protocol changes.
   the Chicago hub's, an hour off USPS's. SpeedPAK's four took the right one, and a Chinese
   system event the US one, 14 hours off. On 2026-10-11, with the known clocks below, all
   26 scans of a 4PX parcel took 4PX's own offsets, and 27 of another's 30; the other three
-  are an hour off, where the parcel or 4PX's clock changed zones around them.
+  are an hour off, where the parcel or 4PX's clock changed zones around them. USPS's "In
+  Transit to Next Facility" names no place and takes the clock of the scan before it, as
+  [USPS's adapter](../../carriers/usps/README.md) reads it.
   Routing passes no zone for a carrier on UTC in the catalog, as these are, so step 5
   rarely applies. Step 6 is reached by Cainiao's last mile in the UK, which is on GMT, by
   Cainiao scans of unlisted wording or in a reply that names no destination, and by EMS
